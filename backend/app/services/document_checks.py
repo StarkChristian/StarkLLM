@@ -225,7 +225,7 @@ _GIVING, _WITH_NOT = bounded(SCAM["giving"]), bounded(SCAM["with_not"])
 PAY_WITH = re.compile(
     SCAM["pay_with"].replace("<V>", bounded(SCAM["voucher"])).replace("<P>", bounded(SCAM["paying"]))
     .replace("<G>", rf"(?:(?!{_GIVING}|{_WITH_NOT}|:).){{0,35}}").replace("<F>", rf"(?:(?!{_GIVING}).){{0,80}}?"), re.IGNORECASE)
-LINK = re.compile(r"\b(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
+LINK = re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
 ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
 PAY_WORDS = re.compile(bounded(SCAM["pay_words"]), re.IGNORECASE)
