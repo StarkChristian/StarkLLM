@@ -149,6 +149,10 @@ class _Rag:
         self.calls.append(kw)
         return [dict(r) for r in self.ws], [dict(r) for r in self.kb]
 
+    def _compress_context(self, items):
+        from app.services.rag_service import rag_service
+        return rag_service._compress_context(items)
+
 
 def _hit(i, file, **more):
     return {"id": f"{file}_c{i}", "content": f"passage {i} of {file}", "metadata": {"source": f"/d/{file}", "file_name": file}, **more}
@@ -297,3 +301,42 @@ def test_the_pieces_line_switch_writes_it_at_info_without_text(caplog, monkeypat
     assert "RAG prompt pieces (1): ws:doc=? c0" in caplog.text
     for word in ("Mietvertrag", "vertrag", "/data"):
         assert word not in caplog.text
+
+
+def test_repeated_sentences_are_removed_only_from_the_pieces_the_answer_gets(monkeypatch):
+    """MSI, 12 Dec 2026: the German annex piece arrived with 607 of its 697 characters. Compression ran on the longer
+    list of 48 candidates: a sentence was taken out of a lower piece because an earlier candidate held it, and that
+    candidate was then not among the 24. Now the search returns them whole and the 24 are compressed."""
+    rule = "Die Miete ist bis zum fuenften Kalendertag zu zahlen."
+    hits = [_hit(i, "vertrag.md") for i in range(40)] + [_hit(0, "anlage.md")]
+    hits[0]["content"] = rule + " Erster Absatz."
+    hits[5]["content"] = "Zeile. " + rule
+    hits[23]["content"] = "Absatz 24. " + rule  # 24th, so it makes room for the only piece of anlage.md
+    hits[40]["content"] = "Anlage B. " + rule
+    rag = _Rag(_Collection(400), ws=hits)
+    ws_res, _ = _plan(rag, 16384, monkeypatch)
+    assert rag.calls[0]["use_context_compression"] is False
+    texts = {r["id"]: r["content"] for r in ws_res}
+    assert len(ws_res) == 24 and "vertrag.md_c23" not in texts
+    assert texts["vertrag.md_c0"] == rule + " Erster Absatz." and texts["vertrag.md_c5"] == "Zeile."
+    assert texts["anlage.md_c0"] == "Anlage B."  # repeated: the first piece holds it, and it is sent
+    rag = _Rag(_Collection(400), ws=hits)
+    ws_res, _ = _plan(rag, 16384, monkeypatch, use_context_compression=False)
+    assert {r["id"]: r["content"] for r in ws_res}["vertrag.md_c5"] == "Zeile. " + rule  # switched off: as it was
+
+
+def test_a_sentence_is_kept_when_the_piece_that_repeated_it_is_not_sent(monkeypatch):
+    rule = "Die Miete ist bis zum fuenften Kalendertag zu zahlen."
+    hits = [_hit(i, "vertrag.md") for i in range(40)] + [_hit(0, "anlage.md")]
+    hits[23]["content"] = "Absatz 24. " + rule  # dropped for anlage.md
+    hits[40]["content"] = "Anlage B. " + rule
+    ws_res, _ = _plan(_Rag(_Collection(400), ws=hits), 16384, monkeypatch)
+    assert {r["id"]: r["content"] for r in ws_res}["anlage.md_c0"] == "Anlage B. " + rule
+
+
+def test_compression_keeps_table_rules():
+    from app.services.rag_service import rag_service
+    first = {"content": "| Posten | Betrag |\n|---|---|\n| Miete | 840 |"}
+    second = {"content": "| Posten | Datum |\n|---|---|\n| Kaution | 9.10. |"}
+    out = rag_service._compress_context([first, second])
+    assert out[1]["content"] == "| Posten | Datum |\n|---|---|\n| Kaution | 9.10. |"

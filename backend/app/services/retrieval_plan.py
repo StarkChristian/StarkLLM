@@ -28,7 +28,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
-from app.services import context_budget
+from app.services import context_budget, focus_documents
 
 logger = logging.getLogger(__name__)
 
@@ -192,11 +192,23 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
         mode, n, chars = "best", 2 * k, 2 * k * piece_chars()
     if mode == "best":  # a longer list of the same candidates (as many as for 3 x k), not a larger search
         search["n_candidates"] = max(MIN_CANDIDATES, 3 * k)
+    # Repeated sentences are removed from the pieces the answer gets, not from the search's longer list: there a
+    # sentence was taken out of a piece because an earlier candidate held it, and that candidate was then not among
+    # the k (MSI, 12 Dec 2026: the German annex piece 697 > 607 characters). So compression runs after the choice.
+    # The other modes keep what the search returns, compressed there as before.
+    compress = search.get("use_context_compression")
+    compress = getattr(settings, "RAG_CONTEXT_COMPRESSION", True) if compress is None else compress
+    if mode == "best":
+        search["use_context_compression"] = False
     ws, kb = rag.query_merged(n_results=n, max_ws_chars=chars, **search)
     if mode == "whole":
         ws = in_document_order(pieces, ws)
     elif mode == "best":
-        ws = within(diverse(ws, k), k * piece_chars())
+        # the documents the question is about first (focus_documents), then the best of every document
+        ws = diverse(focus_documents.focus(ws, k, lambda r: _file(r.get("metadata") or {})), k)
+        if compress:
+            ws, kb = rag._compress_context(ws), rag._compress_context(kb)
+        ws = within(ws, k * piece_chars())
     for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
         r.setdefault("_raw_chars", len(r.get("content") or ""))
         r["_kept_chars"] = len(r.get("content") or "")
