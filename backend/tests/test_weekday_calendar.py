@@ -43,7 +43,8 @@ def test_at_most_four_months_nearest_today():
 def test_the_chat_prompt_carries_the_rule_and_the_calendar():
     import inspect
     from app.api import chat
-    source = inspect.getsource(chat)
+    from app.services.chat_pipeline import prompt  # the system prompt is written there
+    source = inspect.getsource(chat) + inspect.getsource(prompt)
     assert "weekday_calendar.prompt_part(_today, req.message, ws_context, kb_context)" in source
     assert "{calendar_rule}" in source
 

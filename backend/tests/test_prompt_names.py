@@ -51,3 +51,9 @@ def test_the_prompt_has_no_name_that_looks_like_a_document():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(os.path.join(here, "app", "api", "chat.py"), encoding="utf-8") as f:
         assert NAME not in f.read().lower()
+    # the system prompt is written in services/chat_pipeline/
+    folder = os.path.join(here, "app", "services", "chat_pipeline")
+    for name in os.listdir(folder):
+        if name.endswith(".py"):
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                assert NAME not in f.read().lower(), name

@@ -183,10 +183,12 @@ def test_the_prompt_forbids_computing_or_inventing_legal_deadlines():
     for needle in ("Never calculate", "invent a legal deadline", "quote the period as written",
                    "depends on the day the letter was delivered", "unless the letter states it"):
         assert needle in DEADLINE_RULES, needle
-    # both document modes of the system prompt carry the rule
-    assert inspect.getsource(chat).count("{DEADLINE_RULES}") == 2
+    # both document modes of the system prompt carry the rule (written in services/chat_pipeline/prompt.py)
+    from app.services.chat_pipeline import prompt
+    source = inspect.getsource(chat) + inspect.getsource(prompt)
+    assert source.count("{DEADLINE_RULES}") == 2
     # and today's date is given once, in the identity block
-    assert inspect.getsource(chat).count("Today is {_today") == 1
+    assert source.count("Today is {_today") == 1
 
 
 def test_the_tax_letter_gives_the_period_and_no_end_date():
