@@ -2004,9 +2004,9 @@ class RAGService :
 
         for item in context_list :
             content =item .get ("content","")
-            sentences =re .split (r'(?<=[.?!])\s+',content )
+            sentences =re .split (r'((?<=[.?!\u061f\u06d4])\s+|(?<=[\u3002\uff01\uff1f])\s*|\s*\n\s*)',content )# also U+061F U+06D4, CJK 。！？ (no space), line breaks
             unique =[]
-            for s in sentences :
+            for s ,sep in zip (sentences [0 ::2 ],sentences [1 ::2 ]+[""]):# sep: what followed the sentence
                 s_strip =s .strip ()
                 if not s_strip :
                     continue 
@@ -2014,11 +2014,11 @@ class RAGService :
                 s_key ="".join (c for c in s_strip .lower ()if c .isalnum ())
                 if s_key not in seen_sentences :
                     seen_sentences .add (s_key )
-                    unique .append (s_strip )
+                    unique .append (s_strip +("\n"*min (2 ,sep .count ("\n"))or " "[:len (sep )]))# its line break stays
 
             if unique :
                 item_copy ={**item ,"_raw_chars":len (content )}# length before compression (retrieval_plan.log_prompt)
-                item_copy ["content"]=" ".join (unique )
+                item_copy ["content"]="".join (unique ).rstrip ()
                 compressed .append (item_copy )
 
         return compressed 
