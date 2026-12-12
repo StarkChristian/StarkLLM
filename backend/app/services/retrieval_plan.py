@@ -23,6 +23,7 @@ The history needs no measuring here: context_budget.fit_chat_messages shortens i
 never cuts the system prompt that carries the documents.
 """
 import logging
+import os
 import time
 from typing import Dict, List, Optional, Tuple
 
@@ -238,11 +239,13 @@ def piece_line(ws: List[Dict], kb: List[Dict], doc_ids: Dict[str, int]) -> str:
 def log_prompt(log, db, workspace_id: int, user_id: int, ws: List[Dict], kb: List[Dict], ws_ctx: str, kb_ctx: str):
     """The passages are fixed for the prompt (chat.py): the counts as always, and at DEBUG which pieces they are."""
     log.info(f"DEBUG: RAG merged → {len(ws)} workspace ({len(ws_ctx)} chars) + {len(kb)} KB ({len(kb_ctx)} chars) result(s)")
-    if not log.isEnabledFor(logging.DEBUG):
+    # STARKLLM_RAG_PIECES=1 writes the line at INFO, so a test PC sees it without debug logging (MSI, 12 Dec 2026)
+    say = log.info if os.environ.get("STARKLLM_RAG_PIECES") == "1" else log.debug
+    if say is log.debug and not log.isEnabledFor(logging.DEBUG):
         return
     try:
         doc_ids = _document_ids(db, workspace_id, user_id, ws, kb)
     except Exception as e:  # never block an answer for a log line
-        log.debug(f"RAG prompt pieces: document ids unknown ({type(e).__name__})")
+        say(f"RAG prompt pieces: document ids unknown ({type(e).__name__})")
         doc_ids = {}
-    log.debug(piece_line(ws, kb, doc_ids))
+    say(piece_line(ws, kb, doc_ids))
