@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1]
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -42,6 +42,7 @@ jobs:
               [ $crashes -ge 2 ] && break
             else
               echo "round $i: $(grep -E "passed|failed" "$RUNNER_TEMP/run-$i.txt" | tail -1)"
+              [ $i -eq 1 ] && head -60 "$RUNNER_TEMP/run-$i.txt" && tail -30 "$RUNNER_TEMP/run-$i.txt"
             fi
           done
           echo "crashes: $crashes"
