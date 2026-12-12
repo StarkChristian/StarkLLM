@@ -14,6 +14,7 @@ from app.db.session import get_db
 from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats, status_marker
 from app.services.rag_service import rag_service
+from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
 from app.services import summaries
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
@@ -26,6 +27,7 @@ from app.services import answer_guard, scam_contacts
 from app.services import answer_runs
 from app.services import refused_calls
 from app.services.chat_title import chat_title
+from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
@@ -291,44 +293,6 @@ def _passage_text(r, written: dict) -> str:
     return text
 
 
-NEIGHBOUR_BUDGET = 7000  # characters of document text in the prompt, with the neighbouring pieces added
-
-
-def _with_neighbours(results, workspace_id: int, user_id: int, budget: int = NEIGHBOUR_BUDGET):
-    """Documents are cut into pieces of about 700 characters, and a clause can be cut in half ("Frist von drei Monaten"
-    in one piece, "spätestens am dritten Werktag" in the next). For the best results, the piece before and after on
-    the same page is added, so the model reads the whole passage. Stays within the budget."""
-    if not results:
-        return results
-    try:
-        col = rag_service.get_or_create_collection(workspace_id, user_id)
-        have = {r.get("id") for r in results}
-        used = sum(len(r.get("content") or "") for r in results)
-        for r in results:
-            m = _CHUNK_ID.match(str(r.get("id") or ""))
-            if not m:
-                continue
-            n = int(m.group("n"))
-            prev_id = f"{m.group('prefix')}{n - 1}" if n > 0 else None
-            next_id = f"{m.group('prefix')}{n + 1}"
-            want = [i for i in (prev_id, next_id) if i and i not in have]
-            if not want:
-                continue
-            got = col.get(ids=want, include=["documents"])
-            parts = dict(zip(got.get("ids") or [], got.get("documents") or []))
-            for piece_id, where in ((prev_id, "before"), (next_id, "after")):
-                piece = parts.get(piece_id) if piece_id in want else None
-                if not piece or used + len(piece) > budget:
-                    continue
-                r["content"] = (piece + "\n" + r["content"]) if where == "before" else (r["content"] + "\n" + piece)
-                used += len(piece)
-            have.update(want)
-        return results
-    except Exception as e:  # never block an answer
-        logger.warning(f"neighbouring passages skipped: {e}")
-        return results
-
-
 def _letter_texts(col, sources) -> dict:
     """{source: whole text of the letter, from its passages in their order}; "" for a book or report, which is not judged
     as one letter."""
@@ -400,19 +364,6 @@ def _mark_replaced(results, workspace_id: int, user_id: int):
         return results
 
 
-# questions about what is due when: the model then gets the dates found by rules in all letters, not only the few
-# passages retrieved for the question ("Was muss ich bis Ende des Jahres zahlen?" needs every letter)
-DATE_QUESTION = re.compile(
-    r"\b(frist\w*|termin\w*|fällig\w*|bis wann|wann|deadline\w*|zahlen|bezahlen|zahlung\w*|überweis\w*|kost\w*|"
-    r"beitr(a|ä)g\w*|woche\w*|monat\w*|jahresende|ende des jahres|heute|morgen|demnächst|bald|anstehend\w*|offen\w*|"
-    r"due|upcoming|pay\w*|appointment\w*|when|week\w*|month\w*|today|tomorrow|ne zaman|randevu\w*|ödeme\w*|"
-    r"son gün|hafta\w*|"
-    r"échéance\w*|date limite|quand|payer|facture\w*|rendez-vous|délai\w*|semaine\w*|mois|aujourd.hui|demain|"
-    r"cuándo|vencimiento\w*|plazo\w*|pagar|cita\w*|semana\w*|hoy|mañana|"
-    r"quando|scadenz\w*|pagare|appuntamento|settimana|mese|oggi|domani|"
-    r"vade\w*|fatura\w*|bugün|yarın)\b",
-    re.IGNORECASE,
-)
 DATES_IN_PROMPT = 25
 
 

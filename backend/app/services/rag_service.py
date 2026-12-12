@@ -11,7 +11,7 @@ import threading
 import logging  
 from typing import List ,Dict ,Any ,Tuple ,Optional 
 from html .parser import HTMLParser 
-from app .core import index_deletions
+from app .core import collection_names ,index_deletions
 from app .core .chroma_store import open_chroma 
 from app .core import chroma_clean
 from app .core import chroma_store
@@ -233,9 +233,9 @@ def _file_of (cand :Dict )->str :
 
 
 class RAGService :
-    # held while a rebuilt collection takes the name of the old one (compact_collection): a collection opened by name in
-    # that moment would be made anew, empty
-    _names_lock =threading .Lock ()
+    # held while a collection takes the name of another (a rebuild, a move, protection at rest; core/collection_names.py):
+    # a collection opened by name in that moment would be made anew, empty
+    _names_lock =collection_names .NAMES_LOCK
 
     def __init__ (self ):
         self .chroma_client =open_chroma (settings .CHROMA_PERSIST_DIRECTORY )
@@ -792,8 +792,7 @@ class RAGService :
         name ,metadata =collection .name ,collection .metadata
         logger .warning (f"RAG: '{name }' gets a new vector length; it holds no other document")
         chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-        self .vector_client ().delete_collection (name )
-        return protect_collection (self .vector_client ().create_collection (name =name ,metadata =metadata ))
+        return protect_collection (collection_names .recreate (self .vector_client (),name ,metadata ))
 
     def _move_to_current_model (self ,collection ):
         """All passages of a collection, embedded with the current model into a new collection with the same settings.
@@ -824,8 +823,7 @@ class RAGService :
             except Exception as e :
                 logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
             raise
-        collection .modify (name =name +OLD_MODEL )
-        new .modify (name =name )
+        collection_names .swap (collection ,new ,name ,name +OLD_MODEL )
         chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
         client .delete_collection (name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
@@ -911,9 +909,7 @@ class RAGService :
                 except Exception as e :
                     logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
                 raise
-            with self ._names_lock :
-                old .modify (name =name +OLD_MODEL )
-                new .modify (name =name )
+            collection_names .swap (old ,new ,name ,name +OLD_MODEL )
             chroma_store .replaced (old ,new )
             chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
             client .delete_collection (name +OLD_MODEL )
