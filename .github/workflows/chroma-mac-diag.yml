@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1]
+        part: [1, 2, 3]
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -33,7 +33,7 @@ jobs:
           PY=$(python -c "import sys; print(sys.executable)")
           crashes=0
           for i in $(seq 1 30); do
-            lldb --batch -o run -k "thread backtrace all" -k "process kill" -k quit -- "$PY" -m pytest -v -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1
+            lldb --batch -o run -o continue -k "thread backtrace all" -k "process kill" -k quit -- "$PY" -m pytest -v -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1
             if grep -qE "stop reason = EXC_BAD_ACCESS|stop reason = signal SIGSEGV|EXC_BAD|Fatal Python" "$RUNNER_TEMP/run-$i.txt"; then
               crashes=$((crashes+1))
               echo "round $i: CRASH"
