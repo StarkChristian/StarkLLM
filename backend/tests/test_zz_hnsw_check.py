@@ -9,6 +9,7 @@ from app.core import chroma_store
 
 HEADER = struct.Struct("<i6QiI3QdQ")
 FOUND = []
+CHECKED = []
 
 
 def check(folder):
@@ -22,6 +23,7 @@ def check(folder):
     (version, off0, max_el, count, size_el, label_off, off_data, maxlevel, ep, maxM, maxM0, M, mult, efc) = HEADER.unpack(raw)
     if version != 1 or count == 0:
         return []
+    CHECKED.append(count)
     out = []
     d0 = np.fromfile(os.path.join(folder, "data_level0.bin"), dtype=np.uint8)
     if d0.size < count * size_el:
@@ -97,4 +99,4 @@ from test_index_space import (service, store, test_deleted_passages_do_not_make_
 
 
 def test_report():
-    print(f"\nHNSW-CHECK-SUMMARY {len(FOUND)} inconsistent states", flush=True)
+    print(f"\nHNSW-CHECK-SUMMARY {len(FOUND)} inconsistent states; {len(CHECKED)} checks of persisted indexes, largest {max(CHECKED, default=0)}", flush=True)

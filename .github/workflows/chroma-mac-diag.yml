@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        k: [, not calls_wait, workspaces_close or after_a_release or deletion_releases or grow, calls_wait or grow]
     runs-on: macos-15
     timeout-minutes: 80
     steps:
@@ -25,14 +25,19 @@ jobs:
           python-version: '3.11'
       - name: Packages
         run: python -m pip install --quiet -r backend/requirements.txt pytest
-      - name: Consistency of the persisted index at every release, and crashes
+      - name: Which tests before it make the churn test crash (malloc scribbling makes it likelier)
         shell: bash {0}
+        env:
+          K: ${{ matrix.k }}
         run: |
           cd backend
-          export PYTHONFAULTHANDLER=1 PYTHONUTF8=1
-          for i in $(seq 1 25); do
-            python -m pytest -q -s -p no:cacheprovider tests/test_zz_hnsw_check.py > "$RUNNER_TEMP/run-$i.txt" 2>&1
+          export PYTHONFAULTHANDLER=1 PYTHONUTF8=1 MallocPreScribble=1 MallocScribble=1
+          crashes=0
+          for i in $(seq 1 14); do
+            if [ -n "$K" ]; then python -m pytest -q -p no:cacheprovider tests/test_index_space.py -k "$K" > "$RUNNER_TEMP/run-$i.txt" 2>&1; else python -m pytest -q -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1; fi
             code=$?
-            echo "round $i: exit $code; $(grep -c "HNSW-CHECK release" "$RUNNER_TEMP/run-$i.txt") inconsistent at release"
-            grep "HNSW-CHECK release" "$RUNNER_TEMP/run-$i.txt" | head -3 | cut -c1-400
+            [ $code -ge 128 ] && crashes=$((crashes+1))
+            echo "round $i: exit $code $(tail -1 "$RUNNER_TEMP/run-$i.txt" | cut -c1-120)"
+            [ $code -ge 128 ] && grep -m3 -E "File .*test_index_space.py" "$RUNNER_TEMP/run-$i.txt"
           done
+          echo "variant [$K]: crashes $crashes of 14"
