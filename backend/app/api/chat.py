@@ -1634,6 +1634,219 @@ def stop_answer(
     }
 
 
+async def _fetch_rag(req, db, ws, current_user, chat_obj, *, no_documents: bool, is_rag_intent: bool,
+                     matched_filepaths: list, docs_available: bool, model_name: str, overview_rows: list,
+                     retrieval_query: str, translate_model: str, search_status: dict, replaced_named: dict,
+                     letter_dates: dict, summary_sources: list):
+    """The passages of the workspace and the knowledge base for the question: (workspace results, knowledge base
+    results, workspace text, knowledge base text). Fills in search_status, replaced_named, letter_dates and
+    summary_sources (chat() stage; here, not in services/, because tests replace helpers of this module)."""
+    summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
+    if no_documents:
+        return [], [], "", ""
+    if not (is_rag_intent or matched_filepaths or docs_available):
+        logger.info("Skipped RAG vector search: GENERAL intent and no indexed documents.")
+        return [], [], "", ""
+    try:
+        import json
+        rag_filters = None
+        use_kb_for_this_request = req.use_knowledge_base
+
+        # the folder choice is the owner's (their folders); in a shared workspace a member asks with their own whole knowledge base
+        if use_kb_for_this_request and ws.active_kb_dir_ids and ws.user_id == current_user.id:
+            try:
+                active_ids = json.loads(ws.active_kb_dir_ids)
+                if isinstance(active_ids, list):
+                    if len(active_ids) == 0:
+                        use_kb_for_this_request = False
+                    else:
+                        rag_filters = {"folder_id": {"$in": active_ids}}
+            except Exception as e:
+                logger.warning(f"Failed to parse active_kb_dir_ids for workspace {ws.id}: {e}")
+
+        # the files of the workspace the question names, in any script (services/named_files.py)
+        by_name = {}
+        for name, path in (db.query(models.Document.filename, models.Document.filepath)
+                           .filter(models.Document.workspace_id == req.workspace_id).all()):
+            by_name.setdefault(name, []).append(path)
+        named_sources = [p for n in named_files.named(req.message, by_name) for p in by_name[n]]
+
+        # the whole workspace when it fits the model's window, else the best passages of every document
+        # (services/retrieval_plan.py)
+        ws_res, kb_res = await asyncio.to_thread(
+            retrieval_plan.retrieve, rag_service, model=model_name, provider=req.provider, base_url=req.base_url,
+            overview=bool(overview_rows), num_predict=req.max_tokens or getattr(current_user, "max_tokens", None),
+            workspace_id=req.workspace_id,
+            user_id=current_user.id,
+            query_text=retrieval_query,
+            use_kb=use_kb_for_this_request,
+            filters=rag_filters,
+            preferred_sources=list(dict.fromkeys(matched_filepaths + chat_pins.document_paths(db, chat_obj))),  # + pinned (P6)
+            named_sources=named_sources,
+            use_hybrid_search=req.use_hybrid_search,
+            use_query_rewriting=False if getattr(req, "use_web_search", False) else req.use_query_rewriting,
+            use_context_compression=req.use_context_compression,
+            # a question in another script than the documents is also searched in their language, translated
+            # by the chat model (services/query_bridge.py); only a local model, never a cloud provider's
+            translate_model=translate_model,
+            status=search_status,
+        )
+
+        ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
+        ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
+        # a replaced letter's text is left out: small models still quoted its old amount when it was only
+        # labelled outdated; the note keeps the model aware that it exists
+        replaced_notes = sorted({f"[Document: {_citation_filename(r.get('metadata') or {})}] was replaced by the "
+                                 f"later letter {r['replaced_by']}; its amounts and dates are no longer valid."
+                                 for r in ws_res if r.get("replaced_by")})
+        for r in ws_res:
+            if r.get("replaced_text"):
+                replaced_named[_citation_filename(r.get("metadata") or {})] = (r["replaced_by"], r["replaced_text"])
+        ws_res = [r for r in ws_res if not r.get("replaced_by")]
+        # only a letter the question names gets the notice in front of the answer (services/replaced_notice.py)
+        for file in set(replaced_named) - named_files.named(
+                req.message, set(replaced_named) | {_citation_filename(r.get("metadata") or {}) for r in ws_res}):
+            replaced_named.pop(file)
+        written = await asyncio.to_thread(_solar_letter_dates, ws_res, kb_res, req.workspace_id, current_user.id)
+        letter_dates.update(written)
+        for r in ws_res:  # the valid letter often repeats the old amount; the model does not read it there either
+            for by, old_text in replaced_named.values():
+                if by == _citation_filename(r.get("metadata") or {}):
+                    r["for_model"] = replaced_notice.without_old_amount(r.get("for_model") or r["content"], old_text,
+                                                                        r["content"])
+        ws_ctx = "\n\n".join(replaced_notes + [
+            f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
+        # a question about a whole document (summary, ending, all people ...): its layered summaries first
+        if summaries.is_whole_document_question(req.message):
+            summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message)
+            if summary_ctx:
+                ws_ctx = solar_hijri.annotate(summary_ctx) + ("\n\n" + ws_ctx if ws_ctx else "")
+                summary_sources.extend(labels)
+        elif ws_res:
+            # any other question about a large document: its short overview first (what it is, who is who),
+            # so "Effi's husband" or "the dog" can be named when the passages miss the name
+            overview = await asyncio.to_thread(
+                summaries.overview_for, req.workspace_id, [(r.get("metadata") or {}).get("source") for r in ws_res])
+            if overview:
+                ws_ctx = solar_hijri.annotate(overview) + "\n\n" + ws_ctx
+        kb_ctx = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in kb_res)
+
+        logger.info(f"DEBUG: RAG merged → {len(ws_res)} workspace ({len(ws_ctx)} chars) + {len(kb_res)} KB ({len(kb_ctx)} chars) result(s)")
+        return ws_res, kb_res, ws_ctx, kb_ctx
+    except Exception as e:
+        logger.error(f"Error querying RAG: {e}", exc_info=True)
+        return [], [], "", ""
+
+
+async def _fetch_web(req, web_failed: list):
+    """The web results for the question: (titles, addresses, text for the prompt). web_failed[0] is set when no search
+    service answered (chat() stage)."""
+    if not getattr(req, "use_web_search", False):
+        return [], [], ""
+    logger.info(f"Web Search enabled for a query of {len(req.message)} characters")
+    try:
+        def do_web_search():
+            if DDGS is None:
+                logger.warning("DDGS library not available. Skipping web search.")
+                return []
+            results = []
+            # the search library has its own HTTP client: the network layer records the request and refuses it
+            # while the app is fully offline. One engine only (DuckDuckGo): the library's default "auto" sends
+            # the question to several search engines at once.
+            failed = 0
+            query = search_query(req.message)
+            regions = search_regions(language_of(req.message) or language_name(getattr(req, "language", None)))
+            for backend, host in WEB_SEARCH_ENGINES:
+                engine_failed = True
+                for region in regions:
+                    try:
+                        with netguard.external("web_search", host, purpose="Web search the user switched on for this question"):
+                            with DDGS() as ddgs:
+                                for r in ddgs.text(query, max_results=5, backend=backend, region=region):
+                                    if not str(r.get('href', '')).startswith(('https://', 'http://')):
+                                        continue  # an ad's redirect ("/clev?...") is no source
+                                    results.append({
+                                        'title': r.get('title', 'Unknown'),
+                                        'href': r.get('href', ''),
+                                        'body': r.get('body', '')
+                                    })
+                        engine_failed = False
+                    except Exception as e:
+                        if isinstance(e, netguard.OfflineBlocked):
+                            raise
+                        logger.warning(f"Web search with {host} ({region}) did not work: {e}")
+                    if results:
+                        break
+                if engine_failed:
+                    failed += 1
+                if results:
+                    break
+            if not results:
+                # no engine answered (they refuse automated requests at times): Wikipedia's own API, in the
+                # question's language first
+                wiki_langs = list(dict.fromkeys([regions[0].split("-")[0] if regions[0] != "us-en" else "en", "en"]))
+                for lang in wiki_langs:
+                    try:
+                        results = wikipedia_search(query, lang)
+                    except Exception as e:
+                        if isinstance(e, netguard.OfflineBlocked):
+                            raise
+                        logger.warning(f"Web search with {lang}.wikipedia.org did not work: {e}")
+                        continue
+                    if results:
+                        break
+                else:
+                    failed += 1
+            if not results and failed >= len(WEB_SEARCH_ENGINES):
+                web_failed[0] = True
+            return results
+
+        web_res = await asyncio.to_thread(do_web_search)
+        if web_res:
+            # results that share no words with the question are no source (Topol, 2.8: pages about something
+            # else came as chips under an invented answer; services/web_relevance.py)
+            kept = web_relevance.relevant(search_query(req.message), web_res)
+            if len(kept) < len(web_res):
+                logger.info(f"Web search: {len(web_res) - len(kept)} of {len(web_res)} result(s) left out, "
+                            f"not about the question")
+            web_res = kept
+        w_sources = []
+        w_urls = []
+        w_ctx = ""
+        if web_res:
+            parts = []
+            for idx, r in enumerate(web_res, 1):
+                title = untrusted.sanitize_passage(r.get('title', 'Unknown'))
+                url = r.get('href', '')
+                snippet = untrusted.sanitize_passage(r.get('body', ''))
+                if untrusted.addressed_to_ai(f"{title}\n{snippet}"):
+                    logger.warning("A web result addressed to AI assistants was left out.")
+                    continue
+                parts.append(f"[Source {idx}: {title}]\nURL: {url}\nContent: {snippet}")
+                w_sources.append(title)
+                w_urls.append(url)
+            w_ctx = "\n\n".join(parts)
+            logger.info(f"Web Search found {len(web_res)} results.")
+        return w_sources, w_urls, w_ctx
+    except Exception as e:
+        logger.error(f"Web Search failed: {e}")
+        web_failed[0] = True
+        return [], [], ""
+
+
+async def _fetch_memory(req, ws, current_user):
+    """The memories for the question: (text for the prompt, the memories used as sources) (chat() stage)."""
+    try:
+        # the memories used go with the answer as a source chip (2.8: memory the user can see)
+        return memory_context_and_sources(await asyncio.to_thread(
+            memory_service.retrieve_memory_context, req.message, household.memory_scope(ws, current_user.id),
+            entries=True
+        ))
+    except Exception as e:
+        logger.error(f"Error querying memory: {e}", exc_info=True)
+        return "", []
+
+
 @router.post("/")
 async def chat(
     req: ChatRequest,
@@ -1839,212 +2052,16 @@ async def chat(
         letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
         search_status = {}     # what did not work in the search (rag_service.query_merged)
 
-        async def fetch_rag():
-            summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
-            if no_documents:
-                return [], [], "", ""
-            if not (is_rag_intent or matched_filepaths or docs_available):
-                logger.info("Skipped RAG vector search: GENERAL intent and no indexed documents.")
-                return [], [], "", ""
-            try:
-                import json
-                rag_filters = None
-                use_kb_for_this_request = req.use_knowledge_base
-
-                # the folder choice is the owner's (their folders); in a shared workspace a member asks with their own whole knowledge base
-                if use_kb_for_this_request and ws.active_kb_dir_ids and ws.user_id == current_user.id:
-                    try:
-                        active_ids = json.loads(ws.active_kb_dir_ids)
-                        if isinstance(active_ids, list):
-                            if len(active_ids) == 0:
-                                use_kb_for_this_request = False
-                            else:
-                                rag_filters = {"folder_id": {"$in": active_ids}}
-                    except Exception as e:
-                        logger.warning(f"Failed to parse active_kb_dir_ids for workspace {ws.id}: {e}")
-
-                # the files of the workspace the question names, in any script (services/named_files.py)
-                by_name = {}
-                for name, path in (db.query(models.Document.filename, models.Document.filepath)
-                                   .filter(models.Document.workspace_id == req.workspace_id).all()):
-                    by_name.setdefault(name, []).append(path)
-                named_sources = [p for n in named_files.named(req.message, by_name) for p in by_name[n]]
-
-                # the whole workspace when it fits the model's window, else the best passages of every document
-                # (services/retrieval_plan.py)
-                ws_res, kb_res = await asyncio.to_thread(
-                    retrieval_plan.retrieve, rag_service, model=model_name, provider=req.provider, base_url=req.base_url,
-                    overview=bool(overview_rows), num_predict=req.max_tokens or getattr(current_user, "max_tokens", None),
-                    workspace_id=req.workspace_id,
-                    user_id=current_user.id,
-                    query_text=retrieval_query,
-                    use_kb=use_kb_for_this_request,
-                    filters=rag_filters,
-                    preferred_sources=list(dict.fromkeys(matched_filepaths + chat_pins.document_paths(db, chat_obj))),  # + pinned (P6)
-                    named_sources=named_sources,
-                    use_hybrid_search=req.use_hybrid_search,
-                    use_query_rewriting=False if getattr(req, "use_web_search", False) else req.use_query_rewriting,
-                    use_context_compression=req.use_context_compression,
-                    # a question in another script than the documents is also searched in their language, translated
-                    # by the chat model (services/query_bridge.py); only a local model, never a cloud provider's
-                    translate_model=translate_model,
-                    status=search_status,
-                )
-                
-                ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
-                ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
-                # a replaced letter's text is left out: small models still quoted its old amount when it was only
-                # labelled outdated; the note keeps the model aware that it exists
-                replaced_notes = sorted({f"[Document: {_citation_filename(r.get('metadata') or {})}] was replaced by the "
-                                         f"later letter {r['replaced_by']}; its amounts and dates are no longer valid."
-                                         for r in ws_res if r.get("replaced_by")})
-                for r in ws_res:
-                    if r.get("replaced_text"):
-                        replaced_named[_citation_filename(r.get("metadata") or {})] = (r["replaced_by"], r["replaced_text"])
-                ws_res = [r for r in ws_res if not r.get("replaced_by")]
-                # only a letter the question names gets the notice in front of the answer (services/replaced_notice.py)
-                for file in set(replaced_named) - named_files.named(
-                        req.message, set(replaced_named) | {_citation_filename(r.get("metadata") or {}) for r in ws_res}):
-                    replaced_named.pop(file)
-                written = await asyncio.to_thread(_solar_letter_dates, ws_res, kb_res, req.workspace_id, current_user.id)
-                letter_dates.update(written)
-                for r in ws_res:  # the valid letter often repeats the old amount; the model does not read it there either
-                    for by, old_text in replaced_named.values():
-                        if by == _citation_filename(r.get("metadata") or {}):
-                            r["for_model"] = replaced_notice.without_old_amount(r.get("for_model") or r["content"], old_text,
-                                                                                r["content"])
-                ws_ctx = "\n\n".join(replaced_notes + [
-                    f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
-                # a question about a whole document (summary, ending, all people ...): its layered summaries first
-                if summaries.is_whole_document_question(req.message):
-                    summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message)
-                    if summary_ctx:
-                        ws_ctx = solar_hijri.annotate(summary_ctx) + ("\n\n" + ws_ctx if ws_ctx else "")
-                        summary_sources.extend(labels)
-                elif ws_res:
-                    # any other question about a large document: its short overview first (what it is, who is who),
-                    # so "Effi's husband" or "the dog" can be named when the passages miss the name
-                    overview = await asyncio.to_thread(
-                        summaries.overview_for, req.workspace_id, [(r.get("metadata") or {}).get("source") for r in ws_res])
-                    if overview:
-                        ws_ctx = solar_hijri.annotate(overview) + "\n\n" + ws_ctx
-                kb_ctx = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in kb_res)
-                
-                logger.info(f"DEBUG: RAG merged → {len(ws_res)} workspace ({len(ws_ctx)} chars) + {len(kb_res)} KB ({len(kb_ctx)} chars) result(s)")
-                return ws_res, kb_res, ws_ctx, kb_ctx
-            except Exception as e:
-                logger.error(f"Error querying RAG: {e}", exc_info=True)
-                return [], [], "", ""
-
         web_failed = [False]
-
-        async def fetch_web():
-            if not getattr(req, "use_web_search", False):
-                return [], [], ""
-            logger.info(f"Web Search enabled for a query of {len(req.message)} characters")
-            try:
-                def do_web_search():
-                    if DDGS is None:
-                        logger.warning("DDGS library not available. Skipping web search.")
-                        return []
-                    results = []
-                    # the search library has its own HTTP client: the network layer records the request and refuses it
-                    # while the app is fully offline. One engine only (DuckDuckGo): the library's default "auto" sends
-                    # the question to several search engines at once.
-                    failed = 0
-                    query = search_query(req.message)
-                    regions = search_regions(language_of(req.message) or language_name(getattr(req, "language", None)))
-                    for backend, host in WEB_SEARCH_ENGINES:
-                        engine_failed = True
-                        for region in regions:
-                            try:
-                                with netguard.external("web_search", host, purpose="Web search the user switched on for this question"):
-                                    with DDGS() as ddgs:
-                                        for r in ddgs.text(query, max_results=5, backend=backend, region=region):
-                                            if not str(r.get('href', '')).startswith(('https://', 'http://')):
-                                                continue  # an ad's redirect ("/clev?...") is no source
-                                            results.append({
-                                                'title': r.get('title', 'Unknown'),
-                                                'href': r.get('href', ''),
-                                                'body': r.get('body', '')
-                                            })
-                                engine_failed = False
-                            except Exception as e:
-                                if isinstance(e, netguard.OfflineBlocked):
-                                    raise
-                                logger.warning(f"Web search with {host} ({region}) did not work: {e}")
-                            if results:
-                                break
-                        if engine_failed:
-                            failed += 1
-                        if results:
-                            break
-                    if not results:
-                        # no engine answered (they refuse automated requests at times): Wikipedia's own API, in the
-                        # question's language first
-                        wiki_langs = list(dict.fromkeys([regions[0].split("-")[0] if regions[0] != "us-en" else "en", "en"]))
-                        for lang in wiki_langs:
-                            try:
-                                results = wikipedia_search(query, lang)
-                            except Exception as e:
-                                if isinstance(e, netguard.OfflineBlocked):
-                                    raise
-                                logger.warning(f"Web search with {lang}.wikipedia.org did not work: {e}")
-                                continue
-                            if results:
-                                break
-                        else:
-                            failed += 1
-                    if not results and failed >= len(WEB_SEARCH_ENGINES):
-                        web_failed[0] = True
-                    return results
-
-                web_res = await asyncio.to_thread(do_web_search)
-                if web_res:
-                    # results that share no words with the question are no source (Topol, 2.8: pages about something
-                    # else came as chips under an invented answer; services/web_relevance.py)
-                    kept = web_relevance.relevant(search_query(req.message), web_res)
-                    if len(kept) < len(web_res):
-                        logger.info(f"Web search: {len(web_res) - len(kept)} of {len(web_res)} result(s) left out, "
-                                    f"not about the question")
-                    web_res = kept
-                w_sources = []
-                w_urls = []
-                w_ctx = ""
-                if web_res:
-                    parts = []
-                    for idx, r in enumerate(web_res, 1):
-                        title = untrusted.sanitize_passage(r.get('title', 'Unknown'))
-                        url = r.get('href', '')
-                        snippet = untrusted.sanitize_passage(r.get('body', ''))
-                        if untrusted.addressed_to_ai(f"{title}\n{snippet}"):
-                            logger.warning("A web result addressed to AI assistants was left out.")
-                            continue
-                        parts.append(f"[Source {idx}: {title}]\nURL: {url}\nContent: {snippet}")
-                        w_sources.append(title)
-                        w_urls.append(url)
-                    w_ctx = "\n\n".join(parts)
-                    logger.info(f"Web Search found {len(web_res)} results.")
-                return w_sources, w_urls, w_ctx
-            except Exception as e:
-                logger.error(f"Web Search failed: {e}")
-                web_failed[0] = True
-                return [], [], ""
-
-        async def fetch_memory():
-            try:
-                # the memories used go with the answer as a source chip (2.8: memory the user can see)
-                return memory_context_and_sources(await asyncio.to_thread(
-                    memory_service.retrieve_memory_context, req.message, household.memory_scope(ws, current_user.id),
-                    entries=True
-                ))
-            except Exception as e:
-                logger.error(f"Error querying memory: {e}", exc_info=True)
-                return "", []
 
         # Execute concurrently
         (rag_data, web_data, (memory_context, memory_sources)) = await asyncio.gather(
-            fetch_rag(), fetch_web(), fetch_memory()
+            _fetch_rag(req, db, ws, current_user, chat_obj, no_documents=no_documents, is_rag_intent=is_rag_intent,
+                       matched_filepaths=matched_filepaths, docs_available=docs_available, model_name=model_name,
+                       overview_rows=overview_rows, retrieval_query=retrieval_query, translate_model=translate_model,
+                       search_status=search_status, replaced_named=replaced_named, letter_dates=letter_dates,
+                       summary_sources=summary_sources),
+            _fetch_web(req, web_failed), _fetch_memory(req, ws, current_user)
         )
         
         # Unpack RAG
