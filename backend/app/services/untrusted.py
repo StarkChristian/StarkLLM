@@ -229,7 +229,18 @@ def rtl_line(spans) -> str:
         places = [i for i, char in enumerate(line) if char in (opening, closing)]
         if len(places) == 2 and line[places[0]] == line[places[1]] == opening:
             line = line[:places[1]] + closing + line[places[1] + 1:]
-    return line
+    return base_letters(line)
+
+
+# Arabic presentation forms: the shaped glyphs (initial, medial, final, isolated, lam-alef) some PDF generators give as
+# the text instead of the letters. The rules and the search know the letters only: an invoice written in these forms had
+# no kind, no amount and no due date (2.8.1 audit).
+_PRESENTATION_FORM = re.compile("[\ufb50-\ufdff\ufe70-\ufefc]+")
+
+
+def base_letters(text: str) -> str:
+    """The text with Arabic presentation forms as the letters they stand for (NFKC of those characters only)."""
+    return _PRESENTATION_FORM.sub(lambda m: unicodedata.normalize("NFKC", m.group(0)), text or "")
 
 
 def _same_row(a, b) -> bool:

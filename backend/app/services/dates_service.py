@@ -17,6 +17,7 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
+from app.services import cjk_dates, notice_periods
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞ"  # a letter that can start a sentence, in the languages above
@@ -52,9 +53,9 @@ DATE_PATTERNS = [
                re.IGNORECASE),
     # December 15, 2026 / Dec 15th, 2026
     re.compile(rf"(?<![\w])(?P<mn>{_MONTH_NAMES})\.?\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<y>\d{{4}})", re.IGNORECASE),
-    # Chinese and Japanese: 2026年12月14日, 令和8年12月25日 (a Japanese era year, 令和元年 is its first)
+    # Chinese and Japanese: 2026年12月14日, 2026年12月14号, 令和8年12月25日 (an era year, 令和元年 is its first); in words: cjk_dates
     re.compile(rf"(?:(?P<era>{'|'.join(ERAS)})\s*(?P<ey>元|\d{{1,2}})|(?<!\d)(?P<y>\d{{4}}))\s*年\s*(?P<m>\d{{1,2}})\s*月\s*"
-               rf"(?P<d>\d{{1,2}})\s*日"),
+               rf"(?P<d>\d{{1,2}})\s*[日号]"), cjk_dates.WORD_DATE,
     # Persian, Solar Hijri: \u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5 (the digits are Latin by then: 23 \u0622\u0630\u0631 1405); 1405/09/23 is the second pattern
     re.compile(rf"(?<!\d)(?P<d>\d{{1,2}})\s*(?P<jmn>{JALALI_MONTH_PATTERN})(?:[\s\u200c]*(?:{JALALI_MONTH_WORD}))?\s*"
                rf"(?:(?:{JALALI_YEAR_WORD})\s*)?(?P<y>1[34]\d\d)(?!\d)"),
@@ -504,8 +505,8 @@ def notice_deadline(sentence: str, start: int, end: int, when: date) -> Optional
     """When the sentence is about giving notice of a contract and says that this has to happen N days, weeks or months
     before the date at sentence[start:end], {"date", "base", "count", "unit"}: the last day to give notice, counted back
     from the date, which is the end of the contract and is not the deadline itself."""
-    if not NOTICE_SENTENCE.search(sentence):
-        return None
+    if not NOTICE_SENTENCE.search(sentence):  # Arabic, Persian, Chinese, Japanese: notice_periods
+        return notice_periods.deadline(sentence, start, end, when)
     hit = NOTICE_BEFORE.search(sentence[max(0, start - 110):start]) or NOTICE_AFTER.search(sentence[end:end + 70])
     if hit and "tail" in hit.groupdict() and EXPLICIT_DAY.search(hit.group("tail")):
         return None
@@ -650,12 +651,11 @@ class FoundDate:
 
 
 def _parse(m, order: str = "dmy") -> Optional[date]:
-    """The date of a DATE_PATTERNS match. order ("dmy" or "mdy") only matters for 03/04/2026; a reading that is
-    possible in one order only (15/12/2026) always wins."""
+    """The date of a DATE_PATTERNS match; order ("dmy"/"mdy") only matters for 03/04/2026 (15/12/2026 has one reading)."""
     g = m.groupdict()
     try:
-        if g.get("era"):  # 令和8年 = 2026
-            return date(ERAS[g["era"]] + (1 if g["ey"] == "元" else int(g["ey"])), int(g["m"]), int(g["d"]))
+        if g.get("era") or g.get("wy") or g.get("wera"):  # 令和8年 = 2026, 二〇二七年一月十五日 (cjk_dates)
+            return cjk_dates.date_of(g)
         y = int(g["y"])
         if y < 100:
             y += 2000
@@ -1111,7 +1111,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             # "Datum: 03.11.2026" is the date of the letter, not something to do
             # ("缴费截止日期" / "2026年12月14日" ends in the word for date, and is a due date all the same)
             if LETTER_DATE.search(before[-34:]) and not NOT_LETTER_DATE.search(before[-34:]) \
-                    and not BY_DATE.search(before[-34:]):
+                    and not BY_DATE.search(before[-34:].rstrip(": \t")):
                 continue
             clock = TIME_OF_DAY.search(sentence, m.end(), m.end() + 40)
             time_of_day = _clock(clock) if clock else None
