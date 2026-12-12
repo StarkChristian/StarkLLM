@@ -19,9 +19,9 @@ from app.services import amount_facts, refused_calls, retrieval_plan, summaries,
 from app.services.answer_sanitizer import AnswerSanitizer, as_citation, sanitize_answer
 
 TODAY = date(2026, 12, 12)
-FA_DUE = "مهلت پرداخت صورتحساب چه روزی است؟"
-TUESDAY_FA = "سه‌شنبه"
-DEY = "دی"
+FA_DUE = "\u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0686\u0647 \u0631\u0648\u0632\u06cc \u0627\u0633\u062a\u061f"
+TUESDAY_FA = "\u0633\u0647\u200c\u0634\u0646\u0628\u0647"
+DEY = "\u062f\u06cc"
 
 
 # ---- 1. the whole workspace is never left out --------------------------------------------------------------------
@@ -72,9 +72,9 @@ def test_the_chat_never_leaves_a_whole_workspace_or_a_summary_out():
 @pytest.mark.parametrize("question", [
     "Give me a brief summary of my documents.", "Fasse meine Dokumente kurz zusammen.", "Résume mes documents.",
     "Riassumi i miei documenti.", "Resume mis documentos.", "Belgelerimin kısa bir özetini ver.",
-    "خلاصه‌ای از سندهای من بده",
-    "لخّص مستنداتي", "总结一下我的文件",
-    "私の書類を要約して"])
+    "\u062e\u0644\u0627\u0635\u0647\u200c\u0627\u06cc \u0627\u0632 \u0633\u0646\u062f\u0647\u0627\u06cc \u0645\u0646 \u0628\u062f\u0647",
+    "\u0644\u062e\u0651\u0635 \u0645\u0633\u062a\u0646\u062f\u0627\u062a\u064a", "\u603b\u7ed3\u4e00\u4e0b\u6211\u7684\u6587\u4ef6",
+    "\u79c1\u306e\u66f8\u985e\u3092\u8981\u7d04\u3057\u3066"])
 def test_a_summary_question_is_known_in_the_ten_languages(question):
     assert summaries.is_whole_document_question(question)
 
@@ -158,20 +158,20 @@ def test_other_languages_get_no_solar_hijri_list():
 # ---- 5. which amount is larger --------------------------------------------------------------------------------------
 
 CONTEXT = {
-    "it": "[Document: contract.txt (Chunk 1)]\nCanone mensile: € 780 (euro)\n\n[Document: bill.txt (Chunk 1)]\nImporto: € 1.050 (euro)",
+    "it": "[Document: contract.txt (Chunk 1)]\nCanone mensile: \u20ac 780 (euro)\n\n[Document: bill.txt (Chunk 1)]\nImporto: \u20ac 1.050 (euro)",
     "de": "[Document: vertrag.txt]\nMiete: 1.234,56 EUR\n\n[Document: rechnung.txt]\nBetrag: 987,65 EUR",
-    "fa": "[Document: contract.txt]\nاجاره: ۷۸۰ یورو\n\n"
-          "[Document: bill.txt]\nمبلغ: ۱٬۰۵۰ یورو",
-    "ar": "[Document: contract.txt]\nالإيجار: ٧٨٠ يورو\n\n"
-          "[Document: bill.txt]\nالمبلغ: ١٠٥٠ يورو",
-    "zh": "[Document: contract.txt]\n月租：780欧元\n\n[Document: bill.txt]\n金额：1,050欧元",
+    "fa": "[Document: contract.txt]\n\u0627\u062c\u0627\u0631\u0647: \u06f7\u06f8\u06f0 \u06cc\u0648\u0631\u0648\n\n"
+          "[Document: bill.txt]\n\u0645\u0628\u0644\u063a: \u06f1\u066c\u06f0\u06f5\u06f0 \u06cc\u0648\u0631\u0648",
+    "ar": "[Document: contract.txt]\n\u0627\u0644\u0625\u064a\u062c\u0627\u0631: \u0667\u0668\u0660 \u064a\u0648\u0631\u0648\n\n"
+          "[Document: bill.txt]\n\u0627\u0644\u0645\u0628\u0644\u063a: \u0661\u0660\u0665\u0660 \u064a\u0648\u0631\u0648",
+    "zh": "[Document: contract.txt]\n\u6708\u79df\uff1a780\u6b27\u5143\n\n[Document: bill.txt]\n\u91d1\u989d\uff1a1,050\u6b27\u5143",
 }
 QUESTION = {
     "it": "È più alto l'affitto o la fattura?",
     "de": "Ist die Miete höher als die Rechnung?",
-    "fa": "اجاره بیشتر است یا صورتحساب؟",
-    "ar": "أيهما أعلى، الإيجار أم الفاتورة؟",
-    "zh": "房租和账单哪个更高？",
+    "fa": "\u0627\u062c\u0627\u0631\u0647 \u0628\u06cc\u0634\u062a\u0631 \u0627\u0633\u062a \u06cc\u0627 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628\u061f",
+    "ar": "\u0623\u064a\u0647\u0645\u0627 \u0623\u0639\u0644\u0649\u060c \u0627\u0644\u0625\u064a\u062c\u0627\u0631 \u0623\u0645 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629\u061f",
+    "zh": "\u623f\u79df\u548c\u8d26\u5355\u54ea\u4e2a\u66f4\u9ad8\uff1f",
 }
 LARGER = {"it": ("bill.txt", "contract.txt"), "de": ("vertrag.txt", "rechnung.txt"), "fa": ("bill.txt", "contract.txt"),
           "ar": ("bill.txt", "contract.txt"), "zh": ("bill.txt", "contract.txt")}
@@ -198,6 +198,24 @@ def test_no_amount_order_for_other_questions_or_a_single_amount():
 
 def test_a_sentence_naming_the_amount_order_is_not_shown():
     instructions = amount_facts.section(QUESTION["it"], CONTEXT["it"])
-    answer = "La fattura (1.050 €) è più alta dell'affitto (780 €).\nSecondo l'AMOUNT ORDER fornito:\n- 1.050 > 780"
+    answer = "La fattura (1.050 \u20ac) è più alta dell'affitto (780 \u20ac).\nSecondo l'AMOUNT ORDER fornito:\n- 1.050 > 780"
     out = sanitize_answer(answer, instructions, "Italian")
     assert "AMOUNT ORDER" not in out and "più alta" in out
+
+
+# ---- weekdays in the language of the question (MSI, 12 Dec 2026, fr: 12 March 2027 called "jeudi") ---------------
+
+@pytest.mark.parametrize("question, friday", [
+    ("Si je résilie le bail aujourd'hui, quand se termine le préavis de 3 mois ?", "vendredi"),
+    ("Si cancelo el contrato hoy, ¿cuándo termina el preaviso de 3 meses?", "viernes"),
+    ("Wenn ich heute kündige, wann endet die Kündigungsfrist von 3 Monaten?", "Freitag")])
+def test_the_weekdays_come_in_the_language_of_the_question(question, friday):
+    part = weekday_calendar.prompt_part(TODAY, question, "[Document: contract.txt]\nNotice period: 3 months.")
+    assert "- 12 March 2027 = " + friday in part.splitlines()
+    assert "WEEKDAY NAMES (worked out by StarkLLM" in part
+    assert "last day of that" in part  # the end of the notice period is no fixed end of the contract
+
+
+def test_english_gets_no_weekday_names_list():
+    part = weekday_calendar.prompt_part(TODAY, "If I cancel today, when does the 3 months notice end?", "")
+    assert "DATE FACTS" in part and "WEEKDAY NAMES" not in part

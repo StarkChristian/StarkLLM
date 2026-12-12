@@ -25,15 +25,15 @@ COMPARISON = re.compile(
     r"daha (?:yüksek|fazla|düşük|az|pahalı|ucuz|büyük|küçük)|karşılaştır\w*)\b|"
     r"\bpiu (?:alto|alta|caro|cara)\b|"
     # Chinese, Japanese
-    r"更高|更多|更少|更低|更贵|更貴|哪个高|哪個高|"
-    r"比较|比較|哪个多|哪个贵|哪一个|どちら|どっち|"
-    r"高い|安い|多い|少ない|"
+    r"\u66f4\u9ad8|\u66f4\u591a|\u66f4\u5c11|\u66f4\u4f4e|\u66f4\u8d35|\u66f4\u8cb4|\u54ea\u4e2a\u9ad8|\u54ea\u500b\u9ad8|"
+    r"\u6bd4\u8f83|\u6bd4\u8f03|\u54ea\u4e2a\u591a|\u54ea\u4e2a\u8d35|\u54ea\u4e00\u4e2a|\u3069\u3061\u3089|\u3069\u3063\u3061|"
+    r"\u9ad8\u3044|\u5b89\u3044|\u591a\u3044|\u5c11\u306a\u3044|"
     # Persian: more, less, higher, dearer, compare
-    "بیشتر|کمتر|بالاتر|"
-    "گران[‌ ]?تر|مقایسه|"
+    "\u0628\u06cc\u0634\u062a\u0631|\u06a9\u0645\u062a\u0631|\u0628\u0627\u0644\u0627\u062a\u0631|"
+    "\u06af\u0631\u0627\u0646[\u200c ]?\u062a\u0631|\u0645\u0642\u0627\u06cc\u0633\u0647|"
     # Arabic: higher, more, less, bigger, smaller, compare, comparison
-    "أعلى|أكثر|أقل|أكبر|أصغر|"
-    "قارن|مقارنة",
+    "\u0623\u0639\u0644\u0649|\u0623\u0643\u062b\u0631|\u0623\u0642\u0644|\u0623\u0643\u0628\u0631|\u0623\u0635\u063a\u0631|"
+    "\u0642\u0627\u0631\u0646|\u0645\u0642\u0627\u0631\u0646\u0629",
     re.IGNORECASE)
 
 _LABEL = re.compile(r"^\[(?:Personal KB Document|Document): ([^\]\n]+?)(?: \([^)\]]*\))?\]\s*$", re.M)

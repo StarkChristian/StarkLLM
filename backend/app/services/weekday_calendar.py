@@ -23,7 +23,8 @@ RULE = ("- CALENDAR: the weekday of a date is in the CALENDAR below, and the end
         "  days yourself and never show such counting in the answer: look the day up and write only the result.\n"
         # MSI, 12 Dec 2026 (en): "This is derived from the DATE FACTS provided:"
         "  Write dates, weekdays and counts as plain facts: never name these lists, \"the system\" or \"system\n"
-        "  information\", and never say where a date comes from.\n")
+        "  information\", and never say where a date comes from. The end of a notice period is the last day of that\n"
+        "  notice period (the earliest day the contract can end after the notice), not a fixed end of the contract.\n")
 
 # A Persian answer gives its dates in the Solar Hijri calendar (the rule of the app for Persian). MSI, 12 Dec 2026 (fa):
 # answers put the Gregorian date first with the Solar Hijri one in brackets, a summary turned the contract's Solar Hijri
@@ -34,6 +35,25 @@ SOLAR_RULE = ("- PERSIAN DATES: the user writes Persian, so every date of the an
               "  date a document writes in the Solar Hijri calendar is given as written, never as a Gregorian date. Take the\n"
               "  weekday from this list, never work it out.\n")
 MAX_SOLAR_DATES = 12
+
+# The weekday names of the answer languages, Monday first. MSI, 12 Dec 2026 (fr): 12 March 2027 was called "jeudi"
+# (a Friday), although the DATE FACTS said Friday in English: the model translated, or counted, wrongly. So every date
+# of the question, the passages and the DATE FACTS is listed with its weekday in the language of the question.
+LOCAL_WEEKDAYS = {
+    "German": "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag",
+    "French": "lundi mardi mercredi jeudi vendredi samedi dimanche",
+    "Spanish": "lunes martes mi\u00e9rcoles jueves viernes s\u00e1bado domingo",
+    "Italian": "luned\u00ec marted\u00ec mercoled\u00ec gioved\u00ec venerd\u00ec sabato domenica",
+    "Turkish": "Pazartesi Sal\u0131 \u00c7ar\u015famba Per\u015fembe Cuma Cumartesi Pazar",
+    "Chinese": "\u661f\u671f\u4e00 \u661f\u671f\u4e8c \u661f\u671f\u4e09 \u661f\u671f\u56db \u661f\u671f\u4e94 "
+               "\u661f\u671f\u516d \u661f\u671f\u65e5",
+    "Japanese": "\u6708\u66dc\u65e5 \u706b\u66dc\u65e5 \u6c34\u66dc\u65e5 \u6728\u66dc\u65e5 \u91d1\u66dc\u65e5 "
+                "\u571f\u66dc\u65e5 \u65e5\u66dc\u65e5",
+    "Arabic": "\u0627\u0644\u0627\u062b\u0646\u064a\u0646 \u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621 "
+              "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621 \u0627\u0644\u062e\u0645\u064a\u0633 "
+              "\u0627\u0644\u062c\u0645\u0639\u0629 \u0627\u0644\u0633\u0628\u062a \u0627\u0644\u0623\u062d\u062f",
+}
+LOCAL_RULE = "- WEEKDAYS: write a weekday only as the list below gives it for its date, never translate or work it out.\n"
 
 
 def dates_in(text: str) -> List[date]:
@@ -91,20 +111,28 @@ def _persian_weekdays() -> List[str]:
 
 
 def solar_dates(today: date, *texts: Optional[str]) -> str:
-    """For a Persian question: SOLAR_RULE and today and every date of the texts near today (at most MAX_SOLAR_DATES),
-    each as "Gregorian = weekday, Solar Hijri date"; "" for a question in another language."""
+    """Today and every date of the texts near today (at most MAX_SOLAR_DATES) with its weekday in the language of the
+    question (texts[0]). For a Persian question SOLAR_RULE and "Gregorian = weekday, Solar Hijri date"; for German,
+    French, Spanish, Italian, Turkish, Chinese, Japanese and Arabic LOCAL_RULE and "Gregorian = weekday"; "" for English
+    and a question whose language is unclear."""
+    from app.services.language_detect import language_of
     question = texts[0] if texts else ""
-    if date_facts.calendar_of(question or "", "") != "solar":
+    solar = date_facts.calendar_of(question or "", "") == "solar"
+    names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
+    if len(names) != 7:
         return ""
     from app.services.locale_rules import gregorian_to_jalali
-    weekdays = _persian_weekdays()
     found = [today] + [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]
     lines = []
     for d in list(dict.fromkeys(found))[:MAX_SOLAR_DATES]:
-        jy, jm, jd = gregorian_to_jalali(d)
-        lines.append(f"- {d.day} {calendar.month_name[d.month]} {d.year} = {weekdays[d.weekday()]} {jd} "
-                     f"{date_facts.PERSIAN_MONTHS[jm - 1]} {jy}" + (" (today)" if d == today else ""))
-    return SOLAR_RULE + "SOLAR HIJRI DATES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
+        line = f"- {d.day} {calendar.month_name[d.month]} {d.year} = {names[d.weekday()]}"
+        if solar:
+            jy, jm, jd = gregorian_to_jalali(d)
+            line += f" {jd} {date_facts.PERSIAN_MONTHS[jm - 1]} {jy}"
+        lines.append(line + (" (today)" if d == today else ""))
+    if solar:
+        return SOLAR_RULE + "SOLAR HIJRI DATES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
+    return LOCAL_RULE + "WEEKDAY NAMES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
 
 
 def prompt_part(today: date, *texts: Optional[str]) -> str:
@@ -117,5 +145,7 @@ def prompt_part(today: date, *texts: Optional[str]) -> str:
     section = calendar_section(named or today, *texts)
     facts = date_facts.section(today, question or "", "\n".join(t or "" for t in texts[1:]))
     # which of the amounts is larger (amount_facts.py), for a question that compares them
-    return ((RULE + section + facts if section or facts else "") + solar_dates(named or today, *texts)
+    # the weekdays of the dates of the question, the passages and the DATE FACTS, in the language of the question
+    local = solar_dates(named or today, *texts, facts) if section or facts else ""
+    return ((RULE + section + facts if section or facts else "") + local
             + amount_facts.section(question or "", "\n".join(t or "" for t in texts[1:])))
