@@ -1242,7 +1242,7 @@ export default function App() {
 
         // the tools of the user's MCP servers that are turned on (desktop app)
         let extraTools = [];
-        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools(); extraTools = (r && r.tools) || []; } } catch (e) { extraTools = []; }
+        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools({ model: effectiveModel || '' }); extraTools = (r && r.tools) || []; } } catch (e) { extraTools = []; }
 
         const response = await fetch('/api/v1/chat/', {
           method: 'POST',

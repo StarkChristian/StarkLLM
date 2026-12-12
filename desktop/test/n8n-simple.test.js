@@ -1,0 +1,300 @@
+// Creating an n8n workflow from simple steps or a template (n8n-simple.js; docs/connections.md, "n8n"): the JSON of the
+// model -> the n8n Workflow SDK code StarkLLM writes, every check of the input, and the whole way through the stand-in
+// for n8n's MCP server (testdata/fake-n8n-mcp.js): created switched off, read back, a copy kept. node --test test/
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const simple = require('../n8n-simple');
+const core = require('../n8n-core');
+const client = require('../mcp-client');
+const { createFakeN8n, TOOL_NAMES } = require('../testdata/fake-n8n-mcp');
+
+// Runs the generated code with stand-ins for n8n's SDK functions (as n8n's interpreter gives them: no import) and
+// returns the nodes and the connections the code makes. A syntax error or an unknown name throws here.
+function runCode(code) {
+  assert.doesNotMatch(code, /^\s*import\s/m, 'no import line (n8n refuses it)');
+  assert.doesNotMatch(code, /export\s+(class|function|const)/, 'only export default');
+  assert.strictEqual((code.match(/export default workflow\(/g) || []).length, 1);
+  const nodes = [];
+  const edges = [];
+  const make = (kind) => (spec) => {
+    const n = { kind, type: spec.type || (kind === 'ifElse' ? 'n8n-nodes-base.if' : undefined), version: spec.version, name: spec.config.name, parameters: spec.config.parameters };
+    nodes.push(n);
+    n.to = (t) => { edges.push([n.name, t.head.name, 'main']); return { head: n }; };
+    n.onTrue = (t) => { edges.push([n.name, t.head.name, 'true']); return { head: n }; };
+    n.head = n;
+    return n;
+  };
+  let wf = null;
+  const workflow = (id, name) => {
+    wf = { id, name, last: null };
+    const b = {
+      add: (n) => { wf.last = n.head; return b; },
+      to: (t) => { edges.push([wf.last.name, t.head.name, wf.last.kind === 'ifElse' ? 'true' : 'main']); wf.last = t.head; return b; },
+    };
+    return b;
+  };
+  // eslint-disable-next-line no-new-func
+  new Function('trigger', 'node', 'ifElse', 'workflow', code.replace('export default ', 'return '))(make('trigger'), make('node'), make('ifElse'), workflow);
+  return { wf, nodes, edges };
+}
+
+const TEMPLATE_INPUT = {
+  daily_call_url: { time: '08:30', url: 'https://example.org/ping' },
+  every_minutes_call_url: { minutes: 15, url: 'http://192.168.1.5/health', method: 'post' },
+  webhook_set_respond: { path: 'new-order', fields: { status: 'received', count: 1 } },
+  manual_http_if: { url: 'https://example.org/api', field: 'status', op: 'equals', value: 'ok' },
+  manual_set: { fields: { hello: 'world' } },
+};
+
+test('every template becomes SDK code n8n accepts: its nodes in order, connected, values as given', () => {
+  assert.ok(Object.keys(simple.TEMPLATES).length >= 3 && Object.keys(simple.TEMPLATES).length <= 5);
+  assert.deepStrictEqual(Object.keys(TEMPLATE_INPUT).sort(), Object.keys(simple.TEMPLATES).sort(), 'each template is tested');
+  const expect = {
+    daily_call_url: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.httpRequest'],
+    every_minutes_call_url: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.httpRequest'],
+    webhook_set_respond: ['n8n-nodes-base.webhook', 'n8n-nodes-base.set', 'n8n-nodes-base.respondToWebhook'],
+    manual_http_if: ['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.if'],
+    manual_set: ['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.set'],
+  };
+  for (const [id, fields] of Object.entries(TEMPLATE_INPUT)) {
+    const b = simple.build({ template: id, fields });
+    assert.ok(!b.error, `${id}: ${b.error}`);
+    const r = runCode(b.code);
+    assert.deepStrictEqual(r.nodes.map((n) => n.type), expect[id], id);
+    assert.strictEqual(r.edges.length, r.nodes.length - 1, `${id}: a chain`);
+    assert.strictEqual(r.wf.name, simple.TEMPLATES[id].title, `${id}: the default name`);
+  }
+  const daily = runCode(simple.build({ template: 'daily_call_url', fields: TEMPLATE_INPUT.daily_call_url }).code);
+  assert.deepStrictEqual(daily.nodes[0].parameters.rule.interval[0], { field: 'days', daysInterval: 1, triggerAtHour: 8, triggerAtMinute: 30 });
+  assert.deepStrictEqual(daily.nodes[1].parameters, { method: 'GET', url: 'https://example.org/ping', options: {} });
+  const every = runCode(simple.build({ template: 'every_minutes_call_url', fields: TEMPLATE_INPUT.every_minutes_call_url }).code);
+  assert.deepStrictEqual(every.nodes[0].parameters.rule.interval[0], { field: 'minutes', minutesInterval: 15 });
+  assert.strictEqual(every.nodes[1].parameters.method, 'POST');
+  const hook = runCode(simple.build({ template: 'webhook_set_respond', fields: TEMPLATE_INPUT.webhook_set_respond }).code);
+  assert.deepStrictEqual(hook.nodes[0].parameters, { httpMethod: 'POST', path: 'new-order', responseMode: 'responseNode', options: {} }, 'answered by the respond node');
+  assert.deepStrictEqual(hook.nodes[1].parameters.assignments.assignments.map((a) => [a.name, a.value, a.type]), [['status', 'received', 'string'], ['count', 1, 'number']]);
+  assert.strictEqual(hook.nodes[2].parameters.respondWith, 'firstIncomingItem');
+  const check = runCode(simple.build({ template: 'manual_http_if', fields: TEMPLATE_INPUT.manual_http_if }).code);
+  assert.deepStrictEqual(check.nodes[2].parameters.conditions.conditions[0], { leftValue: '={{ $json.status }}', operator: { type: 'string', operation: 'equals' }, rightValue: 'ok' });
+  assert.strictEqual(check.nodes[2].kind, 'ifElse');
+});
+
+test('every step type: its n8n node, version and parameters; an IF passes to the next step on its true branch', () => {
+  const steps = [
+    { type: 'webhook_trigger', params: { path: 'in/hook', method: 'get' } },
+    { type: 'set_fields', name: 'Mark', params: { fields: { seen: true, note: 'a "quoted" text', n: 2.5 } } },
+    { type: 'http_request', params: { url: 'https://example.org/x', method: 'POST', body: { a: 1 } } },
+    { type: 'if', params: { field: 'body.count', op: 'greater', value: '3' } },
+    { type: 'wait', params: { amount: 2, unit: 'hours' } },
+    { type: 'send_email', params: { to: 'me@example.org', from: 'n8n@example.org', subject: 'Done', text: 'It ran.' } },
+    { type: 'if', params: { field: 'ok', op: 'is_empty' } },
+    { type: 'code', params: { js: 'return $input.all();' } },
+    { type: 'respond_to_webhook', params: { text: 'thanks' } },
+  ];
+  const b = simple.build({ name: 'All steps', steps });
+  assert.ok(!b.error, b.error);
+  const r = runCode(b.code);
+  assert.deepStrictEqual(r.nodes.map((n) => [n.type, n.version]), [
+    ['n8n-nodes-base.webhook', 2.1], ['n8n-nodes-base.set', 3.4], ['n8n-nodes-base.httpRequest', 4.3], ['n8n-nodes-base.if', 2.2],
+    ['n8n-nodes-base.wait', 1.1], ['n8n-nodes-base.emailSend', 2.1], ['n8n-nodes-base.if', 2.2], ['n8n-nodes-base.code', 2], ['n8n-nodes-base.respondToWebhook', 1.1],
+  ]);
+  assert.deepStrictEqual(r.nodes.map((n) => n.name), ['Webhook', 'Mark', 'HTTP Request', 'If', 'Wait', 'Send email', 'If 2', 'Code', 'Respond'], 'default names, numbered when used twice');
+  const sorted = (list) => list.map((e) => e.join(' > ')).sort();
+  assert.deepStrictEqual(sorted(r.edges), sorted([
+    ['Webhook', 'Mark', 'main'], ['Mark', 'HTTP Request', 'main'], ['HTTP Request', 'If', 'main'], ['If', 'Wait', 'true'],
+    ['Wait', 'Send email', 'main'], ['Send email', 'If 2', 'main'], ['If 2', 'Code', 'true'], ['Code', 'Respond', 'main'],
+  ]));
+  // the IF's next step hangs on onTrue (n8n: the true output), nested as in n8n's SDK reference
+  assert.match(b.code, /\.to\(s4\.onTrue\(s5\.to\(s6\.to\(s7\.onTrue\(s8\.to\(s9\)\)\)\)\)\);\n$/);
+  assert.ok(r.edges.some(([from, to, how]) => from === 'If' && to === 'Wait' && how === 'true'));
+  assert.ok(r.edges.some(([from, to, how]) => from === 'If 2' && to === 'Code' && how === 'true'));
+  const p = Object.fromEntries(r.nodes.map((n) => [n.name, n.parameters]));
+  assert.deepStrictEqual(p.Webhook, { httpMethod: 'GET', path: 'in/hook', responseMode: 'responseNode', options: {} });
+  assert.strictEqual(p.Mark.assignments.assignments[1].value, 'a "quoted" text');
+  assert.deepStrictEqual(p['HTTP Request'], { method: 'POST', url: 'https://example.org/x', options: {}, sendBody: true, contentType: 'json', specifyBody: 'json', jsonBody: '{"a":1}' });
+  assert.deepStrictEqual(p.If.conditions.conditions[0], { leftValue: '={{ $json.body.count }}', operator: { type: 'number', operation: 'gt' }, rightValue: 3 });
+  assert.deepStrictEqual(p['If 2'].conditions.conditions[0].operator, { type: 'string', operation: 'empty', singleValue: true });
+  assert.deepStrictEqual(p.Wait, { resume: 'timeInterval', amount: 2, unit: 'hours' });
+  assert.deepStrictEqual(p['Send email'], { fromEmail: 'n8n@example.org', toEmail: 'me@example.org', subject: 'Done', emailFormat: 'text', text: 'It ran.', options: {} });
+  assert.ok(!('credentials' in r.nodes[5]), 'no credentials: the user picks the mail account in n8n');
+  assert.deepStrictEqual(p.Code, { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: 'return $input.all();' });
+  assert.deepStrictEqual(p.Respond, { respondWith: 'text', responseBody: 'thanks', options: {} });
+  assert.match(b.warnings.join(' '), /"Code" is a Code step/, 'the code step comes with a warning');
+
+  // schedules by the hour and every few minutes; a webhook without a respond step answers at once
+  const hourly = simple.build({ steps: [{ type: 'Schedule Trigger', params: { every: 'hours', minute: 5 } }, { type: 'http-request', params: { url: 'https://a.org' } }] });
+  assert.deepStrictEqual(runCode(hourly.code).nodes[0].parameters.rule.interval[0], { field: 'hours', hoursInterval: 1, triggerAtMinute: 5 });
+  assert.strictEqual(hourly.name, 'New workflow');
+  const plain = simple.build({ steps: [{ type: 'webhook_trigger', params: { path: 'x' } }, { type: 'set_fields', params: { fields: { a: 1 } } }] });
+  assert.strictEqual(runCode(plain.code).nodes[0].parameters.responseMode, 'onReceived');
+  // an IF as the last step has no branch
+  assert.match(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'if', params: { field: 'a', op: 'is_not_empty' } }] }).code, /\.add\(s1\)\n {2}\.to\(s2\);/);
+});
+
+test('every check: a bad input creates nothing and says what is wrong', () => {
+  const bad = (input, re) => {
+    const b = simple.build(input);
+    assert.ok(b.error, `accepted: ${JSON.stringify(input).slice(0, 120)}`);
+    assert.match(b.error, re);
+    assert.ok(!b.code);
+  };
+  const trig = { type: 'manual_trigger' };
+  const http = (url) => ({ steps: [trig, { type: 'http_request', params: { url } }] });
+  bad({}, /steps is missing/);
+  bad({ steps: [] }, /steps is missing/);
+  bad({ steps: Array.from({ length: 21 }, (_, k) => (k ? { type: 'wait', params: { amount: 1 } } : trig)) }, /at most 20 steps/);
+  assert.ok(!simple.build({ steps: Array.from({ length: 20 }, (_, k) => (k ? { type: 'wait', params: { amount: 1 } } : trig)) }).error, '20 is fine');
+  bad({ steps: [{ type: 'Workflow' }] }, /type must be one of/);
+  for (const type of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) bad({ steps: [{ type }] }, /type must be one of/);
+  bad({ template: 'constructor' }, /unknown template/);
+  bad({ steps: [trig, { type: 'if', params: { field: 'a', op: 'constructor', value: 'x' } }] }, /op must be one of/);
+  bad({ steps: [{ type: 'set_fields', params: { fields: { a: 1 } } }] }, /step 1 must be a trigger/);
+  bad({ steps: [trig, { type: 'schedule_trigger' }] }, /only step 1 is a trigger/);
+  bad({ steps: [trig, { type: 'respond_to_webhook' }] }, /needs webhook_trigger/);
+  bad({ steps: ['manual'] }, /must be an object/);
+  bad({ steps: [{ ...trig, extra: 1 }] }, /only type, name and params/);
+  bad({ steps: [trig, { type: 'wait', params: { amount: 1, sleep: true } }] }, /takes amount, unit; not sleep/);
+  bad({ steps: [{ ...trig, params: { x: 1 } }] }, /takes no params/);
+  bad({ steps: [trig, { type: 'wait', params: 'soon' }] }, /params must be an object/);
+  // names
+  bad({ name: 'a\nb', steps: [trig] }, /name must be one line/);
+  bad({ name: 'x'.repeat(129), steps: [trig] }, /at most 128/);
+  bad({ steps: [{ ...trig, name: 'Same' }, { type: 'wait', name: 'same', params: { amount: 1 } }] }, /used twice/);
+  bad({ steps: [{ ...trig, name: 'x'.repeat(65) }] }, /at most 64/);
+  bad({ steps: [{ ...trig, name: 'a\u2028b' }] }, /one line/);
+  // URLs: http and https only, no name or password
+  for (const u of ['ftp://example.org/f', 'javascript:alert(1)', 'file:///C:/x', 'data:text/plain,hi', 'example.org', '']) bad(http(u), /url/);
+  bad(http('https://user:pw@example.org'), /no name or password/);
+  bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', method: 'TRACE' } }] }, /method must be one of/);
+  bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', body: { a: 1 } } }] }, /GET or HEAD request has no body/);
+  bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', method: 'POST', body: '[1]' } }] }, /body must be a JSON object/);
+  // the other steps
+  bad({ steps: [{ type: 'schedule_trigger', params: { every: 'day', at: '25:00' } }] }, /time like/);
+  bad({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes', minutes: 0 } }] }, /1 to 59/);
+  bad({ steps: [{ type: 'schedule_trigger', params: { every: 'week' } }] }, /every must be/);
+  bad({ steps: [{ type: 'webhook_trigger', params: { path: '../admin' } }] }, /path must be/);
+  bad({ steps: [{ type: 'webhook_trigger', params: { path: 'a b' } }] }, /path must be/);
+  bad({ steps: [trig, { type: 'set_fields', params: { fields: {} } }] }, /fields must be an object/);
+  bad({ steps: [trig, { type: 'set_fields', params: { fields: { 'a b': 1 } } }] }, /field name/);
+  bad({ steps: [trig, { type: 'set_fields', params: { fields: { a: { deep: 1 } } } }] }, /text, a number or true\/false/);
+  bad({ steps: [trig, { type: 'set_fields', params: { fields: Object.fromEntries(Array.from({ length: 21 }, (_, k) => [`f${k}`, k])) } }] }, /at most 20 fields/);
+  bad({ steps: [trig, { type: 'if', params: { field: '$json; evil()', op: 'equals', value: 'x' } }] }, /field must be the name of a field/);
+  bad({ steps: [trig, { type: 'if', params: { field: 'a', op: 'matches', value: 'x' } }] }, /op must be one of/);
+  bad({ steps: [trig, { type: 'if', params: { field: 'a', op: 'greater', value: 'many' } }] }, /value must be a number/);
+  bad({ steps: [trig, { type: 'wait', params: { amount: -1 } }] }, /amount must be/);
+  bad({ steps: [trig, { type: 'wait', params: { amount: 1, unit: 'weeks' } }] }, /unit must be/);
+  bad({ steps: [trig, { type: 'send_email', params: { to: 'a@b.org, c@d.org', from: 'x@y.org', subject: 's', text: 't' } }] }, /to must be one email/);
+  bad({ steps: [trig, { type: 'send_email', params: { to: 'a@b.org', from: 'x@y.org', subject: 's' } }] }, /text is missing/);
+  bad({ steps: [trig, { type: 'send_email', params: { to: 'a@b.org', from: 'x@y.org', subject: 'a\nBcc: z@z.org', text: 't' } }] }, /subject must be one line/);
+  bad({ steps: [trig, { type: 'code', params: { js: 'x'.repeat(5001) } }] }, /longer than 5000/);
+  bad({ steps: [trig, { type: 'code', params: {} }] }, /js is missing/);
+  // templates
+  bad({ template: 'nope' }, /unknown template; one of: daily_call_url/);
+  bad({ template: 'manual_set', fields: { fields: { a: 1 } }, steps: [trig] }, /either template or steps/);
+  bad({ template: 'daily_call_url', fields: { time: '08:00', url: 'https://a.org', hour: 8 } }, /takes the fields time, url, method; not: hour/);
+  bad({ template: 'daily_call_url', fields: { time: '08:00', url: 'ftp://a.org' } }, /http:\/\/ or https:\/\//);
+});
+
+test('text of the model never becomes code: quotes, backticks and ${} stay inside JSON strings', () => {
+  const evil = '"); require("child_process").exec("calc"); ("';
+  const b = simple.build({ name: `x${evil}`, steps: [{ type: 'manual_trigger', name: `n${evil}` }, { type: 'set_fields', name: '`${process.exit(1)}`', params: { fields: { a: `${evil}\`\${1}\`` } } }] });
+  assert.ok(!b.error, b.error);
+  const r = runCode(b.code); // throws if anything escaped its string
+  assert.strictEqual(r.wf.name, `x${evil}`);
+  assert.strictEqual(r.nodes[0].name, `n${evil}`);
+  assert.strictEqual(r.nodes[1].name, '`${process.exit(1)}`');
+  assert.strictEqual(r.nodes[1].parameters.assignments.assignments[0].value, `${evil}\`\${1}\``);
+  assert.ok(!/\brequire\b/.test(b.code.replace(/"(?:[^"\\]|\\.)*"/g, '""')), 'require only inside strings');
+});
+
+test('the tool: offered first among the create tools; small models are steered away from the code tools', () => {
+  const tools = core.toolsFor(TOOL_NAMES.map((name) => ({ name, inputSchema: { type: 'object', properties: {} } })));
+  const names = tools.map((t) => t.name);
+  assert.ok(names.indexOf('create_workflow_simple') >= 0 && names.indexOf('create_workflow_simple') < names.indexOf('create_workflow'));
+  const t = tools.find((x) => x.name === 'create_workflow_simple');
+  assert.strictEqual(t.mode, 'auto');
+  assert.strictEqual(t.tier, 'write');
+  assert.match(t.description, /WITHOUT code/);
+  assert.match(t.description, /switched off/);
+  assert.ok(JSON.stringify(t.parameters).length < 3000);
+  assert.deepStrictEqual(t.parameters.properties.template.enum, Object.keys(simple.TEMPLATES));
+  assert.deepStrictEqual(t.parameters.properties.steps.items.properties.type.enum, Object.keys(simple.STEP_TYPES));
+
+  const desc = (billions, name) => simple.steer(tools, billions).find((x) => x.name === name).description;
+  for (const b of [8, 9, 14, 14.8]) {
+    assert.match(desc(b, 'create_workflow'), /^NOT for your model: use create_workflow_simple/, `${b}B`);
+    assert.match(desc(b, 'workflow_sdk_reference'), /^NOT for your model/);
+  }
+  for (const b of [32, 70, null]) assert.match(desc(b, 'create_workflow'), /^Advanced, for large models; for simple workflows use create_workflow_simple/, `${b}`);
+  assert.strictEqual(desc(8, 'create_workflow_simple'), t.description, 'the simple tool is never changed');
+  assert.strictEqual(desc(8, 'list_workflows'), tools.find((x) => x.name === 'list_workflows').description);
+  for (const b of [8, null]) for (const x of simple.steer(tools, b)) assert.ok(`${x.description} (tool of your n8n)`.length < 600, x.name);
+});
+
+// ── the whole way, against the stand-in for n8n ──
+async function setup(t) {
+  const fake = createFakeN8n();
+  const base = await fake.listen();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-n8n-simple-'));
+  const conn = new client.HttpConnection({ url: `${base}/mcp-server/http`, headers: { Authorization: `Bearer ${fake.token}` } });
+  t.after(async () => { await fake.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  await client.connect(conn);
+  const backups = core.createBackups({ dir });
+  return { fake, base, backups, c: core.createConnector({ conn, backups, base, sleep: async () => {}, pollTries: 5 }) };
+}
+
+test('end to end: a template is validated, created switched off, read back, and a copy is kept', async (t) => {
+  const s = await setup(t);
+  const made = await s.c.run('create_workflow_simple', { template: 'daily_call_url', fields: { time: '07:15', url: 'https://example.org/report' }, name: 'Morning report' });
+  assert.strictEqual(made.verified, true, made.text);
+  assert.strictEqual(made.workflowId, 'wf0001');
+  assert.match(made.text, /^Created and read back from n8n: workflow "Morning report" \(id wf0001\), 2 nodes, switched off\./);
+  assert.match(made.text, /use activate_workflow \(the user says yes first\)/);
+  assert.match(made.text, /A copy of the new workflow is kept: wf0001\/[0-9TZ-]+-create\./);
+  assert.ok(!('backupId' in made), 'no "restore the version before" for a new workflow');
+  const names = s.fake.calls.map((x) => x.name);
+  assert.ok(names.indexOf('validate_workflow') < names.indexOf('create_workflow_from_code'), 'validated first');
+  assert.ok(names.lastIndexOf('get_workflow_details') > names.indexOf('create_workflow_from_code'), 'read back after');
+  assert.ok(!names.includes('publish_workflow'), 'never switched on');
+  const sent = s.fake.calls.find((x) => x.name === 'create_workflow_from_code').args;
+  assert.strictEqual(sent.name, 'Morning report');
+  assert.doesNotMatch(sent.code, /^\s*import/m);
+  // what n8n keeps: the nodes with the parameters StarkLLM wrote, connected, inactive
+  const wf = s.fake.workflows.get('wf0001').wf;
+  assert.strictEqual(wf.active, false);
+  assert.deepStrictEqual(wf.nodes.map((n) => [n.name, n.type]), [['Every day', 'n8n-nodes-base.scheduleTrigger'], ['Call URL', 'n8n-nodes-base.httpRequest']]);
+  assert.deepStrictEqual(wf.nodes[0].parameters.rule.interval[0], { field: 'days', daysInterval: 1, triggerAtHour: 7, triggerAtMinute: 15 });
+  assert.strictEqual(wf.nodes[1].parameters.url, 'https://example.org/report');
+  assert.deepStrictEqual(wf.connections, { 'Every day': { main: [[{ node: 'Call URL', type: 'main', index: 0 }]] } });
+  const copies = s.backups.list('wf0001');
+  assert.strictEqual(copies.length, 1);
+  assert.strictEqual(copies[0].action, 'create');
+  assert.strictEqual(s.backups.read(copies[0].id).workflow.nodes.length, 2, 'the copy is importable in n8n');
+});
+
+test('end to end: steps with an IF, a code step warns, a bad input never reaches n8n, a lying n8n is not verified', async (t) => {
+  const s = await setup(t);
+  const made = await s.c.run('create_workflow_simple', { name: 'Check', steps: [{ type: 'manual_trigger' }, { type: 'http_request', params: { url: 'http://127.0.0.1:9000/x' } }, { type: 'if', params: { field: 'ok', op: 'equals', value: 'yes' } }, { type: 'code', params: { js: 'return items;' } }] });
+  assert.strictEqual(made.verified, true, made.text);
+  assert.match(made.text, /4 nodes, switched off/);
+  assert.match(made.text, /Warning: "Code" is a Code step/);
+  assert.match(made.text, /- If \[if\]/);
+
+  const n = s.fake.calls.length;
+  const bad = await s.c.run('create_workflow_simple', { steps: [{ type: 'manual_trigger' }, { type: 'http_request', params: { url: 'ftp://x.org' } }] });
+  assert.strictEqual(bad.verified, false);
+  assert.match(bad.text, /^Error: nothing was created: step 2: url must start with http:\/\/ or https:\/\//);
+  assert.strictEqual(s.fake.calls.length, n, 'nothing reached n8n');
+
+  // code the way the small models wrote it is refused by n8n (the stand-in does the same)
+  const old = await s.c.run('create_workflow', { code: "import { Workflow } from 'n8n-workflow';\nexport default workflow('a', 'b')" });
+  assert.match(old.text, /n8n found problems in the code, nothing was created/);
+
+  s.fake.faults.createLies = true;
+  const lie = await s.c.run('create_workflow_simple', { template: 'manual_set', fields: { fields: { a: 1 } } });
+  assert.strictEqual(lie.verified, false);
+  assert.match(lie.text, /NOT verified as saved/);
+});

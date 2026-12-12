@@ -7,6 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const client = require('./mcp-client');
 const core = require('./n8n-core');
+const simple = require('./n8n-simple');
+const { sizeOf } = require('./webtask-model');
 const { getShared } = require('./netguard');
 
 const SECRET_KEY = 'n8n/mcp-token'; // secret-store.js takes only "<id>/<field>"
@@ -97,9 +99,12 @@ const PREFIX = `ext__${core.SERVER_ID}__`;
 const owns = (name) => String(name || '').startsWith(PREFIX);
 const toolOf = (name) => (owns(name) ? state.tools.find((t) => PREFIX + t.name === name) || null : null);
 
-function enabledTools() {
+// model: the local model of the chat (Ollama's name, e.g. "qwen3:14b"). For one of about 14B or less the code tools say
+// that they are not for it, so it takes create_workflow_simple (n8n-simple.js steer); unknown size: both, simple first.
+function enabledTools({ model = '' } = {}) {
   if (!state.connector || isOffline()) return [];
-  return state.tools.map((t) => ({ name: PREFIX + t.name, description: `${t.description} (tool of your n8n)`.slice(0, 590), parameters: t.parameters, roots: [] }));
+  const billions = model ? sizeOf(null, String(model).slice(0, 200)) : null;
+  return simple.steer(state.tools, billions).map((t) => ({ name: PREFIX + t.name, description: `${t.description} (tool of your n8n)`.slice(0, 590), parameters: t.parameters, roots: [] }));
 }
 
 // Without a question: every "auto" tool, unless content of another source (documents, mails, web pages, another

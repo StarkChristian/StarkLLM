@@ -410,6 +410,9 @@ export default function ToolCallCard({
       {status === 'executed' && execResult && (
         <div>
           {autoRun && <div className={styles.argsLabelNote}>{n8n ? t('n8n: ran without asking. StarkLLM saves a backup before every change.') : t('Allowed for this session: it ran without asking.')}</div>}
+          {n8nAction === 'create_workflow_simple' && n8nInfo && n8nInfo.workflowId && (
+            <div className={styles.argsLabelNote}>{t('Made from simple steps, without code. It stays switched off until you say yes to switching it on.')}</div>
+          )}
           {n8nInfo && tier !== 'read' && !n8nInfo.needsInput && (
             <div className={styles.argsLabelNote} style={{ color: n8nInfo.verified ? '#10b981' : 'var(--danger, #ef4444)' }}>
               {n8nInfo.verified ? t('Read back from n8n: verified.') : t('Not verified: StarkLLM could not read this back from n8n as done.')}
