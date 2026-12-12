@@ -2017,7 +2017,7 @@ class RAGService :
                     unique .append (s_strip +("\n"*min (2 ,sep .count ("\n"))or " "[:len (sep )]))# its line break stays
 
             if unique :
-                item_copy =item .copy ()
+                item_copy ={**item ,"_raw_chars":len (content )}# length before compression (retrieval_plan.log_prompt)
                 item_copy ["content"]="".join (unique ).rstrip ()
                 compressed .append (item_copy )
 
