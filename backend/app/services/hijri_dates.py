@@ -41,7 +41,7 @@ _ISLAMIC = re.compile(rf"\s*(?:{_ISLAMIC_MARK})")
 _SOLAR = re.compile(rf"\s*(?:{_SOLAR_MARK})")
 
 # 15 Rajab 1448, 15 of Rajab of the year 1448 AH; the digits are Latin by then (normalize_digits)
-WORD_DATE = re.compile(rf"(?<!\d)(?P<hd>\d{{1,2}})\s*(?:(?:{_OF})\s*)?(?P<hmn>{_NAMES or '(?!)'})\s*[,،]?\s*"
+WORD_DATE = re.compile(rf"(?<!\d)(?P<hd>\d{{1,2}})\s*(?:(?:{_OF})\s*)?(?P<hmn>{_NAMES or '(?!)'})\s*[,\u060c]?\s*"
                        rf"(?:(?:{_YEAR_WORD})\s*)?(?P<hy>1[34]\d\d)(?!\d)")
 
 
