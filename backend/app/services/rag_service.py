@@ -2004,7 +2004,7 @@ class RAGService :
 
         for item in context_list :
             content =item .get ("content","")
-            sentences =re .split (r'((?<=[.?!\u061f\u06d4])\s+|(?<=[\u3002\uff01\uff1f])\s*|\s*\n\s*)',content )# also ؟ ۔, CJK 。！？ (no space), line breaks
+            sentences =re .split (r'((?<=[.?!\u061f\u06d4])\s+|(?<=[\u3002\uff01\uff1f])\s*|\s*\n\s*)',content )# also U+061F U+06D4, CJK 。！？ (no space), line breaks
             unique =[]
             for s ,sep in zip (sentences [0 ::2 ],sentences [1 ::2 ]+[""]):# sep: what followed the sentence
                 s_strip =s .strip ()
