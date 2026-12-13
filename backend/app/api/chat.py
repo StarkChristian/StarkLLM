@@ -1217,15 +1217,25 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     if removal is not None:
         removal += [f for f in found if f.get("kind") == "scam_signs" and f.get("contacts")
                     and not any(g.get("kind") == "scam_signs" and g.get("file") == f.get("file") for g in out)]
-    # unasked: the scams that were retrieved but are no warning of this question. They wait for the answer like a
-    # letter only listed in the payment overview: the box comes when the answer uses that letter (_sources_used).
-    # MSI, 2.8.1-beta.4 (13 Dec 2026, ja Q08 "How many days until the energy debit?"): the answer said that a transfer
-    # to the fake reminder's account "may take priority", and no warning came with it.
-    if unasked is not None:
-        unasked += [{k: v for k, v in f.items() if k != "listed_only"} for f in found
-                    if f.get("kind") == "scam_signs" and f.get("file") in retrieved
-                    and not any(g.get("kind") == "scam_signs" and g.get("file") == f.get("file") for g in out)]
+    if unasked is not None:  # retrieved scams that are no warning of this question: they wait for the answer
+        unasked += _unasked_scams(found, out, retrieved)
     return out
+
+
+def _unasked_scams(found: list, out: list, retrieved: set) -> list:
+    """The scams that were retrieved but are no warning of this question. They wait for the answer like a letter only
+    listed in the payment overview: the box comes when the answer uses that letter (_sources_used). MSI, 2.8.1-beta.4
+    (13 Dec 2026, ja Q08 "How many days until the energy debit?"): the answer said that a transfer to the fake
+    reminder's account "may take priority", and no warning came with it."""
+    warned = {g.get("file") for g in out if g.get("kind") == "scam_signs"}
+    return [{k: v for k, v in f.items() if k != "listed_only"} for f in found
+            if f.get("kind") == "scam_signs" and f.get("file") in retrieved and f.get("file") not in warned]
+
+
+def _with_unasked(waiting: list, unasked: list) -> list:
+    """The waiting warnings with the retrieved scams the question is not about (_unasked_scams), each file once."""
+    files = {w.get("file") for w in waiting}
+    return waiting + [w for w in unasked if w.get("file") not in files]
 
 
 def _waiting(warnings: list):
@@ -2217,8 +2227,7 @@ async def chat(
                                                   bool(req.use_knowledge_base))
             except Exception as e:  # never blocks the answer
                 logger.warning(f"flagged letters skipped: {e}")
-        scam_removal = []  # scam findings that are no warning of this answer: their contacts are still removed from it
-        scam_unasked = []  # retrieved scams the question is not about: their warning waits for the answer
+        scam_removal, scam_unasked = [], []  # scams that are no warning of this answer (contacts removed; _with_unasked)
         warnings, waiting_warnings = _waiting(await asyncio.to_thread(_document_warnings, ws_results, kb_results, req.workspace_id, current_user.id,
                                         req.message, bool(getattr(req, "use_web_search", False)),
                                         {r["filename"] for r in overview_rows or []}, flagged, scam_removal, scam_unasked)
@@ -2227,8 +2236,7 @@ async def chat(
         # the answer (payment_check), in its language; the warning box has no text of its own for it
         unreadable_account = any(w.get("kind") == "unreadable_account" for w in warnings)
         warnings = [w for w in warnings if w.get("kind") != "unreadable_account"]
-        _waiting_files = {w.get("file") for w in waiting_warnings}
-        waiting_warnings = waiting_warnings + [w for w in scam_unasked if w.get("file") not in _waiting_files]
+        waiting_warnings = _with_unasked(waiting_warnings, scam_unasked)
         if no_source:
             # The answer uses no document: a warning may only name a document the question itself names. Topol, 2.8.0:
             # "Is this letter a scam?" after a question with an image found no passage, and the red box named the one
