@@ -15,6 +15,9 @@ import java.util.Random
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Away from home, directly over IPv4 through NAT (Udp.kt): the same bytes as the PC (desktop/test/udp-direct.test.js),
@@ -23,8 +26,10 @@ import kotlin.concurrent.thread
  * is tested in relay/lab/nat.
  */
 class UdpTest {
-    private val key = ByteArray(32) { 7 }
-    private val session = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
+    // the bytes shared with the PC (desktop/test/udp-direct.test.js) and iOS (UdpWireTests.swift)
+    private val wire = kotlinx.serialization.json.Json.parseToJsonElement(wireFile().readText()).jsonObject
+    private val key = unhex(wire.str("key"))
+    private val session = unhex(wire.str("session"))
     private val closers = mutableListOf<() -> Unit>()
     private val loopback: (InetAddress) -> Boolean = { it.isLoopbackAddress }
 
@@ -32,22 +37,22 @@ class UdpTest {
     fun stop() = closers.forEach { runCatching(it) }
 
     private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
-    private fun unhex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
 
     @Test
     fun `packets are the same bytes as on the PC`() {
+        val probe = wire.obj("probe")
         assertEquals(
-            "534c5501010203040506070800aaaaaaaaaaaaaaaa58f71dc5874a4625edc15f3fb506907b",
-            hex(UdpWire.packet(UdpWire.PROBE, session, key, UdpWire.probeBody(UdpWire.ROLE_PHONE, ByteArray(8) { 0xaa.toByte() }))),
+            probe.str("hex"),
+            hex(UdpWire.packet(UdpWire.PROBE, session, key, UdpWire.probeBody(probe.str("role").toInt(), unhex(probe.str("nonce"))))),
         )
         val skey = UdpWire.sessionKey(key, session)
-        assertEquals("c03b1ab1bb9f1aa9f62444e7a586db0e0b8afb027eefb83ae9a3bcebcd5679bb", hex(skey))
-        val data = UdpWire.packet(UdpWire.DATA, session, skey, UdpWire.dataBody(5, 3, "hi".toByteArray(), false))
-        assertEquals("534c55100102030405060708000000000500000003686951d30077f9f2c40d53bb3af08259bb1c", hex(data))
-        assertEquals(
-            "534c551101020304050607080000000900000005d7a05646f4be7e011c5a270516aa2e8b",
-            hex(UdpWire.packet(UdpWire.ACK, session, skey, UdpWire.ackBody(9, 5))),
-        )
+        assertEquals(wire.str("sessionKey"), hex(skey))
+        val d = wire.obj("data")
+        val data = UdpWire.packet(UdpWire.DATA, session, skey,
+            UdpWire.dataBody(d.str("seq").toLong(), d.str("ack").toLong(), unhex(d.str("payload")), d.str("fin").toBoolean()))
+        assertEquals(d.str("hex"), hex(data))
+        val a = wire.obj("ack")
+        assertEquals(a.str("hex"), hex(UdpWire.packet(UdpWire.ACK, session, skey, UdpWire.ackBody(a.str("ack").toLong(), a.str("sack").toLong()))))
         assertEquals(UdpWire.DATA, UdpWire.type(data, data.size))
         assertNotNull(UdpWire.open(data, data.size, skey))
         val bad = data.copyOf().also { it[14] = (it[14].toInt() xor 1).toByte() }
@@ -57,15 +62,16 @@ class UdpTest {
 
     @Test
     fun `the STUN answer gives the public address and port, from XOR-MAPPED-ADDRESS only`() {
-        val tid = ByteArray(12) { 9 }
-        assertEquals("000100002112a442090909090909090909090909", hex(UdpWire.stunRequest(tid)))
+        val stun = wire.obj("stun")
+        val tid = unhex(stun.str("tid"))
+        assertEquals(stun.str("request"), hex(UdpWire.stunRequest(tid)))
         // MAPPED-ADDRESS alone is not taken
-        val mappedOnly = unhex("0101000c2112a442090909090909090909090909000100080001000901020304")
+        val mappedOnly = unhex(stun.str("mappedOnly"))
         assertNull(UdpWire.stunParse(mappedOnly, mappedOnly.size, tid))
-        val answer = unhex("0101000c2112a442090909090909090909090909002000080001bd53ea12d545")
+        val answer = unhex(stun.str("answer"))
         val got = UdpWire.stunParse(answer, answer.size, tid)
-        assertEquals("203.0.113.7", got?.address?.hostAddress)
-        assertEquals(40001, got?.port)
+        assertEquals(stun.str("address"), got?.address?.hostAddress)
+        assertEquals(stun.str("port").toInt(), got?.port)
         assertNull(UdpWire.stunParse(answer, answer.size, ByteArray(12) { 8 }))
     }
 
@@ -236,3 +242,13 @@ class UdpTest {
         assertEquals("stun.cloudflare.com" to 3478, UdpEndpoint.STUN_SERVERS.first())
     }
 }
+
+private fun JsonObject.obj(name: String): JsonObject = getValue(name).jsonObject
+private fun JsonObject.str(name: String): String = getValue(name).jsonPrimitive.content
+
+private fun unhex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+
+// desktop/test/fixtures/udp-wire.json, from the module directory (Gradle runs unit tests there) or the repository root
+private fun wireFile(): java.io.File =
+    listOf("../../../desktop/test/fixtures/udp-wire.json", "desktop/test/fixtures/udp-wire.json")
+        .map { java.io.File(it) }.firstOrNull { it.isFile } ?: error("desktop/test/fixtures/udp-wire.json not found")
