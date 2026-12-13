@@ -60,7 +60,8 @@ asks for the passcode once to allow UI automation. The settings come with `TEST_
 - `testAskThePC`: one question on the home screen; it waits for the answer (`SMOKE_QUESTION`, `SMOKE_WAIT`).
 - `testWidget`: adds the deadlines widget through Springboard's edit mode (it stays on the home screen).
 - `testShareAPDF`: Safari saves the PDF at `SMOKE_PDF_URL` to Files; Files shares it to StarkLLM, which sends it.
-  `python3 -m http.server 8731 --bind <mac's LAN address>` in a folder with a PDF serves one.
+  `python3 -m http.server 8731 --bind <mac's LAN address>` in a folder with a PDF serves one. Give each run a new file name: Files
+  asks before it replaces an earlier copy, from a place the test cannot reach.
 
 ## App Store pictures
 
