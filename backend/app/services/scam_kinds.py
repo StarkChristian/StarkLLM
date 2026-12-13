@@ -246,7 +246,7 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"verificare|correggi|correggere|inserisci|inserire|indica) (?:il |la |i |l['’])?(?:tuo |suo |tua |sua |tuoi |suoi )?(?:indirizzo|dati|informazioni)"
               r"|(?:programma|programmare|riprogramma|riprogrammare|richiedi|richiedere|prenota|prenotare) (?:una |la |nuova )*consegna"
               r"|nuova consegna",
-        "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,4}?(?:güncelle|doğrula|onayla|tamamla|düzelt|girin|giriniz)\w*|yeniden (?:teslimat\w*|planla\w*)"
+        "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,4}?(?:güncelle|doğrula|onayla|tamamla|düzelt|girin|giriniz|guncelle|dogrula|duzelt)\w*|yeniden (?:teslimat\w*|planla\w*)"
               r"|teslimat\w* (?:\w+ ){0,2}?planla\w*",
     },
     "no_risk": {
