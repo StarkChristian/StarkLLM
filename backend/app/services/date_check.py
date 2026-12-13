@@ -25,7 +25,7 @@ through replaced_notice.strip). The texts in fr, es, it, tr, ar, fa, zh and ja a
 (docs/RULES.md, R2).
 """
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
 from app.services import date_facts
@@ -48,19 +48,19 @@ TEXTS = {
            "**Correzione:** contato sul calendario, questo periodo termina {date}."),
     "tr": ("**Düzeltme:** Belgelerinizdeki tarihlere göre bildirim süresi {date} tarihinde sona erer.",
            "**Düzeltme:** Takvime göre sayıldığında bu süre {date} tarihinde sona erer."),
-    "ar": ("**تصحيح:** وفقًا للتواريخ "
-           "الواردة في مستنداتك، "
-           "تنتهي مدة الإشعار في {date}.",
-           "**تصحيح:** بالعدّ على "
-           "التقويم، تنتهي هذه "
-           "المدة في {date}."),
-    "fa": ("**اصلاح:** بر اساس تاریخ‌"
-           "های اسناد شما، مهلت "
-           "پیش‌آگهی در {date} به پایان "
-           "می‌رسد.",
-           "**اصلاح:** با شمارش در تقویم، "
-           "این مهلت در {date} به پایان "
-           "می‌رسد."),
+    "ar": ("**\u062a\u0635\u062d\u064a\u062d:** \u0648\u0641\u0642\u064b\u0627 \u0644\u0644\u062a\u0648\u0627\u0631\u064a\u062e "
+           "\u0627\u0644\u0648\u0627\u0631\u062f\u0629 \u0641\u064a \u0645\u0633\u062a\u0646\u062f\u0627\u062a\u0643\u060c "
+           "\u062a\u0646\u062a\u0647\u064a \u0645\u062f\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631 \u0641\u064a {date}.",
+           "**\u062a\u0635\u062d\u064a\u062d:** \u0628\u0627\u0644\u0639\u062f\u0651 \u0639\u0644\u0649 "
+           "\u0627\u0644\u062a\u0642\u0648\u064a\u0645\u060c \u062a\u0646\u062a\u0647\u064a \u0647\u0630\u0647 "
+           "\u0627\u0644\u0645\u062f\u0629 \u0641\u064a {date}."),
+    "fa": ("**\u0627\u0635\u0644\u0627\u062d:** \u0628\u0631 \u0627\u0633\u0627\u0633 \u062a\u0627\u0631\u06cc\u062e‌"
+           "\u0647\u0627\u06cc \u0627\u0633\u0646\u0627\u062f \u0634\u0645\u0627\u060c \u0645\u0647\u0644\u062a "
+           "\u067e\u06cc\u0634‌\u0622\u06af\u0647\u06cc \u062f\u0631 {date} \u0628\u0647 \u067e\u0627\u06cc\u0627\u0646 "
+           "\u0645\u06cc‌\u0631\u0633\u062f.",
+           "**\u0627\u0635\u0644\u0627\u062d:** \u0628\u0627 \u0634\u0645\u0627\u0631\u0634 \u062f\u0631 \u062a\u0642\u0648\u06cc\u0645\u060c "
+           "\u0627\u06cc\u0646 \u0645\u0647\u0644\u062a \u062f\u0631 {date} \u0628\u0647 \u067e\u0627\u06cc\u0627\u0646 "
+           "\u0645\u06cc‌\u0631\u0633\u062f."),
     "zh": ("**更正：**根据您文件中的日期，通知期于{date}结束。",
            "**更正：**按日历计算，该期限于{date}结束。"),
     "ja": ("**訂正：**文書の日付によると、解約予告期間は{date}に終了します。",
@@ -76,10 +76,10 @@ _PLAIN = re.compile(rf"(?:{'|'.join(_EN_DAYS)}), (\d{{1,2}}) ({'|'.join(_EN_MONT
 _ROW = re.compile(r"^- (?P<notice>notice period of the documents: )?.*? \+ (?P<n>\d{1,3}) (?P<unit>days|weeks|months) = "
                   r"(?P<rest>.*)$", re.MULTILINE)
 _HEAD = "DATE FACTS (worked out by StarkLLM"
-_SENTENCE_END = re.compile(r"[.!?\n。！？؟]")
+_SENTENCE_END = re.compile(r"[.!?\n。！？\u061f]")
 _DE_MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
 _TR_MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
-_FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+_FA_DIGITS = str.maketrans("0123456789", "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")
 _LANGUAGE_NAMES = {"de": "German", "fr": "French", "es": "Spanish", "it": "Italian", "tr": "Turkish", "zh": "Chinese",
                    "ja": "Japanese", "ar": "Arabic"}
 
@@ -194,7 +194,7 @@ def say(d: date, language: Optional[str]) -> str:
     if code in ("zh", "ja"):
         return f"{reply_letters.format_date(d.isoformat(), code)}（{weekday}）"
     if code == "ar":
-        return f"يوم {weekday}، {reply_letters.format_date(d.isoformat(), 'ar')}"
+        return f"\u064a\u0648\u0645 {weekday}\u060c {reply_letters.format_date(d.isoformat(), 'ar')}"
     return f"{weekday}, {d.day} {_EN_MONTHS[d.month - 1]} {d.year}"
 
 
@@ -204,22 +204,232 @@ def line(language: Optional[str], right: date, kind: str = "notice") -> str:
     return "\n\n" + (notice if kind == "notice" else period).format(date=say(right, language))
 
 
+# ---- weekdays -------------------------------------------------------------------------------------------------------
+# Kit everyday-v1 on MSI (qwen3.8:27b, 2.8.1-beta.3, 13 Dec 2026): the most frequent date error was a weekday that does
+# not fit its date, for dates in the documents: "January 21 falls on a Tuesday" (a Thursday), "Wednesday, 13 January
+# 2027" (a Wednesday indeed, but the letter says Tuesday 12 January), "am 25.12.2026 (Montag)" (a Friday). Which weekday
+# a date has is the calendar's matter, not the model's: a weekday written right beside a full date is looked up, and a
+# wrong one gets "Correction: 25.12.2026 is a Friday." The date is quoted as the answer writes it; only the weekday is
+# said. The year of a date without one ("January 21") is the one that puts it nearest to today, and nothing is said
+# when the weekday written fits that day in another year within 200 days of today.
+
+WEEKDAY_TEXTS = {
+    "en": "**Correction:** {date} is a {weekday}.",
+    "de": "**Korrektur:** Der {date} ist ein {weekday}.",
+    "fr": "**Correction :** le {date} est un {weekday}.",
+    "es": "**Corrección:** el {date} es {weekday}.",
+    "it": "**Correzione:** il {date} è {weekday}.",
+    "tr": "**Düzeltme:** {date} bir {weekday} günüdür.",
+    "ar": "**\u062a\u0635\u062d\u064a\u062d:** {date} \u064a\u0648\u0627\u0641\u0642 \u064a\u0648\u0645 {weekday}.",
+    "fa": "**\u0627\u0635\u0644\u0627\u062d:** {date} \u0631\u0648\u0632 {weekday} \u0627\u0633\u062a.",
+    "zh": "**更正：**{date}是{weekday}。",
+    "ja": "**訂正：**{date}は{weekday}です。",
+}
+_CJK_DAYS = "一二三四五六日"
+_JA_DAYS = "月火水木金土日"
+
+
+# the letters of Arabic and Persian, without their punctuation ("\u060c" is a comma)
+_LETTER = "\u0621-\u064a\u0671-\u06d3"
+
+
+def _weekday_names():
+    """(regex, name -> weekday 0-6) for the weekday names of the ten languages."""
+    from app.services import weekday_calendar
+    names = {}
+    for i, n in enumerate(_EN_DAYS):
+        names[n.lower()] = i
+    for words in weekday_calendar.LOCAL_WEEKDAYS.values():
+        for i, n in enumerate(words.split()):
+            names[n.lower()] = i
+    extra = {"sonnabend": 5, "miercoles": 2, "sabado": 5, "lunedi": 0, "martedi": 1, "mercoledi": 2, "giovedi": 3,
+             "venerdi": 4, "sali": 1, "carsamba": 2, "persembe": 3,
+             "\u0627\u0644\u0625\u062b\u0646\u064a\u0646": 0, "\u0627\u0644\u0627\u0631\u0628\u0639\u0627\u0621": 2, "\u0627\u0644\u0627\u062d\u062f": 6}
+    names.update(extra)
+    for i, c in enumerate(_CJK_DAYS[:6]):
+        names[f"星期{c}"] = names[f"周{c}"] = names[f"週{c}"] = names[f"礼拜{c}"] = i
+    names["星期天"] = names["周日"] = names["礼拜天"] = 6
+    for i, c in enumerate(_JA_DAYS):
+        names[f"{c}曜日"] = i
+    latin = "|".join(re.escape(n) for n in sorted((n for n in names if n.isascii() or re.match(r"[a-zà-ÿçğıışü]", n)),
+                                                  key=len, reverse=True))
+    arabic = "|".join(re.escape(n) for n in sorted((n for n in names if re.match("[\u0600-\u06ff]", n)), key=len,
+                                                   reverse=True))
+    cjk = "|".join(re.escape(n) for n in sorted((n for n in names if re.match("[　-鿿]", n)), key=len,
+                                                reverse=True))
+    # Persian: "\u0634\u0646\u0628\u0647" behind a number word is another day ("\u06cc\u06a9‌\u0634\u0646\u0628\u0647" Sunday, "\u062f\u0648\u0634\u0646\u0628\u0647" Monday ...)
+    persian = "(?P<fa>(?:\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)?[\\s‌]?\u0634\u0646\u0628\u0647|\u062c\u0645\u0639\u0647)"
+    letter = _LETTER
+    rx = re.compile(rf"(?<![\w])(?:{latin})(?![\w])|(?<![{letter}])(?:\u064a\u0648\u0645\s+)?(?:{arabic})"
+                    rf"(?![{letter}])|(?<![{letter}])(?:\u0631\u0648\u0632\s+)?{persian}(?![{letter}])|(?:{cjk})",
+                    re.IGNORECASE)
+    return rx, names
+
+
+_WEEKDAY, _WEEKDAY_OF = _weekday_names()
+_FA_NUMBERS = {"\u06cc\u06a9": 6, "\u062f\u0648": 0, "\u0633\u0647": 1, "\u0686\u0647\u0627\u0631": 2, "\u067e\u0646\u062c": 3}
+
+
+def _weekday_index(word: str) -> Optional[int]:
+    w = re.sub(r"^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\s+", "", word.strip()).lower()
+    if w in _WEEKDAY_OF:
+        return _WEEKDAY_OF[w]
+    m = re.fullmatch("(\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)?[\\s‌]?\u0634\u0646\u0628\u0647", w)
+    if m:
+        return _FA_NUMBERS[m.group(1)] if m.group(1) else 5
+    return 4 if w == "\u062c\u0645\u0639\u0647" else None
+
+
+# between a weekday and the date behind it: "Wednesday, 13 January", "Freitag, den 25.12.", "le vendredi 25",
+# "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"
+_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+)?", re.IGNORECASE)
+# between a date and the weekday behind it: "25.12.2026 (Montag)", "January 21 falls on a Tuesday", "13 Şubat 2027
+# Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"
+_GAP_AFTER = re.compile(r"\s*(?:[,\u060c]\s*)?(?:[(（]\s*)?(?:(?:falls on|is on|is|was|will be)\s+(?:a\s+)?|"
+                        r"(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|(?:est|tombe)\s+(?:un\s+)?|(?:es|cae)\s+(?:(?:un|en)\s+)?|"
+                        r"(?:è|cade)\s+(?:(?:un|di)\s+)?|是|为|は|\u064a\u0648\u0627\u0641\u0642\s+)?", re.IGNORECASE)
+_JA_SHORT = re.compile(r"\s*[(（]([月火水木金土日])(?:曜日?)?[)）]")
+# a date without its year: "January 21", "21 January", "21. Januar", "2月13日", "13 \u0641\u0628\u0631\u0627\u064a\u0631"
+_MONTH_WORDS = {}
+
+
+def _month_words():
+    from app.services import reply_letters
+    lists = [reply_letters.MONTHS[c] for c in ("en", "fr", "es", "it")] + [_DE_MONTHS, _TR_MONTHS]
+    lists.append(reply_letters.REPLY["ar"]["months"])
+    for months in lists:
+        for i, n in enumerate(months):
+            _MONTH_WORDS[n.lower()] = i + 1
+    names = "|".join(re.escape(n) for n in sorted(_MONTH_WORDS, key=len, reverse=True))
+    return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th)?\s+(?:de\s+)?(?P<m1>{names})|"
+                      rf"(?P<m2>{names})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?)(?![\w])(?!,?\s*(?:de\s+)?\d)|"
+                      r"(?<![年\d])(?P<m3>\d{1,2})月(?P<d3>\d{1,2})[日号]", re.IGNORECASE)
+
+
+_YEARLESS = None
+
+
+def _near_year(month: int, day: int, today: date) -> List[date]:
+    """The day in the year before, this year and the year after, nearest to today first."""
+    out = []
+    for y in (today.year - 1, today.year, today.year + 1):
+        try:
+            out.append(date(y, month, day))
+        except ValueError:
+            pass
+    return sorted(out, key=lambda d: abs((d - today).days))
+
+
+def _all_dates(text: str, today: date) -> List[Tuple[int, int, List[date], bool]]:
+    """(start, end, the days it may be (the first is meant), Islamic) for every date of the text, the longest of
+    overlapping finds; dates without a year in the ten languages' month names and in Chinese and Japanese."""
+    global _YEARLESS
+    if _YEARLESS is None:
+        _YEARLESS = _month_words()
+    found = [(s, e, [d], isl) for s, e, d, isl in _dated(text)]
+    for m in _YEARLESS.finditer(text):
+        month = (_MONTH_WORDS.get((m.group("m1") or m.group("m2") or "").lower())
+                 or int(m.group("m3") or 0))
+        day = int(m.group("d1") or m.group("d2") or m.group("d3") or 0)
+        days = _near_year(month, day, today) if month and day else []
+        if days:
+            found.append((m.start(), m.end(), days, False))
+    found.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+    out = []
+    for f in found:
+        if out and f[0] < out[-1][1]:
+            continue
+        out.append(f)
+    return out
+
+
+def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
+    """(the date as the answer writes it, its true weekday 0-6) for every date the answer gives a wrong weekday."""
+    original = answer or ""
+    text = normalize_digits(original)
+    if len(text) != len(original):
+        original = text
+    out = []
+    for s, e, days, islamic in _all_dates(text, today):
+        said = None
+        for m in _WEEKDAY.finditer(text, max(0, s - 30), s):  # the weekday in front, right before the date
+            if _GAP_BEFORE.fullmatch(text, m.end(), s):
+                said = _weekday_index(m.group(0))
+        if said is None:
+            short = _JA_SHORT.match(text, e)
+            if short:
+                said = _JA_DAYS.index(short.group(1))
+        if said is None:
+            gap = _GAP_AFTER.match(text, e)
+            m = _WEEKDAY.match(text, gap.end()) if gap else None
+            if m:
+                said = _weekday_index(m.group(0))
+        if said is None:
+            continue
+        right = days[0]
+        # a date without its year: also the day of another year that is about as near to today
+        possible = [d for d in days if abs((d - today).days) <= 200] or [right]
+        if islamic:  # an Islamic month begins a day or two apart by sighting
+            possible = [right + timedelta(days=k) for k in (-1, 0, 1)]
+        if any(d.weekday() == said for d in possible):
+            continue
+        written = original[s:e].strip()
+        if (written, right.weekday()) not in out:
+            out.append((written, right.weekday()))
+    return out[:3]
+
+
+def weekday_name(i: int, language: Optional[str]) -> str:
+    from app.services import weekday_calendar
+    code = _code(language)
+    if code == "fa":
+        return weekday_calendar._persian_weekdays()[i]
+    names = weekday_calendar.LOCAL_WEEKDAYS.get(_LANGUAGE_NAMES.get(code, ""), "").split()
+    return names[i] if len(names) == 7 else _EN_DAYS[i]
+
+
+def weekday_line(answer: str, today: date, language: Optional[str]) -> str:
+    """The correction of the weekdays of the answer, starting with an empty line, or ""."""
+    wrong = wrong_weekdays(answer, today)
+    if not wrong:
+        return ""
+    code = _code(language)
+    head, _, rest = WEEKDAY_TEXTS[code].partition("{date}")
+    sentences = [(head + "{date}" + rest).format(date=w, weekday=weekday_name(i, code)) for w, i in wrong]
+    # one head word: "Correction: X is a Friday. Y is a Monday."
+    word = re.match(r"\*\*[^*]+\*\*\s?", sentences[0]).group(0)
+    tail = [s[len(word):] for s in sentences[1:]]
+    if code == "de":
+        tail = [t[0].upper() + t[1:] if t else t for t in tail]
+    return "\n\n" + ("" if code in ("zh", "ja") else " ").join([sentences[0]] + tail)
+
+
 def check(answer: str, prompt: str, question: str, read: str, today: date, language: Optional[str]) -> str:
-    """line() when the answer gives another result date than the DATE FACTS of the prompt, else "". Never raises."""
+    """line() when the answer gives another result date than the DATE FACTS of the prompt, then weekday_line() for
+    the weekdays of the answer that do not fit their dates; "" when all is right. Never raises."""
+    out = ""
     try:
         found = expected(prompt, question)
-        if not found:
-            return ""
-        right, kind = found
-        return line(language, right, kind) if wrong_date(answer, right, read, today, question) else ""
+        if found and wrong_date(answer, found[0], read, today, question):
+            out = line(language, found[0], found[1])
     except Exception:  # a check of its own may never cost the answer
-        return ""
+        out = ""
+    try:
+        out += weekday_line(answer, date_facts.stated_today(question or "") or today, language)
+    except Exception:
+        pass
+    return out
 
 
 _LINE = re.compile(r"\s*(?:" + "|".join(
-    re.escape(t).replace(re.escape("{date}"), r"[^\n]+?") for pair in TEXTS.values() for t in pair) + r")\s*\Z")
+    [re.escape(t).replace(re.escape("{date}"), r"[^\n]+?") for pair in TEXTS.values() for t in pair]
+    + [re.escape(re.match(r"\*\*[^*]+\*\*", t).group(0)) + r"[^\n]*" for t in WEEKDAY_TEXTS.values()])
+    + r")\s*\Z")
 
 
 def strip(answer: str) -> str:
-    """An earlier answer as a model may read it again: without the correction after it."""
-    return _LINE.sub("", answer or "")
+    """An earlier answer as a model may read it again: without the corrections after it."""
+    answer = answer or ""
+    for _ in range(2):  # the date, then the weekdays
+        answer = _LINE.sub("", answer)
+    return answer
