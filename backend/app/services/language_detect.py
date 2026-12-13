@@ -25,9 +25,12 @@ _LANGUAGE_HINTS = {
     "French": (r"\b(je|j|le|les|est|et|mon|ma|mes|quand|comment|pourquoi|que|qu|une|des|pour|du|dois|puis|peux|elle|"
                r"au|aux|jusqu|où|quel|quelle|cette|avec|ici|ce|ces|quoi|combien|facture|résume)\b", r"[êâîûœë]|ç[aou]|(?<!\w)à(?!\w)"),
     "Spanish": (r"\b(yo|el|los|las|es|y|mi|cuándo|cómo|qué|una|para|tengo|puedo|del|hasta|cuánto|cuál|dónde|por|"
-                r"con|está|debo|año|este|esta|estos|cuánta|cuántos|cuántas|factura)\b", r"[ñ¿¡]"),
+                r"con|está|debo|año|este|esta|estos|cuánta|cuántos|cuántas|factura|dame|todos|todas|mis|documentos|resumen)\b", r"[ñ¿¡]"),
     "Italian": (r"\b(io|il|lo|gli|è|e|mio|mia|quando|come|che|una|per|ho|posso|del|della|dello|delle|sono|entro|cosa|"
-                r"devo|non|questo|questa|quale|perché|quanto|quanta|quanti|bolletta|lettera|scadenza|riassumi)\b", r"(?<!\w)è(?!\w)|\w[àìò](?!\w)"),
+                r"devo|non|questo|questa|quale|perché|quanto|quanta|quanti|bolletta|lettera|scadenza|riassumi|"
+                # Topol 2.8.1-beta.4: "Dammi una breve panoramica di tutti i miei documenti." had only "una" (also
+                # Spanish), so no language, and the German interface answered it in German
+                r"dammi|di|tutti|tutte|miei|dei|degli|nel|nella|documenti|panoramica)\b", r"(?<!\w)è(?!\w)|\w[àìò](?!\w)"),
     "Dutch": (r"\b(ik|het|een|en|is|mijn|wanneer|hoe|wat|niet|moet|kan)\b", None),
     "Polish": (r"\b(ja|jest|i|mój|moja|kiedy|jak|co|nie|czy|muszę)\b", r"[ąęłńśźż]"),
     "Portuguese": (r"\b(eu|os|as|meu|minha|quando|como|uma|para|tenho|posso|não|você|está)\b", r"[ãõ]"),
