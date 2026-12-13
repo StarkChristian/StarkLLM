@@ -63,6 +63,10 @@ asks for the passcode once to allow UI automation. The settings come with `TEST_
   `python3 -m http.server 8731 --bind <mac's LAN address>` in a folder with a PDF serves one. Give each run a new file name: Files
   asks before it replaces an earlier copy, from a place the test cannot reach.
 
+`testAwayOnMobileData` (#482) turns Wi-Fi off in Control Center, waits for "Connected · away", asks a question and
+turns Wi-Fi back on, also when it fails. Run it only while the iPhone is connected to the Mac with a cable: over
+Wi-Fi the Mac loses the phone. The PC needs "Phones away from home" switched on.
+
 ## App Store pictures
 
 `scripts/store-screenshots.sh <out-dir> "<iPhone 6.9\" simulator> <iPad 13\" simulator>" [languages…]` takes the store

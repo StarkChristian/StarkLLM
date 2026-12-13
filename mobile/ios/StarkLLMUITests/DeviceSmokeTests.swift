@@ -68,6 +68,50 @@ final class DeviceSmokeTests: XCTestCase {
     }
 
     /// The deadlines widget, added to the home screen through Springboard's edit mode
+    /// #482: the phone on mobile data reaches the PC the direct way (or through the relay). Wi-Fi goes off through
+    /// Control Center and comes back on at the end, also when the test fails. Run it only while the Mac reaches the
+    /// phone over USB: without Wi-Fi the Mac loses a phone it reaches over the network.
+    func testAwayOnMobileData() throws {
+        addTeardownBlock { [self] in setWiFi(on: true) }
+        app.launch()
+        let home = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Connected'")).firstMatch
+        XCTAssert(home.waitForExistence(timeout: 30), "not connected at home")
+        note("at home: \(home.label)")
+        setWiFi(on: false)
+        app.terminate()
+        sleep(5)
+        app.launch()
+        let away = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'away'")).firstMatch
+        let start = Date()
+        let reached = away.waitForExistence(timeout: Double(env["SMOKE_AWAY_WAIT"] ?? "") ?? 90)
+        shot("away-1-home")
+        note("away: \(reached ? away.label : "not reached") after \(Int(Date().timeIntervalSince(start))) s")
+        XCTAssert(reached, "the PC was not reached on mobile data")
+        // the home screen asks only once the PC's workspace is loaded: its deadlines come with it
+        let loaded = app.staticTexts["Deadlines"]
+        let found = loaded.waitForExistence(timeout: 150)
+        shot("away-2-loaded")
+        note("workspace and deadlines: \(found ? "loaded" : "not loaded") after \(Int(Date().timeIntervalSince(start))) s, \(away.label)")
+        XCTAssert(found, "the PC's workspace did not load on mobile data")
+        try testAskThePC()
+    }
+
+    /// Control Center's Wi-Fi tile (an "other" element, not a button); its value says on or off in the phone's language
+    private func setWiFi(on: Bool) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let window = springboard.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.005))
+            .press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6)))
+        let wifi = springboard.descendants(matching: .any)["wifi-button"]
+        guard wifi.waitForExistence(timeout: 5) else { shot("control-center"); XCTFail("no Wi-Fi button"); return }
+        let isOn = ["1", "On", "Ein"].contains(wifi.value as? String ?? "")
+        if isOn != on { wifi.tap(); sleep(2) }
+        note("Wi-Fi \(on ? "on" : "off"): value \(wifi.value ?? "?")")
+        shot("wifi-\(on ? "on" : "off")")
+        XCUIDevice.shared.press(.home)
+        sleep(on ? 8 : 3)
+    }
+
     func testWidget() throws {
         app.launch()           // the widget's data comes from the app
         sleep(5)
