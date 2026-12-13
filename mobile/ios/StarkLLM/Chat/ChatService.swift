@@ -1,5 +1,6 @@
 import Foundation
 import Network
+import os
 import StarkCore
 import StarkLink
 
@@ -61,16 +62,32 @@ extension LinkStore {
 final class NetworkWatch: Sendable {
     private let monitor = NWPathMonitor()
     private let link: PhoneLink
+    /// the last network seen. On mobile data iOS reports the same path every few seconds; only a real change (another
+    /// interface, Wi-Fi <-> mobile data, offline) drops the direct way and tries the home addresses first again.
+    private let last = OSAllocatedUnfairLock<String?>(initialState: nil)
 
     init(_ link: PhoneLink) {
         self.link = link
-        monitor.pathUpdateHandler = { _ in Task { await link.networkChanged() } }
+        let last = last
+        monitor.pathUpdateHandler = { path in
+            let now = Self.key(path)
+            let changed = last.withLock { old in
+                defer { old = now }
+                return old != nil && old != now
+            }
+            if changed { Task { await link.networkChanged() } }
+        }
         monitor.start(queue: DispatchQueue(label: "com.starkllm.network"))
     }
 
     func appActive(_ active: Bool) {
         let link = link
         Task { active ? await link.networkChanged() : await link.leftForeground() }
+    }
+
+    /// what makes a network another one: whether it is usable and through which interfaces
+    static func key(_ path: NWPath) -> String {
+        "\(path.status) " + path.availableInterfaces.map { "\($0.name)/\($0.type)" }.joined(separator: ",")
     }
 
     deinit { monitor.cancel() }
