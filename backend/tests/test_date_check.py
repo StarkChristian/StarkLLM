@@ -308,6 +308,43 @@ def test_japanese_wrong_short_weekday():
     assert wd("2027年2月13日（土）", "ja") == ""
 
 
+# MSI everyday kit (13 Dec 2026): a subject between the date and its weekday ("で、その日は", "で、これは"), the weekday
+# in bold, the date as an era year (令和9年 = 2027); the correction quotes the date as written. 12 Jan 2027 is a
+# Tuesday, 21 Jan 2027 a Thursday.
+@pytest.mark.parametrize("lang,answer,written,right", [
+    ("ja", "次の血液検査は **2027年1月12日** で、その日は **木曜日** です。", "2027年1月12日", "火曜日"),
+    ("ja", "結衣の社会科見学は2027年1月21日で、これは**土曜日**です。", "2027年1月21日", "木曜日"),
+    ("ja", "結衣の社会科見学は令和9年1月21日で、これは**土曜日**です。", "令和9年1月21日", "木曜日"),
+    ("ja", "社会科見学は2027年1月21日、この日は土曜日です。", "2027年1月21日", "木曜日"),
+    ("ja", "社会科見学は2027年1月21日で、土曜日です。", "2027年1月21日", "木曜日"),
+    ("ja", "2027年1月12日は木曜日です。", "2027年1月12日", "火曜日"),
+    ("ja", "2027年1月12日（木曜日）です。", "2027年1月12日", "火曜日"),
+    ("zh", "下次验血是**2027年1月12日**，这天是**星期四**。", "2027年1月12日", "星期二"),
+    ("zh", "社会实践是2027年1月21日，那天是星期六。", "2027年1月21日", "星期四"),
+    ("zh", "社会实践是2027年1月21日，即星期六。", "2027年1月21日", "星期四"),
+    ("zh", "社会实践是2027年1月21日，这是星期六。", "2027年1月21日", "星期四"),
+    ("zh", "社会实践是2027年1月21日，当天为周六。", "2027年1月21日", "星期四"),
+])
+def test_cjk_weekday_after_a_subject_or_an_era_date(lang, answer, written, right):
+    head = "**訂正：**" if lang == "ja" else "**更正：**"
+    tail = f"は{right}です。" if lang == "ja" else f"是{right}。"
+    line = wd(answer, lang)
+    assert line == f"\n\n{head}{written}{tail}"
+    assert date_check.strip(answer + line) == answer
+
+
+@pytest.mark.parametrize("lang,answer", [
+    ("ja", "次の血液検査は **2027年1月12日** で、その日は **火曜日** です。"),
+    ("ja", "結衣の社会科見学は令和9年1月21日で、これは**木曜日**です。"),
+    ("ja", "社会科見学は2027年1月21日、この日は木曜日です。"),
+    ("zh", "下次验血是**2027年1月12日**，这天是**星期二**。"),
+    ("zh", "社会实践是2027年1月21日，那天是星期四。"),
+    ("zh", "社会实践是2027年1月21日，即周四。"),
+])
+def test_cjk_right_weekday_after_a_subject_gets_none(lang, answer):
+    assert wd(answer, lang) == ""
+
+
 def test_turkish_weekday_behind_the_date():
     assert wd("Süre 13 Şubat 2027 Cuma günü biter.", "tr") == \
         "\n\n**Düzeltme:** 13 Şubat 2027 bir Cumartesi günüdür."

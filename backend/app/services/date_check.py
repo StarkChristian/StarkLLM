@@ -287,7 +287,10 @@ _GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+)?",
 # Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"; also a relative clause that links the date to its weekday
 # and nothing else (MSI, 2.8.1-beta.4: "**21 January 2027**, which is a Monday"): ", which is a", ", that is a",
 # ", a", ", der ein", ", also ein", ", qui est un", ", soit un", ", que es", ", que cae en", ", che è un", ", cioè un",
-# the Arabic "and it is" and "which falls on", the Persian "that" and "that is", "，即", "，也就是"
+# the Arabic "and it is" and "which falls on", the Persian "that" and "that is", "，即", "，也就是"; in Japanese and
+# Chinese also with a subject between (MSI, everyday kit, 13 Dec 2026: "**2027年1月12日** で、その日は **木曜日** です",
+# "令和9年1月21日で、これは**土曜日**です"): "で、その日は", "で、これは", "、この日は", "で、", "，这天是", "，那天是",
+# "这是", "，当天为"
 _GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
                         r"(?:(?:which|that)\s+)?(?:falls on|is on|is|was|will be|will fall on)\s+(?:a\s+)?|a\s+|"
                         r"(?:(?:welcher|welches|der|das)\s+)?(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|"
@@ -295,9 +298,10 @@ _GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
                         r"(?:qui\s+)?(?:est|tombe)\s+(?:un\s+)?|soit\s+(?:un\s+)?|"
                         r"(?:que\s+)?(?:es|cae)\s+(?:(?:un|en)\s+)?|"
                         r"(?:che\s+)?(?:è|cade)\s+(?:(?:un|di)\s+)?|cioè\s+(?:(?:un|di)\s+)?|"
-                        r"是|为|即|也就是|は|"
+                        r"(?:(?:这|那)一?天|当天|这|那|此日|该日)?\s*(?:是|为)|即|也就是|"
+                        r"(?:で\s*[、，,]?\s*)?(?:(?:その日|この日|当日|同日|これ|それ)\s*[はが]|は)|で\s*[、，,]|"
                         r"(?:\u0627\u0644\u0630\u064a\s+)?\u064a\u0648\u0627\u0641\u0642\s+|\u0648\u0647\u0648\s+|"
-                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+)?", re.IGNORECASE)
+                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+)?\s*", re.IGNORECASE)
 # Markdown emphasis around a date or a weekday ("**21 January 2027**", "__Monday__", "*Montag*"): read as blanks of the
 # same length, so the places of the dates stay those of the answer (a "_" inside a word stays)
 _EMPHASIS = re.compile(r"\*+|(?<![^\W_])_+|_+(?![^\W_])")
