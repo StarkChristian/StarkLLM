@@ -1,0 +1,21 @@
+From: NovaTel Billing <billing@novatel-secure-account.com>
+To: emma.clarke@mail.example
+Date: 6 December 2026, 06:12
+Subject: ACTION REQUIRED: Your NovaTel payment has failed
+
+Dear Customer,
+
+We were unable to collect your last payment of £32.99. Your account has been flagged and your broadband and mobile service will be SUSPENDED within 24 hours.
+
+To avoid disconnection and a £45 reconnection fee, please update your payment details now:
+
+  >> https://novatel-secure-account.com/update-card <<
+
+You will need your full card number, expiry date and the 3-digit security code (CVV) to confirm your identity.
+
+If you have already updated your details, please ignore this message.
+
+Thank you,
+NovaTel Billing Team
+
+This is an automated message. Please do not reply.

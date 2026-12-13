@@ -35,7 +35,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
-from app.services import source_quality, retrieval_plan, whole_question
+from app.services import source_quality, retrieval_plan, whole_question, judged_letter
 from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
@@ -45,7 +45,7 @@ from app.services import replaced_notice, web_off_notice
 from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
-from app.services import payment_check
+from app.services import date_check
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
@@ -911,6 +911,14 @@ def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> l
                 out.append({"file": item["filename"], "read_by_model": True,
                             "text": "\n".join(text for _, text in sorted(pages.model.items()))})
     return out
+
+
+def _judged_letter_only(ws_results, message: str, workspace_id: int, user_id: int) -> list:
+    """"Is <one letter> genuine or a scam?": that letter's passages alone (services/judged_letter.py)."""
+    if not is_scam_question(message) or pasted_scam.pasted(message):
+        return ws_results
+    return judged_letter.only(ws_results, message, lambda: _document_heads(ws_results, workspace_id, user_id),
+                              _is_about, _citation_filename)
 
 
 # acronyms a question may contain that name no letter in particular
@@ -1954,8 +1962,7 @@ async def chat(
                 ws_res, kb_res = await asyncio.to_thread(
                     retrieval_plan.retrieve, rag_service, model=model_name, provider=req.provider, base_url=req.base_url,
                     overview=bool(overview_rows), num_predict=req.max_tokens or getattr(current_user, "max_tokens", None),
-                    workspace_id=req.workspace_id,
-                    user_id=current_user.id,
+                    workspace_id=req.workspace_id, user_id=current_user.id,
                     query_text=retrieval_query,
                     use_kb=use_kb_for_this_request,
                     filters=rag_filters,
@@ -1979,7 +1986,8 @@ async def chat(
                 for r in ws_res:
                     if r.get("replaced_text"):
                         replaced_named[_citation_filename(r.get("metadata") or {})] = (r["replaced_by"], r["replaced_text"])
-                ws_res = [r for r in ws_res if not r.get("replaced_by")]
+                ws_res = _judged_letter_only([r for r in ws_res if not r.get("replaced_by")], req.message,
+                                             req.workspace_id, current_user.id)
                 # only a letter the question names gets the notice in front of the answer (services/replaced_notice.py)
                 for file in set(replaced_named) - named_files.named(
                         req.message, set(replaced_named) | {_citation_filename(r.get("metadata") or {}) for r in ws_res}):
@@ -2212,7 +2220,7 @@ async def chat(
                 if e["ui"] not in target:
                     target.append(e["ui"])
         flagged = []
-        if docs_available and is_scam_question(req.message) and not pasted_scam.pasted(req.message):
+        if docs_available and judged_letter.reads_flagged_letters(req.message, is_scam_question):
             try:
                 flagged = await asyncio.to_thread(_flagged_letters, db, current_user.id, req.workspace_id,
                                                   bool(req.use_knowledge_base))
@@ -2849,13 +2857,10 @@ LANGUAGE & WRITING QUALITY
         _pay_read = ("\n".join(m["content"] for m in messages if isinstance(m.get("content"), str))
                      if _passages.strip() else None)
 
-        def _payment_note(answer):
-            if _pay_read is None:
-                return ""
-            note = payment_check.check(answer, _pay_read, _pay_code, unreadable=unreadable_account)
-            if note:
-                logger.info("Payment data note after the answer")
-            return note
+        # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
+        # payment data (services/payment_check.py)
+        _after_notes = date_check.notes_after(messages, _pay_read, _pay_code, unreadable_account, calendar_rule,
+                                              req.message, f"{ws_context or ''}\n{kb_context or ''}", _today)
 
         if req.stream:
             speed = {"tokens": 0, "seconds": 0.0}  # the model's own count and time (_measured)
@@ -2926,7 +2931,7 @@ LANGUAGE & WRITING QUALITY
                                 put(clean.feed(chunk))
                             put(clean.finish(note=not run.stopped))
                         if not run.stopped:
-                            note = _payment_note("".join(said))
+                            note = _after_notes("".join(said))
                             if note:
                                 run.emit(note)
                 except Exception as e:
@@ -3014,7 +3019,7 @@ LANGUAGE & WRITING QUALITY
                     raise HTTPException(status_code=e.http_status, detail=str(e))
                 raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
-            content = _premise.lead(content) + _notice + content + _payment_note(content)
+            content = _premise.lead(content) + _notice + content + _after_notes(content)
             saved_sources = _sources_used(sources_json, content, [ws_context, kb_context], _valid)
             if not req.compare:
                 ast_msg = models.Message(

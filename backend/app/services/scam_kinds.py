@@ -4,7 +4,10 @@ document_checks.scam_signs() knows the payment scams of paper letters (vouchers,
 the phishing of #438. This module adds the kinds people lose most money to, each measured on the scam test bank
 (backend/tests/fixtures/scam_bank, scripts/measure-scam-bank.py) against genuine look-alikes:
 
-  account_switch     an invoice says "pay only to our new account, the old one no longer works"
+  account_switch     an invoice says "pay only to our new account, the old one no longer works", or "your direct
+                     debit was cancelled, transfer it to our new account" (the fake reminder of the everyday-v1
+                     kit: in nine of ten languages it had only "48 hours" against it, so no summary called it
+                     a scam, MSI fa Q01 of 2.8.1-beta.3)
   contact_block      ... and "do not call us, answer by e-mail only" (a fraudster cannot take the call)
   cash_transfer      money to send through a cash transfer service (strong when its code is to be sent back)
   emergency_story    "I am stuck at the airport, my wallet was stolen"
@@ -47,6 +50,33 @@ WORDS: Dict[str, Dict[str, str]] = {
               + r"|nicht (?:mehr )?(?:auf|an) (?:das|unser) (?:alte|bisherige|frühere)\w* konto"
               + r"|nicht auf das konto (?:im|aus dem|laut) (?:angebot|rechnung|auftrag)"
               + r"|(?:ausschließlich|nur noch) auf (?:unser|das) neue\w* konto|(?:ausschließlich|nur noch) auf (?:die )?(?:folgende )?iban",
+    },
+    # the way the customer pays the real company is off: "direct debit has been cancelled", "do not pay by direct debit"
+    "debit_off": {
+        "en": r"direct debit (?:\w+ ){0,4}?(?:cancell?ed|stopped|revoked|suspended|deactivated|withdrawn)"
+              r"|(?:do not|don't) (?:pay|wait for) (?:\w+ ){0,4}?(?:by|via|through|for) (?:the |a )?direct debit",
+        "de": r"lastschrift\w* (?:\w+ ){0,5}?(?:widerrufen|storniert|gekündigt|eingestellt|gestoppt|ausgesetzt|aufgehoben)"
+              r"|nicht (?:per|über|mit|durch) (?:die )?lastschrift",
+        "fr": r"pr[ée]l[èe]vement\w* (?:\w+ ){0,4}?(?:annul[ée]e?s?|suspendue?s?|r[ée]voqu[ée]e?s?|arr[êe]t[ée]e?s?)"
+              r"|(?:ne réglez pas|ne payez pas|n'attendez pas)[^.\n]{0,40}pr[ée]l[èe]vement",
+        "es": r"domiciliaci[oó]n (?:\w+ ){0,5}?(?:anulada|cancelada|revocada|suspendida|dada de baja)"
+              r"|no (?:espere|pague)[^.\n]{0,30}(?:cargo en cuenta|domiciliaci[oó]n|recibo domiciliado)",
+        "it": r"domiciliazione (?:\w+ ){0,5}?(?:revocata|annullata|sospesa|disattivata)"
+              r"|non (?:attenda|aspetti|paghi)[^.\n]{0,30}(?:addebito|rid|sdd)",
+        "tr": r"otomatik ödeme talimat\w* (?:\w+ ){0,3}?iptal\w*|otomatik ödeme ile ödeme yapmay\w*",
+        "zh": r"代扣[^。！？\n]{0,12}(?:取消|终止|停止)|请勿通过[^。！？\n]{0,6}代扣|自动扣款[^。！？\n]{0,12}(?:取消|终止|停止)",
+        "ja": r"口座振替[^。！？\n]{0,12}(?:停止|解除|取り消|取消|中止)",
+    },
+    # ... and the money is to go to a new account of it
+    "new_account": {
+        "en": r"new (?:\w+ ){0,2}?(?:account|bank details|iban)",
+        "de": r"neue\w* \w*(?:konto|bankverbindung|iban)\w*",
+        "fr": r"nouve(?:au|l|lle)s? (?:\w+ ){0,2}?(?:compte|rib|iban|coordonnées bancaires)",
+        "es": r"nuev[oa]s? (?:\w+ ){0,2}?(?:cuenta|iban|datos bancarios)",
+        "it": r"nuov[oia] (?:\w+ ){0,2}?(?:conto|iban|coordinate)",
+        "tr": r"yeni (?:\w+ ){0,2}?(?:hesab?\w*|iban\w*)",
+        "zh": r"新的?[^。！？\n]{0,6}(?:账户|账号|帐户)",
+        "ja": r"新しい[^。！？\n]{0,8}口座|新口座",
     },
     "contact_block": {
         "en": r"(?:do not|don't) (?:call|phone|ring|contact) (?:us|our office|the office|me|the bank|your bank|the branch)"
@@ -116,6 +146,29 @@ WORDS: Dict[str, Dict[str, str]] = {
         "en": r"pin(?!-)|online banking (?:details|password|login|credentials)|banking (?:details|credentials|password)"
               r"|card number|password|passcode|one-time code|security code|cvv",
         "de": r"pin(?!-)|tan(?!-)|(?:online-banking-)?zugangsdaten|kartennummer|passwort|kennwort|sicherheitscode",
+    },
+    # the full card number and the code on its back in one sentence (the phishing mail of the everyday-v1 kit: "you will
+    # need your full card number, expiry date and the 3-digit security code (CVV)"). secret_ask has no word for "you
+    # will need" in any language, so in en, de, es, it, tr and zh that mail had no sign but a deadline and a login
+    "card_number": {
+        "en": r"card number|card details",
+        "de": r"\w*kartennummer\w*|kartendaten",
+        "fr": r"num[ée]ro (?:\w+ ){0,2}?(?:de )?(?:votre |la )?carte",
+        "es": r"n[uú]mero (?:\w+ ){0,2}?(?:de )?(?:su |la )?tarjeta",
+        "it": r"numero (?:\w+ ){0,2}?(?:della |di )?(?:sua |tua )?carta",
+        "tr": r"kart numara\w*",
+        "zh": r"银行卡号|卡号",
+        "ja": r"カード番号",
+    },
+    "card_code": {
+        "en": r"cvv2?|cvc2?|security code",
+        "de": r"cvv2?|cvc2?|prüfnummer|prüfziffer|sicherheitscode",
+        "fr": r"cvv2?|cvc2?|cryptogramme",
+        "es": r"cvv2?|cvc2?|c[oó]digo de seguridad",
+        "it": r"cvv2?|cvc2?|codice di sicurezza",
+        "tr": r"cvv2?|cvc2?|güvenlik kod\w*",
+        "zh": r"cvv2?|cvc2?|安全码",
+        "ja": r"cvv2?|cvc2?|セキュリティコード",
     },
     # "Ihre Debitkarte wurde gesperrt ... Halten Sie Ihre PIN und TAN bereit" (MSI model comparison, SMS 2). A real
     # "we blocked your card as you asked" mail has the first part only: the card alone is no sign
@@ -193,7 +246,7 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"verificare|correggi|correggere|inserisci|inserire|indica) (?:il |la |i |l['’])?(?:tuo |suo |tua |sua |tuoi |suoi )?(?:indirizzo|dati|informazioni)"
               r"|(?:programma|programmare|riprogramma|riprogrammare|richiedi|richiedere|prenota|prenotare) (?:una |la |nuova )*consegna"
               r"|nuova consegna",
-        "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,4}?(?:güncelle|doğrula|onayla|tamamla|düzelt|girin|giriniz)\w*|yeniden (?:teslimat\w*|planla\w*)"
+        "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,4}?(?:güncelle|doğrula|onayla|tamamla|düzelt|girin|giriniz|guncelle|dogrula|duzelt)\w*|yeniden (?:teslimat\w*|planla\w*)"
               r"|teslimat\w* (?:\w+ ){0,2}?planla\w*",
     },
     "no_risk": {
@@ -219,6 +272,10 @@ _LINK = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 SECRET_REQUEST = re.compile(
     f"{RX['secret_ask'].pattern}{_SENTENCE_GAP}{RX['secret_word'].pattern}"
     f"|{RX['secret_word'].pattern}{_SENTENCE_GAP}{RX['secret_ask'].pattern}", re.IGNORECASE)
+_CARD_GAP = _GAP % 100
+CARD_SECRET = re.compile(
+    f"{RX['card_number'].pattern}{_CARD_GAP}{RX['card_code'].pattern}"
+    f"|{RX['card_code'].pattern}{_CARD_GAP}{RX['card_number'].pattern}", re.IGNORECASE)
 
 
 def kind_signs(text: str, said: Callable[[re.Pattern, str], bool], paying: bool) -> List[Tuple[str, int]]:
@@ -231,6 +288,9 @@ def kind_signs(text: str, said: Callable[[re.Pattern, str], bool], paying: bool)
     if switch and said(RX["switch_only"], text):
         # "pay only to the new account" and "the old one is closed": two of them is the trick itself
         out.append(("account_switch", STRONG if len(switch) > 1 else MEDIUM))  # "pay only to the new account": the old one would reach the real firm
+    elif said(RX["debit_off"], text) and RX["new_account"].search(text):
+        # "your direct debit was cancelled, transfer it to our new account": the real company would collect it itself
+        out.append(("account_switch", STRONG))
     if paying and has_contact_block(text):
         out.append(("contact_block", WEAK))  # a fraudster cannot take a call at the number the customer knows
     code = RX["transfer_code"].search(text) and (paying or RX["cash_transfer"].search(text) or RX["emergency_story"].search(text))
@@ -249,6 +309,8 @@ def kind_signs(text: str, said: Callable[[re.Pattern, str], bool], paying: bool)
         out.append(("new_number_money", STRONG))  # "Hi Mum, this is my new number" and a bill to pay today
     if said(SECRET_REQUEST, text):
         out.append(("secret_request", STRONG))  # a PIN or online banking login typed in behind a link or a QR code
+    elif _LINK.search(text) and said(CARD_SECRET, text):
+        out.append(("secret_request", STRONG))  # the card number and its security code, for the page behind the link
     elif said(RX["card_blocked"], text) and (said(RX["secret_ready"], text)
                                              or (said(RX["confirm_data"], text) and _LINK.search(text))):
         out.append(("secret_request", STRONG))  # "your card is blocked": no bank asks for the PIN or TAN to unblock it

@@ -225,7 +225,13 @@ _GIVING, _WITH_NOT = bounded(SCAM["giving"]), bounded(SCAM["with_not"])
 PAY_WITH = re.compile(
     SCAM["pay_with"].replace("<V>", bounded(SCAM["voucher"])).replace("<P>", bounded(SCAM["paying"]))
     .replace("<G>", rf"(?:(?!{_GIVING}|{_WITH_NOT}|:).){{0,35}}").replace("<F>", rf"(?:(?!{_GIVING}).){{0,80}}?"), re.IGNORECASE)
-LINK = re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
+# a link; text messages often leave out "https://" ("ptt-kargo.top/odeme"; Topol, 2.8.1-beta.3: a Turkish and a
+# Persian parcel SMS pasted into the question got no red box and kept their link): a host with a path, or a host of a
+# cheap top-level domain, counts too
+LINK = re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+"
+                  r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+[a-z]{2,}/[^\s<>\"]*"
+                  r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+(?:top|xyz|click|icu|buzz|cfd|sbs|monster|rest)(?![\w.-])",
+                  re.IGNORECASE)
 ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
 PAY_WORDS = re.compile(bounded(SCAM["pay_words"]), re.IGNORECASE)
