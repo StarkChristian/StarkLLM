@@ -429,16 +429,23 @@ def _measured(chunks, speed: dict):
     if got:
         speed["tokens"] += got["tokens"]
         speed["seconds"] += got["seconds"]
+        if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
+            speed["cut"] = True
 
 
 def _with_speed(sources_json, speed: dict):
     """The saved sources of an answer with the model's speed ("speed": tokens and seconds of writing, without loading
-    the model): the speed line under the answer. Unchanged when the model did not say."""
-    if not sources_json or not speed.get("tokens") or not speed.get("seconds"):
+    the model): the speed line under the answer. Unchanged when the model did not say. An answer Ollama cut off
+    because the window was full is marked "cut": true."""
+    has_speed = bool(speed.get("tokens") and speed.get("seconds"))
+    if not sources_json or not (has_speed or speed.get("cut")):
         return sources_json
     try:
         data = json.loads(sources_json)
-        data["speed"] = {"tokens": int(speed["tokens"]), "seconds": round(float(speed["seconds"]), 3)}
+        if has_speed:
+            data["speed"] = {"tokens": int(speed["tokens"]), "seconds": round(float(speed["seconds"]), 3)}
+        if speed.get("cut"):
+            data["cut"] = True
         return json.dumps(data)
     except Exception:  # the speed line must never cost the answer
         return sources_json

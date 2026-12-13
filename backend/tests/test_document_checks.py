@@ -107,7 +107,8 @@ def test_a_clause_cut_in_half_is_read_whole():
         col.add(ids=[f"{pre}{i}" for i in range(4)], documents=pieces, metadatas=[{"source": "/m.pdf"}] * 4,
                 embeddings=[[1.0, float(i)] for i in range(4)])
         out = _with_neighbours([{"id": f"{pre}2", "content": pieces[2], "metadata": {"source": "/m.pdf"}}], ws_id, user_id)
-        assert out[0]["content"] == "\n".join(pieces[1:4])
+        # a document of four pieces is small: since 2.8.1 it is read whole, also when only one piece was found
+        assert out[0]["content"] == "\n".join(pieces)
         # within the budget only
         small = _with_neighbours([{"id": f"{pre}2", "content": pieces[2], "metadata": {}}], ws_id, user_id, budget=len(pieces[2]) + 5)
         assert small[0]["content"] == pieces[2]
