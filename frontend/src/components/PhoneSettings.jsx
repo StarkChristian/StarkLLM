@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Smartphone, AlertTriangle, CheckCircle, Loader, Trash2, QrCode, WifiOff } from 'lucide-react';
+import { Smartphone, AlertTriangle, CheckCircle, Loader, Trash2, QrCode, WifiOff, Copy, Check } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t, locale } from '../i18n';
+import { copyPairLink, minutesLeft } from '../utils/pairLink';
 
 // Settings > Phone: the StarkLLM app for Android on the home network (desktop/phonelink.js, docs/android-companion.md).
 // The desktop app does everything; this page switches it on, shows the pairing QR code and lists the paired phones.
@@ -69,6 +70,8 @@ export default function PhoneSettings() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [clock, setClock] = useState(Date.now());
+  const [copied, setCopied] = useState('');        // '', 'yes' (the link of this pairing is on the clipboard) or 'failed'
+  const [copyFlash, setCopyFlash] = useState(false);
   const pairingRef = useRef(null);
   pairingRef.current = pairing;
 
@@ -93,6 +96,15 @@ export default function PhoneSettings() {
     const timer = setInterval(refresh, 10000);
     return () => { off(); clearInterval(timer); };
   }, [api, refresh]);
+
+  // a new pairing, or none: the note about the copied link belongs to the pairing it was copied from
+  useEffect(() => { setCopied(''); setCopyFlash(false); }, [pairing]);
+
+  useEffect(() => {
+    if (!copyFlash) return undefined;
+    const timer = setTimeout(() => setCopyFlash(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copyFlash]);
 
   useEffect(() => {
     if (!pairing) return undefined;
@@ -138,6 +150,12 @@ export default function PhoneSettings() {
     const p = check(await api.startPairing(localStorage.getItem('token') || ''));
     setPairing({ ...p, devicesBefore: status ? status.devices.length : 0 });
   });
+  // "Copy link": only on this click, the same link as the QR code (single use, same expiry); never logged
+  const copyLink = async () => {
+    const ok = await copyPairLink(typeof navigator !== 'undefined' ? navigator.clipboard : null, pairing && pairing.uri);
+    setCopied(ok ? 'yes' : 'failed');
+    setCopyFlash(ok);
+  };
   const cancel = () => run('cancel', async () => { await api.cancelPairing(); setPairing(null); });
   const remove = (d) => {
     if (!window.confirm(t('Remove "{name}"? The phone can no longer reach StarkLLM until you pair it again.', { name: d.name }))) return;
@@ -148,6 +166,7 @@ export default function PhoneSettings() {
 
   const when = (iso) => (iso ? new Date(iso).toLocaleString(locale()) : '');
   const left = pairing ? Math.max(0, Math.round((pairing.expiresAt - clock) / 1000)) : 0;
+  const minutes = pairing ? minutesLeft(pairing.expiresAt, clock) : 0;
   const on = Boolean(status && status.enabled);
 
   return (
@@ -240,6 +259,22 @@ export default function PhoneSettings() {
                 {left > 0 ? t('Scan it with the StarkLLM app. The code works once and for {seconds} more seconds.', { seconds: left }) : t('The code has expired. Show a new one.')}
               </div>
               <div className={styles.hint} style={{ textAlign: 'center' }}>{t('Only show this code to your own phone: whoever scans it can use StarkLLM from the home network.')}</div>
+              {left > 0 && pairing.uri && (
+                <button type="button" className="btn-secondary" style={{ width: 'fit-content', alignSelf: 'center' }} onClick={copyLink}>
+                  {copyFlash ? <Check size={16} /> : <Copy size={16} />} {copyFlash ? t('Copied') : t('Copy link')}
+                </button>
+              )}
+              {left > 0 && copied === 'yes' && (
+                <div role="status" style={note(true)}>
+                  <CheckCircle size={18} style={{ flexShrink: 0 }} />
+                  <span>{minutes > 1
+                    ? t('Copied. Only open this link on your own phone. It works once and expires in {minutes} minutes.', { minutes })
+                    : t('Copied. Only open this link on your own phone. It works once and expires in 1 minute.')}</span>
+                </div>
+              )}
+              {left > 0 && copied === 'failed' && (
+                <div role="alert" style={note(false)}><AlertTriangle size={18} style={{ flexShrink: 0 }} />{t('The link could not be copied.')}</div>
+              )}
               <button className="btn-secondary" style={{ width: 'fit-content', alignSelf: 'center' }} onClick={left > 0 ? cancel : pair}>
                 {left > 0 ? t('Cancel') : t('Show QR code')}
               </button>
