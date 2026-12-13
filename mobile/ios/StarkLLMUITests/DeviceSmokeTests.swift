@@ -35,7 +35,8 @@ final class DeviceSmokeTests: XCTestCase {
         XCTAssert(pair.waitForExistence(timeout: 10), "the pairing link was not taken")
         shot("pair-1-confirm")
         pair.tap()
-        let close = app.buttons["Close"]
+        // "Close" is twice on the result: in the bar and under it
+        let close = app.buttons.matching(identifier: "Close").firstMatch
         XCTAssert(close.waitForExistence(timeout: 30), "not paired after 30 s")
         shot("pair-2-paired")
         close.tap()
