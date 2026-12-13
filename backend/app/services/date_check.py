@@ -281,7 +281,7 @@ def _weekday_index(word: str) -> Optional[int]:
     w = re.sub(r"^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\s+", "", word.strip()).lower()
     if w in _WEEKDAY_OF:
         return _WEEKDAY_OF[w]
-    if w in _AR_BARE and word.strip() != w:  # "يوم اثنين", never the bare number word
+    if w in _AR_BARE and word.strip() != w:  # "\u064a\u0648\u0645 \u0627\u062b\u0646\u064a\u0646", never the bare number word
         return _AR_BARE[w]
     m = re.fullmatch("(\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)?[\\s‌]?\u0634\u0646\u0628\u0647", w)
     if m:

@@ -345,23 +345,23 @@ def test_cjk_right_weekday_after_a_subject_gets_none(lang, answer):
     assert wd(answer, lang) == ""
 
 
-# Arabic weekday without the article behind "يوم" (12 Jan 2027 is a Tuesday); "اثنين" alone is the number two
+# Arabic weekday without the article behind "\u064a\u0648\u0645" (12 Jan 2027 is a Tuesday); "\u0627\u062b\u0646\u064a\u0646" alone is the number two
 @pytest.mark.parametrize("answer", [
-    "الموعد في 12 يناير 2027، وهو يوم اثنين.",
-    "الموعد يوم خميس، 12 يناير 2027.",
+    "\u0627\u0644\u0645\u0648\u0639\u062f \u0641\u064a 12 \u064a\u0646\u0627\u064a\u0631 2027\u060c \u0648\u0647\u0648 \u064a\u0648\u0645 \u0627\u062b\u0646\u064a\u0646.",
+    "\u0627\u0644\u0645\u0648\u0639\u062f \u064a\u0648\u0645 \u062e\u0645\u064a\u0633\u060c 12 \u064a\u0646\u0627\u064a\u0631 2027.",
 ])
 def test_arabic_weekday_without_the_article(answer):
     line = wd(answer, "ar")
-    assert line.startswith("\n\n**تصحيح:** 12 يناير 2027 ")
-    assert line.endswith("يوم الثلاثاء.")
+    assert line.startswith("\n\n**\u062a\u0635\u062d\u064a\u062d:** 12 \u064a\u0646\u0627\u064a\u0631 2027 ")
+    assert line.endswith("\u064a\u0648\u0645 \u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621.")
     assert date_check.strip(answer + line) == answer
 
 
 @pytest.mark.parametrize("answer", [
-    "الموعد في 12 يناير 2027، وهو يوم ثلاثاء.",
-    "أرسل في 12 يناير 2027، اثنين من المستندات.",
-    "12 يناير 2027 اثنين من المستندات.",
-    "اثنين 12 يناير 2027.",
+    "\u0627\u0644\u0645\u0648\u0639\u062f \u0641\u064a 12 \u064a\u0646\u0627\u064a\u0631 2027\u060c \u0648\u0647\u0648 \u064a\u0648\u0645 \u062b\u0644\u0627\u062b\u0627\u0621.",
+    "\u0623\u0631\u0633\u0644 \u0641\u064a 12 \u064a\u0646\u0627\u064a\u0631 2027\u060c \u0627\u062b\u0646\u064a\u0646 \u0645\u0646 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a.",
+    "12 \u064a\u0646\u0627\u064a\u0631 2027 \u0627\u062b\u0646\u064a\u0646 \u0645\u0646 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a.",
+    "\u0627\u062b\u0646\u064a\u0646 12 \u064a\u0646\u0627\u064a\u0631 2027.",
 ])
 def test_arabic_article_less_right_weekday_or_the_number_two_gets_none(answer):
     assert wd(answer, "ar") == ""
