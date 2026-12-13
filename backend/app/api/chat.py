@@ -45,7 +45,6 @@ from app.services import replaced_notice, web_off_notice
 from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
-from app.services import payment_check
 from app.services import date_check
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
@@ -2850,26 +2849,10 @@ LANGUAGE & WRITING QUALITY
         _pay_read = ("\n".join(m["content"] for m in messages if isinstance(m.get("content"), str))
                      if _passages.strip() else None)
 
-        def _payment_note(answer):
-            if _pay_read is None:
-                return ""
-            note = payment_check.check(answer, _pay_read, _pay_code, unreadable=unreadable_account)
-            if note:
-                logger.info("Payment data note after the answer")
-            return note
-
-        # 2.8.1: a notice question whose one result date the DATE FACTS worked out, and the answer names another date
-        # for it (Topol, qwen3:14b, ar Q5: 20 instead of 13 February 2027 with the right "two months from today"): a
-        # correction after the answer, written by rule in its language (services/date_check.py). The dates of the
-        # passages, the question and the earlier chat are never taken for the result.
-        _date_read = "\n".join([ws_context or "", kb_context or ""] + [
-            m["content"] for m in messages if m.get("role") != "system" and isinstance(m.get("content"), str)])
-
-        def _date_note(answer):
-            note = date_check.check(answer, calendar_rule, req.message, _date_read, _today, _pay_code)
-            if note:
-                logger.info("Date correction after the answer")
-            return note
+        # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
+        # payment data (services/payment_check.py)
+        _after_notes = date_check.notes_after(messages, _pay_read, _pay_code, unreadable_account, calendar_rule,
+                                              req.message, f"{ws_context or ''}\n{kb_context or ''}", _today)
 
         if req.stream:
             speed = {"tokens": 0, "seconds": 0.0}  # the model's own count and time (_measured)
@@ -2940,7 +2923,7 @@ LANGUAGE & WRITING QUALITY
                                 put(clean.feed(chunk))
                             put(clean.finish(note=not run.stopped))
                         if not run.stopped:
-                            note = _date_note("".join(said)) + _payment_note("".join(said))
+                            note = _after_notes("".join(said))
                             if note:
                                 run.emit(note)
                 except Exception as e:
@@ -3028,7 +3011,7 @@ LANGUAGE & WRITING QUALITY
                     raise HTTPException(status_code=e.http_status, detail=str(e))
                 raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
-            content = _notice + content + _date_note(content) + _payment_note(content)
+            content = _notice + content + _after_notes(content)
             saved_sources = _sources_used(sources_json, content, [ws_context, kb_context], _valid)
             if not req.compare:
                 ast_msg = models.Message(

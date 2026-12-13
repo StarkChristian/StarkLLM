@@ -421,6 +421,29 @@ def check(answer: str, prompt: str, question: str, read: str, today: date, langu
     return out
 
 
+def notes_after(messages, pay_read: Optional[str], language: Optional[str], unreadable: bool, prompt: str,
+                question: str, passages: str, today: date):
+    """The function chat() calls with the finished answer: the notes written after it by rule, in this order: check()
+    (a wrong result date, wrong weekdays) and payment_check.check (an account number or an amount not in the text
+    read; only when pay_read, the text the model read, is given). The dates of the passages, the question and the
+    earlier chat are never taken for a result."""
+    import logging
+    from app.services import payment_check
+    log = logging.getLogger("app.api.chat")
+    read = "\n".join([passages or ""] + [m["content"] for m in messages or []
+                                         if m.get("role") != "system" and isinstance(m.get("content"), str)])
+
+    def notes(answer: str) -> str:
+        dates = check(answer, prompt, question, read, today, language)
+        pay = payment_check.check(answer, pay_read, language, unreadable=unreadable) if pay_read is not None else ""
+        if dates:
+            log.info("Date correction after the answer")
+        if pay:
+            log.info("Payment data note after the answer")
+        return dates + pay
+    return notes
+
+
 _LINE = re.compile(r"\s*(?:" + "|".join(
     [re.escape(t).replace(re.escape("{date}"), r"[^\n]+?") for pair in TEXTS.values() for t in pair]
     + [re.escape(re.match(r"\*\*[^*]+\*\*", t).group(0)) + r"[^\n]*" for t in WEEKDAY_TEXTS.values()])
