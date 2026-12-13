@@ -1440,6 +1440,72 @@
         }
       }
     },
+    "ask_waits_for_pc": {
+      "comment": "Home: the question was asked before the PC's workspaces were loaded (away from home this takes a few seconds); it is sent on its own once they are. New on iOS; translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يُرسل سؤالك فور تحميل مستندات حاسوبك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Frage geht los, sobald die Dokumente Ihres PCs geladen sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your question goes out as soon as your PC's documents have loaded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu pregunta se enviará en cuanto se carguen los documentos de tu PC."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏پرسش شما به محض بارگیری اسناد رایانه فرستاده می‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre question partira dès que les documents de votre PC seront chargés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La tua domanda partirà appena i documenti del PC saranno caricati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC の書類が読み込まれ次第、質問が送信されます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sorunuz, bilgisayarınızdaki belgeler yüklenir yüklenmez gönderilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑上的文档加载完成后，你的问题会立即发出。"
+          }
+        }
+      }
+    },
     "attach": {
       "extractionState": "manual",
       "localizations": {
