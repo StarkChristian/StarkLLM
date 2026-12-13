@@ -25,7 +25,7 @@ from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, pasted_scam, scam_contacts, scam_premise
 from app.services import answer_runs
-from app.services import refused_calls
+from app.services import refused_calls, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -2166,7 +2166,8 @@ async def chat(
             else:
                 no_source["web"] = bool(getattr(req, "use_web_search", False))
                 missing_section += NO_GOOD_SOURCE_NOTE
-        
+        ext_tools = tool_scope.for_question(ext_tools, req.message, bool(ws_context or kb_context or dates_section
+                                            or overview_section), tool_result_turn, db, chat_obj.id)
         ws_sources = []
         for r in (ws_results or []):
             if r.get("metadata"):
@@ -2484,9 +2485,9 @@ GENERAL CONVERSATION MODE
         active_tools = mcp_service.get_active_tools() if not (ws_context or kb_context or dates_section or overview_section) else []
         # no document tools without documents (2.8.0 rc1: fetch_cited_chunk for "number.txt" in an empty workspace)
         active_tools = refused_calls.without_document_tools(active_tools, ws_doc_total > 0 or bool(kb_docs))
-        # the tools of MCP servers the user added and turned on: always offered. They were left out for every question
-        # with "file" or "document" in it, so a "Files" connection was never offered for "Which files are in the folder?"
-        # (2.7.0 rc2, report section 51, step 3); the mode rules below say when a tool comes before the passages.
+        # the tools of MCP servers the user added and turned on (n8n only when asked about, services/tool_scope.py): not
+        # left out for every question with "file" or "document", or a "Files" connection is never offered for "Which
+        # files are in the folder?" (2.7.0 rc2, report section 51, step 3); the mode rules say when a tool comes first.
         active_tools = list(active_tools) + ext_tools
         if tool_cancelled:
             active_tools = []
