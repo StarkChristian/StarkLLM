@@ -13,6 +13,9 @@ sanitize_answer() is the same for a whole answer.
 Reasoning in the MIDDLE of an answer ("Wait, ...", "*Self-Correction:*", "Warten Sie. ...", MSI 8 Dec 2026) is
 decided per line by answer_midreasoning.MidReasoning; a quote of the instructions, also cut off with "...", is held
 until its end of line and taken out with the rest of its line.
+
+A last sentence in romanized Japanese after an answer in a Latin-script language (2.8.1-beta.2 tr Q7) is held back and
+dropped when nothing else follows it (romaji_tail.py).
 """
 import re
 from typing import Iterable, Iterator, Optional
@@ -20,6 +23,7 @@ from typing import Iterable, Iterator, Optional
 from app.services.language_detect import script_weights
 from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
                                               quote_open, starts_quote)
+from app.services.romaji_tail import NAMES_JAPANESE, is_romaji_sentence
 from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
@@ -194,6 +198,9 @@ class AnswerSanitizer:
         self.ended_line = False    # the last part given out ended its line
         self.held = []             # units held back until it is clear what they are (a quote, "Wait.")
         self.hold_kind = ""
+        self.tail = []             # sentences in romanized Japanese: dropped if the answer ends with them (romaji_tail)
+        self.tail_dropped = ""
+        self.names_japanese = False   # the answer speaks of Japan or Japanese: its romaji is meant (no tail is dropped)
 
     # ── public ──
     def feed(self, chunk: str) -> str:
@@ -204,6 +211,9 @@ class AnswerSanitizer:
         out = self._drain(final=True)
         while self.held:
             out += self._settle(final=True)
+        if self.tail:
+            # the answer ended with them
+            self.tail_dropped, self.tail = "".join(self.tail), []
         self.unclosed = self.in_think
         if not self.started and self.dropped and not self._only_reasoning():
             # the whole answer looked like reasoning: better a cleaned answer than none
@@ -290,6 +300,34 @@ class AnswerSanitizer:
         return "".join(out)
 
     def _unit(self, unit: str) -> str:
+        """One unit; a sentence in romanized Japanese after the start of an answer in a Latin-script language is held
+        until something else follows (then it is given out as it was) or the answer ends (then it is dropped)."""
+        if self.tail:
+            if not unit.strip() or self._romaji(unit):
+                self.tail.append(unit)
+                return ""
+            held, self.tail = self.tail, []
+            return self._seen("".join(self._unit_now(u) for u in held) + self._unit_now(unit))
+        if self.started and not self.held and unit.strip() and self._romaji(unit):
+            self.tail = [unit]
+            return ""
+        return self._seen(self._unit_now(unit))
+
+    def _seen(self, out: str) -> str:
+        if out and not self.names_japanese and NAMES_JAPANESE.search(out):
+            self.names_japanese = True
+        return out
+
+    def _romaji(self, unit: str) -> bool:
+        """A sentence in romanized Japanese in an answer in a Latin-script language that does not speak of Japanese,
+        and not an item of a list (a list of Japanese phrases is meant)."""
+        if not self.language or self.language in OTHER_SCRIPT or self.names_japanese:
+            return False
+        if self.line_start and _LIST_ITEM.match(unit):
+            return False
+        return is_romaji_sentence(unit, self.passages)
+
+    def _unit_now(self, unit: str) -> str:
         """One unit, or held back with the ones before it: a quote until it ends (it may be a cut-off copy of the
         instructions, "Never calculate... If a letter gives a period..."), a bare "Wait." / "Warten Sie." at the start
         of a line until the next sentence says whether it is reasoning. Held at most to the end of the line."""

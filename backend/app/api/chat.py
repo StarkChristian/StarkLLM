@@ -36,7 +36,7 @@ from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
 from app.services import source_quality, retrieval_plan, whole_question
-from app.services.follow_up import is_follow_up, previous_turn, search_text
+from app.services.follow_up import is_follow_up, previous_turn, prompt_note, search_text
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
@@ -553,9 +553,9 @@ def _image_before(db, chat_id: int, question_id: int) -> Optional[str]:
 
 
 def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
-    """(the text to search with, the workspace files to prefer) for a follow-up question: the question before it and
-    the documents its answer used (services/follow_up.py). The messages after the question being answered now (a first
-    answer when two models are compared) are not looked at."""
+    """(the text to search with, the workspace files to prefer, the question before it) for a follow-up question: the
+    question before it and the documents its answer used (services/follow_up.py). The messages after the question being
+    answered now (a first answer when two models are compared) are not looked at."""
     # newest first by time, then by id: messages saved within one clock tick share a time (Windows CI), and their order
     # was then arbitrary, so the question before the follow-up could be missed
     rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id)
@@ -567,7 +567,7 @@ def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
     ids = [doc_id for scope, doc_id in docs if scope == "ws"]
     paths = [p for (p,) in db.query(models.Document.filepath).filter(
         models.Document.workspace_id == workspace_id, models.Document.id.in_(ids)).all()] if ids else []
-    return search_text(message, question), paths
+    return search_text(message, question), paths, question
 
 
 def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, message: str = "",
@@ -1829,14 +1829,16 @@ async def chat(
         # the documents of the answer before it stay preferred sources (services/follow_up.py; §49 de-04 lost its
         # sources and invented an amount)
         retrieval_query = req.message
+        follow_up_question = None   # the question it follows on from: named in the prompt (2.8.1-beta.2 ja F2)
         if req.chat_id and not tool_result_turn and not no_documents and is_follow_up(req.message):
             try:
-                retrieval_query, matched_filepaths = _follow_up_context(db, chat_obj.id, req.workspace_id, req.message)
+                retrieval_query, matched_filepaths, follow_up_question = _follow_up_context(
+                    db, chat_obj.id, req.workspace_id, req.message)
                 if matched_filepaths:
                     logger.info(f"Follow-up question: {len(matched_filepaths)} document(s) of the previous answer kept")
             except Exception as e:
                 logger.warning(f"follow-up context skipped: {e}")
-                retrieval_query, matched_filepaths = req.message, []
+                retrieval_query, matched_filepaths, follow_up_question = req.message, [], None
 
         # ---- Do we have any documents the question could be about?
         # Retrieval must not depend on English trigger words in the message: as soon as the user has indexed
@@ -2699,6 +2701,10 @@ LANGUAGE & WRITING QUALITY
             if _native:
                 reminder.append(_native)
         _reminders = " ".join(reminder := reminder + _summary_reminder)
+        if follow_up_question:
+            # "Why would it be charged?" right after "What late fee applies?" is about the late fee, not the bill as a
+            # whole (2.8.1-beta.2 ja F2): the last words before the answer name the previous question
+            reminder.append(prompt_note(follow_up_question))
         if search_status.get("embedding_failed") or search_status.get("search_failed"):
             # a busy PC is no reason for "not in your documents"
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
