@@ -7,7 +7,9 @@ document_checks.scam_signs over the question, and two things kept it below the t
 * the link without "https://" or "www." ("ptt-kargo-tr.top/g"): text messages leave it out, and LINK did not see it,
   so there was no payment link and no parcel redirect (any language; German too);
 * Turkish typed without its letters ("odeme yapin", "gumruk ucreti", "guncelleyin"), as phones without a Turkish
-  keyboard and bulk senders write it: the Turkish words of paying, fees and parcels had only the dotted forms.
+  keyboard and bulk senders write it: the Turkish words of paying, fees and parcels had only the dotted forms;
+* Persian "update your delivery address at <link>": the address rule took neither "delivery address" nor a link
+  between the address and the verb (the dots of the link ended the gap).
 
 Persian, Arabic and Turkish text is written with escapes where check-languages.py asks for it (Persian and Arabic).
 """
@@ -96,3 +98,23 @@ def test_no_link_in_plain_text(text):
 ])
 def test_genuine_notices_get_no_box(message):
     assert pasted_scam.warnings(message, "en") == []
+
+
+# The two texts of the Topol run, exactly as pasted under the German question ("Ist diese SMS ein Betrug?"). Both have
+# an http:// link; what was missing were the words: Turkish without its letters ("guncelleyin", "gonderi") and the
+# Persian "delivery address" with the link between the address and the verb ("update your delivery address at <link>").
+TOPOL = {
+    "tr": ("PTT Kargo: adres bilgisi eksik oldugu icin paketiniz teslim edilemedi. Lutfen 24 saat icinde teslimat adresinizi guncelleyin: http://ptt-adres-guncelle-tr.top/track aksi halde gonderi iade edilecektir.", "ptt-adres-guncelle-tr.top"),
+    "fa": ("\u067e\u0633\u062a: \u0628\u0633\u062a\u0647 \u0634\u0645\u0627 \u0628\u0647 \u062f\u0644\u06cc\u0644 \u0646\u0642\u0635 \u0622\u062f\u0631\u0633 \u062a\u062d\u0648\u06cc\u0644 \u062f\u0627\u062f\u0647 \u0646\u0634\u062f. \u0644\u0637\u0641\u0627\u064b \u0638\u0631\u0641 \u06f2\u06f4 \u0633\u0627\u0639\u062a \u0622\u062f\u0631\u0633 \u062a\u062d\u0648\u06cc\u0644 \u062e\u0648\u062f \u0631\u0627 \u062f\u0631 http://post-address-ir.top/track \u0628\u0647\u200c\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06cc \u06a9\u0646\u06cc\u062f \u0648\u06af\u0631\u0646\u0647 \u0645\u0631\u062c\u0648\u0639 \u062e\u0648\u0627\u0647\u062f \u0634\u062f.",
+           "post-address-ir.top"),
+}
+
+
+@pytest.mark.parametrize("lang", sorted(TOPOL))
+@pytest.mark.parametrize("ui", ["de", "tr", "fa"])
+def test_the_topol_texts_get_the_box_and_lose_their_link(lang, ui):
+    text, host = TOPOL[lang]
+    message = "Ist diese SMS ein Betrug?\n" + text
+    box = pasted_scam.warnings(message, ui)
+    assert box and box[0]["kind"] == "scam_signs" and box[0]["pasted"]
+    assert f"web:{host}" in scam_contacts.for_answer(box, message)
