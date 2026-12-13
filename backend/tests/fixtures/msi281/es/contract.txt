@@ -1,0 +1,27 @@
+Contrato de Arrendamiento
+
+Arrendador: Marcos Ruiz
+Arrendataria: Julia Blanco
+
+1) Inmueble
+Dirección: Madrid, Calle de la Prueba 88, piso 3 (este documento es contenido ficticio con fines de prueba)
+
+2) Duración
+Fecha de inicio: 1 de marzo de 2026
+Duración: 24 meses
+
+3) Renta
+Renta mensual: 780 € (euros), a pagar antes del día 1 de cada mes.
+
+4) Fianza
+Fianza: 1.560 €.
+
+5) Preaviso de resolución
+Plazo de preaviso: 3 meses. La parte que desee rescindir el contrato debe comunicarlo por escrito a la otra parte con 3 meses de antelación.
+
+Fecha de firma: 20 de febrero de 2026
+
+————————————————
+
+Anexo (al final del contrato)
+Gasto adicional: limpieza a la salida 120 €, cobrado una sola vez.
