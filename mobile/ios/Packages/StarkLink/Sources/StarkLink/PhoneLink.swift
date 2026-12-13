@@ -22,6 +22,9 @@ public actor PhoneLink {
     private let group: EventLoopGroup
     private let tls: NIOSSLContext
     private var current: Way?
+    /// the last way that worked was away from home (the direct way or the relay); the app keeps it between starts.
+    /// Then a home address gets one try of 1.5 s instead of two of 4 s.
+    private var lastAway: Bool
     private var lastHomeTry = Date.distantPast
     private var direct: (any Transport)?
     /// look for a direct way after answers through the relay (the app: yes; tests choose)
@@ -43,7 +46,9 @@ public actor PhoneLink {
                 relayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
                 moreHeaders: @escaping @Sendable () -> [(String, String)] = { [] },
                 onAddressWorked: @escaping @Sendable (String) -> Void = { _ in },
-                onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }, tryDirect: Bool = false) throws {
+                onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }, tryDirect: Bool = false,
+                startAway: Bool = false) throws {
+        self.lastAway = startAway
         self.addresses = addresses
         self.port = port
         self.fingerprint = fingerprint
@@ -80,6 +85,13 @@ public actor PhoneLink {
         dropDirect()
         directTriedAt = .distantPast
         lastHomeTry = .distantPast
+    }
+
+    /// The app is on the screen again: the direct way is found again (the routers may have forgotten its path). The home
+    /// addresses are not put first: away from home they would only time out; after a minute they are tried again anyway.
+    public func cameBack() {
+        dropDirect()
+        directTriedAt = .distantPast
     }
 
     /// The app left the screen: iOS suspends it soon and the routers forget the UDP path, so the direct way is dropped
@@ -119,7 +131,8 @@ public actor PhoneLink {
         var silent = false
         for way in order {
             guard let transport = transport(for: way) else { continue }
-            let tries = request.method == .GET ? 2 : 1    // a read once more on the same way; never a question
+            // a read once more on the same way; never a question. Away last time: a home address gets one short try
+            let tries = request.method == .GET && !(way.isHome && lastAway) ? 2 : 1
             for _ in 0..<tries {
                 let outcome = PinOutcome()
                 do {
@@ -252,6 +265,7 @@ public actor PhoneLink {
     }
 
     private func arrived(_ way: Way) {
+        if case .home = way { lastAway = false } else { lastAway = true }
         if current == way { return }
         let before = route
         current = way
@@ -260,8 +274,10 @@ public actor PhoneLink {
     }
 
     private func exchange(_ request: LinkRequest, transport: Transport, way: Way, outcome: PinOutcome) async throws -> LinkResponse {
+        // away from home last time: the PC at home answers a connect within a few ms; away, the home address only times
+        // out, and with 4 s twice the app waited 8 s at every start
         let timeout: TimeAmount = switch way {
-        case .home: .seconds(4)
+        case .home: lastAway ? .milliseconds(1500) : .seconds(4)
         case .direct: .seconds(9)
         case .relay: .seconds(20)
         }
@@ -587,4 +603,8 @@ final class KeptConnections: @unchecked Sendable {
     }
 
     var count: Int { lock.withLock { items.count } }
+}
+
+extension Way {
+    var isHome: Bool { if case .home = self { true } else { false } }
 }

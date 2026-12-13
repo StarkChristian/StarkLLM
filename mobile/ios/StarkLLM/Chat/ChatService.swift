@@ -37,6 +37,8 @@ extension LinkStore {
     /// from home (docs/phone-away.md); the share extension's (`readsOnly`) does not: it lives for a few seconds only.
     func link(to pc: PairedPC, readsOnly: Bool = false, onRoute: @escaping @Sendable (Route) -> Void) -> PhoneLink? {
         guard let token = token(for: pc) else { return nil }
+        // away from home last time: the next start tries the direct way or the relay before the home addresses
+        let away = "StarkLastAway." + pc.id
         return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token,
                               relayURL: pc.relayURL, relayID: pc.relayID,
                               // the PC writes its dates in the user's calendar; "auto" is what it does anyway
@@ -44,8 +46,11 @@ extension LinkStore {
                                   let choice = CalendarChoice.current
                                   return choice == .auto ? [] : [(CalendarChoice.header, choice.rawValue)]
                               },
-                              onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } }, onRouteChanged: onRoute,
-                              tryDirect: !readsOnly)
+                              onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } }, onRouteChanged: { route in
+                                  UserDefaults.standard.set(route != .home, forKey: away)
+                                  onRoute(route)
+                              },
+                              tryDirect: !readsOnly, startAway: UserDefaults.standard.bool(forKey: away))
     }
 }
 
@@ -82,7 +87,7 @@ final class NetworkWatch: Sendable {
 
     func appActive(_ active: Bool) {
         let link = link
-        Task { active ? await link.networkChanged() : await link.leftForeground() }
+        Task { active ? await link.cameBack() : await link.leftForeground() }
     }
 
     /// what makes a network another one: whether it is usable and through which interfaces
