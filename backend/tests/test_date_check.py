@@ -345,6 +345,28 @@ def test_cjk_right_weekday_after_a_subject_gets_none(lang, answer):
     assert wd(answer, lang) == ""
 
 
+# Arabic weekday without the article behind "يوم" (12 Jan 2027 is a Tuesday); "اثنين" alone is the number two
+@pytest.mark.parametrize("answer", [
+    "الموعد في 12 يناير 2027، وهو يوم اثنين.",
+    "الموعد يوم خميس، 12 يناير 2027.",
+])
+def test_arabic_weekday_without_the_article(answer):
+    line = wd(answer, "ar")
+    assert line.startswith("\n\n**تصحيح:** 12 يناير 2027 ")
+    assert line.endswith("يوم الثلاثاء.")
+    assert date_check.strip(answer + line) == answer
+
+
+@pytest.mark.parametrize("answer", [
+    "الموعد في 12 يناير 2027، وهو يوم ثلاثاء.",
+    "أرسل في 12 يناير 2027، اثنين من المستندات.",
+    "12 يناير 2027 اثنين من المستندات.",
+    "اثنين 12 يناير 2027.",
+])
+def test_arabic_article_less_right_weekday_or_the_number_two_gets_none(answer):
+    assert wd(answer, "ar") == ""
+
+
 def test_turkish_weekday_behind_the_date():
     assert wd("Süre 13 Şubat 2027 Cuma günü biter.", "tr") == \
         "\n\n**Düzeltme:** 13 Şubat 2027 bir Cumartesi günüdür."

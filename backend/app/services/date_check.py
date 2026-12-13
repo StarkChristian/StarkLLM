@@ -259,13 +259,20 @@ def _weekday_names():
                                                 reverse=True))
     # Persian: "\u0634\u0646\u0628\u0647" behind a number word is another day ("\u06cc\u06a9‌\u0634\u0646\u0628\u0647" Sunday, "\u062f\u0648\u0634\u0646\u0628\u0647" Monday ...)
     persian = "(?P<fa>(?:\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)?[\\s‌]?\u0634\u0646\u0628\u0647|\u062c\u0645\u0639\u0647)"
+    # Arabic without the article ("\u0648\u0647\u0648 \u064a\u0648\u0645 \u0627\u062b\u0646\u064a\u0646", Topol 13 Dec 2026): only behind "\u064a\u0648\u0645" (day), since "\u0627\u062b\u0646\u064a\u0646" alone is also the number two
+    for n, i in list(names.items()):
+        if n.startswith("\u0627\u0644") and re.match("[\u0600-\u06ff]", n):
+            _AR_BARE[n[2:]] = i
+    bare = "|".join(re.escape(n) for n in sorted(_AR_BARE, key=len, reverse=True))
     letter = _LETTER
-    rx = re.compile(rf"(?<![\w])(?:{latin})(?![\w])|(?<![{letter}])(?:\u064a\u0648\u0645\s+)?(?:{arabic})"
+    rx = re.compile(rf"(?<![\w])(?:{latin})(?![\w])|(?<![{letter}])\u064a\u0648\u0645\s+(?:{bare})(?![{letter}])|"
+                    rf"(?<![{letter}])(?:\u064a\u0648\u0645\s+)?(?:{arabic})"
                     rf"(?![{letter}])|(?<![{letter}])(?:\u0631\u0648\u0632\s+)?{persian}(?![{letter}])|(?:{cjk})",
                     re.IGNORECASE)
     return rx, names
 
 
+_AR_BARE = {}
 _WEEKDAY, _WEEKDAY_OF = _weekday_names()
 _FA_NUMBERS = {"\u06cc\u06a9": 6, "\u062f\u0648": 0, "\u0633\u0647": 1, "\u0686\u0647\u0627\u0631": 2, "\u067e\u0646\u062c": 3}
 
@@ -274,6 +281,8 @@ def _weekday_index(word: str) -> Optional[int]:
     w = re.sub(r"^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\s+", "", word.strip()).lower()
     if w in _WEEKDAY_OF:
         return _WEEKDAY_OF[w]
+    if w in _AR_BARE and word.strip() != w:  # "يوم اثنين", never the bare number word
+        return _AR_BARE[w]
     m = re.fullmatch("(\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)?[\\s‌]?\u0634\u0646\u0628\u0647", w)
     if m:
         return _FA_NUMBERS[m.group(1)] if m.group(1) else 5
