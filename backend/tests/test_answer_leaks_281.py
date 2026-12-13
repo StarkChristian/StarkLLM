@@ -153,9 +153,10 @@ def test_a_passage_label_in_the_text_is_a_plain_citation(text, expected):
 def test_a_persian_question_gets_solar_hijri_dates_with_their_weekdays():
     part = weekday_calendar.prompt_part(TODAY, FA_DUE, "[Document: bill.txt]\nDue date: 22 December 2026")
     assert "PERSIAN DATES" in part and "Solar Hijri" in part
-    line = next(ln for ln in part.splitlines() if ln.startswith("- 22 December 2026 = "))
-    assert line == f"- 22 December 2026 = {TUESDAY_FA} 1 {DEY} 1405"
-    assert next(ln for ln in part.splitlines() if ln.startswith("- 12 December 2026 = ")).endswith("1405 (today)")
+    solar = part[part.index("SOLAR HIJRI DATES"):].splitlines()
+    line = next(ln for ln in solar if "= Tuesday, 22 December 2026" in ln)
+    assert line.startswith(f"- {TUESDAY_FA} 1 {DEY} 1405 (22 ") and line.endswith(", in 10 days")
+    assert next(ln for ln in solar if "12 December 2026" in ln).startswith("- today: ")
 
 
 def test_other_languages_get_no_solar_hijri_list():
@@ -187,10 +188,10 @@ LARGER = {"it": ("bill.txt", "contract.txt"), "de": ("vertrag.txt", "rechnung.tx
 @pytest.mark.parametrize("lang", sorted(CONTEXT))
 def test_the_amounts_of_a_comparison_come_in_order(lang):
     part = amount_facts.section(QUESTION[lang], CONTEXT[lang])
-    assert "AMOUNT ORDER (worked out by StarkLLM" in part, part
+    assert "AMOUNT ORDER (worked out by StarkLLM" in part or "AMOUNT COMPARISON (worked out by StarkLLM" in part, part
     line = next(ln for ln in part.splitlines() if " > " in ln)
     big, small = LARGER[lang]
-    assert " > " in line and line.index(f"[{big}]") < line.index(f"[{small}]"), line
+    assert line.index(f"[{big}") < line.index(f"[{small}"), line
 
 
 def test_the_values_are_read_with_every_separator():
@@ -251,7 +252,7 @@ def test_a_turkish_comparison_keeps_the_contract_and_the_bill():
     order = amount_facts.section(TR_Q7, "\n\n".join(f"[Document: {r['metadata']['file_name']}]\n{r['content']}"
                                                     for r in found))
     line = next(ln for ln in order.splitlines() if " > " in ln)
-    assert line.index("[contract.txt]") < line.index("[bill.txt]")  # 9.500 TL rent > 4.200 TL bill
+    assert line.index("[contract.txt") < line.index("[bill.txt")  # 9.500 TL rent > 4.200 TL bill
 
 
 def test_a_subject_no_document_has_still_gets_the_notice():

@@ -1,0 +1,12 @@
+Invoice / Payment Reminder
+
+Invoice number: EN-2026-0310
+Customer: Julia White
+
+Item: building service charges – Q4
+Amount: €1,050 (euro)
+Due date: 22 December 2026
+
+Late payment: if payment is not made by the due date, a late fee of €52 will be charged.
+
+Date of issue: 1 December 2026

@@ -1086,13 +1086,15 @@ def _document_heads(results, workspace_id: int, user_id: int, kb_results=()) -> 
 
 
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
-                       web_answered: bool = False, listed=(), flagged=()) -> list:
+                       web_answered: bool = False, listed=(), flagged=(), removal: Optional[list] = None) -> list:
     """Rule-based warnings about the retrieved passages (see document_checks). When a passage asks for payment to an
     account, the other letters of the same sender in the workspace are looked up too, so a fake letter is compared
     with the real ones even if those were not retrieved for this question. listed: files the answer is given as a
     whole besides the passages (the letters of the payment overview); a warning about one of them is kept.
     flagged: the letters with the inbox's scam badge as passages {"file", "text"}, for a question about scams
-    (is_scam_question): their warning is kept unless the question names another letter and not them."""
+    (is_scam_question): their warning is kept unless the question names another letter and not them. removal: a list
+    that gets the scam findings of the passages that are no warning of this answer (their contacts are still taken
+    out of it, scam_contacts.for_answer)."""
     if asked_without_documents(message):
         return []  # "answer without my documents": no document is a source, none gets a warning (R1 of #438)
     calculation = _calculation(message)
@@ -1150,9 +1152,16 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     def about(file):
         return _is_about(message, file, heads.get(file, ""), others)
 
+    # A summary of all the documents is about every one of them. MSI, 2.8.1-beta.3 (13 Dec 2026, es Q1 "Resume
+    # brevemente los tres documentos."): the parcel SMS was summed up as a fee of 1,50 EUR, never called suspicious,
+    # because no warning about it reached the prompt.
+    # A summary of one letter ("Riassumi l'avviso TARI.") is about that letter alone.
+    whole = (whole_question.is_summary_question(message) and not named_files.named(message, set(ranked))
+             and (whole_question.names_several(message) or not any(about(f) for f in texts)))
+
     def relevant(file, listing=True):
         text = texts.get(file, "")
-        if (listing and file in listed) or about(file):
+        if (listing and file in listed) or about(file) or whole:
             return True
         if calculation:
             return False  # "751,000 + 1": a sum, whatever the search brought (R1 of #438)
@@ -1210,6 +1219,14 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
             return bool(x) and (x.lower() in message.lower() or bool(asked & set(scam_contacts.contacts(texts.get(x, "")))))
         out = [f for f in out if any(meant(x) for x in ([f["file"]] if "file" in f
                                                         else [y for a in f.get("accounts", []) for y in a.get("files", [])]))]
+    # The links and phone numbers of a scam are taken out of EVERY answer, whatever the question (scam_contacts.py).
+    # MSI, 2.8.1-beta.3 (13 Dec 2026, fr and it Q1, a summary of all documents): the answer gave the SMS's
+    # "http://transporteur-reexpedition-fr.top/track", because the scam SMS was not what the question was about, so its
+    # finding was dropped above and its contacts never reached the removal. A finding left out here
+    # gets no box and no prompt note, but goes to `removal`, the findings whose contacts the answer may not give.
+    if removal is not None:
+        removal += [f for f in found if f.get("kind") == "scam_signs" and f.get("contacts")
+                    and not any(g.get("kind") == "scam_signs" and g.get("file") == f.get("file") for g in out)]
     return out
 
 
@@ -2201,9 +2218,10 @@ async def chat(
                                                   bool(req.use_knowledge_base))
             except Exception as e:  # never blocks the answer
                 logger.warning(f"flagged letters skipped: {e}")
+        scam_removal = []  # scam findings that are no warning of this answer: their contacts are still removed from it
         warnings, waiting_warnings = _waiting(await asyncio.to_thread(_document_warnings, ws_results, kb_results, req.workspace_id, current_user.id,
                                         req.message, bool(getattr(req, "use_web_search", False)),
-                                        {r["filename"] for r in overview_rows or []}, flagged)
+                                        {r["filename"] for r in overview_rows or []}, flagged, scam_removal)
                     if (ws_results or kb_results or flagged) else [])
         # 2.8.1: an account number the reader of a scan got wrong, in a document of this answer: said by the note after
         # the answer (payment_check), in its language; the warning box has no text of its own for it
@@ -2750,7 +2768,7 @@ LANGUAGE & WRITING QUALITY
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
         _passages = "\n\n".join(p for p in (ws_context, kb_context) if p)
         _answer_code = answer_language_code(_tool_question or req.message, req.language)
-        _top_source, _scam_keys = (ws_sources or kb_sources or [None])[0], scam_contacts.for_answer(warnings + waiting_warnings, req.message)
+        _top_source, _scam_keys = (ws_sources or kb_sources or [None])[0], scam_contacts.for_answer(warnings + waiting_warnings + scam_removal, req.message)
 
         def _tool_guard():
             if not active_tools:
