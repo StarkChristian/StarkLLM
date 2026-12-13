@@ -120,9 +120,26 @@ _CHECK_LABEL = re.compile(r"^[\s>*#_\-]*[A-Z][A-Z &/-]{2,60}\s*\(checked by Star
 _CHECK_CLOSE = re.compile(r"^[\s>*_\-]*do not mention or quote this check[.!]?[\s*_]*$", re.I)
 
 
+# the label of a list StarkLLM works out for the prompt ("DATE FACTS (worked out by StarkLLM; ...", weekday_calendar.py,
+# date_facts.py): MSI, 12 Dec 2026, "This is derived from the DATE FACTS provided:"
+_WORKED_LABEL = re.compile(r"^([A-Z][A-Z ]{2,40}[A-Z]) \((?:worked out|checked) by StarkLLM", re.M)
+
+# a passage label in the text of an answer ("as [Document: sms.txt (Chunk 1)] shows", Topol, 12 Dec 2026): written as
+# the citation the prompt asks for, "[sms.txt]"; a page stays ("[a.pdf (Page 2)]"), a piece number is the app's own
+_LABEL_IN_TEXT = re.compile(r"\[(?:Personal KB Document|Document):\s*([^\]\n]+?)\]")
+_PIECE = re.compile(r"\s*\((?:Chunk \d+)\)|,\s*Chunk \d+|\s+Chunk \d+")
+
+
+def as_citation(text: str) -> str:
+    """Passage labels in the text as plain citations: "[Document: a.txt (Chunk 1)]" -> "[a.txt]"."""
+    if "Document:" not in text:
+        return text
+    return _LABEL_IN_TEXT.sub(lambda m: "[" + _PIECE.sub("", m.group(1)).strip() + "]", text)
+
+
 def _heading_names(instructions: str) -> list:
     """The names of the prompt's parts, two words and more."""
-    out = set()
+    out = {m.group(1) for m in _WORKED_LABEL.finditer(instructions or "") if " " in m.group(1)}
     for m in _HEADING.finditer(instructions or ""):
         for part in re.split(r"\s*(?:&|\u2014|\(|\))\s*", m.group(0)):
             part = part.strip(" ,-/")
@@ -385,7 +402,7 @@ class AnswerSanitizer:
         self.mid_cut = False
         self.started = True
         self.line_shown = True
-        return lead + unit
+        return lead + as_citation(unit)
 
     def _mid(self, line: str, at_line_start: bool) -> bool:
         """Reasoning in the middle of the answer: decided per line (answer_midreasoning.py)"""

@@ -8,8 +8,10 @@ not the one with the rent. Now:
 
 - whole workspace: when every passage of the workspace fits in WHOLE_SHARE of the model's window, next to a fixed
   reserve for the system prompt, the history and the answer, the answer gets all of them, file by file and in the
-  order of each file (page, piece). The search still runs: its passages keep their scores (source_quality.py decides
-  "no good source" from them), exact codes and bridge marks, and the knowledge base passages come from it as before.
+  order of each file (page, piece). The search still runs: its passages keep their exact codes and bridge marks, and
+  the knowledge base passages come from it as before. The "no good source" check (source_quality.py) does not leave a
+  whole workspace out (MSI, 12 Dec 2026: "brief summary of my documents" shares no topic word with a rent contract,
+  and the model got none of the four documents it was sent whole); the model reads everything and says what is not there.
   The order does not depend on the question, so the document text is the same in every turn.
 - otherwise the best passages, as many as fit in PASSAGE_SHARE of the window (MIN_PASSAGES to MAX_PASSAGES), and for
   the local Ollama as many as fit in the budget the whole workspace would have had (at most MAX_LOCAL_PASSAGES), with at
@@ -202,7 +204,8 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
         search["use_context_compression"] = False
     ws, kb = rag.query_merged(n_results=n, max_ws_chars=chars, **search)
     if mode == "whole":
-        ws = in_document_order(pieces, ws)
+        # marked: the answer reads every document, so chat.py does not leave them out as "no good source"
+        ws = [{**r, "_whole_workspace": True} for r in in_document_order(pieces, ws)]
     elif mode == "best":
         # the documents the question is about first (focus_documents), then the best of every document
         ws = diverse(focus_documents.focus(ws, k, lambda r: _file(r.get("metadata") or {})), k)

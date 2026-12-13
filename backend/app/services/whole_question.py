@@ -17,7 +17,7 @@ _LATIN = (
     r"\bwho are the\b|\bname the\b|\blist (the|all)\b|wer sind die|nenne (die|alle)|"
     r"\brole (of|do|does|did)\b|welche rolle|\bthemes?\b|\bthema\b|worum geht|what is .{0,60} about\b|"
     r"in (two|three|four|five|\d+) sentences|in (zwei|drei|vier|fünf|\d+) sätzen|"
-    r"résum|resum|riassun|sintesi|özet|"
+    r"résum|resum|riassun|riassum|sintesi|özet|"
     # French, Spanish, Italian, Turkish
     r"de quoi (parle|traite)|vue d.ensemble|aperçu|personnages? principa\w*|tout le (livre|document|roman|texte)|"
     r"comment (se termine|finit)|en (deux|trois|quatre|cinq|\d+) phrases|"
@@ -55,6 +55,26 @@ ENDING = re.compile(
     "\u0627\u0644\u0646\u0647\u0627\u064a\u0629|\u064a\u0646\u062a\u0647\u064a|\u062a\u0646\u062a\u0647\u064a|"
     "\u067e\u0627\u06cc\u0627\u0646|\u062a\u0645\u0627\u0645 \u0645\u06cc",
     re.IGNORECASE)
+
+
+# A summary of the documents or a question about all of them (narrower than WHOLE_DOCUMENT: "What is the letter
+# about the household insurance?" asks about one thing). The "no good source" check never leaves the passages of such
+# a question out (api/chat.py, MSI 12 Dec 2026: "brief summary of my documents" in en, es and fr got no document).
+SUMMARY = re.compile(
+    r"summar|zusammenfass|fass\w* .{0,60}zusammen|überblick|overview|résum|resum|riassun|riassum|sintesi|özet|"
+    r"vue d.ensemble|aperçu|visión general|panoramica|genel bakış|"
+    r"\ball (?:of )?(?:my |our |the )?(?:documents|files|letters)\b|alle (?:meine[n]? |unsere[n]? )?(?:dokumente|dateien|briefe)|"
+    r"tous (?:mes|nos|les) (?:documents|fichiers)|todos (?:mis|los) (?:documentos|archivos)|"
+    r"tutti i (?:miei )?(?:documenti|file)|(?:tüm|bütün) belge|"
+    r"总结|總結|概括|摘要|概述|要約|まとめ|概要|"
+    "\u0644\u062e\u0635|\u0644\u062e\u0651\u0635|\u0645\u0644\u062e\u0635|\u062a\u0644\u062e\u064a\u0635|"
+    "\u062e\u0644\u0627\u0635\u0629|\u0646\u0638\u0631\u0629 \u0639\u0627\u0645\u0629|"
+    "\u062e\u0644\u0627\u0635\u0647|\u062c\u0645\u0639[\u200c ]?\u0628\u0646\u062f\u06cc",
+    re.IGNORECASE)
+
+
+def is_summary_question(message: str) -> bool:
+    return bool(SUMMARY.search(message or ""))
 
 
 def is_whole_document_question(message: str) -> bool:

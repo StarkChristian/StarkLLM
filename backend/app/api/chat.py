@@ -35,7 +35,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
-from app.services import source_quality, retrieval_plan
+from app.services import source_quality, retrieval_plan, whole_question
 from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
@@ -289,6 +289,18 @@ def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int)
     except Exception as e:  # without the letter's date the year stays open; never block an answer
         logger.warning(f"letter dates for Solar Hijri dates skipped: {e}")
     return out
+
+
+def _answers_whole(summary_sources, ws_results, message: str) -> bool:
+    """The answer reads whole documents: their layered summaries, the whole workspace (retrieval_plan.py), or the
+    passages of a question about the documents as a whole. "No good source" never leaves those out (MSI, 12 Dec 2026:
+    "brief summary of my documents" shares no topic word with a rent contract, and the model got none of the four
+    documents it had been sent whole)."""
+    if summary_sources or any(r.get("_whole_workspace") for r in ws_results or []):
+        return True
+    # all the documents, not one the question names ("What is the letter 10-jobcenter about?": its passages stay anyway)
+    return bool(ws_results and whole_question.is_summary_question(message) and not named_files.named(
+        message, {_citation_filename(r.get("metadata") or {}) for r in ws_results}))
 
 
 def _passage_text(r, written: dict) -> str:
@@ -1940,7 +1952,6 @@ async def chat(
                     translate_model=translate_model,
                     status=search_status,
                 )
-                
                 ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
                 ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
                 # a replaced letter's text is left out: small models still quoted its old amount when it was only
@@ -2109,8 +2120,8 @@ async def chat(
         no_source = source_quality.no_good_source(
             list(ws_results or []) + list(kb_results or []), req.message,
             strict_document_mode=bool(is_rag_intent and not getattr(req, "use_web_search", False)),
-            whole_document=bool(summary_sources), named_files=bool(matched_filepaths), overview=bool(overview_rows),
-            present=(None if getattr(req, "use_web_search", False) or ext_tools
+            whole_document=_answers_whole(summary_sources, ws_results, req.message), named_files=bool(matched_filepaths),
+            overview=bool(overview_rows), present=(None if getattr(req, "use_web_search", False) or ext_tools
                      else _topic_lookup(req.workspace_id, current_user.id, bool(req.use_knowledge_base))))
         if no_source:
             # the passages of a file the question names stay: an English question shares no word with the German letter
@@ -2874,7 +2885,7 @@ LANGUAGE & WRITING QUALITY
                     ), speed))
                 try:
                     used = messages
-                    hold = refused_calls.LeadingCall()  # a tool call is held back until it is checked
+                    hold = refused_calls.LeadingCall([t.get("name") for t in active_tools])  # held until checked
                     for chunk in ask(used):
                         put(clean.feed(hold.feed(chunk)))
                     rest = hold.finish()
@@ -2961,6 +2972,7 @@ LANGUAGE & WRITING QUALITY
                     return llm_service.generate_chat(model_name, msgs, False, options, req.provider or "ollama",
                                                      req.api_key, req.base_url)
                 used = messages
+                llm_response = refused_calls.as_response(llm_response, [t.get("name") for t in active_tools])
                 _raw = llm_response.get("message", {}).get("content", "") or ""
                 again = _refused(_raw) if _raw.lstrip().startswith(("```tool_call", "<tool_call>")) else None
                 if again:
