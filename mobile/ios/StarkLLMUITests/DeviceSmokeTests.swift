@@ -155,6 +155,9 @@ final class DeviceSmokeTests: XCTestCase {
         let files = XCUIApplication(bundleIdentifier: "com.apple.DocumentsApp")
         files.launch()
         sleep(3)
+        // a copy from an earlier run: Files asks there whether to replace it
+        let again = files.descendants(matching: .any).matching(NSPredicate(format: "label IN {'Replace', 'Ersetzen'}")).element(boundBy: 0)
+        if again.waitForExistence(timeout: 6) { again.tap(); sleep(2) }
         let recents = files.buttons.matching(NSPredicate(format: "label IN {'Recents', 'Zuletzt benutzt', 'Zuletzt'}")).firstMatch
         if recents.waitForExistence(timeout: 5) { recents.tap(); sleep(2) }
         let file = files.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).element(boundBy: 0)
