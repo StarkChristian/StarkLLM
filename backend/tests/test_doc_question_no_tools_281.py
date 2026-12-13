@@ -25,7 +25,10 @@ N8N_ACTIVATE = {"name": "ext__n8n__activate_workflow", "description": "Switches 
 LIST_DIR = {"name": "ext__c1ab2cd__list_directory",
             "description": "Get a detailed listing of all files and directories in a specified path.",
             "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}
-TOOLS = (N8N_LIST, N8N_ACTIVATE, LIST_DIR)
+N8N_SEARCH_NODES = {"name": "ext__n8n__search_nodes", "description": "Searches the nodes n8n offers for a workflow.",
+                    "parameters": {"type": "object", "properties": {"queries": {"type": "array"},
+                                                                   "usage": {"type": "string"}}}}
+TOOLS = (N8N_LIST, N8N_ACTIVATE, N8N_SEARCH_NODES, LIST_DIR)
 
 # Q17 of the Arabic kit, word for word (results.jsonl of everyday-v11-topol-ar)
 Q17_AR = ("\u0625\u0630\u0627 \u0623\u0644\u063a\u064a\u062a \u0639\u0642\u062f \u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a "
@@ -40,6 +43,13 @@ CONTRACT_AR = ("3.2 \u064a\u0645\u0643\u0646\u0643 \u0625\u0646\u0647\u0627\u062
                "Mindestlaufzeit / minimum term: 24 months from 2025-07-31.")
 N8N_CALL = ('```tool_call\n{"name": "ext__n8n__list_workflows", "arguments": {"query": "internet mobile contract"}}'
             '\n```')
+# Q20 of the Turkish kit, word for word (results.jsonl of everyday-v11-topol-tr): the same defect with search_nodes
+Q20_TR = "Ufuknet'in genel abonelik şartlarının en sonunda ne yazıyor?"
+CONTRACT_TR = ("Ufuknet İletişim A.Ş. - Genel Abonelik Şartları. 9.4 Bu şartlar 1 Ağustos 2025 tarihinden itibaren "
+               "geçerlidir ve Türkiye Cumhuriyeti hukukuna tabidir.")
+N8N_SEARCH_CALL = ('```tool_call\n{"name": "ext__n8n__search_nodes", "arguments": {"queries": '
+                   '["Ufuknet genel abonelik şartları"], "usage": "workflow"}}\n```')
+DOC_ANSWER_TR = "Son madde 9.4: şartlar Türkiye Cumhuriyeti hukukuna tabidir. [15_terms_conditions_telecom.txt]"
 DOC_ANSWER = "\u0623\u0642\u0631\u0628 \u062a\u0627\u0631\u064a\u062e: 2027-07-31 [15_terms_conditions_telecom.txt]"
 N8N_ANSWER = "You have one workflow: Monday mail."
 
@@ -132,6 +142,8 @@ class FakeModel:
     def __init__(self):
         self.prompts = []
         self.always = False
+        self.call = N8N_CALL
+        self.doc_answer = DOC_ANSWER
 
     def __call__(self, model_name, messages, *a, stream=False, **k):
         self.prompts.append(messages[0]["content"])
@@ -140,9 +152,9 @@ class FakeModel:
         if "Result of the tool" in last_user:
             answer = N8N_ANSWER
         elif (offered or self.always) and len(self.prompts) == 1 or (offered and "n8n" in last_user):
-            answer = N8N_CALL
+            answer = self.call
         else:
-            answer = DOC_ANSWER
+            answer = self.doc_answer
         if stream:
             return iter([answer[i:i + 7] for i in range(0, len(answer), 7)])
         return {"message": {"content": answer}}
@@ -176,8 +188,9 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
     monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
     monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    passage = {"text": CONTRACT_AR}
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([
-        {"id": "c1", "content": CONTRACT_AR, "score": 1.0,
+        {"id": "c1", "content": passage["text"], "score": 1.0,
          "metadata": {"source": "15_terms_conditions_telecom.txt", "page": 0, "locator": "Chunk 2"}}], []))
     model = FakeModel()
     monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
@@ -199,6 +212,7 @@ def env(monkeypatch, tmp_path):
                                                                      models.Message.role == "assistant")]
         finally:
             s.close()
+    ask.passage = passage
     return ask, model, saved
 
 
@@ -240,3 +254,20 @@ def test_a_question_about_n8n_workflows_still_gets_them(env):
     assert not tool_scope.is_automation_question("Switch it on.")
     chat_prompts = [p for p in model.prompts if "LOCAL TOOLS (MCP" in p]  # not the memory model's prompt
     assert "`ext__n8n__activate_workflow`" in chat_prompts[-1]
+
+
+@pytest.mark.parametrize("always", [False, True])
+@pytest.mark.parametrize("stream", [False, True])
+def test_topol_tr_q20_reads_the_terms_not_n8n_search_nodes(env, stream, always):
+    """Topol tr Q20: "what is written at the very end of Ufuknet's general terms?" got ext__n8n__search_nodes, a 3.3 KB
+    result of n8n nodes and "no n8n node found" instead of the last clause of the terms."""
+    ask, model, saved = env
+    ask.passage["text"] = CONTRACT_TR
+    model.call, model.doc_answer, model.always = N8N_SEARCH_CALL, DOC_ANSWER_TR, always
+    answer, chat_id = ask(Q20_TR, stream=stream, language="tr")
+    assert "9.4 Bu şartlar" in model.prompts[0]
+    assert "ext__n8n__" not in model.prompts[0]
+    assert "`ext__c1ab2cd__list_directory`" in model.prompts[0]
+    assert "tool_call" not in answer and "ext__n8n__" not in answer and "search_nodes" not in answer
+    assert "9.4" in answer
+    assert all("tool_call" not in c and "ext__n8n__" not in c for c in saved(chat_id))
