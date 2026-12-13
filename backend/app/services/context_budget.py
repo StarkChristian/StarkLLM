@@ -34,23 +34,30 @@ _CJK = re.compile("[⺀-⿟　-ヿ㄀-ㇿ㐀-䶿一-鿿ꥠ-꥿"
                   "가-퟿豈-﫿＀-￯\U00020000-\U0003134f]")
 # other scripts (Cyrillic, Greek, Arabic, Persian, Hebrew, Devanagari, Thai, ...): about 2.5 characters per token
 _OTHER_SCRIPT = re.compile("[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-\ufdff\ufe70-\ufefc]")
+# Arabic script (Persian, Arabic, Urdu) with the zero-width (non-)joiner of Persian half-spaces: fewer characters per
+# token than the other scripts. beta.4 eval, 13 Dec 2026: a Persian prompt was estimated below 16384 at 2.5 (ZWNJ at
+# 3.5) but was 16148 real tokens, so the 16384 window left no room and the answer was cut off ("length").
+_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff\u200c\u200d]")
 # digits: many local models (Qwen) make one token of every digit; amounts, IBANs and dates are full of them
 _DIGIT = re.compile(r"\d")
 LATIN_CHARS_PER_TOKEN = 3.5
 OTHER_CHARS_PER_TOKEN = 2.5
+ARABIC_CHARS_PER_TOKEN = 1.8
 
 
 def estimate_tokens(text) -> int:
-    """A cheap token estimate that errs on the large side: CJK ~1 token/char, digits 1, other scripts chars/2.5,
-    Latin text and everything else chars/3.5."""
+    """A cheap token estimate that errs on the large side: CJK ~1 token/char, digits 1, Arabic script (with ZWNJ)
+    chars/1.8, other scripts chars/2.5, Latin text and everything else chars/3.5."""
     s = str(text or "")
     if not s:
         return 0
     cjk = len(_CJK.findall(s))
-    other = len(_OTHER_SCRIPT.findall(s))
+    arabic = len(_ARABIC.findall(s))
+    other = len(_OTHER_SCRIPT.findall(_ARABIC.sub("", s)))  # Arabic letters are in both: counted once
     digits = len(_DIGIT.findall(s))
-    rest = max(0, len(s) - cjk - other - digits)
-    return int(math.ceil(cjk + digits + other / OTHER_CHARS_PER_TOKEN + rest / LATIN_CHARS_PER_TOKEN))
+    rest = max(0, len(s) - cjk - other - arabic - digits)
+    return int(math.ceil(cjk + digits + arabic / ARABIC_CHARS_PER_TOKEN + other / OTHER_CHARS_PER_TOKEN
+                         + rest / LATIN_CHARS_PER_TOKEN))
 
 
 def estimate_messages(messages) -> int:
