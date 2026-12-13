@@ -35,7 +35,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
-from app.services import source_quality, retrieval_plan, whole_question, judged_letter
+from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
 from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
@@ -987,7 +987,10 @@ def _is_about(message: str, file: str, text: str, others=()) -> bool:
 def _vague(message: str) -> bool:
     """A short question that names nothing in particular ("Was soll ich tun?", "Ist das echt?", "Is this letter
     genuine?"): it is about the document the search found first. A longer one without names ("E quanto costa in più
-    rispetto a quest'anno?") follows an earlier question and is not about the first match."""
+    rispetto a quest'anno?") follows an earlier question and is not about the first match.
+    A Chinese or Japanese question whether a letter is genuine is about the first match too (cjk_question)."""
+    if cjk_question.asks_genuine(message):
+        return True
     words, acronyms = _question_words(message)
     if acronyms or not all(w in _NAMES_A_LETTER or w in _GENERIC_NOUNS for w in words):
         return False
@@ -1149,6 +1152,8 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
             return True
         if calculation:
             return False  # "751,000 + 1": a sum, whatever the search brought (R1 of #438)
+        if cjk_question.names_other(message, file, heads.get(file, ""), others):
+            return False  # "学校的通知……是诈骗吧？": about the school letter, not the scams the inbox marks (zh/ja Q13)
         if file in flagged_files:
             # "Which letters are scams?": the letters the inbox marks, unless the question names another letter
             return not any(about(f) for f, _ in others if f not in flagged_files)
