@@ -45,6 +45,23 @@ simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra
 A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
 is marked "(behind a bar)": the glass fades it there, its colours are not the cause.
 
+## On a real iPhone
+
+`DeviceSmokeTests` (scheme `StarkLLMAudit`, not in CI) runs on a real, unlocked iPhone with a real PC, with nobody
+at either one: it pairs, asks the PC, adds the widget and shares a PDF. Auto-Lock "Never" keeps the phone open; iOS
+asks for the passcode once to allow UI automation. The settings come with `TEST_RUNNER_`:
+
+    TEST_RUNNER_SMOKE_PAIR_URL='starkllm://pair?v=1&…' TEST_RUNNER_SMOKE_PDF_URL=http://<mac>:8731/letter.pdf \
+      xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "id=<iPhone>" \
+      -allowProvisioningUpdates -only-testing:StarkLLMUITests/DeviceSmokeTests
+
+- `testPair`: pairs with the PC's pairing link (the text of its QR code) instead of a camera scan. The link reaches the
+  pairing screen through `-StarkPairURL`, which only Debug builds read.
+- `testAskThePC`: one question on the home screen; it waits for the answer (`SMOKE_QUESTION`, `SMOKE_WAIT`).
+- `testWidget`: adds the deadlines widget through Springboard's edit mode (it stays on the home screen).
+- `testShareAPDF`: Safari saves the PDF at `SMOKE_PDF_URL` to Files; Files shares it to StarkLLM, which sends it.
+  `python3 -m http.server 8731 --bind <mac's LAN address>` in a folder with a PDF serves one.
+
 ## App Store pictures
 
 `scripts/store-screenshots.sh <out-dir> "<iPhone 6.9\" simulator> <iPad 13\" simulator>" [languages…]` takes the store
