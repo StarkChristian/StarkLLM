@@ -231,5 +231,7 @@ _LINE = re.compile(r"\A(?:" + "|".join(
 
 
 def strip(answer: str) -> str:
-    """An earlier answer as a model may read it again: without the warning in front of it."""
-    return _LINE.sub("", answer or "")
+    """An earlier answer as a model may read it again: without the warning in front of it (also the one of
+    scam_premise.py, for a leading question about a scam)."""
+    from app.services import scam_premise  # it builds on the texts of this module
+    return _LINE.sub("", scam_premise.strip(answer or ""))

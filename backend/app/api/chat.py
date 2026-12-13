@@ -23,7 +23,7 @@ from app.services.document_checks import fact_block, findings, note, ibans, send
 from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, pasted_scam, scam_contacts
+from app.services import answer_guard, pasted_scam, scam_contacts, scam_premise
 from app.services import answer_runs
 from app.services import refused_calls
 from app.services.chat_title import chat_title
@@ -2588,7 +2588,7 @@ WEB SEARCH
         if _polite:
             language_rule += f"Address the user politely ({_polite}), as the app does.\n"
         safety_section = _safety_section([w for w in warnings if w.get("kind") != "no_good_source"])
-        safety_section += (scam_alert.PROMPT_NOTE if scam else "") + pasted_scam.judge_note(req.message)
+        safety_section += (scam_alert.PROMPT_NOTE if scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(warnings)
         system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {custom_instructions_section}
 {workspace_persona_section}
@@ -2694,7 +2694,7 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
-        _reminders = " ".join(reminder := reminder + _summary_reminder)
+        _reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(warnings, req.message))
         if search_status.get("embedding_failed") or search_status.get("search_failed"):
             # a busy PC is no reason for "not in your documents"
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -2814,16 +2814,16 @@ LANGUAGE & WRITING QUALITY
             if not any(scam_alert.strip(c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
                     models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")):
                 _notice = _line + _notice
+        _pay_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
+        _premise = scam_premise.Front(req.message, warnings, _pay_code, done=scam)  # a leading question about a scam
         if scam:
             # first of all, in the language of the answer: the one the user names, else the question's
-            _scam_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
-            _notice = scam_alert.line(_scam_code, scam_files) + _notice
+            _notice = scam_alert.line(_pay_code, scam_files) + _notice
             logger.info(f"Scam alert in front of the answer ({'documents' if scam_files else 'question'})")
         _valid = {by for by, _ in replaced_named.values()}
         # 2.8.1: an account number or an amount of the answer that the documents do not hold (an IBAN cut short or with
         # a wrong digit, an amount read wrong from a scan): a note after the answer, written by rule
         # (services/payment_check.py). Only for answers about documents; what the model read is the text compared with.
-        _pay_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
         _pay_read = ("\n".join(m["content"] for m in messages if isinstance(m.get("content"), str))
                      if _passages.strip() else None)
 
@@ -2851,7 +2851,7 @@ LANGUAGE & WRITING QUALITY
                     nonlocal notice
                     if out:
                         said.append(out)
-                        out, notice = notice + out, ""
+                        out, notice = _premise.lead(out) + notice + out, ""
                         run.emit(out)
 
                 def put_rest():
@@ -2990,7 +2990,7 @@ LANGUAGE & WRITING QUALITY
                     raise HTTPException(status_code=e.http_status, detail=str(e))
                 raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
-            content = _notice + content + _after_notes(content)
+            content = _premise.lead(content) + _notice + content + _after_notes(content)
             saved_sources = _sources_used(sources_json, content, [ws_context, kb_context], _valid)
             if not req.compare:
                 ast_msg = models.Message(
