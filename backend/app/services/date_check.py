@@ -284,10 +284,29 @@ def _weekday_index(word: str) -> Optional[int]:
 # "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"
 _GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+)?", re.IGNORECASE)
 # between a date and the weekday behind it: "25.12.2026 (Montag)", "January 21 falls on a Tuesday", "13 Şubat 2027
-# Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"
-_GAP_AFTER = re.compile(r"\s*(?:[,\u060c]\s*)?(?:[(（]\s*)?(?:(?:falls on|is on|is|was|will be)\s+(?:a\s+)?|"
-                        r"(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|(?:est|tombe)\s+(?:un\s+)?|(?:es|cae)\s+(?:(?:un|en)\s+)?|"
-                        r"(?:è|cade)\s+(?:(?:un|di)\s+)?|是|为|は|\u064a\u0648\u0627\u0641\u0642\s+)?", re.IGNORECASE)
+# Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"; also a relative clause that links the date to its weekday
+# and nothing else (MSI, 2.8.1-beta.4: "**21 January 2027**, which is a Monday"): ", which is a", ", that is a",
+# ", a", ", der ein", ", also ein", ", qui est un", ", soit un", ", que es", ", que cae en", ", che è un", ", cioè un",
+# the Arabic "and it is" and "which falls on", the Persian "that" and "that is", "，即", "，也就是"
+_GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
+                        r"(?:(?:which|that)\s+)?(?:falls on|is on|is|was|will be|will fall on)\s+(?:a\s+)?|a\s+|"
+                        r"(?:(?:welcher|welches|der|das)\s+)?(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|"
+                        r"(?:also|welcher|welches|der|das)\s+ein(?:en)?\s+|ein(?:en)?\s+|"
+                        r"(?:qui\s+)?(?:est|tombe)\s+(?:un\s+)?|soit\s+(?:un\s+)?|"
+                        r"(?:que\s+)?(?:es|cae)\s+(?:(?:un|en)\s+)?|"
+                        r"(?:che\s+)?(?:è|cade)\s+(?:(?:un|di)\s+)?|cioè\s+(?:(?:un|di)\s+)?|"
+                        r"是|为|即|也就是|は|"
+                        r"(?:\u0627\u0644\u0630\u064a\s+)?\u064a\u0648\u0627\u0641\u0642\s+|\u0648\u0647\u0648\s+|"
+                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+)?", re.IGNORECASE)
+# Markdown emphasis around a date or a weekday ("**21 January 2027**", "__Monday__", "*Montag*"): read as blanks of the
+# same length, so the places of the dates stay those of the answer (a "_" inside a word stays)
+_EMPHASIS = re.compile(r"\*+|(?<![^\W_])_+|_+(?![^\W_])")
+
+
+def _unmarked(text: str) -> str:
+    return _EMPHASIS.sub(lambda m: " " * len(m.group(0)), text)
+
+
 _JA_SHORT = re.compile(r"\s*[(（]([月火水木金土日])(?:曜日?)?[)）]")
 # a date without its year: "January 21", "21 January", "21. Januar", "2月13日", "13 \u0641\u0628\u0631\u0627\u064a\u0631"
 _MONTH_WORDS = {}
@@ -349,6 +368,7 @@ def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
     text = normalize_digits(original)
     if len(text) != len(original):
         original = text
+    text = _unmarked(text)
     out = []
     for s, e, days, islamic in _all_dates(text, today):
         said = None
@@ -396,17 +416,110 @@ def weekday_line(answer: str, today: date, language: Optional[str]) -> str:
     code = _code(language)
     head, _, rest = WEEKDAY_TEXTS[code].partition("{date}")
     sentences = [(head + "{date}" + rest).format(date=w, weekday=weekday_name(i, code)) for w, i in wrong]
-    # one head word: "Correction: X is a Friday. Y is a Monday."
+    return _one_line(sentences, code)
+
+
+def _one_line(sentences: List[str], code: str) -> str:
+    """Sentences of one kind under one head word: "Correction: X is a Friday. Y is a Monday." """
     word = re.match(r"\*\*[^*]+\*\*\s?", sentences[0]).group(0)
     tail = [s[len(word):] for s in sentences[1:]]
-    if code == "de":
-        tail = [t[0].upper() + t[1:] if t else t for t in tail]
+    tail = [t[:1].upper() + t[1:] for t in tail]
     return "\n\n" + ("" if code in ("zh", "ja") else " ").join([sentences[0]] + tail)
+
+
+# ---- dates that do not exist ----------------------------------------------------------------------------------------
+# MSI, 2.8.1-beta.4 (13 Dec 2026), English: an answer said "by **31 June 2027**" twice; June has 30 days. A date written
+# with its month name (or as 6月31日) whose day is past the end of that month gets one line after the answer: "Correction:
+# 31 June 2027 does not exist; June has 30 days." The date is quoted as the answer writes it. 29 February counts as
+# missing only when its year (written, or else the year before, this year and the year after) is no leap year. At most
+# three dates, in one line.
+
+MISSING_TEXTS = {
+    "en": "**Correction:** {date} does not exist; {month} has {days} days.",
+    "de": "**Korrektur:** Den {date} gibt es nicht; der {month} hat {days} Tage.",
+    "fr": "**Correction :** le {date} n'existe pas ; {month} compte {days} jours.",
+    "es": "**Corrección:** el {date} no existe; {month} tiene {days} días.",
+    "it": "**Correzione:** il {date} non esiste; {month} ha {days} giorni.",
+    "tr": "**Düzeltme:** {date} diye bir tarih yoktur; {month} {days} gün çeker.",
+    "ar": "**\u062a\u0635\u062d\u064a\u062d:** \u0644\u0627 \u064a\u0648\u062c\u062f \u062a\u0627\u0631\u064a\u062e "
+           "{date}\u061b \u0639\u062f\u062f \u0623\u064a\u0627\u0645 \u0634\u0647\u0631 {month} {days} \u064a\u0648\u0645\u064b\u0627.",
+    "fa": "**\u0627\u0635\u0644\u0627\u062d:** \u062a\u0627\u0631\u06cc\u062e "
+           "{date} \u0648\u062c\u0648\u062f \u0646\u062f\u0627\u0631\u062f\u061b \u0645\u0627\u0647 {month} {days} \u0631\u0648\u0632 \u062f\u0627\u0631\u062f.",
+    "zh": "**更正：**{date}不存在，{month}只有{days}天。",
+    "ja": "**訂正：**{date}は存在しません。{month}は{days}日までです。",
+}
+_WRITTEN = None
+
+
+def _written_dates():
+    """A date with its month name and maybe its year ("31 June 2027", "June 31, 2027", "31. Juni", "31 de junio de
+    2027"), or in Chinese and Japanese ("2027年6月31日")."""
+    global _YEARLESS
+    if _YEARLESS is None:
+        _YEARLESS = _month_words()
+    names = "|".join(re.escape(n) for n in sorted(_MONTH_WORDS, key=len, reverse=True))
+    return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th)?\s+(?:de\s+)?(?P<m1>{names})"
+                      rf"(?:,?\s+(?:de\s+)?(?P<y1>\d{{4}}))?|(?P<m2>{names})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?"
+                      rf"(?:,?\s+(?P<y2>\d{{4}}))?)(?![\w])(?!,?\s*\d)|"
+                      r"(?<!\d)(?:(?P<y3>\d{4})年)?(?P<m3>\d{1,2})月(?P<d3>\d{1,2})[日号]", re.IGNORECASE)
+
+
+def missing_dates(answer: str, today: date) -> List[Tuple[str, int, int]]:
+    """(the date as the answer writes it, its month 1-12, the days of that month) for every date of the answer whose
+    day does not exist in its month."""
+    import calendar
+    global _WRITTEN
+    if _WRITTEN is None:
+        _WRITTEN = _written_dates()
+    original = answer or ""
+    text = normalize_digits(original)
+    if len(text) != len(original):
+        original = text
+    out = []
+    for m in _WRITTEN.finditer(_unmarked(text)):
+        month = _MONTH_WORDS.get((m.group("m1") or m.group("m2") or "").lower()) or int(m.group("m3") or 0)
+        day = int(m.group("d1") or m.group("d2") or m.group("d3") or 0)
+        year = int(m.group("y1") or m.group("y2") or m.group("y3") or 0)
+        if not 1 <= month <= 12 or not 29 <= day <= 31:
+            continue
+        years = [year] if year else [today.year - 1, today.year, today.year + 1]
+        length = max(calendar.monthrange(y, month)[1] for y in years)
+        if day <= length:
+            continue
+        written = original[m.start():m.end()].strip()
+        if written not in [w for w, _, _ in out]:
+            out.append((written, month, length))
+    return out[:3]
+
+
+def _month_name(month: int, code: str) -> str:
+    from app.services import reply_letters
+    if code in ("zh", "ja"):
+        return f"{month}月"
+    if code in ("ar", "fa"):
+        return reply_letters.REPLY[code]["months"][month - 1]
+    if code in reply_letters.MONTHS:
+        return reply_letters.MONTHS[code][month - 1]
+    return {"de": _DE_MONTHS, "tr": _TR_MONTHS}.get(code, _EN_MONTHS)[month - 1]
+
+
+def missing_line(answer: str, today: date, language: Optional[str]) -> str:
+    """The correction of the dates of the answer that do not exist, starting with an empty line, or ""."""
+    found = missing_dates(answer, today)
+    if not found:
+        return ""
+    code = _code(language)
+    sentences = []
+    for written, month, length in found:
+        days = str(length).translate(_FA_DIGITS) if code == "fa" else str(length)
+        sentences.append(MISSING_TEXTS[code].format(date=written, month=_month_name(month, code), days=days))
+    return _one_line(sentences, code)
 
 
 def check(answer: str, prompt: str, question: str, read: str, today: date, language: Optional[str]) -> str:
     """line() when the answer gives another result date than the DATE FACTS of the prompt, then weekday_line() for
-    the weekdays of the answer that do not fit their dates; "" when all is right. Never raises."""
+    the weekdays of the answer that do not fit their dates, then missing_line() for its dates that do not exist; ""
+    when all is right. Never raises."""
     out = ""
     try:
         found = expected(prompt, question)
@@ -416,6 +529,10 @@ def check(answer: str, prompt: str, question: str, read: str, today: date, langu
         out = ""
     try:
         out += weekday_line(answer, date_facts.stated_today(question or "") or today, language)
+    except Exception:
+        pass
+    try:
+        out += missing_line(answer, date_facts.stated_today(question or "") or today, language)
     except Exception:
         pass
     return out
@@ -446,13 +563,14 @@ def notes_after(messages, pay_read: Optional[str], language: Optional[str], unre
 
 _LINE = re.compile(r"\s*(?:" + "|".join(
     [re.escape(t).replace(re.escape("{date}"), r"[^\n]+?") for pair in TEXTS.values() for t in pair]
-    + [re.escape(re.match(r"\*\*[^*]+\*\*", t).group(0)) + r"[^\n]*" for t in WEEKDAY_TEXTS.values()])
+    + [re.escape(re.match(r"\*\*[^*]+\*\*", t).group(0)) + r"[^\n]*"
+       for t in list(WEEKDAY_TEXTS.values()) + list(MISSING_TEXTS.values())])
     + r")\s*\Z")
 
 
 def strip(answer: str) -> str:
     """An earlier answer as a model may read it again: without the corrections after it."""
     answer = answer or ""
-    for _ in range(2):  # the date, then the weekdays
+    for _ in range(3):  # the result date, the weekdays, the dates that do not exist
         answer = _LINE.sub("", answer)
     return answer
