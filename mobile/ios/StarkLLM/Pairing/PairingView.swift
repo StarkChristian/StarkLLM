@@ -77,6 +77,17 @@ struct PairingView: View {
                     Label { Text("choose_qr_picture").foregroundStyle(Color.primary) } icon: { Image(systemName: "photo") }
                 }
                 .buttonStyle(.bordered)
+                // the link the PC copies beside its QR code. The system's paste button: the app reads the clipboard only when
+                // it is tapped (no question from iOS), and the text goes the way of a scanned code (parse, confirm, pair)
+                VStack(spacing: 6) {
+                    Text("paste_pairing_link").font(.callout).foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
+                    PasteButton(payloadType: String.self) { strings in
+                        let text = strings.first ?? ""
+                        Task { @MainActor in model.scanned(text) }
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .accessibilityIdentifier("paste_pairing_link")
+                }
             }
         case .confirm(let info):
             VStack(alignment: .leading, spacing: 16) {

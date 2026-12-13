@@ -10761,6 +10761,72 @@
         }
       }
     },
+    "paste_pairing_link": {
+      "comment": "Pairing screen, above the system Paste button: the pairing link the desktop's 'Copy link' put on the clipboard. New on iOS; translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏أو الصق الرابط الذي نسخه StarkLLM على حاسوبك:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder fügen Sie den Link ein, den StarkLLM auf Ihrem PC kopiert hat:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or paste the link that StarkLLM on your PC copied:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O pega el enlace que copió StarkLLM en tu PC:"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏یا پیوندی را که استارک‌ال‌ال‌ام روی رایانه کپی کرده است، جای‌گذاری کنید:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ou collez le lien copié par StarkLLM sur votre PC :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oppure incolla il link copiato da StarkLLM sul tuo PC:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "または、PC の StarkLLM がコピーしたリンクを貼り付けます:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ya da bilgisayarınızdaki StarkLLM'in kopyaladığı bağlantıyı yapıştırın:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "或粘贴电脑上的 StarkLLM 复制的链接："
+          }
+        }
+      }
+    },
     "pc_offline_detail_ios": {
       "extractionState": "manual",
       "localizations": {
