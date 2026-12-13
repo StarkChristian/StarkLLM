@@ -7,6 +7,7 @@ collection account", was no sign), and the mail asking for the full card number 
 had a deadline and a login at most in en, de, tr and zh. Each now shows enough signs; the genuine letters of the same
 companies (07 tax notice, 10 energy bill) still show none.
 """
+import json
 import os
 import sys
 
@@ -21,6 +22,9 @@ LANGS = ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"]
 
 
 def _text(lang, name):
+    if lang in ("ar", "fa"):  # stored escaped (scripts/check-languages.py)
+        with open(os.path.join(KIT, lang + ".json"), encoding="utf-8") as f:
+            return json.load(f)[name]
     with open(os.path.join(KIT, lang, name), encoding="utf-8") as f:
         return f.read()
 

@@ -10,6 +10,7 @@ documents" (en, es, fa Q01).
   _document_warnings what the chat gives it then.
 Persian is written with escapes (scripts/check-languages.py).
 """
+import json
 import os
 
 import pytest
@@ -27,6 +28,9 @@ SUMMARY = {"en": "Give me a short overview of all my documents.",
 
 
 def _text(lang, name):
+    if lang in ("ar", "fa"):  # stored escaped (scripts/check-languages.py)
+        with open(os.path.join(KIT, lang + ".json"), encoding="utf-8") as f:
+            return json.load(f)[name]
     with open(os.path.join(KIT, lang, name), encoding="utf-8") as f:
         return f.read()
 
