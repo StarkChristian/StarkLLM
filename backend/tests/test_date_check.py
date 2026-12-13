@@ -551,3 +551,14 @@ def test_weekday_in_the_next_sentence_that_points_back(lang, answer, line):
 ])
 def test_weekday_in_the_next_sentence_left_alone(answer):
     assert wd(answer, "en") == ""
+
+
+# MSI (13 Dec 2026), Turkish: "tarihinde, haftanın <weekday> günü" behind the date (12 Jan 2027 is a Tuesday)
+def test_turkish_weekday_after_tarihinde():
+    answer = "Kan tahliliniz 12 Ocak 2027 tarihinde, haftanın Perşembe günü saat 09.20'de yapılacaktır."
+    line = wd(answer, "tr")
+    assert line == "\n\n**Düzeltme:** 12 Ocak 2027 bir Salı günüdür."
+    assert date_check.strip(answer + line) == answer
+    assert wd("Randevu 12 Ocak 2027 tarihinde Perşembe günü.", "tr") == line
+    assert wd(answer.replace("Perşembe", "Salı"), "tr") == ""
+    assert wd("Belge 12 Ocak 2027 tarihinde, Perşembe sabahı gönderildi.", "tr") == ""  # no "günü": left alone
