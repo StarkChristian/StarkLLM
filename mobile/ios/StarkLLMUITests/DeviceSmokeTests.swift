@@ -169,11 +169,11 @@ final class DeviceSmokeTests: XCTestCase {
         XCTAssert(pickStarkLLM(in: files), "StarkLLM is not in the share sheet")
         sleep(3)
         shot("share-5-starkllm")
-        // the share sheet is in the phone's language, not the app's
-        let send = files.buttons.matching(NSPredicate(format: "label IN {'Send', 'Senden', 'ارسال'}")).firstMatch
+        // the share sheet is in the phone's language, not the app's (English and German here)
+        let send = files.buttons.matching(NSPredicate(format: "label IN {'Send', 'Senden'}")).firstMatch
         XCTAssert(send.waitForExistence(timeout: 20), "the StarkLLM sheet has no Send button")
         send.tap()
-        let close = files.buttons.matching(NSPredicate(format: "label IN {'Close', 'Schließen', 'بستن'}")).firstMatch
+        let close = files.buttons.matching(NSPredicate(format: "label IN {'Close', 'Schließen'}")).firstMatch
         let sent = close.waitForExistence(timeout: 60)
         shot("share-6-sent")
         note("share: \(sent ? "sent" : "not sent after 60 s")")
