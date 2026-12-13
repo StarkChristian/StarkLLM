@@ -367,6 +367,20 @@ def test_arabic_article_less_right_weekday_or_the_number_two_gets_none(answer):
     assert wd(answer, "ar") == ""
 
 
+# Topol (13 Dec 2026): the weekday before the date, bold, with "\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645" between; 21 Jan 2027 is a Thursday
+AR_TRIP = ("\u062a\u064f\u0642\u0627\u0645 \u0631\u062d\u0644\u0629 \u0633\u0644\u0645\u0649 \u0627\u0644\u0645\u062f\u0631\u0633\u064a\u0629 "
+           "\u064a\u0648\u0645 **{day}**\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645 **21 \u064a\u0646\u0627\u064a\u0631 2027**.")
+
+
+def test_arabic_weekday_before_the_date_with_that_is_on_the_day():
+    answer = AR_TRIP.format(day="\u0627\u0644\u0623\u062d\u062f")
+    line = wd(answer, "ar")
+    assert line.startswith("\n\n**\u062a\u0635\u062d\u064a\u062d:** 21 \u064a\u0646\u0627\u064a\u0631 2027 ")
+    assert line.endswith("\u064a\u0648\u0645 \u0627\u0644\u062e\u0645\u064a\u0633.")
+    assert date_check.strip(answer + line) == answer
+    assert wd(AR_TRIP.format(day="\u0627\u0644\u062e\u0645\u064a\u0633"), "ar") == ""
+
+
 def test_turkish_weekday_behind_the_date():
     assert wd("Süre 13 Şubat 2027 Cuma günü biter.", "tr") == \
         "\n\n**Düzeltme:** 13 Şubat 2027 bir Cumartesi günüdür."

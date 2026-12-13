@@ -290,8 +290,9 @@ def _weekday_index(word: str) -> Optional[int]:
 
 
 # between a weekday and the date behind it: "Wednesday, 13 January", "Freitag, den 25.12.", "le vendredi 25",
-# "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"
-_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+)?", re.IGNORECASE)
+# "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"; the Arabic "\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645" (that is on the day; Topol, 13 Dec 2026: "\u064a\u0648\u0645 **\u0627\u0644\u0623\u062d\u062f**\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645 **21 \u064a\u0646\u0627\u064a\u0631 2027**")
+_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+|(?:\u0648\u0630\u0644\u0643\s+)?\u064a\u0648\u0645\s+)?",
+                         re.IGNORECASE)
 # between a date and the weekday behind it: "25.12.2026 (Montag)", "January 21 falls on a Tuesday", "13 Şubat 2027
 # Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"; also a relative clause that links the date to its weekday
 # and nothing else (MSI, 2.8.1-beta.4: "**21 January 2027**, which is a Monday"): ", which is a", ", that is a",
