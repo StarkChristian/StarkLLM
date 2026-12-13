@@ -10,7 +10,7 @@ from typing import Dict, Iterable, List, Optional
 from app.core.text_cache import TextCache
 from app.services import message_split, untrusted
 from app.services.scam_kinds import RX as KIND_WORDS, kind_signs
-from app.services.scam_contacts import contacts
+from app.services.scam_contacts import contacts, payment_details
 from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
 
@@ -548,8 +548,8 @@ def _read_text(text: str) -> Dict:
             "how": next((f["how"] for f in scanned if f["kind"] == "ai_instructions" and f["how"] != "plain"), "") if ai else "",
             "hidden": any(f["kind"] == "hidden_text" for f in scanned),
             "signs": tuple(x["sign"] for x in signs) if flagged else (),
-            # the phone numbers, e-mail and web addresses of a scam: never given in the answer (scam_contacts.py)
-            "contacts": tuple(contacts(text)) if flagged else (),
+            # the phone numbers, e-mail and web addresses, accounts and payee of a scam: never given in the answer
+            "contacts": tuple(contacts(text) + payment_details(text)) if flagged else (),  # (scam_contacts.py)
             "key": key, "change": bool(key and ACCOUNT_CHANGE.search(text)), "ibans": tuple(ibans(text)) if key else ()}
 
 
@@ -566,7 +566,7 @@ def _scam_messages(parts, together: bool) -> Dict:
         group = "messages" if weight >= SCAM_THRESHOLD else "suspect" if weight else "clean"
         found[group].append(label)
         signs += [x["sign"] for x in mine if x["sign"] not in signs]
-        numbers += [c for c in contacts(part) if c not in numbers]
+        numbers += [c for c in contacts(part) + payment_details(part) if c not in numbers]
     if not found["messages"] and not (together and found["suspect"]):
         return {}
     return {"signs": signs, "contacts": numbers, **found, "of": len(parts)}
