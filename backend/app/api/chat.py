@@ -1073,7 +1073,8 @@ def _document_heads(results, workspace_id: int, user_id: int, kb_results=()) -> 
 
 
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
-                       web_answered: bool = False, listed=(), flagged=(), removal: Optional[list] = None) -> list:
+                       web_answered: bool = False, listed=(), flagged=(), removal: Optional[list] = None,
+                       unasked: Optional[list] = None) -> list:
     """Rule-based warnings about the retrieved passages (see document_checks). When a passage asks for payment to an
     account, the other letters of the same sender in the workspace are looked up too, so a fake letter is compared
     with the real ones even if those were not retrieved for this question. listed: files the answer is given as a
@@ -1215,6 +1216,14 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     # gets no box and no prompt note, but goes to `removal`, the findings whose contacts the answer may not give.
     if removal is not None:
         removal += [f for f in found if f.get("kind") == "scam_signs" and f.get("contacts")
+                    and not any(g.get("kind") == "scam_signs" and g.get("file") == f.get("file") for g in out)]
+    # unasked: the scams that were retrieved but are no warning of this question. They wait for the answer like a
+    # letter only listed in the payment overview: the box comes when the answer uses that letter (_sources_used).
+    # MSI, 2.8.1-beta.4 (13 Dec 2026, ja Q08 "How many days until the energy debit?"): the answer said that a transfer
+    # to the fake reminder's account "may take priority", and no warning came with it.
+    if unasked is not None:
+        unasked += [{k: v for k, v in f.items() if k != "listed_only"} for f in found
+                    if f.get("kind") == "scam_signs" and f.get("file") in retrieved
                     and not any(g.get("kind") == "scam_signs" and g.get("file") == f.get("file") for g in out)]
     return out
 
@@ -2209,14 +2218,17 @@ async def chat(
             except Exception as e:  # never blocks the answer
                 logger.warning(f"flagged letters skipped: {e}")
         scam_removal = []  # scam findings that are no warning of this answer: their contacts are still removed from it
+        scam_unasked = []  # retrieved scams the question is not about: their warning waits for the answer
         warnings, waiting_warnings = _waiting(await asyncio.to_thread(_document_warnings, ws_results, kb_results, req.workspace_id, current_user.id,
                                         req.message, bool(getattr(req, "use_web_search", False)),
-                                        {r["filename"] for r in overview_rows or []}, flagged, scam_removal)
+                                        {r["filename"] for r in overview_rows or []}, flagged, scam_removal, scam_unasked)
                     if (ws_results or kb_results or flagged) else [])
         # 2.8.1: an account number the reader of a scan got wrong, in a document of this answer: said by the note after
         # the answer (payment_check), in its language; the warning box has no text of its own for it
         unreadable_account = any(w.get("kind") == "unreadable_account" for w in warnings)
         warnings = [w for w in warnings if w.get("kind") != "unreadable_account"]
+        _waiting_files = {w.get("file") for w in waiting_warnings}
+        waiting_warnings = waiting_warnings + [w for w in scam_unasked if w.get("file") not in _waiting_files]
         if no_source:
             # The answer uses no document: a warning may only name a document the question itself names. Topol, 2.8.0:
             # "Is this letter a scam?" after a question with an image found no passage, and the red box named the one
