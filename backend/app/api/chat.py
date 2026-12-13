@@ -2166,8 +2166,7 @@ async def chat(
             else:
                 no_source["web"] = bool(getattr(req, "use_web_search", False))
                 missing_section += NO_GOOD_SOURCE_NOTE
-        ext_tools = tool_scope.for_question(ext_tools, req.message, bool(ws_context or kb_context or dates_section
-                                            or overview_section), tool_result_turn, db, chat_obj.id)
+        ext_tools = tool_scope.for_question(ext_tools, req.message, bool(ws_context or kb_context or dates_section or overview_section), tool_result_turn, db, chat_obj.id)
         ws_sources = []
         for r in (ws_results or []):
             if r.get("metadata"):
