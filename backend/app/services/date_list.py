@@ -83,14 +83,14 @@ _LIST_LATIN = re.compile(
 # Chinese and Japanese: which ones / all, this or next week or month, year end, unpaid, due soon, appointments, deadlines
 # (as a list), schedule, overdue
 _LIST_CJK = re.compile(
-    "哪些|所有|全部|本周|这周|這週|下周|下週|"
-    "本月|这个月|下个月|年底|待付|未付|即将|"
-    "逾期|预约|預約|截止日期有|"
-    "すべて|全部|一覧|リスト|今週|来週|今月|来月|"
-    "年末|未払|予定|予約|締切|期限一覧|期限が近|"
-    "期限が迫|期限切れ|何があります|どの請求|"
-    "どの支払")
-_OTHER_SCRIPT = re.compile("[؀-ۿ]")
+    "\u54ea\u4e9b|\u6240\u6709|\u5168\u90e8|\u672c\u5468|\u8fd9\u5468|\u9019\u9031|\u4e0b\u5468|\u4e0b\u9031|"
+    "\u672c\u6708|\u8fd9\u4e2a\u6708|\u4e0b\u4e2a\u6708|\u5e74\u5e95|\u5f85\u4ed8|\u672a\u4ed8|\u5373\u5c06|"
+    "\u903e\u671f|\u9884\u7ea6|\u9810\u7d04|\u622a\u6b62\u65e5\u671f\u6709|"
+    "\u3059\u3079\u3066|\u5168\u90e8|\u4e00\u89a7|\u30ea\u30b9\u30c8|\u4eca\u9031|\u6765\u9031|\u4eca\u6708|\u6765\u6708|"
+    "\u5e74\u672b|\u672a\u6255|\u4e88\u5b9a|\u4e88\u7d04|\u7de0\u5207|\u671f\u9650\u4e00\u89a7|\u671f\u9650\u304c\u8fd1|"
+    "\u671f\u9650\u304c\u8feb|\u671f\u9650\u5207\u308c|\u4f55\u304c\u3042\u308a\u307e\u3059|\u3069\u306e\u8acb\u6c42|"
+    "\u3069\u306e\u652f\u6255")
+_OTHER_SCRIPT = re.compile("[\u0600-\u06ff]")
 
 
 def asks_for_list(question: str, today: Optional[date] = None) -> bool:
@@ -149,7 +149,7 @@ def for_question(block: str, question: str, sources: Iterable[str], today: Optio
 # ── an answer that is a copy of the list ────────────────────────────────────────────────────────────────────────────
 _THINK = re.compile(r"<think>.*?(</think>|$)", re.DOTALL)
 _ITEM = re.compile(r"^\S")  # an item starts at a line that is not indented
-_DROP = re.compile(r"[\s*`_#>|\"'「」『』“”‘’]+")
+_DROP = re.compile(r"[\s*`_#>|\"'\u300c\u300d\u300e\u300f\u201c\u201d\u2018\u2019]+")
 
 
 def _norm(text: str) -> str:
@@ -159,7 +159,7 @@ def _norm(text: str) -> str:
 def _date_forms(when: date) -> list:
     y, m, d = when.year, when.month, when.day
     month = calendar.month_name[m].lower()
-    return [f"{y}年{m}月{d}日", f"{y}-{m:02d}-{d:02d}", f"{y}/{m}/{d}", f"{y}/{m:02d}/{d:02d}", f"{d}.{m}.{y}",
+    return [f"{y}\u5e74{m}\u6708{d}\u65e5", f"{y}-{m:02d}-{d:02d}", f"{y}/{m}/{d}", f"{y}/{m:02d}/{d:02d}", f"{d}.{m}.{y}",
             f"{d:02d}.{m:02d}.{y}", f"{m}/{d}/{y}", f"{d}/{m}/{y}", f"{month}{d},{y}", f"{d}{month}{y}"]
 
 
