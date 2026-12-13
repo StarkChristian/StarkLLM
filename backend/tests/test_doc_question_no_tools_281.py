@@ -28,19 +28,19 @@ LIST_DIR = {"name": "ext__c1ab2cd__list_directory",
 TOOLS = (N8N_LIST, N8N_ACTIVATE, LIST_DIR)
 
 # Q17 of the Arabic kit, word for word (results.jsonl of everyday-v11-topol-ar)
-Q17_AR = ("إذا ألغيت عقد الإنترنت "
-          "والمحمول اليوم، فما أقرب "
-          "تاريخ يمكن أن ينتهي فيه؟")
+Q17_AR = ("\u0625\u0630\u0627 \u0623\u0644\u063a\u064a\u062a \u0639\u0642\u062f \u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a "
+          "\u0648\u0627\u0644\u0645\u062d\u0645\u0648\u0644 \u0627\u0644\u064a\u0648\u0645\u060c \u0641\u0645\u0627 \u0623\u0642\u0631\u0628 "
+          "\u062a\u0627\u0631\u064a\u062e \u064a\u0645\u0643\u0646 \u0623\u0646 \u064a\u0646\u062a\u0647\u064a \u0641\u064a\u0647\u061f")
 # clause 3.2 and 3.3 of the contract the answer had to read (15_terms_conditions_telecom.txt, chunk 2)
-CONTRACT_AR = ("3.2 يمكنك إنهاء العقد اعتباراً "
-               "من نهاية مدة الالتزام الدنيا "
-               "بشرط إخطارنا قبلها بثلاثين "
-               "يوماً على الأقل. 3.3 إذا لم تقم "
-               "بإنهاء العقد، يتجدد تلقائياً. "
+CONTRACT_AR = ("3.2 \u064a\u0645\u0643\u0646\u0643 \u0625\u0646\u0647\u0627\u0621 \u0627\u0644\u0639\u0642\u062f \u0627\u0639\u062a\u0628\u0627\u0631\u0627\u064b "
+               "\u0645\u0646 \u0646\u0647\u0627\u064a\u0629 \u0645\u062f\u0629 \u0627\u0644\u0627\u0644\u062a\u0632\u0627\u0645 \u0627\u0644\u062f\u0646\u064a\u0627 "
+               "\u0628\u0634\u0631\u0637 \u0625\u062e\u0637\u0627\u0631\u0646\u0627 \u0642\u0628\u0644\u0647\u0627 \u0628\u062b\u0644\u0627\u062b\u064a\u0646 "
+               "\u064a\u0648\u0645\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644. 3.3 \u0625\u0630\u0627 \u0644\u0645 \u062a\u0642\u0645 "
+               "\u0628\u0625\u0646\u0647\u0627\u0621 \u0627\u0644\u0639\u0642\u062f\u060c \u064a\u062a\u062c\u062f\u062f \u062a\u0644\u0642\u0627\u0626\u064a\u0627\u064b. "
                "Mindestlaufzeit / minimum term: 24 months from 2025-07-31.")
 N8N_CALL = ('```tool_call\n{"name": "ext__n8n__list_workflows", "arguments": {"query": "internet mobile contract"}}'
             '\n```')
-DOC_ANSWER = "أقرب تاريخ: 2027-07-31 [15_terms_conditions_telecom.txt]"
+DOC_ANSWER = "\u0623\u0642\u0631\u0628 \u062a\u0627\u0631\u064a\u062e: 2027-07-31 [15_terms_conditions_telecom.txt]"
 N8N_ANSWER = "You have one workflow: Monday mail."
 
 # a question answered from the documents, in the ten languages (also "renews automatically": no automation question)
@@ -53,8 +53,8 @@ DOCUMENT_QUESTIONS = [
     "Quando posso disdire il mio contratto telefonico al più presto? Si rinnova automaticamente?",
     "Telefon sözleşmemi en erken ne zaman feshedebilirim? Otomatik olarak yenilenir mi?",
     Q17_AR,
-    "زودترین زمان فسخ قرارداد "
-    "تلفن همراه من کی است؟",
+    "\u0632\u0648\u062f\u062a\u0631\u06cc\u0646 \u0632\u0645\u0627\u0646 \u0641\u0633\u062e \u0642\u0631\u0627\u0631\u062f\u0627\u062f "
+    "\u062a\u0644\u0641\u0646 \u0647\u0645\u0631\u0627\u0647 \u0645\u0646 \u06a9\u06cc \u0627\u0633\u062a\u061f",
     "我最早什么时候可以解除手机合同？会自动续约吗？",
     "携帯電話の契約は最短でいつ解約できますか？自動更新されますか？",
 ]
@@ -67,10 +67,10 @@ AUTOMATION_QUESTIONS = [
     "¿Qué flujos de trabajo tengo?",
     "Quali automazioni ho?",
     "Hangi iş akışlarım var?",
-    "ما هي مسارات العمل عندي؟",
-    "أريد أتمتة تذكير الإيجار",
-    "گردش کارهای من را نشان بده",
-    "اتوماسیون اجاره را بساز",
+    "\u0645\u0627 \u0647\u064a \u0645\u0633\u0627\u0631\u0627\u062a \u0627\u0644\u0639\u0645\u0644 \u0639\u0646\u062f\u064a\u061f",
+    "\u0623\u0631\u064a\u062f \u0623\u062a\u0645\u062a\u0629 \u062a\u0630\u0643\u064a\u0631 \u0627\u0644\u0625\u064a\u062c\u0627\u0631",
+    "\u06af\u0631\u062f\u0634 \u06a9\u0627\u0631\u0647\u0627\u06cc \u0645\u0646 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0628\u062f\u0647",
+    "\u0627\u062a\u0648\u0645\u0627\u0633\u06cc\u0648\u0646 \u0627\u062c\u0627\u0631\u0647 \u0631\u0627 \u0628\u0633\u0627\u0632",
     "我有哪些工作流？",
     "ワークフローを一覧にして",
 ]
@@ -207,7 +207,7 @@ def test_topol_ar_q17_reads_the_contract_not_n8n(env, stream):
     ask, model, saved = env
     answer, chat_id = ask(Q17_AR, stream=stream)
     prompt = model.prompts[0]
-    assert "مدة الالتزام" in prompt  # the contract is in the prompt
+    assert "\u0645\u062f\u0629 \u0627\u0644\u0627\u0644\u062a\u0632\u0627\u0645" in prompt  # the contract is in the prompt
     assert "ext__n8n__" not in prompt
     assert "`ext__c1ab2cd__list_directory`" in prompt  # the other connection is still offered
     assert "tool_call" not in answer and "ext__n8n__" not in answer
