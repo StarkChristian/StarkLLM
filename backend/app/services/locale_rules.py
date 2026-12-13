@@ -1267,7 +1267,7 @@ SCAM = {
     },
     "pay_words": r"zahl\w*|bezahl\w*|überweis\w*|gebühr\w*|begleich\w*|pay\w*|fee|"
                  r"payer|paiement|régler|frais|pagar|pago|abonar|tasa|gastos|pagare|pagamento|versare|spese|"
-                 r"öde\w*|ücret|harç|payez|pagu\w*|pagh\w*|paga|pagate",
+                 r"öde\w*|ücret|harç|payez|pagu\w*|pagh\w*|paga|pagate|ode(?:me\w*|yin\w*|yiniz|nmedi\w*|nmemis\w*|nmesi\w*)|ucret\w*|harc",  # also Turkish typed without its letters, as text messages are
     "urgency": r"(?:innerhalb (?:von |der nächsten )?|binnen )(?:12|24|48|72) stunden|within (?:12|24|48|72) hours|\bheute noch\b|"
                r"\bletzte (?:chance|möglichkeit)\b|\bsofort\b|"
                r"dans les (?:12|24|48|72) heures|sous (?:24|48|72) ?h|dernière chance|aujourd[’']hui même|"
@@ -1406,7 +1406,7 @@ SCAM = {
     # a parcel held for a fee: "your package is on hold due to an unpaid customs fee"
     "parcel_word": r"parcels?|packages?|shipments?|deliver(?:y|ies)|consignments?|"
                    r"paket\w*|päckchen|sendung\w*|lieferung\w*|zustellung\w*|"
-                   r"colis|livraison|envoi|paquete\w*|env[ií]o|pacco|pacchi|spedizion\w*|consegna|kargo\w*|gönderi\w*",
+                   r"colis|livraison|envoi|paquete\w*|env[ií]o|pacco|pacchi|spedizion\w*|consegna|kargo\w*|gönderi\w*|gonderi\w*",
     "parcel_held": r"on hold|held|withheld|undeliverable|could not deliver|could not be delivered|was not delivered|unable to deliver|cannot be delivered|"
                    r"delivery (?:failed|was unsuccessful|attempt failed)|failed delivery|"
                    r"(?:incomplete|incorrect|invalid|insufficient) (?:shipping |delivery )?address|"
@@ -1416,14 +1416,14 @@ SCAM = {
                    r"en attente|en instance|retenu|bloqu[ée]|non distribuable|n['’]a pas pu (?:vous )?[êe]tre (?:livr|distribu|remis)\w*|[ée]chec de (?:la )?livraison|adresse (?:incompl[eè]te|incorrecte|erron[ée]e|invalide)|"
                    r"retenid[oa]|en espera|pendiente de entrega|almacenad[oa]|no (?:se )?(?:pudo|pudimos|ha podido|hemos podido) (?:ser )?entrega\w*|entrega fallida|direcci[oó]n (?:incompleta|incorrecta|err[oó]nea)|"
                    r"in giacenza|in sospeso|trattenut[oa]|bloccat[oa]|non (?:[eè] stat[oa]|ha potuto essere|abbiamo potuto) consegna\w*|consegna (?:non riuscita|fallita)|indirizzo (?:incompleto|errato|non valido)|"
-                   r"teslim edilem\w*|beklemede|bekletil\w*|alıkonul\w*|depoda|tutuluyor|adres\w* (?:eksik|hatalı|yanlış|geçersiz)|eksik adres\w*|teslimat başarısız",
+                   r"teslim edilem\w*|beklemede|bekletil\w*|alıkonul\w*|depoda|tutuluyor|adres\w* (?:eksik|hatalı|yanlış|geçersiz)|eksik adres\w*|teslimat başarısız|alikonul\w*|adres\w* (?:hatali|yanlis|gecersiz)|teslimat basarisiz",
     "parcel_fee": r"(?:customs|duty|duties|shipping|delivery|redelivery|re-delivery|handling|postage|import|storage)"
                   r" (?:fees?|charges?|costs?|tax(?:es)?)|unpaid|small fee|fee of|"
                   r"zoll\w*|\w*gebühr\w*|versandkosten|nachporto|"
                   r"frais (?:de (?:douane|livraison|port|réexpédition|expédition))|droits de douane|"
                   r"tasas? (?:de )?aduan\w*|gastos de (?:envío|entrega)|"
                   r"dazi\w*|spese di (?:spedizione|consegna|sdoganamento)|"
-                  r"gümrük\w*|kargo ücreti|teslimat ücreti",
+                  r"gümrük\w*|kargo ücreti|teslimat ücreti|gumruk\w*|kargo ucreti|teslimat ucreti",
     "account_change": r"neue\w* (?:bankverbindung|konto|kontoverbindung)|kontowechsel|hausbank gewechselt|"
                       r"(?:bankverbindung|kontoverbindung) (?:hat sich )?geändert|geänderte\w* (?:bankverbindung|kontoverbindung)|"
                       r"new bank (?:details|account)|updated bank details|changed (?:our )?bank|"

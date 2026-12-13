@@ -1,0 +1,38 @@
+RHÔNE LOGISTIQUE SAS – BULLETIN DE PAIE
+12 avenue des Frères Lumière, 69200 Vénissieux – SIRET 000 000 000 00012
+
+Salariée : Émilie Rousseau            Matricule : 00417
+Emploi : technicienne comptable       Statut : agent de maîtrise
+N° de sécurité sociale : 2 94 04 69 000 000 00 (exemple)
+Période : novembre 2026                Date de paiement : 27/11/2026
+
+ÉLÉMENTS DE RÉMUNÉRATION                          Base       Taux     Montant
+Salaire de base                                151,67 h               2 700,00
+Heures supplémentaires majorées 25 %             6,00 h    22,25        133,50
+SALAIRE BRUT                                                          2 833,50
+
+COTISATIONS ET CONTRIBUTIONS SALARIALES           Base       Taux     Montant
+Santé – complémentaire santé                                             31,20
+Retraite – Sécurité sociale plafonnée        2 833,50     6,90 %       195,51
+Retraite – Sécurité sociale déplafonnée      2 833,50     0,40 %        11,33
+Retraite complémentaire Tranche 1            2 833,50     4,01 %       113,62
+Assurance chômage                            2 833,50     0,00 %         0,00
+CSG déductible de l'impôt sur le revenu      2 783,91     6,80 %       189,31
+CSG/CRDS non déductible                      2 783,91     2,90 %        80,73
+Réduction de cotisations heures supp.          133,50   -11,31 %       -15,10
+TOTAL DES COTISATIONS ET CONTRIBUTIONS                                  606,60
+
+NET À PAYER AVANT IMPÔT SUR LE REVENU                                 2 226,90
+dont heures supplémentaires exonérées                                   133,50
+
+Impôt sur le revenu prélevé à la source
+Base (net imposable) 2 174,13    Taux personnalisé 3,60 %               78,27
+
+NET PAYÉ EN EUROS                                                     2 148,63
+Virement sur le compte FR76 3000 6000 0112 3456 7890 189 (IBAN d'exemple)
+
+Cumuls depuis le 1er mars 2026
+Brut : 24 433,50   Net imposable : 19 638,45   Impôt prélevé : 706,99
+
+Congés payés (jours ouvrés) : acquis 25,0 – pris 18,0 – solde 7,0
+Dans votre intérêt, conservez ce bulletin de paie sans limitation de durée.

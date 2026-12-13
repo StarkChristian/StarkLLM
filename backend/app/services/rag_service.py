@@ -30,6 +30,8 @@ from app .services import untrusted
 from app .services import named_files 
 from app .services import exact_codes 
 from app .services import search_words
+from app .services import ocr_words
+from app .services import date_words
 from app .services import keyword_search
 from app .services .query_bridge import question_script as query_bridge_script
 from app .services import reranker as ml_reranker 
@@ -730,7 +732,8 @@ class RAGService :
         if not chunks :
             logger.info (f"RAG: No chunks to store for {label }")
             return
-        embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,chunks )
+        # a scan's "0ktober" is embedded as "Oktober"; the passage keeps its text (ocr_words.py)
+        embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,[ocr_words .readable (c )for c in chunks ])
         collection =self .replace_passages (
         collection ,{"source":metadatas [0 ]["source"]},chunks ,embeddings ,metadatas ,ids ,rebuild =rebuild )
         logger.info (
@@ -816,7 +819,7 @@ class RAGService :
             ids =collection .get (include =[])["ids"]
             for i in range (0 ,len (ids ),MOVE_BATCH ):
                 got =collection .get (ids =ids [i :i +MOVE_BATCH ],include =["documents","metadatas"])
-                vectors =llm_service .generate_embeddings_batch (self .embedding_model ,got ["documents"])
+                vectors =llm_service .generate_embeddings_batch (self .embedding_model ,[ocr_words .readable (d )for d in got ["documents"]])
                 new .upsert (documents =got ["documents"],embeddings =vectors ,metadatas =got ["metadatas"],ids =got ["ids"])
             kept =set (collection .get (include =[])["ids"])
             gone =[i for i in ids if i not in kept ]# deleted by the user in the meantime
@@ -1752,6 +1755,8 @@ class RAGService :
         # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded;
         # keyword_search.py: the folded stop words of all languages, BM25 without the numbers, word endings
         query_terms =keyword_search .question_words (search_words .tokens (_fold (query_text )),KEYWORD_STOP_WORDS )
+        # "octubre" finds "01/10/2026": the months of the question and of each piece as words (date_words.py)
+        query_terms =query_terms +[w for w in date_words .tokens (query_text )if w not in query_terms ]
         if not query_terms :
         # Fallback to returning sequential elements if no terms can be analyzed
             return [
@@ -1766,7 +1771,7 @@ class RAGService :
         # the words of each piece and of its file name: a question that names "book4page" finds that file's pieces
         doc_words =[]
         for doc_idx ,doc in enumerate (docs ):
-            words =search_words .tokens (_fold (doc ))
+            words =search_words .tokens (_fold (ocr_words .readable (doc )))+date_words .tokens (doc )# "0ktober" of a scan: "oktober"
             meta =metas [doc_idx ]if doc_idx <len (metas )else {}
             for meta_key in ("file_name","source","file_path"):
                 raw_name =meta .get (meta_key ,"")

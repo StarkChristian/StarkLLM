@@ -269,7 +269,11 @@ def test_a_pasted_message_is_what_a_scam_question_is_about():
     assert not pasted_scam.pasted("Which SMS is a scam?") and not pasted_scam.pasted("Ist das echt?\nJa?")
     import inspect
     from app.api import chat
-    assert "is_scam_question(req.message) and not pasted_scam.pasted(req.message)" in inspect.getsource(chat)
+    # the letters the inbox marks are not read for a pasted message (services/judged_letter.py since 2.8.1)
+    from app.services import judged_letter
+    assert "judged_letter.reads_flagged_letters(req.message, is_scam_question)" in inspect.getsource(chat)
+    assert judged_letter.reads_flagged_letters("Which SMS is a scam?", chat.is_scam_question)
+    assert not judged_letter.reads_flagged_letters("Ist diese SMS ein Betrug?\n" + DHL_GENUINE, chat.is_scam_question)
 
 
 def test_a_pasted_message_does_not_bring_the_box_of_a_workspace_sms():
