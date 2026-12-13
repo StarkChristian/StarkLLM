@@ -70,9 +70,12 @@ def parse_call(text: str) -> Optional[dict]:
 def as_call(text: str, tool_names: Iterable[str]) -> Optional[str]:
     """For an answer that is only a tool call written another way than the prompt asks: the call in the prompt's form
     when the tool is offered in this turn, "" when it is not (nothing of it is shown; the app asks again without tools).
-    None for any other answer, also for a call in the prompt's form."""
+    An answer with a call in the prompt's form: without the calls of connections not offered (without_unoffered).
+    None for any other answer, also for one whose calls in the prompt's form are all of offered tools."""
     raw = (text or "").strip()
-    if not raw or TOOL_CALL.search(raw) or not raw.lstrip("`").lower().startswith(("tool_call", "json", "{")):
+    if raw and TOOL_CALL.search(raw):
+        return without_unoffered(raw, tool_names)
+    if not raw or not raw.lstrip("`").lower().startswith(("tool_call", "json", "{")):
         return None
     m = _LOOSE.match(raw)
     if not m:
@@ -95,6 +98,26 @@ def as_call(text: str, tool_names: Iterable[str]) -> Optional[str]:
         return ""
     args = call.get("arguments") if isinstance(call.get("arguments"), dict) else {}
     return "```tool_call\n" + json.dumps({"name": call["name"], "arguments": args}, ensure_ascii=False) + "\n```"
+
+
+def without_unoffered(text: str, tool_names: Iterable[str]) -> Optional[str]:
+    """The answer without the tool call blocks (prompt's form) of the user's connections (ext__...) that are not offered
+    in this turn, or None when it has none. 2.8.1-beta.3 (Topol, Arabic, Q17): such a block went to the app as it was,
+    and the app showed the call and ran it by itself (n8n read tools need no yes); it shows nothing of it now and, when
+    nothing else is left, the model is asked again without tools. Calls of the built-in tools stay as they were (their
+    approval card always asks), and so does a block the app cannot read (the card lets the user correct it)."""
+    offered = set(tool_names or [])
+    left_out = []
+
+    def keep(m):
+        call = parse_call(m.group(0))
+        if not call or not call["name"].startswith("ext__") or call["name"] in offered:
+            return m.group(0)
+        left_out.append(call["name"])
+        return ""
+
+    out = _CALL_BODY.sub(keep, text or "")
+    return out.strip() if left_out else None
 
 
 def as_response(response: dict, tool_names: Iterable[str]) -> dict:
