@@ -376,6 +376,35 @@ def _all_dates(text: str, today: date) -> List[Tuple[int, int, List[date], bool]
     return out
 
 
+# The weekday in the next sentence, which points back to the date (MSI, 2.8.1-beta.4, English Q15: "… scheduled for 12
+# January 2027. According to the calendar, this date falls on a Sunday." – a Tuesday): read only when the sentence of
+# the date holds that one full date and no other, the next sentence holds no date, and the weekday follows right on
+# "this date / that day / it" and its verb ("falls on a", "is a"; German, French and Spanish alike).
+_SENTENCE_STOP = re.compile(r"[.!?\u061f](?=\s|\Z)|[\n。！？]")
+_BACK_REFERENCE = re.compile(
+    r"\b(?:(?:this|that|the)\s+(?:date|day)|it)\s+(?:falls|fell|will\s+fall|is|was|will\s+be)\s+(?:on\s+)?(?:a\s+)?|"
+    r"\b(?:(?:dieser|jener|der)\s+Tag|(?:dieses|das)\s+Datum|er|es)\s+(?:ist|war|fällt\s+auf)\s+(?:ein(?:en)?\s+)?|"
+    r"\b(?:cette\s+date|ce\s+jour(?:-là)?|il|elle)\s+(?:tombe|est|était|sera)\s+(?:un\s+)?|"
+    r"\b(?:(?:esta|esa)\s+fecha|(?:este|ese)\s+día)\s+(?:cae|es|será)\s+(?:en\s+)?(?:un\s+)?", re.IGNORECASE)
+
+
+def _said_next(text: str, s: int, e: int, found) -> Optional[int]:
+    before = [m.end() for m in _SENTENCE_STOP.finditer(text, 0, s)]
+    start = before[-1] if before else 0
+    stop = _SENTENCE_STOP.search(text, e)
+    if not stop:
+        return None
+    nxt = _SENTENCE_STOP.search(text, stop.end())
+    end = nxt.start() if nxt else len(text)
+    if any(f[0] != s and start <= f[0] < stop.start() for f in found) or any(stop.end() <= f[0] < end for f in found):
+        return None  # another date in the sentence of the date, or a date in the next one
+    for m in _BACK_REFERENCE.finditer(text, stop.end(), end):
+        w = _WEEKDAY.match(text, m.end())
+        if w and w.end() <= end:
+            return _weekday_index(w.group(0))
+    return None
+
+
 def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
     """(the date as the answer writes it, its true weekday 0-6) for every date the answer gives a wrong weekday."""
     original = answer or ""
@@ -384,7 +413,8 @@ def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
         original = text
     text = _unmarked(text)
     out = []
-    for s, e, days, islamic in _all_dates(text, today):
+    found = _all_dates(text, today)
+    for s, e, days, islamic in found:
         said = None
         for m in _WEEKDAY.finditer(text, max(0, s - 30), s):  # the weekday in front, right before the date
             if _GAP_BEFORE.fullmatch(text, m.end(), s):
@@ -398,6 +428,8 @@ def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
             m = _WEEKDAY.match(text, gap.end()) if gap else None
             if m:
                 said = _weekday_index(m.group(0))
+        if said is None and len(days) == 1 and not islamic:
+            said = _said_next(text, s, e, found)
         if said is None:
             continue
         right = days[0]

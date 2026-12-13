@@ -518,3 +518,36 @@ def test_weekday_and_missing_date_lines_together_are_stripped():
 
 def test_snake_case_words_are_no_emphasis():
     assert date_check._unmarked("file_name **x** __y__") == "file_name   x     y  "
+
+
+# MSI, 2.8.1-beta.4, English Q15: the weekday in the next sentence points back to the date (12 Jan 2027 is a Tuesday)
+@pytest.mark.parametrize("lang,answer,line", [
+    ("en", "Your follow-up blood test is scheduled for 12 January 2027. According to the calendar, this date falls "
+           "on a Sunday.", "\n\n**Correction:** 12 January 2027 is a Tuesday."),
+    ("en", "The test is on **12 January 2027**. That day is a **Sunday**.",
+     "\n\n**Correction:** 12 January 2027 is a Tuesday."),
+    ("de", "Der Termin ist am 12.01.2027. Dieser Tag ist ein Sonntag.",
+     "\n\n**Korrektur:** Der 12.01.2027 ist ein Dienstag."),
+    ("fr", "Le rendez-vous est le 12 janvier 2027. Cette date tombe un dimanche.",
+     "\n\n**Correction :** le 12 janvier 2027 est un mardi."),
+    ("es", "La cita es el 12 de enero de 2027. Ese día es domingo.",
+     "\n\n**Corrección:** el 12 de enero de 2027 es martes."),
+])
+def test_weekday_in_the_next_sentence_that_points_back(lang, answer, line):
+    assert wd(answer, lang) == line
+    assert date_check.strip(answer + line) == answer
+
+
+@pytest.mark.parametrize("answer", [
+    # the right weekday
+    "Your follow-up blood test is scheduled for 12 January 2027. According to the calendar, this date falls on a "
+    "Tuesday.",
+    # two dates in the sentence before: which one is meant is not clear
+    "The test moved from 5 January 2027 to 12 January 2027. This date falls on a Sunday.",
+    # a date in the next sentence itself
+    "The test is on 12 January 2027. The results follow on 20 January 2027, it is a Sunday.",
+    # no back-reference
+    "The test is on 12 January 2027. Bring your card on Sunday.",
+])
+def test_weekday_in_the_next_sentence_left_alone(answer):
+    assert wd(answer, "en") == ""
