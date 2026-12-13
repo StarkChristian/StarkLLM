@@ -308,6 +308,79 @@ def test_japanese_wrong_short_weekday():
     assert wd("2027年2月13日（土）", "ja") == ""
 
 
+# MSI everyday kit (13 Dec 2026): a subject between the date and its weekday ("で、その日は", "で、これは"), the weekday
+# in bold, the date as an era year (令和9年 = 2027); the correction quotes the date as written. 12 Jan 2027 is a
+# Tuesday, 21 Jan 2027 a Thursday.
+@pytest.mark.parametrize("lang,answer,written,right", [
+    ("ja", "次の血液検査は **2027年1月12日** で、その日は **木曜日** です。", "2027年1月12日", "火曜日"),
+    ("ja", "結衣の社会科見学は2027年1月21日で、これは**土曜日**です。", "2027年1月21日", "木曜日"),
+    ("ja", "結衣の社会科見学は令和9年1月21日で、これは**土曜日**です。", "令和9年1月21日", "木曜日"),
+    ("ja", "社会科見学は2027年1月21日、この日は土曜日です。", "2027年1月21日", "木曜日"),
+    ("ja", "社会科見学は2027年1月21日で、土曜日です。", "2027年1月21日", "木曜日"),
+    ("ja", "2027年1月12日は木曜日です。", "2027年1月12日", "火曜日"),
+    ("ja", "2027年1月12日（木曜日）です。", "2027年1月12日", "火曜日"),
+    ("zh", "下次验血是**2027年1月12日**，这天是**星期四**。", "2027年1月12日", "星期二"),
+    ("zh", "社会实践是2027年1月21日，那天是星期六。", "2027年1月21日", "星期四"),
+    ("zh", "社会实践是2027年1月21日，即星期六。", "2027年1月21日", "星期四"),
+    ("zh", "社会实践是2027年1月21日，这是星期六。", "2027年1月21日", "星期四"),
+    ("zh", "社会实践是2027年1月21日，当天为周六。", "2027年1月21日", "星期四"),
+])
+def test_cjk_weekday_after_a_subject_or_an_era_date(lang, answer, written, right):
+    head = "**訂正：**" if lang == "ja" else "**更正：**"
+    tail = f"は{right}です。" if lang == "ja" else f"是{right}。"
+    line = wd(answer, lang)
+    assert line == f"\n\n{head}{written}{tail}"
+    assert date_check.strip(answer + line) == answer
+
+
+@pytest.mark.parametrize("lang,answer", [
+    ("ja", "次の血液検査は **2027年1月12日** で、その日は **火曜日** です。"),
+    ("ja", "結衣の社会科見学は令和9年1月21日で、これは**木曜日**です。"),
+    ("ja", "社会科見学は2027年1月21日、この日は木曜日です。"),
+    ("zh", "下次验血是**2027年1月12日**，这天是**星期二**。"),
+    ("zh", "社会实践是2027年1月21日，那天是星期四。"),
+    ("zh", "社会实践是2027年1月21日，即周四。"),
+])
+def test_cjk_right_weekday_after_a_subject_gets_none(lang, answer):
+    assert wd(answer, lang) == ""
+
+
+# Arabic weekday without the article behind "\u064a\u0648\u0645" (12 Jan 2027 is a Tuesday); "\u0627\u062b\u0646\u064a\u0646" alone is the number two
+@pytest.mark.parametrize("answer", [
+    "\u0627\u0644\u0645\u0648\u0639\u062f \u0641\u064a 12 \u064a\u0646\u0627\u064a\u0631 2027\u060c \u0648\u0647\u0648 \u064a\u0648\u0645 \u0627\u062b\u0646\u064a\u0646.",
+    "\u0627\u0644\u0645\u0648\u0639\u062f \u064a\u0648\u0645 \u062e\u0645\u064a\u0633\u060c 12 \u064a\u0646\u0627\u064a\u0631 2027.",
+])
+def test_arabic_weekday_without_the_article(answer):
+    line = wd(answer, "ar")
+    assert line.startswith("\n\n**\u062a\u0635\u062d\u064a\u062d:** 12 \u064a\u0646\u0627\u064a\u0631 2027 ")
+    assert line.endswith("\u064a\u0648\u0645 \u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621.")
+    assert date_check.strip(answer + line) == answer
+
+
+@pytest.mark.parametrize("answer", [
+    "\u0627\u0644\u0645\u0648\u0639\u062f \u0641\u064a 12 \u064a\u0646\u0627\u064a\u0631 2027\u060c \u0648\u0647\u0648 \u064a\u0648\u0645 \u062b\u0644\u0627\u062b\u0627\u0621.",
+    "\u0623\u0631\u0633\u0644 \u0641\u064a 12 \u064a\u0646\u0627\u064a\u0631 2027\u060c \u0627\u062b\u0646\u064a\u0646 \u0645\u0646 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a.",
+    "12 \u064a\u0646\u0627\u064a\u0631 2027 \u0627\u062b\u0646\u064a\u0646 \u0645\u0646 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a.",
+    "\u0627\u062b\u0646\u064a\u0646 12 \u064a\u0646\u0627\u064a\u0631 2027.",
+])
+def test_arabic_article_less_right_weekday_or_the_number_two_gets_none(answer):
+    assert wd(answer, "ar") == ""
+
+
+# Topol (13 Dec 2026): the weekday before the date, bold, with "\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645" between; 21 Jan 2027 is a Thursday
+AR_TRIP = ("\u062a\u064f\u0642\u0627\u0645 \u0631\u062d\u0644\u0629 \u0633\u0644\u0645\u0649 \u0627\u0644\u0645\u062f\u0631\u0633\u064a\u0629 "
+           "\u064a\u0648\u0645 **{day}**\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645 **21 \u064a\u0646\u0627\u064a\u0631 2027**.")
+
+
+def test_arabic_weekday_before_the_date_with_that_is_on_the_day():
+    answer = AR_TRIP.format(day="\u0627\u0644\u0623\u062d\u062f")
+    line = wd(answer, "ar")
+    assert line.startswith("\n\n**\u062a\u0635\u062d\u064a\u062d:** 21 \u064a\u0646\u0627\u064a\u0631 2027 ")
+    assert line.endswith("\u064a\u0648\u0645 \u0627\u0644\u062e\u0645\u064a\u0633.")
+    assert date_check.strip(answer + line) == answer
+    assert wd(AR_TRIP.format(day="\u0627\u0644\u062e\u0645\u064a\u0633"), "ar") == ""
+
+
 def test_turkish_weekday_behind_the_date():
     assert wd("Süre 13 Şubat 2027 Cuma günü biter.", "tr") == \
         "\n\n**Düzeltme:** 13 Şubat 2027 bir Cumartesi günüdür."
@@ -445,3 +518,47 @@ def test_weekday_and_missing_date_lines_together_are_stripped():
 
 def test_snake_case_words_are_no_emphasis():
     assert date_check._unmarked("file_name **x** __y__") == "file_name   x     y  "
+
+
+# MSI, 2.8.1-beta.4, English Q15: the weekday in the next sentence points back to the date (12 Jan 2027 is a Tuesday)
+@pytest.mark.parametrize("lang,answer,line", [
+    ("en", "Your follow-up blood test is scheduled for 12 January 2027. According to the calendar, this date falls "
+           "on a Sunday.", "\n\n**Correction:** 12 January 2027 is a Tuesday."),
+    ("en", "The test is on **12 January 2027**. That day is a **Sunday**.",
+     "\n\n**Correction:** 12 January 2027 is a Tuesday."),
+    ("de", "Der Termin ist am 12.01.2027. Dieser Tag ist ein Sonntag.",
+     "\n\n**Korrektur:** Der 12.01.2027 ist ein Dienstag."),
+    ("fr", "Le rendez-vous est le 12 janvier 2027. Cette date tombe un dimanche.",
+     "\n\n**Correction :** le 12 janvier 2027 est un mardi."),
+    ("es", "La cita es el 12 de enero de 2027. Ese día es domingo.",
+     "\n\n**Corrección:** el 12 de enero de 2027 es martes."),
+])
+def test_weekday_in_the_next_sentence_that_points_back(lang, answer, line):
+    assert wd(answer, lang) == line
+    assert date_check.strip(answer + line) == answer
+
+
+@pytest.mark.parametrize("answer", [
+    # the right weekday
+    "Your follow-up blood test is scheduled for 12 January 2027. According to the calendar, this date falls on a "
+    "Tuesday.",
+    # two dates in the sentence before: which one is meant is not clear
+    "The test moved from 5 January 2027 to 12 January 2027. This date falls on a Sunday.",
+    # a date in the next sentence itself
+    "The test is on 12 January 2027. The results follow on 20 January 2027, it is a Sunday.",
+    # no back-reference
+    "The test is on 12 January 2027. Bring your card on Sunday.",
+])
+def test_weekday_in_the_next_sentence_left_alone(answer):
+    assert wd(answer, "en") == ""
+
+
+# MSI (13 Dec 2026), Turkish: "tarihinde, haftanın <weekday> günü" behind the date (12 Jan 2027 is a Tuesday)
+def test_turkish_weekday_after_tarihinde():
+    answer = "Kan tahliliniz 12 Ocak 2027 tarihinde, haftanın Perşembe günü saat 09.20'de yapılacaktır."
+    line = wd(answer, "tr")
+    assert line == "\n\n**Düzeltme:** 12 Ocak 2027 bir Salı günüdür."
+    assert date_check.strip(answer + line) == answer
+    assert wd("Randevu 12 Ocak 2027 tarihinde Perşembe günü.", "tr") == line
+    assert wd(answer.replace("Perşembe", "Salı"), "tr") == ""
+    assert wd("Belge 12 Ocak 2027 tarihinde, Perşembe sabahı gönderildi.", "tr") == ""  # no "günü": left alone

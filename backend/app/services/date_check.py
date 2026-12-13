@@ -259,13 +259,20 @@ def _weekday_names():
                                                 reverse=True))
     # Persian: "\u0634\u0646\u0628\u0647" behind a number word is another day ("\u06cc\u06a9‌\u0634\u0646\u0628\u0647" Sunday, "\u062f\u0648\u0634\u0646\u0628\u0647" Monday ...)
     persian = "(?P<fa>(?:\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)?[\\s‌]?\u0634\u0646\u0628\u0647|\u062c\u0645\u0639\u0647)"
+    # Arabic without the article ("\u0648\u0647\u0648 \u064a\u0648\u0645 \u0627\u062b\u0646\u064a\u0646", Topol 13 Dec 2026): only behind "\u064a\u0648\u0645" (day), since "\u0627\u062b\u0646\u064a\u0646" alone is also the number two
+    for n, i in list(names.items()):
+        if n.startswith("\u0627\u0644") and re.match("[\u0600-\u06ff]", n):
+            _AR_BARE[n[2:]] = i
+    bare = "|".join(re.escape(n) for n in sorted(_AR_BARE, key=len, reverse=True))
     letter = _LETTER
-    rx = re.compile(rf"(?<![\w])(?:{latin})(?![\w])|(?<![{letter}])(?:\u064a\u0648\u0645\s+)?(?:{arabic})"
+    rx = re.compile(rf"(?<![\w])(?:{latin})(?![\w])|(?<![{letter}])\u064a\u0648\u0645\s+(?:{bare})(?![{letter}])|"
+                    rf"(?<![{letter}])(?:\u064a\u0648\u0645\s+)?(?:{arabic})"
                     rf"(?![{letter}])|(?<![{letter}])(?:\u0631\u0648\u0632\s+)?{persian}(?![{letter}])|(?:{cjk})",
                     re.IGNORECASE)
     return rx, names
 
 
+_AR_BARE = {}
 _WEEKDAY, _WEEKDAY_OF = _weekday_names()
 _FA_NUMBERS = {"\u06cc\u06a9": 6, "\u062f\u0648": 0, "\u0633\u0647": 1, "\u0686\u0647\u0627\u0631": 2, "\u067e\u0646\u062c": 3}
 
@@ -274,6 +281,8 @@ def _weekday_index(word: str) -> Optional[int]:
     w = re.sub(r"^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\s+", "", word.strip()).lower()
     if w in _WEEKDAY_OF:
         return _WEEKDAY_OF[w]
+    if w in _AR_BARE and word.strip() != w:  # "\u064a\u0648\u0645 \u0627\u062b\u0646\u064a\u0646", never the bare number word
+        return _AR_BARE[w]
     m = re.fullmatch("(\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)?[\\s‌]?\u0634\u0646\u0628\u0647", w)
     if m:
         return _FA_NUMBERS[m.group(1)] if m.group(1) else 5
@@ -281,23 +290,30 @@ def _weekday_index(word: str) -> Optional[int]:
 
 
 # between a weekday and the date behind it: "Wednesday, 13 January", "Freitag, den 25.12.", "le vendredi 25",
-# "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"
-_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+)?", re.IGNORECASE)
+# "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"; the Arabic "\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645" (that is on the day; Topol, 13 Dec 2026: "\u064a\u0648\u0645 **\u0627\u0644\u0623\u062d\u062f**\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645 **21 \u064a\u0646\u0627\u064a\u0631 2027**")
+_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+|(?:\u0648\u0630\u0644\u0643\s+)?\u064a\u0648\u0645\s+)?",
+                         re.IGNORECASE)
 # between a date and the weekday behind it: "25.12.2026 (Montag)", "January 21 falls on a Tuesday", "13 Şubat 2027
 # Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"; also a relative clause that links the date to its weekday
 # and nothing else (MSI, 2.8.1-beta.4: "**21 January 2027**, which is a Monday"): ", which is a", ", that is a",
 # ", a", ", der ein", ", also ein", ", qui est un", ", soit un", ", que es", ", que cae en", ", che è un", ", cioè un",
-# the Arabic "and it is" and "which falls on", the Persian "that" and "that is", "，即", "，也就是"
+# the Arabic "and it is" and "which falls on", the Persian "that" and "that is", "，即", "，也就是"; in Japanese and
+# Chinese also with a subject between (MSI, everyday kit, 13 Dec 2026: "**2027年1月12日** で、その日は **木曜日** です",
+# "令和9年1月21日で、これは**土曜日**です"): "で、その日は", "で、これは", "、この日は", "で、", "，这天是", "，那天是",
+# "这是", "，当天为"; the Turkish "tarihinde, haftanın" before "<weekday> günü" (MSI, 13 Dec 2026: "12 Ocak 2027
+# tarihinde, haftanın Perşembe günü")
 _GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
+                        r"tarih(?:inde|i)\s*,?\s*(?:haftanın\s+)?(?=\w+\s+günü)|"
                         r"(?:(?:which|that)\s+)?(?:falls on|is on|is|was|will be|will fall on)\s+(?:a\s+)?|a\s+|"
                         r"(?:(?:welcher|welches|der|das)\s+)?(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|"
                         r"(?:also|welcher|welches|der|das)\s+ein(?:en)?\s+|ein(?:en)?\s+|"
                         r"(?:qui\s+)?(?:est|tombe)\s+(?:un\s+)?|soit\s+(?:un\s+)?|"
                         r"(?:que\s+)?(?:es|cae)\s+(?:(?:un|en)\s+)?|"
                         r"(?:che\s+)?(?:è|cade)\s+(?:(?:un|di)\s+)?|cioè\s+(?:(?:un|di)\s+)?|"
-                        r"是|为|即|也就是|は|"
+                        r"(?:(?:这|那)一?天|当天|这|那|此日|该日)?\s*(?:是|为)|即|也就是|"
+                        r"(?:で\s*[、，,]?\s*)?(?:(?:その日|この日|当日|同日|これ|それ)\s*[はが]|は)|で\s*[、，,]|"
                         r"(?:\u0627\u0644\u0630\u064a\s+)?\u064a\u0648\u0627\u0641\u0642\s+|\u0648\u0647\u0648\s+|"
-                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+)?", re.IGNORECASE)
+                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+)?\s*", re.IGNORECASE)
 # Markdown emphasis around a date or a weekday ("**21 January 2027**", "__Monday__", "*Montag*"): read as blanks of the
 # same length, so the places of the dates stay those of the answer (a "_" inside a word stays)
 _EMPHASIS = re.compile(r"\*+|(?<![^\W_])_+|_+(?![^\W_])")
@@ -362,6 +378,35 @@ def _all_dates(text: str, today: date) -> List[Tuple[int, int, List[date], bool]
     return out
 
 
+# The weekday in the next sentence, which points back to the date (MSI, 2.8.1-beta.4, English Q15: "… scheduled for 12
+# January 2027. According to the calendar, this date falls on a Sunday." – a Tuesday): read only when the sentence of
+# the date holds that one full date and no other, the next sentence holds no date, and the weekday follows right on
+# "this date / that day / it" and its verb ("falls on a", "is a"; German, French and Spanish alike).
+_SENTENCE_STOP = re.compile(r"[.!?\u061f](?=\s|\Z)|[\n。！？]")
+_BACK_REFERENCE = re.compile(
+    r"\b(?:(?:this|that|the)\s+(?:date|day)|it)\s+(?:falls|fell|will\s+fall|is|was|will\s+be)\s+(?:on\s+)?(?:a\s+)?|"
+    r"\b(?:(?:dieser|jener|der)\s+Tag|(?:dieses|das)\s+Datum|er|es)\s+(?:ist|war|fällt\s+auf)\s+(?:ein(?:en)?\s+)?|"
+    r"\b(?:cette\s+date|ce\s+jour(?:-là)?|il|elle)\s+(?:tombe|est|était|sera)\s+(?:un\s+)?|"
+    r"\b(?:(?:esta|esa)\s+fecha|(?:este|ese)\s+día)\s+(?:cae|es|será)\s+(?:en\s+)?(?:un\s+)?", re.IGNORECASE)
+
+
+def _said_next(text: str, s: int, e: int, found) -> Optional[int]:
+    before = [m.end() for m in _SENTENCE_STOP.finditer(text, 0, s)]
+    start = before[-1] if before else 0
+    stop = _SENTENCE_STOP.search(text, e)
+    if not stop:
+        return None
+    nxt = _SENTENCE_STOP.search(text, stop.end())
+    end = nxt.start() if nxt else len(text)
+    if any(f[0] != s and start <= f[0] < stop.start() for f in found) or any(stop.end() <= f[0] < end for f in found):
+        return None  # another date in the sentence of the date, or a date in the next one
+    for m in _BACK_REFERENCE.finditer(text, stop.end(), end):
+        w = _WEEKDAY.match(text, m.end())
+        if w and w.end() <= end:
+            return _weekday_index(w.group(0))
+    return None
+
+
 def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
     """(the date as the answer writes it, its true weekday 0-6) for every date the answer gives a wrong weekday."""
     original = answer or ""
@@ -370,7 +415,8 @@ def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
         original = text
     text = _unmarked(text)
     out = []
-    for s, e, days, islamic in _all_dates(text, today):
+    found = _all_dates(text, today)
+    for s, e, days, islamic in found:
         said = None
         for m in _WEEKDAY.finditer(text, max(0, s - 30), s):  # the weekday in front, right before the date
             if _GAP_BEFORE.fullmatch(text, m.end(), s):
@@ -384,6 +430,8 @@ def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
             m = _WEEKDAY.match(text, gap.end()) if gap else None
             if m:
                 said = _weekday_index(m.group(0))
+        if said is None and len(days) == 1 and not islamic:
+            said = _said_next(text, s, e, found)
         if said is None:
             continue
         right = days[0]
