@@ -73,6 +73,31 @@ SUMMARY = re.compile(
     re.IGNORECASE)
 
 
+# Several documents at once: "the three documents", "alle Unterlagen", "i tre documenti", "\u00dc\u00e7 belgeyi", "\u8fd9\u4e09\u4efd\u6587\u4ef6",
+# the Persian "these three documents" and the Arabic "the three documents" (MSI kit, 2.8.1-beta.3 Q1). With a summary
+# question this is a summary of all of them, not of one letter ("Riassumi l'avviso TARI.").
+SEVERAL = re.compile(
+    r"\b(?:documents|files|letters|two|three|four|five|all|both|"
+    r"dokumente|dateien|briefe|unterlagen|zwei|drei|vier|f\u00fcnf|alle|beide|"
+    r"fichiers|lettres|deux|trois|quatre|cinq|tous|toutes|"
+    r"documentos|archivos|cartas|dos|tres|cuatro|cinco|todos|todas|"
+    r"documenti|lettere|due|tre|quattro|cinque|tutti|tutte|"
+    r"belgeler\w*|dosyalar\w*|iki|\u00fc\u00e7|d\u00f6rt|be\u015f|t\u00fcm|b\u00fct\u00fcn|hepsi\w*)\b|"
+    "\u8fd9\u4e9b|\u9019\u4e9b|\u6240\u6709|\u5168\u90e8|[\u4e24\u5169\u4e8c\u4e09\u56db\u4e9423-9][ ]?[\u4efd\u4e2a\u500b\u5c01]|"
+    "\u3059\u3079\u3066|\u5168\u3066|[\u4e8c\u4e09\u56db\u4e9423-9\uff12-\uff19][ ]?\u3064|\u66f8\u985e|"
+    "\u0627\u0633\u0646\u0627\u062f|\u0633\u0646\u062f[\u200c ]?\u0647\u0627|\u0645\u062f\u0627\u0631\u06a9|\u0647\u0645\u0647|"
+    "(?<!\\S)(?:\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631)(?!\\S)|"
+    "\u0627\u0644\u0648\u062b\u0627\u0626\u0642|\u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a|"
+    "\u0627\u0644\u0645\u0644\u0641\u0627\u062a|\u0627\u0644\u0631\u0633\u0627\u0626\u0644|\u062c\u0645\u064a\u0639|"
+    "\u0627\u0644\u062b\u0644\u0627\u062b",
+    re.IGNORECASE)
+
+
+def names_several(message: str) -> bool:
+    """Does the question speak of several documents at once ("the three documents", "all my letters")?"""
+    return bool(SEVERAL.search(message or ""))
+
+
 def is_summary_question(message: str) -> bool:
     return bool(SUMMARY.search(message or ""))
 

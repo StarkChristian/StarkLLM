@@ -43,6 +43,10 @@ struct PairingView: View {
         // however it was closed (swiped down, too): the app uses the PC that is paired now
         .onDisappear { if model.isPaired { onPaired() } }
         .task { await askForCamera() }
+        #if DEBUG
+        // test builds only: a device test passes the PC's pairing link instead of a camera scan (StarkPairURL)
+        .task { if let text = UserDefaults.standard.string(forKey: "StarkPairURL"), !text.isEmpty { model.scanned(text) } }
+        #endif
         // allowed meanwhile in Settings
         .onChange(of: scenePhase) { _, phase in if phase == .active { camera = .now } }
         .onChange(of: picked) { _, item in
