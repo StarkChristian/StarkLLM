@@ -333,3 +333,115 @@ def test_weekday_and_result_date_lines_come_together_and_are_stripped():
     assert out.startswith("\n\n**Korrektur:** Nach den Daten") and out.endswith("Der 20.03.2027 ist ein Samstag.")
     assert date_check.strip(answer + out) == answer
     assert replaced_notice.strip(answer + out) == answer
+
+
+# ---- MSI 2.8.1-beta.4 (13 Dec 2026): a bold date, "which is a", and a date that does not exist -----------------------
+
+LILY = ("Lily's school trip is on a Monday. According to the letter from Oakfield Primary School (08_school_letter.txt), "
+        "the trip to the Northern Discovery Museum is scheduled for **21 January 2027**, which is a Monday.")
+
+
+def test_msi_beta4_bold_date_which_is_a_monday_gets_the_correction():
+    # 21 January 2027 is a Thursday
+    assert wd(LILY, "en") == "\n\n**Correction:** 21 January 2027 is a Thursday."
+
+
+@pytest.mark.parametrize("answer", [
+    "The trip is on **21 January 2027** (Monday).",
+    "The trip is on __21 January 2027__, which is a Monday.",
+    "The trip is on **Monday**, 21 January 2027.",
+    "The trip is on **Monday, 21 January 2027**.",
+    "The trip is on *21 January 2027*, a **Monday**.",
+    "The trip is on 21 January 2027, which falls on a Monday.",
+    "The trip is on 21 January 2027, that is a Monday.",
+    "The trip is on January 21, 2027, which will be a Monday.",
+])
+def test_english_bold_and_relative_clause_variants(answer):
+    out = wd(answer, "en")
+    assert out.startswith("\n\n**Correction:** ") and out.endswith(" is a Thursday.") and "*" not in out[18:], out
+
+
+def test_english_bold_variants_quote_the_date_without_the_stars():
+    assert wd("The trip is on **21 January 2027**, which is a Monday.", "en") == \
+        "\n\n**Correction:** 21 January 2027 is a Thursday."
+    assert wd("The trip is on **Monday**, **21 January 2027**.", "en") == \
+        "\n\n**Correction:** 21 January 2027 is a Thursday."
+
+
+def test_a_right_weekday_beside_a_bold_date_gets_none():
+    assert wd("The trip is on **21 January 2027**, which is a Thursday.", "en") == ""
+    assert wd("The trip is on **Thursday, 21 January 2027**.", "en") == ""
+    assert wd("Die Fahrt ist am **21.01.2027**, also ein **Donnerstag**.", "de") == ""
+
+
+@pytest.mark.parametrize("lang,answer,right", [
+    ("de", "Der Ausflug ist am 21.01.2027, also ein Montag.", "Donnerstag"),
+    ("de", "Der Ausflug ist am **21. Januar 2027**, welcher ein Montag ist.", "Donnerstag"),
+    ("de", "Der Ausflug ist am 21.01.2027, der ein Montag ist.", "Donnerstag"),
+    ("de", "Der Ausflug ist am 21.01.2027, ein Montag.", "Donnerstag"),
+    ("fr", "La sortie a lieu le **21 janvier 2027**, qui est un lundi.", "jeudi"),
+    ("fr", "La sortie a lieu le 21 janvier 2027, soit un lundi.", "jeudi"),
+    ("es", "La excursión es el 21 de enero de 2027, que es lunes.", "jueves"),
+    ("es", "La excursión es el **21 de enero de 2027**, que cae en lunes.", "jueves"),
+    ("it", "La gita è il 21 gennaio 2027, che è un lunedì.", "giovedì"),
+    ("it", "La gita è il **21 gennaio 2027**, cioè un lunedì.", "giovedì"),
+])
+def test_relative_clause_forms_in_five_languages(lang, answer, right):
+    out = wd(answer, lang)
+    assert out.startswith("\n\n**") and right.lower() in out.lower(), out
+
+
+def test_msi_beta4_date_that_does_not_exist_gets_one_line():
+    answer = ("Please send the signed form by **31 June 2027**. The school also asks for the payment by **31 June 2027**.")
+    assert wd(answer, "en") == "\n\n**Correction:** 31 June 2027 does not exist; June has 30 days."
+    assert date_check.strip(answer + wd(answer, "en")) == answer
+    assert replaced_notice.strip(answer + wd(answer, "en")) == answer
+
+
+def test_a_date_that_does_not_exist_without_a_year():
+    assert wd("Pay by 31 June.", "en") == "\n\n**Correction:** 31 June does not exist; June has 30 days."
+    assert wd("Pay by June 31st.", "en") == "\n\n**Correction:** June 31st does not exist; June has 30 days."
+    assert wd("Pay by 30 June or 31 July.", "en") == ""
+
+
+def test_29_february_only_in_a_year_that_is_no_leap_year():
+    assert wd("The deadline is 29 February 2028.", "en") == ""
+    assert wd("The deadline is 29 February 2027.", "en") == \
+        "\n\n**Correction:** 29 February 2027 does not exist; February has 28 days."
+    # without a year: 2025, 2026 and 2027 are no leap years
+    assert wd("The deadline is 29 February.", "en") == \
+        "\n\n**Correction:** 29 February does not exist; February has 28 days."
+    assert wd("The deadline is 29 February.", "en", today=date(2027, 12, 1)) == ""  # 2028 is near
+
+
+def test_dates_that_do_not_exist_in_other_languages_and_one_line_for_several():
+    assert wd("Frist: 31. Juni 2027 und 30. Februar 2027.", "de") == \
+        "\n\n**Korrektur:** Den 31. Juni 2027 gibt es nicht; der Juni hat 30 Tage. Den 30. Februar 2027 gibt es " \
+        "nicht; der Februar hat 28 Tage."
+    assert wd("Plazo: 31 de abril de 2027.", "es") == \
+        "\n\n**Corrección:** el 31 de abril de 2027 no existe; abril tiene 30 días."
+    assert wd("截止日期：2027年6月31日。", "zh") == "\n\n**更正：**2027年6月31日不存在，6月只有30天。"
+    out = wd("31 Haziran 2027", "tr")
+    assert out == "\n\n**Düzeltme:** 31 Haziran 2027 diye bir tarih yoktur; Haziran 30 gün çeker."
+
+
+@pytest.mark.parametrize("lang", ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"])
+def test_the_missing_date_line_in_every_language_is_stripped(lang):
+    answer = "Deadline: 2027年6月31日." if lang in ("zh", "ja") else "Deadline: 31 June 2027."
+    out = date_check.missing_line(answer, TODAY, lang)
+    assert out.startswith("\n\n**") and ("31" in out)
+    assert date_check.strip(answer + out) == answer
+    assert replaced_notice.strip(answer + out) == answer
+
+
+def test_weekday_and_missing_date_lines_together_are_stripped():
+    answer = "The trip is on **21 January 2027**, which is a Monday; pay by 31 June 2027."
+    out = wd(answer, "en")
+    assert out == ("\n\n**Correction:** 21 January 2027 is a Thursday.\n\n**Correction:** 31 June 2027 does not exist; "
+                   "June has 30 days.")
+    assert date_check.strip(answer + out) == answer
+    assert replaced_notice.strip(answer + out) == answer
+
+
+def test_snake_case_words_are_no_emphasis():
+    assert date_check._unmarked("file_name **x** __y__") == "file_name   x     y  "
