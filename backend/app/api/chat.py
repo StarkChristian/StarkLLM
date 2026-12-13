@@ -35,7 +35,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
-from app.services import source_quality, retrieval_plan, whole_question, judged_letter
+from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
 from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
@@ -855,10 +855,6 @@ _AUTHENTICITY = {
     "fausse", "arnaque", "auténtica", "auténtico", "verdadera", "falsa", "estafa", "autentica", "autentico", "vera",
     "truffa", "gerçek", "sahte", "dolandırıcılık",
 }
-# the same in Chinese and Japanese, which put no spaces between words: found anywhere in the sentence.
-# "那封说我星澜通信扣款失败的邮件是真的吗？" is a single "word" to _question_words that matches no letter, so the
-# phishing mail the search found first lost its warning and the answer called it genuine (MSI, 2.8.1, zh Q21).
-_CJK_AUTHENTICITY = re.compile(r"真的吗|是真的|真实|真伪|正规|官方|本物|本当|正規")
 # "Which of these letters is a scam?", "\u0623\u064a \u0631\u0633\u0627\u0644\u0629 \u0627\u062d\u062a\u064a\u0627\u0644\u064a\u0629\u061f", "\u54ea\u5c01\u4fe1\u662f\u8bc8\u9a97\uff1f": a question about scams among the letters, in any language
 # of locale_rules (rule "scam_question")
 SCAM_QUESTION = compiled("scam_question")
@@ -985,10 +981,8 @@ def _vague(message: str) -> bool:
     """A short question that names nothing in particular ("Was soll ich tun?", "Ist das echt?", "Is this letter
     genuine?"): it is about the document the search found first. A longer one without names ("E quanto costa in più
     rispetto a quest'anno?") follows an earlier question and is not about the first match.
-    A Chinese or Japanese question whether a letter is genuine ("那封邮件是真的吗？") is about the first match too: its
-    words are not separated, so it is judged by its authenticity words alone (relevant() still drops the warning when
-    the question names another letter)."""
-    if _CJK_LETTERS.search(message or "") and _CJK_AUTHENTICITY.search(message or ""):
+    A Chinese or Japanese question whether a letter is genuine is about the first match too (cjk_question)."""
+    if cjk_question.asks_genuine(message):
         return True
     words, acronyms = _question_words(message)
     if acronyms or not all(w in _NAMES_A_LETTER or w in _GENERIC_NOUNS for w in words):
@@ -1151,6 +1145,8 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
             return True
         if calculation:
             return False  # "751,000 + 1": a sum, whatever the search brought (R1 of #438)
+        if cjk_question.names_other(message, file, heads.get(file, ""), others):
+            return False  # "学校的通知……是诈骗吧？": about the school letter, not the scams the inbox marks (zh/ja Q13)
         if file in flagged_files:
             # "Which letters are scams?": the letters the inbox marks, unless the question names another letter
             return not any(about(f) for f, _ in others if f not in flagged_files)
