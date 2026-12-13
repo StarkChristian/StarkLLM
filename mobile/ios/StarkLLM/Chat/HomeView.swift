@@ -137,11 +137,15 @@ struct HomeView: View {
         path.append(chat)
     }
 
-    private var greeting: LocalizedStringKey {
-        switch Calendar.current.component(.hour, from: Date()) {
+    private var greeting: LocalizedStringKey { Self.greeting(hour: Calendar.current.component(.hour, from: Date())) }
+
+    /// by the hour: in the night (0 to 4) the plain "Hello", since "Good evening" reads wrong after midnight (and the
+    /// Persian evening greeting means the afternoon)
+    static func greeting(hour: Int) -> LocalizedStringKey {
+        switch hour {
         case 5...10: "greeting_morning"
-        case 11...17: "greeting_day"
-        default: "greeting_evening"
+        case 18...23: "greeting_evening"
+        default: "greeting_day"
         }
     }
 }
