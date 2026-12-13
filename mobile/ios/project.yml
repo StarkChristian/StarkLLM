@@ -19,9 +19,9 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
-    # Simulator builds need no signing; a team is set by the owner for a real iPhone (docs/ios-companion-plan.md)
+    # the owner's Apple Developer Program team (individual); Simulator builds still need no signing
     CODE_SIGN_STYLE: Automatic
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: BNZAX6P33N
     # Simulator: "sign to run locally" (no team), so the app has its Keychain in the Simulator's tests
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
