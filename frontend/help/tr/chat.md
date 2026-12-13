@@ -15,6 +15,8 @@ StarkLLM'e belgelerinizi kendi sözcüklerinizle sorun. Her sohbet bir çalışm
 
 Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandığı dosyaları gösterir. İlgili bölümleri görmek ve sayfayı açmak için buna tıklayın. Bir mesajın altındaki düğmelerle şunları yapabilirsiniz: **Panoya kopyala**, **Mesajı düzenle**, **Yanıtı yeniden oluştur**, **Bunu hatırla**, **Sesi oynat** veya **Bu yanıtı Word veya PDF olarak kaydet**.
 
+Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
+
 Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
 
 ## Sorunuz için seçenekler {#options}
