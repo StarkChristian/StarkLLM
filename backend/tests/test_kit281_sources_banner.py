@@ -282,3 +282,16 @@ def test_a_pasted_message_does_not_bring_the_box_of_a_workspace_sms():
     assert warned("ja", "Ist diese SMS ein Betrug?\n" + DHL_GENUINE, listed=FILES) == []
     own = [x for x in (FIX / "ja" / "sms.txt").read_text(encoding="utf-8").splitlines() if "http" in x][0]
     assert [f for f, _ in warned("ja", "Ist diese SMS ein Betrug?\n" + own)] == ["sms.txt"]
+
+
+def test_a_retrieved_scam_the_question_is_not_about_waits_for_the_answer():
+    """MSI, 2.8.1-beta.4 (ja Q08): the question was about the bill, the answer used the fake letter and got no warning.
+    The finding that is no warning of the question is handed back as `unasked`, so the chat lets it wait."""
+    from app.api.chat import _document_warnings
+    lang = "ja"
+    passages = [{"id": f, "content": (FIX / lang / f).read_text(encoding="utf-8"), "_vector_sim": 0.4,
+                 "metadata": {"source": f"/uploads/{f}", "file_name": f}} for f in ("bill.txt", "contract.txt", "sms.txt")]
+    unasked = []
+    found = _document_warnings(passages, [], 28, 900000 + uuid.uuid4().int % 99999, Q3[lang], unasked=unasked)
+    assert [w for w in found if w.get("kind") == "scam_signs"] == []
+    assert [w["file"] for w in unasked] == ["sms.txt"] and not any(w.get("listed_only") for w in unasked)
