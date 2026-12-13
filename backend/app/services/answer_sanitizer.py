@@ -19,7 +19,7 @@ from typing import Iterable, Iterator, Optional
 
 from app.services.language_detect import script_weights
 from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
-                                              quote_open, starts_quote)
+                                              quote_open, self_talk, starts_quote, without_pieces)
 from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
@@ -67,6 +67,11 @@ _CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿가-힯]")
 # the label the prompt puts before each retrieved passage (api/chat.py): "[Document: a.pdf (Page 1)]",
 # "[Personal KB Document: ...]", "[Summary of a.pdf, ...]"; at the start of a line it begins a raw copy of the context
 _PASSAGE_LABEL = re.compile(r"^[\s>*_\-•]*\[(?:Personal KB Document|Document|Summary of)\b[^\]\n]*\]\s*")
+
+# a note in brackets at the start of a line ("*(Nota: ...)*"): held to the end of its line, and taken out whole when a
+# sentence of it is the model's self-talk (answer_midreasoning.self_talk; MSI es Q05 of 2.8.1-beta.3)
+_NOTE_OPEN = re.compile(r"^[\s>]*[*_]{0,3}[(\uff08]")
+NOTE_UNITS = 40
 
 # the end of a sentence: the unit the sanitizer decides on (a streamed answer comes out sentence by sentence)
 # (not the colon of a passage label "[Document: a.pdf]": the label and its text are one unit, §54)
@@ -297,6 +302,9 @@ class AnswerSanitizer:
             self.held.append(unit)
             return self._settle(final=False)
         if self.started and unit.strip() and not unit.endswith("\n"):
+            if self.line_start and _NOTE_OPEN.match(unit):
+                self.held, self.hold_kind = [unit], "note"
+                return ""
             if self.line_start and is_bare(unit):
                 self.held, self.hold_kind = [unit], "line"
                 return ""
@@ -322,6 +330,14 @@ class AnswerSanitizer:
 
     def _settle(self, final: bool) -> str:
         held, joined = self.held, "".join(self.held)
+        if self.hold_kind == "note":
+            if not final and not held[-1].endswith("\n") and len(held) < NOTE_UNITS:
+                return ""
+            self.held = []
+            if any(self_talk(u) for u in held):
+                self.mid.active = True  # a reasoning paragraph after it goes too
+                return self._cut(*held)
+            return self._one(held[0]) + "".join(self._unit(u) for u in held[1:])
         if self.hold_kind == "line":
             if not final and len(held) < 2:
                 return ""
@@ -381,6 +397,16 @@ class AnswerSanitizer:
         if cut or self._mid(look or unit, at_line_start):
             self.line_cut = self.mid_cut = True
             return ""
+        talk = self_talk(body)
+        if talk:
+            # the prompt or its pieces named ("en el prompt solo hay 5 chunks"): the model's own thinking. After
+            # "Espera, ..." / "Wait, ..." the rest of the line is too, and a reasoning paragraph after it.
+            self.line_cut = self.mid_cut = True
+            if talk == "wait":
+                self.mid_skip = self.mid.active = True
+            if not self.started:
+                self.dropped.append(unit)
+            return ""
         if self._copy(body, at_line_start):
             # a raw passage is never part of the answer, and never its fallback either (not in self.dropped)
             self.copied = True
@@ -402,7 +428,7 @@ class AnswerSanitizer:
         self.mid_cut = False
         self.started = True
         self.line_shown = True
-        return lead + as_citation(unit)
+        return lead + without_pieces(as_citation(unit))
 
     def _mid(self, line: str, at_line_start: bool) -> bool:
         """Reasoning in the middle of the answer: decided per line (answer_midreasoning.py)"""
