@@ -109,3 +109,11 @@ in the repository root, from `frontend/public/logo-gold.svg`, the source of the 
 Lucy, the robot of the desktop app and the Android app, stands for the PC and its assistant (the This PC tab, the PC
 on Home and in the share sheet, the AI model row). `Lucy` in the asset catalog is the still picture of
 `frontend/src/assets/lucy/lucy-markup.html`, made with `scripts/make-lucy.py`.
+
+## Scenario kit (docs/mobile-scenarios.md)
+
+`ScenarioTests` (scheme `StarkLLMAudit`) runs the scenarios that need no hands: M04 ask with sources (and a follow-up
+against a real PC), M08 a waiting question (demo), M10 Stop within 2 s, M11 delete a chat; `NewChatTests` is M03.
+In the demo on a simulator they need nothing; on a paired iPhone set `TEST_RUNNER_SCEN_REAL=1` and the workspace's
+name in `TEST_RUNNER_SCEN_WORKSPACE`. M12 to M14 and M16 are `AuditTests` with `AUDIT_LANG`, `AUDIT_SIZE`,
+`AUDIT_DARK`, and `testRotation` on an iPad simulator.
