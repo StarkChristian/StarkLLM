@@ -89,8 +89,12 @@ struct RootView: View {
 
     /// the demo says on every screen that it is one, and ends there: inside each tab, so that the iPad's tab bar at the
     /// top stays above it
+    /// above the screen, not over it: as an inset it lay over the navigation bar (its title and buttons)
     private func marked(_ screen: some View) -> some View {
-        screen.safeAreaInset(edge: .top, spacing: 0) { if demo { DemoBar(end: endDemo) } }
+        VStack(spacing: 0) {
+            if demo { DemoBar(end: endDemo) }
+            screen
+        }
     }
 
     @ViewBuilder private var homeTab: some View {

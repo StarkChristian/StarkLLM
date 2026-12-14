@@ -5,6 +5,8 @@ import SwiftUI
 struct ChatView: View {
     @Bindable var model: ChatModel
     @Bindable var pc: PCModel
+    /// a new chat in the same workspace, in place of this one (one tap from every chat)
+    var newChat: ((Workspace) -> Void)?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var height
@@ -64,7 +66,16 @@ struct ChatView: View {
         }
         .navigationTitle(model.title.isEmpty ? String(localized: "new_chat") : model.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { AskOptions(pc: pc) }
+        .toolbar {
+            if let newChat {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("new_chat", systemImage: "square.and.pencil") { newChat(model.workspace) }
+                        .disabled(model.lines.isEmpty)
+                        .accessibilityIdentifier("new_chat_in_chat")
+                }
+            }
+            AskOptions(pc: pc)
+        }
         .toolbar(.hidden, for: .tabBar)
         .task { await model.appear() }
         .onAppear { pc.shownChat = model }
