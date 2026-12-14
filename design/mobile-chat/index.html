@@ -76,6 +76,7 @@ chat list itself is four levels deep:</p>
 <label for="v">Sample</label><select id="v"><option value="f-drawer">F &middot; Standard (drawer), chosen</option><option value="f-tabs">F &middot; with tab bar</option><option value="b-paper">B &middot; Paper</option><option value="c-focus">C &middot; Focus</option></select>
 <label for="d">Device</label><select id="d"><option value="390,844,phone">Phone (390 &times; 844)</option><option value="412,1004,flip">Flip phone opened</option><option value="412,1004,flip,flex">Flip phone half folded</option><option value="1194,834,tablet">Tablet (list-detail)</option></select>
 <label for="t">Theme</label><select id="t"><option>dark</option><option>light</option></select>
+<label for="pal">Dark brown (F samples)</label><select id="pal"><option value="d1">D1 &middot; almost neutral</option><option value="d2" selected>D2 &middot; warm brown (proposed)</option><option value="d3">D3 &middot; clearly brown</option></select>
 <label for="l">Language</label><select id="l"><option value="en">English (left to right)</option><option value="fa">Persian (right to left)</option></select>
 <label for="w">Screen</label><select id="w"><option value="home">Today (start screen)</option><option value="chat">Chat with a letter</option><option value="empty">New chat (empty)</option><option value="chat|plus">+ sheet (modes)</option><option value="chat|source">Source in the letter</option><option value="chat|drawer">Chat list (drawer)</option><option value="chat|ws">Workspace switch</option><option value="chat||webtask">Web task chip in the box</option></select>
 <label><input type="checkbox" id="term"> Terminal turned on in Settings</label>
@@ -135,6 +136,15 @@ chat list itself is four levels deep:</p>
 <tr><td>Flip cover screen</td><td>On hold: not part of this plan</td></tr></table>
 </div>
 
+<h2>7. Warm colours (owner request, 14 December 2026)</h2>
+<div class="card">
+<p>Light mode takes the Paper colour (warm off-white) by default; dark mode is a warm dark brown instead of black, in three
+variants from almost neutral (D1) to clearly brown (D3); D2 is proposed. F&rsquo;s violet stays. Every text pair passes WCAG AA
+(4.5:1); the measured ratios are in <a href="COLORS.md">COLORS.md</a>. In the viewer above, choose the brown under
+&ldquo;Dark brown&rdquo;.</p>
+<div class="strip" id="colstrip"></div>
+</div>
+
 <p class="note">Built 14 December 2026 on branch <code>design/mobile-chat-2026</code>, folder <code>design/mobile-chat/</code>. Texts follow the apps&rsquo; own strings where they exist. Screenshots: <code>tools/shots.sh</code>.</p>
 </main>
 <div class="zoom" id="zoom"><img alt=""></div>
@@ -170,10 +180,13 @@ document.getElementById('samples').innerHTML = SAMPLES.map((s) => `<div class="c
   <div class="strip">${(s.id === 'f-drawer' ? [['phone-dark-en-home', 'Today: the start screen'], ['phone-light-fa-home', 'Persian: Today'], ['flip-dark-fa-home-flex', 'Flip half folded: Today'], ['tablet-light-en-home', 'Tablet: Today', 'wide']] : []).concat(SHOTS).concat(s.id === 'f-drawer' ? [['phone-light-fa-long', 'Persian: long answer with the German letter']] : s.id === 'b-paper' ? [['phone-dark-fa-long', 'Persian: long answer']] : [])
     .map(([f, c, w]) => `<figure><img class="${w || ''}" loading="lazy" src="shots/${s.id}-${f}.png" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div></div>`).join('');
 
+const PALS = [['light', 'Light (Paper)'], ['d1', 'D1 · almost neutral'], ['d2', 'D2 · warm brown (proposed)'], ['d3', 'D3 · clearly brown']];
+document.getElementById('colstrip').innerHTML = [['phone-en-home', 'Today'], ['phone-fa-chat', 'Persian chat'], ['phone-fa-drawer', 'Persian side menu'], ['tablet-en-home', 'Tablet', 'wide']]
+  .flatMap(([f, c, w]) => PALS.map(([p, n]) => `<figure><img class="${w || ''}" loading="lazy" src="shots/col-${p}-${f}.png" alt="${c}, ${n}"><figcaption>${c} · ${n}</figcaption></figure>`)).join('');
 const $ = (id) => document.getElementById(id);
 function show() {
   const [w, h, dev, posture] = $('d').value.split(','), [view, sheet, modes] = ($('w').value + '||').split('|');
-  const q = new URLSearchParams({ theme: $('t').value, lang: $('l').value, view });
+  const q = new URLSearchParams({ theme: $('t').value, lang: $('l').value, view, pal: $('pal').value });
   if (sheet) q.set('sheet', sheet); if (modes) q.set('modes', modes); if (posture) q.set('posture', posture); if ($('term').checked) q.set('term', '1');
   const fw = Math.max(+w + 80, 520), fh = +h + 80, st = $('stage');
   const sc = Math.min(1, (st.clientWidth - 20) / fw, (st.clientHeight - 20) / fh);
@@ -182,7 +195,7 @@ function show() {
   fr.src = `frame.html?p=${$('v').value}.html&q=${encodeURIComponent(q.toString())}&w=${w}&h=${h}&dev=${dev}&bg=light`;
   $('open').href = `${$('v').value}.html?${q}`;
 }
-['v', 'd', 't', 'l', 'w', 'term'].forEach((id) => $(id).addEventListener('change', show));
+['v', 'd', 't', 'pal', 'l', 'w', 'term'].forEach((id) => $(id).addEventListener('change', show));
 addEventListener('resize', show); show();
 document.addEventListener('click', (e) => {
   const z = $('zoom');

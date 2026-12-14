@@ -1,0 +1,52 @@
+/* Warm colours of the F samples (owner request 14 Dec): light = the Paper colours with F's violet; dark = one of three
+   browns, chosen with ?pal=d1|d2|d3 (d2 when none is given). Contrast ratios are listed in COLORS.md. */
+html[data-theme="light"] {
+  --bg: #f4efe4; --text: #22201b; --text-2: #4a4538; --muted: #6f6858;
+  --pattern: radial-gradient(circle at 1px 1px, rgba(120,96,70,.16) 1px, transparent 0); --pattern-size: 22px 22px;
+  --sb-bg: rgba(244,239,228,.9); --border: rgba(34,32,27,.12); --border-strong: rgba(34,32,27,.24);
+  --surface: #fffdf8; --field: #f6f1e6; --hover: rgba(34,32,27,.06); --menu-bg: #fffdf8; --note-bg: rgba(34,32,27,.03);
+  --active: rgba(140,20,252,.12); --active-text: #4c0d8c; --accent: #7a10e0; --accent-text: #6a0dc4;
+  --new-bg: #7a10e0; --new-text: #ffffff; --photo-bg: #7a10e0; --photo-text: #ffffff;
+  --user-bg: #ebe1f6; --c-bg: #fffdf8; --c-shadow: 0 4px 18px rgba(80,60,20,.1);
+  --danger-bg: #fff1f0; --danger-border: #c81e1e; --danger-text: #7a1212; --danger-icon: #c81e1e;
+  --warn: #8a5205; --dot: #15803d;
+}
+/* D2 · warm brown (proposed default) */
+html[data-theme="dark"] {
+  --bg: #211a14; --text: #f5ece0; --text-2: #dbcfbf; --muted: #b0a08b;
+  --pattern: radial-gradient(circle at 1px 1px, rgba(236,200,150,.10) 1px, transparent 0); --pattern-size: 22px 22px;
+  --sb-bg: rgba(33,26,20,.9); --border: rgba(245,236,224,.09); --border-strong: rgba(245,236,224,.18);
+  --surface: #2c231b; --field: #30271f; --hover: rgba(245,236,224,.06); --menu-bg: #271f18; --note-bg: rgba(245,236,224,.03);
+  --active: rgba(140,20,252,.22); --accent: #7c12e6; --accent-text: #cdaeff;
+  --new-bg: #d0b4ff; --new-text: #1c1226; --photo-bg: #7c12e6; --photo-text: #ffffff;
+  --user-bg: #382a48; --c-bg: #2c231b; --c-shadow: 0 8px 30px rgba(0,0,0,.45);
+  --danger-bg: #3e1c16; --danger-border: #ff8a7a; --danger-text: #ffd6d0; --danger-icon: #ff8a7a;
+  --warn: #f7c25a; --dot: #22c55e;
+  --m-web-bg: rgba(56,189,248,.18); --m-web: #7dd3fc; --m-cmp-bg: rgba(183,140,255,.2); --m-cmp: #d8c2ff; --m-term-bg: rgba(245,158,11,.18); --m-term: #fcd34d;
+}
+/* D1 · almost neutral */
+html[data-theme="dark"][data-pal="d1"] {
+  --bg: #1c1814; --text: #f3ede4; --text-2: #d8cfc2; --muted: #ab9f8f;
+  --pattern: radial-gradient(circle at 1px 1px, rgba(236,200,150,.10) 1px, transparent 0); --pattern-size: 22px 22px;
+  --sb-bg: rgba(28,24,20,.9); --border: rgba(243,237,228,.09); --border-strong: rgba(243,237,228,.18);
+  --surface: #26211b; --field: #2a241e; --hover: rgba(243,237,228,.06); --menu-bg: #221d18; --note-bg: rgba(243,237,228,.03);
+  --active: rgba(140,20,252,.22); --accent: #7c12e6; --accent-text: #c9a8ff;
+  --new-bg: #cdb0ff; --new-text: #1c1226; --photo-bg: #7c12e6; --photo-text: #ffffff;
+  --user-bg: #33284a; --c-bg: #26211b; --c-shadow: 0 8px 30px rgba(0,0,0,.45);
+  --danger-bg: #3a1b17; --danger-border: #ff8a7a; --danger-text: #ffd6d0; --danger-icon: #ff8a7a;
+  --warn: #f5bd4f; --dot: #22c55e;
+  --m-web-bg: rgba(56,189,248,.18); --m-web: #7dd3fc; --m-cmp-bg: rgba(183,140,255,.2); --m-cmp: #d8c2ff; --m-term-bg: rgba(245,158,11,.18); --m-term: #fcd34d;
+}
+/* D3 · clearly brown */
+html[data-theme="dark"][data-pal="d3"] {
+  --bg: #261c12; --text: #f7ecdc; --text-2: #ded0bc; --muted: #b6a389;
+  --pattern: radial-gradient(circle at 1px 1px, rgba(236,200,150,.10) 1px, transparent 0); --pattern-size: 22px 22px;
+  --sb-bg: rgba(38,28,18,.9); --border: rgba(247,236,220,.09); --border-strong: rgba(247,236,220,.18);
+  --surface: #33261a; --field: #372a1e; --hover: rgba(247,236,220,.06); --menu-bg: #2d2117; --note-bg: rgba(247,236,220,.03);
+  --active: rgba(140,20,252,.22); --accent: #7c12e6; --accent-text: #d2b4ff;
+  --new-bg: #d4b8ff; --new-text: #1c1226; --photo-bg: #7c12e6; --photo-text: #ffffff;
+  --user-bg: #3d2c45; --c-bg: #33261a; --c-shadow: 0 8px 30px rgba(0,0,0,.45);
+  --danger-bg: #431d14; --danger-border: #ff8f7a; --danger-text: #ffd8cf; --danger-icon: #ff8f7a;
+  --warn: #f9c662; --dot: #22c55e;
+  --m-web-bg: rgba(56,189,248,.18); --m-web: #7dd3fc; --m-cmp-bg: rgba(183,140,255,.2); --m-cmp: #d8c2ff; --m-term-bg: rgba(245,158,11,.18); --m-term: #fcd34d;
+}

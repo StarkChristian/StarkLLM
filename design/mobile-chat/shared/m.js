@@ -6,7 +6,7 @@
 //   medium    600 to 839 wide: a big phone sideways, a small tablet upright
 //   expanded  840 and wider: a tablet; the chat list stays open beside the chat (list-detail)
 // URL parameters: theme=dark|light, lang=en|fa, view=home|chat|empty (home: the today dashboard, where M_OPTS.startView='home'), sheet=plus|source|drawer|ws, modes=webtask,compare,terminal,
-// term=1 (Terminal turned on in Settings), posture=flex (flip phone half folded), at=last, size=cover|compact|medium|expanded.
+// term=1 (Terminal turned on in Settings), pal=d1|d2|d3 (the brown of dark mode, F samples), posture=flex (flip phone half folded), at=last, size=cover|compact|medium|expanded.
 (function () {
   const P = new URLSearchParams(location.search);
   const O = Object.assign({ name: 'Sample', nav: 'drawer', answer: 'avatar', sources: 'chip', emptyComposer: 'bottom',
@@ -148,7 +148,7 @@
     const hello = `<div class="dhello"><div><small class="kick">${m.dateLine}</small><h1>${m.greeting}</h1></div>${lucy(size === 'compact' ? 52 : 64)}</div>`;
     const photo = `<button class="photo">${ic('camera', 24)}<span><b>${m.photo}</b><small>${m.photoTip}</small></span></button>`;
     const head = (t, n) => `<div class="dc-h"><b>${t}</b><button>${m.all}${n ? ` · ${num(n)}` : ''}</button></div>`;
-    const dls = m.dl.map(([d, who, amt, w]) => `<div class="dl-row"><span class="dl-d">${d}</span><span class="dl-w">${who}${w ? `<span class="tag">${m.tagScam}</span>` : ''}</span><span class="dl-a">${amt}</span></div>`).join('');
+    const dls = m.dl.map(([d, who, amt, w], i) => `<div class="dl-row"><span class="dl-d${i === 0 ? ' soon' : ''}">${d}</span><span class="dl-w">${who}${w ? `<span class="tag">${m.tagScam}</span>` : ''}</span><span class="dl-a">${amt}</span></div>`).join('');
     const docs = m.docs.map(([t, s]) => `<button class="doc-row">${ic('file', 18)}<span><b>${t}</b><small>${s}</small></span></button>`).join('');
     const chats = m.recent.map((t) => `<button class="doc-row">${ic('chat', 18)}<span><b dir="auto">${t}</b></span></button>`).join('');
     const cards = `<div class="dcards"><section class="dcard">${head(m.deadlines, 3)}${dls}</section>
@@ -282,6 +282,7 @@
     document.documentElement.dataset.theme = S.theme;
     document.documentElement.dataset.size = size;
     document.documentElement.dataset.switch = O.switches;
+    if (P.get('pal')) document.documentElement.dataset.pal = P.get('pal');
     document.title = `StarkLLM phone · ${O.name}`;
     const flex = S.posture === 'flex' && size === 'compact';
     const home = S.view === 'home' && size !== 'cover';

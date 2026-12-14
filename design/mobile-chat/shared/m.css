@@ -168,7 +168,7 @@ html[dir="rtl"] .chip { padding: 3px 10px 3px 4px; }
 .pcline { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--field); }
 .pcline b { display: block; font-size: 13.5px; }
 .pcline small { color: var(--muted); font-size: 12px; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); flex: none; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dot, #22c55e); box-shadow: 0 0 0 3px rgba(34,197,94,.2); flex: none; }
 .newbtn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 14px; font-weight: 700;
   background: var(--new-bg, var(--accent)); color: var(--new-text, #fff); }
 .d-tools { display: flex; gap: 6px; align-items: center; }
@@ -260,7 +260,7 @@ html[data-size="cover"] .ask { padding: 4px 8px 10px; }
 
 /* ---- the today dashboard (F-drawer opens here; owner decision 14 Dec) */
 .tt-home small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
-.tt-home .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
+.tt-home .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dot, #22c55e); display: inline-block; }
 .ib-gap { width: 44px; flex: none; }
 .dash { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
 .dhello { display: flex; align-items: center; gap: 12px; padding: 4px 4px 2px; }
@@ -275,6 +275,7 @@ html[data-size="cover"] .ask { padding: 4px 8px 10px; }
 .dl-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid var(--border); font-size: 14px; }
 .dl-d { color: var(--muted); font-size: 12.5px; min-width: 6.5em; }
 .dl-w { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
+.dl-d.soon { color: var(--warn, var(--muted)); font-weight: 700; }
 .dl-a { font-weight: 700; font-variant-numeric: tabular-nums; }
 .doc-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 2px; min-height: 44px; border-top: 1px solid var(--border); text-align: start; }
 .doc-row .ic { color: var(--muted); flex: none; }
