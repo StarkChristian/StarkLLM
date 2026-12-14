@@ -1,5 +1,8 @@
 package com.starkllm.app.ui
 
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.runtime.withFrameNanos
+import android.os.SystemClock
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -609,7 +612,9 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val focus = remember { FocusRequester() } // a new, empty chat: the question field is ready for typing
-    LaunchedEffect(screen.nonce) { if (screen.chatId == null && state.lines.isEmpty()) runCatching { focus.requestFocus() } }
+    val keyboard = LocalSoftwareKeyboardController.current
+    // from Home the field may not be laid out yet in the first frame (tablet, 2 of 5 tries): wait for it, then the keyboard
+    LaunchedEffect(screen.nonce) { if (screen.chatId == null && state.lines.isEmpty()) repeat(10) { withFrameNanos {}; if (runCatching { focus.requestFocus() }.isSuccess) { keyboard?.show(); return@LaunchedEffect } } }
     // a question of this chat that could not be kept for later
     LaunchedEffect(state.draft) {
         val back = state.draft
@@ -839,6 +844,10 @@ internal fun InputBar(
                         focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                     ),
                 )
+                // Stop turns into the microphone in the same place: a tap just after the answer ended must not start it
+                val answerEnded = remember { longArrayOf(0L) }
+                var wasAnswering by remember { mutableStateOf(state.answering) }
+                if (wasAnswering != state.answering) { if (!state.answering) answerEnded[0] = SystemClock.uptimeMillis(); wasAnswering = state.answering }
                 if (value.isBlank() && !state.answering) {
                     // hold to talk: the recording goes to the PC's speech model when the button is let go
                     Box(
@@ -848,6 +857,7 @@ internal fun InputBar(
                             .semantics(mergeDescendants = true) { role = Role.Button }
                             .pointerInput(Unit) {
                                 detectTapGestures(onPress = {
+                                    if (SystemClock.uptimeMillis() - answerEnded[0] < 800) return@detectTapGestures
                                     if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                                         context.askForPermission(Manifest.permission.RECORD_AUDIO, { micPermission.launch(Manifest.permission.RECORD_AUDIO) }, { micDenied = true })
                                         return@detectTapGestures
