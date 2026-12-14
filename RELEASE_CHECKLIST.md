@@ -60,6 +60,8 @@ offered the final release in the app.
 - [ ] The release pull request is approved and merged (R1); the tag points at its merge commit.
 - [ ] Assets come from the Windows workflow of that commit: installer, `latest.yml`, blockmap; checksums in the
       README.
+- [ ] The release text is generated, not written by hand:
+      `python3 scripts/release/release_notes.py title X.Y.Z` and `... body X.Y.Z` (`gh release create --notes-file`).
 - [ ] Engine images for the version are on GHCR (`engine-images` workflow) and can be pulled.
 - [ ] Website shows the new version (built from the latest release).
 - [ ] The SBOM workflow attached `sbom-desktop`, `sbom-frontend` and `sbom-engine` to the release.
