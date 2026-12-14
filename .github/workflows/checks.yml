@@ -5,6 +5,7 @@ name: Checks
 #   accessibility  WCAG 2.1 AA with axe-core, keyboard and zoom
 #   relay     the relay, its switch for direct connections and the simulations of phones away from home (relay/)
 #   style     code style, report only (ruff, oxlint); never fails
+#   (the languages job also checks that RELEASE_NOTES.md has a section for every version tag and the current version)
 #   languages the repository holds only English and German text (docs/RULES.md, R2), and the in-app help covers
 #             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py);
 #             the release gate: one desktop version everywhere (scripts/release/versions.py)
@@ -138,6 +139,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Only English and German in the repository
         run: python3 scripts/check-languages.py
+      - name: RELEASE_NOTES.md has a section for every version tag and the current version
+        run: |
+          python3 scripts/release/test_release_notes.py
+          python3 scripts/release/release_notes.py --remote
       - name: Every feature and settings page has a help article in every UI language
         run: python3 scripts/check-help.py
       - name: The app icons are the gold mark, at the sizes and with the alpha each platform wants
