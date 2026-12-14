@@ -69,9 +69,11 @@ final class ScenarioTests: XCTestCase {
         let rows = app.cells.containing(.button, identifier: nil)
         XCTAssert(rows.firstMatch.waitForExistence(timeout: 10), "no chats in the workspace")
         sleep(2)
-        let before = rows.count
+        // a long list shows only some of its rows: the deleted chat's title is counted, not the rows
         let first = rows.firstMatch
-        let title = first.label
+        let title = first.buttons.firstMatch.label
+        let same = app.buttons.matching(NSPredicate(format: "label == %@", title))
+        let before = same.count
         first.swipeLeft()
         app.buttons.matching(NSPredicate(format: "label == 'Delete chat' OR label == 'Delete'")).firstMatch.tap()
         let confirm = app.alerts.buttons["Delete"]
@@ -79,9 +81,9 @@ final class ScenarioTests: XCTestCase {
         shot("M11-confirm")
         confirm.tap()
         sleep(3)
-        note("chats \(before) -> \(rows.count), deleted '\(title)'")
+        note("chats titled '\(title)': \(before) -> \(same.count)")
         shot("M11-deleted")
-        XCTAssertLessThan(rows.count, before, "the chat is still listed")
+        XCTAssertLessThan(same.count, before, "the chat is still listed")
     }
 
     /// M08 (demo only): the PC cannot be reached; the question waits visibly and is not lost
