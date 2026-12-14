@@ -22,6 +22,7 @@ import androidx.work.WorkerParameters
 import com.starkllm.app.MainActivity
 import com.starkllm.app.R
 import com.starkllm.app.data.AppPrefs
+import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.LinkStore
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.openDeadlines
@@ -83,8 +84,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setContentTitle(applicationContext.getString(R.string.reminder_public_title))
             .setContentText(applicationContext.getString(R.string.reminder_public_text))
             .build()
-        for (d in open.filter { it.state in setOf("overdue", "today", "soon") }.take(5)) {
-            if (prefs.alreadyReminded(d.key, deadlines.today)) continue
+        for (d in toRemind(open).filter { !prefs.alreadyReminded(it.key, deadlines.today) }.take(5)) {
             val whenText = when (d.state) {
                 "overdue" -> applicationContext.getString(R.string.deadline_overdue)
                 "today" -> applicationContext.getString(R.string.deadline_today)
@@ -107,4 +107,16 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         }
         return Result.success()
     }
+}
+
+/**
+ * What a reminder is shown for, most pressing first: due today, then the next days, then what became overdue in the
+ * last two weeks (newest first). Older overdue items stay on the deadlines page but get no new notification
+ * (tablet round, 14 Dec 2026: five old overdue lines from February to November hid the invoice due today).
+ */
+internal fun toRemind(open: List<Deadline>): List<Deadline> {
+    val today = open.filter { it.state == "today" }
+    val soon = open.filter { it.state == "soon" }.sortedBy { it.days }
+    val overdue = open.filter { it.state == "overdue" && kotlin.math.abs(it.days) <= 14 }.sortedBy { kotlin.math.abs(it.days) }
+    return today + soon + overdue
 }
