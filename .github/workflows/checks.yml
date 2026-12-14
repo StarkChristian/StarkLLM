@@ -6,7 +6,8 @@ name: Checks
 #   relay     the relay, its switch for direct connections and the simulations of phones away from home (relay/)
 #   style     code style, report only (ruff, oxlint); never fails
 #   languages the repository holds only English and German text (docs/RULES.md, R2), and the in-app help covers
-#             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py)
+#             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py);
+#             the release gate: one desktop version everywhere (scripts/release/versions.py)
 #   backend   the backend tests (backend-tests.yml, online and without any network), for every change that backend
 #             tests read (backend/, frontend/src, docs/, ...)
 #   gate      always runs and fails when any job above failed or was cancelled; a job skipped because the change does
@@ -141,6 +142,10 @@ jobs:
         run: python3 scripts/check-help.py
       - name: The app icons are the gold mark, at the sizes and with the alpha each platform wants
         run: python3 scripts/check-icons.py
+      - name: One desktop version everywhere (desktop/package.json is the source)
+        run: |
+          python3 scripts/release/test_versions.py
+          python3 scripts/release/versions.py
 
   relay:
     # the StarkLLM relay (relay/), its switch for direct connections, and the simulations of phones away from home through it: direct
