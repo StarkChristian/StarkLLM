@@ -143,13 +143,18 @@ jobs:
         run: npm test
 
   architecture:
-    # no new giant files or functions, no new imports across layers (scripts/check-architecture.py)
+    # no new giant files or functions, no new imports across layers (scripts/check-architecture.py); the release issue
+    # template matches RELEASE_CHECKLIST.md (scripts/release/release_issue.py)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: File and function size budgets, layer rules
         run: python3 scripts/check-architecture.py
+      - name: The release issue template is made from RELEASE_CHECKLIST.md
+        run: |
+          python3 scripts/release/test_release_issue.py
+          python3 scripts/release/release_issue.py
 
   style:
     # code style, REPORT ONLY for now (owner decision 9 Dec 2026): ruff for Python (ruff.toml), oxlint for the

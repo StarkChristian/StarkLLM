@@ -1,6 +1,8 @@
 # Release checklist
 
 For each StarkLLM desktop release (`X.Y.Z`). The rules behind it are in [docs/RULES.md](docs/RULES.md).
+Each release gets an issue from the **Release** template (`.github/ISSUE_TEMPLATE/release.md`, made from this file
+by `python3 scripts/release/release_issue.py --write` after every change here); the tag comes after its last box.
 
 Every item is done for a version before it is published, and before work on the next version is called finished.
 Nothing stays open for a version that is already out (owner, 12 Dec 2026). An item may be skipped only with the
