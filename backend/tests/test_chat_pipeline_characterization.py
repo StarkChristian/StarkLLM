@@ -7,7 +7,8 @@ can see. Each case records, with a fake model:
   - the answer saved in the chat (its text and sources) and the background tasks started.
 
 and compares them with tests/fixtures/chat_pipeline/<case>.json. Ids, the user's name, the date of today and the
-model's speed are replaced by placeholders, everything else must be equal to the character.
+model's speed are replaced by placeholders, everything else must be equal to the character. The clock stands still
+on the day of the recording (TODAY), because the prompt holds date facts worked out from today ("today + 3 months").
 
 A change of the prompt or the answer that is meant (#559 stable prefix, #560 token budgets, ...) writes the files anew:
 
@@ -20,12 +21,13 @@ import re
 import sys
 import urllib.parse
 import uuid
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 
 GOLDEN = Path(__file__).parent / "fixtures" / "chat_pipeline"
+TODAY = date(2026, 12, 14)  # the day the fixtures were recorded
 UPDATE = os.environ.get("STARKLLM_UPDATE_GOLDEN") == "1"
 
 INVOICE = ("Rechnung Nr. 4711 der Stadtwerke Beispielstadt über 120,00 EUR für Strom im November. "
@@ -42,6 +44,24 @@ WEB = [{"title": "Paris - Wikipedia", "href": "https://en.wikipedia.org/wiki/Par
 
 # the names chat() reads from its own module, wherever they live after the split: patched in every module that has them
 PIPELINE_MODULES = ("app.api.chat", "app.services.chat_pipeline")
+
+
+class FrozenDate(date):
+    """datetime.date with the clock standing on TODAY"""
+
+    @classmethod
+    def today(cls):
+        return cls(TODAY.year, TODAY.month, TODAY.day)
+
+
+def freeze_today(monkeypatch):
+    """date.today() is TODAY in every app module that imported date (chat(), the date facts, the dates of letters)."""
+    for mod_name, mod in list(sys.modules.items()):
+        if mod is None or not (mod_name == "app" or mod_name.startswith("app.")):
+            continue
+        for attr in ("date", "_date"):
+            if getattr(mod, attr, None) is date:
+                monkeypatch.setattr(mod, attr, FrozenDate)
 
 
 def patch_everywhere(monkeypatch, name, value):
@@ -111,9 +131,12 @@ def env(monkeypatch):
         letters = models.Workspace(name="Letters", user_id=u.id)
         db.add_all([empty, letters])
         db.commit()
-        for fname, path in (("Rechnung.txt", "/charz/Rechnung.txt"), ("Mietvertrag.txt", "/charz/Mietvertrag.txt")):
+        # fixed, distinct upload times: chat() lists the files newest first, and two rows added in one commit get the
+        # same time on Windows but times a few microseconds apart on Linux, so their order would depend on the clock
+        for fname, path, created in (("Rechnung.txt", "/charz/Rechnung.txt", datetime(2026, 1, 2, 12, 0)),
+                                     ("Mietvertrag.txt", "/charz/Mietvertrag.txt", datetime(2026, 1, 1, 12, 0))):
             db.add(models.Document(workspace_id=letters.id, filename=fname, filepath=path, file_type="txt",
-                                   status=models.DocStatus.INDEXED))
+                                   status=models.DocStatus.INDEXED, created_at=created))
         db.commit()
         ids = {"empty": empty.id, "letters": letters.id, "user": u.id}
     finally:
@@ -163,11 +186,12 @@ def env(monkeypatch):
 
     patch_everywhere(monkeypatch, "DDGS", FakeDDGS)
     patch_everywhere(monkeypatch, "wikipedia_search", lambda *a, **k: [])
+    freeze_today(monkeypatch)
     netguard.reset_for_tests()
 
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
-    today = date.today()
+    today = TODAY
 
     def ask(message, workspace="empty", chat_id=None, stream=False, expect=200, **extra):
         r = client.post("/api/v1/chat/", headers=headers, json={
@@ -214,9 +238,9 @@ def _clean(value, env, ids):
         for k, v in value.items():
             if k == "speed":
                 out[k] = "<SPEED>"
-            elif k in ("chat_id", "question_id") and isinstance(v, int):
+            elif k == "chat_id" and isinstance(v, int):
                 out[k] = ids.get(v, "<ID>")
-            elif k in ("document_id", "doc_id", "id") and isinstance(v, int):
+            elif k in ("question_id", "document_id", "doc_id", "id") and isinstance(v, int):
                 out[k] = "<ID>"
             else:
                 out[k] = _clean(v, env, ids)
@@ -238,9 +262,11 @@ def record(env, responses, chat_ids=()):
     out = {"model_calls": env["model"].calls, "responses": [], "saved": [], "memory_suggestions": env["suggested"]}
     for r in responses:
         h = {k: r.headers.get(k) for k in HEADERS if r.headers.get(k) is not None}
-        for k in ("x-chat-id", "x-question-id"):
-            if k in h:
-                h[k] = ids.get(int(h[k]), f"<{k.upper()}>")
+        if "x-chat-id" in h:
+            h["x-chat-id"] = ids.get(int(h["x-chat-id"]), "<X-CHAT-ID>")
+        if "x-question-id" in h:
+            # the id of a message, never looked up among the chat ids: in a new database message 1 and chat 1 meet
+            h["x-question-id"] = "<X-QUESTION-ID>"
         for k in ("x-doc-warnings", "x-web-sources-json", "x-memory-sources"):
             if k in h:
                 h[k] = json.loads(urllib.parse.unquote(h[k]))
