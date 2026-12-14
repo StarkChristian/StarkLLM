@@ -56,11 +56,22 @@
   const U = () => D().ui;
   const logo = () => S.theme === 'light' && O.lightMarkViolet !== false ? 'shared/logo-f-on-light.svg' : 'shared/logo-gold.svg';
   const base = () => (O.base || '');
+  // numbers in the digits of the UI language (Persian: U+06F0..U+06F9)
+  // a file name: the name isolated with its own direction, the extension isolated left-to-right, so a Persian name
+  // reads "name .pdf" and not "pdf. name"
+  const fname = (n) => {
+    const m = /^(.*?)(\.[A-Za-z0-9]{1,5})$/.exec(n);
+    if (!m) return `<bdi>${n}</bdi>`;
+    // the whole name takes the direction of its first strong letter (an isolate inside would hide it from dir=auto)
+    const rtl = /^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(m[1]);
+    return `<bdi class="fname" dir="${rtl ? 'rtl' : 'ltr'}">${m[1]}<bdi dir="ltr">${m[2]}</bdi></bdi>`;
+  };
+  const num = (n) => { const d = U().digits; return d ? String(n).replace(/[0-9]/g, (c) => d[c]) : String(n); };
 
   // ---------- sidebar ----------
   function chatItem(title, i, group) {
     const active = group === 'pinned' && i === 0 && S.view === 'chat';
-    return `<button class="sb-chat ${active ? 'is-active' : ''}" data-act="open-chat">${ic('chat', 15)}<span>${title}</span>${group === 'pinned' ? `<span class="sb-pin">${ic('pin', 12)}</span>` : ''}</button>`;
+    return `<button class="sb-chat ${active ? 'is-active' : ''}" data-act="open-chat" title="${title}">${ic('chat', 15)}<span dir="auto">${title}</span>${group === 'pinned' ? `<span class="sb-pin">${ic('pin', 12)}</span>` : ''}</button>`;
   }
   function chatGroups() {
     const u = U(), c = D().chats;
@@ -176,8 +187,11 @@
   }
   function sourceChip() {
     const u = U();
-    if (O.sourceStyle === 'footnote') return `<div class="src"><span class="src-n">1</span>${ic('file', 14)}<span dir="ltr">${u.sourceLabel}</span></div>`;
-    return `<button class="src" data-act="src">${ic('quote', 14)}<span class="src-k">${u.source}</span><span dir="auto">${u.sourceLabel}</span></button>`;
+    // the file name isolated (<bdi>), so a Persian name with Latin words and ".pdf" keeps its own order
+    const label = `<span class="src-l">${fname(u.sourceFile)} · ${u.sourceWhere}</span>`;
+    const pane = O.docPane ? ` data-act="src" aria-expanded="${S.pane}" title="${S.pane ? u.hideLetter : u.showLetter}"` : '';
+    if (O.sourceStyle === 'footnote') return `<button class="src src-fn ${S.pane ? 'is-open' : ''}"${pane}><span class="src-n">${num(1)}</span>${ic('file', 14)}${label}</button>`;
+    return `<button class="src ${S.pane ? 'is-open' : ''}"${pane}>${ic('quote', 14)}<span class="src-k">${u.source}</span>${label}</button>`;
   }
   function scamBox() {
     const u = U();
@@ -191,23 +205,23 @@
     const u = U();
     return `<div class="thread">${D().thread.map((m, i) => {
       if (m.role === 'user') {
-        return `<div class="msg msg-user">${m.attach ? `<div class="att">${ic('file', 18)}<span><b dir="ltr">${u.attached}</b><small>${u.attachedMeta}</small></span></div>` : ''}<div class="bubble">${m.text}</div></div>`;
+        return `<div class="msg msg-user">${m.attach ? `<div class="att">${ic('file', 18)}<span><b>${fname(u.attached)}</b><small>${u.attachedMeta}</small></span></div>` : ''}<div class="bubble">${m.text}</div></div>`;
       }
       const av = O.assistant !== 'plain' ? `<img class="av" src="shared/lucy-avatar.svg" alt="Lucy" width="30" height="30">` : '';
       return `<div class="msg msg-ai">${av}<div class="ai-body">
         ${O.assistant === 'plain' ? `<div class="ai-name"><img src="shared/lucy-avatar.svg" alt="" width="18" height="18">StarkLLM</div>` : ''}
         ${m.scam ? scamBox() : ''}
-        <div class="ai-text">${m.html}</div>
+        <div class="ai-text">${m.html.replace('{fn}', O.sourceStyle === 'footnote' ? `<sup class="fn">${num(1)}</sup>` : '')}</div>
         ${m.scam ? `<div class="datenote">${ic('calendar', 14)}${u.dateNote}</div>` : ''}
-        ${m.source ? sourceChip() : ''}${actions()}</div></div>`;
+        ${m.source ? sourceChip() : ''}${m.letter ? `<div class="letter-note">${ic('file', 14)}${u.letterLabel}</div>` : ''}${actions()}</div></div>`;
     }).join('')}</div>`;
   }
   function docPane() {
     if (!O.docPane || !S.pane || S.view !== 'chat') return '';
     const d = D(), u = U();
     return `<aside class="dp"><div class="dp-h">${ic('file', 16)}<b>${u.docPane}</b><button class="dp-x" data-act="close-pane" title="×">${ic('x', 14)}</button></div>
-      <div class="dp-name" dir="ltr">${u.attached}</div>
-      <div class="dp-paper" dir="ltr">${d.doc.map((l, i) => `<div class="dp-l ${d.docMark.includes(i) ? 'is-mark' : ''}"><i>${i + 1}</i>${l || '&nbsp;'}</div>`).join('')}</div>
+      <div class="dp-name">${fname(u.attached)} · ${u.sourceWhere}</div>
+      <div class="dp-paper" dir="ltr">${d.doc.map((l, i) => `<div class="dp-l ${d.docMark.includes(i) ? 'is-mark' : ''}"><i>${num(i + 1)}</i>${l || '&nbsp;'}</div>`).join('')}</div>
       <button class="dp-open">${u.docPaneOpen}</button></aside>`;
   }
   function header() {
@@ -237,7 +251,7 @@
     document.getElementById('app').innerHTML = `<div class="app">${sidebar()}<main class="main">${header()}
         <section class="scroll">${S.view === 'chat' ? thread() : empty()}</section>${centred ? '' : composer()}</main>${docPane()}</div>${demoBar()}`;
     const sc = document.querySelector('.scroll');
-    if (sc && S.view === 'chat') { const a = sc.querySelector('.msg-ai'); sc.scrollTop = P.get('bottom') ? sc.scrollHeight : Math.max(0, (a ? a.offsetTop - sc.offsetTop : 0) - 150); }
+    if (sc && S.view === 'chat') { const all = sc.querySelectorAll('.msg-ai'), a = P.get('at') === 'last' ? all[all.length - 1] : all[0]; sc.scrollTop = P.get('bottom') ? sc.scrollHeight : Math.max(0, (a ? a.offsetTop - sc.offsetTop : 0) - 150); }
   }
 
   document.addEventListener('click', (e) => {

@@ -179,3 +179,35 @@ html[lang="fa"] .pm-h { text-transform: none; font-size: 12.5px; }
 .demo label { display: inline-flex; align-items: center; gap: 4px; }
 html[lang="fa"] .ai-text ol { list-style: persian; }
 .sb-rail-wrap .sb-icon { display: none; }
+
+/* ---------- polish (round 2) ---------- */
+/* chat titles: up to two lines, so a Persian title ending in Latin words is not cut in the middle of a word */
+.sb-chat span[dir] { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+html[lang="fa"] .ai-text { font-size: 16px; line-height: 1.95; }
+html[lang="fa"] .bubble { line-height: 1.8; }
+.ai-text ul { margin: 0 0 8px; padding-inline-start: 22px; }
+.ai-text bdi { font-variant-numeric: tabular-nums; }
+.fn { font-size: 11px; font-weight: 700; color: var(--accent-text); margin-inline-start: 2px; }
+/* a letter in another language inside the answer: its own direction and a paper look */
+.letter { margin: 10px 0 12px; padding: 14px 18px; border-radius: 8px; background: #fbfaf6; color: #222; text-align: left;
+  font: 14px/1.6 Georgia, "Times New Roman", serif; border: 1px solid rgba(0,0,0,.12); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.letter p { margin: 0 0 8px; }
+.letter-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.src-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src.is-open { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.src[data-act] { cursor: pointer; }
+.src[data-act]:hover { border-color: var(--accent); }
+/* the action row is quiet until the answer is pointed at or focused */
+.acts { opacity: .45; transition: opacity .15s; }
+.msg-ai:hover .acts, .acts:focus-within { opacity: 1; }
+@media (hover: none) { .acts { opacity: 1; } }
+:where(button, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.composer textarea:focus-visible { outline: none; }
+/* a narrow window: the letter pane lies over the chat instead of squeezing it */
+.app { position: relative; }
+@media (max-width: 1180px) {
+  .dp { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: 30; width: min(380px, 90vw); box-shadow: -12px 0 40px rgba(0,0,0,.35); }
+  html[dir="rtl"] .dp { box-shadow: 12px 0 40px rgba(0,0,0,.35); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 1180px) { .dp { background: var(--menu-bg, var(--surface)); } }

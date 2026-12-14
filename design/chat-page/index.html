@@ -75,7 +75,7 @@ footer{padding:26px 0 50px;color:var(--soft);font-size:13.5px}
   <p class="lead">My recommendation is <b>sample F</b>: today's familiar page, tidied (sample A), plus one new thing nobody else has. A click on a source chip opens the letter beside the chat with the exact lines marked (from sample D).</p>
   <p class="lead">All six follow the decisions already made: two small switches, rare tools in “+”, active modes as chips with ×, Terminal hidden until enabled, and the theme background behind everything.</p>
   <p class="ask">Your move: open the samples below, try them, and choose one (or a mix). Nothing is built in the app yet.</p>
-  <p class="meta">14 December 2026 · static prototypes, sample content made up · competitor notes from public pages only, nothing signed in</p>
+  <p class="meta">14 December 2026 (round 2: F is the owner’s choice; F and B polished, see IMPLEMENTATION.md) · static prototypes, sample content made up · competitor notes from public pages only, nothing signed in</p>
 </header>
 <nav class="scroll wrap" aria-label="Sections"><a href="#live">Try them live</a><a href="#samples">The six samples</a><a href="#decided">Same in every sample</a><a href="#rivals">Other chat apps</a><a href="#pick">Recommendation</a></nav>
 
@@ -151,8 +151,8 @@ const S = [
     good: ['Familiar like A', 'D’s proof one click away, no empty pane', 'Can be built in two steps'], bad: ['Two parts to build', 'The pane needs a wide window too (it closes on narrow ones)'], score: 9 }
 ];
 const SHOTS = [['dark-chat', 'Dark · conversation, web task on'], ['light-chat', 'Light · compare models on'], ['dark-empty', 'Dark · new chat'], ['light-empty', 'Light · new chat'],
-  ['dark-menu', '“+” menu (Terminal enabled in Settings)'], ['fa-chat', 'Persian · conversation'], ['fa-empty', 'Persian · new chat']];
-const EXTRA = { 'f-recommended': [['dark-pane', 'Dark · source clicked, letter open'], ['light-pane', 'Light · letter open'], ['fa-pane', 'Persian · letter open'], ['fa-dark-chat', 'Persian · dark'], ['fa-light-empty', 'Persian · light new chat'], ['fa-menu', 'Persian · “+” menu']] };
+  ['dark-menu', '“+” menu (Terminal enabled in Settings)'], ['fa-chat', 'Persian · conversation'], ['fa-empty', 'Persian · new chat'], ['fa-long', 'Persian · long answer with a German letter inside']];
+const EXTRA = { 'f-recommended': [['dark-pane', 'Dark · source clicked, letter open'], ['light-pane', 'Light · letter open'], ['fa-pane', 'Persian · letter open'], ['fa-dark-chat', 'Persian · dark'], ['fa-light-empty', 'Persian · light new chat'], ['fa-menu', 'Persian · “+” menu'], ['fa-narrow', 'Persian · narrow window: the letter as a drawer']], 'b-paper': [['fa-dark-long', 'Persian · dark, long answer with a German letter']] };
 const RV = [
   ['ChatGPT', 'Active tool as chip with × in the box; “+” holds tools; sources with hover preview and side panel', 'Starter chips and “+” compete; Search typed into the text as “@Search”', 'Chips outside the text; one way in'],
   ['Claude', 'Calm plain-text answers; pinned and sections in the sidebar; project folders with files', 'Recent list very short; web switch removed, the model decides', 'Keep explicit switches for privacy'],
