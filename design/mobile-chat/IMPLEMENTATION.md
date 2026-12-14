@@ -193,7 +193,7 @@ the release:
 | M16 Fold, rotate, split | Flip folded and opened = phone; tabletop: Today and chat split at the fold; tablet: list-detail and the source pane, split screen with another app |
 | M17 Scam warning | The tag on the Today deadline row and the scam box first in the answer |
 
-Changes to the kit (PR D1):
+Proposed changes to the kit (a proposal for now; they are merged together with the build PRs after 2.8.1, PR D1):
 
 - M03 starts "From Today".
 - M16 says "Z Flip: folded, opened, tabletop" for as long as the cover screen is on hold.
