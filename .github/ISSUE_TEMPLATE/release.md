@@ -21,7 +21,8 @@ An item may be skipped only with the owner's explicit OK, written into the relea
       real Windows PC.
 - [ ] `RELEASE_NOTES.md`: what changed for users, in plain words.
 - [ ] Dependencies changed: `THIRD-PARTY.md` written again (`scripts/third-party.py`).
-- [ ] Version in `desktop/package.json`, `desktop/package-lock.json` and `backend/app/core/config.py`.
+- [ ] Version set with `python3 scripts/release/versions.py --set X.Y.Z` (source `desktop/package.json`; it also writes
+      `desktop/package-lock.json`, `backend/app/core/config.py` and `frontend/package.json`; CI fails on a mismatch).
 - [ ] `RELEASE_NOTES.md` has a section for **every** published version up to this one (none missing).
 - [ ] CI is fully green on the release commit: every workflow, including the Windows backend tests. A job that was
       cancelled without a runner is run again until it passes, or the reason is written down.
@@ -59,6 +60,8 @@ An item may be skipped only with the owner's explicit OK, written into the relea
 - [ ] The release pull request is approved and merged (R1); the tag points at its merge commit.
 - [ ] Assets come from the Windows workflow of that commit: installer, `latest.yml`, blockmap; checksums in the
       README.
+- [ ] The release text is generated, not written by hand:
+      `python3 scripts/release/release_notes.py title X.Y.Z` and `... body X.Y.Z` (`gh release create --notes-file`).
 - [ ] Engine images for the version are on GHCR (`engine-images` workflow) and can be pulled.
 - [ ] Website shows the new version (built from the latest release).
 - [ ] The SBOM workflow attached `sbom-desktop`, `sbom-frontend` and `sbom-engine` to the release.
