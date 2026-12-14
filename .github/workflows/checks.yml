@@ -7,10 +7,14 @@ name: Checks
 #   style     code style, report only (ruff, oxlint); never fails
 #   (the languages job also checks that RELEASE_NOTES.md has a section for every version tag and the current version)
 #   languages the repository holds only English and German text (docs/RULES.md, R2), and the in-app help covers
-#             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py)
-# The backend tests run in backend-tests.yml (online and without any network), which starts for every change that
-# backend tests read (backend/, frontend/src, docs/, ...). frontend and accessibility are skipped when a pull request
-# changes nothing they read; on main and when started by hand they always run.
+#             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py);
+#             the release gate: one desktop version everywhere (scripts/release/versions.py)
+#   backend   the backend tests (backend-tests.yml, online and without any network), for every change that backend
+#             tests read (backend/, frontend/src, docs/, ...)
+#   gate      always runs and fails when any job above failed or was cancelled; a job skipped because the change does
+#             not touch what it reads counts as passed. This one job is meant to be the required check on main.
+# frontend and accessibility are skipped when a pull request changes nothing they read; on main and when started by
+# hand they always run. backend is skipped when a pull request or a push to main changes nothing it reads.
 # Changes to the answers of the model are measured separately with backend/scenarios (see docs/CHANGES.md).
 
 on:
@@ -37,21 +41,41 @@ jobs:
     outputs:
       frontend: ${{ steps.files.outputs.frontend }}
       ui: ${{ steps.files.outputs.ui }}
+      backend: ${{ steps.files.outputs.backend }}
     steps:
       - id: files
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
         run: |
-          if [ -z "$PR" ] || ! gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[].filename' > files.txt \
-             || [ ! -s files.txt ] || [ "$(wc -l < files.txt)" -ge 3000 ]; then
-            echo "frontend=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; exit 0
+          everything() { { echo "frontend=true"; echo "ui=true"; echo "backend=true"; } >> "$GITHUB_OUTPUT"; exit 0; }
+          if [ -n "$PR" ]; then
+            gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename' > files.txt || everything
+            limit=3000
+          elif [ "$EVENT" = push ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$'; then
+            # a push to main: the files between the old and the new head (the compare API lists at most 300)
+            gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename' > files.txt || everything
+            limit=300
+          else
+            everything
           fi
-          # the UI tests also read desktop/ and backend/app/ sources (webtask-core.js, deadlines, watch folders)
-          if grep -qE '^(frontend/|desktop/|backend/app/|\.github/workflows/checks\.yml$)' files.txt; then f=true; else f=false; fi
-          if grep -qE '^(frontend/|\.github/workflows/checks\.yml$)' files.txt; then u=true; else u=false; fi
-          echo "frontend=$f" >> "$GITHUB_OUTPUT"; echo "ui=$u" >> "$GITHUB_OUTPUT"
-          echo "frontend tests: $f, accessibility: $u"
+          if [ ! -s files.txt ] || [ "$(wc -l < files.txt)" -ge "$limit" ]; then everything; fi
+          # the backend tests read these files outside backend/ as well (the list backend-tests.yml used to have)
+          if grep -qE '^(backend/|tests/injection/|frontend/src/|frontend/package\.json$|frontend/public/third-party-licenses\.txt$|desktop/build/fetch-runtimes\.js$|docs/|NOTICE$|THIRD-PARTY\.md$|\.github/workflows/(native-engine-package|backend-tests|checks)\.yml$)' files.txt; then b=true; else b=false; fi
+          if [ -z "$PR" ]; then
+            # on main every check except the backend tests always runs
+            f=true; u=true
+          else
+            # the UI tests also read desktop/ and backend/app/ sources (webtask-core.js, deadlines, watch folders)
+            if grep -qE '^(frontend/|desktop/|backend/app/|\.github/workflows/checks\.yml$)' files.txt; then f=true; else f=false; fi
+            if grep -qE '^(frontend/|\.github/workflows/checks\.yml$)' files.txt; then u=true; else u=false; fi
+          fi
+          { echo "frontend=$f"; echo "ui=$u"; echo "backend=$b"; } >> "$GITHUB_OUTPUT"
+          echo "frontend tests: $f, accessibility: $u, backend tests: $b"
 
   frontend:
     needs: changes
@@ -123,6 +147,10 @@ jobs:
         run: python3 scripts/check-help.py
       - name: The app icons are the gold mark, at the sizes and with the alpha each platform wants
         run: python3 scripts/check-icons.py
+      - name: One desktop version everywhere (desktop/package.json is the source)
+        run: |
+          python3 scripts/release/test_versions.py
+          python3 scripts/release/versions.py
 
   relay:
     # the StarkLLM relay (relay/), its switch for direct connections, and the simulations of phones away from home through it: direct
@@ -176,3 +204,32 @@ jobs:
         run: |
           npx -y oxlint@1.71.0 frontend/src desktop relay > oxlint.txt 2>&1 || true
           { echo "### JavaScript style (oxlint), report only"; echo '```'; tail -n 3 oxlint.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  backend:
+    # the backend tests inside the engine image, online and without any network (backend-tests.yml)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/backend-tests.yml
+
+  gate:
+    # The one job to require on main: it always runs and fails when any other job failed or was cancelled. Skipped
+    # (the change does not touch what a job reads) counts as passed. Every job of this workflow except style (report
+    # only) must be listed in needs; scripts/release/check_gate.py checks that.
+    if: always()
+    needs: [changes, frontend, accessibility, languages, relay, architecture, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every job of this workflow is part of the gate
+        run: |
+          python3 scripts/release/test_release_gate.py
+          python3 scripts/release/check_gate.py
+      - name: No needed job failed or was cancelled
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key) (\(.value.result))"] | join(", ")')
+          if [ -n "$bad" ]; then echo "::error::not passed: $bad"; exit 1; fi
+          echo "all needed jobs passed or were skipped"
