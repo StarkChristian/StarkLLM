@@ -84,12 +84,28 @@ struct HomeView: View {
             .refreshable { await pc.refresh() }
             .navigationTitle(Text("nav_home"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { AskOptions(pc: pc, withWorkspace: height == .compact) }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("new_chat", systemImage: "square.and.pencil") {
+                        if let ws = pc.workspace { path.append(pc.newChat(in: ws)) }
+                    }
+                    .disabled(pc.workspace == nil)
+                    .accessibilityIdentifier("new_chat_button")
+                }
+                AskOptions(pc: pc, withWorkspace: height == .compact)
+            }
             .safeAreaInset(edge: .bottom) { askBar }
             .navigationDestination(for: Workspace.self) { ws in
                 ChatsView(pc: pc, workspace: ws) { path.append($0) }.themedScreen()
             }
-            .navigationDestination(for: ChatModel.self) { ChatView(model: $0, pc: pc).themedScreen() }
+            .navigationDestination(for: ChatModel.self) { chat in
+                ChatView(model: chat, pc: pc) { ws in
+                    // the new chat takes the place of the open one: Back leads where it led before
+                    if !path.isEmpty { path.removeLast() }
+                    path.append(pc.newChat(in: ws))
+                }
+                .themedScreen()
+            }
         }
         .task { if pc.workspaces == nil { await pc.refresh() } }
         .onChange(of: pc.workspace?.id) { _, id in
