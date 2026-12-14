@@ -252,7 +252,7 @@ def test_the_chat_leaves_weak_passages_out_and_tells_the_model():
     assert "source_quality.no_good_source(" in src and "missing_section += NO_GOOD_SOURCE_NOTE" in src
     assert "do not guess" in chat.NO_GOOD_SOURCE_NOTE
     # the notice goes to the app, not into the safety checks of the prompt (document_checks.note would fail on it)
-    assert '_safety_section([w for w in warnings if w.get("kind") != "no_good_source"])' in src
+    assert '_safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])' in src
     assert chat._safety_section([]) == ""
 
 

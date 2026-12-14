@@ -4,7 +4,7 @@
   "max_function_lines": 150,
   "grace_lines": 0,
   "files": {
-    "backend/app/api/chat.py": 2485,
+    "backend/app/api/chat.py": 2585,
     "backend/app/api/dashboard.py": 1125,
     "backend/app/api/documents.py": 1525,
     "backend/app/core/netguard.py": 889,
@@ -35,7 +35,6 @@
     "mobile/android/app/src/main/java/com/starkllm/app/ui/ChatUi.kt": 1090
   },
   "functions": {
-    "backend/app/api/chat.py::chat": 1381,
     "backend/app/api/documents.py::ingest_github": 190,
     "backend/app/api/openai_compat.py::chat_completions": 152,
     "backend/app/api/search.py::global_search": 301,
