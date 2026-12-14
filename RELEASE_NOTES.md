@@ -4,11 +4,11 @@
 
 - **Help on board.** A short guided tour at the first start and a help centre in the app. Lucy answers questions about StarkLLM from the help on this PC. A form for support requests and suggestions; your messages are kept for 90 days.
 - **Long chats remember more.** A running summary keeps early facts, a meter shows how full the conversation is, and Settings → Chat lets you choose the size. A pinned message stays word for word, and a pinned document is named in every answer.
-- **Better answers from your documents.** A small workspace is read whole; in larger ones the best passages of every document are used, three times as many as before on PCs with enough memory.
-- **Correct weekdays.** StarkLLM works out the weekday of a date itself, instead of letting the AI model count.
+- **Better answers from your documents.** A small workspace is read whole; in larger ones the best passages of every document are used, three times as many as before on PCs with enough memory. Scanned letters and payslips are found more reliably.
+- **Correct dates and weekdays.** StarkLLM works out the weekday of a date itself, instead of letting the AI model count. If an answer gives a wrong deadline date or weekday, a line with the correct one is added.
 - **Clean answers.** The model's own reasoning no longer appears in the middle of an answer.
 - **No silent waiting.** While a model is loading, the app says so. If it does not answer within three minutes, it tries once more and then shows a clear message.
-- **More scam signs.** Common scam patterns in e-mails and text messages, such as a "blocked card" with a PIN or TAN to have ready, now get a clear warning. These warnings help but cannot catch every scam.
+- **More scam signs.** Common scam patterns in e-mails and text messages, such as a "blocked card" with a PIN or TAN to have ready, now get a clear warning, also in a pasted text message whose link has no "http". When you ask "should I pay this?" about a suspicious letter or message, the warning comes first, and the scammer’s account number and payee are never repeated in the answer. These warnings help but cannot catch every scam.
 - **n8n from the chat.** StarkLLM can list, explain, create, change and test your n8n workflows through n8n's own MCP access. It asks you before it switches a workflow on or deletes one, and it keeps a backup before every change. Errors are shown in the language of the app.
 - **Web tasks you can check.** A web task keeps notes of what it found, and it only reports "done" with evidence.
 - **Doodle Night** is the new default look for everyone who never chose a theme.

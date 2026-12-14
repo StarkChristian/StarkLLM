@@ -15,6 +15,7 @@ from app.services.locale_rules import language_name, LANGUAGE_NAMES
 from app.services import vault
 from app.services import household
 from app.services import untrusted
+from app.services import digit_notes
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -122,7 +123,7 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
             raw_text = _document_text(collection, doc)
             # Solar Hijri dates are converted for the model; the letter's date is read while the lines stand
             written = letter_date(raw_text) if solar_hijri.has_open_year(raw_text) else None
-            clean_text = solar_hijri.annotate(" ".join(raw_text.split())[:share], written)
+            clean_text = digit_notes.annotate(solar_hijri.annotate(" ".join(raw_text.split())[:share], written))
         except Exception as e:
             logger.warning(f"Error extracting context for {doc.filename}: {e}")
             continue

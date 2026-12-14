@@ -28,6 +28,7 @@ from sqlalchemy import text
 
 from app.core import crypto
 from app.core.chroma_store import wipe_index_leftovers
+from app.core.collection_names import NAMES_LOCK, exchanging
 from app.core.config import settings
 from app.core.protection import ProtectedText, ProtectionLocked, ProtectionState, protection as default_protection
 from app.services import vault
@@ -50,6 +51,7 @@ class Targets:
     chroma_client: object
     state: ProtectionState = None
     secure_factory: Optional[Callable[[], object]] = None   # the encrypted index (opened only when needed)
+    index_lock: object = None                     # the engine's write lock of the index (rag_service._index_lock)
 
     def __post_init__(self):
         self.state = self.state or default_protection
@@ -65,7 +67,7 @@ def default_targets() -> Targets:
     from app.db.session import Base, engine
     from app.services.rag_service import rag_service
     return Targets(engine=engine, base=Base, upload_dir=os.path.abspath(settings.UPLOAD_DIR),
-                   chroma_client=rag_service.chroma_client)
+                   chroma_client=rag_service.chroma_client, index_lock=rag_service._index_lock)
 
 
 def protected_columns(base):
@@ -231,16 +233,19 @@ def _migrate_vectors_enable(targets: Targets, counts: dict):
             continue
         new = client.create_collection(name + TMP_SUFFIX, metadata=old.metadata)
         copied = _copy_protected(targets, old, new, counts, set())
-        copied |= _copy_protected(targets, old, new, counts, copied)    # rows added while copying
-        if new.count() < old.count():
-            client.delete_collection(name + TMP_SUFFIX)
-            raise MigrationError(f"The copy of '{name}' is incomplete.")
-        # the copy is complete. Noted with the original's id before it goes: if the power fails before the copy has its
-        # name and the app makes a new, empty collection there, the next run can tell it from the original.
-        _note_swap(targets.state, name, str(old.id))
-        client.delete_collection(name)
-        new.modify(name=name)
-        _note_swap(targets.state, name, None)
+        # from here on no write lands in the original (the index lock) and no one opens its name, which would make a
+        # new, empty collection there between the delete and the rename (collection_names.py)
+        with exchanging(targets.index_lock):
+            copied |= _copy_protected(targets, old, new, counts, copied)    # rows added while copying
+            if new.count() < old.count():
+                client.delete_collection(name + TMP_SUFFIX)
+                raise MigrationError(f"The copy of '{name}' is incomplete.")
+            # the copy is complete. Noted with the original's id before it goes: if the power fails before the copy has
+            # its name and the app makes a new, empty collection there, the next run can tell it from the original.
+            _note_swap(targets.state, name, str(old.id))
+            client.delete_collection(name)
+            new.modify(name=name)
+            _note_swap(targets.state, name, None)
 
 
 def _note_swap(state: ProtectionState, name: str, original_id: Optional[str]):
@@ -256,19 +261,25 @@ def _note_swap(state: ProtectionState, name: str, original_id: Optional[str]):
 
 def _rename_orphaned_copies(client) -> int:
     """Copies whose original is gone already (the power failed between deleting the original and renaming the copy)."""
-    names = [getattr(c, "name", c) for c in client.list_collections()]
-    done = 0
-    for name in [n for n in names if n.endswith(TMP_SUFFIX)]:
-        base = name[:-len(TMP_SUFFIX)]
-        if base not in names:
-            client.get_collection(name).modify(name=base)
-            done += 1
-    return done
+    with NAMES_LOCK:
+        names = [getattr(c, "name", c) for c in client.list_collections()]
+        done = 0
+        for name in [n for n in names if n.endswith(TMP_SUFFIX)]:
+            base = name[:-len(TMP_SUFFIX)]
+            if base not in names:
+                client.get_collection(name).modify(name=base)
+                done += 1
+        return done
 
 
-def _resolve_leftover_copies(targets: Targets):
+def _resolve_leftover_copies(targets: Targets, to_protected: bool = True):
     """What an interrupted run left. A copy is deleted only when the original is known to be there; otherwise both are
-    put together, so no passage is lost."""
+    put together, so no passage is lost. to_protected: how what is moved into the copy is stored (False: the rollback)."""
+    with exchanging(targets.index_lock):
+        _resolve_leftovers(targets, to_protected)
+
+
+def _resolve_leftovers(targets: Targets, to_protected: bool):
     client = targets.chroma_client
     _rename_orphaned_copies(client)
     swaps = (targets.state.state().get("migration") or {}).get("vector_swaps") or {}
@@ -288,7 +299,7 @@ def _resolve_leftover_copies(targets: Targets):
             ids = there.get(include=[])["ids"]
             for start in range(0, len(ids), BATCH):
                 got = there.get(ids=ids[start:start + BATCH], include=["documents", "metadatas", "embeddings"])
-                b_ids, b_docs, b_meta, b_emb = _convert_batch(targets, got, True, True)
+                b_ids, b_docs, b_meta, b_emb = _convert_batch(targets, got, to_protected, True)
                 if b_ids:
                     copy.upsert(ids=b_ids, documents=b_docs, metadatas=b_meta, embeddings=b_emb)
             if copy.count() < there.count():
@@ -463,7 +474,9 @@ def run_reverse_after_failure(targets: Targets):
     """Undo a half-done 'enable': convert everything back to plain and switch protection off."""
     counts = {"database": 0, "files": 0, "vectors": 0}
     targets.state.mark_enabled(False)
-    _rename_orphaned_copies(targets.chroma_client)
+    # a copy without its name: given its name, or put together with what was made under that name meanwhile (renaming
+    # it only when the name was free left the passages of a workspace in a copy no search looks at)
+    _resolve_leftover_copies(targets, to_protected=False)
     try:
         _migrate_database(targets, False, counts)
     except Exception as e:

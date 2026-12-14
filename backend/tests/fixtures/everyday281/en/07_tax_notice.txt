@@ -1,0 +1,28 @@
+HM Revenue and Customs
+Simple Assessment - Tax calculation for the tax year 6 April 2025 to 5 April 2026
+
+Ms Emma Clarke
+14 Fernbrook Road
+Leeds LS6 9ZZ
+
+Unique Taxpayer Reference: 00000 11111 (example)
+Date of this letter: 20 November 2026
+
+We have worked out that you have paid too little tax for the tax year 2025 to 2026.
+
+Your income
+Employment income (previous employer Harlow & Pike Ltd): £27,400.00
+Taxable bank interest: £1,432.00
+Personal allowance: -£12,570.00
+Personal savings allowance: -£1,000.00
+
+Tax due:                           £3,052.40
+Tax already paid through PAYE:     £2,766.00
+Amount you owe:                      £286.40
+
+You must pay £286.40 by 31 January 2027.
+You can pay online with your bank using the payment reference shown in your HMRC online account, or by cheque. If you do not pay on time, interest will be charged.
+
+If you think this calculation is wrong, you must tell us within 60 days from the date of this letter.
+
+HMRC Self Assessment

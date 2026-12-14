@@ -11,7 +11,7 @@ import threading
 import logging  
 from typing import List ,Dict ,Any ,Tuple ,Optional 
 from html .parser import HTMLParser 
-from app .core import index_deletions
+from app .core import collection_names ,index_deletions
 from app .core .chroma_store import open_chroma 
 from app .core import chroma_clean
 from app .core import chroma_store
@@ -30,6 +30,10 @@ from app .services import untrusted
 from app .services import named_files 
 from app .services import exact_codes 
 from app .services import search_words
+from app .services import ocr_words
+from app .services import date_words
+from app .services import keyword_search
+from app .services .query_bridge import question_script as query_bridge_script
 from app .services import reranker as ml_reranker 
 from app .services import pdf_reader
 
@@ -167,6 +171,11 @@ def _fold(text :str )->str :
     return "".join (c for c in unicodedata .normalize ("NFKD",text )if not unicodedata .combining (c ))
 
 
+# the keyword search compares folded words ("icin" for "için") and needs the Arabic and Persian ones too
+KEYWORD_STOP_WORDS =keyword_search .stop_words (lambda w :_fold (w ),ENGLISH_STOP_WORDS ,GERMAN_STOP_WORDS ,OTHER_STOP_WORDS ,
+search_words .ARABIC_SCRIPT_STOP_WORDS )
+
+
 class HTMLTextExtractor (HTMLParser ):
     """The text of a page. Elements that are in the page but not on the screen (display:none, white, zero size ...) are
     left out; their number is in `hidden` so that the import can tell the user (untrusted.py)."""
@@ -233,9 +242,9 @@ def _file_of (cand :Dict )->str :
 
 
 class RAGService :
-    # held while a rebuilt collection takes the name of the old one (compact_collection): a collection opened by name in
-    # that moment would be made anew, empty
-    _names_lock =threading .Lock ()
+    # held while a collection takes the name of another (a rebuild, a move, protection at rest; core/collection_names.py):
+    # a collection opened by name in that moment would be made anew, empty
+    _names_lock =collection_names .NAMES_LOCK
 
     def __init__ (self ):
         self .chroma_client =open_chroma (settings .CHROMA_PERSIST_DIRECTORY )
@@ -723,7 +732,8 @@ class RAGService :
         if not chunks :
             logger.info (f"RAG: No chunks to store for {label }")
             return
-        embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,chunks )
+        # a scan's "0ktober" is embedded as "Oktober"; the passage keeps its text (ocr_words.py)
+        embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,[ocr_words .readable (c )for c in chunks ])
         collection =self .replace_passages (
         collection ,{"source":metadatas [0 ]["source"]},chunks ,embeddings ,metadatas ,ids ,rebuild =rebuild )
         logger.info (
@@ -792,8 +802,7 @@ class RAGService :
         name ,metadata =collection .name ,collection .metadata
         logger .warning (f"RAG: '{name }' gets a new vector length; it holds no other document")
         chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-        self .vector_client ().delete_collection (name )
-        return protect_collection (self .vector_client ().create_collection (name =name ,metadata =metadata ))
+        return protect_collection (collection_names .recreate (self .vector_client (),name ,metadata ))
 
     def _move_to_current_model (self ,collection ):
         """All passages of a collection, embedded with the current model into a new collection with the same settings.
@@ -810,7 +819,7 @@ class RAGService :
             ids =collection .get (include =[])["ids"]
             for i in range (0 ,len (ids ),MOVE_BATCH ):
                 got =collection .get (ids =ids [i :i +MOVE_BATCH ],include =["documents","metadatas"])
-                vectors =llm_service .generate_embeddings_batch (self .embedding_model ,got ["documents"])
+                vectors =llm_service .generate_embeddings_batch (self .embedding_model ,[ocr_words .readable (d )for d in got ["documents"]])
                 new .upsert (documents =got ["documents"],embeddings =vectors ,metadatas =got ["metadatas"],ids =got ["ids"])
             kept =set (collection .get (include =[])["ids"])
             gone =[i for i in ids if i not in kept ]# deleted by the user in the meantime
@@ -824,8 +833,7 @@ class RAGService :
             except Exception as e :
                 logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
             raise
-        collection .modify (name =name +OLD_MODEL )
-        new .modify (name =name )
+        collection_names .swap (collection ,new ,name ,name +OLD_MODEL )
         chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
         client .delete_collection (name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
@@ -911,9 +919,7 @@ class RAGService :
                 except Exception as e :
                     logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
                 raise
-            with self ._names_lock :
-                old .modify (name =name +OLD_MODEL )
-                new .modify (name =name )
+            collection_names .swap (old ,new ,name ,name +OLD_MODEL )
             chroma_store .replaced (old ,new )
             chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
             client .delete_collection (name +OLD_MODEL )
@@ -1346,7 +1352,9 @@ class RAGService :
         weights =[1.0 ]*len (queries )
         if bridge and bridge not in queries :
             queries .append (bridge )
-            weights =[self .BRIDGE_ORIGINAL_WEIGHT ]*(len (queries )-1 )+[1.0 ]
+            # a translation in the question's own script (Turkish > Spanish): names and numbers of the question still match
+            same =query_bridge_script (query_text )==query_bridge_script (bridge )
+            weights =[1.0 if same else self .BRIDGE_ORIGINAL_WEIGHT ]*(len (queries )-1 )+[1.0 ]
 
         ws_lists =[]
         kb_lists =[]
@@ -1744,14 +1752,11 @@ class RAGService :
         if N ==0 :
             return []
 
-            # Tokenize query, filter stop words
-        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded
-        raw_words =search_words .tokens (_fold (query_text ))
-        query_terms =[w for w in raw_words if len (w )>1 and w not in ENGLISH_STOP_WORDS and w not in GERMAN_STOP_WORDS and w not in OTHER_STOP_WORDS ]
-        if not query_terms :
-        # Safeguard fallback: if all query terms are stop words, retain them
-            query_terms =[w for w in raw_words if len (w )>1 ]
-
+        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded;
+        # keyword_search.py: the folded stop words of all languages, BM25 without the numbers, word endings
+        query_terms =keyword_search .question_words (search_words .tokens (_fold (query_text )),KEYWORD_STOP_WORDS )
+        # "octubre" finds "01/10/2026": the months of the question and of each piece as words (date_words.py)
+        query_terms =query_terms +[w for w in date_words .tokens (query_text )if w not in query_terms ]
         if not query_terms :
         # Fallback to returning sequential elements if no terms can be analyzed
             return [
@@ -1763,13 +1768,10 @@ class RAGService :
             for i in range (min (n_candidates ,N ))
             ]
 
-            # Tokenize document texts — also include filename tokens from metadata
-            # so that queries mentioning a filename (e.g. "book4page") score the
-            # correct file's chunks without polluting stored chunk text.
+        # the words of each piece and of its file name: a question that names "book4page" finds that file's pieces
         doc_words =[]
         for doc_idx ,doc in enumerate (docs ):
-            words =search_words .tokens (_fold (doc ))
-            # Append filename-derived tokens from metadata
+            words =search_words .tokens (_fold (ocr_words .readable (doc )))+date_words .tokens (doc )# "0ktober" of a scan: "oktober"
             meta =metas [doc_idx ]if doc_idx <len (metas )else {}
             for meta_key in ("file_name","source","file_path"):
                 raw_name =meta .get (meta_key ,"")
@@ -1779,42 +1781,11 @@ class RAGService :
                     name_tokens =search_words .tokens (_fold (basename ))
                     if ext :
                         name_tokens .append (ext .replace (".","").lower ())
-                    # Also index the raw filename and full lowercased name
                     name_tokens .append (_fold (filename ))
                     words =words +name_tokens
                     break # one source is enough
             doc_words .append (words )
-
-            # Term counts per chunk (one pass over the tokens instead of one list scan per query term)
-        doc_counts =[Counter (words )for words in doc_words ]
-
-            # Document frequency count
-        df ={}
-        for term in query_terms :
-            df [term ]=sum (1 for counts in doc_counts if term in counts )
-
-            # Calculate IDF values
-        idf ={}
-        for term in query_terms :
-            doc_freq =df [term ]
-            idf [term ]=math .log (N /doc_freq )+1.0 if doc_freq >0 else 0.0 
-
-            # Score candidates
-        scored =[]
-        for i ,words in enumerate (doc_words ):
-            if not words :
-                continue 
-
-            score =0.0 
-            counts =doc_counts [i ]
-            for term in query_terms :
-                term_count =counts .get (term ,0 )
-                if term_count >0 :
-                    tf =term_count /len (words )
-                    score +=tf *idf [term ]
-
-            if score >0.0 :
-                scored .append ((score ,i ))
+        scored =keyword_search .rank (query_terms ,doc_words )
 
         # a code, reference or number of the question as a whole ("ZK-4117", not "zk" and "4117"): these come first
         wanted =[exact_codes .pattern (c )for c in exact_codes .codes (exact or query_text )]
@@ -2004,21 +1975,22 @@ class RAGService :
 
         for item in context_list :
             content =item .get ("content","")
-            sentences =re .split (r'(?<=[.?!])\s+',content )
+            sentences =re .split (r'((?<=[.?!\u061f\u06d4])\s+|(?<=[\u3002\uff01\uff1f])\s*|\s*\n\s*)',content )# also U+061F U+06D4, CJK 。！？ (no space), line breaks
             unique =[]
-            for s in sentences :
+            for s ,sep in zip (sentences [0 ::2 ],sentences [1 ::2 ]+[""]):# sep: what followed the sentence
                 s_strip =s .strip ()
                 if not s_strip :
                     continue 
                     # Normalise: lowercase + alphanumeric only for dedup key
                 s_key ="".join (c for c in s_strip .lower ()if c .isalnum ())
-                if s_key not in seen_sentences :
+                # a line without letters or digits (a table rule "|---|---|") is no sentence: never removed (2.8.1)
+                if not s_key or s_key not in seen_sentences :
                     seen_sentences .add (s_key )
-                    unique .append (s_strip )
+                    unique .append (s_strip +("\n"*min (2 ,sep .count ("\n"))or " "[:len (sep )]))# its line break stays
 
             if unique :
                 item_copy ={**item ,"_raw_chars":len (content )}# length before compression (retrieval_plan.log_prompt)
-                item_copy ["content"]=" ".join (unique )
+                item_copy ["content"]="".join (unique ).rstrip ()
                 compressed .append (item_copy )
 
         return compressed 

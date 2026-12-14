@@ -8,6 +8,8 @@ struct HomeView: View {
     var onDeadlines: () -> Void = {}
     @State private var path = NavigationPath()
     @State private var input = Self.startInput
+    /// asked before the PC's workspaces were loaded: sent as soon as they are there
+    @State private var held: String?
 
     #if DEBUG
     private static var startInput: String { DemoChatService.input }
@@ -90,6 +92,12 @@ struct HomeView: View {
             .navigationDestination(for: ChatModel.self) { ChatView(model: $0, pc: pc).themedScreen() }
         }
         .task { if pc.workspaces == nil { await pc.refresh() } }
+        .onChange(of: pc.workspace?.id) { _, id in
+            guard id != nil, let text = held else { return }
+            held = nil
+            if pc.info == String(localized: "ask_waits_for_pc") { pc.info = nil }
+            ask(text)
+        }
     }
 
     private var askBar: some View {
@@ -127,7 +135,17 @@ struct HomeView: View {
 
     /// a new chat in the chosen workspace; the field keeps the text when it was not sent
     private func ask(_ text: String) {
-        guard let ws = pc.workspace else { return }
+        guard let ws = pc.workspace else {
+            if pc.workspaces?.isEmpty == true {
+                pc.notice = String(localized: "no_workspaces")
+            } else {
+                // still loading (away from home it takes a few seconds): it goes out on its own, the field keeps it
+                held = text
+                pc.info = String(localized: "ask_waits_for_pc")
+                if pc.workspaces == nil { Task { await pc.refresh() } }
+            }
+            return
+        }
         let chat = pc.newChat(in: ws)
         chat.input = text
         guard chat.send() else { return }
@@ -137,11 +155,15 @@ struct HomeView: View {
         path.append(chat)
     }
 
-    private var greeting: LocalizedStringKey {
-        switch Calendar.current.component(.hour, from: Date()) {
+    private var greeting: LocalizedStringKey { Self.greeting(hour: Calendar.current.component(.hour, from: Date())) }
+
+    /// by the hour: in the night (0 to 4) the plain "Hello", since "Good evening" reads wrong after midnight (and the
+    /// Persian evening greeting means the afternoon)
+    static func greeting(hour: Int) -> LocalizedStringKey {
+        switch hour {
         case 5...10: "greeting_morning"
-        case 11...17: "greeting_day"
-        default: "greeting_evening"
+        case 18...23: "greeting_evening"
+        default: "greeting_day"
         }
     }
 }

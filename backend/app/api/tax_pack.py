@@ -30,7 +30,7 @@ class PackIn(BaseModel):
     year: int = Field(..., ge=1970, le=2100)
     workspaces: List[int] = Field(default_factory=list, max_length=500)
     include_kb: bool = False
-    lang: str = Field("en", pattern="^(en|de|es|fr|it|tr)$")
+    lang: str = Field("en", pattern="^(en|de|es|fr|it|tr|zh|ja|ar|fa)$")
 
 
 class PreviewIn(PackIn):

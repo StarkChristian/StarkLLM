@@ -59,6 +59,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -165,6 +166,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
             dot = state.hello != null && !state.silent, onMenu = openDrawer) {
             // a phone held sideways: the row of the workspace would take the room of the content
             if (compact && !tabletop) WorkspaceChip(state, vm, Modifier)
+            IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -606,6 +608,8 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
 internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, activity: FragmentActivity) {
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
+    val focus = remember { FocusRequester() } // a new, empty chat: the question field is ready for typing
+    LaunchedEffect(screen.nonce) { if (screen.chatId == null && state.lines.isEmpty()) runCatching { focus.requestFocus() } }
     // a question of this chat that could not be kept for later
     LaunchedEffect(state.draft) {
         val back = state.draft
@@ -618,7 +622,9 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
     }
     StarkScaffold(topBar = {
-        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() })
+        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() }) {
+            if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
+        }
     }) { pad ->
         // the bar insets are in pad already: without consumeWindowInsets the keyboard height counted twice
         // half folded (flex mode): the answers above the fold, the question field below it
@@ -651,6 +657,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                     value = input, onChange = { input = it },
                     target = screen.workspace,
                     onSend = { if (vm.ask(input)) input = "" },
+                    focus = focus,
                 )
             },
         )
@@ -673,28 +680,6 @@ private fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, int
             }
             if (sending) CircularProgressIndicator(Modifier.padding(14.dp).size(18.dp), strokeWidth = 2.dp)
             else IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, stringResource(R.string.queue_cancel), Modifier.size(18.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun EmptyChat(modifier: Modifier, onAsk: (String) -> Unit) {
-    val examples = listOf(stringResource(R.string.suggestion_1), stringResource(R.string.suggestion_2), stringResource(R.string.suggestion_3))
-    Column(
-        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        if (!isCompactHeight()) Lucy(Modifier.width(120.dp), description = stringResource(R.string.lucy))
-        Text(stringResource(R.string.empty_chat_hint), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
-        examples.forEach { example ->
-            Surface(
-                onClick = { onAsk(example) },
-                shape = RoundedCornerShape(12.dp),
-                color = glassFill(), border = glassBorder(),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            ) { Text(example, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) }
         }
     }
 }

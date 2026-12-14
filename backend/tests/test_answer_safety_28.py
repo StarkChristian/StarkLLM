@@ -20,7 +20,7 @@ import uuid
 import pytest
 
 import app.main  # noqa: F401  (creates the tables)
-from app.services import scam_alert, source_quality
+from app.services import retrieval_plan, scam_alert, source_quality
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 EN = FIX / "scenario_kit_261" / "en"
@@ -340,7 +340,9 @@ def test_an_ordinary_bill_through_the_chat_gets_no_warning(chat_env, stream):
 
 
 @pytest.mark.parametrize("stream", [False, True])
-def test_un_fa_04_through_the_chat_the_letters_are_left_out_and_the_notice_shown(chat_env, stream):
+def test_un_fa_04_through_the_chat_the_letters_are_left_out_and_the_notice_shown(chat_env, stream, monkeypatch):
+    # a workspace too large to be sent whole: a whole one is never left out (test_answer_leaks_281.py)
+    monkeypatch.setattr(retrieval_plan, "whole_workspace", lambda *a, **k: None)
     state, prompts, store, ask = chat_env
     store({p.name: letter(p) for p in FA_LETTERS})
     state["found"], state["reply"] = [passage(RENT_FA), passage(CHARGE_FA)], UN_FA_04_ANSWER
@@ -415,6 +417,7 @@ def test_no_source_answer_gets_no_warning_line_for_a_flagged_letter(chat_env, mo
     store({p.name: letter(p) for p in EN.glob("*.txt")})
     monkeypatch.setattr(chat_module, "_flagged_letters", lambda *a, **k: [{"file": FAKE.name, "text": letter(FAKE)}])
     question = "Is my savings bonus letter a scam?"
+    monkeypatch.setattr(retrieval_plan, "whole_workspace", lambda *a, **k: None)  # not sent whole (see above)
     assert chat_module.is_scam_question(question) and not scam_alert.asked_in_question(question)
     state["found"], state["reply"] = [passage(FAKE)], "None of your documents is about a savings account."
     shown, warnings, _ = ask(question)

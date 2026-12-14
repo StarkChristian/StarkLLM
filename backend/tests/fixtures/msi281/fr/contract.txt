@@ -1,0 +1,27 @@
+Contrat de Location
+
+Bailleur : Marc Roux
+Locataire : Julie Blanc
+
+1) Logement
+Adresse : Paris, 88 rue du Test, appartement 3 (ce document est un contenu fictif à des fins de test)
+
+2) Durée
+Date de début : 1er mars 2026
+Durée : 24 mois
+
+3) Loyer
+Loyer mensuel : 780 € (euros), payable au plus tard le 1er de chaque mois.
+
+4) Dépôt de garantie
+Dépôt de garantie : 1 560 €.
+
+5) Préavis de résiliation
+Délai de préavis : 3 mois. La partie qui souhaite résilier doit en informer l'autre par écrit 3 mois à l'avance.
+
+Date de signature : 20 février 2026
+
+————————————————
+
+Annexe (à la fin du contrat)
+Frais supplémentaires : frais de nettoyage à la sortie 120 €, facturés une seule fois.

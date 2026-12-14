@@ -1,0 +1,17 @@
+{
+  "about": "The direct UDP way's bytes (docs/phone-away.md, \"Direct over UDP\"), the same on the PC (desktop/udp-direct.js), Android (Udp.kt) and iOS (StarkCore Udp.swift); read by desktop/test/udp-direct.test.js, UdpTest.kt and UdpWireTests.swift.",
+  "key": "0707070707070707070707070707070707070707070707070707070707070707",
+  "session": "0102030405060708",
+  "probe": { "role": 0, "nonce": "aaaaaaaaaaaaaaaa", "hex": "534c5501010203040506070800aaaaaaaaaaaaaaaa58f71dc5874a4625edc15f3fb506907b" },
+  "sessionKey": "c03b1ab1bb9f1aa9f62444e7a586db0e0b8afb027eefb83ae9a3bcebcd5679bb",
+  "data": { "seq": 5, "ack": 3, "payload": "6869", "fin": false, "hex": "534c55100102030405060708000000000500000003686951d30077f9f2c40d53bb3af08259bb1c" },
+  "ack": { "ack": 9, "sack": 5, "hex": "534c551101020304050607080000000900000005d7a05646f4be7e011c5a270516aa2e8b" },
+  "stun": {
+    "tid": "090909090909090909090909",
+    "request": "000100002112a442090909090909090909090909",
+    "answer": "0101000c2112a442090909090909090909090909002000080001bd53ea12d545",
+    "address": "203.0.113.7",
+    "port": 40001,
+    "mappedOnly": "0101000c2112a442090909090909090909090909000100080001000901020304"
+  }
+}

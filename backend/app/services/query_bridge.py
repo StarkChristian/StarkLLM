@@ -7,8 +7,12 @@ letters, and 9 of 12 answers were wrong.
 
 So when the question's script differs from the documents' script, the local chat model translates the question into
 the documents' language (one short call, cached), and the search runs with both texts; their results are fused
-(rag_service.query_merged). The eval in eval/retrieval/README.md has the numbers. Latin-script questions about
-Latin-script documents never take this path: no extra call, the same search as before.
+(rag_service.query_merged). The eval in eval/retrieval/README.md has the numbers.
+
+A Latin-script question about Latin-script documents in another language (Turkish about Spanish letters) is translated
+too since 2.8.1 (eval/retrieval/same_lang.py), but only when its language is sure: LATIN_MIN_HINTS common words of it
+and three times as many as of the documents' language. The question itself is still searched with full weight (its names and numbers
+match). A question in the documents' language takes no extra call, as before.
 
 A workspace can hold letters in several languages. The profile then names the language of most of them, and the
 question's own letter may be in the question's language: rag_service.bridge_query first looks for a passage in the
@@ -24,7 +28,7 @@ import threading
 from collections import OrderedDict
 from typing import Callable, Iterable, Optional
 
-from app.services.language_detect import language_of, main_script, script_language
+from app.services.language_detect import hint_scores, language_of, main_script, script_language
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +36,7 @@ ENABLED = True
 MAX_QUESTION_CHARS = 600     # a longer message is no search question: no translation
 MAX_TRANSLATION_FACTOR = 6   # a "translation" much longer than the question is an answer, not a translation
 CACHE_SIZE = 128
+LATIN_MIN_HINTS = 2         # common words a Latin question needs to count as another language than the documents'
 OPTIONS = {"temperature": 0, "num_predict": 120}
 
 _cache: "OrderedDict[tuple, Optional[str]]" = OrderedDict()
@@ -77,7 +82,21 @@ def target_language(question: str, profile: Optional[dict]) -> Optional[str]:
     if not ENABLED or not profile or not question or len(question) > MAX_QUESTION_CHARS:
         return None
     q_script = question_script(question)
-    if not q_script or not profile.get("script") or q_script == profile["script"]:
+    if not q_script or not profile.get("script"):
+        return None
+    if q_script == profile["script"]:
+        # same script, another language (a Turkish question about Spanish letters, 2.8.1 same_lang eval): the words
+        # differ as much as across scripts. Only when both languages are known; the question is searched too
+        # (rag_service: a translation in the question's own script does not replace it).
+        docs = profile.get("language")
+        if q_script != "Latin" or not docs:
+            return None
+        asked, hints = language_of(question), hint_scores(question)
+        # sure of it: two common words of the question's language, and three times as many as of the documents'
+        # ("Alice was tired?" has the German "was" and stays English; a Turkish "mi" is also a Spanish word)
+        if (asked and asked != docs and hints.get(asked, 0) >= LATIN_MIN_HINTS
+                and hints[asked] > 3 * hints.get(docs, 0)):
+            return docs
         return None
     return profile.get("language")
 
@@ -90,8 +109,12 @@ def _clean(text: str, question: str) -> Optional[str]:
     out = out.strip().strip("\"'“”«»「」").strip()
     if not out or len(out) > MAX_TRANSLATION_FACTOR * max(len(question), 20):
         return None
-    if main_script(out) == question_script(question):  # not translated (the model repeated or answered in the same script)
-        return None
+    if " ".join(out.lower().split()) == " ".join(question.strip().lower().split()):
+        return None  # repeated
+    if main_script(out) == question_script(question):  # the same script: a translation only into another language
+        asked = language_of(question)
+        if question_script(question) != "Latin" or not asked or language_of(out) in (None, asked):
+            return None
     return out
 
 

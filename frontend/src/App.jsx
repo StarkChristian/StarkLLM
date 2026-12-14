@@ -553,7 +553,7 @@ export default function App() {
                 answerLanguage: m.sources.language || null, // the language of its notices (api/chat.py, notice_language)
                 speedStats: engineSpeed(m.sources.speed) || undefined,
               } : m))
-          : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
+          : [] // a chat without messages shows the start page, like a new one
       ), unsentRef.current.get(data.chat_id), unsentNote())));
     } catch (err) {
       console.error('Error loading chat:', err);
@@ -577,7 +577,7 @@ export default function App() {
             kbSources: saved.sources.kb || [],
             evidence: saved.sources.evidence || m.evidence || null,
             sourcesUsed: true,
-            unverifiedQuotes: saved.sources.unverified_quotes || [],
+            unverifiedQuotes: saved.sources.unverified_quotes || [], warnings: saved.sources.warnings || m.warnings || [],
           })));
           return;
         }
@@ -692,7 +692,7 @@ export default function App() {
           setActiveChatId(newChat.id);
           setImageFollowUp(null);
           setActiveView('chat');
-          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?'), greeting: true }]);
+          setMessages([]); // a new chat is empty: the start page, no greeting bubble (owner 14 Dec)
         },
       });
     } catch (err) {
@@ -2143,7 +2143,7 @@ export default function App() {
           }}
           onClearChat={() => {
             setShowGlobalSearch(false);
-            setMessages([{ role: 'assistant', content: t('Chat reset. What would you like to explore next?'), greeting: true }]);
+            setMessages([]);
           }}
         />
       )}

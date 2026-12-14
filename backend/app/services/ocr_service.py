@@ -188,7 +188,8 @@ class OcrService:
         except Exception as e:  # not installed, not runnable
             logger.warning(f"OCR: Tesseract is not available ({e}); pictures are read by the vision model only")
             return {"available": False, "version": None, "languages": [], "missing": list(self.wanted)}
-        languages = [l for l in self.wanted if l in installed]
+        # a language's partner of the same script is read along with it (Persian with Arabic, Chinese with Japanese)
+        languages = ocr_languages.with_partners([l for l in self.wanted if l in installed], installed)
         missing = [l for l in self.wanted if l not in installed]
         if missing:
             logger.warning(f"OCR: language data missing for {', '.join(missing)}; reading with {languages or ['eng']}")

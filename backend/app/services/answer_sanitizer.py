@@ -19,7 +19,7 @@ from typing import Iterable, Iterator, Optional
 
 from app.services.language_detect import script_weights
 from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
-                                              quote_open, starts_quote)
+                                              quote_open, self_talk, starts_quote, without_pieces)
 from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
@@ -67,6 +67,11 @@ _CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿가-힯]")
 # the label the prompt puts before each retrieved passage (api/chat.py): "[Document: a.pdf (Page 1)]",
 # "[Personal KB Document: ...]", "[Summary of a.pdf, ...]"; at the start of a line it begins a raw copy of the context
 _PASSAGE_LABEL = re.compile(r"^[\s>*_\-•]*\[(?:Personal KB Document|Document|Summary of)\b[^\]\n]*\]\s*")
+
+# a note in brackets at the start of a line ("*(Nota: ...)*"): held to the end of its line, and taken out whole when a
+# sentence of it is the model's self-talk (answer_midreasoning.self_talk; MSI es Q05 of 2.8.1-beta.3)
+_NOTE_OPEN = re.compile(r"^[\s>]*[*_]{0,3}[(\uff08]")
+NOTE_UNITS = 40
 
 # the end of a sentence: the unit the sanitizer decides on (a streamed answer comes out sentence by sentence)
 # (not the colon of a passage label "[Document: a.pdf]": the label and its text are one unit, §54)
@@ -120,9 +125,26 @@ _CHECK_LABEL = re.compile(r"^[\s>*#_\-]*[A-Z][A-Z &/-]{2,60}\s*\(checked by Star
 _CHECK_CLOSE = re.compile(r"^[\s>*_\-]*do not mention or quote this check[.!]?[\s*_]*$", re.I)
 
 
+# the label of a list StarkLLM works out for the prompt ("DATE FACTS (worked out by StarkLLM; ...", weekday_calendar.py,
+# date_facts.py): MSI, 12 Dec 2026, "This is derived from the DATE FACTS provided:"
+_WORKED_LABEL = re.compile(r"^([A-Z][A-Z ]{2,40}[A-Z]) \((?:worked out|checked) by StarkLLM", re.M)
+
+# a passage label in the text of an answer ("as [Document: sms.txt (Chunk 1)] shows", Topol, 12 Dec 2026): written as
+# the citation the prompt asks for, "[sms.txt]"; a page stays ("[a.pdf (Page 2)]"), a piece number is the app's own
+_LABEL_IN_TEXT = re.compile(r"\[(?:Personal KB Document|Document):\s*([^\]\n]+?)\]")
+_PIECE = re.compile(r"\s*\((?:Chunk \d+)\)|,\s*Chunk \d+|\s+Chunk \d+")
+
+
+def as_citation(text: str) -> str:
+    """Passage labels in the text as plain citations: "[Document: a.txt (Chunk 1)]" -> "[a.txt]"."""
+    if "Document:" not in text:
+        return text
+    return _LABEL_IN_TEXT.sub(lambda m: "[" + _PIECE.sub("", m.group(1)).strip() + "]", text)
+
+
 def _heading_names(instructions: str) -> list:
     """The names of the prompt's parts, two words and more."""
-    out = set()
+    out = {m.group(1) for m in _WORKED_LABEL.finditer(instructions or "") if " " in m.group(1)}
     for m in _HEADING.finditer(instructions or ""):
         for part in re.split(r"\s*(?:&|\u2014|\(|\))\s*", m.group(0)):
             part = part.strip(" ,-/")
@@ -280,6 +302,9 @@ class AnswerSanitizer:
             self.held.append(unit)
             return self._settle(final=False)
         if self.started and unit.strip() and not unit.endswith("\n"):
+            if self.line_start and _NOTE_OPEN.match(unit):
+                self.held, self.hold_kind = [unit], "note"
+                return ""
             if self.line_start and is_bare(unit):
                 self.held, self.hold_kind = [unit], "line"
                 return ""
@@ -305,6 +330,14 @@ class AnswerSanitizer:
 
     def _settle(self, final: bool) -> str:
         held, joined = self.held, "".join(self.held)
+        if self.hold_kind == "note":
+            if not final and not held[-1].endswith("\n") and len(held) < NOTE_UNITS:
+                return ""
+            self.held = []
+            if any(self_talk(u) for u in held):
+                self.mid.active = True  # a reasoning paragraph after it goes too
+                return self._cut(*held)
+            return self._one(held[0]) + "".join(self._unit(u) for u in held[1:])
         if self.hold_kind == "line":
             if not final and len(held) < 2:
                 return ""
@@ -364,6 +397,16 @@ class AnswerSanitizer:
         if cut or self._mid(look or unit, at_line_start):
             self.line_cut = self.mid_cut = True
             return ""
+        talk = self_talk(body)
+        if talk:
+            # the prompt or its pieces named ("en el prompt solo hay 5 chunks"): the model's own thinking. After
+            # "Espera, ..." / "Wait, ..." the rest of the line is too, and a reasoning paragraph after it.
+            self.line_cut = self.mid_cut = True
+            if talk == "wait":
+                self.mid_skip = self.mid.active = True
+            if not self.started:
+                self.dropped.append(unit)
+            return ""
         if self._copy(body, at_line_start):
             # a raw passage is never part of the answer, and never its fallback either (not in self.dropped)
             self.copied = True
@@ -385,7 +428,7 @@ class AnswerSanitizer:
         self.mid_cut = False
         self.started = True
         self.line_shown = True
-        return lead + unit
+        return lead + without_pieces(as_citation(unit))
 
     def _mid(self, line: str, at_line_start: bool) -> bool:
         """Reasoning in the middle of the answer: decided per line (answer_midreasoning.py)"""

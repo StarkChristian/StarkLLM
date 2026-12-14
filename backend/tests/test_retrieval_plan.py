@@ -92,6 +92,10 @@ def test_window_sizes_give_the_budgets():
 
 @pytest.mark.parametrize("lang", ["en", "fa"])
 def test_a_small_workspace_goes_whole_in_document_order(workspaces, window, lang):
+    if lang == "fa":
+        # since 2.8.1 Persian is counted at 1.8 characters per token (context_budget, beta.4 eval): the Persian
+        # workspace (~35,000 characters) takes ~20,000 tokens, more than half of 32768, so it goes whole at 65536
+        window["tokens"] = 65536
     ws = workspaces[lang]
     collection = rag_service.get_or_create_collection(*ws)
     for question, _, needle in fixture.QUESTIONS[lang]:
@@ -148,6 +152,10 @@ class _Rag:
     def query_merged(self, **kw):
         self.calls.append(kw)
         return [dict(r) for r in self.ws], [dict(r) for r in self.kb]
+
+    def _compress_context(self, items):
+        from app.services.rag_service import rag_service
+        return rag_service._compress_context(items)
 
 
 def _hit(i, file, **more):
@@ -282,3 +290,57 @@ def test_the_prompt_pieces_line_names_ids_and_lengths_but_no_text(caplog):
     with caplog.at_level(logging.INFO, logger="test.prompt_pieces"):
         retrieval_plan.log_prompt(log, None, 22, 7, ws, kb, secret, "")
     assert [r.levelname for r in caplog.records] == ["INFO"]  # the default log stays as it was
+
+
+def test_the_pieces_line_switch_writes_it_at_info_without_text(caplog, monkeypatch):
+    """STARKLLM_RAG_PIECES=1 writes the pieces line at INFO, for a test PC without debug logging; still no text."""
+    import logging
+
+    ws = [{"id": "w1", "content": "Mietvertrag Seite eins", "metadata": {"source": "/data/u1/vertrag.txt", "chunk": 0}}]
+    log = logging.getLogger("test.prompt_pieces_switch")
+    monkeypatch.setenv("STARKLLM_RAG_PIECES", "1")
+    with caplog.at_level(logging.INFO, logger="test.prompt_pieces_switch"):
+        retrieval_plan.log_prompt(log, None, 22, 7, ws, [], "x", "")
+    assert [r.levelname for r in caplog.records] == ["INFO", "INFO", "INFO"]  # counts, ids unknown, the pieces
+    assert "RAG prompt pieces (1): ws:doc=? c0" in caplog.text
+    for word in ("Mietvertrag", "vertrag", "/data"):
+        assert word not in caplog.text
+
+
+def test_repeated_sentences_are_removed_only_from_the_pieces_the_answer_gets(monkeypatch):
+    """MSI, 12 Dec 2026: the German annex piece arrived with 607 of its 697 characters. Compression ran on the longer
+    list of 48 candidates: a sentence was taken out of a lower piece because an earlier candidate held it, and that
+    candidate was then not among the 24. Now the search returns them whole and the 24 are compressed."""
+    rule = "Die Miete ist bis zum fuenften Kalendertag zu zahlen."
+    hits = [_hit(i, "vertrag.md") for i in range(40)] + [_hit(0, "anlage.md")]
+    hits[0]["content"] = rule + " Erster Absatz."
+    hits[5]["content"] = "Zeile. " + rule
+    hits[23]["content"] = "Absatz 24. " + rule  # 24th, so it makes room for the only piece of anlage.md
+    hits[40]["content"] = "Anlage B. " + rule
+    rag = _Rag(_Collection(400), ws=hits)
+    ws_res, _ = _plan(rag, 16384, monkeypatch)
+    assert rag.calls[0]["use_context_compression"] is False
+    texts = {r["id"]: r["content"] for r in ws_res}
+    assert len(ws_res) == 24 and "vertrag.md_c23" not in texts
+    assert texts["vertrag.md_c0"] == rule + " Erster Absatz." and texts["vertrag.md_c5"] == "Zeile."
+    assert texts["anlage.md_c0"] == "Anlage B."  # repeated: the first piece holds it, and it is sent
+    rag = _Rag(_Collection(400), ws=hits)
+    ws_res, _ = _plan(rag, 16384, monkeypatch, use_context_compression=False)
+    assert {r["id"]: r["content"] for r in ws_res}["vertrag.md_c5"] == "Zeile. " + rule  # switched off: as it was
+
+
+def test_a_sentence_is_kept_when_the_piece_that_repeated_it_is_not_sent(monkeypatch):
+    rule = "Die Miete ist bis zum fuenften Kalendertag zu zahlen."
+    hits = [_hit(i, "vertrag.md") for i in range(40)] + [_hit(0, "anlage.md")]
+    hits[23]["content"] = "Absatz 24. " + rule  # dropped for anlage.md
+    hits[40]["content"] = "Anlage B. " + rule
+    ws_res, _ = _plan(_Rag(_Collection(400), ws=hits), 16384, monkeypatch)
+    assert {r["id"]: r["content"] for r in ws_res}["anlage.md_c0"] == "Anlage B. " + rule
+
+
+def test_compression_keeps_table_rules():
+    from app.services.rag_service import rag_service
+    first = {"content": "| Posten | Betrag |\n|---|---|\n| Miete | 840 |"}
+    second = {"content": "| Posten | Datum |\n|---|---|\n| Kaution | 9.10. |"}
+    out = rag_service._compress_context([first, second])
+    assert out[1]["content"] == "| Posten | Datum |\n|---|---|\n| Kaution | 9.10. |"

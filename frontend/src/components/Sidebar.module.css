@@ -306,11 +306,11 @@
 }
 
 /* ── Chat Sessions Section ── */
+.container > * { flex-shrink: 0; } /* the other parts keep their height: the chat list gets the rest (owner 14 Dec) */
+.container > .chatSection { flex: 1 1 0; min-height: 220px; } /* a very low window: the whole sidebar scrolls */
 .chatSection {
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 80px;
   padding: 10px 10px 4px;
   border-top: 1px solid var(--border-subtle);
   overflow: hidden;

@@ -9,21 +9,24 @@ const path = require('path');
 const u = require('../udp-direct');
 const { createFakeStun, bindingAnswer, isBindingRequest } = require(path.join(__dirname, '..', '..', 'relay', 'lab', 'nat', 'fake-stun'));
 
+// the bytes shared with Android (UdpTest.kt) and iOS (UdpWireTests.swift)
+const WIRE = require('./fixtures/udp-wire.json');
+
 const loopback = (h) => h === '127.0.0.1';
-const KEY = Buffer.alloc(32, 7);
-const SESSION = Buffer.from('0102030405060708', 'hex');
+const KEY = Buffer.from(WIRE.key, 'hex');
+const SESSION = Buffer.from(WIRE.session, 'hex');
 
 test('STUN: a plain binding request; only the XOR-MAPPED-ADDRESS of our own transaction is taken', () => {
-  const tid = Buffer.alloc(12, 9);
+  const tid = Buffer.from(WIRE.stun.tid, 'hex');
   const req = u.stunRequest(tid);
   assert.strictEqual(req.toString('hex'), STUN_REQ_HEX, 'the same bytes as UdpTest.kt: 20 bytes, no attribute, no app name');
   assert.ok(isBindingRequest(req));
   const ans = Buffer.from(STUN_ANS_HEX, 'hex');
-  assert.deepStrictEqual(u.stunParse(ans, tid), { address: '203.0.113.7', port: 40001 });
+  assert.deepStrictEqual(u.stunParse(ans, tid), { address: WIRE.stun.address, port: WIRE.stun.port });
   assert.strictEqual(u.stunParse(ans, Buffer.alloc(12, 8)), null, 'another transaction');
   // a lying MAPPED-ADDRESS next to it is ignored; an answer with MAPPED-ADDRESS only gives nothing
   assert.deepStrictEqual(u.stunParse(bindingAnswer(tid, '198.51.7.9', 50000, { decoy: true }), tid), { address: '198.51.7.9', port: 50000 });
-  const mappedOnly = Buffer.from('0101000c2112a4420909090909090909090909090001000800010009 01020304'.replace(/ /g, ''), 'hex');
+  const mappedOnly = Buffer.from(WIRE.stun.mappedOnly, 'hex');
   assert.strictEqual(u.stunParse(mappedOnly, tid), null);
   assert.strictEqual(u.stunParse(req, tid), null, 'a request is no answer');
 });
@@ -58,12 +61,13 @@ test('STUN against a stand-in for the public server: the sender address; an answ
 });
 
 test('packets: the same bytes as on Android (UdpTest.kt)', () => {
-  const probe = u.packet(u.T.PROBE, SESSION, KEY, u.probeBody(u.ROLE.phone, Buffer.alloc(8, 0xaa)));
+  const probe = u.packet(u.T.PROBE, SESSION, KEY, u.probeBody(WIRE.probe.role, Buffer.from(WIRE.probe.nonce, 'hex')));
   assert.strictEqual(probe.toString('hex'), PROBE_HEX);
   const skey = u.sessionKey(KEY, SESSION);
   assert.strictEqual(skey.toString('hex'), SKEY_HEX);
-  const data = u.packet(u.T.DATA, SESSION, skey, u.dataBody(5, 3, Buffer.from('hi'), false));
+  const data = u.packet(u.T.DATA, SESSION, skey, u.dataBody(WIRE.data.seq, WIRE.data.ack, Buffer.from(WIRE.data.payload, 'hex'), WIRE.data.fin));
   assert.strictEqual(data.toString('hex'), DATA_HEX);
+  assert.strictEqual(u.packet(u.T.ACK, SESSION, skey, u.ackBody(WIRE.ack.ack, WIRE.ack.sack)).toString('hex'), WIRE.ack.hex);
   assert.deepStrictEqual(u.peek(data), { type: u.T.DATA, session: '0102030405060708' });
   assert.ok(u.open(data, skey));
   const bad = Buffer.from(data); bad[14] ^= 1;
@@ -280,8 +284,8 @@ test('punching gives up after its time when the other side never answers (a symm
   }
 });
 
-const PROBE_HEX = '534c5501010203040506070800aaaaaaaaaaaaaaaa58f71dc5874a4625edc15f3fb506907b';
-const SKEY_HEX = 'c03b1ab1bb9f1aa9f62444e7a586db0e0b8afb027eefb83ae9a3bcebcd5679bb';
-const DATA_HEX = '534c55100102030405060708000000000500000003686951d30077f9f2c40d53bb3af08259bb1c';
-const STUN_REQ_HEX = '000100002112a442090909090909090909090909';
-const STUN_ANS_HEX = '0101000c2112a442090909090909090909090909002000080001bd53ea12d545';
+const PROBE_HEX = WIRE.probe.hex;
+const SKEY_HEX = WIRE.sessionKey;
+const DATA_HEX = WIRE.data.hex;
+const STUN_REQ_HEX = WIRE.stun.request;
+const STUN_ANS_HEX = WIRE.stun.answer;
