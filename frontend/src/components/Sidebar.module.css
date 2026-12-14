@@ -306,17 +306,8 @@
 }
 
 /* ── Chat Sessions Section ── */
-/* The chat list takes all the room the other parts leave; they keep their own height, so the list is never
-   squeezed to a few lines. On a very low window the whole sidebar scrolls (owner 14 Dec). */
-.container > * {
-  flex-shrink: 0;
-}
-
-.container > .chatSection {
-  flex: 1 1 0;
-  min-height: 220px;
-}
-
+.container > * { flex-shrink: 0; } /* the other parts keep their height: the chat list gets the rest (owner 14 Dec) */
+.container > .chatSection { flex: 1 1 0; min-height: 220px; } /* a very low window: the whole sidebar scrolls */
 .chatSection {
   display: flex;
   flex-direction: column;
