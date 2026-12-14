@@ -35,6 +35,13 @@ class HomeScreenTest : ScreenTest() {
     }
 
     @Test
+    fun aNewChatIsOneTapAwayInTheTopBarEvenOnTheCoverScreen() {
+        home()
+        compose.onNodeWithTag("new-chat").assertIsDisplayed()
+        compose.onNodeWithContentDescription(activity.getString(R.string.new_chat)).assertIsDisplayed()
+    }
+
+    @Test
     fun deadlinesSayHowUrgentTheyAreAndTakeTwoLinesAtTheOwnersTextSize() {
         home()
         assertEquals(3, compose.onAllNodesWithTag("deadline-row", useUnmergedTree = true).fetchSemanticsNodes().size)
