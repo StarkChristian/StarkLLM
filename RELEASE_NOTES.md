@@ -11,6 +11,8 @@
 - **More scam signs.** Common scam patterns in e-mails and text messages, such as a "blocked card" with a PIN or TAN to have ready, now get a clear warning, also in a pasted text message whose link has no "http". When you ask "should I pay this?" about a suspicious letter or message, the warning comes first, and the scammer’s account number and payee are never repeated in the answer. These warnings help but cannot catch every scam.
 - **n8n from the chat.** StarkLLM can list, explain, create, change and test your n8n workflows through n8n's own MCP access. It asks you before it switches a workflow on or deletes one, and it keeps a backup before every change. Errors are shown in the language of the app.
 - **Web tasks you can check.** A web task keeps notes of what it found, and it only reports "done" with evidence.
+- **Answers in your language.** Questions and documents in Chinese, Japanese, Arabic, Persian, Turkish, Italian and Spanish are understood and answered more reliably, with the right dates and weekdays. A very large document no longer crowds out your question.
+- **Tidier chat page.** The list of chats in the sidebar gets all the free room and scrolls to the end, a new chat starts completely empty, and your theme covers the whole chat page.
 - **Doodle Night** is the new default look for everyone who never chose a theme.
 - **Safer updates.** Every update error is shown, and the engine starts only when all its files are complete.
 - Many smaller fixes. A copy of your data is made before each update.
