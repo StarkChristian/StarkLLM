@@ -46,6 +46,10 @@ The release checklist is followed from memory today; that is how release notes a
   and for the current tool result (MCP cap 20,000 chars); fit them to the model window, per script.
 - Correct the token estimate with the engine's real `prompt_eval_count`.
 - Shorten the system prompt (about 3k tokens; the language rule appears up to six times; up to 30 full tool schemas).
+- On-demand "skills": the rule blocks for document mode, web task, terminal and n8n leave the system prompt and are loaded
+  only while that mode is on (owner, 14 Dec, from the "22 AI agent terms" video).
+- A local per-answer trace for testers (off by default, never leaves the PC): what was in the context, which tools ran,
+  tokens and time per step. Used to find the cause of MSI and Topol failures.
 
 ### Q3 Split `chat()` into stages
 
@@ -56,12 +60,17 @@ with tests, without changing behaviour. Remove the services → api imports.
 
 `eval/context`: recall in long chats, citation accuracy, window fitting per language. Run before every release.
 
+- Prompt-injection cases with a real model: letters and web pages that contain hidden instructions, in all ten languages.
+- From week 2: a nightly improvement loop on MSI (outside 03:00–05:00): a fixed question set with automatic scoring,
+  a trend report in the morning, and fix proposals from the coordinator that the owner approves.
+
 ### Q5 Code hygiene
 
 - ruff `F` and oxlint binding for new and changed files.
 - Hash-locked Python dependencies, Dependabot, GitHub Actions pinned to commit SHAs (first the signing path).
 - `SECRET_KEY`: refuse to start with the example key outside development.
 - Document the `STARKLLM_*` settings.
+- Tool calls: check the arguments against the tool's input schema before running, and retry once if they do not match.
 
 ### Fixes already on the 2.8.2 list
 
@@ -85,6 +94,9 @@ with tests, without changing behaviour. Remove the services → api imports.
 - "What StarkLLM knows about me": visible, editable memory, off by default, one per workspace.
 - One permissions page with the activity log (#414).
 - Try a multilingual embedding model (with the right query/document prefixes) against `eval/retrieval`.
+- Measure first, then use a small local model for side jobs (chat titles, memory extraction) so the main model stays free.
+
+Deliberately not built: several agents inside the app, a knowledge graph, sending questions to cloud models.
 
 ## Phase 4: Mac, then iOS
 
