@@ -5,14 +5,14 @@
 //   compact   a normal phone, or a flip phone opened (width under 600)
 //   medium    600 to 839 wide: a big phone sideways, a small tablet upright
 //   expanded  840 and wider: a tablet; the chat list stays open beside the chat (list-detail)
-// URL parameters: theme=dark|light, lang=en|fa, view=chat|empty, sheet=plus|source|drawer|ws, modes=webtask,compare,terminal,
+// URL parameters: theme=dark|light, lang=en|fa, view=home|chat|empty (home: the today dashboard, where M_OPTS.startView='home'), sheet=plus|source|drawer|ws, modes=webtask,compare,terminal,
 // term=1 (Terminal turned on in Settings), posture=flex (flip phone half folded), at=last, size=cover|compact|medium|expanded.
 (function () {
   const P = new URLSearchParams(location.search);
   const O = Object.assign({ name: 'Sample', nav: 'drawer', answer: 'avatar', sources: 'chip', emptyComposer: 'bottom',
     switches: 'toggle', drawerTabs: false }, window.M_OPTS || {});
   const S = {
-    theme: P.get('theme') || 'dark', lang: P.get('lang') || 'en', view: P.get('view') || 'chat', sheet: P.get('sheet') || '',
+    theme: P.get('theme') || 'dark', lang: P.get('lang') || 'en', view: P.get('view') || O.startView || 'chat', sheet: P.get('sheet') || '',
     term: P.get('term') === '1', posture: P.get('posture') || '', at: P.get('at') || '',
     modes: new Set((P.get('modes') || '').split(',').filter(Boolean)), kb: P.get('kb') !== '0', web: P.get('web') === '1'
   };
@@ -53,7 +53,7 @@
   const fname = (n) => {
     const m = /^(.*?)(\.[A-Za-z0-9]{1,5})$/.exec(n);
     if (!m) return `<bdi>${n}</bdi>`;
-    const rtl = /^[^A-Za-z֐-ࣿ]*[֐-ࣿ]/.test(m[1]);
+    const rtl = /^[^A-Za-z\u0590-\u08ff]*[\u0590-\u08ff]/.test(m[1]);
     return `<bdi class="fname" dir="${rtl ? 'rtl' : 'ltr'}">${m[1]}<bdi dir="ltr">${m[2]}</bdi></bdi>`;
   };
   const lucy = (s) => `<img class="lucy" src="shared/lucy-avatar.svg" width="${s}" height="${s}" alt="">`;
@@ -110,6 +110,11 @@
       ? `<button class="ib" aria-label="${m.chats}">${ic('clock', 22)}</button>`
       : `<button class="ib ${S.sheet === 'drawer' ? 'is-open' : ''}" aria-label="${m.chats}">${ic('menu', 22)}</button>`;
     const pencil = `<button class="ib new" aria-label="${m.newChat}">${ic('edit', 21)}</button>`;
+    if (S.view === 'home' && size !== 'cover') {
+      const pcl = `<div class="tt tt-c tt-home"><b>${m.homeTitle}</b><small><i class="dot"></i>${m.pc}</small></div>`;
+      if (size === 'expanded') return `<header class="top">${pcl}</header>`;
+      return `<header class="top">${left}${pcl}<span class="ib-gap"></span></header>`;
+    }
     if (size === 'cover') return `<header class="top top-cover">${pencil}<span class="t">${S.view === 'chat' ? m.chatTitle : 'StarkLLM'}</span>${wsChip(true)}</header>`;
     if (size === 'expanded') {
       return `<header class="top"><div class="tt">${S.view === 'chat' ? `<b>${m.chatTitle}</b>` : ''}</div>${wsChip(false)}</header>`;
@@ -135,6 +140,27 @@
       return `<div class="start start-center">${hello}${composer(size)}${sugs}<div class="row2">${photo}</div></div>`;
     }
     return `<div class="start">${hello}${photo}${next}${sugs}</div>`;
+  }
+
+  // ---- the today dashboard (owner decision 14 Dec: the app opens here, with one clear New chat button)
+  function dashboard(size, flex) {
+    const m = M();
+    const hello = `<div class="dhello"><div><small class="kick">${m.dateLine}</small><h1>${m.greeting}</h1></div>${lucy(size === 'compact' ? 52 : 64)}</div>`;
+    const photo = `<button class="photo">${ic('camera', 24)}<span><b>${m.photo}</b><small>${m.photoTip}</small></span></button>`;
+    const head = (t, n) => `<div class="dc-h"><b>${t}</b><button>${m.all}${n ? ` · ${num(n)}` : ''}</button></div>`;
+    const dls = m.dl.map(([d, who, amt, w]) => `<div class="dl-row"><span class="dl-d">${d}</span><span class="dl-w">${who}${w ? `<span class="tag">${m.tagScam}</span>` : ''}</span><span class="dl-a">${amt}</span></div>`).join('');
+    const docs = m.docs.map(([t, s]) => `<button class="doc-row">${ic('file', 18)}<span><b>${t}</b><small>${s}</small></span></button>`).join('');
+    const chats = m.recent.map((t) => `<button class="doc-row">${ic('chat', 18)}<span><b dir="auto">${t}</b></span></button>`).join('');
+    const cards = `<div class="dcards"><section class="dcard">${head(m.deadlines, 3)}${dls}</section>
+      <section class="dcard">${head(m.newDocs, 12)}${docs}</section>
+      <section class="dcard">${head(m.recentChats, 0)}${chats}</section></div>`;
+    return `<div class="dash">${hello}${flex ? '' : photo}${cards}</div>`;
+  }
+
+  function homeBar(flex) {
+    const m = M();
+    return `<div class="homebar"><button class="bignew">${ic('edit', 22)}<span><b>${m.newChat}</b><small>${m.newChatTip}</small></span></button>
+      <div class="askin"><span>${m.askIn}</span>${wsChip(true)}</div>${flex ? `<button class="photo photo-s">${ic('camera', 20)}<span><b>${m.photo}</b></span></button>` : ''}</div>`;
   }
 
   // ---- conversation
@@ -258,15 +284,16 @@
     document.documentElement.dataset.switch = O.switches;
     document.title = `StarkLLM phone · ${O.name}`;
     const flex = S.posture === 'flex' && size === 'compact';
-    const content = S.view === 'chat' ? `<div class="thread">${thread(size)}</div>` : startPage(size);
+    const home = S.view === 'home' && size !== 'cover';
+    const content = S.view === 'chat' ? `<div class="thread">${thread(size)}</div>` : (home ? dashboard(size, flex) : startPage(size));
     const centerEmpty = O.emptyComposer === 'center' && S.view === 'empty' && size !== 'cover' && !flex;
-    const ask = centerEmpty ? '' : `<div class="ask">${composer(size)}${S.view === 'empty' && size !== 'cover' ? `<p class="ainote">${M().aiNote}</p>` : ''}</div>`;
+    const ask = home ? homeBar(false) : centerEmpty ? '' : `<div class="ask">${composer(size)}${S.view === 'empty' && size !== 'cover' ? `<p class="ainote">${M().aiNote}</p>` : ''}</div>`;
     let main;
     if (flex) {
       const m = M();
       main = `<section class="main flex">${topBar(size)}<div class="half top-half"><div class="body" id="body">${content}</div></div>
         <div class="hinge"><span>${m.hinge}</span></div>
-        <div class="half low-half">${composer(size)}<div class="sugs sugs-row">${m.suggestions.map((s) => `<button class="sug">${s}</button>`).join('')}</div></div></section>`;
+        <div class="half low-half">${home ? homeBar(true) : composer(size) + `<div class="sugs sugs-row">${m.suggestions.map((s) => `<button class="sug">${s}</button>`).join('')}</div>`}</div></section>`;
     } else {
       main = `<section class="main">${topBar(size)}<div class="body" id="body">${content}</div>${ask}${pill(size)}</section>`;
     }

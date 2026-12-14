@@ -8,7 +8,7 @@ and weak points, what other chat apps do on phones and tablets, the recommendati
 
 | File | What |
 |---|---|
-| `f-drawer.html` | F · Standard: chat list, workspace and places in a drawer, pencil for a new chat (recommended) |
+| `f-drawer.html` | F · Standard, the owner's choice: opens on the today dashboard with one big New chat button; chat list, workspace and places in a drawer; pencil for a new chat inside a chat |
 | `f-tabs.html` | F with today's floating tab bar (Chat, Documents, Deadlines, More); a rail on tablets |
 | `b-paper.html` | B · Paper: answers on a sheet, footnote sources, drawer with tabs |
 | `c-focus.html` | C · Focus: plain answers, the box in the middle of the start page |
@@ -20,7 +20,9 @@ and weak points, what other chat apps do on phones and tablets, the recommendati
 
 The layout follows the window size like the Android window size classes: `cover` (Z Flip outer screen, about
 340 x 354), `compact` (phones, the Flip opened), `medium` (600-839) and `expanded` (840 and wider: list and chat side by
-side, the letter as a third column). URL parameters: `theme`, `lang=en|fa`, `view=chat|empty`,
+side, the letter as a third column). URL parameters: `theme`, `lang=en|fa`, `view=home|chat|empty` (home: the today dashboard, the default of f-drawer),
 `sheet=plus|source|drawer|ws`, `modes=webtask,compare,terminal`, `term=1`, `posture=flex`, `at=last`, `size=`.
 
 `shots/`, the Persian PDF and its source `compare-fa.html` are not in git.
+
+The build plan for Android and iOS is in [IMPLEMENTATION.md](IMPLEMENTATION.md).

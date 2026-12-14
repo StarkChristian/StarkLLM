@@ -257,3 +257,42 @@ html[data-size="cover"] .ask { padding: 4px 8px 10px; }
 .low-half { padding: 10px 12px 14px; gap: 10px; justify-content: flex-start; }
 .sugs-row { flex-direction: row; flex-wrap: wrap; }
 .sugs-row .sug { min-height: 40px; padding: 8px 12px; font-size: 13.5px; }
+
+/* ---- the today dashboard (F-drawer opens here; owner decision 14 Dec) */
+.tt-home small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
+.tt-home .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
+.ib-gap { width: 44px; flex: none; }
+.dash { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.dhello { display: flex; align-items: center; gap: 12px; padding: 4px 4px 2px; }
+.dhello > div { flex: 1; min-width: 0; }
+.dhello .kick { display: block; color: var(--accent-text); font-size: 12.5px; font-weight: 700; letter-spacing: .02em; }
+.dhello h1 { font-size: 23px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.dcards { display: flex; flex-direction: column; gap: 10px; }
+.dcard { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 10px 12px 6px; }
+.dc-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 6px; }
+.dc-h b { font-size: 14.5px; }
+.dc-h button { color: var(--accent-text); font-size: 13px; font-weight: 600; min-height: 32px; padding: 0 6px; }
+.dl-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid var(--border); font-size: 14px; }
+.dl-d { color: var(--muted); font-size: 12.5px; min-width: 6.5em; }
+.dl-w { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
+.dl-a { font-weight: 700; font-variant-numeric: tabular-nums; }
+.doc-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 2px; min-height: 44px; border-top: 1px solid var(--border); text-align: start; }
+.doc-row .ic { color: var(--muted); flex: none; }
+.doc-row span { display: flex; flex-direction: column; min-width: 0; }
+.doc-row b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-row small { color: var(--muted); font-size: 12.5px; }
+.homebar { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 12px; border-top: 1px solid var(--border); background: var(--sb-bg); }
+.bignew { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 18px; border-radius: 20px; text-align: start;
+  background: var(--new-bg, var(--accent)); color: var(--new-text, #fff); box-shadow: 0 6px 22px rgba(140,20,252,.28); }
+.bignew span { display: flex; flex-direction: column; }
+.bignew b { font-size: 17px; }
+.bignew small { font-size: 13px; opacity: .88; }
+.askin { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
+.photo-s { padding: 10px 14px; border-radius: 16px; }
+.photo-s b { font-size: 14.5px; }
+html[data-size="medium"] .dcards, html[data-size="expanded"] .dcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+html[data-size="medium"] .homebar, html[data-size="expanded"] .homebar { align-items: center; padding: 10px 24px 16px; }
+html[data-size="medium"] .bignew, html[data-size="expanded"] .bignew { max-width: 460px; }
+html[data-size="expanded"] .dash, html[data-size="medium"] .dash { max-width: 900px; margin-inline: auto; width: 100%; }
+.low-half .homebar { border-top: 0; background: none; padding: 0; }
+html[data-size="expanded"] .homebar { display: none; } /* the list pane has the New chat button: only one on the screen */

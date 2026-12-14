@@ -25,3 +25,8 @@ done
 # the Persian file name and the long Persian answer
 sh $S f-drawer.html "theme=light&lang=fa&view=chat&at=last" $PH shots/f-drawer-phone-light-fa-long.png
 sh $S b-paper.html "theme=dark&lang=fa&view=chat&at=last" $PH shots/b-paper-phone-dark-fa-long.png
+# the today dashboard F-drawer opens on (owner decision 14 Dec)
+sh $S f-drawer.html "theme=dark&lang=en&view=home" $PH shots/f-drawer-phone-dark-en-home.png
+sh $S f-drawer.html "theme=light&lang=fa&view=home" $PH shots/f-drawer-phone-light-fa-home.png
+sh $S f-drawer.html "theme=dark&lang=fa&view=home&posture=flex" $FL shots/f-drawer-flip-dark-fa-home-flex.png
+sh $S f-drawer.html "theme=light&lang=en&view=home" $TB shots/f-drawer-tablet-light-en-home.png
