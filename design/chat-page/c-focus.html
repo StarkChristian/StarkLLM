@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarkLLM chat page · Sample C · Focus</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* Sample C "Focus": the pattern of the big chat apps. A narrow icon rail plus the chat list, the answer as plain text
+   (no box, no avatar column), and on the start page the message box in the middle of the screen with the suggestions
+   under it. Once the chat starts, the box sits at the bottom. */
+html[data-theme="dark"] {
+  --bg: #0b0d12; --text: #eef1f6; --text-2: #c3cad6; --muted: #8d96a6;
+  --pattern: radial-gradient(1200px 600px at 70% -10%, rgba(88,101,242,.16), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(140,20,252,.12), transparent 60%);
+  --pattern-size: 100% 100%;
+  --sb-bg: rgba(16,18,25,.9); --border: rgba(255,255,255,.07); --border-strong: rgba(255,255,255,.14);
+  --surface: #151821; --field: rgba(255,255,255,.04); --hover: rgba(255,255,255,.06);
+  --active: rgba(255,255,255,.09); --accent: #5b6cff; --accent-text: #a3adff;
+  --user-bg: #1d2130; --c-bg: #171a24; --c-shadow: 0 10px 40px rgba(0,0,0,.5); --c-radius: 26px;
+  --danger-bg: rgba(239,68,68,.1); --danger-border: #ef4444; --danger-text: #fecaca; --danger-icon: #f87171;
+  --m-web-bg: rgba(56,189,248,.16); --m-web: #7dd3fc; --m-cmp-bg: rgba(129,140,248,.2); --m-cmp: #c7cdff; --m-term-bg: rgba(245,158,11,.16); --m-term: #fcd34d;
+  --menu-bg: #1a1d28;
+}
+html[data-theme="light"] {
+  --bg: #fbfbfd; --text: #14161c; --text-2: #3b4150; --muted: #626a7a;
+  --pattern: radial-gradient(1200px 600px at 70% -10%, rgba(91,108,255,.10), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(140,20,252,.07), transparent 60%);
+  --pattern-size: 100% 100%;
+  --sb-bg: rgba(244,245,249,.92); --border: rgba(20,24,40,.08); --border-strong: rgba(20,24,40,.16);
+  --surface: #ffffff; --field: #ffffff; --hover: rgba(20,24,40,.05);
+  --active: rgba(20,24,40,.07); --accent: #4252e8; --accent-text: #3140c8;
+  --user-bg: #eef0f6; --c-bg: #ffffff; --c-shadow: 0 8px 30px rgba(20,30,80,.1); --c-radius: 26px;
+  --danger-bg: #fef2f2; --danger-border: #dc2626; --danger-text: #7f1d1d; --danger-icon: #dc2626;
+  --menu-bg: #fff;
+}
+.sb-rail-wrap { --sb-w: 320px; flex-direction: row; padding: 0; gap: 0; }
+.rail { width: 60px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0 10px; border-inline-end: 1px solid var(--border); }
+.rail .sb-logo { margin-bottom: 8px; }
+.rail-b { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--muted); }
+.rail-b:hover { background: var(--hover); color: var(--text); }
+.rail-b i { position: absolute; top: 4px; inset-inline-end: 4px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--accent); color: #fff; font: 700 10px/15px sans-serif; font-style: normal; }
+.rail-sep { width: 24px; height: 1px; background: var(--border); margin: 4px 0; }
+.rail-grow { flex: 1; }
+.sb-panel { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 10px 10px; min-width: 0; }
+.sb-ws { border: 0; background: var(--hover); }
+.sb-chat .ic { display: none; }
+.sb-chat.is-active { font-weight: 600; }
+.top { justify-content: center; }
+.top h2 { font-weight: 500; color: var(--text-2); }
+.top-model { position: absolute; inset-inline-end: 24px; }
+.thread { --col: 740px; gap: 28px; }
+.msg-ai { display: block; }
+.ai-text { font-size: 16px; line-height: 1.7; }
+.bubble { border-radius: 20px; }
+.src { background: transparent; }
+.scam { border-radius: 14px; border-inline-start-width: 1px; }
+/* start page: the box in the middle */
+html[data-view="empty"] .empty { justify-content: center; }
+.empty .composer-wrap { width: 100%; max-width: 720px; padding: 0 0 18px; }
+.empty .ainote { display: none; }
+.empty-logo { width: 72px; height: 72px; }
+.empty-t { font-size: 30px; font-weight: 600; }
+.empty-tag { margin-bottom: 22px; }
+.empty-ai { order: 10; margin: 22px 0 0; border: 0; background: none; }
+.starters { grid-template-columns: repeat(4, 1fr); max-width: 720px; }
+.starter { flex-direction: column; gap: 6px; border-radius: 16px; padding: 12px; }
+.starter b { font-size: 13.5px; }
+.starter small { font-size: 12px; }
+.sw-track { width: 26px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.PROTO_OPTS = { name: 'C · Focus', sidebar: 'rail', assistant: 'plain', emptyComposer: 'center', switchStyle: 'toggle', sourceStyle: 'chip' };</script>
+<script src="shared/data.js"></script>
+<script src="shared/proto.js"></script>
+</body>
+</html>

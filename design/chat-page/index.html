@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarkLLM chat page: six samples</title>
+<meta name="claude:search" content="A design review page comparing six clickable prototypes of a desktop AI assistant's chat page, with screenshots in dark, light and right-to-left Persian views. It includes a live preview switcher, a table of what other chat apps do well and badly, and a recommendation. Similar to a design proposal or UI options board.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e12);--ink:light-dark(#15121c,#eeeaf5);--soft:light-dark(#5c566a,#a59fb3);--line:light-dark(#e4e0ec,#2a2734);--card:light-dark(#f6f4fa,#17151d);--acc:light-dark(#6a0dc4,#b78cff);--accbg:light-dark(#efe5ff,#2a1a45);--red:light-dark(#c81e1e,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-top:6px solid var(--acc);padding:34px 0 18px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 14px;letter-spacing:-.5px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 4px}
+.lead{font-size:18px;max-width:70ch;margin:0 0 10px}
+.ask{display:inline-block;background:var(--accbg);border-radius:10px;padding:10px 14px;font-weight:600;margin:6px 0 0}
+.meta{color:var(--soft);font-size:13.5px;margin-top:10px}
+nav.scroll{display:flex;gap:16px;overflow-x:auto;padding:10px 20px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
+nav.scroll a{text-decoration:none;font-weight:600}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.live{display:grid;gap:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.seg button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:flex;gap:4px}
+.frame{position:relative;width:100%;aspect-ratio:1440/900;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+.frame iframe{position:absolute;top:0;left:0;width:1440px;height:900px;border:0;transform-origin:0 0}
+.hint{color:var(--soft);font-size:14px;margin:0}
+.sample{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:26px 0;border-top:1px solid var(--line)}
+.sample:first-of-type{border-top:0}
+.st{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.st .tag{font-size:13px;font-weight:700;background:var(--accbg);color:var(--acc);padding:2px 9px;border-radius:20px}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pc div{background:var(--card);border-radius:10px;padding:12px 14px}
+.pc b{display:block;margin-bottom:4px}
+.pc ul{margin:0;padding-inline-start:20px}
+.pc li{margin:2px 0}
+.shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.shots figure{flex:0 0 min(560px,86%);margin:0;scroll-snap-align:start}
+.shots img{width:100%;display:block;border-radius:8px;border:1px solid var(--line)}
+.shots figcaption{font-size:13.5px;color:var(--soft);margin-top:4px}
+.rail{display:flex;gap:8px;align-items:center}
+.rail button{font:inherit;min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--card);border-radius:10px;padding:12px 14px}
+.rules b{display:block}
+.score{display:grid;gap:6px;max-width:760px}
+.row{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14.5px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.row.best{font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:start;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.why div{border-inline-start:4px solid var(--acc);padding:4px 14px}
+.warn{color:var(--red);font-weight:600}
+footer{padding:26px 0 50px;color:var(--soft);font-size:13.5px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:600}.stack td:empty{display:none}.row{grid-template-columns:7em minmax(0,1fr) 2.5em}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="wrap">
+  <h1>Chat page for 2.8.2: pick one of six samples</h1>
+  <p class="lead">My recommendation is <b>sample F</b>: today's familiar page, tidied (sample A), plus one new thing nobody else has. A click on a source chip opens the letter beside the chat with the exact lines marked (from sample D).</p>
+  <p class="lead">All six follow the decisions already made: two small switches, rare tools in “+”, active modes as chips with ×, Terminal hidden until enabled, and the theme background behind everything.</p>
+  <p class="ask">Your move: open the samples below, try them, and choose one (or a mix). Nothing is built in the app yet.</p>
+  <p class="meta">14 December 2026 · static prototypes, sample content made up · competitor notes from public pages only, nothing signed in</p>
+</header>
+<nav class="scroll wrap" aria-label="Sections"><a href="#live">Try them live</a><a href="#samples">The six samples</a><a href="#decided">Same in every sample</a><a href="#rivals">Other chat apps</a><a href="#pick">Recommendation</a></nav>
+
+<main>
+<section id="live" class="wrap">
+  <h2>Try them live</h2>
+  <div class="live">
+    <div class="tabs" id="tabs"></div>
+    <div class="ctl">
+      <div class="seg" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div>
+      <div class="seg" id="lang"><button data-v="en" aria-pressed="true">English</button><button data-v="fa" aria-pressed="false">&#x0641;&#x0627;&#x0631;&#x0633;&#x06cc;</button></div>
+      <div class="seg" id="view"><button data-v="chat" aria-pressed="true">Conversation</button><button data-v="empty" aria-pressed="false">New chat</button></div>
+    </div>
+    <div class="frame" id="frame"><iframe id="ifr" title="Live sample" loading="lazy"></iframe></div>
+    <p class="hint">Click inside: “+” opens the menu, a mode there adds a chip with ×, the two switches turn on and off, “New chat” shows the start page, a chat in the list brings the conversation back. In F and D a source chip opens the letter.</p>
+  </div>
+</section>
+
+<section id="samples" class="wrap">
+  <h2>The six samples</h2>
+  <div id="list"></div>
+</section>
+
+<section id="decided" class="wrap">
+  <h2>Same in every sample (already decided)</h2>
+  <ul class="rules">
+    <li><b>Two visible switches</b>Knowledge Base and Web search, small, on/off, with the word always shown and the knob moving (not colour alone).</li>
+    <li><b>Rare tools in “+”</b>Web task, Compare models and Terminal, each with a one-line explanation, under “Modes”. Files, images and prompt templates stay above them.</li>
+    <li><b>Active mode = chip with ×</b>Inside the message box, coloured per mode (web task blue, compare violet, terminal amber), never typed into the text.</li>
+    <li><b>Terminal hidden</b>It appears in “+” only when enabled in Settings (the demo bar has a checkbox for it).</li>
+    <li><b>Background everywhere</b>The theme picture covers the whole page, beside and below the message box: no solid strip.</li>
+    <li><b>AI notice kept</b>The start page shows the full notice (EU AI Act Art. 50), and one grey line stays under the message box in every chat.</li>
+    <li><b>Empty start page</b>Logo, tagline, notice, four suggestions. No greeting bubble.</li>
+    <li><b>Persian and Arabic</b>Every sample mirrors fully for right-to-left, with Persian digits and Gregorian dates.</li>
+  </ul>
+</section>
+
+<section id="rivals" class="wrap">
+  <h2>What other chat apps do well and badly</h2>
+  <p class="hint" style="margin-bottom:12px">13 apps, read on their own help pages, release notes and public reviews (state of 2026 where known). Patterns only: no art, logos or exact looks copied.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>App</th><th>Does well</th><th>Confusing or weak</th><th>Lesson for us</th></tr></thead><tbody id="rv"></tbody></table></div>
+</section>
+
+<section id="pick" class="wrap">
+  <h2>Recommendation: F, built in two steps</h2>
+  <p class="lead">How well each sample fits our users (people with letters, often not technical, ten languages), my judgement out of 10:</p>
+  <div class="score" id="score"></div>
+  <div class="why" style="margin-top:22px">
+    <div><b>Familiar</b><p>Current users find everything where it was. That is what 2.8.2 (quality only) needs; C and E change the most.</p></div>
+    <div><b>Shows our strength</b><p>No rival marks the exact lines of a letter beside the answer. F shows it with one click, without the empty pane D shows all the time.</p></div>
+    <div><b>Small first step</b><p>Step 1 in 2.8.2: A's page, switches, “+” menu and chips. Step 2 later: the letter pane, which needs the page and line numbers the engine already returns.</p></div>
+    <div><b>Safe in every theme</b><p>Plain surfaces on the theme background keep text contrast; E's frosted glass needs care on weak PCs and busy pictures.</p></div>
+  </div>
+  <p class="hint" style="margin-top:14px">Good mixes too: F with B's paper sheet for answers, or F with C's centred message box on the start page.</p>
+</section>
+</main>
+<footer class="wrap">Prototype files: branch <code>design/chat-page-2026</code>, folder <code>design/chat-page/</code>. Open any sample HTML file in a browser; add <code>?theme=light&amp;lang=fa&amp;view=empty</code> to the address for other states.</footer>
+
+<script>
+{
+const S = [
+  { id: 'a-clear', k: 'A', name: 'Clear', tag: 'closest to today', idea: 'Today’s StarkLLM, tidied: same places for everything, calmer surfaces, Lucy beside each answer, switches and “+” in one row under the text.',
+    good: ['Current users feel at home at once', 'Least work to build', 'Lucy stays visible in every answer'], bad: ['Looks like many chat apps', 'Strong violet everywhere; little new'], score: 8 },
+  { id: 'b-paper', k: 'B', name: 'Letter desk', tag: 'made for letters', idea: 'Warm paper colours; each answer on a sheet with a coloured edge, sources as numbered footnotes; the sidebar has three tabs (Chats, Folders, Documents).',
+    good: ['Reads like a letter, calm for long answers', 'Short sidebar thanks to tabs', 'Footnote sources look trustworthy'], bad: ['Serif and cream can look old-fashioned', 'Folders hidden behind a tab', 'More styling work in all 15 themes'], score: 7 },
+  { id: 'c-focus', k: 'C', name: 'Focus', tag: 'like the big apps', idea: 'Icon rail plus chat list; answers as plain text without avatar; on the start page the message box sits in the middle with the suggestions under it.',
+    good: ['Feels like ChatGPT, Claude or Gemini', 'Most room for text', 'Start page invites typing'], bad: ['Lucy almost disappears', 'Icon-only rail must be learned', 'Less “StarkLLM”, more generic'], score: 6.5 },
+  { id: 'd-side-by-side', k: 'D', name: 'Letter beside the chat', tag: 'strongest proof', idea: 'The letter stays open on the right, with the lines the answer comes from marked in yellow.',
+    good: ['Shows where every fact comes from', 'Unique: no rival does this for letters', 'Great for checking amounts and dates'], bad: ['Needs a wide screen (1280 px+)', 'Chat column gets narrow', 'Pane is empty when no letter is used'], score: 7 },
+  { id: 'e-glass', k: 'E', name: 'Lucy’s room', tag: 'friendliest', idea: 'The theme picture fills the window; sidebar and message box float on it as frosted glass; Lucy’s blue and yellow; Lucy big on the start page.',
+    good: ['Strongest identity, theme visible everywhere', 'Warm and inviting for beginners'], bad: ['Frosted glass can be slow on weak PCs', 'Contrast risk on busy pictures', 'May feel playful for a debt letter'], score: 6.5 },
+  { id: 'f-recommended', k: 'F', name: 'Recommended: A + letter on click', tag: 'my pick', idea: 'Sample A, plus the letter pane of D, opened only when you click a source chip and closed with ×.',
+    good: ['Familiar like A', 'D’s proof one click away, no empty pane', 'Can be built in two steps'], bad: ['Two parts to build', 'The pane needs a wide window too (it closes on narrow ones)'], score: 9 }
+];
+const SHOTS = [['dark-chat', 'Dark · conversation, web task on'], ['light-chat', 'Light · compare models on'], ['dark-empty', 'Dark · new chat'], ['light-empty', 'Light · new chat'],
+  ['dark-menu', '“+” menu (Terminal enabled in Settings)'], ['fa-chat', 'Persian · conversation'], ['fa-empty', 'Persian · new chat']];
+const EXTRA = { 'f-recommended': [['dark-pane', 'Dark · source clicked, letter open'], ['light-pane', 'Light · letter open'], ['fa-pane', 'Persian · letter open'], ['fa-dark-chat', 'Persian · dark'], ['fa-light-empty', 'Persian · light new chat'], ['fa-menu', 'Persian · “+” menu']] };
+const RV = [
+  ['ChatGPT', 'Active tool as chip with × in the box; “+” holds tools; sources with hover preview and side panel', 'Starter chips and “+” compete; Search typed into the text as “@Search”', 'Chips outside the text; one way in'],
+  ['Claude', 'Calm plain-text answers; pinned and sections in the sidebar; project folders with files', 'Recent list very short; web switch removed, the model decides', 'Keep explicit switches for privacy'],
+  ['Gemini', 'Start box in the middle moves down when you type; mic becomes send', 'Tools menu moved twice; × on chips too small', 'Big × targets'],
+  ['Copilot', 'Simple mode picker', '“Smart” mode decides for you; users missed the quick mode', 'No hidden automatic modes'],
+  ['Perplexity', 'Numbered sources with excerpt and date; sources tab', 'Old pages cited without date warning', 'Show page and line for letters'],
+  ['Le Chat', 'Several tools ticked at once; “/” to pick a tool; document libraries', 'Tool state easy to miss', 'Chips must stay visible'],
+  ['DeepSeek', 'Two frequent toggles as chips right in the box', 'Few other tools; Search on by default', 'Our two switches follow this'],
+  ['LM Studio', 'Folders for chats, split view, deep-dark theme', 'Technical words everywhere', 'Plain words only'],
+  ['Jan', 'Clean refresh 2026, projects with files, search across chats', 'Frequent UI changes', 'Change our page once, well'],
+  ['Open WebUI', 'Folders carry knowledge; Ctrl+K search; compare in model picker', 'Web switch showed off while search still ran', 'Switch must tell the truth'],
+  ['AnythingLLM', 'Workspaces with threads; citations under answers', 'Agent started by typing “@agent”', 'Modes from “+”, not typed codes'],
+  ['GPT4All', 'Local document sources under the answer, expandable', 'Plain, dated look', 'Sources expandable to the text'],
+  ['Msty', 'Split chats to compare models; web switch under the box', 'Many buttons around the box', 'Compare belongs in “+”']
+];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+document.getElementById('list').innerHTML = S.map((s) => {
+  const shots = SHOTS.concat(EXTRA[s.id] || []);
+  return `<article class="sample" id="s-${s.k}"><div class="st"><h3>${s.k} · ${esc(s.name)}</h3><span class="tag">${esc(s.tag)}</span><a href="${s.id}.html">Open full page</a></div>
+  <p style="margin:0;max-width:75ch">${esc(s.idea)}</p>
+  <div class="pc"><div><b>Good</b><ul>${s.good.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div><div><b>Weak</b><ul>${s.bad.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div></div>
+  <div class="shots" tabindex="0" aria-label="Screenshots of sample ${s.k}">${shots.map(([f, c]) => `<figure><img src="shots/${s.id}-${f}.png" alt="Sample ${s.k}: ${esc(c)}" loading="lazy" width="1440" height="900"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+  <div class="rail"><button data-dir="-1" aria-label="Previous screenshot">‹</button><button data-dir="1" aria-label="Next screenshot">›</button></div></article>`;
+}).join('');
+document.getElementById('rv').innerHTML = RV.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+document.getElementById('score').innerHTML = [...S].sort((a, b) => b.score - a.score).map((s) =>
+  `<div class="row ${s.k === 'F' ? 'best' : ''}"><span>${s.k} · ${esc(s.name.replace('Recommended: ', ''))}</span><span class="bar"><i style="width:${s.score * 10}%"></i></span><span>${s.score}</span></div>`).join('');
+
+const st = { id: 'f-recommended', theme: 'dark', lang: 'en', view: 'chat' };
+const tabs = document.getElementById('tabs');
+tabs.innerHTML = S.map((s) => `<button data-id="${s.id}" aria-pressed="${s.id === st.id}">${s.k} · ${esc(s.name.replace('Recommended: ', ''))}</button>`).join('');
+const ifr = document.getElementById('ifr'), frame = document.getElementById('frame');
+const load = () => { ifr.src = `${st.id}.html?shot=1&theme=${st.theme}&lang=${st.lang}&view=${st.view}`; };
+const fit = () => { ifr.style.transform = `scale(${frame.clientWidth / 1440})`; };
+const ro = new ResizeObserver(fit); ro.observe(frame);
+tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.id = b.dataset.id; tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); load(); });
+['theme', 'lang', 'view'].forEach((k) => document.getElementById(k).addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; st[k] = b.dataset.v;
+  b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); load();
+}));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.rail button'); if (!b) return;
+  const sc = b.closest('.sample').querySelector('.shots'); sc.scrollBy({ left: Number(b.dataset.dir) * sc.clientWidth * 0.9, behavior: 'smooth' });
+});
+document.addEventListener('keydown', (e) => {
+  const sc = e.target.closest && e.target.closest('.shots'); if (!sc || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); sc.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * sc.clientWidth * 0.9, behavior: 'smooth' });
+});
+load(); fit();
+}
+</script>
+</body>
+</html>

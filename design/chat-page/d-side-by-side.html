@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarkLLM chat page · Sample D · Letter beside the chat</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* Sample D "Letter beside the chat": the conversation in the middle, the letter on the right with the lines the answer
+   comes from marked. A click on a source chip opens it there. Good on wide screens; on narrow ones the pane closes. */
+html[data-theme="dark"] {
+  --bg: #0a0f14; --text: #e9f0f5; --text-2: #c2ced8; --muted: #869aa8;
+  --pattern: linear-gradient(rgba(94,234,212,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(94,234,212,.035) 1px, transparent 1px);
+  --pattern-size: 28px 28px;
+  --sb-bg: rgba(12,18,24,.9); --dp-bg: rgba(12,18,24,.9); --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16);
+  --surface: #121b23; --field: rgba(255,255,255,.04); --hover: rgba(255,255,255,.06);
+  --active: rgba(20,184,166,.18); --accent: #0f9d8f; --accent-text: #5eead4;
+  --user-bg: #15303a; --c-bg: rgba(18,27,35,.94); --c-shadow: 0 8px 30px rgba(0,0,0,.45);
+  --danger-bg: rgba(239,68,68,.12); --danger-border: #ef4444; --danger-text: #fecaca; --danger-icon: #f87171;
+  --m-web-bg: rgba(56,189,248,.18); --m-web: #7dd3fc; --m-cmp-bg: rgba(167,139,250,.2); --m-cmp: #ddd6fe; --m-term-bg: rgba(245,158,11,.18); --m-term: #fcd34d;
+  --menu-bg: #15202a; --src-bg: rgba(20,184,166,.12); --src-border: rgba(94,234,212,.4);
+}
+html[data-theme="light"] {
+  --bg: #eef3f4; --text: #13202a; --text-2: #34495a; --muted: #587080;
+  --pattern: linear-gradient(rgba(15,118,110,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(15,118,110,.05) 1px, transparent 1px);
+  --pattern-size: 28px 28px;
+  --sb-bg: rgba(255,255,255,.9); --dp-bg: rgba(255,255,255,.9); --border: rgba(10,40,50,.1); --border-strong: rgba(10,40,50,.2);
+  --surface: #ffffff; --field: #f1f5f6; --hover: rgba(10,40,50,.05);
+  --active: #d5f2ee; --active-text: #0b4d46; --accent: #0d7d72; --accent-text: #0b6b62;
+  --user-bg: #d8eef0; --c-bg: rgba(255,255,255,.96); --c-shadow: 0 6px 24px rgba(10,60,70,.1);
+  --danger-bg: #fef2f2; --danger-border: #dc2626; --danger-text: #7f1d1d; --danger-icon: #dc2626;
+  --menu-bg: #fff; --src-bg: #e3f6f3; --src-border: #7fcfc5;
+}
+.sb { --sb-w: 256px; }
+.sb-brand small { display: none; }
+.thread { --col: 680px; }
+.composer, .ainote { --col: 680px; }
+.src { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.dp-paper { font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.PROTO_OPTS = { name: 'D · Letter beside the chat', sidebar: 'classic', assistant: 'avatar', emptyComposer: 'bottom', switchStyle: 'toggle', sourceStyle: 'chip', docPane: true };</script>
+<script src="shared/data.js"></script>
+<script src="shared/proto.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarkLLM chat page · Sample B · Letter desk</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* Sample B "Letter desk": made for letters. Warm paper colours, the answer on a sheet with a coloured edge, sources as
+   numbered footnotes, the sidebar with three tabs (Chats, Folders, Documents) so the list stays short. */
+html[data-theme="dark"] {
+  --bg: #14161c; --text: #ece7dc; --text-2: #d3ccbd; --muted: #9a9384;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='rgba(236,200,120,0.07)' stroke-width='1.4'%3E%3Crect x='20' y='24' width='26' height='18' rx='2'/%3E%3Cpath d='M20 25l13 9 13-9'/%3E%3Cpath d='M112 98l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M96 30h22M96 36h16'/%3E%3Ccircle cx='40' cy='120' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 160px 160px;
+  --sb-bg: rgba(24,25,31,.92); --border: rgba(236,231,220,.09); --border-strong: rgba(236,231,220,.18);
+  --surface: #1f2128; --field: rgba(255,255,255,.04); --hover: rgba(236,231,220,.06);
+  --active: rgba(231,180,80,.16); --accent: #c98a1a; --accent-text: #f0bf5f; --new-bg: #e9b44c; --new-text: #1b1508;
+  --user-bg: #2b2d36; --card: #1c1e25; --card-edge: #e9b44c;
+  --c-bg: #1f2128; --c-shadow: 0 6px 24px rgba(0,0,0,.4); --c-radius: 14px;
+  --danger-bg: #3a1414; --danger-border: #f05252; --danger-text: #ffd9d9; --danger-icon: #ff7a7a;
+  --m-web-bg: #12334a; --m-web: #8fd0ff; --m-cmp-bg: #2f2450; --m-cmp: #d4c2ff; --m-term-bg: #3d2c0b; --m-term: #ffd27a;
+  --menu-bg: #23252d; --src-bg: transparent;
+}
+html[data-theme="light"] {
+  --bg: #f4efe4; --text: #22201b; --text-2: #4a4538; --muted: #6f6858;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='rgba(120,96,70,0.13)' stroke-width='1.4'%3E%3Crect x='20' y='24' width='26' height='18' rx='2'/%3E%3Cpath d='M20 25l13 9 13-9'/%3E%3Cpath d='M112 98l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M96 30h22M96 36h16'/%3E%3Ccircle cx='40' cy='120' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 160px 160px;
+  --sb-bg: rgba(251,248,241,.94); --border: rgba(60,50,30,.12); --border-strong: rgba(60,50,30,.24);
+  --surface: #fffdf8; --field: #f6f1e6; --hover: rgba(60,50,30,.06);
+  --active: #f3e2bb; --active-text: #4a3405; --accent: #a8650a; --accent-text: #8a5205; --new-bg: #2a2418; --new-text: #fff7e6;
+  --user-bg: #e8e1d2; --card: #fffdf8; --card-edge: #c98a1a;
+  --c-bg: #fffdf8; --c-shadow: 0 4px 18px rgba(80,60,20,.1); --c-radius: 14px;
+  --danger-bg: #fff1f0; --danger-border: #c81e1e; --danger-text: #7a1212; --danger-icon: #c81e1e;
+  --menu-bg: #fffdf8; --src-bg: transparent;
+}
+.sb { --sb-w: 290px; }
+.sb-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--field); border: 1px solid var(--border); }
+.sb-tabs button { flex: 1; padding: 5px 4px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+.sb-tabs button.is-on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.sb-new { justify-content: center; }
+.thread { --col: 760px; }
+/* the answer is a sheet of paper with a coloured edge */
+.msg-ai .ai-body { background: var(--card); border: 1px solid var(--border); border-inline-start: 3px solid var(--card-edge); border-radius: 4px 14px 14px 4px; padding: 14px 18px 8px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+html[dir="rtl"] .msg-ai .ai-body { border-radius: 14px 4px 4px 14px; }
+.ai-text { font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; }
+html[lang="fa"] .ai-text { font-family: "Segoe UI", Tahoma, sans-serif; }
+.bubble { border-radius: 14px; }
+.src { border-radius: 6px; border-style: dashed; display: flex; width: fit-content; }
+.scam { border-radius: 6px; }
+.chip { border-radius: 8px; }
+.c-plus { border-radius: 10px; }
+.c-send { border-radius: 10px; background: var(--new-bg); color: var(--new-text); }
+.sw { border: 1px solid var(--border); }
+.sw.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); font-weight: 600; }
+.sw.is-on::after { content: "✓"; font-size: 12px; }
+.starter { border-radius: 8px; border-top: 3px solid var(--card-edge); }
+.empty-t { font-family: Georgia, serif; }
+html[lang="fa"] .empty-t { font-family: inherit; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.PROTO_OPTS = { name: 'B · Letter desk', sidebar: 'tabs', assistant: 'avatar', emptyComposer: 'bottom', switchStyle: 'pill', sourceStyle: 'footnote' };</script>
+<script src="shared/data.js"></script>
+<script src="shared/proto.js"></script>
+</body>
+</html>

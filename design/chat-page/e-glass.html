@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarkLLM chat page · Sample E · Lucy's room</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* Sample E "Lucy's room": the friendliest one. The theme picture fills the whole window, the sidebar and the message
+   box float on it as frosted glass, Lucy's blue and yellow are the colours, the start page shows Lucy big. */
+html[data-theme="dark"] {
+  --bg: linear-gradient(160deg, #0b1830 0%, #0c1022 55%, #170f2a 100%);
+  --text: #f1f5ff; --text-2: #cfd9f2; --muted: #96a5c4;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke='rgba(120,180,255,0.13)' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M30 40l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Crect x='140' y='30' width='34' height='24' rx='3'/%3E%3Cpath d='M140 32l17 12 17-12'/%3E%3Ccircle cx='170' cy='160' r='14'/%3E%3Cpath d='M164 160h12M170 154v12'/%3E%3Cpath d='M40 170c10-14 26-14 36 0'/%3E%3C/g%3E%3Cg fill='rgba(246,184,0,0.22)'%3E%3Ccircle cx='110' cy='110' r='2'/%3E%3Ccircle cx='200' cy='100' r='1.6'/%3E%3Ccircle cx='90' cy='200' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 220px 220px;
+  --sb-bg: rgba(18,28,52,.55); --border: rgba(170,200,255,.14); --border-strong: rgba(170,200,255,.26);
+  --surface: rgba(28,40,72,.6); --field: rgba(255,255,255,.06); --hover: rgba(170,200,255,.1);
+  --active: rgba(67,144,208,.32); --accent: #2f7fd0; --accent-text: #8cc4ff; --new-bg: #f6b800; --new-text: #1a1400;
+  --user-bg: rgba(67,144,208,.35); --c-bg: rgba(24,36,66,.62); --c-shadow: 0 16px 50px rgba(0,0,0,.45); --c-radius: 24px;
+  --danger-bg: rgba(120,20,30,.55); --danger-border: #ff6b6b; --danger-text: #ffe1e1; --danger-icon: #ff8a8a;
+  --m-web-bg: rgba(56,189,248,.25); --m-web: #bfe9ff; --m-cmp-bg: rgba(167,139,250,.28); --m-cmp: #ece6ff; --m-term-bg: rgba(246,184,0,.25); --m-term: #ffe08a;
+  --menu-bg: rgba(22,32,60,.96); --note-bg: rgba(20,30,56,.5);
+}
+html[data-theme="light"] {
+  --bg: linear-gradient(160deg, #dcecff 0%, #eef4ff 50%, #fff6dc 100%);
+  --text: #10213a; --text-2: #2f4566; --muted: #50668a;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke='rgba(49,120,182,0.16)' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M30 40l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Crect x='140' y='30' width='34' height='24' rx='3'/%3E%3Cpath d='M140 32l17 12 17-12'/%3E%3Ccircle cx='170' cy='160' r='14'/%3E%3Cpath d='M164 160h12M170 154v12'/%3E%3Cpath d='M40 170c10-14 26-14 36 0'/%3E%3C/g%3E%3Cg fill='rgba(214,150,0,0.3)'%3E%3Ccircle cx='110' cy='110' r='2'/%3E%3Ccircle cx='200' cy='100' r='1.6'/%3E%3Ccircle cx='90' cy='200' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 220px 220px;
+  --sb-bg: rgba(255,255,255,.6); --border: rgba(30,70,130,.13); --border-strong: rgba(30,70,130,.24);
+  --surface: rgba(255,255,255,.72); --field: rgba(255,255,255,.7); --hover: rgba(49,120,182,.09);
+  --active: rgba(49,120,182,.18); --active-text: #0d3a66; --accent: #2370bd; --accent-text: #1b5ea3; --new-bg: #f6b800; --new-text: #1a1400;
+  --user-bg: #cfe4fb; --c-bg: rgba(255,255,255,.78); --c-shadow: 0 14px 40px rgba(30,70,130,.16); --c-radius: 24px;
+  --danger-bg: rgba(254,226,226,.92); --danger-border: #d32626; --danger-text: #6f1010; --danger-icon: #d32626;
+  --menu-bg: rgba(255,255,255,.97); --note-bg: rgba(255,255,255,.6);
+}
+body { background: var(--pattern), var(--bg); background-size: var(--pattern-size), cover; }
+.app { padding: 12px; gap: 12px; }
+.sb { border-radius: 22px; border: 1px solid var(--border); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.sb-new { border-radius: 14px; }
+.main .top { padding-top: 4px; }
+.thread { --col: 760px; }
+.av { width: 38px; height: 38px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.25)); }
+.msg-ai .ai-body { background: var(--surface); border: 1px solid var(--border); border-radius: 6px 20px 20px 20px; padding: 12px 16px 6px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+html[dir="rtl"] .msg-ai .ai-body { border-radius: 20px 6px 20px 20px; }
+.bubble { border-radius: 20px; border-end-end-radius: 6px; }
+.composer { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.composer-wrap { padding-bottom: 4px; }
+.c-send { background: var(--new-bg); color: var(--new-text); }
+.scam { border-radius: 14px; }
+/* the start page shows Lucy herself next to the mark */
+.empty-logo { width: 64px; height: 64px; }
+.empty::before { content: ""; width: 120px; height: 124px; background: url("shared/lucy-avatar.svg") center/contain no-repeat; filter: drop-shadow(0 10px 18px rgba(0,0,0,.3)); margin-bottom: 4px; }
+.starter { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 18px; }
+.chip { box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.PROTO_OPTS = { name: "E · Lucy's room", sidebar: 'classic', assistant: 'avatar', emptyComposer: 'bottom', switchStyle: 'toggle', sourceStyle: 'chip' };</script>
+<script src="shared/data.js"></script>
+<script src="shared/proto.js"></script>
+</body>
+</html>
