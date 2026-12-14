@@ -12,6 +12,7 @@ Samples: `f-drawer.html` (the chosen design), `b-paper.html` and `c-focus.html` 
 | 2 | What the app shows when it opens | **The today dashboard with one clear "New chat" button.** Not a new chat. |
 | 3 | Layout choice (F, Paper, Focus) | **A setting on each device, F by default.** Not synced with the PC. |
 | 4 | Flip cover screen | **On hold.** No cover-screen work in this plan. The Flip folded or opened is a normal phone. What exists today (`isCompactHeight()`, the cover deadlines widget) stays as it is. |
+| 5 | Colours (owner request) | **Light: the Paper colours** (warm off-white) by default, with F's violet. **Dark: D1, almost neutral warm brown** (background `#1c1814`, cards `#26211b`) instead of black. Values and contrast ratios: [COLORS.md](COLORS.md). |
 
 ## The screens
 
@@ -86,6 +87,7 @@ Use the window size, not the device model. Android: `currentWindowAdaptiveInfo()
 
 ### 5. Layout setting (per device)
 
+Colours and layout are two separate settings. Colours: light (the Paper colours) or dark (D1), or as the system; the values are in [COLORS.md](COLORS.md) and every text pair passes WCAG AA.
 Settings → Appearance → **Layout**: Standard (F, default), Paper, Focus. It is stored on the device (Android
 `AppPrefs.layout`, iOS `@AppStorage("layout")`) and not sent to the PC. It is separate from the existing theme choice
 (`Themes.kt`), which stays.
@@ -144,11 +146,11 @@ Small PRs with one topic each (AGENTS.md rule 7). Android and iOS can run in par
 | A3 | Android | Today dashboard: no field, the big New chat button with "Asks in", short cards, recent chats; share/tile/shortcut open a new chat | yes |
 | A4 | Android | Chat: menu button, Documents/Web switches, `use_web_search`, source chip and sheet | yes |
 | A5 | Android | Tablet and wide windows: fixed list pane, source as third pane; tabletop layout of Today | yes |
-| A6 | Android | Settings → Appearance → Layout: Paper and Focus | yes |
+| A6 | Android | Warm default colours in `ui/Themes.kt` (light = Paper colours, dark = D1, picture themes stay); Settings → Appearance → Layout: Paper and Focus | yes |
 | I1 | iOS | `AppShell` with the side menu (iPhone) and split view (iPad) instead of `TabView`; deep links | yes |
 | I2 | iOS | `TodayView` from `HomeView`, the New chat button, `ChatsView` removed | yes |
 | I3 | iOS | Chat: menu button, switches, `use_web_search`, source sheet/inspector | yes |
-| I4 | iOS | Settings → Appearance → Layout: Paper and Focus | yes |
+| I4 | iOS | Warm default colours in `AppTheme.swift` (light = Paper colours, dark = D1); Settings → Appearance → Layout: Paper and Focus | yes |
 | A7/I6 | both | Modes in the + sheet (Web task, Compare, Terminal when turned on), once the PC offers them to the phone | yes |
 | D1 | docs | Update `docs/mobile-scenarios.md` (see below) and the guide screenshots | none |
 

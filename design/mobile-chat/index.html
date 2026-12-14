@@ -76,7 +76,7 @@ chat list itself is four levels deep:</p>
 <label for="v">Sample</label><select id="v"><option value="f-drawer">F &middot; Standard (drawer), chosen</option><option value="f-tabs">F &middot; with tab bar</option><option value="b-paper">B &middot; Paper</option><option value="c-focus">C &middot; Focus</option></select>
 <label for="d">Device</label><select id="d"><option value="390,844,phone">Phone (390 &times; 844)</option><option value="412,1004,flip">Flip phone opened</option><option value="412,1004,flip,flex">Flip phone half folded</option><option value="1194,834,tablet">Tablet (list-detail)</option></select>
 <label for="t">Theme</label><select id="t"><option>dark</option><option>light</option></select>
-<label for="pal">Dark brown (F samples)</label><select id="pal"><option value="d1">D1 &middot; almost neutral</option><option value="d2" selected>D2 &middot; warm brown (proposed)</option><option value="d3">D3 &middot; clearly brown</option></select>
+<label for="pal">Dark brown (F samples)</label><select id="pal"><option value="d1" selected>D1 &middot; almost neutral (chosen)</option><option value="d2">D2 &middot; warm brown</option><option value="d3">D3 &middot; clearly brown</option></select>
 <label for="l">Language</label><select id="l"><option value="en">English (left to right)</option><option value="fa">Persian (right to left)</option></select>
 <label for="w">Screen</label><select id="w"><option value="home">Today (start screen)</option><option value="chat">Chat with a letter</option><option value="empty">New chat (empty)</option><option value="chat|plus">+ sheet (modes)</option><option value="chat|source">Source in the letter</option><option value="chat|drawer">Chat list (drawer)</option><option value="chat|ws">Workspace switch</option><option value="chat||webtask">Web task chip in the box</option></select>
 <label><input type="checkbox" id="term"> Terminal turned on in Settings</label>
@@ -133,13 +133,14 @@ chat list itself is four levels deep:</p>
 <tr><td>Navigation on the phone</td><td>F with the drawer</td></tr>
 <tr><td>What the app shows when it opens</td><td>Today&rsquo;s dashboard, with one clear &ldquo;New chat&rdquo; button</td></tr>
 <tr><td>Layout choice (F, Paper, Focus)</td><td>Its own setting on each device, F by default</td></tr>
-<tr><td>Flip cover screen</td><td>On hold: not part of this plan</td></tr></table>
+<tr><td>Flip cover screen</td><td>On hold: not part of this plan</td></tr>
+<tr><td>Dark colour (asked with the colours)</td><td>D1, almost neutral warm brown (<code>#1c1814</code>, cards <code>#26211b</code>)</td></tr></table>
 </div>
 
 <h2>7. Warm colours (owner request, 14 December 2026)</h2>
 <div class="card">
 <p>Light mode takes the Paper colour (warm off-white) by default; dark mode is a warm dark brown instead of black, in three
-variants from almost neutral (D1) to clearly brown (D3); D2 is proposed. F&rsquo;s violet stays. Every text pair passes WCAG AA
+variants from almost neutral (D1) to clearly brown (D3); the owner chose D1 (14 December), which is now the default dark colour; D2 and D3 stay for comparison. F&rsquo;s violet stays. Every text pair passes WCAG AA
 (4.5:1); the measured ratios are in <a href="COLORS.md">COLORS.md</a>. In the viewer above, choose the brown under
 &ldquo;Dark brown&rdquo;.</p>
 <div class="strip" id="colstrip"></div>
@@ -180,7 +181,7 @@ document.getElementById('samples').innerHTML = SAMPLES.map((s) => `<div class="c
   <div class="strip">${(s.id === 'f-drawer' ? [['phone-dark-en-home', 'Today: the start screen'], ['phone-light-fa-home', 'Persian: Today'], ['flip-dark-fa-home-flex', 'Flip half folded: Today'], ['tablet-light-en-home', 'Tablet: Today', 'wide']] : []).concat(SHOTS).concat(s.id === 'f-drawer' ? [['phone-light-fa-long', 'Persian: long answer with the German letter']] : s.id === 'b-paper' ? [['phone-dark-fa-long', 'Persian: long answer']] : [])
     .map(([f, c, w]) => `<figure><img class="${w || ''}" loading="lazy" src="shots/${s.id}-${f}.png" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div></div>`).join('');
 
-const PALS = [['light', 'Light (Paper)'], ['d1', 'D1 · almost neutral'], ['d2', 'D2 · warm brown (proposed)'], ['d3', 'D3 · clearly brown']];
+const PALS = [['light', 'Light (Paper)'], ['d1', 'D1 · almost neutral (chosen)'], ['d2', 'D2 · warm brown'], ['d3', 'D3 · clearly brown']];
 document.getElementById('colstrip').innerHTML = [['phone-en-home', 'Today'], ['phone-fa-chat', 'Persian chat'], ['phone-fa-drawer', 'Persian side menu'], ['tablet-en-home', 'Tablet', 'wide']]
   .flatMap(([f, c, w]) => PALS.map(([p, n]) => `<figure><img class="${w || ''}" loading="lazy" src="shots/col-${p}-${f}.png" alt="${c}, ${n}"><figcaption>${c} · ${n}</figcaption></figure>`)).join('');
 const $ = (id) => document.getElementById(id);

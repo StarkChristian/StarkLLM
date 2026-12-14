@@ -2,11 +2,14 @@
 
 Owner request, 14 December 2026: light mode uses the Paper colour (warm off-white) by default; dark mode is a warm dark
 brown instead of black. Samples only: `shared/f-colors.css` is used by `f-drawer.html` and `f-tabs.html`; the dark brown
-is chosen with `?pal=d1|d2|d3` (D2 when none is given). Screenshots: `tools/colors.sh`.
+is chosen with `?pal=d1|d2|d3` (D1 when none is given). Screenshots: `tools/colors.sh`.
+
+**Decision, 14 December 2026:** the owner chose **D1, almost neutral** (background `#1c1814`, cards `#26211b`) as
+the dark colours. D2 and D3 stay in the samples for comparison only.
 
 ## The colours
 
-| | Light (Paper) | D1 almost neutral | D2 warm brown | D3 clearly brown |
+| | Light (Paper) | D1 almost neutral (chosen) | D2 warm brown | D3 clearly brown |
 |---|---|---|---|---|
 | Background | `#f4efe4` | `#1c1814` | `#211a14` | `#261c12` |
 | Cards | `#fffdf8` | `#26211b` | `#2c231b` | `#33261a` |
@@ -32,7 +35,7 @@ stood out too little from the brown background (2.5:1).
 
 Text needs 4.5:1 (AA, body text); icons, borders and buttons against the background need 3:1. Every value passes.
 
-| Pair | Light (Paper) | D1 almost neutral | D2 warm brown | D3 clearly brown |
+| Pair | Light (Paper) | D1 almost neutral (chosen) | D2 warm brown | D3 clearly brown |
 |---|---|---|---|---|
 | Body text on background | 14.19 | 15.16 | 14.69 | 14.31 |
 | Body text on card | 16.01 | 13.71 | 13.17 | 12.55 |
