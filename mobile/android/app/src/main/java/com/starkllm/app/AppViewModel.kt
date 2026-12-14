@@ -436,6 +436,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         it.copy(screen = Screen.Chat(ws, null, "", it.screen.let { s -> if (s is Screen.Chat) s.from else s }), lines = emptyList())
     }
 
+    /** a new chat in the chosen workspace (top bar and drawer); no workspace yet: the list of workspaces */
+    fun startNewChat() {
+        val ws = _state.value.workspace ?: return go(Screen.Workspaces)
+        newChat(ws)
+    }
+
     fun deleteChat(ws: Workspace, chat: ChatSummary) = request { a ->
         a.deleteChat(chat.id)
         _state.update { s -> s.copy(chats = s.chats?.filter { it.id != chat.id }, recent = s.recent.filter { it.chat.id != chat.id }) }

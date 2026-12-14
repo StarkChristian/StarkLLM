@@ -59,6 +59,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -165,6 +166,8 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
             dot = state.hello != null && !state.silent, onMenu = openDrawer) {
             // a phone held sideways: the row of the workspace would take the room of the content
             if (compact && !tabletop) WorkspaceChip(state, vm, Modifier)
+            // a new chat one tap away on every main screen (owner 14 Dec)
+            IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -606,6 +609,9 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
 internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, activity: FragmentActivity) {
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
+    val focus = remember { FocusRequester() }
+    // a new, empty chat: the question field is ready for typing
+    LaunchedEffect(screen.nonce) { if (screen.chatId == null && state.lines.isEmpty()) runCatching { focus.requestFocus() } }
     // a question of this chat that could not be kept for later
     LaunchedEffect(state.draft) {
         val back = state.draft
@@ -618,7 +624,12 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
     }
     StarkScaffold(topBar = {
-        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() })
+        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() }) {
+            // from an open chat straight into a new one in the same workspace
+            if (screen.chatId != null || state.lines.isNotEmpty()) {
+                IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
+            }
+        }
     }) { pad ->
         // the bar insets are in pad already: without consumeWindowInsets the keyboard height counted twice
         // half folded (flex mode): the answers above the fold, the question field below it
@@ -651,6 +662,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                     value = input, onChange = { input = it },
                     target = screen.workspace,
                     onSend = { if (vm.ask(input)) input = "" },
+                    focus = focus,
                 )
             },
         )
