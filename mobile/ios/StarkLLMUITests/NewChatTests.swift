@@ -40,8 +40,7 @@ final class NewChatTests: XCTestCase {
         // Back leads home, not to the old chat
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssert(new.waitForExistence(timeout: 5))
-        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label == 'Home' OR identifier == 'nav_home'")).firstMatch.exists
-                  || language != "en", "Back did not lead home")
+        XCTAssert(app.navigationBars["Home"].exists || language != "en", "Back did not lead home")
     }
 
     private func shot(_ name: String) {
