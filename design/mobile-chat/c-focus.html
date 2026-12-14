@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StarkLLM phone · C · Focus</title>
+<link rel="stylesheet" href="shared/m.css">
+<style>
+/* Sample C on the phone, the quiet one: the answer as plain text without a box or avatar, the start page with the message box in the middle and the suggestions under it, the two switches as small icons with a short name, and nothing else on the screen. */
+html[data-theme="dark"] {
+  --bg: #0b0d12; --text: #eef1f6; --text-2: #c3cad6; --muted: #8d96a6;
+  --pattern: radial-gradient(1200px 600px at 70% -10%, rgba(88,101,242,.16), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(140,20,252,.12), transparent 60%);
+  --pattern-size: 100% 100%;
+  --sb-bg: rgba(16,18,25,.9); --border: rgba(255,255,255,.07); --border-strong: rgba(255,255,255,.14);
+  --surface: #151821; --field: rgba(255,255,255,.04); --hover: rgba(255,255,255,.06);
+  --active: rgba(255,255,255,.09); --accent: #5b6cff; --accent-text: #a3adff;
+  --user-bg: #1d2130; --c-bg: #171a24; --c-shadow: 0 10px 40px rgba(0,0,0,.5); --c-radius: 26px;
+  --danger-bg: rgba(239,68,68,.1); --danger-border: #ef4444; --danger-text: #fecaca; --danger-icon: #f87171;
+  --m-web-bg: rgba(56,189,248,.16); --m-web: #7dd3fc; --m-cmp-bg: rgba(129,140,248,.2); --m-cmp: #c7cdff; --m-term-bg: rgba(245,158,11,.16); --m-term: #fcd34d;
+  --menu-bg: #1a1d28;
+}
+html[data-theme="light"] {
+  --bg: #fbfbfd; --text: #14161c; --text-2: #3b4150; --muted: #626a7a;
+  --pattern: radial-gradient(1200px 600px at 70% -10%, rgba(91,108,255,.10), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(140,20,252,.07), transparent 60%);
+  --pattern-size: 100% 100%;
+  --sb-bg: rgba(244,245,249,.92); --border: rgba(20,24,40,.08); --border-strong: rgba(20,24,40,.16);
+  --surface: #ffffff; --field: #ffffff; --hover: rgba(20,24,40,.05);
+  --active: rgba(20,24,40,.07); --accent: #4252e8; --accent-text: #3140c8;
+  --user-bg: #eef0f6; --c-bg: #ffffff; --c-shadow: 0 8px 30px rgba(20,30,80,.1); --c-radius: 26px;
+  --danger-bg: #fef2f2; --danger-border: #dc2626; --danger-text: #7f1d1d; --danger-icon: #dc2626;
+  --menu-bg: #fff;
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.M_OPTS = { name: 'C · Focus', nav: 'drawer', answer: 'plain', sources: 'chip', emptyComposer: 'center', switches: 'icon', wsInTop: false };</script>
+<script src="shared/data.js"></script>
+<script src="shared/m-data.js"></script>
+<script src="shared/m.js"></script>
+</body>
+</html>

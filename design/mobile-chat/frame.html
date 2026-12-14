@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StarkLLM phone sample in a device frame</title>
+<style>
+/* One sample inside a device frame, for screenshots and the comparison page.
+   frame.html?p=f-drawer.html&q=theme%3Ddark&w=390&h=844&dev=phone */
+html, body { margin: 0; height: 100%; }
+body { display: grid; place-items: center; background: #c9ccd6; font: 12px system-ui, sans-serif; }
+body.dk { background: #1b1d24; }
+.dev { position: relative; background: #0d0e12; padding: 12px; border-radius: 52px; box-shadow: 0 0 0 2px #3a3d48, 0 18px 50px rgba(0,0,0,.35); }
+.dev.cover { padding: 18px; border-radius: 56px; }
+.dev.cover::after { content: ""; position: absolute; top: 26px; left: 50%; width: 70px; height: 20px; margin-left: -35px; border-radius: 10px; background: #000; opacity: .0; }
+.dev.flip { border-radius: 46px; }
+.dev.tablet { padding: 18px; border-radius: 30px; }
+iframe { display: block; border: 0; border-radius: 40px; background: #000; }
+.cover iframe { border-radius: 34px; }
+.tablet iframe { border-radius: 14px; }
+.cam { position: absolute; top: 22px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #000; box-shadow: 0 0 0 2px #1d1f26; z-index: 2; }
+.tablet .cam, .cover .cam { display: none; }
+.cover .lens { position: absolute; top: -2px; left: 22px; display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="dev" id="dev"><span class="cam"></span><iframe id="f" title="Sample"></iframe></div>
+<script>
+const P = new URLSearchParams(location.search);
+const w = +P.get('w') || 390, h = +P.get('h') || 844;
+const f = document.getElementById('f');
+f.width = w; f.height = h;
+f.src = P.get('p') + '?' + (P.get('q') || '') + (P.get('dev') === 'cover' ? '' : '&safe=1');
+document.getElementById('dev').classList.add(P.get('dev') || 'phone');
+if (P.get('bg') === 'dark') document.body.classList.add('dk');
+</script>
+</body>
+</html>

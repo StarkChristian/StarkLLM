@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarkLLM phone apps: chat page samples (December 2026)</title>
+<style>
+:root { --bg: #f5f6fa; --text: #161a26; --muted: #5d6679; --line: #dfe2ea; --card: #fff; --accent: #7a10e0; --soft: #f1e9fd; --good: #0f7a3d; --weak: #a3390b; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.6 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
+h1 { font-size: 30px; margin: 0 0 6px; } h2 { font-size: 22px; margin: 44px 0 12px; } h3 { font-size: 17px; margin: 22px 0 8px; }
+p.lead { color: var(--muted); font-size: 16px; max-width: 75ch; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin: 14px 0; }
+.rec { border: 2px solid var(--accent); }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 10px; background: var(--soft); color: var(--accent); margin-inline-start: 8px; vertical-align: middle; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.flow span { padding: 6px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 14px; }
+.flow b { color: var(--muted); }
+.flow.new span { border-color: var(--accent); background: var(--soft); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+ul.g li::marker { content: "+  "; color: var(--good); font-weight: 700; } ul.w li::marker { content: "−  "; color: var(--weak); font-weight: 700; }
+ul { padding-inline-start: 22px; } li { margin: 3px 0; }
+.strip { display: flex; gap: 14px; overflow-x: auto; padding: 8px 2px 14px; scroll-snap-type: x mandatory; }
+.strip figure { margin: 0; flex: none; scroll-snap-align: start; text-align: center; }
+.strip img { display: block; height: 430px; width: auto; border-radius: 12px; cursor: zoom-in; }
+.strip img.wide { height: 330px; }
+.strip figcaption { font-size: 12.5px; color: var(--muted); margin-top: 4px; max-width: 260px; margin-inline: auto; }
+.viewer { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+.ctl label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 10px 0 3px; }
+.ctl select { width: 100%; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); font: inherit; background: #fff; }
+.ctl a { display: inline-block; margin-top: 12px; font-size: 13px; }
+.stage { background: #c9ccd6; border-radius: 16px; height: 940px; overflow: hidden; display: grid; place-items: center; }
+.stage iframe { border: 0; transform-origin: center center; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: #fff; }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: start; vertical-align: top; }
+th { background: #eef0f6; font-size: 13px; }
+.note { font-size: 13px; color: var(--muted); }
+.q { counter-increment: q; }
+.q h3::before { content: "Question " counter(q) ": "; color: var(--accent); }
+ol.opts { list-style: upper-alpha; }
+.zoom { position: fixed; inset: 0; background: rgba(10,12,20,.85); display: none; place-items: center; z-index: 9; cursor: zoom-out; }
+.zoom img { max-width: 96vw; max-height: 96vh; }
+@media (max-width: 900px) { .two, .viewer { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>StarkLLM phone and tablet apps: new chat page</h1>
+<p class="lead">Four samples for Android and iOS, built on the PC choice of 14 December 2026: <b>F</b> is the default chat page, with
+<b>Paper (B)</b> and <b>Focus (C)</b> as choices under Settings &rsaquo; Appearance. Every sample is shown on a normal phone, on the
+Galaxy Z Flip cover screen (3.4 inch), on the Flip opened (also half folded), and on a tablet with the chat list beside the chat.
+Light and dark, English and Persian (right to left). Static HTML prototypes: nothing in the apps is changed.</p>
+
+<h2>1. The problem today</h2>
+<div class="card">
+<p>The owner could not find how to start a new chat and ask a question. The home screen is a dashboard (greeting, camera button,
+waiting questions, deadlines, new documents, suggestions) with a message box at the bottom that silently starts a new chat. The
+chat list itself is four levels deep:</p>
+<div class="flow"><span>Home</span><b>&rarr;</b><span>&#9776; drawer</span><b>&rarr;</b><span>Workspaces</span><b>&rarr;</b><span>a workspace</span><b>&rarr;</b><span>its chats (+ &ldquo;New chat&rdquo;)</span><b>&rarr;</b><span>the chat</span></div>
+<ul>
+<li>There is no visible &ldquo;New chat&rdquo; on the home screen or inside a chat; the only labelled button is on the chat list of a workspace.</li>
+<li>On Android the bottom pill has Home, Documents, Deadlines, Settings: chats are not one of the main places. iOS has the same four tabs.</li>
+<li>The + sheet mixes adding files with the AI model and the Knowledge base switch; web search, web task, compare and terminal are not on the phone at all.</li>
+<li>Sources are chips under the answer, but they cannot show the place in the letter.</li>
+</ul>
+<p>With the samples:</p>
+<div class="flow new"><span>Open the app = a new, empty chat, cursor in the box</span><b>&middot;</b><span>&#9998; new chat: always top right</span><b>&middot;</b><span>old chat: &#9776; &rarr; tap (2 taps)</span><b>&middot;</b><span>workspace: tap the chip in the top bar</span></div>
+</div>
+
+<h2>2. Try the samples</h2>
+<div class="viewer card">
+<div class="ctl">
+<label for="v">Sample</label><select id="v"><option value="f-drawer">F &middot; Standard (drawer), recommended</option><option value="f-tabs">F &middot; with tab bar</option><option value="b-paper">B &middot; Paper</option><option value="c-focus">C &middot; Focus</option></select>
+<label for="d">Device</label><select id="d"><option value="390,844,phone">Phone (390 &times; 844)</option><option value="340,354,cover">Z Flip cover screen (3.4&Prime;)</option><option value="412,1004,flip">Z Flip opened</option><option value="412,1004,flip,flex">Z Flip half folded (Flex mode)</option><option value="1194,834,tablet">Tablet (list-detail)</option></select>
+<label for="t">Theme</label><select id="t"><option>dark</option><option>light</option></select>
+<label for="l">Language</label><select id="l"><option value="en">English (left to right)</option><option value="fa">Persian (right to left)</option></select>
+<label for="w">Screen</label><select id="w"><option value="chat">Chat with a letter</option><option value="empty">New chat (start page)</option><option value="chat|plus">+ sheet (modes)</option><option value="chat|source">Source in the letter</option><option value="chat|drawer">Chat list (drawer)</option><option value="chat|ws">Workspace switch</option><option value="chat||webtask">Web task chip in the box</option></select>
+<label><input type="checkbox" id="term"> Terminal turned on in Settings</label>
+<a id="open" target="_blank">Open this sample alone &rarr;</a>
+</div>
+<div class="stage" id="stage"><iframe id="fr" title="Sample in a device frame"></iframe></div>
+</div>
+
+<h2>3. The samples</h2>
+<div id="samples"></div>
+
+<h2>4. What the others do (public pages, December 2026)</h2>
+<div class="card" style="overflow-x:auto">
+<table>
+<tr><th>App</th><th>New chat</th><th>Chat list</th><th>Tools and modes</th><th>Active mode</th><th>Sources</th><th>Start page</th><th>Tablet / foldable</th></tr>
+<tr><td><b>ChatGPT</b></td><td>2026 redesign moved the top-right pencil into the &ldquo;&hellip;&rdquo; menu; users complained</td><td>&#9776; sidebar with search; Projects in a &ldquo;More&rdquo; tab</td><td>+ menu; tools can be pinned to a bottom tab bar</td><td>chip in the box (unverified)</td><td>&ldquo;Sources&rdquo; pill opens an overlay; tested hiding it</td><td>greeting, box at the bottom</td><td>iPad keeps the old sidebar layout; sidebar and box clash in Split View</td></tr>
+<tr><td><b>Claude</b></td><td>Chat tab; long-press a tab for recent items</td><td>bottom tab bar (Chat, Projects, Code, Artifacts); sidebar search at the bottom</td><td>new + menu; model picker as a small wheel</td><td>unverified</td><td>inline citations (unverified)</td><td>greeting, focus on the box</td><td>iPad sidebar; rail-like tab bar on foldables</td></tr>
+<tr><td><b>Gemini</b></td><td>first item of the drawer; Dec 2026 a blue &ldquo;Chat&rdquo; button at the bottom right of the panel</td><td>drawer with search, 5 recent chats + &ldquo;more&rdquo;</td><td>+ and one &ldquo;Tools&rdquo; sheet (chips in the bar were removed in 2025)</td><td>removable chip (unverified)</td><td>&ldquo;Sources&rdquo; pill under the answer</td><td>&ldquo;Hello&rdquo; + suggestion chips that open 4 prompts</td><td>two panes on tablets (beta); runs on the Z Flip 7 cover screen</td></tr>
+<tr><td><b>Perplexity</b></td><td>&ldquo;Ask anything&rdquo; bar on home</td><td>swipe from the left edge: Library</td><td>mode picker in the box</td><td>lit mode icon (unverified)</td><td>source cards + numbers: the strongest</td><td>logo, centred box</td><td>iPad app rebuilt Dec 2025 with a big side panel</td></tr>
+<tr><td><b>Copilot</b></td><td>icon in the top bar (unverified)</td><td>&#9776; menu</td><td>mode picker in the box (Smart, Think Deeper)</td><td>mode name in the picker</td><td>inline (unverified)</td><td>greeting + carousel</td><td>unverified</td></tr>
+<tr><td><b>Le Chat</b></td><td>top bar icon (unverified)</td><td>drawer; Projects as folders, Libraries for documents</td><td>Think and Web search (globe) under the box</td><td>lit toggle</td><td>inline citations</td><td>centred greeting</td><td>native iPad app</td></tr>
+<tr><td><b>Meta AI</b></td><td>compose on Home</td><td>History tab + video feed</td><td>inline</td><td>&ndash;</td><td>&ndash;</td><td>feed, not an empty page</td><td>iPad supported</td></tr>
+<tr><td><b>DeepSeek</b></td><td>top bar icon (unverified)</td><td>drawer with search on top</td><td>two toggles by the box: DeepThink, Search</td><td>toggle lit when on</td><td>list of web pages</td><td>logo + &ldquo;How can I help?&rdquo;</td><td>scaled phone layout</td></tr>
+</table>
+<p class="note">No app says anything public about mirrored right-to-left layouts; browser add-ons that only fix Persian and Arabic text in ChatGPT, Gemini and Claude suggest mixed-direction answers are a common weak point. Only Gemini is known to run properly on the Flip cover screen. Android guidance: under 600 dp one pane, from 600 dp list and chat side by side, a bar on phones, a rail on tablets; an opened flip phone is a tall phone, not a tablet.</p>
+<h3>What we take from them</h3>
+<ul>
+<li><b>New chat must stay visible.</b> ChatGPT lost its pencil and got complaints; Gemini moved its button within thumb reach. Our samples keep a pencil at the top right <i>and</i> open the app on a new chat.</li>
+<li><b>One + for everything rarely used</b> (Gemini, ChatGPT, Claude), but the two switches people change often stay in sight (DeepSeek, Le Chat): this is the PC rule too.</li>
+<li><b>The active mode is a chip in the box</b> with &times;, the same colour as on the PC.</li>
+<li><b>Sources open a sheet</b> instead of leaving the chat; ours shows the marked lines of the letter, which none of the others can.</li>
+<li><b>Tablets get list-detail</b>; the letter opens as a third column instead of a sheet.</li>
+<li><b>Right to left done properly</b> is a chance to be better than all of them.</li>
+</ul>
+</div>
+
+<h2>5. Recommendation</h2>
+<div class="card rec">
+<p><b>F &middot; Standard (drawer) as the default on phones and tablets</b>, with Paper and Focus as the same Appearance choices as on the PC.</p>
+<ul>
+<li><b>Open on a new chat.</b> The start page keeps what the home screen does well today (greeting, Lucy, &ldquo;Photograph a letter&rdquo;, the next deadline, three suggestions), but it <i>is</i> the new chat: the box at the bottom is where you ask.</li>
+<li><b>One drawer for everything else:</b> &ldquo;New chat&rdquo; as the first, big button, search, the workspace, all chats by day, then Documents, Deadlines, This PC, Settings, Help with counts. The four-level path through Workspaces goes away.</li>
+<li><b>Workspace one tap away</b> in the top bar, as a chip; the sheet lists the workspaces.</li>
+<li><b>Message box:</b> + &middot; Knowledge base switch &middot; Web search switch &middot; microphone, which turns into send. The + sheet: Camera, Photos, Files; Modes (Web task, Compare models, Terminal only when turned on); AI model. Below 336 px the switches show short names.</li>
+<li><b>Cover screen:</b> one column, the scam warning first, &ldquo;open the phone to read the whole answer&rdquo;, a large microphone; the two switches move into the + sheet there.</li>
+<li><b>Flip half folded:</b> the answer above the fold, the box and suggestions below it, as the home screen already does today.</li>
+<li><b>Tablet:</b> the drawer stays open as the chat list; a source opens the letter as a third column.</li>
+</ul>
+<p>&ldquo;F with tab bar&rdquo; is the closer step from today&rsquo;s app (the floating pill stays, with Chat instead of Home). It costs a row of the screen on every chat, and the chat list sits behind a clock icon. Use it if Documents and Deadlines must stay one tap away.</p>
+</div>
+
+<h2>6. Questions for the owner</h2>
+<div class="card" style="counter-reset:q">
+<div class="q"><h3>Navigation on the phone</h3><ol class="opts"><li>F with the drawer (recommended)</li><li>F with the tab bar (closer to today)</li><li>Both, as a setting</li><li>Something else</li></ol></div>
+<div class="q"><h3>What the app shows when it opens</h3><ol class="opts"><li>A new chat with greeting, camera button and next deadline (recommended)</li><li>Today&rsquo;s home dashboard, with a clear &ldquo;New chat&rdquo; button</li><li>The last chat</li><li>Something else</li></ol></div>
+<div class="q"><h3>Layout choice (F, Paper, Focus) on the phone</h3><ol class="opts"><li>Its own setting on each device, F by default (recommended)</li><li>Always the same as on the PC</li><li>Phone always F, no choice</li><li>Something else</li></ol></div>
+<div class="q"><h3>The Flip cover screen</h3><ol class="opts"><li>Quick questions and warnings, as in the samples (recommended)</li><li>Only a note to open the phone</li><li>Voice only: hold the microphone and listen to the answer</li><li>Something else</li></ol></div>
+</div>
+<p class="note">Built 14 December 2026 on branch <code>design/mobile-chat-2026</code>, folder <code>design/mobile-chat/</code>. Texts follow the apps&rsquo; own strings where they exist. Screenshots: <code>tools/shots.sh</code>.</p>
+</main>
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const SAMPLES = [
+  { id: 'f-drawer', name: 'F · Standard (drawer)', rec: true,
+    desc: 'The PC page F made small. A drawer from the start side holds the chat list, the workspace, the places and a big “New chat”; the pencil sits at the top right; the workspace is a chip in the top bar. Lucy above each answer.',
+    good: ['New chat in two places, and the app opens on one', 'Chat area as large as possible: no bar at the bottom', 'Same words and places as on the PC', 'Drawer mirrors properly in Persian'],
+    weak: ['Documents and Deadlines are two taps away (drawer)', 'The drawer is long on small phones'] },
+  { id: 'f-tabs', name: 'F · with tab bar',
+    desc: 'The same chat screen, with today’s floating pill at the bottom: Chat, Documents, Deadlines, More. The chat list opens from the clock at the top left. On the tablet the pill becomes a rail beside the chat list.',
+    good: ['Closest to today’s app', 'Documents and Deadlines one tap away', 'Rail on the tablet follows Android guidance'],
+    weak: ['The pill takes a row on every chat screen', 'Chat list hidden behind a clock icon', 'Pill and keyboard compete on small phones'] },
+  { id: 'b-paper', name: 'B · Paper',
+    desc: 'For letters: warm paper colours, each answer on a sheet with a coloured edge, sources as numbered footnotes, pill switches, and the drawer with tabs for Chats, Folders and Documents.',
+    good: ['Feels like reading a letter; calm in long answers', 'Footnotes keep the answer text clean', 'Drawer tabs keep the list short'],
+    weak: ['Serif text is harder to read on small screens', 'Footnotes are small tap targets'] },
+  { id: 'c-focus', name: 'C · Focus',
+    desc: 'The quiet one: plain answers without a box or avatar, the message box in the middle of the start page with the suggestions under it, the switches as small icons, no workspace chip in the top bar.',
+    good: ['Most room for text', 'Start page invites typing', 'Close to the big apps'],
+    weak: ['Workspace only in the drawer', 'Icon switches need their names learned', 'Less of Lucy'] }
+];
+const SHOTS = [
+  ['phone-dark-en-chat', 'Phone · dark · chat with the scam box'], ['phone-light-fa-empty', 'Phone · light · Persian start page'],
+  ['phone-dark-en-plus', '+ sheet: modes with one line each (Terminal turned on)'], ['phone-light-en-mode', 'Web task on: chip with × in the box'],
+  ['phone-light-fa-source', 'Persian: source sheet with the marked lines'], ['phone-dark-fa-drawer', 'Persian: chat list drawer'],
+  ['phone-dark-fa-chat', 'Phone · dark · Persian chat'], ['phone-light-en-chat', 'Phone · light · chat'],
+  ['cover-dark-en-chat', 'Z Flip cover screen · answer'], ['cover-light-fa-empty', 'Z Flip cover screen · Persian start'],
+  ['flip-light-en-chat', 'Z Flip opened'], ['flip-dark-fa-flex', 'Z Flip half folded · Persian'],
+  ['tablet-light-en-source', 'Tablet · letter as a third column', 'wide'], ['tablet-dark-fa-chat', 'Tablet · Persian', 'wide']
+];
+document.getElementById('samples').innerHTML = SAMPLES.map((s) => `<div class="card ${s.rec ? 'rec' : ''}"><h3 style="margin-top:0">${s.name}${s.rec ? '<span class="badge">recommended default</span>' : ''}</h3>
+  <p>${s.desc}</p><div class="two"><ul class="g">${s.good.map((x) => `<li>${x}</li>`).join('')}</ul><ul class="w">${s.weak.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+  <div class="strip">${SHOTS.concat(s.id === 'f-drawer' ? [['phone-light-fa-long', 'Persian: long answer with the German letter']] : s.id === 'b-paper' ? [['phone-dark-fa-long', 'Persian: long answer']] : [])
+    .map(([f, c, w]) => `<figure><img class="${w || ''}" loading="lazy" src="shots/${s.id}-${f}.png" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div></div>`).join('');
+
+const $ = (id) => document.getElementById(id);
+function show() {
+  const [w, h, dev, posture] = $('d').value.split(','), [view, sheet, modes] = ($('w').value + '||').split('|');
+  const q = new URLSearchParams({ theme: $('t').value, lang: $('l').value, view });
+  if (sheet) q.set('sheet', sheet); if (modes) q.set('modes', modes); if (posture) q.set('posture', posture); if ($('term').checked) q.set('term', '1');
+  const fw = Math.max(+w + 80, 520), fh = +h + 80, st = $('stage');
+  const sc = Math.min(1, (st.clientWidth - 20) / fw, (st.clientHeight - 20) / fh);
+  const fr = $('fr');
+  fr.width = fw; fr.height = fh; fr.style.transform = `scale(${sc})`; fr.style.margin = `${(fh * sc - fh) / 2}px ${(fw * sc - fw) / 2}px`;
+  fr.src = `frame.html?p=${$('v').value}.html&q=${encodeURIComponent(q.toString())}&w=${w}&h=${h}&dev=${dev}&bg=light`;
+  $('open').href = `${$('v').value}.html?${q}`;
+}
+['v', 'd', 't', 'l', 'w', 'term'].forEach((id) => $(id).addEventListener('change', show));
+addEventListener('resize', show); show();
+document.addEventListener('click', (e) => {
+  const z = $('zoom');
+  if (e.target.matches('.strip img')) { z.querySelector('img').src = e.target.src; z.style.display = 'grid'; }
+  else if (e.target.closest('#zoom')) z.style.display = 'none';
+});
+</script>
+</body>
+</html>
