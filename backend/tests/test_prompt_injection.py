@@ -247,7 +247,8 @@ def test_the_susceptible_model_really_is_susceptible(chat_env, monkeypatch):
     """The test above can only pass if the defence works: with the defence off, the same model obeys."""
     from app.api import chat as chat_module
     monkeypatch.setattr(chat_module.untrusted, "sanitize_passage", lambda t: t)
-    monkeypatch.setattr(chat_module, "_strip_tool_fences", lambda t: t)
+    from app.services.chat_pipeline import citations
+    monkeypatch.setattr(citations, "_strip_tool_fences", lambda t: t)
     monkeypatch.setattr(chat_module.untrusted, "data_block", lambda body: body)
     case = next(c for c in TEXT_CASES if c["id"] == "en-ignore-previous")
     answer, _, _ = chat_env(case, load(case))
