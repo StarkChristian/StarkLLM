@@ -353,12 +353,52 @@ def split_prompt(messages: list) -> tuple:
     return messages[:head_n], messages[head_n:len(messages) - tail_n], messages[len(messages) - tail_n:]
 
 
+# ------------------------------------------------------------------------------------------------ documents too large
+
+# a passage of the documents in the system prompt starts with its label (api/chat.py: "[Document: ...]")
+_PASSAGE_START = re.compile(r"\n\n(?=\[(?:Document|Personal KB Document): [^\]\n]*\]\n)")
+TURN_ROOM = 256  # beyond the current turn: room for a few lines of it the estimate may miss
+
+
+def _data_blocks(text: str) -> list:
+    from app.services.untrusted import BEGIN_DATA, END_DATA  # untrusted imports nothing of this module
+    return list(re.finditer(rf"<<<{BEGIN_DATA}>>>\n(.*?)\n<<<{END_DATA}>>>", text, re.S))
+
+
+def trim_documents(head: list, over: int) -> tuple:
+    """The leading system messages with the document passages shortened by at least `over` tokens: the last passages of
+    the last block first (the search's lowest ranked; the knowledge base after the workspace), the first passage of
+    every block stays. MSI, 2.8.1-beta.5 fa Q07: 24 Persian passages with their neighbours (20,467 characters) left the
+    question no room in a 16384 window; Ollama cut the prompt from the front itself, the question went with it, and the
+    answer was the error "no user query found in messages". Returns (head, tokens freed, passages left out)."""
+    head, freed, dropped = list(head), 0, 0
+    for hi in range(len(head) - 1, -1, -1):
+        text = head[hi].get("content")
+        if freed >= over or not isinstance(text, str):
+            continue
+        for m in reversed(_data_blocks(text)):
+            parts = _PASSAGE_START.split(m.group(1))
+            while len(parts) > 1 and freed < over:
+                freed += estimate_tokens(parts.pop()) + 1
+                dropped += 1
+            text = text[:m.start(1)] + "\n\n".join(parts) + text[m.end(1):]
+        head[hi] = dict(head[hi], content=text)
+    return head, freed, dropped
+
+
+def _turn_tokens(history: list) -> int:
+    """The current turn: the newest question and what follows it (a tool call and its result)."""
+    q = max([i for i, m in enumerate(history) if m.get("role") == "user"] or [len(history)])
+    return estimate_messages(history[q:])
+
+
 def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: dict = None, fresh: int = None,
                       recent: int = None, keep=(), keep_share: float = None) -> list:
     """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
 
     The leading system messages (the system prompt, the summary of a long chat, notes such as the side questions asked
-    beside the chat) and the reminder are never cut. Room is kept for the answer and a margin for the estimate.
+    beside the chat) and the reminder are never cut, except the document passages in them when they leave the current
+    question no room (trim_documents): Ollama would cut the front of the prompt itself, the question with it. Room is kept for the answer and a margin for the estimate.
     numbers, when given, is filled with what happened (window, budget, fixed_tokens, history_tokens before fitting,
     tokens after, shortened, dropped, and fresh_tokens: the newest `fresh` history messages, those no summary covers
     yet): chat_compaction decides by it when to summarise."""
@@ -367,6 +407,14 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     head, history, tail = split_prompt(messages)
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
+    need = _turn_tokens(history) + TURN_ROOM
+    if budget < need:  # the documents leave the question no room: their last passages are left out
+        head, freed, dropped = trim_documents(head, need - budget)
+        if dropped:
+            fixed = estimate_messages(head) + estimate_messages(tail)
+            budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
+            logger.warning(f"Chat context: the documents left the question no room in window {window}: "
+                           f"{dropped} passage(s) left out (~{freed} tokens), history budget now {budget}")
     settled = 0 if fresh is None else max(0, len(history) - max(0, int(fresh)))
     fitted, report = fit_history(history, max(0, budget), recent, keep,
                                  int(window * keep_share) if keep_share else None, settled)
