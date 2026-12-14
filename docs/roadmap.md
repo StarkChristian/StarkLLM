@@ -7,11 +7,14 @@ It brings together the owner's decisions up to 14 December 2026 and the engineer
 Owner decisions of 14 December 2026 on that review (all option A):
 
 1. `main` is protected now: a pull request merges only when the required checks are green; no force pushes. (Done on 14 Dec.)
-2. The quality weeks start with the automatic release gate, then answer speed and accuracy.
+2. The quality phase starts with the automatic release gate, then answer speed and accuracy.
 3. Lint becomes binding for new and changed files only.
 4. At most five Claude sessions work at the same time, every task is on one work board, and the daily AI budget is fixed instead of switched between saving and full power.
 
 Platform order (13 Dec): Windows → Android → Mac → iOS. No outreach to real users until the owner says so.
+
+**No fixed dates (owner, 15 Dec 2026).** Phases have an order, not a deadline. A phase ends when all its items are
+done correctly and verified; then the next one starts, whether that is earlier or later than expected.
 
 ## Phase 0: release 2.8.1 (14–15 December)
 
@@ -19,7 +22,7 @@ Platform order (13 Dec): Windows → Android → Mac → iOS. No outreach to rea
 - Publish the draft release, then the site (#73 → #72 → #75) with the full check in all ten languages:
   version, SHA-256, size, changelog, download links. Then the live in-app update test from 2.8.0.
 
-## Phase 1: quality weeks, 15–29 December → release 2.8.2
+## Phase 1: quality work → release 2.8.2
 
 No new features. Scope freeze at 2.8.2-beta.1 (about 23 December). Each item is its own small PR with tests.
 
@@ -61,7 +64,7 @@ with tests, without changing behaviour. Remove the services → api imports.
 `eval/context`: recall in long chats, citation accuracy, window fitting per language. Run before every release.
 
 - Prompt-injection cases with a real model: letters and web pages that contain hidden instructions, in all ten languages.
-- From week 2: a nightly improvement loop on MSI (outside 03:00–05:00): a fixed question set with automatic scoring,
+- After the context work: a nightly improvement loop on MSI (outside 03:00–05:00): a fixed question set with automatic scoring,
   a trend report in the morning, and fix proposals from the coordinator that the owner approves.
 
 ### Q5 Code hygiene
@@ -79,9 +82,9 @@ with tests, without changing behaviour. Remove the services → api imports.
 - Turkish wording, warning-box language, leaked field names, empty-chat hint under the keyboard, offline new chat returning to Home.
 - Scam warning: only fewer false alarms; wording stays "caution", never "safe".
 - #522 ("why?" follow-ups), n8n improvements with OAuth first.
-- Desktop chat page F and the five input-bar buttons, built in week 2 on the cleaned-up `chat()`.
+- Desktop chat page F and the five input-bar buttons, built on the cleaned-up `chat()` once the split has landed.
 
-## Phase 2: Android (January 2027)
+## Phase 2: Android (after 2.8.2)
 
 - First a shared API contract (OpenAPI with generated typed clients for desktop, Android and iOS).
 - Then the mobile build A1–A6 from `design/mobile-chat/IMPLEMENTATION.md`: Today start screen with one New chat button,
