@@ -5,45 +5,16 @@ name: Backend tests
 # (checks.yml used to run them a second time). The run with network and the run without any network are two
 # parallel jobs; both build the image from the same cache.
 
+# It is called by the backend job of checks.yml, which decides from the changed files whether it runs (the list of
+# files outside backend/ that the tests read is kept there) and puts the result into the gate job, the required check
+# on main. It can also be started by hand.
+
 on:
-  pull_request:
-    paths:
-      - 'backend/**'
-      - 'tests/injection/**'
-      # files outside backend/ that backend tests read
-      - 'frontend/src/**'
-      - 'frontend/package.json'
-      - 'frontend/public/third-party-licenses.txt'
-      - 'desktop/build/fetch-runtimes.js'
-      - 'docs/**'
-      - 'NOTICE'
-      - 'THIRD-PARTY.md'
-      - '.github/workflows/native-engine-package.yml'
-      - '.github/workflows/backend-tests.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'backend/**'
-      - 'tests/injection/**'
-      # files outside backend/ that backend tests read
-      - 'frontend/src/**'
-      - 'frontend/package.json'
-      - 'frontend/public/third-party-licenses.txt'
-      - 'desktop/build/fetch-runtimes.js'
-      - 'docs/**'
-      - 'NOTICE'
-      - 'THIRD-PARTY.md'
-      - '.github/workflows/native-engine-package.yml'
-      - '.github/workflows/backend-tests.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-# a newer push to the same pull request stops the run of the older one; runs on main all finish
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
