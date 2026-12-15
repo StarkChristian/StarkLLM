@@ -320,5 +320,7 @@
   "Go fully offline": "完全オフラインにする",
   "Try again": "もう一度試す",
   "StarkLLM is being updated": "StarkLLM を更新しています",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "新しいバージョンをインストールしています。2〜3 分ほどかかります。完了すると StarkLLM は自動で開きます。ご自分で起動しないでください。"
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "新しいバージョンをインストールしています。2〜3 分ほどかかります。完了すると StarkLLM は自動で開きます。ご自分で起動しないでください。",
+  "StarkLLM is signed in to your n8n. You can close this tab.": "StarkLLM はお使いの n8n にサインインしました。このタブは閉じてかまいません。",
+  "The sign-in to n8n did not work. You can close this tab and try again in StarkLLM.": "n8n へのサインインがうまくいきませんでした。このタブを閉じて、StarkLLM でもう一度お試しください。"
 }

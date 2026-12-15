@@ -320,5 +320,7 @@
   "Go fully offline": "Tamamen çevrimdışına geç",
   "Try again": "Tekrar dene",
   "StarkLLM is being updated": "StarkLLM güncelleniyor",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Yeni sürüm yükleniyor. Bu yaklaşık 2–3 dakika sürer. StarkLLM bittiğinde kendiliğinden açılır; lütfen kendiniz başlatmayın."
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Yeni sürüm yükleniyor. Bu yaklaşık 2–3 dakika sürer. StarkLLM bittiğinde kendiliğinden açılır; lütfen kendiniz başlatmayın.",
+  "StarkLLM is signed in to your n8n. You can close this tab.": "StarkLLM, n8n'inizde oturum açtı. Bu sekmeyi kapatabilirsiniz.",
+  "The sign-in to n8n did not work. You can close this tab and try again in StarkLLM.": "n8n'de oturum açma çalışmadı. Bu sekmeyi kapatıp StarkLLM'de yeniden deneyebilirsiniz."
 }

@@ -320,5 +320,7 @@
   "Go fully offline": "Trabajar totalmente sin conexión",
   "Try again": "Intentar de nuevo",
   "StarkLLM is being updated": "StarkLLM se está actualizando",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Se está instalando la nueva versión. Tarda unos 2 o 3 minutos. StarkLLM se abrirá solo al terminar; no lo inicies tú."
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Se está instalando la nueva versión. Tarda unos 2 o 3 minutos. StarkLLM se abrirá solo al terminar; no lo inicies tú.",
+  "StarkLLM is signed in to your n8n. You can close this tab.": "StarkLLM ha iniciado sesión en su n8n. Puede cerrar esta pestaña.",
+  "The sign-in to n8n did not work. You can close this tab and try again in StarkLLM.": "El inicio de sesión en n8n no funcionó. Puede cerrar esta pestaña y volver a intentarlo en StarkLLM."
 }

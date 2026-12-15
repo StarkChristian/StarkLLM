@@ -229,7 +229,8 @@ export default function ToolCallCard({
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.')
               : r && r.code === 'unreachable' ? t('n8n does not answer. Is n8n running?') : r && r.code === 'unauthorized' ? t("n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.")
-                : (r && r.message) || t('Execution error'));
+                : r && r.code === 'oauth-expired' ? t('The sign-in to n8n has ended. In Settings › Local Tools › Your own n8n, click “Sign in with n8n” again.')
+                  : (r && r.message) || t('Execution error'));
         setStatus(why === 'needs-check' || why === 'needs-approval' ? 'pending' : 'error');
         return;
       }

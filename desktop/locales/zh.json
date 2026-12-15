@@ -320,5 +320,7 @@
   "Go fully offline": "完全离线",
   "Try again": "重试",
   "StarkLLM is being updated": "StarkLLM 正在更新",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "正在安装新版本，大约需要 2 到 3 分钟。完成后 StarkLLM 会自动打开；请不要自行启动。"
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "正在安装新版本，大约需要 2 到 3 分钟。完成后 StarkLLM 会自动打开；请不要自行启动。",
+  "StarkLLM is signed in to your n8n. You can close this tab.": "StarkLLM 已登录您的 n8n。您可以关闭此标签页。",
+  "The sign-in to n8n did not work. You can close this tab and try again in StarkLLM.": "登录 n8n 未成功。您可以关闭此标签页，然后在 StarkLLM 中重试。"
 }

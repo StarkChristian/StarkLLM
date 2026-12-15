@@ -320,5 +320,7 @@
   "Go fully offline": "Vollständig offline",
   "Try again": "Erneut versuchen",
   "StarkLLM is being updated": "StarkLLM wird aktualisiert",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Die neue Version wird installiert. Das dauert etwa 2 bis 3 Minuten. StarkLLM öffnet sich danach von selbst; bitte nicht selbst starten."
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Die neue Version wird installiert. Das dauert etwa 2 bis 3 Minuten. StarkLLM öffnet sich danach von selbst; bitte nicht selbst starten.",
+  "StarkLLM is signed in to your n8n. You can close this tab.": "StarkLLM ist bei Ihrem n8n angemeldet. Sie können diesen Tab schließen.",
+  "The sign-in to n8n did not work. You can close this tab and try again in StarkLLM.": "Die Anmeldung bei n8n hat nicht funktioniert. Sie können diesen Tab schließen und es in StarkLLM erneut versuchen."
 }

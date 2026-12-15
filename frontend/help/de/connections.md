@@ -46,14 +46,14 @@ Um ein Programm auszusperren, löschen Sie seinen Schlüssel (**Schlüssel lösc
 
 **Einstellungen** > **Apps und Verbindungen** > **Lokale Werkzeuge** > **Ihr eigenes n8n** verbindet StarkLLM über den MCP-Zugang von n8n mit Ihrem eigenen n8n. Der Assistent arbeitet dann für Sie in n8n, ohne in der Seite von n8n zu klicken.
 
-1. Öffnen Sie in n8n **Settings › AI › Instance level MCP** und klicken Sie auf **Enable**. Wählen Sie unter **Connect a client** das Zugriffstoken (API key), nicht OAuth, und kopieren Sie es. n8n zeigt es nur einmal.
+1. Öffnen Sie in n8n **Settings › AI › Instance level MCP** und klicken Sie auf **Enable**.
 2. Schalten Sie in jedem Workflow, den der Assistent sehen darf, in den Workflow-Einstellungen **Available in MCP** ein. Neue Workflows, die der Assistent erstellt, haben es. Findet der Assistent keine Workflows, ist noch keiner in MCP verfügbar; kaputt ist nichts.
-3. Geben Sie in StarkLLM die Adresse von n8n (meist http://127.0.0.1:5678) und das Token ein und klicken Sie auf **Verbinden**. Sie können auch das ganze JSON, das n8n unter **Connect a client** zeigt, in das Adressfeld einfügen; StarkLLM übernimmt daraus Adresse und Token.
+3. Geben Sie in StarkLLM die Adresse von n8n ein (meist http://127.0.0.1:5678) und klicken Sie auf **Mit n8n anmelden**. Ihr Browser öffnet n8n: Melden Sie sich dort an und erlauben Sie StarkLLM den Zugriff. Diese Verbindung funktioniert weiter, wenn n8n neu startet. Oder mit einem Zugriffstoken: Wählen Sie in n8n unter **Connect a client** das Zugriffstoken, kopieren Sie es (n8n zeigt es nur einmal), fügen Sie es in StarkLLM ein und klicken Sie auf **Verbinden**; auch das ganze JSON, das n8n dort zeigt, funktioniert im Adressfeld. Nach einem Neustart von n8n muss ein neues Token erstellt werden.
 
 Im Chat können Sie den Assistenten nun bitten, Workflows aufzulisten, zu erklären, zu erstellen, zu ändern und zu testen. Das geschieht ohne Nachfrage. Einen Workflow einschalten und einen löschen wartet immer auf Ihr **Bestätigen und ausführen** im Chat.
 
 - **Sicherungen:** Vor jeder Änderung, Löschung oder Wiederherstellung speichert StarkLLM den Workflow als Datei in seinem Datenordner (die letzten 20 Fassungen jedes Workflows). Unter dem Ergebnis im Chat stellt **Fassung von vor dieser Änderung wiederherstellen** sie wieder her. Ein gelöschter Workflow liegt im Archiv von n8n; n8n kann ihn von dort zurückholen.
 - **Geprüft:** Nach jeder Änderung liest StarkLLM den Workflow aus n8n zurück und meldet nur, was es zurückgelesen hat.
-- **Wo:** Nur eine Adresse auf diesem PC oder in Ihrem Heimnetz oder ein Host, den Sie unter **Weitere Hosts** hinzufügen (nur https). Das Token liegt in der Windows-Anmeldeinformationsverwaltung.
+- **Wo:** Nur eine Adresse auf diesem PC oder in Ihrem Heimnetz oder ein Host, den Sie unter **Weitere Hosts** hinzufügen (nur https). Das Token oder die Anmeldung mit n8n liegt in der Windows-Anmeldeinformationsverwaltung.
 
 > **Hinweis:** n8n ist ein eigenständiges Programm seiner eigenen Hersteller. StarkLLM enthält es nicht und installiert es nicht; Sie betreiben Ihr eigenes n8n.

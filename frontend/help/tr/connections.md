@@ -46,14 +46,14 @@ Bir programın erişimini kesmek için anahtarını silin (**Anahtarı sil**) ve
 
 **Ayarlar** > **Uygulamalar ve bağlantılar** > **Yerel Araçlar** > **Kendi n8n'iniz**, StarkLLM'i n8n'in MCP erişimi üzerinden kendi n8n'inize bağlar. Asistan böylece n8n'in sayfasında tıklamadan sizin için n8n'de çalışır.
 
-1. n8n'de **Settings › AI › Instance level MCP** bölümünü açın ve **Enable**'a tıklayın. **Connect a client** altında OAuth'u değil erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir.
+1. n8n'de **Settings › AI › Instance level MCP** bölümünü açın ve **Enable**'a tıklayın.
 2. Asistanın görebileceği her iş akışında, iş akışı ayarlarında **Available in MCP** seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır. Asistan hiç iş akışı bulamazsa, henüz hiçbiri MCP'de kullanılabilir değildir; bozuk bir şey yoktur.
-3. StarkLLM'de n8n'in adresini (genellikle http://127.0.0.1:5678) ve belirteci girin, ardından **Bağlan**'a tıklayın. n8n'in **Connect a client** altında gösterdiği JSON'un tamamını da adres alanına yapıştırabilirsiniz; StarkLLM adresi ve belirteci oradan alır.
+3. StarkLLM'de n8n'in adresini girin (genellikle http://127.0.0.1:5678) ve **n8n ile oturum aç**'a tıklayın. Tarayıcınız n8n'i açar: orada oturum açın ve StarkLLM'e izin verin. Bu bağlantı n8n yeniden başladığında da çalışmaya devam eder. Ya da bir erişim belirteci kullanın: n8n'de **Connect a client** altında erişim belirtecini seçin, kopyalayın (n8n onu yalnızca bir kez gösterir), StarkLLM'e yapıştırın ve **Bağlan**'a tıklayın; n8n'in orada gösterdiği JSON'un tamamı da adres alanında çalışır. n8n yeniden başladıktan sonra yeni bir belirteç oluşturmak gerekir.
 
 Artık sohbette asistandan iş akışlarını listelemesini, açıklamasını, oluşturmasını, değiştirmesini ve test etmesini isteyebilirsiniz. Bu, sorulmadan yapılır. Bir iş akışını açmak ve silmek her zaman sohbetteki **Onayla ve çalıştır** onayınızı bekler.
 
 - **Yedekler:** StarkLLM her değişiklik, silme veya geri yüklemeden önce iş akışını veri klasörüne bir dosya olarak kaydeder (her iş akışının son 20 sürümü). Sohbetteki sonucun altında **Bu değişiklikten önceki sürümü geri yükle** onu geri getirir. Silinen bir iş akışı n8n'in arşivindedir; n8n onu oradan geri alabilir.
 - **Doğrulanmış:** StarkLLM her değişiklikten sonra iş akışını n8n'den geri okur ve yalnızca geri okuduğunu bildirir.
-- **Nerede:** Yalnızca bu bilgisayarda veya ev ağınızda bir adres ya da **Diğer ana bilgisayarlar** altında eklediğiniz bir ana bilgisayar (yalnızca https). Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
+- **Nerede:** Yalnızca bu bilgisayarda veya ev ağınızda bir adres ya da **Diğer ana bilgisayarlar** altında eklediğiniz bir ana bilgisayar (yalnızca https). Belirteç veya n8n ile oturum açma, Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
 
 > **Not:** n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız.

@@ -196,6 +196,22 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
 - **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and the MCP
   access token the user creates in n8n. The token is a connection secret (`secret-store.js`, key `n8n/mcp-token`),
   sent only as `Authorization: Bearer …` to that address and never written to `n8n.json`, a log or the call log.
+- **Sign-in with n8n (OAuth, #577; `desktop/n8n-oauth.js`):** the recommended way, because n8n's static MCP token
+  stops working when n8n restarts. StarkLLM reads n8n's RFC 9728 and RFC 8414 metadata, registers itself as a public
+  client (dynamic registration, `token_endpoint_auth_method: none`, one loopback redirect
+  `http://127.0.0.1:<port>/n8n-callback`), and opens n8n's authorize page in the user's browser with PKCE (S256 only),
+  a random `state` and the MCP address as `resource`. It asks only for the `workflow:*` and `execution:*` scopes n8n
+  offers (the tools need `workflow:read/write/execute` and `execution:read`); n8n's consent page lets the user narrow
+  them. The code comes back to a one-time listener on 127.0.0.1 on that one path; a request without the right state
+  is ignored, and an `iss` other than n8n's issuer is refused (RFC 9207). Every address in the metadata must be on the
+  origin of the n8n address the rules allowed, else the sign-in stops (`oauth-foreign`); n8n without S256, a
+  registration endpoint or refresh tokens: `oauth-unsupported`. The refresh token is a connection secret
+  (`secret-store.js`, key `n8n/oauth-refresh`); n8n rotates it on every refresh and the new one is saved at once. The
+  access token lives only in memory; when it ends, or n8n refuses it (401 after a restart), one refresh and one retry
+  follow. `n8n.json` keeps only `auth: "oauth"`, the client id, its redirect address and the issuer (none secret).
+  A refused refresh token (`oauth-expired`) asks the user to sign in again. Disconnecting, pasting a token, or another
+  address revokes the refresh token at n8n's revocation endpoint (best effort) and deletes it. Errors carry a code
+  only, never a token or n8n's answer text.
 - **Address rules** (`checkAddress`): this PC or the home network (netguard's `this_pc` and `lan` zones); an internet
   host only when the user added it under "Other hosts", and then only with https. Never `0.0.0.0`/`::`, never an
   address with a name and password, never one of StarkLLM's own ports (`local-allow.js` `isOwnAddress`).
@@ -221,7 +237,9 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
 Tests: `desktop/test/n8n-core.test.js` (address rules, tool table, backups, every tool against a stand-in for n8n's
 MCP server, `desktop/testdata/fake-n8n-mcp.js`, including an n8n that claims success without saving) and
 `desktop/test/n8n-chat.test.js` (the chat path through `mcp.js`: what runs without a question, the yes for activate
-and delete, the second tick, the privacy switch, the token kept out of files and logs).
+and delete, the second tick, the privacy switch, the token kept out of files and logs), and
+`desktop/test/n8n-oauth.test.js` (the sign-in against the stand-in in its `oauth` mode: discovery and the origin rule,
+PKCE, the loopback listener, rotation, a restart of n8n, reconnect from the saved sign-in, revoke on disconnect).
 
 ## Tests
 

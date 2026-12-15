@@ -320,5 +320,7 @@
   "Go fully offline": "کاملاً آفلاین شود",
   "Try again": "تلاش دوباره",
   "StarkLLM is being updated": "StarkLLM در حال به‌روزرسانی است",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "نسخهٔ تازه در حال نصب است. این کار حدود ۲ تا ۳ دقیقه طول می‌کشد. StarkLLM پس از پایان، خودش باز می‌شود؛ لطفاً خودتان آن را اجرا نکنید."
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "نسخهٔ تازه در حال نصب است. این کار حدود ۲ تا ۳ دقیقه طول می‌کشد. StarkLLM پس از پایان، خودش باز می‌شود؛ لطفاً خودتان آن را اجرا نکنید.",
+  "StarkLLM is signed in to your n8n. You can close this tab.": "StarkLLM به n8n شما وارد شد. می‌توانید این زبانه را ببندید.",
+  "The sign-in to n8n did not work. You can close this tab and try again in StarkLLM.": "ورود به n8n انجام نشد. می‌توانید این زبانه را ببندید و در StarkLLM دوباره امتحان کنید."
 }

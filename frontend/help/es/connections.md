@@ -46,14 +46,14 @@ Para cortar el acceso a un programa, elimine su clave (**Eliminar clave**) o des
 
 **Ajustes** > **Aplicaciones y conexiones** > **Herramientas locales** > **Su propio n8n** conecta StarkLLM con su propio n8n a través del acceso MCP de n8n. El asistente trabaja entonces en n8n por usted, sin hacer clic en la página de n8n.
 
-1. En n8n, abra **Settings › AI › Instance level MCP** y haga clic en **Enable**. En **Connect a client**, elija el token de acceso (API key), no OAuth, y cópielo. n8n lo muestra solo una vez.
+1. En n8n, abra **Settings › AI › Instance level MCP** y haga clic en **Enable**.
 2. En cada flujo de trabajo que el asistente pueda ver, active **Available in MCP** en los ajustes del flujo de trabajo. Los flujos de trabajo nuevos que crea el asistente lo tienen. Si el asistente no encuentra flujos de trabajo, aún no hay ninguno disponible en MCP; no hay nada roto.
-3. En StarkLLM, escriba la dirección de n8n (normalmente http://127.0.0.1:5678) y el token, y haga clic en **Conectar**. También puede pegar en el campo de dirección todo el JSON que n8n muestra en **Connect a client**; StarkLLM toma de él la dirección y el token.
+3. En StarkLLM, escriba la dirección de n8n (normalmente http://127.0.0.1:5678) y haga clic en **Iniciar sesión con n8n**. Su navegador abre n8n: inicie sesión allí y permita el acceso a StarkLLM. Esta conexión sigue funcionando cuando n8n se reinicia. O use un token de acceso: en n8n, en **Connect a client**, elija el token de acceso, cópielo (n8n lo muestra solo una vez), péguelo en StarkLLM y haga clic en **Conectar**; todo el JSON que n8n muestra allí también funciona en el campo de dirección. Después de reiniciar n8n hay que crear un token nuevo.
 
 En el chat ya puede pedir al asistente que liste, explique, cree, cambie y pruebe flujos de trabajo. Esto ocurre sin preguntar. Activar un flujo de trabajo y eliminarlo siempre esperan su **Confirmar y ejecutar** en el chat.
 
 - **Copias de seguridad:** antes de cada cambio, eliminación o restauración, StarkLLM guarda el flujo de trabajo como archivo en su carpeta de datos (las últimas 20 versiones de cada flujo de trabajo). Bajo el resultado en el chat, **Restaurar la versión de antes de este cambio** lo devuelve. Un flujo de trabajo eliminado está en el archivo de n8n; n8n puede sacarlo de ahí.
 - **Comprobado:** después de cada cambio, StarkLLM vuelve a leer el flujo de trabajo desde n8n e informa solo de lo que leyó.
-- **Dónde:** solo una dirección en este PC o en su red doméstica, o un host que añada en **Otros hosts** (solo https). El token se guarda en el Administrador de credenciales de Windows.
+- **Dónde:** solo una dirección en este PC o en su red doméstica, o un host que añada en **Otros hosts** (solo https). El token, o el inicio de sesión con n8n, se guarda en el Administrador de credenciales de Windows.
 
 > **Nota:** n8n es un programa independiente de sus propios creadores. StarkLLM no lo incluye ni lo instala; usted ejecuta su propio n8n.

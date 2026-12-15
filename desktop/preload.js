@@ -52,6 +52,12 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
     }),
     connect: () => ipcRenderer.invoke('n8n:connect'),
+    // the sign-in with n8n in the browser (OAuth with PKCE; n8n-oauth.js), instead of the token
+    signIn: (c) => ipcRenderer.invoke('n8n:sign-in', {
+      url: String((c && c.url) || ''),
+      hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    cancelSignIn: () => ipcRenderer.invoke('n8n:sign-in-cancel'),
     disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
     openBackups: () => ipcRenderer.invoke('n8n:open-backups'),
   },
