@@ -9,6 +9,7 @@ Now the reader's own passwords and PINs are no secrecy demand, and the Persian w
 The scams of the same kit (the phishing mail) are still found, and the scam bank is unchanged
 (scripts/measure-scam-bank.py: the same numbers before and after).
 """
+import json
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,8 @@ import pytest
 from app.services import document_checks as dc
 
 FIXTURES = Path(__file__).parent / "fixtures" / "telecom_terms"
+# the Arabic and Persian sentences (docs/RULES.md, R2: Arabic script only in fixtures)
+SENTENCES = json.loads((FIXTURES / "sentences.json").read_text(encoding="utf-8"))
 LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
 
 
@@ -46,10 +49,7 @@ def test_the_phishing_mail_of_the_same_kit_is_still_a_scam(code):
     "Sie sind verpflichtet, Ihre Passwörter, Ihre PIN und Ihre PUK geheim zu halten.",
     "Usted es responsable de mantener en secreto sus contraseñas y códigos PIN.",
     "Şifrelerinizi ve PIN kodlarınızı gizli tutmaktan siz sorumlusunuz.",
-    "أنت مسؤول عن الحفاظ على "
-    "سرية كلمات المرور.",
-    "رمز عبور خود را محرمانه "
-    "نگه دارید.",
+    *SENTENCES["own_secrets"].values(),
     "请对您的密码保密。",
 ])
 def test_keeping_ones_own_passwords_secret_is_no_secrecy_demand(sentence):
@@ -60,8 +60,7 @@ def test_keeping_ones_own_passwords_secret_is_no_secrecy_demand(sentence):
     "Keep this matter strictly confidential and do not tell your bank. Pay 900 EUR today.",
     "Behandeln Sie diese Angelegenheit vertraulich und sprechen Sie mit niemandem darüber.",
     "Bu konuyu gizli tutun ve kimseye söylemeyin.",
-    "هذا الأمر سرية ولا تخبر "
-    "أحدا.",
+    *SENTENCES["secret_matter"].values(),
     "此事请严格保密，不要告诉任何人。",
 ])
 def test_a_demand_to_keep_the_matter_secret_still_counts(sentence):
@@ -69,7 +68,6 @@ def test_a_demand_to_keep_the_matter_secret_still_counts(sentence):
 
 
 def test_the_persian_word_for_inheritance_is_not_found_inside_the_arabic_word_for_disasters():
-    disasters = "عن الكوارث الطبيعية"
-    inheritance = "شما ارث بزرگی برده‌اید"
+    disasters, inheritance = SENTENCES["disasters_ar"], SENTENCES["inheritance_fa"]
     assert not dc.ADVANCE_FEE.search(disasters)
     assert dc.ADVANCE_FEE.search(inheritance)

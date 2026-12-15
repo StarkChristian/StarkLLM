@@ -31,7 +31,7 @@ TRANSLATIONS = re.compile(
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     # the telecom terms and the phishing mail of the everyday kit (tests/test_telecom_terms_587.py)
-    r"|backend/tests/fixtures/telecom_terms/(ar|fa)-[\w-]+\.txt"
+    r"|backend/tests/fixtures/telecom_terms/((ar|fa)-[\w-]+\.txt|sentences\.json)"
     # the scam test bank: invented Arabic and Persian scams and look-alikes (scripts/measure-scam-bank.py)
     r"|backend/tests/fixtures/scam_bank/(ar|fa|ar_tune|holdout\d?(_ar)?)\.json"
     r"|backend/tests/test_deadlines\.py"
