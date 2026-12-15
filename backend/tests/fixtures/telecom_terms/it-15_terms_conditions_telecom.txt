@@ -1,0 +1,81 @@
+Lineaviva S.p.A. - Condizioni Generali di Contratto per i servizi di rete fissa, internet e mobile
+
+1. Oggetto e ambito di applicazione
+1.1 Le presenti Condizioni Generali si applicano a tutti i servizi di rete fissa, accesso a internet e telefonia mobile forniti da Lineaviva S.p.A. ("Lineaviva", "noi") ai clienti consumatori ("Cliente", "tu").
+1.2 Il contratto è composto dalla Conferma d'ordine e Sintesi contrattuale, dal listino prezzi e dalle presenti Condizioni Generali. In caso di contrasto prevale la Conferma d'ordine.
+1.3 Possiamo inviarti comunicazioni via e-mail, SMS o tramite l'area clienti. Le comunicazioni si considerano ricevute il giorno lavorativo successivo all'invio.
+
+2. Conclusione del contratto
+2.1 Il contratto si conclude con l'invio della Conferma d'ordine da parte di Lineaviva.
+2.2 Se hai concluso il contratto online, per telefono o fuori dai locali commerciali, puoi esercitare il diritto di ripensamento entro 14 giorni dalla conclusione del contratto, senza indicarne il motivo, ai sensi del Codice del Consumo. Se hai chiesto l'attivazione del servizio durante questo periodo, ti addebiteremo solo il servizio effettivamente fruito fino alla data del ripensamento.
+2.3 Prima di accettare la richiesta possiamo effettuare una verifica di affidabilità creditizia. Possiamo rifiutare una richiesta di attivazione senza indicarne le ragioni.
+
+3. Durata, vincolo promozionale e recesso
+3.1 Il contratto è a tempo indeterminato. Le offerte promozionali possono prevedere una durata minima (vincolo), indicata nella Conferma d'ordine, che decorre dal giorno di attivazione del servizio.
+3.2 Puoi recedere dal contratto in qualsiasi momento con un preavviso di 30 giorni, tramite area clienti, PEC, raccomandata A/R o presso un punto vendita.
+3.3 Se il recesso ha effetto alla scadenza del vincolo o successivamente, ti addebitiamo soltanto il costo di disattivazione indicato nel listino, commisurato ai costi effettivamente sostenuti.
+3.4 Circa 60 giorni prima della scadenza del vincolo ti informeremo sull'offerta migliore disponibile per te.
+
+4. Caratteristiche dei servizi
+4.1 Ci impegniamo a fornire le velocità di connessione indicate nella Sintesi contrattuale. La velocità effettiva dipende dalla linea, dall'impianto domestico e dalla fascia oraria.
+4.2 Se la velocità in download rilevata con gli strumenti di misura certificati dall'Autorità è inferiore alla velocità minima garantita e non ripristiniamo i livelli di qualità entro 30 giorni dal tuo reclamo, puoi recedere senza costi di recesso anticipato.
+4.3 Gli interventi di manutenzione programmata si svolgono di norma tra le 00:00 e le 06:00. Ti avviseremo con almeno 7 giorni di anticipo degli interventi che interrompono il servizio per più di 1 ora.
+4.4 In caso di interruzione totale del servizio per oltre 2 giorni lavorativi dalla segnalazione del guasto, hai diritto a un indennizzo automatico di € 6,00 per ogni giorno di disservizio.
+
+5. Prezzi e fatturazione
+5.1 I canoni mensili sono fatturati in anticipo. I consumi (ad esempio chiamate verso numeri a sovrapprezzo o utilizzo all'estero oltre quanto incluso) sono fatturati a consuntivo.
+5.2 La fattura in formato elettronico è gratuita. Se scegli di ricevere la fattura cartacea per posta, ti addebitiamo € 1,50 per ciascuna fattura cartacea.
+5.3 Il pagamento avviene tramite addebito diretto SEPA (SDD) o carta di credito. Per il pagamento con bollettino postale si applica un costo di gestione di € 2,00 per ogni pagamento.
+5.4 Eventuali contestazioni di una fattura devono essere presentate entro 45 giorni dalla data di emissione. Ti risponderemo per iscritto entro 30 giorni.
+
+6. Ritardato pagamento
+6.1 In caso di mancato pagamento alla scadenza ti invieremo un sollecito.
+6.2 Se non paghi entro 15 giorni dal sollecito, possiamo limitare il servizio alle sole chiamate di emergenza, previo preavviso.
+6.3 Per ogni sollecito di pagamento applichiamo un'indennità di mora di € 5,00, oltre agli interessi legali.
+6.4 Se il servizio è stato sospeso per mancato pagamento, per la riattivazione ti addebitiamo un costo di € 20,00.
+
+7. Modifiche delle condizioni e dei prezzi
+7.1 Il prezzo dei servizi non è soggetto ad adeguamenti automatici durante il vincolo, salvo quanto indicato nella Sintesi contrattuale.
+7.2 Possiamo modificare le condizioni contrattuali o i prezzi per giustificati motivi, dandotene comunicazione con almeno 30 giorni di preavviso. In tal caso puoi recedere o passare ad altro operatore senza penali né costi di disattivazione entro 60 giorni dalla comunicazione.
+
+8. Trasloco
+8.1 In caso di trasloco devi informarci almeno 30 giorni prima della data del trasloco. Faremo il possibile per trasferire il servizio al nuovo indirizzo. Il costo del trasloco della linea è di € 39,00.
+8.2 Se il servizio non è disponibile al nuovo indirizzo, puoi recedere con un preavviso di 30 giorni senza costi di recesso anticipato.
+
+9. Recesso anticipato
+9.1 Se recedi prima della scadenza del vincolo (salvo i casi previsti dagli articoli 4.2, 7.2 e 8.2), oltre al costo di disattivazione ti addebiteremo i costi di recesso anticipato.
+9.2 I costi di recesso anticipato corrispondono alla restituzione degli sconti promozionali ricevuti, in misura proporzionale al valore del contratto e alla durata residua del vincolo, più le eventuali rate residue di apparati acquistati a rate.
+9.3 Il modem e gli altri apparati concessi in comodato d'uso devono essere restituiti entro 30 giorni dalla cessazione del contratto. In caso contrario addebiteremo l'importo indicato nella Sintesi contrattuale.
+
+10. Obblighi del Cliente
+10.1 Non puoi utilizzare i servizi per scopi illeciti né per l'invio di comunicazioni commerciali non richieste.
+10.2 Sei responsabile della custodia delle tue password e dei codici PIN e PUK.
+10.3 In caso di smarrimento o furto della SIM devi avvisarci senza ritardo. Bloccheremo la SIM gratuitamente. La sostituzione della SIM costa € 10,00.
+
+11. Sicurezza e prevenzione delle frodi
+11.1 Trattiamo i tuoi dati personali in conformità al Regolamento (UE) 2016/679 e alla nostra informativa privacy, disponibile sul sito.
+11.2 Possiamo sospendere immediatamente un servizio in caso di fondato sospetto di frode o di uso improprio.
+11.3 Le e-mail di Lineaviva provengono sempre da un indirizzo che termina con @lineaviva.it.
+11.4 Non ti chiederemo mai via e-mail, SMS o telefono la tua password, il tuo PIN o i dati completi della tua carta di pagamento (compreso il codice di sicurezza CVV). Se ricevi una richiesta di questo tipo, non rispondere e segnalacela.
+
+12. Utilizzo all'estero (roaming)
+12.1 Nei Paesi dell'Unione Europea, in Norvegia, Islanda e Liechtenstein puoi usare minuti, SMS e dati della tua offerta alle stesse condizioni previste in Italia, nei limiti della politica di utilizzo corretto. In Svizzera, nel Regno Unito e ad Andorra ("Zona Extra Europa") puoi usare i contenuti della tua offerta con un costo giornaliero di € 2,99, addebitato solo nei giorni in cui utilizzi il telefono in quei Paesi.
+12.2 Negli altri Paesi le chiamate costano € 1,90 al minuto e il traffico dati € 5,00 per MB, salvo l'acquisto di un pacchetto viaggio.
+12.3 Per proteggerti da addebiti elevati, il traffico dati fuori dall'Unione Europea viene bloccato quando la spesa raggiunge € 50,00 nel mese di fatturazione. Puoi chiederci di rimuovere questo limite.
+
+13. Reclami e risoluzione delle controversie
+13.1 Puoi presentare un reclamo per telefono, per iscritto o tramite l'area clienti.
+13.2 Ti risponderemo entro 30 giorni dal ricevimento del reclamo.
+13.3 Se il reclamo non è risolto, puoi avviare gratuitamente una procedura di conciliazione presso il Comitato regionale per le comunicazioni (Corecom) tramite la piattaforma ConciliaWeb dell'Autorità per le garanzie nelle comunicazioni (AGCOM).
+
+14. Responsabilità
+14.1 Siamo responsabili dei danni causati da inadempimento contrattuale o da colpa che erano prevedibili al momento della conclusione del contratto.
+14.2 Non rispondiamo dei danni indiretti o del mancato guadagno. I servizi sono destinati esclusivamente all'uso privato.
+14.3 Nessuna clausola delle presenti condizioni limita la nostra responsabilità per dolo o colpa grave, né per i danni alla persona.
+
+15. Disposizioni finali
+15.1 Il contratto è regolato dalla legge italiana. Per le controversie con i consumatori è competente il foro del luogo di residenza o di domicilio del Cliente.
+15.2 L'eventuale invalidità di una clausola non comporta l'invalidità delle altre clausole.
+15.3 Possiamo cedere il contratto a un'altra società del nostro gruppo, dandotene comunicazione scritta.
+
+Versione 4.2 - in vigore dal 1° settembre 2026
