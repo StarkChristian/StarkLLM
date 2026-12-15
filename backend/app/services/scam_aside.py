@@ -189,6 +189,48 @@ class After:
             return ""
 
 
+def _source(r: dict) -> str:
+    from app.services.chat_pipeline.citations import _citation_filename
+    return _citation_filename(r.get("metadata") or {})
+
+
+def prepare(ct) -> str:
+    """The chat's part when the prompt is made (api/chat.py, _fit_prompt). Sets ct.aside_files (the letters with scam
+    signs that wait for the answer, without those scam_premise already speaks of), ct.read_by_file (the passages as the
+    model reads them, per file) and ct.aside_reminder (the line behind the question: for a question about payments or
+    dates, or when the letter copies a figure of another passage); returns the prompt note."""
+    from app.services import scam_premise
+    from app.services.date_question import DATE_QUESTION
+    from app.services.payments_overview import is_payment_question
+    read = {}
+    for r in list(getattr(ct, "ws_results", None) or []) + list(getattr(ct, "kb_results", None) or []):
+        read.setdefault(_source(r), []).append(r.get("content") or "")
+    ct.read_by_file = {f: "\n".join(t) for f, t in read.items()}
+    ct.aside_files = found = files(getattr(ct, "waiting_warnings", None) or [], skip=scam_premise.files(ct.warnings))
+    message = ct.req.message or ""
+    about = bool(is_payment_question(message) or DATE_QUESTION.search(message)) or bool(copies(
+        {f: ct.read_by_file.get(f, "") for f in found},
+        "\n".join(t for f, t in ct.read_by_file.items() if f not in found)))
+    ct.aside_reminder = reminder(found, about)
+    return prompt_note(found)
+
+
+def after_notes(ct, language: Optional[str], notes):
+    """The chat's notes after the answer (api/chat.py, _call_prepare): notes(answer) (date_check, payment_check), then
+    the line of After for the letters with scam signs among the warnings of the answer and those that wait for it; not
+    when the warning of scam_alert or scam_premise stands in front of the answer."""
+    letters = set(files(list(ct.warnings or []) + list(getattr(ct, "waiting_warnings", None) or [])))
+    by_file = getattr(ct, "read_by_file", None) or {}
+    after = After({f: t for f, t in by_file.items() if f in letters},
+                  "\n".join(t for f, t in by_file.items() if f not in letters), language,
+                  skip=ct.scam_files if getattr(ct, "scam", False) else ())
+
+    def run(answer: str) -> str:
+        premise = getattr(ct, "_premise", None)
+        return notes(answer) + ("" if getattr(premise, "led", False) else after.check(answer))
+    return run
+
+
 def _pattern(text: str) -> str:
     return re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", re.escape(text))
 
