@@ -23,6 +23,9 @@ let log = () => {};
 let state = { conn: null, connector: null, tools: [], server: null, error: '', base: '' };
 let freshAccess = null; // the access token of a sign-in that just finished, used once by connect()
 let pendingSignIn = null; // cancels the sign-in that waits for the browser
+let checkedAt = 0; // when n8n last answered a health check (or connected)
+let audit = () => {}; // the call log (tool-policy.js), set by mcp.js: restores from Settings are in it too
+const CHECK_EVERY = 5 * 60 * 1000;
 
 const configFile = () => path.join(app.getPath('userData'), 'n8n.json');
 const backupDir = () => path.join(app.getPath('userData'), 'n8n-backups');
@@ -45,7 +48,7 @@ function writeConfig(c) {
 }
 
 // an error of the connection -> a code the Settings page puts in words (no token, no answer text of the server)
-const OWN_CODES = new Set(['signin-needed', 'secrets', 'unreachable', 'n8n-error', 'oauth-unavailable', 'oauth-registration-refused', 'oauth-other-origin',
+const OWN_CODES = new Set(['token-cleared', 'signin-needed', 'secrets', 'unreachable', 'n8n-error', 'oauth-unavailable', 'oauth-registration-refused', 'oauth-other-origin',
   'oauth-denied', 'oauth-timeout', 'oauth-state', 'oauth-failed', 'oauth-cancelled']);
 function errorCode(e) {
   if (e && OWN_CODES.has(e.code)) return e.code;
@@ -59,6 +62,21 @@ function errorCode(e) {
 
 function stop() {
   state = { conn: null, connector: null, tools: [], server: null, error: '', base: '' };
+}
+
+// n8n refused the saved access token (it does after every restart of n8n): a dead token is of no use, so it is removed
+// and the panel asks for a new one ('token-cleared'). A refused OAuth sign-in is not removed here: the next sign-in
+// replaces it and revokes it at n8n (n8n-oauth.js).
+async function clearRefusedToken() {
+  const s = secrets();
+  try {
+    if (s && (await s.get(SECRET_KEY))) {
+      await s.remove(SECRET_KEY);
+      log('n8n refused the saved access token: it was removed');
+      return true;
+    }
+  } catch (e) { /* the store says no: the token stays, the panel still says it was refused */ }
+  return false;
 }
 
 // the fetch for this address, through the network guard (the privacy switch, the network log)
@@ -85,7 +103,8 @@ async function oauthFetch(addr, store) {
   return oauth.authFetch(keeper, fetchFn);
 }
 
-async function connect() {
+// fresh: the token was pasted just now (then a refusal says "refused", not "removed")
+async function connect({ fresh = false } = {}) {
   stop();
   const cfg = readConfig();
   if (!cfg) return { error: 'not-set' };
@@ -117,15 +136,46 @@ async function connect() {
       connector: core.createConnector({ conn, backups: backupStore(), base: addr.base }),
     };
     if (!state.tools.length) { state.error = 'no-tools'; return { error: 'no-tools' }; }
+    checkedAt = Date.now();
     log(`n8n connected (${addr.zone}, ${cfg.auth === 'oauth' ? 'signed in' : 'access token'}): ${state.tools.length} tools`);
     return { ok: true };
   } catch (e) {
     state.error = errorCode(e);
     // signed in with OAuth: n8n refusing even after the silent refresh means the sign-in is gone
     if (cfg.auth === 'oauth' && state.error === 'unauthorized') state.error = 'signin-needed';
+    if (cfg.auth !== 'oauth' && state.error === 'unauthorized' && (await clearRefusedToken()) && !fresh) state.error = 'token-cleared';
     log(`n8n did not connect: ${state.error}`);
     return { error: state.error };
   }
+}
+
+// Is n8n still there? With a connection: one cheap request (tools/list). When it fails, or there is no connection yet,
+// one new connect (n8n may have restarted; a sign-in with OAuth renews itself there). The panel's "Reconnect" and its
+// opening run this; a timer runs it every few minutes (autoCheck).
+async function health() {
+  const cfg = readConfig();
+  if (!cfg) return view();
+  if (isOffline()) { stop(); state.error = 'offline'; return view(); }
+  if (pendingSignIn) return view();
+  if (state.connector && state.conn) {
+    try {
+      await state.conn.request('tools/list', {}, 15);
+      checkedAt = Date.now();
+      return view();
+    } catch (e) {
+      log(`n8n health check failed: ${errorCode(e)}; connecting again`);
+    }
+  }
+  const r = await connect();
+  return { ...view(), ...r };
+}
+
+// the timer: a connection is checked; a lost one (n8n not running, an error of n8n) is tried again. Nothing is tried
+// again that needs the user (a refused token or sign-in, a wrong address).
+const RETRY = new Set(['unreachable', 'n8n-error', 'no-mcp', 'no-tools', 'offline']);
+async function autoCheck() {
+  if (!readConfig() || isOffline() || pendingSignIn) return;
+  if (state.connector || RETRY.has(state.error)) await health();
 }
 
 function view() {
@@ -136,6 +186,7 @@ function view() {
     url: (cfg && cfg.url) || core.DEFAULT_URL, hosts: (cfg && cfg.hosts) || [], configured: Boolean(cfg), auth: (cfg && cfg.auth) || 'token',
     connected: Boolean(state.connector), error: state.error, server: state.server, signingIn: Boolean(pendingSignIn),
     tools: state.tools.map((t) => ({ name: t.name, tier: t.tier, mode: t.mode })), backups: count, keep: core.KEEP, offline: isOffline(),
+    checkedAt: state.connector && checkedAt ? new Date(checkedAt).toISOString() : '',
   };
 }
 
@@ -164,16 +215,26 @@ function decide(tool, policy, chatId) {
   return { auto, needsCheck: others, taintedBy: c.taintedBy };
 }
 
-function check(name, chatId, content, policy, sourceName) {
+// args: the call's arguments. For a tool that waits for the yes (activate, delete, restore) the card shows the
+// workflow's name as n8n has it now (Topol, 12 Dec 2026: the card showed only an id); reading it never blocks the card.
+const withTime = (p, ms) => Promise.race([p, new Promise((resolve) => { const t = setTimeout(() => resolve(null), ms); if (t.unref) t.unref(); })]);
+async function check(name, chatId, content, policy, sourceName, args) {
   const tool = toolOf(name);
   if (!tool) return { error: state.connector ? 'tool-off' : 'not-running' };
   if (content === true) policy.noteResult({ chatId, untrusted: true, server: sourceName, tool: 'StarkLLM' });
   const d = decide(tool, policy, chatId);
-  return {
+  const out = {
     ok: true, tier: tool.tier, server: 'n8n', roots: [], fill: null,
     sessionAllowed: d.auto, ask: !d.auto, canAllowSession: false, needsCheck: d.needsCheck, taintedBy: d.taintedBy,
     n8n: { mode: tool.mode, action: tool.name },
   };
+  if (tool.mode === 'confirm' && state.connector && !isOffline()) {
+    try {
+      const target = await withTime(state.connector.target(tool.name, args).catch(() => null), 8000);
+      if (target) out.n8n.target = target;
+    } catch (e) { /* the card shows the arguments only */ }
+  }
+  return out;
 }
 
 // the words of a failed call for the chat (never a token: errors of the sign-in carry only a code)
@@ -215,7 +276,12 @@ async function call(name, args, approval, policy, sourceName) {
     const cfg = readConfig();
     if (cfg && cfg.auth === 'oauth' && code === 'unauthorized') code = 'signin-needed';
     policy.audit({ ...base, outcome: 'error', error: e && e.code ? code : e.message, ms: Date.now() - t0 });
-    if (code === 'signin-needed' || code === 'unauthorized') state.error = code;
+    if (code === 'signin-needed' || code === 'unauthorized') {
+      // the tools leave the chat until the user acts; a refused access token is removed (clearRefusedToken)
+      const cleared = code === 'unauthorized' && (await clearRefusedToken());
+      stop();
+      state.error = cleared ? 'token-cleared' : code;
+    }
     if (code === 'signin-needed') log('n8n: the sign-in is no longer valid');
     // code: the chat card says it in the user's language (Topol, 11 Dec 2026: this line was English in the German app)
     return { error: 'failed', code, message: failText(e, code) };
@@ -335,10 +401,16 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const auth = token || i.auth === 'token' ? 'token' : (old ? old.auth : 'token');
     writeConfig({ url: addr.base, hosts, auth });
     log(`n8n address saved (${addr.zone})`);
-    const r = await connect();
+    const r = await connect({ fresh: Boolean(token) });
     return { ...view(), ...r };
   }));
   ipcMain.handle('n8n:connect', allowed(async () => { const r = await connect(); return { ...view(), ...r }; }));
+  // the panel opens, or "Reconnect": is n8n there? (one cheap request; else connect again)
+  ipcMain.handle('n8n:health', allowed(async () => health()));
+  // the backups, one entry per workflow (name, times); with a connection, whether n8n still has each workflow
+  ipcMain.handle('n8n:backups', allowed(async () => listBackups()));
+  // restore one backup after the yes in the panel's dialog (the panel asks, like Disconnect does); in the call log
+  ipcMain.handle('n8n:restore', allowed(async (_e, backupId) => restoreFromSettings(backupId)));
   ipcMain.handle('n8n:discover', allowed(async (_e, input) => discover(input)));
   ipcMain.handle('n8n:signin', allowed(async (_e, input) => signIn(input)));
   ipcMain.handle('n8n:signin-cancel', allowed(async () => { if (pendingSignIn) pendingSignIn(); return { ok: true }; }));
@@ -354,11 +426,50 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   }));
   // a saved connection starts with StarkLLM (when it is online)
   setTimeout(() => { if (readConfig() && !isOffline()) connect().catch(() => {}); }, 6000);
+  // and is checked every few minutes; a lost one comes back by itself when n8n is there again
+  const timer = setInterval(() => { autoCheck().catch(() => {}); }, CHECK_EVERY);
+  if (timer.unref) timer.unref();
 }
+
+async function listBackups() {
+  let live = null;
+  if (state.connector && !isOffline()) {
+    try {
+      const r = await state.conn.request('tools/call', { name: 'search_workflows', arguments: { limit: 200 } }, 15);
+      const p = core.parseResult(r);
+      if (!p.error && p.data && Array.isArray(p.data.data)) live = new Set(p.data.data.map((w) => String(w.id)));
+    } catch (e) { live = null; }
+  }
+  let workflows = [];
+  try { workflows = core.backupGroups(backupStore(), { live }); } catch (e) { workflows = []; }
+  return { workflows, connected: Boolean(state.connector), keep: core.KEEP };
+}
+
+async function restoreFromSettings(backupId) {
+  const id = String(backupId || '').slice(0, 200);
+  if (!backupStore().read(id)) return { error: 'no-backup' };
+  if (isOffline()) return { error: 'offline' };
+  if (!state.connector) return { error: 'not-running' };
+  const base = { server: 'n8n', serverId: core.SERVER_ID, tool: 'restore_backup', tier: 'write', args: { backupId: id } };
+  log('n8n call: restore_backup (from Settings)');
+  const t0 = Date.now();
+  try {
+    const r = await state.connector.run('restore_backup', { backupId: id });
+    audit({ ...base, resultBytes: Buffer.byteLength(r.text, 'utf8'), ms: Date.now() - t0, auto: false, outcome: r.error ? 'error' : 'ok' });
+    return { ok: !r.error, verified: Boolean(r.verified), text: r.text, workflowId: r.workflowId || '' };
+  } catch (e) {
+    const code = errorCode(e);
+    audit({ ...base, outcome: 'error', error: code, ms: Date.now() - t0 });
+    return { error: 'failed', code };
+  }
+}
+
+// the call log of mcp.js (tool-policy.js audit)
+function useAudit(fn) { audit = typeof fn === 'function' ? fn : () => {}; }
 
 // the privacy switch: closed -> off; open again -> on again, if it was set up
 function stopForLevel() { stop(); if (pendingSignIn) pendingSignIn(); }
 function startAgain() { if (readConfig() && !isOffline()) connect().catch(() => {}); }
 
-module.exports = { register, owns, check, call, enabledTools, stop: stopForLevel, startAgain, view, SECRET_KEY };
+module.exports = { register, owns, check, call, enabledTools, stop: stopForLevel, startAgain, view, health, autoCheck, useAudit, SECRET_KEY };
 module.exports.errorCode = errorCode;

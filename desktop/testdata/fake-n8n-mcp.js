@@ -49,10 +49,41 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     for (let k = 0; k + 1 < nodes.length; k++) connections[nodes[k].name] = { main: [[{ node: nodes[k + 1].name, type: 'main', index: 0 }]] };
     return { nodes, connections };
   };
+  // SDK code as n8n-import.js writes it from a backup: `const nN = node|trigger(<JSON>);`, `const nN = sticky("…", [], <JSON>);`,
+  // `.add(nN)` and `.connect(nA, out, nB, in)`; nodes keep their names, types, versions, parameters and credentials
+  const importNodes = (code) => {
+    const nodes = [];
+    const byVar = new Map();
+    for (const line of String(code).split('\n')) {
+      let m = /^const (n\d+) = (node|trigger)\((\{.*\})\);$/.exec(line);
+      if (m) {
+        const j = JSON.parse(m[3]);
+        const n = { id: j.config.id || `${m[1]}`, name: j.config.name, type: j.type, typeVersion: j.version, position: j.config.position || [0, 0], parameters: j.config.parameters || {} };
+        if (j.config.credentials) n.credentials = j.config.credentials;
+        nodes.push(n); byVar.set(m[1], n); continue;
+      }
+      m = /^const (n\d+) = sticky\(("(?:[^"\\]|\\.)*"), \[\], (\{.*\})\);$/.exec(line);
+      if (m) {
+        const c = JSON.parse(m[3]);
+        const n = { id: c.id || m[1], name: c.name, type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: c.position || [0, 0], parameters: { content: JSON.parse(m[2]) } };
+        nodes.push(n); byVar.set(m[1], n);
+      }
+    }
+    const connections = {};
+    for (const m of String(code).matchAll(/\.connect\((n\d+), (\d+), (n\d+), (\d+)\)/g)) {
+      const from = byVar.get(m[1]).name;
+      const out = Number(m[2]);
+      connections[from] = connections[from] || { main: [] };
+      while (connections[from].main.length <= out) connections[from].main.push([]);
+      connections[from].main[out].push({ node: byVar.get(m[3]).name, type: 'main', index: Number(m[4]) });
+    }
+    return { nodes, connections };
+  };
   const badSdk = (code) => (/^\s*import\s/m.test(code) ? 'Import declarations are not allowed in SDK code' : /export default workflow\(/.test(code) && !sdkNodes(code).nodes.length ? 'no nodes' : '');
   // the code of a test: "nodes: A,B,C" makes a chain A -> B -> C
   const nodesOf = (code) => {
     if (/export default workflow\(/.test(code)) return sdkNodes(code);
+    if (/workflow\("starkllm-restore"/.test(code)) return importNodes(code);
     const m = String(code).match(/nodes:\s*([\w ,]+)/);
     const names = m ? m[1].split(',').map((s) => s.trim()).filter(Boolean) : ['Start'];
     const nodes = names.map((n, k) => ({ id: `n${k}`, name: n, type: k === 0 ? 'n8n-nodes-base.manualTrigger' : 'n8n-nodes-base.set', typeVersion: 1, position: [k * 200, 0], parameters: {} }));
@@ -297,8 +328,10 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     o.access.clear();
     o.staticToken = `${token}-after-restart`;
   }
+  // n8n deleted a workflow for good (not only archived): it is not found any more
+  const purge = (id) => workflows.delete(id);
   return {
-    workflows, executions, calls, faults, auth, token, oauth: o, approve, restart,
+    workflows, executions, calls, faults, auth, token, oauth: o, approve, restart, purge,
     listen: () => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`))),
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };

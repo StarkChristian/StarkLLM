@@ -7,12 +7,28 @@ import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { TierBadge } from './McpServers';
 
-// the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
+// the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on, deleting and restoring
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
 const N8N_CONFIRM = {
   activate_workflow: () => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
   delete_workflow: () => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
+  restore_backup: () => t('This puts the workflow in n8n back to the backup. StarkLLM saves the current version as a backup first.'),
 };
+// which workflow the card asks about, as n8n has it now (desktop/n8n-core.js target; Topol, 12 Dec 2026: only an id)
+function n8nTargetLines(target) {
+  if (!target || typeof target !== 'object') return [];
+  const lines = [];
+  if (!target.missing && target.name) {
+    lines.push(t('Workflow: “{name}” (id {id})', { name: target.name, id: target.workflowId || '' }));
+    if (target.deleted) lines.push(t('It is deleted in n8n: StarkLLM creates it again from this backup as a new workflow, switched off.'));
+    return lines;
+  }
+  if (target.archived) return [t('This workflow is already deleted (in n8n\'s archive).')];
+  lines.push(t('n8n does not know this workflow.'));
+  const near = Array.isArray(target.closest) ? target.closest : [];
+  if (near.length) lines.push(t('Closest names: {names}', { names: list(near.map((w) => `“${w.name}” (${w.id})`)) }));
+  return lines;
+}
 
 // read tools allowed for the session run by themselves once, in the newest answer only (not again on a re-render or
 // when an older chat is opened)
@@ -368,6 +384,9 @@ export default function ToolCallCard({
               <AlertTriangle size={13} /> {N8N_CONFIRM[n8nAction]()}
             </div>
           )}
+          {n8n && policy && policy.n8n && n8nTargetLines(policy.n8n.target).map((line) => (
+            <div key={line} className={styles.argsLabelNote} dir="auto"><strong>{line}</strong></div>
+          ))}
           {tier === 'exec' && !n8n && (
             <div className={styles.argsError}>
               <AlertTriangle size={13} /> {t('This tool can run programs, send or delete. Please check every argument above before you run it.')}

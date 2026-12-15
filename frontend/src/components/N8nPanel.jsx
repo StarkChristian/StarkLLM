@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle, AlertTriangle, FolderOpen, Unplug, PlugZap, LogIn } from 'lucide-react';
+import { CheckCircle, AlertTriangle, FolderOpen, Unplug, PlugZap, LogIn, RefreshCw, RotateCcw } from 'lucide-react';
 import styles from './Settings.module.css';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 import HelpButton from './HelpButton';
 import ConfirmDialog from './ConfirmDialog';
 
@@ -10,6 +10,9 @@ import ConfirmDialog from './ConfirmDialog';
 // restart of n8n. Else an access token the user makes in n8n (it becomes invalid when n8n restarts).
 // The assistant then lists, explains, creates, edits and test-runs workflows without clicking in n8n's page; switching
 // a workflow on and deleting one wait for a yes in the chat. Only in the desktop app.
+// 2.8.2 (#577): opening the panel checks the connection (desktop/n8n.js health), "Reconnect" checks it again; a token
+// n8n refused is removed by the app ('token-cleared'); the backups are listed per workflow and one can be restored after
+// a yes here (a deleted workflow comes back as a new one, written from its backup).
 export const n8nBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.n8n) || null;
 
 export const n8nErrorText = (code) => ({
@@ -22,6 +25,9 @@ export const n8nErrorText = (code) => ({
   'bad-token': t('The token has spaces or line breaks. Copy it again from n8n.'),
   secrets: t('This system has no protected place for the token.'),
   'no-token': t('Paste the access token from n8n.'),
+  'token-cleared': t('n8n refused the saved token, so StarkLLM removed it. This happens after n8n restarts. In n8n, open the MCP access, click "Generate new token", then paste the new token here.'),
+  'not-running': t('Connect to n8n first.'),
+  'no-backup': t('This backup is no longer there.'),
   unauthorized: t("n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here."),
   'no-mcp': t('n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.'),
   'n8n-error': t('n8n answered with an error. Please check n8n.'),
@@ -53,6 +59,12 @@ export default function N8nPanel() {
   const [oauthOk, setOauthOk] = useState(false);
   const chosen = useRef(false); // the user picked the method: discovery no longer switches it
   const [signingIn, setSigningIn] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [saved, setSaved] = useState(null); // { workflows: [{ workflowId, name, inN8n, backups: [{ id, action, time }] }], connected }
+  const [open, setOpen] = useState(''); // the workflow whose backups are shown
+  const [asking, setAsking] = useState(null); // { backup, workflow }: the restore waiting for the yes
+  const [restored, setRestored] = useState(null); // { id, ok, workflowId }
+  const [restoring, setRestoring] = useState('');
   const take = useCallback((r, fill = false) => {
     if (!r) return;
     setState(r);
@@ -65,10 +77,19 @@ export default function N8nPanel() {
     setOauthOk(ok);
     if (!chosen.current) setMode(configured ? auth || 'token' : ok ? 'oauth' : 'token');
   }, [bridge]);
+  const loadBackups = useCallback(async () => {
+    if (!bridge || !bridge.backups) return;
+    try { setSaved(await bridge.backups()); } catch { /* the list stays as it was */ }
+  }, [bridge]);
   useEffect(() => {
     if (!bridge) return;
     bridge.get().then((r) => { take(r, true); return probe(r.url, r.hosts || [], r.configured, r.auth); }).catch(() => {});
-  }, [bridge, take, probe]);
+    // is n8n still there? (one cheap request; a lost connection is tried again)
+    if (bridge.health) {
+      setChecking(true);
+      bridge.health().then((r) => take(r)).catch(() => {}).finally(() => { setChecking(false); loadBackups(); });
+    } else loadBackups();
+  }, [bridge, take, probe, loadBackups]);
   if (!bridge) return null;
 
   const hostList = () => hosts.split(/\s+/).filter(Boolean);
@@ -93,6 +114,35 @@ export default function N8nPanel() {
       setSigningIn(false);
     }
   };
+  const reconnect = async () => {
+    setChecking(true);
+    setError('');
+    try {
+      take(await (bridge.health ? bridge.health() : bridge.connect()));
+    } finally {
+      setChecking(false);
+      loadBackups();
+    }
+  };
+  const restore = async () => {
+    const b = asking && asking.backup;
+    setAsking(null);
+    if (!b) return;
+    setRestoring(b.id);
+    setRestored(null);
+    try {
+      const r = await bridge.restore(b.id);
+      setRestored({ id: b.id, ok: Boolean(r && r.ok && r.verified), workflowId: (r && r.workflowId) || '' });
+      if (r && (r.code || (r.error && r.error !== 'failed'))) setError(r.code || r.error);
+    } finally {
+      setRestoring('');
+      loadBackups();
+    }
+  };
+  const when = (iso) => (iso ? new Date(iso).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '');
+  const actionText = (a) => ({
+    edit: t('before a change'), delete: t('before deleting'), restore: t('before a restore'), create: t('right after it was made'),
+  }[a] || '');
   const pick = (m) => { setMode(m); chosen.current = true; setError(''); };
   const forget = async () => {
     setForgetting(false);
@@ -110,7 +160,7 @@ export default function N8nPanel() {
         <HelpButton topic="connections#n8n" label={t('Your own n8n')} />
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.')}
+        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on, deleting one and restoring a backup always wait for your yes. Before every change, StarkLLM saves a backup.')}
       </p>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}
@@ -150,6 +200,9 @@ export default function N8nPanel() {
           )}
           {signingIn && <button type="button" className="btn-secondary" onClick={() => bridge.cancelSignIn()}>{t('Cancel')}</button>}
           {state && state.configured && !signingIn && (
+            <button type="button" className="btn-secondary" onClick={reconnect} disabled={checking || busy}><RefreshCw size={14} className={checking ? 'spin' : ''} /> {checking ? t('Checking…') : t('Reconnect')}</button>
+          )}
+          {state && state.configured && !signingIn && (
             <button type="button" className="btn-secondary" onClick={() => setForgetting(true)}><Unplug size={14} /> {t('Disconnect')}</button>
           )}
         </div>
@@ -162,6 +215,7 @@ export default function N8nPanel() {
       {state && state.connected && (
         <p style={{ color: 'var(--success, #10b981)', fontSize: '0.88rem', marginTop: '0.6rem' }} role="status">
           <CheckCircle size={14} /> {t('Connected to n8n: {count} tools for the assistant.', { count: (state.tools || []).length })}
+          {state.checkedAt && <>{' '}<span style={{ color: 'var(--text-secondary)' }}>{t('Checked: {time}', { time: when(state.checkedAt) })}</span></>}
         </p>
       )}
       {error && (
@@ -174,12 +228,65 @@ export default function N8nPanel() {
       )}
 
       <div className={styles.infoBox} style={{ marginTop: '0.8rem' }}>
-        {t('Backups: StarkLLM keeps the last {keep} versions of each workflow from before a change, deletion or restore, in its data folder. In the chat, ask the assistant to restore one.', { keep: (state && state.keep) || 20 })}
+        {t('Backups: StarkLLM keeps the last {keep} versions of each workflow from before a change, deletion or restore, in its data folder. Restore one here or ask the assistant in the chat. A deleted workflow comes back as a new workflow, switched off.', { keep: (state && state.keep) || 20 })}
         <div style={{ marginTop: 6 }}>
           <button type="button" className="btn-secondary" onClick={() => bridge.openBackups()}><FolderOpen size={14} /> {t('Open the backup folder')}</button>
           {' '}<span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>{t('{count} backups', { count: (state && state.backups) || 0 })}</span>
         </div>
+        {saved && saved.workflows && saved.workflows.length > 0 && (
+          <ul style={{ listStyle: 'none', padding: 0, margin: '0.6rem 0 0', display: 'grid', gap: 4 }} aria-label={t('Backups by workflow')}>
+            {saved.workflows.map((w) => (
+              <li key={w.workflowId}>
+                <button type="button" className="btn-secondary" aria-expanded={open === w.workflowId} onClick={() => setOpen(open === w.workflowId ? '' : w.workflowId)}
+                  style={{ width: '100%', textAlign: 'start', justifyContent: 'flex-start' }}>
+                  <span dir="auto"><strong>{w.name || w.workflowId}</strong></span>
+                  {' '}<span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+                    {t('{count} backups', { count: w.backups.length })} · {when(w.backups[0] && w.backups[0].time)}
+                    {w.inN8n === false && <> · {t('deleted in n8n')}</>}
+                  </span>
+                </button>
+                {open === w.workflowId && (
+                  <ul style={{ listStyle: 'none', paddingInlineStart: '1rem', margin: '0.3rem 0', display: 'grid', gap: 4 }}>
+                    {w.backups.map((b) => (
+                      <li key={b.id} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: '0.85rem' }}>
+                        <span>{when(b.time)}</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>{actionText(b.action)}</span>
+                        <button type="button" className="btn-secondary" onClick={() => setAsking({ backup: b, workflow: w })}
+                          disabled={!saved.connected || Boolean(restoring)} title={saved.connected ? '' : t('Connect to n8n first.')}>
+                          <RotateCcw size={13} /> {restoring === b.id ? t('Restoring…') : t('Restore')}
+                        </button>
+                        {restored && restored.id === b.id && (
+                          <div role="status"
+                            style={{ flexBasis: '100%', whiteSpace: 'pre-wrap', color: restored.ok ? 'var(--success, #10b981)' : 'var(--danger)' }}>
+                            {restored.ok ? t('Restored and read back from n8n.') : t('Not restored, or not verified. The call log in Settings › Tools has the details.')}
+                            {restored.ok && restored.workflowId && <>{' '}<span dir="ltr" style={{ color: 'var(--text-secondary)' }}>{t('Workflow id: {id}', { id: restored.workflowId })}</span></>}
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {saved && !saved.connected && saved.workflows && saved.workflows.length > 0 && (
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginTop: 4 }}>{t('Connect to n8n first.')}</div>
+        )}
       </div>
+
+      {asking && (
+        <ConfirmDialog
+          title={t('Restore this backup?')}
+          message={asking.workflow.inN8n === false
+            ? t('“{name}” is deleted in n8n. StarkLLM creates it again from the backup of {time} as a new workflow. It stays switched off until you switch it on.', { name: asking.workflow.name || asking.workflow.workflowId, time: when(asking.backup.time) })
+            : t('“{name}” in n8n goes back to the backup of {time}. StarkLLM saves the current version as a backup first.', { name: asking.workflow.name || asking.workflow.workflowId, time: when(asking.backup.time) })}
+          confirmLabel={t('Restore')}
+          danger={false}
+          onConfirm={restore}
+          onCancel={() => setAsking(null)}
+        />
+      )}
 
       {forgetting && (
         <ConfirmDialog

@@ -50,10 +50,11 @@ Per escludere un programma, elimini la sua chiave (**Elimina chiave**) oppure di
 2. In ogni workflow che l'assistente può vedere, attivi **Available in MCP** nelle impostazioni del workflow. I nuovi workflow creati dall'assistente lo hanno. Se l'assistente non trova workflow, nessuno è ancora disponibile in MCP; non c'è nulla di guasto.
 3. In StarkLLM inserisca l'indirizzo di n8n (di solito http://127.0.0.1:5678) e il token, poi faccia clic su **Connetti**. Può anche incollare nel campo dell'indirizzo tutto il JSON che n8n mostra in **Connect a client**; StarkLLM ne ricava indirizzo e token.
 
-Nella chat può ora chiedere all'assistente di elencare, spiegare, creare, modificare e provare i workflow. Avviene senza domande. Attivare un workflow ed eliminarne uno attendono sempre il Suo **Conferma ed esegui** nella chat.
+Nella chat può ora chiedere all'assistente di elencare, spiegare, creare, modificare e provare i workflow. Avviene senza domande. Attivare un workflow, eliminarne uno e ripristinare un backup attendono sempre il Suo **Conferma ed esegui** nella chat. La scheda mostra il nome del workflow.
 
-- **Backup:** prima di ogni modifica, eliminazione o ripristino, StarkLLM salva il workflow come file nella sua cartella dati (le ultime 20 versioni di ogni workflow). Sotto il risultato nella chat, **Ripristina la versione di prima di questa modifica** lo rimette com'era. Un workflow eliminato si trova nell'archivio di n8n; n8n può recuperarlo da lì.
+- **Backup:** prima di ogni modifica, eliminazione o ripristino, StarkLLM salva il workflow come file nella sua cartella dati (le ultime 20 versioni di ogni workflow). Sotto il risultato nella chat, **Ripristina la versione di prima di questa modifica** lo rimette com'era. La pagina elenca i backup di ogni workflow con la loro ora; **Ripristina** ne rimette uno dopo la Sua conferma. Un workflow eliminato torna come nuovo workflow, disattivato; quello vecchio resta nell'archivio di n8n.
 - **Verificato:** dopo ogni modifica, StarkLLM rilegge il workflow da n8n e riporta solo ciò che ha riletto.
+- **Connessione:** all'apertura di questa pagina StarkLLM controlla che n8n risponda; **Riconnetti** controlla di nuovo. Se n8n non era in esecuzione, la connessione torna da sola entro pochi minuti. Se n8n rifiuta il token salvato (succede quando n8n si riavvia), StarkLLM lo rimuove: crei un nuovo token in n8n e lo incolli qui.
 - **Dove:** solo un indirizzo su questo PC o nella Sua rete domestica, oppure un host che aggiunge in **Altri host** (solo https). Il token è conservato in Gestione credenziali di Windows.
 
 > **Nota:** n8n è un programma a sé dei suoi produttori. StarkLLM non lo include e non lo installa; Lei usa il Suo n8n.
