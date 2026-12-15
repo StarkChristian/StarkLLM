@@ -91,7 +91,7 @@ def test_the_chat_names_the_previous_question_as_the_subject_of_a_why_follow_up(
     assert note not in prompt[0]["content"]
 
 
-@pytest.mark.parametrize("question", list(WHY.values()) + ["Und das?", "And that one?", "What about it?"])
+@pytest.mark.parametrize("question", list(WHY.values()) + ["Und daf\u00fcr?", "And that one?", "What about it?"])
 def test_a_follow_up_without_a_subject_of_its_own_gets_the_note(question):
     assert names_no_subject(question) and prompt_note("Welche Mahngeb\u00fchr f\u00e4llt an?", question)
 

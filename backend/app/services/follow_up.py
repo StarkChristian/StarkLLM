@@ -117,7 +117,7 @@ NO_SUBJECT_WORDS = 5   # a question that points back in this few words names no 
 
 def names_no_subject(message: str) -> bool:
     """A follow-up that does not say what it is about: a short "why" ("\u306a\u305c\u8acb\u6c42\u3055\u308c\u308b\u306e\u3067\u3059\u304b") or a
-    few words that only point back ("Und das?"). "And how much is the rent in the contract?" names its own subject."""
+    few words that only point back ("And that one?"). "And how much is the rent in the contract?" names its own subject."""
     count = _words(message)
     return bool(count) and (count <= POINTING_WORDS and bool(_WHY.search(message))
                             or count <= NO_SUBJECT_WORDS and bool(_POINTS_BACK.search(message)))
