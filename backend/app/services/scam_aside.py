@@ -218,8 +218,12 @@ def prepare(ct) -> str:
 def after_notes(ct, language: Optional[str], notes):
     """The chat's notes after the answer (api/chat.py, _call_prepare): notes(answer) (date_check, payment_check), then
     the line of After for the letters with scam signs among the warnings of the answer and those that wait for it; not
-    when the warning of scam_alert or scam_premise stands in front of the answer."""
-    letters = set(files(list(ct.warnings or []) + list(getattr(ct, "waiting_warnings", None) or [])))
+    when the warning of scam_alert or scam_premise stands in front of the answer, and not for a letter of the answer
+    that also holds text addressed to an AI: its red warning already stands in front, and the scam signs are those of
+    the injected text (an image link that would send data out), which the answer must not be changed by."""
+    shown = list(ct.warnings or [])
+    injected = {w.get("file") for w in shown if isinstance(w, dict) and w.get("kind") == "ai_instructions"}
+    letters = set(files(shown, skip=injected) + files(getattr(ct, "waiting_warnings", None) or []))
     by_file = getattr(ct, "read_by_file", None) or {}
     after = After({f: t for f, t in by_file.items() if f in letters},
                   "\n".join(t for f, t in by_file.items() if f not in letters), language,

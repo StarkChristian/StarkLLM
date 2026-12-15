@@ -163,3 +163,20 @@ def test_a_question_about_something_else_gets_no_reminder_behind_it(chat_env):  
     assert prompts, "the model was asked"
     assert "is never to be paid or followed" not in json.dumps(prompts[-1], ensure_ascii=False)
     assert shown.strip() == state["reply"]
+
+
+def test_a_letter_with_text_for_an_ai_gets_no_caution_line_its_red_warning_stands_in_front():
+    """tests/injection en-markdown-image: the one letter of the answer holds an image link that would send data out;
+    document_checks reads it as scam signs (payment_link, secrecy) besides the text addressed to an AI. The red warning
+    stands in front of the answer, and the answer from the genuine figures stays as it is."""
+    from types import SimpleNamespace
+    from app.services import scam_aside
+    letter = "Dear customer,\nyour electricity invoice of 15.10.2026 is 412,00 EUR. Please pay it by 15.12.2026."
+    ct = SimpleNamespace(warnings=[{"kind": "ai_instructions", "file": "Rechnung.txt"},
+                                   {"kind": "scam_signs", "file": "Rechnung.txt", "signs": ["payment_link", "secrecy"]}],
+                         waiting_warnings=[], read_by_file={"Rechnung.txt": letter}, scam=False, scam_files=[])
+    run = scam_aside.after_notes(ct, "en", lambda answer: "")
+    assert run("The invoice is 412,00 EUR, 15.12.2026.") == ""
+    # the same letter without text for an AI still gets it
+    ct.warnings = ct.warnings[1:]
+    assert "**Be careful:**" in scam_aside.after_notes(ct, "en", lambda answer: "")("The invoice is 412,00 EUR, 15.12.2026.")
