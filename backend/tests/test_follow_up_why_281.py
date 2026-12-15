@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from app.services.follow_up import is_follow_up, previous_turn, prompt_note, search_text
+from app.services.follow_up import is_follow_up, names_no_subject, previous_turn, prompt_note, search_text
 from test_chat_answer_path import env  # noqa: F401  (the chat with a fake model)
 
 WHY = {
@@ -89,3 +89,30 @@ def test_the_chat_names_the_previous_question_as_the_subject_of_a_why_follow_up(
     assert prompt[-1]["role"] == "system" and note in prompt[-1]["content"]
     assert prompt[-2]["role"] == "user" and prompt[-2]["content"].startswith(why) and note in prompt[-2]["content"]
     assert note not in prompt[0]["content"]
+
+
+@pytest.mark.parametrize("question", list(WHY.values()) + ["Und das?", "And that one?", "What about it?"])
+def test_a_follow_up_without_a_subject_of_its_own_gets_the_note(question):
+    assert names_no_subject(question) and prompt_note("Welche Mahngeb\u00fchr f\u00e4llt an?", question)
+
+
+@pytest.mark.parametrize("question", ["And how much is the rent in the contract?", "Und was kannst du alles?",
+                                      "And when does this contract end, according to the letter?"])
+def test_a_follow_up_with_a_subject_of_its_own_gets_no_note(question):
+    assert not names_no_subject(question) and prompt_note("What does the invoice say about the amount?", question) == ""
+
+
+def test_the_rent_question_after_the_invoice_question_is_answered_for_the_rent(env):  # noqa: F811
+    # characterization "with_documents": the note pulled the answer back to the invoice (Rechnung.txt instead of
+    # Mietvertrag.txt) although the question names the rent
+    client, headers, ws_id, seen, reply, history = env
+    body = {"workspace_id": ws_id, "stream": False, "model": "m", "language": "en"}
+    r = client.post("/api/v1/chat/", headers=headers, json={**body, "message": "What does the invoice say about the amount?"})
+    assert r.status_code == 200, r.text
+    chat_id = int(r.headers["X-Chat-ID"])
+    r = client.post("/api/v1/chat/", headers=headers,
+                    json={**body, "message": "And how much is the rent in the contract?", "chat_id": chat_id})
+    assert r.status_code == 200, r.text
+    prompt = _chat_prompts(seen)[-1]
+    assert prompt[-2]["content"].startswith("And how much is the rent in the contract?")
+    assert all("follows on from" not in (m.get("content") or "") for m in prompt)

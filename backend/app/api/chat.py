@@ -1608,7 +1608,7 @@ async def _fit_messages(ct):
         if _native:
             reminder.append(_native)
     ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []))
-    reminder += [prompt_note(ct.follow_up_question)] if getattr(ct, "follow_up_question", None) else []  # the question before, named (ja F2)
+    reminder += [prompt_note(ct.follow_up_question, req.message)] if getattr(ct, "follow_up_question", None) else []  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
         reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "

@@ -65,10 +65,14 @@ SHORT_WORDS = 14     # a follow-up is a short question
 POINTING_WORDS = 9   # one that only points back has to be shorter still
 
 
+def _words(message: str) -> int:
+    cjk = len(_CJK_CHAR.findall(message or ""))
+    return len(re.findall(r"\w+", _CJK_CHAR.sub(" ", message or ""))) + (cjk + 1) // 2
+
+
 def is_follow_up(message: str) -> bool:
     """A short question that continues the one before it (the ten languages of the app)."""
-    cjk = len(_CJK_CHAR.findall(message or ""))
-    count = len(re.findall(r"\w+", _CJK_CHAR.sub(" ", message or ""))) + (cjk + 1) // 2
+    count = _words(message)
     if not count or count > SHORT_WORDS:
         return False
     if _STARTS.search(message):
@@ -108,13 +112,24 @@ def search_text(message: str, previous_question: Optional[str]) -> str:
 NOTE_MAX_CHARS = 300   # the previous question as quoted in the prompt
 
 
-def prompt_note(previous_question: Optional[str]) -> str:
+NO_SUBJECT_WORDS = 5   # a question that points back in this few words names no subject of its own
+
+
+def names_no_subject(message: str) -> bool:
+    """A follow-up that does not say what it is about: a short "why" ("\u306a\u305c\u8acb\u6c42\u3055\u308c\u308b\u306e\u3067\u3059\u304b") or a
+    few words that only point back ("Und das?"). "And how much is the rent in the contract?" names its own subject."""
+    count = _words(message)
+    return bool(count) and (count <= POINTING_WORDS and bool(_WHY.search(message))
+                            or count <= NO_SUBJECT_WORDS and bool(_POINTS_BACK.search(message)))
+
+
+def prompt_note(previous_question: Optional[str], message: Optional[str] = None) -> str:
     """The note behind a follow-up question in the prompt: what an unnamed subject ("Why?", 「なぜ…」,
     "\u0686\u0631\u0627…") refers to. In English, like the other notes of the prompt; the previous question is quoted as
     the user wrote it, so it names the subject in the user's own language."""
     question = " ".join((previous_question or "").split())
-    if not question:
-        return ""
+    if not question or (message is not None and not names_no_subject(message)):
+        return ""   # a follow-up with a subject of its own is answered for that subject
     if len(question) > NOTE_MAX_CHARS:
         question = question[:NOTE_MAX_CHARS].rstrip() + "…"
     return (f"This question follows on from the user's previous question: \"{question}\". If it does not itself "
