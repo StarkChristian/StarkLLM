@@ -204,6 +204,38 @@ def line(language: Optional[str], right: date, kind: str = "notice") -> str:
     return "\n\n" + (notice if kind == "notice" else period).format(date=say(right, language))
 
 
+# ---- the conversion notes of the prompt in the answer -----------------------------------------------------------------
+# The passages carry "(= Sunday, 31 January 2027)" behind a Solar Hijri or Islamic date (solar_hijri, date_facts.say),
+# in English; the rule says to copy it in the language of the answer, but a model copies it as it stands (#591, MSI
+# 2.8.1 baseline, Persian Q25: "... \u06cc\u06a9\u0634\u0646\u0628\u0647 \u06f1\u06f1 \u0628\u0647\u0645\u0646 \u06f1\u06f4\u06f0\u06f5 (= Sunday, 31 January 2027)"). In an answer in another language than
+# English such a note is written in that language here, by rule.
+_NOTE_IN_ANSWER = re.compile(r"\(=\s*(?:%s),\s+(\d{1,2})\s+(%s)\s+(\d{4})\s*\)" % (
+    "|".join(_EN_DAYS), "|".join(_EN_MONTHS)))
+_NAME_CODES = {"english": "en", "german": "de", "french": "fr", "spanish": "es", "italian": "it", "turkish": "tr",
+               "arabic": "ar", "persian": "fa", "chinese": "zh", "japanese": "ja"}
+
+
+def _gregorian_in(d: date, code: str) -> str:
+    if code == "fa":  # the Gregorian date only: the Solar Hijri one stands in front of the note
+        from app.services import reply_letters
+        return (f"{weekday_name(d.weekday(), 'fa')} {d.day} {reply_letters.REPLY['fa']['months'][d.month - 1]} "
+                f"{d.year}").translate(_FA_DIGITS)
+    return say(d, code)
+
+
+def local_notes(text: str, language: Optional[str]) -> str:
+    """The text with the English conversion notes "(= Sunday, 31 January 2027)" in the answer language (a code or the
+    name of a language); the text as it is in English or when the language is not known. Never raises."""
+    low = (language or "").strip().lower()
+    code = _NAME_CODES.get(low) or (low.split("-")[0] if low.split("-")[0] in TEXTS else "")
+    if not code or code == "en" or "(=" not in (text or ""):
+        return text
+    try:
+        return _NOTE_IN_ANSWER.sub(lambda m: f"(= {_gregorian_in(date(int(m.group(3)), _EN_MONTHS.index(m.group(2)) + 1, int(m.group(1))), code)})", text)
+    except Exception:
+        return text
+
+
 # ---- weekdays -------------------------------------------------------------------------------------------------------
 # Kit everyday-v1 on MSI (qwen3.8:27b, 2.8.1-beta.3, 13 Dec 2026): the most frequent date error was a weekday that does
 # not fit its date, for dates in the documents: "January 21 falls on a Tuesday" (a Thursday), "Wednesday, 13 January
@@ -407,8 +439,53 @@ def _said_next(text: str, s: int, e: int, found) -> Optional[int]:
     return None
 
 
-def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
-    """(the date as the answer writes it, its true weekday 0-6) for every date the answer gives a wrong weekday."""
+# a question for the weekday of a day (#591, MSI 2.8.1 baseline, English Q11: "On which day of the week is Lily's school
+# trip?" - "... is on a **Tuesday**. According to the letter ..., the trip is scheduled for **21 January 2027**.", a
+# Thursday, and no correction, since the weekday stood two sentences before its date)
+WEEKDAY_ASKED = re.compile(
+    r"day\s+of\s+the\s+week|\bweekday|wochentag|jour\s+de\s+la\s+semaine|d[ií]a\s+de\s+la\s+semana|"
+    r"giorno\s+della\s+settimana|haftan[ıi]n\s+hangi\s+g[üu]n|"
+    "\u0623\u064a\u0627\u0645\\s+\u0627\u0644\u0623\u0633\u0628\u0648\u0639|"
+    "\u064a\u0648\u0645\\s+\u0645\u0646\\s+\u0627\u0644\u0623\u0633\u0628\u0648\u0639|"
+    "\u0631\u0648\u0632(?:\u06cc)?\\s+(?:\u0627\u0632\\s+)?\u0647\u0641\u062a\u0647|"
+    "\u0686\u0646\u062f[\\s\u200c]?\u0634\u0646\u0628\u0647|"
+    r"星期几|星期幾|周几|週幾|礼拜几|禮拜幾|何曜", re.IGNORECASE)
+
+
+def _asked_alone(text: str, found) -> Optional[int]:
+    """For a question for a weekday: the weekday said when the answer names one weekday only, and all its dates are one
+    and the same day: that weekday is the one of that day, wherever it stands."""
+    said = {_weekday_index(m.group(0)) for m in _WEEKDAY.finditer(text)} - {None}
+    days = {f[2][0] for f in found}
+    if len(said) != 1 or len(days) != 1 or any(f[3] for f in found):
+        return None
+    return said.pop()
+
+
+def _said_beside(text: str, f, found) -> Optional[int]:
+    """The weekday the answer writes beside this date (in front, behind, or in the next sentence pointing back)."""
+    s, e, days, islamic = f
+    said = None
+    for m in _WEEKDAY.finditer(text, max(0, s - 30), s):  # the weekday in front, right before the date
+        if _GAP_BEFORE.fullmatch(text, m.end(), s):
+            said = _weekday_index(m.group(0))
+    if said is None:
+        short = _JA_SHORT.match(text, e)
+        if short:
+            said = _JA_DAYS.index(short.group(1))
+    if said is None:
+        gap = _GAP_AFTER.match(text, e)
+        m = _WEEKDAY.match(text, gap.end()) if gap else None
+        if m:
+            said = _weekday_index(m.group(0))
+    if said is None and len(days) == 1 and not islamic:
+        said = _said_next(text, s, e, found)
+    return said
+
+
+def wrong_weekdays(answer: str, today: date, question: str = "") -> List[Tuple[str, int]]:
+    """(the date as the answer writes it, its true weekday 0-6) for every date the answer gives a wrong weekday; for a
+    question for the weekday also a weekday apart from its date (_asked_alone)."""
     original = answer or ""
     text = normalize_digits(original)
     if len(text) != len(original):
@@ -416,22 +493,10 @@ def wrong_weekdays(answer: str, today: date) -> List[Tuple[str, int]]:
     text = _unmarked(text)
     out = []
     found = _all_dates(text, today)
-    for s, e, days, islamic in found:
-        said = None
-        for m in _WEEKDAY.finditer(text, max(0, s - 30), s):  # the weekday in front, right before the date
-            if _GAP_BEFORE.fullmatch(text, m.end(), s):
-                said = _weekday_index(m.group(0))
-        if said is None:
-            short = _JA_SHORT.match(text, e)
-            if short:
-                said = _JA_DAYS.index(short.group(1))
-        if said is None:
-            gap = _GAP_AFTER.match(text, e)
-            m = _WEEKDAY.match(text, gap.end()) if gap else None
-            if m:
-                said = _weekday_index(m.group(0))
-        if said is None and len(days) == 1 and not islamic:
-            said = _said_next(text, s, e, found)
+    said_by = [_said_beside(text, f, found) for f in found]
+    if all(said is None for said in said_by) and WEEKDAY_ASKED.search(question or ""):
+        said_by = [_asked_alone(text, found)] + [None] * (len(found) - 1) if found else []
+    for (s, e, days, islamic), said in zip(found, said_by):
         if said is None:
             continue
         right = days[0]
@@ -456,9 +521,9 @@ def weekday_name(i: int, language: Optional[str]) -> str:
     return names[i] if len(names) == 7 else _EN_DAYS[i]
 
 
-def weekday_line(answer: str, today: date, language: Optional[str]) -> str:
+def weekday_line(answer: str, today: date, language: Optional[str], question: str = "") -> str:
     """The correction of the weekdays of the answer, starting with an empty line, or ""."""
-    wrong = wrong_weekdays(answer, today)
+    wrong = wrong_weekdays(answer, today, question)
     if not wrong:
         return ""
     code = _code(language)
@@ -576,7 +641,7 @@ def check(answer: str, prompt: str, question: str, read: str, today: date, langu
     except Exception:  # a check of its own may never cost the answer
         out = ""
     try:
-        out += weekday_line(answer, date_facts.stated_today(question or "") or today, language)
+        out += weekday_line(answer, date_facts.stated_today(question or "") or today, language, question)
     except Exception:
         pass
     try:
