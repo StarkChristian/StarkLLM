@@ -11,7 +11,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
 import com.starkllm.app.Answered
 import com.starkllm.app.R
 import com.starkllm.app.ui.HomeScreen
@@ -39,12 +38,17 @@ class HomeScreenTest : ScreenTest() {
     /** Today (chat page F, owner 14 Dec 2026): one big New chat button at the bottom, no question field, no pencil */
     @Test
     fun todayHasOneBigNewChatButtonAndNoQuestionField() {
-        home()
+        var density = 1f
+        show(device = FLIP5, fontScale = 1.3f) { a, vm ->
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.SideEffect { density = d.density }
+            HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0)
+        }
         val node = compose.onNodeWithTag("new-chat").assertIsDisplayed().fetchSemanticsNode()
         val button = node.boundsInRoot
         val tall = node.size.height.toFloat()
-        // in dp of the composition (the test's display zoom), not of the activity's resources
-        val minimum = with(compose.density) { 56.dp.toPx() }
+        // in dp of the app's own composition (it sets its density for the display zoom), not of the test rule's
+        val minimum = 56 * density
         assertTrue("at least 56 dp high: $tall px of $minimum (seen: ${button.height})", tall >= minimum - 1)
         assertTrue("at the bottom half", button.top > activity.window.decorView.height / 2f)
         assertTrue(nodesWithText(activity.getString(R.string.new_chat)).isNotEmpty())
