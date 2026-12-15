@@ -9,6 +9,7 @@ import { readNetworkLog, clearNetworkLog, toCsv, download, lastStopped, onLevelC
 import { LEVELS, BLOCKS } from '../utils/privacyLevel';
 import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacySwitch';
 import { webTaskBridge } from '../utils/webTask';
+import { terminalEnabled, setTerminalEnabled } from '../utils/terminalSetting';
 import ScheduledWebTasks from './ScheduledWebTasks';
 
 // Settings > Privacy & network (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
@@ -101,6 +102,7 @@ export default function PrivacyPanel({ token }) {
   const [data, setData] = useState({ entries: [], localRequests: 0 });
   const [filter, setFilter] = useState('all');
   const [live, setLive] = useState(true);
+  const [terminalShown, setTerminalShown] = useState(() => terminalEnabled());
   // what closing the switch just ended (downloads, updates, requests that ran)
   const [stopped, setStopped] = useState([]);
   useEffect(() => onLevelChange(() => setStopped(lastStopped())), []);
@@ -281,6 +283,15 @@ export default function PrivacyPanel({ token }) {
               ))}
             </ul>
           )}
+          {/* the terminal of the "+" menu: off by default, it changes files on this PC (chat page F, issue #575) */}
+          <h3 className={styles.sub}>{t('Terminal')}</h3>
+          <label className={styles.liveLabel}>
+            <input type="checkbox" checked={terminalShown} onChange={(e) => { setTerminalEnabled(e.target.checked); setTerminalShown(e.target.checked); }} />
+            {t('Show the terminal in the + menu')}
+          </label>
+          <p className={styles.summary}>
+            {t('The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.')}
+          </p>
           {webTaskBridge().localTools && (
             <>
               <h3 className={styles.sub} ref={showIfAsked}>{t('Local tools on this PC')}</h3>

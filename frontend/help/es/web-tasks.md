@@ -8,7 +8,7 @@ Con una tarea web, StarkLLM trabaja en sitios web por usted, por ejemplo para co
 
 ## Iniciar una tarea web {#start}
 
-1. En la conversación, haga clic en **Tarea web** para que muestre **Tarea web ACTIVADA**.
+1. En la conversación, abra el menú **+** y elija **Tarea web** en **Modos**. Aparece una etiqueta azul **Tarea web** en el cuadro de mensaje.
 2. Escriba la tarea, por ejemplo «Busca el tren más barato de Berlín a Hamburgo el próximo viernes», y envíela.
 3. StarkLLM abre su ventana de navegador. Una tarjeta en la conversación muestra los pasos.
 
@@ -31,11 +31,11 @@ Gestiónelas en **Ajustes** > **Privacidad y seguridad** > **Privacidad y red**,
 
 ## Trabajar en una carpeta de proyecto {#project-folder}
 
-Haga clic en **Terminal** en la conversación y elija una carpeta de proyecto (no una unidad entera, su carpeta de usuario ni una carpeta del sistema). Entonces StarkLLM puede leer y cambiar sus archivos y ejecutar comandos en ella. Esto también funciona en el modo Sin conexión, pero no en el modo Confidencial.
+Primero active **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y seguridad** > **Privacidad y red**. Luego abra el menú **+** en la conversación, elija **Terminal** en **Modos** y elija una carpeta de proyecto (no una unidad entera, su carpeta de usuario ni una carpeta del sistema). Entonces StarkLLM puede leer y cambiar sus archivos y ejecutar comandos en ella. Esto también funciona en el modo Sin conexión, pero no en el modo Confidencial.
 
 - Cada cambio en un archivo se muestra primero: **Aplicar este cambio**, **Aplicar todos los cambios de esta tarea** o **No cambiar**.
 - Cada comando pregunta: **Ejecutar una vez**, **Permitir este comando para la tarea** o **No ejecutar**. Algunos comandos que solo consultan se ejecutan sin preguntar.
 - Puede que StarkLLM vuelva a preguntar en una ventana propia. Si no la ve, haga clic en StarkLLM en la barra de tareas.
 - Después de la tarea, **Deshacer los cambios de archivos** deja los archivos como estaban. Los cambios hechos por comandos, como los paquetes instalados, no se deshacen.
 
-Para dejar de usar la carpeta, haga clic en la **x** (**Dejar de usar esta carpeta**) junto a **Terminal ACTIVO**.
+Para dejar de usar la carpeta, haga clic en la **x** (**Dejar de usar esta carpeta**) de la etiqueta **Terminal** en el cuadro de mensaje.
