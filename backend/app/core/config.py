@@ -93,6 +93,9 @@ class Settings(BaseSettings):
     # Settings > Chat.
     CHAT_TRACE: bool = os.getenv("STARKLLM_CHAT_TRACE", "") == "1"
     CHAT_TRACE_DIR: str = "data/traces"
+    # answers per trace file; a full file moves to user-<id>.1.jsonl (the one before it goes), so the newest
+    # CHAT_TRACE_LINES to 2 x CHAT_TRACE_LINES answers are kept. A long test session sets it higher (#639).
+    CHAT_TRACE_LINES: int = max(10, int(os.getenv("STARKLLM_CHAT_TRACE_LINES", "") or 200))
     
     # Advanced RAG
     RAG_HYBRID_SEARCH: bool = True

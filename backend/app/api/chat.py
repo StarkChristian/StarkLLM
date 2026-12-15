@@ -25,7 +25,7 @@ from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compi
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, pasted_scam, scam_aside, scam_contacts, scam_premise
-from app.services import answer_runs
+from app.services import answer_runs, prompt_labels
 from app.services import refused_calls, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
@@ -1185,12 +1185,12 @@ async def _fit_sections(ct):
     ct.kb_file_list_section = ""
     if req.use_knowledge_base:
         ct.kb_section = f"""
---- Personal Knowledge Base ---
+{prompt_labels.KB_PASSAGES}
 {untrusted.data_block(ct.kb_context) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
 """
         if ct.kb_file_list:
             ct.kb_file_list_section = f"""
---- Available files in Personal KB ---
+{prompt_labels.KB_FILES}
 {ct.kb_file_list}
 """
 
@@ -1198,12 +1198,12 @@ async def _fit_sections(ct):
     ct.web_empty = bool(getattr(req, "use_web_search", False) and not ct.web_context)
     if getattr(req, "use_web_search", False) and ct.web_context:
         ct.web_section = f"""
---- Web Search Results ---
+{prompt_labels.WEB}
 {untrusted.data_block(ct.web_context)}
 """
     elif getattr(req, "use_web_search", False) and ct.web_failed[0]:
         ct.web_section = """
---- Web Search Results ---
+[web results]
 The web search did not work this time: the search services did not answer. If the answer is not in the documents
 either, say that it is not in the documents and that the web search did not work this time, so the user can try again
 later. Do not say that the web has nothing about it, and do not invent an answer.
@@ -1211,7 +1211,7 @@ later. Do not say that the web has nothing about it, and do not invent an answer
     elif getattr(req, "use_web_search", False):
         # the user turned web search on and it found nothing: say that, not "I cannot reach the internet"
         ct.web_section = """
---- Web Search Results ---
+[web results]
 A web search was made for this question and found nothing useful. If the answer is not in the documents either, say
 that neither the documents nor the web search had it. Do not say that you have no internet access.
 """
@@ -1288,9 +1288,9 @@ RAG — DOCUMENT CONTEXT
 The sections below contain EXACT TEXT retrieved from the user's documents.
 Each chunk is prefixed with [Document: <filename>] so you know which file it came from.
 
---- Available files in this workspace ---
+{prompt_labels.FILES}
 {ct.ws_file_list if ct.ws_file_list else "  (none: there are no files in this workspace yet)"}{ct.kb_file_list_section}
---- Passages from the user's documents ---
+{prompt_labels.PASSAGES}
 {ct.ws_block or ct.no_passages}
 {ct.kb_section}
 """
@@ -1317,9 +1317,9 @@ DOCUMENT-AWARE MODE
 {ct.solar_rule}- If the message asks for facts about the user's own company, files, people, products, contracts or data that only their documents could contain, and the passages do not contain the answer, reply that you could not find it in the provided documents (in the user's language). Do NOT guess and do NOT answer from general knowledge in that case.
 - For greetings, chit-chat, general knowledge, coding or writing tasks that have nothing to do with the documents, answer normally and do not mention the documents.
 
---- Available files in this workspace ---
+{prompt_labels.FILES}
 {ct.ws_file_list if ct.ws_file_list else "  (none: there are no files in this workspace yet)"}{ct.kb_file_list_section}
---- Passages from the user's documents ---
+{prompt_labels.PASSAGES}
 {ct.ws_block or ct.no_passages}
 {ct.kb_section}
 """
