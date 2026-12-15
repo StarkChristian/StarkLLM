@@ -32,8 +32,8 @@ Ogni documento mostra il suo stato (**Indicizzato**, **In sospeso**, **Indicizza
 
 ## Usarla nella chat {#use}
 
-1. Nella chat, scelga **Base di conoscenza** sopra la casella dei messaggi. Diventa **Base di conoscenza attiva**.
-2. Accanto, un secondo pulsante mostra in quali cartelle si cerca, per esempio **Ricerca in tutte le cartelle della base di conoscenza**. Lo scelga per selezionare le cartelle usate da quest'area di lavoro, poi **Salva impostazioni**.
+1. Nella chat, attivi **Base di conoscenza** nella casella dei messaggi.
+2. Accanto, una piccola rotella mostra in quali cartelle si cerca, per esempio **Ricerca in tutte le cartelle della base di conoscenza**. La scelga per selezionare le cartelle usate da quest'area di lavoro, poi **Salva impostazioni**.
 
 I documenti che ha aggiunto a un'area di lavoro appartengono comunque a quell'area di lavoro; questa scelta riguarda solo le cartelle della Base di conoscenza.
 

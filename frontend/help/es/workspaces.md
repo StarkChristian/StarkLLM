@@ -35,7 +35,7 @@ Las carpetas mantienen ordenadas las conversaciones de un espacio de trabajo.
 
 Su base de conocimiento es un conjunto de carpetas de este PC que pueden usar todos los espacios de trabajo. Usted elige en cuáles busca cada espacio de trabajo:
 
-1. En la conversación, active **Base de conocimiento** encima del cuadro de mensaje.
+1. En la conversación, active **Base de conocimiento** en el cuadro de mensaje.
 2. Pulse el botón que hay al lado, que muestra en qué carpetas se busca (por ejemplo **Buscando en todas las carpetas de la base de conocimiento**).
 3. Marque las carpetas que debe usar este espacio de trabajo y pulse **Guardar ajustes**.
 

@@ -32,8 +32,8 @@ Her belge durumunu gösterir (**Dizinlendi**, **Beklemede**, **Dizinleniyor** ve
 
 ## Sohbette kullanma {#use}
 
-1. Sohbette mesaj kutusunun üstündeki **Bilgi Tabanı** düğmesini seçin. Düğme **Bilgi Tabanı AÇIK** olarak değişir.
-2. Yanındaki ikinci bir düğme hangi klasörlerde arandığını gösterir; örneğin **Tüm bilgi tabanı klasörlerinde aranıyor**. Bu çalışma alanının kullanacağı klasörleri seçmek için onu seçin, ardından **Ayarları Kaydet** düğmesine basın.
+1. Sohbette mesaj kutusundaki **Bilgi Tabanı** anahtarını açın.
+2. Yanındaki küçük dişli hangi klasörlerde arandığını gösterir; örneğin **Tüm bilgi tabanı klasörlerinde aranıyor**. Bu çalışma alanının kullanacağı klasörleri seçmek için onu seçin, ardından **Ayarları Kaydet** düğmesine basın.
 
 Bir çalışma alanına eklediğiniz belgeler zaten o çalışma alanına aittir; bu seçim yalnızca Bilgi Tabanı klasörleriyle ilgilidir.
 

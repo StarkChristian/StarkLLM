@@ -22,11 +22,13 @@ test('offline and confidential: both toggles are disabled, each with its own rea
   assert.match(webToggle('confidential', 'search', t).reason, /Confidential/);
 });
 
-test('the toggles in the input bar use the helper (disabled, title, aria-description)', () => {
+test('the web switch and the web task of the + menu use the helper (disabled, title, aria-description)', () => {
   const src = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
-  assert.equal((src.match(/webToggle\(privacyLevel, '(search|task)', t\)\.reason/g) || []).length, 4);
-  assert.equal((src.match(/aria-description=/g) || []).length, 4); // web search, web task, two terminal chips
-  assert.equal((src.match(/disabled=\{offline\}/g) || []).length >= 2, true);
+  // web search: a switch in the box, disabled with the reason in its tooltip and aria-description
+  assert.ok(src.includes("const webOff = webToggle(privacyLevel, 'search', t);"));
+  assert.match(src, /disabled=\{offline\}\s*aria-description=\{webOff\.reason \|\| undefined\}\s*title=\{offline \? webOff\.reason :/);
+  // web task: a mode of the + menu that says why it is off instead of what it does (AddMenu.jsx)
+  assert.ok(src.includes("disabled: offline ? webToggle(privacyLevel, 'task', t).reason : ''"));
 });
 
 test('the four reasons are translated in all nine languages', () => {

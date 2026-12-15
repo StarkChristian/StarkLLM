@@ -1,6 +1,7 @@
 // The "+" button of the message box: one button for everything that adds something to the question (a file, an
-// image, a saved prompt). Its menu opens on hover (with a short delay, so it does not flicker when the pointer only
-// passes by), on click or tap, and from the keyboard (components/AddMenu.jsx).
+// image, a saved prompt) and for the modes (web task, compare models, terminal; chat page F, issue #575). Its menu
+// opens on hover (with a short delay, so it does not flicker when the pointer only passes by), on click or tap, and
+// from the keyboard (components/AddMenu.jsx).
 
 // pointer over the button or the menu: open after this long; pointer gone: close after this long (ms)
 export const ADD_MENU_OPEN_DELAY = 120;
@@ -13,12 +14,15 @@ export function menuButtonKey(key) {
   return null;
 }
 
-// the items of the menu, in this order (the image item only where questions about images are possible)
-export function addMenuItems({ image = false, templates = true } = {}) {
+// the items of the menu, in this order (the image item only where questions about images are possible); then, after
+// the heading "Modes" ('|'), the ways of working that change what Send does: web task and terminal only with the
+// desktop bridge (not on the Mac yet), the terminal only when it is turned on in Settings (utils/terminalSetting.js)
+export function addMenuItems({ image = false, templates = true, webTask = false, compare = false, terminal = false } = {}) {
   const items = ['file'];
   if (image) items.push('image');
   if (templates) items.push('template');
-  return items;
+  const modes = [webTask && 'webtask', compare && 'compare', terminal && 'terminal'].filter(Boolean);
+  return modes.length ? [...items, '|', ...modes] : items;
 }
 
 // a click (or tap) on the "+" button: a menu the pointer opened by hovering stays open (the click pins it),
