@@ -387,8 +387,11 @@ internal fun SheetRow(icon: ImageVector, title: String, value: String, onClick: 
 
 // ---- the two switches beside + (chat page F, as on the PC): Knowledge base and Web search
 
-/** Under this width the switches show their short names (the full name stays for TalkBack) */
-internal const val SHORT_SWITCHES_DP = 360
+/**
+ * Under this width (phones) the switches show their short names, "Docs" and "Web": the full names do not fit beside +
+ * and Send in Arabic or Persian. The full name stays for TalkBack; tablets show it.
+ */
+internal const val SHORT_SWITCHES_DP = 600
 
 @Composable
 private fun BoxSwitches(state: UiState, vm: AppViewModel, modifier: Modifier) {

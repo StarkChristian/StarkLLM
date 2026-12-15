@@ -45,7 +45,8 @@ class ChatFTest : ScreenTest() {
                 // the other workspace's chat is not listed
                 assertEquals(3, compose.onAllNodesWithTag("drawer-chat", useUnmergedTree = true).fetchSemanticsNodes().size)
                 for (day in listOf(R.string.chats_pinned, R.string.chats_today, R.string.chats_yesterday)) {
-                    assertTrue(activity.getString(day), nodesWithText(activity.getString(day)).isNotEmpty())
+                    // section labels are written in capitals
+                    assertTrue(activity.getString(day), nodesWithText(activity.getString(day).uppercase()).isNotEmpty())
                 }
                 assertTrue(nodesWithText("Kfz-Versicherung").isEmpty())
                 assertEveryTapTargetIsLabelled()

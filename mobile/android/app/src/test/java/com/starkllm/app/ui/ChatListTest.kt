@@ -32,7 +32,8 @@ class ChatListTest {
         val groups = chatGroups(recent, 1, "", today, berlin)
         assertEquals(listOf(ChatDay.PINNED, ChatDay.TODAY, ChatDay.YESTERDAY, ChatDay.EARLIER), groups.map { it.first })
         assertEquals(listOf(4), groups[0].second.map { it.chat.id })
-        assertEquals(listOf(6, 1), groups[1].second.map { it.chat.id })
+        // newest first by the PC's time: 08:00 UTC on the 15th is after 23:30 UTC on the 14th
+        assertEquals(listOf(1, 6), groups[1].second.map { it.chat.id })
         assertEquals(listOf(2), groups[2].second.map { it.chat.id })
         assertEquals(listOf(3), groups[3].second.map { it.chat.id })
     }
