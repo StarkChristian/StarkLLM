@@ -1,0 +1,166 @@
+name: Release site (build, approve, deploy, check)
+
+# FOR THE WEBSITE REPOSITORY StarkChristian/starkllm-website: the owner copies this file to
+# .github/workflows/release-site.yml on its default branch (main). Kept in StarkLLM: docs/site-workflow/release-site.yml;
+# the steps are in docs/site-workflow/OWNER-STEPS.md, the design in docs/release-site-sync.md (#556).
+#
+# Started by StarkLLM's workflow release-published.yml (repository_dispatch "app-release" with the version) when a
+# final release is published, or by hand ("Run workflow", with the version).
+#   build    the site branch with SITE_VERSION=<version>: version, date, size and SHA-256 come only from the GitHub
+#            release (tools/fetch_release.mjs, tools/check_release.mjs refuse placeholders, zeros and mismatches);
+#            then links, languages, bidi, and the download page and changelog in all ten languages of the build
+#            (check_site.mjs from StarkLLM)
+#   deploy   waits for the owner's approval (environment "production", required reviewer), then puts the build on
+#            gh-pages (GitHub Pages, www.starkllm.com)
+#   verify   the same ten-language check on the live site, retried for up to 15 minutes
+# The Cloudflare purge stays with the owner; after it, StarkLLM's workflow "Website check" checks the live site again.
+
+on:
+  repository_dispatch:
+    types: [app-release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'StarkLLM version, e.g. 2.8.2 (must be the latest published release)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-site
+  cancel-in-progress: false
+
+env:
+  SITE_BRANCH: main          # the branch the live site is built from (OWNER-STEPS.md, step 1)
+  CHECK_REPO: StarkChristian/StarkLLM
+  CHECK_REF: main            # scripts/release/check_site.mjs is taken from here
+  SITE_URL: https://www.starkllm.com
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Version
+        id: version
+        env:
+          PAYLOAD_VERSION: ${{ github.event.client_payload.version }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          v="${PAYLOAD_VERSION:-$INPUT_VERSION}"
+          v="${v#v}"
+          if ! echo "$v" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then echo "::error::\"$v\" is not a version like 2.8.2"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "site for StarkLLM v$v from branch $SITE_BRANCH"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.SITE_BRANCH }}
+
+      - name: The check script from StarkLLM
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ${{ env.CHECK_REPO }}
+          ref: ${{ env.CHECK_REF }}
+          path: .starkllm
+          sparse-checkout: scripts/release/check_site.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+
+      - name: Build with the numbers of the GitHub release only
+        env:
+          SITE_VERSION: ${{ steps.version.outputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run build
+
+      - name: Links, languages, right-to-left text
+        run: |
+          npm run check-links
+          npm run check-i18n
+          npm run check-bidi
+
+      - name: Download page and changelog in ten languages (in the build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: node .starkllm/scripts/release/check_site.mjs --dist dist --version "$VERSION"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site
+          path: dist
+          include-hidden-files: true   # .nojekyll
+          retention-days: 30
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production               # the owner approves here (required reviewer)
+      url: ${{ env.SITE_URL }}
+    permissions:
+      contents: write                # push to gh-pages of this repository only
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: gh-pages
+          path: pages
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: site
+          path: dist
+
+      - name: Put the build on gh-pages
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for f in CNAME .nojekyll index.html download.html changelog.html; do
+            if [ ! -f "dist/$f" ]; then echo "::error::the build has no $f: nothing deployed"; exit 1; fi
+          done
+          cd pages
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a ../dist/. .
+          git add -A
+          if git diff --cached --quiet; then echo "gh-pages already holds this build"; exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Site for StarkLLM v$VERSION" -m "$RUN_URL"
+          git push origin HEAD:gh-pages
+          echo "deployed: site for StarkLLM v$VERSION"
+
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ${{ env.CHECK_REPO }}
+          ref: ${{ env.CHECK_REF }}
+          sparse-checkout: scripts/release/check_site.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Download page and changelog in ten languages (live)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: node scripts/release/check_site.mjs --base "$SITE_URL" --version "$VERSION" --wait 900

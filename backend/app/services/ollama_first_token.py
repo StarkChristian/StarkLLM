@@ -141,6 +141,12 @@ def _once(url: str, payload: dict, on_status=None):
                 if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
                     L._stream_stats.value = {"tokens": int(data["eval_count"]),
                                              "seconds": float(data["eval_duration"]) / 1e9}
+                if data.get("done") and data.get("prompt_eval_count"):  # the real prompt size (#561)
+                    from app.services import context_budget
+                    context_budget.note_engine_count(payload.get("model"), payload.get("messages"),
+                                                     data["prompt_eval_count"], (payload.get("options") or {}).get("num_ctx"))
+                    L._stream_stats.value = dict(L._stream_stats.value or {"tokens": 0, "seconds": 0.0},
+                                                 prompt_tokens=int(data["prompt_eval_count"]))
                 if data.get("done") and window_full(data, payload):
                     stats = L._stream_stats.value or {"tokens": 0, "seconds": 0.0}
                     L._stream_stats.value = dict(stats, cut=True)
