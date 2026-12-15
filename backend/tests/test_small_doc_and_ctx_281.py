@@ -129,7 +129,8 @@ def test_an_answer_cut_because_the_window_was_full_is_logged_and_marked(monkeypa
         text = "".join(svc._stream_response("http://127.0.0.1:11434/api/chat",
                                             {"model": "m", "options": {"num_ctx": 16384}}))
     assert text == "\u0628\u0647 "
-    assert llm_module.take_stream_stats() == {"tokens": 5, "seconds": 0.25, "cut": True}
+    # the engine's own prompt size is kept too (#561)
+    assert llm_module.take_stream_stats() == {"tokens": 5, "seconds": 0.25, "cut": True, "prompt_tokens": 16148}
     assert "context window was full" in caplog.text
 
     speed = {"tokens": 0, "seconds": 0.0}
