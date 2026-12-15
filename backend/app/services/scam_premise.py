@@ -24,7 +24,7 @@ escapes (docs/RULES.md, R2).
 import re
 from typing import Iterable, List, Optional
 
-from app.services import pasted_scam, scam_alert, whole_question
+from app.services import named_files, pasted_scam, scam_alert, whole_question
 from app.services.locale_rules import bounded, compiled, rule
 
 # the rest of the line after scam_alert's "Warning: [file] looks like a scam." (a letter that asks for an ordinary
@@ -129,6 +129,30 @@ def asks_genuine(message: str) -> bool:
     return any(rx.search(message or "") for rx in _ASKS)
 
 
+def top_file(results) -> Optional[str]:
+    """The file of the best match of the search (the first result), else None."""
+    from app.services.chat_pipeline.citations import _citation_filename  # lazy: citations loads the store
+    first = (list(results or []) or [None])[0]
+    return _citation_filename(first.get("metadata") or {}) if isinstance(first, dict) and first.get("metadata") else None
+
+
+def asked_files(found: Iterable[str], message: str, top: Optional[str] = None) -> List[str]:
+    """Of the documents with scam signs (found), those a question whether a letter is genuine asks about: the ones it
+    names, else the best match of the search when it is one of them; else none. Topol, #624 (15 Dec 2026, qwen3:14b,
+    de Q23 "Ist der Steuerbescheid echt oder Betrug?"): the search brought the phishing mail and the fake reminder
+    beside the genuine tax notice, and the warning in front and the caution (genuine_claim) named them as if the
+    answer were about them: the genuine notice read as "not genuine". A message pasted into the question has its own
+    warning (pasted_scam.py)."""
+    if not asks_genuine(message):
+        return []
+    labels = set(pasted_scam.LABELS.values())
+    found = [f for f in dict.fromkeys(found or []) if f not in labels]
+    named = named_files.named(message, set(found) | ({top} if top else set()))
+    if named:
+        return [f for f in found if f in named]
+    return [top] if top in found else []
+
+
 def agrees(answer: str) -> bool:
     """The answer begins by agreeing: "You are correct that ...", "Sí, según el documento ...", "Ja, das ist ..."."""
     return bool(_AGREES.match(answer or ""))
@@ -190,24 +214,31 @@ class Front:
     returns the line for the first part only: when the question leans, or the first part agrees, and a document of the
     answer has a scam_signs finding; never when scam_alert's line already stands in front (done)."""
 
-    def __init__(self, message: str, warnings: Iterable[dict], language: Optional[str], done: bool = False):
+    def __init__(self, message: str, warnings: Iterable[dict], language: Optional[str], done: bool = False,
+                 top: Optional[str] = None):
         self.found = [] if done else files(warnings)
         self.language = language
-        self.leading = bool(self.found) and leading(message)
         # a question whether a document is genuine or a scam: the answer begins with the warning, whatever the model
-        # says after it (#617, Topol 15 Dec 2026, es Q21: "¿Es auténtico el correo ...?" was answered "genuine"). A
-        # message pasted into the question has its own warning (pasted_scam.py).
-        # So does a summary of the documents: Topol 15 Dec 2026 (#618), Q01 "a short overview of all my documents" listed
-        # the phishing mail and the fake reminder as ordinary letters in de, tr, zh and ja.
-        labels = set(pasted_scam.LABELS.values())
-        about_all = asks_genuine(message) or whole_question.is_summary_question(message)
-        self.asked = [f for f in self.found if f not in labels] if about_all else []
+        # says after it (#617, Topol 15 Dec 2026, es Q21: "¿Es auténtico el correo ...?" was answered "genuine"), but
+        # only about the document the question is about (asked_files, #624: de Q23); the scam documents the search
+        # merely brought along never turn a genuine letter into "not genuine", also when the answer begins "Ja, ...".
+        self.asked = asked_files(self.found, message, top)
+        if asks_genuine(message):
+            self.found = list(self.asked)
+        elif whole_question.is_summary_question(message):
+            # a summary of the documents is about all of them: Topol 15 Dec 2026 (#618), Q01 "a short overview of all
+            # my documents" listed the phishing mail and the fake reminder as ordinary letters in de, tr, zh and ja
+            labels = set(pasted_scam.LABELS.values())
+            self.asked = [f for f in self.found if f not in labels]
+        self.leading = bool(self.found) and leading(message)
         self.first = True
+        self.led = False  # the warning was put in front of this answer
 
     def lead(self, part: str) -> str:
         if not self.first or not part:
             return ""
         self.first = False
         if self.found and (self.leading or agrees(part)):
+            self.led = True
             return line(self.language, self.found)
         return line(self.language, self.asked) if self.asked else ""
