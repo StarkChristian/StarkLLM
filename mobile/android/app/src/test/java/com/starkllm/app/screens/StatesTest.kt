@@ -118,10 +118,20 @@ class StatesTest : ScreenTest() {
 
     private fun model(a: MainActivity) = androidx.lifecycle.ViewModelProvider(a)[com.starkllm.app.AppViewModel::class.java]
 
+    /** the PC of these tests is not there: its workspaces as if it had sent them */
+    private fun withWorkspaces(s: ActivityScenario<MainActivity>, list: List<Workspace> = listOf(Workspace(1, "Briefe"))) = s.onActivity { a ->
+        val field = com.starkllm.app.AppViewModel::class.java.getDeclaredField("_state").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (field.get(model(a)) as kotlinx.coroutines.flow.MutableStateFlow<com.starkllm.app.UiState>).let { f -> f.value = f.value.copy(workspaces = list) }
+    }
+
     @Test
     fun t09_whatWasTypedOutlivesTheEndOfTheProcess() {
         paired()
         launch().use { s ->
+            // Today has no field (chat page F): a new chat
+            withWorkspaces(s)
+            s.onActivity { a -> model(a).startNewChat() }
             settle { field().isNotEmpty() }
             compose.onNode(question()).performTextInput("Was ist offen?")
             s.recreate()
@@ -182,7 +192,9 @@ class StatesTest : ScreenTest() {
     @Test
     fun t14_aSharedTextIsInTheFieldAndCutToItsLimit() {
         paired()
-        launch(share(null, "Was steht hier? " + "x".repeat(30_000), "text/plain")).use {
+        launch(share(null, "Was steht hier? " + "x".repeat(30_000), "text/plain")).use { s ->
+            // a new chat takes the text once the workspaces are known (Today has no field since chat page F)
+            withWorkspaces(s)
             settle { inField("Was steht hier?") }
             assertTrue(field().first().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].length <= 20_000)
         }

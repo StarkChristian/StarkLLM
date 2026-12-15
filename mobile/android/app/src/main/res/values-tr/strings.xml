@@ -99,6 +99,10 @@
     <string name="chats_yesterday">Dün</string>
     <string name="chats_earlier">Daha önce</string>
     <string name="manage_workspaces">Çalışma alanlarını yönet</string>
+    <string name="home_title">Bugün</string>
+    <string name="new_chat_hint">Bir mektup ya da başka bir şey hakkında sorun</string>
+    <string name="asks_in">Şurada sorar:</string>
+    <string name="recent_chats">Son sohbetler</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>

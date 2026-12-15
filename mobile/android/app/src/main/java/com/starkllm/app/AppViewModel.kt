@@ -789,7 +789,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- shared from another app
 
-    /** Text shared to StarkLLM: the home screen's field gets it, for a question about it (nothing is sent yet) */
+    /** Text shared to StarkLLM: Today opens a new chat with it in the field, for a question about it (nothing is sent yet) */
     fun sharedText(text: String) {
         if (_state.value.link == null) {
             _state.update { it.copy(info = Info(R.string.share_not_paired)) }

@@ -99,6 +99,10 @@
     <string name="chats_yesterday">Gestern</string>
     <string name="chats_earlier">Früher</string>
     <string name="manage_workspaces">Arbeitsbereiche verwalten</string>
+    <string name="home_title">Heute</string>
+    <string name="new_chat_hint">Fragen Sie zu einem Brief oder zu etwas anderem</string>
+    <string name="asks_in">Fragt in</string>
+    <string name="recent_chats">Letzte Chats</string>
     <string name="uploaded">An „%1$s“ gesendet. Der PC liest es jetzt.</string>
     <string name="dictation_empty">Es wurde nichts verstanden. Halten Sie die Taste, während Sie sprechen.</string>
     <string name="action_backup_done">Die Sicherung auf dem PC ist fertig und geprüft.</string>

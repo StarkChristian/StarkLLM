@@ -99,6 +99,10 @@
     <string name="chats_yesterday">昨日</string>
     <string name="chats_earlier">それ以前</string>
     <string name="manage_workspaces">ワークスペースを管理</string>
+    <string name="home_title">今日</string>
+    <string name="new_chat_hint">手紙のことでも、ほかのことでも質問できます</string>
+    <string name="asks_in">質問先</string>
+    <string name="recent_chats">最近のチャット</string>
     <string name="uploaded">「%1$s」に送信しました。PC が今読み取っています。</string>
     <string name="dictation_empty">何も聞き取れませんでした。話している間、ボタンを押したままにしてください。</string>
     <string name="action_backup_done">PC のバックアップが完了し、テストも済みました。</string>

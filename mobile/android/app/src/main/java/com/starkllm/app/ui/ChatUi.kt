@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.withFrameNanos
 import android.os.SystemClock
@@ -141,19 +142,12 @@ import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@Suppress("UNUSED_PARAMETER")   // focusAsk: the "Ask" shortcut and tile open a new chat now (MainActivity)
 internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActivity, openDrawer: () -> Unit, focusAsk: Int) {
-    var input by rememberSaveable { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(focusAsk) { if (focusAsk > 0) runCatching { focus.requestFocus() } }
-    // text shared from another app: in the field, so the user can ask about it
-    // (or a question that could not be kept for later: back in the field, before what was typed meanwhile)
-    LaunchedEffect(state.draft) {
-        state.draft?.let {
-            input = withDraft(it, input)
-            vm.draftTaken()
-            runCatching { focus.requestFocus() }
-        }
-    }
+    // Today (chat page F on the phone, owner 14 Dec 2026): no question field here. Text shared from another app opens a
+    // new chat with the text in its field (ChatScreen takes a draft meant for no chat in particular)
+    // (once the workspaces are known: before that it would open the list of workspaces)
+    LaunchedEffect(state.draft, state.workspace) { if (state.draft != null && state.draftFor == null && state.workspace != null) vm.startNewChat() }
     val greeting = stringResource(
         when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
             in 5..10 -> R.string.greeting_morning
@@ -163,13 +157,17 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     )
     val compact = isCompactHeight()
     val tabletop = LocalPosture.current.tabletop
+    // the big New chat bar at the bottom; a phone held sideways has no room for it: the pencil in the top bar instead
+    val bar = !compact || tabletop
+    val status = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) }
     StarkScaffold(topBar = {
-        Bar(state.link?.pcName ?: stringResource(R.string.app_name),
-            subtitle = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) },
+        Bar(stringResource(R.string.home_title),
+            subtitle = listOfNotNull(state.link?.pcName, status).joinToString(" · ").ifEmpty { null },
             dot = state.hello != null && !state.silent, onMenu = openDrawer) {
-            // a phone held sideways: the row of the workspace would take the room of the content
-            if (compact && !tabletop) WorkspaceChip(state, vm, Modifier)
-            IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
+            if (!bar) {
+                WorkspaceChip(state, vm, Modifier)
+                IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
+            }
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -207,10 +205,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                         DeadlinesCard(state, vm)
                         Spacer(Modifier.height(10.dp))
                         RecentDocumentsCard(state)
-                        if (!tabletop) {
-                            Spacer(Modifier.height(14.dp))
-                            Suggestions(state, vm)
-                        }
+                        RecentChatsCard(state, vm)
                         Spacer(Modifier.height(12.dp))
                     }
                 }
@@ -219,19 +214,9 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                 if (tabletop) {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                         PhotoLetterButton(state)
-                        Spacer(Modifier.height(8.dp))
-                        Suggestions(state, vm)
                     }
                 }
-                if (!compact || tabletop) WorkspaceChip(state, vm, Modifier.padding(start = 16.dp, top = 4.dp))
-                InputBar(
-                    state = state, vm = vm, activity = activity,
-                    value = input, onChange = { input = it },
-                    target = state.workspace,
-                    // the text stays in the field when the question was not sent (another answer is still coming in)
-                    onSend = { if (vm.askNew(input)) input = "" },
-                    focus = focus,
-                )
+                if (bar) NewChatBar(state, vm)
             },
         )
     }
@@ -239,20 +224,6 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
 
 /** a text for the question field, before what is in it already */
 internal fun withDraft(draft: String, typed: String): String = if (typed.isBlank() || typed == draft) draft else "$draft\n$typed"
-
-@Composable
-private fun Suggestions(state: UiState, vm: AppViewModel) {
-    listOf(R.string.suggestion_1, R.string.suggestion_2, R.string.suggestion_3).forEach { res ->
-        val text = stringResource(res)
-        Surface(
-            onClick = { vm.askNew(text) },
-            enabled = state.workspace != null,
-            shape = RoundedCornerShape(12.dp),
-            color = glassFill(), border = glassBorder(),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-        ) { Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) }
-    }
-}
 
 /** "Photograph a letter": the camera app takes the photo (no camera code in StarkLLM for it), the PC reads it */
 @Composable
@@ -625,7 +596,8 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     // a question of this chat that could not be kept for later
     LaunchedEffect(state.draft) {
         val back = state.draft
-        if (back != null && state.draftFor == screen.nonce) {
+        // or text shared from another app (meant for no chat in particular): a new chat takes it (Today has no field)
+        if (back != null && (state.draftFor == screen.nonce || state.draftFor == null && screen.chatId == null)) {
             input = withDraft(back, input)
             vm.draftTaken()
         }

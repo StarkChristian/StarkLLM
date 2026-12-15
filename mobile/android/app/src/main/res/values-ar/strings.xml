@@ -99,6 +99,10 @@
     <string name="chats_yesterday">أمس</string>
     <string name="chats_earlier">سابقًا</string>
     <string name="manage_workspaces">إدارة مساحات العمل</string>
+    <string name="home_title">اليوم</string>
+    <string name="new_chat_hint">اسأل عن رسالة أو عن أي شيء آخر</string>
+    <string name="asks_in">يسأل في</string>
+    <string name="recent_chats">المحادثات الأخيرة</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
     <string name="dictation_empty">لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث.</string>
     <string name="action_backup_done">اكتمل النسخ الاحتياطي على الكمبيوتر وتم اختباره.</string>
