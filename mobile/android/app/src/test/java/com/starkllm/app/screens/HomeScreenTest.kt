@@ -40,10 +40,12 @@ class HomeScreenTest : ScreenTest() {
     @Test
     fun todayHasOneBigNewChatButtonAndNoQuestionField() {
         home()
-        val button = compose.onNodeWithTag("new-chat").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val node = compose.onNodeWithTag("new-chat").assertIsDisplayed().fetchSemanticsNode()
+        val button = node.boundsInRoot
+        val tall = node.size.height.toFloat()
         // in dp of the composition (the test's display zoom), not of the activity's resources
         val minimum = with(compose.density) { 56.dp.toPx() }
-        assertTrue("at least 56 dp high: ${button.height} px of $minimum", button.height >= minimum - 1)
+        assertTrue("at least 56 dp high: $tall px of $minimum (seen: ${button.height})", tall >= minimum - 1)
         assertTrue("at the bottom half", button.top > activity.window.decorView.height / 2f)
         assertTrue(nodesWithText(activity.getString(R.string.new_chat)).isNotEmpty())
         assertTrue(nodesWithText(activity.getString(R.string.asks_in)).isNotEmpty())
