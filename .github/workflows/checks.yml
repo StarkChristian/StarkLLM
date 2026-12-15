@@ -151,6 +151,8 @@ jobs:
         run: |
           python3 scripts/release/test_versions.py
           python3 scripts/release/versions.py
+      - name: The website check after a release (scripts/release/check_site.mjs) works
+        run: node --test scripts/release/test_check_site.mjs
 
   relay:
     # the StarkLLM relay (relay/), its switch for direct connections, and the simulations of phones away from home through it: direct
