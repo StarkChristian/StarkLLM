@@ -255,15 +255,31 @@ def _texts(code: Optional[str]):
     return TEXTS.get((code or "en").lower().split("-")[0], TEXTS["en"])
 
 
+# a contact quoted in a sentence ("da un'entità diversa (\"...\")"): the short mark, "[rimosso]" (MSI 2.8.1, it Q07: the
+# long mark stood in quotes in the middle of a sentence)
+_OPEN_QUOTES, _CLOSE_QUOTES = "\"'`\u201c\u201e\u2018\u00ab\u300c\u300e\u2039", "\"'`\u201d\u2019\u00bb\u300d\u300f\u203a"
+
+
+def short(mark: str) -> str:
+    """The mark without its explanation: "[rimosso: dati di pagamento ...]" -> "[rimosso]"."""
+    return re.split(r"\s*[:\uff1a]", mark, 1)[0] + "]"
+
+
+def _quoted(text: str, s: int, e: int) -> bool:
+    return (s > 0 and text[s - 1] in _OPEN_QUOTES) or (e < len(text) and text[e] in _CLOSE_QUOTES)
+
+
 def scrub(text: str, keys: Set[str], code: Optional[str] = None) -> str:
-    """text with the contacts of keys replaced (no sentence added: see Scrub and scrub_answer)."""
+    """text with the contacts of keys replaced (no sentence added: see Scrub and scrub_answer); a quoted one by the
+    short mark."""
     if not keys or not text:
         return text
     mark = _texts(code)[0]
     pay_mark = PAY_MARK.get((code or "en").lower().split("-")[0], PAY_MARK["en"])
     out, last = [], 0
     for s, e, pay in _spans(text, keys):
-        out.append(text[last:s] + (pay_mark if pay else mark))
+        m = pay_mark if pay else mark
+        out.append(text[last:s] + (short(m) if _quoted(text, s, e) else m))
         last = e
     return "".join(out) + text[last:]
 
