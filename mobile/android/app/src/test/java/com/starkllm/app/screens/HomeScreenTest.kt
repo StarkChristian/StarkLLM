@@ -65,8 +65,9 @@ class HomeScreenTest : ScreenTest() {
 
     @Test
     fun aLongSenderTakesTwoLinesAndALongAmountIsNeverCutAtTheLargestText() {
-        val long = Demo.deadlines.mapIndexed { i, d ->
-            if (i == 0) d.copy(sender = "Assicurazioni del Porto Società per Azioni – Ufficio Sinistri Nord", amount = "1.234.567,89 EUR") else d
+        // "b" (due today) is the first line of the card (#573: most pressing first)
+        val long = Demo.deadlines.map { d ->
+            if (d.key == "b") d.copy(sender = "Assicurazioni del Porto Società per Azioni – Ufficio Sinistri Nord", amount = "1.234.567,89 EUR") else d
         }
         home(Demo.state().copy(deadlines = long), device = FLIP5_LARGEST, fontScale = LARGEST_TEXT)
         screenshot("home-long-sender-largest-text")
