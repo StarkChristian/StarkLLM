@@ -26,7 +26,7 @@ from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, pasted_scam, scam_contacts, scam_premise
 from app.services import answer_runs
-from app.services import refused_calls, tool_scope
+from app.services import refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -1682,10 +1682,12 @@ async def _call_prepare(ct):
         return names + [d.file_name for d in ct.kb_docs]
 
     def _refused(call_text):
-        """The messages to ask again when the model called a document tool for a file that does not exist; None
-            when the call may go to the approval card."""
+        """The messages to ask again when the model called a document tool for a file that does not exist, or a tool
+            with arguments its schema does not allow (#569, it may call once more); None: to the approval card."""
         if not call_text:
             return None
+        if ct._bad_args(call_text):  # not run; the model is told what is wrong
+            return ct.messages + [{"role": "assistant", "content": call_text}, {"role": "system", "content": ct._bad_args(call_text)}]
         known = _known_files()
         missing = refused_calls.unknown_file(refused_calls.parse_call(call_text), known) if known is not None else None
         if not missing:
@@ -1694,6 +1696,7 @@ async def _call_prepare(ct):
         return _no_tools(ct.messages) + [{"role": "assistant", "content": call_text},
                                       {"role": "system", "content": refused_calls.refused_note(missing)}]
     ct._refused = _refused
+    ct._bad_args = lambda text: tool_args.problem_note(refused_calls.parse_call(text), ct.active_tools)
 
     def _no_tools(msgs):
         return prompt_cache.without(msgs, ct._tools_section)  # wherever the turn part stands (#559)
@@ -1799,9 +1802,10 @@ async def _call_streamed(ct):
             rest = hold.finish()
             again = None if run.stopped else ct._refused(hold.held)
             if again:
-                used = again
+                used, hold = again, refused_calls.LeadingCall([t.get("name") for t in ct.active_tools], refuse=ct._bad_args)
                 for chunk in ask(used):
-                    put(clean.feed(chunk))
+                    put(clean.feed(hold.feed(chunk)))
+                put(clean.feed(hold.finish()))  # a second call with wrong arguments is dropped, never run (#569)
             else:
                 put(clean.feed(rest))
             if run.stopped:
@@ -1891,6 +1895,7 @@ async def _call_json(ct):
         if again:
             used = again
             llm_response = await asyncio.to_thread(_ask, used)
+            llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
         if not ct.content.strip():
             logger.warning("answer guard: no answer left; asked once more without tools")
