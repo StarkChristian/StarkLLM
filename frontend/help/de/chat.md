@@ -1,6 +1,6 @@
 ---
 title: Chat
-summary: Stellen Sie Fragen zu Ihren Briefen und Dokumenten, nutzen Sie die Optionen über dem Eingabefeld und stellen Sie Nebenfragen.
+summary: Stellen Sie Fragen zu Ihren Briefen und Dokumenten, nutzen Sie die Optionen im Eingabefeld und stellen Sie Nebenfragen.
 keywords: Chat, fragen, Frage, Antwort, Nachricht, senden, Sprache, Spracheingabe, Mikrofon, Bild, Quellen, exportieren, zusammenfassen, Modelle vergleichen, Websuche, Nebenfrage, merken
 ---
 
@@ -21,13 +21,16 @@ Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein f
 
 ## Optionen für Ihre Frage {#options}
 
-Die Schaltfläche **+** neben dem Eingabefeld bietet **Datei hinzufügen**, **Bild hinzufügen** und **Vorlage hinzufügen**. Sie können auch Dateien ins Fenster ziehen oder einen Screenshot ins Feld einfügen. Ein Bild geht an ein Bildmodell auf diesem PC.
+Die Schaltfläche **+** im Eingabefeld bietet **Datei hinzufügen**, **Bild hinzufügen** und **Vorlage hinzufügen**. Sie können auch Dateien ins Fenster ziehen oder einen Screenshot ins Feld einfügen. Ein Bild geht an ein Bildmodell auf diesem PC.
 
-Die Schaltflächen über dem Eingabefeld schalten zusätzliche Quellen ein und aus:
+Zwei kleine Schalter im Eingabefeld legen fest, woher die Antwort kommt:
 
-- **Wissensdatenbank**: durchsucht zusätzlich die Ordner Ihrer Wissensdatenbank. Ist sie eingeschaltet, zeigt eine zweite Schaltfläche, welche Ordner durchsucht werden, und lässt Sie diese auswählen. Siehe [Arbeitsbereiche](help:workspaces#folders).
+- **Wissensdatenbank**: durchsucht zusätzlich die Ordner Ihrer Wissensdatenbank. Ist sie eingeschaltet, zeigt ein kleines Zahnrad daneben, welche Ordner durchsucht werden, und lässt Sie diese auswählen. Siehe [Arbeitsbereiche](help:workspaces#folders).
 - **Websuche**: Ihre Frage wird an DuckDuckGo gesendet (oder, falls dort keine Antwort kommt, an Startpage, Mojeek oder Wikipedia). Websuche und Web-Aufgaben sind aus, solange der Datenschutz-Schalter auf **Offline** oder **Vertraulich** steht. Siehe [Datenschutz-Schalter](help:privacy#levels).
-- **Web-Aufgabe** und **Terminal**: In der Desktop-App unter Windows arbeitet StarkLLM auf Websites in seinem eigenen Browser oder in einem Projektordner, den Sie wählen. Es fragt Sie, bevor es etwas kauft, bucht oder sendet, und vor jedem Befehl und jeder Dateiänderung. Siehe [Web-Aufgaben](help:web-tasks#start).
+
+Unter **Modi** bietet das Menü **+** außerdem Arbeitsweisen an. Ein eingeschalteter Modus erscheint als farbiges Kärtchen im Eingabefeld; sein **x** schaltet ihn aus:
+
+- **Web-Aufgabe** und **Terminal**: In der Desktop-App unter Windows arbeitet StarkLLM auf Websites in seinem eigenen Browser oder in einem Projektordner, den Sie wählen. Es fragt Sie, bevor es etwas kauft, bucht oder sendet, und vor jedem Befehl und jeder Dateiänderung. Das **Terminal** steht erst im Menü, wenn Sie **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk** einschalten. Siehe [Web-Aufgaben](help:web-tasks#start).
 - **Modelle vergleichen**: Stellt dieselbe Frage einem zweiten Modell auf diesem PC. Danach wählen Sie **Erste Antwort behalten** oder **Zweite Antwort behalten**.
 
 Ist in den Einstellungen ein Cloud-Anbieter gewählt, zeigt ein Hinweis, welcher Dienst Ihre Frage erhält.

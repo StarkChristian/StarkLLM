@@ -246,3 +246,6 @@ export function terminalChip({ terminalFolder, useTerminal }) {
   if (!terminalFolder) return 'choose';
   return useTerminal ? 'on' : 'off';
 }
+
+// "Show the terminal in the + menu" (Settings): kept in utils/terminalSetting.js, here for App.jsx's one import
+export { terminalEnabled } from './terminalSetting.js';

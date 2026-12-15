@@ -125,6 +125,19 @@ test('list, create, edit and test run without a question; activate and delete wa
   assert.ok(audit.some((e) => e.tool === 'activate_workflow' && e.outcome === 'ok' && e.auto === false));
 });
 
+test('arguments that do not fit the schema of an n8n tool never reach n8n; the model is told what is wrong (#569)', async () => {
+  const n = fake.calls.length;
+  const chat = 'chat-569';
+  const op = await ipc('mcp:call', 'ext__n8n__update_workflow', { workflowId: 'wf0001', operations: [{ type: 'paintNode' }] }, { confirmed: false, chatId: chat });
+  assert.strictEqual(op.invalid, true, JSON.stringify(op));
+  assert.match(op.result, /argument "operations\[0\]\.type" must be one of: /);
+  const made = await ipc('mcp:call', 'ext__n8n__create_workflow', { name: 'No code' }, { confirmed: false, chatId: chat });
+  assert.match(made.result, /did not run the tool ext__n8n__create_workflow: argument "code" is missing/);
+  const id = await ipc('mcp:call', 'ext__n8n__test_workflow', { workflowId: 7 }, { confirmed: false, chatId: chat });
+  assert.match(id.result, /argument "workflowId" must be a string/);
+  assert.strictEqual(fake.calls.length, n, 'nothing reached n8n');
+});
+
 test('after documents, mails or web pages came into a chat, changes in n8n ask with the second tick', async () => {
   const chat = 'chat-2';
   const c = await ipc('mcp:check', 'ext__n8n__update_workflow', chat, {}, true);

@@ -35,7 +35,7 @@ Ordner halten die Chats eines Arbeitsbereichs in Ordnung.
 
 Ihre Wissensdatenbank ist eine Reihe von Ordnern auf diesem PC, die alle Arbeitsbereiche nutzen können. Sie legen fest, welche davon ein Arbeitsbereich durchsucht:
 
-1. Schalten Sie im Chat über dem Eingabefeld die **Wissensdatenbank** ein.
+1. Schalten Sie im Chat die **Wissensdatenbank** im Eingabefeld ein.
 2. Drücken Sie auf die Schaltfläche daneben, die zeigt, welche Ordner durchsucht werden (zum Beispiel **Sucht in allen Wissensordnern**).
 3. Setzen Sie Häkchen bei den Ordnern, die dieser Arbeitsbereich verwenden soll, und drücken Sie auf **Einstellungen speichern**.
 

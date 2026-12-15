@@ -1,6 +1,6 @@
 ---
 title: Chat
-summary: Faccia domande sulle Sue lettere e sui Suoi documenti, usi le opzioni sopra la casella dei messaggi e ponga domande a margine.
+summary: Faccia domande sulle Sue lettere e sui Suoi documenti, usi le opzioni della casella dei messaggi e ponga domande a margine.
 keywords: chat, chiedere, domanda, risposta, messaggio, inviare, voce, microfono, immagine, fonti, esportare, riassumere, confrontare modelli, ricerca web, domanda a margine, ricordare
 ---
 
@@ -21,13 +21,16 @@ Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed 
 
 ## Opzioni per la Sua domanda {#options}
 
-Il pulsante **+** accanto alla casella dei messaggi offre **Aggiungi un file**, **Aggiungi un’immagine** e **Aggiungi un modello di prompt**. Può anche trascinare file sulla finestra o incollare uno screenshot nella casella. Un'immagine viene passata a un modello visivo su questo PC.
+Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiungi un’immagine** e **Aggiungi un modello di prompt**. Può anche trascinare file sulla finestra o incollare uno screenshot nella casella. Un'immagine viene passata a un modello visivo su questo PC.
 
-I pulsanti sopra la casella dei messaggi attivano e disattivano fonti aggiuntive:
+Due piccoli interruttori nella casella dei messaggi scelgono da dove viene la risposta:
 
-- **Base di conoscenza**: cerca anche nelle cartelle della Sua base di conoscenza. Quando è attiva, un secondo pulsante mostra in quali cartelle si cerca e Le permette di sceglierle. Veda [Aree di lavoro](help:workspaces#folders).
+- **Base di conoscenza**: cerca anche nelle cartelle della Sua base di conoscenza. Quando è attiva, una piccola rotella accanto mostra in quali cartelle si cerca e Le permette di sceglierle. Veda [Aree di lavoro](help:workspaces#folders).
 - **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels).
-- **Attività web** e **Terminale**: nell'app desktop su Windows, StarkLLM lavora sui siti web nel proprio browser oppure in una cartella di progetto scelta da Lei. Le chiede conferma prima di acquistare, prenotare o inviare qualcosa, e prima di ogni comando o modifica a un file. Veda [Attività web](help:web-tasks#start).
+
+In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità attiva appare come un'etichetta colorata nella casella dei messaggi; la sua **x** la disattiva:
+
+- **Attività web** e **Terminale**: nell'app desktop su Windows, StarkLLM lavora sui siti web nel proprio browser oppure in una cartella di progetto scelta da Lei. Le chiede conferma prima di acquistare, prenotare o inviare qualcosa, e prima di ogni comando o modifica a un file. Il **Terminale** compare nel menu solo dopo aver attivato **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete**. Veda [Attività web](help:web-tasks#start).
 - **Confronta modelli**: fa la stessa domanda a un secondo modello su questo PC. Poi sceglie **Tieni la prima risposta** o **Tieni la seconda risposta**.
 
 Se nelle Impostazioni è scelto un fornitore cloud, un avviso indica quale servizio riceve la Sua domanda.

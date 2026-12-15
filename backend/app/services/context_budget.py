@@ -64,6 +64,72 @@ def estimate_messages(messages) -> int:
     return sum(estimate_tokens((m or {}).get("content")) + MESSAGE_OVERHEAD for m in messages or [])
 
 
+# ------------------------------------------------------------------------------------------------ the engine's count (#561)
+
+# After every answer Ollama says how many tokens the prompt really had (prompt_eval_count). The estimate above is a
+# guess per script; the real count corrects it per model and per main script of the prompt: the factor real/estimate,
+# a running mean of the last answers, kept in memory only. It is used where a prompt is fitted to the window
+# (chat_compaction.fit, llm_service's num_ctx), never below MIN_FACTOR: the estimate errs on the large side on purpose,
+# so more than a little more text is never let in because of it.
+CALIBRATION_WEIGHT = 0.3          # weight of the newest answer in the running mean
+MIN_FACTOR, MAX_FACTOR = 0.9, 1.6  # what the correction may do at most
+MIN_CALIBRATION_TOKENS = 200      # shorter prompts say little about the estimate
+_calibration: dict = {}           # (model, script) -> factor
+_last_count: dict = {}            # model -> {"prompt_tokens", "estimated", "script"} of its last answer
+
+
+def main_script(messages) -> str:
+    """The script of most of the estimated tokens of the messages: cjk, arabic, other or latin."""
+    s = "".join(str((m or {}).get("content") or "") for m in messages or [])
+    cjk, arabic = len(_CJK.findall(s)), len(_ARABIC.findall(s))
+    other = len(_OTHER_SCRIPT.findall(_ARABIC.sub("", s)))
+    latin = max(0, len(s) - cjk - arabic - other)
+    parts = {"cjk": cjk, "arabic": arabic / ARABIC_CHARS_PER_TOKEN, "other": other / OTHER_CHARS_PER_TOKEN,
+             "latin": latin / LATIN_CHARS_PER_TOKEN}
+    return max(parts, key=parts.get)
+
+
+def note_engine_count(model, messages, prompt_tokens, window=None):
+    """The engine's real prompt size of an answer (Ollama's prompt_eval_count) for these messages: kept as the model's
+    last count and folded into the correction of the estimate. A prompt the engine cut at the window (count close to
+    num_ctx) or a short one only goes into the last count. Never raises; returns the last count or None."""
+    try:
+        real = int(prompt_tokens or 0)
+        if not model or real <= 0 or isinstance(prompt_tokens, bool):
+            return None
+        estimated = estimate_messages(messages)
+        script = main_script(messages)
+        _last_count[model] = {"prompt_tokens": real, "estimated": estimated, "script": script}
+        cut = bool(window) and real >= int(window) - 16
+        # far below the estimate: a count of only the tokens read anew (cache), not of the whole prompt
+        if estimated >= MIN_CALIBRATION_TOKENS and not cut and real >= estimated / 2:
+            ratio = min(MAX_FACTOR, max(MIN_FACTOR, real / estimated))
+            old = _calibration.get((model, script))
+            _calibration[(model, script)] = ratio if old is None else old + CALIBRATION_WEIGHT * (ratio - old)
+        return _last_count[model]
+    except Exception as e:  # pragma: no cover - a count must never cost the answer
+        logger.debug(f"engine count not used: {e}")
+        return None
+
+
+def last_engine_count(model):
+    """{"prompt_tokens", "estimated", "script"} of the model's last answer, or None."""
+    return _last_count.get(model)
+
+
+def correction(model, messages) -> float:
+    """The factor real tokens / estimate learned for this model and the main script of these messages (1.0 unknown)."""
+    if not model:
+        return 1.0
+    return _calibration.get((model, main_script(messages)), 1.0)
+
+
+def calibrated_messages(messages, model=None) -> int:
+    """estimate_messages corrected by the engine's own counts for this model (#561)."""
+    est = estimate_messages(messages)
+    return int(math.ceil(est * correction(model, messages))) if model else est
+
+
 def answer_tokens(num_predict) -> int:
     return num_predict if isinstance(num_predict, int) and not isinstance(num_predict, bool) and num_predict > 0 else ANSWER_TOKENS
 
@@ -72,9 +138,43 @@ def safety_margin(window: int) -> int:
     return 256 + int(window) // 32
 
 
-def needed_window(messages, num_predict=None, extra_tokens: int = 0) -> int:
-    """Tokens a request needs: its prompt, the answer and a margin for the estimate."""
-    return estimate_messages(messages) + int(extra_tokens or 0) + answer_tokens(num_predict) + 256
+# ------------------------------------------------------------------------------------------------ budgets per section (#560)
+
+# What one part of the prompt may fill, in tokens of the model's window (no longer a number of characters for every
+# model: 20,000 characters of summaries or of a tool result are ~5,700 tokens in English, ~11,000 in Persian and up to
+# 20,000 in Chinese, which crowded out the exact passages or filled a 16384 window alone). The room is the window less
+# the answer and the margin of the estimate. The documents get their share in retrieval_plan (WHOLE_SHARE); of it, the
+# layered summaries of a whole-document question get at most SUMMARY_SHARE of the room; the result of the tool of
+# this turn TOOL_RESULT_SHARE; the history what is left (fit_history). The question itself is never cut.
+SUMMARY_SHARE = 0.4       # 16384: ~5,800 tokens, what 20,000 English characters were
+TOOL_RESULT_SHARE = 0.4
+def room(window: int, num_predict=None) -> int:
+    """Tokens of the window left for the prompt: the window less the answer and the margin of the estimate."""
+    return max(0, int(window) - answer_tokens(num_predict) - safety_margin(window))
+def section_budgets(window: int, num_predict=None) -> dict:
+    """{"room", "summaries", "tool_result"}: the tokens those parts of the prompt may take in this window."""
+    r = room(window, num_predict)
+    return {"room": r, "summaries": int(r * SUMMARY_SHARE), "tool_result": int(r * TOOL_RESULT_SHARE)}
+def cut_to_tokens(text: str, tokens: int, keep_tail: float = 0.25) -> str:
+    """text shortened to about `tokens` estimated tokens: its beginning and (keep_tail of it) its end, with a note of
+    what was left out in between. Unchanged when it fits."""
+    s = str(text or "")
+    if estimate_tokens(s) <= tokens:
+        return s
+    lo, hi = 0, len(s)
+    while lo < hi:  # the most characters whose estimate fits (the estimate grows with the length)
+        mid = (lo + hi + 1) // 2
+        if estimate_tokens(s[:mid]) <= max(0, tokens - 24):
+            lo = mid
+        else:
+            hi = mid - 1
+    tail = int(lo * keep_tail)
+    head = lo - tail
+    left_out = s[head:len(s) - tail] if tail else s[head:]
+    return f"{s[:head]}\n[... {_kb(left_out)} shortened to fit the model's window ...]\n{s[len(s) - tail:] if tail else ''}"
+def needed_window(messages, num_predict=None, extra_tokens: int = 0, model=None) -> int:
+    """Tokens a request needs: its prompt (corrected by the engine's counts of this model), the answer and a margin."""
+    return calibrated_messages(messages, model) + int(extra_tokens or 0) + answer_tokens(num_predict) + 256
 
 
 # ------------------------------------------------------------------------------------------------ size per model
@@ -386,6 +486,24 @@ def trim_documents(head: list, over: int) -> tuple:
     return head, freed, dropped
 
 
+def cap_turn_results(history: list, tokens: int) -> list:
+    """The tool results of the current turn (after the newest question) cut to `tokens` together (#560): a result of
+    20,000 characters must not fill the window alone. The question and everything else stay as they are."""
+    q = max([i for i, m in enumerate(history) if m.get("role") == "user" and not _is_tool_result(m.get("content"))]
+            or [-1])
+    results = [i for i in range(q + 1, len(history))
+               if history[i].get("role") == "user" and _is_tool_result(history[i].get("content"))]
+    if not results:
+        return history
+    out, each = list(history), max(64, int(tokens) // len(results))
+    for i in results:
+        text = str(out[i].get("content") or "")
+        if estimate_tokens(text) > each:
+            out[i] = dict(out[i], content=cut_to_tokens(text, each))
+            logger.info(f"Chat context: the tool result of this turn shortened to ~{each} tokens ({_kb(text)} before)")
+    return out
+
+
 def _turn_tokens(history: list) -> int:
     """The current turn: the newest question and what follows it (a tool call and its result)."""
     q = max([i for i, m in enumerate(history) if m.get("role") == "user"] or [len(history)])
@@ -405,6 +523,7 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     if not messages:
         return messages
     head, history, tail = split_prompt(messages)
+    history = cap_turn_results(history, section_budgets(window, num_predict)["tool_result"])
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
     need = _turn_tokens(history) + TURN_ROOM

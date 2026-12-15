@@ -327,10 +327,10 @@ def take_stream_stats():
     return got
 
 
-def context_window(messages: list, num_predict=None, max_size: int = CONTEXT_MAX) -> int:
+def context_window(messages: list, num_predict=None, max_size: int = CONTEXT_MAX, model=None) -> int:
     """The smallest of 4096, 8192, 16384, ... that holds the prompt and the answer (context_budget's estimate), at
     most max_size: the model's window from context_budget.max_context, or 16384 when the prompt fits in that."""
-    need = context_budget.needed_window(messages, num_predict)
+    need = context_budget.needed_window(messages, num_predict, model=model)
     size = CONTEXT_MIN
     while size < need and size < max_size:
         size *= 2
@@ -552,15 +552,14 @@ class LLMService:
             # Ollama ignores this for models without a thinking mode.
             "think": settings.OLLAMA_THINK,
         }
-        
         options = dict(options or {})
         if "num_ctx" not in options:
             # a different window makes Ollama reload the model: per model it only grows, so it settles quickly
             # more than 16384 only when the prompt needs it and the model and the PC allow it (context_budget)
             limit = CONTEXT_MAX
-            if context_budget.needed_window(messages, options.get("num_predict")) > CONTEXT_MAX:
+            if context_budget.needed_window(messages, options.get("num_predict"), model=model) > CONTEXT_MAX:
                 limit = context_budget.max_context(model)
-            size = max(context_window(messages, options.get("num_predict"), limit), _context_used.get(model, 0))
+            size = max(context_window(messages, options.get("num_predict"), limit, model), _context_used.get(model, 0))
             _context_used[model] = size
             options["num_ctx"] = size
         payload["options"] = options
@@ -576,6 +575,7 @@ class LLMService:
                     if response.status_code >= 400:
                         raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
                     data = response.json()
+                    context_budget.note_engine_count(model, payload["messages"], data.get("prompt_eval_count"), options.get("num_ctx"))
                     message = data.get("message") or {}
                     if message.get("content"):
                         message["content"] = strip_role_marker(message["content"])

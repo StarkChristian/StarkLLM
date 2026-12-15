@@ -25,7 +25,9 @@ DOCS_POINTER = "[The passages are in the system message WORKSPACE DOCUMENTS abov
 _LAST_DOCS: "OrderedDict" = OrderedDict()   # chat -> fingerprint of its last documents block
 _LAST_MAX = 512
 
-# between the lasting part of the system prompt and the part of this turn (chat.py); never sent to the model
+# between the lasting part of the system prompt and the part of this turn (chat.py); never sent to the model. #559: the
+# lasting part holds nothing of the day or the question (no date, memory hits, tool list, documents, language rule), so
+# it is the same, byte for byte, for every question and turn of a user in a workspace (tests/test_stable_prompt_prefix.py)
 TURN_PART = "\u2060\u2060\u2060"
 MOVE_FROM_TOKENS = 1500   # history (tokens) from which the turn part goes next to the question
 # A chat with earlier turns gets this rule after the lasting part (it never changes, so the cache stays). qwen3:14b
@@ -97,3 +99,12 @@ def _arrange(messages: list, chat_key=None) -> list:
     if stable_docs:
         out.insert(1, {"role": "system", "content": DOCS_HEAD + block + "\n"})
     return out
+
+
+def without(messages: list, part: str) -> list:
+    """messages with part (the tools section) taken out of the system message that holds it: the system prompt, or the
+    turn part next to the question in a long chat (#559)."""
+    if not part:
+        return list(messages)
+    return [dict(m, content=m["content"].replace(part, "\n"))
+            if m.get("role") == "system" and part in str(m.get("content") or "") else m for m in messages]
