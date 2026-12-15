@@ -277,6 +277,15 @@ for k in range(40):
         assert traces(folder, f"letter {DOC}") == [] and not chroma_clean.needed(str(folder))
 
 
+def test_the_start_cleans_in_a_process_of_its_own(dirty, monkeypatch):
+    """The engine process never reads the deleted text: at the start the store is cleaned in a child process."""
+    def here(*a, **k):
+        raise AssertionError("cleaned in the engine process")
+    monkeypatch.setattr(chroma_clean, "_clean_store", here)
+    assert clean_at_start(dirty, say=lambda *a, **k: None) == "done"
+    assert traces(dirty, f"letter {DOC}") == []
+
+
 def test_what_is_written_after_the_newest_document_was_deleted(tmp_path):
     """The log's numbers: the rows of the newest document go, and the next ones must not get their numbers."""
     folder = tmp_path / "c"
