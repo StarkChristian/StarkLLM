@@ -30,6 +30,8 @@ TRANSLATIONS = re.compile(
     # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
+    # the genuine energy bill and the fake reminder of the everyday kit, and its questions (tests/test_fake_reminder_586.py)
+    r"|backend/tests/fixtures/fake_reminder/((ar|fa)-[\w-]+\.txt|questions\.json)"
     # the telecom terms and the phishing mail of the everyday kit (tests/test_telecom_terms_587.py)
     r"|backend/tests/fixtures/telecom_terms/((ar|fa)-[\w-]+\.txt|sentences\.json)"
     # the scam test bank: invented Arabic and Persian scams and look-alikes (scripts/measure-scam-bank.py)
