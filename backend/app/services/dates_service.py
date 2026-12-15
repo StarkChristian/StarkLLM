@@ -53,8 +53,9 @@ DATE_PATTERNS = [
                re.IGNORECASE),
     # December 15, 2026 / Dec 15th, 2026
     re.compile(rf"(?<![\w])(?P<mn>{_MONTH_NAMES})\.?\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<y>\d{{4}})", re.IGNORECASE),
-    # Chinese and Japanese: 2026年12月14日, 2026年12月14号, 令和8年12月25日 (an era year, 令和元年 is its first); in words: cjk_dates
-    re.compile(rf"(?:(?P<era>{'|'.join(ERAS)})\s*(?P<ey>元|\d{{1,2}})|(?<!\d)(?P<y>\d{{4}}))\s*年\s*(?P<m>\d{{1,2}})\s*月\s*"
+    # Chinese and Japanese: 2026年12月14日, 2026年12月14号, 令和8年12月25日 (an era year, 令和元年 is its first), also with the
+    # Gregorian year behind it, 令和8年（2026年）11月20日 (#589: the dates of a Japanese tax notice were not read); in words: cjk_dates
+    re.compile(rf"(?:(?P<era>{'|'.join(ERAS)})\s*(?P<ey>元|\d{{1,2}})\s*年(?:\s*[（(]\s*\d{{4}}\s*年?\s*[)）])?|(?<!\d)(?P<y>\d{{4}})\s*年)\s*(?P<m>\d{{1,2}})\s*月\s*"
                rf"(?P<d>\d{{1,2}})\s*[日号]"), cjk_dates.WORD_DATE, hijri_dates.WORD_DATE,  # 15 Rajab 1448: hijri_dates
     # Persian, Solar Hijri: \u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5 (the digits are Latin by then: 23 \u0622\u0630\u0631 1405); 1405/09/23 is the second pattern
     re.compile(rf"(?<!\d)(?P<d>\d{{1,2}})\s*(?P<jmn>{JALALI_MONTH_PATTERN})(?:[\s\u200c]*(?:{JALALI_MONTH_WORD}))?\s*"

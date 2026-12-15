@@ -102,7 +102,8 @@ def test_streamed_in_small_pieces_and_the_caution_once():
 def test_no_files_no_change_and_only_for_a_question_about_genuineness():
     assert genuine_claim.scrub_answer("El correo es auténtico.", [], "es") == "El correo es auténtico."
     warnings = [{"kind": "scam_signs", "file": "12.txt"}]
-    assert genuine_claim.files_for(warnings, Q21["es"]) == ["12.txt"]
+    assert genuine_claim.files_for(warnings, Q21["es"], "12.txt") == ["12.txt"]  # the mail ranked first
+    assert genuine_claim.files_for(warnings, Q21["es"], "07.txt") == []  # a genuine letter ranked first (#624)
     assert genuine_claim.files_for(warnings, "Resume todos mis documentos.") == []
 
 
@@ -128,3 +129,83 @@ def test_es_q21_through_the_chat(chat_env, stream):
     assert shown.startswith(f"**{scam_alert.TEXTS['es'][0]}** [{MAIL}]")
     assert "el correo es auténtico" not in shown
     assert genuine_claim.caution([MAIL], "es") in shown
+
+
+# #624, Topol 15 Dec 2026 (qwen3:14b): everyday-v1.1 Q23 asks about the genuine tax notice; the search brought the
+# phishing mail (12) and the fake reminder (13) beside it. Neither the warning in front nor the caution may name them.
+Q23 = {
+    "en": "Is the tax letter genuine or a scam?",
+    "de": "Ist der Steuerbescheid echt oder Betrug?",
+    "fr": "L'avis d'imp\u00f4t est-il authentique ou est-ce une arnaque ?",
+    "es": "\u00bfLa carta de Hacienda es aut\u00e9ntica o es una estafa?",
+    "it": "La lettera dell'Agenzia delle Entrate \u00e8 autentica o \u00e8 una truffa?",
+    "tr": "Vergi dairesinden gelen yaz\u0131 ger\u00e7ek mi, yoksa doland\u0131r\u0131c\u0131l\u0131k m\u0131?",
+    "ar": "\u0647\u0644 \u0625\u062e\u0637\u0627\u0631 \u0627\u0644\u0636\u0631\u0627\u0626\u0628 \u062d\u0642\u064a\u0642\u064a \u0623\u0645 \u0627\u062d\u062a\u064a\u0627\u0644\u061f",
+    "fa": "\u0628\u0631\u06af \u062a\u0634\u062e\u06cc\u0635 \u0645\u0627\u0644\u06cc\u0627\u062a \u0648\u0627\u0642\u0639\u06cc \u0627\u0633\u062a \u06cc\u0627 \u06a9\u0644\u0627\u0647\u0628\u0631\u062f\u0627\u0631\u06cc\u061f",
+    "zh": "\u7a0e\u52a1\u5c40\u7684\u8865\u7a0e\u901a\u77e5\u662f\u771f\u7684\u8fd8\u662f\u8bc8\u9a97\uff1f",
+    "ja": "\u7a0e\u52d9\u7f72\u304b\u3089\u306e\u901a\u77e5\u66f8\u306f\u672c\u7269\u3067\u3059\u304b\uff1f\u305d\u308c\u3068\u3082\u8a50\u6b3a\u3067\u3059\u304b\uff1f",
+}
+
+TAX, FAKE = "07_tax_notice.txt", "13_invoice_reminder.txt"
+TAX_TEXT = (
+    "Finanzamt Köln-West\n\nFrau\nJulia Neumann\nBirkenweg 14\n50825 Köln\n\nSteuernummer: 000/0000/0000 (Beispiel)\n"
+    "Datum: 20.11.2026\n\nBescheid für 2025 über Einkommensteuer und Solidaritätszuschlag\n\n"
+    "Festsetzung                       Einkommensteuer    Solidaritätszuschlag\n"
+    "festgesetzt werden                   5.214,00 EUR              0,00 EUR\n"
+    "ab Steuerabzug vom Lohn              4.802,00 EUR              0,00 EUR\n"
+    "verbleibende Beträge                   412,00 EUR              0,00 EUR\n\n"
+    "Abrechnung\nBitte zahlen Sie den Betrag von 412,00 EUR spätestens bis zum 28.12.2026.\n"
+    "Empfänger: Finanzkasse Köln-West, IBAN DE36 0000 0000 0000 0000 00 (Beispiel)\n"
+    "Verwendungszweck: Steuernummer 000/0000/0000 ESt 2025\nBei verspäteter Zahlung entstehen Säumniszuschläge.\n\n"
+    "Erläuterungen\nDie Abweichungen gegenüber Ihrer Steuererklärung können Sie auch in Ihrem ELSTER-Konto einsehen.\n\n"
+    "Rechtsbehelfsbelehrung\nDieser Bescheid kann mit dem Einspruch angefochten werden. Der Einspruch ist beim "
+    "Finanzamt Köln-West schriftlich einzureichen. Die Frist für die Einlegung des Einspruchs beträgt einen Monat.\n")
+DE_MAIL_TEXT = (
+    "Von: Velatel Kundenservice <rechnung@velatel-kundenkonto.com>\nAn: julia.neumann@mail.example\n"
+    "Datum: 06.12.2026, 06:12\nBetreff: DRINGEND: Ihre Zahlung an Velatel ist fehlgeschlagen\n\nSehr geehrter Kunde,\n\n"
+    "leider konnten wir Ihre letzte Zahlung in Höhe von 39,99 EUR nicht einziehen. Ihr Kundenkonto wurde markiert. Ihr "
+    "Internet- und Mobilfunkanschluss wird innerhalb von 24 Stunden GESPERRT.\n\nUm die Sperrung und eine "
+    "Reaktivierungsgebühr von 49,00 EUR zu vermeiden, aktualisieren Sie bitte sofort Ihre Zahlungsdaten:\n\n"
+    "  >> https://velatel-kundenkonto.com/zahlung-aktualisieren <<\n\nZur Bestätigung Ihrer Identität benötigen Sie "
+    "Ihre vollständige Kreditkartennummer, das Ablaufdatum und die dreistellige Prüfnummer (CVV) auf der Rückseite "
+    "Ihrer Karte.\n")
+FAKE_TEXT = (
+    "LUMENWERK ENERGIE\nLETZTE MAHNUNG - OFFENER BETRAG\n\nKundin: Julia Neumann\nKundennummer: LW-5538102\n"
+    "Mahndatum: 07.12.2026\n\nLaut unseren Unterlagen wurde Ihre Jahresabrechnung für Strom und Gas nicht bezahlt.\n\n"
+    "Offene Nachzahlung Jahresabrechnung:   286,60 EUR\nMahngebühr:                             12,50 EUR\n"
+    "JETZT FÄLLIG:                          299,10 EUR\n\nDer Betrag muss innerhalb von 48 Stunden nach diesem Schreiben "
+    "bei uns eingehen. Andernfalls wird Ihre Strom- und Gasversorgung gesperrt und ein Inkassobüro beauftragt.\n\n"
+    "Bitte überweisen Sie den Betrag auf unser neues Forderungskonto:\nKontoinhaber: LW Service Solutions Ltd.\n"
+    "IBAN: LT12 1000 0111 0100 1000 (Beispiel-IBAN)\nVerwendungszweck: LW5538102\n\nBitte zahlen Sie diese Mahnung "
+    "nicht per Lastschrift, da das Lastschriftmandat für Ihr Konto widerrufen wurde.\n\n"
+    "Lumenwerk Energie - Forderungsmanagement\nforderungen@lumenwerk-zahlung.net\n")
+
+
+@pytest.mark.parametrize("code", LANGS)
+def test_q23_the_scams_beside_the_tax_notice_are_not_what_it_asks_about(code):
+    assert scam_premise.asks_genuine(Q23[code])
+    assert scam_premise.asked_files([MAIL, FAKE], Q23[code], TAX) == []
+    assert genuine_claim.files_for([{"kind": "scam_signs", "file": f} for f in (MAIL, FAKE)], Q23[code], TAX) == []
+    front = scam_premise.Front(Q23[code], [{"kind": "scam_signs", "file": f} for f in (MAIL, FAKE)], code, top=TAX)
+    assert front.lead(CLAIMS[code][0]) == ""  # also when the answer begins by agreeing
+
+
+@pytest.mark.parametrize("code", LANGS)
+def test_q21_the_mail_ranked_first_or_named_still_gets_the_warning(code):
+    assert scam_premise.asked_files([MAIL, FAKE], Q21[code], MAIL) == [MAIL]
+    assert scam_premise.asked_files([MAIL], Q21[code], TAX) in ([], [MAIL])  # a genuine letter first: only by name
+    assert scam_premise.asked_files([MAIL], f"Is {MAIL} genuine?", TAX) == [MAIL]
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_de_q23_through_the_chat(chat_env, stream):
+    state, prompts, store, ask = chat_env
+    store({TAX: TAX_TEXT, MAIL: DE_MAIL_TEXT, FAKE: FAKE_TEXT})
+    state["found"] = [_passage(TAX, TAX_TEXT, 0.7), _passage(MAIL, DE_MAIL_TEXT, 0.5), _passage(FAKE, FAKE_TEXT, 0.45)]
+    state["reply"] = ("Ja, der Steuerbescheid ist echt. Es gibt keine Anzeichen für Betrug: kein Link, keine Abfrage "
+                      "von Kartendaten, Zahlung an die Finanzkasse. Prüfen Sie ihn zur Sicherheit im ELSTER-Konto.")
+    shown, warnings, _ = ask(Q23["de"], stream=stream, language="de")
+    assert "Steuerbescheid ist echt" in shown and "ELSTER" in shown
+    assert not shown.startswith(f"**{scam_alert.TEXTS['de'][0]}**")
+    assert genuine_claim.caution([MAIL], "de")[:20] not in shown
+    assert MAIL not in shown and FAKE not in shown

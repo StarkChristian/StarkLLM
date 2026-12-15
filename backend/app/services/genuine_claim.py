@@ -135,11 +135,12 @@ class Guard:
         return rest
 
 
-def files_for(warnings: Iterable[dict], message: str) -> List[str]:
-    """The documents of the answer with signs of a scam, when the question asks whether a letter is genuine or a scam
-    (scam_premise.asks_genuine); else none. In other answers ("Summarise all my documents") a sentence that calls
-    another, real letter genuine stays as it is."""
-    return scam_premise.files(warnings) if scam_premise.asks_genuine(message) else []
+def files_for(warnings: Iterable[dict], message: str, top: Optional[str] = None) -> List[str]:
+    """The documents of the answer with signs of a scam that a question whether a letter is genuine or a scam asks
+    about (scam_premise.asked_files: the ones it names, else the best match of the search, top); else none. In other
+    answers ("Summarise all my documents"), and about a genuine letter the search ranked first (#624, de Q23: the tax
+    notice beside the phishing mail), a sentence that calls a real letter genuine stays as it is."""
+    return scam_premise.asked_files(scam_premise.files(warnings), message, top)
 
 
 def wrap(sanitizer, files: Iterable[str], code: Optional[str] = None):

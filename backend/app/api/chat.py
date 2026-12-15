@@ -24,7 +24,7 @@ from app.services.document_checks import fact_block, findings, note, ibans, send
 from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, genuine_claim, pasted_scam, scam_contacts, scam_premise
+from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_runs
 from app.services import refused_calls, tool_scope
 from app.services.chat_title import chat_title
@@ -1496,7 +1496,7 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings)
+    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct)  # #586
     ct.system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
@@ -1607,7 +1607,7 @@ async def _fit_messages(ct):
                    "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
-    reminder = reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message)
+    reminder = reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", [])
     ct._reminders = " ".join(reminder)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
@@ -1660,7 +1660,7 @@ async def _fit_messages(ct):
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.
     ct._passages = "\n\n".join(p for p in (ct.ws_context, ct.kb_context) if p)
     ct._answer_code = answer_language_code(ct._tool_question or req.message, req.language)
-    ct._top_source, ct._scam_keys, ct._genuine = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message), genuine_claim.files_for(ct.warnings, req.message)
+    ct._top_source, ct._scam_keys, ct._genuine = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message), genuine_claim.files_for(ct.warnings, req.message, scam_premise.top_file(ct.ws_results or ct.kb_results))
 
 
 async def _call_prepare(ct):
@@ -1738,7 +1738,7 @@ async def _call_prepare(ct):
                 models.Message.chat_id == ct.chat_obj.id, models.Message.role == "assistant")):
             ct._notice = _line + ct._notice
     _pay_code = (_LANGUAGE_CODES.get(ct._wished[0]) if len(ct._wished) == 1 else None) or ct._answer_code
-    ct._premise = scam_premise.Front(req.message, ct.warnings, _pay_code, done=ct.scam)  # a leading question about a scam
+    ct._premise = scam_premise.Front(req.message, ct.warnings, _pay_code, done=ct.scam, top=scam_premise.top_file(ct.ws_results or ct.kb_results))  # a leading question about a scam
     if ct.scam:
         # first of all, in the language of the answer: the one the user names, else the question's
         ct._notice = scam_alert.line(_pay_code, ct.scam_files) + ct._notice
@@ -1752,8 +1752,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule,
-                                          req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)
+    ct._after_notes = scam_aside.after_notes(ct, _pay_code, date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account,
+        ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))  # + a scam letter used (#586)
 
 
 async def _call_streamed(ct):
