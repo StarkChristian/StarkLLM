@@ -1,10 +1,15 @@
 """#560: token budgets per part of the prompt (documents, summaries, tool result, history), from the model's window;
 the question is never cut."""
+import json
+from pathlib import Path
+
 import pytest
 
 from app.services import context_budget as cb, summaries, untrusted
 
-FA = "متن قرارداد اجاره ماهانه "
+# Persian text lives in a fixture file (scripts/check-languages.py: no Arabic script in code)
+FA = json.loads((Path(__file__).parent / "fixtures" / "context_fa" / "section_budgets.json")
+                .read_text(encoding="utf-8"))["contract_words"]
 ZH = "租金每月支付"
 TOOL_HEAD = "Result of the tool list_directory:\n\n"
 
