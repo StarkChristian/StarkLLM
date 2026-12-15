@@ -11,10 +11,17 @@ The labels are those of the ten languages ("NET PAY", "NETTOVERDIENST / AUSZAHLU
 read also from a scan: letters and digits a reader of a scan mixes up (O and 0, l, I and 1) are the same here, and an
 accent may be missing. The first label of a language's list that a payslip holds is taken: "NET PAYÉ EN EUROS" (paid)
 before "NET À PAYER AVANT IMPÔT" (before the tax). Arabic script in escapes (docs/RULES.md, R2).
+
+The net lines are read from the whole text of the workspace's documents, not only from the passages of the answer
+(#634, MSI 15 Dec 2026, de/es/it/tr Q05: the passages held no net line of the October scan, so the block had nothing to
+read and the model said the net pay was not in the documents). Only the pieces that hold a net pay label are taken.
 """
+import logging
 import re
 import unicodedata
 from typing import List, NamedTuple, Optional
+
+logger = logging.getLogger(__name__)
 
 from app.services import digit_notes
 from app.services.locale_rules import normalize_digits
@@ -142,6 +149,38 @@ def _written_like(cents: int, sample: str) -> str:
 RULE = ("- NET PAY FACTS: the net pay of each payslip and the difference between two are worked out by StarkLLM in the list\n"
         "  below; never take one amount from another yourself. Give the difference as it stands there, with both\n"
         "  amounts and their files, and never name this list.\n")
+
+
+MAX_PIECES = 5000  # a workspace larger than this is not read through for one question
+
+
+def whole_documents(question: str, workspace) -> str:
+    """The pieces of the workspace's documents that name a net pay, as passages ("[Document: name]" and the text), for
+    a question about net pay; else "". workspace: (rag service, workspace id, user id) or None."""
+    if not workspace or not ASKED.search(question or ""):
+        return ""
+    rag, workspace_id, user_id = workspace
+    if workspace_id is None:
+        return ""
+    try:
+        collection = rag.get_or_create_collection(workspace_id, user_id)
+        if not 0 < collection.count() <= MAX_PIECES:
+            return ""
+        got = collection.get(include=["documents", "metadatas"])
+    except Exception as e:  # the passages of the answer only, as before
+        logger.warning(f"net pay: documents not read ({type(e).__name__}: {e})")
+        return ""
+    from app.services.retrieval_plan import order_key
+    pieces = [{"id": i, "content": t or "", "metadata": m or {}}
+              for i, t, m in zip(got.get("ids") or [], got.get("documents") or [], got.get("metadatas") or [])]
+    out = []
+    for piece in sorted(pieces, key=order_key):
+        folded = fold(piece["content"])
+        if any(label in folded for label in _FOLDED):
+            meta = piece["metadata"]
+            name = meta.get("file_name") or re.sub(r"^[0-9a-f]{8}_", "", str(meta.get("source") or "").replace("\\", "/").rsplit("/", 1)[-1])
+            out.append(f"[Document: {name}]\n{piece['content']}")
+    return "\n\n".join(out)
 
 
 def section(question: str, passages: str) -> str:

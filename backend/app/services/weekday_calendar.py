@@ -174,7 +174,7 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     return LOCAL_RULE + "WEEKDAY NAMES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
 
 
-def prompt_part(today: date, *texts: Optional[str]) -> str:
+def prompt_part(today: date, *texts: Optional[str], workspace=None) -> str:
     """RULE, the CALENDAR and the DATE FACTS (date_facts.py), the Solar Hijri dates of a Persian question and the order
     of the amounts of a comparison (amount_facts.py) for the system prompt, or "" without a date near today and
     without a period. texts: the question first, then the passages. A date the question names as today ("Today is
@@ -188,4 +188,5 @@ def prompt_part(today: date, *texts: Optional[str]) -> str:
     local = solar_dates(named or today, *texts, facts) if section or facts else ""
     return ((RULE + section + facts if section or facts else "") + local
             + amount_facts.section(question or "", "\n".join(t or "" for t in texts[1:]))
-            + net_pay.section(question or "", "\n".join(t or "" for t in texts[1:])))  # #571
+            + net_pay.section(question or "", "\n".join(t or "" for t in texts[1:])  # #571; the whole documents: #634
+                              + "\n" + net_pay.whole_documents(question or "", workspace)))
