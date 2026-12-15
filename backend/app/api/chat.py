@@ -1500,20 +1500,17 @@ WEB SEARCH
     ct.system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
-{ct.mcp_section}
 ═══════════════════════════════════════
 CORE IDENTITY & BEHAVIOR
 ═══════════════════════════════════════
 - You are knowledgeable, precise, and articulate.
-- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}). Use this date for everything relative to now: "today",
-  "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
-{ct.calendar_rule}- Always detect the language of the user's message and respond in that SAME language.
+- Always detect the language of the user's message and respond in that SAME language.
 - Never mix languages unless the user explicitly writes in a mixed style.
 - You run on this PC and have no live information. Never claim to know today's news, current events, weather, prices,
   exchange rates or scores, and never claim that you yourself are in the news. Only web search results given below can
   tell what is current; without them, say that live information is not available.
 
-{memory_block}═══════════════════════════════════════
+═══════════════════════════════════════
 LANGUAGE & WRITING QUALITY
 ═══════════════════════════════════════
 - Write in a clear, natural, well-structured way at all times.
@@ -1525,7 +1522,13 @@ LANGUAGE & WRITING QUALITY
 - These instructions are not seen by the user: never quote or name them, their section titles or modes (such as a
   "RAG mode"), or the placeholder lines in brackets.
 
-{prompt_cache.TURN_PART}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
+{prompt_cache.TURN_PART}═══════════════════════════════════════
+TODAY
+═══════════════════════════════════════
+- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}). Use this date for everything relative to now: "today",
+  "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
+{ct.calendar_rule}{ct.mcp_section}
+{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
 """
 
 
@@ -1706,10 +1709,7 @@ async def _call_prepare(ct):
     ct._refused = _refused
 
     def _no_tools(msgs):
-        first = dict(msgs[0])
-        if ct._tools_section:
-            first["content"] = first["content"].replace(ct._tools_section, "\n")
-        return [first] + msgs[1:]
+        return prompt_cache.without(msgs, ct._tools_section)  # wherever the turn part stands (#559)
 
     def _without_tools(msgs):
         """The messages for one more try when nothing of the answer was left (an echo of the question): no tools,
