@@ -1903,7 +1903,7 @@ async def _call_json(ct):
         if again:
             used = again
             llm_response = await asyncio.to_thread(_ask, used)
-        ct.content = _clean(llm_response)
+        ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
         if not ct.content.strip():
             logger.warning("answer guard: no answer left; asked once more without tools")
             ct.content = _clean(await asyncio.to_thread(_ask, ct._without_tools(used)))
@@ -1926,7 +1926,8 @@ async def _post_json(ct):
     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
     req, response, db = ct.req, ct.response, ct.db
     ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content)
-    saved_sources = _sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid)
+    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid),
+                                {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
     if not req.compare:
         ast_msg = models.Message(
             chat_id=ct.chat_obj.id, role="assistant", content=ct.content, sources=saved_sources,
@@ -1951,7 +1952,6 @@ async def _post_json(ct):
     response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(ct.memory_sources))
     response.headers["X-Answer-Language"] = ct._notice_code
     response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language"
-            
     return {"response": ct.content, "chat_id": ct.chat_obj.id}
 
 

@@ -74,14 +74,18 @@ def _measured(chunks, speed: dict):
         speed["seconds"] += got["seconds"]
         if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
             speed["cut"] = True
+        if got.get("prompt_tokens"):  # the engine's real prompt size of the last request (#561)
+            speed["prompt_tokens"] = got["prompt_tokens"]
 
 
 def _with_speed(sources_json, speed: dict):
     """The saved sources of an answer with the model's speed ("speed": tokens and seconds of writing, without loading
     the model): the speed line under the answer. Unchanged when the model did not say. An answer Ollama cut off
-    because the window was full is marked "cut": true."""
+    because the window was full is marked "cut": true. "prompt_tokens": the engine's own count of the prompt of the
+    answer (Ollama's prompt_eval_count, #561), where it said one."""
     has_speed = bool(speed.get("tokens") and speed.get("seconds"))
-    if not sources_json or not (has_speed or speed.get("cut")):
+    prompt_tokens = speed.get("prompt_tokens")
+    if not sources_json or not (has_speed or speed.get("cut") or prompt_tokens):
         return sources_json
     try:
         data = json.loads(sources_json)
@@ -89,6 +93,8 @@ def _with_speed(sources_json, speed: dict):
             data["speed"] = {"tokens": int(speed["tokens"]), "seconds": round(float(speed["seconds"]), 3)}
         if speed.get("cut"):
             data["cut"] = True
+        if prompt_tokens:
+            data["prompt_tokens"] = int(prompt_tokens)
         return json.dumps(data)
     except Exception:  # the speed line must never cost the answer
         return sources_json
