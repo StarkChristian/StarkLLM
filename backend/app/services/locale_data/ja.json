@@ -49,7 +49,8 @@
     "customer_number_label": "お客さま番号|お客様番号|証券番号|契約番号",
     "period_label": "ご使用期間|使用期間|新しい保険期間|保険期間|契約期間|対象月|期間",
     "period_join": "～|〜|~",
-    "scam_question": "詐欺|偽物|偽の|偽造"
+    "scam_question": "詐欺|偽物|偽の|偽造",
+    "genuine_question": "本物ですか|本物でしょうか|本物かどうか|本物か|正規のもの|正式なものですか|信用できますか|信頼できますか"
   },
   "types": {
     "debt_collection": "債権回収|債権管理",

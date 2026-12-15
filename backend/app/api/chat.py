@@ -24,7 +24,7 @@ from app.services.document_checks import fact_block, findings, note, ibans, send
 from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, pasted_scam, scam_contacts, scam_premise
+from app.services import answer_guard, genuine_claim, pasted_scam, scam_contacts, scam_premise
 from app.services import answer_runs
 from app.services import refused_calls, tool_scope
 from app.services.chat_title import chat_title
@@ -1660,7 +1660,7 @@ async def _fit_messages(ct):
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.
     ct._passages = "\n\n".join(p for p in (ct.ws_context, ct.kb_context) if p)
     ct._answer_code = answer_language_code(ct._tool_question or req.message, req.language)
-    ct._top_source, ct._scam_keys = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message)
+    ct._top_source, ct._scam_keys, ct._genuine = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message), genuine_claim.files_for(ct.warnings, req.message)
 
 
 async def _call_prepare(ct):
@@ -1677,8 +1677,8 @@ async def _call_prepare(ct):
     ct._tool_guard = _tool_guard
 
     def _answer_stream():
-        return answer_guard.AnswerStream(scam_contacts.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._scam_keys, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+        return answer_guard.AnswerStream(genuine_claim.wrap(scam_contacts.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1887,8 +1887,8 @@ async def _call_json(ct):
             req.base_url
         )
         def _clean(resp):
-            text = scam_contacts.scrub_answer(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._scam_keys, ct._answer_code)
+            text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 

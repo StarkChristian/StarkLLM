@@ -13,8 +13,9 @@ So, for the documents of the answer that have a scam_signs finding:
   phone number of that letter;
 * reminder() says the same in one line behind the question, when the question leans ("..., right?", "¿no?", "oder?");
 * Front.lead() writes the warning line in front of the answer, by rule and in the language of the answer, when the
-  question leans or the answer itself begins by agreeing ("You are correct", "Sí, ...", "Ja, ...", ...), unless the
-  warning of scam_alert.py already stands there.
+  question leans or asks whether the letter is genuine (#617), or the answer itself begins by agreeing ("You are
+  correct", "Sí, ...", "Ja, ...", ...), unless the warning of scam_alert.py already stands there;
+* genuine_claim.py takes a sentence out of the answer that calls such a document genuine (#617).
 
 The line is plain text of the answer, like scam_alert.line(), and taken out of earlier answers a model reads again
 (strip(), through scam_alert.strip). The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in
@@ -23,7 +24,8 @@ escapes (docs/RULES.md, R2).
 import re
 from typing import Iterable, List, Optional
 
-from app.services import scam_alert
+from app.services import pasted_scam, scam_alert
+from app.services.locale_rules import bounded, compiled, rule
 
 # the rest of the line after scam_alert's "Warning: [file] looks like a scam." (a letter that asks for an ordinary
 # bank transfer to a new account, not for vouchers)
@@ -106,6 +108,27 @@ def leading(message: str) -> bool:
     return bool(_LEADING.search(message or ""))
 
 
+# a question whether a letter is genuine ("Is the email about my failed payment genuine?"): a question about scams too
+# (#617, Topol 15 Dec 2026, es Q21: without a word like "scam" the phishing mail was judged like any letter); ar, fa, zh
+# and ja in locale_data (rule "genuine_question")
+_GENUINE = {
+    "de": r"echt(?=\s*(?:\?|,?\s*oder\b))|seriös\w*|authentisch\w*|legitim\w*|vertrauenswürdig\w*",
+    "en": r"genuine|legit|legitimate|authentic|trustworthy|real(?=\s*\?)|for real",
+    "fr": r"authentiques?|légitimes?|vrai(?:e|s|es)?(?=\s*\?)|fiables?(?=\s*\?)",
+    "es": r"aut[eé]ntic[oa]s?|legítim[oa]s?|verdader[oa]s?(?=\s*\?)|real(?:es)?(?=\s*\?)|fiables?(?=\s*\?)",
+    "it": r"autentic[oaie]|legittim[oaie]|ver[oaie](?=\s*\?)|affidabil[ei](?=\s*\?)",
+    "tr": r"gerçek mi|gerçek(?:\s+bir)?\s+\w+\s+mi|resmi mi|meşru mu|güvenilir mi|orijinal mi",
+}
+GENUINE_QUESTION = re.compile(bounded("|".join(list(_GENUINE.values()) + [rule("genuine_question")])), re.IGNORECASE)
+_ASKS = (compiled("scam_question"), GENUINE_QUESTION)
+
+
+def asks_genuine(message: str) -> bool:
+    """The question asks whether a letter is genuine or a scam ("Is the email ... genuine?", "\u00bfEs aut\u00e9ntico ...?",
+    "... \u672c\u7269\u3067\u3059\u304b\uff1f")."""
+    return any(rx.search(message or "") for rx in _ASKS)
+
+
 def agrees(answer: str) -> bool:
     """The answer begins by agreeing: "You are correct that ...", "Sí, según el documento ...", "Ja, das ist ..."."""
     return bool(_AGREES.match(answer or ""))
@@ -171,6 +194,11 @@ class Front:
         self.found = [] if done else files(warnings)
         self.language = language
         self.leading = bool(self.found) and leading(message)
+        # a question whether a document is genuine or a scam: the answer begins with the warning, whatever the model
+        # says after it (#617, Topol 15 Dec 2026, es Q21: "¿Es auténtico el correo ...?" was answered "genuine"). A
+        # message pasted into the question has its own warning (pasted_scam.py).
+        labels = set(pasted_scam.LABELS.values())
+        self.asked = [f for f in self.found if f not in labels] if asks_genuine(message) else []
         self.first = True
 
     def lead(self, part: str) -> str:
@@ -179,4 +207,4 @@ class Front:
         self.first = False
         if self.found and (self.leading or agrees(part)):
             return line(self.language, self.found)
-        return ""
+        return line(self.language, self.asked) if self.asked else ""

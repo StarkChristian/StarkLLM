@@ -10,7 +10,7 @@ from app.services import pasted_scam, scam_contacts
 from app.services import picture_text
 from app.services import source_quality, whole_question, judged_letter, cjk_question
 from app.services import named_files
-from app.services import scam_alert
+from app.services import scam_alert, scam_premise
 from app.services.without_documents import asked_without_documents
 from typing import Optional
 from app.services.chat_pipeline.citations import (
@@ -214,7 +214,8 @@ SCAM_QUESTION = compiled("scam_question")
 
 
 def is_scam_question(message: str) -> bool:
-    return bool(SCAM_QUESTION.search(message or ""))
+    # also "Is the email about my failed payment genuine?" (#617)
+    return bool(SCAM_QUESTION.search(message or "")) or scam_premise.asks_genuine(message)
 
 
 def _judged_letter_only(ws_results, message: str, workspace_id: int, user_id: int) -> list:
