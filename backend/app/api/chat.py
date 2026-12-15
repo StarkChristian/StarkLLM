@@ -37,7 +37,7 @@ from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import injected_names, untrusted
 from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
-from app.services.follow_up import is_follow_up, previous_turn, search_text
+from app.services.follow_up import is_follow_up, previous_turn, prompt_note, search_text
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
@@ -694,7 +694,7 @@ async def _gather_documents(ct):
     ct.retrieval_query = req.message
     if req.chat_id and not ct.tool_result_turn and not ct.no_documents and is_follow_up(req.message):
         try:
-            ct.retrieval_query, ct.matched_filepaths = _follow_up_context(db, ct.chat_obj.id, req.workspace_id, req.message)
+            ct.retrieval_query, ct.matched_filepaths, ct.follow_up_question = _follow_up_context(db, ct.chat_obj.id, req.workspace_id, req.message)
             if ct.matched_filepaths:
                 logger.info(f"Follow-up question: {len(ct.matched_filepaths)} document(s) of the previous answer kept")
         except Exception as e:
@@ -1597,8 +1597,8 @@ async def _fit_messages(ct):
                    "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
-    reminder = reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct)  # #633: the computed day behind the question
-    ct._reminders = " ".join(reminder)
+    ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
+    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message)] if n]  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
         reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
