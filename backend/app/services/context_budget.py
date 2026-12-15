@@ -64,6 +64,72 @@ def estimate_messages(messages) -> int:
     return sum(estimate_tokens((m or {}).get("content")) + MESSAGE_OVERHEAD for m in messages or [])
 
 
+# ------------------------------------------------------------------------------------------------ the engine's count (#561)
+
+# After every answer Ollama says how many tokens the prompt really had (prompt_eval_count). The estimate above is a
+# guess per script; the real count corrects it per model and per main script of the prompt: the factor real/estimate,
+# a running mean of the last answers, kept in memory only. It is used where a prompt is fitted to the window
+# (chat_compaction.fit, llm_service's num_ctx), never below MIN_FACTOR: the estimate errs on the large side on purpose,
+# so more than a little more text is never let in because of it.
+CALIBRATION_WEIGHT = 0.3          # weight of the newest answer in the running mean
+MIN_FACTOR, MAX_FACTOR = 0.9, 1.6  # what the correction may do at most
+MIN_CALIBRATION_TOKENS = 200      # shorter prompts say little about the estimate
+_calibration: dict = {}           # (model, script) -> factor
+_last_count: dict = {}            # model -> {"prompt_tokens", "estimated", "script"} of its last answer
+
+
+def main_script(messages) -> str:
+    """The script of most of the estimated tokens of the messages: cjk, arabic, other or latin."""
+    s = "".join(str((m or {}).get("content") or "") for m in messages or [])
+    cjk, arabic = len(_CJK.findall(s)), len(_ARABIC.findall(s))
+    other = len(_OTHER_SCRIPT.findall(_ARABIC.sub("", s)))
+    latin = max(0, len(s) - cjk - arabic - other)
+    parts = {"cjk": cjk, "arabic": arabic / ARABIC_CHARS_PER_TOKEN, "other": other / OTHER_CHARS_PER_TOKEN,
+             "latin": latin / LATIN_CHARS_PER_TOKEN}
+    return max(parts, key=parts.get)
+
+
+def note_engine_count(model, messages, prompt_tokens, window=None):
+    """The engine's real prompt size of an answer (Ollama's prompt_eval_count) for these messages: kept as the model's
+    last count and folded into the correction of the estimate. A prompt the engine cut at the window (count close to
+    num_ctx) or a short one only goes into the last count. Never raises; returns the last count or None."""
+    try:
+        real = int(prompt_tokens or 0)
+        if not model or real <= 0 or isinstance(prompt_tokens, bool):
+            return None
+        estimated = estimate_messages(messages)
+        script = main_script(messages)
+        _last_count[model] = {"prompt_tokens": real, "estimated": estimated, "script": script}
+        cut = bool(window) and real >= int(window) - 16
+        # far below the estimate: a count of only the tokens read anew (cache), not of the whole prompt
+        if estimated >= MIN_CALIBRATION_TOKENS and not cut and real >= estimated / 2:
+            ratio = min(MAX_FACTOR, max(MIN_FACTOR, real / estimated))
+            old = _calibration.get((model, script))
+            _calibration[(model, script)] = ratio if old is None else old + CALIBRATION_WEIGHT * (ratio - old)
+        return _last_count[model]
+    except Exception as e:  # pragma: no cover - a count must never cost the answer
+        logger.debug(f"engine count not used: {e}")
+        return None
+
+
+def last_engine_count(model):
+    """{"prompt_tokens", "estimated", "script"} of the model's last answer, or None."""
+    return _last_count.get(model)
+
+
+def correction(model, messages) -> float:
+    """The factor real tokens / estimate learned for this model and the main script of these messages (1.0 unknown)."""
+    if not model:
+        return 1.0
+    return _calibration.get((model, main_script(messages)), 1.0)
+
+
+def calibrated_messages(messages, model=None) -> int:
+    """estimate_messages corrected by the engine's own counts for this model (#561)."""
+    est = estimate_messages(messages)
+    return int(math.ceil(est * correction(model, messages))) if model else est
+
+
 def answer_tokens(num_predict) -> int:
     return num_predict if isinstance(num_predict, int) and not isinstance(num_predict, bool) and num_predict > 0 else ANSWER_TOKENS
 
@@ -72,9 +138,9 @@ def safety_margin(window: int) -> int:
     return 256 + int(window) // 32
 
 
-def needed_window(messages, num_predict=None, extra_tokens: int = 0) -> int:
-    """Tokens a request needs: its prompt, the answer and a margin for the estimate."""
-    return estimate_messages(messages) + int(extra_tokens or 0) + answer_tokens(num_predict) + 256
+def needed_window(messages, num_predict=None, extra_tokens: int = 0, model=None) -> int:
+    """Tokens a request needs: its prompt (corrected by the engine's counts of this model), the answer and a margin."""
+    return calibrated_messages(messages, model) + int(extra_tokens or 0) + answer_tokens(num_predict) + 256
 
 
 # ------------------------------------------------------------------------------------------------ size per model
