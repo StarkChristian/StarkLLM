@@ -150,6 +150,11 @@ def _solar_line(d: date, today: date, names: List[str]) -> str:
     return f"- {persian} = {english}, {_from_today(d, today)}"
 
 
+def _asks_weekday(question: Optional[str]) -> bool:
+    from app.services.date_check import WEEKDAY_ASKED
+    return bool(WEEKDAY_ASKED.search(question or ""))
+
+
 def solar_dates(today: date, *texts: Optional[str]) -> str:
     """Today and every date of the texts near today (at most MAX_SOLAR_DATES) with its weekday in the language of the
     question (texts[0]). For a Persian question SOLAR_RULE and one line per day (_solar_line); for German,
@@ -159,6 +164,8 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     question = texts[0] if texts else ""
     solar = date_facts.calendar_of(question or "", "") == "solar"
     names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
+    if not names and language_of(question or "") == "English" and _asks_weekday(question):
+        names = list(WEEKDAYS)  # #633: the weekday asked for, from the list (en Q11/Q15 got it wrong from the CALENDAR)
     if len(names) != 7:
         return ""
     found = [today] + [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]

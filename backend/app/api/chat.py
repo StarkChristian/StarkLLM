@@ -34,7 +34,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
+from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar, weekday_fix
 from app.services import injected_names, untrusted
 from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
 from app.services.follow_up import is_follow_up, previous_turn, prompt_note, search_text
@@ -1667,8 +1667,8 @@ async def _call_prepare(ct):
     ct._tool_guard = _tool_guard
 
     def _answer_stream():
-        return answer_guard.AnswerStream(scam_contacts.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._scam_keys, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+        return answer_guard.AnswerStream(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1875,8 +1875,8 @@ async def _call_json(ct):
             req.base_url
         )
         def _clean(resp):
-            text = scam_contacts.scrub_answer(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._scam_keys, ct._answer_code)
+            text = scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
