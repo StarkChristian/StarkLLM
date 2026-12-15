@@ -39,6 +39,7 @@ TRANSLATIONS = re.compile(
     r"|backend/tests/test_deadlines\.py"
     r"|backend/tests/fixtures/objection_deadline/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's tax notices (#589)
     r"|backend/tests/fixtures/injected_names/kit\.json"  # the kit's file names that speak to an AI (#599)
+    r"|backend/tests/fixtures/net_pay/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's payslips (#571)
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)
