@@ -1,7 +1,6 @@
 package com.starkllm.app.ui
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.withFrameNanos
 import android.os.SystemClock
@@ -52,7 +51,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -396,7 +394,8 @@ internal const val SHORT_SWITCHES_DP = 600
 @Composable
 private fun BoxSwitches(state: UiState, vm: AppViewModel, modifier: Modifier) {
     val narrow = LocalConfiguration.current.screenWidthDp < SHORT_SWITCHES_DP
-    Row(modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+    // no scrolling: the text of a switch keeps a bounded width and ends with "…" only if even the short name does not fit
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         BoxSwitch(state.useKnowledgeBase, stringResource(R.string.use_kb), stringResource(R.string.switch_kb_short), narrow, "kb-switch", vm::setKnowledgeBase)
         // the PC searches the web only while it is online (backend: chat.py turns it off in offline mode)
         if (state.pc?.offline != true) {
