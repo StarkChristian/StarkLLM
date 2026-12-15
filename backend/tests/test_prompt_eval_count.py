@@ -1,10 +1,14 @@
 """#561: the engine's real prompt size (Ollama's prompt_eval_count) is recorded per answer and corrects the estimate."""
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from app.services import chat_compaction, context_budget, llm_service as L
+
+# Persian text lives in a fixture file (scripts/check-languages.py: no Arabic script in code)
+FA = json.loads((Path(__file__).parent / "fixtures" / "context_fa" / "prompt_eval_count.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(autouse=True)
@@ -13,8 +17,8 @@ def _fresh(monkeypatch):
     monkeypatch.setattr(context_budget, "_last_count", {})
 
 
-PERSIAN = [{"role": "system", "content": "متن نامه اجاره " * 200},
-           {"role": "user", "content": "اجاره چقدر است؟"}]
+PERSIAN = [{"role": "system", "content": FA["letter_text"] * 200},
+           {"role": "user", "content": FA["rent_question"]}]
 ENGLISH = [{"role": "system", "content": "The rent of the flat is due on the first day of the month. " * 60},
            {"role": "user", "content": "How much is the rent?"}]
 
@@ -59,9 +63,9 @@ def test_the_correction_is_bounded():
 def test_the_chat_fit_leaves_more_room_when_the_engine_counts_more():
     history = []
     for i in range(30):
-        history += [{"role": "user", "content": f"سؤال {i} " + "کلمه " * 80},
-                    {"role": "assistant", "content": f"پاسخ {i} " + "کلمه " * 80}]
-    msgs = [{"role": "system", "content": "rules"}] + history + [{"role": "user", "content": "سؤال"}]
+        history += [{"role": "user", "content": f"{FA['question']} {i} " + FA["word"] * 80},
+                    {"role": "assistant", "content": f"{FA['answer']} {i} " + FA["word"] * 80}]
+    msgs = [{"role": "system", "content": "rules"}] + history + [{"role": "user", "content": FA["question"]}]
     req = SimpleNamespace(provider="ollama", base_url=None)
     plain = chat_compaction.fit(msgs, "m", req, {"num_ctx": 8192})
     context_budget._calibration[("m", "arabic")] = 1.5
