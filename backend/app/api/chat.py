@@ -24,7 +24,7 @@ from app.services.document_checks import fact_block, findings, note, ibans, send
 from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, pasted_scam, scam_contacts, scam_premise
+from app.services import answer_guard, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_runs
 from app.services import refused_calls, tool_scope
 from app.services.chat_title import chat_title
@@ -746,6 +746,9 @@ async def _gather_documents(ct):
         except Exception as e:
             logger.warning(f"query bridge skipped: {e}")
     payment_question = is_payment_question(req.message) or bool(bridged and is_payment_question(bridged))
+    # a question about what to pay or by when: a scam letter among the passages is named behind it (scam_aside)
+    ct.about_payments = bool(payment_question or DATE_QUESTION.search(req.message)
+                             or (bridged and DATE_QUESTION.search(bridged)))
     ct._today = local_today(req.today)  # one date for "Today is" and every day count in the prompt
     ct.dates_section, ct.overview_rows = (
         _dates_section(db, current_user.id, req.workspace_id, bool(req.use_knowledge_base), req.message,
@@ -1497,6 +1500,17 @@ WEB SEARCH
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
     ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings)
+    # #586: a letter with scam signs among the passages that the question is not about (its warning waits for the
+    # answer): it changes nothing in the genuine letters and is never to be paid (services/scam_aside.py)
+    ct.aside_files = scam_aside.files(ct.waiting_warnings, skip=scam_premise.files(ct.warnings))
+    ct.safety_section += scam_aside.prompt_note(ct.aside_files)
+    _read = {}
+    for r in list(ct.ws_results or []) + list(ct.kb_results or []):
+        _read.setdefault(_citation_filename(r.get("metadata") or {}), []).append(r.get("content") or "")
+    # the passages as the model reads them, per file: the line after the answer compares the answer with them
+    ct.read_by_file = {f: "\n".join(t) for f, t in _read.items()}
+    ct.aside_copy = bool(scam_aside.copies({f: ct.read_by_file.get(f, "") for f in ct.aside_files},
+                                           "\n".join(t for f, t in ct.read_by_file.items() if f not in ct.aside_files)))
     ct.system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
@@ -1607,7 +1621,9 @@ async def _fit_messages(ct):
                    "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
-    reminder = reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message)
+    reminder = (reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message)
+                + scam_aside.reminder(getattr(ct, "aside_files", []),
+                                      getattr(ct, "about_payments", False) or getattr(ct, "aside_copy", False)))
     ct._reminders = " ".join(reminder)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
@@ -1752,8 +1768,19 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule,
-                                          req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)
+    _notes = date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule,
+                                    req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)
+    # then a letter with scam signs that the answer uses without saying so (#586, services/scam_aside.py); not when the
+    # warning already stands in front of the answer
+    _scam_letters = set(scam_aside.files(ct.warnings + ct.waiting_warnings))
+    _by_file = getattr(ct, "read_by_file", {})
+    _aside = scam_aside.After({f: t for f, t in _by_file.items() if f in _scam_letters},
+                              "\n".join(t for f, t in _by_file.items() if f not in _scam_letters), _pay_code,
+                              skip=ct.scam_files if ct.scam else ())
+
+    def _after_notes(answer):
+        return _notes(answer) + ("" if getattr(ct._premise, "led", False) else _aside.check(answer))
+    ct._after_notes = _after_notes
 
 
 async def _call_streamed(ct):
