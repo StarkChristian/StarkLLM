@@ -1619,6 +1619,14 @@ async function stopScheduledRun() {
   for (let k = 0; k < 300 && current; k++) await sleep(100);
 }
 
+// The line of the notification: the old and the new value when the answers differ in values (schedule-core.js
+// changeOf, #642), else the start of the new answer
+function changeText(change, answer) {
+  const some = (list) => (list || []).slice(0, 3).join(', ').slice(0, 70) || '\u2013';
+  if (change && ((change.before || []).length || (change.after || []).length)) return t('Before: {before}. Now: {after}.', { before: some(change.before), after: some(change.after) });
+  return String(answer || '').slice(0, 160);
+}
+
 // One scheduled task, in a hidden window, looking only: every question is answered "no" by itself.
 async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   if (!featureOn('webTasks')) return { error: 'not-on-mac' };
@@ -1664,12 +1672,12 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   const k = list.findIndex((x) => x.id === id);
   if (k < 0) return { error: 'unknown' };
   const done = schedule.recordRun(list[k], result);
-  const { isChange, ...kept } = done;
+  const { isChange, change, ...kept } = done;
   list[k] = kept;
   writeSchedules(list);
   log(`scheduled web task ${id}: ${result.status}${isChange ? ' (changed)' : ''}`);
   if (isChange && notify && Notification.isSupported()) {
-    const n = new Notification({ title: t('StarkLLM: the answer changed'), body: `${s.task.slice(0, 80)}\n${String(result.answer).slice(0, 160)}` });
+    const n = new Notification({ title: t('StarkLLM: the answer changed'), body: `${s.task.slice(0, 80)}\n${changeText(change, result.answer)}` });
     n.on('click', () => {
       const main = BrowserWindow.getAllWindows().find((x) => x !== win && !x.isDestroyed());
       if (main) { main.show(); main.focus(); }

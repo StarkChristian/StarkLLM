@@ -1010,9 +1010,11 @@ export default function App() {
       // what the app itself found against the page stands under the answer, whatever the model wrote
       const lines = webTaskFactLines(state.facts);
       // a "done" without evidence on the page: the app's "not confirmed" stands above the model's words, also in the history
+      // an answer the model wrote as text instead of finishing the task: "incomplete answer" stands above it too
+      const incomplete = state.facts && state.facts.answer === 'incomplete' ? `${lines.shift()}\n\n` : '';
       const unconfirmed = state.facts && state.facts.saved === 'unconfirmed' ? `${lines.shift()}\n\n` : '';
       const found = lines.map((line) => `\n\n${line}`).join('');
-      const content = state.status === 'done' ? unconfirmed + state.answer + found + pageLink
+      const content = state.status === 'done' ? incomplete + unconfirmed + state.answer + found + pageLink
         : state.status === 'stopped' ? stoppedText
           : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
@@ -1021,7 +1023,7 @@ export default function App() {
         const res = await fetch('/api/v1/chat/web-task', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: unconfirmed + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
+          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: incomplete + unconfirmed + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
         });
         if (res.ok) {
           const { chat_id } = await res.json();
