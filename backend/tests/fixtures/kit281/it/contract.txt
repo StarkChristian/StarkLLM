@@ -1,0 +1,27 @@
+Contratto di Locazione
+
+Locatore: Marco Rossi
+Conduttore: Giulia Bianchi
+
+1) Immobile
+Indirizzo: Milano, Via del Test 88, interno 3 (questo documento è contenuto fittizio a scopo di test)
+
+2) Durata
+Data di inizio: 1 marzo 2026
+Durata: 24 mesi
+
+3) Canone
+Canone mensile: € 780 (euro), da pagare entro il giorno 1 di ogni mese.
+
+4) Deposito
+Deposito cauzionale: € 1.560.
+
+5) Preavviso di disdetta
+Periodo di preavviso: 3 mesi. La parte che intende recedere deve darne comunicazione scritta all'altra con 3 mesi di anticipo.
+
+Data della firma: 20 febbraio 2026
+
+————————————————
+
+Allegato (in fondo al contratto)
+Spesa aggiuntiva: spese di pulizia all'uscita € 120, addebitate una tantum.

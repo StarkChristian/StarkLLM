@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
@@ -253,6 +254,8 @@ private fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(8.dp))
+                // first item: a new chat in the chosen workspace (owner 14 Dec: it must be easy to find)
+                DrawerItem(Icons.Filled.Edit, stringResource(R.string.new_chat), false) { close(); vm.startNewChat() }
                 DrawerItem(Icons.Filled.Home, stringResource(R.string.nav_home), state.screen == Screen.Home) { close(); vm.go(Screen.Home) }
                 DrawerItem(StarkIcons.Document, stringResource(R.string.nav_documents), state.screen == Screen.Documents) { close(); vm.go(Screen.Documents) }
                 DrawerItem(StarkIcons.Folder, stringResource(R.string.workspaces), state.screen == Screen.Workspaces) { close(); vm.go(Screen.Workspaces) }

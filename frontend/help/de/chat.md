@@ -15,6 +15,8 @@ Fragen Sie StarkLLM in Ihren eigenen Worten zu Ihren Dokumenten. Jeder Chat geh�
 
 Unter einer Antwort nennt **Dokumente** oder **Wissensdatenbank** die Dateien, die verwendet wurden. Klicken Sie darauf, um die Textstellen zu sehen und die Seite zu öffnen. Mit den Schaltflächen unter einer Nachricht können Sie **In die Zwischenablage kopieren**, **Nachricht bearbeiten**, **Antwort neu erzeugen**, **Merken**, **Vorlesen** oder **Diese Antwort als Word oder PDF speichern**.
 
+Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein falsches Fristdatum oder einen falschen Wochentag, ergänzt StarkLLM eine Zeile mit dem richtigen. Wenn Sie fragen, ob Sie einen Brief oder eine eingefügte Textnachricht bezahlen sollen, die Anzeichen eines Betrugs zeigt, beginnt die Antwort mit der Warnung, und Kontonummer und Zahlungsempfänger daraus werden nicht wiederholt.
+
 Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
 
 ## Optionen für Ihre Frage {#options}

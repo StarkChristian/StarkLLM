@@ -18,16 +18,19 @@ _LANGUAGE_HINTS = {
                r"mich|ein\w*|im|von|mit|zu|echt|bezahlen|"
                # §52: "Welche Dateien liegen in dem Ordner?" had none of the words above and was answered in English
                r"welch\w*|dem|den|sind|gibt|liegt|liegen|auf|oder|noch|auch|zum|zur|warum|wo|dies\w*)\b", r"[äöüß]"),
-    "English": (r"\b(i|the|and|is|my|what|when|how|can|do|does|have|please|you|to|of|by|which|until|are|it|will)\b",
+    "English": (r"\b(i|the|and|is|my|what|when|how|can|do|does|have|please|you|to|of|by|which|until|are|it|will|this|that|these|those|summari[sz]e|show|tell|letter|bill|invoice)\b",
                 None),
     "Turkish": (r"\b(ve|bir|bu|ne|nedir|zaman|mı|mi|mu|mü|için|ile|benim|gitmezsem|olur|nasıl|kadar|gerekiyor|"
                 r"edebilirim|var|yok|geç|hangi|neler|nerede|içinde)\b", r"[çğışöü]"),
     "French": (r"\b(je|j|le|les|est|et|mon|ma|mes|quand|comment|pourquoi|que|qu|une|des|pour|du|dois|puis|peux|elle|"
-               r"au|aux|jusqu|où|quel|quelle|cette|avec|ici)\b", r"[êâîûœë]|ç[aou]|(?<!\w)à(?!\w)"),
+               r"au|aux|jusqu|où|quel|quelle|cette|avec|ici|ce|ces|quoi|combien|facture|résume)\b", r"[êâîûœë]|ç[aou]|(?<!\w)à(?!\w)"),
     "Spanish": (r"\b(yo|el|los|las|es|y|mi|cuándo|cómo|qué|una|para|tengo|puedo|del|hasta|cuánto|cuál|dónde|por|"
-                r"con|está|debo|año)\b", r"[ñ¿¡]"),
+                r"con|está|debo|año|este|esta|estos|cuánta|cuántos|cuántas|factura|dame|todos|todas|mis|documentos|resumen)\b", r"[ñ¿¡]"),
     "Italian": (r"\b(io|il|lo|gli|è|e|mio|mia|quando|come|che|una|per|ho|posso|del|della|dello|delle|sono|entro|cosa|"
-                r"devo|non|questo|questa|quale|perché)\b", r"(?<!\w)è(?!\w)|\w[àìò](?!\w)"),
+                r"devo|non|questo|questa|quale|perché|quanto|quanta|quanti|bolletta|lettera|scadenza|riassumi|"
+                # Topol 2.8.1-beta.4: "Dammi una breve panoramica di tutti i miei documenti." had only "una" (also
+                # Spanish), so no language, and the German interface answered it in German
+                r"dammi|di|tutti|tutte|miei|dei|degli|nel|nella|documenti|panoramica)\b", r"(?<!\w)è(?!\w)|\w[àìò](?!\w)"),
     "Dutch": (r"\b(ik|het|een|en|is|mijn|wanneer|hoe|wat|niet|moet|kan)\b", None),
     "Polish": (r"\b(ja|jest|i|mój|moja|kiedy|jak|co|nie|czy|muszę)\b", r"[ąęłńśźż]"),
     "Portuguese": (r"\b(eu|os|as|meu|minha|quando|como|uma|para|tenho|posso|não|você|está)\b", r"[ãõ]"),
@@ -112,18 +115,24 @@ def script_language(message: str) -> Optional[str]:
             "Devanagari": "Hindi"}.get(script)
 
 
-def language_of(message: str):
-    """The language of a short message: by its script when that is not Latin, else by its common words; None when
-    unclear."""
-    by_script = script_language(message)
-    if by_script:
-        return by_script
+def hint_scores(message: str) -> Dict[str, int]:
+    """How many common words (and marks, counted twice) of each Latin-script language the message holds."""
     text = (message or "").lower()
     scores = {}
     for lang, (words, letters) in _LANGUAGE_HINTS.items():
         score = len(re.findall(words, text)) + (2 * len(re.findall(letters, text)) if letters else 0)
         if score:
             scores[lang] = score
+    return scores
+
+
+def language_of(message: str):
+    """The language of a short message: by its script when that is not Latin, else by its common words; None when
+    unclear."""
+    by_script = script_language(message)
+    if by_script:
+        return by_script
+    scores = hint_scores(message)
     if not scores:
         return None
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)

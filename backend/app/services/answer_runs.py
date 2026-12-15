@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import collections
+import contextvars
 import logging
 import queue
 import threading
@@ -116,7 +117,10 @@ class AnswerRun:
                 logger.exception("the answer of chat %s failed", self.chat_id)
             finally:
                 self.finish()
-        threading.Thread(target=main, name=f"answer-chat-{self.chat_id}", daemon=True).start()
+        # the thread works in the request's context: what the request set (the answer language of the hidden file
+        # names, #599) holds there too
+        threading.Thread(target=contextvars.copy_context().run, args=(main,), name=f"answer-chat-{self.chat_id}",
+                         daemon=True).start()
 
     def read(self, ask: Callable[[], object]):
         """The pieces of ask() (the model's stream), until its end or a stop; its error is raised here."""

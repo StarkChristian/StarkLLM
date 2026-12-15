@@ -89,8 +89,12 @@ struct RootView: View {
 
     /// the demo says on every screen that it is one, and ends there: inside each tab, so that the iPad's tab bar at the
     /// top stays above it
+    /// above the screen, not over it: as an inset it lay over the navigation bar (its title and buttons)
     private func marked(_ screen: some View) -> some View {
-        screen.safeAreaInset(edge: .top, spacing: 0) { if demo { DemoBar(end: endDemo) } }
+        VStack(spacing: 0) {
+            if demo { DemoBar(end: endDemo) }
+            screen
+        }
     }
 
     @ViewBuilder private var homeTab: some View {
@@ -349,6 +353,10 @@ struct DemoBar: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(.bar)
+        // at the largest text sizes it took a quarter of the screen above every page: the bar grows only so far
+        // (VoiceOver reads it in full; a long press shows the large content viewer)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityShowsLargeContentViewer()
         .accessibilityElement(children: .contain)
     }
 }

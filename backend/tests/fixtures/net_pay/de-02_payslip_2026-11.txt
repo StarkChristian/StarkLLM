@@ -1,0 +1,34 @@
+RHEINFELD LOGISTIK GMBH - ABRECHNUNG DER BRUTTO/NETTO-BEZÜGE
+
+Mitarbeiterin: Julia Neumann          Personal-Nr.: 00417
+Steuerklasse: II   Kinderfreibeträge: 0,5   Konfession: --
+Krankenkasse: Rheinaue BKK (Zusatzbeitrag 2,5 %)
+Steuer-ID: 00 000 000 000 (Beispiel)   SV-Nr.: 00 000000 N 000 (Beispiel)
+Abrechnungsmonat: November 2026        Auszahlung: 27.11.2026
+
+BEZÜGE
+Gehalt                                    3.400,00 EUR
+Überstunden 8,0 Std. à 24,50                196,00 EUR
+GESAMTBRUTTO                              3.596,00 EUR
+
+STEUERRECHTLICHE ABZÜGE
+Lohnsteuer                                  371,58 EUR
+Solidaritätszuschlag                          0,00 EUR
+Kirchensteuer                                 0,00 EUR
+
+SOZIALVERSICHERUNG (Arbeitnehmeranteil)
+Krankenversicherung 8,55 %                  307,46 EUR
+Rentenversicherung 9,3 %                    334,43 EUR
+Arbeitslosenversicherung 1,3 %               46,75 EUR
+Pflegeversicherung 1,8 %                     64,73 EUR
+
+SUMME ABZÜGE                              1.124,95 EUR
+
+NETTOVERDIENST / AUSZAHLUNGSBETRAG        2.471,05 EUR
+
+Überweisung auf: DE89 3704 0044 0532 0130 00 (Rheinische Bürgerbank)
+
+Jahressummen (seit 01.03.2026)
+Steuerbrutto: 30.796,00 EUR   Lohnsteuer: 2.956,22 EUR
+
+Urlaub: Anspruch 28 Tage, genommen 21 Tage, Resturlaub 7 Tage.

@@ -8,8 +8,10 @@ not the one with the rent. Now:
 
 - whole workspace: when every passage of the workspace fits in WHOLE_SHARE of the model's window, next to a fixed
   reserve for the system prompt, the history and the answer, the answer gets all of them, file by file and in the
-  order of each file (page, piece). The search still runs: its passages keep their scores (source_quality.py decides
-  "no good source" from them), exact codes and bridge marks, and the knowledge base passages come from it as before.
+  order of each file (page, piece). The search still runs: its passages keep their exact codes and bridge marks, and
+  the knowledge base passages come from it as before. The "no good source" check (source_quality.py) does not leave a
+  whole workspace out (MSI, 12 Dec 2026: "brief summary of my documents" shares no topic word with a rent contract,
+  and the model got none of the four documents it was sent whole); the model reads everything and says what is not there.
   The order does not depend on the question, so the document text is the same in every turn.
 - otherwise the best passages, as many as fit in PASSAGE_SHARE of the window (MIN_PASSAGES to MAX_PASSAGES), and for
   the local Ollama as many as fit in the budget the whole workspace would have had (at most MAX_LOCAL_PASSAGES), with at
@@ -23,11 +25,12 @@ The history needs no measuring here: context_budget.fit_chat_messages shortens i
 never cuts the system prompt that carries the documents.
 """
 import logging
+import os
 import time
 from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
-from app.services import context_budget
+from app.services import context_budget, focus_documents
 
 logger = logging.getLogger(__name__)
 
@@ -191,12 +194,73 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
         mode, n, chars = "best", 2 * k, 2 * k * piece_chars()
     if mode == "best":  # a longer list of the same candidates (as many as for 3 x k), not a larger search
         search["n_candidates"] = max(MIN_CANDIDATES, 3 * k)
+    # Repeated sentences are removed from the pieces the answer gets, not from the search's longer list: there a
+    # sentence was taken out of a piece because an earlier candidate held it, and that candidate was then not among
+    # the k (MSI, 12 Dec 2026: the German annex piece 697 > 607 characters). So compression runs after the choice.
+    # The other modes keep what the search returns, compressed there as before.
+    compress = search.get("use_context_compression")
+    compress = getattr(settings, "RAG_CONTEXT_COMPRESSION", True) if compress is None else compress
+    if mode == "best":
+        search["use_context_compression"] = False
     ws, kb = rag.query_merged(n_results=n, max_ws_chars=chars, **search)
     if mode == "whole":
-        ws = in_document_order(pieces, ws)
+        # marked: the answer reads every document, so chat.py does not leave them out as "no good source"
+        ws = [{**r, "_whole_workspace": True} for r in in_document_order(pieces, ws)]
     elif mode == "best":
-        ws = within(diverse(ws, k), k * piece_chars())
+        # the documents the question is about first (focus_documents), then the best of every document
+        ws = diverse(focus_documents.focus(ws, k, lambda r: _file(r.get("metadata") or {})), k)
+        if compress:
+            ws, kb = rag._compress_context(ws), rag._compress_context(kb)
+        ws = within(ws, k * piece_chars())
+    for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
+        r.setdefault("_raw_chars", len(r.get("content") or ""))
+        r["_kept_chars"] = len(r.get("content") or "")
     logger.info(f"Retrieval plan: {mode} | window={win} k={k} pieces={count} ws={len(ws)} "
                 f"tokens~{sum(context_budget.estimate_tokens(r.get('content')) for r in ws)} "
                 f"{(time.perf_counter() - started) * 1000:.0f} ms")
     return ws, kb
+
+
+def _document_ids(db, workspace_id: int, user_id: int, ws: List[Dict], kb: List[Dict]) -> Dict[str, int]:
+    """Database id of each passage's file (workspace documents, then the user's knowledge base files), by path."""
+    from app.db import models
+    out: Dict[str, int] = {}
+    paths = {str((r.get("metadata") or {}).get("source") or "") for r in ws} - {""}
+    if paths:
+        out.update(db.query(models.Document.filepath, models.Document.id).filter(
+            models.Document.workspace_id == workspace_id, models.Document.filepath.in_(paths)).all())
+    paths = {str((r.get("metadata") or {}).get("source") or "") for r in kb} - {""}
+    if paths:
+        out.update(db.query(models.KnowledgeBaseDocument.file_path, models.KnowledgeBaseDocument.id)
+                   .join(models.KnowledgeBaseFolder).filter(models.KnowledgeBaseFolder.user_id == user_id,
+                                                            models.KnowledgeBaseDocument.file_path.in_(paths)).all())
+    return out
+
+
+def piece_line(ws: List[Dict], kb: List[Dict], doc_ids: Dict[str, int]) -> str:
+    """Which pieces reach the prompt: scope, document id, page and piece, characters before compression > after
+    compression and the cut > sent (with the neighbouring pieces). Never text, question or file names."""
+    parts = []
+    for scope, results in (("ws", ws), ("kb", kb)):
+        for r in results:
+            meta = r.get("metadata") or {}
+            page = f"p{_number(meta.get('page'))}" if meta.get("page") is not None else ""
+            sent = len(r.get("for_model") or r.get("content") or "")
+            parts.append(f"{scope}:doc={doc_ids.get(str(meta.get('source') or ''), '?')} {page}c{_number(meta.get('chunk'))} "
+                         f"chars={_number(r.get('_raw_chars', sent))}>{_number(r.get('_kept_chars', sent))}>{sent}")
+    return f"RAG prompt pieces ({len(parts)}): " + ("; ".join(parts) or "none")
+
+
+def log_prompt(log, db, workspace_id: int, user_id: int, ws: List[Dict], kb: List[Dict], ws_ctx: str, kb_ctx: str):
+    """The passages are fixed for the prompt (chat.py): the counts as always, and at DEBUG which pieces they are."""
+    log.info(f"DEBUG: RAG merged → {len(ws)} workspace ({len(ws_ctx)} chars) + {len(kb)} KB ({len(kb_ctx)} chars) result(s)")
+    # STARKLLM_RAG_PIECES=1 writes the line at INFO, so a test PC sees it without debug logging (MSI, 12 Dec 2026)
+    say = log.info if os.environ.get("STARKLLM_RAG_PIECES") == "1" else log.debug
+    if say is log.debug and not log.isEnabledFor(logging.DEBUG):
+        return
+    try:
+        doc_ids = _document_ids(db, workspace_id, user_id, ws, kb)
+    except Exception as e:  # never block an answer for a log line
+        say(f"RAG prompt pieces: document ids unknown ({type(e).__name__})")
+        doc_ids = {}
+    say(piece_line(ws, kb, doc_ids))

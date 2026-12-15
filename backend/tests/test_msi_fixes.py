@@ -186,7 +186,7 @@ def test_the_prompt_forbids_computing_or_inventing_legal_deadlines():
     # both document modes of the system prompt carry the rule
     assert inspect.getsource(chat).count("{DEADLINE_RULES}") == 2
     # and today's date is given once, in the identity block
-    assert inspect.getsource(chat).count("Today is {_today") == 1
+    assert inspect.getsource(chat).count("Today is {ct._today") == 1
 
 
 def test_the_tax_letter_gives_the_period_and_no_end_date():

@@ -361,10 +361,7 @@ function createMainWindow() {
     mainWindow.show();
     // once, at the first start: stay online (default) or go fully offline; the engine starts with the answer
     try {
-      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, log: logLine })) {
-        applyOffline();
-        refreshTrayMenu();
-      }
+      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, log: logLine })) { applyOffline(); refreshTrayMenu(); }
     } catch (e) {
       logLine(`offline question: ${e.message}`);
     }
@@ -392,6 +389,7 @@ function createMainWindow() {
     // a link in an answer or a document: the browser opens it
     if (what === 'browser') shell.openExternal(url);
     else if (what === 'install-ollama') installOllamaThenStart();
+    else if (what === 'update') updater.check({ manual: true }).catch((e) => logLine(`update check: ${e.message}`));
     else if (what === 'retry') {
       // Retry also tries a new engine again at once, instead of a day after it failed
       forgetFailedUpdate();
@@ -468,9 +466,9 @@ async function loadApp() {
 
 async function showEngineProblem(result) {
   const diagnosis = await diagnose({ ...result, logFile: userPaths().log });
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(buildErrorPage(diagnosis)));
-  }
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(buildErrorPage(diagnosis)));
+  // no engine or no Ollama: when a new version helps most (#574), so the update check does not wait a day for it
+  if (updater && (!result.ok || !result.ollama)) updater.engineProblem().catch((e) => logLine(`update check: ${e.message}`));
 }
 
 // The start screen stays at least this long, so the logo is seen even when the engine is already running,

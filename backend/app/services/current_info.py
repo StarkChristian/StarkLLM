@@ -356,7 +356,7 @@ def notice_language(message: str, ui_language: Optional[str] = None, matched: Op
     """The language of the notice, by the one rule of every notice of an answer (api/chat.py notice_language, #447):
     the language the user asks the answer in, else the question's, else the interface language, else English. The
     language whose rule found the question stands in for the interface language when the app sends none."""
-    from app.api.chat import notice_language as rule  # chat imports this module
+    from app.services.chat_pipeline.answer_text import notice_language as rule  # imported when needed, as before
     return rule(message, ui_language or matched, wished)
 
 

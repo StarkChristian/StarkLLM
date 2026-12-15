@@ -1,5 +1,8 @@
 package com.starkllm.app.ui
 
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.runtime.withFrameNanos
+import android.os.SystemClock
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -59,6 +62,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -165,6 +169,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
             dot = state.hello != null && !state.silent, onMenu = openDrawer) {
             // a phone held sideways: the row of the workspace would take the room of the content
             if (compact && !tabletop) WorkspaceChip(state, vm, Modifier)
+            IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -606,6 +611,10 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
 internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, activity: FragmentActivity) {
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
+    val focus = remember { FocusRequester() } // a new, empty chat: the question field is ready for typing
+    val keyboard = LocalSoftwareKeyboardController.current
+    // from Home the field may not be laid out yet in the first frame (tablet, 2 of 5 tries): wait for it, then the keyboard
+    LaunchedEffect(screen.nonce) { if (screen.chatId == null && state.lines.isEmpty()) repeat(10) { withFrameNanos {}; if (runCatching { focus.requestFocus() }.isSuccess) { keyboard?.show(); return@LaunchedEffect } } }
     // a question of this chat that could not be kept for later
     LaunchedEffect(state.draft) {
         val back = state.draft
@@ -618,7 +627,9 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
     }
     StarkScaffold(topBar = {
-        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() })
+        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() }) {
+            if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
+        }
     }) { pad ->
         // the bar insets are in pad already: without consumeWindowInsets the keyboard height counted twice
         // half folded (flex mode): the answers above the fold, the question field below it
@@ -641,8 +652,9 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                 }
             },
             lower = {
-                // questions of this chat that wait for the PC (one that went out already is in the chat itself)
-                state.queue.filter { !it.sent && screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id }.forEach { q ->
+                // questions of this chat that wait for the PC (one that went out already is in the chat itself); in a new
+                // chat the ones asked in it (#572)
+                state.queue.filter { !it.sent && (it.id in screen.kept || screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id) }.forEach { q ->
                     WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed, interrupted = q.interrupted,
                         onSendAgain = { vm.sendAgain(q.id) }) { vm.cancelQueued(q.id) }
                 }
@@ -651,6 +663,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                     value = input, onChange = { input = it },
                     target = screen.workspace,
                     onSend = { if (vm.ask(input)) input = "" },
+                    focus = focus,
                 )
             },
         )
@@ -673,28 +686,6 @@ private fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, int
             }
             if (sending) CircularProgressIndicator(Modifier.padding(14.dp).size(18.dp), strokeWidth = 2.dp)
             else IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, stringResource(R.string.queue_cancel), Modifier.size(18.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun EmptyChat(modifier: Modifier, onAsk: (String) -> Unit) {
-    val examples = listOf(stringResource(R.string.suggestion_1), stringResource(R.string.suggestion_2), stringResource(R.string.suggestion_3))
-    Column(
-        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        if (!isCompactHeight()) Lucy(Modifier.width(120.dp), description = stringResource(R.string.lucy))
-        Text(stringResource(R.string.empty_chat_hint), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 14.dp, bottom = 18.dp))
-        examples.forEach { example ->
-            Surface(
-                onClick = { onAsk(example) },
-                shape = RoundedCornerShape(12.dp),
-                color = glassFill(), border = glassBorder(),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            ) { Text(example, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) }
         }
     }
 }
@@ -854,6 +845,10 @@ internal fun InputBar(
                         focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                     ),
                 )
+                // Stop turns into the microphone in the same place: a tap just after the answer ended must not start it
+                val answerEnded = remember { longArrayOf(0L) }
+                var wasAnswering by remember { mutableStateOf(state.answering) }
+                if (wasAnswering != state.answering) { if (!state.answering) answerEnded[0] = SystemClock.uptimeMillis(); wasAnswering = state.answering }
                 if (value.isBlank() && !state.answering) {
                     // hold to talk: the recording goes to the PC's speech model when the button is let go
                     Box(
@@ -863,6 +858,7 @@ internal fun InputBar(
                             .semantics(mergeDescendants = true) { role = Role.Button }
                             .pointerInput(Unit) {
                                 detectTapGestures(onPress = {
+                                    if (SystemClock.uptimeMillis() - answerEnded[0] < 800) return@detectTapGestures
                                     if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                                         context.askForPermission(Manifest.permission.RECORD_AUDIO, { micPermission.launch(Manifest.permission.RECORD_AUDIO) }, { micDenied = true })
                                         return@detectTapGestures

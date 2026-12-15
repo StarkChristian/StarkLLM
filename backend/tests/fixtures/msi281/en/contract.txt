@@ -1,0 +1,27 @@
+Residential Lease Agreement
+
+Landlord: Mark Ross
+Tenant: Julia White
+
+1) Property
+Address: London, 88 Test Street, Flat 3 (this document is fictional content for testing purposes)
+
+2) Term
+Start date: 1 March 2026
+Term: 24 months
+
+3) Rent
+Monthly rent: €780 (euro), payable by the 1st day of each month.
+
+4) Deposit
+Security deposit: €1,560.
+
+5) Notice of termination
+Notice period: 3 months. The party wishing to terminate must give the other party written notice 3 months in advance.
+
+Date of signing: 20 February 2026
+
+————————————————
+
+Annex (at the end of the contract)
+Additional charge: move-out cleaning fee €120, charged once.

@@ -112,6 +112,25 @@ def configured() -> List[str]:
     return clean((settings.OCR_LANGUAGES or "").split("+")) or ["eng", "deu"]
 
 
+# Languages that share a script and are read together: a Persian page read with the Arabic data alone loses the
+# Persian letters (pe, che, zhe, gaf) and digits, a Chinese page read with the Japanese data alone many simplified
+# characters, and the other way round. When the user chose one of a pair, the other is read along with it, if its data
+# is here (bundled with the engine; never downloaded for it).
+PARTNERS = {"ara": "fas", "fas": "ara", "jpn": "chi_sim", "chi_sim": "jpn"}
+
+
+def with_partners(languages: List[str], installed) -> List[str]:
+    """The chosen languages, each followed by its partner (PARTNERS) when that is installed and not chosen; at most
+    MAX_LANGUAGES, the chosen ones first."""
+    installed = set(installed or ())
+    out = list(languages or [])
+    for code in list(out):
+        partner = PARTNERS.get(code)
+        if partner and partner in installed and partner not in out and len(out) < MAX_LANGUAGES:
+            out.insert(out.index(code) + 1, partner)
+    return out
+
+
 def save(languages) -> List[str]:
     codes = clean(languages)[:MAX_LANGUAGES]
     if not codes:
