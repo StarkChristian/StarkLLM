@@ -16,7 +16,7 @@ The switch is at the end of the top bar on every page. It has three positions:
 
 Hold the pointer over a position to read what it allows. A more private mode is set at once. A less private mode asks first: choose **Switch to Connected** (or **Switch to Offline**) to confirm, or **Stay private** to keep the current mode.
 
-The mode is kept after a restart and is enforced by the app and its engine, not only by the page. While you are Offline or Confidential, the **Web Search** and **Web task** buttons in the chat are shown off; what you had turned on comes back when you return to Connected.
+The mode is kept after a restart and is enforced by the app and its engine, not only by the page. While you are Offline or Confidential, the **Web Search** switch and the **Web task** mode in the chat are shown off; what you had turned on comes back when you return to Connected.
 
 > **Note:** The first start needs the internet once, to download the engine and an AI model. Do this before you switch to Offline.
 

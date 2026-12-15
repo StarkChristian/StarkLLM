@@ -45,7 +45,7 @@ import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
-import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
+import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
@@ -63,7 +63,7 @@ import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
-import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -166,9 +166,9 @@ export default function App() {
   // Web tasks (docs/web-tasks.md): only in the desktop app, which has the browser window
   const [useWebTask, setUseWebTask] = useState(false);
   // the terminal of tasks: a project folder the user chose in the folder dialog of the desktop app
-  // the folder is kept per workspace; the terminal is on only while the user turned it on (not after a restart)
+  // the folder is kept per workspace; the terminal is on only while turned on here and in Settings (terminalSetting.js)
   const [terminalFolder, setTerminalFolderState] = useState(null);
-  const [useTerminal, setUseTerminal] = useState(false);
+  const [terminalOn, setUseTerminal] = useState(false); const useTerminal = terminalOn && terminalEnabled();
   const terminalFolderKey = (wsId) => `webtask_folder_${wsId || 0}`;
   const terminalWsRef = useRef(0);
   const setTerminalFolder = (f) => {
@@ -1007,12 +1007,11 @@ export default function App() {
       setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
       const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
-      // what the app itself found against the page stands under the answer, whatever the model wrote
-      const lines = webTaskFactLines(state.facts);
-      // a "done" without evidence on the page: the app's "not confirmed" stands above the model's words, also in the history
-      const unconfirmed = state.facts && state.facts.saved === 'unconfirmed' ? `${lines.shift()}\n\n` : '';
+      // what the app itself found against the page: "incomplete answer" and "not confirmed" above the model's words (also
+      // in the history), the rest under the answer, whatever the model wrote
+      const { above, lines } = webTaskFactParts(state.facts);
       const found = lines.map((line) => `\n\n${line}`).join('');
-      const content = state.status === 'done' ? unconfirmed + state.answer + found + pageLink
+      const content = state.status === 'done' ? above + state.answer + found + pageLink
         : state.status === 'stopped' ? stoppedText
           : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
@@ -1021,7 +1020,7 @@ export default function App() {
         const res = await fetch('/api/v1/chat/web-task', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: unconfirmed + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
+          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: above + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
         });
         if (res.ok) {
           const { chat_id } = await res.json();

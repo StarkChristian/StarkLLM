@@ -16,7 +16,7 @@ Anahtar her sayfada üst çubuğun sonundadır. Üç konumu vardır:
 
 Neye izin verdiğini okumak için işaretçiyi bir konumun üzerinde tutun. Daha gizli bir mod hemen uygulanır. Daha az gizli bir mod önce sorar: onaylamak için **“Bağlı” moduna geç** (veya **“Çevrimdışı” moduna geç**) seçeneğini, mevcut modu korumak için **Gizli kal** seçeneğini seçin.
 
-Mod yeniden başlatmadan sonra da korunur ve yalnızca sayfa tarafından değil, uygulama ve motoru tarafından uygulanır. Çevrimdışı veya Gizli moddayken sohbetteki **Web Araması** ve **Web görevi** düğmeleri kapalı gösterilir; açtığınız özellikler Bağlı moda döndüğünüzde geri gelir.
+Mod yeniden başlatmadan sonra da korunur ve yalnızca sayfa tarafından değil, uygulama ve motoru tarafından uygulanır. Çevrimdışı veya Gizli moddayken sohbetteki **Web Araması** anahtarı ve **Web görevi** modu kapalı gösterilir; açtığınız özellikler Bağlı moda döndüğünüzde geri gelir.
 
 > **Not:** İlk açılışta motoru ve bir yapay zekâ modelini indirmek için bir kez internet gerekir. Bunu Çevrimdışı moda geçmeden önce yapın.
 

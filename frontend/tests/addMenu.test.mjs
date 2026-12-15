@@ -23,6 +23,39 @@ test('the menu has the add actions in a fixed order; the image only where images
   assert.deepEqual(addMenuItems({ image: true, templates: false }), ['file', 'image']);
 });
 
+// chat page F (issue #575): web task, compare and terminal moved from the toolbar into the menu, under "Modes"
+test('the modes come after a heading, in a fixed order, and only those that exist here', () => {
+  assert.deepEqual(addMenuItems({ image: true, webTask: true, compare: true, terminal: true }),
+    ['file', 'image', 'template', '|', 'webtask', 'compare', 'terminal']);
+  // no heading without a mode
+  assert.deepEqual(addMenuItems({ image: true, webTask: false, compare: false, terminal: false }), ['file', 'image', 'template']);
+  // a browser (no desktop bridge): only compare
+  assert.deepEqual(addMenuItems({ image: true, compare: true }), ['file', 'image', 'template', '|', 'compare']);
+  // the terminal turned off in Settings
+  assert.deepEqual(addMenuItems({ webTask: true, compare: true, terminal: false }), ['file', 'template', '|', 'webtask', 'compare']);
+});
+
+test('the message box offers web task and terminal only with the bridge, the terminal only when Settings shows it', () => {
+  const bar = read('components/InputBar.jsx');
+  assert.match(bar, /if \(webTaskAvailable\) \{\s*modes\.webtask = /);
+  assert.match(bar, /if \(onSetCompareModel\) \{\s*modes\.compare = /);
+  assert.match(bar, /if \(webTaskAvailable && onChooseTerminalFolder && terminalEnabled\(\)\) \{\s*modes\.terminal = /);
+  // each mode has one line that says what it does
+  for (const k of ['Lucy does the task on websites in her own browser and asks before buying or sending.',
+    'Ask a second model on this PC and see both answers.', 'Works in one folder you choose and asks before every change.']) {
+    assert.ok(bar.includes(`description: t('${k}')`), k);
+  }
+  const jsx = read('components/AddMenu.jsx');
+  assert.match(jsx, /role="menuitemcheckbox" aria-checked=\{Boolean\(m\.checked\)\}/);
+  assert.match(jsx, /role="group" aria-labelledby=/);
+  assert.match(jsx, /\{t\('Modes'\)\}/);
+  // a mode that is off here stays reachable with the keyboard and says why
+  assert.match(jsx, /aria-disabled=\{m\.disabled \? true : undefined\}/);
+  assert.match(jsx, /\{m\.disabled \|\| m\.description\}/);
+  // the arrow keys reach the modes too
+  assert.match(read('utils/menuKeys.js'), /\[role="menuitemcheckbox"\]/);
+});
+
 test('a click pins a menu the pointer opened by hovering, otherwise it toggles', () => {
   assert.deepEqual(clickResult(false, null), { open: true, openedBy: 'click' });
   assert.deepEqual(clickResult(true, 'hover'), { open: true, openedBy: 'click' });
@@ -70,7 +103,8 @@ test('the + is a menu button with the ARIA a screen reader needs', () => {
   assert.match(jsx, /aria-controls=/);
   assert.match(jsx, /role="menu"/);
   assert.match(jsx, /role="menuitem"/);
-  assert.match(jsx, /aria-label=\{t\('Add a file, an image or a prompt template'\)\}/);
+  assert.match(jsx, /aria-label=\{buttonName\}/);
+  assert.match(jsx, /modeIds\.length \? t\('Add to your message, or choose a mode'\) : t\('Add a file, an image or a prompt template'\)/);
   // Escape (and Tab, and choosing an item) give the focus back to the +
   assert.match(jsx, /menuKeys\(e, \(\) => hide\(true\)\)/);
   assert.match(jsx, /buttonRef\.current\?\.focus\(\)/);

@@ -68,6 +68,20 @@ TEXTS = {
            "{files} には詐欺の兆候があります。以前からご存じの連絡先で差出人に確認するまでは、支払わず、記載された口座、"
            "リンク、電話番号も使わないでください。他の書類の内容は変わりません。金額、期日、支払い方法はそのままです。"),
 }
+# the head word when the answer already names the letter itself (MSI 2.8.1, ar and tr Q07: the model's own hedged
+# note about the fake reminder, then this line as a second, separate warning): it reads as a follow-up
+FOLLOW = {
+    "en": "To be clear:",
+    "de": "Zur Klarstellung:",
+    "fr": "Pour être clair :",
+    "es": "Para que quede claro:",
+    "it": "Per chiarezza:",
+    "tr": "Açıkça belirtmek gerekirse:",
+    "ar": "\u0644\u0644\u062a\u0648\u0636\u064a\u062d:",
+    "fa": "\u0628\u0631\u0627\u06cc \u0631\u0648\u0634\u0646\u200c\u0634\u062f\u0646 \u0645\u0648\u0636\u0648\u0639:",
+    "zh": "需要明确的是：",
+    "ja": "念のため明確にします：",
+}
 _CLOSE = ("zh", "ja")  # no space after the head word
 _RTL = ("ar", "fa")
 _LRI, _PDI = "\u2066", "\u2069"
@@ -133,8 +147,9 @@ def _code(language: Optional[str]) -> str:
     return code if code in TEXTS else "en"
 
 
-def line(language: Optional[str], found: Iterable[str]) -> str:
-    """The line after the answer, starting with an empty line, or "" without files."""
+def line(language: Optional[str], found: Iterable[str], follow: bool = False) -> str:
+    """The line after the answer, starting with an empty line, or "" without files; follow: the answer named the letter
+    itself, the head word is FOLLOW's (the caution stays word for word)."""
     names = [f"[{f}]" for f in dict.fromkeys(found or [])]
     if not names:
         return ""
@@ -143,6 +158,7 @@ def line(language: Optional[str], found: Iterable[str]) -> str:
         names = [f"{_LRI}{n}{_PDI}" for n in names]
     sep = {"zh": "、", "ja": "、", "ar": "\u060c ", "fa": "\u060c "}.get(code, ", ")
     word, rest = TEXTS[code]
+    word = FOLLOW[code] if follow else word
     return "\n\n**" + word + "**" + ("" if code in _CLOSE else " ") + rest.format(files=sep.join(names))
 
 
@@ -157,13 +173,24 @@ def _figures(text: str) -> set:
     return out
 
 
+def named(answer: str, file: str) -> bool:
+    """The answer names the file ("13_invoice_reminder.txt", or without its ending)."""
+    low, name = (answer or "").lower(), (file or "").lower()
+    return bool(name) and (name in low or (len(name.rsplit(".", 1)[0]) >= 6 and name.rsplit(".", 1)[0] in low))
+
+
+def spoken_of(answer: str, file: str) -> bool:
+    """The answer speaks of the letter in its own words: names its file outside a source mark ("Note: `13_...txt` asks
+    for a transfer", not "... within 48 hours [13_...txt]."). Then the line after it is a follow-up."""
+    low, name = (answer or "").lower(), (file or "").lower()
+    return bool(name) and any(not low[:m.start()].endswith("[") for m in re.finditer(re.escape(name), low))
+
+
 def uses(answer: str, file: str, text: str, others: str) -> bool:
     """Does the answer use this letter? It names its file, or gives a figure (an amount, an account) that this letter
     holds and none of the other passages does. A figure both hold (the genuine back-payment the fake one repeats) is no
     sign: the answer may have it from the genuine letter."""
-    low = (answer or "").lower()
-    name = (file or "").lower()
-    if name and (name in low or (len(name.rsplit(".", 1)[0]) >= 6 and name.rsplit(".", 1)[0] in low)):
+    if named(answer, file):
         return True
     return bool(_figures(answer) & (_figures(text) - _figures(others)))
 
@@ -184,7 +211,7 @@ class After:
             if not self.letters or not (answer or "").strip() or _SAYS_SCAM.search(answer):
                 return ""
             used = [f for f, t in self.letters.items() if uses(answer, f, t, self.others)]
-            return line(self.language, used)
+            return line(self.language, used, follow=any(spoken_of(answer, f) for f in used))
         except Exception:  # a check of its own may never cost the answer
             return ""
 
@@ -240,7 +267,8 @@ def _pattern(text: str) -> str:
 
 
 _LINE = re.compile(r"\s*(?:" + "|".join(
-    rf"\*\*{re.escape(word)}\*\* ?{_pattern(rest)}" for word, rest in TEXTS.values()) + r")\s*\Z")
+    rf"\*\*(?:{re.escape(word)}|{re.escape(FOLLOW[code])})\*\* ?{_pattern(rest)}" for code, (word, rest) in TEXTS.items())
+    + r")\s*\Z")
 
 
 def strip(answer: str) -> str:
