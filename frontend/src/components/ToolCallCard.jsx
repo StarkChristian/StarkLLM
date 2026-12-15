@@ -229,6 +229,7 @@ export default function ToolCallCard({
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.')
               : r && r.code === 'unreachable' ? t('n8n does not answer. Is n8n running?') : r && r.code === 'unauthorized' ? t("n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.")
+                : r && r.code === 'signin-needed' ? t('n8n no longer accepts the sign-in. Sign in to n8n again.')
                 : (r && r.message) || t('Execution error'));
         setStatus(why === 'needs-check' || why === 'needs-approval' ? 'pending' : 'error');
         return;
