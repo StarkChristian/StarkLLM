@@ -172,11 +172,13 @@ class Front:
         self.language = language
         self.leading = bool(self.found) and leading(message)
         self.first = True
+        self.led = False  # the warning was put in front of this answer
 
     def lead(self, part: str) -> str:
         if not self.first or not part:
             return ""
         self.first = False
         if self.found and (self.leading or agrees(part)):
+            self.led = True
             return line(self.language, self.found)
         return ""

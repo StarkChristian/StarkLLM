@@ -1,0 +1,25 @@
+NORTHGATE LOGISTICS LTD - PAYSLIP
+
+Employee: Emma Clarke          Employee no.: 00417
+Tax code: 1257L                NI number: QQ 12 34 56 C (example format)
+Pay period: November 2026      Pay date: 27 November 2026
+
+PAYMENTS
+Basic salary                         £2,600.00
+Overtime 6.0 hrs @ £24.00              £144.00
+GROSS PAY                            £2,744.00
+
+DEDUCTIONS
+Income tax (PAYE)                      £339.30
+National Insurance                     £135.68
+Pension 5%                             £137.20
+TOTAL DEDUCTIONS                       £612.18
+
+NET PAY                              £2,131.82
+
+Paid to: account ending 5432
+
+Year to date (since 1 March 2026)
+Gross pay: £24,144.00   Income tax: £2,979.30   NI: £1,193.92
+
+Holiday: 25 days entitlement, 18 days taken, 7 days remaining.

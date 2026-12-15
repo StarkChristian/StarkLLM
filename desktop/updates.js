@@ -261,6 +261,11 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     autoUpdater.logger = { info: (m) => log(`updater: ${m}`), warn: (m) => log(`updater: ${m}`), error: (m) => log(`updater error: ${m}`), debug: () => {} };
   }
   let busy = false;
+  // #574: the engine did not start. An update is often the cure then, so the start check offers a new version at once
+  // (not after AUTO_MIN_RELEASE_AGE_MS); a skipped version stays skipped.
+  let stuck = false;
+  let startCheck = null; // the start check while it runs
+  let heldBack = false; // the start check found a version that was too new to offer
   let pending = null; // the downloaded update that is not installed yet: { latest, current }
   const file = () => path.join(app.getPath('userData'), 'settings.json');
 
@@ -335,7 +340,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       return { error: e.message, stage: 'check' };
     }
     const current = app.getVersion();
-    const d = decide(release, current, manual ? {} : readSettings(), { minAgeMs: manual ? 0 : AUTO_MIN_RELEASE_AGE_MS });
+    const d = decide(release, current, manual ? {} : readSettings(), { minAgeMs: manual || stuck ? 0 : AUTO_MIN_RELEASE_AGE_MS });
     log(`update check: current ${current}, latest ${d.latest || '?'}${d.show ? ' (newer)' : ''}${d.ahead ? ' (this version is newer than the latest release: nothing to offer)' : ''}${d.tooNew ? ` (published less than a day ago, offered after ${d.offerAfter})` : ''}`);
     if (!d.show) {
       if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM {version} is the newest version.', { version: current }) }).catch(() => {});
@@ -535,9 +540,25 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     runInstaller(false).catch((e) => log(`installer on quit: ${e.message}`));
   }
 
+  const autoOff = () => noUpdates || process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline();
+
+  // The automatic check; once more at once when the engine failed while a version was held back as too new.
+  async function autoCheck() {
+    let d = await check();
+    heldBack = Boolean(d && d.tooNew);
+    if (heldBack && stuck) d = await check();
+    heldBack = Boolean(d && d.tooNew);
+    return d;
+  }
+
   // On every start: ask once whether checking is OK, then check if the user agreed.
-  async function onStart() {
-    if (noUpdates || process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
+  function onStart() {
+    if (!startCheck) startCheck = startFirst().finally(() => { startCheck = null; });
+    return startCheck;
+  }
+
+  async function startFirst() {
+    if (autoOff()) return;
     let s = readSettings();
     if (typeof s.updateCheck !== 'boolean') {
       const { response } = await dialog.showMessageBox(parent(), {
@@ -553,11 +574,22 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       log(`update check ${s.updateCheck ? 'allowed' : 'declined'} by the user`);
       onChange();
     }
-    if (s.updateCheck) await check();
+    if (s.updateCheck) return autoCheck();
+  }
+
+  // The engine-problem page is shown (#574, Topol: no update offer on that page). The start check now offers a new
+  // version without waiting a day; if it already ran and held one back, it runs again. Asks nothing new: without the
+  // user's yes to update checks nothing is sent.
+  async function engineProblem() {
+    if (stuck) return;
+    stuck = true;
+    if (startCheck || !heldBack || autoOff() || readSettings().updateCheck !== true) return;
+    await autoCheck();
   }
 
   return {
     onStart,
+    engineProblem,
     check,
     installOnQuit,
     isEnabled: () => readSettings().updateCheck === true,

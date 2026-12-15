@@ -295,13 +295,20 @@ class RealPcTest {
         newChat(vm)
         vm.ask("Wartet")
         until("waits") { vm.state.value.queue.size == 1 && vm.state.value.info?.text == R.string.queue_saved }
-        assertEquals(Screen.Home, vm.state.value.screen)
+        // #572: the new chat stays open and shows the question as waiting (it closed, and Home showed)
+        val open = vm.state.value.screen as Screen.Chat
+        assertEquals(listOf(vm.state.value.queue.single().id), open.kept)
         pass(31)
         assertEquals(0, pc.questions.size)
         assertEquals("the PC keeps its port", port, pc.tell("offline/off").toInt())
         pass(31); pass(31)
         until("sent") { vm.state.value.queue.isEmpty() && vm.state.value.answered.size == 1 }
         assertNull("whole", vm.state.value.answered.single().status)
+        // the chat on the screen became the chat of the answer
+        val now = vm.state.value.screen as Screen.Chat
+        assertEquals(open.nonce, now.nonce)
+        assertEquals(vm.state.value.answered.single().chatId, now.chatId)
+        assertTrue(now.kept.isEmpty())
         pass(31); pass(31)
         assertEquals(listOf("Wartet"), pc.questions)
     }
