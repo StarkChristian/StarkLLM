@@ -293,12 +293,18 @@ def section(today: date, question: str, passages: str = "") -> str:
     # A question about giving notice: the notice period of the documents alone, named as such, and no month ends of the
     # dates in the documents. Kit 2.8.1 (Topol, qwen3:14b): with "+ 24 months" (the lease term) first and four month
     # ends, the Turkish answer said 12 October 2027 and the Arabic one 11 February 2027 for a notice of two months.
+    # a period the letter counts from its own date ("within 60 days from the date of this letter") is counted from
+    # that date, never from today (#589: "today + 60 days" was copied as the last day to object)
+    from app.services import letter_periods
+    own = letter_periods.found(passages)
+    counted = letter_periods.counted_periods(passages)
+    found = [p for p in found if p not in counted or p in periods(question)]
     notice = [p for p in notice_periods_in(passages) if p in found] if NOTICE.search(normalize_digits(question)) else []
     if notice:
         found = [p for p in periods(question) if p not in notice] + notice
         written = []
     anchors = (asked or [named or today])[:MAX_ANCHORS]
-    lines = []
+    lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
     if asked or found:
         lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
                   for a in anchors for n, unit in found[:MAX_PERIODS]]

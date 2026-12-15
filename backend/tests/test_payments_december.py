@@ -401,13 +401,14 @@ def test_the_chat_searches_a_follow_up_with_the_question_before_it_and_keeps_its
         db.commit()
         db.add(models.Message(chat_id=chat.id, role="user", content=FOLLOW_UPS["de"]))
         db.commit()
-        query, paths = chat_api._follow_up_context(db, chat.id, ids[1], FOLLOW_UPS["de"])
+        query, paths, before = chat_api._follow_up_context(db, chat.id, ids[1], FOLLOW_UPS["de"])
         path = db.query(models.Document).get(doc_ids[0]).filepath
     finally:
         db.close()
         _drop(ids)
     assert query.startswith("Bis wann kann ich die Hausratversicherung") and query.endswith(FOLLOW_UPS["de"])
     assert paths == [path]
+    assert before == "Bis wann kann ich die Hausratversicherung spätestens kündigen?"
 
 
 # ---------------------------------------------------------------- the Lucerna bills: "Scadenza" alone on its line

@@ -197,7 +197,7 @@ def test_the_tool_schema_with_required_arguments_and_the_allowed_folder_reach_th
     ask, model, _ = env
     ask("Welche Dateien liegen in dem Ordner?", tools=(ROOTED,))
     prompt = model.prompts[-1]
-    assert '"required": ["path"]' in prompt
+    assert '"required":["path"]' in prompt   # compact JSON since #562
     assert "Required arguments: path (always give them)" in prompt
     assert "Folders this tool may read: C:\\StarkLLM-test\\watch." in prompt
 

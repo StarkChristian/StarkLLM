@@ -27,7 +27,7 @@ import bisect
 import re
 from typing import Iterable, List, Optional, Set
 
-from app.services import document_checks as dc
+from app.services import digit_notes, document_checks as dc
 from app.services.locale_rules import normalize_digits
 
 # (head word, IBAN invalid, an IBAN of the document unreadable, IBAN not in the text read, amount not in the text
@@ -199,6 +199,12 @@ def _explained(x: int, rounded: bool, every: Set[int], money: List[int], percent
                 return True
     if money and x == sum(set(money)):
         return True
+    # a difference over the months of a year or a contract (#571, MSI 2.8.1, Turkish Q25: the monthly premium goes from
+    # 1.485,00 to 1.742,50 TL, "yearly 3.090,00 TL" = 257,50 x 12 got the note "not found in the document")
+    if len(money) <= 400:
+        for k in range(2, 13):
+            if x % k == 0 and any(x // k + a in every for a in money):
+                return True
     if rounded:  # "about 1,235 euros"
         i = bisect.bisect_left(money, x - 100)
         if i < len(money) and money[i] < x + 100:
@@ -210,7 +216,10 @@ def _amount_problems(answer: str, read: str) -> Set[str]:
     asked = [(v, decimal) for v, currency, decimal in _money(_plain(answer)) if currency and v]
     if not asked:
         return set()
-    read_plain = _plain(read)
+    # the Latin form the model's copy has behind Persian and Arabic digits ("\u06f9\u066c\u06f8\u06f5\u06f0 (9,850) \u0631\u06cc\u0627\u0644",
+    # digit_notes.py) parted the amount from its currency, so the premiums were no money and the yearly increase worked
+    # out of them got the note (#632, MSI 15 Dec 2026, fa Q25)
+    read_plain = _plain(digit_notes.strip(read))
     every, money = set(), set()
     for v, currency, decimal in _money(read_plain):
         every.add(v)
@@ -220,9 +229,18 @@ def _amount_problems(answer: str, read: str) -> Set[str]:
         return set()  # the text read holds no amounts: nothing to compare with
     money_sorted = sorted(money)
     percents = [float(p.replace(",", ".")) for p in _PERCENT.findall(read_plain + "\n" + _plain(answer))]
-    for v, decimal in asked:
-        if not _explained(v, not decimal and v % 100 == 0, every, money_sorted, percents):
+    # an amount of the answer worked out of amounts the answer works out first is worked out too: the difference of the
+    # two deductions, each a sum of the payslip's lines (#632, MSI 15 Dec 2026, fa Q05: 86.525.600 - 77.000.000)
+    open_ = list(dict.fromkeys(asked))
+    while open_:
+        done = [(v, d) for v, d in open_ if _explained(v, not d and v % 100 == 0, every, money_sorted, percents)]
+        if not done:
             return {"amount_not_found"}
+        for v, _ in done:
+            every.add(v)
+            if v not in money_sorted:
+                bisect.insort(money_sorted, v)
+        open_ = [x for x in open_ if x not in done]
     return set()
 
 

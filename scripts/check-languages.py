@@ -19,6 +19,8 @@ TRANSLATIONS = re.compile(
     r"|desktop/locales/(ar|fa)\.json"
     r"|desktop/unlock\.html"
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
+    r"|desktop/schedule-words/(ar|fa)\.json"  # currency names and status words of scheduled answers (schedule-values.js)
+    r"|desktop/test/fixtures/schedule-values\.json"  # Persian and Arabic answers the tests of schedule-values.js read
     r"|desktop/tools/webtask-site/nordlicht/texts-fa\.js"  # the Persian texts of the test shop of the web-task kit
     r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
     r"|mobile/android/app/src/main/res/values-(ar|fa)(-sw600dp)?/strings\.xml"  # also the tablet wording (\"device\" for \"phone\")
@@ -30,12 +32,18 @@ TRANSLATIONS = re.compile(
     # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
+    # the genuine energy bill and the fake reminder of the everyday kit, and its questions (tests/test_fake_reminder_586.py)
+    r"|backend/tests/fixtures/fake_reminder/((ar|fa)-[\w-]+\.txt|questions\.json)"
     # the telecom terms and the phishing mail of the everyday kit (tests/test_telecom_terms_587.py)
     r"|backend/tests/fixtures/telecom_terms/((ar|fa)-[\w-]+\.txt|sentences\.json)"
     # the scam test bank: invented Arabic and Persian scams and look-alikes (scripts/measure-scam-bank.py)
     r"|backend/tests/fixtures/scam_bank/(ar|fa|ar_tune|holdout\d?(_ar)?)\.json"
     r"|backend/tests/test_deadlines\.py"
+    r"|backend/tests/fixtures/context_fa/[\w-]+\.json"  # Persian questions and passages of the context tests (#559-#563)
+    r"|backend/tests/fixtures/objection_deadline/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's tax notices (#589)
+    r"|backend/tests/fixtures/return_window/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's receipts (#590)
     r"|backend/tests/fixtures/injected_names/kit\.json"  # the kit's file names that speak to an AI (#599)
+    r"|backend/tests/fixtures/net_pay/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's payslips (#571)
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)

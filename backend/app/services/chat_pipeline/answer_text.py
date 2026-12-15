@@ -74,14 +74,18 @@ def _measured(chunks, speed: dict):
         speed["seconds"] += got["seconds"]
         if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
             speed["cut"] = True
+        if got.get("prompt_tokens"):  # the engine's real prompt size of the last request (#561)
+            speed["prompt_tokens"] = got["prompt_tokens"]
 
 
 def _with_speed(sources_json, speed: dict):
     """The saved sources of an answer with the model's speed ("speed": tokens and seconds of writing, without loading
     the model): the speed line under the answer. Unchanged when the model did not say. An answer Ollama cut off
-    because the window was full is marked "cut": true."""
+    because the window was full is marked "cut": true. "prompt_tokens": the engine's own count of the prompt of the
+    answer (Ollama's prompt_eval_count, #561), where it said one."""
     has_speed = bool(speed.get("tokens") and speed.get("seconds"))
-    if not sources_json or not (has_speed or speed.get("cut")):
+    prompt_tokens = speed.get("prompt_tokens")
+    if not sources_json or not (has_speed or speed.get("cut") or prompt_tokens):
         return sources_json
     try:
         data = json.loads(sources_json)
@@ -89,6 +93,8 @@ def _with_speed(sources_json, speed: dict):
             data["speed"] = {"tokens": int(speed["tokens"]), "seconds": round(float(speed["seconds"]), 3)}
         if speed.get("cut"):
             data["cut"] = True
+        if prompt_tokens:
+            data["prompt_tokens"] = int(prompt_tokens)
         return json.dumps(data)
     except Exception:  # the speed line must never cost the answer
         return sources_json
@@ -204,9 +210,9 @@ def _image_before(db, chat_id: int, question_id: int) -> Optional[str]:
 
 
 def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
-    """(the text to search with, the workspace files to prefer) for a follow-up question: the question before it and
-    the documents its answer used (services/follow_up.py). The messages after the question being answered now (a first
-    answer when two models are compared) are not looked at."""
+    """(the text to search with, the workspace files to prefer, the question before it) for a follow-up question: the
+    question before it and the documents its answer used (services/follow_up.py). The messages after the question being
+    answered now (a first answer when two models are compared) are not looked at."""
     # newest first by time, then by id: messages saved within one clock tick share a time (Windows CI), and their order
     # was then arbitrary, so the question before the follow-up could be missed
     rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id)
@@ -218,7 +224,7 @@ def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
     ids = [doc_id for scope, doc_id in docs if scope == "ws"]
     paths = [p for (p,) in db.query(models.Document.filepath).filter(
         models.Document.workspace_id == workspace_id, models.Document.id.in_(ids)).all()] if ids else []
-    return search_text(message, question), paths
+    return search_text(message, question), paths, question
 
 
 def _model_read_block(items) -> str:
