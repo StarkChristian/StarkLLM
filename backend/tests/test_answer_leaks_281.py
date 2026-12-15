@@ -68,7 +68,7 @@ def test_the_chat_never_leaves_a_whole_workspace_or_a_summary_out():
     assert chat._answers_whole(["a.pdf (summary)"], [], "How does the book end?")
     assert not chat._answers_whole([], [{"content": "x"}], "How much is my gym membership?")
     assert not chat._answers_whole([], [], "Give me a brief summary of my documents.")
-    assert "whole_document=_answers_whole(summary_sources, ws_results, req.message)" in inspect.getsource(chat)
+    assert "whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message)" in inspect.getsource(chat)
 
 
 @pytest.mark.parametrize("question", [
