@@ -25,7 +25,7 @@ from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compi
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, pasted_scam, scam_aside, scam_contacts, scam_premise
-from app.services import answer_runs
+from app.services import answer_facts, answer_runs
 from app.services import refused_calls, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
@@ -1610,7 +1610,7 @@ async def _fit_messages(ct):
                    "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
-    reminder = reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", [])
+    reminder = reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct)  # #633: the computed day behind the question
     ct._reminders = " ".join(reminder)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
