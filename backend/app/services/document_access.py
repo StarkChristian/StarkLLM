@@ -28,7 +28,7 @@ def _workspaces(db, user_id: int) -> List[models.Workspace]:
 
 def search(user_id: int, query: str, limit: int = 6, status: dict = None) -> List[Dict]:
     """Passages from all of the user's workspaces and the knowledge base, best first."""
-    from app.api.chat import _citation_filename
+    from app.services.chat_pipeline.citations import _citation_filename
     limit = max(1, min(int(limit or 6), 20))
     db = SessionLocal()
     try:
@@ -99,7 +99,7 @@ def prepare(user_id: int, question: str) -> Dict:
     """What every answer for another program is built from (the MCP tool and the OpenAI-compatible API alike): the
     passages of this account as data, the rule for untrusted text and the warnings of StarkLLM's checks.
     Returns {"system", "passages", "warnings"}."""
-    from app.api.chat import _document_warnings
+    from app.services.chat_pipeline.letter_checks import _document_warnings
     from app.services.language_detect import language_of
     from app.services import solar_hijri
     from app.services.dates_service import letter_date

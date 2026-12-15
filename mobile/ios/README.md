@@ -45,6 +45,28 @@ simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra
 A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
 is marked "(behind a bar)": the glass fades it there, its colours are not the cause.
 
+## On a real iPhone
+
+`DeviceSmokeTests` (scheme `StarkLLMAudit`, not in CI) runs on a real, unlocked iPhone with a real PC, with nobody
+at either one: it pairs, asks the PC, adds the widget and shares a PDF. Auto-Lock "Never" keeps the phone open; iOS
+asks for the passcode once to allow UI automation. The settings come with `TEST_RUNNER_`:
+
+    TEST_RUNNER_SMOKE_PAIR_URL='starkllm://pair?v=1&…' TEST_RUNNER_SMOKE_PDF_URL=http://<mac>:8731/letter.pdf \
+      xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "id=<iPhone>" \
+      -allowProvisioningUpdates -only-testing:StarkLLMUITests/DeviceSmokeTests
+
+- `testPair`: pairs with the PC's pairing link (the text of its QR code) instead of a camera scan. The link reaches the
+  pairing screen through `-StarkPairURL`, which only Debug builds read.
+- `testAskThePC`: one question on the home screen; it waits for the answer (`SMOKE_QUESTION`, `SMOKE_WAIT`).
+- `testWidget`: adds the deadlines widget through Springboard's edit mode (it stays on the home screen).
+- `testShareAPDF`: Safari saves the PDF at `SMOKE_PDF_URL` to Files; Files shares it to StarkLLM, which sends it.
+  `python3 -m http.server 8731 --bind <mac's LAN address>` in a folder with a PDF serves one. Give each run a new file name: Files
+  asks before it replaces an earlier copy, from a place the test cannot reach.
+
+`testAwayOnMobileData` (#482) turns Wi-Fi off in Control Center, waits for "Connected · away", asks a question and
+turns Wi-Fi back on, also when it fails. Run it only while the iPhone is connected to the Mac with a cable: over
+Wi-Fi the Mac loses the phone. The PC needs "Phones away from home" switched on.
+
 ## App Store pictures
 
 `scripts/store-screenshots.sh <out-dir> "<iPhone 6.9\" simulator> <iPad 13\" simulator>" [languages…]` takes the store
@@ -87,3 +109,25 @@ in the repository root, from `frontend/public/logo-gold.svg`, the source of the 
 Lucy, the robot of the desktop app and the Android app, stands for the PC and its assistant (the This PC tab, the PC
 on Home and in the share sheet, the AI model row). `Lucy` in the asset catalog is the still picture of
 `frontend/src/assets/lucy/lucy-markup.html`, made with `scripts/make-lucy.py`.
+
+## Scenario kit (docs/mobile-scenarios.md)
+
+`ScenarioTests` (scheme `StarkLLMAudit`) runs the scenarios that need no hands: M04 ask with sources (and a follow-up
+against a real PC), M08 a waiting question (demo), M10 Stop within 2 s, M11 delete a chat; `NewChatTests` is M03.
+In the demo on a simulator they need nothing; on a paired iPhone set `TEST_RUNNER_SCEN_REAL=1` and the workspace's
+name in `TEST_RUNNER_SCEN_WORKSPACE`. M12 to M14 and M16 are `AuditTests` with `AUDIT_LANG`, `AUDIT_SIZE`,
+`AUDIT_DARK`, and `testRotation` on an iPad simulator.
+
+## The iOS check on our own Mac
+
+GitHub's macOS runners are not used (owner's decision, 15 Dec): the `ios` workflow's `test` job is skipped with a
+note unless the repository variable `IOS_HOSTED_RUNNER` is `true` or the workflow is started by hand. For every pull
+request that touches `mobile/ios`, run its steps on the Mac and post the result as a comment:
+
+```
+mobile/ios/scripts/mac-check.sh <pull request number>
+```
+
+It tests the commit that is checked out (unit tests on an iPhone and an iPad Simulator, right to left, the StarkCore
+and StarkLink packages with the relay) and comments with the commit, Xcode, the test counts and PASS or FAIL.
+

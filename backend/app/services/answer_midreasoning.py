@@ -25,10 +25,11 @@ _EM = r"[*_]{0,3}"
 _CONN = r"(?:(?:however|but|so|okay|ok|now|aber|doch|also|\u0627\u0645\u0627|\u0648\u0644\u06cc)\s*,?\s+)?"
 
 # "Wait," "*Wait*," "Moment," "Warten Sie." "Hmm," ...: reasoning only with words about the task (_CUE) after them
-_INTERJECTION = re.compile(
-    _ITEM + _EM + _CONN + r"(?:wait|hold on|hmm+|moment|warte|warten sie|augenblick|"
-    r"\u0635\u0628\u0631\s*\u06a9\u0646(?:\u06cc\u062f)?|等等|等一下)"
-    + _EM + r"(?=\s*[,.;:!?…—–\-\u060c，。]|\s*$)", re.I)
+_WAIT_WORDS = (r"wait|hold on|hmm+|moment|warte|warten sie|augenblick|"
+               r"espera|espere|un momento|attends|attendez|un instant|aspetta|aspetti|un attimo|bekle|bir dakika|"
+               r"\u0635\u0628\u0631\s*\u06a9\u0646(?:\u06cc\u062f)?|\u0627\u0646\u062a\u0638\u0631|等等|等一下|ちょっと待って|待って")
+_AFTER_WAIT = r"(?=\s*[,.;:!?…—–\-\u060c，。、]|\s*$)"
+_INTERJECTION = re.compile(_ITEM + _EM + _CONN + r"(?:" + _WAIT_WORDS + r")" + _EM + _AFTER_WAIT, re.I)
 # ...the same, when it is all there is of the unit so far ("Warten Sie."): the next sentence decides
 _BARE = re.compile(_INTERJECTION.pattern + r"\s*[,.;:!?…—–\-\u060c，。]?[*_\s]*$", re.I)
 
@@ -55,7 +56,11 @@ _LABEL = re.compile(
 
 # the end of the reasoning: the line goes, what follows is answer again
 _END = re.compile(_ITEM + r"[*_#\s]*(?:(?:strict |final |draft )?answer formulation|ende (?:der )?antwort|"
-                  r"end of (?:my )?(?:reasoning|thinking))[\s.:*_]*$", re.I)
+                  r"end of (?:my )?(?:reasoning|thinking)|"
+                  # "Corrección basada estrictamente en el texto proporcionado:" (MSI, es Q05 of 2.8.1-beta.3)
+                  r"(?:correction|corrección|correccion|korrektur|correzione|düzeltme)\s+(?:\w+\s+){0,2}?"
+                  r"(?:based|basada|basado|basierend|basée|basata|fondée|sulla base|auf grundlage|esas)\b[^\n:]{0,80}:"
+                  r")[\s.:*_]*$", re.I)
 
 # words about the task, the prompt and the model itself
 _CUE = re.compile(
@@ -67,7 +72,12 @@ _CUE = re.compile(
     r"(?<!\w)(?:\u0645\u0646|\u0628\u06af\u0630\u0627\u0631\u06cc\u062f|\u0628\u06af\u0630\u0627\u0631|"
     r"\u062f\u0633\u062a\u0648\u0631\u0627\u0644\u0639\u0645\u0644\w*|\u067e\u0631\u0627\u0645\u067e\u062a|"
     r"\u062f\u0648\u0628\u0627\u0631\u0647|\u0645\u062c\u062f\u062f)(?!\w)|"
-    r"我|让我|提示词|指令", re.I)
+    r"我|让我|提示词|指令|"
+    # es, fr, it, tr, ar, ja: the model speaks of itself or of what it reads ("Espera, veo en ...", "Attends, je ...")
+    r"\b(?:veo|veamos|déjame|revis(?:o|emos|ando)|vuelvo a|je|j'|relisons|vérifions|io|vedo|vediamo|rileggo|"
+    r"controllo|ben|bakalım|tekrar)\b|"
+    r"(?<!\w)(?:\u062f\u0639\u0646\u064a|\u0623\u0646\u0627|\u0644\u0646\u0631\u0627\u062c\u0639)(?!\w)|"
+    r"もう一度|確認します|私", re.I)
 
 _LIST = re.compile(r"^\s*(?:>\s*)*(?:[-*•+]|\d+[.)])\s+")
 
@@ -113,6 +123,53 @@ def is_marker(line: str) -> bool:
 def is_bare(unit: str) -> bool:
     """The unit is only an interjection ("Warten Sie."): the sentence after it decides."""
     return bool(_BARE.match(unit))
+
+
+# ---- self-talk in a sentence ------------------------------------------------------------------------------------------
+# MSI, 2.8.1-beta.3 (13 Dec 2026, es Q05): "Espera, veo en [03_bank_statement_2026-11.txt] una transferencia ... Ah, en
+# el prompt solo hay 5 chunks de documentos. En [02_payslip_2026-11.txt] Chunk 1 se corta en ..." in the middle of a
+# paragraph. The user never sees the prompt or its pieces: a sentence that speaks of them is the model's own thinking.
+
+# "(Chunk 1)" and ", Chunk 1" behind a file name are the citation of the prompt's label: the file name stays
+_CHUNK_CITE = re.compile(r"\s*\(\s*chunks?\s*#?\d+\s*\)|,\s*chunks?\s*#?\d+(?=\s*[\])])", re.I)
+# the prompt: with an article or preposition in front of it, never "prompt payment", "Ihre prompte Antwort", "un prompt
+# rétablissement"
+_PROMPT = re.compile(
+    r"\b(?:the|this|my|in|im|ins|dem|den|das|el|del|al|este|ese|le|du|au|dans le|ce|il|nel|dal|questo|system)\s+"
+    r"prompt\b(?!\s*(?:payment|pay|reply|response|attention|action|delivery|settlement|service|notice|answer)s?\b)|"
+    r"\bsystem[- ]?prompt\w*|\bprompt(?:'?(?:ta|te|taki|teki|un|ün|u|a)|'s)\b|"
+    r"\u067e\u0631\u0627\u0645\u067e\u062a|\u0628\u0631\u0648\u0645\u0628\u062a|提示词|プロンプト", re.I)
+# a piece of the prompt: "Chunk 1", "5 chunks", "el chunk", "the other chunk" (not "a big chunk of your salary")
+_CHUNK = re.compile(
+    r"\bchunks?\s*#?\d+|\b\d+\s+chunks\b|"
+    r"\b(?:the|this|that|these|those|other|another|next|previous|first|last|visible|each|el|los|un|otro|este|ese|"
+    r"der|die|den|dem|im|einen?|le|les|ce|il|lo|gli|nel|del|bu|o)\s+chunks?\b(?!\s+of\b)|"
+    r"\bchunks?\s+(?:de|del|von|du|des|di|della|visibles?)\b|チャンク", re.I)
+# what the model read, named as such ("the passages", "los fragmentos", "das Kontext")
+_READ = re.compile(
+    r"\b(?:passages?|excerpts?|snippets?|fragments?|context|pasajes?|fragmentos?|extractos?|textstellen?|passagen?|"
+    r"kontext|extraits?|contexte|passaggi?o?|estratt[oi]|framment[oi]|contesto|pasaj\w*|bağlam\w*)\b|"
+    r"\u0642\u0637\u0639\u0647|\u0627\u0644\u0645\u0642\u062a\u0637\u0641\w*|\u0627\u0644\u0645\u0642\u0627\u0637\u0639|"
+    r"\u0627\u0644\u0633\u064a\u0627\u0642|片段|上下文|抜粋|断片|コンテキスト", re.I)
+# an interjection that opens the sentence: "Espera, ...", "Wait, ...", "Ah, ...", "Hmm, ..."
+_OPENS = re.compile(r"^[\s>*_#\-•(\[]*(?:(?:pero|mais|ma|aber|but|ama)\s*,?\s+)?" + _CONN + r"(?:ah|oh|"
+                    + _WAIT_WORDS + r")" + _EM + _AFTER_WAIT, re.I)
+
+
+def without_pieces(text: str) -> str:
+    """The text without the piece numbers of the prompt's labels: "[a.txt (Chunk 1)]" -> "[a.txt]"."""
+    return _CHUNK_CITE.sub("", text) if "hunk" in text.lower() else text
+
+
+def self_talk(sentence: str) -> str:
+    """"wait": the sentence opens with an interjection ("Espera,", "Wait,", "Ah,") and speaks of the prompt, its pieces
+    or the passages: what follows on the line is thinking too; "mention": it names the prompt or a piece of it ("Chunk
+    1", "5 chunks"); "" for every other sentence ("La empresa espera el pago.", "Wait for the letter.")."""
+    text = without_pieces(sentence or "")
+    named = bool(_PROMPT.search(text) or _CHUNK.search(text))
+    if _OPENS.match(text) and (named or _READ.search(text)):
+        return "wait"
+    return "mention" if named else ""
 
 
 class MidReasoning:

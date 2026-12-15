@@ -1,6 +1,8 @@
 # Release checklist
 
 For each StarkLLM desktop release (`X.Y.Z`). The rules behind it are in [docs/RULES.md](docs/RULES.md).
+Each release gets an issue from the **Release** template (`.github/ISSUE_TEMPLATE/release.md`, made from this file
+by `python3 scripts/release/release_issue.py --write` after every change here); the tag comes after its last box.
 
 Every item is done for a version before it is published, and before work on the next version is called finished.
 Nothing stays open for a version that is already out (owner, 12 Dec 2026). An item may be skipped only with the
@@ -8,8 +10,8 @@ owner's explicit OK, written into the release pull request.
 
 ## Test builds
 
-A build for testing before the release is named `X.Y.Z-beta.N`: `2.8.1-beta.1`, then `2.8.1-beta.2`, and so on (the
-version in `desktop/package.json` and `backend/app/core/config.py`, on a `test/` branch). Not `-rcN`: a `2.8.0-rc4`
+A build for testing before the release is named `X.Y.Z-beta.N`: `2.8.1-beta.1`, then `2.8.1-beta.2`, and so on (set
+with `python3 scripts/release/versions.py --set X.Y.Z-beta.N`, on a `test/` branch). Not `-rcN`: a `2.8.0-rc4`
 build could not update itself to 2.8.0 (8 Dec 2026). `npm run dist` and `npm run dist:test` stop on any other label
 (`desktop/build/check-version.js`). In SemVer `2.8.1` is newer than every `2.8.1-beta.N`, so a PC with a test build is
 offered the final release in the app.
@@ -22,7 +24,8 @@ offered the final release in the app.
       real Windows PC.
 - [ ] `RELEASE_NOTES.md`: what changed for users, in plain words.
 - [ ] Dependencies changed: `THIRD-PARTY.md` written again (`scripts/third-party.py`).
-- [ ] Version in `desktop/package.json`, `desktop/package-lock.json` and `backend/app/core/config.py`.
+- [ ] Version set with `python3 scripts/release/versions.py --set X.Y.Z` (source `desktop/package.json`; it also writes
+      `desktop/package-lock.json`, `backend/app/core/config.py` and `frontend/package.json`; CI fails on a mismatch).
 - [ ] `RELEASE_NOTES.md` has a section for **every** published version up to this one (none missing).
 - [ ] CI is fully green on the release commit: every workflow, including the Windows backend tests. A job that was
       cancelled without a runner is run again until it passes, or the reason is written down.
@@ -60,6 +63,8 @@ offered the final release in the app.
 - [ ] The release pull request is approved and merged (R1); the tag points at its merge commit.
 - [ ] Assets come from the Windows workflow of that commit: installer, `latest.yml`, blockmap; checksums in the
       README.
+- [ ] The release text is generated, not written by hand:
+      `python3 scripts/release/release_notes.py title X.Y.Z` and `... body X.Y.Z` (`gh release create --notes-file`).
 - [ ] Engine images for the version are on GHCR (`engine-images` workflow) and can be pulled.
 - [ ] Website shows the new version (built from the latest release).
 - [ ] The SBOM workflow attached `sbom-desktop`, `sbom-frontend` and `sbom-engine` to the release.

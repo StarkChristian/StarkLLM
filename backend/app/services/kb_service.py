@@ -41,7 +41,7 @@ from app.services.vision_service import vision_service
 from app.services import readable_text
 from app.services import garbled_ocr
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
-from app.services import pdf_reader, untrusted
+from app.services import pdf_reader, untrusted, ocr_words
 
 logger = logging.getLogger(__name__)
 
@@ -856,7 +856,7 @@ class KBService:
             # Generate embeddings
             embedding_model = self.get_embedding_model()
             logger.info(f"KB: Generating embeddings with model '{embedding_model}' for {len(chunks)} chunks")
-            embeddings = llm_service.generate_embeddings_batch(embedding_model, chunks)
+            embeddings = llm_service.generate_embeddings_batch(embedding_model, [ocr_words.readable(c) for c in chunks])
 
             # the old passages of this document are replaced now, when the new ones are there
             rag_service.replace_passages(collection, {"document_id": document_id}, chunks, embeddings, metadatas, ids,

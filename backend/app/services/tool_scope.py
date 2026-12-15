@@ -1,0 +1,84 @@
+"""Which tools of the user's own connections a question is offered (2.8.1-beta.3, Topol, qwen3:14b, Arabic, Q17).
+
+"If I cancel the internet and mobile contract today, what is the earliest date it can end?" was asked in a workspace
+with that contract. The passages of the contract were in the prompt, and so were the tools of the user's n8n (they were
+always offered, api/chat.py). The model called ext__n8n__list_workflows with the query "internet mobile contract"; the
+app ran it by itself (n8n read tools need no yes, owner's decision of 8 Dec), and the answer said "no contracts in n8n"
+instead of reading the contract.
+
+The tools of an automation server (n8n) are therefore offered for a question answered from the user's documents only
+when it is about automations, workflows or n8n (in any of the ten languages), when it is the result of such a tool, or
+when one of the chat's last answers called such a tool (a follow-up like "switch it on"). Without passages of the
+documents nothing changes, and the tools of every other connection (a "Files" folder: "Which files are in the
+folder?") are offered as before.
+"""
+import re
+from typing import Iterable, List
+
+from app.services import locale_rules
+
+# the servers whose tools act on automations, not on the user's documents (desktop/n8n.js: ext__n8n__...)
+AUTOMATION_SERVERS = ("n8n",)
+
+# words of a question about automations; Arabic and Persian in locale_data/<code>.json ("automation")
+_WORDS = {
+    "en": r"n8n|automat(?:e|es|ed|ing|ion|ions)|work ?flows?",
+    "de": r"automatisier\w*|automation\w*|workflows?|arbeitsabl[äa]uf\w*",
+    "fr": r"automatisation\w*|automatiser|automatisez|flux de travail",  # not "automatisch" (de)
+    "es": r"automatiza\w*|flujos? de trabajo",
+    "it": r"automazion\w*|automatizz\w*|fluss[oi] di lavoro",
+    "tr": r"otomasyon\w*|otomatikle[şs]tir\w*|i[şs] ak[ıi][şs]\w*",
+    "zh": r"自动化|工作流",
+    "ja": r"自動化|ワークフロー",
+}
+for _code, _data in locale_rules.DATA.items():
+    if isinstance(_data.get("automation"), str):
+        _WORDS[_code] = locale_rules.loose(_data["automation"])
+
+
+def _joined(code: str) -> bool:
+    """Words of this language join to the next word or have no spaces around them (Arabic script, CJK)."""
+    return code in ("zh", "ja") or locale_rules.DATA.get(code, {}).get("script") in ("arabic", "cjk")
+
+
+# Latin words as whole words; Chinese, Japanese, Arabic and Persian words anywhere
+AUTOMATION = re.compile(r"\b(?:" + "|".join(v for k, v in _WORDS.items() if not _joined(k)) + r")\b|"
+                        + "|".join(f"(?:{v})" for k, v in _WORDS.items() if _joined(k)), re.I)
+
+
+def is_automation_question(text: str) -> bool:
+    return bool(AUTOMATION.search(text or ""))
+
+
+def _server(name: str) -> str:
+    parts = str(name or "").split("__")
+    return parts[1] if len(parts) >= 3 and parts[0] == "ext" else ""
+
+
+def _automation_tool(tool: dict) -> bool:
+    return _server(tool.get("name")) in AUTOMATION_SERVERS
+
+
+def _chat_used_automation(db, chat_id) -> bool:
+    """An answer of the last exchange of the chat (question, call, result, answer) called a tool of such a server."""
+    if db is None or not chat_id:
+        return False
+    from app.db import models
+    try:
+        rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id, models.Message.role == "assistant")
+                .order_by(models.Message.created_at.desc(), models.Message.id.desc()).limit(3).all())
+    except Exception:
+        return False
+    return any(f"ext__{s}__" in (m.content or "") for m in rows for s in AUTOMATION_SERVERS)
+
+
+def for_question(ext_tools: Iterable[dict], question: str, documents: bool, tool_result_turn: bool = False,
+                 db=None, chat_id=None) -> List[dict]:
+    """The tools of the user's connections to offer for this question. documents: passages of the user's documents
+    (or the dates list) answer it."""
+    tools = list(ext_tools or [])
+    if not documents or tool_result_turn or not any(_automation_tool(t) for t in tools):
+        return tools
+    if is_automation_question(question) or _chat_used_automation(db, chat_id):
+        return tools
+    return [t for t in tools if not _automation_tool(t)]

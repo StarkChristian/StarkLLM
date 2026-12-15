@@ -12,6 +12,11 @@ MSI, 10 December 2026:
   num_ctx 24576, about 110 s, empty_answer). Some models think even with "think": false, and then the token budget is
   gone before the answer begins. Such a request is asked once more with thinking off and ANSWER_NOW at the end; the
   thinking itself is never passed on.
+
+beta.4 eval, 13 Dec 2026: a Persian answer stopped mid-sentence: the window (num_ctx 16384) was full and Ollama ended
+with done_reason "length", which was not read, so the cut answer was saved as complete. Such an answer is now logged
+and marked ("cut": True in the stream stats, see llm_service.take_stream_stats) when the request set no num_predict
+of its own (then "length" is the user's own limit, not a full window).
 """
 import itertools
 import json
@@ -45,6 +50,20 @@ def without_thinking(payload: dict) -> dict:
     again = dict(payload, think=False)
     again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
     return again
+
+
+def window_full(data: dict, payload: dict) -> bool:
+    """True (and a warning in the log) when Ollama's last line says the answer stopped at the length limit and the
+    request set no num_predict: the context window was full, the answer is cut off."""
+    if (data or {}).get("done_reason") != "length":
+        return False
+    options = (payload or {}).get("options") or {}
+    if options.get("num_predict") is not None:
+        return False
+    logger.warning(f"Model '{payload.get('model')}' stopped because the context window was full (num_ctx "
+                   f"{options.get('num_ctx')}, prompt {data.get('prompt_eval_count')} tokens, answer "
+                   f"{data.get('eval_count')} tokens): the answer is cut off")
+    return True
 
 
 def stream_socket_timeout() -> float:
@@ -122,6 +141,9 @@ def _once(url: str, payload: dict, on_status=None):
                 if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
                     L._stream_stats.value = {"tokens": int(data["eval_count"]),
                                              "seconds": float(data["eval_duration"]) / 1e9}
+                if data.get("done") and window_full(data, payload):
+                    stats = L._stream_stats.value or {"tokens": 0, "seconds": 0.0}
+                    L._stream_stats.value = dict(stats, cut=True)
                 message = data.get("message") or {}
                 # thinking ("message.thinking") is only noted, never passed on: the user sees the answer alone
                 thought = thought or bool(message.get("thinking"))

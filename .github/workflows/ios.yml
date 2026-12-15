@@ -13,6 +13,10 @@ on:
       - "frontend/src/utils/answerBidi.js"
       - "frontend/src/utils/bidi.js"
       - "frontend/tests/fixtures/answerDirection*"
+      # the direct UDP way: the bytes shared with the PC and Android, and the PC's side for the tests against it
+      - "desktop/test/fixtures/udp-wire.json"
+      - "desktop/udp-direct.js"
+      - "desktop/phone-direct.js"
       - ".github/workflows/ios.yml"
   push:
     branches: [main]
@@ -20,6 +24,11 @@ on:
       - "mobile/ios/**"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      hosted:
+        description: "Run the tests on a GitHub macOS runner now"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -42,7 +51,32 @@ env:
   PREFERRED_IOS: "26.2"
 
 jobs:
+  # GitHub's macOS runners are often not free (a job then waits and fails with "not acquired", red on main). By the
+  # owner's decision of 15 Dec the iOS checks run on our own Mac and their result goes to the pull request as a
+  # comment (mobile/ios/scripts/mac-check.sh). The hosted job runs only when the repository variable
+  # IOS_HOSTED_RUNNER is "true" or a run is started by hand; otherwise it is skipped, with this note.
+  runner:
+    runs-on: ubuntu-latest
+    outputs:
+      hosted: ${{ steps.pick.outputs.hosted }}
+    steps:
+      - id: pick
+        env:
+          VAR: ${{ vars.IOS_HOSTED_RUNNER }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.hosted }}
+        run: |
+          if [ "$VAR" = "true" ] || [ "$MANUAL" = "true" ]; then
+            echo "hosted=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "hosted=false" >>"$GITHUB_OUTPUT"
+            note="iOS tests skipped here: no GitHub macOS runner is used. They run on our own Mac (mobile/ios/scripts/mac-check.sh), and the result is a comment on the pull request. To run them here, set the repository variable IOS_HOSTED_RUNNER to true or start this workflow by hand."
+            echo "::notice title=iOS tests run on our own Mac::$note"
+            echo "$note" >>"$GITHUB_STEP_SUMMARY"
+          fi
+
   test:
+    needs: runner
+    if: needs.runner.outputs.hosted == 'true'
     runs-on: macos-15
     timeout-minutes: 30
     defaults:

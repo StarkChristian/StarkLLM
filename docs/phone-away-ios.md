@@ -1,10 +1,10 @@
-# Phones away from home on iOS: what the direct UDP way needs (study, nothing built)
+# Phones away from home on iOS: the direct UDP way
 
 A note for the coming "away direct" path (`docs/phone-away.md`, section "Direct over UDP", on `feat/away-direct-path`,
 #468): STUN to learn each side's public address and port (`stun.cloudflare.com:3478`, or StarkLLM's own reflector), the
 introduction inside the pinned TLS through the relay, UDP hole punching with `SLU` probes, a small reliable stream over
 the bound path, then the same 68-byte preamble and pinned TLS as the other direct ways; the relay when that fails.
-Written 9 Dec 2026, before any iOS code for it.
+Written 9 Dec 2026 as a study; built on 10 Dec 2026 (see "Built" at the end).
 
 ## Where it fits
 
@@ -74,7 +74,7 @@ reflector is a third party's. With StarkLLM's own reflector this point goes away
 - Only a real iPhone shows: carrier NAT and NAT64 on mobile data, suspension in the background ending the stream, and
   Wi-Fi ↔ mobile data while an answer arrives.
 
-## Order of work, when it is built
+## Order of work
 
 1. STUN and packet code with shared fixtures (`swift test`).
 2. The reliable stream as a NIO handler, with loss tests.
@@ -82,3 +82,20 @@ reflector is a third party's. With StarkLLM's own reflector this point goes away
    worked, relay), the try in the background after a relay answer.
 4. `NWPathMonitor` for network changes; foreground/background handling.
 5. NAT64 check on an IPv6-only network (Mac's Internet Sharing "Create NAT64 Network" can stand in for a carrier).
+
+## Built (10 Dec 2026)
+
+- `StarkCore/Udp.swift`: the `SLU` packets, the session key, the STUN request (20 bytes, no attribute) and its answer
+  (`XOR-MAPPED-ADDRESS` only). Its bytes are checked against `desktop/test/fixtures/udp-wire.json`, which the PC's
+  `udp-direct.test.js` and Android's `UdpTest.kt` read too.
+- `StarkCore/UdpStream.swift`: the reliable stream without I/O (the time is passed in), tested on a lossy virtual link;
+  `StarkLink/UdpStreamHandler.swift` runs it in NIO.
+- `StarkLink/UDPTransport.swift`: STUN only to `stun.cloudflare.com:3478` over IPv4, the candidates swapped through the
+  relay (`POST /phone/v1/direct/udp`), the probes (6 s), then the preamble. The pinned TLS runs over a local socket pair
+  joined to the stream (no port is opened).
+- `PhoneLink`: after an answer through the relay it asks for the offer (again after two minutes, or after a network
+  change) and tries the router port, then UDP; a way counts only when the PC's hello says `direct`. A PC that says
+  `direct-off` (the relay's switch) offers none. The UDP way keeps its idle connection for the next request (up to 25 s,
+  the PC keeps it 30 s). The app drops the direct way when it leaves the screen and looks again when it comes back.
+- Tested end to end against the real PC and relay on the Mac (`UdpDirectTests`, a STUN stand-in on 127.0.0.1),
+  including the relay's switch. Not built: the IPv6 punch (an IPv6-only network keeps the relay), and the NAT64 check.

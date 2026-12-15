@@ -15,6 +15,8 @@ Pregunte a StarkLLM sobre sus documentos con sus propias palabras. Cada conversa
 
 Debajo de una respuesta, **Documentos** o **Base de conocimiento** indica los archivos que ha usado. Haga clic para ver los fragmentos y abrir la página. Use los botones que hay debajo de un mensaje para **Copiar al portapapeles**, **Editar mensaje**, **Regenerar respuesta**, **Recordar esto**, **Reproducir audio** o **Guardar esta respuesta como Word o PDF**.
 
+Las fechas y los días de la semana de una respuesta se comprueban: si el modelo de IA indica una fecha límite o un día de la semana incorrectos, StarkLLM añade una línea con el dato correcto. Cuando usted pregunta si debe pagar una carta o un mensaje de texto pegado que muestra señales de estafa, la respuesta empieza con la advertencia y no repite el número de cuenta ni el beneficiario que aparecen en él.
+
 Encima de la conversación encontrará **Preguntas al margen**, **Resumir esta conversación** y **Exportar conversación**. Para renombrar, fijar, mover o eliminar una conversación, sitúe el puntero sobre ella en la barra lateral.
 
 ## Opciones para su pregunta {#options}

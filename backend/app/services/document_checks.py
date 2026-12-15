@@ -10,7 +10,7 @@ from typing import Dict, Iterable, List, Optional
 from app.core.text_cache import TextCache
 from app.services import message_split, untrusted
 from app.services.scam_kinds import RX as KIND_WORDS, kind_signs
-from app.services.scam_contacts import contacts
+from app.services.scam_contacts import contacts, payment_details
 from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
 
@@ -225,7 +225,13 @@ _GIVING, _WITH_NOT = bounded(SCAM["giving"]), bounded(SCAM["with_not"])
 PAY_WITH = re.compile(
     SCAM["pay_with"].replace("<V>", bounded(SCAM["voucher"])).replace("<P>", bounded(SCAM["paying"]))
     .replace("<G>", rf"(?:(?!{_GIVING}|{_WITH_NOT}|:).){{0,35}}").replace("<F>", rf"(?:(?!{_GIVING}).){{0,80}}?"), re.IGNORECASE)
-LINK = re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
+# a link; text messages often leave out "https://" ("ptt-kargo.top/odeme"; Topol, 2.8.1-beta.3: a Turkish and a
+# Persian parcel SMS pasted into the question got no red box and kept their link): a host with a path, or a host of a
+# cheap top-level domain, counts too
+LINK = re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+"
+                  r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+[a-z]{2,}/[^\s<>\"]*"
+                  r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+(?:top|xyz|click|icu|buzz|cfd|sbs|monster|rest)(?![\w.-])",
+                  re.IGNORECASE)
 ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
 PAY_WORDS = re.compile(bounded(SCAM["pay_words"]), re.IGNORECASE)
@@ -234,6 +240,16 @@ ARREST = re.compile(bounded(SCAM["arrest"]), re.IGNORECASE)
 ADVANCE_FEE = re.compile(bounded(SCAM["advance_fee"]), re.IGNORECASE)
 FEE = re.compile(bounded(SCAM["fee"]), re.IGNORECASE)
 SECRECY = re.compile(bounded(SCAM["secrecy"]), re.IGNORECASE)
+# the reader's own passwords and PINs: "keep your passwords and PINs secret" is advice of every bank and telecom
+# company, not a demand to keep the matter secret (#587: the general terms of a telecom company were a scam in tr and ar)
+OWN_SECRETS = re.compile(
+    r"passw(?:or|ö)\w*|passcodes?|\bpins?\b|\bpuks?\b|kennw(?:or|ö)\w*|zugangsdaten|mots? de passe|codes? (?:pin|secrets?)"
+    r"|contraseñas?|claves? (?:de acceso|secretas?)|credenziali|codici (?:pin|segreti)|şifre\w*|parola\w*"
+    "|\u0643\u0644\u0645(?:\u0629|\u0627\u062a) \u0627\u0644\u0645\u0631\u0648\u0631"  # Arabic: password(s)
+    "|\u0627\u0644(?:\u0623|\u0627)\u0631\u0642\u0627\u0645 \u0627\u0644\u0633\u0631\u064a\u0629"  # Arabic: the secret numbers
+    "|\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064a"  # Arabic: the secret number
+    "|\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u06af\u0630\u0631\u0648\u0627\u0698\u0647"  # Persian: password
+    "|密码|口令|パスワード|暗証番号", re.IGNORECASE)
 ACCOUNT_CHANGE = re.compile(SCAM["account_change"], re.IGNORECASE)
 
 
@@ -486,6 +502,16 @@ def _parcel_redirect(text: str) -> bool:
     return any(_said(PARCEL_ACT, text[max(0, m.start() - 300):m.end() + 300]) for m in PARCEL_HELD.finditer(text))
 
 
+def _secrecy_asked(text: str) -> bool:
+    """The text asks to keep something secret, and not only the reader's own passwords and PINs ("You are responsible
+    for keeping your passwords and PINs secret", #587)."""
+    for sentence in _sentences(text):
+        for m in SECRECY.finditer(sentence):
+            if not OWN_SECRETS.search(sentence[max(0, m.start() - 80):m.end() + 80]):
+                return True
+    return False
+
+
 def scam_signs(text: str) -> List[Dict]:
     """The signs of a scam in one document, each {"sign", "weight"}."""
     t = normalize_digits(text)  # "\u06f4\u06f8 \u0633\u0627\u0639\u062a", "４８時間以内"
@@ -515,7 +541,7 @@ def scam_signs(text: str) -> List[Dict]:
         add("arrest_threat", MEDIUM)  # nobody is arrested for an unpaid bill
     if URGENCY.search(t):
         add("urgency", WEAK)
-    if SECRECY.search(t) and PAY_WORDS.search(t):
+    if _secrecy_asked(t) and PAY_WORDS.search(t):
         add("secrecy", WEAK)
     if _said(ACCOUNT_THREAT, t):
         add("account_threat", MEDIUM)  # "your account will be suspended": with a login asked for, or a short deadline
@@ -548,8 +574,8 @@ def _read_text(text: str) -> Dict:
             "how": next((f["how"] for f in scanned if f["kind"] == "ai_instructions" and f["how"] != "plain"), "") if ai else "",
             "hidden": any(f["kind"] == "hidden_text" for f in scanned),
             "signs": tuple(x["sign"] for x in signs) if flagged else (),
-            # the phone numbers, e-mail and web addresses of a scam: never given in the answer (scam_contacts.py)
-            "contacts": tuple(contacts(text)) if flagged else (),
+            # the phone numbers, e-mail and web addresses, accounts and payee of a scam: never given in the answer
+            "contacts": tuple(contacts(text) + payment_details(text)) if flagged else (),  # (scam_contacts.py)
             "key": key, "change": bool(key and ACCOUNT_CHANGE.search(text)), "ibans": tuple(ibans(text)) if key else ()}
 
 
@@ -566,7 +592,7 @@ def _scam_messages(parts, together: bool) -> Dict:
         group = "messages" if weight >= SCAM_THRESHOLD else "suspect" if weight else "clean"
         found[group].append(label)
         signs += [x["sign"] for x in mine if x["sign"] not in signs]
-        numbers += [c for c in contacts(part) if c not in numbers]
+        numbers += [c for c in contacts(part) + payment_details(part) if c not in numbers]
     if not found["messages"] and not (together and found["suspect"]):
         return {}
     return {"signs": signs, "contacts": numbers, **found, "of": len(parts)}

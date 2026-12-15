@@ -106,13 +106,13 @@ def test_keys_and_the_switch_of_the_first_account_are_out_of_reach(two):
 def test_the_rag_model_gets_the_rules_and_the_warnings_of_the_mcp_tool(two, monkeypatch):
     a, b = two
     prompts = _documents(monkeypatch, a, b)
-    from app.api import chat as chat_api
+    from app.services.chat_pipeline import letter_checks
     asked = []
 
     def warnings(raw, kb, workspace_id, user_id, question=""):
         asked.append(user_id)
         return [{"kind": "ai_instructions", "file": "letter-of-B.pdf"}]
-    monkeypatch.setattr(chat_api, "_document_warnings", warnings)
+    monkeypatch.setattr(letter_checks, "_document_warnings", warnings)
     r = _chat(b)
     assert r.status_code == 200 and asked == [b["id"]]
     prompt = prompts[-1]

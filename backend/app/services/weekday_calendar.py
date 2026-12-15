@@ -11,7 +11,7 @@ import calendar
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import amount_facts, date_facts
+from app.services import amount_facts, date_facts, net_pay
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 
 MAX_MONTHS = 4  # the months nearest to today, so a letter full of old dates does not fill the prompt
@@ -31,10 +31,18 @@ RULE = ("- CALENDAR: the weekday of a date is in the CALENDAR below, and the end
 # answers put the Gregorian date first with the Solar Hijri one in brackets, a summary turned the contract's Solar Hijri
 # start date into a Gregorian one, and 22 December 2026 was called a Monday (a Tuesday). Each date near today is written
 # here in the Solar Hijri calendar with its Persian weekday, worked out by the program.
-SOLAR_RULE = ("- PERSIAN DATES: the user writes Persian, so every date of the answer is a Solar Hijri date (day, Persian\n"
-              "  month name, year), as in the list below; a Gregorian date may follow it in brackets, never come first. A\n"
-              "  date a document writes in the Solar Hijri calendar is given as written, never as a Gregorian date. Take the\n"
-              "  weekday from this list, never work it out.\n")
+# MSI test of 2.8.1-beta.3 (13 Dec 2026, fa Q4 "how many days are left until the bill is due"): the count, 9 days, was
+# right, and the due date was given as "Sunday 22 Azar 1405 (Monday 22 December 2026)": the Solar Hijri date of the line
+# of today with the Gregorian day number of the due date and a weekday of neither. The lines were "13 December 2026 =
+# Sunday 22 Azar 1405 (today)" and "22 December 2026 = Tuesday 1 Dey 1405": the number 22 in both, today marked only at
+# its end. Now each line is one day, written as the answer writes it, Solar Hijri date first with its Persian weekday
+# and the Gregorian date in Persian in brackets, then the English weekday and how far it is from today; the line of
+# today starts with "today".
+SOLAR_RULE = ("- PERSIAN DATES: the user writes Persian, so every date of the answer is a Solar Hijri date, written as the\n"
+              "  list below gives it before the \"=\": weekday, day, Persian month name, year, and the Gregorian date in\n"
+              "  brackets behind it. A date a document writes in the Solar Hijri calendar is given as written, never as a\n"
+              "  Gregorian date. Each line is one day: never take the weekday or a date of one line for the date of\n"
+              "  another. The line that starts with \"today\" is today, never a date of a document (a due date, a deadline).\n")
 MAX_SOLAR_DATES = 12
 
 # The weekday names of the answer languages, Monday first. MSI, 12 Dec 2026 (fr): 12 March 2027 was called "jeudi"
@@ -111,9 +119,40 @@ def _persian_weekdays() -> List[str]:
     return [names.get(i, WEEKDAYS[i]) for i in range(7)]
 
 
+def _persian_months() -> List[str]:
+    """The Gregorian months in Persian (locale_data/fa.json), January first."""
+    from app.services.locale_rules import DATA
+    names = {}
+    for name, number in ((DATA.get("fa") or {}).get("months") or {}).items():
+        names.setdefault(number, name)
+    return [names.get(i, calendar.month_name[i]) for i in range(1, 13)]
+
+
+def _from_today(d: date, today: date) -> str:
+    days = (d - today).days
+    if days == 0:
+        return "today"
+    if abs(days) == 1:
+        return "tomorrow" if days > 0 else "yesterday"
+    return f"in {days} days" if days > 0 else f"{-days} days ago"
+
+
+def _solar_line(d: date, today: date, names: List[str]) -> str:
+    """One day for a Persian answer: "- <weekday> 1 Dey 1405 (22 <December> 2026) = Tuesday, 22 December 2026, in 9 days"
+    (Persian words), today as "- today: ..."."""
+    from app.services.locale_rules import gregorian_to_jalali
+    jy, jm, jd = gregorian_to_jalali(d)
+    persian = (f"{names[d.weekday()]} {jd} {date_facts.PERSIAN_MONTHS[jm - 1]} {jy} "
+               f"({d.day} {_persian_months()[d.month - 1]} {d.year})")
+    english = f"{WEEKDAYS[d.weekday()]}, {d.day} {calendar.month_name[d.month]} {d.year}"
+    if d == today:
+        return f"- today: {persian} = {english}"
+    return f"- {persian} = {english}, {_from_today(d, today)}"
+
+
 def solar_dates(today: date, *texts: Optional[str]) -> str:
     """Today and every date of the texts near today (at most MAX_SOLAR_DATES) with its weekday in the language of the
-    question (texts[0]). For a Persian question SOLAR_RULE and "Gregorian = weekday, Solar Hijri date"; for German,
+    question (texts[0]). For a Persian question SOLAR_RULE and one line per day (_solar_line); for German,
     French, Spanish, Italian, Turkish, Chinese, Japanese and Arabic LOCAL_RULE and "Gregorian = weekday"; "" for English
     and a question whose language is unclear."""
     from app.services.language_detect import language_of
@@ -122,14 +161,13 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
     if len(names) != 7:
         return ""
-    from app.services.locale_rules import gregorian_to_jalali
     found = [today] + [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]
     lines = []
     for d in list(dict.fromkeys(found))[:MAX_SOLAR_DATES]:
-        line = f"- {d.day} {calendar.month_name[d.month]} {d.year} = {names[d.weekday()]}"
         if solar:
-            jy, jm, jd = gregorian_to_jalali(d)
-            line += f" {jd} {date_facts.PERSIAN_MONTHS[jm - 1]} {jy}"
+            lines.append(_solar_line(d, today, names))
+            continue
+        line = f"- {d.day} {calendar.month_name[d.month]} {d.year} = {names[d.weekday()]}"
         lines.append(line + (" (today)" if d == today else ""))
     if solar:
         return SOLAR_RULE + "SOLAR HIJRI DATES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
@@ -149,4 +187,5 @@ def prompt_part(today: date, *texts: Optional[str]) -> str:
     # the weekdays of the dates of the question, the passages and the DATE FACTS, in the language of the question
     local = solar_dates(named or today, *texts, facts) if section or facts else ""
     return ((RULE + section + facts if section or facts else "") + local
-            + amount_facts.section(question or "", "\n".join(t or "" for t in texts[1:])))
+            + amount_facts.section(question or "", "\n".join(t or "" for t in texts[1:]))
+            + net_pay.section(question or "", "\n".join(t or "" for t in texts[1:])))  # #571

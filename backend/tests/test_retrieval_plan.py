@@ -92,6 +92,10 @@ def test_window_sizes_give_the_budgets():
 
 @pytest.mark.parametrize("lang", ["en", "fa"])
 def test_a_small_workspace_goes_whole_in_document_order(workspaces, window, lang):
+    if lang == "fa":
+        # since 2.8.1 Persian is counted at 1.8 characters per token (context_budget, beta.4 eval): the Persian
+        # workspace (~35,000 characters) takes ~20,000 tokens, more than half of 32768, so it goes whole at 65536
+        window["tokens"] = 65536
     ws = workspaces[lang]
     collection = rag_service.get_or_create_collection(*ws)
     for question, _, needle in fixture.QUESTIONS[lang]:

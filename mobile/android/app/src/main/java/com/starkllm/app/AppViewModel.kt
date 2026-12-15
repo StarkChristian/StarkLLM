@@ -62,8 +62,8 @@ sealed interface Screen {
     data object Home : Screen
     data object Workspaces : Screen
     data class Chats(val workspace: Workspace) : Screen
-    // nonce: this opening of the chat; an answer that is still coming in belongs to it
-    data class Chat(val workspace: Workspace, val chatId: Int?, val title: String, val from: Screen, val nonce: Long = System.nanoTime()) : Screen
+    // nonce: this opening of the chat (an answer still coming in belongs to it); kept: questions waiting from it while new (#572)
+    data class Chat(val workspace: Workspace, val chatId: Int?, val title: String, val from: Screen, val nonce: Long = System.nanoTime(), val kept: List<String> = emptyList()) : Screen
     data object Deadlines : Screen
     data object ThisPc : Screen
     data object Settings : Screen
@@ -432,9 +432,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun readChat(chatId: Int): Unit = request(again = { readChat(chatId) }) { a -> loadChat(a, chatId) }
 
-    fun newChat(ws: Workspace) = _state.update {
-        it.copy(screen = Screen.Chat(ws, null, "", it.screen.let { s -> if (s is Screen.Chat) s.from else s }), lines = emptyList())
-    }
+    fun newChat(ws: Workspace) = _state.update { it.copy(screen = Screen.Chat(ws, null, "", it.screen.let { s -> if (s is Screen.Chat) s.from else s }), lines = emptyList()) }
+    /** a new chat in the chosen workspace (top bar and drawer); no workspace yet: the list of workspaces */
+    fun startNewChat() = _state.value.workspace?.let(::newChat) ?: go(Screen.Workspaces)
 
     fun deleteChat(ws: Workspace, chat: ChatSummary) = request { a ->
         a.deleteChat(chat.id)
@@ -554,11 +554,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     waitForPc()
                 } else if (!reached && keepsForLater(e)) {
                     val kept = keep(screen, request)
-                    // the question waits on the phone; the chat shows what it showed before it was asked
-                    here { s ->
-                        val lines = s.lines.dropLast(2)
-                        if (screen.chatId == null && lines.isEmpty()) s.copy(lines = lines, screen = screen.from) else s.copy(lines = lines)
-                    }
+                    // the question waits on the phone (keep); the chat stays open and shows it as waiting (#572)
+                    here { s -> s.copy(lines = s.lines.dropLast(2)) }
                     if (kept == QuestionQueue.Added.KEPT) {
                         _state.update { it.copy(hello = null, info = Info(R.string.queue_saved)) }
                         waitForPc()
@@ -608,7 +605,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             language = request.language, askedAt = System.currentTimeMillis(), sent = sent,
         )
         val added = questions.add(q)
-        if (added == QuestionQueue.Added.KEPT) _state.update { it.copy(queue = questions.forPc(link.id)) }
+        // a new chat that is still open shows it (#572, tablet round 14 Dec 2026: it closed, and Home showed the question)
+        if (added == QuestionQueue.Added.KEPT) _state.update { s -> s.copy(queue = questions.forPc(link.id),
+            screen = (s.screen as? Screen.Chat)?.takeIf { !sent && it.nonce == screen.nonce && it.chatId == null }?.let { it.copy(kept = it.kept + q.id) } ?: s.screen) }
         return added
     }
 
@@ -709,7 +708,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         // a stream that ended is not yet a whole answer: the PC says what it saved
                         val session = optional { a.session(chatId) }
                         _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text, statusOf(session))) }
-                        // the chat that is open on the screen shows the answer at once
+                        // the chat that is open on the screen shows the answer at once; a new chat it was asked in becomes that chat
+                        _state.update { s -> (s.screen as? Screen.Chat)?.takeIf { it.chatId == null && q.id in it.kept }?.let { sc -> s.copy(screen = sc.copy(chatId = chatId, kept = sc.kept - q.id)) } ?: s }
                         val open = _state.value.screen as? Screen.Chat
                         if (open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
                     }
