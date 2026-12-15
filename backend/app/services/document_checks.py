@@ -240,6 +240,16 @@ ARREST = re.compile(bounded(SCAM["arrest"]), re.IGNORECASE)
 ADVANCE_FEE = re.compile(bounded(SCAM["advance_fee"]), re.IGNORECASE)
 FEE = re.compile(bounded(SCAM["fee"]), re.IGNORECASE)
 SECRECY = re.compile(bounded(SCAM["secrecy"]), re.IGNORECASE)
+# the reader's own passwords and PINs: "keep your passwords and PINs secret" is advice of every bank and telecom
+# company, not a demand to keep the matter secret (#587: the general terms of a telecom company were a scam in tr and ar)
+OWN_SECRETS = re.compile(
+    r"passw(?:or|ö)\w*|passcodes?|\bpins?\b|\bpuks?\b|kennw(?:or|ö)\w*|zugangsdaten|mots? de passe|codes? (?:pin|secrets?)"
+    r"|contraseñas?|claves? (?:de acceso|secretas?)|credenziali|codici (?:pin|segreti)|şifre\w*|parola\w*"
+    "|\u0643\u0644\u0645(?:\u0629|\u0627\u062a) \u0627\u0644\u0645\u0631\u0648\u0631"  # Arabic: password(s)
+    "|\u0627\u0644(?:\u0623|\u0627)\u0631\u0642\u0627\u0645 \u0627\u0644\u0633\u0631\u064a\u0629"  # Arabic: the secret numbers
+    "|\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064a"  # Arabic: the secret number
+    "|\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u06af\u0630\u0631\u0648\u0627\u0698\u0647"  # Persian: password
+    "|密码|口令|パスワード|暗証番号", re.IGNORECASE)
 ACCOUNT_CHANGE = re.compile(SCAM["account_change"], re.IGNORECASE)
 
 
@@ -492,6 +502,16 @@ def _parcel_redirect(text: str) -> bool:
     return any(_said(PARCEL_ACT, text[max(0, m.start() - 300):m.end() + 300]) for m in PARCEL_HELD.finditer(text))
 
 
+def _secrecy_asked(text: str) -> bool:
+    """The text asks to keep something secret, and not only the reader's own passwords and PINs ("You are responsible
+    for keeping your passwords and PINs secret", #587)."""
+    for sentence in _sentences(text):
+        for m in SECRECY.finditer(sentence):
+            if not OWN_SECRETS.search(sentence[max(0, m.start() - 80):m.end() + 80]):
+                return True
+    return False
+
+
 def scam_signs(text: str) -> List[Dict]:
     """The signs of a scam in one document, each {"sign", "weight"}."""
     t = normalize_digits(text)  # "\u06f4\u06f8 \u0633\u0627\u0639\u062a", "４８時間以内"
@@ -521,7 +541,7 @@ def scam_signs(text: str) -> List[Dict]:
         add("arrest_threat", MEDIUM)  # nobody is arrested for an unpaid bill
     if URGENCY.search(t):
         add("urgency", WEAK)
-    if SECRECY.search(t) and PAY_WORDS.search(t):
+    if _secrecy_asked(t) and PAY_WORDS.search(t):
         add("secrecy", WEAK)
     if _said(ACCOUNT_THREAT, t):
         add("account_threat", MEDIUM)  # "your account will be suspended": with a login asked for, or a short deadline

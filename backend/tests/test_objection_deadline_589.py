@@ -80,9 +80,11 @@ def test_the_date_facts_give_the_last_day_and_never_count_the_letters_period_fro
     facts = date_facts.section(today, QUESTIONS[code], _passages(code))
     _, result, other = EXPECTED[code]
     row = next(line for line in facts.splitlines() if "counted from the letter" in line)
-    assert f"the period ends on {date_facts.say(result, date_facts.calendar_of(QUESTIONS[code], ''))}" in row
+    # the calendar of the facts: an Arabic letter with Islamic dates is said in them (with hijridate installed)
+    cal = date_facts.calendar_of(QUESTIONS[code], _passages(code))
+    assert f"the period ends on {date_facts.say(result, cal)}" in row
     if other:
-        assert f"that is {date_facts.say(other)}" in row
+        assert f"that is {date_facts.say(other, cal)}" in row
     p = letter_periods.found(_passages(code))[0]
     assert f"{date_facts.say(today)} + {p.n} {p.unit}" not in facts
     assert "notice period of the documents" not in facts
@@ -163,6 +165,6 @@ def test_q10_through_the_chat(chat_env, code, stream):  # noqa: F811
     shown, _, _ = ask(QUESTIONS[code], stream=stream, language=code)
     system = prompts[-1][0]["content"]
     _, result, _ = EXPECTED[code]
-    cal = date_facts.calendar_of(QUESTIONS[code], "")
+    cal = date_facts.calendar_of(QUESTIONS[code], _passages(code))
     assert f"the period ends on {date_facts.say(result, cal)}" in system
     assert date_check.LETTER_TEXTS[code].format(date=date_check.say(result, code)) in shown
