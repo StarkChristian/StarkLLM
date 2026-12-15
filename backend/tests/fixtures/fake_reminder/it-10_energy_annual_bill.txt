@@ -1,0 +1,31 @@
+Felsinea Energia S.p.A. - Bolletta di conguaglio annuale
+Offerta "Rata Costante Luce e Gas"
+www.felsinea-energia.it | Servizio Clienti 800 000 789
+
+Sig.ra Chiara Bellini, Via dei Tigli 14, 40133 Bologna (BO)
+Codice cliente: FE-778120
+Data di emissione: 3 dicembre 2026
+Periodo di conguaglio: dal 1° novembre 2025 al 31 ottobre 2026
+
+ENERGIA ELETTRICA (POD IT000E00000000 - esempio)
+Letture: 18.402 -> 21.352 = 2.950 kWh
+Spesa per la materia energia, trasporto, oneri di sistema, imposte e IVA:   € 846,30
+Rate costanti già pagate (12 x € 62,00):                                    € 744,00
+Conguaglio luce da pagare:                                                  € 102,30
+
+GAS NATURALE (PDR 00000000000000 - esempio)
+Letture: 7.915 -> 8.835 Smc = 920 Smc
+Spesa per la materia gas naturale, trasporto, oneri di sistema, imposte e IVA: € 781,90
+Rate costanti già pagate (12 x € 56,00):                                    € 672,00
+Conguaglio gas da pagare:                                                   € 109,90
+
+SPESA ANNUA TOTALE:                                                       € 1.628,20
+TOTALE GIÀ PAGATO:                                                        € 1.416,00
+IMPORTO DA PAGARE (CONGUAGLIO):                                             € 212,20
+
+L'importo di € 212,20 sarà addebitato tramite SDD sul Suo conto corrente l'8 gennaio 2027 o nei giorni immediatamente successivi. Non deve fare nulla.
+
+La Sua nuova rata mensile
+In base ai Suoi consumi, la rata mensile costante passa da € 118,00 a € 136,00 a partire da febbraio 2027.
+
+Domande su questa bolletta? Acceda all'area clienti sul nostro sito o chiami il numero indicato sopra. Non Le chiederemo mai via e-mail di pagare su un conto corrente diverso.

@@ -145,6 +145,7 @@
   "StarkLLM is fully offline: web tasks are off.": "StarkLLM は完全オフラインです: Web タスクはオフです。",
   "Choose the project folder for the terminal": "ターミナル用のプロジェクトフォルダーを選択",
   "StarkLLM: the answer changed": "StarkLLM: 回答が変わりました",
+  "Before: {before}. Now: {after}.": "以前：{before}。現在：{after}。",
   "Save as PDF": "PDF として保存",
   "Save": "保存",
   "Back": "戻る",

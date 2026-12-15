@@ -145,6 +145,7 @@
   "StarkLLM is fully offline: web tasks are off.": "StarkLLM 处于完全离线状态：网页任务已关闭。",
   "Choose the project folder for the terminal": "选择终端的项目文件夹",
   "StarkLLM: the answer changed": "StarkLLM：回答已变化",
+  "Before: {before}. Now: {after}.": "之前：{before}。现在：{after}。",
   "Save as PDF": "另存为 PDF",
   "Save": "保存",
   "Back": "后退",

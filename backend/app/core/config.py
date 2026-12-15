@@ -88,6 +88,11 @@ class Settings(BaseSettings):
     # (context_budget) decides how much of it the model sees. 60 cut facts from turn 2-4 by turn 36 although the window
     # still had room (MSI long-chat test, 9 Dec 2026), so the count no longer limits ordinary chats.
     CHAT_HISTORY_MAX_MESSAGES: int = 400
+    # a local trace of every chat answer for testers (services/chat_trace.py, #563): sizes, names and times, never text;
+    # written only to this folder of the engine and read only by the account itself. Off unless set or turned on in
+    # Settings > Chat.
+    CHAT_TRACE: bool = os.getenv("STARKLLM_CHAT_TRACE", "") == "1"
+    CHAT_TRACE_DIR: str = "data/traces"
     
     # Advanced RAG
     RAG_HYBRID_SEARCH: bool = True

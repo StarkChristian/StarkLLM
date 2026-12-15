@@ -166,7 +166,8 @@ function heading(d) {
   return t('StarkLLM is running, but an AI model is missing');
 }
 
-function buildErrorPage(d) {
+// platform: a Mac gets no updates yet (updates.js), so its page has no "Check for updates"
+function buildErrorPage(d, { platform = process.platform } = {}) {
   const rows = buildRows(d)
     .map((r) => {
       const code = r.code ? '<pre>' + r.code.map(esc).join('\n') + '</pre>' : '';
@@ -216,6 +217,7 @@ function buildErrorPage(d) {
   <div class="actions">
     <a class="btn" href="starkllm-retry:">${esc(t('Retry'))}</a>
     ${d.engine.ok ? '<a class="link" href="starkllm-continue:">' + esc(t('Open StarkLLM anyway')) + '</a>' : ''}
+    ${platform === 'darwin' ? '' : '<a class="link" href="starkllm-update:">' + esc(t('Check for updates')) + '</a>'}
     <a class="link" href="${LINKS.guide}" target="_blank">${esc(t('Setup guide'))}</a>
   </div>
 </div>

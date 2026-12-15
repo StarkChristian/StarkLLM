@@ -710,3 +710,64 @@ test('only "Restart now" leaves the helper; "When I quit" and a refused installe
   await c.u.onStart();
   assert.ok(!mac.runs.some((x) => /powershell/i.test(x.file)), 'Windows only');
 });
+
+// #574: Topol saw no update offer on the engine-problem page. A broken engine is when a new version helps most.
+test('the engine fails: a version held back as too new is offered at once, a skipped one never', async () => {
+  const fresh = { tag_name: 'v2.1.0', published_at: new Date(Date.now() - 60 * 60 * 1000).toISOString() };
+  const { u, calls } = harness({ answers: [0, 1], release: fresh });
+  await u.onStart(); // the user allows checks; the release is an hour old: no offer yet
+  assert.deepStrictEqual(calls.dialogs.map((m) => /available/.test(m)), [false]);
+  await u.engineProblem(); // the engine-problem page is shown: checked again, offered now
+  assert.strictEqual(calls.fetch, 2);
+  assert.match(calls.dialogs[1], /StarkLLM 2\.1\.0 is available/);
+  await u.engineProblem(); // once per run
+  assert.strictEqual(calls.fetch, 2);
+
+  const again = harness({ release: fresh });
+  fs.writeFileSync(path.join(again.dir, 'settings.json'), JSON.stringify({ updateCheck: true, skipVersion: '2.1.0' }));
+  await again.u.engineProblem();
+  await again.u.onStart();
+  assert.strictEqual(again.calls.dialogs.length, 0, 'a skipped version stays skipped');
+});
+
+test('the engine fails before the start check: that check offers a fresh release without waiting a day', async () => {
+  const fresh = { tag_name: 'v2.1.0', published_at: new Date(Date.now() - 60 * 60 * 1000).toISOString() };
+  const { u, calls, dir } = harness({ release: fresh });
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ updateCheck: true }));
+  await u.engineProblem();
+  assert.strictEqual(calls.fetch, 0, 'nothing before the start check');
+  await u.onStart();
+  assert.strictEqual(calls.fetch, 1);
+  assert.match(calls.dialogs[0], /StarkLLM 2\.1\.0 is available/);
+});
+
+test('the engine fails while the start check runs: it checks once more and offers the release', async () => {
+  const fresh = { tag_name: 'v2.1.0', published_at: new Date(Date.now() - 60 * 60 * 1000).toISOString() };
+  let open;
+  const gate = new Promise((r) => { open = r; });
+  let fetches = 0;
+  const net = { fetch: async () => { fetches++; if (fetches === 1) await gate; return { ok: true, status: 200, json: async () => fresh }; } };
+  const { u, calls, dir } = harness({ release: fresh, more: { net } });
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ updateCheck: true }));
+  const running = u.onStart();
+  await new Promise((r) => setImmediate(r)); // the check waits for GitHub's answer
+  await u.engineProblem(); // returns at once: the running check sees it
+  open();
+  await running;
+  assert.ok(fetches >= 1 && fetches <= 2);
+  assert.deepStrictEqual(calls.dialogs.filter((m) => /is available/.test(m)), ['StarkLLM 2.1.0 is available.']);
+});
+
+test('without the user\'s yes to update checks a failed engine sends nothing', async () => {
+  const { u, calls } = harness({ answers: [1] });
+  await u.onStart(); // "Don't check"
+  await u.engineProblem();
+  assert.strictEqual(calls.fetch, 0);
+});
+
+test('the engine-problem page has "Check for updates", except on a Mac', () => {
+  const { buildErrorPage } = require('../diagnostics');
+  const d = { docker: 'running', ollama: false, ollamaInstalled: true, missingModels: [], backend: false, engine: { ok: false, stage: 'engine', logFile: 'engine.log' } };
+  assert.match(buildErrorPage(d, { platform: 'win32' }), /href="starkllm-update:">Check for updates</);
+  assert.doesNotMatch(buildErrorPage(d, { platform: 'darwin' }), /starkllm-update/);
+});
