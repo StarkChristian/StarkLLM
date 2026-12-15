@@ -21,6 +21,7 @@ const { createEvidence } = require('./webtask-evidence');
 const localTools = require('./webtask-knowledge');
 const { needsYesInTool, originOfRequest } = require('./local-allow');
 const small = require('./webtask-small');
+const toolArgs = require('./tool-args');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -385,6 +386,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let note = '';
   let extraText = '';
   let invalid = 0;
+  let badArgs = 0; // steps in a row whose arguments did not fit the tool's schema (#569)
   let lastSig = '';
   let lastAction = '';
   let repeats = 0;
@@ -746,6 +748,18 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       continue;
     }
     invalid = 0;
+    // arguments the tool's schema does not allow: the step is not done and the model is told what is wrong; a second
+    // such step right after ends the task (#569)
+    const spec = call.plain ? null : allTools.find((x) => x.function && x.function.name === call.name);
+    const wrong = spec ? toolArgs.check((call.args = toolArgs.coerce(call.args || {}, spec.function.parameters)), spec.function.parameters) : [];
+    if (wrong.length) {
+      if (++badArgs >= 2) return finishWith('error', `The AI model twice chose a step with arguments that do not fit it (${call.name}), so the task was stopped.`);
+      heat++;
+      note = toolArgs.note(call.name, wrong).replace(/^Error: /, '');
+      lastAction = '';
+      continue;
+    }
+    badArgs = 0;
     if (!call.plain) plainAsked = false;
     // note and plan (webtask-context.js): bookkeeping of the task, not a step on the page
     if (ctx.has(call.name)) {
