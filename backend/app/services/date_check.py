@@ -474,7 +474,15 @@ _BACK_REFERENCE = re.compile(
     r"\b(?:(?:this|that|the)\s+(?:date|day)|it)\s+(?:falls|fell|will\s+fall|is|was|will\s+be)\s+(?:on\s+)?(?:a\s+)?|"
     r"\b(?:(?:dieser|jener|der)\s+Tag|(?:dieses|das)\s+Datum|er|es)\s+(?:ist|war|fällt\s+auf)\s+(?:ein(?:en)?\s+)?|"
     r"\b(?:cette\s+date|ce\s+jour(?:-là)?|il|elle)\s+(?:tombe|est|était|sera)\s+(?:un\s+)?|"
-    r"\b(?:(?:esta|esa)\s+fecha|(?:este|ese)\s+día)\s+(?:cae|es|será)\s+(?:en\s+)?(?:un\s+)?", re.IGNORECASE)
+    r"\b(?:(?:esta|esa)\s+fecha|(?:este|ese)\s+día)\s+(?:cae|es|será)\s+(?:en\s+)?(?:un\s+)?|"
+    # MSI kit (15 Dec 2026): it, tr, ar, fa, zh, ja too; fa Q15 "\u0627\u06cc\u0646 \u0631\u0648\u0632 \u06cc\u06a9\u200c\u0634\u0646\u0628\u0647 \u0627\u0633\u062a" for a Tuesday, uncorrected
+    r"\b(?:(?:questa|quella)\s+data|(?:questo|quel)\s+giorno)\s+(?:cade|è|sarà)\s+(?:di\s+)?(?:un\s+)?|"
+    r"\b(?:bu|o)\s+(?:tarih|gün)(?:\s+bir)?\s+|"
+    "\\b(?:\u0647\u0630\u0627|\u0630\u0644\u0643)\\s+(?:\u0627\u0644\u064a\u0648\u0645|\u0627\u0644\u062a\u0627\u0631\u064a\u062e)\\s+"
+    "(?:(?:\u0647\u0648|\u064a\u0648\u0627\u0641\u0642|\u064a\u0635\u0627\u062f\u0641)\\s+)?|"
+    "\\b(?:\u0627\u06cc\u0646|\u0622\u0646)\\s+(?:\u0631\u0648\u0632|\u062a\u0627\u0631\u06cc\u062e)\\s+"
+    "(?:(?:\u0645\u0635\u0627\u062f\u0641|\u0628\u0631\u0627\u0628\u0631)\\s+\u0628\u0627\\s+)?|"
+    "(?:\u8fd9|\u90a3)\u4e00?\u5929(?:\u662f)?|\u8be5\u65e5(?:\u4e3a|\u662f)|(?:\u3053\u306e|\u305d\u306e)\u65e5\u306f", re.IGNORECASE)
 
 
 def _said_next(text: str, s: int, e: int, found) -> Optional[Tuple[int, int, int]]:

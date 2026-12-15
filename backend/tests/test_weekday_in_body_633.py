@@ -78,3 +78,46 @@ def test_english_weekday_questions_get_the_weekday_list():
     assert "- 21 January 2027 = Thursday" in part.splitlines()
     other = weekday_calendar.prompt_part(TODAY, "If I cancel today, when does the 3 months notice end?", "")
     assert "WEEKDAY NAMES" not in other
+
+
+# MSI full kit (context stack, 15 Dec 2026): three more answers with the wrong weekday in the body
+FA_Q15 = "\u0622\u0632\u0645\u0627\u06cc\u0634 \u062e\u0648\u0646 \u0628\u0639\u062f\u06cc\u200c\u0627\u0645 \u06a9\u06cc \u0627\u0633\u062a \u0648 \u0622\u0646 \u0631\u0648\u0632 \u0686\u0646\u062f\u0634\u0646\u0628\u0647 \u0627\u0633\u062a\u061f"
+# "Your next blood test is on 22 Dey 1405 at 9:20. This day is a Sunday." (12 January 2027, a Tuesday)
+FA_Q15_ANSWER = ("\u0622\u0632\u0645\u0627\u06cc\u0634 \u062e\u0648\u0646 \u0628\u0639\u062f\u06cc \u0634\u0645\u0627 \u062f\u0631 \u06f2\u06f2 \u062f\u06cc \u06f1\u06f4\u06f0\u06f5 \u0633\u0627\u0639\u062a \u06f9:\u06f2\u06f0 \u0627\u0633\u062a. "
+                 "\u0627\u06cc\u0646 \u0631\u0648\u0632 \u06cc\u06a9\u200c\u0634\u0646\u0628\u0647 \u0627\u0633\u062a.")
+TUESDAY_FA = "\u0633\u0647\u200c\u0634\u0646\u0628\u0647"
+SUNDAY_FA = "\u06cc\u06a9\u200c\u0634\u0646\u0628\u0647"
+TR_Q24 = "Laptopu ma\u011fazaya h\u00e2l\u00e2 iade edebilir miyim ve garanti ne zamana kadar ge\u00e7erli?"
+
+
+def test_fa_q15_the_weekday_said_in_the_next_sentence_is_put_right():
+    assert date_check.wrong_weekdays(FA_Q15_ANSWER, TODAY, FA_Q15)  # it was not found at all
+    out = weekday_fix.fix(FA_Q15_ANSWER, TODAY, "fa", FA_Q15)
+    assert TUESDAY_FA in out and SUNDAY_FA not in out
+    assert date_check.check(out, "", FA_Q15, "", TODAY, "fa") == ""
+
+
+def test_en_q15_monday_in_the_next_sentence_is_put_right():
+    answer = "Your follow-up blood test is on 12 January 2027 at 9:20. That day is a Monday."
+    out = weekday_fix.fix(answer, TODAY, "en", EN_Q15)
+    assert out == "Your follow-up blood test is on 12 January 2027 at 9:20. That day is a Tuesday."
+    assert date_check.check(out, "", EN_Q15, "", TODAY, "en") == ""
+
+
+def test_tr_q24_the_weekday_in_brackets_is_put_right():
+    # 13 December 2026 is a Sunday (the day itself is one too early, 14 December: a date, not a weekday, not changed here)
+    answer = "\u0130ade i\u00e7in son g\u00fcn 13 Aral\u0131k 2026 (per\u015fembe)."
+    out = weekday_fix.fix(answer, TODAY, "tr", TR_Q24)
+    assert out == "\u0130ade i\u00e7in son g\u00fcn 13 Aral\u0131k 2026 (pazar)."
+
+
+@pytest.mark.parametrize("code, answer, right", [
+    ("it", "La scadenza \u00e8 il 12 gennaio 2027. Quel giorno \u00e8 un luned\u00ec.", "marted\u00ec"),
+    ("tr", "Son g\u00fcn 12 Ocak 2027. Bu g\u00fcn bir pazar.", "sal\u0131"),
+    ("ar", "\u0627\u0644\u0645\u0648\u0639\u062f 12 \u064a\u0646\u0627\u064a\u0631 2027. \u0647\u0630\u0627 \u0627\u0644\u064a\u0648\u0645 \u0647\u0648 \u064a\u0648\u0645 \u0627\u0644\u0623\u062d\u062f.",
+     "\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621"),
+    ("zh", "\u622a\u6b62\u65e5\u671f\u662f2027\u5e741\u670812\u65e5\u3002\u8fd9\u4e00\u5929\u662f\u661f\u671f\u65e5\u3002", "\u661f\u671f\u4e8c"),
+    ("ja", "\u671f\u9650\u306f2027\u5e741\u670812\u65e5\u3067\u3059\u3002\u305d\u306e\u65e5\u306f\u65e5\u66dc\u65e5\u3067\u3059\u3002", "\u706b\u66dc\u65e5"),
+])
+def test_the_weekday_of_the_next_sentence_in_more_languages(code, answer, right):
+    assert right in weekday_fix.fix(answer, TODAY, code)
