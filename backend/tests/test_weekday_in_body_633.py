@@ -121,3 +121,26 @@ def test_tr_q24_the_weekday_in_brackets_is_put_right():
 ])
 def test_the_weekday_of_the_next_sentence_in_more_languages(code, answer, right):
     assert right in weekday_fix.fix(answer, TODAY, code)
+
+
+def test_the_stream_gives_out_each_line_as_it_comes():
+    # the chat shows and stores the answer while it is written (test_tool_cancel_echo_28, test_answer_kept_while_written)
+    sanitizer = type("Plain", (), {"feed": lambda self, c: c, "finish": lambda self: ""})()
+    stream = weekday_fix.Stream(sanitizer, TODAY, "en", "Tell me about it.")
+    assert stream.feed("Line 0 of the answer.\n") == "Line 0 of the answer.\n"
+    assert stream.feed("Line 1 of the answer.\n") == "Line 1 of the answer.\n"
+
+
+def test_the_stream_puts_right_a_weekday_in_the_sentence_after_its_date():
+    sanitizer = type("Plain", (), {"feed": lambda self, c: c, "finish": lambda self: ""})()
+    stream = weekday_fix.Stream(sanitizer, TODAY, "en", "When is my blood test?")
+    text = "Your follow-up blood test is on 12 January 2027 at 9:20. That day is a Monday. Bring the letter."
+    out = "".join(stream.feed(c) for c in text) + stream.finish()
+    assert out == text.replace("Monday", "Tuesday")
+
+
+def test_the_stream_holds_a_weekday_until_its_date_comes():
+    sanitizer = type("Plain", (), {"feed": lambda self, c: c, "finish": lambda self: ""})()
+    stream = weekday_fix.Stream(sanitizer, TODAY, "en", EN_Q11)
+    out = "".join(stream.feed(c) for c in EN_Q11_ANSWER) + stream.finish()
+    assert out == weekday_fix.fix(EN_Q11_ANSWER, TODAY, "en", EN_Q11) and "Thursday" in out
