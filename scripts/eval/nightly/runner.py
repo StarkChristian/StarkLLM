@@ -184,7 +184,7 @@ def ask(api, cfg, heat, body):
     threading.Thread(target=watch, daemon=True).start()
     try:
         with urllib.request.urlopen(req, timeout=cfg.answer_timeout) as r:
-            headers = dict(r.headers.items())
+            headers = {k.lower(): v for k, v in r.headers.items()}  # uvicorn sends lower-case names
             while True:
                 chunk = r.read1(512) if hasattr(r, "read1") else r.read(512)
                 if not chunk:
@@ -282,7 +282,7 @@ def ask_one(api, cfg, heat, olog, lang, ws_id, q, chats):
     if hot:
         err = "aborted: heat"
     reloads, ext, ev = olog.read(cfg.lan_host)
-    chat = hdr.get("X-Chat-ID", "")
+    chat = hdr.get("x-chat-id", "")
     if chat:
         try:
             saved = [m for m in api.call("GET", f"/chat/messages/{chat}") if m.get("role") == "assistant"]
@@ -290,5 +290,5 @@ def ask_one(api, cfg, heat, olog, lang, ws_id, q, chats):
         except OSError as e:
             err = (err + " messages: " + str(e)).strip()
     return {"lang": lang, "id": q["id"], "ws_id": ws_id, "chat": chat, "question": q["question"], "answer": text,
-            "sources": urllib.parse.unquote(hdr.get("X-WS-Sources", "")), "ttft": ttft, "total": total,
+            "sources": urllib.parse.unquote(hdr.get("x-ws-sources", "")), "ttft": ttft, "total": total,
             "zone_peak": peak, "reloads": reloads, "ext_post": ext, "ollama_eval": ev, "err": err, "run_date": today}

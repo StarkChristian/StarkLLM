@@ -223,8 +223,8 @@ class FakeEngine(BaseHTTPRequestHandler):
             s["answers"][cid] = text
             raw = text.encode()
             self.send_response(200)
-            self.send_header("X-Chat-ID", cid)
-            self.send_header("X-WS-Sources", "a%20b.txt")
+            self.send_header("x-chat-id", cid)
+            self.send_header("x-ws-sources", "a%20b.txt")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
