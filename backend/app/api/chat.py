@@ -51,7 +51,7 @@ from app.services.date_list import dates_block as _dates_block  # the dates list
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
-from app.services import side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills
+from app.services import side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1747,9 +1747,10 @@ async def _call_streamed(ct):
     """Call and post-process, streamed: the model writes into the run of the answer (answer_runs), which the client
     reads; the answer is checked and saved as it is written."""
     req, request = ct.req, ct.request
-    speed = {"tokens": 0, "seconds": 0.0}  # the model's own count and time (_measured)
+    speed, began = {"tokens": 0, "seconds": 0.0}, time.perf_counter()  # the model's own count and time (_measured)
 
     def save_answer():
+        chat_trace.finish(ct, ct.run.text, dict(speed, call_ms=round((time.perf_counter() - began) * 1000, 1)))
         answer_runs.save(ct.run, ct.run.text, _with_speed(_sources_used(ct.sources_json, ct.run.text, [ct.ws_context, ct.kb_context],
                                                                   ct._valid), speed)
                          if ct.run.text.strip() else None)
@@ -1957,16 +1958,23 @@ async def chat(
                   current_user=current_user)
     ct.run = None  # the answer of this request, from the moment its question is saved
     ct.handed_over = False  # its worker ends it
+    chat_trace.start(ct, chat_settings.read(current_user))  # the local trace for testers, off by default (#563)
     try:
         for stage in (_gather_chat, _gather_turn, _gather_documents, _retrieve, _retrieve_checks, _fit_sections,
                       _fit_mode, _fit_tools, _fit_prompt, _fit_messages, _call_prepare):
+            _began = time.perf_counter()
             answer = await stage(ct)
+            chat_trace.stage(ct, stage.__name__.lstrip("_"), _began)
             if answer is not None:
                 return answer
         if req.stream:
             return await _call_streamed(ct)
+        _began = time.perf_counter()
         await _call_json(ct)
-        return await _post_json(ct)
+        chat_trace.stage(ct, "call_json", _began)
+        out = await _post_json(ct)
+        chat_trace.finish(ct, ct.content, {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
+        return out
     except HTTPException:
         raise
     except Exception as e:
