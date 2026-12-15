@@ -477,7 +477,7 @@ _BACK_REFERENCE = re.compile(
     r"\b(?:(?:esta|esa)\s+fecha|(?:este|ese)\s+día)\s+(?:cae|es|será)\s+(?:en\s+)?(?:un\s+)?", re.IGNORECASE)
 
 
-def _said_next(text: str, s: int, e: int, found) -> Optional[int]:
+def _said_next(text: str, s: int, e: int, found) -> Optional[Tuple[int, int, int]]:
     before = [m.end() for m in _SENTENCE_STOP.finditer(text, 0, s)]
     start = before[-1] if before else 0
     stop = _SENTENCE_STOP.search(text, e)
@@ -489,8 +489,8 @@ def _said_next(text: str, s: int, e: int, found) -> Optional[int]:
         return None  # another date in the sentence of the date, or a date in the next one
     for m in _BACK_REFERENCE.finditer(text, stop.end(), end):
         w = _WEEKDAY.match(text, m.end())
-        if w and w.end() <= end:
-            return _weekday_index(w.group(0))
+        if w and w.end() <= end and _weekday_index(w.group(0)) is not None:
+            return _weekday_index(w.group(0)), w.start(), w.end()
     return None
 
 
@@ -507,32 +507,33 @@ WEEKDAY_ASKED = re.compile(
     r"星期几|星期幾|周几|週幾|礼拜几|禮拜幾|何曜", re.IGNORECASE)
 
 
-def _asked_alone(text: str, found) -> Optional[int]:
+def _asked_alone(text: str, found) -> Optional[Tuple[int, int, int]]:
     """For a question for a weekday: the weekday said when the answer names one weekday only, and all its dates are one
-    and the same day: that weekday is the one of that day, wherever it stands."""
-    said = {_weekday_index(m.group(0)) for m in _WEEKDAY.finditer(text)} - {None}
+    and the same day: that weekday is the one of that day, wherever it stands. (weekday, start, end of its first)"""
+    words = [m for m in _WEEKDAY.finditer(text) if _weekday_index(m.group(0)) is not None]
     days = {f[2][0] for f in found}
-    if len(said) != 1 or len(days) != 1 or any(f[3] for f in found):
+    if len({_weekday_index(m.group(0)) for m in words}) != 1 or len(days) != 1 or any(f[3] for f in found):
         return None
-    return said.pop()
+    return _weekday_index(words[0].group(0)), words[0].start(), words[0].end()
 
 
-def _said_beside(text: str, f, found) -> Optional[int]:
-    """The weekday the answer writes beside this date (in front, behind, or in the next sentence pointing back)."""
+def _said_beside(text: str, f, found) -> Optional[Tuple[int, int, int]]:
+    """(the weekday, start, end of its word) the answer writes beside this date (in front, behind, or in the next
+    sentence pointing back)."""
     s, e, days, islamic = f
     said = None
     for m in _WEEKDAY.finditer(text, max(0, s - 30), s):  # the weekday in front, right before the date
-        if _GAP_BEFORE.fullmatch(text, m.end(), s):
-            said = _weekday_index(m.group(0))
+        if _GAP_BEFORE.fullmatch(text, m.end(), s) and _weekday_index(m.group(0)) is not None:
+            said = _weekday_index(m.group(0)), m.start(), m.end()
     if said is None:
         short = _JA_SHORT.match(text, e)
         if short:
-            said = _JA_DAYS.index(short.group(1))
+            said = _JA_DAYS.index(short.group(1)), short.start(1), short.end(1)
     if said is None:
         gap = _GAP_AFTER.match(text, e)
         m = _WEEKDAY.match(text, gap.end()) if gap else None
-        if m:
-            said = _weekday_index(m.group(0))
+        if m and _weekday_index(m.group(0)) is not None:
+            said = _weekday_index(m.group(0)), m.start(), m.end()
     if said is None and len(days) == 1 and not islamic:
         said = _said_next(text, s, e, found)
     return said
@@ -541,6 +542,12 @@ def _said_beside(text: str, f, found) -> Optional[int]:
 def wrong_weekdays(answer: str, today: date, question: str = "") -> List[Tuple[str, int]]:
     """(the date as the answer writes it, its true weekday 0-6) for every date the answer gives a wrong weekday; for a
     question for the weekday also a weekday apart from its date (_asked_alone)."""
+    return [(written, right) for written, right, _ in wrong_weekday_words(answer, today, question)][:3]
+
+
+def wrong_weekday_words(answer: str, today: date, question: str = ""):
+    """(the date as written, its true weekday 0-6, (start, end) of the wrong weekday word in the answer) for every
+    date of the answer with a wrong weekday (services/weekday_fix.py puts the right weekday there)."""
     original = answer or ""
     text = normalize_digits(original)
     if len(text) != len(original):
@@ -554,6 +561,7 @@ def wrong_weekdays(answer: str, today: date, question: str = "") -> List[Tuple[s
     for (s, e, days, islamic), said in zip(found, said_by):
         if said is None:
             continue
+        said, ws, we = said
         right = days[0]
         # a date without its year: also the day of another year that is about as near to today
         possible = [d for d in days if abs((d - today).days) <= 200] or [right]
@@ -562,9 +570,9 @@ def wrong_weekdays(answer: str, today: date, question: str = "") -> List[Tuple[s
         if any(d.weekday() == said for d in possible):
             continue
         written = original[s:e].strip()
-        if (written, right.weekday()) not in out:
-            out.append((written, right.weekday()))
-    return out[:3]
+        if all(o[:2] != (written, right.weekday()) for o in out):
+            out.append((written, right.weekday(), (ws, we)))
+    return out
 
 
 def weekday_name(i: int, language: Optional[str]) -> str:
