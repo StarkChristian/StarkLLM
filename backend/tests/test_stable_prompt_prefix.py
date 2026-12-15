@@ -4,9 +4,15 @@ Ollama reads again only what comes after the first changed character of the prom
 the system prompt before prompt_cache.TURN_PART must therefore hold nothing of this turn: no date, no memory hits, no
 tool list, no documents, no web results, no language rule. This test sends very different questions through chat()
 (with the fake model of the characterization tests) and compares that part, and the start of what the model got."""
+import json
+from pathlib import Path
+
 from app.services import prompt_cache
 
 from test_chat_pipeline_characterization import LIST_DIR, chat_of, env  # noqa: F401 (env is the fixture)
+
+# Persian text lives in a fixture file (scripts/check-languages.py: no Arabic script in code)
+FA = json.loads((Path(__file__).parent / "fixtures" / "context_fa" / "stable_prefix.json").read_text(encoding="utf-8"))
 
 
 def _record_lasting_parts(monkeypatch):
@@ -36,7 +42,7 @@ def test_the_start_of_the_system_prompt_never_changes(env, monkeypatch):  # noqa
     ask("Result of the tool list_directory:\n\n[FILE] a.pdf\n[FILE] notes.txt", workspace="letters",
         chat_id=chat_of(r), extra_tools=[LIST_DIR])
     ask("What is the capital of France?", use_web_search=True)
-    ask("امروز چه روزی است؟", language="fa")
+    ask(FA["what_day_is_today"], language="fa")
     ask("What is due in 3 weeks?", workspace="letters", today="2026-12-15")   # another day
     env["memory"]["text"] = "- The user prefers short answers.\n- The user lives in Berlin."
     ask("Wie geht es dir heute?", language="de", temperature=0.3)

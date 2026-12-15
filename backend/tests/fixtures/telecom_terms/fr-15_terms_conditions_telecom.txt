@@ -1,0 +1,81 @@
+Opalia Télécom SA – Conditions générales de vente des offres Internet et Mobile
+
+1. Objet et champ d'application
+1.1 Les présentes conditions générales s'appliquent à tous les services d'accès à internet, de téléphonie fixe et de téléphonie mobile qu'Opalia Télécom SA (« nous ») fournit aux clients particuliers (« vous »).
+1.2 Votre contrat se compose de la confirmation de commande et du récapitulatif contractuel, de la brochure tarifaire et des présentes conditions générales. En cas de contradiction, la confirmation de commande prévaut.
+1.3 Nous pouvons vous adresser nos informations par courriel, par SMS ou dans votre espace client. Elles sont réputées reçues le jour ouvré suivant leur envoi.
+
+2. Conclusion du contrat
+2.1 Le contrat est conclu à la date d'envoi de la confirmation de commande.
+2.2 Si vous avez souscrit en ligne, par téléphone ou hors établissement, vous disposez d'un délai de rétractation de 14 jours à compter de la conclusion du contrat, sans avoir à vous justifier. Si vous avez demandé la mise en service avant la fin de ce délai, nous pouvons facturer le service consommé jusqu'à la date de votre rétractation.
+2.3 Nous pouvons vérifier votre identité et votre solvabilité avant d'accepter votre commande. Nous pouvons refuser une commande en cas de motif légitime.
+
+3. Durée et engagement
+3.1 La durée d'engagement figure dans votre confirmation de commande. Elle commence à courir le jour de la mise en service.
+3.2 Vous pouvez résilier le contrat à tout moment, par courrier, par téléphone ou depuis votre espace client. La résiliation prend effet 10 jours après la réception de votre demande, sauf si vous demandez une date ultérieure.
+3.3 À la fin de la période d'engagement, le contrat se poursuit pour une durée indéterminée, sans engagement. Vous pouvez alors le résilier à tout moment sans frais, dans les conditions de l'article 3.2.
+3.4 Environ deux mois avant la fin de votre période d'engagement, nous vous informons de la date de fin d'engagement et de nos meilleures offres disponibles.
+
+4. Nos services
+4.1 Nous nous efforçons de fournir les débits indiqués dans votre récapitulatif contractuel. Le débit réel dépend de votre ligne, de votre installation intérieure et de l'heure de la journée.
+4.2 Si le débit descendant reste inférieur au débit minimum indiqué dans votre récapitulatif contractuel pendant 3 jours consécutifs, signalez-le-nous. Si nous ne parvenons pas à résoudre le problème dans un délai de 30 jours, vous pouvez résilier sans frais de résiliation anticipée.
+4.3 Les opérations de maintenance programmées ont lieu en principe entre 0 h et 6 h. Nous nous efforçons de vous prévenir au moins 7 jours à l'avance de toute intervention qui interrompt votre service plus d'une heure.
+4.4 Si votre service est totalement interrompu pendant plus de 2 jours ouvrés après votre signalement, vous bénéficiez d'un dédommagement automatique égal à 1/30e du prix mensuel par jour d'interruption.
+
+5. Prix et facturation
+5.1 L'abonnement mensuel est facturé d'avance. Les consommations hors forfait (par exemple appels vers des numéros surtaxés ou usage à l'étranger hors forfait) sont facturées à terme échu.
+5.2 La facture en ligne est gratuite. Si vous choisissez de recevoir une facture papier, des frais de 1,50 € par facture papier vous sont facturés.
+5.3 Le paiement s'effectue par prélèvement SEPA. Pour tout autre mode de paiement, des frais de gestion de 2,00 € par mois s'appliquent.
+5.4 Vous pouvez contester une facture dans un délai de 30 jours à compter de sa date d'émission. Nous examinons votre demande et vous répondons dans un délai de 10 jours ouvrés.
+
+6. Retard ou défaut de paiement
+6.1 Si un paiement n'est pas reçu à l'échéance, nous vous adressons une relance.
+6.2 Si la somme due n'est toujours pas réglée 15 jours après la relance, nous pouvons restreindre votre service aux seuls appels d'urgence.
+6.3 Chaque relance pour impayé donne lieu à des frais de 7,50 €.
+6.4 Si nous suspendons votre service pour défaut de paiement, des frais de rétablissement de 20,00 € sont facturés lors de la remise en service.
+
+7. Évolution des prix et des conditions
+7.1 Toute modification de prix ou des présentes conditions vous est notifiée par écrit au moins un mois avant son entrée en vigueur.
+7.2 En cas de modification qui ne serait pas exclusivement à votre avantage, vous pouvez résilier le contrat sans frais de résiliation anticipée dans un délai de quatre mois à compter de l'entrée en vigueur de la modification.
+
+8. Déménagement
+8.1 En cas de déménagement, prévenez-nous au moins 30 jours avant la date prévue. Nous nous efforçons de transférer votre service à votre nouvelle adresse. Des frais de transfert de 49,00 € s'appliquent.
+8.2 Si nous ne pouvons pas fournir le service à votre nouvelle adresse, vous pouvez résilier le contrat sans frais de résiliation anticipée, sur présentation d'un justificatif.
+
+9. Résiliation pendant la période d'engagement
+9.1 Si vous résiliez avant la fin de la période d'engagement (hors cas prévus aux articles 4.2, 7.2 et 8.2), des frais de résiliation anticipée sont dus.
+9.2 Pour un engagement de 24 mois, ces frais correspondent, si la résiliation intervient à partir du 13e mois, au quart des mensualités restant dues jusqu'à la fin de la période d'engagement. Si la résiliation intervient pendant les 12 premiers mois, s'y ajoutent la totalité des mensualités restant dues jusqu'à la fin du 12e mois.
+9.3 Vous devez restituer la box et tout équipement mis à disposition dans les 30 jours suivant la fin du contrat. À défaut, nous facturons le montant indiqué dans votre récapitulatif contractuel.
+
+10. Vos obligations
+10.1 Vous vous engagez à ne pas utiliser les services à des fins illicites ni pour envoyer des messages non sollicités en masse.
+10.2 Vous êtes responsable de la confidentialité de vos mots de passe et codes PIN.
+10.3 Vous devez nous signaler sans délai la perte ou le vol de votre carte SIM. Nous la bloquons gratuitement. Une carte SIM de remplacement coûte 10,00 €.
+
+11. Sécurité et fraude
+11.1 Nous protégeons vos données personnelles conformément au RGPD et à notre politique de confidentialité, disponible sur notre site.
+11.2 Nous pouvons suspendre un service immédiatement en cas de soupçon sérieux de fraude ou d'utilisation abusive.
+11.3 Nos courriels proviennent toujours d'une adresse se terminant par @opalia-telecom.fr.
+11.4 Nous ne vous demanderons jamais votre mot de passe, votre code PIN ni les données complètes de votre carte bancaire (y compris le cryptogramme visuel) par courriel, par SMS ou par téléphone. Si vous recevez une telle demande, n'y répondez pas et signalez-la-nous.
+
+12. Utilisation du mobile à l'étranger
+12.1 Dans l'Union européenne et les départements d'outre-mer, vous utilisez votre forfait comme en France métropolitaine, sans surcoût, dans les limites d'un usage raisonnable. Dans les pays de la « Zone Voyage » (Suisse, Royaume-Uni, Andorre, États-Unis et Canada), l'utilisation de votre forfait est facturée 4,90 € par jour. Ce forfait journalier n'est facturé que les jours où vous utilisez votre mobile dans ces pays.
+12.2 Dans les autres pays, les appels sont facturés 2,50 € la minute et l'internet mobile 7,00 € le Mo, sauf souscription d'un Pass Voyage.
+12.3 Pour vous protéger contre les factures élevées, nous bloquons l'internet mobile à l'étranger lorsque vos consommations hors Union européenne atteignent 50,00 € au cours d'un mois de facturation. Vous pouvez nous demander de lever cette limite.
+
+13. Réclamations et médiation
+13.1 Vous pouvez adresser une réclamation par téléphone, par courrier ou depuis votre espace client.
+13.2 Nous nous efforçons de traiter votre réclamation dans un délai de 5 jours ouvrés.
+13.3 Si votre réclamation n'a pas abouti dans un délai de deux mois, ou en cas de réponse insatisfaisante, vous pouvez saisir gratuitement le médiateur des communications électroniques.
+
+14. Responsabilité
+14.1 Nous sommes responsables des dommages directs et prévisibles résultant d'un manquement à nos obligations contractuelles.
+14.2 Nous ne sommes pas responsables des pertes d'exploitation. Nos services sont réservés à un usage privé.
+14.3 Aucune disposition des présentes conditions ne limite notre responsabilité en cas de dommage corporel causé par notre faute ou en cas de fraude.
+
+15. Dispositions finales
+15.1 Les présentes conditions sont soumises au droit français.
+15.2 Si l'une des dispositions des présentes conditions est déclarée nulle, les autres dispositions restent applicables.
+15.3 Nous pouvons transférer nos droits et obligations au titre du contrat à une autre société de notre groupe. Nous vous en informerons par écrit.
+
+Version 4.2 – en vigueur à compter du 1er septembre 2026
