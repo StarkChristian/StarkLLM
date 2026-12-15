@@ -35,7 +35,7 @@ from app.services.memory_service import memory_service, memory_context_and_sourc
 from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
-from app.services import untrusted
+from app.services import injected_names, untrusted
 from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
 from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
@@ -137,9 +137,9 @@ def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> l
     out = []
     for item, pages in zip(items, pages_of):
         if item.get("suspicious") and not item.get("replaced"):
-            out.append({"file": item["filename"], "text": "\n".join(text for _, text in sorted(pages.items()))})
+            out.append({"file": injected_names.shown(item["filename"]), "text": "\n".join(t for _, t in sorted(pages.items()))})
             if "scam_signs" in item.get("model_warnings", []):
-                out.append({"file": item["filename"], "read_by_model": True,
+                out.append({"file": injected_names.shown(item["filename"]), "read_by_model": True,
                             "text": "\n".join(text for _, text in sorted(pages.model.items()))})
     return out
 
@@ -747,6 +747,7 @@ async def _gather_documents(ct):
             logger.warning(f"query bridge skipped: {e}")
     payment_question = is_payment_question(req.message) or bool(bridged and is_payment_question(bridged))
     ct._today = local_today(req.today)  # one date for "Today is" and every day count in the prompt
+    injected_names.answer_in(answer_language_code(req.message, req.language))  # names that speak to an AI (#599)
     ct.dates_section, ct.overview_rows = (
         _dates_section(db, current_user.id, req.workspace_id, bool(req.use_knowledge_base), req.message,
                        payment_question, ct._today, answer_language_code(req.message, req.language))
@@ -1026,7 +1027,6 @@ async def _retrieve(ct):
                 ct.ws_sources.append(ui_lbl)
 
     ct.ws_sources = ct.summary_sources + ct.ws_sources
-
     ct.kb_sources = []
     for r in (ct.kb_results or []):
         if r.get("metadata"):

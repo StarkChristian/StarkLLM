@@ -3,6 +3,7 @@ from the text of the letters by rules; nothing is stored about a deadline except
 import uuid
 from datetime import date, datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.db import models
@@ -17,6 +18,27 @@ client = TestClient(app)
 # one date for the whole module: the letters below are written at import, the checks run up to 20 minutes later,
 # and a run across midnight compared 19 Dec with 20 Dec
 TODAY = date.today()
+
+
+class _Today(date):
+    """date with today() fixed to TODAY: the server counts the days with its own date.today()."""
+
+    @classmethod
+    def today(cls):
+        return cls(TODAY.year, TODAY.month, TODAY.day)
+
+
+@pytest.fixture(autouse=True)
+def _server_today_is_the_letters_today(monkeypatch):
+    """The server's "today" is the day the letters of this module were written. A run that crossed midnight UTC
+    counted the days from the next day (15 Dec 2026, 00:17). The dashboard and the fact readers import date inside
+    their functions, so the datetime module's date is replaced; dates_service holds its own name."""
+    import datetime as datetime_module
+    from app.services import dates_service
+    monkeypatch.setattr(datetime_module, "date", _Today)
+    monkeypatch.setattr(dates_service, "date", _Today)
+
+
 D = lambda days: (TODAY + timedelta(days=days))
 FMT = lambda days: D(days).strftime("%d.%m.%Y")
 API = "/api/v1/dashboard"
