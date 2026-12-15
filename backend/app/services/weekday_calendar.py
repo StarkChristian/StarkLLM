@@ -181,7 +181,7 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     return LOCAL_RULE + "WEEKDAY NAMES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
 
 
-def prompt_part(today: date, *texts: Optional[str]) -> str:
+def prompt_part(today: date, *texts: Optional[str], workspace=None) -> str:
     """RULE, the CALENDAR and the DATE FACTS (date_facts.py), the Solar Hijri dates of a Persian question and the order
     of the amounts of a comparison (amount_facts.py) for the system prompt, or "" without a date near today and
     without a period. texts: the question first, then the passages. A date the question names as today ("Today is
@@ -194,8 +194,9 @@ def prompt_part(today: date, *texts: Optional[str]) -> str:
     # the weekdays of the dates of the question, the passages and the DATE FACTS, in the language of the question
     local = solar_dates(named or today, *texts, facts) if section or facts else ""
     passages = "\n".join(t or "" for t in texts[1:])
-    # the end of the minimum term and the notice period of a contract, kept apart (contract_end.py, #619)
+    # net pay from the passages and the whole payslips (#571, #634); the end of the minimum term and the notice period
+    # of a contract, kept apart (contract_end.py, #619)
     return ((RULE + section + facts if section or facts else "") + local
             + amount_facts.section(question or "", passages)
-            + net_pay.section(question or "", passages)  # #571
+            + net_pay.section(question or "", passages + "\n" + net_pay.whole_documents(question or "", workspace))
             + contract_end.section(named or today, question or "", passages, date_facts.calendar_of(question or "", passages)))
