@@ -87,7 +87,7 @@ test('the tools are offered first, as ext__n8n__*', async () => {
 
 test('list, create, edit and test run without a question; activate and delete wait for the yes', async () => {
   const chat = 'chat-1';
-  for (const tool of ['list_workflows', 'create_workflow', 'update_workflow', 'test_workflow', 'run_workflow', 'deactivate_workflow']) {
+  for (const tool of ['list_workflows', 'create_workflow', 'update_workflow', 'test_workflow', 'run_workflow', 'deactivate_workflow', 'restore_backup']) {
     const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
     assert.strictEqual(c.sessionAllowed, true, tool);
     assert.strictEqual(c.ask, false, tool);
@@ -100,10 +100,6 @@ test('list, create, edit and test run without a question; activate and delete wa
     assert.strictEqual(c.tier, 'exec');
     assert.strictEqual(c.n8n.mode, 'confirm');
   }
-  // restoring a backup waits for the yes too (2.8.2, #577)
-  const rc = await ipc('mcp:check', 'ext__n8n__restore_backup', chat, {}, false);
-  assert.strictEqual(rc.ask, true);
-  assert.strictEqual(rc.n8n.mode, 'confirm');
   // the card runs an auto tool without "confirmed"
   const made = await ipc('mcp:call', 'ext__n8n__create_workflow', { code: 'nodes: Start, Hello', name: 'Flow' }, { confirmed: false, chatId: chat });
   assert.strictEqual(made.ok, true);
@@ -199,7 +195,7 @@ test('the simple create tool: first of the create tools, the model size steers, 
   assert.ok((await ipc('mcp:audit', 50)).entries.some((e) => e.tool === 'create_workflow_simple' && e.outcome === 'ok' && e.auto === true), 'in the call log');
 });
 
-test('the confirm card shows the workflow\'s name; restoring a backup waits for the yes', async () => {
+test('the confirm card shows the workflow\'s name; restoring a backup in the chat is the undo and runs without a question', async () => {
   const made = await ipc('mcp:call', 'ext__n8n__create_workflow', { code: 'nodes: Start, Hello', name: 'Card flow' }, { confirmed: false, chatId: 'chat-c' });
   const id = made.n8n.workflowId;
   const c = await ipc('mcp:check', 'ext__n8n__delete_workflow', 'chat-c', { workflowId: id }, false);
@@ -207,11 +203,8 @@ test('the confirm card shows the workflow\'s name; restoring a backup waits for 
   const del = await ipc('mcp:call', 'ext__n8n__delete_workflow', { workflowId: id }, { confirmed: true, chatId: 'chat-c' });
   assert.strictEqual(del.n8n.verified, true);
   const rc = await ipc('mcp:check', 'ext__n8n__restore_backup', 'chat-c', { backupId: del.n8n.backupId }, false);
-  assert.strictEqual(rc.n8n.target.name, 'Card flow');
-  assert.strictEqual(rc.n8n.target.deleted, true);
-  const n = fake.calls.length;
-  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__restore_backup', { backupId: del.n8n.backupId }, { confirmed: false, chatId: 'chat-c' })).error, 'needs-approval');
-  assert.ok(!fake.calls.slice(n).some((x) => x.name === 'create_workflow_from_code'));
+  assert.strictEqual(rc.ask, false, 'the undo runs by itself');
+  // the deleted workflow stays deleted here: the Settings test below restores it after the yes in the panel
   // read-only tools get no lookup (nothing more is asked of n8n for them)
   const m = fake.calls.length;
   assert.strictEqual((await ipc('mcp:check', 'ext__n8n__get_workflow', 'chat-c', { workflowId: id }, false)).n8n.target, undefined);

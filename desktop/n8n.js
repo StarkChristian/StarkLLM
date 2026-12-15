@@ -215,7 +215,7 @@ function decide(tool, policy, chatId) {
   return { auto, needsCheck: others, taintedBy: c.taintedBy };
 }
 
-// args: the call's arguments. For a tool that waits for the yes (activate, delete, restore) the card shows the
+// args: the call's arguments. For a tool that waits for the yes (activate, delete) the card shows the
 // workflow's name as n8n has it now (Topol, 12 Dec 2026: the card showed only an id); reading it never blocks the card.
 const withTime = (p, ms) => Promise.race([p, new Promise((resolve) => { const t = setTimeout(() => resolve(null), ms); if (t.unref) t.unref(); })]);
 async function check(name, chatId, content, policy, sourceName, args) {

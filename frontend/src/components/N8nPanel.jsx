@@ -12,7 +12,8 @@ import ConfirmDialog from './ConfirmDialog';
 // a workflow on and deleting one wait for a yes in the chat. Only in the desktop app.
 // 2.8.2 (#577): opening the panel checks the connection (desktop/n8n.js health), "Reconnect" checks it again; a token
 // n8n refused is removed by the app ('token-cleared'); the backups are listed per workflow and one can be restored after
-// a yes here (a deleted workflow comes back as a new one, written from its backup).
+// a yes here (a deleted workflow comes back as a new one, written from its backup). In the chat a restore is the undo
+// and runs without a question (owner, 12 Dec 2026).
 export const n8nBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.n8n) || null;
 
 export const n8nErrorText = (code) => ({
@@ -160,7 +161,7 @@ export default function N8nPanel() {
         <HelpButton topic="connections#n8n" label={t('Your own n8n')} />
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on, deleting one and restoring a backup always wait for your yes. Before every change, StarkLLM saves a backup.')}
+        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.')}
       </p>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}

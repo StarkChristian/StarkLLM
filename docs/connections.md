@@ -262,11 +262,12 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
   `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
   they say "Advanced, for large models".
-- **Questions** (owner's decision, 8 Dec 2026; `restore_backup` added in 2.8.2, #577): everything runs without a
-  question except `activate_workflow`, `delete_workflow` and `restore_backup`, which wait for the yes in the chat's tool
-  card (a restore from Settings waits for the yes in the panel's dialog). The card of these three shows the workflow's
-  name as n8n has it now (for a restore: as the backup has it, and whether it was deleted); for an unknown workflow it
-  says so and names the closest workflows. When a tool gets a workflow n8n does not know, its result names the three
+- **Questions** (owner's decision, 8 Dec 2026, kept on 15 Dec for 2.8.2): everything runs without a question except
+  `activate_workflow` and `delete_workflow`, which wait for the yes in the chat's tool card. `restore_backup` is the
+  undo (it makes its own backup first) and runs without a question in the chat, also for a deleted workflow; the
+  **Restore** button in Settings asks first in the panel's dialog. The card of activate and delete shows the
+  workflow's name as n8n has it now; for an unknown workflow it says so and names the closest workflows (when a restore
+  card asks, after content of other sources, it shows the backup's name and whether the workflow was deleted). When a tool gets a workflow n8n does not know, its result names the three
   closest workflow names (by name or id; only for something that can be a name or an id). As for every connection, once content of another
   source (documents, mails, web pages, another connection) is in the chat, a tool that changes or runs asks again with
   the second tick; n8n's own answers do not count for this. Every call is in the call log, marked `auto` when it ran

@@ -50,7 +50,7 @@ To cut off a program, delete its key (**Delete key**) or turn **Allow other apps
 2. In each workflow the assistant may see, turn on **Available in MCP** in the workflow settings. New workflows the assistant creates have it. If the assistant finds no workflows, none is available in MCP yet; nothing is broken.
 3. In StarkLLM, enter the address of n8n (usually http://127.0.0.1:5678) and the token, and click **Connect**. You can also paste the whole JSON that n8n shows under **Connect a client** into the address field; StarkLLM takes the address and the token from it.
 
-In the chat you can now ask the assistant to list, explain, create, change and test workflows. This runs without a question. Switching a workflow on, deleting one and restoring a backup always wait for your **Confirm and run** in the chat. The card shows the name of the workflow.
+In the chat you can now ask the assistant to list, explain, create, change and test workflows. This runs without a question. Switching a workflow on and deleting one always wait for your **Confirm and run** in the chat. The card shows the name of the workflow.
 
 - **Backups:** before every change, deletion or restore, StarkLLM saves the workflow as a file in its data folder (the last 20 versions of each workflow). Under the result in the chat, **Restore the version before this change** puts it back. The page lists the backups of each workflow with their time; **Restore** puts one back after you confirm. A deleted workflow comes back as a new workflow, switched off; the old one stays in n8n's archive.
 - **Checked:** after every change, StarkLLM reads the workflow back from n8n and reports only what it read back.

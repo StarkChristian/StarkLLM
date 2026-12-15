@@ -56,7 +56,7 @@ test('the tools the assistant gets fit the engine (description < 600, schema < 3
     assert.match(`ext__n8n__${t.name}`, /^ext__[a-z0-9-]{1,40}__[A-Za-z0-9_.-]{1,64}$/);
   }
   const confirm = all.filter((t) => t.mode === 'confirm').map((t) => t.name).sort();
-  assert.deepStrictEqual(confirm, ['activate_workflow', 'delete_workflow', 'restore_backup'], 'only activate, delete and restore ask');
+  assert.deepStrictEqual(confirm, ['activate_workflow', 'delete_workflow'], 'only activate and delete ask (restore is the undo; owner, 12 Dec 2026)');
   // an older n8n with the first MCP tools only
   const old = core.toolsFor(['search_workflows', 'get_workflow_details', 'execute_workflow'].map((name) => ({ name }))).map((t) => t.name);
   assert.deepStrictEqual(old, ['list_workflows', 'get_workflow', 'list_backups']);

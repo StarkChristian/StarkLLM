@@ -6,8 +6,8 @@
 //  * the address is this PC or the home network (private addresses), or a host the user added (then https only);
 //    never an address of StarkLLM itself; the access token is sent only there and never written to a log;
 //  * listing, explaining, creating (from simple steps or a template, n8n-simple.js, or from code), editing and test runs
-//    (manual or with test data) run without a question; switching a workflow on (activate), deleting it (n8n archives
-//    it) and restoring a backup wait for the user's yes in the chat (or in Settings);
+//    (manual or with test data) and restoring a backup (the undo) run without a question; switching a workflow on
+//    (activate) and deleting it (n8n archives it) wait for the user's yes in the chat (a restore from Settings asks);
 //  * before every edit, delete or restore, the workflow is exported as JSON into StarkLLM's data folder (the last KEEP of
 //    each workflow are kept), and the chat or Settings can restore it; a deleted workflow comes back as a new workflow
 //    written from its backup (n8n-import.js);
@@ -307,8 +307,8 @@ const TOOLS = [
   { name: 'list_backups', tier: 'read', mode: 'auto', needs: [],
     description: 'The backups StarkLLM made before changes in n8n (newest first), for restore_backup.',
     parameters: { type: 'object', properties: { workflowId: { type: 'string', description: 'Only this workflow (optional)' } } } },
-  { name: 'restore_backup', tier: 'write', mode: 'confirm', needs: ['restore_workflow_version', 'get_workflow_details'],
-    description: 'Put a workflow back to a backup StarkLLM made before a change (backupId from the result of that change or from list_backups). A deleted workflow is created again from the backup as a new workflow, switched off. The user confirms in the chat first.',
+  { name: 'restore_backup', tier: 'write', mode: 'auto', needs: ['restore_workflow_version', 'get_workflow_details'],
+    description: 'Put a workflow back to a backup StarkLLM made before a change (backupId from the result of that change or from list_backups). A deleted workflow is created again from the backup as a new workflow, switched off.',
     parameters: { type: 'object', properties: { backupId: { type: 'string' } }, required: ['backupId'] } },
 ];
 const toolByName = (name) => TOOLS.find((t) => t.name === name) || null;
@@ -686,8 +686,9 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     return out;
   }
 
-  // what a confirmation card shows about the workflow a call is for (activate, delete, restore): its name as n8n reads
-  // it now (or as the backup has it), and whether n8n still has it. Reads only; nothing reaches the model.
+  // what a confirmation card shows about the workflow a call is for (activate, delete; restore_backup when it asks
+  // after content of other sources): its name as n8n reads it now (or as the backup has it), and whether n8n still has
+  // it. Reads only; nothing reaches the model.
   async function target(name, args) {
     const a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
     if (name === 'restore_backup') {

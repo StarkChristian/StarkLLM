@@ -7,12 +7,11 @@ import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { TierBadge } from './McpServers';
 
-// the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on, deleting and restoring
+// the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
 const N8N_CONFIRM = {
   activate_workflow: () => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
   delete_workflow: () => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
-  restore_backup: () => t('This puts the workflow in n8n back to the backup. StarkLLM saves the current version as a backup first.'),
 };
 // which workflow the card asks about, as n8n has it now (desktop/n8n-core.js target; Topol, 12 Dec 2026: only an id)
 function n8nTargetLines(target) {
