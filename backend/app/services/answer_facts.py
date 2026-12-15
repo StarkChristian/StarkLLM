@@ -12,7 +12,9 @@ for in the reminders behind the question, where the model reads last before it a
 * a question about the last day of a period the letter counts from its own date, or a notice period
   (date_check.letter_expected / expected): that day, to be named exactly;
 * a question how many days are left until a date (DAYS_UNTIL, ten languages): the days from today to the dates of the
-  passages ahead (the first MAX_DATES), to be taken as given.
+  passages ahead (the first MAX_DATES), to be taken as given;
+* a question whether a purchase can still be returned (RETURN_ASKED): the last day of the receipt's return window
+  (letter_periods, #605) and where today stands (still open, today the last day, or over).
 
 English, like the other reminders; the dates as date_facts.say writes them for the question (Solar Hijri first for a
 Persian one). Arabic and Persian script as escapes (docs/RULES.md, R2).
@@ -73,13 +75,41 @@ def days_until(question: str, passages: str, today: date, cal: str) -> str:
             "date the question is about exactly as given here, never count yourself.")
 
 
+# "Can I still return the laptop?": a question about giving a purchase back (MSI context stack, 15 Dec 2026, tr Q24:
+# "13 Aral\u0131k 2026", one day short of the window's last day, 14 December)
+RETURN_ASKED = re.compile("|".join([
+    r"\breturn|\brefund|take\s+(?:it\s+|them\s+)?back|zur[\u00fcu]ck(?:geben|bringen|gegeben)|umtausch|r[\u00fcu]ckgabe",
+    r"rapporter|retourner|\brendre\b|rembours|devolver|devoluci[o\u00f3]n|restituire|\breso\b|\brendere\b|\biade",
+    "\u0625\u0631\u062c\u0627\u0639|\u0627\u0633\u062a\u0631\u062c\u0627\u0639|\u0627\u0633\u062a\u0631\u062f\u0627\u062f",
+    "\u067e\u0633 \u0628\u062f|\u067e\u0633 \u062f\u0627\u062f|\u0645\u0631\u062c\u0648\u0639",
+    "\u9000\u56de|\u9000\u8d27|\u9000\u6362|\u9000\u6b3e|\u8fd4\u54c1|\u8fd4\u5374|\u8fd4\u91d1",
+]), re.IGNORECASE)
+
+
+def return_window(question: str, passages: str, today: date, cal: str) -> str:
+    """The reminder with the last day of a receipt's return window and where today stands, for a question about
+    returning a purchase; or ""."""
+    if not RETURN_ASKED.search(question or ""):
+        return ""
+    from app.services import letter_periods
+    # the return window, not the warranty the receipt also counts from the purchase (24 months)
+    windows = [p for p in letter_periods.found(passages) if p.purchase and p.unit in ("days", "weeks")]
+    if len({p.result for p in windows}) != 1:
+        return ""
+    p = windows[0]
+    return (f"The last day to return it, worked out by StarkLLM from the receipt: {date_facts.say(p.result, cal)}."
+            + letter_periods.status(p, today, cal) + " Name this exact date in the answer and say from it whether "
+            "the item can still be returned, never another day.")
+
+
 def reminder(prompt: str, question: str, passages: str, today: Optional[date]) -> List[str]:
-    """The reminders behind the question (at most two lines); [] when the question asks for neither."""
+    """The reminders behind the question (at most three lines); [] when the question asks for neither."""
     if not today or not question:
         return []
     try:
         cal = date_facts.calendar_of(question, passages or "")
-        return [r for r in (last_day(prompt or "", question, cal), days_until(question, passages or "", today, cal)) if r]
+        return [r for r in (last_day(prompt or "", question, cal), days_until(question, passages or "", today, cal),
+                            return_window(question, passages or "", today, cal)) if r]
     except Exception:  # a reminder of its own may never cost the answer
         return []
 

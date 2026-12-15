@@ -80,3 +80,29 @@ def test_de_q10_through_the_chat(chat_env):
     ask(Q10["de"], language="de")
     sent = json.dumps(prompts[-1], ensure_ascii=False)
     assert "The last day the question asks for, worked out by StarkLLM: Thursday, 24 December 2026." in sent
+
+
+# ---- the return window (#605), MSI context stack tr Q24: "13 Aral\u0131k 2026", one day short of 14 December ---------
+from test_return_window_590 import LAST, QUESTIONS as Q24, _passages as _receipt  # noqa: E402
+
+
+@pytest.mark.parametrize("code", LANGUAGES)
+@pytest.mark.parametrize("today", [date(2026, 11, 20), date(2026, 12, 14), date(2026, 12, 20)])
+def test_q24_the_last_day_to_return_and_where_today_stands(code, today):
+    assert answer_facts.RETURN_ASKED.search(Q24[code])
+    lines = answer_facts.reminder("", Q24[code], _receipt(code), today)
+    cal = date_facts.calendar_of(Q24[code], _receipt(code))
+    line = next(x for x in lines if x.startswith("The last day to return it"))
+    assert f"from the receipt: {date_facts.say(LAST[code], cal)}." in line
+    left = (LAST[code] - today).days
+    assert ("still open: " if left > 0 else "IS that last day" if left == 0 else "has passed") in line
+    assert "2028" not in line  # never the warranty
+
+
+def test_tr_q24_on_the_last_day_says_14_december_and_still_open():
+    line = answer_facts.reminder("", Q24["tr"], _receipt("tr"), date(2026, 12, 14))[-1]
+    assert "Monday, 14 December 2026." in line and "still open today" in line and "13 December" not in line
+
+
+def test_no_return_reminder_without_a_return_question():
+    assert answer_facts.return_window("Until when does the warranty last?", _receipt("en"), TODAY, "gregorian") == ""
