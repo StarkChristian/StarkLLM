@@ -9,6 +9,7 @@ from datetime import date
 from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 from app.db import models
+from app.services import injected_names
 from app.services.llm_service import take_stream_stats
 from app.services.payments_overview import (
     asked_period, letter_rows, named_letters, overview_block, replaced_rows,
@@ -229,7 +230,8 @@ def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
 def _model_read_block(items) -> str:
     """Letters only a vision model has read have no dates or amounts in the lists (picture_text.py): the model must not
     take the list for complete."""
-    files = [i["filename"] for i in items if i.get("read_by_model") and i.get("model_letter") and not i.get("replaced")]
+    files = [injected_names.shown(i["filename"]) for i in items
+             if i.get("read_by_model") and i.get("model_letter") and not i.get("replaced")]
     if not files:
         return ""
     return ("\nNOT IN THIS LIST: the dates and amounts of " + ", ".join(f"[{f}]" for f in files[:8])
@@ -245,8 +247,8 @@ def _letter_evidence(rows) -> list:
     for r in rows:
         texts = [d.get("text") for d in r["dates"] if d.get("text")] or ([r.get("excerpt")] if r.get("excerpt") else [])
         page = (r["dates"][0].get("page") if r["dates"] else None) or r.get("page") or 1
-        label = f"{r['filename']} (Page {page})"
-        out.append({"label": label, "ui": label, "file": r["filename"], "page": page, "scope": r.get("scope") or "ws",
+        label = f"{injected_names.shown(r['filename'])} (Page {page})"
+        out.append({"label": label, "ui": label, "file": injected_names.shown(r["filename"]), "page": page, "scope": r.get("scope") or "ws",
                     "document_id": r.get("document_id"), "passages": [t[:EVIDENCE_CHARS] for t in texts[:EVIDENCE_PER_SOURCE]]})
     return out
 
