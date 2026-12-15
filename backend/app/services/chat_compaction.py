@@ -173,6 +173,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
             if chat_settings.context_size(prefs, model):   # the size the user chose for this model (Settings > Chat)
                 window = options["num_ctx"] = chat_settings.window(prefs, model, window)
         keep = chat_pins.kept_positions(chat, len(context_budget.split_prompt(messages)[1])) if chat is not None else set()
+        # the window in estimated tokens: the engine's own counts of this model correct the estimate (#561)
+        window = int(int(window) / context_budget.correction(model, messages))
         out = context_budget.fit_chat_messages(messages, int(window), options.get("num_predict"), numbers,
                                                getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"],
                                                keep, chat_pins.PIN_SHARE)
