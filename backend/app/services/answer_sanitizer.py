@@ -20,6 +20,7 @@ from typing import Iterable, Iterator, Optional
 from app.services.language_detect import script_weights
 from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
                                               quote_open, self_talk, starts_quote, without_pieces)
+from app.services import date_check
 from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
@@ -369,7 +370,7 @@ class AnswerSanitizer:
     def _one(self, unit: str, look: Optional[str] = None, cut: bool = False) -> str:
         # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
         # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
-        unit = strip_markers(unit)
+        unit = date_check.local_notes(strip_markers(unit), self.language)  # "(= Sunday, ...)" in the answer language
         # a name of the prompt's parts is said as what it means; a unit that names a heading of these instructions is
         # left for _drop (the model thinks about its instructions, S06b)
         if not self._names_instructions(unit):
