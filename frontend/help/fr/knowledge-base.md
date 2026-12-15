@@ -32,8 +32,8 @@ Chaque document affiche son état (**Indexé**, **En attente**, **Indexation** o
 
 ## L'utiliser dans la conversation {#use}
 
-1. Dans la conversation, choisissez **Base de connaissances** au-dessus de la zone de message. Le bouton devient **Base de connaissances activée**.
-2. À côté, un second bouton indique les dossiers parcourus, par exemple **Recherche dans tous les dossiers de la base de connaissances**. Choisissez-le pour sélectionner les dossiers qu'utilise cet espace de travail, puis **Enregistrer les paramètres**.
+1. Dans la conversation, activez **Base de connaissances** dans la zone de message.
+2. À côté, une petite roue dentée indique les dossiers parcourus, par exemple **Recherche dans tous les dossiers de la base de connaissances**. Choisissez-la pour sélectionner les dossiers qu'utilise cet espace de travail, puis **Enregistrer les paramètres**.
 
 Les documents que vous avez ajoutés à un espace de travail lui appartiennent de toute façon ; ce choix ne concerne que les dossiers de la Base de connaissances.
 

@@ -63,7 +63,7 @@ import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
-import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -166,9 +166,9 @@ export default function App() {
   // Web tasks (docs/web-tasks.md): only in the desktop app, which has the browser window
   const [useWebTask, setUseWebTask] = useState(false);
   // the terminal of tasks: a project folder the user chose in the folder dialog of the desktop app
-  // the folder is kept per workspace; the terminal is on only while the user turned it on (not after a restart)
+  // the folder is kept per workspace; the terminal is on only while turned on here and in Settings (terminalSetting.js)
   const [terminalFolder, setTerminalFolderState] = useState(null);
-  const [useTerminal, setUseTerminal] = useState(false);
+  const [terminalOn, setUseTerminal] = useState(false); const useTerminal = terminalOn && terminalEnabled();
   const terminalFolderKey = (wsId) => `webtask_folder_${wsId || 0}`;
   const terminalWsRef = useRef(0);
   const setTerminalFolder = (f) => {

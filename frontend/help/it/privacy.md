@@ -16,7 +16,7 @@ L'interruttore si trova alla fine della barra superiore, in ogni pagina. Ha tre 
 
 Tenga il puntatore su una posizione per leggere che cosa consente. Una modalità più riservata viene impostata subito. Una modalità meno riservata chiede prima conferma: scelga **Passa a «Connesso»** (o **Passa a «Offline»**) per confermare, oppure **Resta privato** per mantenere la modalità attuale.
 
-La modalità viene mantenuta dopo un riavvio ed è applicata dall'app e dal suo motore, non solo dalla pagina. Mentre è in Offline o Riservato, i pulsanti **Ricerca web** e **Attività web** nella chat appaiono disattivati; ciò che aveva attivato torna quando ritorna a Connesso.
+La modalità viene mantenuta dopo un riavvio ed è applicata dall'app e dal suo motore, non solo dalla pagina. Mentre è in Offline o Riservato, l'interruttore **Ricerca web** e la modalità **Attività web** nella chat appaiono disattivati; ciò che aveva attivato torna quando ritorna a Connesso.
 
 > **Nota:** Il primo avvio richiede Internet una volta, per scaricare il motore e un modello di IA. Lo faccia prima di passare a Offline.
 

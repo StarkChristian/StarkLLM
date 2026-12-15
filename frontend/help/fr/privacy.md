@@ -16,7 +16,7 @@ Le sélecteur se trouve au bout de la barre supérieure, sur chaque page. Il a t
 
 Maintenez le pointeur sur une position pour lire ce qu'elle autorise. Un mode plus privé s'applique immédiatement. Un mode moins privé demande d'abord confirmation : choisissez **Passer à « Connecté »** (ou **Passer à « Hors ligne »**) pour confirmer, ou **Rester privé** pour garder le mode actuel.
 
-Le mode est conservé après un redémarrage et il est appliqué par l'application et son moteur, pas seulement par la page. Tant que vous êtes en mode Hors ligne ou Confidentiel, les boutons **Recherche web** et **Tâche web** de la conversation apparaissent désactivés ; ce que vous aviez activé revient lorsque vous repassez en mode Connecté.
+Le mode est conservé après un redémarrage et il est appliqué par l'application et son moteur, pas seulement par la page. Tant que vous êtes en mode Hors ligne ou Confidentiel, l'interrupteur **Recherche web** et le mode **Tâche web** de la conversation apparaissent désactivés ; ce que vous aviez activé revient lorsque vous repassez en mode Connecté.
 
 > **Note :** Le premier démarrage nécessite Internet une fois, pour télécharger le moteur et un modèle d'IA. Faites-le avant de passer en mode Hors ligne.
 

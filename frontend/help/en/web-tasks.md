@@ -8,7 +8,7 @@ With a web task, StarkLLM works on websites for you, for example to compare pric
 
 ## Start a web task {#start}
 
-1. In the chat, click **Web task** so that it shows **Web task ON**.
+1. In the chat, open the **+** menu and choose **Web task** under **Modes**. A blue **Web task** chip appears in the message box.
 2. Type the task, for example "Find the cheapest train from Berlin to Hamburg next Friday", and send it.
 3. StarkLLM opens its browser window. A card in the chat lists the steps.
 
@@ -31,11 +31,11 @@ Manage them in **Settings** > **Privacy and safety** > **Privacy & network**, un
 
 ## Work in a project folder {#project-folder}
 
-Click **Terminal** in the chat and choose a project folder (not a whole drive, your user folder or a system folder). StarkLLM can then read and change its files and run commands there. This also works in Offline mode, but not in Confidential mode.
+First turn on **Show the terminal in the + menu** in **Settings** > **Privacy and safety** > **Privacy & network**. Then open the **+** menu in the chat, choose **Terminal** under **Modes** and choose a project folder (not a whole drive, your user folder or a system folder). StarkLLM can then read and change its files and run commands there. This also works in Offline mode, but not in Confidential mode.
 
 - Each change of a file shows the change first: **Apply this change**, **Apply all changes in this task** or **Do not change**.
 - Each command asks: **Run once**, **Allow this command for the task** or **Do not run**. A few commands that only look run without asking.
 - StarkLLM may ask once more in a window of its own. If you do not see it, click StarkLLM in the taskbar.
 - After the task, **Undo the file changes** puts the files back. Changes made by commands, such as installed packages, are not undone.
 
-To stop using the folder, click the **x** (**Stop using this folder**) next to **Terminal ON**.
+To stop using the folder, click the **x** (**Stop using this folder**) on the **Terminal** chip in the message box.
