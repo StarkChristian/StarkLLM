@@ -3,7 +3,7 @@ name: Website check (download page and changelog, ten languages)
 # Checks the live website against a published release (scripts/release/check_site.mjs, docs/release-site-sync.md):
 # per language the version, SHA-256 (the asset digest, not zeros), size, date and download link (answers 200) of the
 # download page, and a translated changelog entry marked as the latest. The website workflow runs the same check after
-# every deploy; run this one by hand, e.g. after the Cloudflare purge. Reads only public pages and the release API.
+# every deploy; run this one by hand (Actions tab), e.g. after the Cloudflare purge. Reads only public pages and the release API.
 
 on:
   workflow_dispatch:

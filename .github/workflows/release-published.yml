@@ -9,7 +9,7 @@ name: "Release published: start the website deploy"
 # The secret SITE_DISPATCH_TOKEN is a fine-grained token made by the owner: only the repository starkllm-website,
 # permission "Contents: Read and write" (that is what repository_dispatch needs). Without the secret this workflow
 # does nothing and says so; the site can then be deployed by hand (website workflow, "Run workflow").
-# Started by hand it sends the event again for a version, e.g. after a failed website run.
+# Started by hand it sends the event again for a version, e.g. after a failed website run (Actions tab, "Run workflow").
 
 on:
   release:
