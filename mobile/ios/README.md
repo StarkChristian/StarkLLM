@@ -117,3 +117,17 @@ against a real PC), M08 a waiting question (demo), M10 Stop within 2 s, M11 dele
 In the demo on a simulator they need nothing; on a paired iPhone set `TEST_RUNNER_SCEN_REAL=1` and the workspace's
 name in `TEST_RUNNER_SCEN_WORKSPACE`. M12 to M14 and M16 are `AuditTests` with `AUDIT_LANG`, `AUDIT_SIZE`,
 `AUDIT_DARK`, and `testRotation` on an iPad simulator.
+
+## The iOS check on our own Mac
+
+GitHub's macOS runners are not used (owner's decision, 15 Dec): the `ios` workflow's `test` job is skipped with a
+note unless the repository variable `IOS_HOSTED_RUNNER` is `true` or the workflow is started by hand. For every pull
+request that touches `mobile/ios`, run its steps on the Mac and post the result as a comment:
+
+```
+mobile/ios/scripts/mac-check.sh <pull request number>
+```
+
+It tests the commit that is checked out (unit tests on an iPhone and an iPad Simulator, right to left, the StarkCore
+and StarkLink packages with the relay) and comments with the commit, Xcode, the test counts and PASS or FAIL.
+
