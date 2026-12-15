@@ -1,0 +1,42 @@
+{
+ "en": {
+  "Q07": "How much do I have to pay back for electricity and gas together, and how does my monthly direct debit change?",
+  "Q08": "How many days are left until the energy back-payment is collected?"
+ },
+ "zh": {
+  "Q07": "电费和燃气费我一共要补缴多少？每月预缴金额会怎么变？",
+  "Q08": "距离能源补缴款被扣款还有几天？"
+ },
+ "es": {
+  "Q07": "¿Cuánto tengo que pagar en total por la regularización de luz y gas, y cómo cambia mi cuota mensual?",
+  "Q08": "¿Cuántos días faltan para que me cobren la regularización de la energía?"
+ },
+ "ar": {
+  "Q07": "كم يجب أن أدفع فروق تسوية للكهرباء والغاز معا، وكيف سيتغير القسط الشهري؟",
+  "Q08": "كم يوما بقي حتى يتم تحصيل فروق تسوية الكهرباء والغاز؟"
+ },
+ "fr": {
+  "Q07": "Combien dois-je payer en tout pour la régularisation d'électricité et de gaz, et comment change ma mensualité ?",
+  "Q08": "Dans combien de jours la régularisation d'énergie sera-t-elle prélevée ?"
+ },
+ "de": {
+  "Q07": "Wie viel muss ich für Strom und Gas zusammen nachzahlen, und wie ändert sich mein monatlicher Abschlag?",
+  "Q08": "Wie viele Tage sind es noch, bis die Nachzahlung für Strom und Gas abgebucht wird?"
+ },
+ "ja": {
+  "Q07": "電気とガスの精算で、合わせていくら追加で払う必要がありますか？また、毎月の支払額はどう変わりますか？",
+  "Q08": "電気・ガスの精算額が引き落とされるまで、あと何日ですか？"
+ },
+ "tr": {
+  "Q07": "Elektrik ve doğal gaz için toplam ne kadar fark ödeyeceğim ve aylık taksidim nasıl değişiyor?",
+  "Q08": "Enerji fark ödemesinin hesabımdan çekilmesine kaç gün kaldı?"
+ },
+ "fa": {
+  "Q07": "روی هم چقدر باید بابت مابه‌التفاوت برق و گاز بپردازم و علی‌الحساب ماهانه‌ام چطور تغییر می‌کند؟",
+  "Q08": "چند روز مانده تا مابه‌التفاوت برق و گاز از حسابم برداشت شود؟"
+ },
+ "it": {
+  "Q07": "Quanto devo pagare in tutto di conguaglio per luce e gas, e come cambia la mia rata mensile?",
+  "Q08": "Quanti giorni mancano all'addebito del conguaglio di luce e gas?"
+ }
+}

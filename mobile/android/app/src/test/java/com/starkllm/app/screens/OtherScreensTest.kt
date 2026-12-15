@@ -87,6 +87,20 @@ class OtherScreensTest : ScreenTest() {
         screenshot("chat-queue")
     }
 
+    // #572: a question asked in a new chat while the PC cannot be reached waits in that chat, which stays open
+    @Test
+    fun aNewChatShowsTheQuestionItKept() {
+        val chat = Screen.Chat(Demo.workspace, null, "", Screen.Home, nonce = 2, kept = listOf("q1"))
+        val state = Demo.state(online = false, queue = Demo.queue).copy(screen = chat, lines = emptyList())
+        show { a, vm -> ChatScreen(state, vm, chat, a) }
+        assertEquals(1, compose.onAllNodesWithTag("waiting-question").fetchSemanticsNodes().size)
+        compose.onNodeWithText(Demo.queue[0].text).assertExists()
+        // another new chat does not show it
+        val other = chat.copy(nonce = 3, kept = emptyList())
+        show { a, vm -> ChatScreen(state.copy(screen = other), vm, other, a) }
+        assertEquals(0, compose.onAllNodesWithTag("waiting-question").fetchSemanticsNodes().size)
+    }
+
     @Test
     fun thisPcSettingsAndWorkspacesAreLabelledForTalkBack() {
         show { a, vm -> ThisPcScreen(Demo.state().copy(screen = Screen.ThisPc), vm, a, openDrawer = {}) }
