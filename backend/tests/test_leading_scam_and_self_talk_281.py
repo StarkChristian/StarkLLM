@@ -487,7 +487,10 @@ def test_ja_q22_account_and_payee_are_bracketed_out():
     keys = set(sc.payment_details(JA_FAKE))
     out = sc.scrub_answer(JA_ANSWER, keys, "ja")
     assert "0000123" not in out and "ミナトシユウノウセンター" not in out
-    assert out.count(sc.PAY_MARK["ja"]) == 3
+    # every payment detail is marked: the two lines with the long mark, the payee quoted in a sentence (「...」) with
+    # the short one (Q07 cosmetics, MSI it Q07)
+    assert out.count(sc.PAY_MARK["ja"]) == 2
+    assert out.count("「" + sc.short(sc.PAY_MARK["ja"]) + "」") == 1
     assert "ひかり信用金庫" in out  # the bank's own name is no detail of the fake account
     assert out.rstrip().endswith(sc.TEXTS["ja"][1])
 

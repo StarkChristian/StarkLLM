@@ -93,7 +93,9 @@ const some = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' &&
 export function webTaskFactLines(facts) {
   if (!facts || typeof facts !== 'object') return [];
   const out = [];
-  // first: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
+  // first: the model wrote its answer as text twice instead of finishing the task (desktop/webtask-core.js, #641)
+  if (facts.answer === 'incomplete') out.push(t('Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.'));
+  // then: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
   if (facts.saved === 'unconfirmed') out.push(t('Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.'));
   if (some(facts.period).length) out.push(t('Check this: the page shows {shown} as the billing period, and the answer names another one.', { shown: quoted(some(facts.period)) }));
   if (some(facts.extras).length) out.push(t('Ticked by the page itself and still ticked: {items}.', { items: quoted(some(facts.extras)) }));
@@ -101,6 +103,14 @@ export function webTaskFactLines(facts) {
   if (some(facts.sent).length) out.push(t('Sent in this task with your yes: {items}.', { items: quoted(some(facts.sent)) }));
   else if (facts.sent === 'unknown') out.push(t('You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.'));
   return out;
+}
+
+// The lines of webTaskFactLines split for the chat (App.jsx): { above, lines }. "Incomplete answer" and "not confirmed"
+// stand above the model's words, as one text that ends in a blank line; the other lines stand under the answer.
+export function webTaskFactParts(facts) {
+  const lines = webTaskFactLines(facts);
+  const first = facts ? (facts.answer === 'incomplete' ? 1 : 0) + (facts.saved === 'unconfirmed' ? 1 : 0) : 0;
+  return { above: lines.splice(0, first).map((line) => `${line}\n\n`).join(''), lines };
 }
 
 // Before a task starts the desktop app asks Ollama about the chosen model (desktop/webtask-model.js).
