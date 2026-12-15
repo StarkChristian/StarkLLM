@@ -17,6 +17,7 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
+from app.services import cjk_dates, hijri_dates, notice_periods, replaced_dates
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞ"  # a letter that can start a sentence, in the languages above
@@ -52,9 +53,10 @@ DATE_PATTERNS = [
                re.IGNORECASE),
     # December 15, 2026 / Dec 15th, 2026
     re.compile(rf"(?<![\w])(?P<mn>{_MONTH_NAMES})\.?\s+(?P<d>\d{{1,2}})(?:st|nd|rd|th)?,?\s+(?P<y>\d{{4}})", re.IGNORECASE),
-    # Chinese and Japanese: 2026年12月14日, 令和8年12月25日 (a Japanese era year, 令和元年 is its first)
-    re.compile(rf"(?:(?P<era>{'|'.join(ERAS)})\s*(?P<ey>元|\d{{1,2}})|(?<!\d)(?P<y>\d{{4}}))\s*年\s*(?P<m>\d{{1,2}})\s*月\s*"
-               rf"(?P<d>\d{{1,2}})\s*日"),
+    # Chinese and Japanese: 2026年12月14日, 2026年12月14号, 令和8年12月25日 (an era year, 令和元年 is its first), also with the
+    # Gregorian year behind it, 令和8年（2026年）11月20日 (#589: the dates of a Japanese tax notice were not read); in words: cjk_dates
+    re.compile(rf"(?:(?P<era>{'|'.join(ERAS)})\s*(?P<ey>元|\d{{1,2}})\s*年(?:\s*[（(]\s*\d{{4}}\s*年?\s*[)）])?|(?<!\d)(?P<y>\d{{4}})\s*年)\s*(?P<m>\d{{1,2}})\s*月\s*"
+               rf"(?P<d>\d{{1,2}})\s*[日号]"), cjk_dates.WORD_DATE, hijri_dates.WORD_DATE,  # 15 Rajab 1448: hijri_dates
     # Persian, Solar Hijri: \u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5 (the digits are Latin by then: 23 \u0622\u0630\u0631 1405); 1405/09/23 is the second pattern
     re.compile(rf"(?<!\d)(?P<d>\d{{1,2}})\s*(?P<jmn>{JALALI_MONTH_PATTERN})(?:[\s\u200c]*(?:{JALALI_MONTH_WORD}))?\s*"
                rf"(?:(?:{JALALI_YEAR_WORD})\s*)?(?P<y>1[34]\d\d)(?!\d)"),
@@ -389,8 +391,10 @@ NO_YEAR_NAMED = re.compile(rf"{_DAY}\s+{_OF}(?P<mn>{_MONTH_NAMES}|{SHORT_MONTH_P
 # a Solar Hijri day and month in Persian letters with no year behind ("19 Azar"); see find_dates
 SOLAR_NO_YEAR = re.compile(rf"(?<![\d.,/])(?P<d>\d{{1,2}})[ \u200c]*(?P<jmn>{JALALI_MONTH_PATTERN})(?:[ \u200c]*(?:{JALALI_MONTH_WORD}))?"
                            rf"(?![\u0621-\u064a\u066e-\u06d3])(?!\s*[,\u060c]?\s*(?:(?:{JALALI_YEAR_WORD})\s*)?\d{{4}})")
-# "Zeitraum 01.01.2025 bis 31.12.2025", "du 01/01/2026 au 31/12/2026": the end of a period, not a deadline
-PERIOD_END = re.compile(rf"(?:\d{{2,4}}|\d{{1,2}}\s*日)\s*(?:{rule('period_join')})\s*$", re.IGNORECASE)
+# "Zeitraum 01.01.2025 bis 31.12.2025", "du 01/01/2026 au 31/12/2026": the end of a period, not a deadline; a year or a
+# whole date before the word, not the cents of an amount ("CHF 1234.50 bis 15.01.2027") nor an amount ("CHF 1234 bis")
+PERIOD_END = re.compile(rf"(?:(?<!\d)(?:1[34]|19|20)\d\d|\d{{4}}[./-]\d{{1,2}}[./-]\d{{1,2}}|(?<![\d.,])\d{{1,2}}[./-]\d{{1,2}}[./-]\d\d|"
+                        rf"\d{{1,2}}\s*日)\s*(?:{rule('period_join')})\s*$", re.IGNORECASE)
 # "Fatura Dönemi 15.10.2026 - 14.11.2026", "Abrechnungszeitraum: 01.11.2025 bis 31.10.2026": the start of a period (a
 # date right before the word that joins it to another date) and any date under the label of a period or a meter
 # reading are what the bill is about, never a day to pay (§51 tr-01). A due date never stands there.
@@ -504,8 +508,8 @@ def notice_deadline(sentence: str, start: int, end: int, when: date) -> Optional
     """When the sentence is about giving notice of a contract and says that this has to happen N days, weeks or months
     before the date at sentence[start:end], {"date", "base", "count", "unit"}: the last day to give notice, counted back
     from the date, which is the end of the contract and is not the deadline itself."""
-    if not NOTICE_SENTENCE.search(sentence):
-        return None
+    if not NOTICE_SENTENCE.search(sentence):  # Arabic, Persian, Chinese, Japanese: notice_periods
+        return notice_periods.deadline(sentence, start, end, when)
     hit = NOTICE_BEFORE.search(sentence[max(0, start - 110):start]) or NOTICE_AFTER.search(sentence[end:end + 70])
     if hit and "tail" in hit.groupdict() and EXPLICIT_DAY.search(hit.group("tail")):
         return None
@@ -650,25 +654,24 @@ class FoundDate:
 
 
 def _parse(m, order: str = "dmy") -> Optional[date]:
-    """The date of a DATE_PATTERNS match. order ("dmy" or "mdy") only matters for 03/04/2026; a reading that is
-    possible in one order only (15/12/2026) always wins."""
+    """The date of a DATE_PATTERNS match; order ("dmy"/"mdy") only matters for 03/04/2026 (15/12/2026 has one reading)."""
     g = m.groupdict()
     try:
-        if g.get("era"):  # 令和8年 = 2026
-            return date(ERAS[g["era"]] + (1 if g["ey"] == "元" else int(g["ey"])), int(g["m"]), int(g["d"]))
+        if g.get("era") or g.get("wy") or g.get("wera") or g.get("hmn"):  # 令和8年 = 2026, 二〇二七年一月十五日 (cjk_dates)
+            return hijri_dates.date_of(g) if g.get("hmn") else cjk_dates.date_of(g)
         y = int(g["y"])
         if y < 100:
             y += 2000
         if g.get("jmn"):  # 23 \u0622\u0630\u0631 1405
             return jalali_to_gregorian(y, jalali_month_number(g["jmn"]), int(g["d"]))
-        if y in JALALI_YEARS and g.get("m"):  # 1405/09/23
-            return jalali_to_gregorian(y, int(g["m"]), int(g["d"]))
+        if y in JALALI_YEARS and g.get("m"):  # 1405/09/23; 1448/07/15 AH (hijri_dates)
+            return hijri_dates.figures(m, y, int(g["m"]), int(g["d"]))
         if g.get("mn"):
             return date(y, month_number(g["mn"]), int(g["d"]))
         if g.get("a") is not None:
             a, b = int(g["a"]), int(g["b"])
-            if y in JALALI_YEARS:  # 27/08/1405
-                return jalali_to_gregorian(y, b, a)
+            if y in JALALI_YEARS:  # 27/08/1405; 15/07/1448 AH
+                return hijri_dates.figures(m, y, b, a)
             d, mo = (a, b) if order == "dmy" else (b, a)
             if mo > 12 >= d:
                 d, mo = mo, d
@@ -1111,7 +1114,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             # "Datum: 03.11.2026" is the date of the letter, not something to do
             # ("缴费截止日期" / "2026年12月14日" ends in the word for date, and is a due date all the same)
             if LETTER_DATE.search(before[-34:]) and not NOT_LETTER_DATE.search(before[-34:]) \
-                    and not BY_DATE.search(before[-34:]):
+                    and not BY_DATE.search(before[-34:].rstrip(": \t")):
                 continue
             clock = TIME_OF_DAY.search(sentence, m.end(), m.end() + 40)
             time_of_day = _clock(clock) if clock else None
@@ -1621,14 +1624,8 @@ def letter_date(text: str) -> Optional[str]:
 
 
 def replaced_letters(text: str) -> List[str]:
-    """Dates of earlier letters this one says it replaces, ISO."""
-    out = []
-    order = date_order(text or "")
-    for m in REPLACES.finditer(text or ""):
-        d = _first_date(text[m.end():m.end() + 30], order)
-        if d and d.isoformat() not in out:
-            out.append(d.isoformat())
-    return out
+    """Dates of earlier letters this one says it replaces, ISO (in Arabic, Persian, Chinese, Japanese: replaced_dates)."""
+    return replaced_dates.found(text or "", REPLACES, lambda part: _first_date(part, date_order(text or "")))
 
 
 def choose_reading(item: dict, reading: Optional[str]) -> dict:

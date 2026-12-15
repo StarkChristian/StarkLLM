@@ -8,9 +8,8 @@
      scroll against the viewport instead of the flex box. */
   min-height: 0;   /* allow flex child to shrink below its content height */
   position: relative;
-  background-color: var(--bg-primary);
-  background-image: var(--bg-pattern);
-  background-size: var(--bg-pattern-size);
+  /* the theme's background is drawn by .app-chat (a11y.css) behind the messages AND the message box below them */
+  background: transparent;
 }
 
 .messages {

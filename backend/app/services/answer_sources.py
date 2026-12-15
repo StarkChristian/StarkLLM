@@ -6,12 +6,36 @@ contract the answer came from). Users read that line as "the answer came from th
 with the passages after it is written: a document counts as used when the answer names its file, or shares its
 numbers and distinctive words. An answer that says it found nothing, or a code or chat answer, uses none.
 Rules only, no model call, so it costs nothing and is the same every time.
+
+Chinese and Japanese are written without spaces, so a "word" of five letters there was a whole clause, and an answer
+almost never shared one with a passage: only its numbers counted. Kit 2.8.1 (Topol, ja Q5): "according to the
+contract the notice period is 3 months ... it ends on 12 March 2027" listed only the bill, which shares "2026" and "12"
+with the answer, and not the contract it came from. Such text is compared by two characters in a row (a pair of
+hiragana alone says nothing), and digits as numbers, so full-width digits count too.
 """
 import re
 from typing import Dict, List
 
+from app.services.locale_rules import _ar_key
+
 NUMBER = re.compile(r"\d(?:[\d.,\u00a0\u202f' ]*\d)?")
 WORD = re.compile(r"[^\W\d_]{5,}", re.UNICODE)
+# Han and kana: text without spaces between its words
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
+KANA = re.compile(r"[\u3040-\u309f\u30fc]+")  # hiragana and the long vowel mark
+# Arabic and Persian letters with their vowel signs, tatweel and the zero-width non-joiner
+ARABIC = re.compile(r"[\u0621-\u063a\u0640-\u065f\u0670-\u06d3\u06fa-\u06fc\u200c]+")
+# the article and the letters joined in front of it, longest first
+ARABIC_PREFIXES = ("\u0648\u0627\u0644", "\u0641\u0627\u0644", "\u0628\u0627\u0644", "\u0643\u0627\u0644",
+                   "\u0644\u0644", "\u0627\u0644")
+# words of an answer's own phrasing (after _arabic_key): on, this, that, was, at, after, before, until, between, if,
+# according to, today/day, date; Persian: this, is, for
+ARABIC_COMMON = {
+    "\u0639\u0644\u064a", "\u0647\u0630\u0627", "\u0647\u0630\u0647", "\u0630\u0644\u0643", "\u0643\u0627\u0646",
+    "\u0639\u0646\u062f", "\u0628\u0639\u062f", "\u0642\u0628\u0644", "\u062d\u062a\u064a", "\u0628\u064a\u0646",
+    "\u0627\u0630\u0627", "\u0648\u0641\u0642\u0627", "\u064a\u0648\u0645", "\u062a\u0627\u0631\u064a\u062e",
+    "\u0627\u064a\u0646", "\u0627\u0633\u062a", "\u0628\u0631\u0627\u064a", "\u0627\u0644\u064a", "\u0641\u064a\u0647",
+}
 REFUSAL = re.compile(
     r"(could not|couldn'?t|can ?not|cannot|did not|didn'?t) find|not (mentioned|found|contained|included) in|"
     r"no (information|mention|details?) (about|on|of)|none of (the|these|them|which)|"
@@ -35,12 +59,33 @@ def _numbers(text: str) -> set:
     for m in NUMBER.findall(text or ""):
         digits = re.sub(r"\D", "", m)
         if len(digits) >= 2:
-            out.add(digits.lstrip("0") or "0")
+            out.add(str(int(digits)))  # "0937" and full-width "０９３７" alike
     return out
 
 
+def _arabic_key(word: str) -> str:
+    """An Arabic or Persian word without its article or a joined "and"/"for"/"with" ("\u0644\u0644\u0639\u0642\u062f" and
+    "\u0627\u0644\u0639\u0642\u062f" are both "\u0639\u0642\u062f"), with one form of its letters."""
+    key = _ar_key(word).replace("\u0629", "\u0647")
+    for prefix in ARABIC_PREFIXES:
+        if key.startswith(prefix) and len(key) - len(prefix) >= 3:
+            return key[len(prefix):]
+    return key
+
+
 def _words(text: str) -> set:
-    return {w.lower() for w in WORD.findall(text or "")} - COMMON
+    text = text or ""
+    out = {w.lower() for w in WORD.findall(ARABIC.sub(" ", CJK.sub(" ", text)))} - COMMON
+    for run in CJK.findall(text):
+        out |= {run[i:i + 2] for i in range(len(run) - 1) if not KANA.fullmatch(run[i:i + 2])}
+    # Arabic and Persian: a word of three letters is often the whole subject (contract), and the article is part of the
+    # word. Kit 2.8.1 (Topol, ar Q5): the answer "according to the contract ..." shared no word of five letters with the
+    # contract, but "December" and the year with the bill, and the sources line named the bill
+    for run in ARABIC.findall(text):
+        key = _arabic_key(run)
+        if len(key) >= 3 and key not in ARABIC_COMMON:
+            out.add(key)
+    return out
 
 
 def used_labels(answer: str, evidence: List[Dict]) -> List[str]:
@@ -56,7 +101,11 @@ def used_labels(answer: str, evidence: List[Dict]) -> List[str]:
         text = "\n".join(e.get("passages") or [])
         file = (e.get("file") or "").lower()
         named = bool(file) and (file in lower or file.rsplit(".", 1)[0] in lower)
-        score = 3 * len(nums & _numbers(text)) + len(words & _words(text))
+        shared = nums & _numbers(text)
+        # a year is in nearly every letter and in every answer that says today's date: it counts as a word, not as an
+        # amount (ar Q5 of kit 2.8.1: "12 December 2026" of the answer and the bill's "2026" listed the bill)
+        years = {n for n in shared if len(n) == 4 and 1900 <= int(n) <= 2100}
+        score = 3 * len(shared - years) + len(years) + len(words & _words(text))
         scored.append((e.get("ui") or e.get("label"), named, score))
     if REFUSAL.search(answer):
         # "I could not find …": only a file the answer itself names as where it looked counts, and not as a source

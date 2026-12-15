@@ -1,0 +1,12 @@
+Fatura / Ödeme Hatırlatması
+
+Fatura No: TR-2026-0744
+Müşteri: Ayşe Demir
+
+Kalem: 4. çeyrek bina yönetim aidatı
+Tutar: 4.200 TL (Türk Lirası)
+Son ödeme tarihi: 28 Aralık 2026
+
+Gecikme hakkında: Son ödeme tarihine kadar ödeme yapılmazsa 210 TL gecikme bedeli tahsil edilir.
+
+Düzenleme tarihi: 1 Aralık 2026

@@ -199,6 +199,12 @@ def _explained(x: int, rounded: bool, every: Set[int], money: List[int], percent
                 return True
     if money and x == sum(set(money)):
         return True
+    # a difference over the months of a year or a contract (#571, MSI 2.8.1, Turkish Q25: the monthly premium goes from
+    # 1.485,00 to 1.742,50 TL, "yearly 3.090,00 TL" = 257,50 x 12 got the note "not found in the document")
+    if len(money) <= 400:
+        for k in range(2, 13):
+            if x % k == 0 and any(x // k + a in every for a in money):
+                return True
     if rounded:  # "about 1,235 euros"
         i = bisect.bisect_left(money, x - 100)
         if i < len(money) and money[i] < x + 100:

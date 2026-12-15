@@ -151,6 +151,14 @@ test('the privacy switch: off while closed, back after', async () => {
   assert.strictEqual((await ipc('n8n:get')).connected, true);
 });
 
+test('a failed n8n call says why with a code the chat card translates', () => {
+  assert.strictEqual(n8n.errorCode(new Error('connect ECONNREFUSED 127.0.0.1:5678')), 'unreachable');
+  assert.strictEqual(n8n.errorCode(new Error('HTTP 401 Unauthorized')), 'unauthorized');
+  const card = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/ToolCallCard.jsx'), 'utf8');
+  assert.match(card, /r\.code === 'unreachable'/);
+  assert.match(card, /r\.code === 'unauthorized'/);
+});
+
 test('disconnect forgets the address and the token; the token never reached a log or the call log', async () => {
   const r = await ipc('n8n:disconnect');
   assert.strictEqual(r.connected, false);

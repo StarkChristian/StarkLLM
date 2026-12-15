@@ -43,6 +43,10 @@ struct PairingView: View {
         // however it was closed (swiped down, too): the app uses the PC that is paired now
         .onDisappear { if model.isPaired { onPaired() } }
         .task { await askForCamera() }
+        #if DEBUG
+        // test builds only: a device test passes the PC's pairing link instead of a camera scan (StarkPairURL)
+        .task { if let text = UserDefaults.standard.string(forKey: "StarkPairURL"), !text.isEmpty { model.scanned(text) } }
+        #endif
         // allowed meanwhile in Settings
         .onChange(of: scenePhase) { _, phase in if phase == .active { camera = .now } }
         .onChange(of: picked) { _, item in
@@ -73,6 +77,17 @@ struct PairingView: View {
                     Label { Text("choose_qr_picture").foregroundStyle(Color.primary) } icon: { Image(systemName: "photo") }
                 }
                 .buttonStyle(.bordered)
+                // the link the PC copies beside its QR code. The system's paste button: the app reads the clipboard only when
+                // it is tapped (no question from iOS), and the text goes the way of a scanned code (parse, confirm, pair)
+                VStack(spacing: 6) {
+                    Text("paste_pairing_link").font(.callout).foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
+                    PasteButton(payloadType: String.self) { strings in
+                        let text = strings.first ?? ""
+                        Task { @MainActor in model.scanned(text) }
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .accessibilityIdentifier("paste_pairing_link")
+                }
             }
         case .confirm(let info):
             VStack(alignment: .leading, spacing: 16) {

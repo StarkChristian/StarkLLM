@@ -62,7 +62,11 @@ def test_the_bridge_is_only_for_a_question_in_another_script():
     # an English name inside a Chinese question does not make it an English question
     assert query_bridge.target_language("“National Tax Recovery Unit”寄来的信是真的吗？", ENGLISH) == "English"
     assert query_bridge.target_language("How much more is the new rent?", ENGLISH) is None
-    assert query_bridge.target_language("Wie hoch ist die neue Miete?", ENGLISH) is None  # Latin to Latin: as before
+    # Latin to Latin (2.8.1): only a question surely in another language than the documents
+    assert query_bridge.target_language("Wie hoch ist die neue Miete?", ENGLISH) == "English"
+    assert query_bridge.target_language("Alice was tired?", ENGLISH) is None  # the German "was" alone is not enough
+    assert query_bridge.target_language("Wie hoch ist the rent?", ENGLISH) is None  # words of the documents' language
+    assert query_bridge.target_language("Wie hoch ist die neue Miete?", {"script": "Latin", "language": None}) is None
     assert query_bridge.target_language("牙医的账单是多少钱？", {"script": "Han", "language": "Chinese"}) is None
     assert query_bridge.target_language("牙医的账单是多少钱？", None) is None
     assert query_bridge.target_language("12345", ENGLISH) is None
@@ -296,3 +300,13 @@ def test_a_follow_up_finds_the_question_before_it_when_the_messages_share_one_ti
     finally:
         db.close()
     assert query == "When can I cancel the home insurance at the latest?\nAnd how much more will it cost?"
+
+
+def test_a_latin_question_is_translated_only_into_another_language(fresh_bridge):
+    q = "Beş kısa mesaja bak: her mesaj için dolandırıcılık mı?"
+    es = "Mira los cinco mensajes: ¿es una estafa cada mensaje?"
+    assert query_bridge.target_language(q, {"script": "Latin", "language": "Spanish"}) == "Spanish"
+    assert query_bridge.translate(q, "Spanish", "m", lambda *a: es) == es
+    assert query_bridge.translate(q, "Spanish", "m2", lambda *a: q) is None  # repeated
+    assert query_bridge.translate("Wie hoch ist die neue Miete?", "English", "m",
+                                  lambda *a: "Wie hoch ist die Miete jetzt?") is None  # still German

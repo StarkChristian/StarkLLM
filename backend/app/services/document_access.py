@@ -10,7 +10,7 @@ from typing import Dict, List
 
 from app.db import models
 from app.db.session import SessionLocal
-from app.services import picture_text
+from app.services import digit_notes, picture_text
 from app.services.rag_service import rag_service
 from app.services.household import ws_visible   # own workspaces and the shared ones the account joined
 
@@ -28,7 +28,7 @@ def _workspaces(db, user_id: int) -> List[models.Workspace]:
 
 def search(user_id: int, query: str, limit: int = 6, status: dict = None) -> List[Dict]:
     """Passages from all of the user's workspaces and the knowledge base, best first."""
-    from app.api.chat import _citation_filename
+    from app.services.chat_pipeline.citations import _citation_filename
     limit = max(1, min(int(limit or 6), 20))
     db = SessionLocal()
     try:
@@ -99,7 +99,7 @@ def prepare(user_id: int, question: str) -> Dict:
     """What every answer for another program is built from (the MCP tool and the OpenAI-compatible API alike): the
     passages of this account as data, the rule for untrusted text and the warnings of StarkLLM's checks.
     Returns {"system", "passages", "warnings"}."""
-    from app.api.chat import _document_warnings
+    from app.services.chat_pipeline.letter_checks import _document_warnings
     from app.services.language_detect import language_of
     from app.services import solar_hijri
     from app.services.dates_service import letter_date
@@ -120,7 +120,7 @@ def prepare(user_id: int, question: str) -> Dict:
     context = untrusted.data_block("\n\n".join(
         f"[Document: {one_line(p['file'])}, {one_line(p['where'])}]\n"
         + (f"{picture_text.MODEL_NOTE}\n" if p.get("read_by_model") else "")
-        + solar_hijri.annotate(p["text"], letter_date(p["text"])) for p in passages) or "No passages found.")
+        + digit_notes.annotate(solar_hijri.annotate(p["text"], letter_date(p["text"]))) for p in passages) or "No passages found.")
     system = (
         "You are StarkLLM, a private assistant for the user's letters and documents, answering a request from another "
         f"program on the user's PC. Today is {today:%A, %d %B %Y} ({today.isoformat()}).\n"

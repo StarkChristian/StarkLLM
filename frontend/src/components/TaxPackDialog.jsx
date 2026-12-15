@@ -40,7 +40,7 @@ const fmtAmount = (r) => {
 
 export default function TaxPackDialog({ token, onClose }) {
   const headers = { Authorization: `Bearer ${token}` };
-  const lang = ['en', 'de', 'es', 'fr', 'it', 'tr'].includes(language()) ? language() : 'en';
+  const lang = ['en', 'de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa'].includes(language()) ? language() : 'en';
   const [year, setYear] = useState(defaultYear());
   // until the user picks a year, the dialog moves to the year that has the letters (utils/taxPack.bestYear)
   const yearPicked = useRef(false);
@@ -104,8 +104,8 @@ export default function TaxPackDialog({ token, onClose }) {
 
   const rows = useMemo(() => effectiveRows(data?.rows, changes), [data, changes]);
   const total = counts(rows);
-  // the engine names kinds and folders in the package's language (one of six); in that language the preview shows the
-  // same words as the files, in any other UI language (Arabic, Persian, Chinese, Japanese) the UI's own (§53)
+  // the engine names kinds and categories in the package's language (all ten UI languages since 2.8.1); in that
+  // language the preview shows the same words as the files, in any other the UI's own (§53)
   const sameLanguage = data?.lang === language();
   const categoryName = Object.fromEntries((data?.categories || []).map((c) => [c.id, c.name]));
   const categoryText = (c) => (sameLanguage && categoryName[c]) || CATEGORY_LABEL[c] || c;

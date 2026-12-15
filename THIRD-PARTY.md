@@ -50,6 +50,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | grpcio | 1.85.3 | Apache-2.0 | https://github.com/grpc/grpc |  |
 | h11 | 0.16.0 | MIT | https://github.com/python-hyper/h11 |  |
 | hf-xet | 1.8.0 | Apache-2.0 | https://github.com/huggingface/xet-core.git |  |
+| hijridate | 2.6.0 | MIT | https://github.com/dralshehri/hijridate | yes |
 | httpcore | 1.0.9 | BSD-3-Clause | https://github.com/encode/httpcore |  |
 | httpcore2 | 2.16.2 | BSD-3-Clause | https://github.com/pydantic/httpx2/blob/main/src/httpcore2 |  |
 | httptools | 0.9.0 | MIT | https://github.com/MagicStack/httptools |  |

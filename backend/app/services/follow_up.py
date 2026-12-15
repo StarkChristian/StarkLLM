@@ -21,7 +21,12 @@ _STARTS = re.compile(
     r"und|aber|also|dann|und was|"
     r"et|mais|alors|donc|"
     r"y|pero|entonces|e|ma|quindi|allora|invece|"
-    r"peki|ya|ve|bir de|o zaman)\b",
+    r"peki|ya|ve|bir de|o zaman)\b|"
+    # Chinese and Japanese (no word boundaries); Arabic and Persian: and what / and how much / and when / and is /
+    # but / then / so / also, and what about, now, by the way
+    r"^\W*(?:那么|那|还有|另外|而且|那个|然后|それで|それでは|では|じゃあ|あと|それと|また|ところで)|"
+    "^\\W*(?:\u0648\u0645\u0627\u0630\u0627|\u0648\u0643\u0645|\u0648\u0645\u062a\u0649|\u0648\u0647\u0644|\u0648\u0645\u0627|\u0648\u0623\u064a\u0646|\u0648\u0643\u064a\u0641|\u0648\u0644\u0643\u0646|\u0644\u0643\u0646|\u062b\u0645|\u0625\u0630\u0646|\u0623\u064a\u0636\u0627|\u0648\u0623\u064a\u0636\u0627|\u0648|\u067e\u0633|\u0627\u0645\u0627|\u0648\u0644\u06cc|\u062e\u0628|\u062d\u0627\u0644\u0627|\u0631\u0627\u0633\u062a\u06cc|\u0647\u0645\u0686\u0646\u06cc\u0646|"
+    "\u062f\u0631 \u0645\u0648\u0631\u062f)(?![\u0600-\u06ff])",
     re.IGNORECASE,
 )
 # a short question that points back at something named before ("How much does it cost?", "Wann muss ich sie zahlen?")
@@ -32,19 +37,25 @@ _POINTS_BACK = re.compile(
     r"cela|ça|celle-ci|celui-ci|"
     r"eso|esto|ello|"
     r"questo|questa|quello|quella|esso|essa|"
-    r"bu|bunu|onu|onun|bunun)\b",
+    r"bu|bunu|onu|onun|bunun)\b|"
+    r"它|它们|它們|这个|這個|那个|那個|这些|那些|それ|これ|あれ|その|この|あの|"
+    # Arabic: this, that (masculine, feminine); Persian: that, this, the same
+    "(?<![\u0600-\u06ff])(?:\u0647\u0630\u0627|\u0647\u0630\u0647|\u0630\u0644\u0643|\u062a\u0644\u0643|\u0622\u0646|\u0627\u06cc\u0646|\u0627\u0648\u0646|\u0627\u06cc\u0646\u0648|\u0647\u0645\u06cc\u0646|\u0647\u0645\u0627\u0646)(?![\u0600-\u06ff])",
     re.IGNORECASE,
 )
+# Chinese and Japanese write no spaces: two of their characters count as one word
+_CJK_CHAR = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
 SHORT_WORDS = 14     # a follow-up is a short question
 POINTING_WORDS = 9   # one that only points back has to be shorter still
 
 
 def is_follow_up(message: str) -> bool:
-    """A short question that continues the one before it (en, de, es, fr, it, tr)."""
-    words = re.findall(r"\w+", message or "")
-    if not words or len(words) > SHORT_WORDS:
+    """A short question that continues the one before it (the ten languages of the app)."""
+    cjk = len(_CJK_CHAR.findall(message or ""))
+    count = len(re.findall(r"\w+", _CJK_CHAR.sub(" ", message or ""))) + (cjk + 1) // 2
+    if not count or count > SHORT_WORDS:
         return False
-    return bool(_STARTS.search(message)) or (len(words) <= POINTING_WORDS and bool(_POINTS_BACK.search(message)))
+    return bool(_STARTS.search(message)) or (count <= POINTING_WORDS and bool(_POINTS_BACK.search(message)))
 
 
 def previous_turn(history: Iterable[Tuple[str, str, Optional[str]]]) -> Tuple[Optional[str], List[Tuple[str, int]]]:

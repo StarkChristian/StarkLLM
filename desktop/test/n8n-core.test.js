@@ -225,12 +225,29 @@ test('delete: backup first, archived in n8n, and restore says how to bring it ba
   assert.match((await c.run('delete_workflow', { workflowId: 'wf0001' })).text, /already deleted/);
 });
 
+test('a workflow name given as workflowId is turned into its id; an unknown or shared name is not', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'B5 throwaway' });
+  const got = await c.run('get_workflow', { workflowId: 'B5 throwaway' });
+  assert.strictEqual(got.verified, true);
+  assert.strictEqual(got.workflowId, 'wf0001');
+  const del = await c.run('delete_workflow', { workflowId: 'b5 THROWAWAY' });
+  assert.strictEqual(del.verified, true);
+  assert.strictEqual(del.workflowId, 'wf0001');
+  assert.notStrictEqual((await c.run('get_workflow', { workflowId: 'No such flow' })).verified, true);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Twin' });
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Twin' });
+  assert.notStrictEqual((await c.run('delete_workflow', { workflowId: 'Twin' })).verified, true, 'two workflows share the name: nothing is guessed');
+});
+
 test('bad ids never reach n8n; backups: the last N of each workflow are kept', async (t) => {
   const s = await setup(t, { keep: 3 });
   await client.connect(s.conn);
   const c = connector(s);
   const n = s.fake.calls.length;
-  for (const id of ['../../x', '', 'a b', 'x'.repeat(80)]) assert.match((await c.run('get_workflow', { workflowId: id })).text, /^Error: workflowId/);
+  for (const id of ['../../x', '', '/etc/x', 'x'.repeat(200)]) assert.match((await c.run('get_workflow', { workflowId: id })).text, /^Error: workflowId/);
   assert.match((await c.run('restore_backup', { backupId: '../../etc/passwd' })).text, /^Error: no backup/);
   assert.strictEqual(s.fake.calls.length, n);
 

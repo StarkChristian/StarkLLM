@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - "mobile/android/**"
+      # the direct UDP way's bytes, shared with the PC and iOS (UdpTest.kt)
+      - "desktop/test/fixtures/udp-wire.json"
       - ".github/workflows/android.yml"
   push:
     branches: [main]

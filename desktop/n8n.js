@@ -205,7 +205,8 @@ async function call(name, args, approval, policy, sourceName) {
     policy.audit({ ...base, outcome: 'error', error: e && e.code ? code : e.message, ms: Date.now() - t0 });
     if (code === 'signin-needed' || code === 'unauthorized') state.error = code;
     if (code === 'signin-needed') log('n8n: the sign-in is no longer valid');
-    return { error: 'failed', message: failText(e, code) };
+    // code: the chat card says it in the user's language (Topol, 11 Dec 2026: this line was English in the German app)
+    return { error: 'failed', code, message: failText(e, code) };
   }
 }
 
@@ -348,3 +349,4 @@ function stopForLevel() { stop(); if (pendingSignIn) pendingSignIn(); }
 function startAgain() { if (readConfig() && !isOffline()) connect().catch(() => {}); }
 
 module.exports = { register, owns, check, call, enabledTools, stop: stopForLevel, startAgain, view, SECRET_KEY };
+module.exports.errorCode = errorCode;

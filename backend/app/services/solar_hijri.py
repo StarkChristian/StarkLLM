@@ -50,7 +50,8 @@ _ARABIC_DIGITS = re.compile("[\u0660-\u0669]")
 
 RULE = (
     "- Solar Hijri dates (the calendar of Iran): StarkLLM has written the Gregorian date and the weekday in brackets behind\n"
-    "  each of them, \"(= Thursday, 10 December 2026)\". Copy that date and weekday, in the language of the answer. Never\n"
+    "  each of them, \"(= Thursday, 10 December 2026)\". Copy that date and weekday, in the language of the answer (in\n"
+    "  a Persian answer the Solar Hijri date stays the main date, the Gregorian one only in brackets behind it). Never\n"
     "  convert such a date and never work out its weekday yourself. Behind \"(= year not stated, not converted)\" give the\n"
     "  date as it is written and say that the letter does not name the year. A date without brackets is given as it is\n"
     "  written. The brackets are not part of the letter: leave them out of a quotation.\n"
