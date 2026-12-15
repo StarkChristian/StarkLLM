@@ -72,7 +72,7 @@ def parse_args(argv=None):
     ap.add_argument("--quiet-end", type=hhmm, default=hhmm("05:00"))
     ap.add_argument("--quiet-margin", type=int, default=30, help="minutes before --quiet-start without new questions")
     ap.add_argument("--exit-in-quiet", action="store_true", help="exit (code 3) in the quiet hours instead of waiting")
-    ap.add_argument("--heat-stop", type=float, default=80.0)
+    ap.add_argument("--heat-stop", type=float, default=85.0, help="degrees C (MSI: 85, owner 14 Dec)")
     ap.add_argument("--heat-resume", type=float, default=70.0)
     ap.add_argument("--answer-timeout", type=int, default=1200, help="seconds")
     ap.add_argument("--start-timeout", type=int, default=240, help="seconds for the engine to answer /health")
