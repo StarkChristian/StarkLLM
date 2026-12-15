@@ -353,6 +353,10 @@ struct DemoBar: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(.bar)
+        // at the largest text sizes it took a quarter of the screen above every page: the bar grows only so far
+        // (VoiceOver reads it in full; a long press shows the large content viewer)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityShowsLargeContentViewer()
         .accessibilityElement(children: .contain)
     }
 }

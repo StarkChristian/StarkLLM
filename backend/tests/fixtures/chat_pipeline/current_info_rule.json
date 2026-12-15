@@ -1,0 +1,103 @@
+{
+ "memory_suggestions": [],
+ "model_calls": [],
+ "responses": [
+  {
+   "body": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
+   "headers": {
+    "access-control-expose-headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language,X-Answer-Kind",
+    "content-type": "text/plain; charset=utf-8",
+    "x-answer-kind": "rule",
+    "x-answer-language": "en",
+    "x-chat-id": "<CHAT-0>",
+    "x-chat-renamed": "false",
+    "x-cloud-provider": "",
+    "x-doc-warnings": [],
+    "x-kb-sources": "",
+    "x-kb-used": "false",
+    "x-memory-sources": [],
+    "x-question-id": "<X-QUESTION-ID>",
+    "x-sources-mode": "none",
+    "x-web-sources": "",
+    "x-web-sources-json": [],
+    "x-web-sources-urls": "",
+    "x-ws-sources": ""
+   },
+   "status": 200
+  },
+  {
+   "body": {
+    "chat_id": "<CHAT-1>",
+    "response": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents."
+   },
+   "headers": {
+    "access-control-expose-headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language,X-Answer-Kind",
+    "content-type": "application/json",
+    "x-answer-kind": "rule",
+    "x-answer-language": "en",
+    "x-chat-id": "<CHAT-1>",
+    "x-chat-renamed": "false",
+    "x-cloud-provider": "",
+    "x-doc-warnings": [],
+    "x-kb-sources": "",
+    "x-kb-used": "false",
+    "x-memory-sources": [],
+    "x-question-id": "<X-QUESTION-ID>",
+    "x-sources-mode": "none",
+    "x-web-sources": "",
+    "x-web-sources-json": [],
+    "x-web-sources-urls": "",
+    "x-ws-sources": ""
+   },
+   "status": 200
+  }
+ ],
+ "saved": [
+  [
+   {
+    "content": "What are the most important news in the world today?",
+    "role": "user",
+    "sources": null
+   },
+   {
+    "content": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
+    "role": "assistant",
+    "sources": {
+     "cloud": null,
+     "evidence": [],
+     "kb": [],
+     "kb_used": false,
+     "language": "en",
+     "memory": [],
+     "mode": "none",
+     "warnings": [],
+     "web": [],
+     "ws": []
+    }
+   }
+  ],
+  [
+   {
+    "content": "What are the most important news in the world today?",
+    "role": "user",
+    "sources": null
+   },
+   {
+    "content": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
+    "role": "assistant",
+    "sources": {
+     "cloud": null,
+     "evidence": [],
+     "kb": [],
+     "kb_used": false,
+     "language": "en",
+     "memory": [],
+     "mode": "none",
+     "warnings": [],
+     "web": [],
+     "ws": []
+    }
+   }
+  ]
+ ]
+}

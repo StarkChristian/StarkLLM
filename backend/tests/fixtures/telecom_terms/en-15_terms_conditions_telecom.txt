@@ -1,0 +1,81 @@
+NovaTel Ltd - General Terms and Conditions for Broadband and Mobile Services
+
+1. About these terms
+1.1 These terms apply to all broadband, landline and mobile services that NovaTel Ltd ("we", "us") provides to private customers ("you").
+1.2 Your contract consists of your order confirmation and contract summary, the price list, and these terms. If there is a conflict, the order confirmation takes priority.
+1.3 We may send you notices by email, by text message or through your online account. Notices are treated as received on the working day after we send them.
+
+2. Making the contract
+2.1 The contract is made when we send you the order confirmation.
+2.2 If you ordered online or by phone, you may cancel within 14 days from the day after the contract is made without giving a reason (cooling-off period). If you asked us to start the service during the cooling-off period, we may charge for the service used up to the date you cancel.
+2.3 We may carry out a credit check before accepting your order. We may refuse an order without giving reasons.
+
+3. Term and renewal
+3.1 The minimum term is shown in your order confirmation. It starts on the day the service is activated.
+3.2 You can end the contract with effect from the end of the minimum term by giving at least 30 days' notice.
+3.3 If you do not cancel, the contract continues after the minimum term on a monthly rolling basis. You can then cancel at any time with 30 days' notice.
+3.4 About 60 days before your minimum term ends we will tell you about our best available tariff for you.
+
+4. Our services
+4.1 We aim to provide the broadband speeds shown in your contract summary. Actual speeds depend on your line, your home wiring and the time of day.
+4.2 If your download speed falls below the minimum guaranteed speed in your contract summary for 3 consecutive days, tell us. If we cannot fix the problem within 30 days, you may cancel without an early termination charge.
+4.3 Planned maintenance usually takes place between 00:00 and 06:00. We will try to give you at least 7 days' notice of planned work that interrupts your service for more than 1 hour.
+4.4 If your service fails completely for more than 2 full working days after you reported it, you are entitled to automatic compensation of £9.76 for each calendar day the fault continues.
+
+5. Charges and bills
+5.1 Monthly charges are billed in advance. Usage charges (for example calls to premium numbers or use abroad outside the included allowance) are billed in arrears.
+5.2 Online bills are free of charge. If you choose to receive paper bills, we charge £1.50 for each paper bill.
+5.3 We collect payment by direct debit. If you pay by another method, a payment handling fee of £2.00 per month applies.
+5.4 You must tell us within 30 days of the bill date if you think a bill is wrong. We will investigate and reply within 10 working days.
+
+6. Late payment
+6.1 If a payment is not received when due, we will send you a reminder.
+6.2 If you still have not paid 14 days after the reminder, we may restrict your service so that only emergency calls are possible.
+6.3 For each payment reminder we charge a late payment fee of £7.50.
+6.4 If we restrict or suspend your service because you have not paid, we charge a reconnection fee of £20.00 when the service is restored.
+
+7. Price changes
+7.1 On 1 April each year your monthly price will rise by a fixed amount of £3.00. This annual rise is part of your contract and does not give you a right to cancel.
+7.2 For any other price increase, or a change to these terms that is not just to your benefit, we will give you at least 30 days' notice. You may then cancel the contract without an early termination charge within 30 days of receiving our notice.
+
+8. Moving home
+8.1 If you move home, tell us at least 30 days before your moving date. We will try to move your service to your new address. A moving fee of £40.00 applies.
+8.2 If we cannot provide the service at your new address, you may cancel the contract with 30 days' notice without an early termination charge.
+
+9. Ending the contract early
+9.1 If you cancel during the minimum term (other than in the cases described in sections 4.2, 7.2 and 8.2), we will charge an early termination charge.
+9.2 The early termination charge equals the monthly charges remaining until the end of the minimum term, less a discount of 15% for costs we save.
+9.3 You must return any router or other equipment on loan within 30 days after the contract ends. If you do not, we charge the amount shown in your contract summary.
+
+10. Your responsibilities
+10.1 You must not use the services for anything illegal or to send unsolicited bulk messages.
+10.2 You are responsible for keeping your passwords and PINs secret.
+10.3 You must tell us without delay if your SIM card is lost or stolen. We will block the SIM free of charge. A replacement SIM costs £5.00.
+
+11. Security and fraud
+11.1 We protect your personal data in line with our privacy policy, available on our website.
+11.2 We may suspend a service immediately if we reasonably suspect fraud or misuse.
+11.3 Emails from us always come from an address ending in @novatel.co.uk.
+11.4 We will never ask you for your password, your PIN or your full card details (including the security code) by email, text message or phone. If you receive such a request, do not reply and report it to us.
+
+12. Using your mobile abroad
+12.1 In the countries of our "Roam Zone" (EU countries, Norway, Iceland and Switzerland) you can use your UK allowance for a daily charge of £2.50. The daily charge is only billed on days on which you use your phone abroad.
+12.2 Outside the Roam Zone, calls cost £1.50 per minute and data costs £6.00 per MB unless you buy a travel bundle.
+12.3 To protect you from high bills, we stop mobile data abroad when your charges outside the Roam Zone reach £45.00 in a billing month. You can ask us to remove this limit.
+
+13. Complaints
+13.1 You can complain by phone, in writing or through your online account.
+13.2 We will try to resolve your complaint within 5 working days.
+13.3 If your complaint has not been resolved after 8 weeks, or if we send you a "deadlock letter", you can take your complaint free of charge to our independent dispute resolution service, the Communications Settlement Service.
+
+14. Liability
+14.1 We are liable for losses caused by our breach of contract or negligence that were foreseeable when the contract was made.
+14.2 We are not liable for business losses. Our services are for private use only.
+14.3 Nothing in these terms limits our liability for death or personal injury caused by our negligence, or for fraud.
+
+15. Final provisions
+15.1 These terms are governed by the law of England and Wales.
+15.2 If any provision of these terms is invalid, the remaining provisions remain in force.
+15.3 We may transfer our rights and obligations under the contract to another company in our group. We will tell you in writing if this happens.
+
+Version 4.2 - valid from 1 September 2026

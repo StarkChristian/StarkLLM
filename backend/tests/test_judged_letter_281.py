@@ -16,6 +16,7 @@ import os
 import pytest
 
 from app.api import chat
+from app.services.chat_pipeline import letter_checks
 from app.api.chat import _document_warnings, _judged_letter_only
 
 KIT = os.path.join(os.path.dirname(__file__), "fixtures", "everyday281")
@@ -50,7 +51,7 @@ def _pieces(lang, first_only=False):
 @pytest.fixture(autouse=True)
 def _no_index(monkeypatch):
     # the beginnings are among the pieces; nothing is looked up in a search index
-    monkeypatch.setattr(chat, "_document_heads", lambda results, *a, **k: {
+    monkeypatch.setattr(letter_checks, "_document_heads", lambda results, *a, **k: {
         chat._citation_filename(r["metadata"]): r["content"] for r in results if r["metadata"].get("chunk") == 1})
 
 

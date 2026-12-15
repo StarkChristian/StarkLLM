@@ -76,8 +76,27 @@ class AppPrefs(context: Context) {
     }
 }
 
-/** The open deadlines worth a look, soonest first (overdue, today, within a week, later) */
+/** Overdue for at most this many days: still pressing (reminders, first lines of the home card and the widget) */
+const val RECENT_OVERDUE_DAYS = 14
+
+/**
+ * The open deadlines, most pressing first: due today, then the next days (nearest first), then what became overdue in
+ * the last two weeks (newest first), then later ones, then older overdue ones (newest first). The home card and the
+ * widget show the first lines, the reminders follow the same order (#573, tablet round 14 Dec 2026: the home card
+ * began with overdue lines from February while the invoice due today was not on it).
+ */
 fun openDeadlines(all: List<Deadline>): List<Deadline> {
-    val order = listOf("overdue", "today", "soon", "upcoming")
-    return all.filter { !it.done }.sortedWith(compareBy({ order.indexOf(it.state).let { i -> if (i < 0) 9 else i } }, { it.date }))
+    fun rank(d: Deadline) = when {
+        d.state == "today" -> 0
+        d.state == "soon" -> 1
+        d.state == "overdue" && kotlin.math.abs(d.days) <= RECENT_OVERDUE_DAYS -> 2
+        d.state == "upcoming" -> 3
+        d.state == "overdue" -> 4
+        else -> 5
+    }
+    // overdue: the newest first (fewest days past, then the later date); the others: the nearest first
+    val overdue = { d: Deadline -> d.state == "overdue" }
+    return all.filter { !it.done }.sortedWith(
+        compareBy<Deadline>({ rank(it) }, { if (overdue(it)) "" else it.date }, { if (overdue(it)) kotlin.math.abs(it.days) else it.days })
+            .thenByDescending { if (overdue(it)) it.date else "" })
 }
