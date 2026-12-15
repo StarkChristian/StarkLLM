@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -134,11 +135,16 @@ class TabletTest : ScreenTest() {
             assertTrue("$language: the hint ${hint.boundsInRoot} ends above the field $field", hint.boundsInRoot.bottom <= field.top + 0.5f)
             assertTrue("$language: the hint is seen whole", hint.boundsInRoot.top >= 0f && !hint.boundsInRoot.isEmpty)
             compose.onNodeWithContentDescription(activity.getString(R.string.lucy)).assertDoesNotExist()
+            // the examples shown are seen whole above the field: none is cut by it (tablet round 15 Dec 2026)
+            val shown = compose.onAllNodesWithTag("example-question").fetchSemanticsNodes().map { it.boundsInRoot }.filter { !it.isEmpty }
+            assertTrue("$language: at least one example is shown", shown.isNotEmpty())
+            shown.forEach { assertTrue("$language: the example $it ends above the field $field", it.bottom <= field.top + 0.5f) }
             screenshot("tablet-empty-chat-keyboard-$language")
         }
         // with room, Lucy is there
         show(device = "en-w1244dp-h818dp-land-360dpi", fontScale = 1f) { _, _ -> Column(Modifier.fillMaxWidth().height(600.dp)) { EmptyChat(Modifier.weight(1f)) {} } }
         compose.onNodeWithContentDescription(activity.getString(R.string.lucy)).assertExists()
+        assertEquals(3, compose.onAllNodesWithTag("example-question").fetchSemanticsNodes().count { !it.boundsInRoot.isEmpty })
     }
 
     companion object {
