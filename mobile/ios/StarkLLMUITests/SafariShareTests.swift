@@ -18,6 +18,21 @@ final class SafariShareTests: XCTestCase {
         app.terminate()
     }
 
+    /// On a phone: Wi-Fi on, so Safari reaches the Mac that serves the PDF (Control Center's Wi-Fi tile)
+    func testWifiOn() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let window = springboard.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.005))
+            .press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6)))
+        let wifi = springboard.descendants(matching: .any)["wifi-button"]
+        XCTAssert(wifi.waitForExistence(timeout: 5), "no Wi-Fi button")
+        print("SAFARI wifi before: \(wifi.value ?? "?")")
+        if !["1", "On", "Ein"].contains(wifi.value as? String ?? "") { wifi.tap(); sleep(2) }
+        print("SAFARI wifi after: \(wifi.value ?? "?")")
+        XCUIDevice.shared.press(.home)
+        sleep(8)
+    }
+
     func testPDFFromSafariOffersStarkLLM() throws {
         let url = try XCTUnwrap(env["SAFARI_PDF_URL"], "SAFARI_PDF_URL is not set")
         open(url)
@@ -45,10 +60,10 @@ final class SafariShareTests: XCTestCase {
 
     private func shareSheet() {
         let share = safari.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == 'Share' OR identifier == 'ShareButton'")).firstMatch
+            .matching(NSPredicate(format: "label IN {'Share', 'Teilen'} OR identifier == 'ShareButton'")).firstMatch
         if !share.waitForExistence(timeout: 3) {
             // Safari's compact bar hides Share behind the page menu
-            let menu = safari.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'menu' OR identifier CONTAINS[c] 'menu'")).firstMatch
+            let menu = safari.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'menu' OR label CONTAINS[c] 'menü' OR identifier CONTAINS[c] 'menu'")).firstMatch
             if menu.waitForExistence(timeout: 3) { menu.tap() }
         }
         XCTAssert(share.waitForExistence(timeout: 5), "no Share in Safari")
