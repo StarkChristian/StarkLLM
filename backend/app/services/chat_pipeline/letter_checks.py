@@ -219,8 +219,12 @@ def is_scam_question(message: str) -> bool:
 
 
 def _judged_letter_only(ws_results, message: str, workspace_id: int, user_id: int) -> list:
-    """"Is <one letter> genuine or a scam?": that letter's passages alone (services/judged_letter.py)."""
-    if not is_scam_question(message) or pasted_scam.pasted(message):
+    """"Is <one letter> genuine or a scam?": that letter's passages alone (services/judged_letter.py). Only for a
+    question with a word like "scam": one that only asks whether a letter is genuine (#617, scam_premise.asks_genuine)
+    keeps every passage in the search's order. MSI, #624 (15 Dec 2026, qwen3.8:27b, everyday-v1.1 Q21 "Is the email
+    about my failed payment genuine?"): reading the mail alone left the telecom terms out of the sources (9 of 30
+    instead of 30 of 30 on main), and with them the domain rule that tells the real address from the mail's."""
+    if not SCAM_QUESTION.search(message or "") or pasted_scam.pasted(message):
         return ws_results
     return judged_letter.only(ws_results, message, lambda: _document_heads(ws_results, workspace_id, user_id),
                               _is_about, _citation_filename)
