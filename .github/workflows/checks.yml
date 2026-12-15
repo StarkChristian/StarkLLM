@@ -190,6 +190,8 @@ jobs:
         run: |
           python3 scripts/release/test_release_issue.py
           python3 scripts/release/release_issue.py
+      - name: The nightly eval loop's own tests (scripts/eval/nightly, no engine or model)
+        run: python3 scripts/eval/nightly/test_nightly.py
 
   style:
     # code style, REPORT ONLY for now (owner decision 9 Dec 2026): ruff for Python (ruff.toml), oxlint for the
