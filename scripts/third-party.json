@@ -145,6 +145,14 @@
   },
   {
    "part": "Runtimes and tools",
+   "name": "Microsoft Visual C++ runtime (msvcp140.dll; vcruntime140 come with Python)",
+   "version": "14",
+   "licence": "Microsoft Visual C++ Redistributable licence (Redistributable Code)",
+   "link": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
+   "where": "engine (Windows)"
+  },
+  {
+   "part": "Runtimes and tools",
    "name": "uv",
    "licence": "Apache-2.0 OR MIT",
    "link": "https://github.com/astral-sh/uv",
