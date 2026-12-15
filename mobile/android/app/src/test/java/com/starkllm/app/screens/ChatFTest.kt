@@ -2,6 +2,7 @@ package com.starkllm.app.screens
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
