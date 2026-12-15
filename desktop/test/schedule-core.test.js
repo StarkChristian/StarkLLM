@@ -81,3 +81,67 @@ test('looking only: a scheduled run never clicks "Book" and never types a passwo
   assert.deepEqual(clicks, []);
   assert.deepEqual(typed, []);
 });
+
+// #642: the alert compares the values of the answers, not their sentences
+test('a reworded answer with the same price is no change; a new price is, with the old and the new value', () => {
+  assert.equal(s.changed('The cheapest fare is easyJet at 71 EUR.', 'easyJet still costs €71 for that flight.'), false);
+  assert.equal(s.changed('Der Preis beträgt 71,50 €.', 'Es kostet weiterhin EUR 71.50.'), false);
+  assert.equal(s.changed('Price: 1.234,56 €', 'It costs EUR 1,234.56'), false);
+  assert.deepEqual(s.changeOf('The cheapest fare is easyJet at 71 EUR.', 'easyJet now costs €69.'), { before: ['71 EUR'], after: ['€69'] });
+  assert.equal(s.changeOf('', 'easyJet 71 EUR'), null, 'the first run is no change');
+});
+
+test('Persian and Arabic digits and decimal commas read like ASCII', () => {
+  // the answers in Arabic script are in fixtures/schedule-values.json (scripts/check-languages.py)
+  const cases = require('./fixtures/schedule-values.json');
+  for (const [from, to] of cases.digits) assert.equal(s.asciiDigits(from), to);
+  assert.equal(s.numberOf('71,50'), '71.5');
+  assert.equal(s.numberOf('1.234,56'), '1234.56');
+  assert.equal(s.numberOf('1,234.56'), '1234.56');
+  assert.equal(s.numberOf('1 234,5'), '1234.5');
+  for (const [a, b] of cases.same) assert.equal(s.changed(a, b), false, `${a} / ${b}`);
+  for (const [a, b] of cases.changed) assert.equal(s.changed(a, b), true, `${a} / ${b}`);
+});
+
+test('dates, times, percentages and status words are values', () => {
+  assert.equal(s.changed('The train leaves at 08:30 on 2026-12-15.', 'On 15.12.2026 the train departs at 8:30 am.'), false);
+  assert.deepEqual(s.changeOf('Departure 08:30', 'Departure now at 09:10'), { before: ['08:30'], after: ['09:10'] });
+  assert.equal(s.changed('Deadline: 15/12/2026', 'The deadline is 2026年12月15日'), false);
+  assert.equal(s.changed('Interest rate 3,5 %', 'The rate stays at 3.5%'), false);
+  assert.deepEqual(s.changeOf('The lamp is available.', 'The lamp is sold out now.'), { before: ['available'], after: ['sold out'] });
+  assert.equal(s.changed('The book is available.', 'You can still get the book, it is available.'), false);
+  assert.equal(s.changed('The book is available.', 'The book is not available.'), true, '"not available" is not "available"');
+  assert.equal(s.changed('Flug LH 123 ist verspätet.', 'LH 123: verspätet'), false);
+  const v = s.valuesOf('€71.50 on 15.12.2026 at 8:30 pm, 12,5 % off, sold out').values.map((x) => x.key);
+  assert.deepEqual(v, ['date:2026-12-15', 'time:20:30', 'percent:12.5', 'money:EUR:71.5', 'status:soldout']);
+});
+
+test('without a value: plain numbers, and without numbers the text', () => {
+  assert.equal(s.changed('There are 3 seats left.', 'Still 3 seats are left.'), false);
+  assert.deepEqual(s.changeOf('There are 3 seats left.', 'Only 2 seats are left.'), { before: ['3'], after: ['2'] });
+  assert.deepEqual(s.changeOf('No timetable is shown yet.', 'The timetable is online now.'), { before: [], after: [] });
+  assert.equal(s.changeOf('No timetable is shown yet.', 'no timetable is shown yet'), null);
+  // one answer with a value, the other without: a change (the price is gone)
+  assert.deepEqual(s.changeOf('The fare is 71 EUR.', 'The site shows no fare today.'), { before: ['71 EUR'], after: [] });
+});
+
+test('recordRun gives the values that changed for the notification', () => {
+  let x = s.makeSchedule({ task: 'Fare Berlin–Rome?', rule: { every: 'day', time: '08:00' } }, 1000, 's1');
+  x = s.recordRun(x, { status: 'done', answer: 'easyJet: 71 EUR' }, 2000);
+  x = s.recordRun(x, { status: 'done', answer: 'The cheapest is still easyJet, €71.' }, 3000);
+  assert.equal(x.isChange, false);
+  assert.equal(x.change, null);
+  x = s.recordRun(x, { status: 'done', answer: 'easyJet went up to €84.' }, 4000);
+  assert.equal(x.isChange, true);
+  assert.deepEqual(x.change, { before: ['€71'], after: ['€84'] });
+});
+
+test('the notification shows the old and the new value', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'webtask.js'), 'utf8');
+  assert.ok(src.includes("const { isChange, change, ...kept } = done;"), 'the change is not kept with the schedule');
+  assert.ok(src.includes('schedule.changeText(change, result.answer, t)'));
+  const t = (text, v) => text.replace(/[{](\w+)[}]/g, (m, k) => v[k]);
+  assert.equal(s.changeText({ before: ['€71'], after: ['€84'] }, 'easyJet went up to €84.', t), 'Before: €71. Now: €84.');
+  assert.equal(s.changeText({ before: [], after: ['€84'] }, 'x', t), 'Before: \u2013. Now: €84.');
+  assert.equal(s.changeText({ before: [], after: [] }, 'The timetable is online now.', t), 'The timetable is online now.');
+});

@@ -34,10 +34,10 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
+from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar, weekday_fix
 from app.services import injected_names, untrusted
 from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
-from app.services.follow_up import is_follow_up, previous_turn, search_text
+from app.services.follow_up import is_follow_up, previous_turn, prompt_note, search_text
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
@@ -694,7 +694,7 @@ async def _gather_documents(ct):
     ct.retrieval_query = req.message
     if req.chat_id and not ct.tool_result_turn and not ct.no_documents and is_follow_up(req.message):
         try:
-            ct.retrieval_query, ct.matched_filepaths = _follow_up_context(db, ct.chat_obj.id, req.workspace_id, req.message)
+            ct.retrieval_query, ct.matched_filepaths, ct.follow_up_question = _follow_up_context(db, ct.chat_obj.id, req.workspace_id, req.message)
             if ct.matched_filepaths:
                 logger.info(f"Follow-up question: {len(ct.matched_filepaths)} document(s) of the previous answer kept")
         except Exception as e:
@@ -1242,7 +1242,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
                  "  block instead of saying that it is not in the documents.\n") if ct.ext_tools else ""
     # only with such dates in the passages: without them the prompt stays what it was
     ct.solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ct.ws_context}\n{ct.kb_context}") else ""
-    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, req.message, ct.ws_context, ct.kb_context)  # weekdays
+    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
     ct.web_answers = bool(getattr(req, "use_web_search", False) and ct.web_context)
     if ct.web_answers:
         # web search on and results found: the web results are a valid source next to the documents
@@ -1597,8 +1597,8 @@ async def _fit_messages(ct):
                    "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
-    reminder = reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct)  # #633: the computed day behind the question
-    ct._reminders = " ".join(reminder)
+    ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
+    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message)] if n]  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
         reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -1667,8 +1667,8 @@ async def _call_prepare(ct):
     ct._tool_guard = _tool_guard
 
     def _answer_stream():
-        return answer_guard.AnswerStream(scam_contacts.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._scam_keys, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+        return answer_guard.AnswerStream(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1879,8 +1879,8 @@ async def _call_json(ct):
             req.base_url
         )
         def _clean(resp):
-            text = scam_contacts.scrub_answer(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._scam_keys, ct._answer_code)
+            text = scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 

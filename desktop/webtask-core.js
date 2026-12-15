@@ -319,6 +319,8 @@ const short = (s, n = 80) => {
 // emit(event): { type: 'step' | 'answer' | 'error' | 'stopped' | 'paused' | 'resumed', ... } for the chat
 // signal: { stopped, paused, untilResumed() } — the user can pause, work in the window, and hand it back
 // previous: { task, answer } of the task before, for a follow-up in the same window
+// what the model is told when its reply was text without a tool call (#641)
+const PLAIN_TEXT_NOTE = 'Your last reply was text without a tool call, so it was not taken as the answer. If the task is not done yet, choose the next action now. If it is done, call finish with the complete answer.';
 const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';
 
 async function runTask({ task, language = 'English', browser, llm, ask, emit = () => {}, signal = { stopped: false },
@@ -409,6 +411,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   // a task that creates or saves something ends as done only with evidence on the page (webtask-evidence.js)
   const evidence = createEvidence(task);
   let evidenceAsked = false;
+  // a reply with text and no tool call (parseCall: plain) is not taken as the answer at once: the model is sent back
+  // once to choose an action or call finish. Plain text right after that ends the task as an incomplete answer (#641).
+  let plainAsked = false;
   const described = new Map(); // address -> what a local image model saw on a page without readable text
   let lostClicks = 0;
   // the loop guard and what a step did (webtask-small.js)
@@ -755,6 +760,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       continue;
     }
     badArgs = 0;
+    if (!call.plain) plainAsked = false;
     // note and plan (webtask-context.js): bookkeeping of the task, not a step on the page
     if (ctx.has(call.name)) {
       const r = ctx.call(call.name, call.args, snap && snap.url);
@@ -1224,8 +1230,17 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         }
         case 'finish': {
           const answer = String(a.answer || '').trim() || 'Done.';
+          // text without a tool call: sent back once; a second time in a row it ends the task as an incomplete answer
+          if (call.plain && !plainAsked && n < maxSteps) {
+            plainAsked = true;
+            heat++;
+            note = PLAIN_TEXT_NOTE;
+            lastAction = '';
+            break;
+          }
+          const incomplete = Boolean(call.plain);
           // items of the task list are still open: sent back once
-          const open = n < maxSteps ? ctx.nudge() : '';
+          const open = n < maxSteps && !incomplete ? ctx.nudge() : '';
           if (open) { note = open; lastAction = ''; break; }
           // a task that creates or saves something: the page is read again after the last step, and the "done" needs
           // evidence there (webtask-evidence.js). One more try for the model; then the answer goes out as not confirmed.
@@ -1238,7 +1253,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
                 if (again) { snap = again; evidence.look(snap); proof = evidence.check(snap); }
               } catch (e) { /* the last look stays */ }
             }
-            if (!proof.ok && !evidenceAsked && n < maxSteps) {
+            if (!proof.ok && !evidenceAsked && n < maxSteps && !incomplete) {
               evidenceAsked = true;
               note = `StarkLLM read the page again and found no sign that anything was saved or created (${proof.why}). If saving is still to be done, do it now. Otherwise call finish and say plainly that saving is NOT confirmed. Never write that it was saved or created.`;
               lastAction = '';
@@ -1247,18 +1262,20 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the answer against the page: one more try with the facts; what stays open is shown under the answer by the app
           const verdict = basket.check(answer, snap, { userWasThere });
-          if (verdict.note && !corrected && n < maxSteps) {
+          if (verdict.note && !corrected && n < maxSteps && !incomplete) {
             corrected = true;
             note = `${verdict.note} Then call finish again.`;
             lastAction = '';
             break;
           }
           if (!proof.ok) verdict.facts.saved = 'unconfirmed';
+          // the app puts "incomplete answer" above it (webTaskText.js); a scheduled task does not count it as an answer
+          if (incomplete) verdict.facts.answer = 'incomplete';
           const facts = Object.keys(verdict.facts).length ? { facts: verdict.facts } : {};
           // without a "nothing was sent" that the task knows better (the line of the app under the answer says what was sent)
           const given = verdict.answer || 'Done.';
           emit({ type: 'answer', text: given, url: snap && snap.url, title: snap && snap.title, steps: history.length, files: terminal ? terminal.changedFiles() : [], findings: ctx.findings(), ...facts });
-          return { status: proof.ok ? 'done' : 'unconfirmed', answer: given, steps: history, private: flow.private || Boolean(localTool), findings: ctx.findings(), ...facts };
+          return { status: incomplete ? 'incomplete' : proof.ok ? 'done' : 'unconfirmed', answer: given, steps: history, private: flow.private || Boolean(localTool), findings: ctx.findings(), ...facts };
         }
         default:
           note = `There is no tool "${short(call.name, 30)}". Use one of the tools you have.`;
@@ -1333,4 +1350,4 @@ function searchAddress(query) {
   return 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&ia=web';
 }
 
-module.exports = { cookieKind, cookieSetting, COOKIE_CHOICES, looksOf, ownChoice, SECRET_FIELD, runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage, findingsOf: taskContext.findingsOf };
+module.exports = { cookieKind, cookieSetting, COOKIE_CHOICES, looksOf, ownChoice, SECRET_FIELD, runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, PLAIN_TEXT_NOTE, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage, findingsOf: taskContext.findingsOf };
