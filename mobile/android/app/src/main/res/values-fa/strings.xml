@@ -169,6 +169,8 @@
     <string name="theme_rose">غروب گلگون</string>
     <string name="theme_mist">مه</string>
     <string name="theme_doodle_plus">خط‌خطی</string>
+    <string name="theme_warm_light">کاغذ گرم</string>
+    <string name="theme_warm_dark">قهوه‌ای گرم</string>
     <string name="theme_system">خودکار</string>
     <string name="calendar">تقویم</string>
     <string name="calendar_auto">خودکار، بر اساس زبان</string>
