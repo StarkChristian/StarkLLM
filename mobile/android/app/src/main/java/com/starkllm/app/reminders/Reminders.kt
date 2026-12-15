@@ -24,6 +24,7 @@ import com.starkllm.app.R
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.LinkStore
+import com.starkllm.app.data.RECENT_OVERDUE_DAYS
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.widget.DeadlinesWidget
@@ -84,7 +85,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setContentTitle(applicationContext.getString(R.string.reminder_public_title))
             .setContentText(applicationContext.getString(R.string.reminder_public_text))
             .build()
-        for (d in toRemind(open).filter { !prefs.alreadyReminded(it.key, deadlines.today) }.take(5)) {
+        val now = System.currentTimeMillis()
+        for ((d, place) in postingOrder(toRemind(open).filter { !prefs.alreadyReminded(it.key, deadlines.today) }.take(5))) {
             val whenText = when (d.state) {
                 "overdue" -> applicationContext.getString(R.string.deadline_overdue)
                 "today" -> applicationContext.getString(R.string.deadline_today)
@@ -98,6 +100,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 .setContentText(d.text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(d.text))
                 .setContentIntent(open_)
+                .setWhen(now - place * 1000L)        // the most pressing has the latest time: on top of the shade
+                .setSortKey(place.toString().padStart(2, '0')) // and first when Android bundles the reminders (sort keys go up)
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setPublicVersion(redacted)
@@ -114,9 +118,15 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
  * last two weeks (newest first). Older overdue items stay on the deadlines page but get no new notification
  * (tablet round, 14 Dec 2026: five old overdue lines from February to November hid the invoice due today).
  */
-internal fun toRemind(open: List<Deadline>): List<Deadline> {
-    val today = open.filter { it.state == "today" }
-    val soon = open.filter { it.state == "soon" }.sortedBy { it.days }
-    val overdue = open.filter { it.state == "overdue" && kotlin.math.abs(it.days) <= 14 }.sortedBy { kotlin.math.abs(it.days) }
-    return today + soon + overdue
+internal fun toRemind(open: List<Deadline>): List<Deadline> = openDeadlines(open).filter {
+    it.state == "today" || it.state == "soon" || (it.state == "overdue" && kotlin.math.abs(it.days) <= RECENT_OVERDUE_DAYS)
 }
+
+/**
+ * The shade shows the newest notification on top, so the reminders are posted least pressing first, each a second
+ * apart: what is due today is posted last and gets the latest time (#573, tablet round 14 Dec 2026: posted first, the
+ * invoice due today was the last line in the shade). Returns (deadline, place) in posting order; place 0 is the most
+ * pressing.
+ */
+internal fun postingOrder(pressingFirst: List<Deadline>): List<Pair<Deadline, Int>> =
+    pressingFirst.withIndex().reversed().map { (i, d) -> d to i }
