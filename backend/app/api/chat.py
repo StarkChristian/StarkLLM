@@ -847,7 +847,8 @@ async def _retrieve_documents(ct):
             f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
         # a question about a whole document (summary, ending, all people ...): its layered summaries first
         if summaries.is_whole_document_question(req.message):
-            summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message)
+            _tokens = retrieval_plan.summary_budget(ct.model_name, req.provider, req.base_url, req.max_tokens)  # #560
+            summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message, _tokens)
             if summary_ctx:
                 ws_ctx = solar_hijri.annotate(summary_ctx) + ("\n\n" + ws_ctx if ws_ctx else "")
                 ct.summary_sources.extend(labels)
@@ -859,7 +860,6 @@ async def _retrieve_documents(ct):
             if overview:
                 ws_ctx = solar_hijri.annotate(overview) + "\n\n" + ws_ctx
         kb_ctx = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in kb_res)
-                
         retrieval_plan.log_prompt(logger, db, req.workspace_id, current_user.id, ws_res, kb_res, ws_ctx, kb_ctx)
         return ws_res, kb_res, ws_ctx, kb_ctx
     except Exception as e:
