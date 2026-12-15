@@ -11,7 +11,7 @@ import calendar
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import amount_facts, date_facts
+from app.services import amount_facts, contract_end, date_facts
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 
 MAX_MONTHS = 4  # the months nearest to today, so a letter full of old dates does not fill the prompt
@@ -186,5 +186,7 @@ def prompt_part(today: date, *texts: Optional[str]) -> str:
     # which of the amounts is larger (amount_facts.py), for a question that compares them
     # the weekdays of the dates of the question, the passages and the DATE FACTS, in the language of the question
     local = solar_dates(named or today, *texts, facts) if section or facts else ""
-    return ((RULE + section + facts if section or facts else "") + local
-            + amount_facts.section(question or "", "\n".join(t or "" for t in texts[1:])))
+    passages = "\n".join(t or "" for t in texts[1:])
+    # the end of the minimum term and the notice period of a contract, kept apart (contract_end.py, #619)
+    return ((RULE + section + facts if section or facts else "") + local + amount_facts.section(question or "", passages)
+            + contract_end.section(named or today, question or "", passages, date_facts.calendar_of(question or "", passages)))
