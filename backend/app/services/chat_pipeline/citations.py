@@ -5,7 +5,7 @@ import re
 import json
 import logging
 from app.services.rag_service import rag_service
-from app.services import digit_notes, picture_text, solar_hijri
+from app.services import digit_notes, injected_names, picture_text, solar_hijri
 from app.services import untrusted
 from app.services import whole_question
 from app.services import named_files
@@ -14,7 +14,8 @@ logger = logging.getLogger("app.api.chat")
 
 
 def _citation_filename(meta: dict) -> str:
-    return (
+    """The file's name as the chat gives and shows it; a name that speaks to an AI system as its placeholder (#599)."""
+    return injected_names.shown(
         meta.get("file_name")
         # Files indexed before file_name was stored: drop the 8-character upload prefix ("529bb309_notes.md").
         or re.sub(r"^[0-9a-f]{8}_", "", os.path.basename(meta.get("source") or meta.get("file_path") or ""))
