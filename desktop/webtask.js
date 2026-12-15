@@ -1664,12 +1664,12 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   const k = list.findIndex((x) => x.id === id);
   if (k < 0) return { error: 'unknown' };
   const done = schedule.recordRun(list[k], result);
-  const { isChange, ...kept } = done;
+  const { isChange, change, ...kept } = done;
   list[k] = kept;
   writeSchedules(list);
   log(`scheduled web task ${id}: ${result.status}${isChange ? ' (changed)' : ''}`);
   if (isChange && notify && Notification.isSupported()) {
-    const n = new Notification({ title: t('StarkLLM: the answer changed'), body: `${s.task.slice(0, 80)}\n${String(result.answer).slice(0, 160)}` });
+    const n = new Notification({ title: t('StarkLLM: the answer changed'), body: `${s.task.slice(0, 80)}\n${schedule.changeText(change, result.answer, t)}` });
     n.on('click', () => {
       const main = BrowserWindow.getAllWindows().find((x) => x !== win && !x.isDestroyed());
       if (main) { main.show(); main.focus(); }
