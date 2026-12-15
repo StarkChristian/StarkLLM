@@ -91,6 +91,8 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         if (vm.state.value.appLock && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 30_000) locked = true
+        // back from the background: whether the PC can still be reached is asked again, not taken from before (#645)
+        if (stoppedAt > 0) vm.checkConnection()
     }
 
     private fun handle(intent: Intent?) {

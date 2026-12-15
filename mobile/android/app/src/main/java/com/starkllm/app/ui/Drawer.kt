@@ -92,7 +92,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(StarkIcons.Computer, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                            Text(state.link?.pcName.orEmpty(), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(bidi(state.link?.pcName.orEmpty()), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             StatusLine(state)
                         }
                         Icon(if (pcs) StarkIcons.ExpandLess else StarkIcons.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -101,7 +101,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                 if (pcs) {
                     state.links.forEach { l ->
                         NavigationDrawerItem(
-                            label = { Text(l.pcName, style = MaterialTheme.typography.bodyMedium) },
+                            label = { Text(bidi(l.pcName), style = MaterialTheme.typography.bodyMedium) },
                             icon = { if (l.id == state.link?.id) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) else Spacer(Modifier.size(18.dp)) },
                             selected = false,
                             onClick = { pcs = false; close(); vm.switchPc(l.id) },
@@ -161,7 +161,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(if (r.chat.pinned) Icons.Filled.Star else StarkIcons.Chat, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(r.chat.title.ifBlank { stringResource(R.string.new_chat) }, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        Text(bidi(r.chat.title).ifBlank { stringResource(R.string.new_chat) }, maxLines = 2, overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal))
                     }
@@ -184,7 +184,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.delete_chat), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.delete_chat_confirm, r.chat.title), style = MaterialTheme.typography.bodyMedium) },
+            text = { Text(stringResource(R.string.delete_chat_confirm, bidi(r.chat.title)), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { vm.deleteChat(r.workspace, r.chat); toDelete = null }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)

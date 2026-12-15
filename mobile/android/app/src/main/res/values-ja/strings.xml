@@ -307,4 +307,6 @@
     <string name="documents_none">新しいドキュメントはありません。</string>
     <string name="language">言語</string>
     <string name="language_system">スマホの言語</string>
+    <string name="pc_checking">接続中…</string>
+    <string name="pc_unreachable">接続できません</string>
 </resources>

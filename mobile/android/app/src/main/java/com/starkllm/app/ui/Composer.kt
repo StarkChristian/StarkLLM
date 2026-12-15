@@ -93,6 +93,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -123,6 +124,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.online
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
@@ -318,7 +320,7 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
                 }
             }
             Text(
-                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, target?.name.orEmpty()),
+                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, bidi(target?.name.orEmpty())),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
             )
@@ -398,19 +400,22 @@ private fun BoxSwitches(state: UiState, vm: AppViewModel, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         BoxSwitch(state.useKnowledgeBase, stringResource(R.string.use_kb), stringResource(R.string.switch_kb_short), narrow, "kb-switch", vm::setKnowledgeBase)
         // the PC searches the web only while it is online (backend: chat.py turns it off in offline mode)
+        // and only when it answered its last hello (#645): while it cannot be reached the switch is dimmed and cannot be changed
         if (state.pc?.offline != true) {
-            BoxSwitch(state.useWebSearch, stringResource(R.string.web_search), stringResource(R.string.switch_web_short), narrow, "web-switch", vm::setWebSearch)
+            BoxSwitch(state.useWebSearch, stringResource(R.string.web_search), stringResource(R.string.switch_web_short), narrow, "web-switch",
+                vm::setWebSearch, enabled = state.online)
         }
     }
 }
 
 /** A small on/off switch with its name: a track with a knob that moves to the end side when on (RTL: to the left) */
 @Composable
-private fun BoxSwitch(on: Boolean, name: String, short: String, narrow: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+private fun BoxSwitch(on: Boolean, name: String, short: String, narrow: Boolean, tag: String, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     val c = MaterialTheme.colorScheme
     Row(
         Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
-            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = on, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            .alpha(if (enabled) 1f else 0.38f)
             .padding(horizontal = 6.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {

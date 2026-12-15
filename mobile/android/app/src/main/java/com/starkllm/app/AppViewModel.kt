@@ -16,13 +16,10 @@ import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatRequest
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
-import com.starkllm.app.data.EngineStatus
 import com.starkllm.app.data.Hello
-import com.starkllm.app.data.Home
 import com.starkllm.app.data.Link
 import com.starkllm.app.data.LinkStore
 import com.starkllm.app.data.PairingInfo
-import com.starkllm.app.data.PcStatus
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
@@ -35,7 +32,6 @@ import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
-import com.starkllm.app.ui.DEFAULT_THEME
 import com.starkllm.app.ui.Words
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
@@ -57,80 +53,9 @@ import okhttp3.RequestBody
 import java.util.Locale
 import java.util.UUID
 
-sealed interface Screen {
-    data object Pair : Screen
-    data object Home : Screen
-    data object Workspaces : Screen
-    data class Chats(val workspace: Workspace) : Screen
-    // nonce: this opening of the chat (an answer still coming in belongs to it); kept: questions waiting from it while new (#572)
-    data class Chat(val workspace: Workspace, val chatId: Int?, val title: String, val from: Screen, val nonce: Long = System.nanoTime(), val kept: List<String> = emptyList()) : Screen
-    data object Deadlines : Screen
-    data object ThisPc : Screen
-    data object Settings : Screen
-    data object Guide : Screen
-    data object Documents : Screen
-    data object Privacy : Screen
-}
-
-data class UiState(
-    val screen: Screen = Screen.Pair,
-    val links: List<Link> = emptyList(),
-    val link: Link? = null,
-    val hello: Hello? = null,
-    val scanned: PairingInfo? = null,
-    val busy: Boolean = false,
-    /** the PC took the last request and did not answer: it is there, and what is shown stays */
-    val silent: Boolean = false,
-    val notice: Notice? = null,
-    val info: Info? = null,
-    val workspaces: List<Workspace>? = null,
-    val chats: List<ChatSummary>? = null,
-    val recent: List<RecentChat> = emptyList(),
-    val lines: List<ChatLine> = emptyList(),
-    /** the chat (Screen.Chat.nonce) whose answer is coming in; it goes on when the user leaves that chat */
-    val answeringFor: Long? = null,
-    val home: Home? = null,
-    val inboxCount: Int? = null,
-    val deadlines: List<Deadline>? = null,
-    val models: List<String> = emptyList(),
-    val model: String? = null,
-    val workspaceId: Int = 0,
-    val useKnowledgeBase: Boolean = false,
-    /** the PC also searches the web for the answer (only while it is online; chat.py) */
-    val useWebSearch: Boolean = false,
-    val pc: PcStatus? = null,
-    val engine: EngineStatus? = null,
-    val actionRunning: String? = null,
-    val uploading: Boolean = false,
-    val transcribing: Boolean = false,
-    /** dictated text waiting to go into the input field (taken once) */
-    val dictated: String? = null,
-    /** text shared from another app, waiting for the home screen's question field (taken once) */
-    val draft: String? = null,
-    /** the chat (Screen.Chat.nonce) whose field gets [draft] too: its question could not be kept */
-    val draftFor: Long? = null,
-    val appLock: Boolean = false,
-    val reminders: Boolean = false,
-    /** the look (ui/Themes.kt), as on the PC; Doodle Night unless chosen; "system" follows the phone's dark or light mode */
-    val theme: String = DEFAULT_THEME,
-    /** the calendar of the dates the app writes */
-    val calendar: CalendarChoice = CalendarChoice.AUTO,
-    val introSeen: Boolean = true,
-    /** questions asked while the PC could not be reached, of this PC, oldest first (QuestionQueue) */
-    val queue: List<QueuedQuestion> = emptyList(),
-    /** the waiting question that is being sent right now */
-    val queueSending: String? = null,
-    /** waiting questions the PC answered since the app was opened */
-    val answered: List<Answered> = emptyList(),
-) {
-    val level: String get() = hello?.level ?: "work"
-    val answering: Boolean get() = answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor
-    val canSend: Boolean get() = level == "work" || level == "manage"
-    val canManage: Boolean get() = level == "manage"
-    val workspace: Workspace? get() = workspaces?.firstOrNull { it.id == workspaceId } ?: workspaces?.firstOrNull()
-}
-
 private const val RETRY_MS = 30_000L
+/** the longest wait for the hello over all ways together: home addresses (4 s each, twice), direct, then the relay */
+private const val HELLO_WITHIN_MS = 20_000L
 
 /** why a question for a PC that cannot be reached was not kept */
 internal fun notKept(added: QuestionQueue.Added, locale: Locale = Locale.getDefault()): Notice =
@@ -232,7 +157,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** a hello that failed: not connected, or (silent) there and busy */
     private fun noHello(e: Exception) {
         val silent = (e as? ApiException)?.problem == Problem.NO_ANSWER
-        _state.update { it.copy(hello = if (silent) it.hello else null, silent = silent) }
+        _state.update { it.copy(hello = if (silent) it.hello else null, silent = silent, checking = false) }
+    }
+
+    /** A hello that says whether the PC can be reached (#645): CHECKING while it is on its way, never an older "Connected" */
+    private suspend fun checkedHello(a: StarkApi): Hello {
+        _state.update { it.copy(checking = true) }
+        val hello = try {
+            a.hello(HELLO_WITHIN_MS)
+        } catch (e: Exception) {
+            if (e is CancellationException) _state.update { it.copy(checking = false) } else noHello(e)
+            throw e
+        }
+        _state.update { it.copy(hello = hello, silent = false, checking = false) }
+        return hello
+    }
+
+    /**
+     * Back from the background (#645): the PC is asked again whether it can be reached. One that could not be reached
+     * before (or whose workspaces are missing) is read again as a whole; else only the short hello.
+     */
+    fun checkConnection() {
+        val a = api ?: return
+        val s = _state.value
+        if (s.checking || s.busy) return
+        if (s.hello == null || s.workspaces == null) return refreshAll()
+        launchForPc {
+            try {
+                checkedHello(a)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // the top bar says it (checkedHello); no notice for a check the user did not ask for
+            }
+        }
     }
 
     /** Runs a request; a removed pairing sends the user back to the pairing screen. again: what "Try again" does. */
@@ -340,8 +298,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- loading
 
     fun refreshAll(): Unit = request(again = ::refreshAll) { a ->
-        val hello = a.hello()
-        _state.update { it.copy(hello = hello, silent = false) }
+        val hello = checkedHello(a)
         if (!hello.signedIn) {
             _state.update { it.copy(notice = Notice(Problem.NOT_SIGNED_IN)) }
             return@request

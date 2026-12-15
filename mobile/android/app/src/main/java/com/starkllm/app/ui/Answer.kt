@@ -231,7 +231,7 @@ internal fun Answer(line: ChatLine) {
                         Text(stringResource(R.string.unverified_quotes), Modifier.padding(start = 6.dp), color = warningColor(), style = MaterialTheme.typography.bodySmall)
                     }
                     line.sources.unverifiedQuotes.forEach { q ->
-                        Text("“$q”", color = warningColor(), fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                        Text(Bidi.quoted(q), color = warningColor(), fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
@@ -287,7 +287,9 @@ private val TIME = Regex("""^Time (\d{2}:\d{2}:\d{2})$""")
 
 @Composable
 internal fun readableSource(label: String): String {
-    val m = SOURCE.matchEntire(label.trim()) ?: return label
+    // a name without a locator ("07_rechnung_de.txt") is one isolated piece too: in a right-to-left chip its digits went
+    // to the other end ("rechnung_de.txt_07", #652)
+    val m = SOURCE.matchEntire(label.trim()) ?: return bidi(label)
     val locale = LocalConfiguration.current.locales[0]
     var rest = m.groupValues[2].trim()
     val how = HOW.matchEntire(rest)?.let { h ->

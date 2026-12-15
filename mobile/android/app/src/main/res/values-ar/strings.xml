@@ -317,4 +317,6 @@
     <string name="documents_none">لا توجد مستندات جديدة.</string>
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>
+    <string name="pc_checking">جارٍ الاتصال…</string>
+    <string name="pc_unreachable">يتعذر الوصول</string>
 </resources>

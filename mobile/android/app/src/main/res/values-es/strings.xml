@@ -310,4 +310,6 @@
     <string name="documents_none">No hay documentos nuevos.</string>
     <string name="language">Idioma</string>
     <string name="language_system">Idioma del teléfono</string>
+    <string name="pc_checking">Conectando…</string>
+    <string name="pc_unreachable">No disponible</string>
 </resources>

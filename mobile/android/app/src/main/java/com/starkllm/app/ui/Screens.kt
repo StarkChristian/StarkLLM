@@ -93,6 +93,9 @@ import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.Shared
 import com.starkllm.app.UiState
+import com.starkllm.app.Reach
+import com.starkllm.app.online
+import com.starkllm.app.reach
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.Route
@@ -214,10 +217,9 @@ private const val INFO_SHOWN_MS = 5_000L
 @Composable
 internal fun StatusLine(state: UiState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val ok = state.hello != null && !state.silent
-        Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (ok) Connected else MaterialTheme.colorScheme.outline))
+        Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (state.online) Connected else MaterialTheme.colorScheme.outline))
         Text(
-            stringResource(if (state.silent) R.string.connection_busy else if (ok) connectedText(state.hello) else R.string.not_connected),
+            stringResource(reachText(state.reach, state.hello) ?: R.string.not_connected),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -399,7 +401,7 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
                         TextButton(onClick = {
                             vm.upload(ws, name, UriBody(context, shared.uri, shared.mime))
                             onDone()
-                        }) { Text(ws.name) }
+                        }) { Text(bidi(ws.name)) }
                     }
                 }
             }
@@ -424,6 +426,19 @@ internal fun StarkScaffold(
     // transparent, so the theme's pattern shows; the text colour must then be given (it would be black)
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )
+
+/**
+ * What the top bar and the drawer say about the PC (#645): "Connecting…" while a hello is on its way, "Connected" (and
+ * how) only after one was answered, "Busy or not answering", or "Not reachable". null: no PC is paired.
+ */
+@StringRes
+internal fun reachText(reach: Reach, hello: Hello?): Int? = when (reach) {
+    Reach.NONE -> null
+    Reach.CHECKING -> R.string.pc_checking
+    Reach.CONNECTED -> connectedText(hello)
+    Reach.BUSY -> R.string.connection_busy
+    Reach.UNREACHABLE -> R.string.pc_unreachable
+}
 
 /** "Connected", "Connected · away · direct" or "Connected · away · via relay": the way the last answer came */
 @StringRes

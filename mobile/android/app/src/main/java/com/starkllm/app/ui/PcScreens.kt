@@ -80,6 +80,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.BuildConfig
 import com.starkllm.app.R
 import com.starkllm.app.UiState
+import com.starkllm.app.online
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.RadioButton
 import com.starkllm.app.data.CalendarChoice
@@ -190,9 +191,9 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
             if (link != null) {
                 Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LucyRing(60.dp, live = state.hello != null && !state.silent, description = stringResource(R.string.lucy))
+                        LucyRing(60.dp, live = state.online, description = stringResource(R.string.lucy))
                         Column(Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(link.pcName, style = MaterialTheme.typography.titleMedium)
+                            Text(bidi(link.pcName), style = MaterialTheme.typography.titleMedium)
                             StatusLine(state)
                             val version = pc?.version?.takeIf { it.isNotBlank() } ?: state.hello?.version
                             if (!version.isNullOrBlank()) Text(stringResource(R.string.pc_version, version), style = MaterialTheme.typography.bodySmall,

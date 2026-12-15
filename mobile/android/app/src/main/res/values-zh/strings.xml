@@ -307,4 +307,6 @@
     <string name="documents_none">没有新文档。</string>
     <string name="language">语言</string>
     <string name="language_system">手机语言</string>
+    <string name="pc_checking">正在连接…</string>
+    <string name="pc_unreachable">无法连接</string>
 </resources>

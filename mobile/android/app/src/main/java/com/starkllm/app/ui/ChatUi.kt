@@ -125,6 +125,8 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.online
+import com.starkllm.app.reach
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
@@ -159,11 +161,12 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val tabletop = LocalPosture.current.tabletop
     // the big New chat bar at the bottom; a phone held sideways has no room for it: the pencil in the top bar instead
     val bar = !compact || tabletop
-    val status = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) }
+    // the PC's state from a hello that was answered (#645): Connecting… / Connected / Not reachable, never an older one
+    val status = reachText(state.reach, state.hello)?.let { stringResource(it) }
     StarkScaffold(topBar = {
         Bar(stringResource(R.string.home_title),
-            subtitle = listOfNotNull(state.link?.pcName, status).joinToString(" · ").ifEmpty { null },
-            dot = state.hello != null && !state.silent, onMenu = openDrawer) {
+            subtitle = listOfNotNull(state.link?.pcName?.let { bidi(it) }, status).joinToString(" · ").ifEmpty { null },
+            dot = state.online, onMenu = openDrawer) {
             if (!bar) {
                 WorkspaceChip(state, vm, Modifier)
                 IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
@@ -193,7 +196,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
                                 }
                             }
-                            if (!compact) LucyRing(68.dp, live = state.hello != null && !state.silent, description = stringResource(R.string.lucy))
+                            if (!compact) LucyRing(68.dp, live = state.online, description = stringResource(R.string.lucy))
                         }
                         Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
                         // in tabletop posture the camera button is in the lower half, at the hands
@@ -247,7 +250,7 @@ internal fun PhotoLetterButton(state: UiState) {
                 Text(stringResource(R.string.home_photo), style = MaterialTheme.typography.titleMedium)
                 val hint = when {
                     !state.canSend -> problemText(com.starkllm.app.data.Problem.NOT_ALLOWED)
-                    target != null -> stringResource(R.string.home_photo_hint, target.name)
+                    target != null -> stringResource(R.string.home_photo_hint, bidi(target.name))
                     else -> null
                 }
                 if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f))
@@ -483,7 +486,7 @@ internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier,
         Surface(onClick = { open = true }, shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             Row(Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(StarkIcons.Folder, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                Text(state.workspace?.name.orEmpty(), style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                Text(bidi(state.workspace?.name.orEmpty()), style = MaterialTheme.typography.labelMedium, maxLines = 1,
                     modifier = Modifier.padding(start = 6.dp).widthIn(max = 220.dp), overflow = TextOverflow.Ellipsis)
                 Icon(StarkIcons.ExpandMore, null, Modifier.size(16.dp))
             }
@@ -491,7 +494,7 @@ internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier,
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             workspaces.forEach { ws ->
                 DropdownMenuItem(
-                    text = { Text(ws.name) },
+                    text = { Text(bidi(ws.name)) },
                     leadingIcon = { if (ws.id == state.workspace?.id) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) },
                     onClick = { vm.setWorkspace(ws.id); open = false },
                 )
@@ -557,7 +560,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
             if (list != null && list.isEmpty()) EmptyHint(stringResource(R.string.no_chats))
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list.orEmpty(), key = { it.id }) { chat ->
-                    ListCard(StarkIcons.Chat, chat.title.ifBlank { stringResource(R.string.new_chat) }, onClick = { vm.openChat(screen.workspace, chat) }) {
+                    ListCard(StarkIcons.Chat, bidi(chat.title).ifBlank { stringResource(R.string.new_chat) }, onClick = { vm.openChat(screen.workspace, chat) }) {
                         if (state.canSend) {
                             IconButton(onClick = { toDelete = chat }) {
                                 Icon(Icons.Filled.Delete, stringResource(R.string.delete_chat), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -572,7 +575,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.delete_chat), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.delete_chat_confirm, chat.title), style = MaterialTheme.typography.bodyMedium) },
+            text = { Text(stringResource(R.string.delete_chat_confirm, bidi(chat.title)), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { vm.deleteChat(screen.workspace, chat); toDelete = null }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
@@ -607,7 +610,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     }
     StarkScaffold(topBar = {
         // chat page F: the menu opens the drawer (the chats, the places); the system's Back returns to where the chat was opened
-        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name,
+        Bar(bidi(screen.title).ifBlank { stringResource(R.string.new_chat) }, subtitle = bidi(screen.workspace.name),
             onBack = if (openDrawer == null) ({ vm.back(); Unit }) else null, onMenu = openDrawer) {
             if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
         }
