@@ -33,6 +33,7 @@ TRANSLATIONS = re.compile(
     # the scam test bank: invented Arabic and Persian scams and look-alikes (scripts/measure-scam-bank.py)
     r"|backend/tests/fixtures/scam_bank/(ar|fa|ar_tune|holdout\d?(_ar)?)\.json"
     r"|backend/tests/test_deadlines\.py"
+    r"|backend/tests/fixtures/objection_deadline/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's tax notices (#589)
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)

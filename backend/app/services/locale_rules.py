@@ -589,7 +589,7 @@ RULES: Dict[str, Dict[str, str]] = {
         "fr": rf"date|date d{_A}(?:émission|édition|établissement)|date de la note|date du courrier|date de l{_A}avis|date de (?:la )?factur\w*|établi le|émis le|fait le",
         "es": r"fecha|fecha de (?:emisión|factura|expedición)",
         "it": r"data|data (?:di )?(?:emissione|fatturazione)|data fattura|data documento",
-        "tr": r"tarih|(?:fatura|düzenleme|belge|tebli[ğg]) tarihi",
+        "tr": r"tarih|(?:fatura|düzenleme|belge|tebli[ğg]|ihbarname) tarihi(?: ve sayısı)?",
     },
     # in front of the date of an earlier document: "Rechnung vom 20.10.2026", "facture du", "dated"
     "document_date_ref": {
