@@ -37,4 +37,5 @@
     <string name="queue_hint">Fragen bleiben verschlüsselt nur auf diesem Gerät und gehen nur an Ihren PC.</string>
     <string name="mode_connected_hint">Der PC antwortet diesem Gerät zu Hause und, wenn Sie es erlaubt haben, unterwegs.</string>
     <string name="mode_offline_hint">StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Geräts.</string>
+    <string name="deadlines_kept">Auf diesem Gerät gespeichert. Kann veraltet sein.</string>
 </resources>
