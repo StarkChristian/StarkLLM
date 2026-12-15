@@ -95,6 +95,26 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_QUIET` | `1`: no questions. |
 | `STARKLLM_INSTALL_ASSUME_MACOS` | `1`: install.sh acts as on macOS (tests). |
 
+## Building and signing the desktop app (desktop/build)
+
+Only for whoever builds a release (docs/signing-on-owner-pc.md, docs/code-signing.md). No value of these belongs in a file
+of the repository.
+
+| Variable | What it does |
+|---|---|
+| `STARKLLM_SIGN` | How the build signs: `certum` (the certificate in the Windows store), `test` (a test certificate), `azure`, or not at all. |
+| `STARKLLM_CERT_SHA1`, `STARKLLM_CERT_SUBJECT` | Which certificate of the Windows store: its thumbprint (preferred) or its name. |
+| `STARKLLM_CERT_STORE_MACHINE` | `1`: the certificate is in the machine's store, not the user's. |
+| `STARKLLM_TIMESTAMP_URL` | The RFC 3161 time-stamp server (default time.certum.pl). |
+| `STARKLLM_SIGN_PFX`, `STARKLLM_SIGN_PFX_PASSWORD` | The test certificate file and its password (CI, build/make-test-cert.js). |
+| `STARKLLM_AZURE_DLIB`, `STARKLLM_AZURE_METADATA` | Azure Artifact Signing: its library and its metadata file. |
+| `STARKLLM_SIGN_THIRD_PARTY` | `1`: files of other makers are signed too (off by default). |
+| `STARKLLM_SIGN_CACHE` | `off`: signed copies of unchanged files are not reused by the next build. |
+| `STARKLLM_SIGN_COUNT_FILE` | Where release-sign.js counts the signatures made (set by it). |
+| `STARKLLM_SIGN_BACKEND` | Which signing backend the signing steps use (build/signature.js; tests). |
+| `STARKLLM_TEST_CA` | The test certificate that a dry run trusts (tests). |
+| `STARKLLM_PACK_CMD` | Replaces the electron-builder command in release-sign.js (the Linux dry run). |
+
 ## Passed between the app's own processes (not settings)
 
 `STARKLLM_APP`, `STARKLLM_SETUP_PID`, `STARKLLM_UPDATE_TITLE`, `STARKLLM_UPDATE_TEXT`, `STARKLLM_RTL` (the window shown
