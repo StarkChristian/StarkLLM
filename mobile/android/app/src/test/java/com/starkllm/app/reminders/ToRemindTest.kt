@@ -15,4 +15,13 @@ class ToRemindTest {
         )
         assertEquals(listOf("today", "in-1", "in-2", "yesterday", "last-week"), toRemind(open).map { it.key })
     }
+
+    // #573: the shade shows the newest notification on top; the one due today was posted first and ended up last
+    @Test
+    fun theMostPressingIsPostedLastSoItIsOnTopOfTheShade() {
+        val pressingFirst = listOf(d("today", "today", 0), d("in-1", "soon", 1), d("yesterday", "overdue", -1))
+        val order = postingOrder(pressingFirst)
+        assertEquals(listOf("yesterday", "in-1", "today"), order.map { it.first.key })
+        assertEquals(listOf(2, 1, 0), order.map { it.second })
+    }
 }

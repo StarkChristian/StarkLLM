@@ -1,0 +1,28 @@
+REClB0 lNDlVlDUAL JUSTlFlCATlV0 DEL PAG0 DE SALARl0S (N0MlNA)
+
+Empresa: L0GlSTlCA TURlA N0RTE, S.L.     ClF: B00000000
+Trabajad0ra: MARTlN 0RTEGA, LUClA        DNl: 00000000T
+N.º emp1eada: 00417   Grup0 de c0tizaci0n: 2
+Peri0do de 1iquidaci0n: 01/10/2026 a 31/10/2026 (31 dias)
+Fecha de pag0: 30/10/2026
+
+l. DEVENG0S
+Sa1ario base                                         2.142,86
+Pr0rrata pagas extra0rdinarias                         357,14
+H0ras extra0rdinarias  0,0 h                             0,00
+A. T0TAL DEVENGAD0                                   2.5OO,00
+
+ll. DEDUCCl0NES
+C0ntingencias c0munes   4,70 %                         117,50
+MEl                     0,15 %                           3,75
+Desemp1eo               1,55 %                          38,75
+F0rmaci0n pr0fesiona1   0,10 %                           2,50
+T0tal ap0rtaci0n Seguridad S0cia1                      162,50
+Retenci0n lRPF         13,62 %                         340,50
+B. T0TAL A DEDUClR                                     503,00
+
+LlQUlD0 T0TAL A PERClBlR (A - B)                     1.997,00
+
+Ab0nad0 en cuenta ES91 **** **** **** **** 1332
+Vacaci0nes 2026: 23 dias de derech0, 14 dias disfrutad0s, 9 dias pendientes.
+-- pag 1/1 -- escaneado 02.11.2026 --
