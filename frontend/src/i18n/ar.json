@@ -2260,6 +2260,7 @@
   "Not in the basket, because it is not ticked on the page: {items}.": "ليس في السلة، لأنه غير محدَّد في الصفحة: {items}.",
   "Sent in this task with your yes: {items}.": "أُرسل في هذه المهمة بموافقتك: {items}.",
   "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "غير مؤكد: أعاد StarkLLM قراءة الصفحة بعد الخطوة الأخيرة ولم يجد أي إشارة إلى أن شيئًا ما قد حُفظ أو أُنشئ (لا توجد ملاحظة بالحفظ، ولا يظهر في قائمة، ولا يوجد عنوان جديد). يُرجى التحقق من ذلك في نافذة المتصفح.",
+  "Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.": "إجابة غير مكتملة: ردّ نموذج الذكاء الاصطناعي بنص بدلًا من إنهاء المهمة خطوة بخطوة، لذلك قد تنقص هذه الإجابة بعض الأجزاء ولم يتم التحقق منها. يُرجى التحقق منها قبل الاعتماد عليها.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "لقد عملت بنفسك في نافذة المتصفح أثناء هذه المهمة: لا يعرف StarkLLM هل أُرسل شيء هناك.",
   "The fields of the page hold:": "تحتوي حقول الصفحة على:",
   "(filled in by you, not shown here)": "(ملأته أنت، ولا يُعرض هنا)",

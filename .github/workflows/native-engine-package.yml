@@ -13,7 +13,7 @@ name: Engine package for Windows (no Docker)
 
 on:
   pull_request:
-    paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine-package.yml']
+    paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine-package.yml', '.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1']
   workflow_dispatch:
   workflow_call:   # the end-to-end test (native-desktop-e2e.yml) builds the package first
   release:
@@ -101,6 +101,27 @@ jobs:
           }
           $after = (Get-ChildItem $env:PKG -Recurse -File | Measure-Object Length -Sum).Sum
           "left out: $([math]::Round(($before - $after) / 1MB)) MB"
+
+      - name: Visual C++ runtime into the package (#620)
+        shell: pwsh
+        run: |
+          # chromadb_rust_bindings (and maybe other .pyd files) need MSVCP140.dll of the Visual C++ runtime. The
+          # embeddable Python brings only vcruntime140*.dll, and a PC that never installed the Visual C++
+          # Redistributable has no MSVCP140.dll: 2.8.1 on a clean Windows Sandbox stopped with "DLL load failed while
+          # importing chromadb_rust_bindings". The runner has the redistributable installed, so every runtime DLL a
+          # file of the package imports is copied from System32 next to python.exe, where Windows looks for every
+          # extension module (Microsoft allows shipping these files with an application). Each copied file must
+          # carry Microsoft's valid signature.
+          $before = @(Get-ChildItem "$env:PKG\runtime" -Filter *.dll | ForEach-Object Name)
+          python .github/scripts/engine-dlls.py $env:PKG --copy-from "$env:SystemRoot\System32"
+          if ($LASTEXITCODE -ne 0) { throw "the package imports DLLs it does not carry ($LASTEXITCODE)" }
+          $copied = @(Get-ChildItem "$env:PKG\runtime" -Filter *.dll | Where-Object { $before -notcontains $_.Name })
+          if (-not ($copied | Where-Object Name -eq 'msvcp140.dll')) { throw 'msvcp140.dll was expected to be copied (chromadb_rust_bindings imports it)' }
+          foreach ($f in $copied) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "$($f.Name): $($sig.Status) $($sig.SignerCertificate.Subject)" }
+            "$($f.Name) $($f.VersionInfo.FileVersion), signed by Microsoft"
+          }
 
       - name: What stays still works (local database, read-aloud, PDF, voice input)
         shell: pwsh
@@ -222,7 +243,7 @@ jobs:
           # __pycache__: electron-builder leaves out some file names, but no folder of these.
           $need = @(Get-ChildItem "$env:PKG\runtime\Lib\site-packages" -Directory | Where-Object { $_.Name -ne '__pycache__' } | Sort-Object Name | ForEach-Object { "runtime/Lib/site-packages/$($_.Name)" })
           if ($need.Count -lt 20 -or -not ($need -contains 'runtime/Lib/site-packages/sqlalchemy')) { throw "unexpected site-packages ($($need.Count) folders)" }
-          $need += 'runtime/python.exe', 'runtime/python311._pth', 'runtime/python311.zip', 'backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini', 'backend/alembic', 'ui/index.html', 'models', 'tesseract/tesseract.exe'
+          $need += 'runtime/msvcp140.dll', 'runtime/python.exe', 'runtime/python311._pth', 'runtime/python311.zip', 'backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini', 'backend/alembic', 'ui/index.html', 'models', 'tesseract/tesseract.exe'
           foreach ($p in $need) { if (-not (Test-Path (Join-Path $env:PKG $p))) { throw "engine-files.json names $p, which is not in the package" } }
           @{ required = $need } | ConvertTo-Json -Depth 3 | Set-Content "$env:PKG\engine-files.json" -Encoding utf8NoBOM
           "engine-files.json: $($need.Count) parts"
@@ -239,6 +260,12 @@ jobs:
           "$hash  $zip" | Set-Content "$zip.sha256"
           "zip: $zip $([math]::Round((Get-Item $zip).Length / 1MB)) MB, sha256 $hash"
           "ZIP=$zip" | Out-File -Append $env:GITHUB_ENV
+
+      - name: Every DLL the package imports is in it or part of Windows (#620)
+        shell: pwsh
+        run: |
+          python .github/scripts/engine-dlls.py $env:PKG
+          if ($LASTEXITCODE -ne 0) { throw 'a program file of the package needs a DLL that a clean Windows does not have' }
 
       - name: The package runs on its own
         shell: pwsh
@@ -381,3 +408,39 @@ jobs:
           } else {
             gh release upload $tag $env:ZIP "$env:ZIP.sha256"
           }
+
+
+  clean-windows:
+    # The package on a Windows without the Visual C++ Redistributable (#620). GitHub's runners have it installed, so
+    # the steps above cannot see a missing runtime DLL; Windows Server Core in a container has none, like a new PC or
+    # the Windows Sandbox. Docker with Windows containers is on the windows-2022 runners.
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: starkllm-engine-win-x64
+          path: engine-zip
+
+      - name: Unpack the package
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem engine-zip -Filter *.zip | Select-Object -First 1
+          $dir = "$env:RUNNER_TEMP\engine"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          tar.exe -xf $zip.FullName -C $dir
+          if ($LASTEXITCODE -ne 0) { throw "tar could not unpack the zip ($LASTEXITCODE)" }
+          Copy-Item .github/scripts/clean-windows-engine.ps1 $dir
+
+      - name: The engine starts in Windows Server Core (no Visual C++ runtime)
+        shell: pwsh
+        run: |
+          $build = [Environment]::OSVersion.Version.Build
+          $tag = if ($build -ge 26100) { 'ltsc2025' } elseif ($build -ge 20348) { 'ltsc2022' } else { throw "no Server Core image for Windows build $build" }
+          docker pull "mcr.microsoft.com/windows/servercore:$tag"
+          if ($LASTEXITCODE -ne 0) { throw "docker pull failed ($LASTEXITCODE)" }
+          docker run --rm -v "$env:RUNNER_TEMP\engine:C:\engine" "mcr.microsoft.com/windows/servercore:$tag" powershell -NoProfile -ExecutionPolicy Bypass -File C:\engine\clean-windows-engine.ps1
+          if ($LASTEXITCODE -ne 0) { throw "the engine does not start on a Windows without the Visual C++ runtime ($LASTEXITCODE)" }

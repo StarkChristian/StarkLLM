@@ -2260,6 +2260,7 @@
   "Not in the basket, because it is not ticked on the page: {items}.": "Pas dans le panier, car ce n’est pas coché sur la page : {items}.",
   "Sent in this task with your yes: {items}.": "Envoyé dans cette tâche avec votre accord : {items}.",
   "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "Non confirmé : StarkLLM a relu la page après la dernière étape et n’a trouvé aucun signe que quelque chose ait été enregistré ou créé (aucune mention d’enregistrement, absent des listes, aucune nouvelle adresse). Veuillez vérifier dans la fenêtre du navigateur.",
+  "Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.": "Réponse incomplète : le modèle d’IA a répondu par du texte au lieu de terminer la tâche étape par étape. Il peut donc manquer des éléments à cette réponse, et elle n’a pas été vérifiée. Veuillez la vérifier avant de vous y fier.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "Pendant cette tâche, vous avez travaillé vous-même dans la fenêtre du navigateur : StarkLLM ne sait pas si quelque chose y a été envoyé.",
   "The fields of the page hold:": "Les champs de la page contiennent :",
   "(filled in by you, not shown here)": "(rempli par vous, non affiché ici)",

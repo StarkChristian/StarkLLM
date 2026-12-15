@@ -296,7 +296,7 @@ def test_a_follow_up_finds_the_question_before_it_when_the_messages_share_one_ti
                            ("assistant", "By 31 December 2026."), ("user", "And how much more will it cost?")]:
             db.add(models.Message(chat_id=chat.id, role=role, content=text, created_at=same))
             db.commit()
-        query, _ = chat_api._follow_up_context(db, chat.id, ws.id, "And how much more will it cost?")
+        query, _, _ = chat_api._follow_up_context(db, chat.id, ws.id, "And how much more will it cost?")
     finally:
         db.close()
     assert query == "When can I cancel the home insurance at the latest?\nAnd how much more will it cost?"

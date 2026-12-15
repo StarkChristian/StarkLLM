@@ -145,6 +145,7 @@
   "StarkLLM is fully offline: web tasks are off.": "StarkLLM کاملاً آفلاین است: کارهای وب خاموش هستند.",
   "Choose the project folder for the terminal": "پوشهٔ پروژه را برای ترمینال انتخاب کنید",
   "StarkLLM: the answer changed": "StarkLLM: پاسخ تغییر کرد",
+  "Before: {before}. Now: {after}.": "پیش‌تر: {before}. اکنون: {after}.",
   "Save as PDF": "ذخیره به‌صورت PDF",
   "Save": "ذخیره",
   "Back": "بازگشت",
