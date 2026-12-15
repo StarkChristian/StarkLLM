@@ -14,16 +14,17 @@ for in the reminders behind the question, where the model reads last before it a
 * a question how many days are left until a date (DAYS_UNTIL, ten languages): the days from today to the dates of the
   passages ahead (the first MAX_DATES), to be taken as given;
 * a question whether a purchase can still be returned (RETURN_ASKED): the last day of the receipt's return window
-  (letter_periods, #605) and where today stands (still open, today the last day, or over).
+  (letter_periods, #605) and where today stands (still open, today the last day, or over);
+* a question by when to pay: the one amount due of the best-matching document (pay_amount.py).
 
 English, like the other reminders; the dates as date_facts.say writes them for the question (Solar Hijri first for a
 Persian one). Arabic and Persian script as escapes (docs/RULES.md, R2).
 """
 import re
 from datetime import date
-from typing import List, Optional
+from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts
+from app.services import date_check, date_facts, pay_amount
 
 MAX_DATES = 4
 
@@ -31,7 +32,7 @@ MAX_DATES = 4
 # of holiday do I have left"
 DAYS_UNTIL = re.compile("|".join([
     r"how many days\b[^?.!]*?\b(?:until|till|before|from (?:today|now))|days (?:are )?left (?:until|till|before)",
-    r"wie viele tage\b[^?.!]*?\b(?:noch|bis)\b|in wie vielen tagen",
+    r"wie viele tage\b[^?.!]*?\b(?:noch|bis|ab heute)\b|in wie vielen tagen",
     r"combien de jours\b[^?.!]*?\b(?:avant|jusqu)|dans combien de jours",
     r"cu[a\u00e1]ntos d[i\u00ed]as\b[^?.!]*?\b(?:faltan|quedan|hasta|para que)|dentro de cu[a\u00e1]ntos d[i\u00ed]as",
     r"quanti giorni\b[^?.!]*?\b(?:mancano|restano|fino|prima)|(?:tra|fra) quanti giorni",
@@ -55,7 +56,8 @@ def last_day(prompt: str, question: str, cal: str) -> str:
         return ""
     also = (f" Where the end falls on a weekend and the letter or the law moves it to the next working day, that is "
             f"{date_facts.say(other, cal)}." if other else "")
-    return (f"The last day the question asks for, worked out by StarkLLM: {date_facts.say(right, cal)}.{also} Name this "
+    return (f"The last day the question asks for, worked out by StarkLLM: {date_facts.say(right, cal)}.{also} "
+            "Name this "
             "exact date in the answer with day, month and year, never only the period, a vague time such as "
             "\"early December\" or \"end of January\", or another day.")
 
@@ -102,14 +104,16 @@ def return_window(question: str, passages: str, today: date, cal: str) -> str:
             "the item can still be returned, never another day.")
 
 
-def reminder(prompt: str, question: str, passages: str, today: Optional[date]) -> List[str]:
-    """The reminders behind the question (at most three lines); [] when the question asks for neither."""
+def reminder(prompt: str, question: str, passages: str, today: Optional[date], skip: Iterable[str] = ()) -> List[str]:
+    """The reminders behind the question (at most four lines), [] when it asks for none of them; skip: the documents
+    with signs of a scam."""
     if not today or not question:
         return []
     try:
         cal = date_facts.calendar_of(question, passages or "")
         return [r for r in (last_day(prompt or "", question, cal), days_until(question, passages or "", today, cal),
-                            return_window(question, passages or "", today, cal)) if r]
+                            return_window(question, passages or "", today, cal),
+                            pay_amount.reminder(question, passages or "", skip)) if r]
     except Exception:  # a reminder of its own may never cost the answer
         return []
 
@@ -118,5 +122,7 @@ def for_chat(ct) -> List[str]:
     """The chat's part (api/chat.py, the reminders behind the question)."""
     req = getattr(ct, "req", None)
     passages = "\n".join(t or "" for t in (getattr(ct, "ws_context", ""), getattr(ct, "kb_context", "")))
+    found = [w for name in ("warnings", "waiting_warnings", "scam_removal") for w in getattr(ct, name, None) or []]
+    scams = [w.get("file") for w in found if isinstance(w, dict) and w.get("kind") == "scam_signs"]
     return reminder(getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages,
-                    getattr(ct, "_today", None))
+                    getattr(ct, "_today", None), skip=scams)
