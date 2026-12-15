@@ -42,7 +42,7 @@ from contextvars import ContextVar
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
-from app.services import bill_identity, letter_names
+from app.services import bill_identity, injected_names, letter_names
 from app.services import untrusted
 from app.services.locale_rules import (
     CURRENCY as _CURRENCY, FRAUD_WORDS as _FRAUD_WORDS, JALALI_MONTH_NAMES, JALALI_MONTH_PATTERN, PAYMENTS as _PAYMENTS, gregorian_to_jalali,
@@ -211,7 +211,7 @@ def same_bills(rows: List[Dict]) -> Dict[int, str]:
     out = {}
     for n in {*groups, *possible}:
         same = [m for m in groups if m != n and groups[m] == groups.get(n)]
-        names = ", ".join(sorted({rows[m]["filename"] for m in same or possible.get(n, [])}))
+        names = ", ".join(sorted({injected_names.shown(rows[m]["filename"]) for m in same or possible.get(n, [])}))
         out[n] = f"{'same_bill_as' if same else 'possibly_same_bill_as'}={names}"
     return out
 
