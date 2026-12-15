@@ -92,15 +92,15 @@ test('a reworded answer with the same price is no change; a new price is, with t
 });
 
 test('Persian and Arabic digits and decimal commas read like ASCII', () => {
-  assert.equal(s.asciiDigits('۷۱٫۵۰ ٪۱۲ ١٢:٣٠'), '71.50 %12 12:30');
+  // the answers in Arabic script are in fixtures/schedule-values.json (scripts/check-languages.py)
+  const cases = require('./fixtures/schedule-values.json');
+  for (const [from, to] of cases.digits) assert.equal(s.asciiDigits(from), to);
   assert.equal(s.numberOf('71,50'), '71.5');
   assert.equal(s.numberOf('1.234,56'), '1234.56');
   assert.equal(s.numberOf('1,234.56'), '1234.56');
   assert.equal(s.numberOf('1 234,5'), '1234.5');
-  assert.equal(s.changed('قیمت ۷۱٫۵۰ یورو است.', 'The price is 71,50 €.'), false);
-  assert.equal(s.changed('السعر ٧١٫٥٠ يورو', 'Le prix est de 71,50 €'), false);
-  assert.equal(s.changed('قیمت ۷۱ یورو', 'قیمت ۶۹ یورو'), true);
-  assert.equal(s.changed('تخفیف ۱۲٪', 'Discount: 12 %'), false);
+  for (const [a, b] of cases.same) assert.equal(s.changed(a, b), false, `${a} / ${b}`);
+  for (const [a, b] of cases.changed) assert.equal(s.changed(a, b), true, `${a} / ${b}`);
 });
 
 test('dates, times, percentages and status words are values', () => {
@@ -139,6 +139,9 @@ test('recordRun gives the values that changed for the notification', () => {
 test('the notification shows the old and the new value', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'webtask.js'), 'utf8');
   assert.ok(src.includes("const { isChange, change, ...kept } = done;"), 'the change is not kept with the schedule');
-  assert.ok(src.includes("t('Before: {before}. Now: {after}.'"));
-  assert.ok(src.includes('changeText(change, result.answer)'));
+  assert.ok(src.includes('schedule.changeText(change, result.answer, t)'));
+  const t = (text, v) => text.replace(/[{](\w+)[}]/g, (m, k) => v[k]);
+  assert.equal(s.changeText({ before: ['€71'], after: ['€84'] }, 'easyJet went up to €84.', t), 'Before: €71. Now: €84.');
+  assert.equal(s.changeText({ before: [], after: ['€84'] }, 'x', t), 'Before: \u2013. Now: €84.');
+  assert.equal(s.changeText({ before: [], after: [] }, 'The timetable is online now.', t), 'The timetable is online now.');
 });

@@ -11,7 +11,7 @@ const load = (name, swaps) => {
   for (const [from, to] of swaps) { assert.ok(src.includes(from), from); src = src.replace(from, to); }
   return import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 };
-const { webTaskFactLines } = await load('webTaskText.js', [["import { t } from '../i18n';", T], ["import { list } from './locale';", "const list = (a) => a.join(', ');"]]);
+const { webTaskFactLines, webTaskFactParts } = await load('webTaskText.js', [["import { t } from '../i18n';", T], ["import { list } from './locale';", "const list = (a) => a.join(', ');"]]);
 const LINE = 'Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.';
 
 test('"not confirmed" is the first line the app adds, before any other fact', () => {
@@ -25,10 +25,12 @@ test('"not confirmed" is the first line the app adds, before any other fact', ()
 });
 
 test('the chat puts "not confirmed" above the answer and keeps it in the history', () => {
+  assert.deepEqual(webTaskFactParts({ saved: 'unconfirmed', sent: ['Save'] }), { above: `${LINE}\n\n`, lines: ['Sent in this task with your yes: \u201cSave\u201d.'] });
+  assert.deepEqual(webTaskFactParts(null), { above: '', lines: [] });
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.ok(app.includes("const unconfirmed = state.facts && state.facts.saved === 'unconfirmed' ? `${lines.shift()}\\n\\n` : '';"));
-  assert.ok(app.includes("state.status === 'done' ? incomplete + unconfirmed + state.answer + found + pageLink"));
-  assert.ok(app.includes('answer: incomplete + unconfirmed + state.answer'));
+  assert.ok(app.includes('const { above, lines } = webTaskFactParts(state.facts);'));
+  assert.ok(app.includes("state.status === 'done' ? above + state.answer + found + pageLink"));
+  assert.ok(app.includes('answer: above + state.answer'));
 });
 
 test('"not confirmed" in every language of the app', () => {
@@ -47,9 +49,7 @@ test('"incomplete answer" is the first line, above "not confirmed", and the chat
   const lines = webTaskFactLines(state.facts);
   assert.deepEqual(lines, [INCOMPLETE, LINE]);
   assert.deepEqual(webTaskFactLines({ answer: 'incomplete' }), [INCOMPLETE]);
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.ok(app.includes("const incomplete = state.facts && state.facts.answer === 'incomplete' ? `${lines.shift()}\\n\\n` : '';"));
-  assert.ok(app.indexOf('const incomplete =') < app.indexOf('const unconfirmed ='), 'taken from the lines first, as webTaskFactLines puts it first');
+  assert.deepEqual(webTaskFactParts(state.facts), { above: `${INCOMPLETE}\n\n${LINE}\n\n`, lines: [] });
 });
 
 test('"incomplete answer" in every language of the app', () => {

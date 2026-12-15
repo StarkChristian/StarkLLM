@@ -105,6 +105,14 @@ export function webTaskFactLines(facts) {
   return out;
 }
 
+// The lines of webTaskFactLines split for the chat (App.jsx): { above, lines }. "Incomplete answer" and "not confirmed"
+// stand above the model's words, as one text that ends in a blank line; the other lines stand under the answer.
+export function webTaskFactParts(facts) {
+  const lines = webTaskFactLines(facts);
+  const first = facts ? (facts.answer === 'incomplete' ? 1 : 0) + (facts.saved === 'unconfirmed' ? 1 : 0) : 0;
+  return { above: lines.splice(0, first).map((line) => `${line}\n\n`).join(''), lines };
+}
+
 // Before a task starts the desktop app asks Ollama about the chosen model (desktop/webtask-model.js).
 // A model without tools does not start: the user is told which kind of model fits, and which fitting ones are already
 // on this PC. StarkLLM downloads none by itself.
