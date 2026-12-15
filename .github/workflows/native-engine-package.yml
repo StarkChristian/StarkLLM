@@ -21,6 +21,8 @@ on:
 
 env:
   PYTHON_EMBED: https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip
+  # pinned by hash; the file's python.org signature (Steve Dower, 7ED10B6531D7C8E1BC296021FC624643487034E5) was checked once
+  PYTHON_EMBED_SHA256: 009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b
   # Tesseract for Windows as recommended by the Tesseract project, signed by Universitaet Mannheim. Pinned by hash.
   TESSERACT_SETUP: https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe
   TESSERACT_SETUP_SHA256: c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9
@@ -64,6 +66,8 @@ jobs:
           $pkg = "$env:RUNNER_TEMP\starkllm-engine"
           New-Item -ItemType Directory -Force "$pkg\runtime" | Out-Null
           Invoke-WebRequest $env:PYTHON_EMBED -OutFile "$env:RUNNER_TEMP\embed.zip"
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\embed.zip" -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:PYTHON_EMBED_SHA256) { throw "Embeddable Python has hash $hash, expected $env:PYTHON_EMBED_SHA256" }
           Expand-Archive "$env:RUNNER_TEMP\embed.zip" "$pkg\runtime"
           # python311._pth replaces sys.path: the standard library, the packages and the backend code; "import site"
           # lets the packages register themselves. PYTHONPATH and an installed Python are ignored.
