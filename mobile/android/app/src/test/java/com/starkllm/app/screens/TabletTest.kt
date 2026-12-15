@@ -3,7 +3,14 @@ package com.starkllm.app.screens
 import android.Manifest
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,6 +27,7 @@ import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.ui.CappedWidth
+import com.starkllm.app.ui.EmptyChat
 import com.starkllm.app.ui.HomeScreen
 import com.starkllm.app.ui.InfoBanner
 import com.starkllm.app.ui.MaxContentWidth
@@ -108,6 +116,29 @@ class TabletTest : ScreenTest() {
         compose.onNodeWithContentDescription(activity.getString(R.string.close)).performClick()
         assertTrue(dismissed)
         assertFalse(banner.boundsInRoot.isEmpty)
+    }
+
+    // #572: sideways with the keyboard up, the room above the question field is small although the screen is tall; the
+    // hint slid under the field (Lucy took its place). Now Lucy gives way and the hint stays whole above the field.
+    @Test
+    fun theEmptyChatHintStaysAboveTheQuestionFieldWithTheKeyboardUp() {
+        for (language in listOf("en", "fa")) {
+            show(device = "$language-w1244dp-h818dp-land-360dpi", fontScale = 1f) { _, _ ->
+                Column(Modifier.fillMaxWidth().height(330.dp)) {
+                    EmptyChat(Modifier.weight(1f)) {}
+                    Box(Modifier.fillMaxWidth().height(64.dp).testTag("field"))
+                }
+            }
+            val hint = compose.onNodeWithTag("empty-chat-hint").fetchSemanticsNode()
+            val field = compose.onNodeWithTag("field").fetchSemanticsNode().boundsInRoot
+            assertTrue("$language: the hint ${hint.boundsInRoot} ends above the field $field", hint.boundsInRoot.bottom <= field.top + 0.5f)
+            assertTrue("$language: the hint is seen whole", hint.boundsInRoot.top >= 0f && !hint.boundsInRoot.isEmpty)
+            compose.onNodeWithContentDescription(activity.getString(R.string.lucy)).assertDoesNotExist()
+            screenshot("tablet-empty-chat-keyboard-$language")
+        }
+        // with room, Lucy is there
+        show(device = "en-w1244dp-h818dp-land-360dpi", fontScale = 1f) { _, _ -> Column(Modifier.fillMaxWidth().height(600.dp)) { EmptyChat(Modifier.weight(1f)) {} } }
+        compose.onNodeWithContentDescription(activity.getString(R.string.lucy)).assertExists()
     }
 
     companion object {

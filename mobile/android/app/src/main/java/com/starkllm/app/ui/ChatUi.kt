@@ -652,8 +652,9 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                 }
             },
             lower = {
-                // questions of this chat that wait for the PC (one that went out already is in the chat itself)
-                state.queue.filter { !it.sent && screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id }.forEach { q ->
+                // questions of this chat that wait for the PC (one that went out already is in the chat itself); in a new
+                // chat the ones asked in it (#572)
+                state.queue.filter { !it.sent && (it.id in screen.kept || screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id) }.forEach { q ->
                     WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed, interrupted = q.interrupted,
                         onSendAgain = { vm.sendAgain(q.id) }) { vm.cancelQueued(q.id) }
                 }
