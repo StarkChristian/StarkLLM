@@ -97,7 +97,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
         R.string.state_upcoming to all.filter { !it.done && it.state == "upcoming" },
         R.string.state_done to all.filter { it.done },
     ).filter { it.second.isNotEmpty() }
-    StarkScaffold(nav = NavTab.DEADLINES, topBar = {
+    StarkScaffold(topBar = {
         Bar(stringResource(R.string.nav_deadlines), subtitle = state.link?.pcName, onMenu = openDrawer) {
             IconButton(onClick = { vm.go(com.starkllm.app.Screen.Deadlines) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
@@ -340,7 +340,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
     }
     if (notifyDenied) PermissionDialog(stringResource(R.string.permission_notifications)) { notifyDenied = false }
     val lockTitle = stringResource(R.string.app_lock)
-    StarkScaffold(nav = NavTab.SETTINGS, topBar = { Bar(stringResource(R.string.nav_settings), onMenu = openDrawer) }) { pad ->
+    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_settings), onMenu = openDrawer) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.appearance), start = 4.dp)
             ThemePicker(state.theme, vm::setTheme)

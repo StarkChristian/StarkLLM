@@ -17,13 +17,14 @@ import com.starkllm.app.ui.ThisPcScreen
 import com.starkllm.app.ui.Mode
 import com.starkllm.app.ui.Words
 import com.starkllm.app.ui.shownModes
+import androidx.compose.ui.test.onNodeWithContentDescription
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * Design B, "violet glass" (owner, 7 Dec): the screens in English, Persian and Arabic, in the two default colours
- * (14 Dec 2026: the warm Paper colours light, the warm brown dark), with the floating pill as in the app. The screenshots are named
+ * (14 Dec 2026: the warm Paper colours light, the warm brown dark), without the floating pill (chat page F). The screenshots are named
  * b-<screen>-<language>-<theme>.png (build/outputs/screens).
  */
 class DesignBTest : ScreenTest() {
@@ -89,22 +90,15 @@ class DesignBTest : ScreenTest() {
         assertTrue("a short answer does not fill the line", short.getLineRight(0) < short.size.width - 20f)
     }
 
+    /** Chat page F (owner, 14 Dec 2026): no floating pill any more; the menu button opens the drawer */
     @Test
-    fun thePillIsOnTheMainPlacesAndNamesTheSelectedOne() {
-        show(theme = "paper") { a, vm ->
-            CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
-        }
-        compose.onNodeWithTag("nav-pill", useUnmergedTree = true).assertExists()
-        assertTrue(nodesWithText(activity.getString(R.string.nav_home)).isNotEmpty())
-        assertEveryTapTargetIsLabelled()
-    }
-
-    @Test
-    fun noPillOnTheCoverScreen() {
-        show(device = COVER, theme = "paper") { a, vm ->
+    fun noPillTheMenuOpensTheDrawer() {
+        show(theme = "warm-light") { a, vm ->
             CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
         }
         compose.onNodeWithTag("nav-pill", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription(activity.getString(R.string.menu)).assertExists()
+        assertEveryTapTargetIsLabelled()
     }
 
     /** "Confidential" is shown only while the PC is in it (owner, 8 Dec): not in Connected or Offline */

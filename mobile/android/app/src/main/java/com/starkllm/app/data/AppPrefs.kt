@@ -65,6 +65,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean("kb", false)
         set(v) { prefs.edit().putBoolean("kb", v).apply() }
 
+    /** the PC also searches the web (the switch beside +), off unless turned on */
+    var useWebSearch: Boolean
+        get() = prefs.getBoolean("web", false)
+        set(v) { prefs.edit().putBoolean("web", v).apply() }
+
     /** the open deadlines last seen (widget, reminders), soonest first */
     var cachedDeadlines: List<Deadline>
         get() = prefs.getString("deadlines", null)?.let { runCatching { json.decodeFromString(deadlines, it) }.getOrNull() }.orEmpty()

@@ -74,6 +74,13 @@ class ThemesTest {
         assertTrue("$low", low.isEmpty())
     }
 
+    /** Chat page F: the question's text on its tinted bubble reaches 4.5:1 in every theme */
+    @Test
+    fun theQuestionIsReadableOnItsBubbleInEveryTheme() {
+        val low = THEMES.filter { Contrast.ratio(colorSchemeOf(it).onSurface.toArgb(), questionBubbleOf(it).toArgb()) < Contrast.AA }.map { it.id }
+        assertTrue("$low", low.isEmpty())
+    }
+
     /** Where the theme's own tone is readable already it is used as it is */
     @Test
     fun theBrandTextIsTheThemesOwnToneWhereItIsReadable() {

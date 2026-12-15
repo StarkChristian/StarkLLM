@@ -31,8 +31,8 @@
     "frontend/src/components/Sidebar.jsx": 812,
     "frontend/src/components/Sidebar.module.css": 1312,
     "frontend/src/index.css": 1094,
-    "mobile/android/app/src/main/java/com/starkllm/app/AppViewModel.kt": 947,
-    "mobile/android/app/src/main/java/com/starkllm/app/ui/ChatUi.kt": 1090
+    "mobile/android/app/src/main/java/com/starkllm/app/AppViewModel.kt": 925,
+    "mobile/android/app/src/main/java/com/starkllm/app/ui/ChatUi.kt": 680
   },
   "functions": {
     "backend/app/api/documents.py::ingest_github": 190,

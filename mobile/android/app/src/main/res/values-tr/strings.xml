@@ -90,6 +90,15 @@
     <string name="model_default">Bilgisayarın varsayılanı</string>
     <string name="use_kb">Bilgi tabanı</string>
     <string name="use_kb_hint">Bilgi tabanı klasörlerinde de ara</string>
+    <string name="switch_kb_short">Belge</string>
+    <string name="web_search">Web araması</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Sohbetlerde ara</string>
+    <string name="chats_pinned">Sabitlenenler</string>
+    <string name="chats_today">Bugün</string>
+    <string name="chats_yesterday">Dün</string>
+    <string name="chats_earlier">Daha önce</string>
+    <string name="manage_workspaces">Çalışma alanlarını yönet</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>

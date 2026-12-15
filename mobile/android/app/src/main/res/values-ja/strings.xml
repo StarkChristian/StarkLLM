@@ -90,6 +90,15 @@
     <string name="model_default">PC の既定</string>
     <string name="use_kb">ナレッジベース</string>
     <string name="use_kb_hint">ナレッジベースのフォルダーも検索する</string>
+    <string name="switch_kb_short">文書</string>
+    <string name="web_search">Web 検索</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">チャットを検索</string>
+    <string name="chats_pinned">ピン留め</string>
+    <string name="chats_today">今日</string>
+    <string name="chats_yesterday">昨日</string>
+    <string name="chats_earlier">それ以前</string>
+    <string name="manage_workspaces">ワークスペースを管理</string>
     <string name="uploaded">「%1$s」に送信しました。PC が今読み取っています。</string>
     <string name="dictation_empty">何も聞き取れませんでした。話している間、ボタンを押したままにしてください。</string>
     <string name="action_backup_done">PC のバックアップが完了し、テストも済みました。</string>

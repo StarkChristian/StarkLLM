@@ -163,7 +163,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     )
     val compact = isCompactHeight()
     val tabletop = LocalPosture.current.tabletop
-    StarkScaffold(nav = NavTab.HOME, topBar = {
+    StarkScaffold(topBar = {
         Bar(state.link?.pcName ?: stringResource(R.string.app_name),
             subtitle = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) },
             dot = state.hello != null && !state.silent, onMenu = openDrawer) {
@@ -504,7 +504,7 @@ internal fun letterKindText(kind: String?): String? {
 }
 
 @Composable
-private fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier) {
+internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier, onManage: (() -> Unit)? = null) {
     val workspaces = state.workspaces.orEmpty()
     if (workspaces.isEmpty()) return
     var open by remember { mutableStateOf(false) }
@@ -523,6 +523,13 @@ private fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier) 
                     text = { Text(ws.name) },
                     leadingIcon = { if (ws.id == state.workspace?.id) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) },
                     onClick = { vm.setWorkspace(ws.id); open = false },
+                )
+            }
+            if (onManage != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.manage_workspaces)) },
+                    leadingIcon = { Icon(StarkIcons.Folder, null, Modifier.size(18.dp)) },
+                    onClick = { open = false; onManage() },
                 )
             }
         }
@@ -608,7 +615,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
 // ---- one chat
 
 @Composable
-internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, activity: FragmentActivity) {
+internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, activity: FragmentActivity, openDrawer: (() -> Unit)? = null) {
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val focus = remember { FocusRequester() } // a new, empty chat: the question field is ready for typing
@@ -627,7 +634,9 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
     }
     StarkScaffold(topBar = {
-        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() }) {
+        // chat page F: the menu opens the drawer (the chats, the places); the system's Back returns to where the chat was opened
+        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name,
+            onBack = if (openDrawer == null) ({ vm.back(); Unit }) else null, onMenu = openDrawer) {
             if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
         }
     }) { pad ->
@@ -668,419 +677,4 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
             },
         )
     }
-}
-
-/** A question of this chat that waits for the PC: shown as asked, with its state and Cancel */
-@Composable
-private fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, interrupted: Boolean, onSendAgain: () -> Unit, onCancel: () -> Unit) {
-    Surface(shape = CardShape, color = glassFill(), border = glassBorder(),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("waiting-question")) {
-        Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(StarkIcons.Schedule, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(when { sending -> R.string.queue_sending; interrupted -> R.string.queue_interrupted; failed -> R.string.queue_failed; else -> R.string.queue_waiting }),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                if (failed && !sending) TextButton(onClick = onSendAgain) { Text(stringResource(R.string.queue_send_again)) }
-            }
-            if (sending) CircularProgressIndicator(Modifier.padding(14.dp).size(18.dp), strokeWidth = 2.dp)
-            else IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, stringResource(R.string.queue_cancel), Modifier.size(18.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun Question(line: ChatLine) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        Box(Modifier.fillMaxWidth(0.85f), contentAlignment = Alignment.CenterEnd) {
-            // the question in the theme's gradient, as the send button on the PC
-            val shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 4.dp)
-            val theme = LocalStarkTheme.current
-            Box(Modifier.clip(shape).background(textGradientOf(theme))) {
-                SelectionContainer {
-                    Text(line.text, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), color = onGradientOf(theme),
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Answer(line: ChatLine) {
-    val context = LocalContext.current
-    Row(Modifier.fillMaxWidth()) {
-        // Lucy answers (design B), where the knot was
-        Box(Modifier.padding(top = 2.dp)) { LucyAvatar(30.dp) }
-        Column(Modifier.weight(1f).padding(start = 10.dp).glass(RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp)) {
-            if (line.text.isEmpty() && line.streaming) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
-                    TypingDots()
-                    Text(stringResource(R.string.thinking), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else {
-                SelectionContainer { MarkdownText(line.text, Modifier.fillMaxWidth()) }
-            }
-            // an answer that is not whole does not look like a whole one
-            val note = when {
-                line.waiting -> R.string.answer_sent_waiting
-                line.failed || line.status == "error" -> R.string.answer_failed
-                line.streaming || line.status == null || line.status == "complete" -> null
-                line.status == "generating" -> R.string.answer_sent_waiting
-                line.status == "stopped" -> R.string.answer_stopped
-                line.status == "incomplete" -> R.string.answer_incomplete
-                else -> null        // a state of a later PC: nothing is claimed about it
-            }
-            if (note != null) {
-                Text(stringResource(note), color = if (note == R.string.answer_failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
-            }
-            if (line.sources.documents.isNotEmpty()) {
-                FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    line.sources.documents.forEach { name ->
-                        Surface(shape = RoundedCornerShape(10.dp), color = sourceChipOf(LocalStarkTheme.current),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, brand().copy(alpha = 0.22f))) {
-                            Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(StarkIcons.Document, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.primary)
-                                Text(readableSource(name), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(start = 5.dp).widthIn(max = 220.dp))
-                            }
-                        }
-                    }
-                }
-            }
-            if (line.sources.unverifiedQuotes.isNotEmpty()) {
-                Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(AmberBackground).padding(10.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Filled.Warning, null, tint = warningColor(), modifier = Modifier.padding(top = 1.dp).size(14.dp))
-                        Text(stringResource(R.string.unverified_quotes), Modifier.padding(start = 6.dp), color = warningColor(), style = MaterialTheme.typography.bodySmall)
-                    }
-                    line.sources.unverifiedQuotes.forEach { q ->
-                        Text("“$q”", color = warningColor(), fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
-            }
-            if (!line.streaming && line.text.isNotEmpty()) {
-                val copied = stringResource(R.string.copied)
-                TextButton(
-                    onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("StarkLLM", line.text))
-                        Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
-                    },
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                    modifier = Modifier.padding(top = 2.dp),
-                ) {
-                    Icon(StarkIcons.Copy, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.copy), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
-
-// ---- the input: attach, dictate, send
-
-@Composable
-internal fun InputBar(
-    state: UiState,
-    vm: AppViewModel,
-    activity: FragmentActivity,
-    value: String,
-    onChange: (String) -> Unit,
-    target: Workspace?,
-    onSend: () -> Unit,
-    focus: FocusRequester? = null,
-) {
-    val context = LocalContext.current
-    var sheet by remember { mutableStateOf(false) }
-    var recording by remember { mutableStateOf(false) }
-    val dictation = remember { Dictation(context) }
-    // leaving the screen while the button is held: the recorder is released, not left holding the microphone
-    DisposableEffect(dictation) { onDispose { dictation.cancel() } }
-    val haptics = LocalHapticFeedback.current
-    var micDenied by remember { mutableStateOf(false) }
-    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (!granted) micDenied = true }
-    val holdHint = stringResource(R.string.hold_to_talk)
-    LaunchedEffect(state.dictated) {
-        state.dictated?.let {
-            onChange(listOf(value.trim(), it).filter { s -> s.isNotEmpty() }.joinToString(" "))
-            vm.dictationTaken()
-        }
-    }
-    Column {
-        if (state.uploading || state.transcribing) {
-            Row(Modifier.padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp)
-                Text(stringResource(if (state.uploading) R.string.uploading else R.string.transcribing), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
-            }
-        }
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(start = 4.dp, end = 6.dp, bottom = 6.dp)) {
-                IconButton(onClick = { sheet = true }, modifier = Modifier.padding(bottom = 2.dp)) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.attach))
-                }
-                TextField(
-                    value = value,
-                    onValueChange = onChange,
-                    placeholder = {
-                        Text(stringResource(if (recording) R.string.recording else R.string.message_hint), style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (recording) MaterialTheme.colorScheme.error else Color.Unspecified)
-                    },
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    maxLines = if (isCompactHeight()) 2 else 6,
-                    modifier = Modifier.weight(1f).let { m -> if (focus != null) m.focusRequester(focus) else m },
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                    ),
-                )
-                // Stop turns into the microphone in the same place: a tap just after the answer ended must not start it
-                val answerEnded = remember { longArrayOf(0L) }
-                var wasAnswering by remember { mutableStateOf(state.answering) }
-                if (wasAnswering != state.answering) { if (!state.answering) answerEnded[0] = SystemClock.uptimeMillis(); wasAnswering = state.answering }
-                if (value.isBlank() && !state.answering) {
-                    // hold to talk: the recording goes to the PC's speech model when the button is let go
-                    Box(
-                        // 48 dp to touch (Android's minimum touch target); the circle drawn inside is 40 dp
-                        Modifier.size(48.dp)
-                            // TalkBack: one button "Hold to talk" (double-tap and hold), not an unlabelled area
-                            .semantics(mergeDescendants = true) { role = Role.Button }
-                            .pointerInput(Unit) {
-                                detectTapGestures(onPress = {
-                                    if (SystemClock.uptimeMillis() - answerEnded[0] < 800) return@detectTapGestures
-                                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                                        context.askForPermission(Manifest.permission.RECORD_AUDIO, { micPermission.launch(Manifest.permission.RECORD_AUDIO) }, { micDenied = true })
-                                        return@detectTapGestures
-                                    }
-                                    if (!dictation.start()) {
-                                        vm.say(R.string.dictation_unavailable)
-                                        return@detectTapGestures
-                                    }
-                                    recording = true
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    val audio = try {
-                                        tryAwaitRelease()
-                                        dictation.stop()
-                                    } finally {
-                                        // also when the gesture is cut off (the screen changed): no recorder is left running
-                                        recording = false
-                                        dictation.cancel()
-                                    }
-                                    if (audio == null) {
-                                        Toast.makeText(context, holdHint, Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        vm.transcribe(audio, "dictation.ogg", "audio/ogg")
-                                    }
-                                })
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            Modifier.size(40.dp).clip(CircleShape)
-                                .background(if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(StarkIcons.Mic, stringResource(R.string.hold_to_talk), Modifier.size(20.dp),
-                                tint = if (recording) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurface)
-                        }
-                    }
-                } else if (state.answering) {
-                    // Material's own size: a 40 dp button with a 48 dp touch target
-                    FilledIconButton(onClick = vm::stop) { Icon(StarkIcons.Stop, stringResource(R.string.stop), Modifier.size(16.dp)) }
-                } else {
-                    val canSend = value.isNotBlank() && target != null
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape)
-                            .clickable(enabled = canSend, role = Role.Button) {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSend()
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            Modifier.size(40.dp).clip(CircleShape)
-                                .background(if (canSend) textGradientOf(LocalStarkTheme.current) else androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.surfaceContainer)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(StarkIcons.ArrowUp, stringResource(R.string.send), Modifier.size(20.dp),
-                                tint = if (canSend) onGradientOf(LocalStarkTheme.current) else MaterialTheme.colorScheme.outline)
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (sheet) AttachSheet(state, vm, target, onClose = { sheet = false })
-    if (micDenied) PermissionDialog(stringResource(R.string.permission_mic)) { micDenied = false }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, onClose: () -> Unit) {
-    val context = LocalContext.current
-    val takePhoto = LocalTakePhoto.current
-    var models by remember { mutableStateOf(false) }
-    val send: (Uri, String?, String) -> Unit = { uri, mime, fallback ->
-        if (target != null) vm.upload(target, nameOf(context, uri) ?: fallback, UriBody(context, uri, mime))
-        onClose()
-    }
-    val photoFallback = stringResource(R.string.photo_file_prefix) + ".jpg"
-    val documentFallback = stringResource(R.string.document_fallback)
-    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) send(uri, null, photoFallback) }
-    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) send(uri, null, documentFallback) }
-
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            Text(stringResource(R.string.attach_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val enabled = state.canSend && target != null
-                SheetTile(StarkIcons.Camera, stringResource(R.string.attach_camera), enabled, Modifier.weight(1f)) {
-                    // the sheet closes; the photo is received at the top of the app (rememberPhotoCamera)
-                    if (target != null) {
-                        onClose()
-                        takePhoto(target)
-                    }
-                }
-                SheetTile(StarkIcons.Image, stringResource(R.string.attach_photos), enabled, Modifier.weight(1f)) {
-                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
-                SheetTile(StarkIcons.UploadFile, stringResource(R.string.attach_files), enabled, Modifier.weight(1f)) {
-                    pickFile.launch(arrayOf("application/pdf", "image/*", "text/*", "application/epub+zip",
-                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        "application/vnd.openxmlformats-officedocument.presentationml.presentation"))
-                }
-            }
-            Text(
-                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, target?.name.orEmpty()),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
-            )
-            SheetRow(StarkIcons.Chip, stringResource(R.string.model), state.model ?: stringResource(R.string.model_default)) { models = true }
-            Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                Row(Modifier.toggleable(value = state.useKnowledgeBase, role = Role.Switch, onValueChange = vm::setKnowledgeBase)
-                    .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(StarkIcons.Book, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(stringResource(R.string.use_kb), style = MaterialTheme.typography.bodyLarge)
-                        Text(stringResource(R.string.use_kb_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = state.useKnowledgeBase, onCheckedChange = null)
-                }
-            }
-        }
-    }
-    if (models) {
-        AlertDialog(
-            onDismissRequest = { models = false },
-            title = { Text(stringResource(R.string.model), style = MaterialTheme.typography.titleLarge) },
-            text = {
-                LazyColumn {
-                    item {
-                        ModelRow(stringResource(R.string.model_default), state.model == null) { vm.setModel(null); models = false }
-                    }
-                    items(state.models) { m -> ModelRow(m, state.model == m) { vm.setModel(m); models = false } }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { models = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
-}
-
-@Composable
-private fun problemTextNotAllowed() = problemText(com.starkllm.app.data.Problem.NOT_ALLOWED)
-
-@Composable
-private fun ModelRow(name: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = Color.Transparent, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { if (selected) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) }
-            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun SheetTile(icon: ImageVector, label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, enabled = enabled, shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier) {
-        Column(Modifier.padding(vertical = 16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(20.dp), tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline)
-            }
-            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp),
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline)
-        }
-    }
-}
-
-@Composable
-private fun SheetRow(icon: ImageVector, title: String, value: String, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-/** Three dots that rise one after the other while the PC reads the documents */
-@Composable
-private fun TypingDots() {
-    val motion = rememberInfiniteTransition(label = "dots")
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(3) { i ->
-            val lift by motion.animateFloat(
-                0f, 1f,
-                infiniteRepeatable(tween(420, delayMillis = i * 140, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-                label = "dot$i",
-            )
-            Box(
-                Modifier.offset(y = (-4 * lift).dp).size(7.dp).clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.45f + 0.55f * lift)),
-            )
-        }
-    }
-}
-
-// The engine names a source "file (locator)" in English: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (OCR))",
-// "notes.md (Chunk 3)", "talk.m4a (Time 00:01:05)". The locator is shown in the app's language (as on the PC).
-private val SOURCE = Regex("""^(.*?\.[A-Za-z0-9]{1,8})\s*\((.*)\)\s*$""")
-private val HOW = Regex("""^(.*?)\s*\((OCR|Vision)\)$""")
-private val PAGE = Regex("""^Page (\d+)$""")
-private val CHUNK = Regex("""^Chunk (\d+)$""")
-private val TIME = Regex("""^Time (\d{2}:\d{2}:\d{2})$""")
-
-@Composable
-internal fun readableSource(label: String): String {
-    val m = SOURCE.matchEntire(label.trim()) ?: return label
-    val locale = LocalConfiguration.current.locales[0]
-    var rest = m.groupValues[2].trim()
-    val how = HOW.matchEntire(rest)?.let { h ->
-        rest = h.groupValues[1]
-        stringResource(if (h.groupValues[2] == "OCR") R.string.src_ocr else R.string.src_vision)
-    }
-    val where = PAGE.matchEntire(rest)?.let { stringResource(R.string.src_page, Words.number(it.groupValues[1], locale)) }
-        ?: (if (rest == "Image") stringResource(R.string.src_photo) else null)
-        ?: CHUNK.matchEntire(rest)?.let { stringResource(R.string.src_part, Words.number(it.groupValues[1], locale)) }
-        ?: TIME.matchEntire(rest)?.let { stringResource(R.string.src_at, Words.digits(it.groupValues[1], locale)) }
-        ?: rest
-    // in Persian and Arabic the line is right to left and the file name ("Brief.pdf") one isolated piece in it, so its
-    // full stop stays where it belongs
-    val file = if (Words.rtl(locale)) "‏" + Words.isolate(m.groupValues[1]) else m.groupValues[1]
-    return "$file · " + (if (how != null) where + Words.comma(locale) + how else where)
 }

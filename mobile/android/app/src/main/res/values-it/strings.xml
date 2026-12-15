@@ -90,6 +90,15 @@
     <string name="model_default">Quello predefinito del PC</string>
     <string name="use_kb">Base di conoscenza</string>
     <string name="use_kb_hint">Cercare anche nelle cartelle della base di conoscenza</string>
+    <string name="switch_kb_short">Doc</string>
+    <string name="web_search">Ricerca web</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Cerca chat</string>
+    <string name="chats_pinned">Fissate</string>
+    <string name="chats_today">Oggi</string>
+    <string name="chats_yesterday">Ieri</string>
+    <string name="chats_earlier">Precedenti</string>
+    <string name="manage_workspaces">Gestisci aree di lavoro</string>
     <string name="uploaded">Inviato a «%1$s». Il PC lo sta leggendo.</string>
     <string name="dictation_empty">Non è stato capito nulla. Tenete premuto il pulsante mentre parlate.</string>
     <string name="action_backup_done">Il backup sul PC è fatto e verificato.</string>
