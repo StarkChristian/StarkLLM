@@ -85,7 +85,10 @@ const val RECENT_OVERDUE_DAYS = 14
  * widget show the first lines, the reminders follow the same order (#573, tablet round 14 Dec 2026: the home card
  * began with overdue lines from February while the invoice due today was not on it).
  */
-fun openDeadlines(all: List<Deadline>): List<Deadline> {
+fun openDeadlines(all: List<Deadline>): List<Deadline> = all.filter { !it.done }.sortedWith(PRESSING_FIRST)
+
+/** The one order of deadlines, most pressing first (see openDeadlines); the home card, the widget and the shade use it */
+val PRESSING_FIRST: Comparator<Deadline> = run {
     fun rank(d: Deadline) = when {
         d.state == "today" -> 0
         d.state == "soon" -> 1
@@ -96,7 +99,6 @@ fun openDeadlines(all: List<Deadline>): List<Deadline> {
     }
     // overdue: the newest first (fewest days past, then the later date); the others: the nearest first
     val overdue = { d: Deadline -> d.state == "overdue" }
-    return all.filter { !it.done }.sortedWith(
-        compareBy<Deadline>({ rank(it) }, { if (overdue(it)) "" else it.date }, { if (overdue(it)) kotlin.math.abs(it.days) else it.days })
-            .thenByDescending { if (overdue(it)) it.date else "" })
+    compareBy<Deadline>({ rank(it) }, { if (overdue(it)) "" else it.date }, { if (overdue(it)) kotlin.math.abs(it.days) else it.days })
+        .thenByDescending { if (overdue(it)) it.date else "" }
 }
