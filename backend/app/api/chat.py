@@ -10,23 +10,22 @@ from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, and_, select, exists
+from sqlalchemy import or_, and_, select
 from app.db.session import get_db
 from app.db import models
-from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats, status_marker
+from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
 from app.services import summaries
 from app.services.payments_overview import (
-    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
+    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
-from app.services.document_checks import fact_block, findings, note, ibans, sender_key
-from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
+from app.services.locale_rules import language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_facts, answer_runs
-from app.services import refused_calls, tool_scope
+from app.services import refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -34,10 +33,10 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar, weekday_fix
+from app.services import solar_hijri, weekday_calendar, weekday_fix
 from app.services import injected_names, untrusted
-from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
-from app.services.follow_up import is_follow_up, previous_turn, prompt_note, search_text
+from app.services import source_quality, retrieval_plan, judged_letter
+from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
@@ -681,9 +680,9 @@ async def _gather_documents(ct):
 
         if _keyword_hit:
             ct.is_rag_intent = True
-            logger.info(f"Intent Classification: RAG (keyword match)")
+            logger.info("Intent Classification: RAG (keyword match)")
         else:
-            logger.info(f"Intent Classification: GENERAL (no keyword match)")
+            logger.info("Intent Classification: GENERAL (no keyword match)")
     else:
         ct.is_rag_intent = True  # Web search behaves like RAG intent
 
@@ -1324,7 +1323,7 @@ DOCUMENT-AWARE MODE
 {ct.kb_section}
 """
     else:
-        ct.mode_instructions = f"""
+        ct.mode_instructions = """
 ═══════════════════════════════════════
 GENERAL CONVERSATION MODE
 ═══════════════════════════════════════
@@ -1682,10 +1681,12 @@ async def _call_prepare(ct):
         return names + [d.file_name for d in ct.kb_docs]
 
     def _refused(call_text):
-        """The messages to ask again when the model called a document tool for a file that does not exist; None
-            when the call may go to the approval card."""
+        """The messages to ask again when the model called a document tool for a file that does not exist, or a tool
+            with arguments its schema does not allow (#569, it may call once more); None: to the approval card."""
         if not call_text:
             return None
+        if ct._bad_args(call_text):  # not run; the model is told what is wrong
+            return ct.messages + [{"role": "assistant", "content": call_text}, {"role": "system", "content": ct._bad_args(call_text)}]
         known = _known_files()
         missing = refused_calls.unknown_file(refused_calls.parse_call(call_text), known) if known is not None else None
         if not missing:
@@ -1694,6 +1695,7 @@ async def _call_prepare(ct):
         return _no_tools(ct.messages) + [{"role": "assistant", "content": call_text},
                                       {"role": "system", "content": refused_calls.refused_note(missing)}]
     ct._refused = _refused
+    ct._bad_args = lambda text: tool_args.problem_note(refused_calls.parse_call(text), ct.active_tools)
 
     def _no_tools(msgs):
         return prompt_cache.without(msgs, ct._tools_section)  # wherever the turn part stands (#559)
@@ -1799,9 +1801,10 @@ async def _call_streamed(ct):
             rest = hold.finish()
             again = None if run.stopped else ct._refused(hold.held)
             if again:
-                used = again
+                used, hold = again, refused_calls.LeadingCall([t.get("name") for t in ct.active_tools], refuse=ct._bad_args)
                 for chunk in ask(used):
-                    put(clean.feed(chunk))
+                    put(clean.feed(hold.feed(chunk)))
+                put(clean.feed(hold.finish()))  # a second call with wrong arguments is dropped, never run (#569)
             else:
                 put(clean.feed(rest))
             if run.stopped:
@@ -1891,6 +1894,7 @@ async def _call_json(ct):
         if again:
             used = again
             llm_response = await asyncio.to_thread(_ask, used)
+            llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
         if not ct.content.strip():
             logger.warning("answer guard: no answer left; asked once more without tools")

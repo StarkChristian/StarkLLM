@@ -1,5 +1,6 @@
 import os
 from app.core import onnx_quiet  # noqa: F401  (first: see there)
+from app.core import secret_key
 from pydantic_settings import BaseSettings
 
 # The libraries the engine uses can report usage to their makers; StarkLLM never allows that, wherever it runs
@@ -34,7 +35,8 @@ class Settings(BaseSettings):
     WATCH_INTERVAL_SECONDS: int = int(os.getenv("STARKLLM_WATCH_INTERVAL_SECONDS", "5"))
     WATCH_STABLE_SECONDS: int = int(os.getenv("STARKLLM_WATCH_STABLE_SECONDS", "4"))
     
-    # Auth
+    # Auth. The default is a published example: outside development the engine uses a key of its own instead,
+    # made on its first start and kept in data/engine-secret.key (core/secret_key.py, #576)
     SECRET_KEY: str = "starkllm_research_beta_secure_fallback_key_2026_change_in_production"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7 # 7 days
     
@@ -106,3 +108,5 @@ settings = Settings()
 if not settings.SECRET_KEY.strip():
     # sessions would be signed with nothing: anyone could make one
     raise RuntimeError("SECRET_KEY is empty. Set a random key of your own in .env (docs/docker.md), or remove the line.")
+# no published example key outside development: "set", "example" (STARKLLM_ENV=development) or "stored"
+settings.SECRET_KEY, SECRET_KEY_SOURCE = secret_key.settle(settings.SECRET_KEY, os.path.dirname(settings.UPLOAD_DIR) or "data")

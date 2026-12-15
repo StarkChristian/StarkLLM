@@ -14,6 +14,7 @@ const { createPolicy } = require('./tool-policy');
 const { getShared } = require('./netguard');
 const { featureOn } = require('./platform-features');
 const n8n = require('./n8n');
+const toolArgs = require('./tool-args');
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
@@ -375,6 +376,12 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (fill.missing.length) {
       policy.audit({ ...base, outcome: 'invalid', error: `missing: ${fill.missing.join(', ')}` });
       return { ok: true, result: core.missingArgsText(p.tool, fill.missing, roots), tier, invalid: true, filled: fill.filled };
+    }
+    // arguments the tool's input schema does not allow: the tool does not run, the model is told what is wrong (#569)
+    const wrong = toolArgs.check(args, toolSchema(l));
+    if (wrong.length) {
+      policy.audit({ ...base, outcome: 'invalid', error: wrong.join('; ').slice(0, 300) });
+      return { ok: true, result: toolArgs.note(name, wrong), tier, invalid: true, filled: fill.filled };
     }
     log(`MCP call: ${s.name} / ${p.tool} (${tier})`);
     const t0 = Date.now();

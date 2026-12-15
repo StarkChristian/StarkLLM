@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const client = require('./mcp-client');
 const core = require('./n8n-core');
+const toolArgs = require('./tool-args');
 const { getShared } = require('./netguard');
 
 const SECRET_KEY = 'n8n/mcp-token'; // secret-store.js takes only "<id>/<field>"
@@ -137,6 +138,12 @@ async function call(name, args, approval, policy, sourceName) {
   const base = { server: 'n8n', serverId: core.SERVER_ID, tool: tool.name, tier: tool.tier, args };
   if (!d.auto && a.confirmed !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-approval' }); return { error: 'needs-approval' }; }
   if (d.needsCheck && a.checked !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-check' }); return { error: 'needs-check' }; }
+  // arguments the tool's input schema does not allow: nothing goes to n8n, the model is told what is wrong (#569)
+  const wrong = toolArgs.check(args, tool.parameters);
+  if (wrong.length) {
+    policy.audit({ ...base, outcome: 'invalid', error: wrong.join('; ').slice(0, 300) });
+    return { ok: true, result: toolArgs.note(name, wrong), tier: tool.tier, invalid: true };
+  }
   const connector = state.connector;
   log(`n8n call: ${tool.name}`);
   const t0 = Date.now();

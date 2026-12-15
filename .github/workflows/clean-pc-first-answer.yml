@@ -40,9 +40,9 @@ jobs:
       # nobody is there to answer the first-start question (stay online / fully offline): stays online
       STARKLLM_ASK_OFFLINE: '0'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -172,7 +172,7 @@ jobs:
           foreach ($f in 'engine.log', 'engine-native.log', 'models.json') { if (Test-Path "$env:APPDATA\StarkLLM\$f") { Copy-Item "$env:APPDATA\StarkLLM\$f" out/ } }
           if (Test-Path "$env:LOCALAPPDATA\Ollama\server.log") { Copy-Item "$env:LOCALAPPDATA\Ollama\server.log" out/ollama-server.log }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: clean-pc-first-answer
