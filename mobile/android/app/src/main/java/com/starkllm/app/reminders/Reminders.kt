@@ -86,7 +86,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .setContentText(applicationContext.getString(R.string.reminder_public_text))
             .build()
         val now = System.currentTimeMillis()
-        for ((d, place) in postingOrder(toRemind(open).filter { !prefs.alreadyReminded(it.key, deadlines.today) }.take(5))) {
+        val shown = runCatching { applicationContext.getSystemService(NotificationManager::class.java).activeNotifications.map { it.id }.toSet() }
+            .getOrDefault(emptySet())
+        val top = toRemind(open).take(5)
+        val fresh = top.filter { !prefs.alreadyReminded(it.key, deadlines.today) }.map { it.key }.toSet()
+        for ((d, place) in postingOrder(toPost(top, fresh, shown))) {
             val whenText = when (d.state) {
                 "overdue" -> applicationContext.getString(R.string.deadline_overdue)
                 "today" -> applicationContext.getString(R.string.deadline_today)
@@ -102,6 +106,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 .setContentIntent(open_)
                 .setWhen(now - place * 1000L)        // the most pressing has the latest time: on top of the shade
                 .setSortKey(place.toString().padStart(2, '0')) // and first when Android bundles the reminders (sort keys go up)
+                .setSilent(d.key !in fresh)          // put back in its place: no second sound
                 .setAutoCancel(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setPublicVersion(redacted)
@@ -121,6 +126,15 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
 internal fun toRemind(open: List<Deadline>): List<Deadline> = openDeadlines(open).filter {
     it.state == "today" || it.state == "soon" || (it.state == "overdue" && kotlin.math.abs(it.days) <= RECENT_OVERDUE_DAYS)
 }
+
+/**
+ * The reminders to post now, most pressing first, in the one order of the home card (PRESSING_FIRST): the new ones of
+ * today and, when there is a new one, the earlier ones still in the shade again, so the whole shade follows that order.
+ * Posted alone, a new reminder got the newest time and went on top of the earlier ones (tablet round 15 Dec 2026).
+ * Reminders the user swiped away are not brought back.
+ */
+internal fun toPost(top: List<Deadline>, fresh: Set<String>, shownIds: Set<Int>): List<Deadline> =
+    if (fresh.isEmpty()) emptyList() else top.filter { it.key in fresh || it.key.hashCode() in shownIds }
 
 /**
  * The shade shows the newest notification on top, so the reminders are posted least pressing first, each a second
