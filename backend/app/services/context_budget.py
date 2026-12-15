@@ -148,19 +148,13 @@ def safety_margin(window: int) -> int:
 # this turn TOOL_RESULT_SHARE; the history what is left (fit_history). The question itself is never cut.
 SUMMARY_SHARE = 0.4       # 16384: ~5,800 tokens, what 20,000 English characters were
 TOOL_RESULT_SHARE = 0.4
-
-
 def room(window: int, num_predict=None) -> int:
     """Tokens of the window left for the prompt: the window less the answer and the margin of the estimate."""
     return max(0, int(window) - answer_tokens(num_predict) - safety_margin(window))
-
-
 def section_budgets(window: int, num_predict=None) -> dict:
     """{"room", "summaries", "tool_result"}: the tokens those parts of the prompt may take in this window."""
     r = room(window, num_predict)
     return {"room": r, "summaries": int(r * SUMMARY_SHARE), "tool_result": int(r * TOOL_RESULT_SHARE)}
-
-
 def cut_to_tokens(text: str, tokens: int, keep_tail: float = 0.25) -> str:
     """text shortened to about `tokens` estimated tokens: its beginning and (keep_tail of it) its end, with a note of
     what was left out in between. Unchanged when it fits."""
@@ -178,8 +172,6 @@ def cut_to_tokens(text: str, tokens: int, keep_tail: float = 0.25) -> str:
     head = lo - tail
     left_out = s[head:len(s) - tail] if tail else s[head:]
     return f"{s[:head]}\n[... {_kb(left_out)} shortened to fit the model's window ...]\n{s[len(s) - tail:] if tail else ''}"
-
-
 def needed_window(messages, num_predict=None, extra_tokens: int = 0, model=None) -> int:
     """Tokens a request needs: its prompt (corrected by the engine's counts of this model), the answer and a margin."""
     return calibrated_messages(messages, model) + int(extra_tokens or 0) + answer_tokens(num_predict) + 256
