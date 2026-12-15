@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.LayoutDirection
  *   an English list in the Persian interface has its bullets on the left.
  */
 object Bidi {
-    const val FSI = "⁨"
-    const val PDI = "⁩"
+    const val FSI = "\u2068"
+    const val PDI = "\u2069"
     private val MARKS = setOf(0x200E, 0x200F, 0x2066, 0x2067, 0x2068, 0x2069)
 
     /** Hebrew, Arabic, Syriac, Thaana, NKo, Samaritan, Mandaic and their presentation forms (as StarkCore) */

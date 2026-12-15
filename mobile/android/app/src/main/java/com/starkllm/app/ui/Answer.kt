@@ -303,6 +303,6 @@ internal fun readableSource(label: String): String {
         ?: rest
     // in Persian and Arabic the line is right to left and the file name ("Brief.pdf") one isolated piece in it, so its
     // full stop stays where it belongs
-    val file = if (Words.rtl(locale)) "‏" + Words.isolate(m.groupValues[1]) else m.groupValues[1]
+    val file = if (Words.rtl(locale)) "\u200F" + Words.isolate(m.groupValues[1]) else m.groupValues[1]
     return "$file · " + (if (how != null) where + Words.comma(locale) + how else where)
 }
