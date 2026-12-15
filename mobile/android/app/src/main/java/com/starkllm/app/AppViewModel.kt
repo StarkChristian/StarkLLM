@@ -29,10 +29,10 @@ import com.starkllm.app.data.Session
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
+import com.starkllm.app.data.onDay
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
-import com.starkllm.app.ui.Words
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -57,11 +57,6 @@ private const val RETRY_MS = 30_000L
 /** the longest wait for the hello over all ways together: home addresses (4 s each, twice), direct, then the relay */
 private const val HELLO_WITHIN_MS = 20_000L
 
-/** why a question for a PC that cannot be reached was not kept */
-internal fun notKept(added: QuestionQueue.Added, locale: Locale = Locale.getDefault()): Notice =
-    if (added == QuestionQueue.Added.FULL) Notice(null, text = R.string.queue_full, arg = Words.number(QuestionQueue.MAX.toLong(), locale))
-    else Notice(null, text = R.string.queue_not_kept)
-
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = LinkStore(app)
     private val prefs = AppPrefs(app)
@@ -85,7 +80,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // a question that was on its way to that PC may have arrived: never sent again on its own
         questions.failInterrupted()
         // the widget and the reminders show the deadlines of the PC in use
-        prefs.cachedDeadlines = emptyList()
+        prefs.forgetDeadlines()
         DeadlinesWidget.update(getApplication())
     }
     private var loads = 0
@@ -98,7 +93,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         store.current()?.let { link ->
             connect(link)
-            _state.update { it.copy(link = link, links = store.all(), screen = Screen.Home, queue = questions.forPc(link.id)) }
+            // what the phone kept of the PC is shown until it answers (#668: offline start)
+            _state.update { it.copy(link = link, links = store.all(), screen = Screen.Home, queue = questions.forPc(link.id)).withKept(prefs, link.id) }
             refreshAll()
             if (_state.value.queue.isNotEmpty()) waitForPc()
         }
@@ -181,7 +177,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val a = api ?: return
         val s = _state.value
         if (s.checking || s.busy) return
-        if (s.hello == null || s.workspaces == null) return refreshAll()
+        if (s.hello == null || !s.workspacesRead) return refreshAll()
         launchForPc {
             try {
                 checkedHello(a)
@@ -253,7 +249,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         connect(link)
         _state.update {
             UiState(link = link, links = store.all(), screen = Screen.Home, appLock = it.appLock, reminders = it.reminders, theme = it.theme,
-                calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, useWebSearch = it.useWebSearch, queue = questions.forPc(link.id))
+                calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, useWebSearch = it.useWebSearch, queue = questions.forPc(link.id)).withKept(prefs, link.id)
         }
         prefs.model = null
         prefs.workspaceId = 0
@@ -275,16 +271,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun removePc(id: String) {
-        // another PC than the one in use: what runs for that one goes on
-        if (id != _state.value.link?.id) {
-            store.remove(id)
-            questions.removePc(id)
-            _state.update { it.copy(links = store.all()) }
-            return
-        }
-        endOfThisPc()
+        val inUse = id == _state.value.link?.id
+        if (inUse) endOfThisPc()
         store.remove(id)
         questions.removePc(id)
+        prefs.forgetWorkspaces(id)
+        // another PC than the one in use: what runs for that one goes on
+        if (!inUse) return _state.update { it.copy(links = store.all()) }
         val next = store.current()
         if (next != null) {
             store.select(next.id)
@@ -304,7 +297,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return@request
         }
         val list = a.workspaces()
-        _state.update { it.copy(workspaces = list) }
+        _state.update { it.copy(workspaces = list, workspacesKept = false) }
+        _state.value.link?.let { prefs.keepWorkspaces(it.id, list) }
         sendWaiting()
         coroutineScope {
             launch { loadDashboard(a) }
@@ -317,7 +311,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val home = optional { a.home() }
         val count = optional { a.inboxCount() }
         val deadlines = optional { a.deadlines() }
-        _state.update { it.copy(home = home ?: it.home, inboxCount = count ?: it.inboxCount, deadlines = deadlines?.deadlines ?: it.deadlines) }
+        // counted for today on this phone, as the Today header (#668)
+        _state.update { it.copy(home = home ?: it.home, inboxCount = count ?: it.inboxCount, deadlines = deadlines?.deadlines?.let { d -> onDay(d) } ?: it.deadlines,
+            deadlinesKept = it.deadlinesKept && deadlines == null) }
         if (deadlines != null) {
             prefs.cachedDeadlines = openDeadlines(deadlines.deadlines)
             DeadlinesWidget.update(getApplication())
@@ -340,7 +336,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         when (screen) {
             Screen.Deadlines -> loadDeadlines()
             Screen.ThisPc, Screen.Privacy -> refreshPc()
-            Screen.Workspaces, Screen.Home, Screen.Documents -> if (_state.value.workspaces == null) refreshAll()
+            Screen.Workspaces, Screen.Home, Screen.Documents -> if (!_state.value.workspacesRead) refreshAll()
             else -> Unit
         }
     }
@@ -379,12 +375,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val screen = s.screen
             if (screen is Screen.Chat && screen.chatId == chatId) s.copy(lines = lines, screen = screen.copy(title = session.title)) else s
         }
-    }
-
-    /** how the newest answer of a chat ended, when it is not whole (a question without an answer: "error") */
-    private fun statusOf(s: Session?): String? {
-        val last = s?.messages?.lastOrNull() ?: return null
-        return if (last.role != "assistant") "error" else last.status?.takeIf { it != "complete" }
     }
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
@@ -520,14 +510,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- questions that wait for the PC
 
-    /** the PC could not be reached at all (not: it refused, or another device answered at its address) */
-    private fun keepsForLater(e: Exception): Boolean = (e as? ApiException)?.problem?.keepsForLater == true
-
-    private fun staysWaiting(e: Exception): Boolean = (e as? ApiException)?.problem?.staysWaiting == true
-
-    /** the question (or upload) went to the PC before the connection broke: it must not be sent again */
-    private fun wasSent(e: Exception): Boolean = (e as? ApiException)?.problem == Problem.SENT
-
     /**
      * Keeps a question on the phone. sent: the question went to the PC already (in the chat sentIn, when known); it is
      * kept only so that its answer is fetched later.
@@ -580,7 +562,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     flushing?.join()
                     // the PC was still starting when its workspaces were asked for
                     val s = _state.value
-                    if (s.workspaces == null && s.hello != null && s.queue.none { !it.failed }) refreshAll()
+                    if (!s.workspacesRead && s.hello != null && s.queue.none { !it.failed }) refreshAll()
                     continue
                 }
                 val a = api ?: break

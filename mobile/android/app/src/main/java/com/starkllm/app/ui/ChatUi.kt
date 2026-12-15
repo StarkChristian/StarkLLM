@@ -126,7 +126,6 @@ import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
 import com.starkllm.app.online
-import com.starkllm.app.reach
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
@@ -137,8 +136,8 @@ import com.starkllm.app.data.Urgency
 import com.starkllm.app.data.letterWarning
 import com.starkllm.app.data.documentSummary
 import com.starkllm.app.data.openDeadlines
+import com.starkllm.app.data.phoneNow
 import com.starkllm.app.data.urgencyOf
-import java.util.Calendar
 
 // ---- home
 
@@ -150,23 +149,16 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     // new chat with the text in its field (ChatScreen takes a draft meant for no chat in particular)
     // (once the workspaces are known: before that it would open the list of workspaces)
     LaunchedEffect(state.draft, state.workspace) { if (state.draft != null && state.draftFor == null && state.workspace != null) vm.startNewChat() }
-    val greeting = stringResource(
-        when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-            in 5..10 -> R.string.greeting_morning
-            in 11..17 -> R.string.greeting_day
-            else -> R.string.greeting_evening
-        }
-    )
+    // the phone's clock in its own time zone, as the deadlines' states (#668)
+    val now = phoneNow()
+    val greeting = stringResource(greetingFor(now.hour))
     val compact = isCompactHeight()
     val tabletop = LocalPosture.current.tabletop
     // the big New chat bar at the bottom; a phone held sideways has no room for it: the pencil in the top bar instead
     val bar = !compact || tabletop
     // the PC's state from a hello that was answered (#645): Connecting… / Connected / Not reachable, never an older one
-    val status = reachText(state.reach, state.hello)?.let { stringResource(it) }
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.home_title),
-            subtitle = listOfNotNull(state.link?.pcName?.let { bidi(it) }, status).joinToString(" · ").ifEmpty { null },
-            dot = state.online, onMenu = openDrawer) {
+        Bar(stringResource(R.string.home_title), subtitle = pcSubtitle(state), dot = state.online, onMenu = openDrawer) {
             if (!bar) {
                 WorkspaceChip(state, vm, Modifier)
                 IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
@@ -186,7 +178,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 val locale = LocalConfiguration.current.locales[0]
-                                val today = remember(locale, state.calendar) { Dates.show(java.time.LocalDate.now(), locale, state.calendar) }
+                                val today = remember(locale, state.calendar, now.toLocalDate()) { Dates.show(now.toLocalDate(), locale, state.calendar) }
                                 if (!compact) Kicker(today, Modifier.padding(horizontal = 4.dp))
                                 Text(greeting, style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium)
                                     .copy(fontWeight = FontWeight.Black),
@@ -340,6 +332,7 @@ private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
             open.forEach { d -> DeadlineRow(d, state.calendar) }
+            if (state.deadlinesKept) KeptNote(Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -515,7 +508,7 @@ internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier,
 @Composable
 internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit) {
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.workspaces), subtitle = state.link?.pcName, onMenu = openDrawer) {
+        Bar(stringResource(R.string.workspaces), subtitle = pcSubtitle(state), onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->

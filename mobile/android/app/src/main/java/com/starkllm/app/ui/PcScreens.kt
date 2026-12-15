@@ -99,13 +99,14 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
         R.string.state_done to all.filter { it.done },
     ).filter { it.second.isNotEmpty() }
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.nav_deadlines), subtitle = state.link?.pcName, onMenu = openDrawer) {
+        Bar(stringResource(R.string.nav_deadlines), subtitle = pcSubtitle(state), onMenu = openDrawer) {
             IconButton(onClick = { vm.go(com.starkllm.app.Screen.Deadlines) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth()) else Spacer(Modifier.height(4.dp))
             NoticeCard(state, vm)
+            if (state.deadlinesKept) KeptNote(Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
             if (state.deadlines != null && groups.isEmpty()) EmptyHint(stringResource(R.string.no_deadlines))
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 groups.forEach { (label, list) ->

@@ -311,4 +311,5 @@
     <string name="language_system">Sprache des Handys</string>
     <string name="pc_checking">Verbinde …</string>
     <string name="pc_unreachable">Nicht erreichbar</string>
+    <string name="deadlines_kept">Auf dem Handy gespeichert. Kann veraltet sein.</string>
 </resources>

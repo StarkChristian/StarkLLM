@@ -309,4 +309,5 @@
     <string name="language_system">スマホの言語</string>
     <string name="pc_checking">接続中…</string>
     <string name="pc_unreachable">接続できません</string>
+    <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
 </resources>

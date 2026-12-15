@@ -7,11 +7,13 @@ import kotlinx.serialization.builtins.ListSerializer
 
 /**
  * The phone's own settings and small caches: app lock, reminders, the chosen workspace and model, the deadlines the
- * home-screen widget shows, and which reminders were already shown. Nothing here is secret; nothing leaves the phone.
+ * home-screen widget shows, the workspaces of each PC, and which reminders were already shown. Nothing here is secret;
+ * nothing leaves the phone.
  */
 class AppPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
     private val deadlines = ListSerializer(Deadline.serializer())
+    private val workspaces = ListSerializer(Workspace.serializer())
 
     var appLock: Boolean
         get() = prefs.getBoolean("appLock", false)
@@ -70,10 +72,37 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean("web", false)
         set(v) { prefs.edit().putBoolean("web", v).apply() }
 
-    /** the open deadlines last seen (widget, reminders), soonest first */
+    /**
+     * The open deadlines last seen (widget, reminders, Today and Deadlines while the PC cannot be reached), most pressing
+     * first, their states counted for today on this phone ([onDay])
+     */
     var cachedDeadlines: List<Deadline>
         get() = prefs.getString("deadlines", null)?.let { runCatching { json.decodeFromString(deadlines, it) }.getOrNull() }.orEmpty()
+            .let { openDeadlines(onDay(it)) }
         set(v) { prefs.edit().putString("deadlines", json.encodeToString(deadlines, v)).apply() }
+
+    /** deadlines of the PC in use were read and kept ([cachedDeadlines]; an empty list then means none are open) */
+    val deadlinesKept: Boolean get() = prefs.contains("deadlines")
+
+    /** another PC is used now: its deadlines are not the ones of the PC in use */
+    fun forgetDeadlines() {
+        prefs.edit().remove("deadlines").apply()
+    }
+
+    /**
+     * The workspaces of a paired PC as last read from it (#668): with the PC out of reach, New chat still opens a chat in
+     * the workspace used last, and its question waits on the phone. null: never read.
+     */
+    fun workspacesOf(pcId: String): List<Workspace>? =
+        prefs.getString("workspaces:$pcId", null)?.let { runCatching { json.decodeFromString(workspaces, it) }.getOrNull() }
+
+    fun keepWorkspaces(pcId: String, list: List<Workspace>) {
+        prefs.edit().putString("workspaces:$pcId", json.encodeToString(workspaces, list)).apply()
+    }
+
+    fun forgetWorkspaces(pcId: String) {
+        prefs.edit().remove("workspaces:$pcId").apply()
+    }
 
     /** the app has asked for this permission before (Android then no longer shows its prompt after "don't ask again") */
     fun askedFor(permission: String): Boolean = prefs.getBoolean("asked:$permission", false)

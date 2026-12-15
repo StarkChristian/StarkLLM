@@ -311,4 +311,5 @@
     <string name="language_system">زبان گوشی</string>
     <string name="pc_checking">در حال اتصال…</string>
     <string name="pc_unreachable">در دسترس نیست</string>
+    <string name="deadlines_kept">ذخیره‌شده در این گوشی. ممکن است به‌روز نباشد.</string>
 </resources>

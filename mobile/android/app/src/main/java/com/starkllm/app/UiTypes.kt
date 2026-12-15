@@ -80,6 +80,8 @@ data class UiState(
     val notice: Notice? = null,
     val info: Info? = null,
     val workspaces: List<Workspace>? = null,
+    /** [workspaces] are the ones the phone kept from an earlier start (#668): the PC was not asked yet, or not reached */
+    val workspacesKept: Boolean = false,
     val chats: List<ChatSummary>? = null,
     val recent: List<RecentChat> = emptyList(),
     val lines: List<ChatLine> = emptyList(),
@@ -88,6 +90,8 @@ data class UiState(
     val home: Home? = null,
     val inboxCount: Int? = null,
     val deadlines: List<Deadline>? = null,
+    /** [deadlines] are the open ones the phone kept (#610, #668): they may be out of date */
+    val deadlinesKept: Boolean = false,
     val models: List<String> = emptyList(),
     val model: String? = null,
     val workspaceId: Int = 0,
@@ -124,6 +128,8 @@ data class UiState(
     val canSend: Boolean get() = level == "work" || level == "manage"
     val canManage: Boolean get() = level == "manage"
     val workspace: Workspace? get() = workspaces?.firstOrNull { it.id == workspaceId } ?: workspaces?.firstOrNull()
+    /** the workspaces were read from the PC since the app started (not only the ones the phone kept) */
+    val workspacesRead: Boolean get() = workspaces != null && !workspacesKept
 }
 
 /**

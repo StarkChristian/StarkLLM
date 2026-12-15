@@ -670,4 +670,31 @@ class RealPcTest {
         until("sent") { vm.state.value.info?.text == R.string.uploaded }
         assertEquals(1, pc.uploads.size)
     }
+
+    @Test
+    fun s34_aStartWithoutThePcStillAsksInTheWorkspaceUsedLast() {
+        val pc = pc()
+        paired(pc)
+        val first = startApp()
+        home(first)
+        first.setWorkspace(first.state.value.workspaces!!.last().id)
+        end(first)
+        pc.tell("offline/on")
+        // #668: a cold start without the PC; New chat opened an empty list of workspaces, Deadlines stayed at Loading
+        val vm = startApp()
+        until("not reachable") { vm.state.value.notice?.problem == Problem.UNREACHABLE && !vm.state.value.busy }
+        assertEquals(listOf("PC-A Briefe", "PC-A Steuer"), vm.state.value.workspaces?.map { it.name })
+        assertTrue(vm.state.value.workspacesKept)
+        assertTrue(vm.state.value.deadlinesKept)
+        assertEquals(listOf("PC-A Finanzamt"), vm.state.value.deadlines?.map { it.sender })
+        vm.startNewChat()
+        assertEquals("PC-A Steuer", (vm.state.value.screen as Screen.Chat).workspace.name)
+        vm.ask("Ohne PC gefragt")
+        until("waits") { vm.state.value.queue.size == 1 && vm.state.value.info?.text == R.string.queue_saved }
+        assertEquals(0, pc.questions.size)
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("sent") { pc.questions == listOf("Ohne PC gefragt") && vm.state.value.queue.isEmpty() }
+        assertFalse("read from the PC again", vm.state.value.workspacesKept || vm.state.value.deadlinesKept)
+    }
 }

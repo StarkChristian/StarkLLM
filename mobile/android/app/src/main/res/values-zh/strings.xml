@@ -309,4 +309,5 @@
     <string name="language_system">手机语言</string>
     <string name="pc_checking">正在连接…</string>
     <string name="pc_unreachable">无法连接</string>
+    <string name="deadlines_kept">保存在此手机上，可能不是最新的。</string>
 </resources>

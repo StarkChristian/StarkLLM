@@ -319,4 +319,5 @@
     <string name="language_system">لغة الهاتف</string>
     <string name="pc_checking">جارٍ الاتصال…</string>
     <string name="pc_unreachable">يتعذر الوصول</string>
+    <string name="deadlines_kept">محفوظ على هذا الهاتف. قد لا يكون محدَّثًا.</string>
 </resources>

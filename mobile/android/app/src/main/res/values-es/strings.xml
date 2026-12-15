@@ -312,4 +312,5 @@
     <string name="language_system">Idioma del teléfono</string>
     <string name="pc_checking">Conectando…</string>
     <string name="pc_unreachable">No disponible</string>
+    <string name="deadlines_kept">Guardado en este teléfono. Puede estar desactualizado.</string>
 </resources>

@@ -1,8 +1,46 @@
 package com.starkllm.app.data
 
+import java.time.LocalDate
+import java.time.Clock
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
+
+/** "soon" in the list: due within a week (deadlines_service.py SOON_DAYS) */
+const val SOON_DAYS = 7
+
 /**
- * How urgent a deadline is, from the state the PC gave it (deadlines_service.py: overdue, today, soon = within a week,
- * upcoming). The phone never counts days itself: its clock or time zone could differ from the PC's.
+ * The phone's clock in its own time zone: the one source of "today" for the Today header (date and greeting) and the
+ * deadlines' states (#668: near midnight in UTC the header said 15 Dec, "Good evening", while the deadlines, counted in
+ * the PC's time zone, said "due today" for 16 Dec).
+ */
+fun phoneNow(clock: Clock = Clock.systemDefaultZone()): ZonedDateTime = ZonedDateTime.now(clock)
+
+fun phoneToday(clock: Clock = Clock.systemDefaultZone()): LocalDate = phoneNow(clock).toLocalDate()
+
+/** overdue, today, soon or upcoming, [days] after today (deadlines_service.py _state) */
+fun stateOf(days: Int): String = when {
+    days < 0 -> "overdue"
+    days == 0 -> "today"
+    days <= SOON_DAYS -> "soon"
+    else -> "upcoming"
+}
+
+/**
+ * The deadline as seen on [today]: its days and state counted from its date, as the PC counts them, so that the list
+ * agrees with the Today header and a list kept on the phone (offline, the widget) does not stay at yesterday's "today".
+ * A date the phone cannot read keeps what the PC said.
+ */
+fun Deadline.onDay(today: LocalDate): Deadline {
+    val day = runCatching { LocalDate.parse(date.trim()) }.getOrNull() ?: return this
+    val days = ChronoUnit.DAYS.between(today, day).toInt()
+    return copy(days = days, state = stateOf(days))
+}
+
+fun onDay(all: List<Deadline>, today: LocalDate = phoneToday()): List<Deadline> = all.map { it.onDay(today) }
+
+/**
+ * How urgent a deadline is, from its state (deadlines_service.py: overdue, today, soon = within a week, upcoming). The
+ * state is counted on the phone from the deadline's date ([onDay]), in the phone's own time zone (#668).
  */
 enum class Urgency { OVERDUE, THIS_WEEK, LATER, DONE }
 

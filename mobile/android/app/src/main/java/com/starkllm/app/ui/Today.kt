@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,6 +34,21 @@ import com.starkllm.app.R
 import com.starkllm.app.UiState
 
 // ---- Today (chat page F on the phone): the parts that are new with it
+
+/** The greeting at [hour] o'clock on the phone's clock (phoneNow, the same clock as the deadlines' states; #668) */
+@StringRes
+internal fun greetingFor(hour: Int): Int = when (hour) {
+    in 5..10 -> R.string.greeting_morning
+    in 11..17 -> R.string.greeting_day
+    else -> R.string.greeting_evening
+}
+
+/** Under deadlines the phone kept from an earlier start, while the PC cannot be reached (#668): they may be out of date */
+@Composable
+internal fun KeptNote(modifier: Modifier = Modifier) {
+    Text(stringResource(R.string.deadlines_kept), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.testTag("deadlines-kept"))
+}
 
 /**
  * The one clear way to start (owner, 14 Dec 2026): a big New chat button at the bottom of Today, at least 56 dp high, with

@@ -311,4 +311,5 @@
     <string name="language_system">Telefonun dili</string>
     <string name="pc_checking">Bağlanıyor…</string>
     <string name="pc_unreachable">Ulaşılamıyor</string>
+    <string name="deadlines_kept">Bu telefonda kayıtlı. Güncel olmayabilir.</string>
 </resources>

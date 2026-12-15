@@ -427,6 +427,11 @@ internal fun StarkScaffold(
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )
 
+/** The top bar's line under the title: the PC's name and whether it can be reached ("Topol · Not reachable"; #645, #668) */
+@Composable
+internal fun pcSubtitle(state: UiState): String? =
+    listOfNotNull(state.link?.pcName?.let { bidi(it) }, reachText(state.reach, state.hello)?.let { stringResource(it) }).joinToString(" · ").ifEmpty { null }
+
 /**
  * What the top bar and the drawer say about the PC (#645): "Connecting…" while a hello is on its way, "Connected" (and
  * how) only after one was answered, "Busy or not answering", or "Not reachable". null: no PC is paired.
