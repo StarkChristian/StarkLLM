@@ -12,12 +12,12 @@ from typing import List, Optional, Tuple
 
 from app.services.locale_rules import (
     CONTRACT_START, CURRENCY, CURRENCY_WORDS, ERAS, JALALI_LATIN_PATTERN, JALALI_MONTH_PATTERN, JALALI_MONTH_WORD,
-    JALALI_YEAR_WORD, MONTHS, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS,
+    JALALI_YEAR_WORD, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS,
     PERIOD_BEFORE, PERIOD_UNITS, SHORT_MONTH_PATTERN, SHORT_MONTH_PATTERN_EN, SHORT_MONTH_PATTERN_SAFE, THREE_DECIMALS, WB,
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
-from app.services import cjk_dates, hijri_dates, notice_periods, replaced_dates
+from app.services import cjk_dates, date_roles, hijri_dates, notice_periods, replaced_dates
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞ"  # a letter that can start a sentence, in the languages above
@@ -1062,7 +1062,6 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     text = without_log_lines(text or "")  # a timestamp in a log is no date to act on
     text = OCR_GLUED.sub(r"\1 \2", text)  # "Please payby 11 December 2026" (OCR of a photo, §50 en-01)
     from app.services.solar_hijri import weekday_before, year_from
-    sentences = _sentences(text)
     # order_hint: what the whole document says about slash dates, when text is only one page of it
     order_hint = order_hint or date_order_evidence(text)
     order = order_hint or date_order(text)
@@ -1070,6 +1069,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     by_language = not order_known and order == language_order(text)
     reference = reference or letter_day or date.today()
     back = 0 if letter_day else UNDATED_GRACE
+    text, record = date_roles.records(text, reference, order, written)  # no booking dates of a statement (#676)
+    sentences = _sentences(text)
     total = False  # the letter's total, looked up once when needed
     for index, sentence in enumerate(sentences):
         matches = [(m, _parse(m, order) or _impossible_day(m)) for pattern in DATE_PATTERNS for m in pattern.finditer(sentence)]
@@ -1121,11 +1122,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline; its start and a meter reading date
             # neither ("Fatura Dönemi 15.10.2026 - 14.11.2026", "Okuma tarihi 14.11.2026")
             new_day = bool(off) and m.start() not in off and bool(MOVED.search(sentence))
-            if PERIOD_END.search(before[-30:]) and not new_day:
-                continue
-            if PERIOD_LABEL.search(before[-40:]) and not BY_DATE.search(before[-22:]):
-                continue
-            if PERIOD_START_AFTER.match(sentence[m.end():m.end() + 40]) and not BY_DATE.search(before[-22:]):
+            if (PERIOD_END.search(before[-30:]) and not new_day) or (not BY_DATE.search(before[-22:]) and (
+                    PERIOD_LABEL.search(before[-40:]) or PERIOD_START_AFTER.match(sentence[m.end():m.end() + 40]))):
                 continue
             by = _by_before(before, len(before)) or _by_behind(sentence, m.end())
             # the start of a contract is not something to do: "The contract starts on 1 April 2026"
@@ -1162,6 +1160,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "payment"
             else:
                 continue
+            if date_roles.not_to_act(kind, when, reference, record, bool(by or received or notice), before, sentence, m):
+                continue  # a booking or value date, the day of signing, a past day in a payslip (#676)
             if kind == "appointment" and m.start() in off:
                 continue  # cancelled, or moved to another day
             if kind in ("deadline", "payment") and not notice and not pays and VALID_UNTIL.search(ctx):
