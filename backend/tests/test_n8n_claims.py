@@ -59,3 +59,36 @@ def test_system_notes_never_fail_the_answer():
     assert n8n_claims.system_notes(hist, ["x", "Hallo."], N8N) == []
     assert n8n_claims.system_notes(hist, ["x", "Der Workflow wurde erstellt."], None) == []
     assert n8n_claims.system_notes(None, None, N8N) == []
+
+
+# real n8n, 16 Dec 2026: a list_workflows answer (status, "zuletzt geaendert", timestamps) was flagged as a claim
+LIST_DE = ("Hier sind Ihre n8n-Workflows:\nStarkLLM 1: deadlines of the next 30 days to .ics (ID: 1-deadlines-ics) - Deaktiviert, "
+           "zuletzt geaendert: 2026-12-08T20:44:26.383Z\nStarkLLM 2: ... - Deaktiviert, zuletzt geaendert: ...\nStarkLLM 3: ... - "
+           "Deaktiviert, zuletzt geaendert: ...\nAlle Workflows sind derzeit deaktiviert. Wenn Sie weitere Informationen zu einem "
+           "Workflow benoetigen, koennen Sie ihn mit der ID anfragen.")
+LISTS = [
+    LIST_DE,
+    LIST_DE.replace("geaendert", "geändert").replace("Deaktiviert", "Aktiviert"),
+    "Der Workflow \"News\" ist aktiviert, erstellt am 01.12.2026, zuletzt aktualisiert: 2026-12-08.",
+    "Here are your n8n workflows:\nStarkLLM 1: deadlines to .ics (ID: 1-deadlines-ics) - Inactive, last modified: "
+    "2026-12-08T20:44:26.383Z\nStarkLLM 2: news mail - Active, created: 2026-12-01, last updated 2026-12-08\nStarkLLM 3: backup - "
+    "activated, updated on 2026-12-07\nAll workflows are currently deactivated.",
+    # fa: "Your n8n workflows: ... - inactive, last change: ... status: active. All workflows are inactive now."
+    "\u06af\u0631\u062f\u0634 \u06a9\u0627\u0631\u0647\u0627\u06cc n8n \u0634\u0645\u0627:\nStarkLLM 1 (ID: 1-deadlines-ics) - "
+    "\u063a\u06cc\u0631\u0641\u0639\u0627\u0644\u060c \u0622\u062e\u0631\u06cc\u0646 \u062a\u063a\u06cc\u06cc\u0631: 2026-12-08T20:44:26.383Z\n"
+    "StarkLLM 2 - \u0648\u0636\u0639\u06cc\u062a: \u0641\u0639\u0627\u0644\n\u0647\u0645\u0647 \u06af\u0631\u062f\u0634 \u06a9\u0627\u0631\u0647\u0627 "
+    "\u0627\u06a9\u0646\u0648\u0646 \u063a\u06cc\u0631\u0641\u0639\u0627\u0644 \u0647\u0633\u062a\u0646\u062f.",
+    "以下是您的 n8n 工作流：\nStarkLLM 1：截止日期导出到 .ics（ID：1-deadlines-ics）- 已停用，最后修改：2026-12-08T20:44:26.383Z\n"
+    "StarkLLM 2：新闻邮件 - 已激活，已启用，创建于 2026-12-01\n所有工作流目前均已停用。",
+]
+
+
+def test_a_listing_of_workflows_is_no_claim():
+    for text in LISTS:
+        assert not n8n_claims.claims_workflow_change(text), text
+    listed = [("user", "Zeig meine Workflows"), ("assistant", '```tool_call\n{"name": "ext__n8n__list_workflows", "arguments": {}}\n```'),
+              ("user", "Result of the tool list_workflows:\n\n3 workflows"), ("assistant", LIST_DE)]
+    assert n8n_claims.correction(listed, N8N) is None
+    for text in ["Workflow created successfully.", "Ich habe den Workflow \"News\" in n8n erstellt.", "Der Workflow ist jetzt aktiviert.",
+                 "Der Workflow wurde geaendert.", "我已激活工作流。", "We activated the workflow for you."]:
+        assert n8n_claims.claims_workflow_change(text), text

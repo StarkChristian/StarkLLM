@@ -11,21 +11,40 @@ import { patchTurn } from './chatTurn.js';
 // a workflow, in the ten languages of the app
 const WORKFLOW = /workflows?|work flow|\bn8n\b|flujo de trabajo|flux de travail|flusso di lavoro|[iİ]ş akış|工作流|ワークフロー|\u0633\u064a\u0631 \u0627\u0644\u0639\u0645\u0644|\u0645\u0633\u0627\u0631 \u0627\u0644\u0639\u0645\u0644|\u06af\u0631\u062f\u0634[\s\u200c]*\u06a9\u0627\u0631|\u0648\u0631\u06a9[\s\u200c]*\u0641\u0644\u0648/i;
 
-// "done" words: created, changed, switched on, deleted (past or perfect, not a plan or a question)
+// "done" words: created, changed, switched on, deleted (past or perfect, not a plan or a question). A claim is an
+// action statement of this turn ("I created", "ich habe ... erstellt", "wurde erstellt"), not a state in a listing:
+// real n8n, 16 Dec 2026, a list_workflows answer "StarkLLM 1: ... - Deaktiviert, zuletzt geaendert: 2026-12-08T20:44Z"
+// was flagged. So the participles of en/de/es/fr/it count only with a word of the action in the same sentence (MARK:
+// has, wurde, ha sido, a été, è stato, successfully ...); the finite forms of the other languages are actions already.
+// Status words (active, deaktiviert, 已启用), "last modified/zuletzt geändert" and a date right after never count.
+const EN_MARK = /\b(?:[Hh]as|[Hh]ave|[Hh]ad|[Ww]as|[Ww]ere|[Bb]een|[Ii]s now|[Aa]re now|[Jj]ust|[Ss]uccessfully|[Ww]e|[Ww]e've)\b|\bI\b|\bI'(?:ve|m)\b/; // I: case matters (the Italian article i)
+const DE_MARK = /\b(?:habe|hast|hat|haben|hatte|hatten|wurde|wurden|worden|ist (?:jetzt|nun)|sind (?:jetzt|nun)|erfolgreich|soeben|gerade|ich)\b/i;
+const ES_MARK = /(?:^|[^\p{L}])(?:he|ha|han|hemos|has|fue|fueron|sido|correctamente|exitosamente|con éxito)(?![\p{L}])/iu;
+const FR_MARK = /(?:^|[^\p{L}])(?:ai|a|as|avons|avez|ont|été|avec succès|bien)(?![\p{L}])/iu;
+const IT_MARK = /(?:^|[^\p{L}])(?:ho|ha|hai|abbiamo|hanno|è stat[oaie]|sono stat[oaie]|stat[oaie]|con successo|correttamente)(?![\p{L}])/iu;
+// the same marks right after the word: "Workflow created successfully", "erstellt worden"
+const AFTER_MARK = /^\s*(?:successfully|erfolgreich|worden|con éxito|correctamente|avec succès|con successo)(?![\p{L}])/iu;
 const DONE = [
-  /\b(created|activated|switched on|turned on|deleted)\b/gi,
+  [/\b(created|activated|switched on|turned on|deleted)\b/gi, EN_MARK],
   // words that are also adjectives ("the updated plan"): only after has/was/I ...
-  /\b(?:has|have|was|were|is now|I've|I have|I)\s+(?:been\s+)?(?:successfully\s+)?(?:built|set up|enabled|updated|changed|modified|removed|saved)\b/gi,
-  /\b(erstellt|angelegt|eingerichtet|aktiviert|eingeschaltet|geändert|aktualisiert|gelöscht|gespeichert|gebaut)\b/gi,
-  /\b(cread[oa]s?|creé|creó|activad[oa]s?|activé|activó|configurad[oa]s?|modificad[oa]s?|actualizad[oa]s?|eliminad[oa]s?|borrad[oa]s?)\b/gi,
-  /(créée?s?|activée?s?|configurée?s?|modifiée?s?|mise? à jour|supprimée?s?)(?![\p{L}])/giu,
-  /\b(creat[oaie]|attivat[oaie]|configurat[oaie]|modificat[oaie]|aggiornat[oaie]|eliminat[oaie]|cancellat[oaie])\b/gi,
-  /(oluşturuldu|oluşturdum|oluşturulmuştur|etkinleştirildi|etkinleştirdim|aktifleştirildi|aktif hale getirildi|güncellendi|değiştirildi|silindi|sildim)/gi,
-  /(已经?(成功)?(创建|建立|激活|启用|更新|修改|删除)|成功(创建|建立|激活|启用|更新|修改|删除)|(创建|激活|启用|更新|删除)(成功|完成|好了))/g,
-  /(作成しました|作成されました|作成済み|作成が完了|有効化しました|有効にしました|アクティブにしました|更新しました|変更しました|削除しました)/g,
-  /((?:^|[\s.,\u060c:])\u062a\u0645\s+(?:\S+\s+)?(?:\u0625\u0646\u0634\u0627\u0621|\u0627\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062a\u062d\u062f\u064a\u062b|\u062a\u0639\u062f\u064a\u0644|\u062d\u0630\u0641)|\u0623\u0646\u0634\u0623\u062a|\u0642\u0645\u062a\s+\u0628\u0640?(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062d\u0630\u0641|\u062a\u062d\u062f\u064a\u062b))/g,
-  /(\u0633\u0627\u062e\u062a\u0647\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u06a9\u0631\u062f\u0645|\u0633\u0627\u062e\u062a\u0645|\u0641\u0639\u0627\u0644\s+\u0634\u062f|\u0641\u0639\u0627\u0644\s+\u06a9\u0631\u062f\u0645|\u0628\u0647[\s\u200c]*\u0631\u0648\u0632(?:\u0631\u0633\u0627\u0646\u06cc)?\s+\u0634\u062f|\u062a\u063a\u06cc\u06cc\u0631\s+(?:\u062f\u0627\u062f\u0647\s+)?\u0634\u062f|\u062d\u0630\u0641\s+\u0634\u062f|\u062d\u0630\u0641\s+\u06a9\u0631\u062f\u0645)/g,
+  [/\b(?:has|have|was|were|is now|I've|I have|I)\s+(?:been\s+)?(?:successfully\s+)?(?:built|set up|enabled|updated|changed|modified|removed|saved)\b/gi, null],
+  [/\b(erstellt|angelegt|eingerichtet|aktiviert|eingeschaltet|geändert|geaendert|aktualisiert|gelöscht|geloescht|gespeichert|gebaut)\b/gi, DE_MARK],
+  [/\b(creé|creó|activé|activó)(?![\p{L}])/giu, null],
+  [/\b(cread[oa]s?|activad[oa]s?|configurad[oa]s?|modificad[oa]s?|actualizad[oa]s?|eliminad[oa]s?|borrad[oa]s?)\b/gi, ES_MARK],
+  [/(?<![\p{L}])(créée?s?|activée?s?|configurée?s?|modifiée?s?|mise? à jour|supprimée?s?)(?![\p{L}])/giu, FR_MARK],
+  [/\b(creat[oaie]|attivat[oaie]|configurat[oaie]|modificat[oaie]|aggiornat[oaie]|eliminat[oaie]|cancellat[oaie])\b/gi, IT_MARK],
+  [/(oluşturuldu|oluşturdum|oluşturulmuştur|etkinleştirildi|etkinleştirdim|aktifleştirildi|aktif hale getirildi|güncellendi|değiştirildi|silindi|sildim)/gi, null],
+  // 已启用 / 已激活 alone is a state ("enabled"): only with 成功, 我, or 了
+  [/(已经?(成功)?(创建|建立|更新|修改|删除)|已经?成功(激活|启用)|我已经?(激活|启用)|已经?(激活|启用)了|成功(创建|建立|激活|启用|更新|修改|删除)|(创建|激活|启用|更新|删除)(成功|完成|好了))/g, null],
+  [/(作成しました|作成されました|作成が完了|有効化しました|有効にしました|アクティブにしました|更新しました|変更しました|削除しました)/g, null],
+  [/((?:^|[\s.,\u060c:])\u062a\u0645\s+(?:\S+\s+)?(?:\u0625\u0646\u0634\u0627\u0621|\u0627\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062a\u062d\u062f\u064a\u062b|\u062a\u0639\u062f\u064a\u0644|\u062d\u0630\u0641)|\u0623\u0646\u0634\u0623\u062a|\u0642\u0645\u062a\s+\u0628\u0640?(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062d\u0630\u0641|\u062a\u062d\u062f\u064a\u062b))/g, null],
+  [/(\u0633\u0627\u062e\u062a\u0647\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u06a9\u0631\u062f\u0645|\u0633\u0627\u062e\u062a\u0645|\u0641\u0639\u0627\u0644\s+\u0634\u062f|\u0641\u0639\u0627\u0644\s+\u06a9\u0631\u062f\u0645|\u0628\u0647[\s\u200c]*\u0631\u0648\u0632(?:\u0631\u0633\u0627\u0646\u06cc)?\s+\u0634\u062f|\u062a\u063a\u06cc\u06cc\u0631\s+(?:\u062f\u0627\u062f\u0647\s+)?\u0634\u062f|\u062d\u0630\u0641\s+\u0634\u062f|\u062d\u0630\u0641\s+\u06a9\u0631\u062f\u0645)/g, null],
 ];
+// a listing: "last modified", "zuletzt geändert", "dernière modification" ... right before the word
+const LAST_BEFORE = /(?:last|lastly|zuletzt|letzte[nmrs]?|derni[eè]re?s?|[uú]ltim[oa]s?|最后|最近|最終|\u0622\u062e\u0631\u06cc\u0646|\u0622\u062e\u0631)[\s:]*$/iu;
+// a date or time right after the word: "erstellt am 08.12.", "created: 2026-12-08", "creado el 8"
+const DATE_AFTER = /^\s*(?::|am|on|at|le|el|il|en|in|vom|du|del)?\s*\d/i;
+
 // right before the done word, in the same sentence: no, not, will, can ... (it was not done, or it is only planned)
 const NOT_DONE = /\b(not|n't|never|no|nothing|will|would|should|could|can|cannot|may|might|to be|nicht|kein\w*|nie|noch nicht|wird|werden|würde|kann|könnte|soll|sollte|no|nunca|ningún|será|puedo|podría|pas|ne|n'|jamais|aucun|sera|peux|pourrait|non|mai|nessun|sarà|posso|potrei|değil|henüz|未|没|不|无法|ません|\u0644\u0645|\u0644\u0627|\u0644\u0646|\u0646\u0647|\u0646\u0634\u062f|\u0646\u0645\u06cc)\b|未|没有|不|无法|\u0644\u0645|\u0644\u0646|\u0646\u0645\u06cc|\u0646\u0647\s/iu;
 
@@ -34,9 +53,9 @@ const BACKED = /^(Created|Changed|Switched on|Switched off|Deleted|Restored as a
 const TOOL_CALL = /```tool_call|<tool_call>/;
 
 // the sentence around position i of text, cut at i: what comes before the word
-function before(text, i) {
+function before(text, i, n = 40) {
   const start = Math.max(text.lastIndexOf('.', i - 1), text.lastIndexOf('!', i - 1), text.lastIndexOf('?', i - 1), text.lastIndexOf('\n', i - 1),
-    text.lastIndexOf('。', i - 1), text.lastIndexOf('\u061f', i - 1), i - 40);
+    text.lastIndexOf('。', i - 1), text.lastIndexOf('\u061f', i - 1), i - n);
   return text.slice(start + 1, i);
 }
 // the sentence from position i on
@@ -49,13 +68,16 @@ function after(text, i) {
 export function claimsWorkflowChange(text) {
   const s = String(text || '');
   if (!s.trim() || TOOL_CALL.test(s) || !WORKFLOW.test(s)) return false;
-  for (const re of DONE) {
+  for (const [re, mark] of DONE) {
     re.lastIndex = 0;
     let m;
     while ((m = re.exec(s))) {
       const at = m.index + (m[0].length - m[0].trimStart().length);
+      const rest = s.slice(at + m[0].trimStart().length);
       if (NOT_DONE.test(before(s, at))) continue;
       if (/[?？\u061f]/.test(after(s, at + m[0].length))) continue; // a question: "Soll ich ihn aktiviert lassen?"
+      if (LAST_BEFORE.test(before(s, at)) || DATE_AFTER.test(rest)) continue; // a listing: "zuletzt geändert: 2026-12-08"
+      if (mark && !mark.test(before(s, at, 120)) && !AFTER_MARK.test(rest)) continue; // a state, not an action
       return true;
     }
   }

@@ -39,6 +39,28 @@ test('claims in the ten languages are found; plans, questions and "not created" 
   for (const c of plain) assert.equal(claimsWorkflowChange(c), false, c);
 });
 
+// real n8n, 16 Dec 2026: a list_workflows answer (status, "zuletzt geaendert", timestamps) was flagged as a claim
+const LIST_DE = 'Hier sind Ihre n8n-Workflows:\nStarkLLM 1: deadlines of the next 30 days to .ics (ID: 1-deadlines-ics) - Deaktiviert, zuletzt geaendert: 2026-12-08T20:44:26.383Z\nStarkLLM 2: ... - Deaktiviert, zuletzt geaendert: ...\nStarkLLM 3: ... - Deaktiviert, zuletzt geaendert: ...\nAlle Workflows sind derzeit deaktiviert. Wenn Sie weitere Informationen zu einem Workflow benoetigen, koennen Sie ihn mit der ID anfragen.';
+const LISTS = [
+  LIST_DE,
+  LIST_DE.replaceAll('geaendert', 'geändert').replaceAll('Deaktiviert', 'Aktiviert'),
+  'Der Workflow "News" ist aktiviert, erstellt am 01.12.2026, zuletzt aktualisiert: 2026-12-08.',
+  'Here are your n8n workflows:\nStarkLLM 1: deadlines to .ics (ID: 1-deadlines-ics) - Inactive, last modified: 2026-12-08T20:44:26.383Z\nStarkLLM 2: news mail - Active, created: 2026-12-01, last updated 2026-12-08\nStarkLLM 3: backup - activated, updated on 2026-12-07\nAll workflows are currently deactivated.',
+  // fa: "Your n8n workflows: ... - inactive, last change: 2026-12-08 ... status: active. All workflows are inactive now."
+  '\u06af\u0631\u062f\u0634 \u06a9\u0627\u0631\u0647\u0627\u06cc n8n \u0634\u0645\u0627:\nStarkLLM 1 (ID: 1-deadlines-ics) - \u063a\u06cc\u0631\u0641\u0639\u0627\u0644\u060c \u0622\u062e\u0631\u06cc\u0646 \u062a\u063a\u06cc\u06cc\u0631: 2026-12-08T20:44:26.383Z\nStarkLLM 2 - \u0648\u0636\u0639\u06cc\u062a: \u0641\u0639\u0627\u0644\n\u0647\u0645\u0647 \u06af\u0631\u062f\u0634 \u06a9\u0627\u0631\u0647\u0627 \u0627\u06a9\u0646\u0648\u0646 \u063a\u06cc\u0631\u0641\u0639\u0627\u0644 \u0647\u0633\u062a\u0646\u062f.',
+  '以下是您的 n8n 工作流：\nStarkLLM 1：截止日期导出到 .ics（ID：1-deadlines-ics）- 已停用，最后修改：2026-12-08T20:44:26.383Z\nStarkLLM 2：新闻邮件 - 已激活，已启用，创建于 2026-12-01\n所有工作流目前均已停用。',
+];
+
+test('a listing of workflows (status, last modified, dates) is no claim, in de/en/fa/zh', () => {
+  for (const t of LISTS) assert.equal(claimsWorkflowChange(t), false, t);
+  const chat = [{ role: 'user', content: 'Zeig meine Workflows' }, { role: 'assistant', content: '```tool_call\n{"name":"ext__n8n__list_workflows","arguments":{}}\n```' },
+    { role: 'user', content: 'Result of the tool list_workflows:\n\n3 workflows' }, { role: 'assistant', content: LIST_DE }];
+  assert.equal(unbackedN8nClaim(chat, 3), false);
+  // an action statement of this turn still counts
+  for (const t of ['Workflow created successfully.', 'Ich habe den Workflow "News" in n8n erstellt.', 'Der Workflow ist jetzt aktiviert.',
+    'Der Workflow wurde geaendert.', '我已激活工作流。', 'We activated the workflow for you.']) assert.equal(claimsWorkflowChange(t), true, t);
+});
+
 const call = { role: 'assistant', content: '```tool_call\n{"name":"ext__n8n__create_workflow_simple","arguments":{"template":"manual_set"}}\n```' };
 const result = (body) => ({ role: 'user', content: `Result of the tool create_workflow_simple:\n\n${body}` });
 

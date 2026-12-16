@@ -13,23 +13,43 @@ from typing import Iterable, Optional, Tuple
 
 WORKFLOW = re.compile(r"workflows?|work flow|\bn8n\b|flujo de trabajo|flux de travail|flusso di lavoro|[iİ]ş akış|工作流|ワークフロー"
                       r"|\u0633\u064a\u0631 \u0627\u0644\u0639\u0645\u0644|\u0645\u0633\u0627\u0631 \u0627\u0644\u0639\u0645\u0644|\u06af\u0631\u062f\u0634[\s\u200c]*\u06a9\u0627\u0631|\u0648\u0631\u06a9[\s\u200c]*\u0641\u0644\u0648", re.I)
+# A claim is an action statement of this turn ("I created", "ich habe ... erstellt", "wurde erstellt"), not a state in a
+# listing (real n8n, 16 Dec 2026: "StarkLLM 1: ... - Deaktiviert, zuletzt geaendert: 2026-12-08T20:44Z" was flagged). The
+# participles of en/de/es/fr/it count only with a word of the action in the same sentence (mark); the finite forms of the
+# other languages are actions already. Status words, "last modified/zuletzt geändert" and a date right after never count.
+EN_MARK = re.compile(r"\b(?:[Hh]as|[Hh]ave|[Hh]ad|[Ww]as|[Ww]ere|[Bb]een|[Ii]s now|[Aa]re now|[Jj]ust|[Ss]uccessfully|[Ww]e|[Ww]e've)\b"
+                     r"|\bI\b|\bI'(?:ve|m)\b")  # I: case matters (the Italian article i)
+DE_MARK = re.compile(r"\b(?:habe|hast|hat|haben|hatte|hatten|wurde|wurden|worden|ist (?:jetzt|nun)|sind (?:jetzt|nun)|erfolgreich"
+                     r"|soeben|gerade|ich)\b", re.I)
+ES_MARK = re.compile(r"(?<!\w)(?:he|ha|han|hemos|has|fue|fueron|sido|correctamente|exitosamente|con éxito)(?!\w)", re.I)
+FR_MARK = re.compile(r"(?<!\w)(?:ai|a|as|avons|avez|ont|été|avec succès|bien)(?!\w)", re.I)
+IT_MARK = re.compile(r"(?<!\w)(?:ho|ha|hai|abbiamo|hanno|è stat[oaie]|sono stat[oaie]|stat[oaie]|con successo|correttamente)(?!\w)", re.I)
+AFTER_MARK = re.compile(r"\s*(?:successfully|erfolgreich|worden|con éxito|correctamente|avec succès|con successo)(?!\w)", re.I)
 DONE = [
-    re.compile(r"\b(created|activated|switched on|turned on|deleted)\b", re.I),
-    re.compile(r"\b(?:has|have|was|were|is now|I've|I have|I)\s+(?:been\s+)?(?:successfully\s+)?"
-               r"(?:built|set up|enabled|updated|changed|modified|removed|saved)\b", re.I),
-    re.compile(r"\b(erstellt|angelegt|eingerichtet|aktiviert|eingeschaltet|geändert|aktualisiert|gelöscht|gespeichert|gebaut)\b", re.I),
-    re.compile(r"\b(cread[oa]s?|creé|creó|activad[oa]s?|activé|activó|configurad[oa]s?|modificad[oa]s?|actualizad[oa]s?"
-               r"|eliminad[oa]s?|borrad[oa]s?)\b", re.I),
-    re.compile(r"(créée?s?|activée?s?|configurée?s?|modifiée?s?|mise? à jour|supprimée?s?)(?!\w)", re.I),
-    re.compile(r"\b(creat[oaie]|attivat[oaie]|configurat[oaie]|modificat[oaie]|aggiornat[oaie]|eliminat[oaie]|cancellat[oaie])\b", re.I),
-    re.compile(r"(oluşturuldu|oluşturdum|oluşturulmuştur|etkinleştirildi|etkinleştirdim|aktifleştirildi|aktif hale getirildi"
-               r"|güncellendi|değiştirildi|silindi|sildim)", re.I),
-    re.compile(r"(已经?(成功)?(创建|建立|激活|启用|更新|修改|删除)|成功(创建|建立|激活|启用|更新|修改|删除)|(创建|激活|启用|更新|删除)(成功|完成|好了))"),
-    re.compile(r"(作成しました|作成されました|作成済み|作成が完了|有効化しました|有効にしました|アクティブにしました|更新しました|変更しました|削除しました)"),
-    re.compile(r"((?:^|[\s.,\u060c:])\u062a\u0645\s+(?:\S+\s+)?(?:\u0625\u0646\u0634\u0627\u0621|\u0627\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062a\u062d\u062f\u064a\u062b|\u062a\u0639\u062f\u064a\u0644|\u062d\u0630\u0641)|\u0623\u0646\u0634\u0623\u062a|\u0642\u0645\u062a\s+\u0628\u0640?(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062d\u0630\u0641|\u062a\u062d\u062f\u064a\u062b))"),
-    re.compile(r"(\u0633\u0627\u062e\u062a\u0647\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u06a9\u0631\u062f\u0645|\u0633\u0627\u062e\u062a\u0645|\u0641\u0639\u0627\u0644\s+\u0634\u062f|\u0641\u0639\u0627\u0644\s+\u06a9\u0631\u062f\u0645|\u0628\u0647[\s\u200c]*\u0631\u0648\u0632(?:\u0631\u0633\u0627\u0646\u06cc)?\s+\u0634\u062f"
-               r"|\u062a\u063a\u06cc\u06cc\u0631\s+(?:\u062f\u0627\u062f\u0647\s+)?\u0634\u062f|\u062d\u0630\u0641\s+\u0634\u062f|\u062d\u0630\u0641\s+\u06a9\u0631\u062f\u0645)"),
+    (re.compile(r"\b(created|activated|switched on|turned on|deleted)\b", re.I), EN_MARK),
+    (re.compile(r"\b(?:has|have|was|were|is now|I've|I have|I)\s+(?:been\s+)?(?:successfully\s+)?"
+                r"(?:built|set up|enabled|updated|changed|modified|removed|saved)\b", re.I), None),
+    (re.compile(r"\b(erstellt|angelegt|eingerichtet|aktiviert|eingeschaltet|geändert|geaendert|aktualisiert|gelöscht|geloescht"
+                r"|gespeichert|gebaut)\b", re.I), DE_MARK),
+    (re.compile(r"\b(creé|creó|activé|activó)(?!\w)", re.I), None),
+    (re.compile(r"\b(cread[oa]s?|activad[oa]s?|configurad[oa]s?|modificad[oa]s?|actualizad[oa]s?|eliminad[oa]s?|borrad[oa]s?)\b", re.I),
+     ES_MARK),
+    (re.compile(r"(?<!\w)(créée?s?|activée?s?|configurée?s?|modifiée?s?|mise? à jour|supprimée?s?)(?!\w)", re.I), FR_MARK),
+    (re.compile(r"\b(creat[oaie]|attivat[oaie]|configurat[oaie]|modificat[oaie]|aggiornat[oaie]|eliminat[oaie]|cancellat[oaie])\b", re.I),
+     IT_MARK),
+    (re.compile(r"(oluşturuldu|oluşturdum|oluşturulmuştur|etkinleştirildi|etkinleştirdim|aktifleştirildi|aktif hale getirildi"
+                r"|güncellendi|değiştirildi|silindi|sildim)", re.I), None),
+    # 已启用 / 已激活 alone is a state ("enabled"): only with 成功, 我, or 了
+    (re.compile(r"(已经?(成功)?(创建|建立|更新|修改|删除)|已经?成功(激活|启用)|我已经?(激活|启用)|已经?(激活|启用)了"
+                r"|成功(创建|建立|激活|启用|更新|修改|删除)|(创建|激活|启用|更新|删除)(成功|完成|好了))"), None),
+    (re.compile(r"(作成しました|作成されました|作成が完了|有効化しました|有効にしました|アクティブにしました|更新しました|変更しました|削除しました)"), None),
+    (re.compile(r"((?:^|[\s.,\u060c:])\u062a\u0645\s+(?:\S+\s+)?(?:\u0625\u0646\u0634\u0627\u0621|\u0627\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062a\u062d\u062f\u064a\u062b|\u062a\u0639\u062f\u064a\u0644|\u062d\u0630\u0641)|\u0623\u0646\u0634\u0623\u062a|\u0642\u0645\u062a\s+\u0628\u0640?(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062d\u0630\u0641|\u062a\u062d\u062f\u064a\u062b))"), None),
+    (re.compile(r"(\u0633\u0627\u062e\u062a\u0647\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u06a9\u0631\u062f\u0645|\u0633\u0627\u062e\u062a\u0645|\u0641\u0639\u0627\u0644\s+\u0634\u062f|\u0641\u0639\u0627\u0644\s+\u06a9\u0631\u062f\u0645|\u0628\u0647[\s\u200c]*\u0631\u0648\u0632(?:\u0631\u0633\u0627\u0646\u06cc)?\s+\u0634\u062f"
+                r"|\u062a\u063a\u06cc\u06cc\u0631\s+(?:\u062f\u0627\u062f\u0647\s+)?\u0634\u062f|\u062d\u0630\u0641\s+\u0634\u062f|\u062d\u0630\u0641\s+\u06a9\u0631\u062f\u0645)"), None),
 ]
+# a listing: "last modified", "zuletzt geändert" ... right before the word; a date or time right after it
+LAST_BEFORE = re.compile(r"(?:last|lastly|zuletzt|letzte[nmrs]?|derni[eè]re?s?|[uú]ltim[oa]s?|最后|最近|最終|\u0622\u062e\u0631\u06cc\u0646|\u0622\u062e\u0631)[\s:]*$", re.I)
+DATE_AFTER = re.compile(r"\s*(?::|am|on|at|le|el|il|en|in|vom|du|del)?\s*\d", re.I)
 NOT_DONE = re.compile(r"\b(not|n't|never|no|nothing|will|would|should|could|can|cannot|may|might|to be|nicht|kein\w*|nie|noch nicht"
                       r"|wird|werden|würde|kann|könnte|soll|sollte|nunca|ningún|será|puedo|podría|pas|ne|jamais|aucun|sera|peux"
                       r"|pourrait|non|mai|nessun|sarà|posso|potrei|değil|henüz)\b|n'|未|没有|不|无法|ません|\u0644\u0645|\u0644\u0627|\u0644\u0646|\u0646\u0645\u06cc|\u0646\u0647\s", re.I)
@@ -43,8 +63,8 @@ NOTE = ("Your previous answer said a workflow was created or changed in n8n, but
         "was not done yet, then either call the n8n tool now or ask what is missing.")
 
 
-def _before(text: str, i: int) -> str:
-    start = max(max(text.rfind(c, 0, i) for c in ".!?\n。\u061f"), i - 40)
+def _before(text: str, i: int, n: int = 40) -> str:
+    start = max(max(text.rfind(c, 0, i) for c in ".!?\n。\u061f"), i - n)
     return text[start + 1:i]
 
 
@@ -52,7 +72,7 @@ def claims_workflow_change(text: str) -> bool:
     s = str(text or "")
     if not s.strip() or TOOL_CALL.search(s) or not WORKFLOW.search(s):
         return False
-    for rx in DONE:
+    for rx, mark in DONE:
         for m in rx.finditer(s):
             at = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
             if NOT_DONE.search(_before(s, at)):
@@ -60,6 +80,10 @@ def claims_workflow_change(text: str) -> bool:
             end = _END.search(s, m.end())
             if end and end.group(0) in "?？\u061f":
                 continue
+            if LAST_BEFORE.search(_before(s, at)) or DATE_AFTER.match(s, m.end()):
+                continue  # a listing: "zuletzt geändert: 2026-12-08"
+            if mark and not mark.search(_before(s, at, 120)) and not AFTER_MARK.match(s, m.end()):
+                continue  # a state, not an action
             return True
     return False
 
