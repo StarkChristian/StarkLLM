@@ -69,7 +69,7 @@ const shows = (snap, name) => {
 };
 
 const where = (url) => {
-  try { const u = new URL(url); return { origin: u.origin, path: u.pathname.replace(/\/+$/, '') || '/', query: u.searchParams }; } catch (e) { return null; }
+  try { const u = new URL(url); return { origin: u.origin, path: u.pathname.replace(/\/+$/, '') || '/', query: u.searchParams }; } catch { return null; }
 };
 // a part of an address that looks like the id of a thing that was just made: letters with digits, or a long code
 const ID = /^(?=.*\d)[A-Za-z0-9_-]{4,64}$|^[A-Za-z0-9_-]{16,64}$/;
@@ -93,8 +93,44 @@ function newId(before, after) {
   return markedNew(a) && !markedNew(b) && (a.path === b.path || b.path.startsWith(a.path.replace(/\/(new|create|draft|unsaved)$/i, ''))) ? 'saved address' : '';
 }
 
+// ── Tasks that send something (MSI test of 16 Dec 2026): "reserve a table for Friday" ended with "the reservation was sent
+// successfully", and "Reservierung absenden" had never been pressed (no request left the page). Such a task ends as done
+// only when a click, Enter or a background request that sends was allowed by the user in this task, and the page then
+// shows a sign of success that it did not show before (a yes alone is not enough: in the English run the date field was
+// invalid, the browser sent nothing, and the model wrote "I have submitted the table reservation"). Otherwise the model gets the one more try of the "unconfirmed"
+// guard, and then the answer goes out with facts.saved = 'notsent' (nothing was sent) or 'nosuccess' (sent, no sign of
+// success), which the app puts above the answer.
+const SEND_LATIN = /(?<![\p{L}\p{N}])(book|booking|reserve|reservation|send|submit|order|buy|purchase|sign up|register|apply|make an appointment|buchen|buche|bucht|buchung|reservier\p{L}*|bestell\p{L}*|senden|sende|schick\p{L}*|absend\p{L}*|abschick\p{L}*|übermittel\p{L}*|kaufen|kaufe|anmelden|registrier\p{L}*|beantrag\p{L}*|vereinbar\p{L}*|reserv[ae]\p{L}*|envi[ae]\p{L}*|env[ií]e|compra|comprar|compre|pedido|pedir|solicit\p{L}*|r[ée]serv\p{L}*|envoy\p{L}*|envoi|command\p{L}*|ach[eè]t\p{L}*|inscri\p{L}*|soumet\p{L}*|prenot\p{L}*|invia\p{L}*|invii|ordina\p{L}*|acquist\p{L}*|iscriv\p{L}*|rezervasyon\p{L}*|rezerve\p{L}*|g[öo]nder\p{L}*|sipari[şs]\p{L}*|sat[ıi]n al\p{L}*|kaydol\p{L}*|ba[şs]vur\p{L}*|randevu al\p{L}*)(?![\p{L}\p{N}])/u;
+const SEND_OTHER = [
+  '\u0627\u062d\u062c\u0632', '\u062d\u062c\u0632', '\u0627\u0631\u0633\u0644', '\u0627\u0631\u0633\u0627\u0644', '\u0627\u0637\u0644\u0628', '\u0627\u0634\u062a\u0631', // ar: book, send, order, buy
+  '\u0631\u0632\u0631\u0648', '\u0628\u0641\u0631\u0633\u062a', '\u0633\u0641\u0627\u0631\u0634', '\u0628\u062e\u0631', '\u062b\u0628\u062a \u0646\u0627\u0645', // fa: reserve, send, order, buy, sign up
+  '预订', '预定', '预约', '預訂', '預約', '发送', '發送', '提交', '下单', '下單', '订购', '訂購', '购买', '購買', '报名',
+  '予約', '送信', '注文', '購入', '申し込', '申込', '提出',
+].map(fold);
+function isSendTask(task) {
+  const t = fold(task);
+  if (ASKS_HOW.test(t)) return false;
+  return SEND_LATIN.test(t) || SEND_OTHER.some((w) => t.includes(w));
+}
+
+// what a page shows when a booking, an order or a message went through
+const SUCCESS_LATIN = /(?<![\p{L}\p{N}])(thank you|thanks|confirmed|confirmation|successfully|success|has been (sent|received|booked|submitted)|was (sent|received|booked|submitted)|we have received|vielen dank|danke|best[äa]tigt|best[äa]tigung|erfolgreich|wurde (gesendet|versendet|übermittelt|gebucht|reserviert|angenommen)|eingegangen|ist eingegangen|gracias|confirmad\p{L}*|enviad[oa]|recibid[oa]|reservad[oa]|merci|confirm[ée]e?s?|envoy[ée]e?s?|re[çc]u|r[ée]serv[ée]e?|grazie|confermat\p{L}*|inviat[oa]|ricevut[oa]|prenotat[oa]|te[şs]ekk[üu]r\p{L}*|onayland[ıi]|g[öo]nderildi|al[ıi]nd[ıi]|ba[şs]ar[ıi]l[ıi])(?![\p{L}\p{N}])/gu;
+const SUCCESS_OTHER = [
+  '\u0634\u0643\u0631\u0627', '\u062a\u0645 \u0627\u0644\u0627\u0631\u0633\u0627\u0644', '\u062a\u0645 \u0627\u0644\u062a\u0627\u0643\u064a\u062f', '\u062a\u0645 \u0627\u0644\u062d\u062c\u0632', // ar: thanks, sent, confirmed, booked
+  '\u0645\u062a\u0634\u0643\u0631', '\u0633\u067e\u0627\u0633', '\u0627\u0631\u0633\u0627\u0644 \u0634\u062f', '\u062b\u0628\u062a \u0634\u062f', '\u062a\u0627\u064a\u064a\u062f \u0634\u062f', '\u0631\u0632\u0631\u0648 \u0634\u062f', // fa
+  '谢谢', '感谢', '成功', '已提交', '已发送', '已確認', '已确认', 'ありがとう', '完了', '送信しました', '受け付け', '確定しました',
+].map(fold);
+function successSigns(snap) {
+  if (!snap) return new Set();
+  const t = fold([snap.title, ...(Array.isArray(snap.shortTexts) ? snap.shortTexts : []), String(snap.text || '').slice(0, 4000)].join(' \n '));
+  return new Set([...[...t.matchAll(SUCCESS_LATIN)].map((m) => m[1]), ...SUCCESS_OTHER.filter((w) => t.includes(w))]);
+}
+
 function createEvidence(task) {
   const write = isWriteTask(task);
+  const send = !write && isSendTask(task);
+  let sends = 0; // clicks, Enter and background requests that send, allowed by the user
+  let beforeSend = null; // the signs of success the page showed when it was sent
   const names = namesIn(task);
   const before = new Set(); // path|name: a name the page showed before the task wrote anything
   let writes = 0;
@@ -105,6 +141,9 @@ function createEvidence(task) {
 
   return {
     get writeTask() { return write; },
+    get sendTask() { return send; },
+    // a click, Enter or a background request that sends, with the user's yes (webtask-core.js); snap: the page before it
+    sent(snap) { sends++; beforeSend = successSigns(snap); },
     // every look at the page (webtask-core.js, before each step)
     look(snap) {
       if (!snap || !snap.url) return;
@@ -127,9 +166,15 @@ function createEvidence(task) {
     // On the newest look at the page: { ok, how } or { ok: false, why }. ok for every task that does not create or
     // save anything.
     check(snap) {
+      if (send) {
+        if (!sends) return { ok: false, kind: 'notsent', why: 'no button that sends, books or orders was pressed with the user\'s yes in this task' };
+        const now = successSigns(snap);
+        if ([...now].some((w) => !beforeSend.has(w))) return { ok: true, how: 'the page shows a sign of success after the send' };
+        return { ok: false, kind: 'nosuccess', why: 'the button that sends was pressed with the user\'s yes, but the page shows no sign of success (no thanks, no confirmation), so the request may not have gone out, for example because the page did not accept a field' };
+      }
       if (!write) return { ok: true, how: 'not a task that creates or saves' };
-      if (!writes) return { ok: false, why: 'no step of this task wrote anything' };
-      if (!snap) return { ok: false, why: 'no page' };
+      if (!writes) return { ok: false, kind: 'unconfirmed', why: 'no step of this task wrote anything' };
+      if (!snap) return { ok: false, kind: 'unconfirmed', why: 'no page' };
       if (pending && newId(pending, snap.url)) moved = snap.url;
       const sign = savedSign(snap);
       if (sign) return { ok: true, how: `the page shows "${sign}"` };
@@ -137,9 +182,9 @@ function createEvidence(task) {
       const listed = names.find((n) => at && at.path !== firstPath && shows(snap, n) && !before.has(`${at.path}|${fold(n)}`));
       if (listed) return { ok: true, how: `"${listed}" is listed on ${at.path}` };
       if (moved) return { ok: true, how: `the address changed to ${moved}` };
-      return { ok: false, why: 'the page shows no saved state, the thing is in no list, and the address did not change to a saved one' };
+      return { ok: false, kind: 'unconfirmed', why: 'the page shows no saved state, the thing is in no list, and the address did not change to a saved one' };
     },
   };
 }
 
-module.exports = { createEvidence, isWriteTask, savedSign, namesIn, newId };
+module.exports = { createEvidence, isWriteTask, isSendTask, successSigns, savedSign, namesIn, newId };

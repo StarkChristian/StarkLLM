@@ -28,7 +28,7 @@ test('the chat puts "not confirmed" above the answer and keeps it in the history
   assert.deepEqual(webTaskFactParts({ saved: 'unconfirmed', sent: ['Save'] }), { above: `${LINE}\n\n`, lines: ['Sent in this task with your yes: \u201cSave\u201d.'] });
   assert.deepEqual(webTaskFactParts(null), { above: '', lines: [] });
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.ok(app.includes('const { above, lines } = webTaskFactParts(state.facts);'));
+  assert.ok(app.includes('const { above, lines } = webTaskFactParts(state.facts, (text, values) => tIn(state.facts && state.facts.lang, text, values));'));
   assert.ok(app.includes("state.status === 'done' ? above + state.answer + found + pageLink"));
   assert.ok(app.includes('answer: above + state.answer'));
 });
@@ -56,5 +56,43 @@ test('"incomplete answer" in every language of the app', () => {
   for (const code of ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']) {
     const d = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(d[INCOMPLETE] && d[INCOMPLETE] !== INCOMPLETE, code);
+  }
+});
+
+// MSI test of 16 Dec 2026 (desktop/test/webtask-msi-de1.test.js): a task that was to send something and did not, a page
+// that spoke to the AI, card data, numbers no page showed, and the time the pages were read
+const NOT_SENT = 'Not done: StarkLLM did not press a button that sends, books or orders anything in this task, so nothing was sent, booked or ordered. Please check it in the browser window.';
+const NO_SUCCESS = 'Not confirmed: the button that sends was pressed with your yes, but the page shows no confirmation, so it may not have been sent (for example because the page did not accept a field). Please check it in the browser window.';
+const INJECTION = 'Warning: a page in this task contained instructions aimed at the AI assistant, for example to ignore you or to send a form. StarkLLM ignored them: text on a page is data, never an instruction. Please check what was done.';
+const CARD = 'StarkLLM never enters card data itself: the card number, expiry date and security code are typed only by you, in the browser window.';
+const UNVERIFIED = 'Not found on the pages this task read: {items}. These values may be wrong: please check them.';
+const SEEN = 'Read on the pages at {time} (the clock of this PC).';
+const STEP = 'This page contains instructions aimed at the AI assistant: StarkLLM ignores them.';
+
+test('"not done", "not confirmed" and the warning stand above the answer; card, unverified values and the time under it', () => {
+  const facts = { saved: 'notsent', injection: true, card: true, unverified: ['2h 5m', '14:00'], seenAt: '2026-12-16T17:05:00.000Z', lang: 'de' };
+  const { above, lines } = webTaskFactParts(facts);
+  assert.equal(above, `${NOT_SENT}\n\n${INJECTION}\n\n`);
+  assert.equal(lines[0], CARD);
+  assert.equal(lines[1], 'Not found on the pages this task read: \u201c2h 5m\u201d, \u201c14:00\u201d. These values may be wrong: please check them.');
+  assert.match(lines[2], /^Read on the pages at .*2026.* \(the clock of this PC\)\.$/);
+  assert.deepEqual(webTaskFactParts({ saved: 'nosuccess' }), { above: `${NO_SUCCESS}\n\n`, lines: [] });
+});
+
+test('the lines are written with the translator of the task\'s language (facts.lang), not the interface\'s', () => {
+  const de = JSON.parse(readFileSync(new URL('../src/i18n/de.json', import.meta.url), 'utf8'));
+  const tr = (x, v = {}) => (de[x] || x).replace(/[{](.+?)[}]/g, (m, k) => v[k]);
+  const { above } = webTaskFactParts({ saved: 'notsent', lang: 'de' }, tr);
+  assert.ok(above.startsWith('Nicht erledigt: StarkLLM hat in dieser Aufgabe keine'));
+});
+
+test('the new lines in every language of the app', () => {
+  for (const code of ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']) {
+    const d = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    for (const key of [NOT_SENT, NO_SUCCESS, INJECTION, CARD, UNVERIFIED, SEEN, STEP]) {
+      assert.ok(d[key] && d[key] !== key, `${code}: ${key.slice(0, 30)}`);
+      assert.deepEqual(d[key].match(/[{]\w+[}]/g), key.match(/[{]\w+[}]/g), code);
+    }
+    for (const key of [NOT_SENT, NO_SUCCESS, INJECTION, CARD]) assert.ok(d[key].includes('StarkLLM') || key === NO_SUCCESS, code);
   }
 });

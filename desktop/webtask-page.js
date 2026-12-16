@@ -154,7 +154,7 @@ function pageScript() {
     return '';
   };
   const isCardField = (x) => x.tagName === 'INPUT' && x.getAttribute('type') !== 'hidden'
-    && (/^cc-/.test((x.getAttribute('autocomplete') || '').toLowerCase()) || ownKind(x) === 'payment');
+    && ((x.getAttribute('autocomplete') || '').toLowerCase().startsWith('cc-') || ownKind(x) === 'payment');
   // a short field for digits in the form of a card
   const besidePayment = (el) => {
     const short = el.maxLength > 0 && el.maxLength <= 7;
@@ -166,7 +166,7 @@ function pageScript() {
   const PAY_FRAME = /(stripe|adyen|paypal|braintree|klarna|checkout|worldpay|square|mollie|payu|iyzipay|datatrans|payone|unzer|razorpay|alipay|zarinpal|shaparak|mercadopago|redsys)[a-z0-9-]*\./i;
   const payFrame = (f) => {
     let host = '';
-    try { host = new URL(f.src, location.href).hostname; } catch (e) { /* no address */ }
+    try { host = new URL(f.src, location.href).hostname; } catch { /* no address */ }
     return (host && host !== location.hostname && PAY_FRAME.test(host)) || /card|payment|cvc|iban/i.test(`${f.getAttribute('name') || ''} ${f.id}`);
   };
   // the card fields that can be seen, and frames of payment providers
@@ -321,7 +321,7 @@ function pageScript() {
     if (el.tagName.toLowerCase() === 'a') {
       try {
         item.host = new URL(el.href, location.href).host;
-      } catch (e) { /* not a web link */ }
+      } catch { /* not a web link */ }
     }
     return item;
   }
@@ -342,10 +342,15 @@ function pageScript() {
     }
     return out;
   };
+  // what the last textOf left out because a person cannot see it: never for the model, only to warn the user when it
+  // speaks to an AI (webtask-checks.js, aimsAtAssistant)
+  let lastUnseen = '';
   const textOf = (root, strict) => {
     let t = String((root && root.innerText) || '').replace(/\s+/g, ' ').trim();
+    lastUnseen = '';
     if (!root || !root.querySelectorAll) return t;
     const hide = unseen(root);
+    lastUnseen = hide.map((el) => String(el.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ').slice(0, 3000);
     if (strict) hide.push(...root.querySelectorAll('[contenteditable=true],[contenteditable=""],[contenteditable=plaintext-only]'));
     for (const el of hide) {
       const x = String(el.innerText || '').replace(/\s+/g, ' ').trim();
@@ -418,6 +423,7 @@ function pageScript() {
     // the text around what the window shows: after a scroll the model reads further down, not the top again
     const textRoot = rootOf();
     let pageText = textOf(textRoot, opts.strict);
+    const unseenText = lastUnseen;
     // an app whose page is mostly icons and drawn parts: the names a screen reader would say stand in for the text
     if (pageText.length < 200) {
       const named = namedParts(textRoot).filter((x) => !pageText.includes(x));
@@ -429,7 +435,7 @@ function pageScript() {
     const from = pageText.length <= MAX_TEXT ? 0 : Math.max(0, Math.min(pageText.length - MAX_TEXT, Math.floor((window.scrollY / height) * pageText.length) - 300));
     const text = (from > 0 ? '… ' : '') + pageText.slice(from, from + MAX_TEXT) + (from + MAX_TEXT < pageText.length ? ' …' : '');
     const more = document.documentElement.scrollHeight > window.scrollY + vh * 1.05;
-    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections, shortTexts: shortTexts(), ...(diagram ? { diagram } : {}) };
+    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections, shortTexts: shortTexts(), ...(unseenText ? { unseenText } : {}), ...(diagram ? { diagram } : {}) };
   }
 
   // The part of the page to read: its <main>, unless that is empty and the text is elsewhere.
@@ -671,6 +677,9 @@ function pageScript() {
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
 const PAGE_SCRIPT = `(${pageScript.toString()})();`;
+// One call into the page reader, with the reader defined in the same run: a page that navigated between two runs (bahn.de,
+// 16 Dec 2026: "Cannot read properties of undefined (reading 'scrollPage')") has no reader in the second one.
+const pageCall = (expression) => `${PAGE_SCRIPT}\n${expression};`;
 
 // Wait until the page has been built: probe() is quiet() of the page script. Done when three looks in a row are the same,
 // nothing says it is busy, and the page has something to read; at the latest after `max` ms (a page that stays empty
@@ -685,17 +694,17 @@ async function untilQuiet(probe, { max = 6000, every = 250, sleep = (ms) => new 
   let still = 0; // looks in a row that saw the same page
   for (;;) {
     let q = null;
-    try { q = await probe(); } catch (e) { q = null; }
+    try { q = await probe(); } catch { q = null; }
     looks++;
     if (!q || typeof q !== 'object') return { quiet: false, looks };
     const filled = Boolean(q && (q.text > 0 || q.elements > 0));
     const same = Boolean(last && q.size === last.size && q.text === last.text && q.elements === last.elements);
     still = same ? still + 1 : 0;
     if (!q.busy && filled && still >= 2 && q.ready !== 'loading') return { quiet: true, looks, ...q };
-    if (now() >= until) return { quiet: false, looks, ...(q || {}) };
+    if (now() >= until) return { quiet: false, looks, ...q };
     last = q;
     await sleep(every);
   }
 }
 
-module.exports = { PAGE_SCRIPT, untilQuiet };
+module.exports = { PAGE_SCRIPT, pageCall, untilQuiet };

@@ -28,7 +28,7 @@ const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const frame = require('./webtask-frame');
-const { PAGE_SCRIPT, untilQuiet } = require('./webtask-page');
+const { PAGE_SCRIPT, pageCall, untilQuiet } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
@@ -79,7 +79,7 @@ let lastTaskLocal = ''; // the local tool the last task worked in ('' for a task
 let ownPorts = () => []; // the ports of StarkLLM itself (set in register): never a "local tool"
 
 function hostOf(url) {
-  try { return plainHost(new URL(url).hostname); } catch (e) { return ''; }
+  try { return plainHost(new URL(url).hostname); } catch { return ''; }
 }
 
 // a host of a test of this program itself (never in an installed StarkLLM)
@@ -102,7 +102,7 @@ function sealer() {
     if (!safeStorage || !safeStorage.isEncryptionAvailable()) return null;
     if (typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text') return null;
     return { seal: (s) => safeStorage.encryptString(s), unseal: (b) => safeStorage.decryptString(b) };
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -117,7 +117,7 @@ function getProfile() {
 
 function saveProfile() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  try { if (profile) profile.save(); } catch (e) { /* the next change tries again */ }
+  try { if (profile) profile.save(); } catch { /* the next change tries again */ }
 }
 
 function touched() {
@@ -194,7 +194,7 @@ function prepareLocalSession(origin) {
 function removeLocal(origin) {
   const o = String(origin || '');
   writeLocalList(localList().filter((e) => e.origin !== o));
-  for (const [id, v] of [...views]) if (v.local === o) closeTab(id);
+  for (const [id, v] of Array.from(views)) if (v.local === o) closeTab(id);
   if (current && current.local === o) { current.signal.stopped = true; current.signal.resume(); if (current.abortCall) current.abortCall(); }
   if (lastTaskLocal === o) lastTaskLocal = '';
   const ses = sessionsReady.get(localAllow.partitionOf(o));
@@ -249,7 +249,7 @@ function onDownload(event, item, wc) {
   downloadItems.set(d.id, item);
   touched();
   let lastSent = 0;
-  item.on('updated', (_e, state) => {
+  item.on('updated', (_e, _state) => {
     p.updateDownload(d.id, { path: item.getSavePath(), received: item.getReceivedBytes(), total: item.getTotalBytes(), name: path.basename(item.getSavePath() || name),
       state: 'progressing' });
     if (Date.now() - lastSent > 500) { lastSent = Date.now(); sendBar(); }
@@ -323,8 +323,8 @@ function prepareSession(partition = PARTITION) {
 // fully offline: nothing of this session reaches a network, also what does not pass the request rules (WebTransport, a
 // worker, a connection that is already open)
 function cutOff(ses) {
-  try { if (ses.enableNetworkEmulation) ses.enableNetworkEmulation({ offline: true }); } catch (e) { /* the request rules hold */ }
-  try { if (ses.closeAllConnections) ses.closeAllConnections().catch(() => {}); } catch (e) { /* closed with the pages */ }
+  try { if (ses.enableNetworkEmulation) ses.enableNetworkEmulation({ offline: true }); } catch { /* the request rules hold */ }
+  try { if (ses.closeAllConnections) ses.closeAllConnections().catch(() => {}); } catch { /* closed with the pages */ }
 }
 
 // A link with target="_blank" or a window.open() of the page while a task works there (2.5.0 acceptance test:
@@ -461,7 +461,7 @@ async function trySeeThrough(view) {
     const limit = new Promise((resolve) => setTimeout(resolve, 3000, null));
     const picture = await Promise.race([wc.capturePage(), limit]);
     ok = picture ? frame.seeThrough(picture.toBitmap()) : null;
-  } catch (e) { /* no picture: not known */ }
+  } catch { /* no picture: not known */ }
   if (shield !== view) return;
   if (ok) { shieldState = 'ok'; if (win && !win.isDestroyed()) layout(); return; }
   shieldFails = ok === false ? 9 : shieldFails + 1;
@@ -494,7 +494,7 @@ function pointerOn(wc) {
 }
 
 function reducedMotion() {
-  try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch (e) { return false; }
+  try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch { return false; }
 }
 
 // at: the middle of the element as the page measures it (CSS px). Returns how long the glide takes.
@@ -566,7 +566,7 @@ function titleOfTab(id) {
   if (!wc) return '';
   const url = wc.getURL();
   const v = views.get(id);
-  return wc.getTitle() && !/^data:/.test(url) ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || t('New tab');
+  return wc.getTitle() && !String(url).startsWith('data:') ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || t('New tab');
 }
 
 function urlOfTab(id) {
@@ -692,7 +692,7 @@ function leaveLocal(details) {
   const wc = details && details.webContents;
   if (!wc || wc.isDestroyed()) return;
   const url = details.resourceType === 'mainFrame' ? details.url : wc.getURL();
-  try { wc.stop(); } catch (e) { /* nothing was loading */ }
+  try { wc.stop(); } catch { /* nothing was loading */ }
   for (const v of views.values()) if (v.view.webContents === wc) v.failedUrl = url;
   wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(messagePage(t('Not opened'), localWords(), url))}`).catch(() => {});
 }
@@ -700,7 +700,7 @@ function leaveLocal(details) {
 // what every page of this browser gets: no way around the request rules, and the reader in its own world from the start
 // (it notes which fields the user types into, so that those are not read)
 function guardPage(wc) {
-  try { wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch (e) { /* as it is */ }
+  try { wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch { /* as it is */ }
   wc.on('dom-ready', () => { if (isWeb(wc.getURL())) wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code: PAGE_SCRIPT }]).catch(() => {}); });
   const id = wc.id;
   wc.once('destroyed', () => hold.forget(id));
@@ -1106,8 +1106,8 @@ async function inPage(wc, expression, ms = 10000) {
   let timer;
   const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('the page did not answer')), ms); });
   try {
-    const run = (code) => wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code }], false);
-    return await Promise.race([run(PAGE_SCRIPT).then(() => run(expression)), limit]);
+    // the reader and the call in one run: a navigation between two runs left the page without a reader (pageCall)
+    return await Promise.race([wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code: pageCall(expression) }], false), limit]);
   } finally {
     clearTimeout(timer);
   }
@@ -1368,7 +1368,7 @@ function readRules() {
   try {
     const r = JSON.parse(fs.readFileSync(rulesFile(), 'utf8'));
     return r && typeof r === 'object' ? r : {};
-  } catch (e) {
+  } catch {
     return {};
   }
 }
@@ -1393,7 +1393,7 @@ function readFolders() {
   try {
     const f = JSON.parse(fs.readFileSync(foldersFile(), 'utf8'));
     return Array.isArray(f) ? f.filter((x) => typeof x === 'string') : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -1439,7 +1439,7 @@ function commandEnv(folder) {
 function killTree(child) {
   if (!child || child.exitCode !== null) return;
   if (process.platform === 'win32') execFile(system32('taskkill'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
-  else { try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { try { child.kill('SIGKILL'); } catch (err) { /* gone */ } } }
+  else { try { process.kill(-child.pid, 'SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch { /* gone */ } } }
 }
 
 // one command in the project folder: PowerShell on Windows, bash elsewhere; no input; ends after the time limit,
@@ -1497,7 +1497,7 @@ async function describePicture(model, png) {
     const j = await res.json();
     if (remoteOf(j)) return '';
     return String((j.message && j.message.content) || '').trim().slice(0, 3000);
-  } catch (e) {
+  } catch {
     return '';
   } finally {
     clearTimeout(timer);
@@ -1534,7 +1534,7 @@ function ollamaChat(model, run, { cloud = false } = {}) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model, messages, ...(Array.isArray(tools) && tools.length ? { tools } : {}), ...(call.format ? { format: call.format } : {}),
-          stream: false, think: call.think === true, options: { temperature: 0.1, ...(call.options || {}), num_ctx: numCtx },
+          stream: false, think: call.think === true, options: { temperature: 0.1, ...call.options, num_ctx: numCtx },
         }),
       });
       if (!res.ok) {
@@ -1597,7 +1597,7 @@ function readSchedules() {
   try {
     const list = JSON.parse(fs.readFileSync(schedulesFile(), 'utf8'));
     return Array.isArray(list) ? list : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -1716,8 +1716,8 @@ function startScheduler(log) {
 function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = () => [] }) {
   ownPorts = () => {
     const mine = [];
-    try { const u = new URL(OLLAMA_URL); mine.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch (e) { /* no address */ }
-    try { mine.push(...ports()); } catch (e) { /* none known */ }
+    try { const u = new URL(OLLAMA_URL); mine.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch { /* no address */ }
+    try { mine.push(...ports()); } catch { /* none known */ }
     return mine;
   };
   // a site that asks who the user is gets no certificate of Windows or macOS by itself (Electron would send the first one)
@@ -1887,7 +1887,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       const again = Boolean(answer.remember) && !q.deletes;
       try {
         ok = confirm ? (await confirm[q.type === 'command' ? 'runCommand' : 'changeFile']({ ...q, again }, wanted)) === true : false;
-      } catch (e) {
+      } catch {
         q.asking = false; // no answer was given: the question stays
         return { error: 'busy' };
       }
@@ -2100,7 +2100,7 @@ function stopForOffline() {
 // the switch is off again: the pages can be loaded again
 function setOffline(on) {
   if (on) return stopForOffline();
-  for (const ses of sessionsReady.values()) { try { if (ses.disableNetworkEmulation) ses.disableNetworkEmulation(); } catch (e) { /* as it is */ } }
+  for (const ses of sessionsReady.values()) { try { if (ses.disableNetworkEmulation) ses.disableNetworkEmulation(); } catch { /* as it is */ } }
   return undefined;
 }
 

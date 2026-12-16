@@ -7,6 +7,7 @@ const path = require('node:path');
 const { runTask, buildMessages, systemPrompt, toolsFor } = require('../webtask-core');
 const small = require('../webtask-small');
 const { profileOf, readModelSettings } = require('../webtask-model');
+const { todayLine } = require('../webtask-dates');
 
 // A fake site: pages with elements; click(i) follows `go`, type stores values.
 function fakeBrowser(pages, start = null) {
@@ -145,7 +146,8 @@ test('a model without tools gets no tools: the schema as format, and the schema 
 test('a model with tools is asked as before: tools, no format, the same prompt', async () => {
   const browser = fakeBrowser(SHOP, 'https://shop.example/');
   const llm = script(['finish', { answer: 'ok' }]);
-  await runTask({ task: 'x', browser, llm, ask: async () => ({ ok: false }) });
+  const at = Date.UTC(2026, 11, 16, 17, 5);
+  await runTask({ task: 'x', browser, llm, ask: async () => ({ ok: false }), now: () => at, timeZone: 'Europe/Berlin' });
   const { messages, tools, call } = llm.seen[0];
   assert.ok(Array.isArray(tools) && tools.length >= 10);
   assert.strictEqual(call.format, undefined);
@@ -153,7 +155,8 @@ test('a model with tools is asked as before: tools, no format, the same prompt',
   assert.match(messages[1].content, /Call one tool now\./);
   // no cookie choice stored yet: the prompt says that StarkLLM asks at the first banner (webtask-cookies.test.js)
   // with the rules for note and plan (webtask-context.js): the model has those tools
-  assert.strictEqual(systemPrompt('English', { cookies: '', notes: true }), messages[0].content);
+  // and today's date, computed when the task starts (webtask-dates.js)
+  assert.strictEqual(systemPrompt('English', { cookies: '', notes: true, today: todayLine('English', at, 'Europe/Berlin') }), messages[0].content);
 });
 
 test('JSON actions keep every rule: a risky click waits for the yes, and a no holds', async () => {

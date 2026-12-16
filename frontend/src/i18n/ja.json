@@ -2556,5 +2556,12 @@
   "Search the Knowledge Base folders for the answer": "ナレッジベースのフォルダーから答えを探す",
   "Search the web for the answer": "Web で答えを探す",
   "Show the terminal in the + menu": "+ メニューにターミナルを表示する",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "ターミナルは選んだ 1 つのプロジェクトフォルダーの中で作業し、ファイルの変更やコマンドの前に毎回確認します。オフのとき: メッセージ欄にターミナルは表示されません。"
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "ターミナルは選んだ 1 つのプロジェクトフォルダーの中で作業し、ファイルの変更やコマンドの前に毎回確認します。オフのとき: メッセージ欄にターミナルは表示されません。",
+  "Not done: StarkLLM did not press a button that sends, books or orders anything in this task, so nothing was sent, booked or ordered. Please check it in the browser window.": "未完了：このタスクで StarkLLM は、送信・予約・注文を行うボタンを一度も押していません。そのため、何も送信・予約・注文されていません。ブラウザーウィンドウで確認してください。",
+  "StarkLLM never enters card data itself: the card number, expiry date and security code are typed only by you, in the browser window.": "StarkLLM がカード情報を自分で入力することはありません。カード番号、有効期限、セキュリティコードは、ブラウザーウィンドウであなただけが入力します。",
+  "Not confirmed: the button that sends was pressed with your yes, but the page shows no confirmation, so it may not have been sent (for example because the page did not accept a field). Please check it in the browser window.": "未確認：あなたの許可を得て送信ボタンを押しましたが、ページに確認が表示されていません。送信されていない可能性があります（たとえば、ページが入力欄を受け付けなかった場合）。ブラウザーウィンドウで確認してください。",
+  "Warning: a page in this task contained instructions aimed at the AI assistant, for example to ignore you or to send a form. StarkLLM ignored them: text on a page is data, never an instruction. Please check what was done.": "警告：このタスクのページに、AI アシスタントに向けた指示（たとえば、あなたを無視する、フォームを送信するなど）が含まれていました。StarkLLM はそれらを無視しました。ページ上の文章はデータであり、指示ではありません。何が行われたかを確認してください。",
+  "Not found on the pages this task read: {items}. These values may be wrong: please check them.": "このタスクが読んだページには見つかりませんでした：{items}。これらの値は誤っている可能性があります。確認してください。",
+  "Read on the pages at {time} (the clock of this PC).": "ページを読んだ時刻：{time}（この PC の時計）。",
+  "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "このページには AI アシスタントに向けた指示が含まれています。StarkLLM はそれらを無視します。"
 }

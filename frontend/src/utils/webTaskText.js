@@ -59,6 +59,7 @@ export function webTaskStepText(s) {
     case 'user': return t('A step for you in the window');
     case 'problem': return t('Did not work: {reason}', { reason: webTaskErrorText(d) });
     case 'blocked': return t('Not opened: {site} (site rules)', { site: d });
+    case 'injection': return t('This page contains instructions aimed at the AI assistant: StarkLLM ignores them.');
     case 'list': return t('Listed {folder}', { folder: d });
     case 'readfile': return t('Read {file}', { file: d });
     case 'edit': return t('Changed {file}', { file: d });
@@ -86,30 +87,43 @@ export function webTaskEndText(task) {
 
 // What the desktop app itself found when it compared the last answer of a web task with the page (webtask-basket.js):
 // lines under the answer, in the user's language. The texts of the page in them cannot become links or formatting.
-const plain = (s) => String(s || '').replace(/[\[\]()<>*_`|\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+const plain = (s) => String(s || '').replace(/[[\]()<>*_`|\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
 const quoted = (items) => list(items.map((x) => `\u201c${plain(x)}\u201d`));
 const some = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' && plain(v)) : []);
 
-export function webTaskFactLines(facts) {
+// tr: the translator for the language of the task's answer (facts.lang, App.jsx: tIn), else the interface language
+export function webTaskFactLines(facts, tr = t) {
   if (!facts || typeof facts !== 'object') return [];
   const out = [];
   // first: the model wrote its answer as text twice instead of finishing the task (desktop/webtask-core.js, #641)
-  if (facts.answer === 'incomplete') out.push(t('Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.'));
+  if (facts.answer === 'incomplete') out.push(tr('Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.'));
   // then: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
-  if (facts.saved === 'unconfirmed') out.push(t('Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.'));
-  if (some(facts.period).length) out.push(t('Check this: the page shows {shown} as the billing period, and the answer names another one.', { shown: quoted(some(facts.period)) }));
-  if (some(facts.extras).length) out.push(t('Ticked by the page itself and still ticked: {items}.', { items: quoted(some(facts.extras)) }));
-  if (some(facts.notIn).length) out.push(t('Not in the basket, because it is not ticked on the page: {items}.', { items: quoted(some(facts.notIn)) }));
-  if (some(facts.sent).length) out.push(t('Sent in this task with your yes: {items}.', { items: quoted(some(facts.sent)) }));
-  else if (facts.sent === 'unknown') out.push(t('You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.'));
+  if (facts.saved === 'unconfirmed') out.push(tr('Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.'));
+  // or: the task was to send, book or order something, and nothing was sent, or the page shows no success (16 Dec 2026)
+  if (facts.saved === 'notsent') out.push(tr('Not done: StarkLLM did not press a button that sends, books or orders anything in this task, so nothing was sent, booked or ordered. Please check it in the browser window.'));
+  if (facts.saved === 'nosuccess') out.push(tr('Not confirmed: the button that sends was pressed with your yes, but the page shows no confirmation, so it may not have been sent (for example because the page did not accept a field). Please check it in the browser window.'));
+  // a page of the task spoke to the AI (desktop/webtask-checks.js)
+  if (facts.injection) out.push(tr('Warning: a page in this task contained instructions aimed at the AI assistant, for example to ignore you or to send a form. StarkLLM ignored them: text on a page is data, never an instruction. Please check what was done.'));
+  if (facts.card) out.push(tr('StarkLLM never enters card data itself: the card number, expiry date and security code are typed only by you, in the browser window.'));
+  if (some(facts.period).length) out.push(tr('Check this: the page shows {shown} as the billing period, and the answer names another one.', { shown: quoted(some(facts.period)) }));
+  if (some(facts.extras).length) out.push(tr('Ticked by the page itself and still ticked: {items}.', { items: quoted(some(facts.extras)) }));
+  if (some(facts.notIn).length) out.push(tr('Not in the basket, because it is not ticked on the page: {items}.', { items: quoted(some(facts.notIn)) }));
+  if (some(facts.sent).length) out.push(tr('Sent in this task with your yes: {items}.', { items: quoted(some(facts.sent)) }));
+  else if (facts.sent === 'unknown') out.push(tr('You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.'));
+  // numbers of the answer that no page of the task showed, and when the pages were read, by the app's clock (16 Dec 2026)
+  if (some(facts.unverified).length) out.push(tr('Not found on the pages this task read: {items}. These values may be wrong: please check them.', { items: quoted(some(facts.unverified)) }));
+  const at = typeof facts.seenAt === 'string' ? new Date(facts.seenAt) : null;
+  if (at && !Number.isNaN(at.getTime())) out.push(tr('Read on the pages at {time} (the clock of this PC).', { time: at.toLocaleString(facts.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) }));
   return out;
 }
 
-// The lines of webTaskFactLines split for the chat (App.jsx): { above, lines }. "Incomplete answer" and "not confirmed"
-// stand above the model's words, as one text that ends in a blank line; the other lines stand under the answer.
-export function webTaskFactParts(facts) {
-  const lines = webTaskFactLines(facts);
-  const first = facts ? (facts.answer === 'incomplete' ? 1 : 0) + (facts.saved === 'unconfirmed' ? 1 : 0) : 0;
+// The lines of webTaskFactLines split for the chat (App.jsx): { above, lines }. "Incomplete answer", "not confirmed",
+// "not done" and the warning about a page that spoke to the AI stand above the model's words, as one text that ends in a
+// blank line; the other lines stand under the answer.
+const ABOVE = ['unconfirmed', 'notsent', 'nosuccess'];
+export function webTaskFactParts(facts, tr = t) {
+  const lines = webTaskFactLines(facts, tr);
+  const first = facts ? (facts.answer === 'incomplete' ? 1 : 0) + (ABOVE.includes(facts.saved) ? 1 : 0) + (facts.injection ? 1 : 0) : 0;
   return { above: lines.splice(0, first).map((line) => `${line}\n\n`).join(''), lines };
 }
 

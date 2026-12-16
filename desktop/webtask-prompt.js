@@ -30,11 +30,21 @@ function politeRule(language) {
   return `Write the question for ask_user and the answer of finish in ${language}, in the polite form of address of that language (for example "Sie" in German, "vous" in French, "usted" in Spanish, "Lei" in Italian, "siz" in Turkish), never the familiar form ("du", "tu", "tú", "sen"). This holds for every answer, also about files and commands, and also when the web pages, files or command output are in another language.${native ? ` ${native}` : ''}`;
 }
 
-function systemPrompt(language, { terminal = null, browserOn = true, offline = true, json = null, compact = null, cookies = 'necessary', notes = false } = {}) {
+// The rules of the MSI test of 16 Dec 2026: a wanted date or slot that is not free, choices about the user, cookies
+const NOT_AVAILABLE = 'If what the user asked for is not available (a date, a time, a slot, a size, a product), never choose another one yourself: list the nearest available options and call ask_user to ask which one the user wants.';
+const OWN_CHOICES = 'This holds for choices too: choose an option of a list, a radio button or a box about the user (an insurance, a title, a tariff, an extra) only when the task or an answer of the user names it. Otherwise call ask_user and name the options.';
+const OWN_NUMBERS = 'Every number, price, time, date and duration in your answer must be one a page showed. Never write when you looked at a page or saw a price: StarkLLM adds that itself, from the clock of this PC.';
+const COOKIES_DECIDED = 'The user\'s choice for cookie banners is stored: never ask the user about cookies.';
+
+function systemPrompt(language, { terminal = null, browserOn = true, offline = true, json = null, compact = null, cookies = 'necessary', notes = false, today = '' } = {}) {
+  // today: the date, time and time zone of the task's start, in its language (webtask-dates.js todayLine)
   // notes: the model has the tools note and plan (webtask-context.js): the rules for them come before the last two
   // cookies: 'accept' | 'necessary' | '' (not decided yet: the user is asked at the first banner)
   // a small model: the short rules, the small vocabulary and two examples (webtask-small.js)
-  if (compact && !terminal) return small.compactPrompt(compact, { json: Boolean(json), rules: [small.inCompact(politeRule(language), Boolean(json))] });
+  if (compact && !terminal) {
+    const rules = [...(today ? [today] : []), NOT_AVAILABLE, OWN_CHOICES, OWN_NUMBERS, ...(cookies ? [COOKIES_DECIDED] : []), politeRule(language)];
+    return small.compactPrompt(compact, { json: Boolean(json), rules: rules.map((r) => small.inCompact(r, Boolean(json))) });
+  }
   const lines = [
     'You are the web assistant of StarkLLM, a private assistant on the user\'s own PC. You control a browser window that the user watches, to do the user\'s task on websites.',
     'Each turn you get the task, the steps so far and the current page: its address, its title, the elements you can use, numbered like [12], and an excerpt of its text.',
@@ -44,19 +54,24 @@ function systemPrompt(language, { terminal = null, browserOn = true, offline = t
     '- Do only what the user asked. Do not buy, book, pay, send, post, delete or sign up unless the task says so. StarkLLM asks the user before such a click anyway.',
     '- Never type passwords, payment card numbers, bank details, one-time codes or ID numbers, and never solve a CAPTCHA. When a page needs one of these or a sign-in, call ask_user so the user does it in the window.',
     '- Never make up data about the user (a name, an e-mail address, a phone number, an address, a date of birth): type only what the task or an answer of the user says. If a form needs more, call ask_user.',
+    `- ${OWN_CHOICES}`,
+    `- ${NOT_AVAILABLE}`,
     cookies === 'accept' ? '- On a cookie banner click the button that accepts, so that the page can be used.'
       : cookies === '' ? '- On a cookie banner click one of its buttons: StarkLLM asks the user what to choose.'
         : '- On a cookie banner choose the most private option (reject, necessary only). Never accept all cookies.',
+    ...(cookies ? [`- ${COOKIES_DECIDED}`] : []),
     '- If the task names a website (for example Wikipedia or a company), open it directly with open_url. Use search_web only when you do not know the right site. Prefer the official site of a company or service.',
     '- Do not make up deeper addresses of a site (like /de/service/umzug): open its start page or a link you saw, then follow links or use the site\'s own search.',
     '- When a page says it does not exist (404, "not found"), its links are only the general menu of the site: go back, or use the site\'s search or search_web, instead of clicking there.',
     '- Do not invent facts: answer only from what you saw on the pages. Name the site you used.',
+    `- ${OWN_NUMBERS}`,
     '- If you did not find what was asked, say so and give the link of the best page. Never add "usual" or "typical" values, opening hours, prices, phone numbers or addresses that no page showed.',
     '- When the task asks for the cheapest, best, earliest or similar, compare every result on the page (all prices or dates) before you answer. Results are often already on the page: you do not need to click "Book", "Select" or "Details" to see a price.',
     '- When the task is done or you have the answer, call finish. If the task cannot be done, call finish and say why.',
     `- ${politeRule(language)}`,
   ];
   if (notes) lines.splice(lines.length - 2, 0, ...context.NOTE_RULES);
+  if (today && browserOn) lines.splice(3, 0, today);
   if (!browserOn) {
     lines[0] = `You are the assistant of StarkLLM, a private assistant on the user's own PC. ${offline ? 'StarkLLM is fully offline now: there is no browser and no internet, only the project folder.' : 'The browser is not switched on for this task: there is only the project folder. If the task needs the web, say in finish that the user can switch on "Web task" too.'}`;
   }
@@ -173,7 +188,7 @@ function buildMessages(args) {
   return context.fitToWindow(composeMessages, { ...args, nonce: args.nonce || crypto.randomBytes(4).toString('hex') });
 }
 
-function composeMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '', offline = true, known = '', localTool = '', nonce, toolNotes = '', json = null, result = '', compact = null, focus = 0, plan = null, cookies = 'necessary', ctx = null, tools = null, memoryChars = 16000, keep = context.KEEP_STEPS }) {
+function composeMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '', offline = true, known = '', localTool = '', nonce, toolNotes = '', json = null, result = '', compact = null, focus = 0, plan = null, cookies = 'necessary', ctx = null, tools = null, memoryChars = 16000, keep = context.KEEP_STEPS, today = '' }) {
   // json: the actions of a model without tools (webtask-small.js); result: what the last step did (url_changed, page_changed, blocked)
   // compact: the small vocabulary of a small model, with the short view of the page (focus: the section it just read)
   // plan: { k, n, step }: the one step of the plan that is to be done now; the other steps are not shown
@@ -202,7 +217,7 @@ function composeMessages({ task, language, history, snap, note, extraText, previ
   parts.push('', terminal ? 'Browser:' : 'Current page:', pageMessage(snap, { terminal, browserOn, offline, frame: tag('web_page_text'), compact: Boolean(compact), focus }));
   if (extraText) parts.push('', focus ? `The text of section §${focus}:` : 'The whole text of the page:', `<${tag('web_page_text')}>`, cleanUntrusted(extraText), `</${tag('web_page_text')}>`);
   parts.push('', json ? 'Reply with one JSON object now.' : 'Call one tool now.', `(${words(politeRule(language))})`);
-  return [{ role: 'system', content: systemPrompt(language, { terminal, browserOn, offline, json, compact, cookies, notes: context.offered(tools) }) }, { role: 'user', content: parts.join('\n') }];
+  return [{ role: 'system', content: systemPrompt(language, { terminal, browserOn, offline, json, compact, cookies, notes: context.offered(tools), today }) }, { role: 'user', content: parts.join('\n') }];
 }
 
 module.exports = { SECRET_FIELD, isSecretField, politeRule, systemPrompt, describeElement, isNotFoundPage, pageMessage, buildMessages };

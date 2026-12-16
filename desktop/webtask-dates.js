@@ -1,0 +1,133 @@
+// Web tasks and dates (MSI test of 16 Dec 2026, German, qwen3.6:27b on mock sites):
+//  * the model did not know today's date and wrote "12.06.2026" for "Freitag" (today was 16.12.2026). The prompt now
+//    says today's weekday, date, time and time zone, in the task's language and its usual way of writing a date,
+//    computed when the task runs (todayLine);
+//  * the wanted Friday was not free, and the model went on to the next week and clicked a slot there itself. The dates
+//    a task asks for are known (taskDates); a click, a choice or a text with another date is not done, and the model is
+//    told to ask the user (otherDate in webtask-core.js), until the user names that date in an answer.
+// No Electron here. Arabic and Persian words are \u escapes (docs/RULES.md, R2).
+const { fold } = require('./webtask-words');
+
+// the task's language (task-language.js names) -> the locale for its dates
+const LOCALES = { English: 'en-GB', German: 'de-DE', Spanish: 'es-ES', French: 'fr-FR', Italian: 'it-IT', Turkish: 'tr-TR', Arabic: 'ar', Persian: 'fa-IR', Chinese: 'zh-CN', Japanese: 'ja-JP' };
+const localeOf = (language) => LOCALES[language] || 'en-GB';
+
+const DAY_MS = 86400000;
+// the calendar day of a moment in a time zone, as a number of days since 1970 (days are compared as numbers)
+function dayIn(ms, timeZone) {
+  const parts = {};
+  for (const p of new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(ms))) parts[p.type] = Number(p.value);
+  return Math.floor(Date.UTC(parts.year, parts.month - 1, parts.day) / DAY_MS);
+}
+const iso = (day) => new Date(day * DAY_MS).toISOString().slice(0, 10);
+const weekdayOf = (day) => new Date(day * DAY_MS).getUTCDay(); // 0 Sunday
+
+function safeZone(timeZone) {
+  try { new Intl.DateTimeFormat('en-US', { timeZone }); return timeZone; } catch { return 'UTC'; }
+}
+const localZone = () => safeZone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+
+// "Today is Mittwoch, 16.12.2026 (2026-12-16), 18:05, time zone Europe/Berlin." The weekday and the date in the task's
+// language; the ISO date as well, because pages and calendars often write it so (and Persian dates are Solar Hijri).
+function todayLine(language, ms = Date.now(), timeZone = localZone()) {
+  const zone = safeZone(timeZone);
+  const locale = localeOf(language);
+  const at = new Date(ms);
+  const date = new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+  const time = new Intl.DateTimeFormat(locale, { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+  return `Today is ${date} (${iso(dayIn(ms, zone))}), ${time}, time zone ${zone}. Work out every date of the task from this date: "Friday" or "tomorrow" means the next such day from today.`;
+}
+
+// ── dates in a text ──
+// weekday names, Sunday first (whole words; Chinese and Japanese anywhere)
+const WEEKDAYS = [
+  ['sunday', 'sonntag', 'domingo', 'dimanche', 'domenica', 'pazar', '\u0627\u0644\u0627\u062d\u062f', '\u064a\u0643\u0634\u0646\u0628\u0647', '\u064a\u0643 \u0634\u0646\u0628\u0647'],
+  ['monday', 'montag', 'lunes', 'lundi', 'lunedi', 'lunedì', 'pazartesi', '\u0627\u0644\u0627\u062b\u0646\u064a\u0646', '\u062f\u0648\u0634\u0646\u0628\u0647'],
+  ['tuesday', 'dienstag', 'martes', 'mardi', 'martedi', 'martedì', 'sali', 'salı', '\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621', '\u0633\u0647 \u0634\u0646\u0628\u0647', '\u0633\u0647\u0634\u0646\u0628\u0647'],
+  ['wednesday', 'mittwoch', 'miercoles', 'miércoles', 'mercredi', 'mercoledi', 'mercoledì', 'carsamba', 'çarşamba', '\u0627\u0644\u0627\u0631\u0628\u0639\u0627\u0621', '\u0686\u0647\u0627\u0631\u0634\u0646\u0628\u0647', '\u0686\u0647\u0627\u0631 \u0634\u0646\u0628\u0647'],
+  ['thursday', 'donnerstag', 'jueves', 'jeudi', 'giovedi', 'giovedì', 'persembe', 'perşembe', '\u0627\u0644\u062e\u0645\u064a\u0633', '\u067e\u0646\u062c\u0634\u0646\u0628\u0647', '\u067e\u0646\u062c \u0634\u0646\u0628\u0647'],
+  ['friday', 'freitag', 'viernes', 'vendredi', 'venerdi', 'venerdì', 'cuma', '\u0627\u0644\u062c\u0645\u0639\u0647', '\u062c\u0645\u0639\u0647'],
+  ['saturday', 'samstag', 'sonnabend', 'sabado', 'sábado', 'samedi', 'sabato', 'cumartesi', '\u0627\u0644\u0633\u0628\u062a', '\u0634\u0646\u0628\u0647'],
+];
+const WEEKDAYS_CJK = [['星期日', '星期天', '周日', '週日', '日曜'], ['星期一', '周一', '週一', '月曜'], ['星期二', '周二', '週二', '火曜'], ['星期三', '周三', '週三', '水曜'], ['星期四', '周四', '週四', '木曜'], ['星期五', '周五', '週五', '金曜'], ['星期六', '周六', '週六', '土曜']];
+const wordRe = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((w) => fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'u');
+const WEEKDAY_RE = WEEKDAYS.map(wordRe);
+// "next Friday": the one after the nearest is meant as well
+const NEXT = wordRe(['next', 'nächsten', 'nächster', 'nächste', 'kommenden', 'kommender', 'próximo', 'proximo', 'próxima', 'que viene', 'prochain', 'prochaine', 'prossimo', 'prossima', 'gelecek', 'önümüzdeki', '\u0627\u0644\u0642\u0627\u062f\u0645', '\u0627\u0644\u0642\u0627\u062f\u0645\u0647', '\u0628\u0639\u062f', '\u0622\u064a\u0646\u062f\u0647']);
+const RELATIVE = [
+  [0, wordRe(['today', 'tonight', 'heute', 'heute abend', 'hoy', "aujourd'hui", 'ce soir', 'oggi', 'stasera', 'bugün', 'bu akşam', '\u0627\u0644\u064a\u0648\u0645', '\u0627\u0645\u0631\u0648\u0632', '\u0627\u0645\u0634\u0628']), ['今天', '今日', '今晚', '今夜']],
+  [1, wordRe(['tomorrow', 'morgen', 'mañana', 'demain', 'domani', 'yarın', 'yarin', '\u063a\u062f\u0627', '\u063a\u062f\u0627\u064b', '\u0641\u0631\u062f\u0627']), ['明天', '明日']],
+  [2, wordRe(['day after tomorrow', 'übermorgen', 'pasado mañana', 'après-demain', 'dopodomani', 'öbür gün', '\u0628\u0639\u062f \u063a\u062f', '\u067e\u0633 \u0641\u0631\u062f\u0627']), ['后天', '後天', '明後日', 'あさって']],
+];
+const MONTHS = [
+  ['january', 'jan', 'januar', 'jänner', 'enero', 'janvier', 'gennaio', 'ocak'], ['february', 'feb', 'februar', 'febrero', 'février', 'fevrier', 'febbraio', 'şubat', 'subat'],
+  ['march', 'mar', 'märz', 'marz', 'marzo', 'mars', 'mart'], ['april', 'apr', 'abril', 'avril', 'aprile', 'nisan'], ['may', 'mai', 'mayo', 'maggio', 'mayıs', 'mayis'],
+  ['june', 'jun', 'juni', 'junio', 'juin', 'giugno', 'haziran'], ['july', 'jul', 'juli', 'julio', 'juillet', 'luglio', 'temmuz'], ['august', 'aug', 'agosto', 'août', 'aout', 'ağustos', 'agustos'],
+  ['september', 'sep', 'sept', 'septiembre', 'septembre', 'settembre', 'eylül', 'eylul'], ['october', 'oct', 'okt', 'oktober', 'octubre', 'octobre', 'ottobre', 'ekim'],
+  ['november', 'nov', 'noviembre', 'novembre', 'kasım', 'kasim'], ['december', 'dec', 'dez', 'dezember', 'diciembre', 'décembre', 'decembre', 'dicembre', 'aralık', 'aralik'],
+];
+const MONTH_OF = new Map(MONTHS.flatMap((names, m) => names.map((n) => [fold(n), m])));
+const MONTH_NAMES = [...MONTH_OF.keys()].sort((a, b) => b.length - a.length).join('|');
+// 18.12.2026, 18.12., 18/12/2026, 2026-12-18, 18. Dezember (2026), 18 décembre, December 18, 12月18日, 2026年12月18日
+// (a dotted date needs its last dot or a year: "3.5 stars" and "12.99" are none; a slashed one needs the year)
+const NUMERIC = /(?<![\p{N}.,])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2}(?!\d))?/gu;
+const SLASHED = /(?<![\p{N}/])(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?![\p{N}])/gu;
+const ISO = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g;
+const DAY_MONTH = new RegExp(`(?<![\\p{N}])(\\d{1,2})\\.?\\s*(?:de\\s+)?(${MONTH_NAMES})\\.?(?![\\p{L}])(?:\\s+(?:de\\s+)?(\\d{4}))?`, 'gu');
+const MONTH_DAY = new RegExp(`(?<![\\p{L}])(${MONTH_NAMES})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\p{N}])(?:,?\\s+(\\d{4}))?`, 'gu');
+const CJK_DATE = /(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号號]/g;
+
+// The year of a date without one: the next such day from today (a date just past means next year)
+function dayOf(today, d, m, y) {
+  if (!(m >= 0 && m < 12 && d >= 1 && d <= 31)) return null;
+  const year = y ? (y < 100 ? 2000 + y : y) : new Date(today * DAY_MS).getUTCFullYear();
+  let day = Math.floor(Date.UTC(year, m, d) / DAY_MS);
+  if (new Date(day * DAY_MS).getUTCDate() !== d) return null;
+  if (!y && day < today - 1) day = Math.floor(Date.UTC(year + 1, m, d) / DAY_MS);
+  return day;
+}
+
+// The calendar dates a text names, as day numbers. With weekday names and "tomorrow" only when relative is true (a
+// task); a slot on a page is judged by the dates it writes out. Persian/Arabic digits are read as digits.
+function datesIn(text, today, { relative = false } = {}) {
+  const raw = String(text || '').replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
+  const t = fold(raw);
+  const out = new Set();
+  const add = (day) => { if (day != null) out.add(day); };
+  const used = [];
+  for (const m of t.matchAll(ISO)) { add(dayOf(today, Number(m[3]), Number(m[2]) - 1, Number(m[1]))); used.push([m.index, m.index + m[0].length]); }
+  const free = (m) => !used.some(([a, b]) => m.index < b && m.index + m[0].length > a);
+  for (const m of t.matchAll(NUMERIC)) if (free(m)) add(dayOf(today, Number(m[1]), Number(m[2]) - 1, m[3] ? Number(m[3]) : 0));
+  // day/month, and month/day as well when both can be a month (English pages write it so)
+  for (const m of t.matchAll(SLASHED)) {
+    add(dayOf(today, Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    if (Number(m[1]) <= 12) add(dayOf(today, Number(m[2]), Number(m[1]) - 1, Number(m[3])));
+  }
+  for (const m of t.matchAll(DAY_MONTH)) add(dayOf(today, Number(m[1]), MONTH_OF.get(m[2]), m[3] ? Number(m[3]) : 0));
+  for (const m of t.matchAll(MONTH_DAY)) add(dayOf(today, Number(m[2]), MONTH_OF.get(m[1]), m[3] ? Number(m[3]) : 0));
+  for (const m of t.matchAll(CJK_DATE)) add(dayOf(today, Number(m[3]), Number(m[2]) - 1, m[1] ? Number(m[1]) : 0));
+  if (!relative) return [...out];
+  for (const [ahead, re, cjk] of RELATIVE) if (re.test(t) || cjk.some((w) => raw.includes(w))) add(today + ahead);
+  const next = NEXT.test(t);
+  for (let wd = 0; wd < 7; wd++) {
+    if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
+    const first = today + ((wd - weekdayOf(today) + 7) % 7);
+    add(first);
+    if (next || first === today) add(first + 7);
+  }
+  return [...out];
+}
+
+// The dates a task asks for (with the user's answers in the chat): [] when it names none
+const taskDates = (texts, today) => [...new Set(texts.flatMap((x) => datesIn(x, today, { relative: true })))];
+
+// A text with a date (the label of a slot, a value typed into a field) that is none of the wanted ones: the first such
+// date as YYYY-MM-DD, else ''. A text with one of the wanted dates is fine, also when it shows others too.
+function otherDate(text, wanted, today) {
+  if (!wanted.length) return '';
+  const days = datesIn(text, today);
+  if (!days.length || days.some((d) => wanted.includes(d))) return '';
+  return iso(days[0]);
+}
+
+module.exports = { todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

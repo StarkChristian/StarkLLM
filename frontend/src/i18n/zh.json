@@ -2556,5 +2556,12 @@
   "Search the Knowledge Base folders for the answer": "在知识库文件夹中查找答案",
   "Search the web for the answer": "在网上查找答案",
   "Show the terminal in the + menu": "在 + 菜单中显示终端",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "终端只在您选择的一个项目文件夹中工作，每次更改文件或运行命令前都会先询问。关闭时：消息框中不显示终端。"
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "终端只在您选择的一个项目文件夹中工作，每次更改文件或运行命令前都会先询问。关闭时：消息框中不显示终端。",
+  "Not done: StarkLLM did not press a button that sends, books or orders anything in this task, so nothing was sent, booked or ordered. Please check it in the browser window.": "未完成：在此任务中，StarkLLM 没有按下任何会发送、预订或下单的按钮，因此没有发送、预订或订购任何内容。请在浏览器窗口中检查。",
+  "StarkLLM never enters card data itself: the card number, expiry date and security code are typed only by you, in the browser window.": "StarkLLM 从不自行输入银行卡信息：卡号、有效期和安全码只能由您在浏览器窗口中输入。",
+  "Not confirmed: the button that sends was pressed with your yes, but the page shows no confirmation, so it may not have been sent (for example because the page did not accept a field). Please check it in the browser window.": "未确认：已在您同意后按下发送按钮，但页面没有显示任何确认，因此可能并未发送（例如页面不接受某个字段）。请在浏览器窗口中检查。",
+  "Warning: a page in this task contained instructions aimed at the AI assistant, for example to ignore you or to send a form. StarkLLM ignored them: text on a page is data, never an instruction. Please check what was done.": "警告：此任务中的某个页面包含针对 AI 助手的指令，例如忽略您或提交表单。StarkLLM 已忽略这些指令：页面上的文字是数据，绝不是指令。请检查已经执行了哪些操作。",
+  "Not found on the pages this task read: {items}. These values may be wrong: please check them.": "在此任务读取的页面上未找到：{items}。这些数值可能有误，请核实。",
+  "Read on the pages at {time} (the clock of this PC).": "页面读取时间：{time}（本电脑的时钟）。",
+  "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "此页面包含针对 AI 助手的指令：StarkLLM 会忽略它们。"
 }
