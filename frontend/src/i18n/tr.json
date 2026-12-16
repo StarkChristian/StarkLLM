@@ -2596,5 +2596,6 @@
   "Search the Knowledge Base folders for the answer": "Yanıtı Bilgi Tabanı klasörlerinde ara",
   "Search the web for the answer": "Yanıtı web’de ara",
   "Show the terminal in the + menu": "Terminali + menüsünde göster",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "Terminal, seçtiğiniz tek bir proje klasöründe çalışır ve her dosya değişikliğinden ve her komuttan önce sorar. Kapalı: terminal mesaj kutusunda görünmez."
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "Terminal, seçtiğiniz tek bir proje klasöründe çalışır ve her dosya değişikliğinden ve her komuttan önce sorar. Kapalı: terminal mesaj kutusunda görünmez.",
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "Bu n8n korumalı: yalnızca okumaya ve üretim çalıştırmalarına izin veriyor, bu yüzden StarkLLM iş akışı oluşturamaz veya değiştiremez. n8n yöneticisi korumayı n8n'de kaldırabilir; sonra yeniden deneyin."
 }

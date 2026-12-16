@@ -2596,5 +2596,6 @@
   "Search the Knowledge Base folders for the answer": "البحث عن الإجابة في مجلدات قاعدة المعرفة",
   "Search the web for the answer": "البحث عن الإجابة على الويب",
   "Show the terminal in the + menu": "إظهار الطرفية في قائمة +",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "تعمل الطرفية في مجلد مشروع واحد تختاره وتسأل قبل كل تغيير في ملف وقبل كل أمر. عند الإيقاف: لا تظهر الطرفية في مربع الرسالة."
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "تعمل الطرفية في مجلد مشروع واحد تختاره وتسأل قبل كل تغيير في ملف وقبل كل أمر. عند الإيقاف: لا تظهر الطرفية في مربع الرسالة.",
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "n8n هذا محمي: يسمح بالقراءة وتشغيلات الإنتاج فقط، لذلك لا يستطيع StarkLLM إنشاء سير العمل أو تغييره. يمكن لمسؤول n8n رفع الحماية في n8n؛ ثم حاول مرة أخرى."
 }

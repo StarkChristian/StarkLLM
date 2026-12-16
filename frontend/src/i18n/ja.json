@@ -2596,5 +2596,6 @@
   "Search the Knowledge Base folders for the answer": "ナレッジベースのフォルダーから答えを探す",
   "Search the web for the answer": "Web で答えを探す",
   "Show the terminal in the + menu": "+ メニューにターミナルを表示する",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "ターミナルは選んだ 1 つのプロジェクトフォルダーの中で作業し、ファイルの変更やコマンドの前に毎回確認します。オフのとき: メッセージ欄にターミナルは表示されません。"
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "ターミナルは選んだ 1 つのプロジェクトフォルダーの中で作業し、ファイルの変更やコマンドの前に毎回確認します。オフのとき: メッセージ欄にターミナルは表示されません。",
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "この n8n は保護されています：読み取りと本番実行のみ許可されているため、StarkLLM はワークフローを作成・変更できません。n8n の管理者が n8n で保護を解除できます。その後もう一度お試しください。"
 }

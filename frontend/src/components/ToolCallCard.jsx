@@ -432,6 +432,9 @@ export default function ToolCallCard({
           {n8nAction === 'create_workflow_simple' && n8nInfo && n8nInfo.workflowId && (
             <div className={styles.argsLabelNote}>{t('Made from simple steps, without code. It stays switched off until you say yes to switching it on.')}</div>
           )}
+          {n8nInfo && n8nInfo.protected && (
+            <div className={styles.argsError}><AlertTriangle size={13} /> {t('This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.')}</div>
+          )}
           {n8nInfo && tier !== 'read' && !n8nInfo.needsInput && (
             <div className={styles.argsLabelNote} style={{ color: n8nInfo.verified ? '#10b981' : 'var(--danger, #ef4444)' }}>
               {n8nInfo.verified ? t('Read back from n8n: verified.') : t('Not verified: StarkLLM could not read this back from n8n as done.')}

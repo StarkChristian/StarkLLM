@@ -21,6 +21,7 @@ let isOffline = () => false;
 let ownPorts = () => [];
 let log = () => {};
 let state = { conn: null, connector: null, tools: [], server: null, error: '', base: '' };
+let protectedSeen = false; // n8n answered "This instance is protected" to a change since the last connect
 let freshAccess = null; // the access token of a sign-in that just finished, used once by connect()
 let pendingSignIn = null; // cancels the sign-in that waits for the browser
 let checkedAt = 0; // when n8n last answered a health check (or connected)
@@ -137,6 +138,7 @@ async function connect({ fresh = false } = {}) {
     };
     if (!state.tools.length) { state.error = 'no-tools'; return { error: 'no-tools' }; }
     checkedAt = Date.now();
+    protectedSeen = false;
     log(`n8n connected (${addr.zone}, ${cfg.auth === 'oauth' ? 'signed in' : 'access token'}): ${state.tools.length} tools`);
     return { ok: true };
   } catch (e) {
@@ -187,6 +189,7 @@ function view() {
     connected: Boolean(state.connector), error: state.error, server: state.server, signingIn: Boolean(pendingSignIn),
     tools: state.tools.map((t) => ({ name: t.name, tier: t.tier, mode: t.mode })), backups: count, keep: core.KEEP, offline: isOffline(),
     checkedAt: state.connector && checkedAt ? new Date(checkedAt).toISOString() : '',
+    protected: protectedSeen && Boolean(state.connector),
   };
 }
 
@@ -280,11 +283,18 @@ async function call(name, args, approval, policy, sourceName) {
   log(`n8n call: ${tool.name}`);
   const t0 = Date.now();
   try {
-    const r = await connector.run(tool.name, args);
+    let r = await connector.run(tool.name, args);
+    // n8n's protected instance: no change is possible at all; the model and the user are told so (not "an error")
+    const isProtected = core.PROTECTED_RE.test(r.text || '');
+    if (isProtected) {
+      protectedSeen = true;
+      log(`n8n refused ${tool.name}: the instance is protected (read-only)`);
+      r = { ...r, verified: false, text: `${r.text}\n${core.PROTECTED_LINE}` };
+    }
     policy.audit({ ...base, resultBytes: Buffer.byteLength(r.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: r.error ? 'error' : 'ok' });
     // what n8n returns (names, parameters, the output of a run) is data of another source
     policy.noteResult({ chatId: a.chatId, untrusted: true, server: 'n8n', serverId: core.SERVER_ID, tool: tool.name });
-    return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name } };
+    return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name, protected: isProtected } };
   } catch (e) {
     let code = errorCode(e);
     const cfg = readConfig();
