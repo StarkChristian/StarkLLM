@@ -47,10 +47,12 @@ const TEMPLATE_INPUT = {
   webhook_set_respond: { path: 'new-order', fields: { status: 'received', count: 1 } },
   manual_http_if: { url: 'https://example.org/api', field: 'status', op: 'equals', value: 'ok' },
   manual_set: { fields: { hello: 'world' } },
+  schedule_rss_email: { time: '07:00', url: 'https://example.org/rss.xml', to: 'me@example.org' },
+  schedule_rss_file: { time: '07:00', url: 'https://example.org/rss.xml', path: '/home/node/.n8n-files/news.txt' },
 };
 
 test('every template becomes SDK code n8n accepts: its nodes in order, connected, values as given', () => {
-  assert.ok(Object.keys(simple.TEMPLATES).length >= 3 && Object.keys(simple.TEMPLATES).length <= 5);
+  assert.ok(Object.keys(simple.TEMPLATES).length >= 3 && Object.keys(simple.TEMPLATES).length <= 7);
   assert.deepStrictEqual(Object.keys(TEMPLATE_INPUT).sort(), Object.keys(simple.TEMPLATES).sort(), 'each template is tested');
   const expect = {
     daily_call_url: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.httpRequest'],
@@ -58,6 +60,8 @@ test('every template becomes SDK code n8n accepts: its nodes in order, connected
     webhook_set_respond: ['n8n-nodes-base.webhook', 'n8n-nodes-base.set', 'n8n-nodes-base.respondToWebhook'],
     manual_http_if: ['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.if'],
     manual_set: ['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.set'],
+    schedule_rss_email: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.rssFeedRead', 'n8n-nodes-base.aggregate', 'n8n-nodes-base.emailSend'],
+    schedule_rss_file: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.rssFeedRead', 'n8n-nodes-base.aggregate', 'n8n-nodes-base.set', 'n8n-nodes-base.convertToFile', 'n8n-nodes-base.readWriteFile'],
   };
   for (const [id, fields] of Object.entries(TEMPLATE_INPUT)) {
     const b = simple.build({ template: id, fields });
@@ -194,7 +198,7 @@ test('every check: a bad input creates nothing and says what is wrong', () => {
   // templates
   bad({ template: 'nope' }, /unknown template; one of: daily_call_url/);
   bad({ template: 'daily_call_url', steps: [{ type: 'Workflow' }] }, /type must be one of.*never both/);
-  bad({ template: 'daily_call_url', fields: { time: '08:00', url: 'https://a.org', hour: 8 } }, /takes the fields time, url, method; not: hour/);
+  bad({ template: 'daily_call_url', fields: { url: 'https://a.org', hour: 8 } }, /missing the field time\. It takes time, url, method; not: hour/);
   bad({ template: 'daily_call_url', fields: { time: '08:00', url: 'ftp://a.org' } }, /http:\/\/ or https:\/\//);
 });
 
@@ -341,7 +345,7 @@ test('a template with missing or wrong fields: the error lists them, names a clo
   assert.ok(!simple.build({ template: 'manual_http_if', fields: { url: 'https://a.org', field: 'x', op: 'is_empty' } }).error);
   // the fields of another template: that one is named, with its example
   const other = simple.build({ template: 'manual_http_if', fields: { time: '08:00', url: 'https://example.org/feed' } });
-  assert.match(other.error, /takes the fields url, method, field, op, value; not: time\. The template daily_call_url fits these fields better; or send steps\. Send for example: \{"template":"daily_call_url"/);
+  assert.match(other.error, /^template manual_http_if is missing the field field\. It takes url, method, field, op, value; not: time\. The template daily_call_url fits these fields better; or send steps\. Send for example: \{"template":"daily_call_url"/);
   const mins = simple.build({ template: 'daily_call_url', fields: { minutes: 10, url: 'https://a.org' } });
   assert.match(mins.error, /every_minutes_call_url fits these fields better/);
   assert.match(simple.build({ template: 'webhook_set_respond' }).error, /missing the field path\..*"path":"new-order"/);
@@ -399,7 +403,7 @@ test('a service that needs the user\'s account: never swapped, the model is told
   assert.match(simple.build({ template: 'telegram_daily' }).error, /^Telegram needs the user's own Telegram account/);
   assert.match(simple.DESCRIPTION, /never swap services/);
   assert.match(simple.DESCRIPTION, /never both/);
-  assert.match(simple.DESCRIPTION, /Ask one short question/);
+  assert.match(simple.DESCRIPTION, /Ask one question or name your default/);
   // send_email is the user's own SMTP account: the result says how to add it
   const mail = simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'send_email', params: { to: 'a@b.org', from: 'c@d.org', subject: 's', text: 't' } }] });
   assert.match(mail.notes.join(' '), /SMTP credential/);
@@ -431,4 +435,71 @@ test('end to end: a messy call is built; an unknown tool name steers; an unconfi
   assert.strictEqual(ed.verified, false);
   assert.ok(ed.text.endsWith(core.UNVERIFIED_LINE), ed.text);
   assert.strictEqual((ed.text.match(/verified: false/g) || []).length, 1);
+});
+
+// ── "every day at 8:00 bring me the news": RSS, one mail or one file ──
+test('rss_read, combine_items and write_file: n8n nodes as n8n wants them; a file gets its text converted first', () => {
+  const b = simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'day', at: '08:00' } }, { type: 'rss', params: { feed: 'https://example.org/rss.xml' } }, { type: 'aggregate', params: { fields: 'title, link' } }, { type: 'save_file', params: { file: '/home/node/.n8n-files/news.txt', content: 'Hello', append: 'true' } }] });
+  assert.ok(!b.error, b.error);
+  const r = runCode(b.code);
+  assert.deepStrictEqual(r.nodes.map((n) => [n.type, n.version]), [['n8n-nodes-base.scheduleTrigger', 1.3], ['n8n-nodes-base.rssFeedRead', 1.1], ['n8n-nodes-base.aggregate', 1], ['n8n-nodes-base.set', 3.4], ['n8n-nodes-base.convertToFile', 1.1], ['n8n-nodes-base.readWriteFile', 1]]);
+  assert.strictEqual(r.edges.length, 5, 'one chain');
+  assert.deepStrictEqual(r.nodes[1].parameters, { url: 'https://example.org/rss.xml', options: {} });
+  assert.deepStrictEqual(r.nodes[2].parameters.fieldsToAggregate.fieldToAggregate.map((x) => x.fieldToAggregate), ['title', 'link']);
+  assert.strictEqual(r.nodes[3].parameters.assignments.assignments[0].value, 'Hello');
+  assert.deepStrictEqual(r.nodes[4].parameters, { operation: 'toText', sourceProperty: 'fileText', binaryPropertyName: 'data', options: { fileName: 'news.txt' } });
+  assert.deepStrictEqual(r.nodes[5].parameters, { operation: 'write', fileName: '/home/node/.n8n-files/news.txt', dataPropertyName: 'data', options: { append: true } });
+  assert.deepStrictEqual(r.nodes.slice(3).map((n) => n.name), ['Write file (text)', 'Write file (file)', 'Write file']);
+  // where the file lands, and n8n 2.x's files folder
+  assert.match(b.notes.join(' '), /writes \/home\/node\/\.n8n-files\/news\.txt on the computer where n8n runs.*N8N_RESTRICT_FILE_ACCESS_TO.*Tell the user where the file lands/);
+  // without text: all items as one JSON file
+  const json = runCode(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'write_file', params: { path: 'C:\\n8n\\out.json' } }] }).code);
+  assert.deepStrictEqual(json.nodes[1].parameters, { operation: 'toJson', mode: 'once', binaryPropertyName: 'data', options: { fileName: 'out.json' } });
+  assert.deepStrictEqual(json.nodes[2].parameters.options, {});
+  // refused paths and values
+  for (const path of ['../etc/passwd', '/a/../b', 'a\nb', '={{ $json.x }}', '', 'x'.repeat(256)]) {
+    assert.match(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'write_file', params: { path } }] }).error, /path must be a file path/, JSON.stringify(path));
+  }
+  assert.match(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'write_file', params: { path: 'a.txt', append: 'maybe' } }] }).error, /append must be true or false/);
+  assert.match(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'rss_read', params: { url: 'file:///etc/x' } }] }).error, /http:\/\/ or https:\/\//);
+  assert.match(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'combine_items', params: { fields: ['a b'] } }] }).error, /fields must be a list of field names/);
+});
+
+test('templates schedule_rss_email and schedule_rss_file: the headline example in one call', () => {
+  const mail = simple.build({ template: 'schedule_rss_email', fields: { time: '8 Uhr', feed: 'https://example.org/rss.xml', recipient: 'me@example.org' } });
+  assert.ok(!mail.error, mail.error);
+  const m = runCode(mail.code);
+  assert.deepStrictEqual(m.nodes[0].parameters.rule.interval[0], { field: 'days', daysInterval: 1, triggerAtHour: 8, triggerAtMinute: 0 });
+  assert.deepStrictEqual([m.nodes[3].parameters.toEmail, m.nodes[3].parameters.fromEmail, m.nodes[3].parameters.subject], ['me@example.org', 'me@example.org', 'News of the day']);
+  assert.match(m.nodes[3].parameters.text, /^=\{\{ \$json\.title\.slice\(0, 20\)\.map\(.*\$json\.link\[i\]\)\.join\('\\n'\) \}\}$/);
+  assert.match(mail.notes.join(' '), /SMTP credential/);
+  assert.match(simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://example.org/rss.xml' } }).error, /missing the field to\..*"template":"schedule_rss_email"/);
+  const file = simple.build({ template: 'schedule_rss_file', fields: { time: '06:30', url: 'https://example.org/rss.xml', filename: '/home/node/.n8n-files/news.txt' } });
+  assert.ok(!file.error, file.error);
+  const f = runCode(file.code);
+  assert.strictEqual(f.nodes.length, 6);
+  assert.deepStrictEqual(f.nodes[5].parameters.options, { append: true }, 'a daily file grows by default');
+  assert.match(f.nodes[3].parameters.assignments.assignments[0].value, /\$now\.toFormat\('yyyy-MM-dd'\)/);
+  assert.match(file.notes.join(' '), /writes \/home\/node\/\.n8n-files\/news\.txt/);
+  assert.deepStrictEqual(runCode(simple.build({ template: 'schedule_rss_file', fields: { time: '06:30', url: 'https://example.org/rss.xml', path: 'n.txt', append: 'false' } }).code).nodes[5].parameters.options, {});
+  assert.match(simple.DESCRIPTION, /schedule_rss_email \(time, url, to\); schedule_rss_file \(time, url, path\)/);
+  for (const b of [8, null]) for (const x of simple.steer(core.toolsFor(TOOL_NAMES.map((name) => ({ name, inputSchema: { type: 'object', properties: {} } }))), b)) assert.ok(`${x.description} (tool of your n8n)`.length < 590, x.name);
+});
+
+test('a template with fields it does not take: left out with a note when everything it needs is there', () => {
+  const b = simple.build({ template: 'daily_call_url', fields: { time: '08:00', url: 'https://a.org', hour: 8, text: 'x' } });
+  assert.ok(!b.error, b.error);
+  assert.deepStrictEqual(b.notes, ['Template daily_call_url does not take hour, text; left out.']);
+  assert.strictEqual(b.nodes[1].parameters.url, 'https://a.org');
+  // the night-test case: manual_http_if with path/text and nothing it needs -> the error with a call to copy
+  const bad = simple.build({ template: 'manual_http_if', fields: { path: 'x', text: 'y' } });
+  assert.match(bad.error, /^template manual_http_if is missing the fields url, field\. It takes url, method, field, op, value; not: path, text\. The template webhook_set_respond fits these fields better; or send steps\. Send for example/);
+});
+
+test('end to end: the RSS file template is created and read back with all six nodes', async (t) => {
+  const s = await setup(t);
+  const made = await s.c.run('create_workflow_simple', { template: 'schedule_rss_file', fields: { time: '08:00', url: 'https://example.org/rss.xml', path: '/home/node/.n8n-files/news.txt' } });
+  assert.strictEqual(made.verified, true, made.text);
+  assert.match(made.text, /^Created and read back from n8n: workflow "News of the day to a file" \(id wf\d+\), 6 nodes, switched off\./);
+  assert.match(made.text, /\nNote: "Write the news" writes \/home\/node\/\.n8n-files\/news\.txt on the computer where n8n runs/);
 });

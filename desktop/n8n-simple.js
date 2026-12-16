@@ -27,7 +27,14 @@ const STEP_TYPES = {
   send_email: { type: 'n8n-nodes-base.emailSend', version: 2.1, label: 'Send email', params: ['to', 'from', 'subject', 'text'] },
   respond_to_webhook: { type: 'n8n-nodes-base.respondToWebhook', version: 1.1, label: 'Respond', params: ['text'] },
   code: { type: 'n8n-nodes-base.code', version: 2, label: 'Code', params: ['js'] },
+  rss_read: { type: 'n8n-nodes-base.rssFeedRead', version: 1.1, label: 'Read RSS feed', params: ['url'] },
+  // all items -> one item with lists of these fields (an RSS feed gives one item per article: one mail, not twenty)
+  combine_items: { type: 'n8n-nodes-base.aggregate', version: 1, label: 'Combine', params: ['fields'] },
+  // n8n writes files from binary data: StarkLLM puts "Set fields" (the text) and "Convert to File" before it
+  write_file: { type: 'n8n-nodes-base.readWriteFile', version: 1, label: 'Write file', params: ['path', 'text', 'append'] },
 };
+const CONVERT_TO_FILE = { type: 'n8n-nodes-base.convertToFile', version: 1.1 };
+const FILE_PATH_RE = /^(?!.*(^|[\\/])\.\.([\\/]|$))[^\u0000-\u001f\u007f<>|"?*]{1,255}$/;
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'];
 const UNITS = ['seconds', 'minutes', 'hours', 'days'];
 // the IF operators: n8n's operator type and operation; single: no value to compare with
@@ -47,6 +54,10 @@ const EMAIL_RE = /^[^\s@<>,;"]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
 // ── templates: an id and a few fields -> steps ──
+// the headlines of a combined RSS feed (combine_items: lists title and link) as text, in an n8n expression
+const NEWS_LIST = "$json.title.slice(0, 20).map((t, i) => '- ' + t + '\\n  ' + $json.link[i]).join('\\n')";
+const RSS_STEPS = (f) => [{ type: 'schedule_trigger', name: 'Every day', params: { every: 'day', at: f.time } }, { type: 'rss_read', name: 'Read the feed', params: { url: f.url } }, { type: 'combine_items', name: 'All headlines', params: { fields: ['title', 'link'] } }];
+
 // required: the fields without a default; example: a whole correct call the model can copy
 const TEMPLATES = {
   daily_call_url: {
@@ -68,6 +79,16 @@ const TEMPLATES = {
     title: 'Call a URL and check the answer', about: 'by hand: call a URL, then check a field of the answer', fields: ['url', 'method', 'field', 'op', 'value'], required: ['url', 'field'],
     example: { template: 'manual_http_if', fields: { url: 'https://example.org/api', field: 'status', op: 'equals', value: 'ok' } },
     steps: (f) => [{ type: 'manual_trigger', name: 'Start', params: {} }, { type: 'http_request', name: 'Call URL', params: { url: f.url, method: f.method || 'GET' } }, { type: 'if', name: 'Check answer', params: { field: f.field, op: f.op || 'is_not_empty', value: f.value } }],
+  },
+  schedule_rss_email: {
+    title: 'News of the day by mail', about: 'every day at HH:MM mail the headlines of an RSS feed', fields: ['time', 'url', 'to', 'from', 'subject'], required: ['time', 'url', 'to'],
+    example: { template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://example.org/rss.xml', to: 'me@example.org' } },
+    steps: (f) => [...RSS_STEPS(f), { type: 'send_email', name: 'Mail the news', params: { to: f.to, from: f.from || f.to, subject: f.subject || 'News of the day', text: `={{ ${NEWS_LIST} }}` } }],
+  },
+  schedule_rss_file: {
+    title: 'News of the day to a file', about: 'every day at HH:MM add the headlines of an RSS feed to a file', fields: ['time', 'url', 'path', 'append'], required: ['time', 'url', 'path'],
+    example: { template: 'schedule_rss_file', fields: { time: '08:00', url: 'https://example.org/rss.xml', path: '/home/node/.n8n-files/news.txt' } },
+    steps: (f) => [...RSS_STEPS(f), { type: 'write_file', name: 'Write the news', params: { path: f.path, append: f.append === undefined ? true : f.append, text: `={{ '\\n# ' + $now.toFormat('yyyy-MM-dd') + '\\n' + ${NEWS_LIST} + '\\n' }}` } }],
   },
   manual_set: {
     title: 'Set fields', about: 'by hand: set some fields', fields: ['fields'], required: [],
@@ -92,6 +113,8 @@ const STEP_ALIASES = {
   webhook: 'webhook_trigger', set: 'set_fields', set_field: 'set_fields', http: 'http_request', http_call: 'http_request', request: 'http_request',
   email: 'send_email', send_mail: 'send_email', email_send: 'send_email', smtp: 'send_email', respond: 'respond_to_webhook',
   respond_webhook: 'respond_to_webhook', delay: 'wait', javascript: 'code',
+  rss: 'rss_read', rss_feed: 'rss_read', rss_feed_read: 'rss_read', read_rss: 'rss_read', feed: 'rss_read', aggregate: 'combine_items', combine: 'combine_items',
+  file: 'write_file', save_file: 'write_file', write_to_file: 'write_file', file_write: 'write_file',
 };
 // n8n's own type names ("n8n-nodes-base.httpRequest") -> our step
 for (const [k, d] of Object.entries(STEP_TYPES)) STEP_ALIASES[typeKey(d.type)] = k;
@@ -107,9 +130,12 @@ const PARAM_ALIASES = {
   send_email: { recipient: 'to', to_email: 'to', email: 'to', sender: 'from', from_email: 'from', title: 'subject', body: 'text', message: 'text', content: 'text' },
   respond_to_webhook: { body: 'text', message: 'text', response: 'text' },
   code: { code: 'js', javascript: 'js', jsCode: 'js' },
+  rss_read: { feed: 'url', feed_url: 'url', link: 'url' },
+  combine_items: { field: 'fields', fields_to_combine: 'fields' },
+  write_file: { file: 'path', filename: 'path', file_name: 'path', file_path: 'path', content: 'text', data: 'text' },
 };
 // the fields of a template under another name -> the field
-const FIELD_ALIASES = { at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method' };
+const FIELD_ALIASES = { at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method', recipient: 'to', email: 'to', to_email: 'to', file: 'path', filename: 'path', file_name: 'path', file_path: 'path' };
 const OP_ALIASES = { '==': 'equals', '=': 'equals', eq: 'equals', equal: 'equals', is: 'equals', '!=': 'not_equals', ne: 'not_equals', not_equal: 'not_equals', includes: 'contains', '>': 'greater', gt: 'greater', greater_than: 'greater', '<': 'less', lt: 'less', less_than: 'less', exists: 'is_not_empty', not_empty: 'is_not_empty', empty: 'is_empty' };
 const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', minutely: 'minutes' };
 // services that need the user's own account: never a step here, and never swapped for another service
@@ -170,6 +196,8 @@ function normStep(s) {
   if (st.type === 'wait' && typeof p.unit === 'string' && UNITS.includes(`${p.unit.toLowerCase()}s`)) p.unit = `${p.unit.toLowerCase()}s`;
   if (st.type === 'if' && typeof p.op === 'string') { const o = p.op.trim().toLowerCase(); p.op = own(OP_ALIASES, o) || typeKey(o); }
   if (st.type === 'set_fields') p.fields = parseMaybe(p.fields);
+  if (st.type === 'combine_items' && typeof p.fields === 'string') p.fields = p.fields.split(',').map((x) => x.trim()).filter(Boolean);
+  if (st.type === 'write_file' && typeof p.append === 'string' && /^(true|false)$/i.test(p.append.trim())) p.append = p.append.trim().toLowerCase() === 'true';
   if (st.type === 'http_request') p.body = parseMaybe(p.body);
   if (p.body === undefined) delete p.body;
   return { ...st, params: p };
@@ -199,6 +227,7 @@ function normalize(input) {
       if ('minutes' in f) f = { ...f, minutes: toNum(f.minutes) };
       if (typeof f.op === 'string') { const o = f.op.trim().toLowerCase(); f = { ...f, op: own(OP_ALIASES, o) || typeKey(o) }; }
       if ('fields' in f) f = { ...f, fields: parseMaybe(f.fields) };
+      if (typeof f.append === 'string' && /^(true|false)$/i.test(f.append.trim())) f = { ...f, append: f.append.trim().toLowerCase() === 'true' };
       a.fields = f;
     }
     if (a.fields === null || (isObj(a.fields) && !Object.keys(a.fields).length && a.template === undefined)) delete a.fields;
@@ -225,6 +254,9 @@ const STEP_EXAMPLES = {
   send_email: { type: 'send_email', params: { to: 'me@example.org', from: 'bot@example.org', subject: 'News', text: 'Hello' } },
   respond_to_webhook: { type: 'respond_to_webhook', params: { text: 'ok' } },
   code: { type: 'code', params: { js: 'return items;' } },
+  rss_read: { type: 'rss_read', params: { url: 'https://example.org/rss.xml' } },
+  combine_items: { type: 'combine_items', params: { fields: ['title', 'link'] } },
+  write_file: { type: 'write_file', params: { path: '/home/node/.n8n-files/news.txt', text: 'Hello', append: true } },
 };
 const STEPS_EXAMPLE = { steps: [STEP_EXAMPLES.schedule_trigger, STEP_EXAMPLES.http_request] };
 const ex = (o) => ` Send for example: ${JSON.stringify(o)}`;
@@ -235,6 +267,8 @@ function serviceError(svc) {
 }
 // a template that fits the given fields better than the chosen one (all its required fields given, nothing extra), or null
 function closerTemplate(id, keys) {
+  const chosen = own(TEMPLATES, id);
+  if (chosen && keys.every((k) => chosen.fields.includes(k))) return null; // only fields of the chosen one: it is missing some, not wrong
   for (const [other, t] of Object.entries(TEMPLATES)) {
     if (other === id || !keys.length) continue;
     if (keys.every((k) => t.fields.includes(k)) && t.required.every((k) => keys.includes(k))) return other;
@@ -373,6 +407,30 @@ function paramsOf(key, p, where, ctx) {
       if (bad) return { error: bad };
       return { parameters: { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: p.js }, warning: true };
     }
+    case 'rss_read': {
+      const bad = checkUrl(p.url, where);
+      if (bad) return { error: bad };
+      return { parameters: { url: p.url.trim(), options: {} } };
+    }
+    case 'combine_items': {
+      const fields = p.fields === undefined || p.fields === null ? ['title', 'link'] : p.fields;
+      if (!Array.isArray(fields) || !fields.length || fields.length > MAX_FIELDS || !fields.every((x) => typeof x === 'string' && FIELD_RE.test(x))) return e('fields must be a list of field names, like ["title", "link"]');
+      return { parameters: { aggregate: 'aggregateIndividualFields', fieldsToAggregate: { fieldToAggregate: fields.map((x) => ({ fieldToAggregate: x, renameField: false })) }, options: {} } };
+    }
+    case 'write_file': {
+      const path = typeof p.path === 'string' ? p.path.trim() : '';
+      if (!FILE_PATH_RE.test(path) || /^[={]/.test(path)) return e('path must be a file path on the n8n machine, like "/home/node/.n8n-files/news.txt" (no "..")');
+      const bad = checkText(p.text, `${where}: text`);
+      if (bad) return { error: bad };
+      if (p.append !== undefined && typeof p.append !== 'boolean') return e('append must be true or false');
+      const fileName = path.split(/[\\/]/).pop();
+      // the text (or, without text, all items as JSON) -> a file in the binary property "data" -> written
+      const pre = p.text
+        ? [{ key: 'set_fields', type: STEP_TYPES.set_fields.type, version: STEP_TYPES.set_fields.version, suffix: 'text', parameters: { mode: 'manual', includeOtherFields: false, assignments: { assignments: [{ id: 'field-1', name: 'fileText', value: p.text, type: 'string' }] }, options: {} } },
+          { key: 'convert_to_file', ...CONVERT_TO_FILE, suffix: 'file', parameters: { operation: 'toText', sourceProperty: 'fileText', binaryPropertyName: 'data', options: { fileName } } }]
+        : [{ key: 'convert_to_file', ...CONVERT_TO_FILE, suffix: 'file', parameters: { operation: 'toJson', mode: 'once', binaryPropertyName: 'data', options: { fileName } } }];
+      return { parameters: { operation: 'write', fileName: path, dataPropertyName: 'data', options: p.append ? { append: true } : {} }, pre, path };
+    }
     default: return e('unknown type');
   }
 }
@@ -393,13 +451,15 @@ function planTemplate(id, fields, name) {
   const closer = closerTemplate(id, keys);
   const hint = `${closer ? ` The template ${closer} fits these fields better; or send steps.` : ''}${ex(closer ? TEMPLATES[closer].example : t.example)}`;
   const extra = keys.filter((k) => !t.fields.includes(k));
-  if (extra.length) return { error: `template ${id} takes the fields ${t.fields.join(', ')}; not: ${some(extra)}.${hint}` };
   const missing = t.required.filter((k) => f[k] === undefined || f[k] === null || f[k] === '');
   if (id === 'manual_http_if' && !(own(OPS, String(f.op || 'is_not_empty')) || {}).single && (f.value === undefined || f.value === null || f.value === '')) missing.push('value');
-  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${hint}` };
-  const r = planSteps(t.steps(f), name || t.title);
+  const notTaken = extra.length ? ` It takes ${t.fields.join(', ')}; not: ${some(extra)}.` : '';
+  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${notTaken}${hint}` };
+  // everything it needs is there: fields it does not take are left out, with a note
+  const used = Object.fromEntries(keys.filter((k) => t.fields.includes(k)).map((k) => [k, f[k]]));
+  const r = planSteps(t.steps(used), name || t.title);
   if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}` };
-  return r;
+  return extra.length ? withNote(r, `Template ${id} does not take ${some(extra)}; left out.`) : r;
 }
 
 // { name, template?, fields?, steps? } -> { name, nodes: [{ key, type, version, trigger, name, parameters }], warnings, notes } or { error }
@@ -471,10 +531,17 @@ function planSteps(steps, name) {
     const r = paramsOf(key, p, where, { responds });
     if (r.error) return { error: `${r.error}.${ex(STEP_EXAMPLES[key])}`.replace(/\.\./, '.') };
     if (r.warning) warnings.push(`"${nodeName}" is a Code step: its JavaScript runs inside n8n. Check it in n8n before you switch the workflow on.`);
-    nodes.push({ key, type: def.type, version: def.version, trigger: Boolean(def.trigger), name: nodeName, parameters: r.parameters });
+    for (const x of r.pre || []) {
+      let preName = `${nodeName.slice(0, 50)} (${x.suffix})`;
+      for (let k = 2; used.has(preName.toLowerCase()); k++) preName = `${nodeName.slice(0, 46)} (${x.suffix} ${k})`;
+      used.add(preName.toLowerCase());
+      nodes.push({ key: x.key, type: x.type, version: x.version, trigger: false, name: preName, parameters: x.parameters });
+    }
+    nodes.push({ key, type: def.type, version: def.version, trigger: Boolean(def.trigger), name: nodeName, parameters: r.parameters, path: r.path });
   }
   const notes = [];
   for (const n of nodes) {
+    if (n.key === 'write_file') notes.push(`"${n.name}" writes ${n.path} on the computer where n8n runs (with Docker: inside n8n's container). n8n 2.x may allow files only in its files folder (N8N_RESTRICT_FILE_ACCESS_TO, often ~/.n8n-files); a path outside it fails when the workflow runs. Tell the user where the file lands.`);
     if (n.key === 'send_email') notes.push(`"${n.name}" sends with the user's own mail account (SMTP): tell the user to open the workflow in n8n, click "${n.name}" and add the SMTP credential (Credentials › Create credential › SMTP). Until then it cannot send.`);
   }
   return { name, nodes, warnings, notes };
@@ -507,11 +574,11 @@ function build(input) {
 }
 
 // ── what the model reads ──
-const DESCRIPTION = 'Create a new n8n workflow WITHOUT code. Send EITHER template+fields OR steps, never both. '
-  + 'Templates (required fields): daily_call_url (time, url); every_minutes_call_url (minutes, url); webhook_set_respond (path); manual_http_if (url, field, value); manual_set. '
-  + 'Else: steps, step 1 a trigger. Unclear time, address or recipient? Ask one short question or name your default. '
-  + 'Gmail, Telegram, Slack etc. need the user\'s account: never swap services; tell and ask. '
-  + 'Created switched off; say "created" only if the result starts with "Created and read back".';
+const DESCRIPTION = 'Create an n8n workflow (switched off) WITHOUT code. Send EITHER template+fields OR steps, never both. '
+  + 'Templates (fields): daily_call_url (time, url); every_minutes_call_url (minutes, url); webhook_set_respond (path); manual_http_if (url, field, value); '
+  + 'schedule_rss_email (time, url, to); schedule_rss_file (time, url, path); manual_set. Else steps (1st: a trigger). '
+  + 'Unclear? Ask one question or name your default. Gmail/Telegram/Slack need the user\'s account: never swap services; ask. '
+  + 'Say "created" only if the result starts with "Created and read back".';
 const PARAMETERS = {
   type: 'object',
   properties: {
@@ -525,7 +592,7 @@ const PARAMETERS = {
         properties: {
           type: { type: 'string', enum: Object.keys(STEP_TYPES) },
           name: { type: 'string', description: 'Name of the node (optional)' },
-          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"minutes", at:"HH:MM", minutes:N}; webhook_trigger {path}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field, op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text} (SMTP account set up in n8n); respond_to_webhook {text}; code {js} (last resort)' },
+          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"minutes", at:"HH:MM", minutes:N}; webhook_trigger {path}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field, op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text} (SMTP account set up in n8n); respond_to_webhook {text}; rss_read {url}; combine_items {fields:["title","link"]} (many items -> one); write_file {path, text, append} (a file on the n8n machine); code {js} (last resort)' },
         },
       },
     },
