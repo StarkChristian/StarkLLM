@@ -1754,7 +1754,7 @@ async def _call_streamed(ct):
     def save_answer():
         chat_trace.finish(ct, ct.run.text, dict(speed, call_ms=round((time.perf_counter() - began) * 1000, 1)))
         answer_runs.save(ct.run, ct.run.text, _with_speed(_sources_used(ct.sources_json, ct.run.text, [ct.ws_context, ct.kb_context],
-                                                                  ct._valid), speed)
+                                                                  ct._valid, [req.message] if ct.tool_result_turn else ()), speed)
                          if ct.run.text.strip() else None)
 
     def produce(run):
@@ -1918,7 +1918,7 @@ async def _post_json(ct):
     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
     req, response, db = ct.req, ct.response, ct.db
     ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content)
-    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid),
+    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else ()),
                                 {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
     if not req.compare:
         ast_msg = models.Message(

@@ -66,10 +66,11 @@ EVIDENCE_CHARS = 700
 EVIDENCE_PER_SOURCE = 3
 
 
-def _sources_used(sources_json: str, answer: str, passages=None, always=()) -> str:
+def _sources_used(sources_json: str, answer: str, passages=None, always=(), known=()) -> str:
     """The saved sources of an answer: the workspace and knowledge-base sources reduced to the documents the answer
     used (services/answer_sources.py, N36); everything retrieved stays under "searched". passages: the text the
-    answer was given; quotations of the answer that are not in it are listed under "unverified_quotes" (N44)."""
+    answer was given; quotations of the answer that are not in it are listed under "unverified_quotes" (N44), only
+    when the answer was given passages, and never for the texts in known (the turn's tool result)."""
     from app.services.answer_sources import used_labels
     from app.services import quote_check
     try:
@@ -94,7 +95,7 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=()) -> s
             # a quotation may carry the Gregorian date written behind a Solar Hijri one, or the Latin digits written
             # behind Arabic-Indic ones, for the model
             data["unverified_quotes"] = quote_check.unverified(
-                digit_notes.strip(solar_hijri.strip(answer)), [digit_notes.strip(solar_hijri.strip(p)) for p in passages])
+                digit_notes.strip(solar_hijri.strip(answer)), [digit_notes.strip(solar_hijri.strip(p)) for p in passages if p], known)
         return json.dumps(data)
     except Exception as e:  # the sources line must never cost the answer
         logger.warning(f"sources of the answer not reduced: {e}")
