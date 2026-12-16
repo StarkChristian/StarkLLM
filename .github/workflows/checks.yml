@@ -4,7 +4,9 @@ name: Checks
 #   frontend  every UI language is complete and consistent, the UI tests pass and the UI builds
 #   accessibility  WCAG 2.1 AA with axe-core, keyboard and zoom
 #   relay     the relay, its switch for direct connections and the simulations of phones away from home (relay/)
-#   style     code style, report only (ruff, oxlint); never fails
+#   style     code style of the whole repository, report only (ruff, oxlint); never fails
+#   lint      the same tools, BINDING for the files a change adds or edits: ruff rule set F for Python, oxlint
+#             (correctness rules) for the JavaScript of frontend/src, desktop/ and relay/
 #   (the languages job also checks that RELEASE_NOTES.md has a section for every version tag and the current version)
 #   languages the repository holds only English and German text (docs/RULES.md, R2), and the in-app help covers
 #             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py);
@@ -86,8 +88,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -112,8 +114,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -121,7 +123,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Browser cache (Playwright's Chromium, keyed by the pinned Playwright version)
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-1.64.1-${{ runner.os }}
@@ -136,7 +138,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Only English and German in the repository
         run: python3 scripts/check-languages.py
       - name: RELEASE_NOTES.md has a section for every version tag and the current version
@@ -163,8 +165,8 @@ jobs:
       run:
         working-directory: relay
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Relay dependencies
@@ -183,7 +185,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: File and function size budgets, layer rules
         run: python3 scripts/check-architecture.py
       - name: The release issue template is made from RELEASE_CHECKLIST.md
@@ -195,14 +197,14 @@ jobs:
 
   style:
     # code style, REPORT ONLY for now (owner decision 9 Dec 2026): ruff for Python (ruff.toml), oxlint for the
-    # JavaScript of frontend/, desktop/ and relay/. The counts go to the job summary; the job never fails. Later the
-    # rules become binding for new and changed files.
+    # JavaScript of frontend/, desktop/ and relay/. The counts go to the job summary; the job never fails. For the
+    # files a change adds or edits the job lint below is binding.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Python (ruff)
@@ -213,6 +215,56 @@ jobs:
         run: |
           npx -y oxlint@1.71.0 frontend/src desktop relay > oxlint.txt 2>&1 || true
           { echo "### JavaScript style (oxlint), report only"; echo '```'; tail -n 3 oxlint.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  lint:
+    # BINDING lint for the files a change adds or edits (#567); older files only count once a change touches them, and
+    # then the whole file must pass. Python: ruff rule set F (pyflakes: unused imports and variables, undefined names)
+    # with the excludes and per-file ignores of ruff.toml. JavaScript of frontend/src, desktop/ and relay/: oxlint with
+    # its correctness rules as errors (plus frontend/.oxlintrc.json); two of them stay warnings because the fix changes
+    # behaviour or the pattern is wanted: react-hooks/exhaustive-deps and no-control-regex.
+    # Pull request: the files of the pull request. Push to main: the files between the old and the new head (the
+    # compare API lists at most 300). Started by hand or a new branch: no list, nothing to lint.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Files this change adds or edits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -n "$PR" ]; then
+            gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | select(.status != "removed") | .filename' > changed.txt
+          elif [ "$EVENT" = push ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$'; then
+            gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[] | select(.status != "removed") | .filename' > changed.txt
+          else
+            echo "::notice::no list of changed files (started by hand or a new branch): nothing to lint"
+            : > changed.txt
+          fi
+          grep -E '\.py$' changed.txt | while IFS= read -r f; do [ -f "$f" ] && echo "$f"; done > py.txt || true
+          grep -E '^(frontend/src|desktop|relay)/.*\.(js|jsx|mjs|cjs|ts|tsx)$' changed.txt | grep -v '/node_modules/' \
+            | while IFS= read -r f; do [ -f "$f" ] && echo "$f"; done > js.txt || true
+          echo "Python files: $(wc -l < py.txt), JavaScript files: $(wc -l < js.txt)"
+      - name: Python (ruff, rule set F)
+        if: ${{ !cancelled() }}
+        run: |
+          if [ ! -s py.txt ]; then echo "no Python file changed"; exit 0; fi
+          cat py.txt
+          xargs -d '\n' pipx run ruff==0.14.14 check --select F --force-exclude --output-format github < py.txt
+      - name: JavaScript (oxlint)
+        if: ${{ !cancelled() }}
+        run: |
+          if [ ! -s js.txt ]; then echo "no JavaScript file changed"; exit 0; fi
+          cat js.txt
+          xargs -d '\n' npx -y oxlint@1.71.0 -D correctness -W react-hooks/exhaustive-deps -W no-control-regex \
+            -f github < js.txt
 
   backend:
     # the backend tests inside the engine image, online and without any network (backend-tests.yml)
@@ -225,11 +277,11 @@ jobs:
     # (the change does not touch what a job reads) counts as passed. Every job of this workflow except style (report
     # only) must be listed in needs; scripts/release/check_gate.py checks that.
     if: always()
-    needs: [changes, frontend, accessibility, languages, relay, architecture, backend]
+    needs: [changes, frontend, accessibility, languages, relay, architecture, lint, backend]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Every job of this workflow is part of the gate
         run: |
           python3 scripts/release/test_release_gate.py

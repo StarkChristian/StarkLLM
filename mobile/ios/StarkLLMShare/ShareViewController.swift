@@ -16,7 +16,9 @@ final class ShareViewController: UIViewController {
         copies = ShareCopies()
         let store = LinkStore.shared()
         let pc = store?.current
-        let provider = (extensionContext?.inputItems as? [NSExtensionItem])?.flatMap { $0.attachments ?? [] }.first
+        // the file among what was shared: Safari puts the page's address beside a PDF
+        let provider = ((extensionContext?.inputItems as? [NSExtensionItem])?.flatMap { $0.attachments ?? [] } ?? [])
+            .first { ProviderBox.fileType(of: $0) != nil }
         let box = ProviderBox(copies == nil ? nil : provider)
         var name = pc?.pcName ?? ""
         var service: ChatService? = pc.flatMap { store?.link(to: $0, readsOnly: true, onRoute: { _ in }) }
@@ -50,10 +52,16 @@ private struct ProviderBox: @unchecked Sendable {
     let provider: NSItemProvider?
     init(_ provider: NSItemProvider?) { self.provider = provider }
 
+    /// the type the app can send, if the item has one (an address does not count, though it is text)
+    static func fileType(of provider: NSItemProvider) -> String? {
+        provider.registeredTypeIdentifiers.first { id in
+            guard let t = UTType(id), !t.conforms(to: .url) else { return false }
+            return UploadFile.types.contains { t.conforms(to: $0) }
+        }
+    }
+
     func file() async -> Result<UploadFile, UploadFile.Refused> {
-        guard let provider, let type = provider.registeredTypeIdentifiers.first(where: { id in
-            UTType(id).map { t in UploadFile.types.contains { t.conforms(to: $0) } } ?? false
-        }) else { return .failure(.unreadable) }
+        guard let provider, let type = Self.fileType(of: provider) else { return .failure(.unreadable) }
         return await withCheckedContinuation { done in
             provider.loadFileRepresentation(forTypeIdentifier: type) { url, error in
                 guard let url else { return done.resume(returning: .failure(.of(error))) }

@@ -58,15 +58,37 @@ def test_a_trace_of_each_answer_when_turned_on(env, api, stream):  # noqa: F811
     assert client.get("/api/v1/chat/trace", headers=headers).json()["answers"] == []
 
 
-def test_the_file_keeps_only_the_newest_answers(tmp_path, monkeypatch):
+def test_a_full_file_is_kept_as_the_one_before(tmp_path, monkeypatch):
+    # #639: the newest 200 lines were too few for a long test session; a full file now moves aside instead
     monkeypatch.setattr(settings, "CHAT_TRACE_DIR", str(tmp_path))
     monkeypatch.setattr(chat_trace, "MAX_LINES", 5)
     for i in range(12):
         chat_trace.write(7, {"n": i})
-    assert [x["n"] for x in chat_trace.read(7, 50)] == [11, 10, 9, 8, 7]
+    assert [x["n"] for x in chat_trace.read(7, 50)] == [11, 10, 9, 8, 7, 6, 5]
+    assert [x["n"] for x in chat_trace.read(7, 3)] == [11, 10, 9]
     lines = (tmp_path / "user-7.jsonl").read_text(encoding="utf-8").splitlines()
-    assert len(lines) == 5 and json.loads(lines[-1]) == {"n": 11}
+    assert [json.loads(x)["n"] for x in lines] == [10, 11]
+    older = (tmp_path / "user-7.1.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(x)["n"] for x in older] == [5, 6, 7, 8, 9]
     assert chat_trace.read(8) == []
+    chat_trace.clear(7)
+    assert chat_trace.read(7) == [] and not list(tmp_path.glob("user-7*"))
+
+
+def test_the_number_of_answers_per_file_is_a_setting():
+    import os
+    import subprocess
+    import sys
+    backend = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def lines(value):
+        env = {k: v for k, v in os.environ.items() if k != "STARKLLM_CHAT_TRACE_LINES"}
+        if value is not None:
+            env["STARKLLM_CHAT_TRACE_LINES"] = value
+        out = subprocess.run([sys.executable, "-c", "from app.core.config import settings; print(settings.CHAT_TRACE_LINES)"],
+                             cwd=backend, env=env, capture_output=True, text=True, check=True)
+        return int(out.stdout.strip().splitlines()[-1])
+    assert lines("5000") == 5000 and lines("3") == 10 and lines(None) == 200
 
 
 def test_the_environment_switch_turns_it_on_for_every_account(monkeypatch):
