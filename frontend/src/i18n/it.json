@@ -2514,6 +2514,7 @@
   "Read back from n8n: verified.": "Riletto da n8n: verificato.",
   "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "Creato da passaggi semplici, senza codice. Resta disattivato finché non accetta di attivarlo.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "Non verificato: StarkLLM non è riuscito a rileggere da n8n che è stato fatto.",
+  "No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.": "In questa risposta nessun workflow è stato creato o modificato in n8n: nessuno strumento di n8n l’ha eseguito e confermato.",
   "Restore the version before this change": "Ripristina la versione di prima di questa modifica",
   "Restoring…": "Ripristino…",
   "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n risponde, ma il suo accesso MCP è disattivato. In n8n apra Settings › AI › Instance level MCP e faccia clic su Enable.",

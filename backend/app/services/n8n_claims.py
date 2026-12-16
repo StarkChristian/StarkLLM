@@ -1,0 +1,101 @@
+"""An answer that says a workflow was created (changed, switched on, deleted) in n8n, though no n8n tool did it.
+
+Topol, 16 Dec 2026 (qwen3:14b, German, several turns): the user said yes to a plan; the model answered "Der Workflow
+wurde erfolgreich erstellt" with details and offered to switch it on, with no n8n call at all. The page shows a note
+under such an answer (frontend/src/utils/n8nClaim.js, the same words); here the model is told on the next turn that
+nothing was created, so it does not build on it ("switch it on") but calls the tool or says so.
+
+Only when the n8n tools are on in the chat and the answer speaks of a workflow; a claim is backed by a result of
+StarkLLM's n8n tools that read the change back from n8n in that turn or the one before. Arabic and Persian words are
+written as escapes (scripts/check-languages.py)."""
+import re
+from typing import Iterable, Optional, Tuple
+
+WORKFLOW = re.compile(r"workflows?|work flow|\bn8n\b|flujo de trabajo|flux de travail|flusso di lavoro|[iİ]ş akış|工作流|ワークフロー"
+                      r"|\u0633\u064a\u0631 \u0627\u0644\u0639\u0645\u0644|\u0645\u0633\u0627\u0631 \u0627\u0644\u0639\u0645\u0644|\u06af\u0631\u062f\u0634[\s\u200c]*\u06a9\u0627\u0631|\u0648\u0631\u06a9[\s\u200c]*\u0641\u0644\u0648", re.I)
+DONE = [
+    re.compile(r"\b(created|activated|switched on|turned on|deleted)\b", re.I),
+    re.compile(r"\b(?:has|have|was|were|is now|I've|I have|I)\s+(?:been\s+)?(?:successfully\s+)?"
+               r"(?:built|set up|enabled|updated|changed|modified|removed|saved)\b", re.I),
+    re.compile(r"\b(erstellt|angelegt|eingerichtet|aktiviert|eingeschaltet|geändert|aktualisiert|gelöscht|gespeichert|gebaut)\b", re.I),
+    re.compile(r"\b(cread[oa]s?|creé|creó|activad[oa]s?|activé|activó|configurad[oa]s?|modificad[oa]s?|actualizad[oa]s?"
+               r"|eliminad[oa]s?|borrad[oa]s?)\b", re.I),
+    re.compile(r"(créée?s?|activée?s?|configurée?s?|modifiée?s?|mise? à jour|supprimée?s?)(?!\w)", re.I),
+    re.compile(r"\b(creat[oaie]|attivat[oaie]|configurat[oaie]|modificat[oaie]|aggiornat[oaie]|eliminat[oaie]|cancellat[oaie])\b", re.I),
+    re.compile(r"(oluşturuldu|oluşturdum|oluşturulmuştur|etkinleştirildi|etkinleştirdim|aktifleştirildi|aktif hale getirildi"
+               r"|güncellendi|değiştirildi|silindi|sildim)", re.I),
+    re.compile(r"(已经?(成功)?(创建|建立|激活|启用|更新|修改|删除)|成功(创建|建立|激活|启用|更新|修改|删除)|(创建|激活|启用|更新|删除)(成功|完成|好了))"),
+    re.compile(r"(作成しました|作成されました|作成済み|作成が完了|有効化しました|有効にしました|アクティブにしました|更新しました|変更しました|削除しました)"),
+    re.compile(r"((?:^|[\s.,\u060c:])\u062a\u0645\s+(?:\S+\s+)?(?:\u0625\u0646\u0634\u0627\u0621|\u0627\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062a\u062d\u062f\u064a\u062b|\u062a\u0639\u062f\u064a\u0644|\u062d\u0630\u0641)|\u0623\u0646\u0634\u0623\u062a|\u0642\u0645\u062a\s+\u0628\u0640?(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644|\u062d\u0630\u0641|\u062a\u062d\u062f\u064a\u062b))"),
+    re.compile(r"(\u0633\u0627\u062e\u062a\u0647\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u0634\u062f|\u0627\u06cc\u062c\u0627\u062f\s+\u06a9\u0631\u062f\u0645|\u0633\u0627\u062e\u062a\u0645|\u0641\u0639\u0627\u0644\s+\u0634\u062f|\u0641\u0639\u0627\u0644\s+\u06a9\u0631\u062f\u0645|\u0628\u0647[\s\u200c]*\u0631\u0648\u0632(?:\u0631\u0633\u0627\u0646\u06cc)?\s+\u0634\u062f"
+               r"|\u062a\u063a\u06cc\u06cc\u0631\s+(?:\u062f\u0627\u062f\u0647\s+)?\u0634\u062f|\u062d\u0630\u0641\s+\u0634\u062f|\u062d\u0630\u0641\s+\u06a9\u0631\u062f\u0645)"),
+]
+NOT_DONE = re.compile(r"\b(not|n't|never|no|nothing|will|would|should|could|can|cannot|may|might|to be|nicht|kein\w*|nie|noch nicht"
+                      r"|wird|werden|würde|kann|könnte|soll|sollte|nunca|ningún|será|puedo|podría|pas|ne|jamais|aucun|sera|peux"
+                      r"|pourrait|non|mai|nessun|sarà|posso|potrei|değil|henüz)\b|n'|未|没有|不|无法|ません|\u0644\u0645|\u0644\u0627|\u0644\u0646|\u0646\u0645\u06cc|\u0646\u0647\s", re.I)
+BACKED = re.compile(r"^(Created|Changed|Switched on|Switched off|Deleted|Restored as a new workflow) and read back from n8n"
+                    r"|^Restored and read back|^Already restored", re.M)
+TOOL_CALL = re.compile(r"```tool_call|<tool_call>")
+_END = re.compile(r"[.!?\n。\u061f！？]")
+
+NOTE = ("Your previous answer said a workflow was created or changed in n8n, but no n8n tool ran and confirmed it: nothing "
+        "was created or changed. Do not build on it (no switching on, no details of it). Tell the user plainly that it "
+        "was not done yet, then either call the n8n tool now or ask what is missing.")
+
+
+def _before(text: str, i: int) -> str:
+    start = max(max(text.rfind(c, 0, i) for c in ".!?\n。\u061f"), i - 40)
+    return text[start + 1:i]
+
+
+def claims_workflow_change(text: str) -> bool:
+    s = str(text or "")
+    if not s.strip() or TOOL_CALL.search(s) or not WORKFLOW.search(s):
+        return False
+    for rx in DONE:
+        for m in rx.finditer(s):
+            at = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
+            if NOT_DONE.search(_before(s, at)):
+                continue
+            end = _END.search(s, m.end())
+            if end and end.group(0) in "?？\u061f":
+                continue
+            return True
+    return False
+
+
+def _result_body(text: str) -> str:
+    nl = text.find("\n")
+    return "" if nl < 0 else text[nl:].strip()
+
+
+def unbacked(messages: Iterable[Tuple[str, str]]) -> bool:
+    """messages: the history as (role, text), oldest first. True when its last answer claims a change in n8n that no
+    verified n8n result of that turn or the one before backs."""
+    msgs = list(messages)
+    k = len(msgs) - 1
+    while k >= 0 and msgs[k][0] != "assistant":
+        k -= 1
+    if k < 0 or not claims_workflow_change(msgs[k][1]):
+        return False
+    turns = 0
+    for j in range(k - 1, -1, -1):
+        role, text = msgs[j]
+        text = str(text or "")
+        # a tool result: the user message right after an answer with a tool call (as the page reads it, toolResult.js)
+        if role == "user" and j > 0 and msgs[j - 1][0] == "assistant" and TOOL_CALL.search(msgs[j - 1][1] or ""):
+            if BACKED.search(_result_body(text)):
+                return False
+            continue
+        if role == "user":
+            turns += 1
+            if turns >= 2:
+                break
+    return True
+
+
+def correction(messages: Iterable[Tuple[str, str]], tools) -> Optional[str]:
+    """The note for the model, or None: only when the n8n tools are on (tools: the request's extra_tools)."""
+    if not any(isinstance(t, dict) and str(t.get("name", "")).startswith("ext__n8n__") for t in (tools or [])):
+        return None
+    return NOTE if unbacked(messages) else None

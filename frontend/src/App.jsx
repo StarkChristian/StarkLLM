@@ -4,6 +4,7 @@ import BrandMark from './components/BrandMark';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { n8nToolsOn, unbackedN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
@@ -1354,6 +1355,16 @@ export default function App() {
       const primaryOk = !fullText.trimStart().startsWith('Error generating response');
       const estimate = primaryOk && !ruleAnswer ? estimatedSpeed(fullText, firstPieceAt, lastPieceAt) : null;
       if (estimate) setMessages(prev => patchTurn(prev, answer.turnId, m => (m.speedStats && m.speedStats.exact ? {} : { speedStats: estimate })));
+
+      // "the workflow was created" with no n8n tool behind it (utils/n8nClaim.js): a note under the answer
+      if (primaryOk && n8nToolsOn(extraTools)) {
+        setMessages(prev => {
+          const k = prev.findIndex(m => m.turnId === answer.turnId && m.role !== 'user');
+          if (k < 0) return prev;
+          const withText = prev.map((m, i) => (i === k ? { ...m, content: fullText } : m));
+          return unbackedN8nClaim(withText, k) ? patchTurn(prev, answer.turnId, { n8nClaim: true }) : prev;
+        });
+      }
 
       if (primaryOk && compareModel && savedProvider === 'ollama' && compareModel !== effectiveModel) {
         clearTimeout(timeoutId); // the second model has its own time: loading it can take minutes

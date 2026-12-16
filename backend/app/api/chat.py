@@ -26,7 +26,7 @@ from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_facts, answer_runs
-from app.services import refused_calls, tool_args, tool_scope
+from app.services import n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -1579,9 +1579,17 @@ async def _fit_messages(ct):
                 ct.messages.append({"role": "system", "content": _side_note})
         except Exception as e:
             logger.warning(f"side questions not added to the prompt: {e}")
-    for msg, _text in zip(history, refused_calls.history_content(history)):
+    _history_texts = refused_calls.history_content(history)
+    for msg, _text in zip(history, _history_texts):
         ct.messages.append({"role": msg.role, "content": replaced_notice.strip(_text) if msg.role == "assistant"
                          else untrusted.tool_result(_text) if is_tool_result(_text) else history_text(_text)})
+    # the last answer said a workflow was created in n8n with no n8n tool behind it: the model hears it (services/n8n_claims.py)
+    try:
+        _claim_note = n8n_claims.correction([(m.role, t) for m, t in zip(history, _history_texts)], ct.req.extra_tools)
+        if _claim_note:
+            ct.messages.append({"role": "system", "content": _claim_note})
+    except Exception as e:
+        logger.warning(f"n8n claim check skipped: {e}")
     reminder = []
     # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
     ct._shown_lang = (ct._lang if not ct._wished else ct._wished[0] if len(ct._wished) == 1 or set(ct._wished) <= OTHER_SCRIPT else None)

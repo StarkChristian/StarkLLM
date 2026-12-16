@@ -2514,6 +2514,7 @@
   "Read back from n8n: verified.": "n8n から読み戻しました: 確認済み。",
   "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "コードなしで、簡単なステップから作成しました。オンにすることに同意するまで、オフのままです。",
   "Not verified: StarkLLM could not read this back from n8n as done.": "未確認: StarkLLM はこれが完了したことを n8n から読み戻せませんでした。",
+  "No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.": "この回答では n8n のワークフローは作成も変更もされていません。n8n のツールは実行も確認もしていません。",
   "Restore the version before this change": "この変更前の版に戻す",
   "Restoring…": "復元中…",
   "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n は応答していますが、MCP アクセスがオフです。n8n で Settings › AI › Instance level MCP を開き、Enable をクリックしてください。",
