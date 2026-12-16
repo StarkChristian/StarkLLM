@@ -154,6 +154,17 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
             entry.wf.connections = c;
           } else if (op.type === 'addNode') {
             entry.wf.nodes.push({ id: `n${entry.wf.nodes.length}`, ...op.node });
+          } else if (op.type === 'setNodeParameter') {
+            // like n8n 2.49.9: a dotted path of names only; an index or an unsafe segment is refused
+            if (!/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(String(op.path || '')) || /(^|\.)(__proto__|constructor|prototype)(\.|$)/.test(op.path)) {
+              return text({ error: `path ${op.path} is invalid or contains unsafe segments` });
+            }
+            const n = entry.wf.nodes.find((x) => x.name === op.nodeName);
+            if (!n) return text({ error: `Node "${op.nodeName}" not found` });
+            const keys = op.path.split('.');
+            let cur = (n.parameters = n.parameters || {});
+            for (const k of keys.slice(0, -1)) cur = cur[k] = cur[k] && typeof cur[k] === 'object' ? cur[k] : {};
+            cur[keys[keys.length - 1]] = op.value;
           } else if (op.type === 'removeNode') {
             entry.wf.nodes = entry.wf.nodes.filter((x) => x.name !== op.nodeName);
           } else {

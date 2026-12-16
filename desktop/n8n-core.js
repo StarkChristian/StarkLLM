@@ -19,6 +19,7 @@ const path = require('path');
 const { classify, hostOf } = require('./netguard');
 const { isOwnAddress } = require('./local-allow');
 const steer = require('./n8n-steer');
+const { flattenIndexPaths } = require('./n8n-paths');
 const { steerText, UNVERIFIED_LINE, withUnverified, READ_ONLY_NOTE } = steer;
 const { cleanText, cleanTool } = require('./mcp-client');
 const simple = require('./n8n-simple');
@@ -514,7 +515,8 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const before = await details(workflowId);
       if (before.error) return fail(before.archived ? `workflow ${workflowId} is deleted (in n8n's archive).` : before.error);
       const backup = backups.save(before.wf, 'edit');
-      const r = await call('update_workflow', { workflowId, operations: operations.slice(0, 100) }, 120);
+      // an index in a path ([0]) is set by StarkLLM in the node's own parameters; n8n refuses such paths (n8n-paths.js)
+      const r = await call('update_workflow', { workflowId, operations: flattenIndexPaths(operations.slice(0, 100), before.wf) }, 120);
       if (r.error) return fail(`n8n did not change the workflow (nothing was saved): ${r.error}`, { workflowId });
       const after = await details(workflowId);
       if (after.error) return fail(`n8n reported the change, but reading the workflow back failed: ${after.error}. It is NOT verified. Backup: ${backup.id}`, { workflowId, backupId: backup.id });
