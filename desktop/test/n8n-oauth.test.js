@@ -69,11 +69,18 @@ test.after(async () => { for (const f of fakes) await f.close(); fs.rmSync(userD
 test('the scopes: only what the tools need, never credential, project or agent; only those n8n offers', () => {
   for (const t of core.TOOLS) for (const n of t.needs) assert.ok(n in oauth.SCOPE_OF, `${n} (of ${t.name}) has a scope in SCOPE_OF`);
   const all = oauth.scopesFor(core.TOOLS);
-  assert.deepStrictEqual([...all].sort(), ['execution:read', 'workflow:activate', 'workflow:create', 'workflow:deactivate', 'workflow:delete', 'workflow:execute',
-    'workflow:list', 'workflow:read', 'workflow:update']);
+  // n8n's own scope names (n8n 2.49.9 mcp-scopes.js); real n8n, 16 Dec 2026: the old names hid every write tool
+  assert.deepStrictEqual([...all].sort(), ['execution:read', 'workflow:execute', 'workflow:read', 'workflow:write']);
+  assert.deepStrictEqual([...oauth.scopesFor(core.TOOLS, ['workflow:read', 'workflow:write', 'workflow:execute', 'execution:read', 'credential:read'])].sort(),
+    ['execution:read', 'workflow:execute', 'workflow:read', 'workflow:write']);
+  // an n8n that lists only older fine-grained names: those, never credential, project or agent
+  assert.deepStrictEqual([...oauth.scopesFor(core.TOOLS, ['workflow:list', 'workflow:read', 'workflow:create', 'workflow:update', 'workflow:delete',
+    'workflow:activate', 'workflow:deactivate', 'workflow:execute', 'execution:read', 'credential:read'])].sort(),
+  ['execution:read', 'workflow:activate', 'workflow:create', 'workflow:deactivate', 'workflow:delete', 'workflow:execute', 'workflow:read', 'workflow:update']);
+  assert.ok(oauth.WRITE_SCOPES.includes('workflow:write'));
   assert.ok(all.every((s) => !/^(credential|project|agent):/.test(s)));
   assert.deepStrictEqual(oauth.scopesFor(core.TOOLS, ['workflow:read', 'credential:read']), ['workflow:read']);
-  assert.deepStrictEqual(oauth.scopesFor([{ needs: ['search_nodes'] }]), []);
+  assert.deepStrictEqual(oauth.scopesFor([{ needs: ['search_nodes'] }]), ['workflow:read']);
 });
 
 test('an endpoint on another origin is refused; localhost, 127.0.0.1 and [::1] with the same port are the same place', async () => {
@@ -134,7 +141,8 @@ test('full sign-in: n8n\'s page in the browser, a public client, PKCE S256, the 
   assert.strictEqual(r.ok, true, JSON.stringify(r));
   assert.strictEqual(r.connected, true);
   assert.strictEqual(r.auth, 'oauth');
-  assert.ok(r.tools.length >= 15);
+  assert.ok(r.tools.length >= 15, 'n8n lists the write tools: workflow:write was granted');
+  assert.ok(r.tools.some((x) => x.name === 'create_workflow') && r.tools.some((x) => x.name === 'activate_workflow'));
 
   const u = new URL(opened[opened.length - 1]);
   assert.strictEqual(u.origin + u.pathname, `${base}/mcp-oauth/authorize`);
@@ -145,7 +153,7 @@ test('full sign-in: n8n\'s page in the browser, a public client, PKCE S256, the 
   assert.ok(q.state.length >= 32);
   assert.match(q.redirect_uri, /^http:\/\/127\.0\.0\.1:\d+\/callback$/);
   assert.strictEqual(q.resource, `${base}/mcp-server/http`);
-  assert.ok(q.scope.split(' ').includes('workflow:list'));
+  assert.ok(q.scope.split(' ').includes('workflow:read') && q.scope.split(' ').includes('workflow:write'), q.scope);
   assert.ok(q.scope.split(' ').every((s) => !/^(credential|project|agent):/.test(s)));
   const client = fake.oauth.clients.get(q.client_id);
   assert.strictEqual(client.client_name, 'StarkLLM');
@@ -205,6 +213,27 @@ test('registration refused: a clear message, and the access token method keeps w
   // back to the first n8n, signed in
   browser = approving(fake);
   assert.strictEqual((await ipc('n8n:signin', { url: base })).connected, true);
+});
+
+// n8n's second gate: a protected instance refuses every change ("This instance is protected. Use read-only operations or
+// production workflow executions"); the model gets a plain line, the card and Settings say it in the user's language
+test('a protected n8n: the change is refused with a clear line for the model; Settings shows it; reading still works', async () => {
+  fake.faults.protected = true;
+  try {
+    const r = await ipc('mcp:call', 'ext__n8n__run_workflow', { workflowId: '1' }, { confirmed: false, chatId: 'c-prot' });
+    assert.strictEqual(r.ok, true, JSON.stringify(r));
+    assert.strictEqual(r.n8n.protected, true);
+    assert.strictEqual(r.n8n.verified, false);
+    assert.ok(r.result.includes(core.PROTECTED_LINE));
+    assert.strictEqual((await ipc('n8n:get')).protected, true);
+    assert.ok(logs.some((l) => /instance is protected/.test(l)));
+    const list = await ipc('mcp:call', 'ext__n8n__list_workflows', {}, { confirmed: false, chatId: 'c-prot' });
+    assert.strictEqual(list.ok, true);
+    assert.notStrictEqual(list.n8n.protected, true);
+  } finally {
+    fake.faults.protected = false;
+  }
+  assert.strictEqual((await ipc('n8n:connect')).protected, false, 'a new connection forgets it');
 });
 
 test('Disconnect revokes the sign-in at n8n and forgets it; no token reached a log, the call log or a file', async () => {

@@ -219,6 +219,12 @@ export default function N8nPanel() {
           {state.checkedAt && <>{' '}<span style={{ color: 'var(--text-secondary)' }}>{t('Checked: {time}', { time: when(state.checkedAt) })}</span></>}
         </p>
       )}
+      {/* n8n's protected instance refused a change (n8n 2.49.9: "This instance is protected") */}
+      {state && state.connected && state.protected && (
+        <p style={{ color: 'var(--warning, #b45309)', fontSize: '0.85rem', marginTop: '0.4rem' }} role="status">
+          <AlertTriangle size={14} /> {t('This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.')}
+        </p>
+      )}
       {error && (
         <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginTop: '0.6rem' }} role="alert">
           <AlertTriangle size={14} /> {n8nErrorText(error)}

@@ -2595,5 +2595,6 @@
   "Search the Knowledge Base folders for the answer": "Die Ordner der Wissensdatenbank nach der Antwort durchsuchen",
   "Search the web for the answer": "Im Web nach der Antwort suchen",
   "Show the terminal in the + menu": "Das Terminal im +-Menü zeigen",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "Das Terminal arbeitet in einem Projektordner, den Sie wählen, und fragt vor jeder Dateiänderung und jedem Befehl. Aus: Das Terminal erscheint nicht im Nachrichtenfeld."
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "Das Terminal arbeitet in einem Projektordner, den Sie wählen, und fragt vor jeder Dateiänderung und jedem Befehl. Aus: Das Terminal erscheint nicht im Nachrichtenfeld.",
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "Dieses n8n ist geschützt: Es erlaubt nur Lesen und Produktionsläufe, daher kann StarkLLM keine Workflows erstellen oder ändern. Der n8n-Admin kann den Schutz in n8n aufheben; danach erneut versuchen."
 }
