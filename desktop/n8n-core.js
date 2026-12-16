@@ -316,7 +316,7 @@ const TOOLS = [
     parameters: { type: 'object', properties: { ...WF }, required: ['workflowId'] } },
   { name: 'list_backups', tier: 'read', mode: 'auto', needs: [],
     description: 'The backups StarkLLM made before changes in n8n (newest first), for restore_backup.',
-    parameters: { type: 'object', properties: { workflowId: { type: 'string', description: 'Only this workflow (optional)' } } } },
+    parameters: { type: 'object', properties: { workflowId: { type: 'string', description: 'Only this workflow (optional): its id or its name, also of a deleted one' } } } },
   { name: 'restore_backup', tier: 'write', mode: 'auto', needs: ['restore_workflow_version', 'get_workflow_details'],
     description: 'Put a workflow back to a backup StarkLLM made before a change (backupId from the result of that change or from list_backups). A deleted workflow is created again from the backup as a new workflow, switched off.',
     parameters: { type: 'object', properties: { backupId: { type: 'string' } }, required: ['backupId'] } },
@@ -658,18 +658,57 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     },
 
     async list_backups({ workflowId } = {}) {
-      const list = backups.list(checkId(workflowId) ? workflowId : '').slice(0, 30);
-      if (!list.length) return { text: 'No backups yet. StarkLLM makes one before every change, deletion or restore in n8n.', verified: true };
+      const given = typeof workflowId === 'string' ? workflowId.trim() : '';
+      const list = backupsOf(given).slice(0, 30);
+      if (!list.length) {
+        if (!given) return { text: 'No backups yet. StarkLLM makes one before every change, deletion or restore in n8n.', verified: true };
+        const names = backupGroups(backups, { max: 500 }).map((g) => g.name).filter(Boolean);
+        return { text: `No backups of "${cleanText(given, 120)}".${names.length ? ` Backups exist of: ${names.slice(0, 15).map((n) => `"${n}"`).join(', ')}.` : ' There are no backups yet.'}`, verified: true };
+      }
+      // which of these workflows n8n still lists (a deleted one is in n8n's archive or gone); unknown when n8n fails
+      const s = await call('search_workflows', { limit: 200 });
+      const live = s.error ? null : new Set(((s.data && s.data.data) || []).filter((w) => !w.isArchived).map((w) => w.id));
       const lines = list.map((b) => {
         const full = backups.read(b.id);
-        return `- ${b.id}: ${b.action === 'create' ? 'copy after create' : `before ${b.action}`}${full && full.name ? ` of "${cleanText(full.name, 120)}"` : ''}, ${b.time}`;
+        const gone = live && !live.has(b.workflowId) ? ', deleted in n8n (restore_backup creates it again)' : '';
+        return `- ${b.id}: ${b.action === 'create' ? 'copy after create' : `before ${b.action}`}${full && full.name ? ` of "${cleanText(full.name, 120)}"` : ''} (workflow ${b.workflowId}${gone}), ${b.time}`;
       });
       return { text: `Backups (newest first):\n${lines.join('\n')}\nThey are in ${backups.dir}.`, verified: true };
     },
 
     async restore_backup({ backupId } = {}) {
-      const b = backups.read(backupId);
+      let b = backups.read(backupId);
+      let picked = '';
+      // a workflow's id or name instead of a backup id (the model had no backup id): its newest backup
+      if (!b && typeof backupId === 'string' && !backupId.includes('/')) {
+        const newest = backupsOf(backupId.trim())[0];
+        b = newest ? backups.read(newest.id) : null;
+        if (b) picked = `Used the newest backup of "${cleanText(b.name, 120)}": ${b.id}. `;
+      }
       if (!b) return fail('no backup with this id (see list_backups)');
+      if (picked) {
+        const out = await restoreFrom(b);
+        return { ...out, text: `${picked}${out.text}` };
+      }
+      return restoreFrom(b);
+    },
+  };
+
+  // the backups of a workflow, given by its id or by its name as the backups keep it: a deleted workflow is no longer
+  // in n8n's list (real n8n, 16 Dec 2026: list_backups for "TEST-de-1" after its deletion said "No backups yet",
+  // while Settings showed three). Exact names first (case does not count), else nothing.
+  function backupsOf(given) {
+    const s = String(given || '').trim();
+    if (!s) return backups.list('');
+    const byId = checkId(s) ? backups.list(s) : [];
+    if (byId.length) return byId;
+    const want = s.toLowerCase();
+    const ids = new Set(backupGroups(backups, { max: 500 }).filter((g) => g.name.trim().toLowerCase() === want).map((g) => g.workflowId));
+    return ids.size ? backups.list('').filter((b) => ids.has(b.workflowId)) : [];
+  }
+
+  const restorers = {
+    async restoreFrom(b) {
       const wid = b.workflowId;
       const now = await details(wid);
       if (now.error) {
@@ -693,6 +732,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       };
     },
   };
+  const restoreFrom = restorers.restoreFrom;
 
   // A model sometimes passes the workflow's NAME as workflowId (Topol, 11 Dec 2026, qwen3:14b: "B5-throwaway-delete-me"
   // -> n8n "not found"). An exact, unique name of a workflow n8n lists is turned into its id; anything else stays as it
