@@ -46,5 +46,16 @@ def test_the_topol_case_gets_the_note_a_verified_create_does_not():
 
 def test_the_chat_adds_the_note_after_the_history():
     src = (Path(__file__).resolve().parents[1] / "app" / "api" / "chat.py").read_text(encoding="utf-8")
-    assert "n8n_claims.correction(" in src
-    assert src.index("n8n_claims.correction(") > src.index("_history_texts = refused_calls.history_content(history)")
+    assert "n8n_claims.system_notes(history, _texts, ct.req.extra_tools)" in src
+    assert src.index("n8n_claims.system_notes(") > src.index("_texts := refused_calls.history_content(history)")
+
+
+def test_system_notes_never_fail_the_answer():
+    class M:
+        def __init__(self, role):
+            self.role = role
+    hist = [M("user"), M("assistant")]
+    assert n8n_claims.system_notes(hist, ["x", "Der Workflow wurde erstellt."], N8N) == [{"role": "system", "content": n8n_claims.NOTE}]
+    assert n8n_claims.system_notes(hist, ["x", "Hallo."], N8N) == []
+    assert n8n_claims.system_notes(hist, ["x", "Der Workflow wurde erstellt."], None) == []
+    assert n8n_claims.system_notes(None, None, N8N) == []

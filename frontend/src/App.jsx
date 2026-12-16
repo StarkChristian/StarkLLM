@@ -4,7 +4,7 @@ import BrandMark from './components/BrandMark';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
-import { n8nToolsOn, unbackedN8nClaim } from './utils/n8nClaim';
+import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
@@ -49,6 +49,7 @@ import { exportChat } from './utils/chatExport';
 import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
+import { webSourcesOf } from './utils/citedSources';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
 import { UI_LOCALE, list } from './utils/locale';
@@ -1293,26 +1294,13 @@ export default function App() {
       const kbUsedHeader = response.headers.get('X-KB-Used') === 'true';
       const kbSourcesHeader = response.headers.get('X-KB-Sources') ? decodeURIComponent(response.headers.get('X-KB-Sources')) : '';
       const wsSourcesHeader = response.headers.get('X-WS-Sources') ? decodeURIComponent(response.headers.get('X-WS-Sources')) : '';
-      const webSourcesHeader = response.headers.get('X-Web-Sources') ? decodeURIComponent(response.headers.get('X-Web-Sources')) : '';
-      const webSourcesUrlsHeader = response.headers.get('X-Web-Sources-Urls') ? decodeURIComponent(response.headers.get('X-Web-Sources-Urls')) : '';
       const cloudHostHeader = response.headers.get('X-Cloud-Provider') || null;
       const sourcesModeHeader = response.headers.get('X-Sources-Mode') || null;
       const memoryUsed = parseMemoryHeader(response.headers.get('X-Memory-Sources'));
       let docWarnings = [];
       try { docWarnings = JSON.parse(decodeURIComponent(response.headers.get('X-Doc-Warnings') || '%5B%5D')); } catch { docWarnings = []; }
 
-      const webTitles = webSourcesHeader ? webSourcesHeader.split(',').filter(Boolean) : [];
-      const webUrls = webSourcesUrlsHeader ? webSourcesUrlsHeader.split(',').filter(Boolean) : [];
-      // titles may contain commas: the JSON header keeps them whole (older engines send only the lists)
-      let webSourcesData = null;
-      try {
-        const j = JSON.parse(decodeURIComponent(response.headers.get('X-Web-Sources-Json') || ''));
-        if (Array.isArray(j)) webSourcesData = j.filter(x => x && x.title).map(x => ({ title: String(x.title), url: String(x.url || '') }));
-      } catch { webSourcesData = null; }
-      if (!webSourcesData) webSourcesData = webTitles.map((title, idx) => ({
-        title,
-        url: webUrls[idx] || ''
-      }));
+      const webSourcesData = webSourcesOf(response.headers);
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
@@ -1356,15 +1344,7 @@ export default function App() {
       const estimate = primaryOk && !ruleAnswer ? estimatedSpeed(fullText, firstPieceAt, lastPieceAt) : null;
       if (estimate) setMessages(prev => patchTurn(prev, answer.turnId, m => (m.speedStats && m.speedStats.exact ? {} : { speedStats: estimate })));
 
-      // "the workflow was created" with no n8n tool behind it (utils/n8nClaim.js): a note under the answer
-      if (primaryOk && n8nToolsOn(extraTools)) {
-        setMessages(prev => {
-          const k = prev.findIndex(m => m.turnId === answer.turnId && m.role !== 'user');
-          if (k < 0) return prev;
-          const withText = prev.map((m, i) => (i === k ? { ...m, content: fullText } : m));
-          return unbackedN8nClaim(withText, k) ? patchTurn(prev, answer.turnId, { n8nClaim: true }) : prev;
-        });
-      }
+      if (primaryOk) setMessages(prev => markN8nClaim(prev, answer.turnId, fullText, extraTools)); // "created" with no n8n tool behind it
 
       if (primaryOk && compareModel && savedProvider === 'ollama' && compareModel !== effectiveModel) {
         clearTimeout(timeoutId); // the second model has its own time: loading it can take minutes

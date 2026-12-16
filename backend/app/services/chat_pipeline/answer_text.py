@@ -62,6 +62,12 @@ NATIVE_REMINDERS = {
     "Persian": ("\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc "
                 "\u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."),
 }
+# the same line for languages that need no more than it (api/chat.py: when no other language was wished)
+SHORT_REMINDERS = {
+    "German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
+    "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
+    "Dutch": "Antwoord in het Nederlands.", "Polish": "Proszę odpowiedzieć po polsku.", "Russian": "Ответьте по-русски.",
+}
 
 
 def _measured(chunks, speed: dict):

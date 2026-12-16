@@ -5,7 +5,8 @@
 // Only when the n8n tools are on in this chat and the answer speaks of a workflow; a claim counts as backed when a
 // result of StarkLLM's n8n tools read the change back from n8n in this turn or the one before.
 // The same words are in backend/app/services/n8n_claims.py (the note for the model on the next turn).
-// No imports: the tests run this file in Node.
+// The tests run this file in Node (its one import has no imports either).
+import { patchTurn } from './chatTurn.js';
 
 // a workflow, in the ten languages of the app
 const WORKFLOW = /workflows?|work flow|\bn8n\b|flujo de trabajo|flux de travail|flusso di lavoro|[iİ]ş akış|工作流|ワークフロー|\u0633\u064a\u0631 \u0627\u0644\u0639\u0645\u0644|\u0645\u0633\u0627\u0631 \u0627\u0644\u0639\u0645\u0644|\u06af\u0631\u062f\u0634[\s\u200c]*\u06a9\u0627\u0631|\u0648\u0631\u06a9[\s\u200c]*\u0641\u0644\u0648/i;
@@ -97,3 +98,13 @@ export function unbackedN8nClaim(messages, index, { n8nOn = true, isToolResult =
 export const n8nToolsOn = (tools) => Array.isArray(tools) && tools.some((t) => t && /^ext__n8n__/.test(String(t.name || '')));
 
 export const N8N_CLAIM_NOTE = 'No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.';
+
+// After an answer: messages with the note set on the answer of turnId when it claims a change no n8n result backs
+// (tools: the tools of the request; nothing changes without StarkLLM's n8n tools)
+export function markN8nClaim(messages, turnId, text, tools) {
+  if (!n8nToolsOn(tools)) return messages;
+  const k = messages.findIndex((m) => m.turnId === turnId && m.role !== 'user');
+  if (k < 0) return messages;
+  const withText = messages.map((m, i) => (i === k ? { ...m, content: text } : m));
+  return unbackedN8nClaim(withText, k) ? patchTurn(messages, turnId, { n8nClaim: true }) : messages;
+}

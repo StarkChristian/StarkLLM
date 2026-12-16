@@ -99,3 +99,13 @@ def correction(messages: Iterable[Tuple[str, str]], tools) -> Optional[str]:
     if not any(isinstance(t, dict) and str(t.get("name", "")).startswith("ext__n8n__") for t in (tools or [])):
         return None
     return NOTE if unbacked(messages) else None
+
+
+def system_notes(history, texts, tools) -> list:
+    """The system messages for the next turn (api/chat.py): the note, or none. history: the stored messages (.role);
+    texts: their texts as the prompt has them. A failure here never stops the answer."""
+    try:
+        note = correction([(getattr(m, "role", ""), t) for m, t in zip(history, texts)], tools)
+    except Exception:  # noqa: BLE001 - a check of the answer before, never a reason to fail this one
+        return []
+    return [{"role": "system", "content": note}] if note else []

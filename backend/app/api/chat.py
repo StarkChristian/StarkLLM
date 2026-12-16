@@ -72,7 +72,7 @@ from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
 from app.services.chat_pipeline.answer_text import (  # noqa: F401
-    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result,
+    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, SHORT_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result,
 )
 from app.services.chat_pipeline.letter_checks import (  # noqa: F401
     _GENERIC_NOUNS, _SYNONYMS, _terms_missing, _topic_lookup, NO_GOOD_SOURCE_NOTE, _NAMES_A_LETTER, _QUESTION_FILLER, _AUTHENTICITY, SCAM_QUESTION, is_scam_question, _judged_letter_only, _COMMON_ACRONYMS, _WORD, _lower, _question_words, _CJK_LETTERS, _common_word, _matched, _title, _about_words, _is_about, _vague, _SUM, _calculation, _numbers, _mentions, _starts_document, _document_heads, _document_warnings, _unasked_scams, _with_unasked, _waiting,
@@ -1579,17 +1579,10 @@ async def _fit_messages(ct):
                 ct.messages.append({"role": "system", "content": _side_note})
         except Exception as e:
             logger.warning(f"side questions not added to the prompt: {e}")
-    _history_texts = refused_calls.history_content(history)
-    for msg, _text in zip(history, _history_texts):
+    for msg, _text in zip(history, _texts := refused_calls.history_content(history)):
         ct.messages.append({"role": msg.role, "content": replaced_notice.strip(_text) if msg.role == "assistant"
                          else untrusted.tool_result(_text) if is_tool_result(_text) else history_text(_text)})
-    # the last answer said a workflow was created in n8n with no n8n tool behind it: the model hears it (services/n8n_claims.py)
-    try:
-        _claim_note = n8n_claims.correction([(m.role, t) for m, t in zip(history, _history_texts)], ct.req.extra_tools)
-        if _claim_note:
-            ct.messages.append({"role": "system", "content": _claim_note})
-    except Exception as e:
-        logger.warning(f"n8n claim check skipped: {e}")
+    ct.messages += n8n_claims.system_notes(history, _texts, ct.req.extra_tools)  # "created" in n8n with no n8n tool behind it
     reminder = []
     # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
     ct._shown_lang = (ct._lang if not ct._wished else ct._wished[0] if len(ct._wished) == 1 or set(ct._wished) <= OTHER_SCRIPT else None)
@@ -1599,10 +1592,7 @@ async def _fit_messages(ct):
             reminder.append(NATIVE_REMINDERS[ct._wished[0]])
     elif ct._lang:
         reminder.append(f"Write your answer in {ct._lang}.")
-        _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
-                   "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
-                   "Dutch": "Antwoord in het Nederlands.", "Polish": "Proszę odpowiedzieć po polsku.",
-                   "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(ct._lang)
+        _native = {**SHORT_REMINDERS, **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
     ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { claimsWorkflowChange, unbackedN8nClaim, n8nToolsOn, N8N_CLAIM_NOTE } from '../src/utils/n8nClaim.js';
+import { claimsWorkflowChange, unbackedN8nClaim, n8nToolsOn, markN8nClaim, N8N_CLAIM_NOTE } from '../src/utils/n8nClaim.js';
 
 test('claims in the ten languages are found; plans, questions and "not created" are not', () => {
   const claims = [
@@ -73,7 +73,12 @@ test('n8n tools on; the note is in every language; the page sets and shows it', 
     assert.ok(dict[N8N_CLAIM_NOTE] && dict[N8N_CLAIM_NOTE] !== N8N_CLAIM_NOTE, lang);
   }
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.match(app, /unbackedN8nClaim\(/);
+  assert.match(app, /markN8nClaim\(prev, answer\.turnId, fullText, extraTools\)/);
+  const msgs = [{ role: 'user', content: 'x', turnId: 't1' }, { role: 'assistant', content: '', turnId: 't1' }];
+  const claim = 'The workflow has been created.';
+  assert.equal(markN8nClaim(msgs, 't1', claim, [{ name: 'ext__n8n__list_workflows' }])[1].n8nClaim, true);
+  assert.equal(markN8nClaim(msgs, 't1', claim, [{ name: 'ext__files__read' }]), msgs, 'without n8n tools nothing changes');
+  assert.equal(markN8nClaim(msgs, 't1', 'Hello.', [{ name: 'ext__n8n__list_workflows' }]), msgs);
   const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.match(area, /msg\.n8nClaim/);
   assert.match(area, /N8N_CLAIM_NOTE/);
