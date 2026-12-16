@@ -86,6 +86,11 @@ function fromPasted(text) {
 
 // ── what n8n's MCP server answers ──
 // a tools/call result -> { error } or { data } (structured content, else the JSON of the text, else the text)
+// n8n's second gate (besides the scopes): a protected instance refuses every tool that is not read-only with
+// "This instance is protected. Use read-only operations or production workflow executions" (n8n 2.49.9)
+const PROTECTED_RE = /instance is protected/i;
+const PROTECTED_LINE = 'n8n refused: this n8n instance is protected (it allows only read-only operations and production runs). Nothing was created or changed. Tell the user this plainly; the n8n admin can lift the protection in n8n.';
+
 function parseResult(r) {
   const parts = r && Array.isArray(r.content) ? r.content : [];
   const text = parts.filter((p) => p && p.type === 'text').map((p) => String(p.text || '')).join('\n');
@@ -583,5 +588,6 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
 }
 
 module.exports = {
+  PROTECTED_RE, PROTECTED_LINE,
   SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
 };

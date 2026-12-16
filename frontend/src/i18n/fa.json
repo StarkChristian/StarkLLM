@@ -2573,5 +2573,6 @@
   "Search the Knowledge Base folders for the answer": "پاسخ را در پوشه‌های پایگاه دانش جستجو کن",
   "Search the web for the answer": "پاسخ را در وب جستجو کن",
   "Show the terminal in the + menu": "نمایش ترمینال در منوی +",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "ترمینال در یک پوشهٔ پروژه که شما انتخاب می‌کنید کار می‌کند و پیش از هر تغییر فایل و هر فرمان می‌پرسد. خاموش: ترمینال در جعبهٔ پیام دیده نمی‌شود."
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "ترمینال در یک پوشهٔ پروژه که شما انتخاب می‌کنید کار می‌کند و پیش از هر تغییر فایل و هر فرمان می‌پرسد. خاموش: ترمینال در جعبهٔ پیام دیده نمی‌شود.",
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "این n8n محافظت‌شده است: فقط خواندن و اجرای نسخهٔ اصلی را اجازه می‌دهد، پس StarkLLM نمی‌تواند گردش کار بسازد یا تغییر دهد. مدیر n8n می‌تواند محافظت را در n8n بردارد؛ سپس دوباره امتحان کنید."
 }
