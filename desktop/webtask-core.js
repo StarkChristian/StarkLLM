@@ -503,7 +503,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const agreeAsked = new Set();
   const agreeDeclined = new Set();
   const leaveChoice = async (n, el, kind) => {
-    const label = short(el.label, 60);
+    // the whole label, cut after a word (MSI round 7, C2: "…akzeptiere si…")
+    const label = short(el.label, 120).replace(/\s+\S*…$/u, ' …');
     if (kind === 'optin') {
       history.push(`refused: "${label}" stays unticked (optional, and the task does not ask for it)`);
       note = `"${label}" is an optional box for a newsletter, offers or advertising, and the task does not ask for it: it stays unticked. Do not click it again. Go on with the rest.`;
@@ -541,6 +542,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     note = `"${label}" is on ${other}, but the task asks for ${wantedDays.map(dates.iso).join(' or ')}. It was NOT chosen. Going back to the wanted day or week is allowed. If the date the user asked for is not available, list the nearest available options and call ask_user to ask which one the user wants. Never choose another date yourself.${++dateRefusals >= 2 ? ' Call ask_user now.' : ''}`;
     return true;
   }
+  // what the confirm card of a send names: the slot chosen and the dates typed, else the form's own date and time fields
+  const cardWhen = (page) => (when.size ? [...when.values()] : page.elements.filter((e) => e.form && e.value && !isPersonalField(e) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}/.test(e.value)).map((e) => short(e.value, 40)).slice(0, 2));
   // A click (a slot of another week) made the page fill its form with another day than the task's (MSI round 6, en W01:
   // "Wednesday, 30.12.2026, 09:00" for next Tuesday): the model is told once per day; the send is refused anyway.
   function otherDayShown(page) {
@@ -1001,7 +1004,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               const sameAsk = JSON.stringify([snap.url, why, looksOf(now), willSend(snap, mine)]);
               const res = refused.has(key) || why === 'effect' ? { ok: false, again: true } : lookOnly ? { ok: false }
                 : k === 0 && heldYes === sameAsk ? { ok: true }
-                  : await askUser({ type: 'confirm', text: sendTask && sends && when.size ? `${now.label}: ${[...when.values()].join(' \u00b7 ')}` : now.label, url: address() || snap.url, element: now, extra: withFields(why === 'unnamed' ? { how: 'unnamed' } : (now.also || []).length ? { also: now.also.slice(0, 2) } : null) });
+                  : await askUser({ type: 'confirm', text: sendTask && sends && cardWhen(snap).length ? `${now.label}: ${cardWhen(snap).join(' \u00b7 ')}` : now.label, url: address() || snap.url, element: now, extra: withFields(why === 'unnamed' ? { how: 'unnamed' } : (now.also || []).length ? { also: now.also.slice(0, 2) } : null) });
               if (signal.stopped) return finishWith('stopped');
               if (signal.paused) break;
               if (!res || !res.ok) {
@@ -1065,7 +1068,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             } else {
               step(n, 'click', `[${el.i}] ${short(el.label, 60)}`);
               // the day and time chosen so far, for the confirm card of the button that books ("Buchen: Mi 23.12. 10:00")
-              if (!sends && !checks.movesOnly(el.label) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\./.test(`${el.context || ''} ${el.label}`)) when.set('slot', short(`${el.context || ''} ${el.label}`.trim(), 60));
+              const slot = !sends && !checks.movesOnly(el.label) ? checks.slotText(el.context, el.label) : '';
+              if (slot) when.set('slot', slot);
               if (yesFor || isCommit(now.label) || isCommit(el.label)) evidence.wrote(snap.url);
               // only what sends: a link with the yes that opens the form ("Tisch reservieren") sent nothing (MSI test)
               if (yesFor && (now.submits || now.post || !(now.nav || now.role === 'link'))) evidence.sent(snap);
@@ -1338,7 +1342,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           if (open) { note = open; lastAction = ''; break; }
           // no page read, or a site named that was never opened: one more try (MSI real-app run: an invented price table)
-          const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked }) : null;
+          const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked, language }) : null;
           if (told) { answerAsked.add(told.kind); note = told.note; lastAction = ''; break; }
           // a task that creates or saves something: the page is read again after the last step, and the "done" needs
           // evidence there (webtask-evidence.js). One more try for the model; then the answer goes out as not confirmed.

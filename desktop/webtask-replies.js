@@ -6,6 +6,7 @@ const { unseenNumbers } = require('./webtask-checks');
 const { nothingReadText, snippetText } = require('./webtask-texts');
 const { maskAddress, secretNumber } = require('./webtask-rules');
 const { sectionsOf } = require('./webtask-small');
+const { taskLanguage } = require('./task-language');
 
 const short = (s, n = 80) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
@@ -107,9 +108,16 @@ const SEARCH_HOST = /^((html\.|lite\.)?duckduckgo\.com|(consent\.)?google\.[a-z.
 const snippetOnly = (answer, visited) => visited.size > 0 && [...visited].every((h) => SEARCH_HOST.test(h)) && /\d/.test(String(answer || ''));
 const SNIPPET_NOTE = 'You opened only the results of a search engine: a snippet there can be old or cut. Open the source page (click the result or open_url its address) and take the facts from it, especially opening hours, prices, dates and phone numbers. If it cannot be opened, finish and say that the facts are from a search result snippet only.';
 
+const stripQuotes = (text) => String(text || '').replace(/"[^"\n]*"|“[^”\n]*”|„[^“”\n]*[“”]|«[^»\n]*»|'[^'\n]{8,}'/g, ' ').replace(URL_RE, ' ');
+
 // One more try for the model: no page read at all, only search results, or a site named that was never opened.
 // -> { kind, note } or null
-function judge(answer, { visited, asked }) {
+function judge(answer, { visited, asked, language = '' }) {
+  // the language of the answer is the task's (from the user's words, webtask.js), never the pages': an English page made
+  // the model answer a German task in English (MSI round 7, C3, W16). Quotes of a page may stay as they are.
+  if (language && language !== 'English' && !asked.has('language') && taskLanguage(stripQuotes(answer)) === 'English') {
+    return { kind: 'language', note: `Your answer is in English, but the user wrote the task in ${language}. Call finish again with the whole answer in ${language}. Quotes of a page may stay in their own language.` };
+  }
   if (snippetOnly(answer, visited)) return asked.has('snippet') ? null : { kind: 'snippet', note: SNIPPET_NOTE };
   if (!visited.size && !asked.has('unread')) return { kind: 'unread', note: 'You did not open any page in this task, so nothing in your answer comes from the web. Open the pages first (search_web or open_url) and answer only from what they show. Never write numbers, prices or times that no page showed.' };
   const sites = visited.size ? sitesNotOpened(answer, visited) : [];
