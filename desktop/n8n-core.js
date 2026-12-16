@@ -47,7 +47,7 @@ function cleanHosts(list) {
 //   'needs-https'  in the user's list, but on the internet without https (the token would travel readable)
 function checkAddress(text, { hosts = [], ownPorts = [] } = {}) {
   let u;
-  try { u = new URL(String(text || '').trim() || DEFAULT_URL); } catch (e) { return { error: 'invalid' }; }
+  try { u = new URL(String(text || '').trim() || DEFAULT_URL); } catch { return { error: 'invalid' }; }
   if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || u.search || u.hash) return { error: 'invalid' };
   const host = hostOf(u.href);
   if (['0.0.0.0', '::', '0:0:0:0:0:0:0:0'].includes(host)) return { error: 'binds-all' };
@@ -70,7 +70,7 @@ function fromPasted(text) {
   const s = String(text || '').trim();
   if (!s.startsWith('{')) return null;
   let j;
-  try { if (s.length > 20000) throw new Error('long'); j = JSON.parse(s); } catch (e) { return { error: 'bad-json' }; }
+  try { if (s.length > 20000) throw new Error('long'); j = JSON.parse(s); } catch { return { error: 'bad-json' }; }
   const box = j && typeof j === 'object' ? (j.mcpServers || j.servers || { one: j }) : {};
   const found = [];
   for (const e of Object.values(box && typeof box === 'object' ? box : {})) {
@@ -91,7 +91,7 @@ function parseResult(r) {
   const text = parts.filter((p) => p && p.type === 'text').map((p) => String(p.text || '')).join('\n');
   let data = r && r.structuredContent !== undefined ? r.structuredContent : undefined;
   if (data === undefined && text) {
-    try { data = JSON.parse(text); } catch (e) { data = text; }
+    try { data = JSON.parse(text); } catch { data = text; }
   }
   if (r && r.isError) return { error: cleanText(text || 'n8n reported an error', 600) };
   if (data && typeof data === 'object' && !Array.isArray(data) && typeof data.error === 'string' && data.success !== true && !data.workflowId) {
@@ -122,7 +122,7 @@ function describeWorkflow(wf, { base = '' } = {}) {
   let budget = 6000;
   for (const n of nodes.slice(0, 60)) {
     let params = '';
-    try { params = JSON.stringify(n.parameters || {}); } catch (e) { params = ''; }
+    try { params = JSON.stringify(n.parameters || {}); } catch { params = ''; }
     if (params === '{}') params = '';
     params = params.length > 400 ? `${params.slice(0, 400)}…` : params;
     if (budget <= 0) params = '';
@@ -150,11 +150,11 @@ function createBackups({ dir, keep = KEEP, now = () => new Date(), fsImpl = fs }
   function listAll() {
     const out = [];
     let folders = [];
-    try { folders = fsImpl.readdirSync(dir); } catch (e) { return out; }
+    try { folders = fsImpl.readdirSync(dir); } catch { return out; }
     for (const wid of folders) {
       if (!safe(wid)) continue;
       let files = [];
-      try { files = fsImpl.readdirSync(path.join(dir, wid)); } catch (e) { continue; }
+      try { files = fsImpl.readdirSync(path.join(dir, wid)); } catch { continue; }
       for (const f of files) {
         const m = f.match(/^([0-9TZ-]+)-(edit|delete|restore|create)\.json$/);
         if (m) out.push({ id: `${wid}/${f.slice(0, -5)}`, workflowId: wid, time: m[1], action: m[2], file: path.join(dir, wid, f) });
@@ -170,7 +170,7 @@ function createBackups({ dir, keep = KEEP, now = () => new Date(), fsImpl = fs }
       const n = (perWorkflow.get(b.workflowId) || 0) + 1;
       perWorkflow.set(b.workflowId, n);
       if (n > keep || kept >= MAX_BACKUPS) {
-        try { fsImpl.unlinkSync(b.file); } catch (e) { /* gone already */ }
+        try { fsImpl.unlinkSync(b.file); } catch { /* gone already */ }
       } else {
         kept += 1;
       }
@@ -203,7 +203,7 @@ function createBackups({ dir, keep = KEEP, now = () => new Date(), fsImpl = fs }
     try {
       const b = JSON.parse(fsImpl.readFileSync(file, 'utf8'));
       return b && b.starkllmBackup === 1 && b.workflowId === m[1] ? { ...b, id: String(id), file } : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -351,7 +351,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     const off = !d.wf.active;
     let record = '';
     if (plan) {
-      try { record = `\nA copy of the new workflow is kept: ${backups.save(d.wf, 'create').id}.`; } catch (e) { record = ''; }
+      try { record = `\nA copy of the new workflow is kept: ${backups.save(d.wf, 'create').id}.`; } catch { record = ''; }
     }
     const warn = plan && plan.warnings.length ? `\nWarning: ${plan.warnings.join(' ')}` : '';
     return {
