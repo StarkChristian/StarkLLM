@@ -23,7 +23,7 @@ from app.services.payments_overview import (
 from app.services.locale_rules import language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, pasted_scam, scam_aside, scam_contacts, scam_premise
+from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_facts, answer_runs, prompt_labels
 from app.services import refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
@@ -1649,7 +1649,7 @@ async def _fit_messages(ct):
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.
     ct._passages = "\n\n".join(p for p in (ct.ws_context, ct.kb_context) if p)
     ct._answer_code = answer_language_code(ct._tool_question or req.message, req.language)
-    ct._top_source, ct._scam_keys = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message)
+    ct._top_source, ct._scam_keys, ct._genuine = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message), genuine_claim.files_for(ct.warnings, req.message, scam_premise.top_file(ct.ws_results or ct.kb_results))
 
 
 async def _call_prepare(ct):
@@ -1666,8 +1666,8 @@ async def _call_prepare(ct):
     ct._tool_guard = _tool_guard
 
     def _answer_stream():
-        return answer_guard.AnswerStream(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+        return answer_guard.AnswerStream(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1727,7 +1727,7 @@ async def _call_prepare(ct):
                 models.Message.chat_id == ct.chat_obj.id, models.Message.role == "assistant")):
             ct._notice = _line + ct._notice
     _pay_code = (_LANGUAGE_CODES.get(ct._wished[0]) if len(ct._wished) == 1 else None) or ct._answer_code
-    ct._premise = scam_premise.Front(req.message, ct.warnings, _pay_code, done=ct.scam)  # a leading question about a scam
+    ct._premise = scam_premise.Front(req.message, ct.warnings, _pay_code, done=ct.scam, top=scam_premise.top_file(ct.ws_results or ct.kb_results))  # a leading question about a scam
     if ct.scam:
         # first of all, in the language of the answer: the one the user names, else the question's
         ct._notice = scam_alert.line(_pay_code, ct.scam_files) + ct._notice
@@ -1878,8 +1878,8 @@ async def _call_json(ct):
             req.base_url
         )
         def _clean(resp):
-            text = scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code)
+            text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
