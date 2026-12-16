@@ -152,7 +152,9 @@ export default function N8nPanel() {
     take(r, true);
     setToken('');
   };
-  const oauthMode = mode === 'oauth';
+  // how the connection was made counts (real n8n, 16 Dec 2026: signed in with OAuth, the panel showed the token help
+  // "... not OAuth"): a sign-in with n8n shows its own steps unless the user chose the token way just now
+  const oauthMode = mode === 'oauth' || Boolean(state && state.configured && state.auth === 'oauth' && !(chosen.current && mode === 'token'));
   const signInLabel = error === 'signin-needed' ? t('Sign in to n8n again') : t('Sign in with n8n (recommended)');
 
   return (
@@ -170,7 +172,9 @@ export default function N8nPanel() {
       <ol style={{ fontSize: '0.86rem', paddingInlineStart: '1.2rem', margin: '0.4rem 0 0.8rem' }}>
         {oauthMode
           ? <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable.')}</li>
-          : <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.')}</li>}
+          : oauthOk
+            ? <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.')}</li>
+            : <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.')}</li>}
         <li>{t('In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.')}</li>
         {oauthMode
           ? <li>{t('Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.')}</li>

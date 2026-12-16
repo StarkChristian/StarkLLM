@@ -33,3 +33,16 @@ test('the card: no confirm for an unknown tool, the model is told; a steered n8n
       'Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.']) assert.ok(dict[k], `${lang}: ${k}`);
   }
 });
+
+// real n8n, 16 Dec 2026: connected with OAuth, the panel showed the token help "... not OAuth"
+test('the n8n panel follows how the connection was made; "not OAuth" only when n8n offers no sign-in', () => {
+  const panel = readFileSync(new URL('../src/components/N8nPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /const oauthMode = mode === 'oauth' \|\| Boolean\(state && state\.configured && state\.auth === 'oauth' && !\(chosen\.current && mode === 'token'\)\);/);
+  const i = panel.indexOf('choose the access token (API key), not OAuth');
+  assert.ok(i > 0 && panel.lastIndexOf('oauthOk', i) > panel.lastIndexOf('oauthMode', i), 'the "not OAuth" line sits behind oauthOk');
+  const plain = 'In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.';
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']) {
+    const dict = JSON.parse(readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    assert.ok(dict[plain] && !dict[plain].includes('OAuth'), lang);
+  }
+});

@@ -2604,5 +2604,6 @@
   "What to do: sign in to n8n again and allow all the access StarkLLM asks for, or update n8n. Until then the assistant can only read workflows and will say so.": "対処：n8n にもう一度サインインし、StarkLLM が求めるすべてのアクセスを許可するか、n8n を更新してください。それまでアシスタントはワークフローを読むことしかできず、そのように伝えます。",
   "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "対処：この MCP アクセスがワークフローを作成・変更できるか n8n で確認するか、n8n を更新してから「再接続」を押してください。それまでアシスタントはワークフローを読むことしかできず、そのように伝えます。",
   "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "アシスタントがここに存在しないツールを求めました（{tool}）。何も実行されず、アシスタントに伝えました。",
-  "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "お使いの n8n では現在利用できません（{tool}）：n8n では何も実行されず、利用できるものがアシスタントに伝えられます。"
+  "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "お使いの n8n では現在利用できません（{tool}）：n8n では何も実行されず、利用できるものがアシスタントに伝えられます。",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "n8n で Settings › AI › Instance level MCP を開き、Enable をクリックします。「Connect a client」で アクセストークン (API key) を選び、コピーします。n8n はトークンを一度だけ表示します。"
 }
