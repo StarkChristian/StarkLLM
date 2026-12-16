@@ -154,7 +154,7 @@ test('every check: a bad input creates nothing and says what is wrong', () => {
   bad({ steps: [{ type: 'set_fields', params: { fields: { a: 1 } } }] }, /step 1 must be a trigger/);
   bad({ steps: [trig, { type: 'schedule_trigger' }] }, /only step 1 is a trigger/);
   bad({ steps: [trig, { type: 'respond_to_webhook' }] }, /needs webhook_trigger/);
-  bad({ steps: ['manual'] }, /must be an object/);
+  bad({ steps: [42] }, /must be an object/);
   bad({ steps: [{ ...trig, extra: 1 }] }, /only type, name and params/);
   bad({ steps: [trig, { type: 'wait', params: { amount: 1, sleep: true } }] }, /takes amount, unit; not sleep/);
   bad({ steps: [{ ...trig, params: { x: 1 } }] }, /takes no params/);
@@ -193,7 +193,7 @@ test('every check: a bad input creates nothing and says what is wrong', () => {
   bad({ steps: [trig, { type: 'code', params: {} }] }, /js is missing/);
   // templates
   bad({ template: 'nope' }, /unknown template; one of: daily_call_url/);
-  bad({ template: 'manual_set', fields: { fields: { a: 1 } }, steps: [trig] }, /either template or steps/);
+  bad({ template: 'daily_call_url', steps: [{ type: 'Workflow' }] }, /type must be one of.*never both/);
   bad({ template: 'daily_call_url', fields: { time: '08:00', url: 'https://a.org', hour: 8 } }, /takes the fields time, url, method; not: hour/);
   bad({ template: 'daily_call_url', fields: { time: '08:00', url: 'ftp://a.org' } }, /http:\/\/ or https:\/\//);
 });
@@ -286,7 +286,8 @@ test('end to end: steps with an IF, a code step warns, a bad input never reaches
   const n = s.fake.calls.length;
   const bad = await s.c.run('create_workflow_simple', { steps: [{ type: 'manual_trigger' }, { type: 'http_request', params: { url: 'ftp://x.org' } }] });
   assert.strictEqual(bad.verified, false);
-  assert.match(bad.text, /^Error: nothing was created: step 2: url must start with http:\/\/ or https:\/\//);
+  assert.match(bad.text, /^NOT CREATED: step 2: url must start with http:\/\/ or https:\/\//);
+  assert.match(bad.text, /\nverified: false\. Nothing was created in n8n\..*Never say it was created\./);
   assert.strictEqual(s.fake.calls.length, n, 'nothing reached n8n');
 
   // code the way the small models wrote it is refused by n8n (the stand-in does the same)
@@ -297,4 +298,137 @@ test('end to end: steps with an IF, a code step warns, a bad input never reaches
   const lie = await s.c.run('create_workflow_simple', { template: 'manual_set', fields: { fields: { a: 1 } } });
   assert.strictEqual(lie.verified, false);
   assert.match(lie.text, /NOT verified as saved/);
+  assert.match(lie.text, /^NOT VERIFIED: n8n may have saved workflow wf\d+, but StarkLLM could not confirm it\.\nverified: false\. Tell the user it is NOT confirmed as created/);
+});
+
+// ── forgiving input (Topol night test, 16 Dec 2026: qwen3:14b, 15 everyday scenarios) ──
+test('template AND steps: the one that works is used, with a note; a copy of the template\'s steps -> the template', () => {
+  const tpl = { template: 'daily_call_url', fields: { time: '08:00', url: 'https://example.org/feed' } };
+  // the steps copy the template (types in the same order): the template with its fields
+  const copy = simple.build({ ...tpl, steps: [{ type: 'schedule_trigger' }, { type: 'http_request' }] });
+  assert.ok(!copy.error, copy.error);
+  assert.deepStrictEqual(copy.nodes.map((n) => n.key), ['schedule_trigger', 'http_request']);
+  assert.strictEqual(copy.nodes[1].parameters.url, 'https://example.org/feed');
+  assert.match(copy.notes.join(' '), /the template daily_call_url was used\. Next time send either template or steps, never both\./);
+  // steps with a template that does not fit them (manual_http_if without its fields): the steps
+  const steps = [{ type: 'schedule_trigger', params: { every: 'day', at: '07:30' } }, { type: 'http_request', params: { url: 'https://example.org/rss' } }];
+  const own = simple.build({ template: 'manual_http_if', steps });
+  assert.ok(!own.error, own.error);
+  assert.strictEqual(own.nodes[0].parameters.rule.interval[0].triggerAtHour, 7);
+  assert.match(own.notes.join(' '), /the steps were used/);
+  // steps with a template name that does not exist: the steps
+  const made = simple.build({ template: 'rss_daily', steps });
+  assert.ok(!made.error, made.error);
+  assert.match(made.notes.join(' '), /no template "rss_daily"; your steps were used/);
+  // a template with an empty steps list (or null) is just the template, no note
+  for (const s of [[], null, '']) {
+    const r = simple.build({ ...tpl, steps: s });
+    assert.ok(!r.error, r.error);
+    assert.deepStrictEqual(r.notes, []);
+  }
+  // neither works: one error, the rule said once
+  const bad = simple.build({ template: 'manual_http_if', steps: [{ type: 'if' }] });
+  assert.match(bad.error, /never both\.$/);
+  assert.strictEqual((bad.error.match(/never both/g) || []).length, 1);
+});
+
+test('a template with missing or wrong fields: the error lists them, names a closer template and a call to copy', () => {
+  const miss = simple.build({ template: 'manual_http_if', fields: { url: 'https://example.org/api' } });
+  assert.match(miss.error, /^template manual_http_if is missing the field field\./);
+  assert.match(simple.build({ template: 'manual_http_if', fields: { url: 'https://a.org', op: 'equals' } }).error, /^template manual_http_if is missing the fields field, value\./);
+  assert.match(miss.error, /Send for example: \{"template":"manual_http_if","fields":\{"url":"https:\/\/example\.org\/api","field":"status","op":"equals","value":"ok"\}\}/);
+  // an op without a value to compare needs no value
+  assert.ok(!simple.build({ template: 'manual_http_if', fields: { url: 'https://a.org', field: 'x', op: 'is_empty' } }).error);
+  // the fields of another template: that one is named, with its example
+  const other = simple.build({ template: 'manual_http_if', fields: { time: '08:00', url: 'https://example.org/feed' } });
+  assert.match(other.error, /takes the fields url, method, field, op, value; not: time\. The template daily_call_url fits these fields better; or send steps\. Send for example: \{"template":"daily_call_url"/);
+  const mins = simple.build({ template: 'daily_call_url', fields: { minutes: 10, url: 'https://a.org' } });
+  assert.match(mins.error, /every_minutes_call_url fits these fields better/);
+  assert.match(simple.build({ template: 'webhook_set_respond' }).error, /missing the field path\..*"path":"new-order"/);
+  assert.match(simple.build({ template: 'daily_call_url', fields: { url: 'https://a.org' } }).error, /missing the field time\./);
+  // a value that is wrong: said without "step 2", with the template's example
+  assert.match(simple.build({ template: 'daily_call_url', fields: { time: '08:00', url: 'ftp://a.org' } }).error, /^template daily_call_url: url must start with http:\/\/ or https:\/\/\. Send for example/);
+  // a step error carries a step to copy
+  assert.match(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'wait', params: { amount: -1 } }] }).error, /amount must be a number above 0\. Send for example: \{"type":"wait","params":\{"amount":5,"unit":"minutes"\}\}/);
+});
+
+test('shape mistakes with one clear meaning are normalized; then everything is checked as before', () => {
+  const ok = (input) => { const b = simple.build(input); assert.ok(!b.error, `${b.error} <- ${JSON.stringify(input)}`); return b; };
+  // one step instead of a list; the list as JSON text; a step as a bare type name
+  assert.strictEqual(ok({ steps: { type: 'manual_trigger' } }).nodes.length, 1);
+  assert.strictEqual(ok({ steps: '[{"type":"manual_trigger"},{"type":"wait","params":{"amount":"5"}}]' }).nodes[1].parameters.amount, 5);
+  assert.strictEqual(ok({ steps: ['manual_trigger', { type: 'set_fields', params: { fields: { a: 1 } } }] }).nodes[0].key, 'manual_trigger');
+  // type names as a model writes them, n8n's own names, and short ones
+  const keys = ok({ steps: [{ type: 'Schedule Trigger' }, { type: 'n8n-nodes-base.httpRequest', params: { url: 'https://a.org' } }, { type: 'IF', params: { field: 'a', op: '>', value: '3' } }, { type: 'delay', params: { amount: 1, unit: 'minute' } }] }).nodes;
+  assert.deepStrictEqual(keys.map((n) => n.key), ['schedule_trigger', 'http_request', 'if', 'wait']);
+  assert.strictEqual(keys[2].parameters.conditions.conditions[0].operator.operation, 'gt');
+  assert.strictEqual(keys[3].parameters.unit, 'minutes');
+  // "parameters" for params, params next to the type, other names for params
+  const p = ok({ steps: [{ type: 'manual_trigger' }, { node: 'http_request', parameters: { link: 'https://a.org', http_method: 'post', payload: '{"x":1}' } }, { type: 'send_email', recipient: 'me@example.org', from: 'bot@example.org', subject: 'News', message: 'Hi' }] }).nodes;
+  assert.strictEqual(p[1].parameters.url, 'https://a.org');
+  assert.strictEqual(p[1].parameters.method, 'POST');
+  assert.strictEqual(p[1].parameters.jsonBody, '{"x":1}');
+  assert.deepStrictEqual([p[2].parameters.toEmail, p[2].parameters.subject, p[2].parameters.text], ['me@example.org', 'News', 'Hi']);
+  // times and numbers as text
+  for (const [at, h, m] of [['8', 8, 0], ['8 Uhr', 8, 0], ['8.30', 8, 30], ['08:15:00', 8, 15], [7, 7, 0]]) {
+    const iv = ok({ steps: [{ type: 'schedule_trigger', params: { every: 'daily', time: at } }] }).nodes[0].parameters.rule.interval[0];
+    assert.deepStrictEqual([iv.triggerAtHour, iv.triggerAtMinute], [h, m], String(at));
+  }
+  assert.strictEqual(ok({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes', minutes: '10' } }] }).nodes[0].parameters.rule.interval[0].minutesInterval, 10);
+  // templates: a written-out name, the template as an object, field names of another spelling, fields as JSON text
+  assert.strictEqual(ok({ template: 'Daily Call URL', fields: { at: '8', feed: 'https://example.org/rss' } }).nodes[0].parameters.rule.interval[0].triggerAtHour, 8);
+  assert.strictEqual(ok({ template: { id: 'every_minutes_call_url', fields: { minutes: '5', url: 'https://a.org' } } }).nodes[0].parameters.rule.interval[0].minutesInterval, 5);
+  assert.strictEqual(ok({ templateId: 'manual_set', parameters: { fields: '{"a":1}' } }).nodes[1].parameters.assignments.assignments[0].value, 1);
+  assert.strictEqual(ok({ template: 'daily_call_url', fields: '{"time":"09:00","url":"https://a.org"}' }).nodes[1].parameters.url, 'https://a.org');
+  // normalize is idempotent and leaves a correct call as it is
+  const right = { name: 'X', template: 'daily_call_url', fields: { time: '08:00', url: 'https://a.org' } };
+  assert.deepStrictEqual(simple.normalize(right), right);
+  const once = simple.normalize({ steps: { type: 'IF', parameters: { field: 'a', operator: '==' , value: 1 } } });
+  assert.deepStrictEqual(simple.normalize(once), once);
+  // still refused: what has no single meaning
+  assert.ok(simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'wait', params: { amount: 'soon' } }] }).error);
+  assert.ok(simple.build({ steps: [{ type: 'manual_trigger', params: { url: 'https://a.org' } }] }).error, 'a param of another step is not moved');
+});
+
+test('a service that needs the user\'s account: never swapped, the model is told to ask the user', () => {
+  for (const type of ['gmail', 'Telegram', 'slack_message', 'n8n-nodes-base.gmail']) {
+    const b = simple.build({ steps: [{ type: 'schedule_trigger' }, { type, params: {} }] });
+    assert.match(b.error, /needs the user's own \w+ account and is not a step of create_workflow_simple\. Do NOT replace it with another service\./, type);
+    assert.match(b.error, /Credentials › Create credential/);
+  }
+  assert.match(simple.build({ template: 'telegram_daily' }).error, /^Telegram needs the user's own Telegram account/);
+  assert.match(simple.DESCRIPTION, /never swap services/);
+  assert.match(simple.DESCRIPTION, /never both/);
+  assert.match(simple.DESCRIPTION, /Ask one short question/);
+  // send_email is the user's own SMTP account: the result says how to add it
+  const mail = simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'send_email', params: { to: 'a@b.org', from: 'c@d.org', subject: 's', text: 't' } }] });
+  assert.match(mail.notes.join(' '), /SMTP credential/);
+});
+
+test('result texts: a failed or unconfirmed create says so in its first line; a verified one keeps its words', () => {
+  assert.match(simple.failText('x'), /^NOT CREATED: x\nverified: false\./);
+  const p = { notes: ['n1'] };
+  assert.strictEqual(simple.resultText({ text: 'Created and read back from n8n: …', verified: true }, p).text, 'Created and read back from n8n: …\nNote: n1');
+  assert.match(simple.resultText({ text: 'Error: n8n did not create the workflow: boom', verified: false, error: true }, p).text, /^NOT CREATED: n8n did not create the workflow: boom\nverified: false/);
+  assert.match(simple.resultText({ text: 'Created, but the read-back differs: …', verified: false, workflowId: 'wf9' }, p).text, /^NOT VERIFIED: n8n may have saved workflow wf9/);
+  assert.doesNotMatch(simple.resultText({ text: 'Created, but the read-back differs', verified: false, workflowId: 'wf9' }, p).text, /^Created/);
+});
+
+test('end to end: a messy call is built; an unknown tool name steers; an unconfirmed change carries the hard line', async (t) => {
+  const s = await setup(t);
+  const made = await s.c.run('create_workflow_simple', { template: 'daily_call_url', fields: { at: '8 Uhr', feed: 'https://example.org/rss' }, steps: [{ type: 'schedule_trigger' }, { type: 'http_request' }], name: 'News' });
+  assert.strictEqual(made.verified, true, made.text);
+  assert.match(made.text, /^Created and read back from n8n: workflow "News"/);
+  assert.match(made.text, /\nNote: You sent both template and steps; the template daily_call_url was used/);
+  const steer = await s.c.run('create_workflow_from_template', {});
+  assert.strictEqual(steer.verified, false);
+  assert.match(steer.text, /^Error: there is no n8n tool "create_workflow_from_template"\. To create a workflow call create_workflow_simple with \{"template"/);
+  assert.match(core.steerText('ext__n8n__create_workflow_simple', ['list_workflows', 'create_workflow']), /not available in this n8n now\. Creating works only with create_workflow/);
+  assert.match(core.steerText('create_workflow_simple', ['list_workflows']), /does not offer creating workflows.*never say it was created/);
+  assert.match(core.steerText('frobnicate', ['list_workflows', 'get_workflow']), /Available: list_workflows, get_workflow/);
+  s.fake.faults.updateLies = true;
+  const ed = await s.c.run('update_workflow', { workflowId: made.workflowId, operations: [{ type: 'renameNode', oldName: 'Every day', newName: 'Morning' }] });
+  assert.strictEqual(ed.verified, false);
+  assert.ok(ed.text.endsWith(core.UNVERIFIED_LINE), ed.text);
+  assert.strictEqual((ed.text.match(/verified: false/g) || []).length, 1);
 });

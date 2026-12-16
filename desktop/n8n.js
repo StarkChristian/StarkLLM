@@ -218,8 +218,14 @@ function decide(tool, policy, chatId) {
 // args: the call's arguments. For a tool that waits for the yes (activate, delete) the card shows the
 // workflow's name as n8n has it now (Topol, 12 Dec 2026: the card showed only an id); reading it never blocks the card.
 const withTime = (p, ms) => Promise.race([p, new Promise((resolve) => { const t = setTimeout(() => resolve(null), ms); if (t.unref) t.unref(); })]);
+// a name of n8n's prefix that this n8n does not serve now (made up, or hidden because n8n lacks a tool it needs):
+// the call runs nothing and tells the model which tool to use instead (n8n-core.js steerText)
+const steerable = (name) => owns(name) && Boolean(state.connector) && !isOffline();
 async function check(name, chatId, content, policy, sourceName, args) {
   const tool = toolOf(name);
+  if (!tool && steerable(name)) {
+    return { ok: true, tier: 'read', server: 'n8n', roots: [], fill: null, sessionAllowed: true, ask: false, canAllowSession: false, needsCheck: false, taintedBy: '', n8n: { mode: 'auto', action: name.slice(PREFIX.length), steer: true } };
+  }
   if (!tool) return { error: state.connector ? 'tool-off' : 'not-running' };
   if (content === true) policy.noteResult({ chatId, untrusted: true, server: sourceName, tool: 'StarkLLM' });
   const d = decide(tool, policy, chatId);
@@ -248,6 +254,11 @@ function failText(e, code) {
 // one call: an "auto" tool runs by itself; a "confirm" tool only after the user's yes in the chat (approval.confirmed)
 async function call(name, args, approval, policy, sourceName) {
   const tool = toolOf(name);
+  if (!tool && steerable(name)) {
+    const text = `Error: ${core.steerText(name, state.tools.map((t) => t.name))}`;
+    policy.audit({ server: 'n8n', serverId: core.SERVER_ID, tool: name.slice(PREFIX.length).slice(0, 80), tier: 'read', args, outcome: 'invalid', error: 'not-available' });
+    return { ok: true, result: text, tier: 'read', invalid: true, n8n: { verified: false, needsInput: false, backupId: '', workflowId: '', action: name.slice(PREFIX.length) } };
+  }
   if (!tool) return { error: state.connector ? 'tool-off' : 'not-running' };
   if (isOffline()) return { error: 'offline' };
   const a = approval && typeof approval === 'object' ? approval : {};
@@ -256,8 +267,11 @@ async function call(name, args, approval, policy, sourceName) {
   const base = { server: 'n8n', serverId: core.SERVER_ID, tool: tool.name, tier: tool.tier, args };
   if (!d.auto && a.confirmed !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-approval' }); return { error: 'needs-approval' }; }
   if (d.needsCheck && a.checked !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-check' }); return { error: 'needs-check' }; }
+  // create_workflow_simple: the arguments are made forgiving first (n8n-simple.js normalize) and then checked field by
+  // field by its own plan(), whose errors name a call to copy; the schema check would only repeat it less clearly
+  if (tool.name === 'create_workflow_simple') args = simple.normalize(args);
   // arguments the tool's input schema does not allow: nothing goes to n8n, the model is told what is wrong (#569)
-  const wrong = toolArgs.check(args, tool.parameters);
+  const wrong = tool.name === 'create_workflow_simple' ? [] : toolArgs.check(args, tool.parameters);
   if (wrong.length) {
     policy.audit({ ...base, outcome: 'invalid', error: wrong.join('; ').slice(0, 300) });
     return { ok: true, result: toolArgs.note(name, wrong), tier: tool.tier, invalid: true };

@@ -195,6 +195,28 @@ test('the simple create tool: first of the create tools, the model size steers, 
   assert.ok((await ipc('mcp:audit', 50)).entries.some((e) => e.tool === 'create_workflow_simple' && e.outcome === 'ok' && e.auto === true), 'in the call log');
 });
 
+test('the simple create tool in the chat: a messy call is normalized before the check, a bad one says NOT CREATED, an unknown n8n tool steers', async () => {
+  // shapes the schema alone would refuse (one step instead of a list, a written-out type, numbers as text)
+  const messy = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { name: 'Messy', steps: [{ type: 'Schedule Trigger', parameters: { every: 'minutes', minutes: '10' } }, { type: 'http', url: 'https://example.org/x' }] }, { confirmed: false, chatId: 'chat-s' });
+  assert.strictEqual(messy.ok, true, JSON.stringify(messy));
+  assert.ok(!messy.invalid, messy.result);
+  assert.strictEqual(messy.n8n.verified, true, messy.result);
+  assert.match(messy.result, /^Created and read back from n8n: workflow "Messy"/);
+  const bad = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { steps: [{ type: 'gmail' }] }, { confirmed: false, chatId: 'chat-s' });
+  assert.strictEqual(bad.n8n.verified, false);
+  assert.match(bad.result, /^NOT CREATED: step 1: Gmail needs the user's own Gmail account.*Do NOT replace it with another service/);
+  assert.match(bad.result, /\nverified: false\. Nothing was created in n8n\./);
+  // a tool name this n8n does not serve: no bare "tool-off", the model is told what to call
+  const c = await ipc('mcp:check', 'ext__n8n__create_new_workflow', 'chat-s', {}, false);
+  assert.strictEqual(c.ok, true, JSON.stringify(c));
+  assert.strictEqual(c.ask, false);
+  const steer = await ipc('mcp:call', 'ext__n8n__create_new_workflow', { template: 'x' }, { confirmed: false, chatId: 'chat-s' });
+  assert.strictEqual(steer.ok, true, JSON.stringify(steer));
+  assert.strictEqual(steer.invalid, true);
+  assert.strictEqual(steer.n8n.verified, false);
+  assert.match(steer.result, /^Error: there is no n8n tool "create_new_workflow"\. To create a workflow call create_workflow_simple/);
+});
+
 test('the confirm card shows the workflow\'s name; restoring a backup in the chat is the undo and runs without a question', async () => {
   const made = await ipc('mcp:call', 'ext__n8n__create_workflow', { code: 'nodes: Start, Hello', name: 'Card flow' }, { confirmed: false, chatId: 'chat-c' });
   const id = made.n8n.workflowId;

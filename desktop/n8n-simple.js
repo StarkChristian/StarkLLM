@@ -47,25 +47,31 @@ const EMAIL_RE = /^[^\s@<>,;"]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 
 // ── templates: an id and a few fields -> steps ──
+// required: the fields without a default; example: a whole correct call the model can copy
 const TEMPLATES = {
   daily_call_url: {
-    title: 'Daily URL call', about: 'every day at HH:MM call a URL', fields: ['time', 'url', 'method'],
+    title: 'Daily URL call', about: 'every day at HH:MM call a URL', fields: ['time', 'url', 'method'], required: ['time', 'url'],
+    example: { template: 'daily_call_url', fields: { time: '08:00', url: 'https://example.org/feed' } },
     steps: (f) => [{ type: 'schedule_trigger', name: 'Every day', params: { every: 'day', at: f.time } }, { type: 'http_request', name: 'Call URL', params: { url: f.url, method: f.method || 'GET' } }],
   },
   every_minutes_call_url: {
-    title: 'URL call every few minutes', about: 'every N minutes call a URL', fields: ['minutes', 'url', 'method'],
+    title: 'URL call every few minutes', about: 'every N minutes call a URL', fields: ['minutes', 'url', 'method'], required: ['minutes', 'url'],
+    example: { template: 'every_minutes_call_url', fields: { minutes: 15, url: 'https://example.org/status' } },
     steps: (f) => [{ type: 'schedule_trigger', name: 'Every few minutes', params: { every: 'minutes', minutes: f.minutes } }, { type: 'http_request', name: 'Call URL', params: { url: f.url, method: f.method || 'GET' } }],
   },
   webhook_set_respond: {
-    title: 'Webhook with an answer', about: 'a webhook sets fields and answers', fields: ['path', 'fields'],
+    title: 'Webhook with an answer', about: 'a webhook sets fields and answers', fields: ['path', 'fields'], required: ['path'],
+    example: { template: 'webhook_set_respond', fields: { path: 'new-order', fields: { received: true } } },
     steps: (f) => [{ type: 'webhook_trigger', name: 'Webhook', params: { path: f.path, method: 'POST' } }, { type: 'set_fields', name: 'Set fields', params: { fields: f.fields || { received: true } } }, { type: 'respond_to_webhook', name: 'Respond', params: {} }],
   },
   manual_http_if: {
-    title: 'Call a URL and check the answer', about: 'by hand: call a URL, then check a field of the answer', fields: ['url', 'method', 'field', 'op', 'value'],
+    title: 'Call a URL and check the answer', about: 'by hand: call a URL, then check a field of the answer', fields: ['url', 'method', 'field', 'op', 'value'], required: ['url', 'field'],
+    example: { template: 'manual_http_if', fields: { url: 'https://example.org/api', field: 'status', op: 'equals', value: 'ok' } },
     steps: (f) => [{ type: 'manual_trigger', name: 'Start', params: {} }, { type: 'http_request', name: 'Call URL', params: { url: f.url, method: f.method || 'GET' } }, { type: 'if', name: 'Check answer', params: { field: f.field, op: f.op || 'is_not_empty', value: f.value } }],
   },
   manual_set: {
-    title: 'Set fields', about: 'by hand: set some fields', fields: ['fields'],
+    title: 'Set fields', about: 'by hand: set some fields', fields: ['fields'], required: [],
+    example: { template: 'manual_set', fields: { fields: { status: 'new' } } },
     steps: (f) => [{ type: 'manual_trigger', name: 'Start', params: {} }, { type: 'set_fields', name: 'Set fields', params: { fields: f.fields || { hello: 'world' } } }],
   },
 };
@@ -77,6 +83,173 @@ const isObj = (o) => Boolean(o) && typeof o === 'object' && !Array.isArray(o);
 const own = (table, k) => (Object.prototype.hasOwnProperty.call(table, k) ? table[k] : null);
 // names the model gave, shown back in an error: a few, short
 const some = (list) => list.slice(0, 5).map((k) => String(k).slice(0, 40)).join(', ');
+
+// ── forgiving input (Topol night test, 16 Dec 2026: qwen3:14b often sent the right intent in the wrong shape) ──
+// Only mistakes with one clear meaning are fixed here; everything is still checked by plan() afterwards.
+const STEP_ALIASES = {
+  manual: 'manual_trigger', start: 'manual_trigger', manual_start: 'manual_trigger', trigger_manual: 'manual_trigger',
+  schedule: 'schedule_trigger', cron: 'schedule_trigger', timer: 'schedule_trigger', schedule_trigger_node: 'schedule_trigger',
+  webhook: 'webhook_trigger', set: 'set_fields', set_field: 'set_fields', http: 'http_request', http_call: 'http_request', request: 'http_request',
+  email: 'send_email', send_mail: 'send_email', email_send: 'send_email', smtp: 'send_email', respond: 'respond_to_webhook',
+  respond_webhook: 'respond_to_webhook', delay: 'wait', javascript: 'code',
+};
+// n8n's own type names ("n8n-nodes-base.httpRequest") -> our step
+for (const [k, d] of Object.entries(STEP_TYPES)) STEP_ALIASES[typeKey(d.type)] = k;
+const STEP_KEY_ALIASES = { parameters: 'params', config: 'params', args: 'params', arguments: 'params', settings: 'params', node: 'type', kind: 'type', step: 'type', action: 'type', label: 'name', title: 'name' };
+// per step type: another name for a param -> the param
+const PARAM_ALIASES = {
+  schedule_trigger: { time: 'at', interval: 'minutes' },
+  webhook_trigger: { webhook_path: 'path', http_method: 'method' },
+  set_fields: { values: 'fields', data: 'fields' },
+  http_request: { link: 'url', endpoint: 'url', address: 'url', http_method: 'method', json: 'body', payload: 'body', data: 'body' },
+  if: { condition_field: 'field', key: 'field', operator: 'op', operation: 'op', condition: 'op', expected: 'value', compare: 'value' },
+  wait: { duration: 'amount', units: 'unit' },
+  send_email: { recipient: 'to', to_email: 'to', email: 'to', sender: 'from', from_email: 'from', title: 'subject', body: 'text', message: 'text', content: 'text' },
+  respond_to_webhook: { body: 'text', message: 'text', response: 'text' },
+  code: { code: 'js', javascript: 'js', jsCode: 'js' },
+};
+// the fields of a template under another name -> the field
+const FIELD_ALIASES = { at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method' };
+const OP_ALIASES = { '==': 'equals', '=': 'equals', eq: 'equals', equal: 'equals', is: 'equals', '!=': 'not_equals', ne: 'not_equals', not_equal: 'not_equals', includes: 'contains', '>': 'greater', gt: 'greater', greater_than: 'greater', '<': 'less', lt: 'less', less_than: 'less', exists: 'is_not_empty', not_empty: 'is_not_empty', empty: 'is_empty' };
+const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', minutely: 'minutes' };
+// services that need the user's own account: never a step here, and never swapped for another service
+const SERVICES = ['gmail', 'google', 'telegram', 'slack', 'discord', 'whatsapp', 'sendgrid', 'mailgun', 'outlook', 'microsoft', 'teams', 'notion', 'sheets', 'airtable', 'trello', 'twitter', 'mailchimp', 'twilio', 'dropbox', 'signal', 'openai'];
+const serviceIn = (s) => SERVICES.find((x) => String(s || '').toLowerCase().includes(x)) || '';
+const NUM_RE = /^\s*\d+(\.\d+)?\s*$/;
+
+const parseMaybe = (v) => {
+  if (typeof v !== 'string' || !/^\s*[[{]/.test(v)) return v;
+  try { return JSON.parse(v); } catch (e) { return v; }
+};
+const stepKey = (t) => {
+  const k = typeKey(t);
+  return own(STEP_TYPES, k) ? k : own(STEP_ALIASES, k) || k;
+};
+// "8", "8.00", "8 Uhr", "08:00:00" -> "8:00" etc.; anything else stays as it was (and is refused later)
+function normTime(v) {
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 24) return `${v}:00`;
+  if (typeof v !== 'string') return v;
+  let s = v.trim().replace(/\s*(uhr|h|o'?clock)$/i, '');
+  if (/^\d{1,2}$/.test(s)) s = `${s}:00`;
+  s = s.replace(/^(\d{1,2})\.(\d{2})$/, '$1:$2').replace(/^(\d{1,2}:\d{2}):\d{2}$/, '$1');
+  return s;
+}
+const toNum = (v) => (typeof v === 'string' && NUM_RE.test(v) ? Number(v) : v);
+const rename = (obj, aliases, allowed) => {
+  const out = { ...obj };
+  for (const [from, to] of Object.entries(aliases)) {
+    if (from in out && !(to in out) && (!allowed || allowed.includes(to)) && !(allowed && allowed.includes(from))) { out[to] = out[from]; delete out[from]; }
+  }
+  return out;
+};
+
+function normStep(s) {
+  if (typeof s === 'string') return { type: stepKey(s) };
+  if (!isObj(s)) return s;
+  let st = rename(s, STEP_KEY_ALIASES, ['type', 'name', 'params']);
+  if (typeof st.type !== 'string') return st;
+  st.type = stepKey(st.type);
+  const def = own(STEP_TYPES, st.type);
+  if (!def) return st;
+  let p = parseMaybe(st.params);
+  if (p === undefined || p === null) p = {};
+  if (!isObj(p)) return st;
+  // params written next to type ({"type":"http_request","url":"…"}) go into params
+  for (const k of Object.keys(st)) {
+    if (['type', 'name', 'params'].includes(k)) continue;
+    const to = def.params.includes(k) ? k : (PARAM_ALIASES[st.type] || {})[k];
+    if (to && def.params.includes(to) && !(to in p)) { p = { ...p, [to]: st[k] }; st = { ...st }; delete st[k]; }
+  }
+  p = rename(p, PARAM_ALIASES[st.type] || {}, def.params);
+  if (st.type === 'schedule_trigger') {
+    if (typeof p.every === 'string') { const e = typeKey(p.every); p.every = own(EVERY_ALIASES, e) || e; }
+    if ('at' in p) p.at = normTime(p.at);
+    for (const k of ['minutes', 'minute']) if (k in p) p[k] = toNum(p[k]);
+  }
+  if (st.type === 'wait' && 'amount' in p) p.amount = toNum(p.amount);
+  if (st.type === 'wait' && typeof p.unit === 'string' && UNITS.includes(`${p.unit.toLowerCase()}s`)) p.unit = `${p.unit.toLowerCase()}s`;
+  if (st.type === 'if' && typeof p.op === 'string') { const o = p.op.trim().toLowerCase(); p.op = own(OP_ALIASES, o) || typeKey(o); }
+  if (st.type === 'set_fields') p.fields = parseMaybe(p.fields);
+  if (st.type === 'http_request') p.body = parseMaybe(p.body);
+  if (p.body === undefined) delete p.body;
+  return { ...st, params: p };
+}
+
+// the arguments of create_workflow_simple as a model sent them -> the shape plan() reads. Idempotent.
+function normalize(input) {
+  let a = parseMaybe(input);
+  if (!isObj(a)) return a;
+  a = rename(a, { template_id: 'template', templateId: 'template', template_name: 'template', workflow_name: 'name', title: 'name', nodes: 'steps' }, null);
+  if (isObj(a.template)) { // {"template":{"id":"…","fields":{…}}}
+    const t = a.template;
+    a = { ...a, template: t.id || t.name || t.template };
+    if (a.fields === undefined && isObj(t.fields)) a.fields = t.fields;
+  }
+  if (a.template === null || a.template === '') { a = { ...a }; delete a.template; }
+  if (typeof a.template === 'string') a.template = typeKey(a.template);
+  if (a.template !== undefined && a.fields === undefined) {
+    for (const k of ['params', 'parameters', 'values', 'template_fields']) if (isObj(a[k])) { a = { ...a, fields: a[k] }; delete a[k]; break; }
+  }
+  if ('fields' in a) {
+    a.fields = parseMaybe(a.fields);
+    const t = typeof a.template === 'string' ? own(TEMPLATES, a.template) : null;
+    if (t && isObj(a.fields)) {
+      let f = rename(a.fields, FIELD_ALIASES, t.fields);
+      if ('time' in f) f = { ...f, time: normTime(f.time) };
+      if ('minutes' in f) f = { ...f, minutes: toNum(f.minutes) };
+      if (typeof f.op === 'string') { const o = f.op.trim().toLowerCase(); f = { ...f, op: own(OP_ALIASES, o) || typeKey(o) }; }
+      if ('fields' in f) f = { ...f, fields: parseMaybe(f.fields) };
+      a.fields = f;
+    }
+    if (a.fields === null || (isObj(a.fields) && !Object.keys(a.fields).length && a.template === undefined)) delete a.fields;
+  }
+  let steps = parseMaybe(a.steps);
+  if (steps === null || steps === '' || (Array.isArray(steps) && !steps.length)) steps = undefined;
+  else if (isObj(steps)) steps = Array.isArray(steps.steps) ? steps.steps : [steps]; // one step, or {"steps":[…]} once more
+  if (Array.isArray(steps)) steps = steps.map(normStep);
+  a = { ...a };
+  if (steps === undefined) delete a.steps; else a.steps = steps;
+  if (a.description !== undefined && typeof a.description !== 'string') delete a.description;
+  return a;
+}
+
+// ── errors the model can act on: what is wrong, then a call to copy ──
+const STEP_EXAMPLES = {
+  manual_trigger: { type: 'manual_trigger' },
+  schedule_trigger: { type: 'schedule_trigger', params: { every: 'day', at: '08:00' } },
+  webhook_trigger: { type: 'webhook_trigger', params: { path: 'new-order' } },
+  set_fields: { type: 'set_fields', params: { fields: { status: 'new' } } },
+  http_request: { type: 'http_request', params: { url: 'https://example.org/feed', method: 'GET' } },
+  if: { type: 'if', params: { field: 'status', op: 'equals', value: 'ok' } },
+  wait: { type: 'wait', params: { amount: 5, unit: 'minutes' } },
+  send_email: { type: 'send_email', params: { to: 'me@example.org', from: 'bot@example.org', subject: 'News', text: 'Hello' } },
+  respond_to_webhook: { type: 'respond_to_webhook', params: { text: 'ok' } },
+  code: { type: 'code', params: { js: 'return items;' } },
+};
+const STEPS_EXAMPLE = { steps: [STEP_EXAMPLES.schedule_trigger, STEP_EXAMPLES.http_request] };
+const ex = (o) => ` Send for example: ${JSON.stringify(o)}`;
+function serviceError(svc) {
+  const S = svc.charAt(0).toUpperCase() + svc.slice(1);
+  return `${S} needs the user's own ${S} account and is not a step of create_workflow_simple. Do NOT replace it with another service. `
+    + `Tell the user, and ask: StarkLLM can build the other steps now; then in n8n they add the ${S} node and connect their account (n8n › Credentials › Create credential › ${S}).`;
+}
+// a template that fits the given fields better than the chosen one (all its required fields given, nothing extra), or null
+function closerTemplate(id, keys) {
+  for (const [other, t] of Object.entries(TEMPLATES)) {
+    if (other === id || !keys.length) continue;
+    if (keys.every((k) => t.fields.includes(k)) && t.required.every((k) => keys.includes(k))) return other;
+  }
+  // else the one that takes most of the given fields that the chosen one does not take
+  const t0 = own(TEMPLATES, id);
+  const foreign = keys.filter((k) => !t0 || !t0.fields.includes(k));
+  let best = null;
+  let most = 0;
+  for (const [other, t] of Object.entries(TEMPLATES)) {
+    const n = foreign.filter((k) => t.fields.includes(k)).length;
+    if (other !== id && n > most) { best = other; most = n; }
+  }
+  return best;
+}
 
 function checkUrl(u, where) {
   if (typeof u !== 'string' || !u.trim() || u.length > MAX_TEXT || CONTROL.test(u)) return `${where}: url is missing`;
@@ -205,21 +378,57 @@ function paramsOf(key, p, where, ctx) {
 }
 
 // { name, template?, fields?, steps? } -> { name, nodes: [{ key, type, version, trigger, name, parameters }], warnings } or { error }
-function plan(input) {
-  const a = isObj(input) ? input : {};
-  let steps = a.steps;
-  let name = a.name;
-  if (a.template !== undefined && a.template !== null && a.template !== '') {
-    if (steps !== undefined && steps !== null && !(Array.isArray(steps) && !steps.length)) return { error: 'give either template or steps, not both' };
-    const t = own(TEMPLATES, String(a.template));
-    if (!t) return { error: `unknown template; one of: ${Object.keys(TEMPLATES).join(', ')}` };
-    const f = isObj(a.fields) ? a.fields : {};
-    const extra = Object.keys(f).filter((k) => !t.fields.includes(k));
-    if (extra.length) return { error: `template ${a.template} takes the fields ${t.fields.join(', ')}; not: ${some(extra)}` };
-    steps = t.steps(f);
-    if (!name) name = t.title;
+const TEMPLATE_KEYS = Object.fromEntries(Object.entries(TEMPLATES).map(([id, t]) => [id, t.steps({}).map((s) => s.type)]));
+
+// a template with its fields -> the plan, or { error } that names the missing fields, a closer template and a call to copy
+function planTemplate(id, fields, name) {
+  const t = own(TEMPLATES, id);
+  if (!t) {
+    const svc = serviceIn(id);
+    if (svc) return { error: serviceError(svc) };
+    return { error: `unknown template; one of: ${Object.keys(TEMPLATES).join(', ')}. For anything else send steps instead.${ex(STEPS_EXAMPLE)}` };
   }
-  if (!Array.isArray(steps) || !steps.length) return { error: 'steps is missing: give a template id with its fields, or a list of steps' };
+  const f = isObj(fields) ? fields : {};
+  const keys = Object.keys(f);
+  const closer = closerTemplate(id, keys);
+  const hint = `${closer ? ` The template ${closer} fits these fields better; or send steps.` : ''}${ex(closer ? TEMPLATES[closer].example : t.example)}`;
+  const extra = keys.filter((k) => !t.fields.includes(k));
+  if (extra.length) return { error: `template ${id} takes the fields ${t.fields.join(', ')}; not: ${some(extra)}.${hint}` };
+  const missing = t.required.filter((k) => f[k] === undefined || f[k] === null || f[k] === '');
+  if (id === 'manual_http_if' && !(own(OPS, String(f.op || 'is_not_empty')) || {}).single && (f.value === undefined || f.value === null || f.value === '')) missing.push('value');
+  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${hint}` };
+  const r = planSteps(t.steps(f), name || t.title);
+  if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}` };
+  return r;
+}
+
+// { name, template?, fields?, steps? } -> { name, nodes: [{ key, type, version, trigger, name, parameters }], warnings, notes } or { error }
+function plan(input) {
+  const a = isObj(input) ? normalize(input) : {};
+  const hasT = typeof a.template === 'string' && a.template !== '';
+  const hasS = Array.isArray(a.steps) && a.steps.length > 0;
+  if (hasT && hasS) {
+    // both sent (a small model does that often): take the one that works; a copy of the template's steps -> the template
+    const both = ' Next time send either template or steps, never both.';
+    const rs = planSteps(a.steps, a.name);
+    if (!own(TEMPLATES, a.template)) {
+      if (rs.error) return { error: `${rs.error}${both}` };
+      return withNote(rs, `There is no template "${String(a.template).slice(0, 40)}"; your steps were used.${both}`);
+    }
+    const rt = planTemplate(a.template, a.fields, a.name);
+    const tk = TEMPLATE_KEYS[a.template];
+    const copy = a.steps.length <= tk.length && a.steps.every((s, i) => isObj(s) && s.type === tk[i]);
+    const order = copy ? [[rt, 'template'], [rs, 'steps']] : [[rs, 'steps'], [rt, 'template']];
+    for (const [r, which] of order) if (!r.error) return withNote(r, `You sent both template and steps; the ${which} ${which === 'template' ? `${a.template} was` : 'were'} used.${both}`);
+    return { error: `${order[0][0].error}${both}` };
+  }
+  if (hasT) return planTemplate(a.template, a.fields, a.name);
+  if (!hasS) return { error: `steps is missing: send a template with its fields, or a list of steps (step 1 is the trigger).${ex(TEMPLATES.daily_call_url.example)}` };
+  return planSteps(a.steps, a.name);
+}
+const withNote = (r, note) => ({ ...r, notes: [...(r.notes || []), note] });
+
+function planSteps(steps, name) {
   if (steps.length > MAX_STEPS) return { error: `at most ${MAX_STEPS} steps` };
   name = typeof name === 'string' ? name.trim() : '';
   if (!name) name = 'New workflow';
@@ -238,14 +447,18 @@ function plan(input) {
     if (unknownKeys.length) return { error: `${where}: only type, name and params; not ${some(unknownKeys)}` };
     const key = keys[i];
     const def = own(STEP_TYPES, key);
-    if (!def) return { error: `${where}: type must be one of ${Object.keys(STEP_TYPES).join(', ')}` };
+    if (!def) {
+      const svc = serviceIn(s.type);
+      if (svc) return { error: `${where}: ${serviceError(svc)}` };
+      return { error: `${where}: type must be one of ${Object.keys(STEP_TYPES).join(', ')}.${ex(STEPS_EXAMPLE)}` };
+    }
     if (i === 0 && !def.trigger) return { error: 'step 1 must be a trigger: manual_trigger, schedule_trigger or webhook_trigger' };
     if (i > 0 && def.trigger) return { error: `${where}: only step 1 is a trigger` };
     if (key === 'respond_to_webhook' && keys[0] !== 'webhook_trigger') return { error: `${where}: respond_to_webhook needs webhook_trigger as step 1` };
     const p = s.params === undefined || s.params === null ? {} : s.params;
     if (!isObj(p)) return { error: `${where}: params must be an object` };
     const unknownParams = Object.keys(p).filter((k) => !def.params.includes(k));
-    if (unknownParams.length) return { error: `${where} (${key}) takes ${def.params.length ? def.params.join(', ') : 'no params'}; not ${some(unknownParams)}` };
+    if (unknownParams.length) return { error: `${where} (${key}) takes ${def.params.length ? def.params.join(', ') : 'no params'}; not ${some(unknownParams)}.${ex(STEP_EXAMPLES[key])}` };
     let nodeName = s.name === undefined || s.name === null || s.name === '' ? def.label : s.name;
     if (typeof nodeName !== 'string' || CONTROL.test(nodeName) || !nodeName.trim() || nodeName.length > 64) return { error: `${where}: name must be one line of at most 64 characters` };
     nodeName = nodeName.trim();
@@ -256,11 +469,15 @@ function plan(input) {
     }
     used.add(nodeName.toLowerCase());
     const r = paramsOf(key, p, where, { responds });
-    if (r.error) return { error: r.error };
+    if (r.error) return { error: `${r.error}.${ex(STEP_EXAMPLES[key])}`.replace(/\.\./, '.') };
     if (r.warning) warnings.push(`"${nodeName}" is a Code step: its JavaScript runs inside n8n. Check it in n8n before you switch the workflow on.`);
     nodes.push({ key, type: def.type, version: def.version, trigger: Boolean(def.trigger), name: nodeName, parameters: r.parameters });
   }
-  return { name, nodes, warnings };
+  const notes = [];
+  for (const n of nodes) {
+    if (n.key === 'send_email') notes.push(`"${n.name}" sends with the user's own mail account (SMTP): tell the user to open the workflow in n8n, click "${n.name}" and add the SMTP credential (Credentials › Create credential › SMTP). Until then it cannot send.`);
+  }
+  return { name, nodes, warnings, notes };
 }
 
 // the plan -> n8n Workflow SDK code. Every value of the model goes through JSON.stringify.
@@ -290,27 +507,45 @@ function build(input) {
 }
 
 // ── what the model reads ──
-const DESCRIPTION = 'Create a new n8n workflow WITHOUT code. Use this first: pick a template id with its fields, or give up to 20 steps in order (step 1 is the trigger). Each step runs after the one before; an "if" step goes on to the next step only when its condition is true. It is created switched off; StarkLLM reads it back.';
+const DESCRIPTION = 'Create a new n8n workflow WITHOUT code. Send EITHER template+fields OR steps, never both. '
+  + 'Templates (required fields): daily_call_url (time, url); every_minutes_call_url (minutes, url); webhook_set_respond (path); manual_http_if (url, field, value); manual_set. '
+  + 'Else: steps, step 1 a trigger. Unclear time, address or recipient? Ask one short question or name your default. '
+  + 'Gmail, Telegram, Slack etc. need the user\'s account: never swap services; tell and ask. '
+  + 'Created switched off; say "created" only if the result starts with "Created and read back".';
 const PARAMETERS = {
   type: 'object',
   properties: {
     name: { type: 'string', description: 'Name of the workflow' },
-    template: { type: 'string', enum: Object.keys(TEMPLATES), description: Object.entries(TEMPLATES).map(([id, t]) => `${id}: ${t.about} (fields: ${t.fields.join(', ')})`).join('; ') },
-    fields: { type: 'object', description: 'The fields of the template, e.g. {"time":"08:30","url":"https://…"}' },
+    template: { type: 'string', enum: Object.keys(TEMPLATES), description: `Only without steps. ${Object.entries(TEMPLATES).map(([id, t]) => `${id}: ${t.about}`).join('; ')}` },
+    fields: { type: 'object', description: 'Only with template, e.g. {"time":"08:00","url":"https://example.org/feed"}' },
     steps: {
-      type: 'array', maxItems: MAX_STEPS, description: 'Instead of a template: the steps in order',
+      type: 'array', maxItems: MAX_STEPS, description: 'Only without template: the steps in order, e.g. [{"type":"schedule_trigger","params":{"every":"day","at":"08:00"}},{"type":"http_request","params":{"url":"https://…"}}]',
       items: {
         type: 'object', required: ['type'],
         properties: {
           type: { type: 'string', enum: Object.keys(STEP_TYPES) },
           name: { type: 'string', description: 'Name of the node (optional)' },
-          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"minutes", at:"HH:MM", minutes:N}; webhook_trigger {path, method}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field, op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text}; respond_to_webhook {text}; code {js} (advanced, last resort)' },
+          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"minutes", at:"HH:MM", minutes:N}; webhook_trigger {path}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field, op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text} (SMTP account set up in n8n); respond_to_webhook {text}; code {js} (last resort)' },
         },
       },
     },
     description: { type: 'string' },
   },
 };
+
+// the result texts: a failure or an unconfirmed create is unmistakable in the first line, so a model cannot narrate success
+const NOT_CREATED = 'verified: false. Nothing was created in n8n. Fix the arguments and call again; if you cannot, tell the user it was NOT created and why. Never say it was created.';
+const failText = (error) => `NOT CREATED: ${error}\n${NOT_CREATED}`;
+// out: the result of the create (n8n-core createFromCode); p: the plan
+function resultText(out, p) {
+  const notes = p && p.notes && p.notes.length ? `\nNote: ${p.notes.join('\nNote: ')}` : '';
+  if (out.verified) return { ...out, text: `${out.text}${notes}` };
+  const body = String(out.text || '').replace(/^Error: /, '');
+  if (out.workflowId) {
+    return { ...out, text: `NOT VERIFIED: n8n may have saved workflow ${out.workflowId}, but StarkLLM could not confirm it.\nverified: false. Tell the user it is NOT confirmed as created and why; never say it was created.\n${body}` };
+  }
+  return { ...out, text: `NOT CREATED: ${body}\n${NOT_CREATED}` };
+}
 
 // for a local model of about 14B or less (Ollama's tag, e.g. "qwen3:14b"): the code tools say plainly that they are not
 // for it. billions: the size in billions, or null when unknown (then both are described, the simple tool first).
@@ -326,4 +561,4 @@ function steer(tools, billions) {
   });
 }
 
-module.exports = { STEP_TYPES, TEMPLATES, OPS, MAX_STEPS, DESCRIPTION, PARAMETERS, plan, toCode, build, steer, isSmall, typeKey };
+module.exports = { STEP_TYPES, TEMPLATES, OPS, MAX_STEPS, DESCRIPTION, PARAMETERS, plan, normalize, toCode, build, steer, isSmall, typeKey, failText, resultText, serviceIn };

@@ -313,6 +313,28 @@ const TOOLS = [
 ];
 const toolByName = (name) => TOOLS.find((t) => t.name === name) || null;
 
+// a tool name that is not there (made up, or hidden because this n8n lacks a tool it needs): the model is told which
+// tool to call instead, never only "unknown tool". available: the names of the tools this n8n serves now.
+const CREATE_LIKE = /creat|build|make|new_?workflow|workflow_?simple|template/i;
+function steerText(name, available) {
+  const n = String(name || '').replace(/^ext__n8n__/, '').slice(0, 60);
+  const have = (t) => (available || []).includes(t);
+  if (CREATE_LIKE.test(n)) {
+    if (have('create_workflow_simple')) return `there is no n8n tool "${n}". To create a workflow call create_workflow_simple with {"template":"daily_call_url","fields":{"time":"08:00","url":"https://…"}} or {"steps":[…]}.`;
+    if (have('create_workflow')) return `"${n}" is not available in this n8n now. Creating works only with create_workflow (n8n Workflow SDK code; read workflow_sdk_reference first).`;
+    return `"${n}" is not available: this n8n does not offer creating workflows to StarkLLM right now (an MCP tool it needs is missing). Nothing was created; tell the user this, and never say it was created.`;
+  }
+  return `"${n}" is not an n8n tool available now. Available: ${(available || []).join(', ') || 'none'}.`;
+}
+
+// a change that StarkLLM could not confirm by reading n8n back: one hard line for the model (not for questions that
+// need more input, and once only)
+const UNVERIFIED_LINE = 'verified: false. StarkLLM could not confirm this in n8n. Do NOT tell the user it worked; tell them it was not done (or not confirmed) and why.';
+function withUnverified(tool, out) {
+  if (!out || out.verified || out.needsInput || tool.tier === 'read' || /verified: false/.test(out.text || '')) return out;
+  return { ...out, text: `${out.text}\n${UNVERIFIED_LINE}` };
+}
+
 // the tools this n8n can serve, with their schemas (a pass-through tool takes n8n's own schema, cleaned and in size)
 function toolsFor(serverTools) {
   const have = new Map((serverTools || []).map((t) => [t.name, t]));
@@ -484,10 +506,13 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     },
 
     // plain steps or a template -> SDK code written by StarkLLM (n8n-simple.js) -> the same path as create_workflow
+    // (the arguments are made forgiving first: n8n-simple.js normalize; a failed or unconfirmed create says so in its
+    // first line, "NOT CREATED" / "NOT VERIFIED", so the model cannot tell the user it was created)
     async create_workflow_simple(args = {}) {
       const b = simple.build(args);
-      if (b.error) return fail(`nothing was created: ${b.error}`);
-      return createFromCode(b.code, b.name, args.description, { simple: b });
+      if (b.error) return { text: simple.failText(b.error), verified: false, error: true };
+      const a = simple.normalize(args);
+      return simple.resultText(await createFromCode(b.code, b.name, a && a.description, { simple: b }), b);
     },
 
     async update_workflow({ workflowId, operations } = {}) {
@@ -664,7 +689,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
 
   async function run(name, args) {
     const tool = toolByName(name);
-    if (!tool) return fail(`unknown n8n tool ${name}`);
+    if (!tool) return { ...fail(steerText(name, TOOLS.map((t) => t.name))), steer: true };
     let a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
     if (name !== 'list_backups' && typeof a.workflowId === 'string' && tool.parameters && tool.parameters.properties && tool.parameters.properties.workflowId) {
       const id = await resolveId(a.workflowId);
@@ -676,7 +701,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 1);
       return { text: cleanText(text, 20000), verified: true };
     }
-    const out = await handlers[name](a);
+    const out = withUnverified(tool, await handlers[name](a));
     // n8n does not know this workflow: the model gets the closest names instead of guessing
     // (only for something that can be a name or an id: '../x' and the like never lead to a search in n8n)
     const given = typeof a.workflowId === 'string' ? a.workflowId.trim() : '';
@@ -710,6 +735,6 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
 }
 
 module.exports = {
-  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
+  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, steerText, UNVERIFIED_LINE, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
   backupGroups, isoOf, likeness,
 };

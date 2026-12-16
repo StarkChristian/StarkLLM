@@ -257,7 +257,9 @@ test('every web address in the code is one that docs/privacy-network.md knows', 
     'registry.ollama.ai', 'registry-1.docker.io', 'pypi.org', 'deb.debian.org', 'starkllm.com', 'duckduckgo.com',
     'registry.npmjs.org',
     // XML namespaces of SOAP in the router requests (port-map.js): names, never contacted
-    'schemas.xmlsoap.org']);
+    'schemas.xmlsoap.org',
+    // the reserved example domain in the example calls of n8n-simple.js (texts for the model): never contacted
+    'example.org']);
   const doc = fs.readFileSync(path.join(DESKTOP, '..', 'docs', 'privacy-network.md'), 'utf8');
   const unknown = [];
   for (const [file, text] of sources) {
