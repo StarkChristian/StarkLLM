@@ -24,6 +24,7 @@ const ENDS = [
   [/^The AI model kept trying "(.*)", which a scheduled task does not do, and was stopped\.$/, (m, t) => t('The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.', { label: m[1] })],
   [/^The AI model twice chose a step with arguments that do not fit it \((.*)\), so the task was stopped\.$/, (m, t) => t('The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.', { step: m[1] })],
   [/^The AI model kept trying steps the user did not allow, and was stopped\.$/, (m, t) => t('The AI model kept trying steps you did not allow, and was stopped.')],
+  [/^The user did not tick "(.*)", which only the user may do, so the task was stopped\.$/, (m, t) => t('You did not tick “{label}”, which only you may do, so the task was stopped.', { label: m[1] })],
   [/^The AI model asked more than five times and was stopped\.$/, (m, t) => t('The AI model asked more than five times and was stopped.')],
   [/^The task was not finished in (\d+) steps\.$/, (m, t) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
   [/^(\S+) was not opened because you did not allow it\.$/, (m, t) => t('{site} was not opened because you did not allow it.', { site: m[1] })],

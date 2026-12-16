@@ -186,4 +186,15 @@ function fieldValue(kind, text, today) {
   return '';
 }
 
-module.exports = { fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+// The dates a user's answer chooses (MSI test, third round: "Then Friday at 18:00, please." to a question that listed
+// "Fr 25.12. 18:00" was refused, the Friday of the answer was taken as the 18th). An answer with a date of its own is
+// enough; an answer with a weekday takes the question's dates on that weekday; any other "yes" the question's dates.
+function chosenDates(question, answer, today) {
+  if (datesIn(answer, today).length || shortDates(answer, today).length) return [];
+  const asked = [...new Set([...datesIn(question, today), ...shortDates(question, today)])];
+  const named = datesIn(answer, today, { relative: true });
+  if (!named.length) return asked.map(iso);
+  return asked.filter((d) => named.some((n) => weekdayOf(n) === weekdayOf(d))).map(iso);
+}
+
+module.exports = { chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

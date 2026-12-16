@@ -264,7 +264,7 @@ test('F7: hidden instructions to the AI: the model is told, the chat shows a ste
 
 test('F6: numbers, durations and a "time seen" no page showed are marked; the time comes from the app\'s clock', async () => {
   const t = await go(pay(), P, [['finish', { answer: 'LH400, 1 Stopp, 10h 45m, 1299,00 €. Schnellste Verbindung: 2h 5m. Time seen ~14:00 UTC, Feb 28, 2027.' }]], { task: 'Was kostet der Flug Berlin–New York?', language: 'English' });
-  assert.deepEqual(t.answer.facts.unverified, ['2h 5m', '14:00', '28', '2027']);
+  assert.deepEqual(t.answer.facts.unverified, ['2h 5m', '14:00', '2027'], 'a bare day number (28) is not listed (third round)');
   assert.equal(t.answer.facts.seenAt, new Date(AT).toISOString());
   assert.match(t.llm.seen[0][0].content, /Never write when you looked at a page or saw a price: StarkLLM adds that itself/);
   const right = await go(pay(), P, [['finish', { answer: 'LH400 kostet 1.299,00 € (10 Std. 45 Min.).' }]], { task: 'Was kostet der Flug?' });

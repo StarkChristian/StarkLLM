@@ -336,5 +336,6 @@
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM a arrêté cette tâche : le modèle d’IA a choisi trois fois la même étape et la page n’a pas changé. L’étape : {step}. Étapes effectuées avant : {steps}. Arrêt sur {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM a arrêté cette tâche : le modèle d’IA a choisi trois fois la même étape et rien n’a changé. L’étape : {step}. Étapes effectuées avant : {steps}.",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "Il n’est PAS confirmé que cela a abouti : la page n’affiche aucune confirmation.",
-  "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "Rien n’a été envoyé, réservé ni commandé : StarkLLM n’a PAS appuyé sur le bouton d’envoi."
+  "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "Rien n’a été envoyé, réservé ni commandé : StarkLLM n’a PAS appuyé sur le bouton d’envoi.",
+  "You did not tick “{label}”, which only you may do, so the task was stopped.": "Vous n’avez pas coché « {label} », ce que vous seul pouvez faire ; la tâche a donc été arrêtée."
 }

@@ -31,7 +31,7 @@ function politeRule(language) {
 }
 
 // The rules of the MSI test of 16 Dec 2026: a wanted date or slot that is not free, choices about the user, cookies
-const NOT_AVAILABLE = 'If what the user asked for is not available (a date, a time, a slot, a size, a product), never choose another one yourself: list the nearest available options and call ask_user to ask which one the user wants.';
+const NOT_AVAILABLE = 'If what the user asked for is not available (a date, a time, a slot, a size, a product), never choose another one yourself: list the nearest available options and call ask_user to ask which one the user wants, then go on with the answer. Looking at other days or weeks is allowed; if you passed the wanted day, go back to it. A question to the user always goes through ask_user, never into the final answer.';
 const OWN_CHOICES = 'This holds for choices too: choose an option of a list, a radio button or a box about the user (an insurance, a title, a tariff, an extra) only when the task or an answer of the user names it. Otherwise call ask_user and name the options.';
 const OWN_NUMBERS = 'Every number, price, time, date and duration in your answer must be one a page showed. Never write when you looked at a page or saw a price: StarkLLM adds that itself, from the clock of this PC.';
 // MSI test, de W02: "Soll ich den Termin verbindlich buchen?" went to the user as a step in the window, and nothing was booked

@@ -67,7 +67,7 @@ function sameQuestion(a, b) {
 }
 
 // ── cookies ──
-const COOKIE_WORDS = /cookie|çerez|cerez|クッキー|\u06a9\u0648\u06a9\u06cc|\u0643\u0648\u0643\u064a|\u0645\u0644\u0641\u0627\u062a \u062a\u0639\u0631\u064a\u0641 \u0627\u0644\u0627\u0631\u062a\u0628\u0627\u0637/i;
+const COOKIE_WORDS = /reject all|accept all|alle ablehnen|alle akzeptieren|tout refuser|tout accepter|rechazar todo|aceptar todo|rifiuta tutto|accetta tutto|tümünü reddet|tümünü kabul|cookie|çerez|cerez|クッキー|\u06a9\u0648\u06a9\u06cc|\u0643\u0648\u0643\u064a|\u0645\u0644\u0641\u0627\u062a \u062a\u0639\u0631\u064a\u0641 \u0627\u0644\u0627\u0631\u062a\u0628\u0627\u0637/i;
 const asksAboutCookies = (question) => COOKIE_WORDS.test(fold(question));
 const CLOSE = word(['close', 'dismiss', 'schließen', 'schliessen', 'cerrar', 'fermer', 'chiudi', 'kapat', '\u0627\u063a\u0644\u0627\u0642', '\u0628\u0633\u062a\u0646', '关闭', '關閉', '閉じる'].map((x) => fold(x)));
 const closesBanner = (el) => Boolean(el && el.consent) && (/^[×✕✖xX]$/.test(String(el.label || '').trim()) || CLOSE.test(fold(el.label)));
@@ -114,9 +114,11 @@ function dateKey(token) {
 // today: also the dates the text writes in words ("22. Dezember", "Tue 22 Dec") count as seen
 function numbersIn(text, seen = new Set(), today = null) {
   const t = digitsOf(text);
-  if (today != null) for (const day of dates.datesIn(t, today)) seen.add(dates.iso(day));
+  // "Do 24.12" on a page is 2026-12-24 in the answer (MSI test, third round: listed as not found)
+  if (today != null) for (const day of [...dates.datesIn(t, today), ...dates.shortDates(t, today)]) seen.add(dates.iso(day));
   for (const m of t.matchAll(DURATION)) seen.add(`${Number(m[1])}h${Number(m[2])}`);
-  for (const m of t.matchAll(NUMBER)) {
+  // also word by word: "25.12 18:00" is a date and a time, not one number with a space in it
+  for (const m of [...t.matchAll(NUMBER), ...t.split(/\s+/).flatMap((w) => [...w.matchAll(NUMBER)])]) {
     if (dateKey(m[0])) { seen.add(dateKey(m[0])); continue; }
     const d = m[0].replace(/\D/g, '');
     if (d.length >= 2) { seen.add(d); seen.add(d.replace(/^0+(?=\d)/, '')); }
@@ -137,7 +139,8 @@ function unseenNumbers(answer, seen) {
   for (const m of t.matchAll(NUMBER)) {
     if (dateKey(m[0])) { if (!seen.has(dateKey(m[0]))) add(m[0]); continue; }
     const d = m[0].replace(/\D/g, '');
-    if (d.length < 2 || inDuration(m.index)) continue;
+    // a bare day number ("am 24.") is no value of its own
+    if (d.length < 2 || inDuration(m.index) || (/^\d{2}$/.test(m[0]) && Number(m[0]) <= 31)) continue;
     if (!seen.has(d) && !seen.has(d.replace(/^0+(?=\d)/, ''))) add(m[0].trim());
   }
   return out;
@@ -186,4 +189,12 @@ const SHALL_I = new RegExp([
 ].map(fold).join('|'), 'u');
 const asksToSend = (question, isSendTask) => SHALL_I.test(fold(question)) && isSendTask(question);
 
-module.exports = { withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+// A label that only moves through a calendar or back ("Vorherige Woche", "Next week", "<", "Zurück"): no date of its own
+const MOVES = word(['previous', 'prev', 'next', 'back', 'earlier', 'later', 'vorherige', 'vorheriger', 'vorige', 'nächste', 'nächster', 'zurück', 'weiter', 'früher', 'später',
+  'anterior', 'siguiente', 'atrás', 'précédent', 'précédente', 'suivant', 'suivante', 'retour', 'precedente', 'successivo', 'successiva', 'indietro', 'önceki', 'sonraki', 'geri',
+  '\u0627\u0644\u0633\u0627\u0628\u0642', '\u0627\u0644\u062a\u0627\u0644\u064a', '\u0631\u062c\u0648\u0639', '\u0642\u0628\u0644\u06cc', '\u0628\u0639\u062f\u06cc', '\u0628\u0627\u0632\u06af\u0634\u062a'].map((x) => fold(x)));
+const movesOnly = (label) => MOVES.test(fold(label)) || /^\s*[<>‹›«»←→]+\s*$/.test(String(label || ''));
+// An answer that ends with a question to the user (MSI test: the alternatives were asked in the final answer)
+const endsWithQuestion = (answer) => /[?\u061f？]\s*$/.test(String(answer || '').trim());
+
+module.exports = { movesOnly, endsWithQuestion, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };

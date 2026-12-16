@@ -300,6 +300,25 @@ function pageScript() {
     return strict || signIn || byUser.has(el) ? { filled: true } : { value: clean(v, 60) };
   };
 
+  // The day a slot belongs to (MSI test, third round: "10:00 frei" in the column of Wednesday 23.12. was booked for a
+  // Tuesday): the header of its table column, else the nearest heading, legend or dated name above it (five levels)
+  function dayContext(el) {
+    const cell = el.closest('td,th');
+    const table = cell && cell.closest('table');
+    if (table) {
+      const head = (table.tHead && table.tHead.rows[0]) || table.rows[0];
+      const top = head && head.cells[cell.cellIndex];
+      if (top && top !== cell) return clean(top.innerText, 60);
+    }
+    for (let p = el.parentElement, k = 0; p && k < 5; p = p.parentElement, k++) {
+      const named = p.getAttribute('aria-label') || '';
+      if (/\d/.test(named)) return clean(named, 60);
+      const h = p.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > [role=heading], :scope > legend, :scope > caption');
+      if (h && !h.contains(el)) return clean(h.innerText, 60);
+    }
+    return '';
+  }
+
   // one element as the rules and the model see it
   function describe(el, i, opts) {
     const role = roleOf(el);
@@ -311,6 +330,7 @@ function pageScript() {
     if (kind) item.kind = kind;
     if (!kind && personalOf(el)) item.personal = true;
     if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
+    if (['button', 'link', 'gridcell', 'option', 'radio'].includes(role) && /\d/.test(label)) { const day = dayContext(el); if (day) item.context = day; }
     if (role === 'checkbox' || role === 'radio' || role === 'switch') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
     // a slot or a day that is chosen now (the date of the form being sent is checked against the task's: webtask-core.js)
     else if (el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'date') item.chosen = true;
