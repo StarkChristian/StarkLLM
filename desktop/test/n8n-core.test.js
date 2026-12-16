@@ -237,6 +237,30 @@ test('delete: backup first, archived in n8n; restore creates it again from the b
   assert.match((await c.run('delete_workflow', { workflowId: 'wf0001' })).text, /already deleted/);
 });
 
+// real n8n, 16 Dec 2026: after delete_workflow, list_backups for "TEST-de-1" said "No backups yet" (it looked for the
+// name as an id), so the model had no backup id and restore_backup failed; Settings showed the backups
+test('a deleted workflow: list_backups finds its backups by name, restore_backup by name creates it again', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'TEST-de-1' });
+  const del = await c.run('delete_workflow', { workflowId: 'TEST-de-1' });
+  assert.strictEqual(del.verified, true, del.text);
+  const list = await c.run('list_backups', { workflowId: 'TEST-de-1' });
+  assert.ok(list.text.includes(del.backupId), list.text);
+  assert.match(list.text, /before delete of "TEST-de-1" \(workflow wf0001, deleted in n8n/);
+  assert.match((await c.run('list_backups', { workflowId: 'test-DE-1' })).text, /wf0001/, 'case does not count');
+  assert.match((await c.run('list_backups', { workflowId: 'Nope' })).text, /^No backups of "Nope"\. Backups exist of: "TEST-de-1"/);
+  // the model gives the name instead of a backup id: the newest backup, created again and read back
+  const r = await c.run('restore_backup', { backupId: 'TEST-de-1' });
+  assert.strictEqual(r.verified, true, r.text);
+  assert.match(r.text, /^Used the newest backup of "TEST-de-1": wf0001\/[^ ]+-delete\. Restored as a new workflow and read back from n8n: "TEST-de-1" \(new id wf0002\)/);
+  assert.deepStrictEqual(s.fake.workflows.get('wf0002').wf.nodes.map((n) => n.name), ['Start', 'Hello']);
+  // and by the backup id list_backups gave: already restored, nothing new
+  assert.match((await c.run('restore_backup', { backupId: del.backupId })).text, /^Already restored/);
+  assert.match((await c.run('restore_backup', { backupId: 'nothing-like-this' })).text, /^Error: no backup/);
+});
+
 test('a workflow name given as workflowId is turned into its id; an unknown or shared name is not', async (t) => {
   const s = await setup(t);
   await client.connect(s.conn);
