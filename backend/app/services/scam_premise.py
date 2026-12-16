@@ -13,8 +13,8 @@ So, for the documents of the answer that have a scam_signs finding:
   phone number of that letter;
 * reminder() says the same in one line behind the question, when the question leans ("..., right?", "¿no?", "oder?");
 * Front.lead() writes the warning line in front of the answer, by rule and in the language of the answer, when the
-  question leans or asks whether the letter is genuine (#617), or the answer itself begins by agreeing ("You are
-  correct", "Sí, ...", "Ja, ...", ...), unless the warning of scam_alert.py already stands there;
+  question leans, asks whether the letter is genuine (#617) or is a summary (#618), or the answer begins by agreeing
+  ("You are correct", "Sí, ...", "Ja, ...", ...), unless the warning of scam_alert.py already stands there;
 * genuine_claim.py takes a sentence out of the answer that calls such a document genuine (#617).
 
 The line is plain text of the answer, like scam_alert.line(), and taken out of earlier answers a model reads again
@@ -24,7 +24,7 @@ escapes (docs/RULES.md, R2).
 import re
 from typing import Iterable, List, Optional
 
-from app.services import named_files, pasted_scam, scam_alert
+from app.services import named_files, pasted_scam, scam_alert, whole_question
 from app.services.locale_rules import bounded, compiled, rule
 
 # the rest of the line after scam_alert's "Warning: [file] looks like a scam." (a letter that asks for an ordinary
@@ -225,6 +225,11 @@ class Front:
         self.asked = asked_files(self.found, message, top)
         if asks_genuine(message):
             self.found = list(self.asked)
+        elif whole_question.is_summary_question(message):
+            # a summary of the documents is about all of them: Topol 15 Dec 2026 (#618), Q01 "a short overview of all
+            # my documents" listed the phishing mail and the fake reminder as ordinary letters in de, tr, zh and ja
+            labels = set(pasted_scam.LABELS.values())
+            self.asked = [f for f in self.found if f not in labels]
         self.leading = bool(self.found) and leading(message)
         self.first = True
         self.led = False  # the warning was put in front of this answer
