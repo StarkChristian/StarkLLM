@@ -11,9 +11,6 @@ from fastapi.responses import StreamingResponse
 from app.db import models
 from app.services import injected_names
 from app.services.llm_service import take_stream_stats
-from app.services.payments_overview import (
-    asked_period, letter_rows, named_letters, overview_block, replaced_rows,
-)
 from app.services.document_checks import fact_block, note
 from app.services.locale_rules import LANGUAGE_NAMES
 from app.services.language_detect import language_of
@@ -24,10 +21,9 @@ from app.services import untrusted
 from app.services.follow_up import previous_turn, search_text
 from app.core.config import settings
 from app.services import named_files
-from app.services.date_list import dates_block as _dates_block  # the dates list of the prompt (tests read it here)
 from typing import Optional
 from app.services.chat_pipeline.citations import (
-    EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, DATES_IN_PROMPT,
+    EVIDENCE_CHARS, EVIDENCE_PER_SOURCE,
 )
 
 logger = logging.getLogger("app.api.chat")
