@@ -22,6 +22,28 @@ import com.starkllm.app.ui.DEFAULT_THEME
 /** the chats the drawer lists: the newest of all workspaces, filtered there by the chosen one (ui/ChatList.kt) */
 const val RECENT_CHATS = 60
 
+/** how many workspaces the app asks for their chats at a time */
+const val RECENT_WORKSPACES = 8
+
+/**
+ * The workspaces whose chats the app reads for the drawer and Today: the chosen one always, then the newest others
+ * (#672: the PC lists workspaces oldest first, and the chats of a workspace after the eighth never showed).
+ */
+internal fun recentSources(workspaces: List<Workspace>, chosenId: Int?, max: Int = RECENT_WORKSPACES): List<Workspace> {
+    val chosen = workspaces.firstOrNull { it.id == chosenId } ?: workspaces.firstOrNull()
+    return (listOfNotNull(chosen) + workspaces.filter { it.id != chosen?.id }.sortedByDescending { it.id }).take(max)
+}
+
+/**
+ * The chats the drawer and Today show, newest first: the newest [RECENT_CHATS] of all, and all of the chosen workspace
+ * (the drawer lists only those; #672).
+ */
+internal fun newestChats(all: List<RecentChat>, chosenId: Int?, max: Int = RECENT_CHATS): List<RecentChat> {
+    val newest = all.sortedByDescending { it.chat.createdAt }
+    val kept = newest.take(max).toSet()
+    return newest.filter { it in kept || it.workspace.id == chosenId }
+}
+
 /**
  * A problem to show; notACode is the phone's own (the camera saw another QR code), text (with its one argument) one that
  * is no Problem. again: what "Try again" does (a read the PC was too busy for).

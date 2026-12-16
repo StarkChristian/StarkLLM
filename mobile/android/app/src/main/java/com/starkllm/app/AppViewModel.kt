@@ -320,13 +320,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** the newest chats of all workspaces (at most 8 workspaces are asked) */
+    /** the newest chats: of the chosen workspace always, and of the newest others (UiTypes.kt, recentSources; #672) */
     private suspend fun loadRecent(a: StarkApi, workspaces: List<Workspace>) {
-        val lists = coroutineScope {
-            workspaces.take(8).map { ws -> async { optional { a.chats(ws.id).map { RecentChat(ws, it) } }.orEmpty() } }.awaitAll()
-        }
-        val recent = lists.flatten().sortedByDescending { it.chat.createdAt }.take(RECENT_CHATS)
-        _state.update { it.copy(recent = recent) }
+        val chosen = _state.value.workspace?.id
+        val lists = coroutineScope { recentSources(workspaces, chosen).map { ws -> async { optional { a.chats(ws.id).map { RecentChat(ws, it) } }.orEmpty() } }.awaitAll() }
+        _state.update { it.copy(recent = newestChats(lists.flatten(), chosen)) }
     }
 
     // ---- navigation
@@ -385,6 +383,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setWorkspace(id: Int) {
         prefs.workspaceId = id
         _state.update { it.copy(workspaceId = id) }
+        // its chats for the drawer, when they were not read yet (#672)
+        api?.takeIf { _state.value.recent.none { r -> r.workspace.id == id } }?.let { a -> viewModelScope.launch { runCatching { _state.value.workspaces?.let { loadRecent(a, it) } } } }
     }
 
     fun setModel(name: String?) {
