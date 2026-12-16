@@ -322,10 +322,9 @@ test('the same holds with JSON actions and without a page', async () => {
   const none = fakeBrowser({});
   none.open = async () => { throw new Error('net::ERR_NAME_NOT_RESOLVED'); };
   const r2 = await runTask({ task: 'x', browser: none, llm: script(...[1, 2, 3, 4].map(() => ['open_url', { url: 'https://nowhere.example/' }])), ask: async () => ({ ok: false }) });
-  // an address that cannot be opened: the first failure is free, then it is a repeat like any other
-  assert.strictEqual(r2.stop.why, 'loop');
-  assert.strictEqual(r2.stop.site, '');
-  assert.match(r2.error, /so the task was stopped after 0 steps\.$/);
+  // an address that cannot be opened is no loop of the model (MSI B1): the third failure ends the task with the real error
+  assert.strictEqual(r2.stop, undefined);
+  assert.match(r2.error, /^The same step failed three times \(open https:\/\/nowhere\.example\/\): net::ERR_NAME_NOT_RESOLVED$/);
 });
 
 test('the same step on a page that changed is a new step; going there and back is not a loop at once', async () => {
@@ -375,13 +374,16 @@ test('a step that failed was not done: the same step may be tried again, and is 
   assert.deepStrictEqual(browser.clicks, [1], 'the second try was done');
   assert.match(llm.seen[1].messages[1].content, /That did not work: the place of the element is not in view/);
   assert.doesNotMatch(llm.seen[2].messages[1].content, /It was not done again/);
-  // a step that fails every time is a repeat after its one free try: told at the third, the end at the fourth
+  // a step that fails every time is no loop of the model (MSI B1): each failure is told as a problem, and the third ends
+  // the task with the real error, not with "the AI model chose the same step three times"
   const broken = fakeBrowser(LOOP, 'https://a.example/');
   broken.click = async () => { throw new Error('the element is no longer on the page'); };
   const again = script(b, b, b, b);
   const r2 = await runTask({ task: 'x', browser: broken, llm: again, ask: async () => ({ ok: true }) });
-  assert.match(again.seen[3].messages[1].content, /It was not done again/);
-  assert.strictEqual(r2.stop.why, 'loop');
+  assert.strictEqual(again.seen.length, 3);
+  assert.doesNotMatch(again.seen[2].messages[1].content, /It was not done again/);
+  assert.strictEqual(r2.stop, undefined);
+  assert.match(r2.error, /^The same step failed three times \(click \[1\] More\): the element is no longer on the page$/);
 });
 
 test('after the user worked in the window, a step may be right again', async () => {

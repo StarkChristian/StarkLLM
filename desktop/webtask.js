@@ -368,20 +368,12 @@ const tabs = browser.createTabs();
 const views = new Map(); // tab id -> { view, failedUrl }
 const ui = { panel: '', find: false, findText: '', findTab: null, found: null };
 
-function viewOf(id) {
-  const v = views.get(id);
-  return v && !v.view.webContents.isDestroyed() ? v.view.webContents : null;
-}
+function viewOf(id) { const v = views.get(id); return v && !v.view.webContents.isDestroyed() ? v.view.webContents : null; }
 
-function tabOfContents(wc) {
-  for (const [id, v] of views) if (v.view.webContents === wc) return id;
-  return null;
-}
+function tabOfContents(wc) { for (const [id, v] of views) if (v.view.webContents === wc) return id; return null; }
 
 // the page the user sees now (the hidden window of scheduled runs has no tabs)
-function activePage() {
-  return tabs.active == null ? null : viewOf(tabs.active);
-}
+function activePage() { return tabs.active == null ? null : viewOf(tabs.active); }
 
 // a task works in this tab now (not paused by the user)
 function taskWorksIn(tabId) {
@@ -782,9 +774,7 @@ function closeTab(id) {
   if (win && !win.isDestroyed()) win.contentView.removeChildView(v.view);
   if (!wc.isDestroyed()) wc.close();
   if (!tabs.count) { if (win && !win.isDestroyed()) win.close(); return; }
-  ui.found = null;
-  layout();
-  sendBar();
+  ui.found = null; layout(); sendBar();
 }
 
 // An address the user gave (typed, a favourite, the history): a listed local tool opens in a tab of its own kind, an
@@ -807,9 +797,7 @@ function activateTab(id) {
   if (!tabs.activate(id)) return;
   const old = activePage();
   if (old && ui.find) old.stopFindInPage('clearSelection');
-  ui.found = null;
-  layout();
-  sendBar();
+  ui.found = null; layout(); sendBar();
 }
 
 function focusBar(what) {
@@ -1071,13 +1059,20 @@ function openWindow() {
   return win;
 }
 
-// the tab a task works in: its own, made when the task first opens a page; a follow-up goes on in the tab before
+// the tab a task works in, from its first page on; a follow-up goes on in the tab before. A new task takes over the tab of
+// a finished one (browser-core.js taskTabChoice): each task added a tab, and from the 21st task on (MAX_TABS) every
+// task failed with "Cannot read properties of null" (MSI 16 Dec, B1). No tab at all: an error the task says as it is.
 function taskPage() {
   const w = openWindow();
   if (!current || current.scheduled) return activePage() || viewOf(newTab('user'));
   // a task in a local tool works in a tab of that tool, every other task in an ordinary tab
-  if (current.tabId == null || !tabs.has(current.tabId) || localOfTab(current.tabId) !== (current.local || '')) {
-    current.tabId = newTab('task', '', { local: current.local || '' });
+  const local = current.local || '';
+  if (current.tabId == null || !tabs.has(current.tabId) || localOfTab(current.tabId) !== local) {
+    const c = browser.taskTabChoice(tabs.list, { last: lastTaskTab, fits: (id) => localOfTab(id) === local, full: tabs.full() });
+    if (c.close != null) closeTab(c.close);
+    current.tabId = c.reuse != null ? c.reuse : newTab('task', '', { local });
+    if (current.tabId == null) throw Object.assign(new Error('too many tabs are open'), { code: 'STARKLLM_TABS' });
+    if (c.reuse != null) activateTab(c.reuse);
     if (!w.isVisible()) w.show();
     sendBar(); // the frame of the task's new tab
   }
@@ -1815,7 +1810,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       // native: after the yes on the card the main process asks once more in a dialog of its own; the card says so and waits
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null, ...(nativeQuestions.has(qid) ? { native: true } : {}) });
     });
-    const language = taskLanguage(task) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
+    // a short follow-up ("ja", "weiter") has the language of the task before, not of the interface (MSI B1: English end text)
+    const language = taskLanguage(task) || (opts.previous && taskLanguage(String(opts.previous.task || ''))) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)
     // what a task read in a local tool is not handed to a task on the internet, nor the other way round
     const prev = opts.previous && typeof opts.previous === 'object' && lastTaskLocal === local

@@ -338,5 +338,8 @@
   "It is NOT confirmed that it went through: the page shows no confirmation.": "لم يتم التأكد من إتمام العملية: الصفحة لا تعرض أي تأكيد.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "لم يتم الإرسال أو الحجز أو الطلب: لم يضغط StarkLLM على زر الإرسال.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "لم تقم بتحديد “{label}”، وهذا لا يفعله إلا أنت، لذلك تم إيقاف المهمة.",
-  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "لم يتم البحث عن أي شيء: لم تُفتح أي صفحة في هذه المهمة، لذا فإن الأرقام التي كتبها نموذج الذكاء الاصطناعي ليست من أي موقع."
+  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "لم يتم البحث عن أي شيء: لم تُفتح أي صفحة في هذه المهمة، لذا فإن الأرقام التي كتبها نموذج الذكاء الاصطناعي ليست من أي موقع.",
+  "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "توجد علامات تبويب كثيرة جدًا مفتوحة في متصفح StarkLLM – يرجى إغلاق بعضها وبدء المهمة من جديد.",
+  "The same step failed three times ({step}): {error}": "فشلت الخطوة نفسها ثلاث مرات ({step}): {error}",
+  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "من مقتطف نتيجة بحث: لم تُفتح الصفحة نفسها، لذا يرجى التحقق من هذه التفاصيل على الموقع قبل الاعتماد عليها."
 }

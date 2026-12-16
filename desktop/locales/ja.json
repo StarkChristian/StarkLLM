@@ -338,5 +338,8 @@
   "It is NOT confirmed that it went through: the page shows no confirmation.": "完了したことは確認されていません。ページに確認の表示がありません。",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "送信・予約・注文は行われていません。StarkLLM は送信ボタンを押していません。",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "「{label}」にチェックが入っていません。これはご本人にしかできないため、タスクを停止しました。",
-  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "何も調べていません。このタスクではページを一度も開いていないため、AI モデルが書いた数値はどのサイトのものでもありません。"
+  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "何も調べていません。このタスクではページを一度も開いていないため、AI モデルが書いた数値はどのサイトのものでもありません。",
+  "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM ブラウザーで開いているタブが多すぎます – いくつかのタブを閉じてから、タスクをもう一度開始してください。",
+  "The same step failed three times ({step}): {error}": "同じ手順が 3 回失敗しました（{step}）：{error}",
+  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "検索結果の抜粋からの情報です。ページ自体は開いていないため、頼りにする前にサイトでこれらの情報を確認してください。"
 }

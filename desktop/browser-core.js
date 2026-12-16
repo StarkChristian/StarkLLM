@@ -30,7 +30,7 @@ function cleanUrl(url) {
     const u = new URL(s);
     if (u.username || u.password) return '';
     return u.href;
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -38,7 +38,7 @@ function cleanUrl(url) {
 function cleanTitle(title, url) {
   const s = String(title || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE);
   if (s) return s;
-  try { return new URL(url).hostname; } catch (e) { return ''; }
+  try { return new URL(url).hostname; } catch { return ''; }
 }
 
 // ── Tabs ──
@@ -100,6 +100,18 @@ function createTabs({ max = MAX_TABS } = {}) {
       if (tab) tab.kind = kind === 'task' ? 'task' : 'user';
     },
   };
+}
+
+// The tab a new task works in (MSI 16 Dec, B1: every task added a tab, and from the 21st on, with the window full, every
+// task failed). A task tab of a task that has ended is taken over: the tab of the task before (last), else the oldest
+// task tab that fits (fits: the same local tool, so the same storage). None fits and the window is full: the oldest task
+// tab is closed to make room. -> { reuse: id } | { close: id } | {} (a new tab). No task runs in these tabs any more.
+function taskTabChoice(list, { last = null, fits = () => true, full = false } = {}) {
+  const old = (list || []).filter((x) => x.kind === 'task');
+  const ok = old.filter((x) => fits(x.id));
+  const pick = ok.find((x) => x.id === last) || ok[0];
+  if (pick) return { reuse: pick.id };
+  return full && old.length ? { close: old[0].id } : {};
 }
 
 // Where a link that asks for a new window (target="_blank", window.open, Ctrl+click) opens. While a task works in
@@ -242,7 +254,7 @@ function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now
   const persistent = Boolean(file && seal && unseal);
   let data = emptyProfile();
   if (persistent) {
-    try { data = normalize(JSON.parse(unseal(fsx.readFileSync(file)))); } catch (e) { data = emptyProfile(); }
+    try { data = normalize(JSON.parse(unseal(fsx.readFileSync(file)))); } catch { data = emptyProfile(); }
   }
   let dirty = false;
 
@@ -409,5 +421,5 @@ function topHeight({ favouritesBar = false, find = false, local = false } = {}) 
 
 module.exports = {
   MAX_TABS, MAX_FAVOURITES, MAX_HISTORY, MAX_DOWNLOADS, ZOOM_STEPS, HEIGHTS,
-  isWeb, cleanUrl, createTabs, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
+  isWeb, cleanUrl, createTabs, taskTabChoice, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
 };

@@ -338,5 +338,8 @@
   "It is NOT confirmed that it went through: the page shows no confirmation.": "İşlemin gerçekleştiği ONAYLANMADI: sayfa hiçbir onay göstermiyor.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "Gönderilmedi, rezerve edilmedi ve sipariş verilmedi: StarkLLM gönderme düğmesine BASMADI.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "Yalnızca sizin işaretleyebileceğiniz “{label}” kutusunu işaretlemediniz, bu yüzden görev durduruldu.",
-  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "Hiçbir şeye bakılmadı: bu görevde hiçbir sayfa açılmadı, bu yüzden yapay zekâ modelinin yazdığı rakamlar hiçbir siteden gelmiyor."
+  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "Hiçbir şeye bakılmadı: bu görevde hiçbir sayfa açılmadı, bu yüzden yapay zekâ modelinin yazdığı rakamlar hiçbir siteden gelmiyor.",
+  "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM tarayıcısında çok fazla sekme açık – lütfen bazı sekmeleri kapatın ve görevi yeniden başlatın.",
+  "The same step failed three times ({step}): {error}": "Aynı adım üç kez başarısız oldu ({step}): {error}",
+  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "Bir arama sonucu özetinden: sayfanın kendisi açılmadı, bu yüzden bu bilgilere güvenmeden önce lütfen sitede kontrol edin."
 }

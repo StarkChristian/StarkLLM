@@ -8,6 +8,9 @@ const i18n = require('./i18n');
 // the language of the task -> the code of the app's texts, so the app writes its notes under the answer in it (facts.lang)
 const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
 const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';
+// the browser window has no room for the task's tab (webtask.js taskPage, MSI B1), and what an answer only from the
+// results of a search engine says above it (snippetText: webtask-replies.js fix, MSI B3)
+const TOO_MANY_TABS = 'Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.';
 // the one more try of a task that was to send something and did not (webtask-evidence.js), by what is missing
 const SEND_NOTES = {
   notsent: (why) => `StarkLLM found that nothing was sent, booked or ordered in this task (${why}). If the task asks for that and it is still to be done, do it now: click the button that sends, and StarkLLM asks the user before the click. Otherwise call finish and say plainly that it was NOT sent, booked or ordered. Never write that it was sent, booked, reserved or ordered.`,
@@ -29,9 +32,12 @@ const ENDS = [
   [/^The task was not finished in (\d+) steps\.$/, (m, t) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
   [/^(\S+) was not opened because you did not allow it\.$/, (m, t) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
   [/^A click did not reach the page twice/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
-  [/^The AI model chose the same step three times \((.*)\) and the page did not change, so the task was stopped after (\d+) steps on (\S+)\.$/,
+  // [\s\S]: a step may hold a line break (typed text); MSI B1 (4): the loop end in English in a German task
+  [/^Too many tabs are open in the StarkLLM browser/, (m, t) => t('Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.')],
+  [/^The same step failed three times \(([\s\S]*?)\): ([\s\S]*)$/, (m, t) => t('The same step failed three times ({step}): {error}', { step: m[1], error: m[2] })],
+  [/^The AI model chose the same step three times \(([\s\S]*)\) and the page did not change, so the task was stopped after (\d+) steps on (\S+)\.$/,
     (m, t) => t('StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.', { step: m[1], steps: m[2], site: m[3] })],
-  [/^The AI model chose the same step three times \((.*)\) and the page did not change, so the task was stopped after (\d+) steps\.$/,
+  [/^The AI model chose the same step three times \(([\s\S]*)\) and the page did not change, so the task was stopped after (\d+) steps\.$/,
     (m, t) => t('StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.', { step: m[1], steps: m[2] })],
 ];
 
@@ -62,4 +68,9 @@ function nothingReadText(language) {
   return t('Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, SEND_NOTES, endText, notDoneText, nothingReadText };
+function snippetText(language) {
+  const t = (key) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key);
+  return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
+}
+
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, endText, notDoneText, nothingReadText, snippetText };

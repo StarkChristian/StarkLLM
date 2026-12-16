@@ -3,7 +3,14 @@
 // answered with a price table "found on Google Flights and Kayak", "seen at 14:32"; an Amazon link that no page showed
 // ended in a 404. judge: one more try for the model; fix: what the app does when the answer stays so. No Electron here.
 const { unseenNumbers } = require('./webtask-checks');
-const { nothingReadText } = require('./webtask-texts');
+const { nothingReadText, snippetText } = require('./webtask-texts');
+const { maskAddress, secretNumber } = require('./webtask-rules');
+const { sectionsOf } = require('./webtask-small');
+
+const short = (s, n = 80) => {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? t.slice(0, n - 1) + '…' : t;
+};
 
 // The model's reply -> {name, args}. Native tool calls first; small models sometimes write the call as JSON text.
 function parseCall(reply) {
@@ -74,8 +81,32 @@ function sitesNotOpened(answer, visited) {
 // links of the answer that no page of the task showed
 const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matchAll(URL_RE)].map((m) => m[0].replace(/[).,;:!?»”"'*_]+$/, '')))].filter((u) => !urls.has(urlKey(u)));
 
-// One more try for the model: no page read at all, or a site named that was never opened. -> { kind, note } or null
+// ── an address the model put together (MSI B5: open_url "amazon.de/dp/B07Q4Q4Q4Q", a product that does not exist): a
+// path with a product number (B07Q4Q4Q4Q, 1234567890) that no page showed and the user did not write. Other deeper
+// addresses a model knows (an article of Wikipedia) and the start page or a search of a site are opened as before. ──
+const PRODUCT_ID = /^(?=[A-Z]*\d)[A-Z0-9]{8,}$|^\d{6,}/;
+function madeUp(url, urls, said) {
+  let x;
+  try { x = new URL(url); } catch { return false; }
+  const path = x.pathname.replace(/\/+$/, '');
+  if (!path.split('/').some((part) => PRODUCT_ID.test(part))) return false;
+  const k = urlKey(url);
+  const bare = k.split('?')[0];
+  if (urls.has(k) || [...urls].some((u) => u.split('?')[0] === bare)) return false;
+  return !String(said || '').toLowerCase().includes(`${x.hostname.replace(/^www\./, '')}${path}`.toLowerCase());
+}
+const madeUpNote = (host) => `No page of this task showed this address and the user did not give it: it may be made up (a product number, a deeper path). It was not opened. Open the start page of ${host} and use the site's search, or a link you saw on a page.`;
+
+// ── only the result list of a search engine was read (MSI B3: "Sunday 12:00 to 22:00. Source: 11880.com" from a
+// DuckDuckGo snippet, no page opened): an answer with figures from it says so ──
+const SEARCH_HOST = /^((html\.|lite\.)?duckduckgo\.com|(consent\.)?google\.[a-z.]+|bing\.com|search\.brave\.com|startpage\.com|ecosia\.org|search\.yahoo\.com|yandex\.[a-z.]+|qwant\.com)$/i;
+const snippetOnly = (answer, visited) => visited.size > 0 && [...visited].every((h) => SEARCH_HOST.test(h)) && /\d/.test(String(answer || ''));
+const SNIPPET_NOTE = 'You opened only the results of a search engine: a snippet there can be old or cut. Open the source page (click the result or open_url its address) and take the facts from it, especially opening hours, prices, dates and phone numbers. If it cannot be opened, finish and say that the facts are from a search result snippet only.';
+
+// One more try for the model: no page read at all, only search results, or a site named that was never opened.
+// -> { kind, note } or null
 function judge(answer, { visited, asked }) {
+  if (snippetOnly(answer, visited)) return asked.has('snippet') ? null : { kind: 'snippet', note: SNIPPET_NOTE };
   if (!visited.size && !asked.has('unread')) return { kind: 'unread', note: 'You did not open any page in this task, so nothing in your answer comes from the web. Open the pages first (search_web or open_url) and answer only from what they show. Never write numbers, prices or times that no page showed.' };
   const sites = visited.size ? sitesNotOpened(answer, visited) : [];
   if (sites.length && !asked.has('sites')) return { kind: 'sites', note: `Your answer names ${sites.map((x) => `"${x}"`).join(', ')}, but no page of ${sites.length > 1 ? 'these sites' : 'this site'} was opened in this task. Name only sites you opened, and take every figure from their pages, or open them now.` };
@@ -85,9 +116,11 @@ function judge(answer, { visited, asked }) {
 function fix(answer, { visited, urls, seenNumbers, language }) {
   if (!visited.size) return { answer: nothingReadText(language), unverified: unseenNumbers(answer, seenNumbers) };
   const links = linksNotSeen(answer, urls);
-  const sites = sitesNotOpened(answer, visited);
-  if (!links.length && !sites.length) return null;
-  let text = String(answer);
+  const snippet = snippetOnly(answer, visited);
+  // the site of a snippet was named by the search engine's page: the label above the answer says where it is from
+  const sites = snippet ? [] : sitesNotOpened(answer, visited);
+  if (!links.length && !sites.length && !snippet) return null;
+  let text = snippet ? `${snippetText(language)}\n\n${String(answer)}` : String(answer);
   for (const u of links) {
     const esc = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     text = text.replace(new RegExp(`\\[([^\\]]*)\\]\\(${esc}[^)]*\\)`, 'g'), '$1').replace(new RegExp(`<?${esc}>?`, 'g'), '');
@@ -95,4 +128,24 @@ function fix(answer, { visited, urls, seenNumbers, language }) {
   return { answer: text.replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...links.map((u) => u.slice(0, 80)), ...sites] };
 }
 
-module.exports = { parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen };
+// a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done
+function stepOf(c, page) {
+  const a = c.args || {};
+  const el = page && a.element != null ? page.elements.find((e) => e.i === Number(a.element)) : null;
+  const at = el ? `[${el.i}] ${short(el.label, 60)}` : a.element != null ? `[${short(a.element, 8)}]` : '';
+  switch (c.name) {
+    case 'open_url': return { action: 'open', detail: short(maskAddress(webUrl(a.url) || '') || a.url, 80) };
+    case 'search_web': return { action: 'search', detail: short(a.query, 80) };
+    case 'click': return { action: 'click', detail: at };
+    case 'type_text': return { action: 'type', detail: `${at} = "${short(secretNumber(a.text) ? '' : a.text, 60)}"` };
+    case 'select_option': return { action: 'select', detail: `${at} = "${short(a.option, 40)}"` };
+    case 'scroll': return { action: 'scroll', detail: a.direction === 'up' ? 'up' : 'down' };
+    case 'go_back': return { action: 'back', detail: '' };
+    case 'read_page': return { action: 'read', detail: short(page && page.title, 60) };
+    case 'read_section': return { action: 'read', detail: short((sectionsOf(page).find((x) => x.n === Number(a.section)) || {}).title || (page && page.title), 60) };
+    case 'paste_workflow': return { action: 'paste', detail: short(a.template, 40) };
+    default: return { action: short(c.name, 30), detail: '' };
+  }
+}
+
+module.exports = { parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };

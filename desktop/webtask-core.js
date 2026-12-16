@@ -14,7 +14,7 @@
 
 const { SECRET_FIELD, isSecretField, systemPrompt, buildMessages, isNotFoundPage } = require('./webtask-prompt');
 const taskContext = require('./webtask-context');
-const { createFlow, changesByAddress, secretNumber, looksSecret, maskAddress, plainHost, siteOf } = require('./webtask-rules');
+const { createFlow, changesByAddress, secretNumber, looksSecret, plainHost, siteOf } = require('./webtask-rules');
 const { fold, isPeriod, stepForUser, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn } = require('./webtask-words');
 const { createBasket, willSend, optionOf, sentences } = require('./webtask-basket');
 const { createEvidence, isSendTask } = require('./webtask-evidence');
@@ -27,7 +27,7 @@ const checks = require('./webtask-checks');
 const { isRisky, siteKind } = require('./webtask-sitewords');
 const replies = require('./webtask-replies');
 const { parseCall, webUrl } = replies;
-const { LANGUAGE_CODES, CLICK_LOST_END, SEND_NOTES, endText, notDoneText } = require('./webtask-texts');
+const { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, endText, notDoneText } = require('./webtask-texts');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -381,7 +381,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const planStepDone = () => { if (plan) planAt = Math.min(planAt + 1, plan.length - 1); };
   let last = null; // the step before, for the guard: { fp, refusals, steps, judged }
   const blockedSteps = new Map(); // fingerprint of a step that led to a blocked page -> the site
-  const failedOnce = new Set(); // fingerprints of steps that failed and were given their one free retry
+  const failed = new Map(); // fingerprint (else key) of a step that failed -> how often
   // the question before a click shows what stands in the fields of the page: the text that would be sent
   const withFields = (extra, change) => { const sends = willSend(snap, mine, change); return sends.length ? { ...extra, sends } : extra; };
   const address = () => (typeof browser.address === 'function' ? browser.address() : snap && snap.url) || '';
@@ -561,6 +561,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       step(0, 'open', `${localTool}/`);
     } catch (e) {
       if (e && e.code === 'STARKLLM_OFFLINE') return finishWith('error', e.message);
+      if (e && e.code === 'STARKLLM_TABS') return finishWith('error', TOO_MANY_TABS);
       note = `${localTool} could not be opened. Tell the user that the tool does not answer at this address.`;
     }
   }
@@ -768,7 +769,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     const fp = !isTerminal && !bannerClick && call.name !== 'finish' && call.name !== 'ask_user' ? small.fingerprint(call, snap) : '';
     if (fp) {
       const times = guard.see(fp);
-      const did = stepOf(call, snap);
+      const did = replies.stepOf(call, snap);
       const what = `${did.action}${did.detail ? ` ${did.detail}` : ''}`;
       const blockedAt = blockedSteps.get(fp);
       if (times >= 3 && blockedAt) return finishWith('error', `${blockedAt} was not opened because you did not allow it.`, { stop: { why: 'blocked', site: blockedAt, steps: history.length } });
@@ -875,6 +876,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             }
             step(n, 'blocked', hostOf(url));
             note = `The user did not allow StarkLLM to work on ${hostOf(url)}, so it was not opened. Use another site if that fits the task; otherwise finish and tell the user that ${hostOf(url)} was not opened because of their choice.`;
+            break;
+          }
+          // an address no page showed and the user did not give is refused once (MSI B5): open the site's search instead
+          if (!localTool && replies.madeUp(url, seenUrls, `${userSaid} ${(previous && previous.answer) || ''}`) && !answerAsked.has(`url ${url}`)) {
+            answerAsked.add(`url ${url}`);
+            history.push(`refused: ${short(url, 80)} was not opened, no page showed this address`); // no step in the chat: not the user's no
+            note = replies.madeUpNote(hostOf(url));
             break;
           }
           // the address can carry what the model read before
@@ -1141,7 +1149,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           step(n, 'type', `[${el.i}] ${short(el.label, 40)} = "${short(a.text, 60)}"${a.press_enter ? ' + Enter' : ''}`);
-          if (!el.search) evidence.wrote(snap.url);
+          if (!el.search && !(looksUp && sendTask)) evidence.wrote(snap.url);
           if (a.press_enter && !searches && !looksUp) { basket.sent(short(el.label, 50) || hostOf(snap.url)); evidence.sent(snap); }
           break;
         }
@@ -1317,8 +1325,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
                 if (again) { snap = again; evidence.look(snap); proof = evidence.check(snap); }
               } catch { /* the last look stays */ }
             }
-            // nothing sent, but the user worked in the window: the user may have sent it there (facts.sent says so)
-            if (proof.kind === 'notsent' && userWasThere) proof = { ok: true };
+            // nothing sent, but the user worked in the window (the user may have sent it there), or nothing was filled in and
+            // the answer claims no send: a search ("find practices") is no unsent form (MSI B2)
+            if (proof.kind === 'notsent' && (userWasThere || !(evidence.filled || checks.withoutSuccess(answer, sentences).removed))) proof = { ok: true };
             if (!proof.ok && !evidenceAsked && n < maxSteps && !incomplete) {
               evidenceAsked = true;
               note = SEND_NOTES[proof.kind] ? SEND_NOTES[proof.kind](proof.why)
@@ -1366,6 +1375,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       }
     } catch (e) {
       if (e && e.code === 'STARKLLM_OFFLINE') return finishWith('error', e.message);
+      if (e && e.code === 'STARKLLM_TABS') return finishWith('error', TOO_MANY_TABS);
       if (e && e.code === 'STARKLLM_USER') {
         // the user took over or stopped before the step was done: it was not done, and it does not count as a try
         if (signal.stopped) return finishWith('stopped');
@@ -1380,9 +1390,15 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       // a press that does not arrive is nothing the model can repair: the task ends and says why, instead of trying on
       // until "repeated the same step"
       if (e && e.code === 'CLICK_LOST' && ++lostClicks >= 2) return finishWith('error', CLICK_LOST_END);
-      // a press that did not arrive was not a step: the same one may be tried once more. So may any other step that
-      // failed, once: the page may have been busy. A step that fails again is a repeat like any other.
-      if (fp && ((e && e.code === 'CLICK_LOST') || !failedOnce.has(fp))) { failedOnce.add(fp); guard.unsee(fp); }
+      // a step that failed was not the model going in circles (MSI B1: "chose the same step three times" for a browser
+      // error): it leaves the loop guard alone, and the third failure of the same step ends the task with its real error
+      if (fp) guard.unsee(fp);
+      counts.set(key, seen - 1);
+      lastAction = '';
+      const fails = (failed.get(fp || key) || 0) + 1;
+      failed.set(fp || key, fails);
+      const d = replies.stepOf(call, snap);
+      if (fails >= 3) return finishWith('error', `The same step failed three times (${d.action}${d.detail ? ` ${d.detail}` : ''}): ${short(e && e.message, 160)}`);
     }
   }
   return finishWith('error', `The task was not finished in ${maxSteps} steps.`);
@@ -1408,25 +1424,6 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     return { status, error: endText(language, text), steps: history, private: flow.private || Boolean(localTool), ...extra };
   }
 
-  // a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done
-  function stepOf(c, page) {
-    const a = c.args || {};
-    const el = page && a.element != null ? page.elements.find((e) => e.i === Number(a.element)) : null;
-    const at = el ? `[${el.i}] ${short(el.label, 60)}` : a.element != null ? `[${short(a.element, 8)}]` : '';
-    switch (c.name) {
-      case 'open_url': return { action: 'open', detail: short(maskAddress(webUrl(a.url) || '') || a.url, 80) };
-      case 'search_web': return { action: 'search', detail: short(a.query, 80) };
-      case 'click': return { action: 'click', detail: at };
-      case 'type_text': return { action: 'type', detail: `${at} = "${short(secretNumber(a.text) ? '' : a.text, 60)}"` };
-      case 'select_option': return { action: 'select', detail: `${at} = "${short(a.option, 40)}"` };
-      case 'scroll': return { action: 'scroll', detail: a.direction === 'up' ? 'up' : 'down' };
-      case 'go_back': return { action: 'back', detail: '' };
-      case 'read_page': return { action: 'read', detail: short(page && page.title, 60) };
-      case 'read_section': return { action: 'read', detail: short((small.sectionsOf(page).find((x) => x.n === Number(a.section)) || {}).title || (page && page.title), 60) };
-      case 'paste_workflow': return { action: 'paste', detail: short(a.template, 40) };
-      default: return { action: short(c.name, 30), detail: '' };
-    }
-  }
 }
 
 // DuckDuckGo (no tracking; the same engine as the web search of the chat). Its page without scripts asks automated

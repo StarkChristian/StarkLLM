@@ -338,5 +338,8 @@
   "It is NOT confirmed that it went through: the page shows no confirmation.": "NON è confermato che sia andato a buon fine: la pagina non mostra alcuna conferma.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "NON è stato inviato, prenotato né ordinato: StarkLLM non ha premuto il pulsante di invio.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "Non hai spuntato «{label}», cosa che puoi fare solo tu, quindi l’attività è stata fermata.",
-  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "Non è stato cercato nulla: in questa attività non è stata aperta nessuna pagina, quindi i dati scritti dal modello di IA non provengono da alcun sito."
+  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "Non è stato cercato nulla: in questa attività non è stata aperta nessuna pagina, quindi i dati scritti dal modello di IA non provengono da alcun sito.",
+  "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "Nel browser di StarkLLM sono aperte troppe schede: chiudine alcune e avvia di nuovo l’attività.",
+  "The same step failed three times ({step}): {error}": "Lo stesso passaggio non è riuscito tre volte ({step}): {error}",
+  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "Dall’anteprima di un risultato di ricerca: la pagina stessa non è stata aperta, quindi verifica questi dati sul sito prima di fidarti."
 }
