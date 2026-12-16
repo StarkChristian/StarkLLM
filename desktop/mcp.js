@@ -33,7 +33,7 @@ function readServers() {
   try {
     const list = JSON.parse(fs.readFileSync(file(), 'utf8'));
     return Array.isArray(list) ? list : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -106,7 +106,7 @@ function stop(id) {
 }
 
 function stopAll() {
-  for (const id of [...connections.keys()]) stop(id);
+  for (const id of Array.from(connections.keys())) stop(id); // a copy: stop() deletes from the map
 }
 
 // Closing the privacy switch (Offline, Confidential) stops the tool servers; back on Connected, those that ran before
@@ -167,7 +167,7 @@ async function start(entry) {
       command: launch ? launch.command : entry.command,
       args: [...(launch ? launch.args : []), ...(entry.args || []).map((a) => fillSecrets(a, secrets))],
       cwd: entry.cwd || undefined,
-      env: serverEnv({ ...(entry.env || {}), ...((launch && launch.env) || {}), ...secretEnv }),
+      env: serverEnv({ ...entry.env, ...(launch && launch.env), ...secretEnv }),
     });
   }
   try {
@@ -266,7 +266,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (readServers().length >= MAX_SERVERS) return { error: 'too-many' };
     writeServers([...readServers(), entry]);
     log(`MCP server added: ${entry.name} (${entry.transport})`);
-    try { await start(entry); } catch (e) { /* shown in the list */ }
+    try { await start(entry); } catch { /* shown in the list */ }
     return { ok: true, servers: view() };
   }));
   ipcMain.handle('mcp:remove', allowed(async (_e, id) => {

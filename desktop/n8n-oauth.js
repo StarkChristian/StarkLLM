@@ -88,7 +88,7 @@ function sameOrigin(a, b) {
 // an address n8n named -> the same path on the address the user entered; another origin is refused
 function onBase(address, base) {
   let u;
-  try { u = new URL(String(address)); } catch (e) { throw new OAuthError('oauth-unavailable'); }
+  try { u = new URL(String(address)); } catch { throw new OAuthError('oauth-unavailable'); }
   const b = new URL(base);
   if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || !sameOrigin(u, b)) throw new OAuthError('oauth-other-origin');
   return `${b.origin}${u.pathname}${u.search}`;
@@ -97,7 +97,7 @@ function onBase(address, base) {
 async function getJson(fetchFn, url) {
   const res = await fetchFn(url, { method: 'GET', headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(15000) });
   if (!res.ok) return { status: res.status, json: null };
-  try { return { status: res.status, json: JSON.parse(await res.text()) }; } catch (e) { return { status: res.status, json: null }; }
+  try { return { status: res.status, json: JSON.parse(await res.text()) }; } catch { return { status: res.status, json: null }; }
 }
 
 // a form to n8n -> { status, json }; the answer's text is never passed on (it could hold a token)
@@ -109,11 +109,11 @@ async function postForm(fetchFn, url, fields, contentType = 'form') {
       headers: { 'Content-Type': contentType === 'json' ? 'application/json' : 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: contentType === 'json' ? JSON.stringify(fields) : new URLSearchParams(fields).toString(),
     });
-  } catch (e) {
+  } catch {
     throw new OAuthError('unreachable');
   }
   let json = null;
-  try { json = JSON.parse(await res.text()); } catch (e) { /* not JSON */ }
+  try { json = JSON.parse(await res.text()); } catch { /* not JSON */ }
   return { status: res.status, json: json && typeof json === 'object' ? json : null };
 }
 
@@ -127,7 +127,7 @@ async function discover(base, fetchFn) {
   let reached = false;
   for (const url of candidates) {
     let r;
-    try { r = await getJson(fetchFn, url); } catch (e) { continue; }
+    try { r = await getJson(fetchFn, url); } catch { continue; }
     reached = true;
     if (r.json && r.json.authorization_endpoint && r.json.token_endpoint) { meta = r.json; break; }
   }
@@ -173,7 +173,7 @@ function startCallback({ timeoutMs = SIGNIN_MS } = {}) {
     const server = http.createServer((req, res) => {
       const port = server.address().port;
       let u = null;
-      try { u = new URL(req.url, `http://127.0.0.1:${port}`); } catch (e) { u = null; }
+      try { u = new URL(req.url, `http://127.0.0.1:${port}`); } catch { u = null; }
       // only this page on this address (no other host name: a web page cannot reach it by a name of its own)
       if (req.method !== 'GET' || !u || u.pathname !== '/callback' || req.headers.host !== `127.0.0.1:${port}`) {
         res.writeHead(404, PAGE_HEADERS);
@@ -263,7 +263,7 @@ function createTokenKeeper({ endpoints, clientId, store, fetchFn, access = null,
   const fresh = () => Boolean(current && current.token && current.expiresAt - 30000 > now());
   async function doRefresh() {
     let stored = null;
-    try { stored = await store.get(REFRESH_KEY); } catch (e) { throw new OAuthError('secrets'); }
+    try { stored = await store.get(REFRESH_KEY); } catch { throw new OAuthError('secrets'); }
     if (!stored) throw new OAuthError('signin-needed');
     const form = { grant_type: 'refresh_token', refresh_token: stored, client_id: clientId };
     if (endpoints.resource) form.resource = endpoints.resource;
@@ -272,7 +272,7 @@ function createTokenKeeper({ endpoints, clientId, store, fetchFn, access = null,
     if (r.status >= 400 || !r.json || !goodToken(r.json.access_token)) throw new OAuthError('n8n-error');
     // n8n may rotate the refresh token: the new one replaces the old
     if (goodToken(r.json.refresh_token) && r.json.refresh_token !== stored) {
-      try { await store.set(REFRESH_KEY, r.json.refresh_token); } catch (e) { log('n8n: the renewed sign-in could not be saved; the next restart may ask for a sign-in'); }
+      try { await store.set(REFRESH_KEY, r.json.refresh_token); } catch { log('n8n: the renewed sign-in could not be saved; the next restart may ask for a sign-in'); }
     }
     current = accessOf(r.json, now);
     return current.token;
@@ -290,7 +290,7 @@ function createTokenKeeper({ endpoints, clientId, store, fetchFn, access = null,
 
 // a fetch for mcp-client.js HttpConnection: sends the access token; after a 401, one silent refresh and one retry
 function authFetch(keeper, fetchFn) {
-  const send = (url, init, token) => fetchFn(url, { ...(init || {}), headers: { ...((init && init.headers) || {}), Authorization: `Bearer ${token}` } });
+  const send = (url, init, token) => fetchFn(url, { ...init, headers: { ...(init && init.headers), Authorization: `Bearer ${token}` } });
   return async (url, init) => {
     const res = await send(url, init, await keeper.token());
     if (res.status !== 401) return res;
@@ -305,7 +305,7 @@ async function revoke({ endpoints, clientId, token, fetchFn }) {
   try {
     const r = await postForm(fetchFn, endpoints.revoke, { token, token_type_hint: 'refresh_token', client_id: clientId || '' });
     return r.status < 400;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
