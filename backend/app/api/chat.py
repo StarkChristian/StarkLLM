@@ -71,7 +71,7 @@ from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
 from app.services.chat_pipeline.answer_text import (  # noqa: F401
-    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result,
+    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result, chat_language,
 )
 from app.services.chat_pipeline.letter_checks import (  # noqa: F401
     _GENERIC_NOUNS, _SYNONYMS, _terms_missing, _topic_lookup, NO_GOOD_SOURCE_NOTE, _NAMES_A_LETTER, _QUESTION_FILLER, _AUTHENTICITY, SCAM_QUESTION, is_scam_question, _judged_letter_only, _COMMON_ACRONYMS, _WORD, _lower, _question_words, _CJK_LETTERS, _common_word, _matched, _title, _about_words, _is_about, _vague, _SUM, _calculation, _numbers, _mentions, _starts_document, _document_heads, _document_warnings, _unasked_scams, _with_unasked, _waiting,
@@ -599,6 +599,8 @@ async def _gather_turn(ct):
             ct._tool_question = _question_before_tool_result(db, ct.chat_obj.id)
         except Exception as e:
             logger.warning(f"question before the tool result not found: {e}")
+    # the chat's language for a message too short to tell (answer_text.chat_language): not the interface language
+    ct._chat_lang = chat_language(db, ct.chat_obj.id, ct._tool_question or req.message) if req.chat_id else None
     # Cancel on the approval card: the model answers without the tool (services/refused_calls.py)
     ct.tool_cancelled = ct.tool_result_turn and refused_calls.is_cancelled_result(req.message)
     # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
@@ -1386,7 +1388,7 @@ unless that result is in this chat. To know what is in a folder, call the tool.
 """
     ct._tools_section = ct.mcp_section
     if ct.tool_result_turn:
-        _q_lang = language_of(ct._tool_question) or language_name(req.language)
+        _q_lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language)
         _q_in = f" ({_q_lang})" if _q_lang else ""
         _q_line = (f"The user's question was: \"{untrusted.sanitize_passage(ct._tool_question)[:400]}\"{_q_in}.\n"
                    if ct._tool_question else "")
@@ -1455,10 +1457,10 @@ WEB SEARCH
 ═══════════════════════════════════════
 {ct.web_section}
 """ if ct.web_section else ""
-    ct._lang = language_of(req.message)
+    ct._lang = language_of(req.message) or ct._chat_lang
     if ct.tool_result_turn:
-        # the question's language, else the interface language: never the result line's (§52)
-        ct._lang = language_of(ct._tool_question) or language_name(req.language) or ct._lang
+        # the question's language, else the chat's, else the interface language: never the result line's (§52)
+        ct._lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language) or ct._lang
     _ui_lang = language_name(req.language)
     language_rule = (f"\nLANGUAGE: The user's message is in {ct._lang}. Write your whole answer in {ct._lang}, even when "
                      f"these instructions or the documents are in another language. Names, amounts, dates and "
@@ -1708,7 +1710,7 @@ async def _call_prepare(ct):
     # language, so a Persian question in the Arabic interface read as Arabic and Persian mixed). Kept with the answer,
     # so the app shows them in it also after the interface language changed.
     ct._notice_code = notice_language(ct._tool_question or req.message, req.language,
-                                   ct._wished[0] if len(ct._wished) == 1 else None)
+                                   ct._wished[0] if len(ct._wished) == 1 else None, ct._chat_lang)
     ct.sources_json = _with_language(ct.sources_json, ct._notice_code)
     # written by rule in front of the answer; with the first words of the answer, so an answer that fails is not
     # saved as a notice alone

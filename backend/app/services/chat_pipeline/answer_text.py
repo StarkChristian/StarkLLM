@@ -143,13 +143,14 @@ def answer_language_code(message: str, ui_language: Optional[str] = None) -> Opt
 APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
 
 
-def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None) -> str:
+def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None,
+                    chat_language: Optional[str] = None) -> str:
     """The language of the notices, warnings and tips of an answer (2.8, owner on Topol: a Persian question in the
     Arabic interface got Arabic boxes around a Persian answer): the language the user asks the answer in, else the
     language of the question, when it is one of the app's languages; else the interface language; else English. The
     interface itself (buttons, menus, the message box) keeps its own language."""
     for code in (_LANGUAGE_CODES.get(wished or ""), _LANGUAGE_CODES.get(language_of(message or "") or ""),
-                 (ui_language or "").lower().split("-")[0]):
+                 _LANGUAGE_CODES.get(chat_language or ""), (ui_language or "").lower().split("-")[0]):
         if code in APP_LANGUAGES:
             return code
     return "en"
@@ -347,3 +348,25 @@ def _question_before_tool_result(db, chat_id: int) -> str:
         if m.role == "user" and m.content and not is_tool_result(m.content):
             return m.content
     return ""
+
+
+def chat_language(db, chat_id: int, message: str = "") -> Optional[str]:
+    """The language the user writes this chat in, for a message whose own language cannot be told ("Switch on
+    TEST-en-3", "7:30 please"): that of the newest own message (not a tool result) whose language can be told, so the
+    answer and its cards keep the chat's language instead of the interface's (real n8n, 16 Dec 2026: an English chat on
+    a German interface was answered in German for a whole turn, and the confirm card was German too). None when the
+    message tells its language itself, or when nothing does."""
+    if language_of(message or ""):
+        return None
+    try:
+        rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id, models.Message.role == "user")
+                .order_by(models.Message.created_at.desc(), models.Message.id.desc()).limit(20).all())
+    except Exception as e:
+        logger.warning(f"language of the chat not found: {e}")
+        return None
+    for m in rows:
+        if m.content and not is_tool_result(m.content):
+            lang = language_of(m.content)
+            if lang:
+                return lang
+    return None

@@ -10,6 +10,8 @@
 // `export default workflow(id, name).add(trigger).to(next)…`; an IF passes to the next step on its true branch with
 // `.onTrue(…)`. n8n creates every workflow switched off; switching it on stays activate_workflow with the user's yes.
 
+const { cronSchedule } = require('./n8n-schedule');
+
 const MAX_STEPS = 20;
 const MAX_TEXT = 2000;
 const MAX_CODE = 5000;
@@ -18,7 +20,7 @@ const MAX_FIELDS = 20;
 // the steps a model may use: n8n's node type, its version (as in n8n's SDK reference), the parameters allowed
 const STEP_TYPES = {
   manual_trigger: { type: 'n8n-nodes-base.manualTrigger', version: 1, trigger: true, label: 'Start', params: [] },
-  schedule_trigger: { type: 'n8n-nodes-base.scheduleTrigger', version: 1.3, trigger: true, label: 'Schedule', params: ['every', 'at', 'minutes', 'minute'] },
+  schedule_trigger: { type: 'n8n-nodes-base.scheduleTrigger', version: 1.3, trigger: true, label: 'Schedule', params: ['every', 'at', 'minutes', 'minute', 'hours'] },
   webhook_trigger: { type: 'n8n-nodes-base.webhook', version: 2.1, trigger: true, label: 'Webhook', params: ['path', 'method'] },
   set_fields: { type: 'n8n-nodes-base.set', version: 3.4, label: 'Set fields', params: ['fields'] },
   http_request: { type: 'n8n-nodes-base.httpRequest', version: 4.3, label: 'HTTP Request', params: ['url', 'method', 'body'] },
@@ -56,14 +58,17 @@ const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 // ── templates: an id and a few fields -> steps ──
 // the headlines of a combined RSS feed (combine_items: lists title and link) as text, in an n8n expression
 const NEWS_LIST = "$json.title.slice(0, 20).map((t, i) => '- ' + t + '\\n  ' + $json.link[i]).join('\\n')";
-const RSS_STEPS = (f) => [{ type: 'schedule_trigger', name: 'Every day', params: { every: 'day', at: f.time } }, { type: 'rss_read', name: 'Read the feed', params: { url: f.url } }, { type: 'combine_items', name: 'All headlines', params: { fields: ['title', 'link'] } }];
+// a template's time -> its schedule step: "08:00" every day; a cron a model sent instead ("0 */6 * * *") as it says
+const SCHED_NAMES = { day: 'Every day', hour: 'Every hour', hours: 'Every few hours', minutes: 'Every few minutes', minute: 'Every minute' };
+const sched = (time) => { const c = cronSchedule(time); const params = c || { every: 'day', at: time }; return { type: 'schedule_trigger', name: SCHED_NAMES[params.every], params }; };
+const RSS_STEPS = (f) => [sched(f.time), { type: 'rss_read', name: 'Read the feed', params: { url: f.url } }, { type: 'combine_items', name: 'All headlines', params: { fields: ['title', 'link'] } }];
 
 // required: the fields without a default; example: a whole correct call the model can copy
 const TEMPLATES = {
   daily_call_url: {
     title: 'Daily URL call', about: 'every day at HH:MM call a URL', fields: ['time', 'url', 'method'], required: ['time', 'url'],
     example: { template: 'daily_call_url', fields: { time: '08:00', url: 'https://example.org/feed' } },
-    steps: (f) => [{ type: 'schedule_trigger', name: 'Every day', params: { every: 'day', at: f.time } }, { type: 'http_request', name: 'Call URL', params: { url: f.url, method: f.method || 'GET' } }],
+    steps: (f) => [sched(f.time), { type: 'http_request', name: 'Call URL', params: { url: f.url, method: f.method || 'GET' } }],
   },
   every_minutes_call_url: {
     title: 'URL call every few minutes', about: 'every N minutes call a URL', fields: ['minutes', 'url', 'method'], required: ['minutes', 'url'],
@@ -93,7 +98,7 @@ const TEMPLATES = {
   schedule_http_file: {
     title: 'A web address to a file', about: 'every day at HH:MM fetch a URL and add the answer to a file', fields: ['time', 'url', 'path', 'append'], required: ['time', 'url', 'path'],
     example: { template: 'schedule_http_file', fields: { time: '08:00', url: 'https://example.org/data.json', path: '/home/node/.n8n-files/data.txt' } },
-    steps: (f) => [{ type: 'schedule_trigger', name: 'Every day', params: { every: 'day', at: f.time } }, { type: 'http_request', name: 'Fetch URL', params: { url: f.url, method: 'GET' } },
+    steps: (f) => [sched(f.time), { type: 'http_request', name: 'Fetch URL', params: { url: f.url, method: 'GET' } },
       { type: 'write_file', name: 'Write the answer', params: { path: f.path, append: f.append === undefined ? true : f.append, text: "={{ '\\n# ' + $now.toFormat('yyyy-MM-dd HH:mm') + '\\n' + (typeof $json.data === 'string' ? $json.data : JSON.stringify($json)) + '\\n' }}" } }],
   },
   manual_set: {
@@ -143,7 +148,7 @@ const PARAM_ALIASES = {
 // the fields of a template under another name -> the field
 const FIELD_ALIASES = { at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method', recipient: 'to', email: 'to', to_email: 'to', file: 'path', filename: 'path', file_name: 'path', file_path: 'path' };
 const OP_ALIASES = { '==': 'equals', '=': 'equals', eq: 'equals', equal: 'equals', is: 'equals', '!=': 'not_equals', ne: 'not_equals', not_equal: 'not_equals', includes: 'contains', '>': 'greater', gt: 'greater', greater_than: 'greater', '<': 'less', lt: 'less', less_than: 'less', exists: 'is_not_empty', not_empty: 'is_not_empty', empty: 'is_empty' };
-const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', minutely: 'minute', every_minute: 'minute', min: 'minute', mins: 'minutes' };
+const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', every_hours: 'hours', hour_s: 'hours', minutely: 'minute', every_minute: 'minute', min: 'minute', mins: 'minutes' };
 // services that need the user's own account: never a step here, and never swapped for another service
 const SERVICES = ['gmail', 'google', 'telegram', 'slack', 'discord', 'whatsapp', 'sendgrid', 'mailgun', 'outlook', 'microsoft', 'teams', 'notion', 'sheets', 'airtable', 'trello', 'twitter', 'mailchimp', 'twilio', 'dropbox', 'signal', 'openai'];
 const serviceIn = (s) => SERVICES.find((x) => String(s || '').toLowerCase().includes(x)) || '';
@@ -194,14 +199,26 @@ function normStep(s) {
   }
   p = rename(p, PARAM_ALIASES[st.type] || {}, def.params);
   if (st.type === 'schedule_trigger') {
+    // a cron expression instead of every/at (S04: "0 */6 * * *"): read when it is a plain schedule
+    for (const k of ['cron', 'expression', 'cronExpression', 'every', 'at']) {
+      const c = cronSchedule(p[k]);
+      if (c) { p = { ...c }; break; }
+      // one it cannot read (weekdays, a list) is said as such, not as an unknown param
+      if (['cron', 'expression', 'cronExpression'].includes(k) && typeof p[k] === 'string') { const { [k]: v, ...rest } = p; p = { ...rest, every: v }; break; }
+    }
     if (typeof p.every === 'string') {
+      // "6 hours", "every 6 hours" -> every + hours
+      const hm = /^(?:every\s+)?(\d{1,2})\s*(hours?|hrs?|h)$/i.exec(p.every.trim());
+      if (hm && p.hours === undefined) p = { ...p, every: 'hours', hours: Number(hm[1]) };
       // "5 minutes", "1 minute", "every 10 min" -> every + minutes
       const m = /^(?:every\s+)?(\d{1,3})\s*(minutes?|mins?|m)$/i.exec(p.every.trim());
       if (m && p.minutes === undefined) p = { ...p, every: 'minutes', minutes: Number(m[1]) };
       else { const e = typeKey(p.every); p.every = own(EVERY_ALIASES, e) || e; }
     }
     if ('at' in p) p.at = normTime(p.at);
-    for (const k of ['minutes', 'minute']) if (k in p) p[k] = toNum(p[k]);
+    for (const k of ['minutes', 'minute', 'hours']) if (k in p) p[k] = toNum(p[k]);
+    // 120 minutes is every 2 hours (n8n takes 1 to 59 minutes)
+    if (p.every === 'minutes' && Number.isInteger(p.minutes) && p.minutes >= 60 && p.minutes % 60 === 0 && p.minutes <= 23 * 60) p = { every: p.minutes === 60 ? 'hour' : 'hours', ...(p.minutes === 60 ? {} : { hours: p.minutes / 60 }), minute: 0 };
   }
   if (st.type === 'wait' && 'amount' in p) p.amount = toNum(p.amount);
   if (st.type === 'wait' && typeof p.unit === 'string' && UNITS.includes(`${p.unit.toLowerCase()}s`)) p.unit = `${p.unit.toLowerCase()}s`;
@@ -311,14 +328,16 @@ function serviceError(svc) {
   return `${S} needs the user's own ${S} account and is not a step of create_workflow_simple. Do NOT replace it with another service. `
     + `Tell the user, and ask: StarkLLM can build the other steps now; then in n8n they add the ${S} node and connect their account (n8n › Credentials › Create credential › ${S}).`;
 }
-// a template that fits the given fields better than the chosen one (all its required fields given, nothing extra), or null
-function closerTemplate(id, keys) {
+// a template that fits the given fields better than the chosen one (all its required fields given, nothing extra), or null.
+// url: an address that is not a feed (no rss, atom, feed or xml in it) prefers the templates that fetch any address
+// (DE S02, 16 Dec 2026: "the weather from <url> into a file" got an RSS template)
+const FEED_RE = /rss|atom|feed|\.xml\b/i;
+const RSS_IDS = ['schedule_rss_email', 'schedule_rss_file'];
+function closerTemplate(id, keys, url) {
   const chosen = own(TEMPLATES, id);
   if (chosen && keys.every((k) => chosen.fields.includes(k))) return null; // only fields of the chosen one: it is missing some, not wrong
-  for (const [other, t] of Object.entries(TEMPLATES)) {
-    if (other === id || !keys.length) continue;
-    if (keys.every((k) => t.fields.includes(k)) && t.required.every((k) => keys.includes(k))) return other;
-  }
+  const fits = Object.entries(TEMPLATES).filter(([other, t]) => other !== id && keys.length && keys.every((k) => t.fields.includes(k)) && t.required.every((k) => keys.includes(k))).map(([other]) => other);
+  if (fits.length) return (typeof url === 'string' && url && !FEED_RE.test(url) && fits.find((x) => !RSS_IDS.includes(x))) || fits[0];
   // else the one that takes most of the given fields that the chosen one does not take
   const t0 = own(TEMPLATES, id);
   const foreign = keys.filter((k) => !t0 || !t0.fields.includes(k));
@@ -364,8 +383,15 @@ function paramsOf(key, p, where, ctx) {
       const every = String(p.every || 'day').toLowerCase().replace(/s$/, '');
       if (every === 'day') {
         const m = TIME_RE.exec(String(p.at || '09:00'));
-        if (!m) return e('at must be a time like "08:30"');
+        if (!m) return e('at must be a time like "08:30" (or a plain cron like "30 8 * * *")');
         return { parameters: { rule: { interval: [{ field: 'days', daysInterval: 1, triggerAtHour: Number(m[1]), triggerAtMinute: Number(m[2]) }] } } };
+      }
+      if (every === 'hours' || (every === 'hour' && p.hours !== undefined)) {
+        const n = Number(p.hours === undefined ? 1 : p.hours);
+        const minute = p.minute === undefined ? 0 : Number(p.minute);
+        if (!Number.isInteger(n) || n < 1 || n > 23) return e('hours must be a whole number from 1 to 23 (every N hours; for once a day use every:"day" with at)');
+        if (!Number.isInteger(minute) || minute < 0 || minute > 59) return e('minute must be 0 to 59');
+        return { parameters: { rule: { interval: [{ field: 'hours', hoursInterval: n, triggerAtMinute: minute }] } } };
       }
       if (every === 'hour') {
         const minute = p.minute === undefined ? 0 : Number(p.minute);
@@ -378,10 +404,10 @@ function paramsOf(key, p, where, ctx) {
         const raw = String(p.every || '').toLowerCase();
         if (p.minutes === undefined && raw !== 'minute') return e('minutes is missing: how many minutes between runs (1 to 59)? Ask the user if they did not say');
         const n = Number(p.minutes === undefined ? 1 : p.minutes);
-        if (!Number.isInteger(n) || n < 1 || n > 59) return e('minutes must be a whole number from 1 to 59 (n8n runs at most every minute; for every hour use every:"hour")');
+        if (!Number.isInteger(n) || n < 1 || n > 59) return e('minutes must be a whole number from 1 to 59 (n8n runs at most every minute; for every hour use every:"hour", for every N hours every:"hours" with hours:N)');
         return { parameters: { rule: { interval: [{ field: 'minutes', minutesInterval: n }] } } };
       }
-      return e('every must be "day", "hour" or "minutes"');
+      return e('every must be "day", "hour", "hours" (with hours:N) or "minutes" (with minutes:N); a cron expression is read only as a plain daily, hourly or minute schedule (no weekdays)');
     }
     case 'webhook_trigger': {
       const path = String(p.path || '').trim().replace(/^\/+/, '');
@@ -501,12 +527,15 @@ const TEMPLATE_KEYS = Object.fromEntries(Object.entries(TEMPLATES).map(([id, t])
 
 // the steps of a template as a call to copy, with the fields the model gave (the example's for the rest): a template
 // that does not fit is never the end (Topol, 16 Dec 2026: models gave up after a failed template)
-function stepsOf(t, given) {
+// (S04/S05, 16 Dec 2026: after a refused template the model described a plan or sent broken JSON): the call is
+// whole and valid JSON, so it can be sent as it is; only a "<…>" value waits for the user's answer
+function stepsOf(t, given, name) {
   const f = { ...(isObj(given) ? given : {}) };
   for (const k of t.required) if (f[k] === undefined || f[k] === null || f[k] === '') f[k] = `<your ${k}: ask the user>`;
   let steps;
   try { steps = t.steps(f); } catch { steps = STEPS_EXAMPLE.steps; }
-  return ` If no template fits, send steps instead, e.g. ${JSON.stringify({ steps: steps.map(({ type, params }) => ({ type, params })) })}`;
+  const call = { steps: steps.map(({ type, name: n, params }) => ({ type, name: n, params })), name: typeof name === 'string' && name.trim() ? name.trim().slice(0, 128) : t.title };
+  return ` If no template fits, call create_workflow_simple again with exactly these arguments (valid JSON; replace only a "<…>" value with the user's answer, change nothing else): ${JSON.stringify(call)}`;
 }
 // reminders (deadlines, birthdays, appointments): n8n has no reminder node, but a schedule with a mail or a file does it
 // (Topol, 16 Dec 2026, S10: the model said n8n cannot remind; the user got nothing)
@@ -516,7 +545,7 @@ const REMIND_TEXT = 'For a reminder n8n runs a schedule_trigger (e.g. every day 
 const remindHint = (x) => (REMIND_RE.test(String(x || '')) ? ` ${REMIND_TEXT}` : '');
 
 // a template with its fields -> the plan, or { error } that names the missing fields, a closer template and a call to copy
-function planTemplate(id, fields, name) {
+function planTemplate(id, fields, name, asked = '') {
   const t = own(TEMPLATES, id);
   if (!t) {
     const svc = serviceIn(id);
@@ -525,17 +554,32 @@ function planTemplate(id, fields, name) {
   }
   const f = isObj(fields) ? fields : {};
   const keys = Object.keys(f);
-  const closer = closerTemplate(id, keys);
+  // a mail template for a request that names a file and no mail (DE S02, 16 Dec 2026: "save it to a file" got
+  // schedule_rss_email): never mailed; the file template with the same time and address instead
+  const text = `${asked} ${name || ''}`;
+  if (id === 'schedule_rss_email' && !f.to && PARTS[0][1].test(text) && !PARTS[1][1].test(text)) {
+    const fileId = typeof f.url === 'string' && FEED_RE.test(f.url) ? 'schedule_rss_file' : 'schedule_http_file';
+    const ff = Object.fromEntries(keys.filter((k) => TEMPLATES[fileId].fields.includes(k)).map((k) => [k, f[k]]));
+    if (ff.path) return withNote(planTemplate(fileId, ff, name), `The request names a file and no mail, so ${fileId} was built instead of ${id}.`);
+    return { error: `the request names a file and no mail: schedule_rss_email sends a mail. Use ${fileId} (path: the file on the n8n machine; ask the user).${stepsOf(TEMPLATES[fileId], ff, name)}` };
+  }
+  const closer = closerTemplate(id, keys, f.url);
   const hint = `${closer ? ` The template ${closer} fits these fields better; or send steps.` : ''}${ex(closer ? TEMPLATES[closer].example : t.example)}`;
   const extra = keys.filter((k) => !t.fields.includes(k));
   const missing = t.required.filter((k) => f[k] === undefined || f[k] === null || f[k] === '');
   if (id === 'manual_http_if' && !(own(OPS, String(f.op || 'is_not_empty')) || {}).single && (f.value === undefined || f.value === null || f.value === '')) missing.push('value');
   const notTaken = extra.length ? ` It takes ${t.fields.join(', ')}; not: ${some(extra)}.` : '';
-  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${notTaken}${hint}${stepsOf(closer ? TEMPLATES[closer] : t, f)}` };
+  // a file path given to a template that does not write files, with everything a *_file template needs: that one is
+  // built, with a note (the destination the user gave decides; any other mismatch is said, not changed)
+  if (missing.length && closer && extra.includes('path') && closer.endsWith('_file') && TEMPLATES[closer].required.every((k) => f[k] !== undefined && f[k] !== null && f[k] !== '')) {
+    const r = planTemplate(closer, fields, name);
+    return r.error ? r : withNote(r, `Template ${id} needs ${missing.join(', ')}; the fields you sent (${some(keys)}) are those of ${closer}, so ${closer} was built. Tell the user what it does.`);
+  }
+  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${notTaken}${hint}${stepsOf(closer ? TEMPLATES[closer] : t, f, name)}` };
   // everything it needs is there: fields it does not take are left out, with a note
   const used = Object.fromEntries(keys.filter((k) => t.fields.includes(k)).map((k) => [k, f[k]]));
   const r = planSteps(t.steps(used), name || t.title);
-  if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}${stepsOf(t, used)}` };
+  if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}${stepsOf(t, used, name)}` };
   return extra.length ? withNote(r, `Template ${id} does not take ${some(extra)}; left out.`) : r;
 }
 
@@ -552,14 +596,14 @@ function plan(input) {
       if (rs.error) return { error: `${rs.error}${both}` };
       return withNote(rs, `There is no template "${String(a.template).slice(0, 40)}"; your steps were used.${both}`);
     }
-    const rt = planTemplate(a.template, a.fields, a.name);
+    const rt = planTemplate(a.template, a.fields, a.name, a.description);
     const tk = TEMPLATE_KEYS[a.template];
     const copy = a.steps.length <= tk.length && a.steps.every((s, i) => isObj(s) && s.type === tk[i]);
     const order = copy ? [[rt, 'template'], [rs, 'steps']] : [[rs, 'steps'], [rt, 'template']];
     for (const [r, which] of order) if (!r.error) return withNote(r, `You sent both template and steps; the ${which} ${which === 'template' ? `${a.template} was` : 'were'} used.${both}`);
     return { error: `${order[0][0].error}${both}` };
   }
-  if (hasT) return planTemplate(a.template, a.fields, a.name);
+  if (hasT) return planTemplate(a.template, a.fields, a.name, a.description);
   if (!hasS) return { error: `steps is missing: send a template with its fields, or a list of steps (step 1 is the trigger).${ex(TEMPLATES.daily_call_url.example)}` };
   return planSteps(a.steps, a.name);
 }
@@ -664,7 +708,9 @@ const PARAMETERS = {
   type: 'object',
   properties: {
     name: { type: 'string', description: 'Name of the workflow' },
-    template: { type: 'string', enum: Object.keys(TEMPLATES), description: `Only without steps. For news use schedule_rss_email or schedule_rss_file with a feed the user names (ask which news site). ${Object.entries(TEMPLATES).map(([id, t]) => `${id}: ${t.about}`).join('; ')}` },
+    template: { type: 'string', enum: Object.keys(TEMPLATES), description: `Only without steps. For news use schedule_rss_email or schedule_rss_file with a feed the user names (ask which news site). `
+      + 'schedule_rss_email ONLY when the user asks for a mail (mail, E-Mail, correo, courriel, posta, e-posta, 邮件, メール, \u0627\u06cc\u0645\u06cc\u0644, \u0628\u0631\u064a\u062f). A file (file, Datei, fichier, archivo, dosya, 文件, ファイル, \u0641\u0627\u06cc\u0644, \u0645\u0644\u0641) -> a *_file template. '
+      + `Any address that is not an RSS feed (weather, an API, a web page) -> schedule_http_file or daily_call_url. ${Object.entries(TEMPLATES).map(([id, t]) => `${id}: ${t.about}`).join('; ')}` },
     fields: { type: 'object', description: 'Only with template, e.g. {"time":"08:00","url":"https://example.org/feed"}' },
     steps: {
       type: 'array', maxItems: MAX_STEPS, description: 'Only without template: the steps in order, e.g. [{"type":"schedule_trigger","params":{"every":"day","at":"08:00"}},{"type":"http_request","params":{"url":"https://…"}}]',
@@ -673,7 +719,7 @@ const PARAMETERS = {
         properties: {
           type: { type: 'string', enum: Object.keys(STEP_TYPES) },
           name: { type: 'string', description: 'Name of the node (optional)' },
-          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"minutes", at:"HH:MM", minutes:N}; webhook_trigger {path}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field (exactly as in the data or the sample the user gave; case matters), op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text} (SMTP account set up in n8n); respond_to_webhook {text}; rss_read {url}; combine_items {fields:["title","link"]} (many items -> one); write_file {path, text, append} (a file on the n8n machine); code {js} (last resort)' },
+          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"hours"|"minutes", at:"HH:MM", hours:N, minutes:N}; webhook_trigger {path}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field (exactly as in the data or the sample the user gave; case matters), op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text} (SMTP account set up in n8n); respond_to_webhook {text}; rss_read {url}; combine_items {fields:["title","link"]} (many items -> one); write_file {path, text, append} (a file on the n8n machine); code {js} (last resort)' },
         },
       },
     },
@@ -705,7 +751,7 @@ function builtLines(out, asked) {
   if (!nodes.length) return '';
   const missing = notBuilt(asked, nodes);
   return `\nSteps in n8n (read back): ${nodes.map((n) => `${n.name} [${n.type}]`).join('; ')}.`
-    + (missing.length ? `\nNOT BUILT (named in the name or description, but no step does it): ${missing.join(', ')}. Tell the user plainly that these are missing; never say the workflow does them. Add them with update_workflow, or ask the user.` : '');
+    + (missing.length ? `\nNOT BUILT (named in the name or description, but no step does it): ${missing.join(', ')}. Tell the user plainly that these are missing; never say the workflow does them. Add them with update_workflow (connect from a node name exactly as listed here: ${nodes.map((n) => JSON.stringify(n.name)).join(', ')}), or ask the user.` : '');
 }
 
 // out: the result of the create (n8n-core createFromCode); p: the plan; asked: the name and description the model gave

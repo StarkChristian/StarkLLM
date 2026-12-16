@@ -72,11 +72,15 @@ def env(monkeypatch, tmp_path):
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
 
-    def ask(message, chat_id=None, stream=False, tools=(LIST_DIR,)):
-        r = client.post("/api/v1/chat/", headers=headers, json={
-            "workspace_id": ws_id, "chat_id": chat_id, "message": message, "stream": stream, "model": "test-model",
-            "extra_tools": list(tools)})
+    def ask(message, chat_id=None, stream=False, tools=(LIST_DIR,), language=None, headers_out=None):
+        body = {"workspace_id": ws_id, "chat_id": chat_id, "message": message, "stream": stream, "model": "test-model",
+                "extra_tools": list(tools)}
+        if language:
+            body["language"] = language
+        r = client.post("/api/v1/chat/", headers=headers, json=body)
         assert r.status_code == 200, r.text
+        if headers_out is not None:
+            headers_out.update(r.headers)
         cid = int(r.headers["X-Chat-ID"]) if r.headers.get("X-Chat-ID") else r.json().get("chat_id")
         return (r.text if stream else r.json()["response"]), cid
     return ask, model, searched
@@ -177,6 +181,32 @@ def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, que
     assert native in messages[-1]["content"]
     assert messages[-2]["role"] == "user" and messages[-2]["content"].startswith("Result of the tool")
     assert native in messages[-2]["content"]
+
+
+def test_a_short_message_in_an_english_chat_on_a_german_interface_stays_english(env):
+    """Real n8n, 16 Dec 2026: in an English chat on a German interface the model answered a whole turn in German and
+    the confirm card was German too. "Switch on TEST-en-3" has no common English word ("en" in the name even counted
+    as Dutch), so the answer fell back to the interface language. A message too short to tell now keeps the chat's
+    language: in the prompt, in the answer's notices and cards (X-Answer-Language) and after the tool's result."""
+    ask, model, _ = env
+    _, chat_id = ask("Which files are in the folder?", language="de")
+    seen = {}
+    ask("Switch on TEST-en-3", chat_id=chat_id, language="de", headers_out=seen)
+    assert "The user's message is in English" in model.prompts[-1]
+    assert seen.get("x-answer-language") == "en"
+    ask("Result of the tool list_directory:\n\n[FILE] a.pdf", chat_id=chat_id, language="de", headers_out=seen)
+    prompt = [p for p in model.prompts if "TOOL RESULT" in p][-1]  # not the memory step after it
+    assert "in the language of that question (English)" in prompt
+    assert "The user's message is in English" in prompt
+    assert seen.get("x-answer-language") == "en"
+
+
+def test_a_short_first_message_still_falls_back_to_the_interface_language(env):
+    ask, model, _ = env
+    seen = {}
+    ask("TEST-en-3?", language="de", headers_out=seen)
+    assert "The user's message is in" not in model.prompts[-1]
+    assert seen.get("x-answer-language") == "de"
 
 
 def test_an_error_result_asks_the_model_to_retry_in_the_language_of_the_question(env):

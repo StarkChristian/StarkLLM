@@ -246,9 +246,16 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   address with a name and password, never one of StarkLLM's own ports (`local-allow.js` `isOwnAddress`).
 - **Tools** (`ext__n8n__*`, offered first in the chat's tool list): `list_workflows`, `get_workflow`,
   `workflow_sdk_reference`, `search_nodes`, `get_node_types`, `validate_workflow`, `create_workflow_simple`, `create_workflow`,
-  `update_workflow`, `test_workflow`, `run_workflow` (always `executionMode: manual`, never the live version),
-  `get_execution`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it), `list_backups`,
-  `restore_backup`. A tool is offered only when the n8n tools it needs exist (an older n8n offers fewer).
+  `update_workflow`, `set_workflow_schedule`, `test_workflow`, `run_workflow` (always `executionMode: manual`, never
+  the live version), `get_execution`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it),
+  `list_backups`, `restore_backup`. A tool is offered only when the n8n tools it needs exist (an older n8n offers fewer).
+- **Edits** (`update_workflow`): n8n 2.49.9 takes a `setNodeParameter` path only as a JSON Pointer
+  (`/rule/interval/0/triggerAtHour`); StarkLLM turns the usual spellings (`rule.interval[0].triggerAtHour`,
+  `parameters.rule`, `rule`) into one and refuses `__proto__`, `constructor`, `prototype` and empty segments itself
+  (`desktop/n8n-paths.js`). A node name the workflow does not have stops the batch before n8n with the real names and
+  the closest one; a name that differs only in case or spaces is taken as the real one. `set_workflow_schedule`
+  (`desktop/n8n-schedule.js`) sets the time of day of a Schedule Trigger (`triggerAtHour`/`triggerAtMinute`, or the
+  minute and hour of a plain cron) and reads it back.
 - **Simple steps and templates** (`create_workflow_simple`, `desktop/n8n-simple.js`; 2.8.2): small local models
   (llama3.1:8b, qwen3.5:9b, qwen3:14b; Topol, 12 Dec 2026) could not write n8n Workflow SDK code. This tool takes
   plain JSON instead: a template id with a few fields (`daily_call_url`, `every_minutes_call_url`,

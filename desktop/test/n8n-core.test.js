@@ -163,7 +163,7 @@ test('edit: an answer of n8n without the change in the read-back is NOT verified
   s.fake.faults.updateLies = false;
   const fail = await c.run('update_workflow', { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Nope', newName: 'X' }] });
   assert.strictEqual(fail.verified, false);
-  assert.match(fail.text, /^Error: n8n did not change the workflow \(nothing was saved\): Node "Nope" not found/);
+  assert.match(fail.text, /^Error: operation 0 \(renameNode\): the workflow has no node named "Nope"\. Its nodes are: "Start", "Hello"\..*nothing was changed/);
   s.fake.faults.readBackFails = true;
   const blind = await c.run('get_workflow', { workflowId: 'wf0001' });
   assert.match(blind.text, /^Error: internal error/);

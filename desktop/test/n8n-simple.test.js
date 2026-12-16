@@ -540,7 +540,7 @@ test('every minute stays every minute: no silent default; "5 minutes" is read; o
   assert.strictEqual(iv({ every: '1 min' }).minutesInterval, 1);
   assert.strictEqual(iv({ every: 'minutes', minutes: 1 }).minutesInterval, 1);
   assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes' } }] }).error, /minutes is missing: how many minutes between runs \(1 to 59\)\? Ask the user/);
-  assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes', minutes: 90 } }] }).error, /1 to 59 \(n8n runs at most every minute; for every hour use every:"hour"\)/);
+  assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes', minutes: 90 } }] }).error, /1 to 59 \(n8n runs at most every minute; for every hour use every:"hour", for every N hours every:"hours" with hours:N\)/);
 });
 
 // Topol, real n8n, 16 Dec 2026 (S01-S17)
@@ -570,12 +570,12 @@ test('http_request to a mail or chat service is refused: send_email or n8n\'s ow
 
 test('a template that does not fit always proposes the matching steps; reminders get what n8n can do', () => {
   const miss = simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://news.mine.de/rss' } }).error;
-  assert.match(miss, /If no template fits, send steps instead, e\.g\. \{"steps":\[\{"type":"schedule_trigger".*"rss_read","params":\{"url":"https:\/\/news\.mine\.de\/rss"\}.*"send_email","params":\{"to":"<your to: ask the user>"/);
+  assert.match(miss, /If no template fits, call create_workflow_simple again with exactly these arguments \(valid JSON; replace only a "<…>" value with the user's answer, change nothing else\): \{"steps":\[\{"type":"schedule_trigger".*"rss_read","name":"Read the feed","params":\{"url":"https:\/\/news\.mine\.de\/rss"\}.*"send_email","name":"Mail the news","params":\{"to":"<your to: ask the user>"/);
   // the proposed steps, copied as they are, are refused until the user answers
   const proposed = JSON.parse(miss.slice(miss.indexOf('{"steps"')));
   assert.match(simple.build(proposed).error, /placeholder.*ask the user/);
   const bad = simple.build({ template: 'daily_call_url', fields: { time: '25:99', url: 'https://a.mine.de' } }).error;
-  assert.match(bad, /If no template fits, send steps instead/);
+  assert.match(bad, /If no template fits, call create_workflow_simple again with exactly these arguments/);
   assert.match(simple.build({ template: 'nope' }).error, /If no template fits, send steps instead/);
   assert.match(simple.DESCRIPTION, /If no template fits, use steps, e\.g\./);
   assert.match(simple.DESCRIPTION, /schedule_http_file \(time, url, path\)/);
@@ -596,4 +596,63 @@ test('the create result lists the steps n8n read back and names what was asked f
   assert.deepStrictEqual(simple.notBuilt('Morning ping', nodes), []);
   // a failed create says nothing about steps
   assert.ok(!/Steps in n8n/.test(simple.resultText({ verified: false, text: 'Error: no' }, { notes: [] }, 'file').text));
+});
+
+// Topol, real n8n, 16 Dec 2026: S04/S05 (a refused schedule, then a broken retry) and DE S02 (the weather into a file
+// got the mail template)
+test('cron and other near-misses of a schedule are read: every 6 hours, a daily cron, 120 minutes', () => {
+  const iv = (params) => { const b = simple.build({ steps: [{ type: 'schedule_trigger', params }, { type: 'http_request', params: { url: 'https://a.mine.de' } }] }); assert.ok(!b.error, b.error); return b.nodes[0].parameters.rule.interval[0]; };
+  const hours6 = { field: 'hours', hoursInterval: 6, triggerAtMinute: 0 };
+  assert.deepStrictEqual(iv({ cron: '0 */6 * * *' }), hours6);
+  assert.deepStrictEqual(iv({ every: '0 */6 * * *' }), hours6);
+  assert.deepStrictEqual(iv({ cronExpression: '0 0 */6 * * *' }), hours6);
+  assert.deepStrictEqual(iv({ every: 'every 6 hours' }), hours6);
+  assert.deepStrictEqual(iv({ every: 'hours', hours: '6' }), hours6);
+  assert.deepStrictEqual(iv({ every: 'minutes', minutes: 360 }), hours6);
+  assert.deepStrictEqual(iv({ at: '30 7 * * *' }), { field: 'days', daysInterval: 1, triggerAtHour: 7, triggerAtMinute: 30 });
+  assert.deepStrictEqual(iv({ cron: '*/15 * * * *' }), { field: 'minutes', minutesInterval: 15 });
+  assert.deepStrictEqual(iv({ cron: '15 * * * *' }), { field: 'hours', hoursInterval: 1, triggerAtMinute: 15 });
+  assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { cron: '0 8 * * 1-5' } }] }).error, /a cron expression is read only as a plain daily, hourly or minute schedule \(no weekdays\)/);
+  assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'hours', hours: 30 } }] }).error, /hours must be a whole number from 1 to 23/);
+  // a template's time as cron
+  const t = simple.build({ template: 'daily_call_url', fields: { time: '0 */6 * * *', url: 'https://a.mine.de/ping' } });
+  assert.ok(!t.error, t.error);
+  assert.strictEqual(t.nodes[0].name, 'Every few hours');
+  assert.deepStrictEqual(t.nodes[0].parameters.rule.interval[0], hours6);
+});
+
+test('a refused template proposes a whole call that is valid JSON and builds once the user\'s answer is filled in', () => {
+  const err = simple.build({ name: 'Weather', template: 'schedule_rss_email', fields: { time: '07:00', url: 'https://wetter.mine.de/rss' } }).error;
+  const call = JSON.parse(err.slice(err.indexOf('{"steps"')));
+  assert.strictEqual(call.name, 'Weather');
+  assert.deepStrictEqual(call.steps.map((x) => x.type), ['schedule_trigger', 'rss_read', 'combine_items', 'send_email']);
+  call.steps[3].params.to = 'me@mine.de';
+  call.steps[3].params.from = 'me@mine.de';
+  const b = simple.build(simple.normalize(call));
+  assert.ok(!b.error, b.error);
+  assert.strictEqual(b.name, 'Weather');
+});
+
+test('template choice: a file and no mail never builds the mail template; an address that is no feed prefers schedule_http_file', () => {
+  // the fields say file: the file template is built, with a note
+  const withPath = simple.build({ template: 'schedule_rss_email', name: 'Morning weather', fields: { time: '07:00', url: 'https://wetter.mine.de/api/today', path: '/home/node/.n8n-files/weather.txt' } });
+  assert.ok(!withPath.error, withPath.error);
+  assert.deepStrictEqual(withPath.nodes.map((n) => n.key), ['schedule_trigger', 'http_request', 'set_fields', 'convert_to_file', 'write_file'].filter((k) => withPath.nodes.some((n) => n.key === k)));
+  assert.ok(!withPath.nodes.some((n) => n.key === 'send_email' || n.key === 'rss_read'));
+  assert.ok(withPath.notes.some((x) => /schedule_http_file/.test(x)));
+  // the words say file (in any of the app's languages), no mail: refused with the file template's call
+  for (const description of ['Jeden Morgen um 7 das Wetter holen und in eine Datei speichern', 'save the weather to a file', 'guardar en un archivo', 'enregistrer dans un fichier', 'dosyaya kaydet', '保存到文件', 'ファイルに保存', '\u062f\u0631 \u0641\u0627\u06cc\u0644 \u0630\u062e\u06cc\u0631\u0647 \u06a9\u0646', '\u0627\u062d\u0641\u0638 \u0641\u064a \u0645\u0644\u0641']) {
+    const e = simple.build({ template: 'schedule_rss_email', name: 'Wetter', description, fields: { time: '07:00', url: 'https://wetter.mine.de/api/today' } }).error;
+    assert.match(e, /^the request names a file and no mail: schedule_rss_email sends a mail\. Use schedule_http_file/, description);
+  }
+  // mail named, or an address to mail to: the mail template stays
+  assert.ok(!simple.build({ template: 'schedule_rss_email', description: 'Datei und E-Mail', fields: { time: '07:00', url: 'https://n.mine.de/rss', to: 'me@mine.de' } }).error);
+  // a feed goes to the RSS file template
+  assert.match(simple.build({ template: 'schedule_rss_email', description: 'in eine Datei', fields: { time: '07:00', url: 'https://n.mine.de/rss.xml' } }).error, /Use schedule_rss_file/);
+  assert.match(simple.PARAMETERS.properties.template.description, /schedule_rss_email ONLY when the user asks for a mail.*Datei.*schedule_http_file/);
+});
+
+test('NOT BUILT parts name the nodes to connect from, exactly', () => {
+  const out = simple.resultText({ verified: true, text: 'Created and read back from n8n: x', nodes: [{ name: 'Every day', type: 'scheduleTrigger' }, { name: 'Summary', type: 'set' }] }, { notes: [] }, 'mail the summary');
+  assert.match(out.text, /Add them with update_workflow \(connect from a node name exactly as listed here: "Every day", "Summary"\)/);
 });

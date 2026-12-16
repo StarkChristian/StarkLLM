@@ -7,6 +7,7 @@ import { directionOf } from '../i18n/locales.js';
 import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { routeTool, unknownToolText } from '../utils/toolRoute';
+import { parseToolCallJson, brokenCallText, brokenCallName } from '../utils/toolCallJson';
 import { TierBadge } from './McpServers';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
@@ -191,6 +192,20 @@ export default function ToolCallCard({
       sentRef.current = false;
     }
   }, [unknown, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a call that is no JSON even after mending (utils/toolCallJson.js): the model is told once, in the newest answer
+  // only, so it can send it again (S04/S05, 16 Dec 2026: the card said "Malformed" and the chat stopped there)
+  useEffect(() => {
+    if (!isBrokenJson || !isLatest || !fresh || !onSendToolResult || sentRef.current || toolRuns >= MAX_AUTO_RUNS) return;
+    sentRef.current = true;
+    try {
+      const read = parseToolCallJson(rawCallText || '');
+      onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: brokenCallName(rawCallText) }), brokenCallText(read.error || 'not a tool call with a name')));
+      setSent(true);
+    } catch {
+      sentRef.current = false;
+    }
+  }, [isBrokenJson, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isBrokenJson) {
     return (

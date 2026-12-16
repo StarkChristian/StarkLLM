@@ -18,6 +18,7 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
+import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
@@ -151,17 +152,12 @@ function parseContentWithToolCalls(content) {
   let parsed = null;
   let isBroken = false;
 
-  if (!rawJson || (!rawJson.startsWith('{') && !rawJson.endsWith('}'))) {
+  // near-misses of small models (a comma before }, ```json fences, a } missing at the end) are mended (toolCallJson.js)
+  const read = rawJson ? parseToolCallJson(rawJson) : { error: 'empty' };
+  parsed = read.error ? null : read.value;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.name || typeof parsed.name !== 'string') {
     isBroken = true;
-  } else {
-    try {
-      parsed = JSON.parse(rawJson);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.name || typeof parsed.name !== 'string') {
-        isBroken = true;
-      }
-    } catch {
-      isBroken = true;
-    }
+    parsed = null;
   }
 
   const segments = [];
