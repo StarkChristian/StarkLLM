@@ -339,6 +339,7 @@ const ChatMessageRenderer = React.memo(({
                         content={chatContent}
                         fresh={isFresh(msg)}
                         toolRuns={toolRuns}
+                        lang={lang}
                       />
                     );
                   }

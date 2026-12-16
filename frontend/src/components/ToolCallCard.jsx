@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import styles from './ToolCallCard.module.css';
 import { Terminal, Check, X, AlertTriangle, Play, Loader2, Send } from 'lucide-react';
 import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult } from '../utils/toolResult';
-import { t } from '../i18n';
+import { tIn } from '../i18n';
+import { directionOf } from '../i18n/locales.js';
 import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { routeTool, unknownToolText } from '../utils/toolRoute';
@@ -11,11 +12,11 @@ import { TierBadge } from './McpServers';
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
 const N8N_CONFIRM = {
-  activate_workflow: () => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
-  delete_workflow: () => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
+  activate_workflow: (t) => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
+  delete_workflow: (t) => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
 };
 // which workflow the card asks about, as n8n has it now (desktop/n8n-core.js target; Topol, 12 Dec 2026: only an id)
-function n8nTargetLines(target) {
+function n8nTargetLines(target, t) {
   if (!target || typeof target !== 'object') return [];
   const lines = [];
   if (!target.missing && target.name) {
@@ -44,11 +45,11 @@ function markRan(key) {
   try { window.sessionStorage.setItem(`starkllm-autoran:${key}`, '1'); } catch { /* memory only */ }
 }
 
-// in the user's language when the card is shown (not when the file is loaded)
+// in the chat's language when the card is shown (t: the card's own, see below)
 const TOOL_DESCRIPTIONS = {
-  list_workspace_files: () => t('Lists the documents of the current workspace (read only).'),
-  search_local_kb: () => t('Searches your Knowledge Base and returns where the passages are (read only).'),
-  fetch_cited_chunk: () => t('Fetches the exact text chunk for a cited document locator from local Chroma store.')
+  list_workspace_files: (t) => t('Lists the documents of the current workspace (read only).'),
+  search_local_kb: (t) => t('Searches your Knowledge Base and returns where the passages are (read only).'),
+  fetch_cited_chunk: (t) => t('Fetches the exact text chunk for a cited document locator from local Chroma store.')
 };
 
 export default function ToolCallCard({
@@ -63,8 +64,11 @@ export default function ToolCallCard({
   isLatest,
   content = false, // documents, mails or web pages are in this chat
   fresh = true, // the answer was written just now, not loaded with an old chat
-  toolRuns = 0 // results of tools since the user's last question
+  toolRuns = 0, // results of tools since the user's last question
+  lang = '' // the language of the answer (ChatArea answerLanguage): the card speaks it, not the interface's (owner, 16 Dec 2026)
 }) {
+  // every text of this card in the chat's language; the interface language when the answer's is not known (tIn)
+  const t = (text, values) => tIn(lang, text, values);
   const [editedArgs, setEditedArgs] = useState(() => {
     if (parsedCall && parsedCall.arguments) {
       try {
@@ -134,7 +138,7 @@ export default function ToolCallCard({
   const steer = Boolean(policy && policy.n8n && policy.n8n.steer); // hidden in this n8n: nothing runs there (n8n.js steer)
   const toolDesc = steer ? t('Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.', { tool: n8nAction })
     : n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
-    : TOOL_DESCRIPTIONS[toolName] ? TOOL_DESCRIPTIONS[toolName]() : t('Local read-only tool.');
+    : TOOL_DESCRIPTIONS[toolName] ? TOOL_DESCRIPTIONS[toolName](t) : t('Local read-only tool.');
 
   // Execution Gate: register pending tool call server-side on mount
   useEffect(() => {
@@ -353,13 +357,13 @@ export default function ToolCallCard({
   };
 
   return (
-    <div className={styles.toolCard}>
+    <div className={styles.toolCard} lang={lang || undefined} dir={lang ? directionOf(lang) : undefined}>
       <div className={styles.toolHeader}>
         <div className={styles.toolTitleWrap}>
           <Terminal size={16} color="#d4af37" />
           <span className={styles.toolBadge}>{t('Local Tool Call')}</span>
           <span className={styles.toolName}>{toolName}</span>
-          {tier && <TierBadge tier={tier} />}
+          {tier && <TierBadge tier={tier} lang={lang} />}
         </div>
 
         {status === 'cancelled' && (
@@ -408,10 +412,10 @@ export default function ToolCallCard({
           {execError && <div className={styles.argsError} role="alert">{execError}</div>}
           {n8n && N8N_CONFIRM[n8nAction] && (
             <div className={styles.argsError}>
-              <AlertTriangle size={13} /> {N8N_CONFIRM[n8nAction]()}
+              <AlertTriangle size={13} /> {N8N_CONFIRM[n8nAction](t)}
             </div>
           )}
-          {n8n && policy && policy.n8n && n8nTargetLines(policy.n8n.target).map((line) => (
+          {n8n && policy && policy.n8n && n8nTargetLines(policy.n8n.target, t).map((line) => (
             <div key={line} className={styles.argsLabelNote} dir="auto"><strong>{line}</strong></div>
           ))}
           {tier === 'exec' && !n8n && (
