@@ -148,13 +148,17 @@ test('an answer that tells of steps the created workflow does not have gets a no
   const tells = {
     mail: ['It mails you the headlines every morning.', 'Die Schlagzeilen kommen jeden Morgen per E-Mail.', 'Te envía un correo cada mañana.', 'Il vous envoie un courriel chaque matin.', 'Ti manda una posta elettronica.', 'Her sabah e-posta gönderir.', '每天早上给你发邮件。', '毎朝メールを送ります。', '\u0631\u0633\u0627\u0644\u0629 \u0628\u0631\u064a\u062f \u0643\u0644 \u0635\u0628\u0627\u062d.', '\u0647\u0631 \u0635\u0628\u062d \u0627\u06cc\u0645\u06cc\u0644 \u0645\u06cc\u200c\u0641\u0631\u0633\u062a\u062f.'],
     file: ['It appends the price to prices.csv.', '每天写入文件。', '\u0642\u06cc\u0645\u062a \u062f\u0631 \u0641\u0627\u06cc\u0644 \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.', 'Fiyat dosyaya yazılır.', 'ファイルに保存します。'],
-    filter: ['A filter keeps only prices under 100 euros.', 'Der Filter lässt nur neue Einträge durch.'],
+    filter: ['A filter keeps only prices under 100 euros.', 'Der Filter lässt nur neue Einträge durch.',
+      // S08 (Topol, real n8n): six nodes, no IF, the answer told of a condition
+      'It only continues when there are more than 5 entries.', 'The workflow checks whether the list has > 5 entries.', 'Nur wenn es mehr als 5 Einträge gibt, geht es weiter.',
+      'Solo si hay más de 5 entradas, continúa.', 'Le workflow continue seulement si la liste a plus de 5 entrées.', '只有超过 5 条时才继续。', '\u0641\u0642\u0637 \u0627\u06af\u0631 \u0628\u06cc\u0634\u062a\u0631 \u0627\u0632 \u06f5 \u0645\u0648\u0631\u062f \u0628\u0627\u0634\u062f \u0627\u062f\u0627\u0645\u0647 \u0645\u06cc\u200c\u062f\u0647\u062f.'],
     telegram: ['You get the result on Telegram.'],
   };
   for (const [key, list] of Object.entries(tells)) for (const text of list) assert.deepEqual(stepsNotBuilt(text, built), [key], text);
   // what the workflow has, offers, plans, questions and the "not built" line: no note
   for (const text of [
     'It fetches the page every day at 8:00.',
+    'It fetches more than 20 headlines every day.',
     'If you want, I can add a step that writes the price to a file.',
     'Not built: append to a file. Shall I add it?',
     'Soll ich noch eine E-Mail hinzufügen?',

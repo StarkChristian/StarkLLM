@@ -152,11 +152,14 @@ const STEPS_LINE = /^Steps in n8n \(read back\): (.*)$/m;
 export const STEP_PARTS = [
   ['file', /\b(?:files?|csv|txt|datei\w*|archivos?|ficheros?|fichiers?|dosya\w*)\b|文件|ファイル|\u0641\u0627\u06cc\u0644|\u0645\u0644\u0641/iu, /file/i],
   ['mail', /\b(?:e-?mails?|mail(?:s|ed)?|correos?|courriels?|posta elettronica|e-?posta\w*)\b|邮件|メール|\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f/iu, /mail|outlook/i],
-  ['filter', /\b(?:filter\w*|filtr\w*|only if|nur wenn|solo si|seulement si|solo se)\b|过滤|筛选|フィルター|\u0641\u06cc\u0644\u062a\u0631|\u062a\u0635\u0641\u064a\u0629/iu, /^(?:if|filter|switch)$/i],
+  ['filter', /\b(?:filter\w*|filtr\w*|only if|nur wenn|solo si|seulement si|solo se)\b|过滤|筛选|フィルター|\u0641\u06cc\u0644\u062a\u0631|\u062a\u0635\u0641\u064a\u0629|\b(?:condition\w*|only (?:if|when)|check(?:s|ed)? (?:whether|if)|bedingung\w*|nur (?:wenn|falls)|solo (?:si|cuando)|condici\w*|seulement si|condizion\w*|koşul\w*)\b|条件|仅当|\u0634\u0631\u0637|\u0641\u0642\u0637 \u0627\u06af\u0631|\u0641\u0642\u0637 \u0625\u0630\u0627/iu, /^(?:if|filter|switch)$/i],
   ['telegram', /telegram|テレグラム|电报|\u062a\u0644\u06af\u0631\u0627\u0645|\u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645/iu, /telegram/i],
 ];
 // a sentence that is a plan, an offer, a condition or a denial tells of nothing built
-const OFFER = /\b(?:if|wenn|falls|si|se|eğer|später|later|optional\w*)\b|如果|もし|\u0627\u06af\u0631|\u0625\u0630\u0627/iu;
+const OFFER = /\b(?:if you (?:want|like|wish|prefer)|if needed|wenn (?:du|Sie) (?:willst|möchtest|möchten|wollen)|falls (?:du|Sie) (?:willst|möchtest|möchten|wollen)|bei Bedarf|si (?:quieres|lo deseas|lo desea|vous (?:voulez|le souhaitez))|se (?:vuoi|desideri|lo desideri)|isterseniz|istersen|später|later|optional\w*)\b|如果你|如果您|もしよければ|必要なら|\u0627\u06af\u0631 \u0628\u062e\u0648\u0627\u0647\u06cc\u062f|\u0627\u06af\u0631 \u0645\u0627\u06cc\u0644|\u0625\u0630\u0627 \u0623\u0631\u062f\u062a|\u0625\u0630\u0627 \u0631\u063a\u0628\u062a/iu;
+// a condition told with a comparison (Topol, real n8n, 16 Dec 2026, S08: "only if there are more than 5 entries", no IF node)
+const COMPARE = /[<>]=?\s*\d|≥|≤|\b(?:more than|greater than|less than|fewer than|at least|at most|above|below|mehr als|weniger als|mindestens|höchstens|über|unter|más de|menos de|plus de|moins de|più di|meno di|fazla|az)\b|超过|大于|少于|以上|以下|より多い|未満|\u0628\u06cc\u0634\u062a\u0631 \u0627\u0632|\u06a9\u0645\u062a\u0631 \u0627\u0632|\u0623\u0643\u062b\u0631 \u0645\u0646|\u0623\u0642\u0644 \u0645\u0646/iu;
+const IF_WORD = /\b(?:if|when|only|whenever|unless|wenn|falls|nur|sobald|si|cuando|solo|sólo|seulement|quand|se|quando|eğer|sadece|ise)\b|只有|仅当|如果|当|場合|だけ|\u0627\u06af\u0631|\u0641\u0642\u0637|\u0648\u0642\u062a\u06cc|\u0625\u0630\u0627|\u0639\u0646\u062f\u0645\u0627/iu;
 // the steps (STEP_PARTS keys) the answer tells of that the read-back has no node for; [] when nothing is known
 export function stepsNotBuilt(answer, stepsLine) {
   const types = [...String(stepsLine || '').matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
@@ -165,6 +168,7 @@ export function stepsNotBuilt(answer, stepsLine) {
   for (const sentence of String(answer || '').split(/(?<=[.!?。！？\u061f\n])/)) {
     if (TOOL_CALL.test(sentence) || /[?？\u061f]\s*$/.test(sentence) || NOT_DONE.test(sentence) || OFFER.test(sentence)) continue;
     for (const [key, words] of STEP_PARTS) if (words.test(sentence)) told.add(key);
+    if (COMPARE.test(sentence) && IF_WORD.test(sentence)) told.add('filter');
   }
   return STEP_PARTS.filter(([key, , type]) => told.has(key) && !types.some((x) => type.test(x))).map(([key]) => key);
 }

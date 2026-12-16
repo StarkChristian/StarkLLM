@@ -152,12 +152,16 @@ STEP_PARTS = [
      re.compile(r"file", re.I)),
     ("mail", re.compile(r"\b(?:e-?mails?|mail(?:s|ed)?|correos?|courriels?|posta elettronica|e-?posta\w*)\b|邮件|メール|\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f", re.I),
      re.compile(r"mail|outlook", re.I)),
-    ("filter", re.compile(r"\b(?:filter\w*|filtr\w*|only if|nur wenn|solo si|seulement si|solo se)\b|过滤|筛选|フィルター|\u0641\u06cc\u0644\u062a\u0631|\u062a\u0635\u0641\u064a\u0629", re.I),
+    ("filter", re.compile(r"\b(?:filter\w*|filtr\w*|only if|nur wenn|solo si|seulement si|solo se)\b|过滤|筛选|フィルター|\u0641\u06cc\u0644\u062a\u0631|\u062a\u0635\u0641\u064a\u0629"
+                          r"|\b(?:condition\w*|only (?:if|when)|check(?:s|ed)? (?:whether|if)|bedingung\w*|nur (?:wenn|falls)|solo (?:si|cuando)|condici\w*|seulement si|condizion\w*|koşul\w*)\b|条件|仅当|\u0634\u0631\u0637|\u0641\u0642\u0637 \u0627\u06af\u0631|\u0641\u0642\u0637 \u0625\u0630\u0627", re.I),
      re.compile(r"^(?:if|filter|switch)$", re.I)),
     ("telegram", re.compile(r"telegram|テレグラム|电报|\u062a\u0644\u06af\u0631\u0627\u0645|\u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645", re.I),
      re.compile(r"telegram", re.I)),
 ]
-OFFER = re.compile(r"\b(?:if|wenn|falls|si|se|eğer|später|later|optional\w*)\b|如果|もし|\u0627\u06af\u0631|\u0625\u0630\u0627", re.I)
+OFFER = re.compile(r"\b(?:if you (?:want|like|wish|prefer)|if needed|wenn (?:du|Sie) (?:willst|möchtest|möchten|wollen)|falls (?:du|Sie) (?:willst|möchtest|möchten|wollen)|bei Bedarf|si (?:quieres|lo deseas|lo desea|vous (?:voulez|le souhaitez))|se (?:vuoi|desideri|lo desideri)|isterseniz|istersen|später|later|optional\w*)\b|如果你|如果您|もしよければ|必要なら|\u0627\u06af\u0631 \u0628\u062e\u0648\u0627\u0647\u06cc\u062f|\u0627\u06af\u0631 \u0645\u0627\u06cc\u0644|\u0625\u0630\u0627 \u0623\u0631\u062f\u062a|\u0625\u0630\u0627 \u0631\u063a\u0628\u062a", re.I)
+# a condition told with a comparison (S08: "only if there are more than 5 entries", no IF node)
+COMPARE = re.compile(r"[<>]=?\s*\d|≥|≤|\b(?:more than|greater than|less than|fewer than|at least|at most|above|below|mehr als|weniger als|mindestens|höchstens|über|unter|más de|menos de|plus de|moins de|più di|meno di|fazla|az)\b|超过|大于|少于|以上|以下|より多い|未満|\u0628\u06cc\u0634\u062a\u0631 \u0627\u0632|\u06a9\u0645\u062a\u0631 \u0627\u0632|\u0623\u0643\u062b\u0631 \u0645\u0646|\u0623\u0642\u0644 \u0645\u0646", re.I)
+IF_WORD = re.compile(r"\b(?:if|when|only|whenever|unless|wenn|falls|nur|sobald|si|cuando|solo|sólo|seulement|quand|se|quando|eğer|sadece|ise)\b|只有|仅当|如果|当|場合|だけ|\u0627\u06af\u0631|\u0641\u0642\u0637|\u0648\u0642\u062a\u06cc|\u0625\u0630\u0627|\u0639\u0646\u062f\u0645\u0627", re.I)
 STEP_LABELS = {"file": "writing a file", "mail": "sending a mail", "filter": "a filter", "telegram": "Telegram"}
 STEPS_NOTE = ("Your previous answer told of steps the workflow you created does not have: {steps}. n8n read back only these "
               "steps: {built}. Tell the user plainly what the workflow really does and what is missing; add the missing "
@@ -176,6 +180,8 @@ def steps_not_built(answer: str, steps_line: str) -> list:
         for key, words, _ in STEP_PARTS:
             if words.search(sentence):
                 told.add(key)
+        if COMPARE.search(sentence) and IF_WORD.search(sentence):
+            told.add("filter")
     return [key for key, _, kind in STEP_PARTS if key in told and not any(kind.search(t) for t in types)]
 
 

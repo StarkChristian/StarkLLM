@@ -673,7 +673,7 @@ const PARAMETERS = {
         properties: {
           type: { type: 'string', enum: Object.keys(STEP_TYPES) },
           name: { type: 'string', description: 'Name of the node (optional)' },
-          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"minutes", at:"HH:MM", minutes:N}; webhook_trigger {path}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field, op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text} (SMTP account set up in n8n); respond_to_webhook {text}; rss_read {url}; combine_items {fields:["title","link"]} (many items -> one); write_file {path, text, append} (a file on the n8n machine); code {js} (last resort)' },
+          params: { type: 'object', description: 'schedule_trigger {every:"day"|"hour"|"minutes", at:"HH:MM", minutes:N}; webhook_trigger {path}; set_fields {fields:{name:value}}; http_request {url, method, body}; if {field (exactly as in the data or the sample the user gave; case matters), op:equals|not_equals|contains|greater|less|is_empty|is_not_empty, value}; wait {amount, unit:seconds|minutes|hours|days}; send_email {to, from, subject, text} (SMTP account set up in n8n); respond_to_webhook {text}; rss_read {url}; combine_items {fields:["title","link"]} (many items -> one); write_file {path, text, append} (a file on the n8n machine); code {js} (last resort)' },
         },
       },
     },
@@ -689,7 +689,7 @@ const failText = (error) => `NOT CREATED: ${error}\n${NOT_CREATED}`;
 const PARTS = [
   ['write or append to a file', /\b(?:files?|csv|txt|append\w*|save[sd]?|saving|datei\w*|speicher\w*|fichiers?|archivos?|dosya\w*)\b|文件|ファイル|\u0641\u0627\u06cc\u0644|\u0645\u0644\u0641/i, /file/i],
   ['send a mail', /\b(?:e-?mails?|mail(?:s|ed|ing)?|correo|courriel|posta)\b|邮件|メール|\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f/i, /mail|outlook/i],
-  ['check or filter', /\b(?:filter\w*|only if|nur wenn|check(?:s|ed)?|prüf\w*|condition\w*)\b|过滤|フィルター/i, /^(?:if|filter|switch)$/i],
+  ['check or filter', /\b(?:filter\w*|only (?:if|when)|nur (?:wenn|falls)|check(?:s|ed)?|prüf\w*|condition\w*|bedingung\w*|more than|greater than|less than|fewer than|at least|mehr als|weniger als|mindestens)\b|过滤|フィルター|条件/i, /^(?:if|filter|switch)$/i],
   ['extract a field', /\b(?:extract\w*|extrahier\w*|parse[sd]?|parsing|extrae\w*|extrai\w*|estra\w*)\b|提取|抽出/i, /^(?:set|code|html|extractFromFile|splitOut|itemLists|xml|markdown)$/i],
   ['send a Telegram message', /telegram/i, /telegram/i],
   ['read an RSS feed', /\b(?:rss|atom feed)\b/i, /rssFeedRead/i],

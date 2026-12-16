@@ -129,9 +129,10 @@ def test_steps_the_created_workflow_does_not_have_get_a_note():
     note = n8n_claims.correction(hist, N8N)
     assert note.startswith("Your previous answer told of steps the workflow you created does not have: writing a file. n8n read back only these steps: Every day [scheduleTrigger]")
     for text, key in [("It mails you the headlines.", "mail"), ("每天早上给你发邮件。", "mail"), ("A filter keeps only new items.", "filter"),
-                      ("You get it on Telegram.", "telegram"), ("\u0642\u06cc\u0645\u062a \u062f\u0631 \u0641\u0627\u06cc\u0644 \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.", "file")]:
+                      ("You get it on Telegram.", "telegram"), ("It only continues when there are more than 5 entries.", "filter"),
+                      ("Nur wenn es mehr als 5 Einträge gibt, geht es weiter.", "filter"), ("只有超过 5 条时才继续。", "filter"), ("\u0642\u06cc\u0645\u062a \u062f\u0631 \u0641\u0627\u06cc\u0644 \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.", "file")]:
         assert n8n_claims.steps_not_built(text, built) == [key], text
-    for text in ["It fetches the page every day.", "If you want, I can add a file step.", "Not built: append to a file. Shall I add it?",
+    for text in ["It fetches the page every day.", "It fetches more than 20 headlines every day.", "If you want, I can add a file step.", "Not built: append to a file. Shall I add it?",
                  "Soll ich noch eine E-Mail hinzufügen?", "Later you can add a Telegram step in n8n."]:
         assert n8n_claims.steps_not_built(text, built) == [], text
     assert n8n_claims.steps_not_built("It writes to prices.csv.", built + " Write [readWriteFile].") == []
