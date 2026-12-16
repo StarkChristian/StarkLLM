@@ -2605,5 +2605,10 @@
   "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "ما العمل: تحقّق في n8n من أن وصول MCP هذا يمكنه إنشاء سير العمل وتغييره، أو حدّث n8n؛ ثم اضغط إعادة الاتصال. حتى ذلك الحين يستطيع المساعد قراءة سير العمل فقط وسيقول ذلك.",
   "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "طلب المساعد أداة غير موجودة هنا ({tool}). لم يُشغَّل شيء؛ وأُبلغ المساعد بذلك.",
   "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "غير متاح الآن في n8n الخاص بك ({tool}): لا يُشغَّل شيء في n8n؛ ويُبلَّغ المساعد بما هو متاح.",
-  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "في n8n، افتح Settings › AI › Instance level MCP وانقر على Enable. ضمن «Connect a client» اختر رمز الوصول (API key)، وانسخه. يعرضه n8n مرة واحدة فقط."
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "في n8n، افتح Settings › AI › Instance level MCP وانقر على Enable. ضمن «Connect a client» اختر رمز الوصول (API key)، وانسخه. يعرضه n8n مرة واحدة فقط.",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "تذكر الإجابة خطوات ليست في سير العمل في n8n: {steps}. أعاد n8n قراءة الخطوات المذكورة في النتيجة فقط.",
+  "writing a file": "كتابة ملف",
+  "sending a mail": "إرسال بريد",
+  "a filter": "مرشّح",
+  "Telegram": "تيليجرام"
 }

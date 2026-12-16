@@ -144,11 +144,72 @@ def unbacked(messages: Iterable[Tuple[str, str]]) -> bool:
     return True
 
 
+# ── steps an answer tells of that the workflow it created does not have (Topol, real n8n, 16 Dec 2026, S07: two nodes
+# were built, the answer told of a field extracted and a file appended). The same words as frontend/src/utils/n8nClaim.js.
+STEPS_LINE = re.compile(r"^Steps in n8n \(read back\): (.*)$", re.M)
+STEP_PARTS = [
+    ("file", re.compile(r"\b(?:files?|csv|txt|datei\w*|archivos?|ficheros?|fichiers?|dosya\w*)\b|文件|ファイル|\u0641\u0627\u06cc\u0644|\u0645\u0644\u0641", re.I),
+     re.compile(r"file", re.I)),
+    ("mail", re.compile(r"\b(?:e-?mails?|mail(?:s|ed)?|correos?|courriels?|posta elettronica|e-?posta\w*)\b|邮件|メール|\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f", re.I),
+     re.compile(r"mail|outlook", re.I)),
+    ("filter", re.compile(r"\b(?:filter\w*|filtr\w*|only if|nur wenn|solo si|seulement si|solo se)\b|过滤|筛选|フィルター|\u0641\u06cc\u0644\u062a\u0631|\u062a\u0635\u0641\u064a\u0629", re.I),
+     re.compile(r"^(?:if|filter|switch)$", re.I)),
+    ("telegram", re.compile(r"telegram|テレグラム|电报|\u062a\u0644\u06af\u0631\u0627\u0645|\u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645", re.I),
+     re.compile(r"telegram", re.I)),
+]
+OFFER = re.compile(r"\b(?:if|wenn|falls|si|se|eğer|später|later|optional\w*)\b|如果|もし|\u0627\u06af\u0631|\u0625\u0630\u0627", re.I)
+STEP_LABELS = {"file": "writing a file", "mail": "sending a mail", "filter": "a filter", "telegram": "Telegram"}
+STEPS_NOTE = ("Your previous answer told of steps the workflow you created does not have: {steps}. n8n read back only these "
+              "steps: {built}. Tell the user plainly what the workflow really does and what is missing; add the missing "
+              "steps with update_workflow only if the user wants them.")
+
+
+def steps_not_built(answer: str, steps_line: str) -> list:
+    """The steps (STEP_PARTS keys) the answer tells of that the read-back steps have no node for; [] when nothing is known."""
+    types = re.findall(r"\[([^\]]+)\]", str(steps_line or ""))
+    if not types:
+        return []
+    told = set()
+    for sentence in re.split(r"(?<=[.!?。！？\u061f\n])", str(answer or "")):
+        if TOOL_CALL.search(sentence) or re.search(r"[?？\u061f]\s*$", sentence) or NOT_DONE.search(sentence) or OFFER.search(sentence):
+            continue
+        for key, words, _ in STEP_PARTS:
+            if words.search(sentence):
+                told.add(key)
+    return [key for key, _, kind in STEP_PARTS if key in told and not any(kind.search(t) for t in types)]
+
+
+def unbuilt_steps(messages: Iterable[Tuple[str, str]]):
+    """(steps, built) for the last answer: what it tells of that the verified create of its turn did not build."""
+    msgs = list(messages)
+    k = len(msgs) - 1
+    while k >= 0 and msgs[k][0] != "assistant":
+        k -= 1
+    if k < 0:
+        return [], ""
+    for j in range(k - 1, -1, -1):
+        role, text = msgs[j]
+        text = str(text or "")
+        if role == "user" and j > 0 and msgs[j - 1][0] == "assistant" and TOOL_CALL.search(msgs[j - 1][1] or ""):
+            body = _result_body(text)
+            line = STEPS_LINE.search(body)
+            if line and BACKED.search(body):
+                return steps_not_built(msgs[k][1], line.group(1)), line.group(1)
+            continue
+        if role == "user":
+            break  # this turn only
+    return [], ""
+
+
 def correction(messages: Iterable[Tuple[str, str]], tools) -> Optional[str]:
     """The note for the model, or None: only when the n8n tools are on (tools: the request's extra_tools)."""
     if not any(isinstance(t, dict) and str(t.get("name", "")).startswith("ext__n8n__") for t in (tools or [])):
         return None
-    return NOTE if unbacked(messages) else None
+    messages = list(messages)
+    if unbacked(messages):
+        return NOTE
+    steps, built = unbuilt_steps(messages)
+    return STEPS_NOTE.format(steps=", ".join(STEP_LABELS[x] for x in steps), built=built.strip()) if steps else None
 
 
 def system_notes(history, texts, tools) -> list:

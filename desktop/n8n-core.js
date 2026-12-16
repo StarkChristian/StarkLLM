@@ -417,7 +417,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     return {
       text: `${okCount && off ? 'Created and read back from n8n' : 'Created, but the read-back differs'}: workflow "${cleanText(d.wf.name, 120)}" (id ${id}), ${count} nodes, ${off ? 'switched off' : 'NOT switched off'}.${okCount ? '' : ` Expected ${expected} nodes.`}`
         + `${plan ? ' To make it run by itself, use activate_workflow (the user says yes first).' : ''}${warn}${record}\n${link(id) ? `Open it: ${link(id)}\n` : ''}${describeWorkflow(d.wf)}`,
-      verified: okCount && off, workflowId: id,
+      verified: okCount && off, workflowId: id, nodes: (d.wf.nodes || []).map((n) => ({ name: cleanText(n.name, 80), type: cleanText(shortType(n.type), 60) })),
     };
   }
 
@@ -506,7 +506,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const b = simple.build(args);
       if (b.error) return { text: simple.failText(b.error), verified: false, error: true };
       const a = simple.normalize(args);
-      return simple.resultText(await createFromCode(b.code, b.name, a && a.description, { simple: b }), b);
+      return simple.resultText(await createFromCode(b.code, b.name, a && a.description, { simple: b }), b, `${b.name} ${(a && a.description) || ''}`);
     },
 
     async update_workflow({ workflowId, operations } = {}) {

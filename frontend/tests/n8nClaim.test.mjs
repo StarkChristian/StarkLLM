@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { claimsWorkflowChange, unbackedN8nClaim, n8nToolsOn, markN8nClaim, N8N_CLAIM_NOTE } from '../src/utils/n8nClaim.js';
+import { claimsWorkflowChange, unbackedN8nClaim, n8nToolsOn, markN8nClaim, N8N_CLAIM_NOTE, stepsNotBuilt, unbuiltN8nSteps, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../src/utils/n8nClaim.js';
 
 test('claims in the ten languages are found; plans, questions and "not created" are not', () => {
   const claims = [
@@ -132,4 +132,49 @@ test('n8n tools on; the note is in every language; the page sets and shows it', 
   const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.match(area, /msg\.n8nClaim/);
   assert.match(area, /N8N_CLAIM_NOTE/);
+});
+
+// Topol, real n8n, 16 Dec 2026, S07: two nodes were built, the answer told of a field extracted and a file appended
+test('an answer that tells of steps the created workflow does not have gets a note; steps that are there, offers and denials do not', () => {
+  const built = 'Every day [scheduleTrigger]; Fetch page [httpRequest].';
+  const created = `Created and read back from n8n: workflow "Prices" (id wf1), 2 nodes, switched off.\nSteps in n8n (read back): ${built}`;
+  const S07 = 'Der Workflow "Prices" ist fertig: Er ruft jeden Tag die Seite ab, extrahiert den Preis und hängt ihn an die Datei preise.csv an.';
+  const msgs = [{ role: 'user', content: 'Preis täglich in eine CSV schreiben' }, call, result(created), { role: 'assistant', content: S07, turnId: 't1' }];
+  assert.deepEqual(unbuiltN8nSteps(msgs, 3), ['file']);
+  const marked = markN8nClaim(msgs, 't1', S07, [{ name: 'ext__n8n__create_workflow_simple' }]);
+  assert.deepEqual(marked[3].n8nSteps, ['file']);
+  assert.ok(!marked[3].n8nClaim, 'backed: the create ran, only the steps are wrong');
+  // the ten languages
+  const tells = {
+    mail: ['It mails you the headlines every morning.', 'Die Schlagzeilen kommen jeden Morgen per E-Mail.', 'Te envía un correo cada mañana.', 'Il vous envoie un courriel chaque matin.', 'Ti manda una posta elettronica.', 'Her sabah e-posta gönderir.', '每天早上给你发邮件。', '毎朝メールを送ります。', '\u0631\u0633\u0627\u0644\u0629 \u0628\u0631\u064a\u062f \u0643\u0644 \u0635\u0628\u0627\u062d.', '\u0647\u0631 \u0635\u0628\u062d \u0627\u06cc\u0645\u06cc\u0644 \u0645\u06cc\u200c\u0641\u0631\u0633\u062a\u062f.'],
+    file: ['It appends the price to prices.csv.', '每天写入文件。', '\u0642\u06cc\u0645\u062a \u062f\u0631 \u0641\u0627\u06cc\u0644 \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.', 'Fiyat dosyaya yazılır.', 'ファイルに保存します。'],
+    filter: ['A filter keeps only prices under 100 euros.', 'Der Filter lässt nur neue Einträge durch.'],
+    telegram: ['You get the result on Telegram.'],
+  };
+  for (const [key, list] of Object.entries(tells)) for (const text of list) assert.deepEqual(stepsNotBuilt(text, built), [key], text);
+  // what the workflow has, offers, plans, questions and the "not built" line: no note
+  for (const text of [
+    'It fetches the page every day at 8:00.',
+    'If you want, I can add a step that writes the price to a file.',
+    'Not built: append to a file. Shall I add it?',
+    'Soll ich noch eine E-Mail hinzufügen?',
+    'Der Schritt "Datei schreiben" wurde nicht gebaut.',
+    'Later you can add a Telegram step in n8n.',
+    'Sending mail needs your SMTP account; you can add it in n8n.',
+  ]) assert.deepEqual(stepsNotBuilt(text, built), [], text);
+  assert.deepEqual(stepsNotBuilt('It writes the price to prices.csv.', `${built} Write [readWriteFile].`), []);
+  assert.deepEqual(stepsNotBuilt('It writes the price to prices.csv.', ''), [], 'no read-back, nothing known');
+  // only a create of this turn counts; an unverified one does not
+  const older = [{ role: 'user', content: 'x' }, call, result(created), { role: 'assistant', content: 'ok' }, { role: 'user', content: 'Was macht er?' }, { role: 'assistant', content: S07, turnId: 't2' }];
+  assert.deepEqual(unbuiltN8nSteps(older, 5), []);
+  const unverified = [{ role: 'user', content: 'x' }, call, result(`NOT VERIFIED: n8n may have saved workflow wf1\nSteps in n8n (read back): ${built}`), { role: 'assistant', content: S07 }];
+  assert.deepEqual(unbuiltN8nSteps(unverified, 3), []);
+  // the note and the labels are translated (ChatArea shows them in the chat's language)
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']) {
+    const dict = JSON.parse(readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    assert.ok(dict[N8N_STEPS_NOTE] && dict[N8N_STEPS_NOTE].includes('{steps}'), lang);
+    for (const label of Object.values(N8N_STEP_LABELS)) assert.ok(dict[label], `${lang}: ${label}`);
+  }
+  const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+  assert.match(area, /tIn\(lang, N8N_STEPS_NOTE, \{ steps: msg\.n8nSteps\.map/);
 });

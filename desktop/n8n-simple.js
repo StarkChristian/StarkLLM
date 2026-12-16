@@ -90,6 +90,12 @@ const TEMPLATES = {
     example: { template: 'schedule_rss_file', fields: { time: '08:00', url: 'https://example.org/rss.xml', path: '/home/node/.n8n-files/news.txt' } },
     steps: (f) => [...RSS_STEPS(f), { type: 'write_file', name: 'Write the news', params: { path: f.path, append: f.append === undefined ? true : f.append, text: `={{ '\\n# ' + $now.toFormat('yyyy-MM-dd') + '\\n' + ${NEWS_LIST} + '\\n' }}` } }],
   },
+  schedule_http_file: {
+    title: 'A web address to a file', about: 'every day at HH:MM fetch a URL and add the answer to a file', fields: ['time', 'url', 'path', 'append'], required: ['time', 'url', 'path'],
+    example: { template: 'schedule_http_file', fields: { time: '08:00', url: 'https://example.org/data.json', path: '/home/node/.n8n-files/data.txt' } },
+    steps: (f) => [{ type: 'schedule_trigger', name: 'Every day', params: { every: 'day', at: f.time } }, { type: 'http_request', name: 'Fetch URL', params: { url: f.url, method: 'GET' } },
+      { type: 'write_file', name: 'Write the answer', params: { path: f.path, append: f.append === undefined ? true : f.append, text: "={{ '\\n# ' + $now.toFormat('yyyy-MM-dd HH:mm') + '\\n' + (typeof $json.data === 'string' ? $json.data : JSON.stringify($json)) + '\\n' }}" } }],
+  },
   manual_set: {
     title: 'Set fields', about: 'by hand: set some fields', fields: ['fields'], required: [],
     example: { template: 'manual_set', fields: { fields: { status: 'new' } } },
@@ -253,6 +259,9 @@ const PLACEHOLDER_RE = /\byour[\s_-]*(api[\s_-]*)?(key|token|secret|password|ema
 const PLACEHOLDER_IN_TEXT_RE = /\bYOUR_[A-Z_]{2,}\b|<\s*(your|insert|enter|put)\b[^<>]{0,40}>|\[(your|insert|enter)[^\]]{0,40}\]|\bapi[_-]?key[_-]?here\b/i;
 const ADDRESS_KEYS = ['url', 'to', 'from', 'path'];
 const SECRET_QUERY_RE = /[?&](api[_-]?key|apikey|key|token|access[_-]?token|secret|password|auth)=/i;
+// the example domains (RFC 2606) as a feed, a URL or a mail address: copied from an example, never the user's
+// (Topol, 16 Dec 2026: "news of the day" got https://example.org/rss.xml and me@example.org)
+const EXAMPLE_DOMAIN_RE = /(?:^|[@/.])example\.(?:org|com|net)(?:[/:?#]|$)/i;
 // the first made-up value in the params of a step: { key, value, secret } or null
 function placeholderIn(params) {
   const stack = [['', params]];
@@ -261,6 +270,7 @@ function placeholderIn(params) {
     if (typeof v === 'string') {
       if (k === 'js') continue; // code is code: a string "xxx" in it is the user's business
       if (k === 'url' && SECRET_QUERY_RE.test(v)) return { key: k, value: v, secret: true };
+      if (['url', 'to', 'from'].includes(k) && EXAMPLE_DOMAIN_RE.test(v.trim())) return { key: k, value: v, example: true };
       if ((ADDRESS_KEYS.includes(k) ? PLACEHOLDER_RE : PLACEHOLDER_IN_TEXT_RE).test(v)) return { key: k, value: v };
     } else if (v && typeof v === 'object') {
       for (const [kk, vv] of Object.entries(v)) stack.push([Array.isArray(v) ? k : kk, vv]);
@@ -270,6 +280,10 @@ function placeholderIn(params) {
 }
 function placeholderError(where, found) {
   const news = ' For news: ask which news site the user wants, then use schedule_rss_email or schedule_rss_file (or rss_read) with its RSS feed; no API key needed.';
+  if (found.example) {
+    const what = found.key === 'url' ? 'web address or feed (ask which site)' : 'mail address';
+    return `${where}: ${found.key} "${found.value.slice(0, 80)}" is an example address (example.org/example.com), not the user's. Never send it to n8n: ask the user for the real ${what}, then call again.${found.key === 'url' ? news : ''}`;
+  }
   if (found.secret) return `${where}: the url carries a key or token ("${found.value.slice(0, 80)}"). Never put a key into a url and never invent one: ask the user; a real key belongs in an n8n credential.${news}`;
   return `${where}: ${found.key || 'a value'} "${found.value.slice(0, 60)}" is a placeholder. Do not invent values: ask the user for the real ${found.key || 'value'}.${news}`;
 }
@@ -316,6 +330,15 @@ function closerTemplate(id, keys) {
   }
   return best;
 }
+
+// a mail or chat service called with http_request (Topol, 16 Dec 2026: "mail me" became an HTTP call to
+// gmail.googleapis.com, which can never work without the user's account): refused, the model is told what works
+const MESSAGING_HOSTS = /(?:^|\.)(?:mail\.google\.com|gmail\.googleapis\.com|api\.telegram\.org|slack\.com|hooks\.slack\.com|discord(?:app)?\.com|graph\.microsoft\.com|outlook\.(?:office|office365|live)\.com|api\.sendgrid\.com|api\.mailgun\.net|api\.twilio\.com|graph\.facebook\.com|api\.whatsapp\.com)$|^smtp\.|\.smtp\.|^mail\.|^imap\./i;
+function messagingHost(u) {
+  try { const h = new URL(String(u).trim()).hostname.toLowerCase(); return MESSAGING_HOSTS.test(h) ? h : ''; } catch { return ''; }
+}
+const sendingText = (host) => `${host} is a mail or chat service; http_request cannot send with it. Sending mail or Telegram messages needs the user's own account in n8n: ask the user. `
+  + 'For mail use a send_email step (their SMTP account in n8n); for Telegram build the other steps and the user adds n8n\'s Telegram node with their bot. Never call such a service with http_request';
 
 function checkUrl(u, where) {
   if (typeof u !== 'string' || !u.trim() || u.length > MAX_TEXT || CONTROL.test(u)) return `${where}: url is missing`;
@@ -390,6 +413,8 @@ function paramsOf(key, p, where, ctx) {
     case 'http_request': {
       const bad = checkUrl(p.url, where);
       if (bad) return { error: bad };
+      const sender = messagingHost(p.url);
+      if (sender) return e(sendingText(sender));
       const method = String(p.method || 'GET').toUpperCase();
       if (!METHODS.includes(method)) return e(`method must be one of ${METHODS.join(', ')}`);
       const parameters = { method, url: p.url.trim(), options: {} };
@@ -474,13 +499,29 @@ function paramsOf(key, p, where, ctx) {
 // { name, template?, fields?, steps? } -> { name, nodes: [{ key, type, version, trigger, name, parameters }], warnings } or { error }
 const TEMPLATE_KEYS = Object.fromEntries(Object.entries(TEMPLATES).map(([id, t]) => [id, t.steps({}).map((s) => s.type)]));
 
+// the steps of a template as a call to copy, with the fields the model gave (the example's for the rest): a template
+// that does not fit is never the end (Topol, 16 Dec 2026: models gave up after a failed template)
+function stepsOf(t, given) {
+  const f = { ...(isObj(given) ? given : {}) };
+  for (const k of t.required) if (f[k] === undefined || f[k] === null || f[k] === '') f[k] = `<your ${k}: ask the user>`;
+  let steps;
+  try { steps = t.steps(f); } catch { steps = STEPS_EXAMPLE.steps; }
+  return ` If no template fits, send steps instead, e.g. ${JSON.stringify({ steps: steps.map(({ type, params }) => ({ type, params })) })}`;
+}
+// reminders (deadlines, birthdays, appointments): n8n has no reminder node, but a schedule with a mail or a file does it
+// (Topol, 16 Dec 2026, S10: the model said n8n cannot remind; the user got nothing)
+const REMIND_RE = /remind|reminder|deadline|due|appointment|calendar|frist|erinner|termin|kalender|recordat|rappel|promemoria|scadenz|hat[iı]rlat/i;
+const REMIND_TEXT = 'For a reminder n8n runs a schedule_trigger (e.g. every day at 08:00) and then sends a mail (send_email, the user\'s SMTP account in n8n), writes a file (write_file), or the user adds n8n\'s Telegram node. '
+  + 'Offer that to the user and ask: which dates, what time, and how to be reminded (mail address, file, Telegram). Never say n8n cannot remind.';
+const remindHint = (x) => (REMIND_RE.test(String(x || '')) ? ` ${REMIND_TEXT}` : '');
+
 // a template with its fields -> the plan, or { error } that names the missing fields, a closer template and a call to copy
 function planTemplate(id, fields, name) {
   const t = own(TEMPLATES, id);
   if (!t) {
     const svc = serviceIn(id);
     if (svc) return { error: serviceError(svc) };
-    return { error: `unknown template; one of: ${Object.keys(TEMPLATES).join(', ')}. For anything else send steps instead.${ex(STEPS_EXAMPLE)}` };
+    return { error: `unknown template; one of: ${Object.keys(TEMPLATES).join(', ')}. If no template fits, send steps instead.${ex(STEPS_EXAMPLE)}${remindHint(`${id} ${name}`)}` };
   }
   const f = isObj(fields) ? fields : {};
   const keys = Object.keys(f);
@@ -490,11 +531,11 @@ function planTemplate(id, fields, name) {
   const missing = t.required.filter((k) => f[k] === undefined || f[k] === null || f[k] === '');
   if (id === 'manual_http_if' && !(own(OPS, String(f.op || 'is_not_empty')) || {}).single && (f.value === undefined || f.value === null || f.value === '')) missing.push('value');
   const notTaken = extra.length ? ` It takes ${t.fields.join(', ')}; not: ${some(extra)}.` : '';
-  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${notTaken}${hint}` };
+  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${notTaken}${hint}${stepsOf(closer ? TEMPLATES[closer] : t, f)}` };
   // everything it needs is there: fields it does not take are left out, with a note
   const used = Object.fromEntries(keys.filter((k) => t.fields.includes(k)).map((k) => [k, f[k]]));
   const r = planSteps(t.steps(used), name || t.title);
-  if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}` };
+  if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}${stepsOf(t, used)}` };
   return extra.length ? withNote(r, `Template ${id} does not take ${some(extra)}; left out.`) : r;
 }
 
@@ -546,7 +587,7 @@ function planSteps(steps, name) {
     if (!def) {
       const svc = serviceIn(s.type);
       if (svc) return { error: `${where}: ${serviceError(svc)}` };
-      return { error: `${where}: type must be one of ${Object.keys(STEP_TYPES).join(', ')}.${ex(STEPS_EXAMPLE)}` };
+      return { error: `${where}: type must be one of ${Object.keys(STEP_TYPES).join(', ')}.${ex(STEPS_EXAMPLE)}${remindHint(s.type)}` };
     }
     if (i === 0 && !def.trigger) return { error: 'step 1 must be a trigger: manual_trigger, schedule_trigger or webhook_trigger' };
     if (i > 0 && def.trigger) return { error: `${where}: only step 1 is a trigger` };
@@ -614,11 +655,11 @@ function build(input) {
 }
 
 // ── what the model reads ──
-const DESCRIPTION = 'Create an n8n workflow (switched off) WITHOUT code. Send EITHER template+fields OR steps, never both. '
-  + 'Templates (fields): daily_call_url (time, url); every_minutes_call_url (minutes, url); webhook_set_respond (path); manual_http_if (url, field, value); '
-  + 'schedule_rss_email (time, url, to); schedule_rss_file (time, url, path); manual_set. Else steps (1st: a trigger). '
-  + 'Unclear? Ask one question or name your default. Gmail/Telegram/Slack need the user\'s account: never swap services; ask. '
-  + 'Say "created" only if the result starts with "Created and read back".';
+const DESCRIPTION = 'n8n workflow (switched off) WITHOUT code: template+fields OR steps, never both. '
+  + 'Templates: daily_call_url (time, url); every_minutes_call_url (minutes, url); webhook_set_respond (path); manual_http_if (url, field, value); '
+  + 'schedule_rss_email (time, url, to); schedule_rss_file (time, url, path); schedule_http_file (time, url, path); manual_set. '
+  + 'If no template fits, use steps, e.g. schedule_trigger, http_request, write_file. Reminder: schedule+send_email. '
+  + 'Ask one question or name your default. Mail/Telegram: the user\'s account; never swap services; ask.';
 const PARAMETERS = {
   type: 'object',
   properties: {
@@ -643,10 +684,34 @@ const PARAMETERS = {
 // the result texts: a failure or an unconfirmed create is unmistakable in the first line, so a model cannot narrate success
 const NOT_CREATED = 'verified: false. Nothing was created in n8n. Fix the arguments and call again; if you cannot, tell the user it was NOT created and why. Never say it was created.';
 const failText = (error) => `NOT CREATED: ${error}\n${NOT_CREATED}`;
-// out: the result of the create (n8n-core createFromCode); p: the plan
-function resultText(out, p) {
+// parts a model names in the workflow's name or description, and the n8n node types that do them (Topol, 16 Dec 2026,
+// S07: two nodes were built, the answer told of a field extracted and a file appended)
+const PARTS = [
+  ['write or append to a file', /\b(?:files?|csv|txt|append\w*|save[sd]?|saving|datei\w*|speicher\w*|fichiers?|archivos?|dosya\w*)\b|文件|ファイル|\u0641\u0627\u06cc\u0644|\u0645\u0644\u0641/i, /file/i],
+  ['send a mail', /\b(?:e-?mails?|mail(?:s|ed|ing)?|correo|courriel|posta)\b|邮件|メール|\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f/i, /mail|outlook/i],
+  ['check or filter', /\b(?:filter\w*|only if|nur wenn|check(?:s|ed)?|prüf\w*|condition\w*)\b|过滤|フィルター/i, /^(?:if|filter|switch)$/i],
+  ['extract a field', /\b(?:extract\w*|extrahier\w*|parse[sd]?|parsing|extrae\w*|extrai\w*|estra\w*)\b|提取|抽出/i, /^(?:set|code|html|extractFromFile|splitOut|itemLists|xml|markdown)$/i],
+  ['send a Telegram message', /telegram/i, /telegram/i],
+  ['read an RSS feed', /\b(?:rss|atom feed)\b/i, /rssFeedRead/i],
+];
+// asked: the name and description the model gave; nodes: [{ name, type }] as n8n read them back -> the parts not built
+function notBuilt(asked, nodes) {
+  const text = String(asked || '');
+  return PARTS.filter(([, words, type]) => words.test(text) && !nodes.some((n) => type.test(String(n.type || '')))).map(([label]) => label);
+}
+// the built steps (read back) and the parts not built, for the model to say plainly
+function builtLines(out, asked) {
+  const nodes = Array.isArray(out.nodes) ? out.nodes : [];
+  if (!nodes.length) return '';
+  const missing = notBuilt(asked, nodes);
+  return `\nSteps in n8n (read back): ${nodes.map((n) => `${n.name} [${n.type}]`).join('; ')}.`
+    + (missing.length ? `\nNOT BUILT (named in the name or description, but no step does it): ${missing.join(', ')}. Tell the user plainly that these are missing; never say the workflow does them. Add them with update_workflow, or ask the user.` : '');
+}
+
+// out: the result of the create (n8n-core createFromCode); p: the plan; asked: the name and description the model gave
+function resultText(out, p, asked = '') {
   const notes = p && p.notes && p.notes.length ? `\nNote: ${p.notes.join('\nNote: ')}` : '';
-  if (out.verified) return { ...out, text: `${out.text}${notes}` };
+  if (out.verified) return { ...out, text: `${out.text}${builtLines(out, asked)}${notes}` };
   const body = String(out.text || '').replace(/^Error: /, '');
   if (out.workflowId) {
     return { ...out, text: `NOT VERIFIED: n8n may have saved workflow ${out.workflowId}, but StarkLLM could not confirm it.\nverified: false. Tell the user it is NOT confirmed as created and why; never say it was created.\n${body}` };
@@ -668,4 +733,4 @@ function steer(tools, billions) {
   });
 }
 
-module.exports = { STEP_TYPES, TEMPLATES, OPS, MAX_STEPS, DESCRIPTION, PARAMETERS, plan, normalize, toCode, build, steer, isSmall, typeKey, failText, resultText, serviceIn };
+module.exports = { STEP_TYPES, TEMPLATES, OPS, MAX_STEPS, DESCRIPTION, PARAMETERS, plan, normalize, toCode, build, steer, isSmall, typeKey, failText, resultText, serviceIn, notBuilt, REMIND_TEXT };

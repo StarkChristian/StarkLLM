@@ -2605,5 +2605,10 @@
   "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "Ne yapmalı: n8n'de bu MCP erişiminin iş akışı oluşturup değiştirebildiğini kontrol edin ya da n8n'i güncelleyin; sonra Yeniden bağlan'a basın. O zamana kadar asistan iş akışlarını yalnızca okuyabilir ve bunu söyler.",
   "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "Asistan burada olmayan bir araç istedi ({tool}). Hiçbir şey çalıştırılmadı; asistana bildirildi.",
   "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "Şu anda n8n'inizde kullanılamıyor ({tool}): n8n'de hiçbir şey çalışmaz; asistana nelerin kullanılabildiği söylenir.",
-  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "n8n'de Settings › AI › Instance level MCP bölümünü açın ve Enable'a tıklayın. “Connect a client” altında erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir."
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "n8n'de Settings › AI › Instance level MCP bölümünü açın ve Enable'a tıklayın. “Connect a client” altında erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir.",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "Yanıt, n8n'deki iş akışında olmayan adımlardan söz ediyor: {steps}. n8n yalnızca sonuçta listelenen adımları geri okudu.",
+  "writing a file": "dosyaya yazma",
+  "sending a mail": "e-posta gönderme",
+  "a filter": "bir filtre",
+  "Telegram": "Telegram"
 }

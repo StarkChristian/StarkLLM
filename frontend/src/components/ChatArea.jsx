@@ -18,7 +18,7 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
-import { N8N_CLAIM_NOTE } from '../utils/n8nClaim';
+import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
 import SourceChipText from './SourceChipText';
@@ -468,6 +468,13 @@ const ChatMessageRenderer = React.memo(({
           <div className={styles.chatErrorBox} role="note" lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
             <AlertTriangle size={14} className={styles.chatErrorIcon} />
             <span style={{ flex: 1 }}>{tIn(lang, N8N_CLAIM_NOTE)}</span>
+          </div>
+        )}
+
+        {msg.role === 'assistant' && !msg.n8nClaim && Array.isArray(msg.n8nSteps) && msg.n8nSteps.length > 0 && (
+          <div className={styles.chatErrorBox} role="note" lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
+            <AlertTriangle size={14} className={styles.chatErrorIcon} />
+            <span style={{ flex: 1 }}>{tIn(lang, N8N_STEPS_NOTE, { steps: msg.n8nSteps.map((k) => tIn(lang, N8N_STEP_LABELS[k] || k)).join(', ') })}</span>
           </div>
         )}
 

@@ -42,17 +42,18 @@ function runCode(code) {
 }
 
 const TEMPLATE_INPUT = {
-  daily_call_url: { time: '08:30', url: 'https://example.org/ping' },
+  daily_call_url: { time: '08:30', url: 'https://starkllm.test/ping' },
   every_minutes_call_url: { minutes: 15, url: 'http://192.168.1.5/health', method: 'post' },
   webhook_set_respond: { path: 'new-order', fields: { status: 'received', count: 1 } },
-  manual_http_if: { url: 'https://example.org/api', field: 'status', op: 'equals', value: 'ok' },
+  manual_http_if: { url: 'https://starkllm.test/api', field: 'status', op: 'equals', value: 'ok' },
   manual_set: { fields: { hello: 'world' } },
-  schedule_rss_email: { time: '07:00', url: 'https://example.org/rss.xml', to: 'me@example.org' },
-  schedule_rss_file: { time: '07:00', url: 'https://example.org/rss.xml', path: '/home/node/.n8n-files/news.txt' },
+  schedule_rss_email: { time: '07:00', url: 'https://starkllm.test/rss.xml', to: 'me@starkllm.test' },
+  schedule_rss_file: { time: '07:00', url: 'https://starkllm.test/rss.xml', path: '/home/node/.n8n-files/news.txt' },
+  schedule_http_file: { time: '07:00', url: 'https://starkllm.test/data.json', path: '/home/node/.n8n-files/data.txt' },
 };
 
 test('every template becomes SDK code n8n accepts: its nodes in order, connected, values as given', () => {
-  assert.ok(Object.keys(simple.TEMPLATES).length >= 3 && Object.keys(simple.TEMPLATES).length <= 7);
+  assert.ok(Object.keys(simple.TEMPLATES).length >= 3 && Object.keys(simple.TEMPLATES).length <= 8);
   assert.deepStrictEqual(Object.keys(TEMPLATE_INPUT).sort(), Object.keys(simple.TEMPLATES).sort(), 'each template is tested');
   const expect = {
     daily_call_url: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.httpRequest'],
@@ -62,6 +63,7 @@ test('every template becomes SDK code n8n accepts: its nodes in order, connected
     manual_set: ['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.set'],
     schedule_rss_email: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.rssFeedRead', 'n8n-nodes-base.aggregate', 'n8n-nodes-base.emailSend'],
     schedule_rss_file: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.rssFeedRead', 'n8n-nodes-base.aggregate', 'n8n-nodes-base.set', 'n8n-nodes-base.convertToFile', 'n8n-nodes-base.readWriteFile'],
+    schedule_http_file: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.set', 'n8n-nodes-base.convertToFile', 'n8n-nodes-base.readWriteFile'],
   };
   for (const [id, fields] of Object.entries(TEMPLATE_INPUT)) {
     const b = simple.build({ template: id, fields });
@@ -73,7 +75,7 @@ test('every template becomes SDK code n8n accepts: its nodes in order, connected
   }
   const daily = runCode(simple.build({ template: 'daily_call_url', fields: TEMPLATE_INPUT.daily_call_url }).code);
   assert.deepStrictEqual(daily.nodes[0].parameters.rule.interval[0], { field: 'days', daysInterval: 1, triggerAtHour: 8, triggerAtMinute: 30 });
-  assert.deepStrictEqual(daily.nodes[1].parameters, { method: 'GET', url: 'https://example.org/ping', options: {} });
+  assert.deepStrictEqual(daily.nodes[1].parameters, { method: 'GET', url: 'https://starkllm.test/ping', options: {} });
   const every = runCode(simple.build({ template: 'every_minutes_call_url', fields: TEMPLATE_INPUT.every_minutes_call_url }).code);
   assert.deepStrictEqual(every.nodes[0].parameters.rule.interval[0], { field: 'minutes', minutesInterval: 15 });
   assert.strictEqual(every.nodes[1].parameters.method, 'POST');
@@ -90,10 +92,10 @@ test('every step type: its n8n node, version and parameters; an IF passes to the
   const steps = [
     { type: 'webhook_trigger', params: { path: 'in/hook', method: 'get' } },
     { type: 'set_fields', name: 'Mark', params: { fields: { seen: true, note: 'a "quoted" text', n: 2.5 } } },
-    { type: 'http_request', params: { url: 'https://example.org/x', method: 'POST', body: { a: 1 } } },
+    { type: 'http_request', params: { url: 'https://starkllm.test/x', method: 'POST', body: { a: 1 } } },
     { type: 'if', params: { field: 'body.count', op: 'greater', value: '3' } },
     { type: 'wait', params: { amount: 2, unit: 'hours' } },
-    { type: 'send_email', params: { to: 'me@example.org', from: 'n8n@example.org', subject: 'Done', text: 'It ran.' } },
+    { type: 'send_email', params: { to: 'me@starkllm.test', from: 'n8n@starkllm.test', subject: 'Done', text: 'It ran.' } },
     { type: 'if', params: { field: 'ok', op: 'is_empty' } },
     { type: 'code', params: { js: 'return $input.all();' } },
     { type: 'respond_to_webhook', params: { text: 'thanks' } },
@@ -118,11 +120,11 @@ test('every step type: its n8n node, version and parameters; an IF passes to the
   const p = Object.fromEntries(r.nodes.map((n) => [n.name, n.parameters]));
   assert.deepStrictEqual(p.Webhook, { httpMethod: 'GET', path: 'in/hook', responseMode: 'responseNode', options: {} });
   assert.strictEqual(p.Mark.assignments.assignments[1].value, 'a "quoted" text');
-  assert.deepStrictEqual(p['HTTP Request'], { method: 'POST', url: 'https://example.org/x', options: {}, sendBody: true, contentType: 'json', specifyBody: 'json', jsonBody: '{"a":1}' });
+  assert.deepStrictEqual(p['HTTP Request'], { method: 'POST', url: 'https://starkllm.test/x', options: {}, sendBody: true, contentType: 'json', specifyBody: 'json', jsonBody: '{"a":1}' });
   assert.deepStrictEqual(p.If.conditions.conditions[0], { leftValue: '={{ $json.body.count }}', operator: { type: 'number', operation: 'gt' }, rightValue: 3 });
   assert.deepStrictEqual(p['If 2'].conditions.conditions[0].operator, { type: 'string', operation: 'empty', singleValue: true });
   assert.deepStrictEqual(p.Wait, { resume: 'timeInterval', amount: 2, unit: 'hours' });
-  assert.deepStrictEqual(p['Send email'], { fromEmail: 'n8n@example.org', toEmail: 'me@example.org', subject: 'Done', emailFormat: 'text', text: 'It ran.', options: {} });
+  assert.deepStrictEqual(p['Send email'], { fromEmail: 'n8n@starkllm.test', toEmail: 'me@starkllm.test', subject: 'Done', emailFormat: 'text', text: 'It ran.', options: {} });
   assert.ok(!('credentials' in r.nodes[5]), 'no credentials: the user picks the mail account in n8n');
   assert.deepStrictEqual(p.Code, { mode: 'runOnceForAllItems', language: 'javaScript', jsCode: 'return $input.all();' });
   assert.deepStrictEqual(p.Respond, { respondWith: 'text', responseBody: 'thanks', options: {} });
@@ -170,8 +172,8 @@ test('every check: a bad input creates nothing and says what is wrong', () => {
   bad({ steps: [{ ...trig, name: 'x'.repeat(65) }] }, /at most 64/);
   bad({ steps: [{ ...trig, name: 'a\u2028b' }] }, /one line/);
   // URLs: http and https only, no name or password
-  for (const u of ['ftp://example.org/f', 'javascript:alert(1)', 'file:///C:/x', 'data:text/plain,hi', 'example.org', '']) bad(http(u), /url/);
-  bad(http('https://user:pw@example.org'), /no name or password/);
+  for (const u of ['ftp://starkllm.test/f', 'javascript:alert(1)', 'file:///C:/x', 'data:text/plain,hi', 'starkllm.test', '']) bad(http(u), /url/);
+  bad(http('https://user:pw@starkllm.test'), /no name or password/);
   bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', method: 'TRACE' } }] }, /method must be one of/);
   bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', body: { a: 1 } } }] }, /GET or HEAD request has no body/);
   bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', method: 'POST', body: '[1]' } }] }, /body must be a JSON object/);
@@ -252,7 +254,7 @@ async function setup(t) {
 
 test('end to end: a template is validated, created switched off, read back, and a copy is kept', async (t) => {
   const s = await setup(t);
-  const made = await s.c.run('create_workflow_simple', { template: 'daily_call_url', fields: { time: '07:15', url: 'https://example.org/report' }, name: 'Morning report' });
+  const made = await s.c.run('create_workflow_simple', { template: 'daily_call_url', fields: { time: '07:15', url: 'https://starkllm.test/report' }, name: 'Morning report' });
   assert.strictEqual(made.verified, true, made.text);
   assert.strictEqual(made.workflowId, 'wf0001');
   assert.match(made.text, /^Created and read back from n8n: workflow "Morning report" \(id wf0001\), 2 nodes, switched off\./);
@@ -271,7 +273,7 @@ test('end to end: a template is validated, created switched off, read back, and 
   assert.strictEqual(wf.active, false);
   assert.deepStrictEqual(wf.nodes.map((n) => [n.name, n.type]), [['Every day', 'n8n-nodes-base.scheduleTrigger'], ['Call URL', 'n8n-nodes-base.httpRequest']]);
   assert.deepStrictEqual(wf.nodes[0].parameters.rule.interval[0], { field: 'days', daysInterval: 1, triggerAtHour: 7, triggerAtMinute: 15 });
-  assert.strictEqual(wf.nodes[1].parameters.url, 'https://example.org/report');
+  assert.strictEqual(wf.nodes[1].parameters.url, 'https://starkllm.test/report');
   assert.deepStrictEqual(wf.connections, { 'Every day': { main: [[{ node: 'Call URL', type: 'main', index: 0 }]] } });
   const copies = s.backups.list('wf0001');
   assert.strictEqual(copies.length, 1);
@@ -307,15 +309,15 @@ test('end to end: steps with an IF, a code step warns, a bad input never reaches
 
 // ── forgiving input (Topol night test, 16 Dec 2026: qwen3:14b, 15 everyday scenarios) ──
 test('template AND steps: the one that works is used, with a note; a copy of the template\'s steps -> the template', () => {
-  const tpl = { template: 'daily_call_url', fields: { time: '08:00', url: 'https://example.org/feed' } };
+  const tpl = { template: 'daily_call_url', fields: { time: '08:00', url: 'https://starkllm.test/feed' } };
   // the steps copy the template (types in the same order): the template with its fields
   const copy = simple.build({ ...tpl, steps: [{ type: 'schedule_trigger' }, { type: 'http_request' }] });
   assert.ok(!copy.error, copy.error);
   assert.deepStrictEqual(copy.nodes.map((n) => n.key), ['schedule_trigger', 'http_request']);
-  assert.strictEqual(copy.nodes[1].parameters.url, 'https://example.org/feed');
+  assert.strictEqual(copy.nodes[1].parameters.url, 'https://starkllm.test/feed');
   assert.match(copy.notes.join(' '), /the template daily_call_url was used\. Next time send either template or steps, never both\./);
   // steps with a template that does not fit them (manual_http_if without its fields): the steps
-  const steps = [{ type: 'schedule_trigger', params: { every: 'day', at: '07:30' } }, { type: 'http_request', params: { url: 'https://example.org/rss' } }];
+  const steps = [{ type: 'schedule_trigger', params: { every: 'day', at: '07:30' } }, { type: 'http_request', params: { url: 'https://starkllm.test/rss' } }];
   const own = simple.build({ template: 'manual_http_if', steps });
   assert.ok(!own.error, own.error);
   assert.strictEqual(own.nodes[0].parameters.rule.interval[0].triggerAtHour, 7);
@@ -337,14 +339,14 @@ test('template AND steps: the one that works is used, with a note; a copy of the
 });
 
 test('a template with missing or wrong fields: the error lists them, names a closer template and a call to copy', () => {
-  const miss = simple.build({ template: 'manual_http_if', fields: { url: 'https://example.org/api' } });
+  const miss = simple.build({ template: 'manual_http_if', fields: { url: 'https://starkllm.test/api' } });
   assert.match(miss.error, /^template manual_http_if is missing the field field\./);
   assert.match(simple.build({ template: 'manual_http_if', fields: { url: 'https://a.org', op: 'equals' } }).error, /^template manual_http_if is missing the fields field, value\./);
   assert.match(miss.error, /Send for example: \{"template":"manual_http_if","fields":\{"url":"https:\/\/example\.org\/api","field":"status","op":"equals","value":"ok"\}\}/);
   // an op without a value to compare needs no value
   assert.ok(!simple.build({ template: 'manual_http_if', fields: { url: 'https://a.org', field: 'x', op: 'is_empty' } }).error);
   // the fields of another template: that one is named, with its example
-  const other = simple.build({ template: 'manual_http_if', fields: { time: '08:00', url: 'https://example.org/feed' } });
+  const other = simple.build({ template: 'manual_http_if', fields: { time: '08:00', url: 'https://starkllm.test/feed' } });
   assert.match(other.error, /^template manual_http_if is missing the field field\. It takes url, method, field, op, value; not: time\. The template daily_call_url fits these fields better; or send steps\. Send for example: \{"template":"daily_call_url"/);
   const mins = simple.build({ template: 'daily_call_url', fields: { minutes: 10, url: 'https://a.org' } });
   assert.match(mins.error, /every_minutes_call_url fits these fields better/);
@@ -368,11 +370,11 @@ test('shape mistakes with one clear meaning are normalized; then everything is c
   assert.strictEqual(keys[2].parameters.conditions.conditions[0].operator.operation, 'gt');
   assert.strictEqual(keys[3].parameters.unit, 'minutes');
   // "parameters" for params, params next to the type, other names for params
-  const p = ok({ steps: [{ type: 'manual_trigger' }, { node: 'http_request', parameters: { link: 'https://a.org', http_method: 'post', payload: '{"x":1}' } }, { type: 'send_email', recipient: 'me@example.org', from: 'bot@example.org', subject: 'News', message: 'Hi' }] }).nodes;
+  const p = ok({ steps: [{ type: 'manual_trigger' }, { node: 'http_request', parameters: { link: 'https://a.org', http_method: 'post', payload: '{"x":1}' } }, { type: 'send_email', recipient: 'me@starkllm.test', from: 'bot@starkllm.test', subject: 'News', message: 'Hi' }] }).nodes;
   assert.strictEqual(p[1].parameters.url, 'https://a.org');
   assert.strictEqual(p[1].parameters.method, 'POST');
   assert.strictEqual(p[1].parameters.jsonBody, '{"x":1}');
-  assert.deepStrictEqual([p[2].parameters.toEmail, p[2].parameters.subject, p[2].parameters.text], ['me@example.org', 'News', 'Hi']);
+  assert.deepStrictEqual([p[2].parameters.toEmail, p[2].parameters.subject, p[2].parameters.text], ['me@starkllm.test', 'News', 'Hi']);
   // times and numbers as text
   for (const [at, h, m] of [['8', 8, 0], ['8 Uhr', 8, 0], ['8.30', 8, 30], ['08:15:00', 8, 15], [7, 7, 0]]) {
     const iv = ok({ steps: [{ type: 'schedule_trigger', params: { every: 'daily', time: at } }] }).nodes[0].parameters.rule.interval[0];
@@ -380,7 +382,7 @@ test('shape mistakes with one clear meaning are normalized; then everything is c
   }
   assert.strictEqual(ok({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes', minutes: '10' } }] }).nodes[0].parameters.rule.interval[0].minutesInterval, 10);
   // templates: a written-out name, the template as an object, field names of another spelling, fields as JSON text
-  assert.strictEqual(ok({ template: 'Daily Call URL', fields: { at: '8', feed: 'https://example.org/rss' } }).nodes[0].parameters.rule.interval[0].triggerAtHour, 8);
+  assert.strictEqual(ok({ template: 'Daily Call URL', fields: { at: '8', feed: 'https://starkllm.test/rss' } }).nodes[0].parameters.rule.interval[0].triggerAtHour, 8);
   assert.strictEqual(ok({ template: { id: 'every_minutes_call_url', fields: { minutes: '5', url: 'https://a.org' } } }).nodes[0].parameters.rule.interval[0].minutesInterval, 5);
   assert.strictEqual(ok({ templateId: 'manual_set', parameters: { fields: '{"a":1}' } }).nodes[1].parameters.assignments.assignments[0].value, 1);
   assert.strictEqual(ok({ template: 'daily_call_url', fields: '{"time":"09:00","url":"https://a.org"}' }).nodes[1].parameters.url, 'https://a.org');
@@ -420,7 +422,7 @@ test('result texts: a failed or unconfirmed create says so in its first line; a 
 
 test('end to end: a messy call is built; an unknown tool name steers; an unconfirmed change carries the hard line', async (t) => {
   const s = await setup(t);
-  const made = await s.c.run('create_workflow_simple', { template: 'daily_call_url', fields: { at: '8 Uhr', feed: 'https://example.org/rss' }, steps: [{ type: 'schedule_trigger' }, { type: 'http_request' }], name: 'News' });
+  const made = await s.c.run('create_workflow_simple', { template: 'daily_call_url', fields: { at: '8 Uhr', feed: 'https://starkllm.test/rss' }, steps: [{ type: 'schedule_trigger' }, { type: 'http_request' }], name: 'News' });
   assert.strictEqual(made.verified, true, made.text);
   assert.match(made.text, /^Created and read back from n8n: workflow "News"/);
   assert.match(made.text, /\nNote: You sent both template and steps; the template daily_call_url was used/);
@@ -439,12 +441,12 @@ test('end to end: a messy call is built; an unknown tool name steers; an unconfi
 
 // ── "every day at 8:00 bring me the news": RSS, one mail or one file ──
 test('rss_read, combine_items and write_file: n8n nodes as n8n wants them; a file gets its text converted first', () => {
-  const b = simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'day', at: '08:00' } }, { type: 'rss', params: { feed: 'https://example.org/rss.xml' } }, { type: 'aggregate', params: { fields: 'title, link' } }, { type: 'save_file', params: { file: '/home/node/.n8n-files/news.txt', content: 'Hello', append: 'true' } }] });
+  const b = simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'day', at: '08:00' } }, { type: 'rss', params: { feed: 'https://starkllm.test/rss.xml' } }, { type: 'aggregate', params: { fields: 'title, link' } }, { type: 'save_file', params: { file: '/home/node/.n8n-files/news.txt', content: 'Hello', append: 'true' } }] });
   assert.ok(!b.error, b.error);
   const r = runCode(b.code);
   assert.deepStrictEqual(r.nodes.map((n) => [n.type, n.version]), [['n8n-nodes-base.scheduleTrigger', 1.3], ['n8n-nodes-base.rssFeedRead', 1.1], ['n8n-nodes-base.aggregate', 1], ['n8n-nodes-base.set', 3.4], ['n8n-nodes-base.convertToFile', 1.1], ['n8n-nodes-base.readWriteFile', 1]]);
   assert.strictEqual(r.edges.length, 5, 'one chain');
-  assert.deepStrictEqual(r.nodes[1].parameters, { url: 'https://example.org/rss.xml', options: {} });
+  assert.deepStrictEqual(r.nodes[1].parameters, { url: 'https://starkllm.test/rss.xml', options: {} });
   assert.deepStrictEqual(r.nodes[2].parameters.fieldsToAggregate.fieldToAggregate.map((x) => x.fieldToAggregate), ['title', 'link']);
   assert.strictEqual(r.nodes[3].parameters.assignments.assignments[0].value, 'Hello');
   assert.deepStrictEqual(r.nodes[4].parameters, { operation: 'toText', sourceProperty: 'fileText', binaryPropertyName: 'data', options: { fileName: 'news.txt' } });
@@ -466,22 +468,22 @@ test('rss_read, combine_items and write_file: n8n nodes as n8n wants them; a fil
 });
 
 test('templates schedule_rss_email and schedule_rss_file: the headline example in one call', () => {
-  const mail = simple.build({ template: 'schedule_rss_email', fields: { time: '8 Uhr', feed: 'https://example.org/rss.xml', recipient: 'me@example.org' } });
+  const mail = simple.build({ template: 'schedule_rss_email', fields: { time: '8 Uhr', feed: 'https://starkllm.test/rss.xml', recipient: 'me@starkllm.test' } });
   assert.ok(!mail.error, mail.error);
   const m = runCode(mail.code);
   assert.deepStrictEqual(m.nodes[0].parameters.rule.interval[0], { field: 'days', daysInterval: 1, triggerAtHour: 8, triggerAtMinute: 0 });
-  assert.deepStrictEqual([m.nodes[3].parameters.toEmail, m.nodes[3].parameters.fromEmail, m.nodes[3].parameters.subject], ['me@example.org', 'me@example.org', 'News of the day']);
+  assert.deepStrictEqual([m.nodes[3].parameters.toEmail, m.nodes[3].parameters.fromEmail, m.nodes[3].parameters.subject], ['me@starkllm.test', 'me@starkllm.test', 'News of the day']);
   assert.match(m.nodes[3].parameters.text, /^=\{\{ \$json\.title\.slice\(0, 20\)\.map\(.*\$json\.link\[i\]\)\.join\('\\n'\) \}\}$/);
   assert.match(mail.notes.join(' '), /SMTP credential/);
-  assert.match(simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://example.org/rss.xml' } }).error, /missing the field to\..*"template":"schedule_rss_email"/);
-  const file = simple.build({ template: 'schedule_rss_file', fields: { time: '06:30', url: 'https://example.org/rss.xml', filename: '/home/node/.n8n-files/news.txt' } });
+  assert.match(simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://starkllm.test/rss.xml' } }).error, /missing the field to\..*"template":"schedule_rss_email"/);
+  const file = simple.build({ template: 'schedule_rss_file', fields: { time: '06:30', url: 'https://starkllm.test/rss.xml', filename: '/home/node/.n8n-files/news.txt' } });
   assert.ok(!file.error, file.error);
   const f = runCode(file.code);
   assert.strictEqual(f.nodes.length, 6);
   assert.deepStrictEqual(f.nodes[5].parameters.options, { append: true }, 'a daily file grows by default');
   assert.match(f.nodes[3].parameters.assignments.assignments[0].value, /\$now\.toFormat\('yyyy-MM-dd'\)/);
   assert.match(file.notes.join(' '), /writes \/home\/node\/\.n8n-files\/news\.txt/);
-  assert.deepStrictEqual(runCode(simple.build({ template: 'schedule_rss_file', fields: { time: '06:30', url: 'https://example.org/rss.xml', path: 'n.txt', append: 'false' } }).code).nodes[5].parameters.options, {});
+  assert.deepStrictEqual(runCode(simple.build({ template: 'schedule_rss_file', fields: { time: '06:30', url: 'https://starkllm.test/rss.xml', path: 'n.txt', append: 'false' } }).code).nodes[5].parameters.options, {});
   assert.match(simple.DESCRIPTION, /schedule_rss_email \(time, url, to\); schedule_rss_file \(time, url, path\)/);
   for (const b of [8, null]) for (const x of simple.steer(core.toolsFor(TOOL_NAMES.map((name) => ({ name, inputSchema: { type: 'object', properties: {} } }))), b)) assert.ok(`${x.description} (tool of your n8n)`.length < 590, x.name);
 });
@@ -498,7 +500,7 @@ test('a template with fields it does not take: left out with a note when everyth
 
 test('end to end: the RSS file template is created and read back with all six nodes', async (t) => {
   const s = await setup(t);
-  const made = await s.c.run('create_workflow_simple', { template: 'schedule_rss_file', fields: { time: '08:00', url: 'https://example.org/rss.xml', path: '/home/node/.n8n-files/news.txt' } });
+  const made = await s.c.run('create_workflow_simple', { template: 'schedule_rss_file', fields: { time: '08:00', url: 'https://starkllm.test/rss.xml', path: '/home/node/.n8n-files/news.txt' } });
   assert.strictEqual(made.verified, true, made.text);
   assert.match(made.text, /^Created and read back from n8n: workflow "News of the day to a file" \(id wf\d+\), 6 nodes, switched off\./);
   assert.match(made.text, /\nNote: "Write the news" writes \/home\/node\/\.n8n-files\/news\.txt on the computer where n8n runs/);
@@ -509,7 +511,7 @@ test('made-up values are refused: placeholders and keys in urls; the model is to
   const step = (params, type = 'http_request') => simple.build({ steps: [{ type: 'manual_trigger' }, { type, params }] });
   const s09 = step({ url: 'https://newsapi.org/v2/top-headlines?country=de&apiKey=YOUR_API_KEY' });
   assert.match(s09.error, /^step 2: the url carries a key or token .*Never put a key into a url and never invent one: ask the user.*For news: ask which news site the user wants, then use schedule_rss_email or schedule_rss_file/);
-  for (const url of ['https://api.example.org/x?token=abc', 'https://a.org/?api_key=1']) assert.match(step({ url }).error, /carries a key or token/, url);
+  for (const url of ['https://api.starkllm.test/x?token=abc', 'https://a.org/?api_key=1']) assert.match(step({ url }).error, /carries a key or token/, url);
   for (const [params, type] of [[{ url: 'https://<your feed url>' }], [{ url: 'https://your-feed-url.org' }, 'rss_read'], [{ to: '<your email>', from: 'a@b.org', subject: 's', text: 't' }, 'send_email'],
     [{ to: 'a@b.org', from: 'a@b.org', subject: 's', text: 'Key: YOUR_API_KEY' }, 'send_email'], [{ fields: { token: '[insert token]' } }, 'set_fields'], [{ path: '/home/xxx/news.txt' }, 'write_file']]) {
     assert.match(step(params, type).error, /is a placeholder\. Do not invent values: ask the user for the real/, JSON.stringify(params));
@@ -539,4 +541,59 @@ test('every minute stays every minute: no silent default; "5 minutes" is read; o
   assert.strictEqual(iv({ every: 'minutes', minutes: 1 }).minutesInterval, 1);
   assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes' } }] }).error, /minutes is missing: how many minutes between runs \(1 to 59\)\? Ask the user/);
   assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes', minutes: 90 } }] }).error, /1 to 59 \(n8n runs at most every minute; for every hour use every:"hour"\)/);
+});
+
+// Topol, real n8n, 16 Dec 2026 (S01-S17)
+test('example addresses (example.org/.com/.net) are never sent to n8n: the model is told to ask', () => {
+  for (const [step, key] of [
+    [{ type: 'rss_read', params: { url: 'https://example.org/rss.xml' } }, 'url'],
+    [{ type: 'http_request', params: { url: 'https://www.example.com/feed' } }, 'url'],
+    [{ type: 'send_email', params: { to: 'me@example.org', from: 'bot@mine.de', subject: 's', text: 't' } }, 'to'],
+    [{ type: 'send_email', params: { to: 'me@mine.de', from: 'n8n@example.net', subject: 's', text: 't' } }, 'from'],
+  ]) {
+    const b = simple.build({ steps: [{ type: 'manual_trigger' }, step] });
+    assert.match(b.error, new RegExp(`^step 2: ${key} ".*" is an example address \\(example\\.org/example\\.com\\), not the user's\\. Never send it to n8n: ask the user`), JSON.stringify(step));
+  }
+  assert.match(simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://example.org/rss.xml', to: 'me@mine.de' } }).error, /is an example address/);
+  // names that only look alike pass
+  assert.ok(!simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'http_request', params: { url: 'https://myexample.org/x' } }] }).error);
+  assert.ok(!simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'http_request', params: { url: 'https://example.org.mine.de/x' } }] }).error);
+});
+
+test('http_request to a mail or chat service is refused: send_email or n8n\'s own node with the user\'s account', () => {
+  for (const url of ['https://gmail.googleapis.com/gmail/v1/users/me/messages/send', 'https://mail.google.com/mail', 'https://api.telegram.org/bot1/sendMessage', 'https://smtp.gmail.com/', 'https://hooks.slack.com/services/x', 'https://graph.microsoft.com/v1.0/me/sendMail']) {
+    const b = simple.build({ steps: [{ type: 'schedule_trigger' }, { type: 'http_request', params: { url, method: 'POST', body: { a: 1 } } }] });
+    assert.match(b.error, /is a mail or chat service; http_request cannot send with it\. Sending mail or Telegram messages needs the user's own account in n8n: ask the user\..*send_email/, url);
+  }
+  assert.ok(!simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'http_request', params: { url: 'https://www.google.com/search?q=n8n' } }] }).error);
+});
+
+test('a template that does not fit always proposes the matching steps; reminders get what n8n can do', () => {
+  const miss = simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://news.mine.de/rss' } }).error;
+  assert.match(miss, /If no template fits, send steps instead, e\.g\. \{"steps":\[\{"type":"schedule_trigger".*"rss_read","params":\{"url":"https:\/\/news\.mine\.de\/rss"\}.*"send_email","params":\{"to":"<your to: ask the user>"/);
+  // the proposed steps, copied as they are, are refused until the user answers
+  const proposed = JSON.parse(miss.slice(miss.indexOf('{"steps"')));
+  assert.match(simple.build(proposed).error, /placeholder.*ask the user/);
+  const bad = simple.build({ template: 'daily_call_url', fields: { time: '25:99', url: 'https://a.mine.de' } }).error;
+  assert.match(bad, /If no template fits, send steps instead/);
+  assert.match(simple.build({ template: 'nope' }).error, /If no template fits, send steps instead/);
+  assert.match(simple.DESCRIPTION, /If no template fits, use steps, e\.g\./);
+  assert.match(simple.DESCRIPTION, /schedule_http_file \(time, url, path\)/);
+  for (const r of [simple.build({ template: 'deadline_reminder' }).error, simple.build({ steps: [{ type: 'schedule_trigger' }, { type: 'reminder' }] }).error, simple.build({ template: 'Fristen erinnern' }).error]) {
+    assert.match(r, /For a reminder n8n runs a schedule_trigger.*send_email.*write_file.*Telegram.*ask: which dates, what time, and how to be reminded.*Never say n8n cannot remind/);
+  }
+  assert.ok(!/For a reminder/.test(simple.build({ template: 'nope' }).error));
+});
+
+test('the create result lists the steps n8n read back and names what was asked for but not built', () => {
+  const nodes = [{ name: 'Every day', type: 'scheduleTrigger' }, { name: 'Call URL', type: 'httpRequest' }];
+  const out = simple.resultText({ verified: true, text: 'Created and read back from n8n: workflow "X" (id wf1), 2 nodes, switched off.', nodes }, { notes: [] }, 'Price watch Fetch the page, extract the price and append it to a CSV file');
+  assert.match(out.text, /\nSteps in n8n \(read back\): Every day \[scheduleTrigger\]; Call URL \[httpRequest\]\./);
+  assert.match(out.text, /\nNOT BUILT \(named in the name or description, but no step does it\): write or append to a file, extract a field\. Tell the user plainly/);
+  const full = simple.resultText({ verified: true, text: 'Created and read back from n8n: x', nodes: [...nodes, { name: 'Write', type: 'readWriteFile' }] }, { notes: [] }, 'append to a file');
+  assert.ok(!/NOT BUILT/.test(full.text));
+  assert.deepStrictEqual(simple.notBuilt('Daily news by mail', [{ type: 'scheduleTrigger' }, { type: 'rssFeedRead' }]), ['send a mail']);
+  assert.deepStrictEqual(simple.notBuilt('Morning ping', nodes), []);
+  // a failed create says nothing about steps
+  assert.ok(!/Steps in n8n/.test(simple.resultText({ verified: false, text: 'Error: no' }, { notes: [] }, 'file').text));
 });

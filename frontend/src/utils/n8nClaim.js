@@ -144,17 +144,64 @@ export function unbackedN8nClaim(messages, index, { n8nOn = true, isToolResult =
   return true;
 }
 
+// ── steps an answer tells of that the workflow does not have (Topol, real n8n, 16 Dec 2026, S07: two nodes were built,
+// the answer told of a field extracted and a file appended) ──
+// the steps a create read back (desktop/n8n-simple.js: "Steps in n8n (read back): Every day [scheduleTrigger]; …")
+const STEPS_LINE = /^Steps in n8n \(read back\): (.*)$/m;
+// a step an answer can tell of, in the ten languages, and the n8n node types that do it (the same in n8n_claims.py)
+export const STEP_PARTS = [
+  ['file', /\b(?:files?|csv|txt|datei\w*|archivos?|ficheros?|fichiers?|dosya\w*)\b|文件|ファイル|\u0641\u0627\u06cc\u0644|\u0645\u0644\u0641/iu, /file/i],
+  ['mail', /\b(?:e-?mails?|mail(?:s|ed)?|correos?|courriels?|posta elettronica|e-?posta\w*)\b|邮件|メール|\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f/iu, /mail|outlook/i],
+  ['filter', /\b(?:filter\w*|filtr\w*|only if|nur wenn|solo si|seulement si|solo se)\b|过滤|筛选|フィルター|\u0641\u06cc\u0644\u062a\u0631|\u062a\u0635\u0641\u064a\u0629/iu, /^(?:if|filter|switch)$/i],
+  ['telegram', /telegram|テレグラム|电报|\u062a\u0644\u06af\u0631\u0627\u0645|\u062a\u064a\u0644\u064a\u062c\u0631\u0627\u0645/iu, /telegram/i],
+];
+// a sentence that is a plan, an offer, a condition or a denial tells of nothing built
+const OFFER = /\b(?:if|wenn|falls|si|se|eğer|später|later|optional\w*)\b|如果|もし|\u0627\u06af\u0631|\u0625\u0630\u0627/iu;
+// the steps (STEP_PARTS keys) the answer tells of that the read-back has no node for; [] when nothing is known
+export function stepsNotBuilt(answer, stepsLine) {
+  const types = [...String(stepsLine || '').matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
+  if (!types.length) return [];
+  const told = new Set();
+  for (const sentence of String(answer || '').split(/(?<=[.!?。！？\u061f\n])/)) {
+    if (TOOL_CALL.test(sentence) || /[?？\u061f]\s*$/.test(sentence) || NOT_DONE.test(sentence) || OFFER.test(sentence)) continue;
+    for (const [key, words] of STEP_PARTS) if (words.test(sentence)) told.add(key);
+  }
+  return STEP_PARTS.filter(([key, , type]) => told.has(key) && !types.some((x) => type.test(x))).map(([key]) => key);
+}
+// messages, index: the answer -> the steps it tells of that the last create of this turn did not build
+export function unbuiltN8nSteps(messages, index, { isToolResult = null } = {}) {
+  const list = Array.isArray(messages) ? messages : [];
+  const answer = list[index];
+  if (!answer || answer.role !== 'assistant') return [];
+  for (let k = index - 1; k >= 0; k--) {
+    const m = list[k];
+    const body = resultBody(m, list[k - 1], isToolResult);
+    if (body !== null) {
+      const line = STEPS_LINE.exec(body);
+      if (line && BACKED.test(body)) return stepsNotBuilt(answer.content, line[1]);
+      continue;
+    }
+    if (m && m.role === 'user') break; // this turn only
+  }
+  return [];
+}
+export const N8N_STEPS_NOTE = 'The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.';
+export const N8N_STEP_LABELS = { file: 'writing a file', mail: 'sending a mail', filter: 'a filter', telegram: 'Telegram' };
+
 // the tools of the chat (the request's extra_tools) include StarkLLM's n8n tools
 export const n8nToolsOn = (tools) => Array.isArray(tools) && tools.some((t) => t && /^ext__n8n__/.test(String(t.name || '')));
 
 export const N8N_CLAIM_NOTE = 'No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.';
 
-// After an answer: messages with the note set on the answer of turnId when it claims a change no n8n result backs
+// After an answer: messages with the note set on the answer of turnId when it claims a change no n8n result backs, or
+// n8nSteps when it tells of steps the workflow it created does not have
 // (tools: the tools of the request; nothing changes without StarkLLM's n8n tools)
 export function markN8nClaim(messages, turnId, text, tools) {
   if (!n8nToolsOn(tools)) return messages;
   const k = messages.findIndex((m) => m.turnId === turnId && m.role !== 'user');
   if (k < 0) return messages;
   const withText = messages.map((m, i) => (i === k ? { ...m, content: text } : m));
-  return unbackedN8nClaim(withText, k) ? patchTurn(messages, turnId, { n8nClaim: true }) : messages;
+  if (unbackedN8nClaim(withText, k)) return patchTurn(messages, turnId, { n8nClaim: true });
+  const steps = unbuiltN8nSteps(withText, k);
+  return steps.length ? patchTurn(messages, turnId, { n8nSteps: steps }) : messages;
 }

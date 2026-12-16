@@ -2605,5 +2605,10 @@
   "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "対処：この MCP アクセスがワークフローを作成・変更できるか n8n で確認するか、n8n を更新してから「再接続」を押してください。それまでアシスタントはワークフローを読むことしかできず、そのように伝えます。",
   "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "アシスタントがここに存在しないツールを求めました（{tool}）。何も実行されず、アシスタントに伝えました。",
   "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "お使いの n8n では現在利用できません（{tool}）：n8n では何も実行されず、利用できるものがアシスタントに伝えられます。",
-  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "n8n で Settings › AI › Instance level MCP を開き、Enable をクリックします。「Connect a client」で アクセストークン (API key) を選び、コピーします。n8n はトークンを一度だけ表示します。"
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "n8n で Settings › AI › Instance level MCP を開き、Enable をクリックします。「Connect a client」で アクセストークン (API key) を選び、コピーします。n8n はトークンを一度だけ表示します。",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "回答は n8n のワークフローにない手順に触れています：{steps}。n8n が読み戻したのは結果に記載された手順だけです。",
+  "writing a file": "ファイルへの書き込み",
+  "sending a mail": "メールの送信",
+  "a filter": "フィルター",
+  "Telegram": "Telegram"
 }

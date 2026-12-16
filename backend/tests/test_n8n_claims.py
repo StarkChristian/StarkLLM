@@ -117,3 +117,24 @@ def test_now_claims_count_but_not_negations_questions_or_listings():
                  "Alle Workflows sind derzeit deaktiviert.",
                  "\u06af\u0631\u062f\u0634 \u06a9\u0627\u0631 \u0627\u06a9\u0646\u0648\u0646 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."] + LISTS:
         assert not n8n_claims.claims_workflow_change(text), text
+
+
+def test_steps_the_created_workflow_does_not_have_get_a_note():
+    """Topol, real n8n, 16 Dec 2026, S07: two nodes built, the answer told of a file appended (same rules as the page)."""
+    built = "Every day [scheduleTrigger]; Fetch page [httpRequest]."
+    created = f"Result of the tool create_workflow_simple:\n\nCreated and read back from n8n: workflow \"Prices\" (id wf1), 2 nodes, switched off.\nSteps in n8n (read back): {built}"
+    s07 = "Der Workflow ist fertig: Er ruft jeden Tag die Seite ab und hängt den Preis an die Datei preise.csv an."
+    hist = [("user", "Preis in eine CSV"), ("assistant", CALL), ("user", created), ("assistant", s07)]
+    assert n8n_claims.unbuilt_steps(hist) == (["file"], built)
+    note = n8n_claims.correction(hist, N8N)
+    assert note.startswith("Your previous answer told of steps the workflow you created does not have: writing a file. n8n read back only these steps: Every day [scheduleTrigger]")
+    for text, key in [("It mails you the headlines.", "mail"), ("每天早上给你发邮件。", "mail"), ("A filter keeps only new items.", "filter"),
+                      ("You get it on Telegram.", "telegram"), ("\u0642\u06cc\u0645\u062a \u062f\u0631 \u0641\u0627\u06cc\u0644 \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.", "file")]:
+        assert n8n_claims.steps_not_built(text, built) == [key], text
+    for text in ["It fetches the page every day.", "If you want, I can add a file step.", "Not built: append to a file. Shall I add it?",
+                 "Soll ich noch eine E-Mail hinzufügen?", "Later you can add a Telegram step in n8n."]:
+        assert n8n_claims.steps_not_built(text, built) == [], text
+    assert n8n_claims.steps_not_built("It writes to prices.csv.", built + " Write [readWriteFile].") == []
+    # a create of an earlier turn, or an unverified one, says nothing
+    assert n8n_claims.correction(hist[:3] + [("assistant", "ok"), ("user", "Was macht er?"), ("assistant", s07)], N8N) is None
+    assert n8n_claims.correction(hist[:2] + [("user", created.replace("Created and read back", "NOT VERIFIED"))] + [("assistant", s07)], N8N) is None

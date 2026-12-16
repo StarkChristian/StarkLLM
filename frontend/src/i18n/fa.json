@@ -2605,5 +2605,10 @@
   "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "چه باید کرد: در n8n بررسی کنید که این دسترسی MCP اجازهٔ ساختن و تغییر گردش کار را داشته باشد، یا n8n را به‌روز کنید؛ سپس «اتصال دوباره» را بزنید. تا آن زمان دستیار فقط می‌تواند گردش کارها را بخواند و همین را می‌گوید.",
   "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "دستیار ابزاری خواست که اینجا وجود ندارد ({tool}). چیزی اجرا نشد؛ به دستیار گفته شد.",
   "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "اکنون در n8n شما در دسترس نیست ({tool}): در n8n چیزی اجرا نمی‌شود؛ به دستیار گفته می‌شود چه چیزی در دسترس است.",
-  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "در n8n بخش Settings › AI › Instance level MCP را باز کنید و روی Enable کلیک کنید. زیر «Connect a client» توکن دسترسی (API key) را انتخاب کنید و آن را کپی کنید. n8n آن را فقط یک بار نشان می‌دهد."
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "در n8n بخش Settings › AI › Instance level MCP را باز کنید و روی Enable کلیک کنید. زیر «Connect a client» توکن دسترسی (API key) را انتخاب کنید و آن را کپی کنید. n8n آن را فقط یک بار نشان می‌دهد.",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "پاسخ از مرحله‌هایی می‌گوید که گردش کار در n8n ندارد: {steps}. n8n فقط مرحله‌هایی را که در نتیجه آمده بازخوانی کرد.",
+  "writing a file": "نوشتن در فایل",
+  "sending a mail": "فرستادن ایمیل",
+  "a filter": "فیلتر",
+  "Telegram": "تلگرام"
 }
