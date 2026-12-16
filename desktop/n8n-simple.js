@@ -145,7 +145,7 @@ const NUM_RE = /^\s*\d+(\.\d+)?\s*$/;
 
 const parseMaybe = (v) => {
   if (typeof v !== 'string' || !/^\s*[[{]/.test(v)) return v;
-  try { return JSON.parse(v); } catch (e) { return v; }
+  try { return JSON.parse(v); } catch { return v; }
 };
 const stepKey = (t) => {
   const k = typeKey(t);

@@ -4,7 +4,7 @@ import WebTaskCard from './WebTaskCard';
 import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
-  Edit2, Download, FileText, AlertTriangle, Sparkles, Code, 
+  Edit2, Download, FileText, AlertTriangle, 
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
 } from 'lucide-react';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
@@ -75,7 +75,7 @@ const md = new MarkdownIt({
     if (validLang) {
       try {
         highlightedCode = hljs.highlight(str, { language: validLang, ignoreIllegals: true }).value;
-      } catch (__) {
+      } catch {
         highlightedCode = md.utils.escapeHtml(str);
       }
     } else {
@@ -108,7 +108,7 @@ async function voicesFor(token) {
     try {
       const res = await fetch('/api/v1/voice/voices', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       voiceList = res.ok ? (await res.json()).voices : [];
-    } catch (_) { voiceList = []; }
+    } catch { voiceList = []; }
   }
   return voiceList;
 }
