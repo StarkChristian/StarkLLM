@@ -42,6 +42,43 @@ REFUSAL = re.compile(
     r"(konnte|habe) .{0,40}nicht (finden|gefunden)|nicht in den (dokumenten|unterlagen)|keine (angaben?|informationen?) (zu|über)|"
     r"je n'ai pas trouvé|no (he|pude) encontrado|non (ho|sono riuscit\w) trova|bulamadım",
     re.IGNORECASE)
+# An answer that says it found nothing, in the ten languages, wider than REFUSAL: best_guess never gives such an answer
+# a source (#677). REFUSAL itself stays as it is, so the sources of answers that pass the bar do not change.
+NOT_FOUND = re.compile(
+    "|".join([
+        # en
+        r"(could not|couldn'?t|can ?not|cannot|did not|didn'?t|was unable to|unable to|not able to) (find|locate)",
+        r"\bno (relevant |such |specific )?(information|mention|details?|data)\b", r"\bnot (mentioned|found|stated|included)\b",
+        r"\bdo(es)? not (contain|mention|say)\b",
+        # de
+        r"nichts (\w+ ){0,3}(finden|gefunden)", r"nicht (\w+ ){0,2}(finden|gefunden)|nicht gefunden|nicht erwähnt",
+        r"keine (\w+ )?(angaben?|information(en)?|hinweis(e)?)\b", r"\bfinde (ich )?(dazu |darüber )?(nichts|keine)",
+        # es
+        r"no (he |pude |he podido |logré |encuentro |encontré )?(encontrad|encontrar|encuentro|encontré)",
+        r"no (hay|se encontr\w+|encuentro|contiene) (ninguna |ningún )?(informaci[oó]n|datos?|menci[oó]n|referencia)",
+        r"ninguna informaci[oó]n",
+        # fr
+        r"je n'ai (pas|rien) trouvé|je ne trouve (pas|rien|aucun)|n'ai trouvé aucun|aucune (information|mention|donnée)",
+        r"ne (contient|mentionne) (pas|aucun)",
+        # it
+        r"non (ho |sono riuscit\w |riesco a )?trova|nessuna (informazione|menzione|indicazione)|non (è|viene) (menzionat|indicat)\w*",
+        r"non (contiene|riporta)",
+        # tr
+        r"bulamadım|bulunamadı|bilgi (yok|bulunmuyor|bulunmamaktadır)|bahsedilmiyor|yer almıyor",
+        # fa: I did not find, was not found, no information
+        "\u067e\u06cc\u062f\u0627 \u0646\u06a9\u0631\u062f\u0645|\u067e\u06cc\u062f\u0627 \u0646\u0634\u062f|"
+        "\u06cc\u0627\u0641\u062a \u0646\u0634\u062f|\u0647\u06cc\u0686 \u0627\u0637\u0644\u0627\u0639\u0627\u062a",
+        # ar: I did not find (with and without hamza), it was not found, there is no information
+        "\u0644\u0645 \u0623\u062c\u062f|\u0644\u0645 \u0627\u062c\u062f|\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u0639\u062b\u0648\u0631|"
+        "\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0639\u0644\u0648\u0645\u0627\u062a|\u0644\u0627 \u064a\u0648\u062c\u062f \u0630\u0643\u0631",
+        # zh
+        "没有找到|未找到|找不到|没有(相关|具体)?(信息|资料|提及|记载)|未(提及|记载)",
+        # ja
+        "見つかりません|見つけられません|見当たりません|"
+        "記載(が|は)(ありません|ない)|記載されていません|"
+        "情報(は|が)(ありません|ない)",
+    ]),
+    re.IGNORECASE)
 # words of the answer's own phrasing that say nothing about where it came from
 COMMON = {
     "about", "above", "according", "after", "again", "against", "amount", "answer", "based", "because", "before",
@@ -111,15 +148,21 @@ def best_guess(answer: str, evidence: List[Dict]) -> List[str]:
     """For an answer about the documents that no document passes used_labels for: the document it shares the most
     with, the one the search ranked first among equals (evidence is in the order of the search). Tablet round 16 Dec
     2026 (#677): a German answer about an Italian payslip shared only the sender's name and the year with it ("Logistica
-    Padana", "2026"), and no source was shown at all. A year alone, or an answer that says it found nothing, gives none."""
+    Padana", "2026"), and no source was shown at all. A year alone, or an answer that says it found nothing, gives none.
+    When several files share the most with it (the payslip, the contract and the bank statement of one sender), only
+    the search's very first passage decides; a file further down is no better than its equals, and a wrong source is
+    worse than none."""
     answer = answer or ""
-    if not answer.strip() or not evidence or REFUSAL.search(answer):
+    if not answer.strip() or not evidence or REFUSAL.search(answer) or NOT_FOUND.search(answer):
         return []
     scored = _scores(answer, evidence)
     best = max(score for _, _, score in scored)
     if best < 2:
         return []
-    return [next(label for label, _, score in scored if score == best)]
+    top = [i for i, (_, _, score) in enumerate(scored) if score == best]
+    if len({(evidence[i].get("file") or scored[i][0]) for i in top}) > 1 and top[0] != 0:
+        return []
+    return [scored[top[0]][0]]
 
 
 def used_labels(answer: str, evidence: List[Dict]) -> List[str]:
