@@ -320,7 +320,7 @@ function closerTemplate(id, keys) {
 function checkUrl(u, where) {
   if (typeof u !== 'string' || !u.trim() || u.length > MAX_TEXT || CONTROL.test(u)) return `${where}: url is missing`;
   let p;
-  try { p = new URL(u.trim()); } catch (e) { return `${where}: url is not a web address`; }
+  try { p = new URL(u.trim()); } catch { return `${where}: url is not a web address`; }
   if (p.protocol !== 'http:' && p.protocol !== 'https:') return `${where}: url must start with http:// or https://`;
   if (p.username || p.password) return `${where}: no name or password in the url (add a credential in n8n instead)`;
   return '';
@@ -397,7 +397,7 @@ function paramsOf(key, p, where, ctx) {
         if (method === 'GET' || method === 'HEAD') return e('a GET or HEAD request has no body');
         if (!isObj(p.body)) return e('body must be a JSON object');
         let json;
-        try { json = JSON.stringify(p.body); } catch (x) { return e('body is not JSON'); }
+        try { json = JSON.stringify(p.body); } catch { return e('body is not JSON'); }
         if (json.length > MAX_TEXT) return e(`body is longer than ${MAX_TEXT} characters`);
         Object.assign(parameters, { sendBody: true, contentType: 'json', specifyBody: 'json', jsonBody: json });
       }

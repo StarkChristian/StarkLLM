@@ -36,7 +36,7 @@ function readConfig() {
   try {
     const c = JSON.parse(fs.readFileSync(configFile(), 'utf8'));
     return c && typeof c === 'object' ? { url: String(c.url || ''), hosts: core.cleanHosts(c.hosts), auth: c.auth === 'oauth' ? 'oauth' : 'token' } : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -75,7 +75,7 @@ async function clearRefusedToken() {
       log('n8n refused the saved access token: it was removed');
       return true;
     }
-  } catch (e) { /* the store says no: the token stays, the panel still says it was refused */ }
+  } catch { /* the store says no: the token stays, the panel still says it was refused */ }
   return false;
 }
 
@@ -92,7 +92,7 @@ async function oauthFetch(addr, store) {
   try {
     clientId = store ? await store.get(oauth.CLIENT_KEY) : null;
     refresh = store ? await store.get(oauth.REFRESH_KEY) : null;
-  } catch (e) {
+  } catch {
     throw new oauth.OAuthError('secrets');
   }
   if (!clientId || !refresh) throw new oauth.OAuthError('signin-needed');
@@ -123,7 +123,7 @@ async function connect({ fresh = false } = {}) {
     }
   } else {
     let token = null;
-    try { token = store ? await store.get(SECRET_KEY) : null; } catch (e) { state.error = 'secrets'; return { error: 'secrets' }; }
+    try { token = store ? await store.get(SECRET_KEY) : null; } catch { state.error = 'secrets'; return { error: 'secrets' }; }
     if (!token) { state.error = 'no-token'; return { error: 'no-token' }; }
     conn = new client.HttpConnection({ url: addr.endpoint, checked: true, headers: { Authorization: `Bearer ${token}` }, fetchFn: netFetch(addr) });
   }
@@ -181,7 +181,7 @@ async function autoCheck() {
 function view() {
   const cfg = readConfig();
   let count = 0;
-  try { count = backupStore().list().length; } catch (e) { /* no folder yet */ }
+  try { count = backupStore().list().length; } catch { /* no folder yet */ }
   return {
     url: (cfg && cfg.url) || core.DEFAULT_URL, hosts: (cfg && cfg.hosts) || [], configured: Boolean(cfg), auth: (cfg && cfg.auth) || 'token',
     connected: Boolean(state.connector), error: state.error, server: state.server, signingIn: Boolean(pendingSignIn),
@@ -238,7 +238,7 @@ async function check(name, chatId, content, policy, sourceName, args) {
     try {
       const target = await withTime(state.connector.target(tool.name, args).catch(() => null), 8000);
       if (target) out.n8n.target = target;
-    } catch (e) { /* the card shows the arguments only */ }
+    } catch { /* the card shows the arguments only */ }
   }
   return out;
 }
@@ -313,7 +313,7 @@ async function signIn(input) {
   const store = secrets();
   if (!store) return { ...view(), error: 'secrets' };
   let old = { clientId: null, refresh: null };
-  try { old = { clientId: await store.get(oauth.CLIENT_KEY), refresh: await store.get(oauth.REFRESH_KEY) }; } catch (e) { /* nothing to revoke */ }
+  try { old = { clientId: await store.get(oauth.CLIENT_KEY), refresh: await store.get(oauth.REFRESH_KEY) }; } catch { /* nothing to revoke */ }
   const fetchFn = netFetch(addr);
   pendingSignIn = () => {};
   log('n8n sign-in started: waiting for the browser');
@@ -323,7 +323,7 @@ async function signIn(input) {
     try {
       await store.set(oauth.CLIENT_KEY, r.clientId);
       await store.set(oauth.REFRESH_KEY, r.refreshToken);
-    } catch (e) {
+    } catch {
       throw new oauth.OAuthError('secrets');
     }
   } catch (e) {
@@ -370,13 +370,13 @@ async function forget() {
         const ok = await oauth.revoke({ endpoints: await oauth.discover(addr.base, fetchFn), clientId: await s.get(oauth.CLIENT_KEY), token: refresh, fetchFn });
         log(`n8n sign-in ${ok ? 'revoked at n8n' : 'not revoked at n8n (no answer)'}`);
       }
-    } catch (e) { /* best effort */ }
+    } catch { /* best effort */ }
   }
   for (const key of [SECRET_KEY, oauth.CLIENT_KEY, oauth.REFRESH_KEY]) {
-    try { if (s) await s.remove(key); } catch (e) { /* nothing kept */ }
+    try { if (s) await s.remove(key); } catch { /* nothing kept */ }
   }
   freshAccess = null;
-  try { fs.unlinkSync(configFile()); } catch (e) { /* not set */ }
+  try { fs.unlinkSync(configFile()); } catch { /* not set */ }
   log('n8n disconnected by the user');
 }
 
@@ -409,7 +409,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const store = secrets();
     if (token) {
       if (!store) return { ...view(), error: 'secrets' };
-      try { await store.set(SECRET_KEY, token); } catch (e) { return { ...view(), error: 'secrets' }; }
+      try { await store.set(SECRET_KEY, token); } catch { return { ...view(), error: 'secrets' }; }
     }
     const old = readConfig();
     const auth = token || i.auth === 'token' ? 'token' : (old ? old.auth : 'token');
@@ -452,10 +452,10 @@ async function listBackups() {
       const r = await state.conn.request('tools/call', { name: 'search_workflows', arguments: { limit: 200 } }, 15);
       const p = core.parseResult(r);
       if (!p.error && p.data && Array.isArray(p.data.data)) live = new Set(p.data.data.map((w) => String(w.id)));
-    } catch (e) { live = null; }
+    } catch { live = null; }
   }
   let workflows = [];
-  try { workflows = core.backupGroups(backupStore(), { live }); } catch (e) { workflows = []; }
+  try { workflows = core.backupGroups(backupStore(), { live }); } catch { workflows = []; }
   return { workflows, connected: Boolean(state.connector), keep: core.KEEP };
 }
 

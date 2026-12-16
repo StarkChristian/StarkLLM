@@ -36,11 +36,11 @@ const autoRan = new Set();
 const autoKey = (chatId, raw) => `${chatId || ''}|${raw || ''}`;
 function alreadyRan(key) {
   if (autoRan.has(key)) return true;
-  try { return window.sessionStorage.getItem(`starkllm-autoran:${key}`) === '1'; } catch (e) { return false; }
+  try { return window.sessionStorage.getItem(`starkllm-autoran:${key}`) === '1'; } catch { return false; }
 }
 function markRan(key) {
   autoRan.add(key);
-  try { window.sessionStorage.setItem(`starkllm-autoran:${key}`, '1'); } catch (e) { /* memory only */ }
+  try { window.sessionStorage.setItem(`starkllm-autoran:${key}`, '1'); } catch { /* memory only */ }
 }
 
 // in the user's language when the card is shown (not when the file is loaded)
@@ -213,7 +213,7 @@ export default function ToolCallCard({
       const label = external ? externalToolLabel(toolName) : toolName;
       try {
         onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: label }), cancelledResult()));
-      } catch (err) {
+      } catch {
         sentRef.current = false;
       }
     }
@@ -224,7 +224,7 @@ export default function ToolCallCard({
     let argsObj = {};
     try {
       argsObj = JSON.parse(editedArgs);
-    } catch (err) {
+    } catch {
       setJsonError(t('Cannot run: JSON is invalid.'));
       return;
     }
@@ -309,7 +309,7 @@ export default function ToolCallCard({
     try {
       onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: label }), result));
       setSent(true);
-    } catch (err) {
+    } catch {
       sentRef.current = false; // the button below sends it again
     }
   }

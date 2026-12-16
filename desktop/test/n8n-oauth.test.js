@@ -156,8 +156,8 @@ test('full sign-in: n8n\'s page in the browser, a public client, PKCE S256, the 
 
   assert.strictEqual(kept[oauth.CLIENT_KEY], q.client_id);
   assert.match(kept[oauth.REFRESH_KEY], /^ref-/);
-  assert.ok(!Object.values(kept).some((v) => /^acc-/.test(v)), 'the access token stays in memory');
-  assert.ok(fake.auth.some((a) => /^Bearer acc-/.test(a)), 'the access token is the bearer');
+  assert.ok(!Object.values(kept).some((v) => String(v).startsWith('acc-')), 'the access token stays in memory');
+  assert.ok(fake.auth.some((a) => String(a).startsWith('Bearer acc-')), 'the access token is the bearer');
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(userData, 'n8n.json'), 'utf8')), { url: base, hosts: [], auth: 'oauth' });
 });
 
