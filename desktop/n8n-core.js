@@ -238,6 +238,11 @@ function backupGroups(store, { live = null, max = 100 } = {}) {
 }
 
 // how alike two names are, 0..1 (one inside the other counts high; else by edit distance)
+// a name or a guessed id without the words a model adds to it ("news_workflow_id", "the-news-workflow" -> "news")
+const loose = (x) => String(x || '').toLowerCase().replace(/[_\s-]+/g, ' ').replace(/\b(the|my|workflow|wf|id)\b/g, ' ').replace(/\s+/g, ' ').trim();
+// a workflowId that a model made up from a name rather than copied from n8n
+const GUESSED_ID_RE = /(^|[_\s-])(workflow|wf)([_\s-]|$)|[_\s-]id$|^(the|my)[_\s-]/i;
+
 function likeness(a, b) {
   const x = String(a || '').trim().toLowerCase();
   const y = String(b || '').trim().toLowerCase();
@@ -473,12 +478,12 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     const r = await call('search_workflows', { limit: 200 });
     if (r.error) return [];
     const items = ((r.data && r.data.data) || []).filter((w) => w && checkId(w.id));
-    return items.map((w) => ({ id: w.id, name: String(w.name || ''), score: Math.max(likeness(w.name, given), likeness(w.id, given)) }))
+    return items.map((w) => ({ id: w.id, name: String(w.name || ''), score: Math.max(likeness(w.name, given), likeness(w.id, given), loose(given) ? likeness(loose(w.name), loose(given)) : 0) }))
       .filter((w) => w.score >= 0.4).sort((a, b) => b.score - a.score).slice(0, max)
       .map((w) => ({ id: w.id, name: cleanText(w.name, 120) }));
   }
   const closestText = (list) => (list.length
-    ? `\nClosest workflows in n8n: ${list.map((w) => `"${w.name}" (id ${w.id})`).join(', ')}. Use one of these ids, or list_workflows.`
+    ? `\nClosest workflows in n8n: ${list.map((w) => `"${w.name}" (id ${w.id})`).join(', ')}. Never guess an id: if the user clearly meant one of these, use its id; otherwise ask the user which one.`
     : '\nNo workflow in n8n has a similar name; list_workflows shows them all.');
 
   const handlers = {
@@ -683,7 +688,16 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       items = (r.data && r.data.data) || [];
       if (items.some((w) => w.id === s)) return s;
     }
-    const same = named(items);
+    let same = named(items);
+    // a guessed id ("news_workflow_id"): the one workflow whose name is the same without the added words
+    // (Topol, 16 Dec 2026); two or more such names: nothing is chosen, the model gets the closest names to ask about
+    if (!same.length && GUESSED_ID_RE.test(s) && loose(s)) {
+      if (items.length >= 50 || !items.length) {
+        const all = await call('search_workflows', { limit: 200 });
+        if (!all.error) items = (all.data && all.data.data) || [];
+      }
+      same = items.filter((w) => loose(w.name) === loose(s));
+    }
     return same.length === 1 && checkId(same[0].id) ? same[0].id : given;
   }
 

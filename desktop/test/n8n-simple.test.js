@@ -503,3 +503,40 @@ test('end to end: the RSS file template is created and read back with all six no
   assert.match(made.text, /^Created and read back from n8n: workflow "News of the day to a file" \(id wf\d+\), 6 nodes, switched off\./);
   assert.match(made.text, /\nNote: "Write the news" writes \/home\/node\/\.n8n-files\/news\.txt on the computer where n8n runs/);
 });
+
+// ── BEFORE table, 16 Dec 2026 (de/en/fa, qwen3:14b) ──
+test('made-up values are refused: placeholders and keys in urls; the model is told to ask, and for news to use RSS', () => {
+  const step = (params, type = 'http_request') => simple.build({ steps: [{ type: 'manual_trigger' }, { type, params }] });
+  const s09 = step({ url: 'https://newsapi.org/v2/top-headlines?country=de&apiKey=YOUR_API_KEY' });
+  assert.match(s09.error, /^step 2: the url carries a key or token .*Never put a key into a url and never invent one: ask the user.*For news: ask which news site the user wants, then use schedule_rss_email or schedule_rss_file/);
+  for (const url of ['https://api.example.org/x?token=abc', 'https://a.org/?api_key=1']) assert.match(step({ url }).error, /carries a key or token/, url);
+  for (const [params, type] of [[{ url: 'https://<your feed url>' }], [{ url: 'https://your-feed-url.org' }, 'rss_read'], [{ to: '<your email>', from: 'a@b.org', subject: 's', text: 't' }, 'send_email'],
+    [{ to: 'a@b.org', from: 'a@b.org', subject: 's', text: 'Key: YOUR_API_KEY' }, 'send_email'], [{ fields: { token: '[insert token]' } }, 'set_fields'], [{ path: '/home/xxx/news.txt' }, 'write_file']]) {
+    assert.match(step(params, type).error, /is a placeholder\. Do not invent values: ask the user for the real/, JSON.stringify(params));
+  }
+  // ordinary words are no placeholder
+  assert.ok(!step({ to: 'a@b.org', from: 'c@d.org', subject: 'Your news', text: 'Thanks for your email. Your name is on the list.' }, 'send_email').error);
+  assert.ok(!simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'code', params: { js: 'const xxx = 1; return items;' } }] }).error, 'code is not checked for words');
+  assert.match(simple.PARAMETERS.properties.template.description, /For news use schedule_rss_email or schedule_rss_file with a feed the user names \(ask which news site\)/);
+});
+
+test('mail: the result says to ask whether the account is set up in n8n; a named service is not silently SMTP', () => {
+  const b = simple.build({ name: 'Gmail every minute', steps: [{ type: 'schedule_trigger', params: { every: 'minute' } }, { type: 'send_email', name: 'Send Gmail', params: { to: 'me@gmail.com', from: 'me@gmail.com', subject: 'Hi', text: 'Hello' } }] });
+  assert.ok(!b.error, b.error);
+  assert.match(b.notes.join(' '), /Ask the user whether that mail account is set up in n8n before activate_workflow/);
+  assert.match(b.notes.join(' '), /never say mails are being sent/);
+  assert.match(b.notes.join(' '), /You named gmail for "Send Gmail", but this step sends by SMTP, not with n8n's gmail node\. Tell the user that and ask/);
+  assert.ok(!simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'send_email', params: { to: 'me@gmail.com', from: 'a@b.org', subject: 'Hi', text: 'x' } }] }).notes.some((n) => /You named/.test(n)), 'a gmail.com address alone is fine');
+});
+
+test('every minute stays every minute: no silent default; "5 minutes" is read; out of range is said, not changed', () => {
+  const iv = (params) => { const b = simple.build({ steps: [{ type: 'schedule_trigger', params }] }); assert.ok(!b.error, b.error); return b.nodes[0].parameters.rule.interval[0]; };
+  assert.strictEqual(iv({ every: 'minute' }).minutesInterval, 1);
+  assert.strictEqual(iv({ every: 'every minute' }).minutesInterval, 1);
+  assert.strictEqual(iv({ every: 'minutely' }).minutesInterval, 1);
+  assert.strictEqual(iv({ every: '5 minutes' }).minutesInterval, 5);
+  assert.strictEqual(iv({ every: '1 min' }).minutesInterval, 1);
+  assert.strictEqual(iv({ every: 'minutes', minutes: 1 }).minutesInterval, 1);
+  assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes' } }] }).error, /minutes is missing: how many minutes between runs \(1 to 59\)\? Ask the user/);
+  assert.match(simple.build({ steps: [{ type: 'schedule_trigger', params: { every: 'minutes', minutes: 90 } }] }).error, /1 to 59 \(n8n runs at most every minute; for every hour use every:"hour"\)/);
+});

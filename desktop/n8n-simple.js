@@ -137,7 +137,7 @@ const PARAM_ALIASES = {
 // the fields of a template under another name -> the field
 const FIELD_ALIASES = { at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method', recipient: 'to', email: 'to', to_email: 'to', file: 'path', filename: 'path', file_name: 'path', file_path: 'path' };
 const OP_ALIASES = { '==': 'equals', '=': 'equals', eq: 'equals', equal: 'equals', is: 'equals', '!=': 'not_equals', ne: 'not_equals', not_equal: 'not_equals', includes: 'contains', '>': 'greater', gt: 'greater', greater_than: 'greater', '<': 'less', lt: 'less', less_than: 'less', exists: 'is_not_empty', not_empty: 'is_not_empty', empty: 'is_empty' };
-const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', minutely: 'minutes' };
+const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', minutely: 'minute', every_minute: 'minute', min: 'minute', mins: 'minutes' };
 // services that need the user's own account: never a step here, and never swapped for another service
 const SERVICES = ['gmail', 'google', 'telegram', 'slack', 'discord', 'whatsapp', 'sendgrid', 'mailgun', 'outlook', 'microsoft', 'teams', 'notion', 'sheets', 'airtable', 'trello', 'twitter', 'mailchimp', 'twilio', 'dropbox', 'signal', 'openai'];
 const serviceIn = (s) => SERVICES.find((x) => String(s || '').toLowerCase().includes(x)) || '';
@@ -188,7 +188,12 @@ function normStep(s) {
   }
   p = rename(p, PARAM_ALIASES[st.type] || {}, def.params);
   if (st.type === 'schedule_trigger') {
-    if (typeof p.every === 'string') { const e = typeKey(p.every); p.every = own(EVERY_ALIASES, e) || e; }
+    if (typeof p.every === 'string') {
+      // "5 minutes", "1 minute", "every 10 min" -> every + minutes
+      const m = /^(?:every\s+)?(\d{1,3})\s*(minutes?|mins?|m)$/i.exec(p.every.trim());
+      if (m && p.minutes === undefined) p = { ...p, every: 'minutes', minutes: Number(m[1]) };
+      else { const e = typeKey(p.every); p.every = own(EVERY_ALIASES, e) || e; }
+    }
     if ('at' in p) p.at = normTime(p.at);
     for (const k of ['minutes', 'minute']) if (k in p) p[k] = toNum(p[k]);
   }
@@ -240,6 +245,33 @@ function normalize(input) {
   if (steps === undefined) delete a.steps; else a.steps = steps;
   if (a.description !== undefined && typeof a.description !== 'string') delete a.description;
   return a;
+}
+
+// ── values a model made up (Topol, 16 Dec 2026: "send me the news" became newsapi.org?apiKey=YOUR_API_KEY, unasked) ──
+const PLACEHOLDER_RE = /\byour[\s_-]*(api[\s_-]*)?(key|token|secret|password|email|e-mail|url|feed|address|id|name)\b|\bapi[_-]?key[_-]?here\b|<\s*(your|insert|enter|put|api|key|token|email|e-mail|url|feed|name|address|recipient)\b[^<>]{0,40}>|\b(x{3,8}|placeholder|changeme|replace[_-]?me|todo)\b|\[(your|insert|enter)[^\]]{0,40}\]/i;
+// in free text ("Thanks for your email") only what is clearly a gap to fill in
+const PLACEHOLDER_IN_TEXT_RE = /\bYOUR_[A-Z_]{2,}\b|<\s*(your|insert|enter|put)\b[^<>]{0,40}>|\[(your|insert|enter)[^\]]{0,40}\]|\bapi[_-]?key[_-]?here\b/i;
+const ADDRESS_KEYS = ['url', 'to', 'from', 'path'];
+const SECRET_QUERY_RE = /[?&](api[_-]?key|apikey|key|token|access[_-]?token|secret|password|auth)=/i;
+// the first made-up value in the params of a step: { key, value, secret } or null
+function placeholderIn(params) {
+  const stack = [['', params]];
+  while (stack.length) {
+    const [k, v] = stack.pop();
+    if (typeof v === 'string') {
+      if (k === 'js') continue; // code is code: a string "xxx" in it is the user's business
+      if (k === 'url' && SECRET_QUERY_RE.test(v)) return { key: k, value: v, secret: true };
+      if ((ADDRESS_KEYS.includes(k) ? PLACEHOLDER_RE : PLACEHOLDER_IN_TEXT_RE).test(v)) return { key: k, value: v };
+    } else if (v && typeof v === 'object') {
+      for (const [kk, vv] of Object.entries(v)) stack.push([Array.isArray(v) ? k : kk, vv]);
+    }
+  }
+  return null;
+}
+function placeholderError(where, found) {
+  const news = ' For news: ask which news site the user wants, then use schedule_rss_email or schedule_rss_file (or rss_read) with its RSS feed; no API key needed.';
+  if (found.secret) return `${where}: the url carries a key or token ("${found.value.slice(0, 80)}"). Never put a key into a url and never invent one: ask the user; a real key belongs in an n8n credential.${news}`;
+  return `${where}: ${found.key || 'a value'} "${found.value.slice(0, 60)}" is a placeholder. Do not invent values: ask the user for the real ${found.key || 'value'}.${news}`;
 }
 
 // ── errors the model can act on: what is wrong, then a call to copy ──
@@ -318,8 +350,12 @@ function paramsOf(key, p, where, ctx) {
         return { parameters: { rule: { interval: [{ field: 'hours', hoursInterval: 1, triggerAtMinute: minute }] } } };
       }
       if (every === 'minute') {
-        const n = Number(p.minutes === undefined ? 15 : p.minutes);
-        if (!Number.isInteger(n) || n < 1 || n > 59) return e('minutes must be a whole number from 1 to 59');
+        // never a silent default (Topol, 16 Dec 2026: "every minute" became every 15 minutes): "minute" alone is 1;
+        // "minutes" without a number is asked for
+        const raw = String(p.every || '').toLowerCase();
+        if (p.minutes === undefined && raw !== 'minute') return e('minutes is missing: how many minutes between runs (1 to 59)? Ask the user if they did not say');
+        const n = Number(p.minutes === undefined ? 1 : p.minutes);
+        if (!Number.isInteger(n) || n < 1 || n > 59) return e('minutes must be a whole number from 1 to 59 (n8n runs at most every minute; for every hour use every:"hour")');
         return { parameters: { rule: { interval: [{ field: 'minutes', minutesInterval: n }] } } };
       }
       return e('every must be "day", "hour" or "minutes"');
@@ -528,6 +564,8 @@ function planSteps(steps, name) {
       return { error: `${where}: the name "${nodeName}" is used twice` };
     }
     used.add(nodeName.toLowerCase());
+    const made = placeholderIn(p);
+    if (made) return { error: placeholderError(where, made) };
     const r = paramsOf(key, p, where, { responds });
     if (r.error) return { error: `${r.error}.${ex(STEP_EXAMPLES[key])}`.replace(/\.\./, '.') };
     if (r.warning) warnings.push(`"${nodeName}" is a Code step: its JavaScript runs inside n8n. Check it in n8n before you switch the workflow on.`);
@@ -542,7 +580,9 @@ function planSteps(steps, name) {
   const notes = [];
   for (const n of nodes) {
     if (n.key === 'write_file') notes.push(`"${n.name}" writes ${n.path} on the computer where n8n runs (with Docker: inside n8n's container). n8n 2.x may allow files only in its files folder (N8N_RESTRICT_FILE_ACCESS_TO, often ~/.n8n-files); a path outside it fails when the workflow runs. Tell the user where the file lands.`);
-    if (n.key === 'send_email') notes.push(`"${n.name}" sends with the user's own mail account (SMTP): tell the user to open the workflow in n8n, click "${n.name}" and add the SMTP credential (Credentials › Create credential › SMTP). Until then it cannot send.`);
+    if (n.key === 'send_email') notes.push(`"${n.name}" sends with the user's own mail account (SMTP), and only once its SMTP credential is in n8n. Ask the user whether that mail account is set up in n8n before activate_workflow; if not: open the workflow in n8n, click "${n.name}", add the SMTP credential (Credentials › Create credential › SMTP; Gmail needs an app password and smtp.gmail.com). Until then it cannot send; never say mails are being sent.`);
+    const svc = n.key === 'send_email' ? serviceIn(`${n.name} ${name}`) : '';
+    if (svc && !['google'].includes(svc)) notes.push(`You named ${svc} for "${n.name}", but this step sends by SMTP, not with n8n's ${svc} node. Tell the user that and ask if that is fine; never switch to another service.`);
   }
   return { name, nodes, warnings, notes };
 }
@@ -583,7 +623,7 @@ const PARAMETERS = {
   type: 'object',
   properties: {
     name: { type: 'string', description: 'Name of the workflow' },
-    template: { type: 'string', enum: Object.keys(TEMPLATES), description: `Only without steps. ${Object.entries(TEMPLATES).map(([id, t]) => `${id}: ${t.about}`).join('; ')}` },
+    template: { type: 'string', enum: Object.keys(TEMPLATES), description: `Only without steps. For news use schedule_rss_email or schedule_rss_file with a feed the user names (ask which news site). ${Object.entries(TEMPLATES).map(([id, t]) => `${id}: ${t.about}`).join('; ')}` },
     fields: { type: 'object', description: 'Only with template, e.g. {"time":"08:00","url":"https://example.org/feed"}' },
     steps: {
       type: 'array', maxItems: MAX_STEPS, description: 'Only without template: the steps in order, e.g. [{"type":"schedule_trigger","params":{"every":"day","at":"08:00"}},{"type":"http_request","params":{"url":"https://…"}}]',
