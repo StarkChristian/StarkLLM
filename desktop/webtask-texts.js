@@ -17,6 +17,13 @@ const SEND_NOTES = {
   nosuccess: (why) => `StarkLLM read the page again: ${why}. Look at the page: if it shows an error or a missing field, say so. Call finish and say plainly that success is NOT confirmed. Never write that it worked.`,
 };
 
+// notes to the model (MSI round 6): the page's form shows another day after a click (T1); the user chose one of the
+// offered slots in ask_user, and the task is to do it now, not to finish with "if you like, I can book it" (T2)
+const NOTES = {
+  otherDay: (label, other, wanted) => `The form on this page now shows ${other} ("${label}"), but the task asks for ${wanted}. That is another day: go back and choose a slot on ${wanted}, or call ask_user if that day has no free slot. Never send the form with this date.`,
+  chose: (answer, again) => `${again ? 'Not finished: the user chose' : 'The user chose'}: "${answer}". Do it now: choose exactly that on the page (the day and the time the user named), fill in what the form needs and click the button that sends. StarkLLM shows the user the confirm card before the send. Do not ask again${again ? ', and finish only after that click or when the page shows that it is not possible' : ' and do not finish before that'}.`,
+};
+
 // [the English end text of webtask-core.js, its words in the task's language]
 const ENDS = [
   [/^The task took longer than (\d+) minutes and was ended\.$/, (m, t) => t('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
@@ -73,4 +80,4 @@ function snippetText(language) {
   return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, endText, notDoneText, nothingReadText, snippetText };
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, nothingReadText, snippetText };

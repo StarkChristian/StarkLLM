@@ -27,7 +27,7 @@ const checks = require('./webtask-checks');
 const { isRisky, siteKind } = require('./webtask-sitewords');
 const replies = require('./webtask-replies');
 const { parseCall, webUrl } = replies;
-const { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, endText, notDoneText } = require('./webtask-texts');
+const { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -322,11 +322,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const sendTask = evidence.sendTask && !lookOnly && !terminal;
   let evidenceAsked = false;
   // today, for the prompt and for the dates the task asks for (webtask-dates.js); the user's answers can name more
-  const today = dates.todayLine(language, now(), timeZone);
+  const today = dates.todayLine(language, now(), timeZone, task);
   const todayDay = dates.dayIn(now(), timeZone);
   const dateTexts = [task, (previous && previous.task) || ''];
   let userSaid = wanted; // the task and the user's answers: what a choice about the user may come from
   let dateRefusals = 0;
+  const shownOther = new Set(); // days the page's form showed that the task did not ask for (told once each)
+  let chose = null; // { text, at, told }: the user chose a slot in ask_user (MSI round 6, T2)
   let sendAsks = 0;
   const when = new Map(); // what was chosen: the slot, the date and time fields
   let taskCookies = ''; // the user's answer to a question about cookies in this task
@@ -539,6 +541,21 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     note = `"${label}" is on ${other}, but the task asks for ${wantedDays.map(dates.iso).join(' or ')}. It was NOT chosen. Going back to the wanted day or week is allowed. If the date the user asked for is not available, list the nearest available options and call ask_user to ask which one the user wants. Never choose another date yourself.${++dateRefusals >= 2 ? ' Call ask_user now.' : ''}`;
     return true;
   }
+  // A click (a slot of another week) made the page fill its form with another day than the task's (MSI round 6, en W01:
+  // "Wednesday, 30.12.2026, 09:00" for next Tuesday): the model is told once per day; the send is refused anyway.
+  function otherDayShown(page) {
+    const wantedDays = sendTask ? dates.taskDates(dateTexts, todayDay) : [];
+    if (!wantedDays.length) return '';
+    for (const e of page.elements) {
+      if (!e.chosen && !(e.form && e.value && !isPersonalField(e))) continue;
+      const other = dates.otherDate(`${e.context || ''} ${e.label} ${e.value || ''}`, wantedDays, todayDay);
+      if (!other || shownOther.has(other)) continue;
+      shownOther.add(other);
+      history.push(`the form shows ${other}, not the date the task asks for`);
+      return NOTES.otherDay(short(e.value || e.label, 60), other, wantedDays.map(dates.iso).join(' or '));
+    }
+    return '';
+  }
   // A choice about the user (an option, a radio button, a box) in a form, that neither the task nor an answer of the
   // user names: not made up (MSI test: "gesetzlich" for the insurance). -> true when it was refused.
   function refuseOwnChoice(n, el, choice, others) {
@@ -601,7 +618,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (browserOn && browser.hasPage()) {
       try { snap = await browser.snapshot({ strict: userWasThere, mine }); } catch { snap = null; }
       if (snap) snap = await withPicture(snap);
-      if (snap) evidence.look(snap);
+      if (snap) { evidence.look(snap); const other = otherDayShown(snap); if (other) note = note ? `${note} ${other}` : other; }
     } else {
       snap = null;
     }
@@ -879,7 +896,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           // an address no page showed and the user did not give is refused once (MSI B5): open the site's search instead
-          if (!localTool && replies.madeUp(url, seenUrls, `${userSaid} ${(previous && previous.answer) || ''}`) && !answerAsked.has(`url ${url}`)) {
+          if (!localTool && !terminal && replies.madeUp(url, seenUrls, `${userSaid} ${(previous && previous.answer) || ''}`, visited) && !answerAsked.has(`url ${url}`)) {
             answerAsked.add(`url ${url}`);
             history.push(`refused: ${short(url, 80)} was not opened, no page showed this address`); // no step in the chat: not the user's no
             note = replies.madeUpNote(hostOf(url));
@@ -1283,11 +1300,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             dateTexts.push(String(res.text || ''));
             // "Then Friday at 18:00" to a question that lists "Fr 25.12. 18:00": that Friday (MSI test, third round)
             if (!checks.saysNo(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay));
+            // a slot of the ones offered, chosen ("Then Friday at 18:00, please."): an order to do it now (MSI round 6, T2)
+            chose = sendTask && !checks.saysNo(res.text) && !checks.doesNotKnow(res.text) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\./.test(`${q} ${res.text}`) ? { text: short(res.text, 200), at: history.length } : chose;
             if (checks.asksAboutCookies(q)) taskCookies = cookieButton(res.text) === 'accept' && !checks.saysNo(res.text) ? 'accept' : 'necessary';
           }
           if (forUser ? !(res && res.ok) : !(res && res.ok) || checks.doesNotKnow(res.text)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
           if (forUser) note = res && res.ok ? 'The user did it in the window. Look at the page again.' : 'The user did not do it. Do not ask again: finish and say what is missing.';
-          else note = res && res.ok ? `The user answered: ${short(res.text || 'done', 300)}` : 'The user did not answer. Finish and say what is missing.';
+          else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text) : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
           break;
         }
         case 'finish': {
@@ -1297,6 +1316,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             plainAsked = true;
             heat++;
             note = PLAIN_TEXT_NOTE;
+            lastAction = '';
+            break;
+          }
+          // the user chose a slot and nothing was chosen, typed or clicked since: one more note to do it (T2)
+          if (chose && !chose.told && n < maxSteps && !history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h))) {
+            chose.told = true;
+            note = NOTES.chose(chose.text, true);
             lastAction = '';
             break;
           }

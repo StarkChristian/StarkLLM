@@ -29,7 +29,7 @@ const localZone = () => safeZone(Intl.DateTimeFormat().resolvedOptions().timeZon
 
 // "Today is Mittwoch, 16.12.2026 (2026-12-16), 18:05, time zone Europe/Berlin." The weekday and the date in the task's
 // language; the ISO date as well, because pages and calendars often write it so (and Persian dates are Solar Hijri).
-function todayLine(language, ms = Date.now(), timeZone = localZone()) {
+function todayLine(language, ms = Date.now(), timeZone = localZone(), task = '') {
   const zone = safeZone(timeZone);
   const locale = localeOf(language);
   const at = new Date(ms);
@@ -41,7 +41,24 @@ function todayLine(language, ms = Date.now(), timeZone = localZone()) {
   const next = Array.from({ length: 7 }, (_, k) => `${day.format(new Date((today + k + 1) * DAY_MS + DAY_MS / 2))} (${iso(today + k + 1)})`);
   const yesterday = `${day.format(new Date((today - 1) * DAY_MS + DAY_MS / 2))} (${iso(today - 1)})`;
   // "tonight" spans two dates (MSI test, W07: "the night 15/16 Dec" on the 16th)
-  return `Today is ${date} (${iso(today)}), ${time}, time zone ${zone}. Yesterday was ${yesterday}; tomorrow is ${next[0]}; tonight is the night from ${iso(today)} to ${iso(today + 1)}. The next days: ${next.join('; ')}. Work out every date of the task from this list: "Friday", "next Friday" or "this Friday" is the first Friday in it, "tomorrow" the first day.`;
+  const named = taskDayLine(task, day, today);
+  return `Today is ${date} (${iso(today)}), ${time}, time zone ${zone}. Yesterday was ${yesterday}; tomorrow is ${next[0]}; tonight is the night from ${iso(today)} to ${iso(today + 1)}. The next days: ${next.join('; ')}. Work out every date of the task from this list: "Friday", "next Friday" or "this Friday" is the first Friday in it, "tomorrow" the first day.${named ? ` ${named}` : ''}`;
+}
+
+// The weekday the task names, worked out (MSI round 6, en W01 on a Wednesday: "next Tuesday" was taken as 29.12 and the
+// model went to "next week" at once, though Tuesday 22.12 was on the first page): "In this task: Tuesday = ...".
+// "next", "this" and "on" a weekday are the first such day after today; "after next" ("übernächsten") a week later.
+function taskDayLine(task, format, today) {
+  const raw = digits(task);
+  const t = fold(raw);
+  const out = [];
+  for (let wd = 0; wd < 7; wd++) {
+    if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
+    const day = today + ((wd - weekdayOf(today) + 7) % 7 || 7) + (AFTER_NEXT.test(t) ? 7 : 0);
+    out.push(`${WEEKDAYS[wd][0][0].toUpperCase()}${WEEKDAYS[wd][0].slice(1)} = ${format.format(new Date(day * DAY_MS + DAY_MS / 2))} (${iso(day)})`);
+  }
+  if (!out.length) return '';
+  return `In this task: ${out.join('; ')}. That is the day the task means ("next", "this" and "on" a weekday mean the first such day after today). Look for it on the page you are on first: it may already be shown there. Go to another week only when the user names one.`;
 }
 
 // ── dates in a text ──
@@ -58,7 +75,8 @@ const WEEKDAYS = [
 const WEEKDAYS_CJK = [['星期日', '星期天', '周日', '週日', '日曜'], ['星期一', '周一', '週一', '月曜'], ['星期二', '周二', '週二', '火曜'], ['星期三', '周三', '週三', '水曜'], ['星期四', '周四', '週四', '木曜'], ['星期五', '周五', '週五', '金曜'], ['星期六', '周六', '週六', '土曜']];
 const wordRe = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((w) => fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'u');
 const WEEKDAY_RE = WEEKDAYS.map(wordRe);
-// "next Friday": the one after the nearest is meant as well
+// "the Tuesday after next": a week after the first one (in the date guard and in taskDayLine)
+const AFTER_NEXT = wordRe(['after next', 'übernächste', 'übernächsten', 'übernächster', 'übernächstes']);
 const RELATIVE = [
   [0, wordRe(['today', 'tonight', 'heute', 'heute abend', 'hoy', "aujourd'hui", 'ce soir', 'oggi', 'stasera', 'bugün', 'bu akşam', '\u0627\u0644\u064a\u0648\u0645', '\u0627\u0645\u0631\u0648\u0632', '\u0627\u0645\u0634\u0628']), ['今天', '今日', '今晚', '今夜']],
   [1, wordRe(['tomorrow', 'morgen', 'mañana', 'demain', 'domani', 'yarın', 'yarin', '\u063a\u062f\u0627', '\u063a\u062f\u0627\u064b', '\u0641\u0631\u062f\u0627']), ['明天', '明日']],
@@ -117,7 +135,7 @@ function datesIn(text, today, { relative = false } = {}) {
   for (const [ahead, re, cjk] of RELATIVE) if (re.test(t) || cjk.some((w) => raw.includes(w))) add(today + ahead);
   for (let wd = 0; wd < 7; wd++) {
     if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
-    const first = today + ((wd - weekdayOf(today) + 7) % 7);
+    const first = today + ((wd - weekdayOf(today) + 7) % 7) + (AFTER_NEXT.test(t) ? 7 : 0);
     add(first);
     // "next Tuesday" is the first Tuesday after today (the list of the next days in the prompt says so: MSI test, en/ar
     // took the week after); said on a Tuesday it can be today or in a week

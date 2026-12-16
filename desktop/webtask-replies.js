@@ -83,19 +83,23 @@ const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matc
 
 // ── an address the model put together (MSI B5: open_url "amazon.de/dp/B07Q4Q4Q4Q", a product that does not exist): a
 // path with a product number (B07Q4Q4Q4Q, 1234567890) that no page showed and the user did not write. Other deeper
-// addresses a model knows (an article of Wikipedia) and the start page or a search of a site are opened as before. ──
+// addresses a model knows (an article of Wikipedia) and the start page or a search of a site are opened as before.
+// Also a deeper address with a query of its own on a site the task never opened (MSI round 6, W10:
+// bahn.de/verbindungen?from=...&to=...): its start page or search form first. visited: the hosts the task read. ──
 const PRODUCT_ID = /^(?=[A-Z]*\d)[A-Z0-9]{8,}$|^\d{6,}/;
-function madeUp(url, urls, said) {
+const SEARCH_KEYS = ['q', 'k', 'query', 'search', 'keywords', 'term', 'text', 'p', 'wd'];
+function madeUp(url, urls, said, visited = new Set()) {
   let x;
   try { x = new URL(url); } catch { return false; }
   const path = x.pathname.replace(/\/+$/, '');
-  if (!path.split('/').some((part) => PRODUCT_ID.test(part))) return false;
+  const query = path && x.search.length > 1 && ![...x.searchParams.keys()].every((k) => SEARCH_KEYS.includes(k.toLowerCase())) && !visited.has(hostKey(url));
+  if (!query && !path.split('/').some((part) => PRODUCT_ID.test(part))) return false;
   const k = urlKey(url);
   const bare = k.split('?')[0];
   if (urls.has(k) || [...urls].some((u) => u.split('?')[0] === bare)) return false;
   return !String(said || '').toLowerCase().includes(`${x.hostname.replace(/^www\./, '')}${path}`.toLowerCase());
 }
-const madeUpNote = (host) => `No page of this task showed this address and the user did not give it: it may be made up (a product number, a deeper path). It was not opened. Open the start page of ${host} and use the site's search, or a link you saw on a page.`;
+const madeUpNote = (host) => `No page of this task showed this address and the user did not give it: it may be made up (a product number, a deeper path). It was not opened. Open the start page of ${host} and use the site's search or its own form, or a link you saw on a page.`;
 
 // ── only the result list of a search engine was read (MSI B3: "Sunday 12:00 to 22:00. Source: 11880.com" from a
 // DuckDuckGo snippet, no page opened): an answer with figures from it says so ──

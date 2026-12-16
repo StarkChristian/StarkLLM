@@ -313,6 +313,17 @@ function pageScript() {
     for (let p = el.parentElement, k = 0; p && k < 5; p = p.parentElement, k++) {
       const named = p.getAttribute('aria-label') || '';
       if (/\d/.test(named)) return clean(named, 60);
+      // a day column without a heading ("<div>Di 22.12.</div><button>08:30 frei</button>", MSI round 6): a date
+      // attribute, else the nearest short text before the slot in the same box that writes a date
+      const at = p.getAttribute('data-date') || p.getAttribute('data-day');
+      if (at) return clean(at, 60);
+      let dated = '';
+      for (const c of p.children || []) {
+        if (c.contains(el)) break;
+        const text = (c.innerText || '').trim();
+        if (text.length <= 40 && /\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}|\d{1,2}\u6708\d{1,2}/.test(text)) dated = text;
+      }
+      if (dated) return clean(dated, 60);
       const h = p.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > [role=heading], :scope > legend, :scope > caption');
       if (h && !h.contains(el)) return clean(h.innerText, 60);
     }
