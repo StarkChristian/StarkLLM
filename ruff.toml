@@ -1,5 +1,5 @@
-# Python style rules (owner decision 9 Dec 2026): for now ruff only REPORTS (job "style" in checks.yml, never fails);
-# later the same rules become binding for new and changed files. Formatting (ruff format) is not enforced: it would
+# Python style rules (owner decision 9 Dec 2026): ruff REPORTS these rules for the whole repository (job "style" in
+# checks.yml, never fails); rule set F is binding for the files a change adds or edits (job "lint", #567). Formatting (ruff format) is not enforced: it would
 # rewrite 357 files at once.
 line-length = 120
 extend-exclude = ["backend/alembic", "backend/migrations", "**/node_modules"]

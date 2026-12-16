@@ -10,23 +10,22 @@ from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, and_, select, exists
+from sqlalchemy import or_, and_, select
 from app.db.session import get_db
 from app.db import models
-from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats, status_marker
+from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
 from app.services import summaries
 from app.services.payments_overview import (
-    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
+    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
-from app.services.document_checks import fact_block, findings, note, ibans, sender_key
-from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
+from app.services.locale_rules import language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, pasted_scam, scam_aside, scam_contacts, scam_premise
-from app.services import answer_facts, answer_runs
-from app.services import n8n_claims, refused_calls, tool_args, tool_scope
+from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
+from app.services import answer_facts, answer_runs, prompt_labels
+from app.services import answer_reminders, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -34,10 +33,10 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar, weekday_fix
+from app.services import solar_hijri, weekday_calendar, weekday_fix
 from app.services import injected_names, untrusted
-from app.services import source_quality, retrieval_plan, whole_question, judged_letter, cjk_question
-from app.services.follow_up import is_follow_up, previous_turn, prompt_note, search_text
+from app.services import source_quality, retrieval_plan, judged_letter
+from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
@@ -72,7 +71,7 @@ from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
 from app.services.chat_pipeline.answer_text import (  # noqa: F401
-    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, SHORT_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result,
+    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result,
 )
 from app.services.chat_pipeline.letter_checks import (  # noqa: F401
     _GENERIC_NOUNS, _SYNONYMS, _terms_missing, _topic_lookup, NO_GOOD_SOURCE_NOTE, _NAMES_A_LETTER, _QUESTION_FILLER, _AUTHENTICITY, SCAM_QUESTION, is_scam_question, _judged_letter_only, _COMMON_ACRONYMS, _WORD, _lower, _question_words, _CJK_LETTERS, _common_word, _matched, _title, _about_words, _is_about, _vague, _SUM, _calculation, _numbers, _mentions, _starts_document, _document_heads, _document_warnings, _unasked_scams, _with_unasked, _waiting,
@@ -681,9 +680,9 @@ async def _gather_documents(ct):
 
         if _keyword_hit:
             ct.is_rag_intent = True
-            logger.info(f"Intent Classification: RAG (keyword match)")
+            logger.info("Intent Classification: RAG (keyword match)")
         else:
-            logger.info(f"Intent Classification: GENERAL (no keyword match)")
+            logger.info("Intent Classification: GENERAL (no keyword match)")
     else:
         ct.is_rag_intent = True  # Web search behaves like RAG intent
 
@@ -1185,12 +1184,12 @@ async def _fit_sections(ct):
     ct.kb_file_list_section = ""
     if req.use_knowledge_base:
         ct.kb_section = f"""
---- Personal Knowledge Base ---
+{prompt_labels.KB_PASSAGES}
 {untrusted.data_block(ct.kb_context) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
 """
         if ct.kb_file_list:
             ct.kb_file_list_section = f"""
---- Available files in Personal KB ---
+{prompt_labels.KB_FILES}
 {ct.kb_file_list}
 """
 
@@ -1198,12 +1197,12 @@ async def _fit_sections(ct):
     ct.web_empty = bool(getattr(req, "use_web_search", False) and not ct.web_context)
     if getattr(req, "use_web_search", False) and ct.web_context:
         ct.web_section = f"""
---- Web Search Results ---
+{prompt_labels.WEB}
 {untrusted.data_block(ct.web_context)}
 """
     elif getattr(req, "use_web_search", False) and ct.web_failed[0]:
         ct.web_section = """
---- Web Search Results ---
+[web results]
 The web search did not work this time: the search services did not answer. If the answer is not in the documents
 either, say that it is not in the documents and that the web search did not work this time, so the user can try again
 later. Do not say that the web has nothing about it, and do not invent an answer.
@@ -1211,7 +1210,7 @@ later. Do not say that the web has nothing about it, and do not invent an answer
     elif getattr(req, "use_web_search", False):
         # the user turned web search on and it found nothing: say that, not "I cannot reach the internet"
         ct.web_section = """
---- Web Search Results ---
+[web results]
 A web search was made for this question and found nothing useful. If the answer is not in the documents either, say
 that neither the documents nor the web search had it. Do not say that you have no internet access.
 """
@@ -1288,9 +1287,9 @@ RAG — DOCUMENT CONTEXT
 The sections below contain EXACT TEXT retrieved from the user's documents.
 Each chunk is prefixed with [Document: <filename>] so you know which file it came from.
 
---- Available files in this workspace ---
+{prompt_labels.FILES}
 {ct.ws_file_list if ct.ws_file_list else "  (none: there are no files in this workspace yet)"}{ct.kb_file_list_section}
---- Passages from the user's documents ---
+{prompt_labels.PASSAGES}
 {ct.ws_block or ct.no_passages}
 {ct.kb_section}
 """
@@ -1317,14 +1316,14 @@ DOCUMENT-AWARE MODE
 {ct.solar_rule}- If the message asks for facts about the user's own company, files, people, products, contracts or data that only their documents could contain, and the passages do not contain the answer, reply that you could not find it in the provided documents (in the user's language). Do NOT guess and do NOT answer from general knowledge in that case.
 - For greetings, chit-chat, general knowledge, coding or writing tasks that have nothing to do with the documents, answer normally and do not mention the documents.
 
---- Available files in this workspace ---
+{prompt_labels.FILES}
 {ct.ws_file_list if ct.ws_file_list else "  (none: there are no files in this workspace yet)"}{ct.kb_file_list_section}
---- Passages from the user's documents ---
+{prompt_labels.PASSAGES}
 {ct.ws_block or ct.no_passages}
 {ct.kb_section}
 """
     else:
-        ct.mode_instructions = f"""
+        ct.mode_instructions = """
 ═══════════════════════════════════════
 GENERAL CONVERSATION MODE
 ═══════════════════════════════════════
@@ -1592,7 +1591,7 @@ async def _fit_messages(ct):
             reminder.append(NATIVE_REMINDERS[ct._wished[0]])
     elif ct._lang:
         reminder.append(f"Write your answer in {ct._lang}.")
-        _native = {**SHORT_REMINDERS, **NATIVE_REMINDERS}.get(ct._lang)
+        _native = {**answer_reminders.SHORT_REMINDERS, **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
     ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
@@ -1648,7 +1647,7 @@ async def _fit_messages(ct):
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.
     ct._passages = "\n\n".join(p for p in (ct.ws_context, ct.kb_context) if p)
     ct._answer_code = answer_language_code(ct._tool_question or req.message, req.language)
-    ct._top_source, ct._scam_keys = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message)
+    ct._top_source, ct._scam_keys, ct._genuine = (ct.ws_sources or ct.kb_sources or [None])[0], scam_contacts.for_answer(ct.warnings + ct.waiting_warnings + ct.scam_removal, req.message), genuine_claim.files_for(ct.warnings, req.message, scam_premise.top_file(ct.ws_results or ct.kb_results))
 
 
 async def _call_prepare(ct):
@@ -1665,8 +1664,8 @@ async def _call_prepare(ct):
     ct._tool_guard = _tool_guard
 
     def _answer_stream():
-        return answer_guard.AnswerStream(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+        return answer_guard.AnswerStream(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1726,7 +1725,7 @@ async def _call_prepare(ct):
                 models.Message.chat_id == ct.chat_obj.id, models.Message.role == "assistant")):
             ct._notice = _line + ct._notice
     _pay_code = (_LANGUAGE_CODES.get(ct._wished[0]) if len(ct._wished) == 1 else None) or ct._answer_code
-    ct._premise = scam_premise.Front(req.message, ct.warnings, _pay_code, done=ct.scam)  # a leading question about a scam
+    ct._premise = scam_premise.Front(req.message, ct.warnings, _pay_code, done=ct.scam, top=scam_premise.top_file(ct.ws_results or ct.kb_results))  # a leading question about a scam
     if ct.scam:
         # first of all, in the language of the answer: the one the user names, else the question's
         ct._notice = scam_alert.line(_pay_code, ct.scam_files) + ct._notice
@@ -1877,8 +1876,8 @@ async def _call_json(ct):
             req.base_url
         )
         def _clean(resp):
-            text = scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code)
+            text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 

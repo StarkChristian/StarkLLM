@@ -3,7 +3,8 @@ were offered, the tokens and the time of every stage.
 
 Off by default: on with Settings > Chat "trace" (chat_settings), or for every account with STARKLLM_CHAT_TRACE=1
 (settings.CHAT_TRACE). The trace never leaves the PC: it is written to a file of the engine's own data folder
-(settings.CHAT_TRACE_DIR, one JSON line per answer, one file per account, the newest MAX_LINES kept) and read only
+(settings.CHAT_TRACE_DIR, one JSON line per answer, one file per account; a full file of MAX_LINES answers becomes
+user-<id>.1.jsonl, so the newest MAX_LINES to 2 x MAX_LINES are kept, STARKLLM_CHAT_TRACE_LINES) and read only
 through GET /chat/trace by the account itself. It holds sizes, names and times, never the text of the question, the
 documents or the answer.
 """
@@ -17,7 +18,7 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-MAX_LINES = 200          # answers kept per account
+MAX_LINES = settings.CHAT_TRACE_LINES   # answers per file; the full file before it is kept as well (#639)
 _lock = threading.Lock()
 
 
@@ -27,6 +28,10 @@ def enabled(prefs: dict) -> bool:
 
 def _path(user_id) -> str:
     return os.path.join(settings.CHAT_TRACE_DIR, f"user-{int(user_id)}.jsonl")
+
+
+def _older(user_id) -> str:
+    return os.path.join(settings.CHAT_TRACE_DIR, f"user-{int(user_id)}.1.jsonl")
 
 
 def start(ct, prefs: dict) -> None:
@@ -97,11 +102,10 @@ def write(user_id, record: dict) -> None:
     path = _path(user_id)
     with _lock:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        lines = read_lines(path)[-(MAX_LINES - 1):] + [json.dumps(record, ensure_ascii=False)]
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-        os.replace(tmp, path)
+        if len(read_lines(path)) >= MAX_LINES:
+            os.replace(path, _older(user_id))   # a full file is kept as the one before (a long test session, #639)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 def read_lines(path: str) -> list:
@@ -115,7 +119,8 @@ def read_lines(path: str) -> list:
 def read(user_id, limit: int = 50) -> list:
     """The newest traces of an account, newest first."""
     out = []
-    for ln in reversed(read_lines(_path(user_id))[-max(1, min(int(limit), MAX_LINES)):]):
+    lines = read_lines(_older(user_id)) + read_lines(_path(user_id))
+    for ln in reversed(lines[-max(1, min(int(limit), 2 * MAX_LINES)):]):
         try:
             out.append(json.loads(ln))
         except ValueError:
@@ -125,7 +130,8 @@ def read(user_id, limit: int = 50) -> list:
 
 def clear(user_id) -> None:
     with _lock:
-        try:
-            os.remove(_path(user_id))
-        except FileNotFoundError:
-            pass
+        for path in (_path(user_id), _older(user_id)):
+            try:
+                os.remove(path)
+            except FileNotFoundError:
+                pass
