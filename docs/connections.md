@@ -213,9 +213,13 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
     refresh token (rotation), it replaces the stored one. When the refresh is refused, the Settings page shows
     "Sign in to n8n again" (error code `signin-needed`) with a button, and the chat result says so.
   - **Scopes:** only what the tools below need, derived from their `needs` (the mapping is in `n8n-oauth.js`,
-    `SCOPE_OF`): `workflow:list`, `workflow:read`, `workflow:create`, `workflow:update`, `workflow:delete`,
-    `workflow:activate`, `workflow:deactivate`, `workflow:execute`, `execution:read`; of these only those n8n lists in
-    `scopes_supported`. Never `credential:*`, `project:*` or `agent:*`.
+    `SCOPE_OF`), with n8n's own scope names (n8n 2.49.9, `mcp-scopes.js`): `workflow:read`, `workflow:write`,
+    `workflow:execute`, `execution:read`. n8n lists only the tools of granted scopes, so without `workflow:write` no
+    tool to create or change is offered (real n8n, 16 Dec 2026: the older names `workflow:create` and so on are not
+    n8n's, and every write tool was hidden). An n8n that lists only older fine-grained names in `scopes_supported`
+    gets those; otherwise only scopes n8n lists are asked for. Never `credential:*`, `project:*` or `agent:*`.
+  - **Protected instance:** n8n can refuse every change with "This instance is protected". The chat result then says
+    so plainly (nothing was changed), and Settings shows it with what the n8n admin can do.
   - **Rules:** every endpoint n8n names must be on the origin of the address the user entered (`localhost`,
     `127.0.0.1` and `[::1]` with the same scheme and port count as one place, because n8n names itself `localhost`
     by default); requests go to that address only, and redirects are refused. Otherwise the sign-in is refused

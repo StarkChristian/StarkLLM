@@ -15,6 +15,17 @@ const TOOL_NAMES = ['search_workflows', 'get_workflow_details', 'get_workflow_sd
   'create_workflow_from_code', 'update_workflow', 'prepare_workflow_pin_data', 'test_workflow', 'execute_workflow', 'get_workflow_execution',
   'publish_workflow', 'unpublish_workflow', 'archive_workflow', 'restore_workflow_version', 'get_workflow_history'];
 
+// n8n 2.49.9 (dist/modules/mcp/mcp-scopes.js TOOLS_BY_SCOPE): the scope of each tool; with OAuth, tools/list shows
+// only the tools of granted scopes (mcp.service.js getAllowedToolNames)
+const SCOPE_OF_TOOL = {
+  search_workflows: 'workflow:read', get_workflow_details: 'workflow:read', search_nodes: 'workflow:read', get_node_types: 'workflow:read',
+  get_workflow_sdk_reference: 'workflow:read', validate_workflow: 'workflow:read', prepare_workflow_pin_data: 'workflow:read', get_workflow_history: 'workflow:read',
+  create_workflow_from_code: 'workflow:write', update_workflow: 'workflow:write', archive_workflow: 'workflow:write', restore_workflow_version: 'workflow:write',
+  publish_workflow: 'workflow:write', unpublish_workflow: 'workflow:write', execute_workflow: 'workflow:execute', test_workflow: 'workflow:execute',
+  get_workflow_execution: 'execution:read',
+};
+const N8N_SCOPES = ['workflow:read', 'workflow:write', 'workflow:execute', 'execution:read', 'credential:read', 'project:read', 'agent:read'];
+
 function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {} } = {}) {
   const workflows = new Map(); // id -> { wf, versions: [{ versionId, nodes, connections }] }
   const executions = new Map();
@@ -24,7 +35,7 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
   let nextVersion = 1;
   let nextExec = 1;
   const auth = [];
-  const o = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), revoked: [], pending: [], requests: [], issued: [], staticToken: token, registration: oauth.registration || 'open', n: 1 };
+  const o = { clients: new Map(), codes: new Map(), access: new Set(), granted: new Map(), refresh: new Map(), revoked: [], pending: [], requests: [], issued: [], staticToken: token, registration: oauth.registration || 'open', n: 1 };
   const rnd = (prefix) => `${prefix}-${crypto.randomBytes(12).toString('hex')}`;
 
   const text = (obj) => ({ content: [{ type: 'text', text: JSON.stringify(obj, null, 2) }], structuredContent: obj });
@@ -171,8 +182,7 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
         issuer, authorization_endpoint: `${at}/mcp-oauth/authorize`, token_endpoint: `${at}/mcp-oauth/token`, registration_endpoint: `${at}/mcp-oauth/register`,
         revocation_endpoint: `${at}/mcp-oauth/revoke`, response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'],
         code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none', 'client_secret_post', 'client_secret_basic'],
-        scopes_supported: ['workflow:create', 'workflow:read', 'workflow:update', 'workflow:delete', 'workflow:list', 'workflow:activate', 'workflow:deactivate',
-          'workflow:execute', 'execution:read', 'credential:read', 'project:read', 'agent:read'],
+        scopes_supported: oauth.scopesSupported || N8N_SCOPES,
       });
       return true;
     }
@@ -200,9 +210,13 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     }
     if (u.pathname === '/mcp-oauth/token' && req.method === 'POST') {
       const f = Object.fromEntries(new URLSearchParams(body));
-      const issue = (clientId, scope) => {
+      // n8n grants only the scopes it knows (of those asked for)
+      const issue = (clientId, asked) => {
+        const known = oauth.scopesSupported || N8N_SCOPES;
+        const scope = String(asked || '').split(' ').filter((s) => known.includes(s)).join(' ');
         const access = rnd('acc'); const refresh = rnd('ref');
         o.access.add(access);
+        o.granted.set(access, scope.split(' ').filter(Boolean));
         o.issued.push(access, refresh);
         o.refresh.set(refresh, { clientId, scope });
         json(res, 200, { access_token: access, token_type: 'Bearer', expires_in: 3600, refresh_token: refresh, scope });
@@ -235,6 +249,12 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     }
     return false;
   }
+  // with an OAuth token: only the tools of its granted scopes (the static token sees all, like n8n's own MCP token)
+  const listed = (h) => {
+    const g = String(h || '').startsWith('Bearer ') ? o.granted.get(h.slice(7)) : null;
+    return g ? tools.filter((n) => g.includes(SCOPE_OF_TOOL[n])) : tools;
+  };
+  const READ_ONLY = new Set(tools.filter((n) => SCOPE_OF_TOOL[n] === 'workflow:read' || SCOPE_OF_TOOL[n] === 'execution:read'));
   const bearerOk = (h) => h === `Bearer ${o.staticToken}` || (String(h || '').startsWith('Bearer ') && o.access.has(h.slice(7)));
 
   const server = http.createServer((req, res) => {
@@ -250,7 +270,8 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
       if (msg.id === undefined) { res.writeHead(202); res.end(); return; } // a notification
       let result;
       if (msg.method === 'initialize') result = { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'n8n MCP Server', version: '1.2.0' } };
-      else if (msg.method === 'tools/list') result = { tools: tools.map((n) => ({ name: n, description: `n8n tool ${n}`, inputSchema: { type: 'object', $schema: 'https://json-schema.org/draft/2020-12/schema', properties: { workflowId: { type: 'string' } } } })) };
+      else if (msg.method === 'tools/list') result = { tools: listed(req.headers.authorization).map((n) => ({ name: n, description: `n8n tool ${n}`, inputSchema: { type: 'object', $schema: 'https://json-schema.org/draft/2020-12/schema', properties: { workflowId: { type: 'string' } } } })) };
+      else if (msg.method === 'tools/call' && faults.protected && !READ_ONLY.has(msg.params.name)) result = { isError: true, content: [{ type: 'text', text: 'This instance is protected. Use read-only operations or production workflow executions' }] };
       else if (msg.method === 'tools/call') result = tool(msg.params.name, msg.params.arguments || {});
       else { res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.end(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: msg.id, error: { code: -32601, message: 'Method not found' } })}\n\n`); return; }
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });

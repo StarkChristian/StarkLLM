@@ -2572,5 +2572,6 @@
   "Search the Knowledge Base folders for the answer": "在知识库文件夹中查找答案",
   "Search the web for the answer": "在网上查找答案",
   "Show the terminal in the + menu": "在 + 菜单中显示终端",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "终端只在您选择的一个项目文件夹中工作，每次更改文件或运行命令前都会先询问。关闭时：消息框中不显示终端。"
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "终端只在您选择的一个项目文件夹中工作，每次更改文件或运行命令前都会先询问。关闭时：消息框中不显示终端。",
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "此 n8n 受保护：只允许读取和生产运行，因此 StarkLLM 无法创建或更改工作流。n8n 管理员可以在 n8n 中解除保护，然后再试一次。"
 }

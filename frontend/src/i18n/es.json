@@ -2572,5 +2572,6 @@
   "Search the Knowledge Base folders for the answer": "Buscar la respuesta en las carpetas de la base de conocimiento",
   "Search the web for the answer": "Buscar la respuesta en la web",
   "Show the terminal in the + menu": "Mostrar el terminal en el menú +",
-  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "El terminal trabaja en una carpeta de proyecto que usted elige y pregunta antes de cada cambio de archivo y de cada comando. Desactivado: el terminal no aparece en el cuadro de mensaje."
+  "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "El terminal trabaja en una carpeta de proyecto que usted elige y pregunta antes de cada cambio de archivo y de cada comando. Desactivado: el terminal no aparece en el cuadro de mensaje.",
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "Este n8n está protegido: solo permite leer y ejecuciones de producción, así que StarkLLM no puede crear ni cambiar flujos de trabajo. El administrador de n8n puede quitar la protección en n8n; después, inténtelo de nuevo."
 }

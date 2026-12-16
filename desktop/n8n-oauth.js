@@ -21,55 +21,56 @@ const SIGNIN_MS = 5 * 60 * 1000;
 const MCP_PATH = '/mcp-server/http';
 const FORBIDDEN_SCOPE = /^(credential|project|agent):/;
 
-// The scopes StarkLLM asks for: only what the tools of n8n-core.js (TOOLS[].needs) use. n8n tool -> scope
-// (null: the tool reads n8n's own reference and needs no scope of the user's data). Never credential:*, project:*,
-// agent:*. When n8n lists scopes_supported, only scopes in that list are asked for.
-//   search_workflows           workflow:list        (list_workflows)
-//   get_workflow_details       workflow:read        (get_workflow and every read-back)
-//   prepare_workflow_pin_data  workflow:read        (test_workflow)
-//   create_workflow_from_code  workflow:create      (create_workflow)
-//   update_workflow            workflow:update      (update_workflow)
-//   restore_workflow_version   workflow:update      (restore_backup)
-//   test_workflow              workflow:execute     (test_workflow)
-//   execute_workflow           workflow:execute     (run_workflow)
-//   get_workflow_execution     execution:read       (run_workflow, test_workflow, get_execution)
-//   publish_workflow           workflow:activate    (activate_workflow)
-//   unpublish_workflow         workflow:deactivate  (deactivate_workflow)
-//   archive_workflow           workflow:delete      (delete_workflow)
-//   get_workflow_sdk_reference, search_nodes, get_node_types, validate_workflow: none
+// The scopes StarkLLM asks for: only what the tools of n8n-core.js (TOOLS[].needs) use. n8n tool -> its scope, as n8n
+// names it (n8n 2.49.9, dist/modules/mcp/mcp-scopes.js TOOLS_BY_SCOPE; n8n lists only the tools of GRANTED scopes,
+// mcp.service.js getAllowedToolNames). Real n8n, 16 Dec 2026: StarkLLM asked for workflow:list/create/update/delete/
+// activate/deactivate, names n8n does not have, so the grant was read + execute only and every write tool was hidden.
+// Each tool: n8n's name first, then older fine-grained names, used only when n8n lists them in scopes_supported and
+// not n8n's name. Never credential:*, project:*, agent:*. With scopes_supported only scopes of that list are asked for.
+//   workflow:read     search_workflows, get_workflow_details, search_nodes, get_node_types, get_workflow_sdk_reference,
+//                     validate_workflow, prepare_workflow_pin_data
+//   workflow:write    create_workflow_from_code, update_workflow, archive_workflow, restore_workflow_version,
+//                     publish_workflow, unpublish_workflow
+//   workflow:execute  execute_workflow, test_workflow
+//   execution:read    get_workflow_execution
 const SCOPE_OF = {
-  search_workflows: 'workflow:list',
-  get_workflow_details: 'workflow:read',
-  prepare_workflow_pin_data: 'workflow:read',
-  create_workflow_from_code: 'workflow:create',
-  update_workflow: 'workflow:update',
-  restore_workflow_version: 'workflow:update',
-  test_workflow: 'workflow:execute',
-  execute_workflow: 'workflow:execute',
-  get_workflow_execution: 'execution:read',
-  publish_workflow: 'workflow:activate',
-  unpublish_workflow: 'workflow:deactivate',
-  archive_workflow: 'workflow:delete',
-  get_workflow_sdk_reference: null,
-  search_nodes: null,
-  get_node_types: null,
-  validate_workflow: null,
+  search_workflows: ['workflow:read', 'workflow:list'],
+  get_workflow_details: ['workflow:read'],
+  prepare_workflow_pin_data: ['workflow:read'],
+  get_workflow_sdk_reference: ['workflow:read'],
+  search_nodes: ['workflow:read'],
+  get_node_types: ['workflow:read'],
+  validate_workflow: ['workflow:read'],
+  create_workflow_from_code: ['workflow:write', 'workflow:create'],
+  update_workflow: ['workflow:write', 'workflow:update'],
+  restore_workflow_version: ['workflow:write', 'workflow:update'],
+  archive_workflow: ['workflow:write', 'workflow:delete'],
+  publish_workflow: ['workflow:write', 'workflow:activate'],
+  unpublish_workflow: ['workflow:write', 'workflow:deactivate'],
+  test_workflow: ['workflow:execute'],
+  execute_workflow: ['workflow:execute'],
+  get_workflow_execution: ['execution:read'],
 };
+// the scopes that let StarkLLM change workflows (n8n's name and the older ones)
+const WRITE_SCOPES = ['workflow:write', 'workflow:create', 'workflow:update', 'workflow:delete', 'workflow:activate', 'workflow:deactivate'];
 
 // an error with only a code (n8n.js and the Settings page put it in words)
 class OAuthError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
 
+// supported: n8n's scopes_supported (or null): per tool n8n's name when listed, else an older name n8n lists
 function scopesFor(tools, supported) {
+  const listed = Array.isArray(supported) && supported.length ? supported : null;
   const want = [];
   for (const t of tools || []) {
     for (const n of t.needs || []) {
-      const s = SCOPE_OF[n];
-      if (s && !FORBIDDEN_SCOPE.test(s) && !want.includes(s)) want.push(s);
+      const names = (SCOPE_OF[n] || []).filter((s) => !FORBIDDEN_SCOPE.test(s));
+      const s = listed ? names.find((x) => listed.includes(x)) : names[0];
+      if (s && !want.includes(s)) want.push(s);
     }
   }
-  return Array.isArray(supported) && supported.length ? want.filter((s) => supported.includes(s)) : want;
+  return want;
 }
 
 const b64url = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -311,5 +312,5 @@ async function revoke({ endpoints, clientId, token, fetchFn }) {
 }
 
 module.exports = {
-  CLIENT_KEY, REFRESH_KEY, SIGNIN_MS, SCOPE_OF, OAuthError, scopesFor, sameOrigin, onBase, discover, startCallback, signIn, createTokenKeeper, authFetch, revoke,
+  CLIENT_KEY, REFRESH_KEY, SIGNIN_MS, SCOPE_OF, WRITE_SCOPES, OAuthError, scopesFor, sameOrigin, onBase, discover, startCallback, signIn, createTokenKeeper, authFetch, revoke,
 };
