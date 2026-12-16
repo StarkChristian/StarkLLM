@@ -33,7 +33,7 @@ RULES.setdefault("signed", {}).update({
     "tr": r"imzala\w*|imza\w*",
 })
 RULES.setdefault("booking_date", {}).update({
-    "de": r"buchungs(?:tag|datum)|valuta(?:datum)?|wertstellung|umsatztag|belastungsdatum|gutschriftsdatum",
+    "de": r"(?<!ab)buchungs(?:tag|datum)|valuta(?:datum)?|wertstellung|umsatztag|belastungsdatum|gutschriftsdatum",
     "en": r"value date|posting date|transaction date|booking date|posted on|date posted",
     "fr": r"date de valeur|date (?:d['’]|de l['’])op[ée]ration|date comptable|valeur",
     "es": r"fecha (?:de )?valor|fecha (?:de (?:la )?)?operaci[óo]n|fecha contable",
@@ -41,27 +41,71 @@ RULES.setdefault("booking_date", {}).update({
     "tr": r"val[öo]r|i[şs]lem tarihi",
 })
 RULES.setdefault("contract_term", {}).update({
-    # and "the contract ends before ...": the condition of an early-termination fee ("Se il contratto cessa prima del
+    # and "if the contract ends before ...": the condition of an early-termination fee ("Se il contratto cessa prima del
     # 31 luglio 2027, ... si applicano i costi")
-    "de": r"(?:mindest)?(?:vertrags)?laufzeit|befristet|probezeit|vertragsdauer|vertrag endet|vorzeitige kündigung",
+    "de": r"(?:mindest)?(?:vertrags)?laufzeit|befristet|probezeit|vertragsdauer|(?:wenn|falls|sollte) (?:der|ihr) vertrag|vertrag endet vor|vorzeitige kündigung",
     "en": r"minimum term|contract term|fixed term|initial term|term of (?:the|this) (?:contract|agreement)|"
-          r"probation(?:ary)? period|trial period|(?:contract|agreement) ends?|end (?:the|your) contract early",
-    "fr": r"durée d['’]engagement|durée (?:minimale|du contrat)|période d['’]essai|le contrat (?:prend fin|cesse)|"
+          r"probation(?:ary)? period|trial period|if (?:the|your|this) (?:contract|agreement)|(?:contract|agreement) ends? before|end (?:the|your) contract early",
+    "fr": r"durée d['’]engagement|durée (?:minimale|du contrat)|période d['’]essai|si le contrat|le contrat (?:prend fin|cesse) avant|"
           r"résiliation anticipée",
-    "es": r"permanencia|duración (?:mínima|del contrato)|per[íi]odo de prueba|el contrato (?:termina|finaliza)|"
+    "es": r"permanencia|duración (?:mínima|del contrato)|per[íi]odo de prueba|si el contrato|el contrato (?:termina|finaliza) antes|"
           r"baja anticipada",
-    "it": r"vincolo|durata (?:minima|del contratto)|periodo di prova|il contratto cessa|recesso anticipato",
-    "tr": r"taahhüt süresi|sözleşme süresi|deneme süresi|sözleşme sona erer|erken fesih",
+    "it": r"vincolo|durata (?:minima|del contratto)|periodo di prova|se il contratto|il contratto cessa prima|recesso anticipato",
+    "tr": r"taahhüt süresi|sözleşme süresi|deneme süresi|sözleşme\w* [^.]{0,30}önce sona er\w*|sona ermesi halinde|erken fesih",
 })
 SIGNED = compiled("signed")
 TERM = compiled("contract_term")
+# the day a contract or policy renews itself ("poliçeniz 1 Ocak 2027 tarihinde yenilenecek", "Your policy renewal on 1
+# January 2027"): no task, unless the sentence says to cancel or give notice by it
+RULES.setdefault("renewal", {}).update({
+    "de": r"verlänger\w*|erneuer\w*|verlängerung", "en": r"renew\w*|auto-?renew\w*|roll(?:s|ed)? over",
+    "fr": r"renouvel\w*|reconduction|reconduit\w*", "es": r"renov\w*|prórroga|prorroga\w*",
+    "it": r"rinnov\w*|proroga\w*", "tr": r"yenilen\w*|yenileme\w*|uzatıl\w*",
+})
+RENEWAL = compiled("renewal")
+RULES.setdefault("refuse_renewal", {}).update({  # "If you do not wish to renew, ... notice by 15 December 2026"
+    "de": r"kündig\w*|widerspr\w*|widerruf\w*", "en": r"cancel\w*|notice|terminat\w*|do not wish|opt out",
+    "fr": r"résili\w*|préavis|annul\w*", "es": r"baja|cancel\w*|preaviso", "it": r"disdett\w*|recesso|annull\w*",
+    "tr": r"iptal\w*|fesih\w*|cayma\w*",
+})
+REFUSE = compiled("refuse_renewal")
+# tr "1 Ocak 2027 tarihinde yenilenecek" is "on", not "by": a renewal on that day still is no task
+# a renewal that charges money ("Your subscription renews on 1 December 2026 for EUR 9.99") is a payment after all
+_PRICE = re.compile(r"[€$£¥₺]|\b(?:EUR|USD|GBP|CHF|TL|TRY)\b|元|円|"
+                    r"\u0631\u06cc\u0627\u0644|\u062a\u0648\u0645\u0627\u0646|\u062f\u0631\u0647\u0645|\u0631\u064a\u0627\u0644|\u062c\u0646\u064a\u0647")
+_ANY_BY = re.compile("|".join(f"(?:{rule(k)})" for k in ("by_date", "by_date_after")), re.IGNORECASE)
+_ON_THE_DAY = re.compile(r"\s*tarih(?:inde|te|li)\s*$", re.IGNORECASE)
+# a day that comes back every year ("On 1 April each year your monthly price will rise", "El 1 de abril de cada año"):
+# information about the contract, no single day to act
+RULES.setdefault("recurring", {}).update({
+    "de": r"jedes jahr|jährlich|alljährlich", "en": r"each year|every year|annually|yearly",
+    "fr": r"chaque année|tous les ans", "es": r"(?:de )?cada año|todos los años",
+    "it": r"(?:di )?ogni anno|tutti gli anni", "tr": r"her yıl\w*",
+})
+RECURRING = compiled("recurring")
+# a window to act in ("vom 1. bis 15. Dezember können Sie Einspruch einlegen", "pay between 1 and 10 Dey"): its end is a
+# deadline after all; a billing or leave period is not
+RULES.setdefault("act_window", {}).update({
+    "de": r"anmeld\w*|beantrag\w*|einreich\w*|registrier\w*|bewerb\w*", "en": r"apply|register\w*|submit\w*|enrol\w*",
+    "fr": r"inscri\w*|déposer|présenter", "es": r"inscrib\w*|inscripci\w*|solicit\w*|presentar",
+    "it": r"iscriv\w*|iscrizion\w*|presentare", "tr": r"başvur\w*|kayıt\w*",
+})
+ACT = re.compile("|".join(f"(?:{rule(k)})" for k in ("act_window", "pay_verb", "objection")), re.IGNORECASE)
+_PERIOD_WORD = re.compile(rule("period_label"), re.IGNORECASE)
+
+
+def acts(before: str, sentence: str, m) -> bool:
+    """The date ends a window to act in: an act (pay, object, apply, register) stands right around the range, and no
+    word of a billing or other period in front of it."""
+    near = f"{before[-50:]} {sentence[m.end():m.end() + 40]}"
+    return bool(ACT.search(near)) and not _PERIOD_WORD.search(before[-50:])
 # the end of a range in Chinese and Japanese: "自2026年3月1日起至2026年8月31日止", "2026年12月2日から2026年12月6日までの5日間"
 # (a contract term, a sick note); "...から12月15日までに" is a day to act by and stays
 RANGE_END = re.compile(r"\d\s*日\s*(?:起\s*)?(?:至|到|から|より)\s*$")
 # Persian and Arabic: "\u0627\u0632 1 \u0641\u0631\u0648\u0631\u062f\u06cc\u0646 \u062a\u0627 29 \u0627\u0633\u0641\u0646\u062f" (from ... to ..., the leave year of a contract), "\u0645\u0646 ... \u0625\u0644\u0649 ..."; a lone "\u062a\u0627" is "by"
 RANGE_END_ARABIC = re.compile("(?:^|\\s)(?:\u0627\u0632|\u0645\u0646)\\s+\\d{1,2}\\s*[\u0600-\u06ff\u200c ]{2,24}?(?:\\s+1[34]\\d\\d|\\s+20\\d\\d)?\\s+"
                               "(?:\u062a\u0627|\u0625\u0644\u0649|\u0627\u0644\u0649)\\s*$")
-RANGE_BY = re.compile(r"^\s*(?:まで(?:に|には)|前|以前|之前)")
+RANGE_BY = re.compile(r"^\s*(?:まで(?:に|には)|前(?![往去来進进行面述列回年])|以前|之前)")
 # the header of an e-mail: "差出人：…" / "宛先：…" / "日時：2026年12月6日 6:12", "From: … / To: … / Date: …": its date is
 # the day the mail was sent
 HEADER_LINE = re.compile(r"^[ \t]*(?:from|to|sent|date|subject|von|an|gesendet|datum|betreff|de|à|envoyé|objet|para|"
@@ -122,9 +166,9 @@ def not_to_act(kind: str, when: date, reference: date, record: Optional[str], by
                m) -> bool:
     """True for a date found in a letter that asks nothing of the user:
     * the end of a Chinese, Japanese, Persian or Arabic range ("自…起至2026年8月31日止", "…から2026年12月6日までの5日間",
-      "from 1 Farvardin to 29 Esfand");
-    * the end of a contract term ("Minimum term: 24 months (until 31 July 2027)"), unless it is the day to give notice
-      or to opt out;
+      "from 1 Farvardin to 29 Esfand"), unless the range is a window to act in (acts);
+    * the end of a contract term ("Minimum term: 24 months (until 31 July 2027)"), the day a contract renews, a day that
+      comes back every year, unless it is the day to give notice or to opt out;
     * the day a document was signed: before the reference day (the letter's date, else the day it was added) even with
       a "by" ("tarihinde" reads as one: "16 Şubat 2026 tarihinde ... imzalanmıştır"; a day to sign by is never in the
       past of the letter that asks for it);
@@ -134,7 +178,15 @@ def not_to_act(kind: str, when: date, reference: date, record: Optional[str], by
     of the date, with the label on the line above it."""
     from app.services.dates_service import _DUE_BESIDE, OPT_OUT
     after = sentence[m.end():m.end() + 60]
-    if (RANGE_END.search(before[-12:]) and not RANGE_BY.match(after)) or RANGE_END_ARABIC.search(before[-48:]):
+    ranged = (RANGE_END.search(before[-12:]) and not RANGE_BY.match(after)) or RANGE_END_ARABIC.search(before[-48:])
+    if ranged and not acts(before, sentence, m):
+        return True
+    near = f"{before[-60:]} {after}"
+    refused = REFUSE.search(sentence) or OPT_OUT.search(sentence) or any(  # "if you do not want to renew, tell us by",
+        not _ON_THE_DAY.fullmatch(x.group(0)) for x in _ANY_BY.finditer(sentence))  # "renew by the next release"
+    renews = RENEWAL.search(near) and not refused and not _PRICE.search(sentence)
+    if kind in ("deadline", "payment") and not notice and not OPT_OUT.search(near) and (
+            renews or RECURRING.search(f"{before[-20:]} {after[:20]}")):
         return True
     if TERM.search(before[-80:]) and not notice and kind in ("deadline", "payment") and not OPT_OUT.search(
             f"{before[-60:]} {after}"):

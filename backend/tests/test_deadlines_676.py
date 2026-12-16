@@ -153,6 +153,63 @@ def test_a_scanned_payslip_with_ocr_errors_is_a_record(deadlines):
     assert [d["date"] for d in deadlines["fr"] if d["filename"].startswith("14_")] == []
 
 
+def test_going_somewhere_is_no_by_in_chinese_and_japanese(deadlines):
+    # zh 08: "五年级将于2027年1月21日前往绍兴…" is the day of the trip ("前往" = go to), not "by 21 January"
+    assert "2027年1月21日前往" in KIT["zh"]["08_school_letter.txt"]
+    assert [d for d in deadlines["zh"] if d["filename"].startswith("08_") and d["date"] == "2027-01-21"] == []
+    assert find_dates("五年级将于2027年1月21日前往科技馆开展研学活动。", reference=TODAY) == []
+    assert [f.date for f in find_dates("请于2027年1月21日前缴纳费用。", reference=TODAY)] == ["2027-01-21"]
+    assert find_dates("前回のお知らせ（2027年1月10日）をご確認ください。", reference=TODAY) == []
+    assert find_dates("前年の2027年1月10日の記録です。", reference=TODAY) == []
+
+
+def test_the_day_a_policy_renews_is_no_deadline_but_the_day_to_cancel_is(deadlines):
+    tr = {d["date"] for d in deadlines["tr"] if d["filename"].startswith("05_")}
+    assert "2027-01-01" not in tr and "2027-01-31" in tr  # "İptal talebinizin en geç 31 Ocak 2027 tarihine kadar"
+    assert "2027-01-01" not in {d["date"] for d in deadlines["en"] if d["filename"].startswith("05_")}
+    assert find_dates("Your contract renews automatically on 1 March 2027.", reference=TODAY) == []
+    assert [f.date for f in find_dates("To stop the renewal, cancel by 1 March 2027.", reference=TODAY)] == ["2027-03-01"]
+
+
+def test_what_the_renewal_and_term_rules_leave_alone():
+    # a renewal that charges money is a payment, "renew by" is a task, a cancelled contract keeps its last day
+    assert [(f.date, f.kind) for f in find_dates("Your subscription renews on 1 December 2027 for EUR 9.99.",
+                                                 reference=TODAY)] == [("2027-12-01", "payment")]
+    assert [f.date for f in find_dates("Certificate expires on 1 March 2027, renew by then.", reference=TODAY)] == ["2027-03-01"]
+    assert [f.date for f in find_dates("Wir best\u00e4tigen Ihre K\u00fcndigung. Ihr Vertrag endet zum 5. Januar 2027.",
+                                       reference=TODAY)] == ["2027-01-05"]
+    assert [f.date for f in find_dates("Abbuchungsdatum: 15.01.2027", reference=TODAY)] == ["2027-01-15"]
+
+
+@pytest.mark.parametrize("lang", ("en", "es"))
+def test_a_price_rise_every_year_is_no_deadline_or_payment(lang, deadlines):
+    # "On 1 April each year your monthly price will rise by a fixed amount", "El 1 de abril de cada año su cuota mensual aumentará"
+    assert [d["date"] for d in deadlines[lang] if d["filename"].startswith("15_") and d["date"] == "2027-04-01"] == []
+
+
+WINDOWS = {  # a window to act in: its end is the day to act by
+    "de": ("Sie können vom 4. Januar 2027 bis 15. Januar 2027 Einspruch einlegen.", "2027-01-15"),
+    "de_apply": ("Die Anmeldung zum Kurs ist vom 4. Januar bis 22. Januar 2027 möglich.", "2027-01-22"),
+    "fa": ("\u0644\u0637\u0641\u0627\u064b \u0645\u0628\u0644\u063a \u0631\u0627 \u0627\u0632 \u06f1 \u062f\u06cc \u06f1\u06f4\u06f0\u06f5 "
+           "\u062a\u0627 \u06f1\u06f5 \u062f\u06cc \u06f1\u06f4\u06f0\u06f5 \u067e\u0631\u062f\u0627\u062e\u062a \u06a9\u0646\u06cc\u062f.", "2027-01-05"),
+    "ar": ("\u064a\u0631\u062c\u0649 \u062a\u0642\u062f\u064a\u0645 \u0627\u0644\u0627\u0639\u062a\u0631\u0627\u0636 \u0645\u0646 5 \u064a\u0646\u0627\u064a\u0631 2027 "
+           "\u0625\u0644\u0649 20 \u064a\u0646\u0627\u064a\u0631 2027.", "2027-01-20"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(WINDOWS))
+def test_a_window_to_act_in_keeps_its_end_as_the_deadline(case):
+    text, end = WINDOWS[case]
+    assert [f.date for f in find_dates(text, reference=TODAY)] == [end]
+
+
+def test_a_period_that_is_no_window_to_act_keeps_no_end():
+    assert find_dates("Abrechnungszeitraum vom 1. November 2026 bis 30. November 2026. Bitte zahlen Sie den Betrag.",
+                      reference=TODAY) == []
+    leave = "\u0625\u062c\u0627\u0632\u0629 \u0645\u0631\u0636\u064a\u0629 \u0645\u0646 5 \u064a\u0646\u0627\u064a\u0631 2027 \u0625\u0644\u0649 20 \u064a\u0646\u0627\u064a\u0631 2027."
+    assert find_dates(leave, reference=TODAY) == []
+
+
 # ---------------------------------------------------------------- "this week"
 
 THIS_WEEK = {

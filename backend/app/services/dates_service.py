@@ -1121,7 +1121,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             time_of_day = _clock(clock) if clock else None
             # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline; its start and a meter reading date
             # neither ("Fatura Dönemi 15.10.2026 - 14.11.2026", "Okuma tarihi 14.11.2026")
-            new_day = bool(off) and m.start() not in off and bool(MOVED.search(sentence))
+            new_day = off and m.start() not in off and MOVED.search(sentence) or date_roles.acts(before, sentence, m)
             if (PERIOD_END.search(before[-30:]) and not new_day) or (not BY_DATE.search(before[-22:]) and (
                     PERIOD_LABEL.search(before[-40:]) or PERIOD_START_AFTER.match(sentence[m.end():m.end() + 40]))):
                 continue
