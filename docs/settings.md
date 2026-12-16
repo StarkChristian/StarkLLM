@@ -34,6 +34,8 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_KB_SYNC` | (none) | The name of the cloud service that syncs the Knowledge Base folder (OneDrive, ...); the app warns about it. Set by the desktop app. |
 | `STARKLLM_API_PORT` | `8000` | Port of the engine's API (Docker). |
 | `STARKLLM_UI_PORT` | `5173` | Port of the web UI (Docker). |
+| `STARKLLM_PROFILE` | (none) | Desktop app, for testing: a separate test copy (also `--starkllm-profile=<folder>`). Everything the app writes (lock, engine log, data, keys, settings) goes to that folder; the Knowledge Base to `STARKLLM_KB_DIR` or `<folder>/Knowledge Base`. Give it its own `STARKLLM_UI_PORT` and `STARKLLM_API_PORT`. |
+| `STARKLLM_KB_DIR` | (none) | Only with `STARKLLM_PROFILE`: the Knowledge Base folder of the test copy. |
 | `STARKLLM_URL` | `http://localhost:<UI port>` | Desktop app: the address of the web UI it opens. |
 | `STARKLLM_STATIC_DIR` | (none) | The built web UI (frontend/dist), served by the engine itself on the API port (without Docker). |
 | `STARKLLM_PYCACHE` | (none) | Folder for Python's bytecode cache of the engine without Docker (set by the desktop app). |
