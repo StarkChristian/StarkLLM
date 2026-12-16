@@ -202,7 +202,7 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     if (u.pathname === '/mcp-oauth/register' && req.method === 'POST') {
       if (o.registration === 'refused') { json(res, 401, { message: 'Unauthorized' }); return true; }
       let m = {};
-      try { m = JSON.parse(body); } catch (e) { json(res, 400, { error: 'invalid_client_metadata' }); return true; }
+      try { m = JSON.parse(body); } catch { json(res, 400, { error: 'invalid_client_metadata' }); return true; }
       const id = `client-${o.n++}`;
       o.clients.set(id, m);
       json(res, 201, { client_id: id, client_name: m.client_name, redirect_uris: m.redirect_uris, token_endpoint_auth_method: m.token_endpoint_auth_method });
@@ -254,7 +254,7 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     }
     return false;
   }
-  const bearerOk = (h) => h === `Bearer ${o.staticToken}` || (/^Bearer /.test(h || '') && o.access.has(h.slice(7)));
+  const bearerOk = (h) => h === `Bearer ${o.staticToken}` || (String(h || '').startsWith('Bearer ') && o.access.has(h.slice(7)));
 
   const server = http.createServer((req, res) => {
     let body = '';
@@ -265,7 +265,7 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
       if (req.url !== '/mcp-server/http' || req.method !== 'POST') { res.writeHead(404); res.end('Not found'); return; }
       if (!bearerOk(req.headers.authorization)) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end('{"message":"Unauthorized"}'); return; }
       let msg;
-      try { msg = JSON.parse(body); } catch (e) { res.writeHead(400); res.end(); return; }
+      try { msg = JSON.parse(body); } catch { res.writeHead(400); res.end(); return; }
       if (msg.id === undefined) { res.writeHead(202); res.end(); return; } // a notification
       let result;
       if (msg.method === 'initialize') result = { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'n8n MCP Server', version: '1.2.0' } };
