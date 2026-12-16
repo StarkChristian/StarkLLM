@@ -435,7 +435,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     const same = importer.sameGraph(d.wf, b.workflow);
     const off = !d.wf.active;
     let record = '';
-    try { record = backups.save(d.wf, 'create').id; } catch (e) { record = ''; }
+    try { record = backups.save(d.wf, 'create').id; } catch { record = ''; }
     const verified = same && off;
     return {
       text: `${verified ? 'Restored as a new workflow and read back from n8n' : 'NOT verified: the read-back of the new workflow differs from the backup'}: "${cleanText(d.wf.name, 120)}" (new id ${id}), ${(d.wf.nodes || []).length} nodes, ${off ? 'switched off' : 'NOT switched off'}.`

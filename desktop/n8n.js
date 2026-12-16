@@ -75,7 +75,7 @@ async function clearRefusedToken() {
       log('n8n refused the saved access token: it was removed');
       return true;
     }
-  } catch (e) { /* the store says no: the token stays, the panel still says it was refused */ }
+  } catch { /* the store says no: the token stays, the panel still says it was refused */ }
   return false;
 }
 
@@ -232,7 +232,7 @@ async function check(name, chatId, content, policy, sourceName, args) {
     try {
       const target = await withTime(state.connector.target(tool.name, args).catch(() => null), 8000);
       if (target) out.n8n.target = target;
-    } catch (e) { /* the card shows the arguments only */ }
+    } catch { /* the card shows the arguments only */ }
   }
   return out;
 }
@@ -438,10 +438,10 @@ async function listBackups() {
       const r = await state.conn.request('tools/call', { name: 'search_workflows', arguments: { limit: 200 } }, 15);
       const p = core.parseResult(r);
       if (!p.error && p.data && Array.isArray(p.data.data)) live = new Set(p.data.data.map((w) => String(w.id)));
-    } catch (e) { live = null; }
+    } catch { live = null; }
   }
   let workflows = [];
-  try { workflows = core.backupGroups(backupStore(), { live }); } catch (e) { workflows = []; }
+  try { workflows = core.backupGroups(backupStore(), { live }); } catch { workflows = []; }
   return { workflows, connected: Boolean(state.connector), keep: core.KEEP };
 }
 
