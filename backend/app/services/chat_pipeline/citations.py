@@ -71,13 +71,16 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
     used (services/answer_sources.py, N36); everything retrieved stays under "searched". passages: the text the
     answer was given; quotations of the answer that are not in it are listed under "unverified_quotes" (N44), only
     when the answer was given passages, and never for the texts in known (the turn's tool result)."""
-    from app.services.answer_sources import used_labels
+    from app.services.answer_sources import best_guess, used_labels
     from app.services import quote_check
     try:
         data = json.loads(sources_json)
         evidence = data.get("evidence") or []
         used = set(used_labels(answer, evidence))
         used |= {e.get("ui") or e.get("label") for e in evidence if e.get("file") in always}
+        if not used and data.get("mode") == "documents":
+            # a question about the documents keeps the document its answer shares the most with (#677)
+            used = set(best_guess(answer, evidence))
         known = {e.get("ui") or e.get("label") for e in evidence}
         for key in ("ws", "kb"):
             listed = data.get(key) or []
