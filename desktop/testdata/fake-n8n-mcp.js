@@ -260,10 +260,10 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     }
     if (u.pathname === '/mcp-oauth/token' && req.method === 'POST') {
       const f = Object.fromEntries(new URLSearchParams(body));
-      // n8n grants only the scopes it knows (of those asked for)
+      // n8n grants only the scopes it knows (of those asked for); oauth.grant: only these of them (an admin's choice)
       const issue = (clientId, asked) => {
         const known = oauth.scopesSupported || N8N_SCOPES;
-        const scope = String(asked || '').split(' ').filter((s) => known.includes(s)).join(' ');
+        const scope = String(asked || '').split(' ').filter((s) => known.includes(s) && (!Array.isArray(oauth.grant) || oauth.grant.includes(s))).join(' ');
         const access = rnd('acc'); const refresh = rnd('ref');
         o.access.add(access);
         o.granted.set(access, scope.split(' ').filter(Boolean));

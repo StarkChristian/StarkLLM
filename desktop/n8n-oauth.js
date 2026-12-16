@@ -73,6 +73,14 @@ function scopesFor(tools, supported) {
   return want;
 }
 
+// the scopes asked for that n8n did not grant: the token answer's "scope" (RFC 6749 5.1) against what was asked.
+// No "scope" in the answer: n8n granted what was asked (-> []). Only scope names, never a token.
+function missingScopes(asked, granted) {
+  if (typeof granted !== 'string' || !granted.trim()) return [];
+  const got = new Set(granted.split(/\s+/).filter(Boolean));
+  return (asked || []).filter((s) => !got.has(s)).map(String).filter((s) => /^[a-z]{1,30}:[a-z]{1,30}$/.test(s));
+}
+
 const b64url = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function safeEqual(a, b) {
   const x = Buffer.from(String(a || ''));
@@ -227,7 +235,7 @@ async function registerClient(fetchFn, url, redirectUri, scopes) {
 const accessOf = (json, now) => ({ token: json.access_token, expiresAt: now() + Math.max(60, Number(json.expires_in) || 3600) * 1000 });
 const goodToken = (s) => typeof s === 'string' && s.length > 0 && s.length <= 8000 && !/[\s\u0000-\u001f]/.test(s);
 
-// -> { clientId, refreshToken, access: { token, expiresAt }, endpoints, scopes }
+// -> { clientId, refreshToken, access: { token, expiresAt }, endpoints, scopes, missingScopes }
 async function signIn({ base, fetchFn, openUrl, tools, timeoutMs = SIGNIN_MS, onPending = () => {}, now = Date.now }) {
   const endpoints = await discover(base, fetchFn);
   if (!endpoints.register) throw new OAuthError('oauth-registration-refused');
@@ -251,7 +259,7 @@ async function signIn({ base, fetchFn, openUrl, tools, timeoutMs = SIGNIN_MS, on
     if (endpoints.resource) form.resource = endpoints.resource;
     const r = await postForm(fetchFn, endpoints.token, form);
     if (r.status >= 400 || !r.json || !goodToken(r.json.access_token) || !goodToken(r.json.refresh_token)) throw new OAuthError('oauth-failed');
-    return { clientId, refreshToken: r.json.refresh_token, access: accessOf(r.json, now), endpoints, scopes };
+    return { clientId, refreshToken: r.json.refresh_token, access: accessOf(r.json, now), endpoints, scopes, missingScopes: missingScopes(scopes, r.json.scope) };
   } finally {
     cb.cancel();
   }
@@ -312,5 +320,5 @@ async function revoke({ endpoints, clientId, token, fetchFn }) {
 }
 
 module.exports = {
-  CLIENT_KEY, REFRESH_KEY, SIGNIN_MS, SCOPE_OF, WRITE_SCOPES, OAuthError, scopesFor, sameOrigin, onBase, discover, startCallback, signIn, createTokenKeeper, authFetch, revoke,
+  CLIENT_KEY, REFRESH_KEY, SIGNIN_MS, SCOPE_OF, WRITE_SCOPES, OAuthError, scopesFor, missingScopes, sameOrigin, onBase, discover, startCallback, signIn, createTokenKeeper, authFetch, revoke,
 };

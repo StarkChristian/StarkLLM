@@ -61,6 +61,34 @@ test('a listing of workflows (status, last modified, dates) is no claim, in de/e
     'Der Workflow wurde geaendert.', '我已激活工作流。', 'We activated the workflow for you.']) assert.equal(claimsWorkflowChange(t), true, t);
 });
 
+// Topol, real n8n, 16 Dec 2026: "... ist ab sofort aktiv" with no tool call got no note: "now" claims count too
+test('"now" claims in the ten languages count; a negation, a question and a listing do not', () => {
+  for (const t of [
+    'I\'m creating the workflow in n8n now.',
+    'The workflow is now active.',
+    'Der Workflow wird jetzt erstellt.',
+    'Ich baue den Workflow jetzt. Er ist ab sofort aktiv.',
+    'Estoy creando el flujo de trabajo ahora.',
+    'Je suis en train de créer le workflow.',
+    'Sto creando il workflow.',
+    'İş akışını şimdi oluşturuyorum.',
+    '我现在创建工作流。',
+    '正在创建工作流，请稍候。',
+    'ワークフローを作成しています。',
+    '\u0623\u0642\u0648\u0645 \u0627\u0644\u0622\u0646 \u0628\u0625\u0646\u0634\u0627\u0621 \u0633\u064a\u0631 \u0627\u0644\u0639\u0645\u0644.',
+    '\u062f\u0631 \u062d\u0627\u0644 \u0633\u0627\u062e\u062a\u0646 \u06af\u0631\u062f\u0634 \u06a9\u0627\u0631 \u0647\u0633\u062a\u0645.',
+  ]) assert.equal(claimsWorkflowChange(t), true, t);
+  for (const t of [
+    'Der Workflow ist jetzt nicht aktiv.',
+    'The workflow is not active now.',
+    'Soll ich den Workflow jetzt erstellen?',
+    'Shall I create the workflow now?',
+    'Alle Workflows sind derzeit deaktiviert.',
+    '\u06af\u0631\u062f\u0634 \u06a9\u0627\u0631 \u0627\u06a9\u0646\u0648\u0646 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a.',
+    ...LISTS,
+  ]) assert.equal(claimsWorkflowChange(t), false, t);
+});
+
 const call = { role: 'assistant', content: '```tool_call\n{"name":"ext__n8n__create_workflow_simple","arguments":{"template":"manual_set"}}\n```' };
 const result = (body) => ({ role: 'user', content: `Result of the tool create_workflow_simple:\n\n${body}` });
 

@@ -5,6 +5,7 @@ import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult }
 import { t } from '../i18n';
 import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
+import { routeTool, unknownToolText } from '../utils/toolRoute';
 import { TierBadge } from './McpServers';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
@@ -96,16 +97,20 @@ export default function ToolCallCard({
   const [n8nInfo, setN8nInfo] = useState(null);
   const [restore, setRestore] = useState(null); // { status: 'running' | 'done' | 'error', text }
 
-  const toolName = parsedCall?.name || '';
+  // a bare n8n name goes to n8n (which steers a hidden one); a name that is no tool gets no card to confirm (toolRoute.js)
+  const route = routeTool(parsedCall?.name || '', Boolean(mcpBridge()));
+  const toolName = route.name;
+  const [notThere, setNotThere] = useState(false); // routed to n8n, but n8n is not connected
+  const unknown = route.unknown || notThere;
   // a tool of one of the user's MCP servers (R6): run by the desktop app after the yes below, not by the engine
-  const external = isExternalTool(toolName);
+  const external = isExternalTool(toolName) && !unknown;
 
   useEffect(() => {
     if (!external || isBrokenJson) return;
     const b = mcpBridge();
     if (!b || !b.check) return;
     b.check(toolName, chatId, (parsedCall && parsedCall.arguments) || {}, content).then((r) => {
-      if (!r || !r.ok) return;
+      if (!r || !r.ok) { if (route.routed) setNotThere(true); return; }
       const filled = filledArguments(r);
       if (filled) {
         setEditedArgs(filled.text);
@@ -126,12 +131,14 @@ export default function ToolCallCard({
   }, [policy, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
   const n8n = isN8nTool(toolName);
   const n8nAction = n8n ? externalToolLabel(toolName) : '';
-  const toolDesc = n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
+  const steer = Boolean(policy && policy.n8n && policy.n8n.steer); // hidden in this n8n: nothing runs there (n8n.js steer)
+  const toolDesc = steer ? t('Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.', { tool: n8nAction })
+    : n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
     : TOOL_DESCRIPTIONS[toolName] ? TOOL_DESCRIPTIONS[toolName]() : t('Local read-only tool.');
 
   // Execution Gate: register pending tool call server-side on mount
   useEffect(() => {
-    if (isBrokenJson || !parsedCall || !parsedCall.name || pendingRegisteredRef.current || isExternalTool(parsedCall.name)) {
+    if (isBrokenJson || !parsedCall || !parsedCall.name || pendingRegisteredRef.current || isExternalTool(toolName) || route.unknown) {
       setGatePending(false);
       return;
     }
@@ -167,7 +174,19 @@ export default function ToolCallCard({
         setExecError(err.message);
         setGatePending(false);
       });
-  }, [parsedCall, isBrokenJson, workspaceId, token]);
+  }, [parsedCall, isBrokenJson, workspaceId, token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a tool that does not exist: nothing to confirm; the model is told once (in the newest answer only)
+  useEffect(() => {
+    if (!unknown || !isLatest || !fresh || !onSendToolResult || sentRef.current) return;
+    sentRef.current = true;
+    try {
+      onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: externalToolLabel(toolName) }), unknownToolText(externalToolLabel(toolName))));
+      setSent(true);
+    } catch {
+      sentRef.current = false;
+    }
+  }, [unknown, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isBrokenJson) {
     return (
@@ -180,6 +199,15 @@ export default function ToolCallCard({
 
   if (!parsedCall || !parsedCall.name) {
     return null;
+  }
+
+  if (unknown) {
+    return (
+      <div className={`${styles.statusChip} ${styles.statusChipError}`} role="status">
+        <AlertTriangle size={14} />
+        <span>{t('The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.', { tool: externalToolLabel(toolName) })}</span>
+      </div>
+    );
   }
 
   const handleArgsChange = (val) => {
@@ -297,7 +325,7 @@ export default function ToolCallCard({
   };
 
   runRef.current = handleConfirmRun;
-  const tier = external && policy ? policy.tier : '';
+  const tier = external && policy && !steer ? policy.tier : '';
   const blockedByCheck = Boolean(policy && policy.needsCheck && !checked);
 
   // the result as the user's next message: a short line in the user's language, then the result. It goes on by

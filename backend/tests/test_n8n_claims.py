@@ -92,3 +92,28 @@ def test_a_listing_of_workflows_is_no_claim():
     for text in ["Workflow created successfully.", "Ich habe den Workflow \"News\" in n8n erstellt.", "Der Workflow ist jetzt aktiviert.",
                  "Der Workflow wurde geaendert.", "我已激活工作流。", "We activated the workflow for you."]:
         assert n8n_claims.claims_workflow_change(text), text
+
+
+def test_now_claims_count_but_not_negations_questions_or_listings():
+    # Topol, real n8n, 16 Dec 2026: "... ist ab sofort aktiv" with no tool call got no note
+    for text in ["I'm creating the workflow in n8n now.",
+                 "The workflow is now active.",
+                 "Der Workflow wird jetzt erstellt.",
+                 "Ich baue den Workflow jetzt. Er ist ab sofort aktiv.",
+                 "Estoy creando el flujo de trabajo ahora.",
+                 "Je suis en train de créer le workflow.",
+                 "Sto creando il workflow.",
+                 "İş akışını şimdi oluşturuyorum.",
+                 "我现在创建工作流。",
+                 "正在创建工作流，请稍候。",
+                 "ワークフローを作成しています。",
+                 "\u0623\u0642\u0648\u0645 \u0627\u0644\u0622\u0646 \u0628\u0625\u0646\u0634\u0627\u0621 \u0633\u064a\u0631 \u0627\u0644\u0639\u0645\u0644.",
+                 "\u062f\u0631 \u062d\u0627\u0644 \u0633\u0627\u062e\u062a\u0646 \u06af\u0631\u062f\u0634 \u06a9\u0627\u0631 \u0647\u0633\u062a\u0645."]:
+        assert n8n_claims.claims_workflow_change(text), text
+    for text in ["Der Workflow ist jetzt nicht aktiv.",
+                 "The workflow is not active now.",
+                 "Soll ich den Workflow jetzt erstellen?",
+                 "Shall I create the workflow now?",
+                 "Alle Workflows sind derzeit deaktiviert.",
+                 "\u06af\u0631\u062f\u0634 \u06a9\u0627\u0631 \u0627\u06a9\u0646\u0648\u0646 \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a."] + LISTS:
+        assert not n8n_claims.claims_workflow_change(text), text

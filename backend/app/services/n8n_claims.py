@@ -50,6 +50,24 @@ DONE = [
 # a listing: "last modified", "zuletzt geändert" ... right before the word; a date or time right after it
 LAST_BEFORE = re.compile(r"(?:last|lastly|zuletzt|letzte[nmrs]?|derni[eè]re?s?|[uú]ltim[oa]s?|最后|最近|最終|\u0622\u062e\u0631\u06cc\u0646|\u0622\u062e\u0631)[\s:]*$", re.I)
 DATE_AFTER = re.compile(r"\s*(?::|am|on|at|le|el|il|en|in|vom|du|del)?\s*\d", re.I)
+# "now" claims: "wird jetzt erstellt", "ist ab sofort aktiv", "I'm creating it now", "it is now active" (Topol, real n8n, 16 Dec
+# 2026: "... ist ab sofort aktiv" with no tool call and no note). Words of a plan (wird, will) do not stop these; a
+# negation (nicht, not, 不, the Persian "is not") in the same sentence does.
+PROGRESS = [
+    re.compile(r"\b(?:I'm|I am|we're|we are)\s+(?:now\s+|right now\s+)?(?:creating|building|setting up|activating|switching on|turning on|updating|deleting)\b", re.I),
+    re.compile(r"\b(?:is|it's|are)\s+(?:now|from now on)\s+(?:active|live|running|activated|enabled|switched on|turned on)\b|\b(?:is|are)\s+being\s+(?:created|built|set up|activated)\b|\bactive (?:from now on|starting now|right away|immediately)\b", re.I),
+    re.compile(r"\b(?:wird|werden)\s+(?:jetzt|nun|gerade|sofort)\s+(?:\S+\s+){0,3}?(?:erstellt|angelegt|eingerichtet|aktiviert|gebaut|eingeschaltet)\b|\b(?:ist|sind)\s+(?:ab\s+sofort|ab\s+jetzt|jetzt|nun|sofort)\s+(?:\S+\s+)?(?:aktiv|aktiviert|eingeschaltet|live|in Betrieb)\b|\bab sofort aktiv\b", re.I),
+    re.compile(r"\bich\s+(?:erstelle|baue|lege|richte|aktiviere|schalte)\b(?=[^.!?\n]{0,60}\b(?:jetzt|nun|gerade|sofort)\b)", re.I),
+    re.compile(r"\b(?:estoy|estamos)\s+(?:ahora\s+)?(?:creando|configurando|activando)\b|\bse está[n]? (?:creando|configurando|activando)\b|\b(?:ya )?está[n]? activ[oa]s? (?:desde ahora|a partir de ahora)", re.I),
+    re.compile(r"\bje suis en train de (?:créer|configurer|activer)\b|\best (?:maintenant|désormais|dès maintenant) acti(?:f|ve|vé|vée)(?![\w])|\bje (?:crée|configure|active)\b(?=[^.!?\n]{0,60}\bmaintenant\b)", re.I),
+    re.compile(r"\bsto (?:creando|configurando|attivando)\b|\bè (?:ora|adesso|da ora) attiv[oa]\b|\bcreo\b(?=[^.!?\n]{0,60}\b(?:ora|adesso|subito)\b)", re.I),
+    re.compile(r"(?:oluşturuyorum|kuruyorum|etkinleştiriyorum|oluşturuluyor|etkinleştiriliyor|(?:şimdi|artık) (?:aktif|etkin)\b)", re.I),
+    re.compile(r"(?:正在(?:创建|建立|激活|启用|设置)|现在已?(?:激活|启用|生效)|立即生效|即刻生效|我(?:现在|马上|立即)(?:创建|激活|启用))"),
+    re.compile(r"(?:作成しています|作成中です|有効化しています|今から有効|今有効|これから作成します|すぐに作成します)"),
+    re.compile(r"(?:(?:\u0623\u0642\u0648\u0645|\u0646\u0642\u0648\u0645)\s+(?:\u0627\u0644\u0622\u0646\s+)?\u0628(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644)|\u062c\u0627\u0631\u064d?\s+(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644)|(?:\u0646\u0634\u0637|\u0645\u0641\u0639\u0644)\s+\u0627\u0644\u0622\u0646|\u0627\u0644\u0622\u0646\s+(?:\u0646\u0634\u0637|\u0645\u0641\u0639\u0644))"),
+    re.compile(r"(?:\u062f\u0631 \u062d\u0627\u0644 (?:\u0633\u0627\u062e\u062a\u0646|\u0627\u06cc\u062c\u0627\u062f|\u0641\u0639\u0627\u0644[\s\u200c]*\u0633\u0627\u0632\u06cc)|\u062f\u0627\u0631\u0645 \u0645\u06cc[\s\u200c]*\u0633\u0627\u0632\u0645|(?:\u0627\u0632 \u0627\u06cc\u0646 \u0644\u062d\u0638\u0647|\u0627\u0644\u0627\u0646|\u0627\u06a9\u0646\u0648\u0646) \u0641\u0639\u0627\u0644(?![\s\u200c]*\u0646\u06cc\u0633\u062a))"),
+]
+NEGATION = re.compile(r"\b(?:not|n't|never|no|nicht|kein\w*|nie|nunca|pas|non|değil|henüz)\b|n't|未|没|不|\u0644\u0645|\u0644\u0627|\u0644\u0646|\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0647\s", re.I)
 NOT_DONE = re.compile(r"\b(not|n't|never|no|nothing|will|would|should|could|can|cannot|may|might|to be|nicht|kein\w*|nie|noch nicht"
                       r"|wird|werden|würde|kann|könnte|soll|sollte|nunca|ningún|será|puedo|podría|pas|ne|jamais|aucun|sera|peux"
                       r"|pourrait|non|mai|nessun|sarà|posso|potrei|değil|henüz)\b|n'|未|没有|不|无法|ません|\u0644\u0645|\u0644\u0627|\u0644\u0646|\u0646\u0645\u06cc|\u0646\u0647\s", re.I)
@@ -84,6 +102,14 @@ def claims_workflow_change(text: str) -> bool:
                 continue  # a listing: "zuletzt geändert: 2026-12-08"
             if mark and not mark.search(_before(s, at, 120)) and not AFTER_MARK.match(s, m.end()):
                 continue  # a state, not an action
+            return True
+    for rx in PROGRESS:
+        for m in rx.finditer(s):
+            if NEGATION.search(_before(s, m.start())) or NEGATION.search(m.group(0)):
+                continue
+            end = _END.search(s, m.end())
+            if end and end.group(0) in "?？\u061f":
+                continue  # "Soll ich ihn jetzt erstellen?"
             return True
     return False
 

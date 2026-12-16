@@ -332,7 +332,7 @@ function steerText(name, available) {
   if (CREATE_LIKE.test(n)) {
     if (have('create_workflow_simple')) return `there is no n8n tool "${n}". To create a workflow call create_workflow_simple with {"template":"daily_call_url","fields":{"time":"08:00","url":"https://…"}} or {"steps":[…]}.`;
     if (have('create_workflow')) return `"${n}" is not available in this n8n now. Creating works only with create_workflow (n8n Workflow SDK code; read workflow_sdk_reference first).`;
-    return `"${n}" is not available: this n8n does not offer creating workflows to StarkLLM right now (an MCP tool it needs is missing). Nothing was created; tell the user this, and never say it was created.`;
+    return `"${n}" is not available: this n8n connection allows only reading (n8n does not offer StarkLLM its tools for creating or changing workflows). Nothing was created. Tell the user that creating is not available on this connection and that they can check it in Settings › Local Tools › Your own n8n; never say it was created.`;
   }
   return `"${n}" is not an n8n tool available now. Available: ${(available || []).join(', ') || 'none'}.`;
 }
@@ -361,6 +361,25 @@ function toolsFor(serverTools) {
   }
   return out;
 }
+
+// The tools that change n8n (not "read") this n8n does not serve, and the tools of n8n they miss (names only). Real n8n
+// 2.49.9 with OAuth, 16 Dec 2026: only the reading tools came, so StarkLLM offered no create; the model was told
+// nothing and claimed a workflow anyway. -> { hidden: [our tool names], missing: [n8n tool names] }
+function missingWrites(serverTools) {
+  const have = new Set((serverTools || []).map((t) => t && t.name));
+  const hidden = [];
+  const missing = [];
+  for (const t of TOOLS) {
+    if (t.tier === 'read') continue;
+    const lack = t.needs.filter((n) => !have.has(n));
+    if (!lack.length) continue;
+    hidden.push(t.name);
+    for (const n of lack) if (!missing.includes(n)) missing.push(n);
+  }
+  return { hidden, missing };
+}
+// for the model, when creating is hidden (one line with the tools of n8n; n8n.js enabledTools)
+const READ_ONLY_NOTE = 'NOTE: creating or changing workflows is not available on this n8n connection (n8n allows StarkLLM only reading). If the user asks for it, tell them this and that Settings › Local Tools › Your own n8n shows why; never say a workflow was created, changed or switched on.';
 
 // ── the connector: one call of a tool above -> { text, verified, backupId?, workflowId? } ──
 // conn: an MCP connection (mcp-client.js HttpConnection) after connect(); backups: createBackups(); base: the n8n address
@@ -755,6 +774,6 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
 
 module.exports = {
   PROTECTED_RE, PROTECTED_LINE,
-  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, steerText, UNVERIFIED_LINE, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
+  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, steerText, UNVERIFIED_LINE, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, missingWrites, READ_ONLY_NOTE, toolByName, createConnector,
   backupGroups, isoOf, likeness,
 };

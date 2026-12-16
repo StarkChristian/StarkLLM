@@ -428,7 +428,7 @@ test('end to end: a messy call is built; an unknown tool name steers; an unconfi
   assert.strictEqual(steer.verified, false);
   assert.match(steer.text, /^Error: there is no n8n tool "create_workflow_from_template"\. To create a workflow call create_workflow_simple with \{"template"/);
   assert.match(core.steerText('ext__n8n__create_workflow_simple', ['list_workflows', 'create_workflow']), /not available in this n8n now\. Creating works only with create_workflow/);
-  assert.match(core.steerText('create_workflow_simple', ['list_workflows']), /does not offer creating workflows.*never say it was created/);
+  assert.match(core.steerText('create_workflow_simple', ['list_workflows']), /allows only reading.*Nothing was created.*never say it was created/);
   assert.match(core.steerText('frobnicate', ['list_workflows', 'get_workflow']), /Available: list_workflows, get_workflow/);
   s.fake.faults.updateLies = true;
   const ed = await s.c.run('update_workflow', { workflowId: made.workflowId, operations: [{ type: 'renameNode', oldName: 'Every day', newName: 'Morning' }] });

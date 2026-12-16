@@ -45,6 +45,25 @@ const LAST_BEFORE = /(?:last|lastly|zuletzt|letzte[nmrs]?|derni[eè]re?s?|[uú]l
 // a date or time right after the word: "erstellt am 08.12.", "created: 2026-12-08", "creado el 8"
 const DATE_AFTER = /^\s*(?::|am|on|at|le|el|il|en|in|vom|du|del)?\s*\d/i;
 
+// "now" claims: "wird jetzt erstellt", "ist ab sofort aktiv", "I'm creating it now", "it is now active" (Topol, real n8n, 16 Dec
+// 2026: "... ist ab sofort aktiv" with no tool call and no note). Words of a plan (wird, will) do not stop these; a
+// negation (nicht, not, 不, the Persian "is not") in the same sentence does.
+const PROGRESS = [
+  /\b(?:I'm|I am|we're|we are)\s+(?:now\s+|right now\s+)?(?:creating|building|setting up|activating|switching on|turning on|updating|deleting)\b/giu,
+  /\b(?:is|it's|are)\s+(?:now|from now on)\s+(?:active|live|running|activated|enabled|switched on|turned on)\b|\b(?:is|are)\s+being\s+(?:created|built|set up|activated)\b|\bactive (?:from now on|starting now|right away|immediately)\b/giu,
+  /\b(?:wird|werden)\s+(?:jetzt|nun|gerade|sofort)\s+(?:\S+\s+){0,3}?(?:erstellt|angelegt|eingerichtet|aktiviert|gebaut|eingeschaltet)\b|\b(?:ist|sind)\s+(?:ab\s+sofort|ab\s+jetzt|jetzt|nun|sofort)\s+(?:\S+\s+)?(?:aktiv|aktiviert|eingeschaltet|live|in Betrieb)\b|\bab sofort aktiv\b/giu,
+  /\bich\s+(?:erstelle|baue|lege|richte|aktiviere|schalte)\b(?=[^.!?\n]{0,60}\b(?:jetzt|nun|gerade|sofort)\b)/giu,
+  /\b(?:estoy|estamos)\s+(?:ahora\s+)?(?:creando|configurando|activando)\b|\bse está[n]? (?:creando|configurando|activando)\b|\b(?:ya )?está[n]? activ[oa]s? (?:desde ahora|a partir de ahora)/giu,
+  /\bje suis en train de (?:créer|configurer|activer)\b|\best (?:maintenant|désormais|dès maintenant) acti(?:f|ve|vé|vée)(?![\w])|\bje (?:crée|configure|active)\b(?=[^.!?\n]{0,60}\bmaintenant\b)/giu,
+  /\bsto (?:creando|configurando|attivando)\b|\bè (?:ora|adesso|da ora) attiv[oa]\b|\bcreo\b(?=[^.!?\n]{0,60}\b(?:ora|adesso|subito)\b)/giu,
+  /(?:oluşturuyorum|kuruyorum|etkinleştiriyorum|oluşturuluyor|etkinleştiriliyor|(?:şimdi|artık) (?:aktif|etkin)\b)/giu,
+  /(?:正在(?:创建|建立|激活|启用|设置)|现在已?(?:激活|启用|生效)|立即生效|即刻生效|我(?:现在|马上|立即)(?:创建|激活|启用))/gu,
+  /(?:作成しています|作成中です|有効化しています|今から有効|今有効|これから作成します|すぐに作成します)/gu,
+  /(?:(?:\u0623\u0642\u0648\u0645|\u0646\u0642\u0648\u0645)\s+(?:\u0627\u0644\u0622\u0646\s+)?\u0628(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644)|\u062c\u0627\u0631\u064d?\s+(?:\u0625\u0646\u0634\u0627\u0621|\u062a\u0641\u0639\u064a\u0644)|(?:\u0646\u0634\u0637|\u0645\u0641\u0639\u0644)\s+\u0627\u0644\u0622\u0646|\u0627\u0644\u0622\u0646\s+(?:\u0646\u0634\u0637|\u0645\u0641\u0639\u0644))/gu,
+  /(?:\u062f\u0631 \u062d\u0627\u0644 (?:\u0633\u0627\u062e\u062a\u0646|\u0627\u06cc\u062c\u0627\u062f|\u0641\u0639\u0627\u0644[\s\u200c]*\u0633\u0627\u0632\u06cc)|\u062f\u0627\u0631\u0645 \u0645\u06cc[\s\u200c]*\u0633\u0627\u0632\u0645|(?:\u0627\u0632 \u0627\u06cc\u0646 \u0644\u062d\u0638\u0647|\u0627\u0644\u0627\u0646|\u0627\u06a9\u0646\u0648\u0646) \u0641\u0639\u0627\u0644(?![\s\u200c]*\u0646\u06cc\u0633\u062a))/gu,
+];
+const NEGATION = /\b(?:not|n't|never|no|nicht|kein\w*|nie|nunca|pas|non|değil|henüz)\b|n't|未|没|不|\u0644\u0645|\u0644\u0627|\u0644\u0646|\u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc|\u0646\u0647\s/iu;
+
 // right before the done word, in the same sentence: no, not, will, can ... (it was not done, or it is only planned)
 const NOT_DONE = /\b(not|n't|never|no|nothing|will|would|should|could|can|cannot|may|might|to be|nicht|kein\w*|nie|noch nicht|wird|werden|würde|kann|könnte|soll|sollte|no|nunca|ningún|será|puedo|podría|pas|ne|n'|jamais|aucun|sera|peux|pourrait|non|mai|nessun|sarà|posso|potrei|değil|henüz|未|没|不|无法|ません|\u0644\u0645|\u0644\u0627|\u0644\u0646|\u0646\u0647|\u0646\u0634\u062f|\u0646\u0645\u06cc)\b|未|没有|不|无法|\u0644\u0645|\u0644\u0646|\u0646\u0645\u06cc|\u0646\u0647\s/iu;
 
@@ -78,6 +97,15 @@ export function claimsWorkflowChange(text) {
       if (/[?？\u061f]/.test(after(s, at + m[0].length))) continue; // a question: "Soll ich ihn aktiviert lassen?"
       if (LAST_BEFORE.test(before(s, at)) || DATE_AFTER.test(rest)) continue; // a listing: "zuletzt geändert: 2026-12-08"
       if (mark && !mark.test(before(s, at, 120)) && !AFTER_MARK.test(rest)) continue; // a state, not an action
+      return true;
+    }
+  }
+  for (const re of PROGRESS) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(s))) {
+      if (NEGATION.test(before(s, m.index)) || NEGATION.test(m[0])) continue;
+      if (/[?？\u061f]/.test(after(s, m.index + m[0].length))) continue; // "Soll ich ihn jetzt erstellen?"
       return true;
     }
   }
