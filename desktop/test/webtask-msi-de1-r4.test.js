@@ -7,7 +7,6 @@ const dates = require('../webtask-dates');
 
 const AT = Date.UTC(2026, 11, 16, 17, 5); // Wednesday 16 Dec 2026, 18:05 in Berlin
 const ZONE = 'Europe/Berlin';
-const TODAY = dates.dayIn(AT, ZONE);
 
 function fakeSite(pages, start) {
   let at = start;
