@@ -91,6 +91,68 @@ def test_the_fine_due_today_is_due_today(deadlines):
     assert today and today[0]["state"] == "today" and today[0]["filename"].startswith("11_")
 
 
+# ---------------------------------------------------------------- the rest of the kit's wrong items
+
+FINE_DUE = {"en": ("2026-12-29", "Within 28 days of the date of this notice"),  # 1 Dec + 28 days
+            "es": ("2026-12-21", "20 d\u00edas naturales"),  # from the day after the notification of 1 Dec
+            "ar": ("2026-12-31", "30")}  # 30 days from the date of this notice, 1 Dec
+
+
+@pytest.mark.parametrize("lang", sorted(FINE_DUE))
+def test_a_fine_with_a_period_from_its_date_has_its_due_date(lang, deadlines):
+    day, words = FINE_DUE[lang]
+    fines = [d for d in deadlines[lang] if d["filename"].startswith("11_")]
+    assert [d["date"] for d in fines] == [day] and words in fines[0]["text"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_traffic_fine_has_a_day_to_act(lang, deadlines):
+    assert any(d["filename"].startswith("11_") for d in deadlines[lang])
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_tax_notice_counted_from_its_date_keeps_its_objection_day_once(lang, deadlines):
+    tax = [(d["date"], d["kind"]) for d in deadlines[lang] if d["filename"].startswith("07_")]
+    assert len(tax) == len(set(tax))
+
+
+def test_the_terms_of_a_contract_are_no_deadlines(deadlines):
+    for lang in LANGS:  # "Minimum term: 24 months (until 31 July 2027)", "Se il contratto cessa prima del 31 luglio 2027"
+        assert [d["date"] for d in deadlines[lang] if d["filename"].startswith("04_")] == [], lang
+    # zh: "\u5176\u4e2d\u8bd5\u7528\u671f\u516d\u4e2a\u6708\uff0c\u81ea2026\u5e743\u67081\u65e5\u8d77\u81f32026\u5e748\u670831\u65e5\u6b62", the contract until 2029; fa: the leave year
+    for lang in LANGS:
+        assert [d["date"] for d in deadlines[lang] if d["filename"].startswith("01_")] == [], lang
+
+
+def test_a_day_to_give_notice_of_a_contract_stays():
+    found = find_dates("Minimum term: 24 months. To end the contract at the end of the minimum term, cancel by 30 June 2027.",
+                       reference=TODAY)
+    assert [f.date for f in found] == ["2027-06-30"]
+    found = find_dates("\u53d7\u4ed8\u671f\u9593\uff1a2026\u5e7412\u67081\u65e5\u304b\u30892026\u5e7412\u670818\u65e5\u307e\u3067\u306b\u304a\u7533\u3057\u8fbc\u307f\u304f\u3060\u3055\u3044\u3002",
+                       reference=TODAY)  # "...\u304b\u3089 ... \u307e\u3067\u306b": a day to apply by
+    assert "2026-12-18" in [f.date for f in found]
+
+
+def test_a_sick_note_range_and_a_mail_header_are_no_deadlines(deadlines):
+    ja = [d for d in deadlines["ja"] if d["filename"][:2] in ("06", "12")]
+    assert [d["date"] for d in ja if d["date"] < "2026-12-16"] == []
+    assert find_dates("From: billing@example.com\nTo: anna@example.com\nDate: 6 December 2026\nSubject: Payment failed\n\n"
+                      "Please pay the amount of \u00a312.00.", reference=TODAY) == []
+
+
+def test_the_reduced_fine_of_the_italian_letter_is_five_days_from_notification(deadlines):
+    # "Pagamento ridotto del 30% entro 5 giorni dalla notifica ... cio\u00e8 entro il 6 dicembre 2026", notified 1 Dec:
+    # the date is written in the letter and right; it has passed, so it is overdue
+    it = {d["date"]: d for d in deadlines["it"] if d["filename"].startswith("11_")}
+    assert set(it) == {"2026-12-06", "2027-01-30"} and it["2026-12-06"]["state"] == "overdue"
+    assert "6 dicembre 2026" in KIT["it"]["11_traffic_fine.txt"] and "Data di notifica: 1 dicembre 2026" in KIT["it"]["11_traffic_fine.txt"]
+
+
+def test_a_scanned_payslip_with_ocr_errors_is_a_record(deadlines):
+    assert "P\u00e9ri0de" in KIT["fr"]["14_payslip_2026-10_scan.txt"]
+    assert [d["date"] for d in deadlines["fr"] if d["filename"].startswith("14_")] == []
+
+
 # ---------------------------------------------------------------- "this week"
 
 THIS_WEEK = {

@@ -40,7 +40,39 @@ RULES.setdefault("booking_date", {}).update({
     "it": r"data (?:di )?valuta|valuta|data (?:dell['’])?operazione|data contabile",
     "tr": r"val[öo]r|i[şs]lem tarihi",
 })
+RULES.setdefault("contract_term", {}).update({
+    # and "the contract ends before ...": the condition of an early-termination fee ("Se il contratto cessa prima del
+    # 31 luglio 2027, ... si applicano i costi")
+    "de": r"(?:mindest)?(?:vertrags)?laufzeit|befristet|probezeit|vertragsdauer|vertrag endet|vorzeitige kündigung",
+    "en": r"minimum term|contract term|fixed term|initial term|term of (?:the|this) (?:contract|agreement)|"
+          r"probation(?:ary)? period|trial period|(?:contract|agreement) ends?|end (?:the|your) contract early",
+    "fr": r"durée d['’]engagement|durée (?:minimale|du contrat)|période d['’]essai|le contrat (?:prend fin|cesse)|"
+          r"résiliation anticipée",
+    "es": r"permanencia|duración (?:mínima|del contrato)|per[íi]odo de prueba|el contrato (?:termina|finaliza)|"
+          r"baja anticipada",
+    "it": r"vincolo|durata (?:minima|del contratto)|periodo di prova|il contratto cessa|recesso anticipato",
+    "tr": r"taahhüt süresi|sözleşme süresi|deneme süresi|sözleşme sona erer|erken fesih",
+})
 SIGNED = compiled("signed")
+TERM = compiled("contract_term")
+# the end of a range in Chinese and Japanese: "自2026年3月1日起至2026年8月31日止", "2026年12月2日から2026年12月6日までの5日間"
+# (a contract term, a sick note); "...から12月15日までに" is a day to act by and stays
+RANGE_END = re.compile(r"\d\s*日\s*(?:起\s*)?(?:至|到|から|より)\s*$")
+# Persian and Arabic: "\u0627\u0632 1 \u0641\u0631\u0648\u0631\u062f\u06cc\u0646 \u062a\u0627 29 \u0627\u0633\u0641\u0646\u062f" (from ... to ..., the leave year of a contract), "\u0645\u0646 ... \u0625\u0644\u0649 ..."; a lone "\u062a\u0627" is "by"
+RANGE_END_ARABIC = re.compile("(?:^|\\s)(?:\u0627\u0632|\u0645\u0646)\\s+\\d{1,2}\\s*[\u0600-\u06ff\u200c ]{2,24}?(?:\\s+1[34]\\d\\d|\\s+20\\d\\d)?\\s+"
+                              "(?:\u062a\u0627|\u0625\u0644\u0649|\u0627\u0644\u0649)\\s*$")
+RANGE_BY = re.compile(r"^\s*(?:まで(?:に|には)|前|以前|之前)")
+# the header of an e-mail: "差出人：…" / "宛先：…" / "日時：2026年12月6日 6:12", "From: … / To: … / Date: …": its date is
+# the day the mail was sent
+HEADER_LINE = re.compile(r"^[ \t]*(?:from|to|sent|date|subject|von|an|gesendet|datum|betreff|de|à|envoyé|objet|para|"
+                         r"enviado|fecha|asunto|da|inviato|oggetto|kimden|kime|tarih|konu|差出人|宛先|送信日時|日時|件名|"
+                         r"发件人|收件人|发送时间|日期|主题|寄件者|收件者|"
+                         "\u0627\u0644\u0645\u0631\u0633\u0644|\u0625\u0644\u0649|\u0627\u0644\u062a\u0627\u0631\u064a\u062e|"
+                         "\u0627\u0644\u0645\u0648\u0636\u0648\u0639|\u0641\u0631\u0633\u062a\u0646\u062f\u0647|"
+                         "\u06af\u06cc\u0631\u0646\u062f\u0647|\u062a\u0627\u0631\u06cc\u062e|\u0645\u0648\u0636\u0648\u0639)"
+                         r"\s*[:：]", re.IGNORECASE)
+_SENDER_LINE = re.compile(r"^[ \t]*(?:from|von|de|kimden|差出人|发件人|寄件者|\u0627\u0644\u0645\u0631\u0633\u0644|"
+                          r"\u0641\u0631\u0633\u062a\u0646\u062f\u0647)\s*[:：]", re.IGNORECASE)
 BOOKING_LABEL = re.compile(rf"(?:{rule('booking_date')})\s*[:：]?\s*$", re.IGNORECASE)
 # a period at the start of a line (one word may stand before it): "Pay period: November 2026", "Ekstre dönemi: 01.11.2026 - 30.11.2026", "查询期间："
 PERIOD_LINE = re.compile(rf"^[ \t]*(?:[^\W\d_]+[ \t]+)?(?:{rule('period_label')})[^\n:：]{{0,24}}[:：]", re.IGNORECASE | re.MULTILINE)
@@ -63,28 +95,53 @@ def statement_rows(text: str, order: str) -> list:
     return rows if len(rows) >= MIN_ROWS else []
 
 
+def header_dates(text: str) -> list:
+    """[(start, end)] of the dates in the header block of an e-mail (the first lines, up to the first empty one, when
+    there are at least two header lines and one of them names the sender): the day the mail was sent, nothing to do."""
+    from app.services.dates_service import DATE_PATTERNS
+    head = text.lstrip("\n").split("\n\n")[0]
+    lines = head.split("\n")
+    if len(lines) > 8 or sum(bool(HEADER_LINE.match(x)) for x in lines) < 2 or not any(_SENDER_LINE.match(x) for x in lines):
+        return []
+    at = text.index(head)
+    return [(at + m.start(), at + m.end()) for p in DATE_PATTERNS for m in p.finditer(head)]
+
+
 def records(text: str, reference: date, order: str, written: Optional[str]) -> Tuple[str, Optional[str]]:
-    """(text, record day). The text with the booking dates of statement rows up to the reference day blanked out (the
-    same length, so places and lines stay); the record day is the ISO day a past date is measured against in a record
+    """(text, record day). The text with the booking dates of statement rows up to the reference day and the date of an
+    e-mail header blanked out (the same length, so places and lines stay); the record day is the ISO day a past date is measured against in a record
     without a date of its own (it names a period at the start of a line), else None."""
-    for start, end, when in statement_rows(text, order):
-        if when and when <= reference:
-            text = text[:start] + " " * (end - start) + text[end:]
-    return text, (reference.isoformat() if not written and PERIOD_LINE.search(text) else None)
+    from app.services.letter_periods import _repair  # a scan: "Péri0de : 0ctobre 2026"
+    spans = [(s, e) for s, e, when in statement_rows(text, order) if when and when <= reference] + header_dates(text)
+    for start, end in spans:
+        text = text[:start] + " " * (end - start) + text[end:]
+    return text, (reference.isoformat() if not written and PERIOD_LINE.search(_repair(text)) else None)
 
 
-def not_to_act(kind: str, when: date, reference: date, record: Optional[str], marked: bool, before: str, sentence: str,
+def not_to_act(kind: str, when: date, reference: date, record: Optional[str], by, notice, before: str, sentence: str,
                m) -> bool:
-    """True for a date found in a letter that asks nothing of the user: a booking or value date by its label, the day a
-    document was signed, or, in a record (record: its day), a past payment or deadline date no due word marks. marked:
-    the date has a "by", a notice period or a day of receipt. before: the words in front of the date, with the label on
-    the line above it. A signing date before the reference day (the letter's date, else the day it was added) goes
-    even with a "by": "tarihinde" reads as one ("16 Şubat 2026 tarihinde ... imzalanmıştır"), and a day to sign by is
-    never in the past of the letter that asks for it."""
-    from app.services.dates_service import _DUE_BESIDE
-    if SIGNED.search(f"{before[-60:]} {sentence[m.end():m.end() + 60]}") and (not marked or when < reference):
+    """True for a date found in a letter that asks nothing of the user:
+    * the end of a Chinese, Japanese, Persian or Arabic range ("自…起至2026年8月31日止", "…から2026年12月6日までの5日間",
+      "from 1 Farvardin to 29 Esfand");
+    * the end of a contract term ("Minimum term: 24 months (until 31 July 2027)"), unless it is the day to give notice
+      or to opt out;
+    * the day a document was signed: before the reference day (the letter's date, else the day it was added) even with
+      a "by" ("tarihinde" reads as one: "16 Şubat 2026 tarihinde ... imzalanmıştır"; a day to sign by is never in the
+      past of the letter that asks for it);
+    * without a "by", a booking or value date by its label, or, in a record (record: its day), a past payment or
+      deadline date no due word marks.
+    by: the date has a "by" or a day of receipt; notice: it is the last day to give notice; before: the words in front
+    of the date, with the label on the line above it."""
+    from app.services.dates_service import _DUE_BESIDE, OPT_OUT
+    after = sentence[m.end():m.end() + 60]
+    if (RANGE_END.search(before[-12:]) and not RANGE_BY.match(after)) or RANGE_END_ARABIC.search(before[-48:]):
         return True
-    if marked:
+    if TERM.search(before[-80:]) and not notice and kind in ("deadline", "payment") and not OPT_OUT.search(
+            f"{before[-60:]} {after}"):
+        return True
+    if SIGNED.search(f"{before[-60:]} {after}") and (not (by or notice) or when < reference):
+        return True
+    if by or notice:
         return False
     if BOOKING_LABEL.search(before[-34:]):
         return True

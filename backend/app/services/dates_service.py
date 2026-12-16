@@ -17,7 +17,7 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
-from app.services import cjk_dates, date_roles, hijri_dates, notice_periods, replaced_dates
+from app.services import cjk_dates, date_roles, hijri_dates, letter_periods, notice_periods, replaced_dates
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞ"  # a letter that can start a sentence, in the languages above
@@ -1160,7 +1160,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "payment"
             else:
                 continue
-            if date_roles.not_to_act(kind, when, reference, record, bool(by or received or notice), before, sentence, m):
+            if date_roles.not_to_act(kind, when, reference, record, by or received, notice, before, sentence, m):
                 continue  # a booking or value date, the day of signing, a past day in a payslip (#676)
             if kind == "appointment" and m.start() in off:
                 continue  # cancelled, or moved to another day
@@ -1357,6 +1357,7 @@ def letter_dates(pages: dict, added=None, find=None) -> list:
     reference = date.fromisoformat(written) if written else day_of(added)
     out = [(page, f) for page in sorted(pages)
            for f in (find or find_dates)(pages[page] or "", reference=reference, order_hint=hint, written=written)]
+    out += [(min(pages), f) for f in letter_periods.deadlines(full, [f for _, f in out])] if pages else []  # #676
     return _one_per_payment(out, full, get=lambda item: item[1])
 
 
