@@ -1,0 +1,131 @@
+# Settings of the engine and the desktop app (environment variables)
+
+Most people never set any of these: the desktop app sets what its engine needs. They are for running the engine in
+Docker or from the source code, for administrators and for tests. `backend/tests/test_settings_doc.py` checks that
+every `STARKLLM_*` name the code reads is on this page.
+
+## Key and accounts
+
+| Variable | Default | What it does |
+|---|---|---|
+| `SECRET_KEY` | example key of `docker-compose.yml` | Signs the sessions; the desktop app and its engine know each other by it. The desktop app gives its engine a random key of the installation. A published example key is never used outside development: the engine makes a key of its own on its first start and keeps it in `data/engine-secret.key` (see "The example key" below). |
+| `STARKLLM_ENV` | (none) | `development`: a published example key is used as it is (a developer's test run). Nothing else changes. |
+| `STARKLLM_DATA_KEY` | (none) | The key of protection at rest (base64), for an engine without the desktop app (docs/encryption-design.md). Never written to disk. |
+| `STARKLLM_NATIVE_ENGINE` | (none) | `1`: the engine runs without Docker, started by the desktop app (serve_native.py sets it). Accounts and the code runner follow the rules of the installed app. |
+| `STARKLLM_PUBLISHED_PORTS` | (none) | `API,UI`: the ports of this PC that Docker publishes; part of the proof the desktop app asks for (core/app_auth.py). Set by docker-compose.yml. |
+| `STARKLLM_ALLOWED_HOSTS` | (none) | More host names the engine answers to, comma-separated. Without them it answers only under the names of this PC (localhost, 127.0.0.1, ::1). |
+
+### The example key
+
+Up to 2.8.1 a run of `docker-compose.yml` without `SECRET_KEY` in `.env` used the example key written in that file,
+which everyone can read. Since #576 such an engine does not use it: on the first start it makes a random key, stores it
+in `data/engine-secret.key` (only the owner may read it) and uses it on every start after, also for commands in the same
+container (`python -m app.create_account`). Nothing stops on the update. Everyone signs in once more and paired phones
+are paired again, as after any new key; documents, chats and passwords stay as they are (nothing stored is encrypted
+with this key). A `SECRET_KEY` set in `.env` is used as it is and the stored file is left alone. When the data folder
+cannot be written, the engine does not start and says so.
+
+## Folders, ports and addresses
+
+| Variable | Default | What it does |
+|---|---|---|
+| `STARKLLM_DATA_DIR` | `./data` | docker-compose.yml: the folder of this PC mounted as the engine's data folder. |
+| `STARKLLM_KB_DIR` | `./knowledge_base_data` | docker-compose.yml: the Knowledge Base folder of this PC. |
+| `STARKLLM_KB_SYNC` | (none) | The name of the cloud service that syncs the Knowledge Base folder (OneDrive, ...); the app warns about it. Set by the desktop app. |
+| `STARKLLM_API_PORT` | `8000` | Port of the engine's API (Docker). |
+| `STARKLLM_UI_PORT` | `5173` | Port of the web UI (Docker). |
+| `STARKLLM_URL` | `http://localhost:<UI port>` | Desktop app: the address of the web UI it opens. |
+| `STARKLLM_STATIC_DIR` | (none) | The built web UI (frontend/dist), served by the engine itself on the API port (without Docker). |
+| `STARKLLM_PYCACHE` | (none) | Folder for Python's bytecode cache of the engine without Docker (set by the desktop app). |
+| `STARKLLM_STOP_FILE` | (none) | A file the desktop app writes to end the engine without Docker between two writes to the search index. |
+| `STARKLLM_TZ` | the PC's time zone | Time zone of "today" and "overdue" (set by the desktop app). |
+| `STARKLLM_OLLAMA_URL` | `http://127.0.0.1:11434` | Desktop app: where Ollama answers (only addresses of this PC). |
+| `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
+| `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |
+| `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with an installer. |
+| `STARKLLM_MULTILINGUAL_RERANKER_DIR` | `data/models/...` | Folder of the multilingual reranker model. |
+
+## Features
+
+| Variable | Default | What it does |
+|---|---|---|
+| `STARKLLM_OFFLINE` | (none) | `1`: the "fully offline" switch is on; nothing leaves this PC (docs/privacy-network.md). |
+| `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
+| `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
+| `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
+| `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
+| `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
+| `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
+| `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
+| `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
+| `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
+| `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |
+| `STARKLLM_WATCH_FOLDERS` | `on` | `off`: watched folders are not looked at. |
+| `STARKLLM_WATCH_INTERVAL_SECONDS` | `5` | How often watched folders are looked at. |
+| `STARKLLM_WATCH_STABLE_SECONDS` | `4` | How long a new file must keep its size before it is imported. |
+| `STARKLLM_SUPPORT_URL` | `https://www.starkllm.com/api/support` | Where Help > Support sends a message the user wrote. |
+| `STARKLLM_API_DOCS` | (none) | `1`: the engine's API pages (/docs, /redoc) are on (developers). |
+| `STARKLLM_ENGINE_BUILD` | (none) | Fingerprint of the engine files, set by the desktop app and shown by /health; another one makes the app rebuild the engine. |
+
+## Desktop app: updates, engine, phone
+
+| Variable | Default | What it does |
+|---|---|---|
+| `STARKLLM_ENGINE` | installed: without Docker | `native` or `docker`: which engine the desktop app starts, over the choice of the tray menu. |
+| `STARKLLM_UPDATE_CHECK` | on | `0`: no automatic check for updates (administrators, tests). |
+| `STARKLLM_ASK_OFFLINE` | asks | `0`: the first start does not ask about the offline switch (administrators, tests). |
+| `STARKLLM_RELEASES_URL` | the official releases | Where the engine without Docker is downloaded from (tests). |
+| `STARKLLM_ENGINE_PACKAGE` | (none) | A local zip of the engine instead of the download (tests). |
+| `STARKLLM_ENGINE_ANSWER_MS` | 180000 / 600000 | How long the app waits for its engine to answer (Docker / without Docker). |
+| `STARKLLM_PREBUILT` | `1` when installed | `0`: the Docker images are always built; `1`: pulled also from source (tests). |
+| `STARKLLM_REGISTRY` | `ghcr.io/starkchristian` | Registry of the Docker images, when running from source (tests). |
+| `STARKLLM_BACKEND_IMAGE`, `STARKLLM_FRONTEND_IMAGE` | built locally | The Docker images docker-compose.yml starts (set by the desktop app). |
+| `STARKLLM_RELAY_URL` | `wss://relay.starkllm.com` | The introduction server for phones away from home (docs/phone-away.md). |
+| `STARKLLM_STUN` | Cloudflare's | STUN servers for the direct phone link, `host:port,host:port` (docs/phone-away.md). |
+| `STARKLLM_PHONE_RELAY_ONLY` | (none) | `1`: phones connect only through the relay (tests). |
+| `STARKLLM_PHONE_SILENT_MS` | 360000 | After this long without the engine the phone link says so. |
+| `STARKLLM_NO_SHIELD` | (none) | Web tasks without the see-through shield over the window (docs/web-tasks.md). |
+| `STARKLLM_WEBTASK_TEST_HOSTS` | (none) | Hosts a web task may open from a source run (tests). |
+
+## Installer scripts (scripts/install)
+
+| Variable | What it does |
+|---|---|
+| `STARKLLM_VERSION` | The version to install (docs/install-terminal.md). |
+| `STARKLLM_NORUN` | `1`: install, do not start. |
+| `STARKLLM_QUIET` | `1`: no questions. |
+| `STARKLLM_INSTALL_ASSUME_MACOS` | `1`: install.sh acts as on macOS (tests). |
+
+## Building and signing the desktop app (desktop/build)
+
+Only for whoever builds a release (docs/signing-on-owner-pc.md, docs/code-signing.md). No value of these belongs in a file
+of the repository.
+
+| Variable | What it does |
+|---|---|
+| `STARKLLM_SIGN` | How the build signs: `certum` (the certificate in the Windows store), `test` (a test certificate), `azure`, or not at all. |
+| `STARKLLM_CERT_SHA1`, `STARKLLM_CERT_SUBJECT` | Which certificate of the Windows store: its thumbprint (preferred) or its name. |
+| `STARKLLM_CERT_STORE_MACHINE` | `1`: the certificate is in the machine's store, not the user's. |
+| `STARKLLM_TIMESTAMP_URL` | The RFC 3161 time-stamp server (default time.certum.pl). |
+| `STARKLLM_SIGN_PFX`, `STARKLLM_SIGN_PFX_PASSWORD` | The test certificate file and its password (CI, build/make-test-cert.js). |
+| `STARKLLM_AZURE_DLIB`, `STARKLLM_AZURE_METADATA` | Azure Artifact Signing: its library and its metadata file. |
+| `STARKLLM_SIGN_THIRD_PARTY` | `1`: files of other makers are signed too (off by default). |
+| `STARKLLM_SIGN_CACHE` | `off`: signed copies of unchanged files are not reused by the next build. |
+| `STARKLLM_SIGN_COUNT_FILE` | Where release-sign.js counts the signatures made (set by it). |
+| `STARKLLM_SIGN_BACKEND` | Which signing backend the signing steps use (build/signature.js; tests). |
+| `STARKLLM_TEST_CA` | The test certificate that a dry run trusts (tests). |
+| `STARKLLM_PACK_CMD` | Replaces the electron-builder command in release-sign.js (the Linux dry run). |
+
+## Passed between the app's own processes (not settings)
+
+`STARKLLM_APP`, `STARKLLM_SETUP_PID`, `STARKLLM_UPDATE_TITLE`, `STARKLLM_UPDATE_TEXT`, `STARKLLM_RTL` (the window shown
+while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer) and `STARKLLM_PORT`
+(which program listens on the engine's port) are set by the desktop app for a script it runs. `STARKLLM_AUTH` is a
+placeholder in the setup text for other apps (Settings > Other apps). `STARKLLM_BUSY`, `STARKLLM_ENGINE_MISSING` and
+`STARKLLM_USER` are error codes inside the desktop app.
+
+## Other variables of the engine
+
+`OLLAMA_BASE_URL`, `DEFAULT_TEXT_MODEL`, `DEFAULT_VISION_MODEL`, `DEFAULT_EMBEDDING_MODEL`, `OCR_LANGUAGES`,
+`OLLAMA_THINK`, `MODEL_LOADING_NOTICE_SECONDS`, `FIRST_TOKEN_TIMEOUT_SECONDS`, `KB_AUTO_SYNC_INTERVAL_SECONDS` and
+`KB_SYNC_DEBOUNCE_SECONDS` are read in `backend/app/core/config.py`, where each is explained.

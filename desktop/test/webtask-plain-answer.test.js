@@ -89,7 +89,7 @@ test('a scheduled task does not count an incomplete answer as an answer (no chan
 
 test('the small-model path with tools (compact vocabulary) does the same', async () => {
   const model = { json: false, small: true, plan: false };
-  const once = script('Let me check.', ['finish', { text: 'The chair costs 120 EUR.' }]);
+  const once = script('Let me check.', ['finish', { answer: 'The chair costs 120 EUR.' }]); // finish keeps its full arguments (#569)
   const r1 = await runTask({ task: 'What does the chair cost?', browser: fakeBrowser(), llm: once, ask: async () => ({ ok: false }), model });
   assert.strictEqual(r1.status, 'done');
   assert.match(said(once.seen[1]), /was not taken as the answer/);

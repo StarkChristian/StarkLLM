@@ -243,7 +243,7 @@ def _question_words(message: str):
     """(words, acronyms) of the question that may name a document: words of five letters or more, and short names in
     capitals ("TARI", "BCE", "SGK"), which are matched as whole words."""
     words = [w for w in re.findall(rf"{_WORD}{{5,}}", _lower(message)) if w not in _QUESTION_FILLER]
-    acronyms = [w.lower() for w in re.findall(rf"(?<!\w)[A-ZÄÖÜÇĞİŞ]{{3,4}}(?!\w)", message or "")
+    acronyms = [w.lower() for w in re.findall(r"(?<!\w)[A-ZÄÖÜÇĞİŞ]{3,4}(?!\w)", message or "")
                 if w.lower() not in _COMMON_ACRONYMS]
     return list(dict.fromkeys(words)), list(dict.fromkeys(acronyms))
 

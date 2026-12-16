@@ -8,7 +8,7 @@ Mit einer Web-Aufgabe arbeitet StarkLLM für Sie auf Websites, zum Beispiel um P
 
 ## Eine Web-Aufgabe starten {#start}
 
-1. Klicken Sie im Chat auf **Web-Aufgabe**, sodass **Web-Aufgabe AN** angezeigt wird.
+1. Öffnen Sie im Chat das Menü **+** und wählen Sie unter **Modi** die **Web-Aufgabe**. Im Eingabefeld erscheint ein blaues Kärtchen **Web-Aufgabe**.
 2. Tippen Sie die Aufgabe ein, zum Beispiel „Finde den günstigsten Zug von Berlin nach Hamburg am nächsten Freitag“, und senden Sie sie.
 3. StarkLLM öffnet sein Browserfenster. Eine Karte im Chat listet die Schritte auf.
 
@@ -31,11 +31,11 @@ Verwalten Sie sie unter **Einstellungen** > **Datenschutz und Sicherheit** > **D
 
 ## In einem Projektordner arbeiten {#project-folder}
 
-Klicken Sie im Chat auf **Terminal** und wählen Sie einen Projektordner (kein ganzes Laufwerk, nicht Ihren Benutzerordner und keinen Systemordner). StarkLLM kann dann seine Dateien lesen und ändern und dort Befehle ausführen. Das funktioniert auch im Modus Offline, aber nicht im Modus Vertraulich.
+Schalten Sie zuerst **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk** ein. Öffnen Sie dann im Chat das Menü **+**, wählen Sie unter **Modi** das **Terminal** und wählen Sie einen Projektordner (kein ganzes Laufwerk, nicht Ihren Benutzerordner und keinen Systemordner). StarkLLM kann dann seine Dateien lesen und ändern und dort Befehle ausführen. Das funktioniert auch im Modus Offline, aber nicht im Modus Vertraulich.
 
 - Jede Dateiänderung wird zuerst angezeigt: **Diese Änderung übernehmen**, **Alle Änderungen dieser Aufgabe übernehmen** oder **Nicht ändern**.
 - Jeder Befehl fragt nach: **Einmal ausführen**, **Diesen Befehl für die Aufgabe erlauben** oder **Nicht ausführen**. Einige wenige Befehle, die nur nachschauen, laufen ohne Rückfrage.
 - StarkLLM fragt möglicherweise noch einmal in einem eigenen Fenster. Wenn Sie es nicht sehen, klicken Sie in der Taskleiste auf StarkLLM.
 - Nach der Aufgabe stellt **Dateiänderungen rückgängig machen** die Dateien wieder her. Änderungen durch Befehle, etwa installierte Pakete, werden nicht rückgängig gemacht.
 
-Um den Ordner nicht mehr zu verwenden, klicken Sie neben **Terminal AN** auf das **x** (**Diesen Ordner nicht mehr verwenden**).
+Um den Ordner nicht mehr zu verwenden, klicken Sie auf dem Kärtchen **Terminal** im Eingabefeld auf das **x** (**Diesen Ordner nicht mehr verwenden**).

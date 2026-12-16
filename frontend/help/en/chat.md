@@ -1,6 +1,6 @@
 ---
 title: Chat
-summary: Ask questions about your letters and documents, use the options above the message box, and ask side questions.
+summary: Ask questions about your letters and documents, use the options in the message box, and ask side questions.
 keywords: chat, ask, question, answer, message, send, voice, microphone, image, sources, export, summarize, compare models, web search, side question, remember
 ---
 
@@ -21,13 +21,16 @@ Above the conversation you find **Side questions**, **Summarize this chat** and 
 
 ## Options for your question {#options}
 
-The **+** button next to the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this PC.
+The **+** button in the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this PC.
 
-The buttons above the message box switch extra sources on and off:
+Two small switches in the message box choose where the answer comes from:
 
-- **Knowledge Base**: also search the folders of your knowledge base. When it is on, a second button shows which folders are searched and lets you choose them. See [Workspaces](help:workspaces#folders).
+- **Knowledge Base**: also search the folders of your knowledge base. When it is on, a small gear next to it shows which folders are searched and lets you choose them. See [Workspaces](help:workspaces#folders).
 - **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels).
-- **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before buying, booking or sending anything, and before each command or file change. See [Web tasks](help:web-tasks#start).
+
+Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
+
+- **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before buying, booking or sending anything, and before each command or file change. The **Terminal** is in the menu only after you turn on **Show the terminal in the + menu** in **Settings** > **Privacy and safety** > **Privacy & network**. See [Web tasks](help:web-tasks#start).
 - **Compare models**: ask a second model on this PC the same question. You then choose **Keep the first answer** or **Keep the second answer**.
 
 If a cloud provider is chosen in Settings, a notice says which service receives your question.

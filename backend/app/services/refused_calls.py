@@ -150,13 +150,15 @@ class LeadingCall:
     """Holds an answer back while it starts as a tool call, so the app can refuse the call before the user sees it.
     Any other answer passes on at once. feed() per chunk, finish() at the end; held is the tool call text.
     tool_names: the tools of this turn; a call written another way (as_call) becomes the prompt's form, or nothing when
-    its tool is not offered."""
+    its tool is not offered. refuse(call_text): when it gives a reason, a held call is dropped (finish() returns "";
+    #569: a second call with arguments the tool's schema does not allow)."""
 
-    def __init__(self, tool_names: Iterable[str] = ()):
+    def __init__(self, tool_names: Iterable[str] = (), refuse=None):
         self.buf = ""
         self.passing = False
         self.held = ""
         self.tool_names = list(tool_names or [])
+        self.refuse = refuse
 
     def feed(self, chunk: str) -> str:
         if self.passing:
@@ -178,6 +180,8 @@ class LeadingCall:
                 out = loose
             if TOOL_CALL.search(out):
                 self.held = out
+                if self.refuse and self.refuse(out):
+                    return ""
         return out
 
 

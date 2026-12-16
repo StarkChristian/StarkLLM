@@ -1,6 +1,6 @@
 ---
 title: Conversation
-summary: Posez des questions sur vos courriers et documents, utilisez les options au-dessus de la zone de message et posez des questions en marge.
+summary: Posez des questions sur vos courriers et documents, utilisez les options de la zone de message et posez des questions en marge.
 keywords: conversation, chat, demander, question, réponse, message, envoyer, voix, microphone, image, sources, exporter, résumer, comparer des modèles, recherche web, question en marge, mémoriser
 ---
 
@@ -21,13 +21,16 @@ Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cett
 
 ## Options pour votre question {#options}
 
-Le bouton **+** à côté de la zone de message propose **Ajouter un fichier**, **Ajouter une image** et **Ajouter un modèle de prompt**. Vous pouvez aussi déposer des fichiers sur la fenêtre ou coller une capture d'écran dans la zone. Une image est transmise à un modèle de vision sur ce PC.
+Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter une image** et **Ajouter un modèle de prompt**. Vous pouvez aussi déposer des fichiers sur la fenêtre ou coller une capture d'écran dans la zone. Une image est transmise à un modèle de vision sur ce PC.
 
-Les boutons au-dessus de la zone de message activent ou désactivent des sources supplémentaires :
+Deux petits interrupteurs dans la zone de message choisissent d'où vient la réponse :
 
-- **Base de connaissances** : cherche aussi dans les dossiers de votre base de connaissances. Lorsqu'elle est activée, un second bouton indique les dossiers parcourus et vous permet de les choisir. Voir [Espaces de travail](help:workspaces#folders).
+- **Base de connaissances** : cherche aussi dans les dossiers de votre base de connaissances. Lorsqu'elle est activée, une petite roue dentée à côté indique les dossiers parcourus et vous permet de les choisir. Voir [Espaces de travail](help:workspaces#folders).
 - **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels).
-- **Tâche web** et **Terminal** : dans l'application de bureau sous Windows, StarkLLM travaille sur des sites web dans son propre navigateur, ou dans un dossier de projet que vous choisissez. Il vous demande avant d'acheter, de réserver ou d'envoyer quoi que ce soit, et avant chaque commande ou modification de fichier. Voir [Tâches web](help:web-tasks#start).
+
+Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode activé s'affiche comme une pastille de couleur dans la zone de message ; son **x** le désactive :
+
+- **Tâche web** et **Terminal** : dans l'application de bureau sous Windows, StarkLLM travaille sur des sites web dans son propre navigateur, ou dans un dossier de projet que vous choisissez. Il vous demande avant d'acheter, de réserver ou d'envoyer quoi que ce soit, et avant chaque commande ou modification de fichier. Le **Terminal** n'apparaît dans le menu qu'après avoir activé **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau**. Voir [Tâches web](help:web-tasks#start).
 - **Comparer des modèles** : posez la même question à un second modèle sur ce PC. Vous choisissez ensuite **Garder la première réponse** ou **Garder la deuxième réponse**.
 
 Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.
