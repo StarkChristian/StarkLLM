@@ -88,12 +88,9 @@ def _words(text: str) -> set:
     return out
 
 
-def used_labels(answer: str, evidence: List[Dict]) -> List[str]:
-    """The UI labels ("ui", else "label") of the evidence entries {"file", "passages", "ui"/"label"} the answer used,
-    in their order."""
-    answer = answer or ""
-    if not answer.strip() or not evidence:
-        return []
+def _scores(answer: str, evidence: List[Dict]) -> list:
+    """(label, named, score) of each evidence entry: named when the answer names its file; the score counts the numbers
+    and distinctive words the answer shares with its passages."""
     lower = answer.lower()
     nums, words = _numbers(answer), _words(answer)
     scored = []
@@ -107,6 +104,31 @@ def used_labels(answer: str, evidence: List[Dict]) -> List[str]:
         years = {n for n in shared if len(n) == 4 and 1900 <= int(n) <= 2100}
         score = 3 * len(shared - years) + len(years) + len(words & _words(text))
         scored.append((e.get("ui") or e.get("label"), named, score))
+    return scored
+
+
+def best_guess(answer: str, evidence: List[Dict]) -> List[str]:
+    """For an answer about the documents that no document passes used_labels for: the document it shares the most
+    with, the one the search ranked first among equals (evidence is in the order of the search). Tablet round 16 Dec
+    2026 (#677): a German answer about an Italian payslip shared only the sender's name and the year with it ("Logistica
+    Padana", "2026"), and no source was shown at all. A year alone, or an answer that says it found nothing, gives none."""
+    answer = answer or ""
+    if not answer.strip() or not evidence or REFUSAL.search(answer):
+        return []
+    scored = _scores(answer, evidence)
+    best = max(score for _, _, score in scored)
+    if best < 2:
+        return []
+    return [next(label for label, _, score in scored if score == best)]
+
+
+def used_labels(answer: str, evidence: List[Dict]) -> List[str]:
+    """The UI labels ("ui", else "label") of the evidence entries {"file", "passages", "ui"/"label"} the answer used,
+    in their order."""
+    answer = answer or ""
+    if not answer.strip() or not evidence:
+        return []
+    scored = _scores(answer, evidence)
     if REFUSAL.search(answer):
         # "I could not find …": only a file the answer itself names as where it looked counts, and not as a source
         return []

@@ -64,3 +64,47 @@ def test_a_quotation_that_is_not_in_the_passages_is_listed():
     assert unverified('He answered "yes" and left.', [page]) == []  # too short to be a quotation
     saved = json.loads(_sources_used(json.dumps({"ws": [], "kb": [], "evidence": []}), fake, [page, ""]))
     assert saved["unverified_quotes"] == [fake.split(': "', 1)[1].rstrip('."') + "."]
+
+
+# Tablet round 16 Dec 2026 (#677): the answers as the PC gave them, about an Italian payslip asked in German. They share
+# only the sender's name and the year with the letters of that sender, and no source was shown under either.
+PAYSLIP = {"ui": "02_payslip_2026-11.txt (Chunk 1)", "file": "02_payslip_2026-11.txt",
+           "passages": ["LOGISTICA PADANA S.R.L. - CEDOLINO PAGA (BUSTA PAGA)\nPeriodo di paga: NOVEMBRE 2026\n"
+                        "NETTO IN BUSTA 1.669,31\nAccredito su IBAN IT60 X054 2811 1010 0000 0123 456"]}
+EMPLOYMENT = {"ui": "01_employment_contract.txt (Chunk 1)", "file": "01_employment_contract.txt",
+              "passages": ["Datore di lavoro: Logistica Padana S.r.l. Decorrenza dal 1 marzo 2026."]}
+STATEMENT = {"ui": "03_bank_statement_2026-11.txt (Chunk 1)", "file": "03_bank_statement_2026-11.txt",
+             "passages": ["27/11 ACCREDITO STIPENDIO LOGISTICA PADANA SRL 1.669,31 - Saldo al 30/11/2026"]}
+LETTERS = [PAYSLIP, EMPLOYMENT, STATEMENT]
+ASKED = ("Der Brief von Logistica Padana verlangt nichts spezifisch von Ihnen. Er ist ein Lohnzettel, der Ihre "
+         "Gehaltszahlung für den Monat November 2026 bestätigt.")
+WHY = ("Die Frage „Warum?“ ist etwas vage. Es handelt sich um einen Lohnzettel von Logistica Padana, der Ihre "
+       "Gehaltszahlung für den Monat November 2026 bestätigt.")
+
+
+def _saved(mode, answer, evidence=LETTERS):
+    import json
+    from app.api.chat import _sources_used
+    return json.loads(_sources_used(json.dumps({"mode": mode, "ws": [e["ui"] for e in evidence], "kb": [],
+                                                "evidence": evidence}), answer))
+
+
+def test_an_answer_about_the_documents_that_shares_little_keeps_the_first_best_document():
+    from app.services.answer_sources import best_guess
+    assert used_labels(ASKED, LETTERS) == []          # below the bar: only "Logistica", "Padana" and the year
+    assert best_guess(ASKED, LETTERS) == ["02_payslip_2026-11.txt (Chunk 1)"]   # the search's first among equals
+    assert _saved("documents", ASKED)["ws"] == ["02_payslip_2026-11.txt (Chunk 1)"]
+    assert _saved("documents", WHY)["ws"] == ["02_payslip_2026-11.txt (Chunk 1)"]
+    # the order of the search decides among equals
+    assert _saved("documents", ASKED, [STATEMENT, PAYSLIP, EMPLOYMENT])["ws"] == ["03_bank_statement_2026-11.txt (Chunk 1)"]
+
+
+def test_the_best_guess_is_only_for_questions_about_the_documents_and_never_for_a_year_or_a_refusal():
+    from app.services.answer_sources import best_guess
+    assert _saved("maybe", ASKED)["ws"] == []          # a message that only may be about them: as before (§15)
+    assert best_guess("Heute ist der 16. Dezember 2026.", LETTERS) == []
+    assert best_guess("Zu Logistica Padana habe ich keine Informationen über eine Kündigung.", LETTERS) == []
+    assert _saved("documents", "Hallo! Wie kann ich helfen?")["ws"] == []
+    # an answer that passes the bar keeps what it used, not the guess
+    assert _saved("documents", "Laut Logistica Padana beträgt das Netto 1.669,31 €.")["ws"] == [
+        "02_payslip_2026-11.txt (Chunk 1)", "03_bank_statement_2026-11.txt (Chunk 1)"]
