@@ -21,6 +21,8 @@ on:
 
 env:
   PYTHON_EMBED: https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip
+  # pinned by hash; the file's python.org signature (Steve Dower, 7ED10B6531D7C8E1BC296021FC624643487034E5) was checked once
+  PYTHON_EMBED_SHA256: 009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b
   # Tesseract for Windows as recommended by the Tesseract project, signed by Universitaet Mannheim. Pinned by hash.
   TESSERACT_SETUP: https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe
   TESSERACT_SETUP_SHA256: c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9
@@ -47,14 +49,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # the same Python version as the embeddable one, only to install the packages into the package folder
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.11.9'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
@@ -64,6 +66,8 @@ jobs:
           $pkg = "$env:RUNNER_TEMP\starkllm-engine"
           New-Item -ItemType Directory -Force "$pkg\runtime" | Out-Null
           Invoke-WebRequest $env:PYTHON_EMBED -OutFile "$env:RUNNER_TEMP\embed.zip"
+          $hash = (Get-FileHash "$env:RUNNER_TEMP\embed.zip" -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:PYTHON_EMBED_SHA256) { throw "Embeddable Python has hash $hash, expected $env:PYTHON_EMBED_SHA256" }
           Expand-Archive "$env:RUNNER_TEMP\embed.zip" "$pkg\runtime"
           # python311._pth replaces sys.path: the standard library, the packages and the backend code; "import site"
           # lets the packages register themselves. PYTHONPATH and an installed Python are ignored.
@@ -372,7 +376,7 @@ jobs:
           $summary -join "`n" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
           $summary -join "`n" | Set-Content "$env:RUNNER_TEMP\engine-binaries.md"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: starkllm-engine-binaries
           path: |
@@ -380,7 +384,7 @@ jobs:
             ${{ runner.temp }}/engine-binaries.md
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: starkllm-engine-win-x64
           path: |

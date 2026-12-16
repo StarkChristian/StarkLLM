@@ -23,6 +23,7 @@ from typing import Iterable, Iterator, Optional
 from app.services.language_detect import script_weights
 from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
                                               quote_open, self_talk, starts_quote, without_pieces)
+from app.services import prompt_labels
 from app.services import date_check
 from app.services.romaji_tail import NAMES_JAPANESE, is_romaji_sentence
 from app.services.untrusted import strip_markers
@@ -99,6 +100,7 @@ _MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "s
 
 def without_prompt_names(text: str, language: Optional[str] = None) -> str:
     """The text without the names of the prompt's parts; a line that is only such a heading goes."""
+    text = prompt_labels.scrub(text, _MEANT.get(language or "", "your documents"))  # the markers and file list (#639)
     if "ontext" not in text and "assages" not in text and "MODE" not in text and "ONTEXT" not in text:
         return text
     if _HEADING_LINE.match(text.strip()):
