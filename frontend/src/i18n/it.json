@@ -2565,5 +2565,6 @@
   "Read on the pages at {time} (the clock of this PC).": "Letto sulle pagine alle {time} (orologio di questo PC).",
   "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "Questa pagina contiene istruzioni rivolte all’assistente IA: StarkLLM le ignora.",
   "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Il modello di IA ha scelto due volte un passo con dati non adatti ({step}), quindi l’attività è stata fermata.",
-  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Il modello di IA ha continuato a provare «{label}», cosa che un’attività pianificata non fa, ed è stato fermato."
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Il modello di IA ha continuato a provare «{label}», cosa che un’attività pianificata non fa, ed è stato fermato.",
+  "the field did not take the value": "il campo non ha accettato il valore"
 }

@@ -19,7 +19,7 @@ function dictionary(code) {
   if (!cache[code]) {
     try {
       cache[code] = JSON.parse(fs.readFileSync(path.join(__dirname, 'locales', `${code}.json`), 'utf8'));
-    } catch (_) {
+    } catch {
       cache[code] = {};
     }
   }
@@ -73,7 +73,7 @@ function init(dir, systemLocale) {
   let saved = null;
   try {
     saved = JSON.parse(fs.readFileSync(path.join(dir, 'language.json'), 'utf8')).language;
-  } catch (_) { /* not chosen yet */ }
+  } catch { /* not chosen yet */ }
   return setLanguage(supported(saved) || supported(systemLocale) || 'en');
 }
 
@@ -84,7 +84,7 @@ function save(dir, code) {
   try {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'language.json'), JSON.stringify({ language: ok }));
-  } catch (_) { return false; }
+  } catch { return false; }
   return true;
 }
 
@@ -98,4 +98,11 @@ function t(text, values) {
   return format((dict && dict[text]) || text, values);
 }
 
-module.exports = { t, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale };
+/** The text in a language other than the interface's: a web task writes its fixed texts in the task's language. */
+function tIn(code, text, values) {
+  const ok = supported(code);
+  const dict = ok ? dictionary(ok) : null;
+  return format((dict && dict[text]) || text, values);
+}
+
+module.exports = { t, tIn, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale };

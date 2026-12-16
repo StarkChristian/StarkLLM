@@ -312,6 +312,8 @@ function pageScript() {
     if (!kind && personalOf(el)) item.personal = true;
     if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
     if (role === 'checkbox' || role === 'radio' || role === 'switch') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
+    // a slot or a day that is chosen now (the date of the form being sent is checked against the task's: webtask-core.js)
+    else if (el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'date') item.chosen = true;
     if (el.tagName.toLowerCase() === 'select') {
       item.options = [...el.options].slice(0, 25).map((o) => clean(o.text, 40));
       // which option is chosen now: without it the model chooses the same option again and again
@@ -600,7 +602,21 @@ function pageScript() {
     el.focus();
     if (typeof el.select === 'function') el.select();
     else if (el.isContentEditable) document.getSelection().selectAllChildren(el);
-    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el) };
+    const dateKind = el.tagName === 'INPUT' && DATE_KINDS.includes(el.type) ? el.type : '';
+    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(dateKind ? { dateKind } : {}) };
+  }
+  // a date or time field: typed text does not reach it (MSI test, W04: the date field stayed empty). Its value in its own
+  // format (YYYY-MM-DD, HH:MM), set the way the page's own scripts see a change, and read back.
+  const DATE_KINDS = ['date', 'time', 'datetime-local', 'month', 'week'];
+  function fillValue(i, value) {
+    const el = get(i);
+    if (!el || el.tagName !== 'INPUT') return null;
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    typed.set(el, el.value);
+    typing = null;
+    return { ok: el.value === value, value: el.value };
   }
   // is the keyboard in this field? (a page can move it elsewhere, also into a frame)
   function hasFocus(el) {
@@ -672,7 +688,7 @@ function pageScript() {
     return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, fillValue, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).

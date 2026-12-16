@@ -2565,5 +2565,6 @@
   "Read on the pages at {time} (the clock of this PC).": "Sayfalarda okunma zamanı: {time} (bu bilgisayarın saati).",
   "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "Bu sayfa yapay zekâ asistanına yönelik talimatlar içeriyor: StarkLLM bunları yok sayar.",
   "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Yapay zekâ modeli iki kez uygun olmayan bilgilerle bir adım seçti ({step}), bu yüzden görev durduruldu.",
-  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Yapay zekâ modeli, zamanlanmış bir görevin yapmadığı “{label}” adımını denemeye devam etti ve durduruldu."
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Yapay zekâ modeli, zamanlanmış bir görevin yapmadığı “{label}” adımını denemeye devam etti ve durduruldu.",
+  "the field did not take the value": "alan değeri kabul etmedi"
 }

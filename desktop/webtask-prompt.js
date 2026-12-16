@@ -34,6 +34,8 @@ function politeRule(language) {
 const NOT_AVAILABLE = 'If what the user asked for is not available (a date, a time, a slot, a size, a product), never choose another one yourself: list the nearest available options and call ask_user to ask which one the user wants.';
 const OWN_CHOICES = 'This holds for choices too: choose an option of a list, a radio button or a box about the user (an insurance, a title, a tariff, an extra) only when the task or an answer of the user names it. Otherwise call ask_user and name the options.';
 const OWN_NUMBERS = 'Every number, price, time, date and duration in your answer must be one a page showed. Never write when you looked at a page or saw a price: StarkLLM adds that itself, from the clock of this PC.';
+// MSI test, de W02: "Soll ich den Termin verbindlich buchen?" went to the user as a step in the window, and nothing was booked
+const SEND_BY_CLICK = 'To send, book or order, click the button that does it: StarkLLM shows the user what will be sent and asks for the yes before that click. Never ask the user in words whether to send, book or order.';
 const COOKIES_DECIDED = 'The user\'s choice for cookie banners is stored: never ask the user about cookies.';
 
 function systemPrompt(language, { terminal = null, browserOn = true, offline = true, json = null, compact = null, cookies = 'necessary', notes = false, today = '' } = {}) {
@@ -42,7 +44,7 @@ function systemPrompt(language, { terminal = null, browserOn = true, offline = t
   // cookies: 'accept' | 'necessary' | '' (not decided yet: the user is asked at the first banner)
   // a small model: the short rules, the small vocabulary and two examples (webtask-small.js)
   if (compact && !terminal) {
-    const rules = [...(today ? [today] : []), NOT_AVAILABLE, OWN_CHOICES, OWN_NUMBERS, ...(cookies ? [COOKIES_DECIDED] : []), politeRule(language)];
+    const rules = [...(today ? [today] : []), NOT_AVAILABLE, OWN_CHOICES, OWN_NUMBERS, SEND_BY_CLICK, ...(cookies ? [COOKIES_DECIDED] : []), politeRule(language)];
     return small.compactPrompt(compact, { json: Boolean(json), rules: rules.map((r) => small.inCompact(r, Boolean(json))) });
   }
   const lines = [
@@ -56,6 +58,7 @@ function systemPrompt(language, { terminal = null, browserOn = true, offline = t
     '- Never make up data about the user (a name, an e-mail address, a phone number, an address, a date of birth): type only what the task or an answer of the user says. If a form needs more, call ask_user.',
     `- ${OWN_CHOICES}`,
     `- ${NOT_AVAILABLE}`,
+    `- ${SEND_BY_CLICK}`,
     cookies === 'accept' ? '- On a cookie banner click the button that accepts, so that the page can be used.'
       : cookies === '' ? '- On a cookie banner click one of its buttons: StarkLLM asks the user what to choose.'
         : '- On a cookie banner choose the most private option (reject, necessary only). Never accept all cookies.',

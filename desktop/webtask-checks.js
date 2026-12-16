@@ -8,6 +8,7 @@
 //  * choiceStated: a value of a list, a radio button or a box that the task or an answer of the user names; others are
 //    data about the user the model would make up ("gesetzlich" for the insurance, said by nobody).
 const { fold } = require('./webtask-words');
+const dates = require('./webtask-dates');
 
 const word = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.join('|')})(?![\\p{L}\\p{N}])`, 'u');
 
@@ -99,13 +100,24 @@ function looksUpOnly(el, info) {
 // ── numbers of an answer that no page showed ──
 // A number is compared by its digits (12,99 and 12.99; 14:00 and 14.00); a duration by its hours and minutes ("2h 5m",
 // "2 Std. 5 Min."). Single digits are not judged. seen: a Set to add to (the numbers of the pages a task read).
-const NUMBER = /\d+(?:[.,:'\u202f\u00a0 ]\d{2,3})*(?:[.,]\d+)?/g;
+// a date is one number: 18.12.2026 and 2026-12-18 are the same day (else "18.12.202" is cut out of it)
+const NUMBER = /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d+(?:[.,:'\u202f\u00a0 ]\d{2,3})*(?:[.,]\d+)?/g;
 const DURATION = /(\d{1,2})\s*(?:h|hr|hrs|hours?|std\.?|stunden?|sa|saat|ore|heures?|horas?|小时|時間|\u0633\u0627\u0639\u0629|\u0633\u0627\u0639\u062a)\.?\s*(?:und |and |e |et |y )?(\d{1,2})\s*(?:m|min|mins|minutes?|minuten?|dk|dakika|minuti|分|\u062f\u0642\u064a\u0642\u0629|\u062f\u0642\u064a\u0642\u0647)(?![\p{L}])/giu;
 const digitsOf = (s) => String(s || '').replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
-function numbersIn(text, seen = new Set()) {
+const DATE_TOKEN = /^(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[./](\d{1,2})[./](\d{4}))$/;
+function dateKey(token) {
+  const m = DATE_TOKEN.exec(token);
+  if (!m) return '';
+  const [y, mo, d] = m[1] ? [m[1], m[2], m[3]] : [m[6], m[5], m[4]];
+  return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+// today: also the dates the text writes in words ("22. Dezember", "Tue 22 Dec") count as seen
+function numbersIn(text, seen = new Set(), today = null) {
   const t = digitsOf(text);
+  if (today != null) for (const day of dates.datesIn(t, today)) seen.add(dates.iso(day));
   for (const m of t.matchAll(DURATION)) seen.add(`${Number(m[1])}h${Number(m[2])}`);
   for (const m of t.matchAll(NUMBER)) {
+    if (dateKey(m[0])) { seen.add(dateKey(m[0])); continue; }
     const d = m[0].replace(/\D/g, '');
     if (d.length >= 2) { seen.add(d); seen.add(d.replace(/^0+(?=\d)/, '')); }
     // 1.299,00 is also 1299; 14:00 is also 14 o'clock
@@ -123,6 +135,7 @@ function unseenNumbers(answer, seen) {
   for (const m of durations) if (!seen.has(`${Number(m[1])}h${Number(m[2])}`)) add(m[0].trim());
   const inDuration = (i) => durations.some((m) => i >= m.index && i < m.index + m[0].length);
   for (const m of t.matchAll(NUMBER)) {
+    if (dateKey(m[0])) { if (!seen.has(dateKey(m[0]))) add(m[0]); continue; }
     const d = m[0].replace(/\D/g, '');
     if (d.length < 2 || inDuration(m.index)) continue;
     if (!seen.has(d) && !seen.has(d.replace(/^0+(?=\d)/, ''))) add(m[0].trim());
@@ -130,4 +143,47 @@ function unseenNumbers(answer, seen) {
   return out;
 }
 
-module.exports = { looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+// ── a "done" the page does not back (MSI test, second round: "Your table for 4 has been reserved", "\u062a\u0645\u062a \u0639\u0645\u0644\u064a\u0629 \u0627\u0644\u0634\u0631\u0627\u0621
+// \u0628\u0646\u062c\u0627\u062d" with nothing sent) ──
+// A sentence that says that something was sent, booked, reserved, ordered or bought, without a "not" in it. After the
+// one more try of the model, such sentences are taken out of the answer (webtask-core.js) and the app says what is true.
+const CLAIM = new RegExp([
+  "(has|have|was|were|is|are) (now )?(been )?(successfully )?(sent|submitted|booked|reserved|ordered|placed|purchased|transmitted)",
+  "successfully (sent|submitted|booked|reserved|ordered|placed|completed|purchased)", "(i|we) (have |'ve )?(successfully )?(sent|submitted|booked|reserved|ordered|placed|purchased)( |$)",
+  "(booking|reservation|order|purchase|appointment) (is|was|has been) (now )?(confirmed|complete|completed|successful)",
+  "(wurde|wurden|ist|sind) (nun |jetzt )?(erfolgreich |verbindlich )?(übermittelt|gesendet|versendet|abgesendet|abgeschickt|gebucht|reserviert|bestellt|eingegangen)", "(buchung|reservierung|bestellung|termin|auftrag) (ist|wurde) .{0,30}(bestätigt|abgeschlossen)",
+  "erfolgreich (übermittelt|gesendet|gebucht|reserviert|bestellt|abgeschlossen|abgeschickt)", "(ich )?habe .{0,60}(gebucht|reserviert|bestellt|abgeschickt|übermittelt|abgesendet)",
+  "(se ha|se han|ha sido|han sido|fue|fueron|está) (correctamente |exitosamente )?(enviad|reservad|realizad|confirmad|comprad|registrad)[^\\s.,;!?]*", "con éxito", "exitosamente",
+  "(a été|ont été|est|sont) (bien |correctement )?(envoy|réserv|confirm|command|effectu|enregistr)[^\\s.,;!?]*", "avec succès",
+  "(è stat[oa]|sono stat[ie]|è) (correttamente )?(inviat|prenotat|confermat|ordinat|effettuat|registrat)[^\\s.,;!?]*", "con successo",
+  "başarıyla", "(gönderildi|rezerve edildi|onaylandı|sipariş verildi|satın alındı)",
+  "\u062a\u0645 (\u0627\u0644\u062d\u062c\u0632|\u0627\u0644\u0627\u0631\u0633\u0627\u0644|\u0627\u0631\u0633\u0627\u0644|\u0627\u0644\u0625\u0631\u0633\u0627\u0644|\u0625\u0631\u0633\u0627\u0644|\u062a\u0623\u0643\u064a\u062f|\u0627\u0644\u062a\u0623\u0643\u064a\u062f|\u0627\u0644\u0634\u0631\u0627\u0621|\u0627\u0644\u0637\u0644\u0628|\u0637\u0644\u0628|\u062d\u062c\u0632)", "\u062a\u0645\u062a (\u0639\u0645\u0644\u064a\u0647 )?(\u0627\u0644\u0634\u0631\u0627\u0621|\u0627\u0644\u062d\u062c\u0632|\u0627\u0644\u0637\u0644\u0628)", "\u0628\u0646\u062c\u0627\u062d",
+  "\u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a", "(\u0631\u0632\u0631\u0648|\u0627\u0631\u0633\u0627\u0644|\u062b\u0628\u062a|\u062e\u0631\u06cc\u062f|\u0633\u0641\u0627\u0631\u0634) (\u0627\u0646\u062c\u0627\u0645 )?\u0634\u062f",
+  "成功", "已(预订|預訂|预约|預約|提交|发送|發送|下单|下單|購買|购买|确认|確認)", "(予約|送信|注文|購入|申し込み)(が|を)?(完了|しました|されました|いたしました)", "完了しました",
+].map(fold).join('|'), 'u');
+const NOT = new RegExp([
+  "not", "n't", "no", "never", "unable", "failed", "nicht", "kein", "keine", "nie", "noch nicht", "ne", "pas", "non", "değil", "henüz",
+  "\u0644\u0645", "\u0644\u0627", "\u0644\u064a\u0633", "\u0646\u0634\u062f", "\u0646\u0647", "\u0646\u0645\u06cc",
+].map((w) => `(?<![\\p{L}])${fold(w)}(?![\\p{L}])`).join('|') + "|未|没|沒|不|失败|失敗|ません|できなかった|n't", 'u');
+const claimsDone = (piece) => { const f = fold(piece); return CLAIM.test(f) && !NOT.test(f); };
+// -> { text, removed }: the answer without the sentences that claim it was done
+function withoutSuccess(answer, sentences) {
+  const kept = [];
+  let removed = 0;
+  for (const piece of sentences(answer)) { if (claimsDone(piece)) removed++; else kept.push(piece); }
+  return { text: kept.join('').replace(/\n{3,}/g, '\n\n').trim(), removed };
+}
+
+// ── a yes/no about sending, asked in words (MSI test: "Soll ich den Termin verbindlich buchen?" as a step for the user,
+// and nothing was booked). Such a yes is the confirm card StarkLLM shows before the click of the button that sends. ──
+const SHALL_I = new RegExp([
+  "shall i", "should i", "do you want me to", "would you like me to", "may i", "can i go ahead", "ok to",
+  "soll ich", "sollen wir", "darf ich", "möchten sie, dass ich", "wollen sie, dass ich", "möchten sie (die|den|das|eine|einen)? ?[^\\s?]* (verbindlich )?(buchen|reservieren|bestellen|absenden|abschicken|kaufen)",
+  "¿?(quiere|desea) que", "¿?debo", "¿?procedo", "dois-je", "voulez-vous que je", "souhaitez-vous que je", "je (réserve|confirme|envoie)\\s*\\?",
+  "devo", "vuoi che", "vuole che", "procedo", "(yapayım|edeyim|göndereyim|alayım|vereyim) mi", "ister misiniz",
+  "\u0647\u0644 (\u062a\u0631\u064a\u062f|\u062a\u0648\u062f|\u062a\u0631\u063a\u0628|\u062a\u0631\u064a\u062f\u064a\u0646)", "\u0647\u0644 (\u0627\u0642\u0648\u0645|\u0627\u062d\u062c\u0632|\u0627\u0631\u0633\u0644|\u0627\u0643\u0645\u0644|\u0627\u0624\u0643\u062f)", "\u0622\u06cc\u0627 (\u0645\u06cc \u062e\u0648\u0627\u0647\u06cc\u062f|\u0645\u06cc\u062e\u0648\u0627\u0647\u06cc\u062f|\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u06cc\u062f)", "(\u0628\u0641\u0631\u0633\u062a\u0645|\u0631\u0632\u0631\u0648 \u06a9\u0646\u0645|\u062b\u0628\u062a \u06a9\u0646\u0645|\u0628\u062e\u0631\u0645|\u062a\u0627\u06cc\u06cc\u062f \u06a9\u0646\u0645)",
+  "要我", "是否要", "我可以", "要不要", "しますか", "しましょうか", "よろしいですか",
+].map(fold).join('|'), 'u');
+const asksToSend = (question, isSendTask) => SHALL_I.test(fold(question)) && isSendTask(question);
+
+module.exports = { withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };

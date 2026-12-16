@@ -2565,5 +2565,6 @@
   "Read on the pages at {time} (the clock of this PC).": "页面读取时间：{time}（本电脑的时钟）。",
   "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "此页面包含针对 AI 助手的指令：StarkLLM 会忽略它们。",
   "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "AI 模型两次选择了参数不匹配的步骤（{step}），因此任务已停止。",
-  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "AI 模型反复尝试“{label}”，计划任务不会执行此操作，已被停止。"
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "AI 模型反复尝试“{label}”，计划任务不会执行此操作，已被停止。",
+  "the field did not take the value": "该字段未接受此值"
 }

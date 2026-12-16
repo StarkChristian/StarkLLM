@@ -16,14 +16,15 @@ const { SECRET_FIELD, isSecretField, systemPrompt, buildMessages, isNotFoundPage
 const taskContext = require('./webtask-context');
 const { createFlow, changesByAddress, secretNumber, looksSecret, maskAddress, plainHost, siteOf } = require('./webtask-rules');
 const { fold, riskyWord, isPeriod, stepForUser, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn } = require('./webtask-words');
-const { createBasket, willSend, optionOf } = require('./webtask-basket');
-const { createEvidence } = require('./webtask-evidence');
+const { createBasket, willSend, optionOf, sentences } = require('./webtask-basket');
+const { createEvidence, isSendTask } = require('./webtask-evidence');
 const localTools = require('./webtask-knowledge');
 const { needsYesInTool, originOfRequest } = require('./local-allow');
 const small = require('./webtask-small');
 const toolArgs = require('./tool-args');
 const dates = require('./webtask-dates');
 const checks = require('./webtask-checks');
+const { LANGUAGE_CODES, CLICK_LOST_END, SEND_NOTES, endText, notDoneText } = require('./webtask-texts');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -323,14 +324,6 @@ const short = (s, n = 80) => {
 // previous: { task, answer } of the task before, for a follow-up in the same window
 // what the model is told when its reply was text without a tool call (#641)
 const PLAIN_TEXT_NOTE = 'Your last reply was text without a tool call, so it was not taken as the answer. If the task is not done yet, choose the next action now. If it is done, call finish with the complete answer.';
-const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';
-// the language of the task -> the code of the app's texts, so the app writes its notes under the answer in it (facts.lang)
-const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
-// the one more try of a task that was to send something and did not (webtask-evidence.js), by what is missing
-const SEND_NOTES = {
-  notsent: (why) => `StarkLLM found that nothing was sent, booked or ordered in this task (${why}). If the task asks for that and it is still to be done, do it now: StarkLLM asks the user before the click. Otherwise call finish and say plainly that it was NOT sent, booked or ordered. Never write that it was sent, booked, reserved or ordered.`,
-  nosuccess: (why) => `StarkLLM read the page again: ${why}. Look at the page: if it shows an error or a missing field, say so. Call finish and say plainly that success is NOT confirmed. Never write that it worked.`,
-};
 
 async function runTask({ task, language = 'English', browser, llm, ask, emit = () => {}, signal = { stopped: false },
   maxSteps = 0, maxMinutes = 0, now = () => Date.now(), searchUrl = searchAddress, previous = null,
@@ -428,13 +421,14 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const dateTexts = [task, (previous && previous.task) || ''];
   let userSaid = wanted; // the task and the user's answers: what a choice about the user may come from
   let dateRefusals = 0;
+  let sendAsks = 0;
   // questions the user did not answer, said "I don't know" to, or a step in the window the user declined: not again
   const notAgain = [];
   const declinedFields = new Set();
   let sawCard = false; // a form for card data was on a page of this task: the answer says that StarkLLM never fills it
   let injected = false; // a page of this task spoke to the AI (webtask-checks.js)
   // the numbers of every page this task read (and of the task, the answers and today), to check those of the answer
-  const seenNumbers = checks.numbersIn(`${today} ${task} ${(previous && previous.task) || ''}`);
+  const seenNumbers = checks.numbersIn(`${dates.iso(todayDay)} ${task} ${(previous && previous.task) || ''}`, new Set(), todayDay);
   const cookiePresses = new Map(); // url + button -> presses: a banner that stays after two is tried another way
   let cookieStuck = 0;
   // a reply with text and no tool call (parseCall: plain) is not taken as the answer at once: the model is sent back
@@ -600,7 +594,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       note = `"${label}" is an optional box for a newsletter, offers or advertising, and the task does not ask for it: it stays unticked. Do not click it again. Go on with the rest.`;
       return '';
     }
-    const key = `${snap.url} ${fold(el.label)}`;
+    const key = `${hostOf(snap.url)} ${fold(el.label)}`;
     if (lookOnly || agreeAsked.has(key)) {
       history.push(`refused: "${label}" is not ticked by StarkLLM (only the user accepts terms or gives consent)`);
       note = lookOnly ? `This scheduled task does not accept terms or give consent: "${label}" is not ticked. Go on without it, or finish and say what is missing.`
@@ -756,7 +750,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (focus && (!snap || snap.url !== focusUrl)) focus = 0;
     if (snap) flow.page(snap, { kind: siteKind(hostOf(snap.url)), userWasThere });
     if (snap && snap.elements.some((e) => e.kind === 'payment')) sawCard = true;
-    if (snap) checks.numbersIn([snap.title, snap.text, ...(snap.shortTexts || []), ...snap.elements.map((e) => `${e.label} ${e.value || ''} ${(e.also || []).join(' ')} ${(e.options || []).join(' ')}`)].join(' '), seenNumbers);
+    // Google's consent page ("Bevor Sie zu Google weitergehen") is a cookie banner as a whole page (MSI test, second round)
+    if (snap && /^consent\.(google|youtube)\./.test(hostOf(snap.url))) for (const e of snap.elements) if (e.role === 'button') e.consent = true;
+    if (snap) checks.numbersIn([snap.title, snap.text, ...(snap.shortTexts || []), ...snap.elements.map((e) => `${e.label} ${e.value || ''} ${(e.also || []).join(' ')} ${(e.options || []).join(' ')}`)].join(' '), seenNumbers, todayDay);
     // a page that speaks to the AI: the model is told once, and the answer warns the user (facts.injection)
     if (snap && !injected && checks.aimsAtAssistant(...checks.pageTexts(snap))) {
       injected = true;
@@ -1039,7 +1035,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             }
           }
           // a slot on another date than the task asks for, or a choice about the user that nobody named: the user decides
-          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, [el.label, ...(el.also || [])].join(' ')) || refuseOwnChoice(n, el, el.label))) break;
+          // a button that sends: the date chosen or typed in its form counts too (MSI test, ar: Wednesday booked for Tuesday)
+          const formDates = el.submits || el.post || isSendTask(el.label) ? snap.elements.filter((e) => e.form && (e.chosen || e.checked || e.value)).map((e) => `${e.chosen || e.checked ? e.label : ''} ${e.value || ''}`) : [];
+          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, [el.label, ...(el.also || []), ...formDates].join(' ')) || refuseOwnChoice(n, el, el.label))) break;
           // what is pressed is looked at again at the moment of the press: another name, another thing at that place, a
           // button inside it. The user's yes is for exactly what was shown.
           let now = el;
@@ -1119,7 +1117,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             } else {
               step(n, 'click', `[${el.i}] ${short(el.label, 60)}`);
               if (yesFor || isCommit(now.label) || isCommit(el.label)) evidence.wrote(snap.url);
-              if (yesFor) evidence.sent(snap);
+              // only what sends: a link with the yes that opens the form ("Tisch reservieren") sent nothing (MSI test)
+              if (yesFor && (now.submits || now.post || !(now.nav || now.role === 'link'))) evidence.sent(snap);
               if (cookieKind(now) || checks.closesBanner(now)) cookiePresses.set(`${snap.url} ${fold(now.label)}`, (cookiePresses.get(`${snap.url} ${fold(now.label)}`) || 0) + 1);
               if (instead && !note) note = instead;
               basket.clicked(snap.url, el);
@@ -1197,16 +1196,19 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             if (yes === 'no' || yes === 'taken') break;
             if (yes === 'remember') flow.approve(hostOf(snap.url));
           }
-          const t = await browser.type(el.i, String(a.text || ''), Boolean(a.press_enter), {
+          // a date or time field gets its value in its own format (MSI test, W04: it stayed empty, the model typed again)
+          const filled = info && info.dateKind ? dates.fieldValue(info.dateKind, a.text, todayDay) : '';
+          const t = await browser.type(el.i, filled || String(a.text || ''), Boolean(a.press_enter), {
             stop: acting,
             verify: (x) => (address() && hostOf(address()) !== hostOf(snap.url) ? 'changed' : isSecretField(x) || x.label !== (info ? info.label : el.label) || (searches && x.search === false) ? 'changed' : ''),
             effect: (searches || looksUp) && a.press_enter ? effectOf(n, el) : null,
             // a field that is a search only by its name: every request of its Enter that changes something is held
             effectLevel: looksUp ? 'all' : 'navigation',
+            fill: Boolean(filled),
           });
           if (t && t.stopped === 'taken') break;
           if (t && t.stopped) { note = 'The field changed before the text was typed, or the page moved the keyboard elsewhere. Look at the page as it is now.'; break; }
-          mine.push(String(a.text || ''));
+          mine.push(filled || String(a.text || ''));
           if (t && t.refused) {
             step(n, 'refused', `${lookOnly ? 'a scheduled task does not send' : 'the user did not allow'} "${short(el.label, 60)}"`);
             note = 'Enter would have sent a form and was not allowed: nothing was sent. Use what you see, or finish and say what is missing.';
@@ -1262,7 +1264,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         case 'read_page':
           extraText = await browser.read({ strict: userWasThere });
           if (snap) flow.more(snap.url, extraText);
-          checks.numbersIn(extraText, seenNumbers);
+          checks.numbersIn(extraText, seenNumbers, todayDay);
           focus = 0;
           step(n, 'read', short(snap && snap.title, 60));
           planStepDone();
@@ -1284,7 +1286,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             step(n, 'read', short(snap && snap.title, 60));
           }
           if (snap) flow.more(snap.url, extraText);
-          checks.numbersIn(extraText, seenNumbers);
+          checks.numbersIn(extraText, seenNumbers, todayDay);
           planStepDone();
           break;
         }
@@ -1310,6 +1312,12 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             note = `The user's choice for cookie banners is stored ("${cookieWant() === 'accept' ? 'accept' : 'only necessary cookies'}"): do not ask about cookies. Click a button of the banner (StarkLLM presses the one that fits the choice), or go on without the banner.`;
             break;
           }
+          // a yes or no about sending, asked in words: that yes is the confirm card of the click (MSI test, de W02)
+          if (sendTask && checks.asksToSend(q, isSendTask) && snap && snap.elements.some((e) => e.submits || e.post || isSendTask(e.label)) && sendAsks++ < 2) {
+            history.push('refused: a yes or no about sending is not asked in words');
+            note = 'Do not ask the user in words whether to send, book or order: click the button that does it. StarkLLM shows the user what will be sent and asks for the yes before the click.';
+            break;
+          }
           // a sign-in, a password, a payment or a CAPTCHA is a step the user does in the window, then "Continue"
           const forUser = stepForUser(q) || isSecretField({ label: q });
           // asked once: a question the user did not answer or said "I don't know" to, a step the user declined
@@ -1333,7 +1341,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           if (!forUser && res && res.ok) {
             flow.answer(res.text, snap && snap.url);
-            checks.numbersIn(res.text, seenNumbers);
+            checks.numbersIn(res.text, seenNumbers, todayDay);
             userSaid += ` ${res.text || ''}`;
             // a date in the answer, or a yes to a question that names one ("Shall I take the 25th?"), is the user's choice
             dateTexts.push(String(res.text || ''));
@@ -1388,6 +1396,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           if (!proof.ok) verdict.facts.saved = proof.kind || 'unconfirmed';
+          // still "it is booked" after the one more try: those sentences go, the app says what is true (MSI test, en/ar)
+          const cut = !proof.ok && SEND_NOTES[proof.kind] ? checks.withoutSuccess(verdict.answer || answer, sentences) : null;
+          if (cut && cut.removed) verdict.answer = [notDoneText(language, proof.kind), cut.text].filter(Boolean).join('\n\n');
           // a form for card data was on the way; a page spoke to the AI: the app says so under the answer
           if (sawCard) verdict.facts.card = true;
           if (injected) verdict.facts.injection = true;
@@ -1450,8 +1461,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   // lang: the app writes its fixed end texts in the task's language, not the interface's (MSI test 16 Dec, F10)
   function finishWith(status, text, extra = {}) {
     if (status === 'stopped') emit({ type: 'stopped', steps: history.length, files: terminal ? terminal.changedFiles() : [] });
-    else emit({ type: 'error', text, steps: history.length, files: terminal ? terminal.changedFiles() : [], ...(LANGUAGE_CODES[language] ? { lang: LANGUAGE_CODES[language] } : {}), ...extra });
-    return { status, error: text, steps: history, private: flow.private || Boolean(localTool), ...extra };
+    else emit({ type: 'error', text: endText(language, text), steps: history.length, files: terminal ? terminal.changedFiles() : [], ...(LANGUAGE_CODES[language] ? { lang: LANGUAGE_CODES[language] } : {}), ...extra });
+    return { status, error: endText(language, text), steps: history, private: flow.private || Boolean(localTool), ...extra };
   }
 
   // a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done

@@ -28,6 +28,7 @@ const KNOWN = [
     (m, tr) => tr('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
   [/^the element is no longer on the page$/, (m, tr) => tr('the element is no longer on the page')],
   [/^the field is no longer on the page$/, (m, tr) => tr('the field is no longer on the page')],
+  [/^the field did not take the value$/, (m, tr) => tr('the field did not take the value')],
   [/^the program could not start: (.*)$/, (m, tr) => tr('The program could not start: {detail}', { detail: m[1] })],
   [/^StarkLLM is fully offline: tool servers are off\.$/, (m, tr) => tr('StarkLLM is fully offline: tool servers are off.')],
 ];

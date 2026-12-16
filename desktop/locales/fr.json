@@ -320,5 +320,21 @@
   "Go fully offline": "Passer entièrement hors ligne",
   "Try again": "Réessayer",
   "StarkLLM is being updated": "StarkLLM est en cours de mise à jour",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "La nouvelle version est en cours d’installation. Cela prend environ 2 à 3 minutes. StarkLLM s’ouvrira tout seul à la fin ; ne le lancez pas vous-même."
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "La nouvelle version est en cours d’installation. Cela prend environ 2 à 3 minutes. StarkLLM s’ouvrira tout seul à la fin ; ne le lancez pas vous-même.",
+  "The task took longer than {minutes} minutes and was ended.": "La tâche a duré plus de {minutes} minutes et a été arrêtée.",
+  "The AI model did not choose a step three times in a row.": "Le modèle d’IA n’a pas choisi d’étape trois fois de suite.",
+  "The AI model repeated the same step without getting further. Try a larger model or describe the task differently.": "Le modèle d’IA a répété la même étape sans avancer. Essayez un modèle plus grand ou décrivez la tâche autrement.",
+  "The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; you did not either.": "Le site a voulu vérifier qu’une personne est là (CAPTCHA). StarkLLM ne répond pas à ces vérifications ; vous non plus.",
+  "The AI model kept trying “{label}”, which you did not allow, and was stopped.": "Le modèle d’IA a continué d’essayer « {label} », que vous n’avez pas autorisé, et a été arrêté.",
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Le modèle d’IA a continué d’essayer « {label} », ce qu’une tâche planifiée ne fait pas, et a été arrêté.",
+  "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Le modèle d’IA a choisi deux fois une étape avec des données qui ne lui conviennent pas ({step}), la tâche a donc été arrêtée.",
+  "The AI model kept trying steps you did not allow, and was stopped.": "Le modèle d’IA a continué d’essayer des étapes que vous n’avez pas autorisées, et a été arrêté.",
+  "The AI model asked more than five times and was stopped.": "Le modèle d’IA a posé plus de cinq questions et a été arrêté.",
+  "The task was not finished in {steps} steps.": "La tâche n’a pas été terminée en {steps} étapes.",
+  "{site} was not opened because you did not allow it.": "{site} n’a pas été ouvert parce que vous ne l’avez pas autorisé.",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "Un clic n’a pas atteint la page à deux reprises : rien n’a été actionné et la tâche a été arrêtée. La fenêtre de Lucy by StarkLLM est peut-être recouverte ou réduite : affichez-la et relancez la tâche.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM a arrêté cette tâche : le modèle d’IA a choisi trois fois la même étape et la page n’a pas changé. L’étape : {step}. Étapes effectuées avant : {steps}. Arrêt sur {site}.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM a arrêté cette tâche : le modèle d’IA a choisi trois fois la même étape et rien n’a changé. L’étape : {step}. Étapes effectuées avant : {steps}.",
+  "It is NOT confirmed that it went through: the page shows no confirmation.": "Il n’est PAS confirmé que cela a abouti : la page n’affiche aucune confirmation.",
+  "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "Rien n’a été envoyé, réservé ni commandé : StarkLLM n’a PAS appuyé sur le bouton d’envoi."
 }

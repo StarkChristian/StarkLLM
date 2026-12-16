@@ -2565,5 +2565,6 @@
   "Read on the pages at {time} (the clock of this PC).": "قُرئت في الصفحات عند {time} (ساعة هذا الحاسوب).",
   "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "تحتوي هذه الصفحة على تعليمات موجّهة إلى مساعد الذكاء الاصطناعي: يتجاهلها StarkLLM.",
   "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "اختار نموذج الذكاء الاصطناعي مرتين خطوة ببيانات لا تناسبها ({step})، فتم إيقاف المهمة.",
-  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "ظل نموذج الذكاء الاصطناعي يحاول “{label}”، وهو ما لا تفعله المهمة المجدولة، فتم إيقافه."
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "ظل نموذج الذكاء الاصطناعي يحاول “{label}”، وهو ما لا تفعله المهمة المجدولة، فتم إيقافه.",
+  "the field did not take the value": "لم يقبل الحقل القيمة"
 }

@@ -320,5 +320,21 @@
   "Go fully offline": "Vollständig offline",
   "Try again": "Erneut versuchen",
   "StarkLLM is being updated": "StarkLLM wird aktualisiert",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Die neue Version wird installiert. Das dauert etwa 2 bis 3 Minuten. StarkLLM öffnet sich danach von selbst; bitte nicht selbst starten."
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Die neue Version wird installiert. Das dauert etwa 2 bis 3 Minuten. StarkLLM öffnet sich danach von selbst; bitte nicht selbst starten.",
+  "The task took longer than {minutes} minutes and was ended.": "Die Aufgabe dauerte länger als {minutes} Minuten und wurde beendet.",
+  "The AI model did not choose a step three times in a row.": "Das KI-Modell hat dreimal hintereinander keinen Schritt gewählt.",
+  "The AI model repeated the same step without getting further. Try a larger model or describe the task differently.": "Das KI-Modell hat denselben Schritt wiederholt, ohne weiterzukommen. Versuchen Sie ein größeres Modell oder beschreiben Sie die Aufgabe anders.",
+  "The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; you did not either.": "Die Website wollte prüfen, ob ein Mensch da ist (CAPTCHA). StarkLLM beantwortet solche Prüfungen nicht; Sie haben es auch nicht getan.",
+  "The AI model kept trying “{label}”, which you did not allow, and was stopped.": "Das KI-Modell hat immer wieder „{label}“ versucht, was Sie nicht erlaubt haben, und wurde gestoppt.",
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Das KI-Modell hat immer wieder „{label}“ versucht, was eine geplante Aufgabe nicht tut, und wurde gestoppt.",
+  "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Das KI-Modell hat zweimal einen Schritt mit unpassenden Angaben gewählt ({step}), daher wurde die Aufgabe gestoppt.",
+  "The AI model kept trying steps you did not allow, and was stopped.": "Das KI-Modell hat immer wieder Schritte versucht, die Sie nicht erlaubt haben, und wurde gestoppt.",
+  "The AI model asked more than five times and was stopped.": "Das KI-Modell hat mehr als fünfmal gefragt und wurde gestoppt.",
+  "The task was not finished in {steps} steps.": "Die Aufgabe wurde in {steps} Schritten nicht fertig.",
+  "{site} was not opened because you did not allow it.": "{site} wurde nicht geöffnet, weil Sie es nicht erlaubt haben.",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "Ein Klick hat die Seite zweimal nicht erreicht; es wurde nichts gedrückt und die Aufgabe wurde beendet. Das Fenster von Lucy by StarkLLM ist möglicherweise verdeckt oder minimiert: Holen Sie es nach vorn und starten Sie die Aufgabe noch einmal.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM hat diese Aufgabe beendet: Das KI-Modell hat dreimal denselben Schritt gewählt, und die Seite hat sich nicht geändert. Der Schritt: {step}. Schritte davor: {steps}. Beendet auf {site}.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM hat diese Aufgabe beendet: Das KI-Modell hat dreimal denselben Schritt gewählt, und nichts hat sich geändert. Der Schritt: {step}. Schritte davor: {steps}.",
+  "It is NOT confirmed that it went through: the page shows no confirmation.": "Es ist NICHT bestätigt, dass es angekommen ist: Die Seite zeigt keine Bestätigung.",
+  "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "Es wurde NICHT gesendet, gebucht oder bestellt: StarkLLM hat die Schaltfläche zum Absenden nicht gedrückt."
 }

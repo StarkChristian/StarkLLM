@@ -54,11 +54,12 @@ async function main() {
       return r;
     },
     async focusInfo(i) { return call(`window.__starkllm.focusField(${Number(i)})`); },
-    async type(i, text, enter) {
+    async type(i, text, enter, acts = {}) {
       const info = await call(`window.__starkllm.focusField(${Number(i)})`);
       if (!info) throw new Error('the field is gone');
-      await page.keyboard.press('Control+A').catch(() => {});
-      await page.keyboard.insertText(text);
+      // a date or time field: its value in its own format (webtask-core.js gives it)
+      if (acts.fill) await call(`window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(text)})`);
+      else { await page.keyboard.press('Control+A').catch(() => {}); await page.keyboard.insertText(text); }
       if (enter) await page.keyboard.press('Enter');
       await ready();
       return info;

@@ -1267,7 +1267,7 @@ function electronBrowser(getWindow = null, signal = null) {
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
-        await wc.insertText(String(text));
+        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else await wc.insertText(String(text));
         await inPage(wc, `window.__starkllm.wrote(${Number(i)})`).catch(() => {});
         if (enter) {
           if (stop()) return { stopped: 'taken' };

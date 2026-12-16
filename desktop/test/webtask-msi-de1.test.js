@@ -138,7 +138,7 @@ test('F2: the prompt says today\'s weekday, date, time and time zone, in the tas
 test('F2/F3: the dates a task names, in ten languages', () => {
   const iso = (texts) => dates.taskDates(texts, TODAY).map(dates.iso).sort();
   for (const x of ['Freitag', 'on Friday', 'el viernes', 'vendredi', 'venerdì', 'cuma günü', '\u0627\u0644\u062c\u0645\u0639\u0629', '\u062c\u0645\u0639\u0647', '星期五', '金曜日']) assert.deepEqual(iso([x]), ['2026-12-18'], x);
-  assert.deepEqual(iso(['nächsten Freitag']), ['2026-12-18', '2026-12-25']);
+  assert.deepEqual(iso(['nächsten Freitag']), ['2026-12-18'], '"next Friday" is the first Friday after today (second round)');
   assert.deepEqual(iso(['morgen']), ['2026-12-17']);
   assert.deepEqual(iso(['am 24.12.', 'December 31', '2027-01-03', '1月5日']), ['2026-12-24', '2026-12-31', '2027-01-03', '2027-01-05']);
   assert.deepEqual(iso(['Was kostet 3.5 kg Mehl für 12.99 €?']), [], 'a weight and a price are no dates');
@@ -307,7 +307,8 @@ test('F10: the end of a task carries its language, so the app writes the fixed s
   const many = Array.from({ length: 8 }, () => ['ask_user', { question: `Frage ${Math.random()}` }]);
   const t = await go(pages, C, many, { task: 'Was kostet der Wasserkocher?', answer: () => ({ ok: true, text: 'egal' }) });
   const end = t.events.find((e) => e.type === 'error');
-  assert.equal(end.text, 'The AI model asked more than five times and was stopped.');
+  assert.equal(end.text, 'Das KI-Modell hat mehr als fünfmal gefragt und wurde gestoppt.', 'in the task\'s language (second round, R5)');
+  assert.equal(t.r.error, end.text);
   assert.equal(end.lang, 'de');
   const ar = await go(pages, C, many, { task: '\u0643\u0645 \u0627\u0644\u0633\u0639\u0631\u061f', language: 'Arabic', answer: () => ({ ok: true, text: 'x' }) });
   assert.equal(ar.events.find((e) => e.type === 'error').lang, 'ar');

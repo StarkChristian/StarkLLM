@@ -320,5 +320,21 @@
   "Go fully offline": "Tamamen çevrimdışına geç",
   "Try again": "Tekrar dene",
   "StarkLLM is being updated": "StarkLLM güncelleniyor",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Yeni sürüm yükleniyor. Bu yaklaşık 2–3 dakika sürer. StarkLLM bittiğinde kendiliğinden açılır; lütfen kendiniz başlatmayın."
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Yeni sürüm yükleniyor. Bu yaklaşık 2–3 dakika sürer. StarkLLM bittiğinde kendiliğinden açılır; lütfen kendiniz başlatmayın.",
+  "The task took longer than {minutes} minutes and was ended.": "Görev {minutes} dakikadan uzun sürdü ve sonlandırıldı.",
+  "The AI model did not choose a step three times in a row.": "Yapay zekâ modeli üst üste üç kez adım seçmedi.",
+  "The AI model repeated the same step without getting further. Try a larger model or describe the task differently.": "Yapay zekâ modeli ilerlemeden aynı adımı tekrarladı. Daha büyük bir model deneyin veya görevi başka türlü anlatın.",
+  "The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; you did not either.": "Site, bir insanın olup olmadığını kontrol etmek istedi (CAPTCHA). StarkLLM bu tür kontrolleri yanıtlamaz; siz de yanıtlamadınız.",
+  "The AI model kept trying “{label}”, which you did not allow, and was stopped.": "Yapay zekâ modeli izin vermediğiniz “{label}” adımını denemeye devam etti ve durduruldu.",
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Yapay zekâ modeli, zamanlanmış bir görevin yapmadığı “{label}” adımını denemeye devam etti ve durduruldu.",
+  "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Yapay zekâ modeli iki kez uygun olmayan bilgilerle bir adım seçti ({step}), bu yüzden görev durduruldu.",
+  "The AI model kept trying steps you did not allow, and was stopped.": "Yapay zekâ modeli izin vermediğiniz adımları denemeye devam etti ve durduruldu.",
+  "The AI model asked more than five times and was stopped.": "Yapay zekâ modeli beş kereden fazla soru sordu ve durduruldu.",
+  "The task was not finished in {steps} steps.": "Görev {steps} adımda bitmedi.",
+  "{site} was not opened because you did not allow it.": "{site}, izin vermediğiniz için açılmadı.",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "Bir tıklama iki kez sayfaya ulaşmadı; hiçbir şeye basılmadı ve görev sonlandırıldı. Lucy by StarkLLM penceresi başka bir pencerenin arkasında veya simge durumunda olabilir: pencereyi gösterin ve görevi yeniden başlatın.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM bu görevi durdurdu: yapay zekâ modeli aynı adımı üç kez seçti ve sayfa değişmedi. Adım: {step}. Bundan önce yapılan adım sayısı: {steps}. Durduğu site: {site}.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM bu görevi durdurdu: yapay zekâ modeli aynı adımı üç kez seçti ve hiçbir şey değişmedi. Adım: {step}. Bundan önce yapılan adım sayısı: {steps}.",
+  "It is NOT confirmed that it went through: the page shows no confirmation.": "İşlemin gerçekleştiği ONAYLANMADI: sayfa hiçbir onay göstermiyor.",
+  "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "Gönderilmedi, rezerve edilmedi ve sipariş verilmedi: StarkLLM gönderme düğmesine BASMADI."
 }

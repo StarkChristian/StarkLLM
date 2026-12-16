@@ -1,0 +1,58 @@
+// Web tasks: the fixed texts of the task loop (webtask-core.js) in the task's language. The MSI test (16 Dec 2026, second
+// round) found the end of a task in English in de/en/ar runs ("The AI model chose the same step three times ...",
+// the CAPTCHA stop): the next turn of the chat and a scheduled run read that text as it is. The English text is the key
+// of desktop/locales/<code>.json (the same words as the chat's, frontend/src/utils/webTaskText.js); the log stays English.
+// No Electron here.
+const i18n = require('./i18n');
+
+// the language of the task -> the code of the app's texts, so the app writes its notes under the answer in it (facts.lang)
+const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
+const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';
+// the one more try of a task that was to send something and did not (webtask-evidence.js), by what is missing
+const SEND_NOTES = {
+  notsent: (why) => `StarkLLM found that nothing was sent, booked or ordered in this task (${why}). If the task asks for that and it is still to be done, do it now: click the button that sends, and StarkLLM asks the user before the click. Otherwise call finish and say plainly that it was NOT sent, booked or ordered. Never write that it was sent, booked, reserved or ordered.`,
+  nosuccess: (why) => `StarkLLM read the page again: ${why}. Look at the page: if it shows an error or a missing field, say so. Call finish and say plainly that success is NOT confirmed. Never write that it worked.`,
+};
+
+// [the English end text of webtask-core.js, its words in the task's language]
+const ENDS = [
+  [/^The task took longer than (\d+) minutes and was ended\.$/, (m, t) => t('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
+  [/^The AI model did not choose a step three times in a row\.$/, (m, t) => t('The AI model did not choose a step three times in a row.')],
+  [/^The AI model repeated the same step without getting further\./, (m, t) => t('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],
+  [/^The site asked to check that a person is there \(CAPTCHA\)/, (m, t) => t('The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; you did not either.')],
+  [/^The AI model kept trying "(.*)", which the user did not allow, and was stopped\.$/, (m, t) => t('The AI model kept trying “{label}”, which you did not allow, and was stopped.', { label: m[1] })],
+  [/^The AI model kept trying "(.*)", which a scheduled task does not do, and was stopped\.$/, (m, t) => t('The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.', { label: m[1] })],
+  [/^The AI model twice chose a step with arguments that do not fit it \((.*)\), so the task was stopped\.$/, (m, t) => t('The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.', { step: m[1] })],
+  [/^The AI model kept trying steps the user did not allow, and was stopped\.$/, (m, t) => t('The AI model kept trying steps you did not allow, and was stopped.')],
+  [/^The AI model asked more than five times and was stopped\.$/, (m, t) => t('The AI model asked more than five times and was stopped.')],
+  [/^The task was not finished in (\d+) steps\.$/, (m, t) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
+  [/^(\S+) was not opened because you did not allow it\.$/, (m, t) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
+  [/^A click did not reach the page twice/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
+  [/^The AI model chose the same step three times \((.*)\) and the page did not change, so the task was stopped after (\d+) steps on (\S+)\.$/,
+    (m, t) => t('StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.', { step: m[1], steps: m[2], site: m[3] })],
+  [/^The AI model chose the same step three times \((.*)\) and the page did not change, so the task was stopped after (\d+) steps\.$/,
+    (m, t) => t('StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.', { step: m[1], steps: m[2] })],
+];
+
+// The end text of a task in its language; a text that is not one of these (an error of Ollama, the blocked address of
+// this PC, which the chat offers a settings page for) stays as it is.
+function endText(language, text) {
+  const code = LANGUAGE_CODES[language];
+  const s = String(text || '');
+  if (!code || code === 'en') return s;
+  const t = (key, values) => i18n.tIn(code, key, values);
+  for (const [re, say] of ENDS) {
+    const m = re.exec(s);
+    if (m) return say(m, t);
+  }
+  return s;
+}
+
+// What replaces the sentences of an answer that say it was sent or booked, when it was not (or not confirmed)
+function notDoneText(language, kind) {
+  const t = (key, values) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key, values);
+  return kind === 'nosuccess' ? t('It is NOT confirmed that it went through: the page shows no confirmation.')
+    : t('It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.');
+}
+
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, SEND_NOTES, endText, notDoneText };

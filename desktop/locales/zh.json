@@ -320,5 +320,21 @@
   "Go fully offline": "完全离线",
   "Try again": "重试",
   "StarkLLM is being updated": "StarkLLM 正在更新",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "正在安装新版本，大约需要 2 到 3 分钟。完成后 StarkLLM 会自动打开；请不要自行启动。"
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "正在安装新版本，大约需要 2 到 3 分钟。完成后 StarkLLM 会自动打开；请不要自行启动。",
+  "The task took longer than {minutes} minutes and was ended.": "任务耗时超过 {minutes} 分钟，已被终止。",
+  "The AI model did not choose a step three times in a row.": "AI 模型连续三次没有选择步骤。",
+  "The AI model repeated the same step without getting further. Try a larger model or describe the task differently.": "AI 模型重复同一步骤而没有进展。请尝试更大的模型，或换一种方式描述任务。",
+  "The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; you did not either.": "该网站要求确认是否有人在操作（CAPTCHA）。StarkLLM 不会回答此类验证，您也没有回答。",
+  "The AI model kept trying “{label}”, which you did not allow, and was stopped.": "AI 模型反复尝试您未允许的“{label}”，已被停止。",
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "AI 模型反复尝试“{label}”，计划任务不会执行此操作，已被停止。",
+  "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "AI 模型两次选择了参数不匹配的步骤（{step}），因此任务已停止。",
+  "The AI model kept trying steps you did not allow, and was stopped.": "AI 模型反复尝试您未允许的步骤，已被停止。",
+  "The AI model asked more than five times and was stopped.": "AI 模型提问超过五次，已被停止。",
+  "The task was not finished in {steps} steps.": "任务未在 {steps} 个步骤内完成。",
+  "{site} was not opened because you did not allow it.": "由于您未允许，{site} 未被打开。",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "有一次点击两次都没有到达页面，因此没有按下任何内容，任务已结束。Lucy by StarkLLM 窗口可能被遮挡或已最小化：请显示该窗口，然后重新开始任务。",
+  "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，而页面没有变化。该步骤：{step}。此前已完成的步骤数：{steps}。停止于 {site}。",
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。",
+  "It is NOT confirmed that it went through: the page shows no confirmation.": "未确认已完成：页面上没有显示任何确认。",
+  "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "未发送、未预订、未下单：StarkLLM 没有按下发送按钮。"
 }

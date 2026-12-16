@@ -35,7 +35,11 @@ function todayLine(language, ms = Date.now(), timeZone = localZone()) {
   const at = new Date(ms);
   const date = new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
   const time = new Intl.DateTimeFormat(locale, { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
-  return `Today is ${date} (${iso(dayIn(ms, zone))}), ${time}, time zone ${zone}. Work out every date of the task from this date: "Friday" or "tomorrow" means the next such day from today.`;
+  // the next seven days, each with its weekday, so that "next Tuesday" needs no counting (MSI test: the week after it)
+  const today = dayIn(ms, zone);
+  const day = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const next = Array.from({ length: 7 }, (_, k) => `${day.format(new Date((today + k + 1) * DAY_MS + DAY_MS / 2))} (${iso(today + k + 1)})`);
+  return `Today is ${date} (${iso(today)}), ${time}, time zone ${zone}. The next days: ${next.join('; ')}. Work out every date of the task from this list: "Friday", "next Friday" or "this Friday" is the first Friday in it, "tomorrow" the first day.`;
 }
 
 // ── dates in a text ──
@@ -53,7 +57,6 @@ const WEEKDAYS_CJK = [['星期日', '星期天', '周日', '週日', '日曜'], 
 const wordRe = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((w) => fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'u');
 const WEEKDAY_RE = WEEKDAYS.map(wordRe);
 // "next Friday": the one after the nearest is meant as well
-const NEXT = wordRe(['next', 'nächsten', 'nächster', 'nächste', 'kommenden', 'kommender', 'próximo', 'proximo', 'próxima', 'que viene', 'prochain', 'prochaine', 'prossimo', 'prossima', 'gelecek', 'önümüzdeki', '\u0627\u0644\u0642\u0627\u062f\u0645', '\u0627\u0644\u0642\u0627\u062f\u0645\u0647', '\u0628\u0639\u062f', '\u0622\u064a\u0646\u062f\u0647']);
 const RELATIVE = [
   [0, wordRe(['today', 'tonight', 'heute', 'heute abend', 'hoy', "aujourd'hui", 'ce soir', 'oggi', 'stasera', 'bugün', 'bu akşam', '\u0627\u0644\u064a\u0648\u0645', '\u0627\u0645\u0631\u0648\u0632', '\u0627\u0645\u0634\u0628']), ['今天', '今日', '今晚', '今夜']],
   [1, wordRe(['tomorrow', 'morgen', 'mañana', 'demain', 'domani', 'yarın', 'yarin', '\u063a\u062f\u0627', '\u063a\u062f\u0627\u064b', '\u0641\u0631\u062f\u0627']), ['明天', '明日']],
@@ -110,12 +113,13 @@ function datesIn(text, today, { relative = false } = {}) {
   for (const m of t.matchAll(CJK_DATE)) add(dayOf(today, Number(m[3]), Number(m[2]) - 1, m[1] ? Number(m[1]) : 0));
   if (!relative) return [...out];
   for (const [ahead, re, cjk] of RELATIVE) if (re.test(t) || cjk.some((w) => raw.includes(w))) add(today + ahead);
-  const next = NEXT.test(t);
   for (let wd = 0; wd < 7; wd++) {
     if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
     const first = today + ((wd - weekdayOf(today) + 7) % 7);
     add(first);
-    if (next || first === today) add(first + 7);
+    // "next Tuesday" is the first Tuesday after today (the list of the next days in the prompt says so: MSI test, en/ar
+    // took the week after); said on a Tuesday it can be today or in a week
+    if (first === today) add(first + 7);
   }
   return [...out];
 }
@@ -160,4 +164,26 @@ function weekdaysIn(text, today, wanted) {
   return out;
 }
 
-module.exports = { todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+// What to put into an <input type=date|time|datetime-local|month> (MSI test, W04: typed text does not reach such a field,
+// and the model typed the date again and again): its own format, from what the model wanted to type. '' when unclear.
+const TIME = /(?<!\d)(\d{1,2})(?:[:.h](\d{2}))?\s*(uhr|h|am|pm|a\.m\.|p\.m\.|時)?(?!\d)/iu;
+function timeOf(text) {
+  const t = String(text || '').replace(/\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{1,2}\.\d{1,2}\./g, ' ');
+  const m = TIME.exec(t);
+  if (!m || (!m[2] && !m[3])) return '';
+  let h = Number(m[1]);
+  if (/p/i.test(m[3] || '') && h < 12) h += 12;
+  if (/a/i.test(m[3] || '') && h === 12) h = 0;
+  return h < 24 && Number(m[2] || 0) < 60 ? `${String(h).padStart(2, '0')}:${m[2] || '00'}` : '';
+}
+function fieldValue(kind, text, today) {
+  const day = datesIn(text, today, { relative: true })[0];
+  const d = day == null ? '' : iso(day);
+  if (kind === 'date') return d;
+  if (kind === 'month') return d.slice(0, 7);
+  if (kind === 'time') return timeOf(text);
+  if (kind === 'datetime-local') return d && timeOf(text) ? `${d}T${timeOf(text)}` : '';
+  return '';
+}
+
+module.exports = { fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
