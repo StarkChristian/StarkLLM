@@ -11,7 +11,7 @@ const load = (name, swaps) => {
   for (const [from, to] of swaps) { assert.ok(src.includes(from), from); src = src.replace(from, to); }
   return import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 };
-const { webTaskFactLines, webTaskFactParts } = await load('webTaskText.js', [["import { t } from '../i18n';", T], ["import { list } from './locale';", "const list = (a) => a.join(', ');"]]);
+const { webTaskFactLines, webTaskFactParts, webTaskEndText } = await load('webTaskText.js', [["import { t } from '../i18n';", T], ["import { list } from './locale';", "const list = (a) => a.join(', ');"]]);
 const LINE = 'Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.';
 
 test('"not confirmed" is the first line the app adds, before any other fact', () => {
@@ -95,4 +95,29 @@ test('the new lines in every language of the app', () => {
     }
     for (const key of [NOT_SENT, NO_SUCCESS, INJECTION, CARD]) assert.ok(d[key].includes('StarkLLM') || key === NO_SUCCESS, code);
   }
+});
+
+// MSI test, Arabic block (F10): the fixed texts that end a task (loop, CAPTCHA, "asked more than five times") came out in
+// English in de/en/ar tasks: the end of a task carries its language, and the app writes them in it
+test('the fixed end texts are written in the task\'s language', () => {
+  const state = reduceWebTask(initialWebTask('x'), { type: 'error', text: 'The AI model asked more than five times and was stopped.', lang: 'ar' });
+  assert.equal(state.lang, 'ar');
+  assert.equal(reduceWebTask(initialWebTask('x'), { type: 'error', text: 'x', lang: '<b>' }).lang, undefined);
+  for (const code of ['de', 'ar', 'fa', 'ja']) {
+    const d = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    const tr = (x, v = {}) => (d[x] || x).replace(/[{](.+?)[}]/g, (m, k) => v[k]);
+    for (const error of ['The AI model asked more than five times and was stopped.',
+      'The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks. Solve it in the browser window and start the task again.',
+      'The AI model twice chose a step with arguments that do not fit it (click), so the task was stopped.',
+      'The AI model kept trying "Buchen", which a scheduled task does not do, and was stopped.']) {
+      const out = webTaskEndText({ error }, tr);
+      assert.notEqual(out, webTaskEndText({ error }), `${code}: ${error.slice(0, 40)}`);
+    }
+    const loop = webTaskEndText({ error: 'x', stop: { why: 'loop', action: 'click', detail: 'Mehr', steps: 3, site: 'a.example' } }, tr);
+    assert.ok(!loop.startsWith('StarkLLM stopped this task'), code);
+  }
+  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.ok(app.includes("tIn(state.lang, 'The web task was not finished.') + (state.error ? ` ${webTaskEndText(state, (text, values) => tIn(state.lang, text, values))}` : '')"));
+  const card = readFileSync(new URL('../src/components/WebTaskCard.jsx', import.meta.url), 'utf8');
+  assert.ok(card.includes('webTaskEndText(task, (text, values) => tIn(task.lang, text, values))'));
 });

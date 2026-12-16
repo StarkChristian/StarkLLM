@@ -77,6 +77,8 @@ const DAY_MONTH = new RegExp(`(?<![\\p{N}])(\\d{1,2})\\.?\\s*(?:de\\s+)?(${MONTH
 const MONTH_DAY = new RegExp(`(?<![\\p{L}])(${MONTH_NAMES})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?![\\p{N}])(?:,?\\s+(\\d{4}))?`, 'gu');
 const CJK_DATE = /(?:(\d{4})年)?(\d{1,2})月(\d{1,2})[日号號]/g;
 
+const digits = (text) => String(text || '').replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
+
 // The year of a date without one: the next such day from today (a date just past means next year)
 function dayOf(today, d, m, y) {
   if (!(m >= 0 && m < 12 && d >= 1 && d <= 31)) return null;
@@ -90,7 +92,7 @@ function dayOf(today, d, m, y) {
 // The calendar dates a text names, as day numbers. With weekday names and "tomorrow" only when relative is true (a
 // task); a slot on a page is judged by the dates it writes out. Persian/Arabic digits are read as digits.
 function datesIn(text, today, { relative = false } = {}) {
-  const raw = String(text || '').replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
+  const raw = digits(text);
   const t = fold(raw);
   const out = new Set();
   const add = (day) => { if (day != null) out.add(day); };
@@ -125,9 +127,37 @@ const taskDates = (texts, today) => [...new Set(texts.flatMap((x) => datesIn(x, 
 // date as YYYY-MM-DD, else ''. A text with one of the wanted dates is fine, also when it shows others too.
 function otherDate(text, wanted, today) {
   if (!wanted.length) return '';
-  const days = datesIn(text, today);
+  let days = datesIn(text, today);
+  if (!days.length) days = shortDates(text, today);
+  if (!days.length) days = weekdaysIn(text, today, wanted);
   if (!days.length || days.some((d) => wanted.includes(d))) return '';
   return iso(days[0]);
+}
+
+// On a slot or a calendar cell: "30.12" or "30/12" without a year (one part with two digits, no price or decimal
+// around it), and a weekday name alone ("Wed", "Mittwoch"): that weekday as one of the wanted days, else the next one
+const SHORT = /(?<![\p{N}.,/€$£])(\d{1,2})[./](\d{1,2})(?![\p{N}]|[.,/]\d|\s?[€$£%])/gu;
+function shortDates(text, today) {
+  const out = [];
+  for (const m of fold(digits(text)).matchAll(SHORT)) {
+    if (m[1].length < 2 && m[2].length < 2) continue;
+    const day = dayOf(today, Number(m[1]), Number(m[2]) - 1, 0);
+    if (day != null) out.push(day);
+  }
+  return out;
+}
+// short names of a calendar cell (only there: "Sun" or "Mi" in a task is no date): English, and German with a dot, alone or before a number
+const SHORT_WD = [['sun'], ['mon'], ['tue', 'tues'], ['wed'], ['thu', 'thur', 'thurs'], ['fri'], ['sat']].map((names, wd) =>
+  new RegExp(`(?<![\\p{L}])(?:${names.join('|')})\\.?(?![\\p{L}])|^\\s*${['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'][wd]}(?:\\.|\\s*$|\\s+\\d)|(?<![\\p{L}])${['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'][wd]}\\.(?![\\p{L}])`, 'u'));
+function weekdaysIn(text, today, wanted) {
+  const raw = digits(text);
+  const t = fold(raw);
+  const out = [];
+  for (let wd = 0; wd < 7; wd++) {
+    if (!WEEKDAY_RE[wd].test(t) && !SHORT_WD[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
+    out.push(wanted.find((d) => weekdayOf(d) === wd) ?? today + ((wd - weekdayOf(today) + 7) % 7));
+  }
+  return out;
 }
 
 module.exports = { todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

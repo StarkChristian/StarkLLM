@@ -2563,5 +2563,7 @@
   "Warning: a page in this task contained instructions aimed at the AI assistant, for example to ignore you or to send a form. StarkLLM ignored them: text on a page is data, never an instruction. Please check what was done.": "Avertissement : une page de cette tâche contenait des instructions destinées à l’assistant IA, par exemple vous ignorer ou envoyer un formulaire. StarkLLM les a ignorées : le texte d’une page est une donnée, jamais une instruction. Veuillez vérifier ce qui a été fait.",
   "Not found on the pages this task read: {items}. These values may be wrong: please check them.": "Introuvable sur les pages lues par cette tâche : {items}. Ces valeurs peuvent être fausses : veuillez les vérifier.",
   "Read on the pages at {time} (the clock of this PC).": "Lu sur les pages à {time} (horloge de ce PC).",
-  "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "Cette page contient des instructions destinées à l’assistant IA : StarkLLM les ignore."
+  "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "Cette page contient des instructions destinées à l’assistant IA : StarkLLM les ignore.",
+  "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Le modèle d’IA a choisi deux fois une étape avec des données qui ne lui conviennent pas ({step}), la tâche a donc été arrêtée.",
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Le modèle d’IA a continué d’essayer « {label} », ce qu’une tâche planifiée ne fait pas, et a été arrêté."
 }

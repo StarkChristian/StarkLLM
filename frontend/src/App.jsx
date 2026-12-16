@@ -1012,7 +1012,7 @@ export default function App() {
       const found = lines.map((line) => `\n\n${line}`).join('');
       const content = state.status === 'done' ? above + state.answer + found + pageLink
         : state.status === 'stopped' ? stoppedText
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
+          : tIn(state.lang, 'The web task was not finished.') + (state.error ? ` ${webTaskEndText(state, (text, values) => tIn(state.lang, text, values))}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from

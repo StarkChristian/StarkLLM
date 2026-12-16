@@ -1446,10 +1446,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     return seen ? { ...page, text: `(No text could be read on this page. A local image model describes a screenshot of it:) ${seen}`, pictured: true } : page;
   }
 
-  // extra.stop: why the task ended, in parts the chat can say in the user's language ({ why: 'loop' | 'blocked', ... })
+  // extra.stop: why the task ended, in parts the chat can say in the user's language ({ why: 'loop' | 'blocked', ... });
+  // lang: the app writes its fixed end texts in the task's language, not the interface's (MSI test 16 Dec, F10)
   function finishWith(status, text, extra = {}) {
     if (status === 'stopped') emit({ type: 'stopped', steps: history.length, files: terminal ? terminal.changedFiles() : [] });
-    else emit({ type: 'error', text, steps: history.length, files: terminal ? terminal.changedFiles() : [], ...extra });
+    else emit({ type: 'error', text, steps: history.length, files: terminal ? terminal.changedFiles() : [], ...(LANGUAGE_CODES[language] ? { lang: LANGUAGE_CODES[language] } : {}), ...extra });
     return { status, error: text, steps: history, private: flow.private || Boolean(localTool), ...extra };
   }
 

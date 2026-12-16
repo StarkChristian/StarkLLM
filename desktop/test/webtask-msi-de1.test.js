@@ -283,3 +283,32 @@ test('F8: the page reader and the call run together, so a page that navigated me
   assert.equal(vm.runInContext(pageCall('window.__starkllm.scrollPage("up")'), fresh), true);
   assert.deepEqual(scrolled, [640, -400]);
 });
+
+// ── Arabic block: Tuesday asked, Wednesday 30.12 booked; the fixed end texts came out in English (F10) ──
+test('F3 (ar): a Wednesday slot for a Tuesday task is refused before any confirm card, also as "30.12" or a bare weekday', async () => {
+  const S = 'https://restaurant.example/slots';
+  const pages = { [S]: { title: 'Slots', text: '', elements: [
+    { i: 1, role: 'button', label: '\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621 30.12 19:00', form: true, submits: true, post: true },
+    { i: 2, role: 'button', label: 'Wed', form: true },
+    { i: 3, role: 'button', label: '\u0663\u0660/\u0661\u0662', form: true },
+    { i: 4, role: 'button', label: '\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621 22.12 19:00', form: true },
+  ] } };
+  const t = await go(pages, S, [['click', { element: 1 }], ['click', { element: 2 }], ['click', { element: 3 }], ['click', { element: 4 }]],
+    { task: '\u0627\u062d\u062c\u0632 \u0637\u0627\u0648\u0644\u0629 \u064a\u0648\u0645 \u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621 \u0627\u0644\u0633\u0627\u0639\u0629 7 \u0645\u0633\u0627\u0621\u064b', language: 'Arabic' });
+  assert.deepEqual(t.did, ['click 4'], 'only the Tuesday');
+  assert.equal(t.asked.filter((q) => q.type === 'confirm').length, 0, 'no confirm card for the wrong days');
+  assert.match(said(t.llm.seen[1]), /is on 2026-12-30, but the task asks for 2026-12-22/);
+  assert.equal(dates.otherDate('Preis 12.50 \u20ac', [TODAY], TODAY), '');
+  assert.equal(dates.otherDate('19:00', [TODAY], TODAY), '');
+});
+
+test('F10: the end of a task carries its language, so the app writes the fixed stop texts in it', async () => {
+  const pages = { [C]: { title: 'Shop', text: 'x', elements: [{ i: 1, role: 'button', label: 'Mehr' }] } };
+  const many = Array.from({ length: 8 }, () => ['ask_user', { question: `Frage ${Math.random()}` }]);
+  const t = await go(pages, C, many, { task: 'Was kostet der Wasserkocher?', answer: () => ({ ok: true, text: 'egal' }) });
+  const end = t.events.find((e) => e.type === 'error');
+  assert.equal(end.text, 'The AI model asked more than five times and was stopped.');
+  assert.equal(end.lang, 'de');
+  const ar = await go(pages, C, many, { task: '\u0643\u0645 \u0627\u0644\u0633\u0639\u0631\u061f', language: 'Arabic', answer: () => ({ ok: true, text: 'x' }) });
+  assert.equal(ar.events.find((e) => e.type === 'error').lang, 'ar');
+});

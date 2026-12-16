@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
-import { t } from '../i18n';
+import { t, tIn } from '../i18n';
 import { isolateUrlParts } from '../utils/bidi';
 import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
 import { webTaskBridge, modelAdviceOf, retryModelOf } from '../utils/webTask';
@@ -348,7 +348,7 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
         </details>
       )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
-      {task.error && <p className={styles.error} role="alert">{webTaskEndText(task)}</p>}
+      {task.error && <p className={styles.error} role="alert">{webTaskEndText(task, (text, values) => tIn(task.lang, text, values))}</p>}
       {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (
         // it only opens the page where the user can allow a tool; nothing is allowed from the chat
         <div className={styles.saveRow}>

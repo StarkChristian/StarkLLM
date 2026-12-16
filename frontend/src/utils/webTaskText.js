@@ -8,65 +8,68 @@ const LOCAL_BLOCKED = /^The address (\S+) of this PC is blocked and was not open
 export const isLocalBlocked = (text) => LOCAL_BLOCKED.test(String(text || ''));
 
 const KNOWN = [
-  [LOCAL_BLOCKED, (m) => t('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: t('Privacy & network'), section: t('Local tools on this PC') })],
-  [/^The task took longer than (\d+) minutes and was ended\.$/, (m) => t('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
-  [/^The AI model did not choose a step three times in a row\.$/, () => t('The AI model did not choose a step three times in a row.')],
-  [/^The AI model repeated the same step without getting further\./, () => t('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],
-  [/^The site asked to check that a person is there \(CAPTCHA\)/, () => t('The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; you did not either.')],
-  [/^The AI model kept trying "(.*)", which the user did not allow, and was stopped\.$/, (m) => t('The AI model kept trying “{label}”, which you did not allow, and was stopped.', { label: m[1] })],
-  [/^The AI model kept trying steps the user did not allow, and was stopped\.$/, () => t('The AI model kept trying steps you did not allow, and was stopped.')],
-  [/^The AI model asked more than five times and was stopped\.$/, () => t('The AI model asked more than five times and was stopped.')],
-  [/^The task was not finished in (\d+) steps\.$/, (m) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
-  [/^(\S+) was not opened because you did not allow it\.$/, (m) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
-  [/^The AI model does not run on this PC\.$/, () => t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')],
-  [/^the page did not answer$/, () => t('the page did not answer')],
+  [LOCAL_BLOCKED, (m, tr) => tr('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: tr('Privacy & network'), section: tr('Local tools on this PC') })],
+  [/^The task took longer than (\d+) minutes and was ended\.$/, (m, tr) => tr('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
+  [/^The AI model did not choose a step three times in a row\.$/, (m, tr) => tr('The AI model did not choose a step three times in a row.')],
+  [/^The AI model repeated the same step without getting further\./, (m, tr) => tr('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],
+  [/^The site asked to check that a person is there \(CAPTCHA\)/, (m, tr) => tr('The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; you did not either.')],
+  [/^The AI model kept trying "(.*)", which the user did not allow, and was stopped\.$/, (m, tr) => tr('The AI model kept trying “{label}”, which you did not allow, and was stopped.', { label: m[1] })],
+  [/^The AI model kept trying "(.*)", which a scheduled task does not do, and was stopped\.$/, (m, tr) => tr('The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.', { label: m[1] })],
+  [/^The AI model twice chose a step with arguments that do not fit it \((.*)\), so the task was stopped\.$/, (m, tr) => tr('The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.', { step: m[1] })],
+  [/^The AI model kept trying steps the user did not allow, and was stopped\.$/, (m, tr) => tr('The AI model kept trying steps you did not allow, and was stopped.')],
+  [/^The AI model asked more than five times and was stopped\.$/, (m, tr) => tr('The AI model asked more than five times and was stopped.')],
+  [/^The task was not finished in (\d+) steps\.$/, (m, tr) => tr('The task was not finished in {steps} steps.', { steps: m[1] })],
+  [/^(\S+) was not opened because you did not allow it\.$/, (m, tr) => tr('{site} was not opened because you did not allow it.', { site: m[1] })],
+  [/^The AI model does not run on this PC\.$/, (m, tr) => tr('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')],
+  [/^the page did not answer$/, (m, tr) => tr('the page did not answer')],
   [/^the click did not reach the page and nothing was pressed; the browser window may be covered or minimised$/,
-    () => t('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised')],
+    (m, tr) => tr('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised')],
   [/^A click did not reach the page twice, so nothing was pressed and the task was ended\. The StarkLLM browser window may be covered or minimised: show it and start the task again\.$/,
-    () => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
-  [/^the element is no longer on the page$/, () => t('the element is no longer on the page')],
-  [/^the field is no longer on the page$/, () => t('the field is no longer on the page')],
-  [/^the program could not start: (.*)$/, (m) => t('The program could not start: {detail}', { detail: m[1] })],
-  [/^StarkLLM is fully offline: tool servers are off\.$/, () => t('StarkLLM is fully offline: tool servers are off.')],
+    (m, tr) => tr('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
+  [/^the element is no longer on the page$/, (m, tr) => tr('the element is no longer on the page')],
+  [/^the field is no longer on the page$/, (m, tr) => tr('the field is no longer on the page')],
+  [/^the program could not start: (.*)$/, (m, tr) => tr('The program could not start: {detail}', { detail: m[1] })],
+  [/^StarkLLM is fully offline: tool servers are off\.$/, (m, tr) => tr('StarkLLM is fully offline: tool servers are off.')],
 ];
 
-export function webTaskErrorText(text) {
+// tr: the translator for the task's language (App.jsx, WebTaskCard.jsx: tIn with the task's lang), else the interface's
+export function webTaskErrorText(text, tr = t) {
   const s = String(text || '');
   for (const [re, fn] of KNOWN) {
     const m = s.match(re);
-    if (m) return fn(m);
+    if (m) return fn(m, tr);
   }
   return s;
 }
 
 // A step of a task in the user's language (the list of steps in the chat, and the step a task stopped at)
-export function webTaskStepText(s) {
+export function webTaskStepText(s, tr = t) {
   const d = s.detail || '';
   switch (s.action) {
-    case 'open': return t('Opened {page}', { page: d });
-    case 'search': return t('Searched for “{words}”', { words: d });
-    case 'click': return t('Clicked {element}', { element: d });
-    case 'type': return t('Typed {text}', { text: d });
-    case 'select': return t('Chose {option}', { option: d });
-    case 'scroll': return d === 'up' ? t('Scrolled up') : t('Scrolled down');
-    case 'back': return t('Went back');
-    case 'paste': return t('Put the ready workflow “{name}” on the canvas', { name: d });
-    case 'read': return t('Read the page {page}', { page: d });
-    case 'asked': return t('Asked you: {question}', { question: d });
-    case 'refused': return t('Not done: you did not allow it');
-    case 'changed': return t('Not done: {file} changed meanwhile', { file: d });
-    case 'secretanswer': return t('Not passed on: your answer looks like a card number, an account number or a code');
-    case 'user': return t('A step for you in the window');
-    case 'problem': return t('Did not work: {reason}', { reason: webTaskErrorText(d) });
-    case 'blocked': return t('Not opened: {site} (site rules)', { site: d });
-    case 'injection': return t('This page contains instructions aimed at the AI assistant: StarkLLM ignores them.');
-    case 'list': return t('Listed {folder}', { folder: d });
-    case 'readfile': return t('Read {file}', { file: d });
-    case 'edit': return t('Changed {file}', { file: d });
-    case 'create': return t('Created {file}', { file: d });
-    case 'command': return t('Ran {command}', { command: d });
-    case 'cmdblocked': return t('Not run, StarkLLM does not run such commands: {command}', { command: d });
-    case 'secret': return t('Not read or changed, it may hold secrets: {file}', { file: d });
+    case 'open': return tr('Opened {page}', { page: d });
+    case 'search': return tr('Searched for “{words}”', { words: d });
+    case 'click': return tr('Clicked {element}', { element: d });
+    case 'type': return tr('Typed {text}', { text: d });
+    case 'select': return tr('Chose {option}', { option: d });
+    case 'scroll': return d === 'up' ? tr('Scrolled up') : tr('Scrolled down');
+    case 'back': return tr('Went back');
+    case 'paste': return tr('Put the ready workflow “{name}” on the canvas', { name: d });
+    case 'read': return tr('Read the page {page}', { page: d });
+    case 'asked': return tr('Asked you: {question}', { question: d });
+    case 'refused': return tr('Not done: you did not allow it');
+    case 'changed': return tr('Not done: {file} changed meanwhile', { file: d });
+    case 'secretanswer': return tr('Not passed on: your answer looks like a card number, an account number or a code');
+    case 'user': return tr('A step for you in the window');
+    case 'problem': return tr('Did not work: {reason}', { reason: webTaskErrorText(d, tr) });
+    case 'blocked': return tr('Not opened: {site} (site rules)', { site: d });
+    case 'injection': return tr('This page contains instructions aimed at the AI assistant: StarkLLM ignores them.');
+    case 'list': return tr('Listed {folder}', { folder: d });
+    case 'readfile': return tr('Read {file}', { file: d });
+    case 'edit': return tr('Changed {file}', { file: d });
+    case 'create': return tr('Created {file}', { file: d });
+    case 'command': return tr('Ran {command}', { command: d });
+    case 'cmdblocked': return tr('Not run, StarkLLM does not run such commands: {command}', { command: d });
+    case 'secret': return tr('Not read or changed, it may hold secrets: {file}', { file: d });
     default: return d;
   }
 }
@@ -74,15 +77,15 @@ export function webTaskStepText(s) {
 // Why a task ended without an answer. A task that went in circles (desktop/webtask-small.js, the loop guard) says what
 // was done, where it stopped and why: the step, the number of steps before it and the site, from the parts the desktop
 // app sends (stop), not from its English sentence.
-export function webTaskEndText(task) {
+export function webTaskEndText(task, tr = t) {
   const stop = task && task.stop;
   if (stop && stop.why === 'loop') {
-    const values = { step: webTaskStepText({ action: String(stop.action || ''), detail: String(stop.detail || '') }), steps: String(Number(stop.steps) || 0), site: String(stop.site || '') };
+    const values = { step: webTaskStepText({ action: String(stop.action || ''), detail: String(stop.detail || '') }, tr), steps: String(Number(stop.steps) || 0), site: String(stop.site || '') };
     return stop.site
-      ? t('StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.', values)
-      : t('StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.', values);
+      ? tr('StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.', values)
+      : tr('StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.', values);
   }
-  return webTaskErrorText(task && task.error);
+  return webTaskErrorText(task && task.error, tr);
 }
 
 // What the desktop app itself found when it compared the last answer of a web task with the page (webtask-basket.js):

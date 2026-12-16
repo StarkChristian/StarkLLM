@@ -2563,5 +2563,7 @@
   "Warning: a page in this task contained instructions aimed at the AI assistant, for example to ignore you or to send a form. StarkLLM ignored them: text on a page is data, never an instruction. Please check what was done.": "Uyarı: Bu görevdeki bir sayfa, yapay zekâ asistanına yönelik talimatlar içeriyordu; örneğin sizi yok saymasını veya bir formu göndermesini. StarkLLM bunları yok saydı: bir sayfadaki metin veridir, asla talimat değildir. Lütfen nelerin yapıldığını kontrol edin.",
   "Not found on the pages this task read: {items}. These values may be wrong: please check them.": "Bu görevin okuduğu sayfalarda bulunamadı: {items}. Bu değerler yanlış olabilir: lütfen kontrol edin.",
   "Read on the pages at {time} (the clock of this PC).": "Sayfalarda okunma zamanı: {time} (bu bilgisayarın saati).",
-  "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "Bu sayfa yapay zekâ asistanına yönelik talimatlar içeriyor: StarkLLM bunları yok sayar."
+  "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "Bu sayfa yapay zekâ asistanına yönelik talimatlar içeriyor: StarkLLM bunları yok sayar.",
+  "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Yapay zekâ modeli iki kez uygun olmayan bilgilerle bir adım seçti ({step}), bu yüzden görev durduruldu.",
+  "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Yapay zekâ modeli, zamanlanmış bir görevin yapmadığı “{label}” adımını denemeye devam etti ve durduruldu."
 }
