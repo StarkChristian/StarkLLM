@@ -39,7 +39,9 @@ function todayLine(language, ms = Date.now(), timeZone = localZone()) {
   const today = dayIn(ms, zone);
   const day = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' });
   const next = Array.from({ length: 7 }, (_, k) => `${day.format(new Date((today + k + 1) * DAY_MS + DAY_MS / 2))} (${iso(today + k + 1)})`);
-  return `Today is ${date} (${iso(today)}), ${time}, time zone ${zone}. The next days: ${next.join('; ')}. Work out every date of the task from this list: "Friday", "next Friday" or "this Friday" is the first Friday in it, "tomorrow" the first day.`;
+  const yesterday = `${day.format(new Date((today - 1) * DAY_MS + DAY_MS / 2))} (${iso(today - 1)})`;
+  // "tonight" spans two dates (MSI test, W07: "the night 15/16 Dec" on the 16th)
+  return `Today is ${date} (${iso(today)}), ${time}, time zone ${zone}. Yesterday was ${yesterday}; tomorrow is ${next[0]}; tonight is the night from ${iso(today)} to ${iso(today + 1)}. The next days: ${next.join('; ')}. Work out every date of the task from this list: "Friday", "next Friday" or "this Friday" is the first Friday in it, "tomorrow" the first day.`;
 }
 
 // ── dates in a text ──

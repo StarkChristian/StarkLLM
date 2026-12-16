@@ -56,4 +56,10 @@ function notDoneText(language, kind) {
     : t('It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, SEND_NOTES, endText, notDoneText };
+// What replaces an answer of a web task that opened no page at all (MSI real-app run: a price table "from Google Flights")
+function nothingReadText(language) {
+  const t = (key, values) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key, values);
+  return t('Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.');
+}
+
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, SEND_NOTES, endText, notDoneText, nothingReadText };

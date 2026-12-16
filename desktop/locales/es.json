@@ -337,5 +337,6 @@
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM detuvo esta tarea: el modelo de IA eligió tres veces el mismo paso y nada cambió. El paso: {step}. Pasos realizados antes: {steps}.",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "NO está confirmado que se haya realizado: la página no muestra ninguna confirmación.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "NO se envió, reservó ni pidió nada: StarkLLM no pulsó el botón que lo envía.",
-  "You did not tick “{label}”, which only you may do, so the task was stopped.": "No marcó «{label}», algo que solo usted puede hacer, así que la tarea se detuvo."
+  "You did not tick “{label}”, which only you may do, so the task was stopped.": "No marcó «{label}», algo que solo usted puede hacer, así que la tarea se detuvo.",
+  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "No se consultó nada: en esta tarea no se abrió ninguna página, así que las cifras que escribió el modelo de IA no proceden de ningún sitio."
 }

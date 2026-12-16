@@ -141,6 +141,9 @@ function unseenNumbers(answer, seen) {
     const d = m[0].replace(/\D/g, '');
     // a bare day number ("am 24.") is no value of its own
     if (d.length < 2 || inDuration(m.index) || (/^\d{2}$/.test(m[0]) && Number(m[0]) <= 31)) continue;
+    // "LH 400 412 €": two numbers with a space between them, each seen, are no number of their own
+    const parts = m[0].split(/[\s\u00a0\u202f]+/).map((x) => x.replace(/\D/g, ''));
+    if (parts.length > 1 && parts.every((x) => x.length < 2 || seen.has(x))) continue;
     if (!seen.has(d) && !seen.has(d.replace(/^0+(?=\d)/, ''))) add(m[0].trim());
   }
   return out;

@@ -25,6 +25,8 @@ const toolArgs = require('./tool-args');
 const dates = require('./webtask-dates');
 const checks = require('./webtask-checks');
 const { isRisky, siteKind } = require('./webtask-sitewords');
+const replies = require('./webtask-replies');
+const { parseCall, webUrl } = replies;
 const { LANGUAGE_CODES, CLICK_LOST_END, SEND_NOTES, endText, notDoneText } = require('./webtask-texts');
 
 const MAX_STEPS = 30;
@@ -205,40 +207,6 @@ function isPersonalField(info) {
   return [label, fold(label)].some((x) => PERSONAL_FIELD.test(x) || PERSONAL_ALONE.test(x.trim()));
 }
 
-// The model's reply -> {name, args}. Native tool calls first; small models sometimes write the call as JSON text.
-function parseCall(reply) {
-  const calls = reply && reply.tool_calls;
-  if (Array.isArray(calls) && calls.length) {
-    const f = calls[0].function || calls[0];
-    let args = f.arguments;
-    if (typeof args === 'string') {
-      try { args = JSON.parse(args); } catch { args = {}; }
-    }
-    return { name: f.name, args: args || {} };
-  }
-  const content = String((reply && reply.content) || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-  const m = content.match(/\{[\s\S]*"name"\s*:\s*"(\w+)"[\s\S]*\}/);
-  if (m) {
-    try {
-      const obj = JSON.parse(m[0]);
-      return { name: obj.name, args: obj.arguments || obj.parameters || {} };
-    } catch { /* fall through */ }
-  }
-  if (content) return { name: 'finish', args: { answer: content }, plain: true };
-  return null;
-}
-
-function webUrl(u) {
-  try {
-    const url = new URL(String(u || '').trim());
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
-  } catch {
-    // "example.com/page" without a scheme
-    if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(String(u || '').trim())) return 'https://' + String(u).trim();
-    return null;
-  }
-}
-
 // what the user was shown: another name, place or target is another thing
 const looksOf = (e) => JSON.stringify([fold(e.label), (e.also || []).map((x) => fold(x)), e.role, e.href || '', e.action || '', Boolean(e.pays), Boolean(e.submits)]);
 
@@ -363,6 +331,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const when = new Map(); // what was chosen: the slot, the date and time fields
   let taskCookies = ''; // the user's answer to a question about cookies in this task
   let questionInAnswer = false;
+  const visited = new Set(); // the hosts of the pages this task read, and every address they showed (webtask-replies.js)
+  const seenUrls = new Set();
+  const answerAsked = new Set();
   // questions the user did not answer, said "I don't know" to, or a step in the window the user declined: not again
   const notAgain = [];
   const declinedFields = new Set();
@@ -695,6 +666,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (focus && (!snap || snap.url !== focusUrl)) focus = 0;
     if (snap) flow.page(snap, { kind: siteKind(hostOf(snap.url)), userWasThere });
     if (snap && snap.elements.some((e) => e.kind === 'payment')) sawCard = true;
+    replies.sawPage(snap, visited, seenUrls);
     // Google's consent page ("Bevor Sie zu Google weitergehen") is a cookie banner as a whole page (MSI test, second round)
     if (snap && /^consent\.(google|youtube)\./.test(hostOf(snap.url))) for (const e of snap.elements) if (e.role === 'button') e.consent = true;
     if (snap) checks.numbersIn([snap.title, snap.text, ...(snap.shortTexts || []), ...snap.elements.map((e) => `${e.label} ${e.value || ''} ${(e.also || []).join(' ')} ${(e.options || []).join(' ')}`)].join(' '), seenNumbers, todayDay);
@@ -1331,6 +1303,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           if (open) { note = open; lastAction = ''; break; }
+          // no page read, or a site named that was never opened: one more try (MSI real-app run: an invented price table)
+          const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked }) : null;
+          if (told) { answerAsked.add(told.kind); note = told.note; lastAction = ''; break; }
           // a task that creates or saves something: the page is read again after the last step, and the "done" needs
           // evidence there (webtask-evidence.js). One more try for the model; then the answer goes out as not confirmed.
           let proof = { ok: true };
@@ -1369,7 +1344,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (injected) verdict.facts.injection = true;
           // numbers, prices, times and durations of the answer that no page of the task showed (MSI test: "2h 5m" Berlin-New
           // York with a stop, a "time seen" of another year); the app adds when the pages were read, by its own clock
-          const unverified = browserOn && !terminal ? checks.unseenNumbers(verdict.answer || answer, seenNumbers) : [];
+          // still so: an answer without any page read is replaced; links and sites no page showed are taken out and listed
+          const fixed = browserOn && !terminal ? replies.fix(verdict.answer || answer, { visited, urls: seenUrls, seenNumbers, language }) : null;
+          if (fixed) verdict.answer = fixed.answer;
+          const unverified = browserOn && !terminal ? [...new Set([...(fixed ? fixed.unverified : []), ...checks.unseenNumbers(verdict.answer || answer, seenNumbers)])].slice(0, 10) : [];
           if (unverified.length) verdict.facts.unverified = unverified;
           // a time of day in the answer, or a value no page showed: the app says when the pages were read
           if (browserOn && !terminal && snap && (unverified.length || /\d{1,2}:\d{2}/.test(verdict.answer || answer))) verdict.facts.seenAt = new Date(now()).toISOString();

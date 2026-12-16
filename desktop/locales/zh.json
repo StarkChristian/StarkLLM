@@ -337,5 +337,6 @@
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "未确认已完成：页面上没有显示任何确认。",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "未发送、未预订、未下单：StarkLLM 没有按下发送按钮。",
-  "You did not tick “{label}”, which only you may do, so the task was stopped.": "您没有勾选“{label}”，这只能由您本人完成，因此任务已停止。"
+  "You did not tick “{label}”, which only you may do, so the task was stopped.": "您没有勾选“{label}”，这只能由您本人完成，因此任务已停止。",
+  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "没有查询任何内容：此任务没有打开任何页面，因此 AI 模型写出的数字并非来自任何网站。"
 }
