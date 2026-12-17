@@ -23,6 +23,10 @@ function pageScript() {
     const el = numbered.get(Number(i));
     return el && el.isConnected !== false ? el : null;
   };
+  // an element that a designed step of the n8n tutor found by its own marks (n8n-tutor-page.js) gets a number of the
+  // newest look, 1000 and up, so the click and the typing are the same as for any other element
+  let marked = 0;
+  window.__starkllmNumber = (el) => { const n = 1000 + (marked++ % 1000); numbered.set(n, el); return n; };
   const MAX_ELEMENTS = 160;
   const MAX_TEXT = 3500;
   const clean = (s, n = 120) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);

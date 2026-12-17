@@ -2615,5 +2615,12 @@
   "writing a file": "写入文件",
   "sending a mail": "发送邮件",
   "a filter": "过滤",
-  "Telegram": "Telegram"
+  "Telegram": "Telegram",
+  "Build it in front of me in the n8n editor: every day at {time}, the headlines of {feed} ({address})": "在 n8n 编辑器中当着我的面搭建：每天 {time}，{feed} 的标题（{address}）",
+  "Built in the n8n editor in front of you. The steps are below.": "已在 n8n 编辑器中当着您的面搭建好。步骤见下方。",
+  "StarkLLM builds it in the n8n editor now: watch the Lucy by StarkLLM window and the steps below.": "StarkLLM 正在 n8n 编辑器中搭建：请看 Lucy by StarkLLM 窗口和下方的步骤。",
+  "It was not finished in the n8n editor. You can create it in the background instead.": "在 n8n 编辑器中没有完成。您可以改为在后台创建。",
+  "StarkLLM can build this workflow in front of you in the n8n editor, click by click, explain every step here in the chat, and run it once so you see the result. It does not switch it on. Or it creates it in the background, as before.": "StarkLLM 可以在 n8n 编辑器中当着您的面一步一步点击搭建这个工作流，在聊天中解释每一步，并运行一次让您看到结果。它不会开启该工作流。或者像以前一样在后台创建。",
+  "Create it in the background": "在后台创建",
+  "Show me in the n8n editor": "在 n8n 编辑器中演示给我看"
 }

@@ -1749,18 +1749,18 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // a terminal task is a web task with a folder: neither starts where its feature is off (platform-features.js)
     if (!featureOn('webTasks') || (opts.folder && !featureOn('terminal'))) return { error: 'not-on-mac' };
     if (!task) return { error: 'empty' };
-    if (!model) return { error: 'no-model' };
+    if (!model && !opts.tutor) return { error: 'no-model' }; // the n8n tutor (n8n-tutor.js) clicks designed steps: no AI model
     if (current && !current.scheduled) return { error: 'busy' };
     if (opts.folder) {
       const why = await folderConfirmed(String(opts.folder));
       if (why) return { error: why };
     }
-    const where = await modelNotAllowed(model, confirm);
+    const where = opts.tutor ? { cloud: false } : await modelNotAllowed(model, confirm);
     if (where.error) return { error: where.error };
     // a model of this PC without tools works with JSON actions on websites and does not start in a project folder; a
     // small one is told once (a cloud model is not of this PC)
     let profile = null;
-    if (!where.cloud) {
+    if (!where.cloud && !opts.tutor) {
       const fit = await modelCheck(model, { smallOk: opts.smallOk === true, folder: Boolean(opts.folder) });
       if (fit.error) return fit;
       profile = fit.profile;
@@ -1831,7 +1831,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id, local });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
-    runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
+    (opts.tutor ? require('./n8n-tutor').run : runTask)({ task, language, browser: electronBrowser(null, signal), tutor: opts.tutor, look: (code) => inPage(taskPage(), code), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline, localTool: local, model: profile, contextWindow: () => contextSizer().maxContext(model),

@@ -1,0 +1,36 @@
+{
+  "about": "Where the n8n tutor clicks in n8n's editor (desktop/n8n-tutor-core.js, docs/n8n-tutor.md). One file per n8n version (major.minor). Every target was found in a real n8n 3.5.4 (docker.n8n.io/n8nio/n8n, 17 Dec 2026) and the whole plan ran there with tools/n8n-tutor-try.js. A page that does not match stops the tutor; nothing is guessed.",
+  "version": "3.5",
+  "checkedWith": "3.5.4",
+  "editorLanguage": "en",
+  "paths": {
+    "newWorkflow": "/workflow/new",
+    "signin": ["/signin", "/signup", "/setup", "/forgot-password", "/mfa"]
+  },
+  "signinForm": "auth-form",
+  "targets": {
+    "canvas": { "id": "canvas" },
+    "workflowName": { "id": "inline-edit-preview", "inside": { "id": "workflow-name-input" } },
+    "workflowNameInput": { "id": "inline-edit-input", "inside": { "id": "workflow-name-input" } },
+    "addFirstStep": { "id": "canvas-plus-button" },
+    "nodeSearch": { "id": "node-creator-search-bar" },
+    "nodeItem": { "id": "node-creator-node-item", "name": { "id": "node-creator-item-name" } },
+    "nodeSettings": { "id": "ndv" },
+    "closeSettings": { "id": "ndv-close-button" },
+    "hourSelect": { "id": "parameter-input-triggerAtHour", "input": true },
+    "hourOption": { "id": "parameter-input-item", "text": true },
+    "minuteInput": { "id": "parameter-input-triggerAtMinute", "input": true },
+    "feedUrl": { "id": "parameter-input-url", "input": true },
+    "fieldToAggregate": { "id": "parameter-input-fieldToAggregate", "input": true },
+    "addAfter": { "id": "canvas-handle-plus", "inside": { "id": "canvas-node", "has": true } },
+    "nodeDone": { "id": "canvas-node-status-success" },
+    "nodeFailed": { "id": "canvas-node-status-mark-error" },
+    "execute": { "id": "execute-workflow-button" },
+    "logsBody": { "id": "logs-overview-body" },
+    "logsHeader": { "id": "logs-overview-header" },
+    "logsOutput": { "id": "log-details-output" }
+  },
+  "nodes": { "schedule": "Schedule Trigger", "rss": "RSS Read", "aggregate": "Aggregate" },
+  "hours": ["Midnight", "1am", "2am", "3am", "4am", "5am", "6am", "7am", "8am", "9am", "10am", "11am",
+    "Noon", "1pm", "2pm", "3pm", "4pm", "5pm", "6pm", "7pm", "8pm", "9pm", "10pm", "11pm"]
+}
