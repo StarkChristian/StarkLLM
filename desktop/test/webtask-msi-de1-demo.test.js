@@ -99,7 +99,7 @@ test('D3: a confirmed send whose page went on while the click was checked counts
 });
 
 test('D3: the real browser counts a page that went on after the in-page click as clicked, and never clicks twice', () => {
-  const main = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
+  const main = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout has CRLF
   assert.match(main, /async function clickedInPage\(wc, i, before\) \{\n  if \(await inPage\(wc, `window\.__starkllm\.clickHere\(\$\{Number\(i\)\}\)`\)\.catch\(\(\) => false\)\) return true;\n  await sleep\(300\);\n  return !wc\.isDestroyed\(\) && \(wc\.getURL\(\) !== before \|\| wc\.isLoading\(\)\);/);
   assert.equal((main.match(/clickedInPage\(wc, i, before\)/g) || []).length, 3, 'both in-page clicks use it');
 });
@@ -116,7 +116,7 @@ test('D4: the task window goes to the right part of the chat display, comes forw
   assert.deepEqual(browserCore.taskWindowBounds({ x: 0, y: 0, width: 1920, height: 1040 }), { x: 960, y: 0, width: 960, height: 1040 });
   assert.deepEqual(browserCore.taskWindowBounds({ x: 1920, y: 0, width: 1366, height: 728 }), { x: 1920 + 1366 - 760, y: 0, width: 760, height: 728 });
   assert.deepEqual(browserCore.taskWindowBounds({ x: 0, y: 0, width: 700, height: 500 }), { x: 0, y: 0, width: 700, height: 500 });
-  const main = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
+  const main = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout has CRLF
   assert.match(main, /if \(win\.isMinimized\(\) \|\| !win\.isVisible\(\)\) win\.showInactive\(\);\n  win\.moveTop\(\);/);
   assert.match(main, /win\.on\('minimize', \(\) => \{ if \(current && !current\.scheduled\) userHid = true; \}\);/);
   assert.match(main, /if \(!current\.shown\) \{ current\.shown = true; presentTask\(\); \}/);
