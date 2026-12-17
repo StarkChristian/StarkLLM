@@ -50,6 +50,9 @@ offline" switch does to it. Feature = the key shown in the list.
 | D16 | Home Assistant on the home network (Settings › Connections) | the address of Home Assistant the user typed (only a home-network address: `192.168.x.x`, `10.x.x.x`, `*.local` ...; never `0.0.0.0` or the internet) | only after the user added the Home Assistant connection; each call after a yes in the chat | the only connection allowed to leave this PC: Home Assistant's own MCP Server (Streamable HTTP); the access token is sent to it and is kept in Windows Credential Manager | yes: per tool and per call; Stop; Remove | **off** | refused (home-network addresses count as outside while fully offline) | `mcp` (zone `lan`) |
 | D16b | The user's own n8n (Settings › Local Tools › Your own n8n; [connections.md](connections.md#n8n-the-users-own-instance); `desktop/n8n.js`) | n8n's MCP server at the address the user typed (`<address>/mcp-server/http`): this PC or the home network; a host on the internet only when the user added it under "Other hosts", and then only with https; never `0.0.0.0` or StarkLLM's own ports | only after the user connected it with an access token made in n8n; the assistant's calls in the chat (list, explain, create, edit, test run without a question; activate and delete after a yes) | the access token is sent only to that address and kept in Windows Credential Manager; StarkLLM does not bundle, host or install n8n. What the user's n8n workflows connect to is n8n's own doing, not StarkLLM's | yes: Disconnect; activate and delete need a yes in the chat | **off** | refused; the tools are not offered | `mcp` |
 
+The texts the model reads for creating an n8n workflow (`desktop/n8n-simple.js`) show `example.org`, the reserved
+example domain, in calls to copy; StarkLLM never contacts it.
+
 Not present: crash reports, telemetry, usage statistics, advertising or feature flags. Electron's `crashReporter` is
 not started; the code has no analytics library.
 

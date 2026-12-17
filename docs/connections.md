@@ -193,35 +193,131 @@ the user's own n8n through n8n's built-in MCP server (`<address>/mcp-server/http
 Settings › AI › Instance level MCP; "Connect a client" → access token, or paste the mcpServers JSON n8n shows). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
 user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
 
-- **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and the MCP
-  access token the user creates in n8n. The token is a connection secret (`secret-store.js`, key `n8n/mcp-token`),
-  sent only as `Authorization: Bearer …` to that address and never written to `n8n.json`, a log or the call log.
+- **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and one of two
+  ways to sign in. `n8n.json` keeps only the address, the added hosts and which way (`auth`: `oauth` or `token`).
+  - **Sign in with n8n (recommended, 2.8.2; `desktop/n8n-oauth.js`).** Why: n8n's static instance-MCP token becomes
+    invalid on every restart of n8n, because n8n makes new signing keys; the user had to make and paste a new token
+    each time. An OAuth refresh token is kept in n8n's database and survives a restart. How: StarkLLM reads n8n's
+    public metadata (`/.well-known/oauth-authorization-server` under the address, and
+    `/.well-known/oauth-protected-resource/mcp-server/http` for the resource name), registers itself as a public client
+    (RFC 7591, `token_endpoint_auth_method: none`, client name "StarkLLM", redirect
+    `http://127.0.0.1:<free port>/callback`), and opens n8n's own authorize page in the user's default browser with the
+    authorization code flow, PKCE S256 and a random `state` (both from `crypto.randomBytes`). The user signs in and
+    allows StarkLLM in n8n's page; StarkLLM never sees the n8n password. A one-shot server on 127.0.0.1 (only that
+    address, only `/callback`, only with the `Host` 127.0.0.1:<port>) takes the answer, checks the state, shows a
+    plain-text "You can close this tab" page without script, and closes after the answer or after 5 minutes. Then the
+    code is exchanged for tokens. The client id and the refresh token are connection secrets (`n8n/oauth-client`,
+    `n8n/oauth-refresh`); the access token stays in memory.
+  - **Using it:** the access token is sent as `Authorization: Bearer …`. When it has expired, or when n8n answers 401
+    (after a restart of n8n), StarkLLM refreshes it once silently and repeats the call once. When n8n returns a new
+    refresh token (rotation), it replaces the stored one. When the refresh is refused, the Settings page shows
+    "Sign in to n8n again" (error code `signin-needed`) with a button, and the chat result says so.
+  - **Scopes:** only what the tools below need, derived from their `needs` (the mapping is in `n8n-oauth.js`,
+    `SCOPE_OF`), with n8n's own scope names (n8n 2.49.9, `mcp-scopes.js`): `workflow:read`, `workflow:write`,
+    `workflow:execute`, `execution:read`. n8n lists only the tools of granted scopes, so without `workflow:write` no
+    tool to create or change is offered (real n8n, 16 Dec 2026: the older names `workflow:create` and so on are not
+    n8n's, and every write tool was hidden). An n8n that lists only older fine-grained names in `scopes_supported`
+    gets those; otherwise only scopes n8n lists are asked for. Never `credential:*`, `project:*` or `agent:*`.
+  - **Protected instance:** n8n can refuse every change with "This instance is protected". The chat result then says
+    so plainly (nothing was changed), and Settings shows it with what the n8n admin can do.
+  - **Rules:** every endpoint n8n names must be on the origin of the address the user entered (`localhost`,
+    `127.0.0.1` and `[::1]` with the same scheme and port count as one place, because n8n names itself `localhost`
+    by default); requests go to that address only, and redirects are refused. Otherwise the sign-in is refused
+    (`oauth-other-origin`): enter the address n8n itself uses, or use a token. When n8n refuses the registration
+    (`oauth-registration-refused`) or offers no OAuth, the Settings page says so and the token way stays.
+  - **Disconnect** revokes the refresh token at n8n's revocation endpoint (best effort) and removes both secrets.
+  - **Access token (the other way):** the MCP access token the user creates in n8n ("Use an access token instead").
+    It is a connection secret (`secret-store.js`, key `n8n/mcp-token`), sent only as `Authorization: Bearer …` to
+    that address. It stops working when n8n restarts.
+  - **Health check and Reconnect (2.8.2, #577):** opening the panel and its **Reconnect** button run `n8n:health`:
+    with a connection, one `tools/list` request; when that fails, or there is no connection, one new connect (a sign-in
+    with OAuth renews itself there). The panel shows when n8n last answered. A timer does the same every 5 minutes: a
+    connection that is up is checked, and one lost because n8n did not answer (or answered with an error) is tried
+    again, so it comes back by itself; nothing that needs the user is retried. When n8n refuses the saved access token
+    (on connect, on the health check or in a chat call), StarkLLM removes it from the secret store and the panel says
+    so (`token-cleared`); a refused token pasted just now is removed too and the panel says "refused". In a chat call,
+    a refusal also takes the n8n tools out of the chat until the user acts. A refused OAuth sign-in is not removed:
+    signing in again replaces it and revokes it at n8n.
+
+  No token, code or verifier is ever written to `n8n.json`, a log, the call log, a result or an error text (errors
+  of the sign-in carry only a code).
 - **Address rules** (`checkAddress`): this PC or the home network (netguard's `this_pc` and `lan` zones); an internet
   host only when the user added it under "Other hosts", and then only with https. Never `0.0.0.0`/`::`, never an
   address with a name and password, never one of StarkLLM's own ports (`local-allow.js` `isOwnAddress`).
 - **Tools** (`ext__n8n__*`, offered first in the chat's tool list): `list_workflows`, `get_workflow`,
-  `workflow_sdk_reference`, `search_nodes`, `get_node_types`, `validate_workflow`, `create_workflow`,
-  `update_workflow`, `test_workflow`, `run_workflow` (always `executionMode: manual`, never the live version),
-  `get_execution`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it), `list_backups`,
-  `restore_backup`. A tool is offered only when the n8n tools it needs exist (an older n8n offers fewer).
-- **Questions** (owner's decision, 8 Dec 2026): everything runs without a question except `activate_workflow` and
-  `delete_workflow`, which wait for the yes in the chat's tool card. As for every connection, once content of another
+  `workflow_sdk_reference`, `search_nodes`, `get_node_types`, `validate_workflow`, `create_workflow_simple`, `create_workflow`,
+  `update_workflow`, `set_workflow_schedule`, `test_workflow`, `run_workflow` (always `executionMode: manual`, never
+  the live version), `get_execution`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it),
+  `list_backups`, `restore_backup`. A tool is offered only when the n8n tools it needs exist (an older n8n offers fewer).
+- **Edits** (`update_workflow`): n8n 2.49.9 takes a `setNodeParameter` path only as a JSON Pointer
+  (`/rule/interval/0/triggerAtHour`); StarkLLM turns the usual spellings (`rule.interval[0].triggerAtHour`,
+  `parameters.rule`, `rule`) into one and refuses `__proto__`, `constructor`, `prototype` and empty segments itself
+  (`desktop/n8n-paths.js`). A node name the workflow does not have stops the batch before n8n with the real names and
+  the closest one; a name that differs only in case or spaces is taken as the real one. `set_workflow_schedule`
+  (`desktop/n8n-schedule.js`) sets the time of day of a Schedule Trigger (`triggerAtHour`/`triggerAtMinute`, or the
+  minute and hour of a plain cron) and reads it back.
+- **Simple steps and templates** (`create_workflow_simple`, `desktop/n8n-simple.js`; 2.8.2): small local models
+  (llama3.1:8b, qwen3.5:9b, qwen3:14b; Topol, 12 Dec 2026) could not write n8n Workflow SDK code. This tool takes
+  plain JSON instead: a template id with a few fields (`daily_call_url`, `every_minutes_call_url`,
+  `webhook_set_respond`, `manual_http_if`, `manual_set`) or up to 20 steps in order, each `{type, name?, params}`.
+  Step types: `manual_trigger`, `schedule_trigger`, `webhook_trigger` (step 1 only), `set_fields`, `http_request`,
+  `if`, `wait`, `send_email` (no credentials: the user picks the mail account in n8n), `respond_to_webhook`, `code`
+  (the result warns). Steps are connected in order; an `if` passes to the next step on its true branch. Every value is
+  checked (types, names, unknown keys, URLs http/https only and without a name or password, times, paths, emails, at
+  most 20 steps) before anything reaches n8n. StarkLLM then writes the SDK code itself, every value through
+  `JSON.stringify`, in the form of n8n's SDK reference: no import line (n8n refuses imports), one `const` per node
+  (`trigger`, `node`, `ifElse`), `export default workflow(…).add(…).to(…)`, `.onTrue(…)` for the IF. It goes the same
+  way as `create_workflow` (`validate_workflow`, `create_workflow_from_code`, read-back). The workflow is created
+  switched off and the read-back must show it off; switching it on stays `activate_workflow` with the yes. A copy of
+  the new workflow is kept in the backups folder as `<time>-create.json`, and the call is in the call log.
+  The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
+  `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
+  they say "Advanced, for large models".
+- **Questions** (owner's decision, 8 Dec 2026, kept on 15 Dec for 2.8.2): everything runs without a question except
+  `activate_workflow` and `delete_workflow`, which wait for the yes in the chat's tool card. `restore_backup` is the
+  undo (it makes its own backup first) and runs without a question in the chat, also for a deleted workflow; the
+  **Restore** button in Settings asks first in the panel's dialog. The card of activate and delete shows the
+  workflow's name as n8n has it now; for an unknown workflow it says so and names the closest workflows (when a restore
+  card asks, after content of other sources, it shows the backup's name and whether the workflow was deleted). When a tool gets a workflow n8n does not know, its result names the three
+  closest workflow names (by name or id; only for something that can be a name or an id). As for every connection, once content of another
   source (documents, mails, web pages, another connection) is in the chat, a tool that changes or runs asks again with
   the second tick; n8n's own answers do not count for this. Every call is in the call log, marked `auto` when it ran
   without a question. The privacy switch (Offline, Confidential) turns the connection off.
 - **Backups:** before `update_workflow`, `delete_workflow` and `restore_backup`, the workflow as n8n returns it is
   written to `<profile>/n8n-backups/<workflow id>/<time>-<action>.json` (importable in n8n); the last 20 of each
   workflow are kept. The tool card offers "Restore the version before this change", which calls `restore_backup`:
-  n8n's `restore_workflow_version` with the backup's version id. n8n's tools cannot take a workflow out of the archive,
-  so for a deleted workflow the result says how to do that in n8n, and where the backup file is.
+  n8n's `restore_workflow_version` with the backup's version id. Settings › Local Tools › Your own n8n lists the
+  backups per workflow (name, time, what they were taken before, whether n8n still has the workflow) with a
+  **Restore** button for each; it asks first and is in the call log (`n8n:backups`, `n8n:restore`).
+  - **A deleted workflow** (in n8n's archive, or no longer found): n8n's MCP tools cannot unarchive, and n8n's SDK
+    interpreter does not allow `workflow.fromJSON` (only the builders and methods allow-listed in
+    `@n8n/workflow-sdk` `ast-interpreter/validators.ts`). So `desktop/n8n-import.js` writes the backup as SDK code:
+    one `const` per node (`node`, `trigger` for trigger types, `sticky` for notes) with its type, version, name,
+    parameters, position, credentials (id and name only, as in n8n's JSON), webhook id and node settings; every node
+    added with `.add(…)`; every main connection with `.connect(source, output, target, input)`; statements of at most
+    40 calls (the interpreter's evaluation depth). Every value goes through `JSON.stringify`. Then the same way as a
+    create: `validate_workflow`, `create_workflow_from_code`, read-back. It is a NEW workflow (new id), switched off;
+    the result is verified only when n8n reads back the backup's nodes (name and type) and main connections and the
+    workflow is off. A copy is kept as `<time>-create.json` of the new id. Refused with the reason, and with the path
+    of the backup file to import by hand: AI sub-node connections (`ai_*`), more than 200 nodes, two nodes of one name,
+    a connection to a missing node. Restoring the same backup again creates nothing when a workflow of that name with
+    the same graph is already in n8n.
 - **Read-back:** after every write StarkLLM reads the workflow (or the run) back with `get_workflow_details` /
   `get_workflow_execution` and reports only that. A result says "NOT verified" when the read-back does not show the
   change (n8n's answer alone never counts as "saved"); the card shows "verified" or "not verified".
 
 Tests: `desktop/test/n8n-core.test.js` (address rules, tool table, backups, every tool against a stand-in for n8n's
-MCP server, `desktop/testdata/fake-n8n-mcp.js`, including an n8n that claims success without saving) and
+MCP server, `desktop/testdata/fake-n8n-mcp.js`, including an n8n that claims success without saving),
 `desktop/test/n8n-chat.test.js` (the chat path through `mcp.js`: what runs without a question, the yes for activate
-and delete, the second tick, the privacy switch, the token kept out of files and logs).
+and delete, the second tick, the privacy switch, the token kept out of files and logs),
+`desktop/test/n8n-simple.test.js` (templates and step types to SDK code, every check, the whole way through the
+stand-in), `desktop/test/n8n-import.test.js` (a backup to SDK code: only the interpreter's allowed calls, values inside
+JSON, both outputs of an IF, second inputs, notes, long workflows split, every refusal) and
+`desktop/test/n8n-oauth.test.js` (the sign-in against the stand-in's OAuth endpoints: the full sign-in, a call after a
+"restart" of n8n that refreshes silently, a refused refresh that asks to sign in again, a wrong state, an endpoint on
+another origin, a refused registration that keeps the token way, Disconnect revoking, and no token in logs, the call
+log or files). The stand-in follows n8n 2.49.9's public metadata only; the sign-in against a real n8n is still to be
+tried.
 
 ## Tests
 

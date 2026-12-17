@@ -33,7 +33,7 @@ function readServers() {
   try {
     const list = JSON.parse(fs.readFileSync(file(), 'utf8'));
     return Array.isArray(list) ? list : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -106,7 +106,7 @@ function stop(id) {
 }
 
 function stopAll() {
-  for (const id of [...connections.keys()]) stop(id);
+  for (const id of Array.from(connections.keys())) stop(id); // a copy: stop() deletes from the map
 }
 
 // Closing the privacy switch (Offline, Confidential) stops the tool servers; back on Connected, those that ran before
@@ -167,7 +167,7 @@ async function start(entry) {
       command: launch ? launch.command : entry.command,
       args: [...(launch ? launch.args : []), ...(entry.args || []).map((a) => fillSecrets(a, secrets))],
       cwd: entry.cwd || undefined,
-      env: serverEnv({ ...(entry.env || {}), ...((launch && launch.env) || {}), ...secretEnv }),
+      env: serverEnv({ ...entry.env, ...(launch && launch.env), ...secretEnv }),
     });
   }
   try {
@@ -211,8 +211,8 @@ function view() {
 }
 
 // the tools the user turned on, of the servers that run: for the model's prompt (names ext__<server>__<tool>)
-function enabledTools() {
-  const out = [...n8n.enabledTools()]; // the user's own n8n (n8n.js), first: the list has room for 30
+function enabledTools(opts = {}) {
+  const out = [...n8n.enabledTools(opts)]; // the user's own n8n (n8n.js), first: the list has room for 30
   for (const s of readServers()) {
     const c = connections.get(s.id);
     if (!c || !c.conn) continue;
@@ -246,6 +246,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   log = logFn;
   confirm = ask;
   policy = createPolicy({ auditFile, taintFile });
+  n8n.useAudit((entry) => policy.audit(entry)); // restores from Settings › Your own n8n are in the call log too
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -265,7 +266,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (readServers().length >= MAX_SERVERS) return { error: 'too-many' };
     writeServers([...readServers(), entry]);
     log(`MCP server added: ${entry.name} (${entry.transport})`);
-    try { await start(entry); } catch (e) { /* shown in the list */ }
+    try { await start(entry); } catch { /* shown in the list */ }
     return { ok: true, servers: view() };
   }));
   ipcMain.handle('mcp:remove', allowed(async (_e, id) => {
@@ -305,13 +306,13 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     updateServer(String(id), (s) => ({ ...s, ...core.pinned(c.raw), changedTools: [] }));
     return { ok: true, servers: view() };
   }));
-  ipcMain.handle('mcp:enabled-tools', allowed(async () => ({ tools: enabledTools() })));
+  ipcMain.handle('mcp:enabled-tools', allowed(async (_e, o) => ({ tools: enabledTools({ model: o && typeof o.model === 'string' ? o.model : '' }) })));
   // what the tool card must ask: { tier, ask, canAllowSession, needsCheck, ... }
   // with the model's arguments: a required path it left out is filled with the connection's only folder, so the card
   // shows what will run (§52)
   // content: the page says that documents, mails or web pages are in this chat (it can only make the rules stricter)
   ipcMain.handle('mcp:check', allowed(async (_e, name, chatId, args, content) => {
-    if (n8n.owns(name)) return n8n.check(name, chatId, content, policy, t('your documents, mails or web pages'));
+    if (n8n.owns(name)) return n8n.check(name, chatId, content, policy, t('your documents, mails or web pages'), args);
     const l = lookup(name);
     if (l.error) return l;
     if (content === true) policy.noteResult({ chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });

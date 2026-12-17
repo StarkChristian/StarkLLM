@@ -25,7 +25,7 @@ from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_facts, answer_runs, prompt_labels
-from app.services import refused_calls, tool_args, tool_scope
+from app.services import answer_reminders, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -46,7 +46,7 @@ from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
 from app.services import date_check, date_list
-from app.services.date_list import dates_block as _dates_block  # the dates list of the prompt (tests read it here)
+from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
@@ -71,7 +71,7 @@ from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
 from app.services.chat_pipeline.answer_text import (  # noqa: F401
-    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result,
+    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result, chat_language,
 )
 from app.services.chat_pipeline.letter_checks import (  # noqa: F401
     _GENERIC_NOUNS, _SYNONYMS, _terms_missing, _topic_lookup, NO_GOOD_SOURCE_NOTE, _NAMES_A_LETTER, _QUESTION_FILLER, _AUTHENTICITY, SCAM_QUESTION, is_scam_question, _judged_letter_only, _COMMON_ACRONYMS, _WORD, _lower, _question_words, _CJK_LETTERS, _common_word, _matched, _title, _about_words, _is_about, _vague, _SUM, _calculation, _numbers, _mentions, _starts_document, _document_heads, _document_warnings, _unasked_scams, _with_unasked, _waiting,
@@ -122,7 +122,7 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
         return unread, []
     if named:
         dates = [d for d in dates if d["filename"] in named] or dates
-    return _dates_block(today, dates[:DATES_IN_PROMPT]) + unread, []
+    return date_list.for_period(today, dates, message, DATES_IN_PROMPT) + unread, []  # "this week": its dates only
 
 
 def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> list:
@@ -599,6 +599,8 @@ async def _gather_turn(ct):
             ct._tool_question = _question_before_tool_result(db, ct.chat_obj.id)
         except Exception as e:
             logger.warning(f"question before the tool result not found: {e}")
+    # the chat's language for a message too short to tell (answer_text.chat_language): not the interface language
+    ct._chat_lang = chat_language(db, ct.chat_obj.id, ct._tool_question or req.message) if req.chat_id else None
     # Cancel on the approval card: the model answers without the tool (services/refused_calls.py)
     ct.tool_cancelled = ct.tool_result_turn and refused_calls.is_cancelled_result(req.message)
     # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
@@ -1386,7 +1388,7 @@ unless that result is in this chat. To know what is in a folder, call the tool.
 """
     ct._tools_section = ct.mcp_section
     if ct.tool_result_turn:
-        _q_lang = language_of(ct._tool_question) or language_name(req.language)
+        _q_lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language)
         _q_in = f" ({_q_lang})" if _q_lang else ""
         _q_line = (f"The user's question was: \"{untrusted.sanitize_passage(ct._tool_question)[:400]}\"{_q_in}.\n"
                    if ct._tool_question else "")
@@ -1455,10 +1457,10 @@ WEB SEARCH
 ═══════════════════════════════════════
 {ct.web_section}
 """ if ct.web_section else ""
-    ct._lang = language_of(req.message)
+    ct._lang = language_of(req.message) or ct._chat_lang
     if ct.tool_result_turn:
-        # the question's language, else the interface language: never the result line's (§52)
-        ct._lang = language_of(ct._tool_question) or language_name(req.language) or ct._lang
+        # the question's language, else the chat's, else the interface language: never the result line's (§52)
+        ct._lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language) or ct._lang
     _ui_lang = language_name(req.language)
     language_rule = (f"\nLANGUAGE: The user's message is in {ct._lang}. Write your whole answer in {ct._lang}, even when "
                      f"these instructions or the documents are in another language. Names, amounts, dates and "
@@ -1578,9 +1580,10 @@ async def _fit_messages(ct):
                 ct.messages.append({"role": "system", "content": _side_note})
         except Exception as e:
             logger.warning(f"side questions not added to the prompt: {e}")
-    for msg, _text in zip(history, refused_calls.history_content(history)):
+    for msg, _text in zip(history, _texts := refused_calls.history_content(history)):
         ct.messages.append({"role": msg.role, "content": replaced_notice.strip(_text) if msg.role == "assistant"
                          else untrusted.tool_result(_text) if is_tool_result(_text) else history_text(_text)})
+    ct.messages += n8n_claims.system_notes(history, _texts, ct.req.extra_tools)  # "created" in n8n with no n8n tool behind it
     reminder = []
     # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
     ct._shown_lang = (ct._lang if not ct._wished else ct._wished[0] if len(ct._wished) == 1 or set(ct._wished) <= OTHER_SCRIPT else None)
@@ -1590,10 +1593,7 @@ async def _fit_messages(ct):
             reminder.append(NATIVE_REMINDERS[ct._wished[0]])
     elif ct._lang:
         reminder.append(f"Write your answer in {ct._lang}.")
-        _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
-                   "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
-                   "Dutch": "Antwoord in het Nederlands.", "Polish": "Proszę odpowiedzieć po polsku.",
-                   "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(ct._lang)
+        _native = {**answer_reminders.SHORT_REMINDERS, **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
     ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
@@ -1710,7 +1710,7 @@ async def _call_prepare(ct):
     # language, so a Persian question in the Arabic interface read as Arabic and Persian mixed). Kept with the answer,
     # so the app shows them in it also after the interface language changed.
     ct._notice_code = notice_language(ct._tool_question or req.message, req.language,
-                                   ct._wished[0] if len(ct._wished) == 1 else None)
+                                   ct._wished[0] if len(ct._wished) == 1 else None, ct._chat_lang)
     ct.sources_json = _with_language(ct.sources_json, ct._notice_code)
     # written by rule in front of the answer; with the first words of the answer, so an answer that fails is not
     # saved as a notice alone
@@ -1754,7 +1754,7 @@ async def _call_streamed(ct):
     def save_answer():
         chat_trace.finish(ct, ct.run.text, dict(speed, call_ms=round((time.perf_counter() - began) * 1000, 1)))
         answer_runs.save(ct.run, ct.run.text, _with_speed(_sources_used(ct.sources_json, ct.run.text, [ct.ws_context, ct.kb_context],
-                                                                  ct._valid), speed)
+                                                                  ct._valid, [req.message] if ct.tool_result_turn else ()), speed)
                          if ct.run.text.strip() else None)
 
     def produce(run):
@@ -1918,7 +1918,7 @@ async def _post_json(ct):
     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
     req, response, db = ct.req, ct.response, ct.db
     ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content)
-    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid),
+    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else ()),
                                 {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
     if not req.compare:
         ast_msg = models.Message(
