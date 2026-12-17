@@ -21,7 +21,7 @@ const SEND_NOTES = {
 // offered slots in ask_user, and the task is to do it now, not to finish with "if you like, I can book it" (T2)
 const NOTES = {
   otherDay: (label, other, wanted) => `The form on this page now shows ${other} ("${label}"), but the task asks for ${wanted}. That is another day: go back and choose a slot on ${wanted}, or call ask_user if that day has no free slot. Never send the form with this date.`,
-  chose: (answer, again) => `${again ? 'Not finished: the user chose' : 'The user chose'}: "${answer}". Do it now: choose exactly that on the page (the day and the time the user named), fill in what the form needs and click the button that sends. StarkLLM shows the user the confirm card before the send. Do not ask again${again ? ', and finish only after that click or when the page shows that it is not possible' : ' and do not finish before that'}.`,
+  chose: (answer, again, option = '') => `${again ? 'Not finished: the user chose' : 'The user chose'}: "${answer}"${option ? ` (${option})` : ''}. Do it now: choose exactly that on the page (the day and the time the user named); if the form is empty again, fill it in again with that day and time; then click the button that sends. StarkLLM shows the user the confirm card before the send. Do not ask again${again ? ', and finish only after that click or when the page shows that it is not possible' : ' and do not finish before that'}.`,
 };
 
 // [the English end text of webtask-core.js, its words in the task's language]

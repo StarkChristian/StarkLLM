@@ -52,12 +52,16 @@ function taskDayLine(task, format, today) {
   const raw = digits(task);
   const t = fold(raw);
   const out = [];
+  // "next week" without a weekday: the whole week, Monday to Sunday (MSI round 8, W03 went back and forth between weeks)
+  const week = nextWeek(raw, today);
+  if (week) out.push(`next week = ${format.format(new Date(week[0] * DAY_MS + DAY_MS / 2))} to ${format.format(new Date(week[6] * DAY_MS + DAY_MS / 2))} (${iso(week[0])} to ${iso(week[6])})`);
   for (let wd = 0; wd < 7; wd++) {
     if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
     const day = today + ((wd - weekdayOf(today) + 7) % 7 || 7) + (AFTER_NEXT.test(t) ? 7 : 0);
     out.push(`${WEEKDAYS[wd][0][0].toUpperCase()}${WEEKDAYS[wd][0].slice(1)} = ${format.format(new Date(day * DAY_MS + DAY_MS / 2))} (${iso(day)})`);
   }
   if (!out.length) return '';
+  if (week) return `In this task: ${out[0]}. Stay in that week once you are there, and never go back to a week you already looked at.`;
   return `In this task: ${out.join('; ')}. That is the day the task means ("next", "this" and "on" a weekday mean the first such day after today). Look for it on the page you are on first: it may already be shown there. Go to another week only when the user names one.`;
 }
 
@@ -75,6 +79,19 @@ const WEEKDAYS = [
 const WEEKDAYS_CJK = [['星期日', '星期天', '周日', '週日', '日曜'], ['星期一', '周一', '週一', '月曜'], ['星期二', '周二', '週二', '火曜'], ['星期三', '周三', '週三', '水曜'], ['星期四', '周四', '週四', '木曜'], ['星期五', '周五', '週五', '金曜'], ['星期六', '周六', '週六', '土曜']];
 const wordRe = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((w) => fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'u');
 const WEEKDAY_RE = WEEKDAYS.map(wordRe);
+// "next week" in the ten languages; with a weekday named too ("next week Tuesday") the weekday decides
+const NEXT_WEEK = wordRe(['next week', 'nächste woche', 'nächsten woche', 'kommende woche', 'kommenden woche', 'próxima semana', 'proxima semana', 'semana que viene',
+  'semaine prochaine', 'prossima settimana', 'settimana prossima', 'gelecek hafta', 'haftaya', '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0642\u0627\u062f\u0645',
+  '\u0627\u0644\u0627\u0633\u0628\u0648\u0639 \u0627\u0644\u0642\u0627\u062f\u0645', '\u0647\u0641\u062a\u0647 \u0622\u06cc\u0646\u062f\u0647', '\u0647\u0641\u062a\u0647 \u0628\u0639\u062f']);
+const NEXT_WEEK_CJK = ['下周', '下週', '下星期', '来週'];
+function nextWeek(text, today) {
+  const raw = digits(text);
+  const t = fold(raw);
+  if (!NEXT_WEEK.test(t) && !NEXT_WEEK_CJK.some((w) => raw.includes(w))) return null;
+  if (WEEKDAY_RE.some((re) => re.test(t)) || WEEKDAYS_CJK.some((names) => names.some((w) => raw.includes(w)))) return null;
+  const monday = today + ((8 - weekdayOf(today)) % 7 || 7);
+  return Array.from({ length: 7 }, (_, k) => monday + k);
+}
 // "the Tuesday after next": a week after the first one (in the date guard and in taskDayLine)
 const AFTER_NEXT = wordRe(['after next', 'übernächste', 'übernächsten', 'übernächster', 'übernächstes']);
 const RELATIVE = [
@@ -132,6 +149,7 @@ function datesIn(text, today, { relative = false } = {}) {
   for (const m of t.matchAll(MONTH_DAY)) add(dayOf(today, Number(m[2]), MONTH_OF.get(m[1]), m[3] ? Number(m[3]) : 0));
   for (const m of t.matchAll(CJK_DATE)) add(dayOf(today, Number(m[3]), Number(m[2]) - 1, m[1] ? Number(m[1]) : 0));
   if (!relative) return [...out];
+  for (const day of nextWeek(raw, today) || []) add(day);
   for (const [ahead, re, cjk] of RELATIVE) if (re.test(t) || cjk.some((w) => raw.includes(w))) add(today + ahead);
   for (let wd = 0; wd < 7; wd++) {
     if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
@@ -209,6 +227,18 @@ function fieldValue(kind, text, today) {
 // The dates a user's answer chooses (MSI test, third round: "Then Friday at 18:00, please." to a question that listed
 // "Fr 25.12. 18:00" was refused, the Friday of the answer was taken as the 18th). An answer with a date of its own is
 // enough; an answer with a weekday takes the question's dates on that weekday; any other "yes" the question's dates.
+// The option of a question that the answer picks (MSI round 8: "Then Friday at 18:00, please." to "18:00 or 21:15 on
+// Friday 18.12"; "Die habe ich nicht" picks none): 'YYYY-MM-DD HH:MM', the day or the time alone, or ''.
+function chosenOption(question, answer, today) {
+  const time = timeOf(answer);
+  const times = [...String(question || '').matchAll(/\d{1,2}[:.]\d{2}/g)].map((m) => timeOf(m[0]));
+  const asked = [...new Set([...datesIn(question, today), ...shortDates(question, today)])];
+  const named = datesIn(answer, today, { relative: true });
+  const day = asked.find((d) => named.includes(d)) ?? asked.find((d) => named.some((n) => weekdayOf(n) === weekdayOf(d)));
+  const timeOk = Boolean(time && times.includes(time));
+  if (!timeOk && day == null) return '';
+  return [day != null ? iso(day) : '', timeOk ? time : ''].filter(Boolean).join(' ');
+}
 function chosenDates(question, answer, today) {
   if (datesIn(answer, today).length || shortDates(answer, today).length) return [];
   const asked = [...new Set([...datesIn(question, today), ...shortDates(question, today)])];
@@ -217,4 +247,4 @@ function chosenDates(question, answer, today) {
   return asked.filter((d) => named.some((n) => weekdayOf(n) === weekdayOf(d))).map(iso);
 }
 
-module.exports = { chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+module.exports = { chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

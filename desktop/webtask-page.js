@@ -321,7 +321,7 @@ function pageScript() {
       for (const c of p.children || []) {
         if (c.contains(el)) break;
         const text = (c.innerText || '').trim();
-        if (text.length <= 40 && /\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}|\d{1,2}\u6708\d{1,2}/.test(text)) dated = text;
+        if (text.length <= 40 && /\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}|\d{1,2}\u6708\d{1,2}|\p{L}{2,}\.?,?\s+\d{1,2}\.\d{1,2}(?![\d:])|\d{1,2}\.?\s+(?:jan|feb|mär|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)/iu.test(text)) dated = text;
       }
       if (dated) return clean(dated, 60);
       const h = p.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > [role=heading], :scope > legend, :scope > caption');

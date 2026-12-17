@@ -176,7 +176,7 @@ test('T2 (W04): "Then Friday at 18:00, please." is an order to do it now; a fini
   const t = await go(restaurant('Fr 18.12.', ['18:00', '21:15']), R,
     [['ask_user', { question: q }], ['finish', { answer: quit }], ['click', { element: 1 }], ['click', { element: 9 }], ['finish', { answer: 'Your table on Friday 18.12 at 18:00 is reserved.' }]],
     { task: 'Book a table for 2 on Friday at 20:00.', answer: (x) => (x.type === 'question' ? { ok: true, text: 'Then Friday at 18:00, please.' } : { ok: true }) });
-  assert.match(after(t.llm, 1), /The user chose: "Then Friday at 18:00, please\."\. Do it now: choose exactly that on the page/);
+  assert.match(after(t.llm, 1), /The user chose: "Then Friday at 18:00, please\." \(2026-12-18 18:00\)\. Do it now: choose exactly that on the page/);
   assert.match(after(t.llm, 2), /Not finished: the user chose: "Then Friday at 18:00, please\."/);
   assert.deepEqual(t.did, ['click 1', 'click 9']);
   assert.equal(t.asked.find((x) => x.type === 'confirm').text, 'Reserve now: Fr 18.12. 18:00 frei');
@@ -188,7 +188,7 @@ test('T2 (W02): "Then please take Tuesday at 14:30." the same; the note comes on
   const quit = 'I could not book it. If you would like, I can book 14:30.';
   const t = await go(restaurant('Di 22.12.', ['09:00', '14:30']), R, [['ask_user', { question: q }], ['finish', { answer: quit }], ['finish', { answer: quit }]],
     { task: 'Book an appointment for next Tuesday at 10:00.', answer: (x) => (x.type === 'question' ? { ok: true, text: 'Then please take Tuesday at 14:30.' } : { ok: true }) });
-  assert.match(after(t.llm, 1), /The user chose: "Then please take Tuesday at 14:30\."\. Do it now/);
+  assert.match(after(t.llm, 1), /The user chose: "Then please take Tuesday at 14:30\." \(2026-12-22 14:30\)\. Do it now/);
   assert.match(after(t.llm, 2), /Not finished: the user chose/);
   assert.equal(t.llm.seen.length, 3, 'one note for the choice; the second finish goes out (it claims no booking: no "not sent" try, B2)');
   assert.equal(t.r.answer, quit);
@@ -204,7 +204,8 @@ test('B5 (W10): a deep link with a query of its own on a site the task never ope
   const urls = new Set();
   const BAHN = 'https://www.bahn.de/verbindungen?from=Berlin&to=Hamburg&date=2026-12-18';
   assert.equal(replies.madeUp(BAHN, urls, 'Find a train from Berlin to Hamburg on Friday on bahn.de', new Set()), true);
-  assert.equal(replies.madeUp(BAHN, urls, '', new Set(['bahn.de'])), false, 'the site was opened in this task: its own form may lead there');
+  assert.equal(replies.madeUp(BAHN, urls, ''), true, 'also when the site was opened in this task or named in it: only the exact address counts (round 8)');
+  assert.equal(replies.madeUp(BAHN, new Set([BAHN.replace('https://www.', '')]), ''), false, 'a page showed exactly this address');
   assert.equal(replies.madeUp('https://www.bahn.de/', urls, '', new Set()), false);
   assert.equal(replies.madeUp('https://www.google.com/search?q=bahn', urls, '', new Set()), false);
   assert.equal(replies.madeUp('https://shop.example/suche?q=kaffee&page=2', urls, '', new Set()), true, 'a key other than the search words');

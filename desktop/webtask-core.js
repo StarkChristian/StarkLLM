@@ -328,7 +328,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let userSaid = wanted; // the task and the user's answers: what a choice about the user may come from
   let dateRefusals = 0;
   const shownOther = new Set(); // days the page's form showed that the task did not ask for (told once each)
-  let chose = null; // { text, at, told }: the user chose a slot in ask_user (MSI round 6, T2)
+  let chose = null; // { text, option, at, told }: the user chose an offered slot in ask_user (MSI rounds 6 and 8, T2)
+  let lastMove = ''; // the last step through a calendar: 'back' or 'forward' (MSI round 8, W03)
   let sendAsks = 0;
   const when = new Map(); // what was chosen: the slot, the date and time fields
   let taskCookies = ''; // the user's answer to a question about cookies in this task
@@ -558,6 +559,19 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       return NOTES.otherDay(short(e.value || e.label, 60), other, wantedDays.map(dates.iso).join(' or '));
     }
     return '';
+  }
+  // A step back through a calendar right after a step forward: the week before was already looked at (MSI round 8, W03
+  // went "next week", "previous week", "next week" until the loop guard). Allowed only when a day the task asks for is
+  // earlier than every day the page shows now. -> true when it was refused.
+  function refuseBackAgain(el) {
+    const dir = checks.moveDirection(el.label);
+    if (dir !== 'back' || lastMove !== 'forward') { if (dir) lastMove = dir; return false; }
+    const wantedDays = dates.taskDates(dateTexts, todayDay);
+    const shown = [...dates.datesIn(`${snap.text} ${snap.elements.map((e) => `${e.context || ''} ${e.label}`).join(' ')}`, todayDay), ...dates.shortDates(snap.text, todayDay)];
+    if (wantedDays.length && shown.length && wantedDays.some((d) => d < Math.min(...shown))) { lastMove = dir; return false; }
+    history.push(`refused: "${short(el.label, 40)}" goes back to a week already looked at`);
+    note = `"${short(el.label, 40)}" was NOT clicked: you came from that week already${wantedDays.length ? `, and the task asks for ${dates.iso(wantedDays[0])}${wantedDays.length > 1 ? ` to ${dates.iso(wantedDays[wantedDays.length - 1])}` : ''}` : ''}. Stay on this page: look at its days and slots, or call ask_user if none fits, or finish and say what you found.`;
+    return true;
   }
   // A choice about the user (an option, a radio button, a box) in a form, that neither the task nor an answer of the
   // user names: not made up (MSI test: "gesetzlich" for the insurance). -> true when it was refused.
@@ -899,7 +913,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           // an address no page showed and the user did not give is refused once (MSI B5): open the site's search instead
-          if (!localTool && !terminal && replies.madeUp(url, seenUrls, `${userSaid} ${(previous && previous.answer) || ''}`, visited) && !answerAsked.has(`url ${url}`)) {
+          if (!localTool && !terminal && !changesByAddress(url) && replies.madeUp(url, seenUrls, `${userSaid} ${(previous && previous.answer) || ''}`) && !answerAsked.has(`url ${url}`)) {
             answerAsked.add(`url ${url}`);
             history.push(`refused: ${short(url, 80)} was not opened, no page showed this address`); // no step in the chat: not the user's no
             note = replies.madeUpNote(hostOf(url));
@@ -987,7 +1001,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           const formDates = sends ? snap.elements.filter((e) => e.chosen || (e.form && (e.checked || e.value))).map((e) => `${e.chosen || e.checked ? `${e.context || ''} ${e.label}` : ''} ${e.value || ''}`) : [];
           // a slot counts with the day of its column or heading (el.context); a step through the calendar has no day
           const dayText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), el.context || '', ...formDates].join(' ');
-          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, dayText) || refuseOwnChoice(n, el, el.label))) break;
+          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, dayText) || refuseOwnChoice(n, el, el.label) || refuseBackAgain(el))) break;
           // what is pressed is looked at again at the moment of the press: another name, another thing at that place, a
           // button inside it. The user's yes is for exactly what was shown.
           let now = el;
@@ -1068,7 +1082,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             } else {
               step(n, 'click', `[${el.i}] ${short(el.label, 60)}`);
               // the day and time chosen so far, for the confirm card of the button that books ("Buchen: Mi 23.12. 10:00")
-              const slot = !sends && !checks.movesOnly(el.label) ? checks.slotText(el.context, el.label) : '';
+              // the day of a slot: its column or heading, else the day the page shows as chosen (C1: the card said "09:00 frei")
+              const shownDay = (snap.elements.find((e) => e.chosen && e !== el && /\d{1,2}[./]\d{1,2}|\d{4}-\d{2}-\d{2}/.test(e.label)) || {}).label;
+              const slot = !sends && !checks.movesOnly(el.label) ? checks.slotText(el.context || shownDay, el.label) : '';
               if (slot) when.set('slot', slot);
               if (yesFor || isCommit(now.label) || isCommit(el.label)) evidence.wrote(snap.url);
               // only what sends: a link with the yes that opens the form ("Tisch reservieren") sent nothing (MSI test)
@@ -1305,12 +1321,14 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             // "Then Friday at 18:00" to a question that lists "Fr 25.12. 18:00": that Friday (MSI test, third round)
             if (!checks.saysNo(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay));
             // a slot of the ones offered, chosen ("Then Friday at 18:00, please."): an order to do it now (MSI round 6, T2)
-            chose = sendTask && !checks.saysNo(res.text) && !checks.doesNotKnow(res.text) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\./.test(`${q} ${res.text}`) ? { text: short(res.text, 200), at: history.length } : chose;
+            // only an answer that names one of the offered options; "I don't have it" allows a clean end (round 8, W14)
+            const option = sendTask && !checks.saysNo(res.text) && !checks.doesNotKnow(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';
+            chose = option ? { text: short(res.text, 200), option, at: history.length } : null;
             if (checks.asksAboutCookies(q)) taskCookies = cookieButton(res.text) === 'accept' && !checks.saysNo(res.text) ? 'accept' : 'necessary';
           }
           if (forUser ? !(res && res.ok) : !(res && res.ok) || checks.doesNotKnow(res.text)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
           if (forUser) note = res && res.ok ? 'The user did it in the window. Look at the page again.' : 'The user did not do it. Do not ask again: finish and say what is missing.';
-          else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text) : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
+          else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text, false, chose.option) : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
           break;
         }
         case 'finish': {
@@ -1326,7 +1344,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // the user chose a slot and nothing was chosen, typed or clicked since: one more note to do it (T2)
           if (chose && !chose.told && n < maxSteps && !history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h))) {
             chose.told = true;
-            note = NOTES.chose(chose.text, true);
+            note = NOTES.chose(chose.text, true, chose.option);
             lastAction = '';
             break;
           }
@@ -1342,7 +1360,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           if (open) { note = open; lastAction = ''; break; }
           // no page read, or a site named that was never opened: one more try (MSI real-app run: an invented price table)
-          const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked, language }) : null;
+          const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked, language, seenNumbers }) : null;
           if (told) { answerAsked.add(told.kind); note = told.note; lastAction = ''; break; }
           // a task that creates or saves something: the page is read again after the last step, and the "done" needs
           // evidence there (webtask-evidence.js). One more try for the model; then the answer goes out as not confirmed.

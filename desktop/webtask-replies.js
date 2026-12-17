@@ -2,11 +2,11 @@
 // final answer against what the task really read (MSI real-app run, 16 Dec 2026): a flight task that opened no page
 // answered with a price table "found on Google Flights and Kayak", "seen at 14:32"; an Amazon link that no page showed
 // ended in a 404. judge: one more try for the model; fix: what the app does when the answer stays so. No Electron here.
-const { unseenNumbers } = require('./webtask-checks');
+const { unseenNumbers, numbersIn } = require('./webtask-checks');
 const { nothingReadText, snippetText } = require('./webtask-texts');
 const { maskAddress, secretNumber } = require('./webtask-rules');
 const { sectionsOf } = require('./webtask-small');
-const { taskLanguage } = require('./task-language');
+const { taskLanguage, scriptLanguage, wordScores, nativeReminder } = require('./task-language');
 
 const short = (s, n = 80) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
@@ -89,11 +89,15 @@ const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matc
 // bahn.de/verbindungen?from=...&to=...): its start page or search form first. visited: the hosts the task read. ──
 const PRODUCT_ID = /^(?=[A-Z]*\d)[A-Z0-9]{8,}$|^\d{6,}/;
 const SEARCH_KEYS = ['q', 'k', 'query', 'search', 'keywords', 'term', 'text', 'p', 'wd'];
-function madeUp(url, urls, said, visited = new Set()) {
+function madeUp(url, urls, said) {
   let x;
   try { x = new URL(url); } catch { return false; }
   const path = x.pathname.replace(/\/+$/, '');
-  const query = path && x.search.length > 1 && ![...x.searchParams.keys()].every((k) => SEARCH_KEYS.includes(k.toLowerCase())) && !visited.has(hostKey(url));
+  // a query or a fragment with values of its own (from=...&to=..., #sts=...): only the exact address a page showed or
+  // the user wrote; a site named in the task or already opened does not make it known (MSI round 8, W10 en)
+  const values = x.search.length > 1 ? [...x.searchParams.keys()] : /=/.test(x.hash) ? ['#'] : [];
+  const query = path && values.length && !values.every((k) => SEARCH_KEYS.includes(k.toLowerCase()));
+  if (query) return !urls.has(urlKey(url)) && !String(said || '').toLowerCase().includes(`${x.host}${x.pathname}${x.search}`.replace(/^www\./, '').toLowerCase());
   if (!query && !path.split('/').some((part) => PRODUCT_ID.test(part))) return false;
   const k = urlKey(url);
   const bare = k.split('?')[0];
@@ -105,20 +109,37 @@ const madeUpNote = (host) => `No page of this task showed this address and the u
 // ── only the result list of a search engine was read (MSI B3: "Sunday 12:00 to 22:00. Source: 11880.com" from a
 // DuckDuckGo snippet, no page opened): an answer with figures from it says so ──
 const SEARCH_HOST = /^((html\.|lite\.)?duckduckgo\.com|(consent\.)?google\.[a-z.]+|bing\.com|search\.brave\.com|startpage\.com|ecosia\.org|search\.yahoo\.com|yandex\.[a-z.]+|qwant\.com)$/i;
-const snippetOnly = (answer, visited) => visited.size > 0 && [...visited].every((h) => SEARCH_HOST.test(h)) && /\d/.test(String(answer || ''));
+// only with facts of the snippets: a number of the answer that the result list showed, and no "could not" answer (MSI
+// round 8: the label stood above "Leider konnte ich die Frage nicht beantworten")
+const COULD_NOT = /could not|couldn't|was not able|wasn't able|unable to|no results|did not find|didn't find|konnte (ich )?(\p{L}+ )?nicht|nicht gefunden|keine (ergebnisse|informationen)|blockiert|no pude|no se pudo|no encontr|n'ai pas pu|impossible de|aucun r[ée]sultat|non sono riuscit|non è stato possibile|nessun risultato|bulamad|yapamad|eri[şs]emedi/iu;
+function snippetOnly(answer, visited, seen = null) {
+  const text = String(answer || '');
+  if (!visited.size || ![...visited].every((h) => SEARCH_HOST.test(h)) || !/\d/.test(text) || COULD_NOT.test(text)) return false;
+  return !seen || [...numbersIn(text)].some((x) => seen.has(x));
+}
+
+// An answer in English to a task in another language (MSI rounds 7 and 8, de W16: "According to the Ristorante Esempio
+// website ..."): the words outside quotes of a page are counted.
+function inEnglish(answer, language) {
+  const text = stripQuotes(answer);
+  const scores = wordScores(text);
+  if ((scores.English || 0) < 3) return taskLanguage(text) === 'English';
+  if (['Arabic', 'Persian', 'Chinese', 'Japanese'].includes(language)) return scriptLanguage(text) !== language;
+  return scores.English > 1.5 * (scores[language] || 0);
+}
 const SNIPPET_NOTE = 'You opened only the results of a search engine: a snippet there can be old or cut. Open the source page (click the result or open_url its address) and take the facts from it, especially opening hours, prices, dates and phone numbers. If it cannot be opened, finish and say that the facts are from a search result snippet only.';
 
 const stripQuotes = (text) => String(text || '').replace(/"[^"\n]*"|“[^”\n]*”|„[^“”\n]*[“”]|«[^»\n]*»|'[^'\n]{8,}'/g, ' ').replace(URL_RE, ' ');
 
 // One more try for the model: no page read at all, only search results, or a site named that was never opened.
 // -> { kind, note } or null
-function judge(answer, { visited, asked, language = '' }) {
+function judge(answer, { visited, asked, language = '', seenNumbers = null }) {
   // the language of the answer is the task's (from the user's words, webtask.js), never the pages': an English page made
   // the model answer a German task in English (MSI round 7, C3, W16). Quotes of a page may stay as they are.
-  if (language && language !== 'English' && !asked.has('language') && taskLanguage(stripQuotes(answer)) === 'English') {
-    return { kind: 'language', note: `Your answer is in English, but the user wrote the task in ${language}. Call finish again with the whole answer in ${language}. Quotes of a page may stay in their own language.` };
+  if (language && language !== 'English' && !asked.has('language') && inEnglish(answer, language)) {
+    return { kind: 'language', note: `Your answer is in English, but the user wrote the task in ${language}. Call finish again with the whole answer in ${language}; quotes of a page may stay in their own language. ${nativeReminder(language)}`.trim() };
   }
-  if (snippetOnly(answer, visited)) return asked.has('snippet') ? null : { kind: 'snippet', note: SNIPPET_NOTE };
+  if (snippetOnly(answer, visited, seenNumbers)) return asked.has('snippet') ? null : { kind: 'snippet', note: SNIPPET_NOTE };
   if (!visited.size && !asked.has('unread')) return { kind: 'unread', note: 'You did not open any page in this task, so nothing in your answer comes from the web. Open the pages first (search_web or open_url) and answer only from what they show. Never write numbers, prices or times that no page showed.' };
   const sites = visited.size ? sitesNotOpened(answer, visited) : [];
   if (sites.length && !asked.has('sites')) return { kind: 'sites', note: `Your answer names ${sites.map((x) => `"${x}"`).join(', ')}, but no page of ${sites.length > 1 ? 'these sites' : 'this site'} was opened in this task. Name only sites you opened, and take every figure from their pages, or open them now.` };
@@ -128,7 +149,7 @@ function judge(answer, { visited, asked, language = '' }) {
 function fix(answer, { visited, urls, seenNumbers, language }) {
   if (!visited.size) return { answer: nothingReadText(language), unverified: unseenNumbers(answer, seenNumbers) };
   const links = linksNotSeen(answer, urls);
-  const snippet = snippetOnly(answer, visited);
+  const snippet = snippetOnly(answer, visited, seenNumbers);
   // the site of a snippet was named by the search engine's page: the label above the answer says where it is from
   const sites = snippet ? [] : sitesNotOpened(answer, visited);
   if (!links.length && !sites.length && !snippet) return null;
@@ -160,4 +181,4 @@ function stepOf(c, page) {
   }
 }
 
-module.exports = { parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };
+module.exports = { inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };

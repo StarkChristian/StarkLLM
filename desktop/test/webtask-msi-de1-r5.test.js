@@ -196,7 +196,8 @@ test('B5: only a product number counts; the start page, a search, an address of 
   assert.equal(replies.madeUp('https://www.amazon.de/', urls, ''), false);
   assert.equal(replies.madeUp('https://www.amazon.de/s?k=kaffeem%C3%BChle', urls, ''), false);
   assert.equal(replies.madeUp('https://duckduckgo.com/?q=x', urls, ''), false);
-  assert.equal(replies.madeUp('https://shop.example/p/123?ref=a', urls, ''), false, 'seen, with another query');
+  assert.equal(replies.madeUp('https://shop.example/p/123', urls, ''), false, 'seen');
+  assert.equal(replies.madeUp('https://shop.example/p/123?ref=a', urls, ''), true, 'with a query of its own only the exact address counts (round 8)');
   assert.equal(replies.madeUp('https://www.amazon.de/dp/B0ABC12345', urls, 'öffne amazon.de/dp/B0ABC12345 bitte'), false, 'the user gave it');
   assert.equal(replies.madeUp('https://www.amazon.de/dp/B07Q4Q4Q4Q', urls, 'Finde eine Kaffeemühle'), true);
   assert.equal(replies.madeUp('https://www.ebay.de/itm/1234567890', urls, ''), true);

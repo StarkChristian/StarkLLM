@@ -199,7 +199,7 @@ const MOVES = word(['previous', 'prev', 'next', 'back', 'earlier', 'later', 'vor
 // The slot for the confirm card: its day and one time (MSI round 7, C1: the card named a whole calendar row,
 // "08:00 belegt 08:30 frei 09:00 belegt ..."). A label or a day text with several times is no one slot: '' (not named).
 const TIMES = /\d{1,2}[:.]\d{2}(?!\d)/g;
-const DAY_TOKEN = /(?:[\p{L}]{2,10}\.?,?\s)?\d{1,2}\.\d{1,2}\.(?:\d{2,4})?|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/u;
+const DAY_TOKEN = /(?:[\p{L}]{2,10}\.?,?\s)?\d{1,2}\.\d{1,2}(?:\.\d{2,4}|\.|(?![\d:]))|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/u;
 function slotText(context, label) {
   const l = String(label || '').replace(/\s+/g, ' ').trim();
   if ((l.match(TIMES) || []).length > 1 || l.length > 40) return '';
@@ -208,8 +208,15 @@ function slotText(context, label) {
   const text = `${day} ${l}`.trim();
   return /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\./.test(text) ? text : '';
 }
+// Which way a step through a calendar goes: 'back', 'forward' or '' (MSI round 8, W03: back and forth between weeks)
+const BACK = word(['previous', 'prev', 'back', 'earlier', 'vorherige', 'vorheriger', 'vorige', 'zurück', 'früher', 'anterior', 'atrás', 'précédent', 'précédente', 'retour',
+  'precedente', 'indietro', 'önceki', 'geri', '\u0627\u0644\u0633\u0627\u0628\u0642', '\u0631\u062c\u0648\u0639', '\u0642\u0628\u0644\u06cc', '\u0628\u0627\u0632\u06af\u0634\u062a'].map((x) => fold(x)));
+function moveDirection(label) {
+  if (!movesOnly(label) && !/上一|上周|上週|前の|前週|下一|下周|下週|次の|翌週/.test(String(label || ''))) return '';
+  return BACK.test(fold(label)) || /^\s*[<‹«←]/.test(String(label || '')) || /上一|上周|上週|前の|前週/.test(String(label || '')) ? 'back' : 'forward';
+}
 const movesOnly = (label) => MOVES.test(fold(label)) || /^\s*[<>‹›«»←→]+\s*$/.test(String(label || ''));
 // An answer that ends with a question to the user (MSI test: the alternatives were asked in the final answer)
 const endsWithQuestion = (answer) => /[?\u061f？]\s*$/.test(String(answer || '').trim());
 
-module.exports = { slotText, movesOnly, endsWithQuestion, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+module.exports = { slotText, moveDirection, movesOnly, endsWithQuestion, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
