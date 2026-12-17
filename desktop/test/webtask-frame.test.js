@@ -330,11 +330,11 @@ test('closing the window and closing the tab take the shield along', () => run(a
 }));
 
 // ── the AI's pointer ──
-test('the glide takes 300 to 500 ms, none with reduced motion; a point outside the page has no pointer', () => {
+test('the glide takes 400 to 800 ms (V3, owner demo film), none with reduced motion; a point outside the page has no pointer', () => {
   const from = { x: 0, y: 0 };
-  assert.equal(frame.glideMs(from, { x: 4, y: 0 }), 301);
-  assert.equal(frame.glideMs(from, { x: 300, y: 400 }), 425);
-  assert.equal(frame.glideMs(from, { x: 3000, y: 0 }), 500);
+  assert.equal(frame.glideMs(from, { x: 4, y: 0 }), 401);
+  assert.equal(frame.glideMs(from, { x: 300, y: 400 }), 567);
+  assert.equal(frame.glideMs(from, { x: 3000, y: 0 }), 800);
   assert.equal(frame.glideMs(from, { x: 3000, y: 0 }, true), 0);
   const size = { width: 100, height: 50 };
   for (const p of [null, { x: -1, y: 5 }, { x: 5, y: -1 }, { x: 100, y: 5 }, { x: 5, y: 50 }]) assert.equal(frame.inView(p, size), false);
@@ -352,7 +352,7 @@ test('the pointer glides to the place of the click, is there when it happens, wi
   await clicked();
   const [glide, exact, ripple] = told(shield());
   assert.deepEqual([glide.type, glide.x, glide.y], ['move', 150, 90]);
-  assert.ok(glide.ms >= 300 && glide.ms <= 500);
+  assert.ok(glide.ms >= 400 && glide.ms <= 800);
   assert.deepEqual([exact.x, exact.y, exact.ms], [156, 90, 0]);
   assert.equal(ripple.type, 'click');
   assert.deepEqual(at[0], [156, 90], 'the pointer is where the click is');
