@@ -56,6 +56,18 @@ export function brokenCallText(error) {
     + 'before } or ]. If a tool result gave you a call to copy, copy it exactly.';
 }
 
+// the words every "not valid JSON" result starts with (counted by ChatArea for the cap below)
+export const BROKEN_MARK = 'your tool call was not valid JSON';
+// after two malformed calls in a row (S07-en, 18 Dec 2026: three malformed set_fields calls, 157 s): no more retries
+export const MALFORMED_CAP = 2;
+export function brokenStopText(error) {
+  return `Error: ${BROKEN_MARK} again (${String(error || '').slice(0, 120)}). Nothing ran. Do NOT send the call again. `
+    + 'Ask the user ONE short question about what is missing, or tell the user plainly that it was not done.';
+}
+// a broken call of create_workflow_simple: its name may come after a step's "name" (a set_fields step), so the
+// whole text is searched for the tool's name
+export const isCreateCall = (raw) => /"name"\s*:\s*"(?:ext__n8n__)?create_workflow_simple"/.test(String(raw || ''));
+
 // the tool's name from a broken call, for the result line ("Result of the tool …:"), or "tool_call"
 export function brokenCallName(raw) {
   const m = /"name"\s*:\s*"([A-Za-z0-9_.-]{1,80})"/.exec(String(raw || ''));

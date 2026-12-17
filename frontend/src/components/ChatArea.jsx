@@ -18,7 +18,7 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
-import { parseToolCallJson } from '../utils/toolCallJson';
+import { parseToolCallJson, BROKEN_MARK } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
@@ -193,6 +193,17 @@ function toolRunsOf(messages) {
   return n;
 }
 
+// malformed calls answered since the user's last own question (the card stops the retries at MALFORMED_CAP)
+function malformedOf(messages) {
+  let n = 0;
+  for (let k = messages.length - 1; k >= 0; k--) {
+    if (messages[k].role !== 'user') continue;
+    if (!toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) break;
+    if (String(messages[k].content || '').includes(BROKEN_MARK)) n++;
+  }
+  return n;
+}
+
 // the user's latest own question (not a tool result): an n8n create fills what the call left out from it
 function lastAskedOf(messages) {
   for (let k = messages.length - 1; k >= 0; k--) {
@@ -239,6 +250,7 @@ const ChatMessageRenderer = React.memo(({
   toolResult,
   chatContent,
   toolRuns,
+  malformed = 0,
   asked = ''
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
@@ -346,6 +358,7 @@ const ChatMessageRenderer = React.memo(({
                         fresh={isFresh(msg)}
                         toolRuns={toolRuns}
                         asked={asked}
+                        malformed={malformed}
                         lang={lang}
                       />
                     );
@@ -678,6 +691,7 @@ export default function ChatArea({
   const chatContent = hasContent(messages);
   const toolRuns = toolRunsOf(messages);
   const asked = lastAskedOf(messages);
+  const malformed = malformedOf(messages);
   const [editText, setEditText] = useState("");
   const [inspectingSource, setInspectingSource] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -1034,6 +1048,7 @@ export default function ChatArea({
               chatContent={chatContent}
               toolRuns={i === messages.length - 1 ? toolRuns : 0}
               asked={i === messages.length - 1 ? asked : ''}
+              malformed={i === messages.length - 1 ? malformed : 0}
               toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
               onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? memory.summariseUpTo : null}
               pinButton={msg.id && !isGenerating ? <PinButton memory={memory} id={msg.id} className={styles.actionBtn} /> : null}
