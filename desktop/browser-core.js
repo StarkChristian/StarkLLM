@@ -421,11 +421,17 @@ function taskWindowBounds(area) {
   const width = Math.min(area.width, Math.max(760, Math.round(area.width / 2)));
   return { x: area.x + area.width - width, y: area.y, width, height: area.height };
 }
+// The chat beside the task window (MSI demo film v2: the confirm card sat under the task window): the part of the work
+// area left of the task window, when it is at least 560 px wide and the task window is on the right of that area
+function chatBesideTask(area, task) {
+  const width = task.x - area.x;
+  return width >= 560 && task.x + task.width <= area.x + area.width ? { x: area.x, y: area.y, width, height: area.height } : null;
+}
 function topHeight({ favouritesBar = false, find = false, local = false } = {}) {
   return HEIGHTS.tabs + HEIGHTS.toolbar + (favouritesBar ? HEIGHTS.favourites : 0) + (find ? HEIGHTS.find : 0) + (local ? HEIGHTS.local : 0);
 }
 
 module.exports = {
   MAX_TABS, MAX_FAVOURITES, MAX_HISTORY, MAX_DOWNLOADS, ZOOM_STEPS, HEIGHTS,
-  taskWindowBounds, isWeb, cleanUrl, createTabs, taskTabChoice, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
+  taskWindowBounds, chatBesideTask, isWeb, cleanUrl, createTabs, taskTabChoice, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
 };
