@@ -121,7 +121,7 @@ test('D4: the task window goes to the right part of the chat display, comes forw
   assert.match(main, /if \(win\.isMinimized\(\) \|\| !win\.isVisible\(\)\) \{ if \(!win\.isVisible\(\)\) userShown = false; win\.showInactive\(\); \}\n  win\.moveTop\(\);/);
   assert.match(main, /win\.on\('minimize', \(\) => \{ if \(current && !current\.scheduled\) userHid = true; \}\);/);
   assert.match(main, /if \(!current\.shown\) \{ current\.shown = true; presentTask\(\); \}/);
-  assert.match(main, /else presentTask\(\); \/\/ a card: seen, not focused/);
+  assert.match(main, /else \{ presentTask\(\); chatToFront\(false\); \} \/\/ a card: seen, not focused/);
   assert.match(main, /show: false, \/\/ shown by the caller/);
   assert.doesNotMatch(main.slice(main.indexOf('function presentTask'), main.indexOf('function openWindow')), /\.focus\(\)/);
 });
@@ -166,7 +166,7 @@ test('V2: the click ring closes from 48 px to 8 px and fades; pointer and ring a
 
 test('V1: the task window goes away 5 s after the task, unless the user brought it up himself', () => {
   const main = source('webtask.js');
-  assert.match(main, /setTimeout\(\(\) => \{ if \(!current && !userShown && win && !win\.isDestroyed\(\) && win\.isVisible\(\)\) win\.hide\(\); \}, 5000\);/);
+  assert.match(main, /setTimeout\(\(\) => \{ if \(!current && !userShown && win && !win\.isDestroyed\(\) && win\.isVisible\(\)\) \{ win\.hide\(\); chatPlace\.restore\(\); \} \}, 5000\);/);
   assert.match(main, /win\.on\('focus', \(\) => \{ userShown = true; \}\);/);
   assert.match(main, /show: false, \/\/ shown by the caller/);
 });

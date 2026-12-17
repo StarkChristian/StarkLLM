@@ -35,6 +35,9 @@ export function reduceWebTask(state, e) {
     case 'window-closed':
       // the user closed the browser window: the task ends (its "ended" follows, or the chat stops waiting for it)
       return { ...state, ask: null, paused: false };
+    case 'show-card':
+      // "Zum Chat" in the task window: the open card is scrolled into view again (WebTaskCard.jsx)
+      return { ...state, shown: (state.shown || 0) + 1 };
     case 'paused':
       return { ...state, paused: true };
     case 'resumed':

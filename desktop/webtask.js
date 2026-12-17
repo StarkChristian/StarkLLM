@@ -28,6 +28,7 @@ const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const frame = require('./webtask-frame');
+const chatPlace = require('./webtask-place').createChatPlace(() => screen, browser.chatBesideTask);
 const { PAGE_SCRIPT, pageCall, untilQuiet } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
@@ -97,9 +98,7 @@ function sealer() {
     if (!safeStorage || !safeStorage.isEncryptionAvailable()) return null;
     if (typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text') return null;
     return { seal: (s) => safeStorage.encryptString(s), unseal: (b) => safeStorage.decryptString(b) };
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 function getProfile() {
@@ -947,7 +946,7 @@ function registerBar() {
       case 'task-take-over': takeOver(); break;
       case 'task-hand-back': if (current && !current.scheduled && current.signal.paused) handBack(); break;
       case 'task-stop': if (current && !current.scheduled) await stopTask(); break;
-      case 'task-chat': { const w = current && current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null; if (w) { w.show(); w.focus(); } break; }
+      case 'task-chat': { const w = chatToFront(); if (w) w.focus(); break; } // "Zum Chat": the chat in front, the card in view
       case 'external': if (tabs.active != null) openExternal(urlOfTab(tabs.active)); break;
       case 'fav-edit': p.editFavourite(String(a.fav || ''), { title: a.title === undefined ? undefined : String(a.title), url: a.url === undefined ? undefined : String(a.url) }); touched(); break;
       case 'fav-remove': p.removeFavourite(String(a.fav || '')); touched(); layout(); break;
@@ -1002,6 +1001,13 @@ function presentTask() {
   if (chat && !placed && screen) { win.setBounds(browser.taskWindowBounds(screen.getDisplayMatching(chat.getBounds()).workArea)); placed = true; }
   if (win.isMinimized() || !win.isVisible()) { if (!win.isVisible()) userShown = false; win.showInactive(); }
   win.moveTop();
+  if (chat && !current.arranged) { current.arranged = true; chatPlace.arrange(chat, win); } // the chat left of it (demo v2)
+}
+// a question or a confirm card: the chat in front without the keyboard; send: the card in view again ("Zum Chat")
+function chatToFront(send = true) {
+  const c = current && current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null;
+  if (c) { chatPlace.front(c); if (send) current.sender.send('webtask:event', { id: current.id, type: 'show-card' }); }
+  return c;
 }
 
 function openWindow() {
@@ -1313,9 +1319,7 @@ function electronBrowser(getWindow = null, signal = null) {
         if (held.refused) return { refused: true };
         if (held.asked) await settle(wc);
         return { chosen };
-      } finally {
-        if (step) step.end();
-      }
+      } finally { if (step) step.end(); }
     },
     async scroll(dir) { mayAct(); const wc = w(); if (!hidden) hidePointer(); await inPage(wc, `window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await sleep(400); },
     async back() {
@@ -1798,7 +1802,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       pending.set(qid, resolve);
       if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
       // a step for the user happens in the browser window: bring it to the front
-      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else presentTask(); // a card: seen, not focused
+      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else { presentTask(); chatToFront(false); } // a card: seen, not focused; the chat above the window
       // native: after the yes on the card the main process asks once more in a dialog of its own; the card says so and waits
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null, ...(nativeQuestions.has(qid) ? { native: true } : {}) });
     });
@@ -1841,7 +1845,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
           pending.clear();
           nativeQuestions.clear();
           // V1: the task's window goes away 5 s after the end (its last page seen), unless the user brought it up himself
-          setTimeout(() => { if (!current && !userShown && win && !win.isDestroyed() && win.isVisible()) win.hide(); }, 5000);
+          setTimeout(() => { if (!current && !userShown && win && !win.isDestroyed() && win.isVisible()) { win.hide(); chatPlace.restore(); } }, 5000);
         }
         send({ type: 'ended' });
         log(`web task ${id} ended`);
