@@ -22,6 +22,7 @@ const steer = require('./n8n-steer');
 const paths = require('./n8n-paths');
 const schedule = require('./n8n-schedule');
 const results = require('./n8n-results');
+const fill = require('./n8n-fill');
 const { steerText, UNVERIFIED_LINE, withUnverified, READ_ONLY_NOTE } = steer;
 const { cleanText, cleanTool } = require('./mcp-client');
 const simple = require('./n8n-simple');
@@ -493,11 +494,15 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     // plain steps or a template -> SDK code written by StarkLLM (n8n-simple.js) -> the same path as create_workflow
     // (the arguments are made forgiving first: n8n-simple.js normalize; a failed or unconfirmed create says so in its
     // first line, "NOT CREATED" / "NOT VERIFIED", so the model cannot tell the user it was created)
-    async create_workflow_simple(args = {}) {
-      const b = simple.build(args);
-      if (b.error) return { text: simple.failText(b.error), verified: false, error: true };
-      const a = simple.normalize(args);
-      return simple.resultText(await createFromCode(b.code, b.name, a && a.description, { simple: b }), b, `${b.name} ${(a && a.description) || ''}`);
+    // ctx.asked: the user's latest message; what the call left out is filled from it (n8n-fill.js)
+    async create_workflow_simple(args = {}, ctx = {}) {
+      const f = fill.complete(simple.TEMPLATES, simple.normalize(args), ctx.asked);
+      if (f.ask) return { text: simple.failText(f.ask), verified: false, error: true, needsInput: true };
+      const b = simple.build(f.args);
+      if (b.error) return { text: `${simple.failText(b.error)}${fill.filledLine(f.filled)}`, verified: false, error: true };
+      const a = f.args;
+      const out = simple.resultText(await createFromCode(b.code, b.name, a && a.description, { simple: b }), b, `${b.name} ${(a && a.description) || ''}`);
+      return { ...out, text: `${out.text}${fill.filledLine(f.filled)}`, filled: f.filled };
     },
 
     async update_workflow({ workflowId, operations } = {}) {
@@ -736,7 +741,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     return same.length === 1 && checkId(same[0].id) ? same[0].id : given;
   }
 
-  async function run(name, args) {
+  async function run(name, args, ctx = {}) {
     const tool = toolByName(name);
     if (!tool) return { ...fail(steerText(name, TOOLS.map((t) => t.name))), steer: true };
     let a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
@@ -750,7 +755,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 1);
       return { text: cleanText(text, 20000), verified: true };
     }
-    const out = withUnverified(tool, await handlers[name](a));
+    const out = withUnverified(tool, await handlers[name](a, ctx));
     // n8n does not know this workflow: the model gets the closest names instead of guessing
     // (only for something that can be a name or an id: '../x' and the like never lead to a search in n8n)
     const given = typeof a.workflowId === 'string' ? a.workflowId.trim() : '';

@@ -293,6 +293,17 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   NHK; each checked on 17 Dec 2026) becomes its feed; any other source needs its address from the user. A feed address
   with a counting or repeated number in it (`…/1234567890.xml`) is refused as made up, with the real feed of that site
   when it is one of these.
+  Fields the call left out (`desktop/n8n-fill.js`; Topol film v3, 17 Dec 2026: qwen3:14b sent `schedule_rss_text`
+  without `time` and `url`, then a malformed retry): the chat card sends the user's latest question with the call,
+  and StarkLLM fills a missing field from it only when it is unambiguous: one time of day ("7 Uhr", "07:00", "7am",
+  "à 8h", "7点", "7時", Persian and Arabic digits; an evening word makes 7 into 19:00), one known news source (its feed),
+  a mail address (only one), and the name after a naming word or a name-like word after "workflow". The result says
+  what StarkLLM filled in. What is still missing becomes one concrete question for the model to ask, with the same
+  call to repeat. The question is used only for this and is not stored in the workflow. When the model's
+  `create_workflow_simple` call is malformed and the question names one known source and one time (and no mail or
+  file), the card asks the app to build `schedule_rss_text` from the question; it runs like the call would have (no
+  question, switched off; after content of other sources it needs the tick and is not built), and only a verified
+  create replaces the "malformed" result for the model.
   The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
   `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
   they say "Advanced, for large models".

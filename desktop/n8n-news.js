@@ -15,15 +15,15 @@ const FEEDS = [
   { names: ['heise'], url: 'https://www.heise.de/rss/heise-atom.xml' },
   { names: ['dw', 'deutsche welle'], url: 'https://rss.dw.com/xml/rss-de-all' },
   { names: ['bbc', 'bbc news'], url: 'https://feeds.bbci.co.uk/news/rss.xml' },
-  { names: ['bbc persian', 'bbc farsi'], url: 'https://feeds.bbci.co.uk/persian/rss.xml' },
-  { names: ['bbc arabic'], url: 'https://feeds.bbci.co.uk/arabic/rss.xml' },
+  { names: ['bbc persian', 'bbc farsi', '\u0628\u06cc\u200c\u0628\u06cc\u200c\u0633\u06cc \u0641\u0627\u0631\u0633\u06cc', '\u0628\u06cc \u0628\u06cc \u0633\u06cc \u0641\u0627\u0631\u0633\u06cc'], url: 'https://feeds.bbci.co.uk/persian/rss.xml' },
+  { names: ['bbc arabic', '\u0628\u064a \u0628\u064a \u0633\u064a \u0639\u0631\u0628\u064a'], url: 'https://feeds.bbci.co.uk/arabic/rss.xml' },
   { names: ['bbc chinese', 'bbc zhongwen'], url: 'https://feeds.bbci.co.uk/zhongwen/simp/rss.xml' },
   { names: ['bbc turkce', 'bbc türkçe'], url: 'https://feeds.bbci.co.uk/turkce/rss.xml' },
   { names: ['bbc mundo'], url: 'https://feeds.bbci.co.uk/mundo/rss.xml' },
   { names: ['new york times', 'nytimes', 'nyt'], url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml' },
   { names: ['guardian', 'the guardian'], url: 'https://www.theguardian.com/world/rss' },
   { names: ['npr'], url: 'https://feeds.npr.org/1001/rss.xml' },
-  { names: ['al jazeera', 'aljazeera'], url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+  { names: ['al jazeera', 'aljazeera', '\u0627\u0644\u062c\u0632\u064a\u0631\u0629'], url: 'https://www.aljazeera.com/xml/rss/all.xml' },
   { names: ['le monde'], url: 'https://www.lemonde.fr/rss/une.xml' },
   { names: ['france 24', 'france24'], url: 'https://www.france24.com/fr/rss' },
   { names: ['el pais', 'el país'], url: 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada' },
@@ -32,7 +32,7 @@ const FEEDS = [
   { names: ['ntv', 'ntv türkiye'], url: 'https://www.ntv.com.tr/gundem.rss' },
   { names: ['nhk'], url: 'https://www3.nhk.or.jp/rss/news/cat0.xml' },
 ];
-const squash = (s) => String(s || '').toLowerCase().replace(/[-_.]+/g, ' ').replace(/\s+/g, ' ').trim();
+const squash = (s) => String(s || '').toLowerCase().replace(/\u200c/g, ' ').replace(/[-_.]+/g, ' ').replace(/\s+/g, ' ').trim();
 const hostOf = (u) => { try { return new URL(String(u).trim()).hostname.toLowerCase().replace(/^www\d?\./, ''); } catch { return ''; } };
 const domainOf = (h) => h.split('.').slice(-2).join('.');
 
@@ -60,10 +60,10 @@ function invented(url) {
 const KNOWN_TEXT = `Known feeds (give the name as url, StarkLLM puts in the address): ${['Tagesschau', 'Spiegel', 'Zeit', 'FAZ', 'heise', 'DW', 'BBC', 'BBC Persian', 'BBC Arabic', 'New York Times', 'Guardian', 'NPR', 'Al Jazeera', 'Le Monde', 'France 24', 'El Pais', 'ANSA', 'Repubblica', 'NTV', 'NHK'].join(', ')}. For any other source ask the user for its feed address; never make one up.`;
 
 // the user wants to SEE the result (in the chat, as text), in the app's ten languages
-const SHOW_RE = /\b(?:show|display|as (?:a )?text|in (?:the )?chat|tell me|zeig\w*|anzeig\w*|als text|nur (?:als )?text|im chat|mostr\w*|muestr\w*|muéstr\w*|como texto|montre\w*|affich\w*|en texte|come testo|göster\w*|metin olarak)\b|显示|给我看|文本|表示|見せ|テキスト|نشان بده|نمایش|اعرض|أظهر|كنص/i;
-const MAIL_RE = /\b(?:e-?mails?|mail(?:s|ed|en)?|correo|courriel|e-?posta|posta elettronica)\b|邮件|メール|ایمیل|بريد/i;
+const SHOW_RE = /\b(?:show|display|as (?:a )?text|in (?:the )?chat|tell me|zeig\w*|anzeig\w*|als text|nur (?:als )?text|im chat|mostr\w*|muestr\w*|muéstr\w*|como texto|montre\w*|affich\w*|en texte|come testo|göster\w*|metin olarak)\b|显示|给我看|文本|表示|見せ|テキスト|\u0646\u0634\u0627\u0646 \u0628\u062f\u0647|\u0646\u0645\u0627\u06cc\u0634|\u0627\u0639\u0631\u0636|\u0623\u0638\u0647\u0631|\u0643\u0646\u0635/i;
+const MAIL_RE = /\b(?:e-?mails?|mail(?:s|ed|en)?|correo|courriel|e-?posta|posta elettronica)\b|邮件|メール|\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f/i;
 // "ohne E-Mail", "without mail", "no email", "sin correo", "sans e-mail", "senza e-mail", "e-posta olmadan", …
-const NO_MAIL_RE = /\b(?:ohne|without|no|not by|kein\w*|nicht per|sin|sans|pas de|pas par|senza|nessuna)\s+(?:e-?mails?|mail\w*|correo|courriel|e-?posta)\b|\be-?posta\s+(?:olmadan|yok)\b|不要邮件|不发邮件|メールなし|メールは不要|بدون (?:ایمیل|بريد)/i;
+const NO_MAIL_RE = /\b(?:ohne|without|no|not by|kein\w*|nicht per|sin|sans|pas de|pas par|senza|nessuna)\s+(?:e-?mails?|mail\w*|correo|courriel|e-?posta)\b|\be-?posta\s+(?:olmadan|yok)\b|不要邮件|不发邮件|メールなし|メールは不要|\u0628\u062f\u0648\u0646 (?:\u0627\u06cc\u0645\u06cc\u0644|\u0628\u0631\u064a\u062f)/i;
 // does the text ask for a mail (and not "without mail")?
 const withoutNoMail = (text) => String(text || '').replace(new RegExp(NO_MAIL_RE.source, 'gi'), ' ');
 const asksMail = (text) => MAIL_RE.test(withoutNoMail(text));

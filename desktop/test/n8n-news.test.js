@@ -16,7 +16,7 @@ const { createFakeN8n } = require('../testdata/fake-n8n-mcp');
 const DEMO = 'jeden Morgen um 7:00 die wichtigsten Nachrichten-Schlagzeilen holen und sie mir als Text zeigen';
 
 test('"show it as text" in the ten languages never builds a mail; a mail only when asked for or with an address', () => {
-  for (const description of [DEMO, 'nur als Text, ohne E-Mail', 'show me the headlines', 'muéstrame las noticias', 'montre-moi les titres', 'mostrami le notizie', 'başlıkları göster', '给我看新闻', 'ニュースを見せて', 'تیترها را نشان بده', 'أظهر العناوين']) {
+  for (const description of [DEMO, 'nur als Text, ohne E-Mail', 'show me the headlines', 'muéstrame las noticias', 'montre-moi les titres', 'mostrami le notizie', 'başlıkları göster', '给我看新闻', 'ニュースを見せて', '\u062a\u06cc\u062a\u0631\u0647\u0627 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0628\u062f\u0647', '\u0623\u0638\u0647\u0631 \u0627\u0644\u0639\u0646\u0627\u0648\u064a\u0646']) {
     const b = simple.build({ template: 'schedule_rss_email', name: 'TEST-Morgennachrichten', description, fields: { time: '07:00', url: 'https://www.tagesschau.de/xml/rss2/' } });
     assert.ok(!b.error, `${description}: ${b.error}`);
     assert.deepStrictEqual(b.nodes.map((n) => n.key), ['schedule_trigger', 'rss_read', 'combine_items', 'set_fields'], description);

@@ -304,7 +304,8 @@ async function call(name, args, approval, policy, sourceName) {
   log(`n8n call: ${tool.name}`);
   const t0 = Date.now();
   try {
-    let r = await connector.run(tool.name, args);
+    // the user's latest message (from the chat card): create_workflow_simple fills what the call left out (n8n-fill.js)
+    let r = await connector.run(tool.name, args, { asked: typeof a.asked === 'string' ? a.asked.slice(0, 2000) : '' });
     // n8n's protected instance: no change is possible at all; the model and the user are told so (not "an error")
     const isProtected = core.PROTECTED_RE.test(r.text || '');
     if (isProtected) {
@@ -315,7 +316,7 @@ async function call(name, args, approval, policy, sourceName) {
     policy.audit({ ...base, resultBytes: Buffer.byteLength(r.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: r.error ? 'error' : 'ok' });
     // what n8n returns (names, parameters, the output of a run) is data of another source
     policy.noteResult({ chatId: a.chatId, untrusted: true, server: 'n8n', serverId: core.SERVER_ID, tool: tool.name });
-    return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name, protected: isProtected } };
+    return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), filled: Array.isArray(r.filled) ? r.filled.length > 0 : false, backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name, protected: isProtected } };
   } catch (e) {
     let code = errorCode(e);
     const cfg = readConfig();

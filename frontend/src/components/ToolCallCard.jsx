@@ -67,6 +67,7 @@ export default function ToolCallCard({
   content = false, // documents, mails or web pages are in this chat
   fresh = true, // the answer was written just now, not loaded with an old chat
   toolRuns = 0, // results of tools since the user's last question
+  asked = '', // the user's latest question (an n8n create fills what the call left out from it; desktop/n8n-fill.js)
   lang = '' // the language of the answer (ChatArea answerLanguage): the card speaks it, not the interface's (owner, 16 Dec 2026)
 }) {
   // every text of this card in the chat's language; the interface language when the answer's is not known (tIn)
@@ -244,13 +245,27 @@ export default function ToolCallCard({
   useEffect(() => {
     if (!isBrokenJson || !isLatest || !fresh || !onSendToolResult || sentRef.current || toolRuns >= MAX_AUTO_RUNS) return;
     sentRef.current = true;
-    try {
-      const read = parseToolCallJson(rawCallText || '');
-      onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: brokenCallName(rawCallText) }), brokenCallText(read.error || 'not a tool call with a name')));
-      setSent(true);
-    } catch {
-      sentRef.current = false;
+    const read = parseToolCallJson(rawCallText || '');
+    const tellModel = (result) => {
+      try {
+        onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: brokenCallName(rawCallText) }), result));
+        setSent(true);
+      } catch {
+        sentRef.current = false;
+      }
+    };
+    const broken = brokenCallText(read.error || 'not a tool call with a name');
+    // a malformed create of an n8n workflow (Topol film v3, 17 Dec 2026): when the user's message names one known
+    // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js); it runs like
+    // the call would have (switched off, no question; after content of other sources it needs the tick and is skipped)
+    const bridge = mcpBridge();
+    if (brokenCallName(rawCallText) === 'create_workflow_simple' && asked && bridge && bridge.call) {
+      bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
+        .then((r) => tellModel(r && r.ok && r.n8n && r.n8n.verified && r.n8n.filled ? r.result : broken))
+        .catch(() => tellModel(broken));
+      return;
     }
+    tellModel(broken);
   }, [isBrokenJson, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isBrokenJson) {
@@ -328,7 +343,7 @@ export default function ToolCallCard({
       setStatus('running');
       setExecError(null);
       if (auto !== true && allowForSession && policy && policy.canAllowSession && bridge.allowSession) await bridge.allowSession(toolName, chatId);
-      const r = await bridge.call(toolName, argsObj, { confirmed: auto !== true, checked, chatId, content });
+      const r = await bridge.call(toolName, argsObj, { confirmed: auto !== true, checked, chatId, content, asked });
       if (!r || !r.ok) {
         const why = r && r.error;
         // the desktop app asked in its own dialog and the user said no: the card waits as before

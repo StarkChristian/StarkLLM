@@ -1,0 +1,138 @@
+// Arguments of create_workflow_simple that a small model left out, filled in from the user's own latest message
+// (Topol film v3, 17 Dec 2026, qwen3:14b: "Erstelle mir einen n8n-Workflow TEST-Morgennachrichten, der mir jeden Morgen
+// um 7 Uhr die Schlagzeilen der Tagesschau zeigt, und führe ihn einmal aus." -> template schedule_rss_text without time
+// and url, "NOT CREATED", then a malformed retry). Deterministic and only what is unambiguous: one time of day, one
+// known news source (n8n-news.js), a name given with a naming word. What is still missing becomes ONE question.
+// No n8n here; n8n-core.js calls complete() before building.
+const news = require('./n8n-news');
+const { parseTime } = require('./n8n-schedule');
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const two = (n) => String(n).padStart(2, '0');
+// Persian and Arabic-Indic digits -> 0-9
+const digits = (s) => String(s || '').replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+
+// words of the evening in the ten languages (7 -> 19 when no am/pm is written); morning words change nothing
+const EVENING_RE = /\b(?:abends?|nachmittags?|evening|afternoon|tonight|soir|soirée|sera|pomeriggio|noche|akşam\w*)\b|下午|晚上|午後|夜|\u0639\u0635\u0631|\u0634\u0628|\u0645\u0633\u0627\u0621/i;
+const MORNING_RE = /\b(?:morgens?|früh|morning|matin|mattina|mañana|sabah\w*)\b|早上|上午|朝|午前|\u0635\u0628\u062d/i;
+// "7:30", "7.30 Uhr", "7 Uhr", "7h", "7 am", "7点", "7時", "\u0633\u0627\u0639\u062a \u06f7", "um 7"
+const CLOCK_RE = /(?<![\d.:/])(\d{1,2})[:.](\d{2})(?![\d:]|\.\d)\s*([ap]\.?\s?m\.?)?/gi;
+const UNIT_RE = /(?<![\d.:/])(\d{1,2})\s*(uhr|h\b|heures?\b|o'?clock|[ap]\.?\s?m\.?(?![a-z])|点|時|\u0635\u0628\u062d|\u0639\u0635\u0631|\u0634\u0628)/gi;
+const AT_RE = /(?:\b(?:um|at|à|a las|alle|saat)|\u0633\u0627\u0639\u062a|\u0627\u0644\u0633\u0627\u0639\u0629)\s+(\d{1,2})(?![\d:.])/gi;
+
+// the one time of day in a message ("HH:MM"), or null (none, or two different ones)
+function timeIn(text) {
+  const s = digits(text);
+  const evening = EVENING_RE.test(s) && !MORNING_RE.test(s);
+  const found = new Set();
+  const add = (h, m, ap) => {
+    const t = parseTime(`${h}:${m || '00'}${ap ? ` ${ap.replace(/\s/g, '')}` : ''}`);
+    if (!t) return;
+    const hour = !ap && evening && t.hour < 12 ? t.hour + 12 : t.hour;
+    found.add(`${two(hour)}:${two(t.minute)}`);
+  };
+  for (const m of s.matchAll(CLOCK_RE)) add(m[1], m[2], m[3]);
+  for (const m of s.matchAll(UNIT_RE)) add(m[1], '00', /^[ap]/i.test(m[2]) ? m[2] : '');
+  for (const m of s.matchAll(AT_RE)) add(m[1], '00', '');
+  // "7 Uhr" and "um 7" are the same time; "7:30" and "7 Uhr" are not
+  return found.size === 1 ? [...found][0] : null;
+}
+
+// names that are common words in a sentence: only taken from a message with a longer form ("Zeit Online", "the Guardian")
+const LOOSE = new Set(['zeit', 'die zeit', 'ard', 'guardian', 'dw']);
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// the one known news source named in a message -> its feed, or null (none, or two different feeds)
+function sourceIn(text) {
+  const s = String(text || '').toLowerCase().replace(/\u200c/g, ' ');
+  const hits = [];
+  for (const f of news.FEEDS) {
+    for (const n of f.names) {
+      if (LOOSE.has(n)) continue;
+      const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc(n.replace(/\u200c/g, ' '))}(?=$|[^\\p{L}\\p{N}])`, 'u');
+      const m = re.exec(s);
+      if (m) hits.push({ url: f.url, at: m.index, len: m[0].length });
+    }
+  }
+  // "BBC Persian" also contains "BBC": the longer name wins where they overlap
+  const kept = hits.filter((h) => !hits.some((o) => o !== h && o.len > h.len && o.at <= h.at && o.at + o.len >= h.at + h.len));
+  const urls = new Set(kept.map((h) => h.url));
+  return urls.size === 1 ? [...urls][0] : null;
+}
+
+// a name given for the workflow: after a naming word, or right after "workflow" when it looks like a name
+// ("TEST-Morgennachrichten": a hyphen, an underscore or a digit in it)
+const NAME_WORDS = /(?:mit dem namen|namens|named|called|with the name|nommé|appelé|llamado|con el nombre|chiamato|con il nome|isimli|名为|叫做|名前は|\u0628\u0647 \u0627\u0633\u0645|\u0628\u0647 \u0646\u0627\u0645|\u0628\u0627 \u0646\u0627\u0645|\u0628\u0627\u0633\u0645|\u0627\u0633\u0645\u0647)\s*[:：]?\s*["„“'«「]?([^\s"“”'»」,\u060c.;:!?]{2,60})/i;
+const AFTER_WORKFLOW = /work-?flow\s+["„“'«]?([A-Za-z0-9][\w-]{1,59})/i;
+function nameIn(text) {
+  const s = String(text || '');
+  const m = NAME_WORDS.exec(s);
+  if (m) return m[1];
+  const w = AFTER_WORKFLOW.exec(s);
+  return w && /[-_\d]/.test(w[1]) ? w[1] : null;
+}
+
+const EMAIL_RE = /[^\s@<>,;"'()]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+const RSS_TEMPLATES = ['schedule_rss_text', 'schedule_rss_email', 'schedule_rss_file'];
+// one concrete question per field (the model asks it in the user's language)
+const QUESTIONS = {
+  time: 'At what time of day should it run (for example 07:00)?',
+  url: 'Which news source or feed address should it read (for example Tagesschau or BBC)?',
+  to: 'To which mail address should it send?',
+  path: 'Into which file on the n8n machine should it write?',
+  web: 'Which web address (URL) should it call?',
+  minutes: 'Every how many minutes should it run?',
+  path_webhook: 'Which path should the webhook have (for example new-order)?',
+  field: 'Which field of the answer should it check?',
+};
+
+// templates: n8n-simple.js TEMPLATES. input: the normalized arguments; asked: the user's latest message.
+// -> { args, filled: [what the app filled, for the result], ask: '' | the error with one question, built }
+function complete(templates, input, asked) {
+  const text = String(asked || '').slice(0, 2000);
+  let a = isObj(input) ? { ...input } : {};
+  const filled = [];
+  const hasT = typeof a.template === 'string' && a.template !== '';
+  const hasS = Array.isArray(a.steps) && a.steps.length > 0;
+  let built = false;
+  if (!hasT && !hasS) {
+    // nothing to build from (a malformed or empty call): the news template, only when the message names one known
+    // source and one time and asks for no mail and no file
+    const time = timeIn(text);
+    const url = sourceIn(text);
+    if (time && url && !news.asksMail(text) && !/\b(?:file|datei|fichier|archivo|dosya)\b|文件|ファイル/i.test(text)) {
+      a = { ...a, template: 'schedule_rss_text', fields: { time, url } };
+      filled.push(`template "schedule_rss_text"`, `time "${time}"`, `url ${url}`);
+      built = true;
+    }
+  } else if (hasT && Object.prototype.hasOwnProperty.call(templates, a.template)) {
+    const t = templates[a.template];
+    const f = isObj(a.fields) ? { ...a.fields } : {};
+    const empty = (k) => f[k] === undefined || f[k] === null || f[k] === '';
+    for (const k of t.required.filter(empty)) {
+      let v = null;
+      if (k === 'time') v = timeIn(text);
+      else if (k === 'url' && RSS_TEMPLATES.includes(a.template)) v = sourceIn(text);
+      else if (k === 'to') { const all = [...new Set(text.match(EMAIL_RE) || [])]; v = all.length === 1 ? all[0] : null; }
+      if (v) { f[k] = v; filled.push(`${k} ${k === 'url' ? v : `"${v}"`}`); }
+    }
+    a = { ...a, fields: f };
+    const still = t.required.filter(empty);
+    if (still.length) {
+      const k = still[0];
+      const q = k === 'path' && a.template === 'webhook_set_respond' ? QUESTIONS.path_webhook : k === 'url' && !RSS_TEMPLATES.includes(a.template) ? QUESTIONS.web : QUESTIONS[k] || `What should ${k} be?`;
+      const call = { template: a.template, fields: { ...f, [k]: `<${k}: the user's answer>` }, ...(a.name ? { name: a.name } : {}) };
+      const got = filled.length ? ` StarkLLM took ${filled.join(', ')} from the user's message.` : '';
+      return { args: a, filled, ask: `template ${a.template} is missing ${k}.${got} Ask the user exactly one question: "${q}" When the user answers, call create_workflow_simple again with exactly these arguments, the answer in place of the <…> value: ${JSON.stringify(call)}` };
+    }
+  }
+  if ((built || hasT) && (typeof a.name !== 'string' || !a.name.trim())) {
+    const name = nameIn(text);
+    if (name) { a = { ...a, name }; filled.push(`name "${name}"`); }
+  }
+  if (text) a._asked = text;
+  return { args: a, filled, ask: '', built };
+}
+
+const filledLine = (filled) => (filled.length ? `\nStarkLLM filled in from the user's message (the call left them out): ${filled.join(', ')}.` : '');
+
+module.exports = { complete, timeIn, sourceIn, nameIn, filledLine, QUESTIONS };

@@ -568,6 +568,8 @@ function planTemplate(id, fields, name, asked = '') {
 // { name, template?, fields?, steps? } -> { name, nodes: [{ key, type, version, trigger, name, parameters }], warnings, notes } or { error }
 function plan(input) {
   const a = isObj(input) ? normalize(input) : {};
+  // said: the model's description and the user's own message (_asked, n8n-fill.js): the words that choose mail, file or text
+  const said = [a.description, a._asked].filter((x) => typeof x === 'string' && x).join(' ');
   const hasT = typeof a.template === 'string' && a.template !== '';
   const hasS = Array.isArray(a.steps) && a.steps.length > 0;
   if (hasT && hasS) {
@@ -578,18 +580,18 @@ function plan(input) {
       if (rs.error) return { error: `${rs.error}${both}` };
       return withNote(rs, `There is no template "${String(a.template).slice(0, 40)}"; your steps were used.${both}`);
     }
-    const rt = planTemplate(a.template, a.fields, a.name, a.description);
+    const rt = planTemplate(a.template, a.fields, a.name, said);
     const tk = TEMPLATE_KEYS[a.template];
     const copy = a.steps.length <= tk.length && a.steps.every((s, i) => isObj(s) && s.type === tk[i]);
     const order = copy ? [[rt, 'template'], [rs, 'steps']] : [[rs, 'steps'], [rt, 'template']];
     for (const [r, which] of order) if (!r.error) return withNote(r, `You sent both template and steps; the ${which} ${which === 'template' ? `${a.template} was` : 'were'} used.${both}`);
     return { error: `${order[0][0].error}${both}` };
   }
-  if (hasT) return planTemplate(a.template, a.fields, a.name, a.description);
+  if (hasT) return planTemplate(a.template, a.fields, a.name, said);
   if (!hasS) return { error: `steps is missing: send a template with its fields, or a list of steps (step 1 is the trigger).${ex(TEMPLATES.daily_call_url.example)}` };
   // a feed written to a file or mailed for a request to SHOW it (demo 17 Dec 2026, take 1: "als Text zeigen" became a
   // file the n8n container could not write): the headlines are shown as text instead
-  const text = `${a.description || ''} ${a.name || ''}`;
+  const text = `${said} ${a.name || ''}`;
   const types = a.steps.map((st) => (isObj(st) ? st.type : ''));
   if (types.includes('rss_read') && feeds.asksShow(text) && !PARTS[0][1].test(text.replace(/\btext\b/gi, '')) && !feeds.asksMail(text) && (types.includes('write_file') || types.includes('send_email'))) {
     const rss = a.steps.find((st) => isObj(st) && st.type === 'rss_read');
