@@ -198,4 +198,19 @@ function isOptIn(text) {
   return Boolean(l) && (OPTIN_WORD.test(l) || OPTIN_PART.some((w) => l.includes(w)) || OPTIN_ALEF.some((re) => re.test(l)));
 }
 
-module.exports = { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn };
+// Fields for data about a person: an e-mail address, a name, a phone number, an address, a date of birth. The model
+// types there only what the user gave (2.7.2: an invented "alex.muster@example.com" went into a sign-up form). The
+// page's own signs come first (webtask-page.js: personal); these are the words of the labels, in the ten languages
+// (Arabic and Persian as \u escapes, in the spelling of fold()).
+const PERSONAL_FIELD = /e-?mail|courriel|correo electr|e-?posta|phone|telefon|téléphone|teléfono|\bmobile?\b|\bmobil\b|handy|\bcep\b|\bgsm\b|(first|last|full|given|family|middle|your) ?name|surname|vorname|nachname|prénom|nom de famille|apellido|cognome|soyad|\bad[ıi] soyad|address|adresse|anschrift|dirección|indirizzo|\badres|street|straße|strasse|\bcalle\b|post ?code|postal|zip ?code|\bzip\b|\bplz\b|postleitzahl|posta kodu|birth|geburts|naissance|nacimiento|nascita|doğum|邮箱|邮件|電子郵件|电话|手机|姓名|地址|邮编|生日|出生|メール|電話|氏名|名前|住所|郵便|生年月日|\u0627\u064a\u0645\u064a\u0644|\u0631\u0627\u064a\u0627\u0646\u0627\u0645\u0647|\u067e\u0633\u062a \u0627\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0643|\u062a\u0644\u0641\u0646|\u0645\u0648\u0628\u0627\u064a\u0644|\u0647\u0645\u0631\u0627\u0647|\u0646\u0634\u0627\u0646\u064a|\u0627\u062f\u0631\u0633|\u0643\u062f ?\u067e\u0633\u062a\u064a|\u062a\u0648\u0644\u062f|\u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u064a|\u0628\u0631\u064a\u062f|\u0627\u064a\u0645\u064a\u0644|\u0647\u0627\u062a\u0641|\u062c\u0648\u0627\u0644|\u0627\u0644\u0645\u064a\u0644\u0627\u062f|\u0627\u0644\u0627\u0633\u0645|\u0627\u0633\u0645 \u0627\u0644\u0639\u0627\u0626\u0644\u0647|\u0627\u0644\u0644\u0642\u0628/i;
+// a label that is this word and nothing else ("Name *"); "User name", "File name" and "Name of the list" are other things
+const PERSONAL_ALONE = /^(your )?(name|nom|nome|nombre|ad|adınız|isim|\u0646\u0627\u0645|\u0627\u0633\u0645|\u0627\u0633\u0645\u0643)( \(.*\))?[\s*:]*$/i;
+const EMAIL_LIKE = /[^\s@]+@[^\s@.]+(\.[^\s@.]+)+/;
+function isPersonalField(info) {
+  if (!info) return false;
+  if (info.personal === true) return true;
+  const label = String(info.label || '').slice(0, 200);
+  return [label, fold(label)].some((x) => PERSONAL_FIELD.test(x) || PERSONAL_ALONE.test(x.trim()));
+}
+
+module.exports = { isPersonalField, EMAIL_LIKE, fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn };

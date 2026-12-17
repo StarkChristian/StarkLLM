@@ -61,7 +61,7 @@ import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
-import { t, language, calendar } from './i18n';
+import { t, tIn, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
@@ -1009,12 +1009,12 @@ export default function App() {
       await ended;
       const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
       // what the app itself found against the page: "incomplete answer" and "not confirmed" above the model's words (also
-      // in the history), the rest under the answer, whatever the model wrote
-      const { above, lines } = webTaskFactParts(state.facts);
+      // in the history), the rest under the answer, whatever the model wrote; in the language of the task (facts.lang)
+      const { above, lines } = webTaskFactParts(state.facts, (text, values) => tIn(state.facts && state.facts.lang, text, values));
       const found = lines.map((line) => `\n\n${line}`).join('');
       const content = state.status === 'done' ? above + state.answer + found + pageLink
         : state.status === 'stopped' ? stoppedText
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
+          : tIn(state.lang, 'The web task was not finished.') + (state.error ? ` ${webTaskEndText(state, (text, values) => tIn(state.lang, text, values))}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from

@@ -28,12 +28,16 @@ export function reduceWebTask(state, e) {
       return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null, ...withFindings(e.findings) };
     case 'error':
       // stop: why the task ended, in parts ({ why: 'loop' | 'blocked', ... }), when the desktop app knows it
-      return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [], ...(e.stop && typeof e.stop === 'object' ? { stop: e.stop } : {}) };
+      return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [], ...(e.stop && typeof e.stop === 'object' ? { stop: e.stop } : {}),
+        ...(typeof e.lang === 'string' && /^[a-z]{2}$/.test(e.lang) ? { lang: e.lang } : {}) };
     case 'stopped':
       return { ...state, status: 'stopped', ask: null, paused: false, files: e.files || state.files || [] };
     case 'window-closed':
       // the user closed the browser window: the task ends (its "ended" follows, or the chat stops waiting for it)
       return { ...state, ask: null, paused: false };
+    case 'show-card':
+      // "Zum Chat" in the task window: the open card is scrolled into view again (WebTaskCard.jsx)
+      return { ...state, shown: (state.shown || 0) + 1 };
     case 'paused':
       return { ...state, paused: true };
     case 'resumed':
