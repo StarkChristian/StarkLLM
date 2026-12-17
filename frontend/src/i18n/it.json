@@ -2566,5 +2566,8 @@
   "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "Questa pagina contiene istruzioni rivolte all’assistente IA: StarkLLM le ignora.",
   "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "Il modello di IA ha scelto due volte un passo con dati non adatti ({step}), quindi l’attività è stata fermata.",
   "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "Il modello di IA ha continuato a provare «{label}», cosa che un’attività pianificata non fa, ed è stato fermato.",
-  "the field did not take the value": "il campo non ha accettato il valore"
+  "the field did not take the value": "il campo non ha accettato il valore",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic non è arrivato alla pagina per due volte, quindi non è stato premuto nulla e l’attività è stata terminata. Avvia di nuovo l’attività.",
+  "the click did not reach the page and nothing was pressed": "il clic non è arrivato alla pagina e non è stato premuto nulla",
+  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "il clic non è arrivato alla pagina e non è stato premuto nulla; la finestra del browser è ridotta a icona o nascosta"
 }

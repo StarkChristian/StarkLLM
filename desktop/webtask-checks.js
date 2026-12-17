@@ -219,4 +219,18 @@ const movesOnly = (label) => MOVES.test(fold(label)) || /^\s*[<>‹›«»←→
 // An answer that ends with a question to the user (MSI test: the alternatives were asked in the final answer)
 const endsWithQuestion = (answer) => /[?\u061f？]\s*$/.test(String(answer || '').trim());
 
-module.exports = { slotText, moveDirection, movesOnly, endsWithQuestion, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+// an offer at the end of an answer ("If you would like, I can book the 14:30 slot", "Soll ich ...") asks the user like a
+// question (MSI 17 Dec, W02 en): in a booking task it goes through ask_user too
+const OFFER = new RegExp(`(?:^|[\\s,.;:!(])(?:if you(?: would|'d)? (?:like|want|wish|prefer)|would you like me to|shall I|should I|do you want me to|I can (?:book|reserve|send|order) (?:it|this|that|the)|soll ich|sollen wir|wenn Sie (?:m\u00f6chten|wollen|w\u00fcnschen)|m\u00f6chten Sie, dass ich|wenn du (?:m\u00f6chtest|willst)|si lo desea|si quiere|\u00bfquiere que|si vous (?:le )?(?:souhaitez|voulez)|voulez-vous que je|souhaitez-vous que je|se lo desidera|se vuole|vuole che|isterseniz|ister misiniz)|\u5982\u679c\u60a8\u613f\u610f|\u5982\u679c\u4f60\u613f\u610f|\u9700\u8981\u6211|\u3088\u308d\u3057\u3051\u308c\u3070|\u3057\u307e\u3057\u3087\u3046\u304b|\u0625\u0630\u0627 \u0643\u0646\u062a \u062a\u0631\u063a\u0628|\u0625\u0630\u0627 \u0623\u0631\u062f\u062a|\u0647\u0644 \u062a\u0631\u064a\u062f \u0623\u0646|\u0627\u06af\u0631 \u0645\u0627\u06cc\u0644 \u0628\u0627\u0634\u06cc\u062f|\u0627\u06af\u0631 \u0628\u062e\u0648\u0627\u0647\u06cc\u062f|\u0622\u06cc\u0627 \u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u06cc\u062f`, 'i');
+const offersAtEnd = (answer) => OFFER.test(String(answer || '').trim().slice(-300));
+// what an answer that read no page must not have: figures (numbers, times, prices) or a finding ("I found"). An answer
+// that only asks the user for something, or says what it needs, has none (MSI 17 Dec, W15 en: a request for the name)
+const FOUND = /\b(?:I found|I have found|found|according to|gefunden|laut|encontr\u00e9|seg\u00fan|j'ai trouv\u00e9|selon|ho trovato|secondo|buldum|g\u00f6re)(?!\w)|\u627e\u5230|\u898b\u3064\u304b|\u0648\u062c\u062f\u062a|\u067e\u06cc\u062f\u0627 \u06a9\u0631\u062f\u0645/i;
+const NEEDS = /^(?:I need|I would need|I'd need|please (?:tell|give|send) me|to (?:book|reserve|do) this,? I need|ich brauche|ich ben\u00f6tige|bitte (?:nennen|geben|sagen) Sie mir|necesito|j'ai besoin|ho bisogno)\b/i;
+function statesFacts(answer) {
+  const text = String(answer || '').trim();
+  if (!text || endsWithQuestion(text) || offersAtEnd(text) || (NEEDS.test(text) && !FOUND.test(text))) return false;
+  return /[0-9\u0660-\u0669\u06f0-\u06f9\uff10-\uff19]/.test(text) || FOUND.test(text);
+}
+
+module.exports = { slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };

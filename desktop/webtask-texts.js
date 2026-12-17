@@ -7,6 +7,8 @@ const i18n = require('./i18n');
 
 // the language of the task -> the code of the app's texts, so the app writes its notes under the answer in it (facts.lang)
 const LANGUAGE_CODES = { English: 'en', German: 'de', Spanish: 'es', French: 'fr', Italian: 'it', Turkish: 'tr', Arabic: 'ar', Persian: 'fa', Chinese: 'zh', Japanese: 'ja' };
+// a click that did not arrive twice: the window shown (MSI 17 Dec, a covered window) or minimised/hidden
+const CLICK_LOST_PLAIN = 'A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.';
 const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';
 // the browser window has no room for the task's tab (webtask.js taskPage, MSI B1), and what an answer only from the
 // results of a search engine says above it (snippetText: webtask-replies.js fix, MSI B3)
@@ -38,6 +40,7 @@ const ENDS = [
   [/^The AI model asked more than five times and was stopped\.$/, (m, t) => t('The AI model asked more than five times and was stopped.')],
   [/^The task was not finished in (\d+) steps\.$/, (m, t) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
   [/^(\S+) was not opened because you did not allow it\.$/, (m, t) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
+  [/^A click did not reach the page twice, so nothing was pressed and the task was ended\. Please start the task again\.$/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.')],
   [/^A click did not reach the page twice/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
   // [\s\S]: a step may hold a line break (typed text); MSI B1 (4): the loop end in English in a German task
   [/^Too many tabs are open in the StarkLLM browser/, (m, t) => t('Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.')],
@@ -80,4 +83,4 @@ function snippetText(language) {
   return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, nothingReadText, snippetText };
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, nothingReadText, snippetText };

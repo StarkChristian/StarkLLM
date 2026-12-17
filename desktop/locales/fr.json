@@ -341,5 +341,6 @@
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "Rien n’a été consulté : aucune page n’a été ouverte dans cette tâche, les chiffres écrits par le modèle d’IA ne proviennent donc d’aucun site.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "Trop d’onglets sont ouverts dans le navigateur StarkLLM – veuillez fermer quelques onglets et relancer la tâche.",
   "The same step failed three times ({step}): {error}": "La même étape a échoué trois fois ({step}) : {error}",
-  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "D’après l’extrait d’un résultat de recherche : la page elle-même n’a pas été ouverte, vérifiez donc ces informations sur le site avant de vous y fier."
+  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "D’après l’extrait d’un résultat de recherche : la page elle-même n’a pas été ouverte, vérifiez donc ces informations sur le site avant de vous y fier.",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic n’a pas atteint la page à deux reprises : rien n’a été pressé et la tâche a été arrêtée. Veuillez relancer la tâche."
 }

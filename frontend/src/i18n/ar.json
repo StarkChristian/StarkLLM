@@ -2566,5 +2566,8 @@
   "This page contains instructions aimed at the AI assistant: StarkLLM ignores them.": "تحتوي هذه الصفحة على تعليمات موجّهة إلى مساعد الذكاء الاصطناعي: يتجاهلها StarkLLM.",
   "The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.": "اختار نموذج الذكاء الاصطناعي مرتين خطوة ببيانات لا تناسبها ({step})، فتم إيقاف المهمة.",
   "The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.": "ظل نموذج الذكاء الاصطناعي يحاول “{label}”، وهو ما لا تفعله المهمة المجدولة، فتم إيقافه.",
-  "the field did not take the value": "لم يقبل الحقل القيمة"
+  "the field did not take the value": "لم يقبل الحقل القيمة",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "لم تصل نقرة إلى الصفحة مرتين، لذلك لم يُضغط على أي شيء وانتهت المهمة. يرجى بدء المهمة من جديد.",
+  "the click did not reach the page and nothing was pressed": "لم تصل النقرة إلى الصفحة ولم يُضغط على أي شيء",
+  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "لم تصل النقرة إلى الصفحة ولم يُضغط على أي شيء؛ نافذة المتصفح مصغّرة أو مخفية"
 }

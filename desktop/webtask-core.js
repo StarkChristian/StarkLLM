@@ -27,7 +27,7 @@ const checks = require('./webtask-checks');
 const { isRisky, siteKind } = require('./webtask-sitewords');
 const replies = require('./webtask-replies');
 const { parseCall, webUrl } = replies;
-const { LANGUAGE_CODES, CLICK_LOST_END, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
+const { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -1352,7 +1352,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // items of the task list are still open: sent back once
           const open = n < maxSteps && !incomplete ? ctx.nudge() : '';
           // the alternatives asked in the final answer: the task can go on with the answer, so through ask_user (MSI test)
-          if (!open && sendTask && !questionInAnswer && n < maxSteps && !incomplete && checks.endsWithQuestion(answer)) {
+          if (!open && sendTask && !questionInAnswer && n < maxSteps && !incomplete && (checks.endsWithQuestion(answer) || (!chose && checks.offersAtEnd(answer)))) {
             questionInAnswer = true;
             note = 'Your answer ends with a question to the user. Ask it with ask_user now (name the options); when the user answers, go on with the task. Call finish only when nothing more can be done.';
             lastAction = '';
@@ -1437,7 +1437,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       emit({ type: 'step', n, action: 'problem', detail: short(e && e.message, 120), url: snap && snap.url });
       // a press that does not arrive is nothing the model can repair: the task ends and says why, instead of trying on
       // until "repeated the same step"
-      if (e && e.code === 'CLICK_LOST' && ++lostClicks >= 2) return finishWith('error', CLICK_LOST_END);
+      if (e && e.code === 'CLICK_LOST' && ++lostClicks >= 2) return finishWith('error', e.covered ? CLICK_LOST_END : CLICK_LOST_PLAIN);
       // a step that failed was not the model going in circles (MSI B1: "chose the same step three times" for a browser
       // error): it leaves the loop guard alone, and the third failure of the same step ends the task with its real error
       if (fp) guard.unsee(fp);

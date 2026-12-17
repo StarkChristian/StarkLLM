@@ -26,7 +26,7 @@ function fakeBrowser(page, { lose = 0 } = {}) {
     async open() {},
     async snapshot() { return { url: page.url, title: page.title || 'Basket', text: page.text || '', more: false, elements: page.elements.map((e) => ({ ...e })) }; },
     async click(i) {
-      if (lost > 0) { lost--; throw Object.assign(new Error('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised'), { code: 'CLICK_LOST' }); }
+      if (lost > 0) { lost--; throw Object.assign(new Error('the click did not reach the page and nothing was pressed'), { code: 'CLICK_LOST', covered: false }); }
       clicks.push(i);
       const el = page.elements.find((e) => e.i === i);
       if (el && el.checked !== undefined) el.checked = !el.checked;
@@ -227,11 +227,12 @@ test('5: a press that did not arrive twice ends the task with that reason, not w
   const llm = script(['click', { element: 1 }], ['click', { element: 1 }], ['click', { element: 1 }], ['click', { element: 1 }], ['click', { element: 1 }]);
   const { result, events } = await run(page, llm, { browser: fakeBrowser(page, { lose: 9 }) });
   assert.equal(result.status, 'error');
-  assert.match(result.error, /^A click did not reach the page twice, so nothing was pressed and the task was ended\. The StarkLLM browser window may be covered or minimised: show it and start the task again\.$/);
+  // a window that is shown (only covered by another one, MSI round 9): no word about a covered or minimised window
+  assert.match(result.error, /^A click did not reach the page twice, so nothing was pressed and the task was ended\. Please start the task again\.$/);
   assert.equal(llm.seen.length, 2);
   const problems = events.filter((e) => e.type === 'step' && e.action === 'problem');
   assert.equal(problems.length, 2);
-  assert.equal(problems[0].detail, 'the click did not reach the page and nothing was pressed; the browser window may be covered or minimised');
+  assert.equal(problems[0].detail, 'the click did not reach the page and nothing was pressed');
   // once is not the end: the next press arrives
   const once = script(['click', { element: 1 }], ['click', { element: 2 }], ['finish', { answer: 'ok' }]);
   const second = await run(page, once, { browser: fakeBrowser(page, { lose: 1 }) });
@@ -241,7 +242,7 @@ test('5: a press that did not arrive twice ends the task with that reason, not w
 
 test('5: the real browser marks a press that did not arrive', () => {
   const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'webtask.js'), 'utf8');
-  assert.match(source, /the click did not reach the page and nothing was pressed; the browser window may be covered or minimised'\), \{ code: 'CLICK_LOST' \}/);
+  assert.match(source, /the click did not reach the page and nothing was pressed\$\{covered \? '; the browser window is minimised or hidden' : ''\}`\), \{ code: 'CLICK_LOST', covered \}/);
 });
 
 // ------------------------------------------------------------------ words

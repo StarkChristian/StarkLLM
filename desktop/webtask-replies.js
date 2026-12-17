@@ -2,7 +2,7 @@
 // final answer against what the task really read (MSI real-app run, 16 Dec 2026): a flight task that opened no page
 // answered with a price table "found on Google Flights and Kayak", "seen at 14:32"; an Amazon link that no page showed
 // ended in a 404. judge: one more try for the model; fix: what the app does when the answer stays so. No Electron here.
-const { unseenNumbers, numbersIn } = require('./webtask-checks');
+const { unseenNumbers, numbersIn, statesFacts } = require('./webtask-checks');
 const { nothingReadText, snippetText } = require('./webtask-texts');
 const { maskAddress, secretNumber } = require('./webtask-rules');
 const { sectionsOf } = require('./webtask-small');
@@ -140,14 +140,14 @@ function judge(answer, { visited, asked, language = '', seenNumbers = null }) {
     return { kind: 'language', note: `Your answer is in English, but the user wrote the task in ${language}. Call finish again with the whole answer in ${language}; quotes of a page may stay in their own language. ${nativeReminder(language)}`.trim() };
   }
   if (snippetOnly(answer, visited, seenNumbers)) return asked.has('snippet') ? null : { kind: 'snippet', note: SNIPPET_NOTE };
-  if (!visited.size && !asked.has('unread')) return { kind: 'unread', note: 'You did not open any page in this task, so nothing in your answer comes from the web. Open the pages first (search_web or open_url) and answer only from what they show. Never write numbers, prices or times that no page showed.' };
+  if (!visited.size && !asked.has('unread') && statesFacts(answer)) return { kind: 'unread', note: 'You did not open any page in this task, so nothing in your answer comes from the web. Open the pages first (search_web or open_url) and answer only from what they show. Never write numbers, prices or times that no page showed.' };
   const sites = visited.size ? sitesNotOpened(answer, visited) : [];
   if (sites.length && !asked.has('sites')) return { kind: 'sites', note: `Your answer names ${sites.map((x) => `"${x}"`).join(', ')}, but no page of ${sites.length > 1 ? 'these sites' : 'this site'} was opened in this task. Name only sites you opened, and take every figure from their pages, or open them now.` };
   return null;
 }
 // What the app does with an answer that stays so. -> { answer, unverified } or null
 function fix(answer, { visited, urls, seenNumbers, language }) {
-  if (!visited.size) return { answer: nothingReadText(language), unverified: unseenNumbers(answer, seenNumbers) };
+  if (!visited.size) return statesFacts(answer) ? { answer: nothingReadText(language), unverified: unseenNumbers(answer, seenNumbers) } : null;
   const links = linksNotSeen(answer, urls);
   const snippet = snippetOnly(answer, visited, seenNumbers);
   // the site of a snippet was named by the search engine's page: the label above the answer says where it is from

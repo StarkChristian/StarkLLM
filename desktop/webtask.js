@@ -48,8 +48,10 @@ const PARTITION = 'persist:starkllm-web';
 const SCHEDULED_PARTITION = 'starkllm-web-scheduled';
 // the world of the page reader (webtask-page.js) inside a page: the page's own scripts cannot see or change it
 const READER_WORLD = 1077;
-// names are looked up only for what is opened, not for links that are merely there
+// names are looked up only for what is opened; a covered window is no hidden one (Windows occlusion: its clicks never
+// arrived, MSI real app 17 Dec, 13 of 34 tasks), added to any features already off
 if (app && app.commandLine) app.commandLine.appendSwitch('dns-prefetch-disable');
+if (app && app.commandLine) app.commandLine.appendSwitch('disable-features', [app.commandLine.getSwitchValue('disable-features'), 'CalculateNativeWinOcclusion'].filter(Boolean).join(','));
 const START_PAGE = 'https://duckduckgo.com/';
 // the interface languages; a task is answered in its own language when that can be told (task-language.js, §53)
 const LANGUAGE_NAMES = { en: 'English', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', tr: 'Turkish', ar: 'Arabic', fa: 'Persian', zh: 'Chinese', ja: 'Japanese' };
@@ -87,9 +89,7 @@ function testHost(host) {
   return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host);
 }
 
-function isWeb(url) {
-  return /^https?:\/\//i.test(String(url || ''));
-}
+function isWeb(url) { return /^https?:\/\//i.test(String(url || '')); }
 
 // ── The user's lists (favourites, history, downloads), per StarkLLM account ──
 // The account comes from the app page (main.js, after sign-in); another account or signing out closes the window.
@@ -139,9 +139,7 @@ function setAccount(user) {
 // Per StarkLLM account, empty at first. Only 'webtask:local-origin-add' adds to it, after the user's yes in a dialog of
 // the main process; no page, no task and no AI model can.
 let localCache = null;
-function localFile() {
-  return path.join(app.getPath('userData'), 'webtask-local.json');
-}
+function localFile() { return path.join(app.getPath('userData'), 'webtask-local.json'); }
 
 function localList() {
   if (!localCache) localCache = localAllow.readList(localFile(), account);
@@ -1073,6 +1071,7 @@ function taskPage() {
     current.tabId = c.reuse != null ? c.reuse : newTab('task', '', { local });
     if (current.tabId == null) throw Object.assign(new Error('too many tabs are open'), { code: 'STARKLLM_TABS' });
     if (c.reuse != null) activateTab(c.reuse);
+    if (viewOf(current.tabId)) viewOf(current.tabId).setBackgroundThrottling(false); // a covered task tab keeps working
     if (!w.isVisible()) w.show();
     sendBar(); // the frame of the task's new tab
   }
@@ -1239,8 +1238,11 @@ function electronBrowser(getWindow = null, signal = null) {
           if (step && (await step.settled()).refused) return { refused: true };
         } else if (h.ok && !wc.isDestroyed() && wc.getURL() === before
             && (await inPage(wc, 'window.__starkllm.clickArrived()').catch(() => null)) === false) {
-          // never report a click that did not happen
-          throw Object.assign(new Error('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised'), { code: 'CLICK_LOST' });
+          // no press arrived (a covered window): once, the same checked and confirmed element, clicked inside the page
+          const covered = !hidden && Boolean(win && !win.isDestroyed() && (win.isMinimized() || !win.isVisible()));
+          if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`).catch(() => false))) throw Object.assign(new Error(`the click did not reach the page and nothing was pressed${covered ? '; the browser window is minimised or hidden' : ''}`), { code: 'CLICK_LOST', covered });
+          await settle(wc);
+          if (step && (await step.settled()).refused) return { refused: true };
         }
       } finally {
         if (step) step.end();
@@ -1355,9 +1357,7 @@ function electronBrowser(getWindow = null, signal = null) {
 const settingsFile = () => path.join(app.getPath('userData'), 'webtask-settings.json');
 
 // The user's site rules (Settings > Privacy & network): { "host": "allow" | "block" }, kept in the profile folder.
-function rulesFile() {
-  return path.join(app.getPath('userData'), 'webtask-sites.json');
-}
+function rulesFile() { return path.join(app.getPath('userData'), 'webtask-sites.json'); }
 
 function readRules() {
   try {
@@ -1380,9 +1380,7 @@ function writeRule(host, rule) {
 
 // ── Terminal ──
 // The project folders the user chose in the folder dialog (only those can be used), kept in the profile folder.
-function foldersFile() {
-  return path.join(app.getPath('userData'), 'webtask-folders.json');
-}
+function foldersFile() { return path.join(app.getPath('userData'), 'webtask-folders.json'); }
 
 function readFolders() {
   try {

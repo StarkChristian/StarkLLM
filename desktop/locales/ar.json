@@ -341,5 +341,6 @@
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "لم يتم البحث عن أي شيء: لم تُفتح أي صفحة في هذه المهمة، لذا فإن الأرقام التي كتبها نموذج الذكاء الاصطناعي ليست من أي موقع.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "توجد علامات تبويب كثيرة جدًا مفتوحة في متصفح StarkLLM – يرجى إغلاق بعضها وبدء المهمة من جديد.",
   "The same step failed three times ({step}): {error}": "فشلت الخطوة نفسها ثلاث مرات ({step}): {error}",
-  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "من مقتطف نتيجة بحث: لم تُفتح الصفحة نفسها، لذا يرجى التحقق من هذه التفاصيل على الموقع قبل الاعتماد عليها."
+  "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "من مقتطف نتيجة بحث: لم تُفتح الصفحة نفسها، لذا يرجى التحقق من هذه التفاصيل على الموقع قبل الاعتماد عليها.",
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "لم تصل نقرة إلى الصفحة مرتين، لذلك لم يُضغط على أي شيء وانتهت المهمة. يرجى بدء المهمة من جديد."
 }
