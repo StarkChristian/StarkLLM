@@ -85,9 +85,7 @@ function hostOf(url) {
 }
 
 // a host of a test of this program itself (never in an installed StarkLLM)
-function testHost(host) {
-  return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host);
-}
+function testHost(host) { return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host); }
 
 function isWeb(url) { return /^https?:\/\//i.test(String(url || '')); }
 
@@ -139,6 +137,15 @@ function setAccount(user) {
 // Per StarkLLM account, empty at first. Only 'webtask:local-origin-add' adds to it, after the user's yes in a dialog of
 // the main process; no page, no task and no AI model can.
 let localCache = null;
+// a number picker takes no typing (MSI round 12, W10: bahn.de "Stunden"): the arrow keys, as often as needed, then read back
+async function spinTo(wc, i, spin, text) {
+  const want = /^\s*-?\d+\s*$/.test(String(text)) ? Number(text) : NaN;
+  if (!Number.isFinite(want) || want < spin.min || want > spin.max || Math.abs(want - spin.now) > 100) throw new Error('the field did not take the value');
+  for (let k = 0, key = want > spin.now ? 'Up' : 'Down'; k < Math.abs(want - spin.now); k++) sendInput(wc, { type: 'keyDown', keyCode: key }, { type: 'keyUp', keyCode: key });
+  await sleep(150);
+  const now = await inPage(wc, `window.__starkllm.spinNow(${Number(i)})`).catch(() => null);
+  if (!now || now.now !== want) throw new Error('the field did not take the value');
+}
 function localFile() { return path.join(app.getPath('userData'), 'webtask-local.json'); }
 
 function localList() {
@@ -374,9 +381,7 @@ function tabOfContents(wc) { for (const [id, v] of views) if (v.view.webContents
 function activePage() { return tabs.active == null ? null : viewOf(tabs.active); }
 
 // a task works in this tab now (not paused by the user)
-function taskWorksIn(tabId) {
-  return Boolean(current && !current.scheduled && current.tabId === tabId && !current.signal.paused);
-}
+function taskWorksIn(tabId) { return Boolean(current && !current.scheduled && current.tabId === tabId && !current.signal.paused); }
 
 function showsFavouritesBar() {
   const p = getProfile();
@@ -410,9 +415,7 @@ function frameOf(tabId) {
 }
 
 // what the window shows now (no frame in another tab or over a panel)
-function frameNow() {
-  return tabs.active == null || ui.panel || barGone ? frame.OFF : frameOf(tabs.active);
-}
+function frameNow() { return tabs.active == null || ui.panel || barGone ? frame.OFF : frameOf(tabs.active); }
 
 const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space}`;
 
@@ -469,9 +472,7 @@ function dropShield() {
 // ── The AI's pointer: where the next click or text goes, drawn in the shield (the real pointer is not touched) ──
 let pointer = null; // the point it is at, in px of the page view; null: not shown
 
-function sendPointer(p) {
-  if (shield && !shield.webContents.isDestroyed()) shield.webContents.send('weboverlay:pointer', p);
-}
+function sendPointer(p) { if (shield && !shield.webContents.isDestroyed()) shield.webContents.send('weboverlay:pointer', p); }
 
 function hidePointer() {
   if (pointer) sendPointer({ type: 'hide' });
@@ -1264,7 +1265,7 @@ function electronBrowser(getWindow = null, signal = null) {
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
-        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else await wc.insertText(String(text));
+        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (info.spin) await spinTo(wc, i, info.spin, text); else { if (info.chip) sendInput(wc, { type: 'keyDown', keyCode: 'Backspace' }, { type: 'keyUp', keyCode: 'Backspace' }); await wc.insertText(String(text)); }
         await inPage(wc, `window.__starkllm.wrote(${Number(i)})`).catch(() => {});
         if (enter) {
           if (stop()) return { stopped: 'taken' };
@@ -1582,9 +1583,7 @@ async function modelCheck(model, { smallOk = false, scheduled = false, folder = 
 }
 
 // ── Scheduled web tasks (docs/roadmap-2026-12.md, R5; rules in schedule-core.js) ──
-function schedulesFile() {
-  return path.join(app.getPath('userData'), 'webtask-schedules.json');
-}
+function schedulesFile() { return path.join(app.getPath('userData'), 'webtask-schedules.json'); }
 
 function readSchedules() {
   try {

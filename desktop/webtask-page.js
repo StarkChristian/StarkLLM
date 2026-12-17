@@ -285,7 +285,7 @@ function pageScript() {
   const SELECTOR = [
     'a[href]', 'button', 'input:not([type=hidden])', 'textarea', 'select', 'summary',
     '[role=button]', '[role=link]', '[role=tab]', '[role=menuitem]', '[role=checkbox]', '[role=radio]', '[role=option]',
-    '[role=combobox]', '[role=textbox]', '[role=switch]', '[role=searchbox]', '[contenteditable=true]', '[onclick]',
+    '[role=combobox]', '[role=textbox]', '[role=switch]', '[role=searchbox]', '[role=spinbutton]', '[role=slider]', '[contenteditable=true]', '[onclick]',
   ].join(',');
 
   // what is in a field, as far as the model may know it: what StarkLLM typed itself, or what the page put there. What the
@@ -341,6 +341,8 @@ function pageScript() {
     if (kind) item.kind = kind;
     if (!kind && personalOf(el)) item.personal = true;
     if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
+    // a picker field without text (bahn.de "Stunden", MSI round 12): its number, so a step that changed it shows
+    if (spinOf(el)) item.value = clean(el.getAttribute('aria-valuetext') || String(spinOf(el).now), 20);
     if (['button', 'link', 'gridcell', 'option', 'radio'].includes(role) && /\d/.test(label)) { const day = dayContext(el); if (day) item.context = day; }
     if (role === 'checkbox' || role === 'radio' || role === 'switch') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
     // a slot or a day that is chosen now (the date of the form being sent is checked against the task's: webtask-core.js)
@@ -624,6 +626,15 @@ function pageScript() {
     return true;
   }
 
+  // A number picker that takes no typing (role=spinbutton or slider, not an <input>): its number now, else null. The
+  // arrow keys change it (webtask.js: type).
+  function spinOf(el) {
+    if (!el || el.tagName === 'INPUT' || !['spinbutton', 'slider'].includes(el.getAttribute('role'))) return null;
+    const now = Number(el.getAttribute('aria-valuenow'));
+    return Number.isFinite(now) && el.getAttribute('aria-valuenow') !== null ? { now, min: Number(el.getAttribute('aria-valuemin') || -Infinity), max: Number(el.getAttribute('aria-valuemax') || Infinity) } : null;
+  }
+  const spinNow = (i) => spinOf(get(i));
+
   // before typing: focus the field and select what is in it, so typed text replaces it
   function focusField(i) {
     const el = get(i);
@@ -634,7 +645,9 @@ function pageScript() {
     if (typeof el.select === 'function') el.select();
     else if (el.isContentEditable) document.getSelection().selectAllChildren(el);
     const dateKind = el.tagName === 'INPUT' && DATE_KINDS.includes(el.type) ? el.type : '';
-    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(dateKind ? { dateKind } : {}) };
+    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(dateKind ? { dateKind } : {}), ...(spinOf(el) ? { spin: spinOf(el) } : {}),
+      // an empty combobox: what it shows is a chip beside it (Skyscanner "Köln (CGN)", W17), which Backspace removes
+      ...(roleOf(el) === 'combobox' && el.tagName === 'INPUT' && !el.value ? { chip: true } : {}) };
   }
   // a date or time field: typed text does not reach it (MSI test, W04: the date field stayed empty). Its value in its own
   // format (YYYY-MM-DD, HH:MM), set the way the page's own scripts see a change, and read back.
@@ -719,7 +732,7 @@ function pageScript() {
     return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, fillValue, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, fillValue, linkOf, armClick, clickArrived, clickHere, focusField, spinNow, choose, scrollPage, read, section, quiet };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
