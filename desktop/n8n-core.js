@@ -5,10 +5,12 @@
 // What the user can rely on:
 //  * the address is this PC or the home network (private addresses), or a host the user added (then https only);
 //    never an address of StarkLLM itself; the access token is sent only there and never written to a log;
-//  * listing, explaining, creating (from simple steps or a template, n8n-simple.js, or from code), editing and test runs (manual or with test data) run without a question; switching a
-//    workflow on (activate) and deleting it (n8n archives it) wait for the user's yes in the chat;
+//  * listing, explaining, creating (from simple steps or a template, n8n-simple.js, or from code), editing and test runs
+//    (manual or with test data) and restoring a backup (the undo) run without a question; switching a workflow on
+//    (activate) and deleting it (n8n archives it) wait for the user's yes in the chat (a restore from Settings asks);
 //  * before every edit, delete or restore, the workflow is exported as JSON into StarkLLM's data folder (the last KEEP of
-//    each workflow are kept), and the chat can restore it;
+//    each workflow are kept), and the chat or Settings can restore it; a deleted workflow comes back as a new workflow
+//    written from its backup (n8n-import.js);
 //  * after every change, StarkLLM reads the workflow back from n8n and reports only what it read back. Nothing is called
 //    "saved" without that read-back;
 //  * StarkLLM does not bundle, host or install n8n: the user runs n8n themself.
@@ -18,6 +20,7 @@ const { classify, hostOf } = require('./netguard');
 const { isOwnAddress } = require('./local-allow');
 const { cleanText, cleanTool } = require('./mcp-client');
 const simple = require('./n8n-simple');
+const importer = require('./n8n-import');
 
 const SERVER_ID = 'n8n'; // the model sees the tools as ext__n8n__<tool> (mcp-client.js externalName)
 const DEFAULT_URL = 'http://127.0.0.1:5678';
@@ -112,6 +115,7 @@ const NAME_RE = /^(?!.*\.\.)[\p{L}\p{N}][\p{L}\p{N} _.,:()&'+-]{0,127}$/u;
 const shortType = (type) => String(type || '').replace(/^n8n-nodes-base\./, '').replace(/^@n8n\/n8n-nodes-langchain\./, 'langchain.');
 const nodeNames = (wf) => ((wf && wf.nodes) || []).map((n) => String(n.name || '')).sort();
 const isArchivedError = (msg) => /archiv/i.test(String(msg || ''));
+const isNotFoundError = (msg) => /not found|does not exist|no workflow/i.test(String(msg || ''));
 
 // a workflow as text for the model: what it does, not every parameter. Text of n8n is cleaned (it is data).
 function describeWorkflow(wf, { base = '' } = {}) {
@@ -215,6 +219,46 @@ function createBackups({ dir, keep = KEEP, now = () => new Date(), fsImpl = fs }
   return { save, read, list: (workflowId) => listAll().filter((b) => !workflowId || b.workflowId === workflowId), dir };
 }
 
+// "2026-12-08T12-00-00-000Z" (a backup's file name) -> "2026-12-08T12:00:00.000Z"
+function isoOf(stamp) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z/.exec(String(stamp || ''));
+  return m ? `${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z` : '';
+}
+
+// the backups for Settings: one entry per workflow (its name from the newest backup), newest first. live: the ids n8n
+// lists now (a Set), or null when n8n was not asked; then `inN8n` is null.
+function backupGroups(store, { live = null, max = 100 } = {}) {
+  const groups = new Map();
+  for (const b of store.list()) {
+    let g = groups.get(b.workflowId);
+    if (!g) {
+      if (groups.size >= max) continue;
+      const full = store.read(b.id);
+      g = { workflowId: b.workflowId, name: cleanText((full && full.name) || '', 120), inN8n: live ? live.has(b.workflowId) : null, backups: [] };
+      groups.set(b.workflowId, g);
+    }
+    g.backups.push({ id: b.id, action: b.action, time: isoOf(b.time) });
+  }
+  return [...groups.values()];
+}
+
+// how alike two names are, 0..1 (one inside the other counts high; else by edit distance)
+function likeness(a, b) {
+  const x = String(a || '').trim().toLowerCase();
+  const y = String(b || '').trim().toLowerCase();
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+  if (x.includes(y) || y.includes(x)) return 0.9 * Math.min(x.length, y.length) / Math.max(x.length, y.length) + 0.1;
+  if (x.length > 200 || y.length > 200) return 0;
+  let prev = Array.from({ length: y.length + 1 }, (_, k) => k);
+  for (let i = 1; i <= x.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return 1 - prev[y.length] / Math.max(x.length, y.length);
+}
+
 // ── the tools the assistant gets ──
 // auto: runs without a question; confirm: the user's yes in the chat first. needs: the tools of n8n it uses (an older n8n
 // without them does not offer it). tier: what the tool card shows (read, write, exec).
@@ -267,9 +311,9 @@ const TOOLS = [
     parameters: { type: 'object', properties: { ...WF }, required: ['workflowId'] } },
   { name: 'list_backups', tier: 'read', mode: 'auto', needs: [],
     description: 'The backups StarkLLM made before changes in n8n (newest first), for restore_backup.',
-    parameters: { type: 'object', properties: { workflowId: { type: 'string', description: 'Only this workflow (optional)' } } } },
+    parameters: { type: 'object', properties: { workflowId: { type: 'string', description: 'Only this workflow (optional): its id or its name, also of a deleted one' } } } },
   { name: 'restore_backup', tier: 'write', mode: 'auto', needs: ['restore_workflow_version', 'get_workflow_details'],
-    description: 'Put a workflow back to a backup StarkLLM made before a change (backupId from the result of that change or from list_backups).',
+    description: 'Put a workflow back to a backup StarkLLM made before a change (backupId from the result of that change or from list_backups). A deleted workflow is created again from the backup as a new workflow, switched off.',
     parameters: { type: 'object', properties: { backupId: { type: 'string' } }, required: ['backupId'] } },
 ];
 const toolByName = (name) => TOOLS.find((t) => t.name === name) || null;
@@ -365,6 +409,60 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       verified: okCount && off, workflowId: id,
     };
   }
+
+  // a deleted workflow -> a new workflow written from its backup (n8n-import.js): validate, create, read back. Verified only
+  // when n8n reads back the backup's nodes and connections, switched off. Restored before (a workflow of the same name
+  // with the same nodes and connections is in n8n)? Then nothing is created twice.
+  async function reimport(b, archived) {
+    const wid = b.workflowId;
+    const where = archived ? `workflow ${wid} is in n8n's archive` : `workflow ${wid} is no longer in n8n`;
+    const byHand = `In n8n you can also import the backup file ${b.file}${archived ? `, or unarchive "${cleanText(b.name, 120)}" in n8n's list of archived workflows` : ''}.`;
+    const conv = importer.toCode(b.workflow, { name: b.name });
+    if (conv.error) return fail(`${where}, and StarkLLM cannot create it again from the backup: ${conv.error}. ${byHand}`, { workflowId: wid });
+    const s = await call('search_workflows', { query: conv.name, limit: 50 });
+    for (const w of (!s.error && s.data && s.data.data) || []) {
+      if (String(w.name || '') !== conv.name || !checkId(w.id) || w.id === wid) continue;
+      const d = await details(w.id);
+      if (!d.error && importer.sameGraph(d.wf, b.workflow)) {
+        return { text: `Already restored: workflow "${cleanText(d.wf.name, 120)}" (id ${w.id}) in n8n has the nodes and connections of this backup (read back from n8n). Nothing was created again.`, verified: true, workflowId: w.id };
+      }
+    }
+    const v = await call('validate_workflow', { code: conv.code });
+    if (!v.error && v.data && v.data.valid === false) {
+      return fail(`${where}. n8n refused the workflow StarkLLM wrote from the backup, nothing was created:\n${cleanText((v.data.errors || []).join('\n'), 1500)}\n${byHand}`, { workflowId: wid });
+    }
+    const r = await call('create_workflow_from_code', { code: conv.code, name: conv.name }, 120);
+    if (r.error) return fail(`${where}. n8n did not create it again: ${r.error}. ${byHand}`, { workflowId: wid });
+    const id = r.data && r.data.workflowId;
+    if (!checkId(id)) return fail(`${where}. n8n answered without the id of a new workflow: nothing is known to be saved. ${byHand}`, { workflowId: wid });
+    const d = await details(id);
+    if (d.error) return fail(`n8n said it created workflow ${id} from the backup, but reading it back failed: ${d.error}. It is NOT verified.`, { workflowId: id });
+    const same = importer.sameGraph(d.wf, b.workflow);
+    const off = !d.wf.active;
+    let record = '';
+    try { record = backups.save(d.wf, 'create').id; } catch { record = ''; }
+    const verified = same && off;
+    return {
+      text: `${verified ? 'Restored as a new workflow and read back from n8n' : 'NOT verified: the read-back of the new workflow differs from the backup'}: "${cleanText(d.wf.name, 120)}" (new id ${id}), ${(d.wf.nodes || []).length} nodes, ${off ? 'switched off' : 'NOT switched off'}.`
+        + ` It was made from the backup of ${cleanText(b.time, 40)}; ${where} and stays as it is. Credentials are linked as in the backup; check them in n8n. To make it run by itself, use activate_workflow (the user says yes first).`
+        + `${record ? ` A copy of the new workflow is kept: ${record}.` : ''}\n${link(id) ? `Open it: ${link(id)}\n` : ''}${describeWorkflow(d.wf)}`,
+      verified, workflowId: id, restoredFrom: wid,
+    };
+  }
+
+  // the names of workflows closest to a name or id n8n does not know (Topol, 12 Dec 2026: "workflow not found" left the
+  // model guessing). Names of n8n are data: cleaned.
+  async function closest(given, max = 3) {
+    const r = await call('search_workflows', { limit: 200 });
+    if (r.error) return [];
+    const items = ((r.data && r.data.data) || []).filter((w) => w && checkId(w.id));
+    return items.map((w) => ({ id: w.id, name: String(w.name || ''), score: Math.max(likeness(w.name, given), likeness(w.id, given)) }))
+      .filter((w) => w.score >= 0.4).sort((a, b) => b.score - a.score).slice(0, max)
+      .map((w) => ({ id: w.id, name: cleanText(w.name, 120) }));
+  }
+  const closestText = (list) => (list.length
+    ? `\nClosest workflows in n8n: ${list.map((w) => `"${w.name}" (id ${w.id})`).join(', ')}. Use one of these ids, or list_workflows.`
+    : '\nNo workflow in n8n has a similar name; list_workflows shows them all.');
 
   const handlers = {
     async list_workflows({ query, limit } = {}) {
@@ -511,22 +609,62 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     },
 
     async list_backups({ workflowId } = {}) {
-      const list = backups.list(checkId(workflowId) ? workflowId : '').slice(0, 30);
-      if (!list.length) return { text: 'No backups yet. StarkLLM makes one before every change, deletion or restore in n8n.', verified: true };
+      const given = typeof workflowId === 'string' ? workflowId.trim() : '';
+      const list = backupsOf(given).slice(0, 30);
+      if (!list.length) {
+        if (!given) return { text: 'No backups yet. StarkLLM makes one before every change, deletion or restore in n8n.', verified: true };
+        const names = backupGroups(backups, { max: 500 }).map((g) => g.name).filter(Boolean);
+        return { text: `No backups of "${cleanText(given, 120)}".${names.length ? ` Backups exist of: ${names.slice(0, 15).map((n) => `"${n}"`).join(', ')}.` : ' There are no backups yet.'}`, verified: true };
+      }
+      // which of these workflows n8n still lists (a deleted one is in n8n's archive or gone); unknown when n8n fails
+      const s = await call('search_workflows', { limit: 200 });
+      const live = s.error ? null : new Set(((s.data && s.data.data) || []).filter((w) => !w.isArchived).map((w) => w.id));
       const lines = list.map((b) => {
         const full = backups.read(b.id);
-        return `- ${b.id}: before ${b.action}${full && full.name ? ` of "${cleanText(full.name, 120)}"` : ''}, ${b.time}`;
+        const gone = live && !live.has(b.workflowId) ? ', deleted in n8n (restore_backup creates it again)' : '';
+        return `- ${b.id}: ${b.action === 'create' ? 'copy after create' : `before ${b.action}`}${full && full.name ? ` of "${cleanText(full.name, 120)}"` : ''} (workflow ${b.workflowId}${gone}), ${b.time}`;
       });
       return { text: `Backups (newest first):\n${lines.join('\n')}\nThey are in ${backups.dir}.`, verified: true };
     },
 
     async restore_backup({ backupId } = {}) {
-      const b = backups.read(backupId);
+      let b = backups.read(backupId);
+      let picked = '';
+      // a workflow's id or name instead of a backup id (the model had no backup id): its newest backup
+      if (!b && typeof backupId === 'string' && !backupId.includes('/')) {
+        const newest = backupsOf(backupId.trim())[0];
+        b = newest ? backups.read(newest.id) : null;
+        if (b) picked = `Used the newest backup of "${cleanText(b.name, 120)}": ${b.id}. `;
+      }
       if (!b) return fail('no backup with this id (see list_backups)');
+      if (picked) {
+        const out = await restoreFrom(b);
+        return { ...out, text: `${picked}${out.text}` };
+      }
+      return restoreFrom(b);
+    },
+  };
+
+  // the backups of a workflow, given by its id or by its name as the backups keep it: a deleted workflow is no longer
+  // in n8n's list (real n8n, 16 Dec 2026: list_backups for "TEST-de-1" after its deletion said "No backups yet",
+  // while Settings showed three). Exact names first (case does not count), else nothing.
+  function backupsOf(given) {
+    const s = String(given || '').trim();
+    if (!s) return backups.list('');
+    const byId = checkId(s) ? backups.list(s) : [];
+    if (byId.length) return byId;
+    const want = s.toLowerCase();
+    const ids = new Set(backupGroups(backups, { max: 500 }).filter((g) => g.name.trim().toLowerCase() === want).map((g) => g.workflowId));
+    return ids.size ? backups.list('').filter((b) => ids.has(b.workflowId)) : [];
+  }
+
+  const restorers = {
+    async restoreFrom(b) {
       const wid = b.workflowId;
       const now = await details(wid);
       if (now.error) {
-        if (now.archived) return fail(`workflow ${wid} is deleted (in n8n's archive). n8n's tools cannot take it out of the archive: in n8n, open the workflow list, show archived workflows and unarchive "${cleanText(b.name, 120)}", or import the backup file ${b.file}.`, { workflowId: wid });
+        // deleted (in n8n's archive, or gone from n8n): created again from the backup as a new workflow
+        if (now.archived || isNotFoundError(now.error)) return reimport(b, Boolean(now.archived));
         return fail(now.error, { workflowId: wid });
       }
       if (!b.versionId) return fail(`the backup has no version of n8n to go back to; import the file ${b.file} in n8n instead.`, { workflowId: wid });
@@ -545,6 +683,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       };
     },
   };
+  const restoreFrom = restorers.restoreFrom;
 
   // A model sometimes passes the workflow's NAME as workflowId (Topol, 11 Dec 2026, qwen3:14b: "B5-throwaway-delete-me"
   // -> n8n "not found"). An exact, unique name of a workflow n8n lists is turned into its id; anything else stays as it
@@ -582,12 +721,41 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 1);
       return { text: cleanText(text, 20000), verified: true };
     }
-    return handlers[name](a);
+    const out = await handlers[name](a);
+    // n8n does not know this workflow: the model gets the closest names instead of guessing
+    // (only for something that can be a name or an id: '../x' and the like never lead to a search in n8n)
+    const given = typeof a.workflowId === 'string' ? a.workflowId.trim() : '';
+    if (out && out.error && given && (NAME_RE.test(given) || checkId(given)) && /not found|does not exist|not an n8n id/i.test(out.text)) {
+      return { ...out, text: `${out.text}${closestText(await closest(given))}` };
+    }
+    return out;
   }
-  return { run };
+
+  // what a confirmation card shows about the workflow a call is for (activate, delete; restore_backup when it asks
+  // after content of other sources): its name as n8n reads it now (or as the backup has it), and whether n8n still has
+  // it. Reads only; nothing reaches the model.
+  async function target(name, args) {
+    const a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+    if (name === 'restore_backup') {
+      const b = backups.read(a.backupId);
+      if (!b) return { missing: true };
+      const d = await details(b.workflowId);
+      const deleted = Boolean(d.error) && (Boolean(d.archived) || isNotFoundError(d.error));
+      return { workflowId: b.workflowId, name: cleanText((d.wf && d.wf.name) || b.name, 120), backupTime: cleanText(b.time, 40), action: b.action, deleted };
+    }
+    if (typeof a.workflowId !== 'string' || !a.workflowId.trim()) return { missing: true };
+    const id = await resolveId(a.workflowId);
+    if (!checkId(id)) return { missing: true, given: cleanText(a.workflowId, 120), closest: NAME_RE.test(a.workflowId.trim()) ? await closest(a.workflowId.trim()) : [] };
+    const d = await details(id);
+    if (d.error) return { missing: true, archived: Boolean(d.archived), given: cleanText(a.workflowId, 120), closest: d.archived ? [] : await closest(a.workflowId) };
+    return { workflowId: id, name: cleanText(d.wf.name, 120), active: Boolean(d.wf.active) };
+  }
+
+  return { run, target, closest };
 }
 
 module.exports = {
   PROTECTED_RE, PROTECTED_LINE,
   SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
+  backupGroups, isoOf, likeness,
 };

@@ -62,6 +62,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     connect: () => ipcRenderer.invoke('n8n:connect'),
     disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
     openBackups: () => ipcRenderer.invoke('n8n:open-backups'),
+    // is n8n there? ("Reconnect" and the panel's opening; desktop/n8n.js health)
+    health: () => ipcRenderer.invoke('n8n:health'),
+    // the backups per workflow, and restoring one after the yes in the panel's dialog
+    backups: () => ipcRenderer.invoke('n8n:backups'),
+    restore: (backupId) => ipcRenderer.invoke('n8n:restore', String(backupId || '')),
   },
   // Settings › Connections (docs/connections.md): the catalog, installation, .mcpb bundles
   connections: {

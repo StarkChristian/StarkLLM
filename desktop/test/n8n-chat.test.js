@@ -195,6 +195,71 @@ test('the simple create tool: first of the create tools, the model size steers, 
   assert.ok((await ipc('mcp:audit', 50)).entries.some((e) => e.tool === 'create_workflow_simple' && e.outcome === 'ok' && e.auto === true), 'in the call log');
 });
 
+test('the confirm card shows the workflow\'s name; restoring a backup in the chat is the undo and runs without a question', async () => {
+  const made = await ipc('mcp:call', 'ext__n8n__create_workflow', { code: 'nodes: Start, Hello', name: 'Card flow' }, { confirmed: false, chatId: 'chat-c' });
+  const id = made.n8n.workflowId;
+  const c = await ipc('mcp:check', 'ext__n8n__delete_workflow', 'chat-c', { workflowId: id }, false);
+  assert.deepStrictEqual(c.n8n.target, { workflowId: id, name: 'Card flow', active: false });
+  const del = await ipc('mcp:call', 'ext__n8n__delete_workflow', { workflowId: id }, { confirmed: true, chatId: 'chat-c' });
+  assert.strictEqual(del.n8n.verified, true);
+  const rc = await ipc('mcp:check', 'ext__n8n__restore_backup', 'chat-c', { backupId: del.n8n.backupId }, false);
+  assert.strictEqual(rc.ask, false, 'the undo runs by itself');
+  // the deleted workflow stays deleted here: the Settings test below restores it after the yes in the panel
+  // read-only tools get no lookup (nothing more is asked of n8n for them)
+  const m = fake.calls.length;
+  assert.strictEqual((await ipc('mcp:check', 'ext__n8n__get_workflow', 'chat-c', { workflowId: id }, false)).n8n.target, undefined);
+  assert.strictEqual(fake.calls.length, m);
+});
+
+test('Settings: the backups per workflow, and a restore after the yes there, in the call log', async () => {
+  const list = await ipc('n8n:backups');
+  assert.strictEqual(list.connected, true);
+  const card = list.workflows.find((w) => w.name === 'Card flow');
+  assert.ok(card, JSON.stringify(list.workflows.map((w) => w.name)));
+  assert.strictEqual(card.inN8n, false, 'deleted in n8n');
+  assert.strictEqual(card.backups[0].action, 'delete');
+  assert.match(card.backups[0].time, /Z$/);
+  const r = await ipc('n8n:restore', card.backups[0].id);
+  assert.strictEqual(r.ok, true, JSON.stringify(r));
+  assert.strictEqual(r.verified, true);
+  assert.match(r.text, /^Restored as a new workflow and read back from n8n: "Card flow"/);
+  assert.strictEqual(fake.workflows.get(r.workflowId).wf.active, false);
+  assert.ok((await ipc('mcp:audit', 50)).entries.some((e) => e.tool === 'restore_backup' && e.outcome === 'ok' && e.auto === false));
+  assert.strictEqual((await ipc('n8n:restore', '../../x')).error, 'no-backup');
+  assert.ok((await ipc('n8n:backups')).workflows.some((w) => w.workflowId === r.workflowId && w.inN8n === true));
+});
+
+test('health check: n8n answers; after n8n restarts the refused token is removed and the panel asks for a new one; Reconnect works', async () => {
+  const ok = await ipc('n8n:health');
+  assert.strictEqual(ok.connected, true);
+  assert.match(ok.checkedAt, /^\d{4}-.*Z$/);
+  fake.restart(); // n8n's static token is now invalid
+  const bad = await ipc('n8n:health');
+  assert.strictEqual(bad.connected, false);
+  assert.strictEqual(bad.error, 'token-cleared');
+  assert.strictEqual(kept[n8n.SECRET_KEY], undefined, 'the dead token is gone from the secret store');
+  assert.strictEqual((await ipc('n8n:health')).error, 'no-token', 'nothing is tried with a token that is not there');
+  // the user pastes the new one
+  const again = await ipc('n8n:save', { url: base, token: fake.oauth.staticToken });
+  assert.strictEqual(again.connected, true, JSON.stringify(again));
+  // a chat call refused by n8n: the token is removed too, and the tools leave the chat
+  fake.oauth.staticToken = 'tok-SECRET-123-second'; // n8n restarted once more: new keys
+  const r = await ipc('mcp:call', 'ext__n8n__list_workflows', {}, { confirmed: false, chatId: 'chat-h' });
+  assert.strictEqual(r.code, "unauthorized", JSON.stringify(r));
+  assert.strictEqual((await ipc('n8n:get')).error, 'token-cleared');
+  assert.deepStrictEqual((await ipc('mcp:enabled-tools')).tools.filter((t) => t.name.startsWith('ext__n8n__')), []);
+  assert.strictEqual(kept[n8n.SECRET_KEY], undefined);
+  // the timer does not retry what needs the user; n8n not running is retried and comes back by itself
+  await n8n.autoCheck();
+  assert.strictEqual((await ipc('n8n:get')).error, 'token-cleared');
+  assert.strictEqual((await ipc('n8n:save', { url: base, token: fake.oauth.staticToken })).connected, true);
+  await fake.close();
+  assert.strictEqual((await ipc('n8n:health')).error, 'unreachable');
+  base = await fake.listen(); // the same address is not guaranteed: save it again, like a user would after moving n8n
+  assert.strictEqual((await ipc('n8n:save', { url: base, token: '' })).connected, true);
+  assert.doesNotMatch(logs.join('\n'), /tok-SECRET/);
+});
+
 test('disconnect forgets the address and the token; the token never reached a log or the call log', async () => {
   const r = await ipc('n8n:disconnect');
   assert.strictEqual(r.connected, false);

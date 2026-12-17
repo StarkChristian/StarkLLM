@@ -246,6 +246,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   log = logFn;
   confirm = ask;
   policy = createPolicy({ auditFile, taintFile });
+  n8n.useAudit((entry) => policy.audit(entry)); // restores from Settings › Your own n8n are in the call log too
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -311,7 +312,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   // shows what will run (§52)
   // content: the page says that documents, mails or web pages are in this chat (it can only make the rules stricter)
   ipcMain.handle('mcp:check', allowed(async (_e, name, chatId, args, content) => {
-    if (n8n.owns(name)) return n8n.check(name, chatId, content, policy, t('your documents, mails or web pages'));
+    if (n8n.owns(name)) return n8n.check(name, chatId, content, policy, t('your documents, mails or web pages'), args);
     const l = lookup(name);
     if (l.error) return l;
     if (content === true) policy.noteResult({ chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
