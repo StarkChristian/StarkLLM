@@ -2514,6 +2514,7 @@
   "Read back from n8n: verified.": "n8n から読み戻しました: 確認済み。",
   "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "コードなしで、簡単なステップから作成しました。オンにすることに同意するまで、オフのままです。",
   "Not verified: StarkLLM could not read this back from n8n as done.": "未確認: StarkLLM はこれが完了したことを n8n から読み戻せませんでした。",
+  "No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.": "この回答では n8n のワークフローは作成も変更もされていません。n8n のツールは実行も確認もしていません。",
   "Restore the version before this change": "この変更前の版に戻す",
   "Restoring…": "復元中…",
   "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n は応答していますが、MCP アクセスがオフです。n8n で Settings › AI › Instance level MCP を開き、Enable をクリックしてください。",
@@ -2596,5 +2597,18 @@
   "Search the web for the answer": "Web で答えを探す",
   "Show the terminal in the + menu": "+ メニューにターミナルを表示する",
   "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "ターミナルは選んだ 1 つのプロジェクトフォルダーの中で作業し、ファイルの変更やコマンドの前に毎回確認します。オフのとき: メッセージ欄にターミナルは表示されません。",
-  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "この n8n は保護されています：読み取りと本番実行のみ許可されているため、StarkLLM はワークフローを作成・変更できません。n8n の管理者が n8n で保護を解除できます。その後もう一度お試しください。"
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "この n8n は保護されています：読み取りと本番実行のみ許可されているため、StarkLLM はワークフローを作成・変更できません。n8n の管理者が n8n で保護を解除できます。その後もう一度お試しください。",
+  "n8n allows only reading: creating or changing workflows is not available on this connection.": "n8n は読み取りのみ許可しています：この接続ではワークフローの作成や変更はできません。",
+  "Not offered by n8n: {tools}.": "n8n が提供していないもの：{tools}。",
+  "Not granted at the sign-in: {scopes}.": "サインイン時に許可されなかったもの：{scopes}。",
+  "What to do: sign in to n8n again and allow all the access StarkLLM asks for, or update n8n. Until then the assistant can only read workflows and will say so.": "対処：n8n にもう一度サインインし、StarkLLM が求めるすべてのアクセスを許可するか、n8n を更新してください。それまでアシスタントはワークフローを読むことしかできず、そのように伝えます。",
+  "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "対処：この MCP アクセスがワークフローを作成・変更できるか n8n で確認するか、n8n を更新してから「再接続」を押してください。それまでアシスタントはワークフローを読むことしかできず、そのように伝えます。",
+  "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "アシスタントがここに存在しないツールを求めました（{tool}）。何も実行されず、アシスタントに伝えました。",
+  "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "お使いの n8n では現在利用できません（{tool}）：n8n では何も実行されず、利用できるものがアシスタントに伝えられます。",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "n8n で Settings › AI › Instance level MCP を開き、Enable をクリックします。「Connect a client」で アクセストークン (API key) を選び、コピーします。n8n はトークンを一度だけ表示します。",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "回答は n8n のワークフローにない手順に触れています：{steps}。n8n が読み戻したのは結果に記載された手順だけです。",
+  "writing a file": "ファイルへの書き込み",
+  "sending a mail": "メールの送信",
+  "a filter": "フィルター",
+  "Telegram": "Telegram"
 }

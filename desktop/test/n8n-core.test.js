@@ -163,7 +163,7 @@ test('edit: an answer of n8n without the change in the read-back is NOT verified
   s.fake.faults.updateLies = false;
   const fail = await c.run('update_workflow', { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Nope', newName: 'X' }] });
   assert.strictEqual(fail.verified, false);
-  assert.match(fail.text, /^Error: n8n did not change the workflow \(nothing was saved\): Node "Nope" not found/);
+  assert.match(fail.text, /^Error: operation 0 \(renameNode\): the workflow has no node named "Nope"\. Its nodes are: "Start", "Hello"\..*nothing was changed/);
   s.fake.faults.readBackFails = true;
   const blind = await c.run('get_workflow', { workflowId: 'wf0001' });
   assert.match(blind.text, /^Error: internal error/);
@@ -414,7 +414,7 @@ test('workflow not found: the result names the closest workflows; nonsense never
   await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Invoice reminder' });
   const r = await c.run('get_workflow', { workflowId: 'Dayly report' });
   assert.strictEqual(r.error, true);
-  assert.match(r.text, /Closest workflows in n8n: "Daily report" \(id wf0001\)\. Use one of these ids/);
+  assert.match(r.text, /Closest workflows in n8n: "Daily report" \(id wf0001\)\. Never guess an id: if the user clearly meant one of these, use its id; otherwise ask the user which one\./);
   assert.doesNotMatch(r.text, /Invoice/);
   const none = await c.run('delete_workflow', { workflowId: 'Quarterly taxes' });
   assert.match(none.text, /No workflow in n8n has a similar name; list_workflows shows them all/);
@@ -443,4 +443,25 @@ test('the confirm card: the workflow\'s name as n8n has it, a deleted one for a 
   assert.strictEqual(tr.action, 'delete');
   assert.deepStrictEqual(await c.target('restore_backup', { backupId: 'nope' }), { missing: true });
   assert.strictEqual(core.isoOf('2026-12-08T09-05-03-120Z-1'), '2026-12-08T09:05:03.120Z');
+});
+
+test('a guessed id ("news_workflow_id"): the one workflow of that name is used; two such names or none: the model asks', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'News' });
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Invoice reminder' });
+  const r = await c.run('get_workflow', { workflowId: 'news_workflow_id' });
+  assert.strictEqual(r.verified, true, r.text);
+  assert.strictEqual(r.workflowId, 'wf0001');
+  const off = await c.run('deactivate_workflow', { workflowId: 'the-news-workflow' });
+  assert.strictEqual(off.workflowId, 'wf0001', off.text);
+  // a second "News Workflow": nothing is chosen; both are named and the model is told to ask
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'News Workflow' });
+  const two = await c.run('get_workflow', { workflowId: 'news_workflow_id' });
+  assert.strictEqual(two.error, true);
+  assert.match(two.text, /Closest workflows in n8n: .*"News" \(id wf0001\).*ask the user which one/);
+  // not a guessed id: an exact name only, as before
+  assert.strictEqual((await c.run('get_workflow', { workflowId: 'News' })).workflowId, 'wf0001');
+  assert.strictEqual((await c.run('get_workflow', { workflowId: 'Invoice' })).error, true, 'no fuzzy choice');
 });

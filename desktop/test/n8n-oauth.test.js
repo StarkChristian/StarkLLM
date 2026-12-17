@@ -166,7 +166,8 @@ test('full sign-in: n8n\'s page in the browser, a public client, PKCE S256, the 
   assert.match(kept[oauth.REFRESH_KEY], /^ref-/);
   assert.ok(!Object.values(kept).some((v) => String(v).startsWith('acc-')), 'the access token stays in memory');
   assert.ok(fake.auth.some((a) => String(a).startsWith('Bearer acc-')), 'the access token is the bearer');
-  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(userData, 'n8n.json'), 'utf8')), { url: base, hosts: [], auth: 'oauth' });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(userData, 'n8n.json'), 'utf8')), { url: base, hosts: [], auth: 'oauth', missingScopes: [] });
+  assert.strictEqual(r.readOnly, null, 'everything granted: no read-only note');
 });
 
 test('after n8n restarts, a call refreshes the sign-in silently and succeeds; the refresh token rotates', async () => {
@@ -234,6 +235,43 @@ test('a protected n8n: the change is refused with a clear line for the model; Se
     fake.faults.protected = false;
   }
   assert.strictEqual((await ipc('n8n:connect')).protected, false, 'a new connection forgets it');
+});
+
+test('missingScopes: the scopes asked for that the token answer does not list', () => {
+  assert.deepStrictEqual(oauth.missingScopes(['workflow:list', 'workflow:create'], 'workflow:list'), ['workflow:create']);
+  assert.deepStrictEqual(oauth.missingScopes(['workflow:list'], undefined), [], 'no "scope" in the answer: granted as asked');
+  assert.deepStrictEqual(oauth.missingScopes(['workflow:list'], 'workflow:list workflow:read'), []);
+});
+
+// real n8n 2.49.9, 16 Dec 2026: only the reading tools came; StarkLLM said nothing and the model claimed a workflow
+test('n8n grants only reading: Settings and the model are told, a create call is steered, names only in the log', async () => {
+  // the grant without workflow:write: n8n lists only the reading and running tools (as the real one did)
+  const { f, url } = await newFake({ oauth: { grant: ['workflow:read', 'workflow:execute', 'execution:read'] } });
+  browser = approving(f);
+  const r = await ipc('n8n:signin', { url });
+  assert.strictEqual(r.connected, true, JSON.stringify(r));
+  assert.ok(r.readOnly, 'the panel gets the read-only state');
+  assert.ok(r.readOnly.hidden.includes('create_workflow_simple') && r.readOnly.hidden.includes('activate_workflow'));
+  assert.ok(r.readOnly.missing.includes('create_workflow_from_code'));
+  assert.deepStrictEqual(r.readOnly.scopes, ['workflow:write']);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(userData, 'n8n.json'), 'utf8')).missingScopes, r.readOnly.scopes);
+  assert.ok(logs.some((l) => /n8n allows only reading: hidden .*create_workflow_simple.*n8n lacks .*create_workflow_from_code.*scopes not granted: workflow:write/.test(l)));
+  const tools = (await ipc('mcp:enabled-tools', { model: 'qwen3:14b' })).tools.filter((t) => t.name.startsWith('ext__n8n__'));
+  assert.ok(!tools.some((t) => /create|activate|delete|update/.test(t.name)));
+  assert.strictEqual(tools.filter((t) => t.description.includes(core.READ_ONLY_NOTE)).length, 1, 'one note, on one tool');
+  assert.ok(tools.every((t) => t.description.length <= 590));
+  // the model calls the hidden create anyway: no card question, the steer text
+  const c = await ipc('mcp:check', 'ext__n8n__create_workflow_simple', 'c-ro', {}, false);
+  assert.strictEqual(c.ask, false);
+  assert.strictEqual(c.n8n.steer, true);
+  const call = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'manual_set' }, { confirmed: false, chatId: 'c-ro' });
+  assert.match(call.result, /allows only reading.*Nothing was created.*never say it was created/);
+  assert.ok(!f.calls.some((x) => /create/.test(x.name || x)), 'nothing reached n8n');
+  // back to the first n8n, signed in with everything
+  browser = approving(fake);
+  const back = await ipc('n8n:signin', { url: base });
+  assert.strictEqual(back.connected, true);
+  assert.strictEqual(back.readOnly, null);
 });
 
 test('Disconnect revokes the sign-in at n8n and forgets it; no token reached a log, the call log or a file', async () => {

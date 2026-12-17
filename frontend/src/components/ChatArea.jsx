@@ -4,7 +4,7 @@ import WebTaskCard from './WebTaskCard';
 import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
-  Edit2, Download, FileText, AlertTriangle, Sparkles, Code, 
+  Edit2, Download, FileText, AlertTriangle, 
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
 } from 'lucide-react';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
@@ -18,6 +18,8 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
+import { parseToolCallJson } from '../utils/toolCallJson';
+import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
 import SourceChipText from './SourceChipText';
@@ -74,7 +76,7 @@ const md = new MarkdownIt({
     if (validLang) {
       try {
         highlightedCode = hljs.highlight(str, { language: validLang, ignoreIllegals: true }).value;
-      } catch (__) {
+      } catch {
         highlightedCode = md.utils.escapeHtml(str);
       }
     } else {
@@ -107,7 +109,7 @@ async function voicesFor(token) {
     try {
       const res = await fetch('/api/v1/voice/voices', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       voiceList = res.ok ? (await res.json()).voices : [];
-    } catch (_) { voiceList = []; }
+    } catch { voiceList = []; }
   }
   return voiceList;
 }
@@ -150,17 +152,12 @@ function parseContentWithToolCalls(content) {
   let parsed = null;
   let isBroken = false;
 
-  if (!rawJson || (!rawJson.startsWith('{') && !rawJson.endsWith('}'))) {
+  // near-misses of small models (a comma before }, ```json fences, a } missing at the end) are mended (toolCallJson.js)
+  const read = rawJson ? parseToolCallJson(rawJson) : { error: 'empty' };
+  parsed = read.error ? null : read.value;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.name || typeof parsed.name !== 'string') {
     isBroken = true;
-  } else {
-    try {
-      parsed = JSON.parse(rawJson);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.name || typeof parsed.name !== 'string') {
-        isBroken = true;
-      }
-    } catch {
-      isBroken = true;
-    }
+    parsed = null;
   }
 
   const segments = [];
@@ -338,6 +335,7 @@ const ChatMessageRenderer = React.memo(({
                         content={chatContent}
                         fresh={isFresh(msg)}
                         toolRuns={toolRuns}
+                        lang={lang}
                       />
                     );
                   }
@@ -459,6 +457,20 @@ const ChatMessageRenderer = React.memo(({
               {tIn(lang, 'StarkLLM did not find these quoted words in the documents. Check them before you rely on them:')}
               {msg.unverifiedQuotes.map((q, qi) => <bdi key={qi} dir="auto" style={{ display: 'block', fontStyle: 'italic', marginTop: 4 }}>“{q}”</bdi>)}
             </span>
+          </div>
+        )}
+
+        {msg.role === 'assistant' && msg.n8nClaim && (
+          <div className={styles.chatErrorBox} role="note" lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
+            <AlertTriangle size={14} className={styles.chatErrorIcon} />
+            <span style={{ flex: 1 }}>{tIn(lang, N8N_CLAIM_NOTE)}</span>
+          </div>
+        )}
+
+        {msg.role === 'assistant' && !msg.n8nClaim && Array.isArray(msg.n8nSteps) && msg.n8nSteps.length > 0 && (
+          <div className={styles.chatErrorBox} role="note" lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
+            <AlertTriangle size={14} className={styles.chatErrorIcon} />
+            <span style={{ flex: 1 }}>{tIn(lang, N8N_STEPS_NOTE, { steps: msg.n8nSteps.map((k) => tIn(lang, N8N_STEP_LABELS[k] || k)).join(', ') })}</span>
           </div>
         )}
 

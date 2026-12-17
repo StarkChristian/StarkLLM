@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import { t, locale } from '../i18n';
 import HelpButton from './HelpButton';
 import ConfirmDialog from './ConfirmDialog';
+import { list } from '../utils/locale';
 
 // The user's own n8n (docs/connections.md, "n8n"; desktop/n8n.js): its address and a way to sign in. Recommended:
 // "Sign in with n8n" (OAuth, desktop/n8n-oauth.js): n8n's own page opens in the browser, and the sign-in survives a
@@ -151,7 +152,9 @@ export default function N8nPanel() {
     take(r, true);
     setToken('');
   };
-  const oauthMode = mode === 'oauth';
+  // how the connection was made counts (real n8n, 16 Dec 2026: signed in with OAuth, the panel showed the token help
+  // "... not OAuth"): a sign-in with n8n shows its own steps unless the user chose the token way just now
+  const oauthMode = mode === 'oauth' || Boolean(state && state.configured && state.auth === 'oauth' && !(chosen.current && mode === 'token'));
   const signInLabel = error === 'signin-needed' ? t('Sign in to n8n again') : t('Sign in with n8n (recommended)');
 
   return (
@@ -169,7 +172,9 @@ export default function N8nPanel() {
       <ol style={{ fontSize: '0.86rem', paddingInlineStart: '1.2rem', margin: '0.4rem 0 0.8rem' }}>
         {oauthMode
           ? <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable.')}</li>
-          : <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.')}</li>}
+          : oauthOk
+            ? <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.')}</li>
+            : <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.')}</li>}
         <li>{t('In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.')}</li>
         {oauthMode
           ? <li>{t('Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.')}</li>
@@ -224,6 +229,17 @@ export default function N8nPanel() {
         <p style={{ color: 'var(--warning, #b45309)', fontSize: '0.85rem', marginTop: '0.4rem' }} role="status">
           <AlertTriangle size={14} /> {t('This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.')}
         </p>
+      )}
+      {/* n8n serves only its reading tools (real n8n 2.49.9 with OAuth, 16 Dec 2026): say so, why, and what to do */}
+      {state && state.connected && state.readOnly && (
+        <div style={{ color: 'var(--warning, #b45309)', fontSize: '0.85rem', marginTop: '0.4rem' }} role="status">
+          <AlertTriangle size={14} /> <strong>{t('n8n allows only reading: creating or changing workflows is not available on this connection.')}</strong>
+          {state.readOnly.missing && state.readOnly.missing.length > 0 && <div dir="auto">{t('Not offered by n8n: {tools}.', { tools: list(state.readOnly.missing) })}</div>}
+          {state.readOnly.scopes && state.readOnly.scopes.length > 0 && <div dir="auto">{t('Not granted at the sign-in: {scopes}.', { scopes: list(state.readOnly.scopes) })}</div>}
+          <div>{state.readOnly.oauth
+            ? t('What to do: sign in to n8n again and allow all the access StarkLLM asks for, or update n8n. Until then the assistant can only read workflows and will say so.')
+            : t('What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.')}</div>
+        </div>
       )}
       {error && (
         <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginTop: '0.6rem' }} role="alert">

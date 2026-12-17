@@ -2514,6 +2514,7 @@
   "Read back from n8n: verified.": "تمت قراءته مجددًا من n8n: تم التحقق.",
   "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "أُنشئ من خطوات بسيطة دون كتابة شيفرة. يبقى متوقفًا حتى توافق على تشغيله.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "لم يتم التحقق: لم يتمكن StarkLLM من قراءة ما يؤكد تنفيذ ذلك من n8n.",
+  "No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.": "لم يُنشأ أي سير عمل في n8n ولم يُغيَّر في هذه الإجابة: لم تعمل أي أداة من أدوات n8n ولم تؤكد ذلك.",
   "Restore the version before this change": "استعادة النسخة السابقة لهذا التغيير",
   "Restoring…": "جارٍ الاستعادة…",
   "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "يستجيب n8n، لكن وصول MCP فيه متوقف. في n8n، افتح Settings › AI › Instance level MCP وانقر على Enable.",
@@ -2596,5 +2597,18 @@
   "Search the web for the answer": "البحث عن الإجابة على الويب",
   "Show the terminal in the + menu": "إظهار الطرفية في قائمة +",
   "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "تعمل الطرفية في مجلد مشروع واحد تختاره وتسأل قبل كل تغيير في ملف وقبل كل أمر. عند الإيقاف: لا تظهر الطرفية في مربع الرسالة.",
-  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "n8n هذا محمي: يسمح بالقراءة وتشغيلات الإنتاج فقط، لذلك لا يستطيع StarkLLM إنشاء سير العمل أو تغييره. يمكن لمسؤول n8n رفع الحماية في n8n؛ ثم حاول مرة أخرى."
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "n8n هذا محمي: يسمح بالقراءة وتشغيلات الإنتاج فقط، لذلك لا يستطيع StarkLLM إنشاء سير العمل أو تغييره. يمكن لمسؤول n8n رفع الحماية في n8n؛ ثم حاول مرة أخرى.",
+  "n8n allows only reading: creating or changing workflows is not available on this connection.": "يسمح n8n بالقراءة فقط: إنشاء سير العمل أو تغييره غير متاح عبر هذا الاتصال.",
+  "Not offered by n8n: {tools}.": "لا يقدّمه n8n: {tools}.",
+  "Not granted at the sign-in: {scopes}.": "لم يُمنح عند تسجيل الدخول: {scopes}.",
+  "What to do: sign in to n8n again and allow all the access StarkLLM asks for, or update n8n. Until then the assistant can only read workflows and will say so.": "ما العمل: سجّل الدخول إلى n8n مرة أخرى واسمح بكل الوصول الذي يطلبه StarkLLM، أو حدّث n8n. حتى ذلك الحين يستطيع المساعد قراءة سير العمل فقط وسيقول ذلك.",
+  "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "ما العمل: تحقّق في n8n من أن وصول MCP هذا يمكنه إنشاء سير العمل وتغييره، أو حدّث n8n؛ ثم اضغط إعادة الاتصال. حتى ذلك الحين يستطيع المساعد قراءة سير العمل فقط وسيقول ذلك.",
+  "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "طلب المساعد أداة غير موجودة هنا ({tool}). لم يُشغَّل شيء؛ وأُبلغ المساعد بذلك.",
+  "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "غير متاح الآن في n8n الخاص بك ({tool}): لا يُشغَّل شيء في n8n؛ ويُبلَّغ المساعد بما هو متاح.",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "في n8n، افتح Settings › AI › Instance level MCP وانقر على Enable. ضمن «Connect a client» اختر رمز الوصول (API key)، وانسخه. يعرضه n8n مرة واحدة فقط.",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "تذكر الإجابة خطوات ليست في سير العمل في n8n: {steps}. أعاد n8n قراءة الخطوات المذكورة في النتيجة فقط.",
+  "writing a file": "كتابة ملف",
+  "sending a mail": "إرسال بريد",
+  "a filter": "مرشّح",
+  "Telegram": "تيليجرام"
 }

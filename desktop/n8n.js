@@ -20,7 +20,7 @@ let secrets = () => null; // secret-store.js, set by mcp.js configure
 let isOffline = () => false;
 let ownPorts = () => [];
 let log = () => {};
-let state = { conn: null, connector: null, tools: [], server: null, error: '', base: '' };
+let state = { conn: null, connector: null, tools: [], server: null, error: '', base: '', limits: null };
 let protectedSeen = false; // n8n answered "This instance is protected" to a change since the last connect
 let freshAccess = null; // the access token of a sign-in that just finished, used once by connect()
 let pendingSignIn = null; // cancels the sign-in that waits for the browser
@@ -33,10 +33,13 @@ const backupDir = () => path.join(app.getPath('userData'), 'n8n-backups');
 let backups = null;
 const backupStore = () => backups || (backups = core.createBackups({ dir: backupDir() }));
 
+// the scopes n8n did not grant at the last sign-in (names only, n8n-oauth.js missingScopes)
+const cleanScopes = (v) => (Array.isArray(v) ? v.map(String).filter((s) => /^[a-z]{1,30}:[a-z]{1,30}$/.test(s)).slice(0, 20) : []);
+
 function readConfig() {
   try {
     const c = JSON.parse(fs.readFileSync(configFile(), 'utf8'));
-    return c && typeof c === 'object' ? { url: String(c.url || ''), hosts: core.cleanHosts(c.hosts), auth: c.auth === 'oauth' ? 'oauth' : 'token' } : null;
+    return c && typeof c === 'object' ? { url: String(c.url || ''), hosts: core.cleanHosts(c.hosts), auth: c.auth === 'oauth' ? 'oauth' : 'token', missingScopes: cleanScopes(c.missingScopes) } : null;
   } catch {
     return null;
   }
@@ -44,7 +47,8 @@ function readConfig() {
 
 function writeConfig(c) {
   const file = configFile();
-  fs.writeFileSync(`${file}.tmp`, JSON.stringify({ url: c.url, hosts: core.cleanHosts(c.hosts), auth: c.auth === 'oauth' ? 'oauth' : 'token' }, null, 1));
+  const auth = c.auth === 'oauth' ? 'oauth' : 'token';
+  fs.writeFileSync(`${file}.tmp`, JSON.stringify({ url: c.url, hosts: core.cleanHosts(c.hosts), auth, missingScopes: auth === 'oauth' ? cleanScopes(c.missingScopes) : [] }, null, 1));
   fs.renameSync(`${file}.tmp`, file);
 }
 
@@ -62,7 +66,7 @@ function errorCode(e) {
 }
 
 function stop() {
-  state = { conn: null, connector: null, tools: [], server: null, error: '', base: '' };
+  state = { conn: null, connector: null, tools: [], server: null, error: '', base: '', limits: null };
 }
 
 // n8n refused the saved access token (it does after every restart of n8n): a dead token is of no use, so it is removed
@@ -131,15 +135,18 @@ async function connect({ fresh = false } = {}) {
   try {
     const r = await client.connect(conn);
     if (isOffline()) throw new Error('offline');
+    const served = r.raw.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }));
     state = {
-      conn, base: addr.base, server: r.server, error: '',
-      tools: core.toolsFor(r.raw.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }))),
+      conn, base: addr.base, server: r.server, error: '', limits: core.missingWrites(served),
+      tools: core.toolsFor(served),
       connector: core.createConnector({ conn, backups: backupStore(), base: addr.base }),
     };
     if (!state.tools.length) { state.error = 'no-tools'; return { error: 'no-tools' }; }
     checkedAt = Date.now();
     protectedSeen = false;
     log(`n8n connected (${addr.zone}, ${cfg.auth === 'oauth' ? 'signed in' : 'access token'}): ${state.tools.length} tools`);
+    // names only: which of our tools n8n does not serve, and what n8n lacks for them (and the scopes it did not grant)
+    if (state.limits.hidden.length) log(`n8n allows only reading: hidden ${state.limits.hidden.join(', ')}; n8n lacks ${state.limits.missing.join(', ')}${cfg.missingScopes.length ? `; scopes not granted: ${cfg.missingScopes.join(', ')}` : ''}`);
     return { ok: true };
   } catch (e) {
     state.error = errorCode(e);
@@ -180,6 +187,13 @@ async function autoCheck() {
   if (state.connector || RETRY.has(state.error)) await health();
 }
 
+function readOnlyView(cfg) {
+  const limits = state.connector && state.limits;
+  const scopes = cfg && cfg.auth === 'oauth' ? cfg.missingScopes : [];
+  if (!limits || (!limits.hidden.length && !scopes.length)) return null;
+  return { hidden: limits.hidden, missing: limits.missing, scopes, oauth: Boolean(cfg && cfg.auth === 'oauth') };
+}
+
 function view() {
   const cfg = readConfig();
   let count = 0;
@@ -190,6 +204,8 @@ function view() {
     tools: state.tools.map((t) => ({ name: t.name, tier: t.tier, mode: t.mode })), backups: count, keep: core.KEEP, offline: isOffline(),
     checkedAt: state.connector && checkedAt ? new Date(checkedAt).toISOString() : '',
     protected: protectedSeen && Boolean(state.connector),
+    // creating/changing is not available: the panel says so and why (hidden tools, n8n's missing tools, scopes not granted)
+    readOnly: readOnlyView(cfg),
   };
 }
 
@@ -203,7 +219,12 @@ const toolOf = (name) => (owns(name) ? state.tools.find((t) => PREFIX + t.name =
 function enabledTools({ model = '' } = {}) {
   if (!state.connector || isOffline()) return [];
   const billions = model ? sizeOf(null, String(model).slice(0, 200)) : null;
-  return simple.steer(state.tools, billions).map((t) => ({ name: PREFIX + t.name, description: `${t.description} (tool of your n8n)`.slice(0, 590), parameters: t.parameters, roots: [] }));
+  const note = state.limits && state.limits.hidden.some((n) => /create/.test(n)) ? core.READ_ONLY_NOTE : '';
+  // the note rides on the first tool (the model reads it with the tools; one line, not on every tool)
+  return simple.steer(state.tools, billions).map((t, i) => {
+    const d = `${t.description} (tool of your n8n)`;
+    return { name: PREFIX + t.name, description: i === 0 && note ? `${d.slice(0, 590 - note.length - 1)} ${note}` : d.slice(0, 590), parameters: t.parameters, roots: [] };
+  });
 }
 
 // Without a question: every "auto" tool, unless content of another source (documents, mails, web pages, another
@@ -221,8 +242,14 @@ function decide(tool, policy, chatId) {
 // args: the call's arguments. For a tool that waits for the yes (activate, delete) the card shows the
 // workflow's name as n8n has it now (Topol, 12 Dec 2026: the card showed only an id); reading it never blocks the card.
 const withTime = (p, ms) => Promise.race([p, new Promise((resolve) => { const t = setTimeout(() => resolve(null), ms); if (t.unref) t.unref(); })]);
+// a name of n8n's prefix that this n8n does not serve now (made up, or hidden because n8n lacks a tool it needs):
+// the call runs nothing and tells the model which tool to use instead (n8n-core.js steerText)
+const steerable = (name) => owns(name) && Boolean(state.connector) && !isOffline();
 async function check(name, chatId, content, policy, sourceName, args) {
   const tool = toolOf(name);
+  if (!tool && steerable(name)) {
+    return { ok: true, tier: 'read', server: 'n8n', roots: [], fill: null, sessionAllowed: true, ask: false, canAllowSession: false, needsCheck: false, taintedBy: '', n8n: { mode: 'auto', action: name.slice(PREFIX.length), steer: true } };
+  }
   if (!tool) return { error: state.connector ? 'tool-off' : 'not-running' };
   if (content === true) policy.noteResult({ chatId, untrusted: true, server: sourceName, tool: 'StarkLLM' });
   const d = decide(tool, policy, chatId);
@@ -251,6 +278,11 @@ function failText(e, code) {
 // one call: an "auto" tool runs by itself; a "confirm" tool only after the user's yes in the chat (approval.confirmed)
 async function call(name, args, approval, policy, sourceName) {
   const tool = toolOf(name);
+  if (!tool && steerable(name)) {
+    const text = `Error: ${core.steerText(name, state.tools.map((t) => t.name))}`;
+    policy.audit({ server: 'n8n', serverId: core.SERVER_ID, tool: name.slice(PREFIX.length).slice(0, 80), tier: 'read', args, outcome: 'invalid', error: 'not-available' });
+    return { ok: true, result: text, tier: 'read', invalid: true, n8n: { verified: false, needsInput: false, backupId: '', workflowId: '', action: name.slice(PREFIX.length) } };
+  }
   if (!tool) return { error: state.connector ? 'tool-off' : 'not-running' };
   if (isOffline()) return { error: 'offline' };
   const a = approval && typeof approval === 'object' ? approval : {};
@@ -259,8 +291,11 @@ async function call(name, args, approval, policy, sourceName) {
   const base = { server: 'n8n', serverId: core.SERVER_ID, tool: tool.name, tier: tool.tier, args };
   if (!d.auto && a.confirmed !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-approval' }); return { error: 'needs-approval' }; }
   if (d.needsCheck && a.checked !== true) { policy.audit({ ...base, outcome: 'refused', error: 'needs-check' }); return { error: 'needs-check' }; }
+  // create_workflow_simple: the arguments are made forgiving first (n8n-simple.js normalize) and then checked field by
+  // field by its own plan(), whose errors name a call to copy; the schema check would only repeat it less clearly
+  if (tool.name === 'create_workflow_simple') args = simple.normalize(args);
   // arguments the tool's input schema does not allow: nothing goes to n8n, the model is told what is wrong (#569)
-  const wrong = toolArgs.check(args, tool.parameters);
+  const wrong = tool.name === 'create_workflow_simple' ? [] : toolArgs.check(args, tool.parameters);
   if (wrong.length) {
     policy.audit({ ...base, outcome: 'invalid', error: wrong.join('; ').slice(0, 300) });
     return { ok: true, result: toolArgs.note(name, wrong), tier: tool.tier, invalid: true };
@@ -331,9 +366,9 @@ async function signIn(input) {
   }
   // the sign-in before this one is no longer needed (best effort)
   if (old.refresh && old.refresh !== r.refreshToken) await oauth.revoke({ endpoints: r.endpoints, clientId: old.clientId, token: old.refresh, fetchFn });
-  writeConfig({ url: addr.base, hosts, auth: 'oauth' });
+  writeConfig({ url: addr.base, hosts, auth: 'oauth', missingScopes: r.missingScopes });
   freshAccess = r.access;
-  log(`n8n signed in (${addr.zone}), ${r.scopes.length} scopes`);
+  log(`n8n signed in (${addr.zone}), ${r.scopes.length} scopes${r.missingScopes && r.missingScopes.length ? `; not granted: ${r.missingScopes.join(', ')}` : ''}`);
   const c = await connect();
   return { ...view(), ...c };
 }
@@ -409,7 +444,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     }
     const old = readConfig();
     const auth = token || i.auth === 'token' ? 'token' : (old ? old.auth : 'token');
-    writeConfig({ url: addr.base, hosts, auth });
+    writeConfig({ url: addr.base, hosts, auth, missingScopes: old && auth === 'oauth' ? old.missingScopes : [] });
     log(`n8n address saved (${addr.zone})`);
     const r = await connect({ fresh: Boolean(token) });
     return { ...view(), ...r };

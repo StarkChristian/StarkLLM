@@ -2514,6 +2514,7 @@
   "Read back from n8n: verified.": "Riletto da n8n: verificato.",
   "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "Creato da passaggi semplici, senza codice. Resta disattivato finché non accetta di attivarlo.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "Non verificato: StarkLLM non è riuscito a rileggere da n8n che è stato fatto.",
+  "No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.": "In questa risposta nessun workflow è stato creato o modificato in n8n: nessuno strumento di n8n l’ha eseguito e confermato.",
   "Restore the version before this change": "Ripristina la versione di prima di questa modifica",
   "Restoring…": "Ripristino…",
   "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n risponde, ma il suo accesso MCP è disattivato. In n8n apra Settings › AI › Instance level MCP e faccia clic su Enable.",
@@ -2596,5 +2597,18 @@
   "Search the web for the answer": "Cerca la risposta sul web",
   "Show the terminal in the + menu": "Mostra il terminale nel menu +",
   "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "Il terminale lavora in una cartella di progetto che scegli tu e chiede prima di ogni modifica a un file e di ogni comando. Disattivato: il terminale non compare nella casella del messaggio.",
-  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "Questo n8n è protetto: consente solo la lettura e le esecuzioni di produzione, quindi StarkLLM non può creare né modificare workflow. L’amministratore di n8n può rimuovere la protezione in n8n; poi riprova."
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "Questo n8n è protetto: consente solo la lettura e le esecuzioni di produzione, quindi StarkLLM non può creare né modificare workflow. L’amministratore di n8n può rimuovere la protezione in n8n; poi riprova.",
+  "n8n allows only reading: creating or changing workflows is not available on this connection.": "n8n consente solo la lettura: creare o modificare workflow non è disponibile su questa connessione.",
+  "Not offered by n8n: {tools}.": "Non offerto da n8n: {tools}.",
+  "Not granted at the sign-in: {scopes}.": "Non concesso all’accesso: {scopes}.",
+  "What to do: sign in to n8n again and allow all the access StarkLLM asks for, or update n8n. Until then the assistant can only read workflows and will say so.": "Cosa fare: accedi di nuovo a n8n e consenti tutti gli accessi richiesti da StarkLLM, oppure aggiorna n8n. Fino ad allora l’assistente può solo leggere i workflow e lo dirà.",
+  "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "Cosa fare: verifica in n8n che questo accesso MCP possa creare e modificare workflow, oppure aggiorna n8n; poi premi Riconnetti. Fino ad allora l’assistente può solo leggere i workflow e lo dirà.",
+  "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "L’assistente ha chiesto uno strumento che qui non esiste ({tool}). Non è stato eseguito nulla; l’assistente è stato informato.",
+  "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "Non disponibile ora nel tuo n8n ({tool}): in n8n non viene eseguito nulla; all’assistente viene detto cosa è disponibile.",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "In n8n apra Settings › AI › Instance level MCP e faccia clic su Enable. In «Connect a client» scelga il token di accesso (API key) e lo copi. n8n lo mostra una sola volta.",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "La risposta cita passaggi che il workflow in n8n non ha: {steps}. n8n ha riletto solo i passaggi elencati nel risultato.",
+  "writing a file": "scrivere un file",
+  "sending a mail": "inviare una mail",
+  "a filter": "un filtro",
+  "Telegram": "Telegram"
 }

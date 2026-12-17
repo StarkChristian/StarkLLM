@@ -142,24 +142,68 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
       case 'update_workflow': {
         const bad = needWf(); if (bad) return bad;
         if (faults.updateLies) return text({ workflowId: a.workflowId, name: entry.wf.name, nodeCount: entry.wf.nodes.length, appliedOperations: a.operations.length, validationWarnings: [] });
-        for (const op of a.operations) {
+        // like n8n 2.49.9 (workflow-operations.js): all or nothing, on a copy; an error is "Operation <i> failed: <why>"
+        const work = JSON.parse(JSON.stringify(entry.wf));
+        const UNSAFE_SEG = new Set(['__proto__', 'constructor', 'prototype']);
+        const apply = (op) => {
+          const byName = (n) => work.nodes.find((x) => x.name === n);
           if (op.type === 'renameNode') {
-            const n = entry.wf.nodes.find((x) => x.name === op.oldName);
-            if (!n) return text({ error: `Node "${op.oldName}" not found` });
+            const n = byName(op.oldName);
+            if (!n) return `node '${op.oldName}' not found`;
+            if (byName(op.newName)) return `a node named '${op.newName}' already exists`;
             n.name = op.newName;
             const c = {};
-            for (const [from, outs] of Object.entries(entry.wf.connections)) {
+            for (const [from, outs] of Object.entries(work.connections)) {
               c[from === op.oldName ? op.newName : from] = { main: outs.main.map((g) => g.map((x) => ({ ...x, node: x.node === op.oldName ? op.newName : x.node }))) };
             }
-            entry.wf.connections = c;
+            work.connections = c;
           } else if (op.type === 'addNode') {
-            entry.wf.nodes.push({ id: `n${entry.wf.nodes.length}`, ...op.node });
+            if (byName(op.node.name)) return `a node named '${op.node.name}' already exists`;
+            work.nodes.push({ id: `n${work.nodes.length}`, ...op.node });
+          } else if (op.type === 'setNodeParameter') {
+            const n = byName(op.nodeName);
+            if (!n) return `node '${op.nodeName}' not found`;
+            // n8n 2.49.9 parseJsonPointer: a JSON Pointer only ("/rule/interval/0/triggerAtHour"); "rule" or a dotted
+            // path is refused like an unsafe one
+            const p = String(op.path || '');
+            const segs = p.startsWith('/') && p.length > 1 ? p.slice(1).split('/').map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~')) : null;
+            if (!segs || segs.some((x) => !x || UNSAFE_SEG.has(x))) return `path '${op.path}' is invalid or contains unsafe segments`;
+            let cur = (n.parameters = n.parameters || {});
+            for (let i = 0; i < segs.length - 1; i++) {
+              const k = segs[i];
+              if (Array.isArray(cur)) {
+                if (!/^(0|[1-9]\d*)$/.test(k) || Number(k) >= cur.length) return `array index ${k} out of bounds at '/${segs.slice(0, i).join('/')}'`;
+                cur = cur[Number(k)];
+              } else {
+                cur = cur[k] = cur[k] && typeof cur[k] === 'object' ? cur[k] : {};
+              }
+            }
+            const last = segs[segs.length - 1];
+            if (Array.isArray(cur)) {
+              if (!/^(0|[1-9]\d*)$/.test(last) || Number(last) >= cur.length) return `array index ${last} out of bounds`;
+              cur[Number(last)] = op.value;
+            } else cur[last] = op.value;
           } else if (op.type === 'removeNode') {
-            entry.wf.nodes = entry.wf.nodes.filter((x) => x.name !== op.nodeName);
+            if (!byName(op.nodeName)) return `node '${op.nodeName}' not found`;
+            work.nodes = work.nodes.filter((x) => x.name !== op.nodeName);
+          } else if (op.type === 'addConnection') {
+            if (!byName(op.source)) return `source node '${op.source}' not found`;
+            if (!byName(op.target)) return `target node '${op.target}' not found`;
+            const outs = (work.connections[op.source] = work.connections[op.source] || { main: [] });
+            const at = op.sourceIndex || 0;
+            while (outs.main.length <= at) outs.main.push([]);
+            if (!outs.main[at].some((x) => x.node === op.target)) outs.main[at].push({ node: op.target, type: 'main', index: op.targetIndex || 0 });
           } else {
-            return text({ error: `Unsupported operation ${op.type}` });
+            return `Unsupported operation ${op.type}`;
           }
+          return null;
+        };
+        for (const [i, op] of a.operations.entries()) {
+          const why = apply(op);
+          if (why) return text({ error: `Operation ${i} failed: ${why}` });
         }
+        entry.wf.nodes = work.nodes;
+        entry.wf.connections = work.connections;
         newVersion(entry);
         return text({ workflowId: a.workflowId, name: entry.wf.name, nodeCount: entry.wf.nodes.length, appliedOperations: a.operations.length, validationWarnings: [] });
       }
@@ -260,10 +304,10 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     }
     if (u.pathname === '/mcp-oauth/token' && req.method === 'POST') {
       const f = Object.fromEntries(new URLSearchParams(body));
-      // n8n grants only the scopes it knows (of those asked for)
+      // n8n grants only the scopes it knows (of those asked for); oauth.grant: only these of them (an admin's choice)
       const issue = (clientId, asked) => {
         const known = oauth.scopesSupported || N8N_SCOPES;
-        const scope = String(asked || '').split(' ').filter((s) => known.includes(s)).join(' ');
+        const scope = String(asked || '').split(' ').filter((s) => known.includes(s) && (!Array.isArray(oauth.grant) || oauth.grant.includes(s))).join(' ');
         const access = rnd('acc'); const refresh = rnd('ref');
         o.access.add(access);
         o.granted.set(access, scope.split(' ').filter(Boolean));

@@ -54,7 +54,7 @@ test.before(async () => { fake = createFakeN8n({ token: 'tok-SECRET-123' }); bas
 test.after(async () => { await fake.close(); fs.rmSync(userData, { recursive: true, force: true }); });
 
 test('setup: a wrong address or token is refused; the right one connects; the token stays out of files and logs', async () => {
-  assert.strictEqual((await ipc('n8n:save', { url: 'https://n8n.example.org', token: 'x' })).error, 'not-local');
+  assert.strictEqual((await ipc('n8n:save', { url: 'https://n8n.starkllm.test', token: 'x' })).error, 'not-local');
   assert.strictEqual((await ipc('n8n:save', { url: 'http://127.0.0.1:8000', token: 'x' })).error, 'own', 'StarkLLM\'s own engine is no n8n');
   assert.strictEqual((await ipc('n8n:save', { url: base, token: 'has space' })).error, 'bad-token');
   const wrong = await ipc('n8n:save', { url: base, token: 'wrong' });
@@ -193,6 +193,29 @@ test('the simple create tool: first of the create tools, the model size steers, 
   assert.match(made.result, /^Created and read back from n8n: workflow "Set fields" .*switched off/);
   assert.strictEqual(fake.workflows.get(made.n8n.workflowId).wf.active, false);
   assert.ok((await ipc('mcp:audit', 50)).entries.some((e) => e.tool === 'create_workflow_simple' && e.outcome === 'ok' && e.auto === true), 'in the call log');
+});
+
+test('the simple create tool in the chat: a messy call is normalized before the check, a bad one says NOT CREATED, an unknown n8n tool steers', async () => {
+  // shapes the schema alone would refuse (one step instead of a list, a written-out type, numbers as text)
+  const messy = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { name: 'Messy', steps: [{ type: 'Schedule Trigger', parameters: { every: 'minutes', minutes: '10' } }, { type: 'http', url: 'https://starkllm.test/x' }] }, { confirmed: false, chatId: 'chat-s' });
+  assert.strictEqual(messy.ok, true, JSON.stringify(messy));
+  assert.ok(!messy.invalid, messy.result);
+  assert.strictEqual(messy.n8n.verified, true, messy.result);
+  assert.match(messy.result, /^Created and read back from n8n: workflow "Messy"/);
+  assert.match(messy.result, /\nSteps in n8n \(read back\): Schedule \[scheduleTrigger\]; HTTP Request \[httpRequest\]\./, 'the built steps, read back');
+  const bad = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { steps: [{ type: 'gmail' }] }, { confirmed: false, chatId: 'chat-s' });
+  assert.strictEqual(bad.n8n.verified, false);
+  assert.match(bad.result, /^NOT CREATED: step 1: Gmail needs the user's own Gmail account.*Do NOT replace it with another service/);
+  assert.match(bad.result, /\nverified: false\. Nothing was created in n8n\./);
+  // a tool name this n8n does not serve: no bare "tool-off", the model is told what to call
+  const c = await ipc('mcp:check', 'ext__n8n__create_new_workflow', 'chat-s', {}, false);
+  assert.strictEqual(c.ok, true, JSON.stringify(c));
+  assert.strictEqual(c.ask, false);
+  const steer = await ipc('mcp:call', 'ext__n8n__create_new_workflow', { template: 'x' }, { confirmed: false, chatId: 'chat-s' });
+  assert.strictEqual(steer.ok, true, JSON.stringify(steer));
+  assert.strictEqual(steer.invalid, true);
+  assert.strictEqual(steer.n8n.verified, false);
+  assert.match(steer.result, /^Error: there is no n8n tool "create_new_workflow"\. To create a workflow call create_workflow_simple/);
 });
 
 test('the confirm card shows the workflow\'s name; restoring a backup in the chat is the undo and runs without a question', async () => {

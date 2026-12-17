@@ -18,6 +18,10 @@ const fs = require('fs');
 const path = require('path');
 const { classify, hostOf } = require('./netguard');
 const { isOwnAddress } = require('./local-allow');
+const steer = require('./n8n-steer');
+const paths = require('./n8n-paths');
+const schedule = require('./n8n-schedule');
+const { steerText, UNVERIFIED_LINE, withUnverified, READ_ONLY_NOTE } = steer;
 const { cleanText, cleanTool } = require('./mcp-client');
 const simple = require('./n8n-simple');
 const importer = require('./n8n-import');
@@ -242,22 +246,12 @@ function backupGroups(store, { live = null, max = 100 } = {}) {
   return [...groups.values()];
 }
 
-// how alike two names are, 0..1 (one inside the other counts high; else by edit distance)
-function likeness(a, b) {
-  const x = String(a || '').trim().toLowerCase();
-  const y = String(b || '').trim().toLowerCase();
-  if (!x || !y) return 0;
-  if (x === y) return 1;
-  if (x.includes(y) || y.includes(x)) return 0.9 * Math.min(x.length, y.length) / Math.max(x.length, y.length) + 0.1;
-  if (x.length > 200 || y.length > 200) return 0;
-  let prev = Array.from({ length: y.length + 1 }, (_, k) => k);
-  for (let i = 1; i <= x.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
-    prev = cur;
-  }
-  return 1 - prev[y.length] / Math.max(x.length, y.length);
-}
+// a name or a guessed id without the words a model adds to it ("news_workflow_id", "the-news-workflow" -> "news")
+const loose = (x) => String(x || '').toLowerCase().replace(/[_\s-]+/g, ' ').replace(/\b(the|my|workflow|wf|id)\b/g, ' ').replace(/\s+/g, ' ').trim();
+// a workflowId that a model made up from a name rather than copied from n8n
+const GUESSED_ID_RE = /(^|[_\s-])(workflow|wf)([_\s-]|$)|[_\s-]id$|^(the|my)[_\s-]/i;
+
+const { likeness } = paths;
 
 // ── the tools the assistant gets ──
 // auto: runs without a question; confirm: the user's yes in the chat first. needs: the tools of n8n it uses (an older n8n
@@ -287,11 +281,14 @@ const TOOLS = [
     description: 'Create a new workflow from n8n Workflow SDK code (no import line; checked with validate_workflow first). It is created switched off. StarkLLM reads it back and reports what n8n saved.',
     parameters: { type: 'object', properties: { code: { type: 'string', description: 'Full workflow code (n8n Workflow SDK), with the export' }, name: { type: 'string', description: 'Name of the workflow' }, description: { type: 'string' } }, required: ['code'] } },
   { name: 'update_workflow', tier: 'write', mode: 'auto', needs: ['update_workflow', 'get_workflow_details'],
-    description: 'Change an existing n8n workflow with a list of operations (all or nothing). StarkLLM backs the workflow up first, then reads it back. Read it with get_workflow first.',
+    description: 'Change an existing n8n workflow with a list of operations (all or nothing). Read it with get_workflow first and use its node names exactly as shown. A path is the parameter\'s place in the node\'s parameters ("rule.interval[0].triggerAtHour"); for a schedule\'s time use set_workflow_schedule. StarkLLM backs the workflow up first, then reads it back.',
     parameters: { type: 'object', properties: { ...WF,
       operations: { type: 'array', minItems: 1, maxItems: 100, description: 'Operations in order. Examples: {"type":"setNodeParameter","nodeName":"Hello","path":"amount","value":42}; {"type":"renameNode","oldName":"A","newName":"B"}; {"type":"addNode","node":{"name":"Wait","type":"n8n-nodes-base.wait","typeVersion":1.1,"parameters":{}}}; {"type":"addConnection","source":"A","target":"Wait"}; {"type":"removeNode","nodeName":"B"}',
         items: { type: 'object', properties: { type: { type: 'string', enum: OPS }, nodeName: { type: 'string' }, node: { type: 'object' }, parameters: { type: 'object' }, path: { type: 'string' }, value: {}, oldName: { type: 'string' }, newName: { type: 'string' }, source: { type: 'string' }, target: { type: 'string' }, disabled: { type: 'boolean' }, settings: { type: 'object' }, name: { type: 'string' }, names: { type: 'array', items: { type: 'string' } } }, required: ['type'] } } },
     required: ['workflowId', 'operations'] } },
+  { name: 'set_workflow_schedule', tier: 'write', mode: 'auto', needs: ['update_workflow', 'get_workflow_details'],
+    description: 'Change the time of day a workflow\'s Schedule Trigger runs at, e.g. from 8:00 to 7:30: {"workflowId":"…","time":"07:30"}. Use it instead of update_workflow for a schedule\'s time. StarkLLM sets the hour and minute on the trigger, backs the workflow up first and reads it back.',
+    parameters: { type: 'object', properties: { ...WF, time: { type: 'string', description: 'The new time, 24-hour "HH:MM" (e.g. "07:30")' }, nodeName: { type: 'string', description: 'The Schedule Trigger node (only when the workflow has more than one)' } }, required: ['workflowId', 'time'] } },
   { name: 'test_workflow', tier: 'write', mode: 'auto', needs: ['test_workflow', 'prepare_workflow_pin_data'],
     description: 'Test-run a workflow with test data: triggers, nodes with credentials and HTTP requests get test data instead of reaching outside services. Without pinData StarkLLM prepares it; when n8n needs sample data, you get its shape and call again with pinData.',
     parameters: { type: 'object', properties: { ...WF, pinData: { type: 'object', description: 'Node name -> [{"json":{...}}] (optional)' }, triggerNodeName: { type: 'string' } }, required: ['workflowId'] } },
@@ -334,6 +331,9 @@ function toolsFor(serverTools) {
   }
   return out;
 }
+
+// the tools of ours this n8n does not serve that change it, and what n8n lacks for them (n8n-steer.js)
+const missingWrites = (serverTools) => steer.missingWrites(serverTools, TOOLS);
 
 // ── the connector: one call of a tool above -> { text, verified, backupId?, workflowId? } ──
 // conn: an MCP connection (mcp-client.js HttpConnection) after connect(); backups: createBackups(); base: the n8n address
@@ -406,7 +406,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     return {
       text: `${okCount && off ? 'Created and read back from n8n' : 'Created, but the read-back differs'}: workflow "${cleanText(d.wf.name, 120)}" (id ${id}), ${count} nodes, ${off ? 'switched off' : 'NOT switched off'}.${okCount ? '' : ` Expected ${expected} nodes.`}`
         + `${plan ? ' To make it run by itself, use activate_workflow (the user says yes first).' : ''}${warn}${record}\n${link(id) ? `Open it: ${link(id)}\n` : ''}${describeWorkflow(d.wf)}`,
-      verified: okCount && off, workflowId: id,
+      verified: okCount && off, workflowId: id, nodes: (d.wf.nodes || []).map((n) => ({ name: cleanText(n.name, 80), type: cleanText(shortType(n.type), 60) })),
     };
   }
 
@@ -456,12 +456,12 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     const r = await call('search_workflows', { limit: 200 });
     if (r.error) return [];
     const items = ((r.data && r.data.data) || []).filter((w) => w && checkId(w.id));
-    return items.map((w) => ({ id: w.id, name: String(w.name || ''), score: Math.max(likeness(w.name, given), likeness(w.id, given)) }))
+    return items.map((w) => ({ id: w.id, name: String(w.name || ''), score: Math.max(likeness(w.name, given), likeness(w.id, given), loose(given) ? likeness(loose(w.name), loose(given)) : 0) }))
       .filter((w) => w.score >= 0.4).sort((a, b) => b.score - a.score).slice(0, max)
       .map((w) => ({ id: w.id, name: cleanText(w.name, 120) }));
   }
   const closestText = (list) => (list.length
-    ? `\nClosest workflows in n8n: ${list.map((w) => `"${w.name}" (id ${w.id})`).join(', ')}. Use one of these ids, or list_workflows.`
+    ? `\nClosest workflows in n8n: ${list.map((w) => `"${w.name}" (id ${w.id})`).join(', ')}. Never guess an id: if the user clearly meant one of these, use its id; otherwise ask the user which one.`
     : '\nNo workflow in n8n has a similar name; list_workflows shows them all.');
 
   const handlers = {
@@ -489,10 +489,13 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     },
 
     // plain steps or a template -> SDK code written by StarkLLM (n8n-simple.js) -> the same path as create_workflow
+    // (the arguments are made forgiving first: n8n-simple.js normalize; a failed or unconfirmed create says so in its
+    // first line, "NOT CREATED" / "NOT VERIFIED", so the model cannot tell the user it was created)
     async create_workflow_simple(args = {}) {
       const b = simple.build(args);
-      if (b.error) return fail(`nothing was created: ${b.error}`);
-      return createFromCode(b.code, b.name, args.description, { simple: b });
+      if (b.error) return { text: simple.failText(b.error), verified: false, error: true };
+      const a = simple.normalize(args);
+      return simple.resultText(await createFromCode(b.code, b.name, a && a.description, { simple: b }), b, `${b.name} ${(a && a.description) || ''}`);
     },
 
     async update_workflow({ workflowId, operations } = {}) {
@@ -500,9 +503,18 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       if (!Array.isArray(operations) || !operations.length) return fail('operations is missing (a list of operations)');
       const before = await details(workflowId);
       if (before.error) return fail(before.archived ? `workflow ${workflowId} is deleted (in n8n's archive).` : before.error);
+      // node names the workflow does not have: the real names go back to the model, nothing goes to n8n
+      const named = paths.checkNodeNames(operations.slice(0, 100), before.wf);
+      if (named.error) return fail(named.error, { workflowId });
+      // the paths of setNodeParameter as n8n takes them (JSON Pointers; an index set by StarkLLM, n8n-paths.js)
+      const prepared = paths.prepare(named.operations, before.wf);
+      if (prepared.error) return fail(`${prepared.error} Nothing was changed.`, { workflowId });
       const backup = backups.save(before.wf, 'edit');
-      const r = await call('update_workflow', { workflowId, operations: operations.slice(0, 100) }, 120);
-      if (r.error) return fail(`n8n did not change the workflow (nothing was saved): ${r.error}`, { workflowId });
+      const r = await call('update_workflow', { workflowId, operations: prepared.operations }, 120);
+      if (r.error) {
+        const unknown = /node '([^']*)' not found/.test(r.error) ? ` The workflow's nodes are: ${nodeNames(before.wf).slice(0, 40).map((n) => `"${cleanText(n, 80)}"`).join(', ')}.` : '';
+        return fail(`n8n did not change the workflow (nothing was saved): ${r.error}${unknown}`, { workflowId });
+      }
       const after = await details(workflowId);
       if (after.error) return fail(`n8n reported the change, but reading the workflow back failed: ${after.error}. It is NOT verified. Backup: ${backup.id}`, { workflowId, backupId: backup.id });
       const changed = after.wf.versionId !== before.wf.versionId || after.wf.updatedAt !== before.wf.updatedAt;
@@ -522,6 +534,9 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
         verified, workflowId, backupId: backup.id,
       };
     },
+
+    // the time of day of a Schedule Trigger (n8n-schedule.js): set on the node, read back, compared
+    set_workflow_schedule: (args) => schedule.setSchedule({ details, call, backups, fail, checkId, shortType }, args),
 
     async test_workflow({ workflowId, pinData, triggerNodeName } = {}) {
       if (!checkId(workflowId)) return fail('workflowId is missing or not an n8n id');
@@ -703,13 +718,22 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       items = (r.data && r.data.data) || [];
       if (items.some((w) => w.id === s)) return s;
     }
-    const same = named(items);
+    let same = named(items);
+    // a guessed id ("news_workflow_id"): the one workflow whose name is the same without the added words
+    // (Topol, 16 Dec 2026); two or more such names: nothing is chosen, the model gets the closest names to ask about
+    if (!same.length && GUESSED_ID_RE.test(s) && loose(s)) {
+      if (items.length >= 50 || !items.length) {
+        const all = await call('search_workflows', { limit: 200 });
+        if (!all.error) items = (all.data && all.data.data) || [];
+      }
+      same = items.filter((w) => loose(w.name) === loose(s));
+    }
     return same.length === 1 && checkId(same[0].id) ? same[0].id : given;
   }
 
   async function run(name, args) {
     const tool = toolByName(name);
-    if (!tool) return fail(`unknown n8n tool ${name}`);
+    if (!tool) return { ...fail(steerText(name, TOOLS.map((t) => t.name))), steer: true };
     let a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
     if (name !== 'list_backups' && typeof a.workflowId === 'string' && tool.parameters && tool.parameters.properties && tool.parameters.properties.workflowId) {
       const id = await resolveId(a.workflowId);
@@ -721,7 +745,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 1);
       return { text: cleanText(text, 20000), verified: true };
     }
-    const out = await handlers[name](a);
+    const out = withUnverified(tool, await handlers[name](a));
     // n8n does not know this workflow: the model gets the closest names instead of guessing
     // (only for something that can be a name or an id: '../x' and the like never lead to a search in n8n)
     const given = typeof a.workflowId === 'string' ? a.workflowId.trim() : '';
@@ -756,6 +780,6 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
 
 module.exports = {
   PROTECTED_RE, PROTECTED_LINE,
-  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
-  backupGroups, isoOf, likeness,
+  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, steerText, UNVERIFIED_LINE, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, missingWrites, READ_ONLY_NOTE, toolByName, createConnector,
+  backupGroups, isoOf, likeness, checkNodeNames: paths.checkNodeNames,
 };

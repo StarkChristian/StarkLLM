@@ -2514,6 +2514,7 @@
   "Read back from n8n: verified.": "已从 n8n 读回：已确认。",
   "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "由简单步骤创建，无需代码。在您同意开启之前，它保持关闭。",
   "Not verified: StarkLLM could not read this back from n8n as done.": "未确认：StarkLLM 无法从 n8n 读回此操作已完成。",
+  "No workflow was created or changed in n8n in this answer: no n8n tool ran and confirmed it.": "此回答中没有在 n8n 中创建或更改任何工作流：没有 n8n 工具运行并确认此操作。",
   "Restore the version before this change": "恢复此更改之前的版本",
   "Restoring…": "正在恢复…",
   "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n 有响应，但其 MCP 访问已关闭。请在 n8n 中打开 Settings › AI › Instance level MCP 并点击 Enable。",
@@ -2596,5 +2597,18 @@
   "Search the web for the answer": "在网上查找答案",
   "Show the terminal in the + menu": "在 + 菜单中显示终端",
   "The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.": "终端只在您选择的一个项目文件夹中工作，每次更改文件或运行命令前都会先询问。关闭时：消息框中不显示终端。",
-  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "此 n8n 受保护：只允许读取和生产运行，因此 StarkLLM 无法创建或更改工作流。n8n 管理员可以在 n8n 中解除保护，然后再试一次。"
+  "This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.": "此 n8n 受保护：只允许读取和生产运行，因此 StarkLLM 无法创建或更改工作流。n8n 管理员可以在 n8n 中解除保护，然后再试一次。",
+  "n8n allows only reading: creating or changing workflows is not available on this connection.": "n8n 只允许读取：此连接无法创建或更改工作流。",
+  "Not offered by n8n: {tools}.": "n8n 未提供：{tools}。",
+  "Not granted at the sign-in: {scopes}.": "登录时未授予：{scopes}。",
+  "What to do: sign in to n8n again and allow all the access StarkLLM asks for, or update n8n. Until then the assistant can only read workflows and will say so.": "怎么办：重新登录 n8n 并允许 StarkLLM 请求的全部访问，或更新 n8n。在此之前，助手只能读取工作流，并会如实说明。",
+  "What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.": "怎么办：在 n8n 中确认此 MCP 访问可以创建和更改工作流，或更新 n8n；然后点击“重新连接”。在此之前，助手只能读取工作流，并会如实说明。",
+  "The assistant asked for a tool that does not exist here ({tool}). Nothing ran; the assistant was told.": "助手请求了一个此处不存在的工具（{tool}）。没有运行任何内容；已告知助手。",
+  "Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.": "您的 n8n 目前不可用（{tool}）：n8n 中不会运行任何内容；助手会被告知有哪些可用。",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.": "在 n8n 中打开 Settings › AI › Instance level MCP 并点击 Enable。在“Connect a client”下选择访问令牌（API key），然后复制它。n8n 只显示一次。",
+  "The answer tells of steps the workflow in n8n does not have: {steps}. n8n read back only the steps listed in the result.": "回答提到了 n8n 中该工作流并不具备的步骤：{steps}。n8n 回读的只有结果中列出的步骤。",
+  "writing a file": "写入文件",
+  "sending a mail": "发送邮件",
+  "a filter": "过滤",
+  "Telegram": "Telegram"
 }
