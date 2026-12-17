@@ -309,6 +309,10 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   right after a verified create, the way `run_workflow` does and after the same policy check, never switches it on,
   and adds the run's output to the result ("StarkLLM ran it once because the user asked"). When that run cannot
   happen or fails, the result tells the model to run it with `run_workflow` without asking again.
+  The message is read as written and also with German umlauts spelled out ("fuehre", "ausfuehren", "taeglich") and
+  with accents left out. Results describe switching on in the user's words (say "activate it" and confirm the card);
+  tool names are marked "for you", and every result that names a tool tells the model never to name tools to the
+  user (`desktop/n8n-words.js`).
   The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
   `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
   they say "Advanced, for large models".

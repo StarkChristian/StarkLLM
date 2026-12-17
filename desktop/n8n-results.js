@@ -34,7 +34,7 @@ async function showResult({ call, fail, checkId }, { workflowId } = {}) {
   runs.sort((a, b) => String(b.startedAt || '').localeCompare(String(a.startedAt || '')));
   const last = runs[0];
   if (!last) {
-    return { text: `Workflow ${workflowId} has no finished run yet (read back from n8n). A schedule runs only when the workflow is switched on (activate_workflow, after the user's yes); run_workflow runs it now. Tell the user this.`, verified: true, workflowId };
+    return { text: `Workflow ${workflowId} has no finished run yet (read back from n8n). A schedule runs only once the user switches the workflow on: they say "activate it" and confirm the card in the chat (for you: activate_workflow); a run now is possible too (for you: run_workflow). Tell the user this in plain words.`, verified: true, workflowId };
   }
   const when = cleanText(last.startedAt || '', 40);
   const head = `Newest run of workflow ${workflowId}: execution ${cleanText(last.id, 40)}, ${cleanText(last.mode || '', 20)} run${when ? ` started ${when}` : ''}, ended: ${cleanText(last.status, 20)} (read back from n8n).`;

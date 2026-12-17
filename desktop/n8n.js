@@ -11,6 +11,7 @@ const client = require('./mcp-client');
 const core = require('./n8n-core');
 const simple = require('./n8n-simple');
 const fill = require('./n8n-fill');
+const words = require('./n8n-words');
 const { sizeOf } = require('./webtask-model');
 const oauth = require('./n8n-oauth');
 const toolArgs = require('./tool-args');
@@ -340,27 +341,28 @@ async function call(name, args, approval, policy, sourceName) {
 // in "Möchtest du, dass ich den Workflow jetzt ausführe?"): StarkLLM runs it once, as run_workflow would, after the
 // same policy check (auto, or the yes/tick the create got; after content of other sources the tick), never activates
 // it, and adds what the run gave. When it cannot, the model is told to run it without asking again.
+const bare = (text) => String(text || '').split(`\n${words.NO_TOOL_NAMES}`).join('');
 async function runOnceAsked(connector, created, a, policy) {
   const runTool = state.tools.find((t) => t.name === 'run_workflow');
-  const ask = '\nRun it now with run_workflow; the user already asked \u2014 do not ask again.';
+  const ask = `\nRun it now with run_workflow; the user already asked \u2014 do not ask again.\n${words.NO_TOOL_NAMES}`;
   if (!runTool) return created;
   const d = decide(runTool, policy, a.chatId);
   const args = { workflowId: created.workflowId };
   const base = { server: 'n8n', serverId: core.SERVER_ID, tool: runTool.name, tier: runTool.tier, args };
   if ((!d.auto && a.confirmed !== true) || (d.needsCheck && a.checked !== true)) {
     policy.audit({ ...base, outcome: 'refused', error: d.needsCheck ? 'needs-check' : 'needs-approval' });
-    return { ...created, text: `${created.text}${ask}` };
+    return { ...created, text: `${bare(created.text)}${ask}` };
   }
   log('n8n call: run_workflow (asked in the message of the create)');
   const t0 = Date.now();
   try {
     const run = await connector.run('run_workflow', args);
     policy.audit({ ...base, resultBytes: Buffer.byteLength(run.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: run.error ? 'error' : 'ok' });
-    if (run.error || run.status !== 'success') return { ...created, text: `${created.text}\nStarkLLM tried to run it once because the user asked, and the run did not succeed: ${run.text}${ask}` };
-    return { ...created, ran: true, text: `${created.text}\nStarkLLM ran it once because the user asked (not switched on): ${run.text}` };
+    if (run.error || run.status !== 'success') return { ...created, text: `${bare(created.text)}\nStarkLLM tried to run it once because the user asked, and the run did not succeed: ${bare(run.text)}${ask}` };
+    return words.plain({ ...created, ran: true, text: `${bare(created.text)}\nStarkLLM ran it once because the user asked (not switched on): ${bare(run.text)}` });
   } catch (e) {
     policy.audit({ ...base, outcome: 'error', error: errorCode(e), ms: Date.now() - t0 });
-    return { ...created, text: `${created.text}${ask}` };
+    return { ...created, text: `${bare(created.text)}${ask}` };
   }
 }
 

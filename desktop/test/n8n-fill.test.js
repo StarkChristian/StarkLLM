@@ -109,3 +109,15 @@ test('run now, asked in the message: in the ten languages; never a schedule or a
   for (const text of ['Aktiviere ihn', 'und aktiviere ihn', 'jeden Morgen um 7', 'führe ihn jeden Morgen aus', 'der jeden Morgen um 7 Uhr ausgeführt wird', 'run it every morning', 'a workflow that runs daily', 'switch it on',
     '\u0647\u0631 \u0631\u0648\u0632 \u0627\u062c\u0631\u0627 \u0634\u0648\u062f', '']) assert.strictEqual(fill.runIntent(text), false, text);
 });
+
+// Topol, 17 Dec 2026: "fuehre ihn einmal aus" (no umlaut) did not run it, "führe" did
+test('German without umlauts, and accents left out, read like the real spelling', () => {
+  for (const text of ['fuehre ihn einmal aus', 'Fuehre ihn einmal aus.', 'FUEHRE IHN EINMAL AUS', 'fuhre ihn einmal aus', 'jetzt einmal ausfuehren', 'zeig mir jetzt die Schlagzeilen', 'ejecutalo una vez', 'execute-le', 'bir kez calistir']) assert.strictEqual(fill.runIntent(text), true, text);
+  for (const text of ['fuehre ihn taeglich aus', 'fuhre ihn taglich um 7 aus', 'Aktiviere ihn']) assert.strictEqual(fill.runIntent(text), false, text);
+  assert.strictEqual(fill.timeIn('um 7 Uhr frueh'), '07:00');
+  assert.strictEqual(fill.timeIn('um 7 Uhr abends'), '19:00');
+  assert.strictEqual(fill.sourceIn('die Schlagzeilen von El Pais'), 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada');
+  assert.strictEqual(fill.sourceIn('die Schlagzeilen von El País'), 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada');
+  const film = 'Erstelle mir einen n8n-Workflow TEST-Morgennachrichten, der mir jeden Morgen um 7 Uhr die Schlagzeilen der Tagesschau zeigt, und fuehre ihn einmal aus.';
+  assert.deepStrictEqual([fill.runIntent(film), fill.timeIn(film), fill.sourceIn(film), fill.nameIn(film)], [true, '07:00', 'https://www.tagesschau.de/xml/rss2/', 'TEST-Morgennachrichten']);
+});

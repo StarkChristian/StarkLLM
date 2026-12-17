@@ -260,7 +260,7 @@ test('end to end: a template is validated, created switched off, read back, and 
   assert.strictEqual(made.verified, true, made.text);
   assert.strictEqual(made.workflowId, 'wf0001');
   assert.match(made.text, /^Created and read back from n8n: workflow "Morning report" \(id wf0001\), 2 nodes, switched off\./);
-  assert.match(made.text, /use activate_workflow \(the user says yes first\)/);
+  assert.match(made.text, /the user switches it on: they say "activate it" \(for example "schalte ihn ein"\) and confirm the card in the chat \(for you: activate_workflow\)/);
   assert.match(made.text, /A copy of the new workflow is kept: wf0001\/[0-9TZ-]+-create\./);
   assert.ok(!('backupId' in made), 'no "restore the version before" for a new workflow');
   const names = s.fake.calls.map((x) => x.name);
@@ -527,7 +527,7 @@ test('made-up values are refused: placeholders and keys in urls; the model is to
 test('mail: the result says to ask whether the account is set up in n8n; a named service is not silently SMTP', () => {
   const b = simple.build({ name: 'Gmail every minute', steps: [{ type: 'schedule_trigger', params: { every: 'minute' } }, { type: 'send_email', name: 'Send Gmail', params: { to: 'me@gmail.com', from: 'me@gmail.com', subject: 'Hi', text: 'Hello' } }] });
   assert.ok(!b.error, b.error);
-  assert.match(b.notes.join(' '), /Ask the user whether that mail account is set up in n8n before activate_workflow/);
+  assert.match(b.notes.join(' '), /Ask the user whether that mail account is set up in n8n before it is switched on \(activate_workflow\)/);
   assert.match(b.notes.join(' '), /never say mails are being sent/);
   assert.match(b.notes.join(' '), /You named gmail for "Send Gmail", but this step sends by SMTP, not with n8n's gmail node\. Tell the user that and ask/);
   assert.ok(!simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'send_email', params: { to: 'me@gmail.com', from: 'a@b.org', subject: 'Hi', text: 'x' } }] }).notes.some((n) => /You named/.test(n)), 'a gmail.com address alone is fine');

@@ -305,6 +305,8 @@ test('a create whose message asks to run it now runs it once and returns the hea
   const r = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', RECORDED, { confirmed: false, chatId: 'c-run', asked: FILM });
   assert.strictEqual(r.ok, true, JSON.stringify(r));
   assert.match(r.result, /^Created and read back from n8n/);
+  assert.strictEqual(r.result.split('Never name a tool').length, 2, 'the rule once, at the end');
+  assert.match(r.result, /\nNever name a tool[^\n]*$/);
   assert.match(r.result, /StarkLLM ran it once because the user asked \(not switched on\): Manual run of workflow \S+: execution \d+ ended: success[\s\S]*Output of the last step "Headlines as text"[\s\S]*- First headline/);
   assert.strictEqual(count('execute_workflow'), runs0 + 1);
   assert.strictEqual([...fake.calls].reverse().find((c) => c.name === 'execute_workflow').args.executionMode, 'manual');
@@ -316,11 +318,16 @@ test('a create whose message asks to run it now runs it once and returns the hea
   assert.strictEqual(count('execute_workflow'), runs0 + 1, 'no run without the ask');
   assert.strictEqual(count('publish_workflow'), pubs0, 'never switched on');
   assert.ok(logs.some((l) => /run_workflow \(asked in the message of the create\)/.test(l)));
+  // written without umlauts (Topol): runs too
+  const ascii = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'schedule_rss_text' }, { confirmed: false, chatId: 'c-run', asked: FILM.replace('TEST-Morgennachrichten', 'TEST-Ascii').replace('führe', 'fuehre') });
+  assert.match(ascii.result, /StarkLLM ran it once because the user asked/);
+  assert.match(ascii.result, /the user switches it on: they say "activate it"/);
   // the run fails: the model is told to run it without asking again
   fake.faults.executeFails = true;
   const f = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'schedule_rss_text' }, { confirmed: false, chatId: 'c-run', asked: 'Make an n8n workflow TEST-Fail that shows me the BBC headlines every morning at 7am, and run it once.' });
   fake.faults.executeFails = false;
-  assert.match(f.result, /StarkLLM tried to run it once because the user asked, and the run did not succeed[\s\S]*\nRun it now with run_workflow; the user already asked \u2014 do not ask again\.$/);
+  assert.match(f.result, /StarkLLM tried to run it once because the user asked, and the run did not succeed[\s\S]*\nRun it now with run_workflow; the user already asked \u2014 do not ask again\.\nNever name a tool \(such as activate_workflow or run_workflow\) to the user[^\n]*$/);
+  assert.strictEqual(f.result.split('Never name a tool').length, 2, 'the rule once');
 });
 
 test('Disconnect revokes the sign-in at n8n and forgets it; no token reached a log, the call log or a file', async () => {

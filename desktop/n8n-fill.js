@@ -7,6 +7,12 @@
 const news = require('./n8n-news');
 const { parseTime } = require('./n8n-schedule');
 
+// German written without umlauts ("fuehre ihn aus", "fuhre", "ausfuehren", "taeglich", "Strasse"; Topol, 17 Dec 2026:
+// "fuehre ihn einmal aus" did not run it): every parser reads the text as written, with ae/oe/ue/ss as umlauts and
+// sharp s, and without accents at all (the patterns then without accents too)
+const ascii = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u00df/g, 'ss').replace(/\u0131/g, 'i');
+const umlauts = (s) => String(s || '').replace(/ae/g, '\u00e4').replace(/oe/g, '\u00f6').replace(/ue/g, '\u00fc').replace(/Ae/g, '\u00c4').replace(/Oe/g, '\u00d6').replace(/Ue/g, '\u00dc');
+const spellings = (text) => { const t = String(text || '').replace(/\u200c/g, ' '); return [...new Set([t, umlauts(t), umlauts(t.toLowerCase())])]; };
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const two = (n) => String(n).padStart(2, '0');
 // Persian and Arabic-Indic digits -> 0-9
@@ -23,7 +29,8 @@ const AT_RE = /(?:\b(?:um|at|à|a las|alle|saat)|\u0633\u0627\u0639\u062a|\u0627
 // the one time of day in a message ("HH:MM"), or null (none, or two different ones)
 function timeIn(text) {
   const s = digits(text);
-  const evening = EVENING_RE.test(s) && !MORNING_RE.test(s);
+  const any = (re) => spellings(s).some((v) => re.test(v) || new RegExp(ascii(re.source), 'i').test(ascii(v)));
+  const evening = any(EVENING_RE) && !any(MORNING_RE);
   const found = new Set();
   const add = (h, m, ap) => {
     const t = parseTime(`${h}:${m || '00'}${ap ? ` ${ap.replace(/\s/g, '')}` : ''}`);
@@ -48,8 +55,8 @@ function sourceIn(text) {
   for (const f of news.FEEDS) {
     for (const n of f.names) {
       if (LOOSE.has(n)) continue;
-      const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc(n.replace(/\u200c/g, ' '))}(?=$|[^\\p{L}\\p{N}])`, 'u');
-      const m = re.exec(s);
+      const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc(ascii(n.replace(/\u200c/g, ' ')))}(?=$|[^\\p{L}\\p{N}])`, 'u');
+      const m = re.exec(ascii(s)); // "El Pais" and "El País" alike
       if (m) hits.push({ url: f.url, at: m.index, len: m[0].length });
     }
   }
@@ -61,7 +68,7 @@ function sourceIn(text) {
 
 // a name given for the workflow: after a naming word, or right after "workflow" when it looks like a name
 // ("TEST-Morgennachrichten": a hyphen, an underscore or a digit in it)
-const NAME_WORDS = /(?:mit dem namen|namens|named|called|with the name|nommé|appelé|llamado|con el nombre|chiamato|con il nome|isimli|名为|叫做|名前は|\u0628\u0647 \u0627\u0633\u0645|\u0628\u0647 \u0646\u0627\u0645|\u0628\u0627 \u0646\u0627\u0645|\u0628\u0627\u0633\u0645|\u0627\u0633\u0645\u0647)\s*[:：]?\s*["„“'«「]?([^\s"“”'»」,\u060c.;:!?]{2,60})/i;
+const NAME_WORDS = /(?:mit dem namen|namens|named|called|with the name|nommé|appelé|nomme|appele|llamado|con el nombre|chiamato|con il nome|isimli|名为|叫做|名前は|\u0628\u0647 \u0627\u0633\u0645|\u0628\u0647 \u0646\u0627\u0645|\u0628\u0627 \u0646\u0627\u0645|\u0628\u0627\u0633\u0645|\u0627\u0633\u0645\u0647)\s*[:：]?\s*["„“'«「]?([^\s"“”'»」,\u060c.;:!?]{2,60})/i;
 const AFTER_WORKFLOW = /work-?flow\s+["„“'«]?([A-Za-z0-9][\w-]{1,59})/i;
 function nameIn(text) {
   const s = String(text || '');
@@ -148,7 +155,8 @@ const RUN_NOW_RE = new RegExp([
   '\u0634\u063a\u0651?\u0644\u0647|\u0646\u0641\u0651?\u0630\u0647|(?:\u0634\u063a\u0651?\u0644|\u0646\u0641\u0651?\u0630)\\S*\\s+(?:\u0645\u0631\u0629|\u0627\u0644\u0622\u0646)',
   String.raw`\b(?:zeig\p{L}*|show|montre\p{L}*|muestr\p{L}*|mostra\p{L}*|göster\p{L}*)\b.{0,30}?\b(?:jetzt|sofort|now|right away|maintenant|ahora|adesso|şimdi)\b`,
 ].join('|'), 'iu');
-const runIntent = (text) => RUN_NOW_RE.test(String(text || '').replace(/\u200c/g, ' '));
+const RUN_NOW_ASCII = new RegExp(ascii(RUN_NOW_RE.source), 'iu');
+const runIntent = (text) => spellings(text).some((v) => RUN_NOW_RE.test(v) || RUN_NOW_ASCII.test(ascii(v)));
 
 const filledLine = (filled) => (filled.length ? `\nStarkLLM filled in from the user's message (the call left them out): ${filled.join(', ')}.` : '');
 

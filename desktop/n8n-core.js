@@ -23,6 +23,7 @@ const paths = require('./n8n-paths');
 const schedule = require('./n8n-schedule');
 const results = require('./n8n-results');
 const fill = require('./n8n-fill');
+const tools = require('./n8n-words');
 const { steerText, UNVERIFIED_LINE, withUnverified, READ_ONLY_NOTE } = steer;
 const { cleanText, cleanTool } = require('./mcp-client');
 const simple = require('./n8n-simple');
@@ -408,7 +409,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     const warn = plan && plan.warnings.length ? `\nWarning: ${plan.warnings.join(' ')}` : '';
     return {
       text: `${okCount && off ? 'Created and read back from n8n' : 'Created, but the read-back differs'}: workflow "${cleanText(d.wf.name, 120)}" (id ${id}), ${count} nodes, ${off ? 'switched off' : 'NOT switched off'}.${okCount ? '' : ` Expected ${expected} nodes.`}`
-        + `${plan ? ' To make it run by itself, use activate_workflow (the user says yes first).' : ''}${warn}${record}\n${link(id) ? `Open it: ${link(id)}\n` : ''}${describeWorkflow(d.wf)}`,
+        + `${plan ? ` ${tools.SWITCH_ON}` : ''}${warn}${record}\n${link(id) ? `Open it: ${link(id)}\n` : ''}${describeWorkflow(d.wf)}`,
       verified: okCount && off, workflowId: id, nodes: (d.wf.nodes || []).map((n) => ({ name: cleanText(n.name, 80), type: cleanText(shortType(n.type), 60) })),
     };
   }
@@ -447,7 +448,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     const verified = same && off;
     return {
       text: `${verified ? 'Restored as a new workflow and read back from n8n' : 'NOT verified: the read-back of the new workflow differs from the backup'}: "${cleanText(d.wf.name, 120)}" (new id ${id}), ${(d.wf.nodes || []).length} nodes, ${off ? 'switched off' : 'NOT switched off'}.`
-        + ` It was made from the backup of ${cleanText(b.time, 40)}; ${where} and stays as it is. Credentials are linked as in the backup; check them in n8n. To make it run by itself, use activate_workflow (the user says yes first).`
+        + ` It was made from the backup of ${cleanText(b.time, 40)}; ${where} and stays as it is. Credentials are linked as in the backup; check them in n8n. ${tools.SWITCH_ON}`
         + `${record ? ` A copy of the new workflow is kept: ${record}.` : ''}\n${link(id) ? `Open it: ${link(id)}\n` : ''}${describeWorkflow(d.wf)}`,
       verified, workflowId: id, restoredFrom: wid,
     };
@@ -755,7 +756,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const text = typeof r.data === 'string' ? r.data : JSON.stringify(r.data, null, 1);
       return { text: cleanText(text, 20000), verified: true };
     }
-    const out = withUnverified(tool, await handlers[name](a, ctx));
+    const out = withUnverified(tool, tools.plain(await handlers[name](a, ctx)));
     // n8n does not know this workflow: the model gets the closest names instead of guessing
     // (only for something that can be a name or an id: '../x' and the like never lead to a search in n8n)
     const given = typeof a.workflowId === 'string' ? a.workflowId.trim() : '';

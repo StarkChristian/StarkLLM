@@ -561,7 +561,7 @@ function planTemplate(id, fields, name, asked = '') {
   const used = Object.fromEntries(keys.filter((k) => t.fields.includes(k)).map((k) => [k, f[k]]));
   const r = planSteps(t.steps(used), name || t.title);
   if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}${stepsOf(t, used, name)}` };
-  const shown = id === 'schedule_rss_text' ? withNote(r, 'Next: run_workflow runs it now and shows the headlines. It runs by itself at its time only when switched on (activate_workflow, the user\'s yes); then show_workflow_result shows the newest headlines. Tell the user both.') : r;
+  const shown = id === 'schedule_rss_text' ? withNote(r, 'Next: a run now shows the headlines (for you: run_workflow). It runs by itself at its time only once the user switches it on: they say "activate it" ("schalte ihn ein") and confirm the card in the chat (for you: activate_workflow); then the newest headlines can be shown any time (for you: show_workflow_result). Tell the user both in plain words.') : r;
   return extra.length ? withNote(shown, `Template ${id} does not take ${some(extra)}; left out.`) : shown;
 }
 
@@ -659,7 +659,7 @@ function planSteps(steps, name) {
   const notes = [];
   for (const n of nodes) {
     if (n.key === 'write_file') notes.push(`"${n.name}" writes ${n.path} on the computer where n8n runs (with Docker: inside n8n's container). n8n 2.x may allow files only in its files folder (N8N_RESTRICT_FILE_ACCESS_TO, often ~/.n8n-files); a path outside it fails when the workflow runs. Tell the user where the file lands.`);
-    if (n.key === 'send_email') notes.push(`"${n.name}" sends with the user's own mail account (SMTP), and only once its SMTP credential is in n8n. Ask the user whether that mail account is set up in n8n before activate_workflow; if not: open the workflow in n8n, click "${n.name}", add the SMTP credential (Credentials › Create credential › SMTP; Gmail needs an app password and smtp.gmail.com). Until then it cannot send; never say mails are being sent.`);
+    if (n.key === 'send_email') notes.push(`"${n.name}" sends with the user's own mail account (SMTP), and only once its SMTP credential is in n8n. Ask the user whether that mail account is set up in n8n before it is switched on (activate_workflow); if not: open the workflow in n8n, click "${n.name}", add the SMTP credential (Credentials › Create credential › SMTP; Gmail needs an app password and smtp.gmail.com). Until then it cannot send; never say mails are being sent.`);
     const svc = n.key === 'send_email' ? serviceIn(`${n.name} ${name}`) : '';
     if (svc && !['google'].includes(svc)) notes.push(`You named ${svc} for "${n.name}", but this step sends by SMTP, not with n8n's ${svc} node. Tell the user that and ask if that is fine; never switch to another service.`);
   }
