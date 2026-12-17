@@ -12,7 +12,7 @@ const http = require('http');
 const crypto = require('crypto');
 
 const TOOL_NAMES = ['search_workflows', 'get_workflow_details', 'get_workflow_sdk_reference', 'search_nodes', 'get_node_types', 'validate_workflow',
-  'create_workflow_from_code', 'update_workflow', 'prepare_workflow_pin_data', 'test_workflow', 'execute_workflow', 'get_workflow_execution',
+  'create_workflow_from_code', 'update_workflow', 'prepare_workflow_pin_data', 'test_workflow', 'execute_workflow', 'get_workflow_execution', 'search_workflow_executions',
   'publish_workflow', 'unpublish_workflow', 'archive_workflow', 'restore_workflow_version', 'get_workflow_history'];
 
 // n8n 2.49.9 (dist/modules/mcp/mcp-scopes.js TOOLS_BY_SCOPE): the scope of each tool; with OAuth, tools/list shows
@@ -22,7 +22,7 @@ const SCOPE_OF_TOOL = {
   get_workflow_sdk_reference: 'workflow:read', validate_workflow: 'workflow:read', prepare_workflow_pin_data: 'workflow:read', get_workflow_history: 'workflow:read',
   create_workflow_from_code: 'workflow:write', update_workflow: 'workflow:write', archive_workflow: 'workflow:write', restore_workflow_version: 'workflow:write',
   publish_workflow: 'workflow:write', unpublish_workflow: 'workflow:write', execute_workflow: 'workflow:execute', test_workflow: 'workflow:execute',
-  get_workflow_execution: 'execution:read',
+  get_workflow_execution: 'execution:read', search_workflow_executions: 'execution:read',
 };
 const N8N_SCOPES = ['workflow:read', 'workflow:write', 'workflow:execute', 'execution:read', 'credential:read', 'project:read', 'agent:read'];
 
@@ -217,15 +217,30 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
       case 'test_workflow':
       case 'execute_workflow': {
         const bad = needWf(); if (bad) return bad;
+        if (name === 'execute_workflow' && faults.executeFails) return errorText('Workflow could not be started');
         const id = String(nextExec++);
-        executions.set(id, { workflowId: a.workflowId, polls: 0, mode: a.executionMode || 'test' });
+        executions.set(id, { workflowId: a.workflowId, polls: 0, mode: a.executionMode || 'test', startedAt: new Date(Date.now() + Number(id)).toISOString() });
         return text({ executionId: id, status: name === 'test_workflow' ? 'success' : 'started' });
       }
       case 'get_workflow_execution': {
         const ex = executions.get(String(a.executionId));
         if (!ex || ex.workflowId !== a.workflowId) return errorText('Execution not found');
         ex.polls += 1;
-        return text({ execution: { id: a.executionId, status: ex.polls < 2 ? 'running' : 'success', mode: ex.mode } });
+        const status = ex.polls < 2 && !a.includeData ? 'running' : 'success';
+        const out = { execution: { id: a.executionId, workflowId: ex.workflowId, status, mode: ex.mode, startedAt: ex.startedAt } };
+        // includeData: n8n's run data; the last node of the workflow gave faults.runOutput (default: two headlines)
+        if (a.includeData) {
+          const nodes = (workflows.get(ex.workflowId) || { wf: { nodes: [] } }).wf.nodes;
+          const last = nodes.length ? nodes[nodes.length - 1].name : 'Start';
+          const items = (faults.runOutput || [{ json: { headlines: '- First headline\n  https://news.test/1\n- Second headline\n  https://news.test/2' } }]).slice(0, a.truncateData || undefined);
+          out.data = { resultData: { lastNodeExecuted: last, runData: { [last]: [{ data: { main: [items] } }] } } };
+        }
+        return text(out);
+      }
+      case 'search_workflow_executions': {
+        const data = [...executions.entries()].filter(([, e]) => !a.workflowId || e.workflowId === a.workflowId)
+          .map(([id, e]) => ({ id, workflowId: e.workflowId, status: e.polls >= 2 || e.mode === 'trigger' ? 'success' : 'running', mode: e.mode, startedAt: e.startedAt, stoppedAt: null }));
+        return text({ data: data.slice(0, a.limit || 100), count: data.length, estimated: false });
       }
       case 'publish_workflow': {
         const bad = needWf(); if (bad) return bad;

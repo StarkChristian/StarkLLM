@@ -10,6 +10,8 @@ const path = require('path');
 const client = require('./mcp-client');
 const core = require('./n8n-core');
 const simple = require('./n8n-simple');
+const fill = require('./n8n-fill');
+const words = require('./n8n-words');
 const { sizeOf } = require('./webtask-model');
 const oauth = require('./n8n-oauth');
 const toolArgs = require('./tool-args');
@@ -304,7 +306,8 @@ async function call(name, args, approval, policy, sourceName) {
   log(`n8n call: ${tool.name}`);
   const t0 = Date.now();
   try {
-    let r = await connector.run(tool.name, args);
+    // the user's latest message (from the chat card): create_workflow_simple fills what the call left out (n8n-fill.js)
+    let r = await connector.run(tool.name, args, { asked: typeof a.asked === 'string' ? a.asked.slice(0, 2000) : '' });
     // n8n's protected instance: no change is possible at all; the model and the user are told so (not "an error")
     const isProtected = core.PROTECTED_RE.test(r.text || '');
     if (isProtected) {
@@ -313,9 +316,10 @@ async function call(name, args, approval, policy, sourceName) {
       r = { ...r, verified: false, text: `${r.text}\n${core.PROTECTED_LINE}` };
     }
     policy.audit({ ...base, resultBytes: Buffer.byteLength(r.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: r.error ? 'error' : 'ok' });
+    if (tool.name === 'create_workflow_simple' && r.verified && r.workflowId && fill.runIntent(a.asked)) r = await runOnceAsked(connector, r, a, policy);
     // what n8n returns (names, parameters, the output of a run) is data of another source
     policy.noteResult({ chatId: a.chatId, untrusted: true, server: 'n8n', serverId: core.SERVER_ID, tool: tool.name });
-    return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name, protected: isProtected } };
+    return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), filled: Array.isArray(r.filled) ? r.filled.length > 0 : false, backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name, protected: isProtected } };
   } catch (e) {
     let code = errorCode(e);
     const cfg = readConfig();
@@ -330,6 +334,35 @@ async function call(name, args, approval, policy, sourceName) {
     if (code === 'signin-needed') log('n8n: the sign-in is no longer valid');
     // code: the chat card says it in the user's language (Topol, 11 Dec 2026: this line was English in the German app)
     return { error: 'failed', code, message: failText(e, code) };
+  }
+}
+
+// The user's message asked to run the new workflow now (Topol film v4, 17 Dec 2026: "… und führe ihn einmal aus" ended
+// in "Möchtest du, dass ich den Workflow jetzt ausführe?"): StarkLLM runs it once, as run_workflow would, after the
+// same policy check (auto, or the yes/tick the create got; after content of other sources the tick), never activates
+// it, and adds what the run gave. When it cannot, the model is told to run it without asking again.
+const bare = (text) => String(text || '').split(`\n${words.NO_TOOL_NAMES}`).join('');
+async function runOnceAsked(connector, created, a, policy) {
+  const runTool = state.tools.find((t) => t.name === 'run_workflow');
+  const ask = `\nRun it now with run_workflow; the user already asked \u2014 do not ask again.\n${words.NO_TOOL_NAMES}`;
+  if (!runTool) return created;
+  const d = decide(runTool, policy, a.chatId);
+  const args = { workflowId: created.workflowId };
+  const base = { server: 'n8n', serverId: core.SERVER_ID, tool: runTool.name, tier: runTool.tier, args };
+  if ((!d.auto && a.confirmed !== true) || (d.needsCheck && a.checked !== true)) {
+    policy.audit({ ...base, outcome: 'refused', error: d.needsCheck ? 'needs-check' : 'needs-approval' });
+    return { ...created, text: `${bare(created.text)}${ask}` };
+  }
+  log('n8n call: run_workflow (asked in the message of the create)');
+  const t0 = Date.now();
+  try {
+    const run = await connector.run('run_workflow', args);
+    policy.audit({ ...base, resultBytes: Buffer.byteLength(run.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: run.error ? 'error' : 'ok' });
+    if (run.error || run.status !== 'success') return { ...created, text: `${bare(created.text)}\nStarkLLM tried to run it once because the user asked, and the run did not succeed: ${bare(run.text)}${ask}` };
+    return words.plain({ ...created, ran: true, text: `${bare(created.text)}\nStarkLLM ran it once because the user asked (not switched on): ${bare(run.text)}` });
+  } catch (e) {
+    policy.audit({ ...base, outcome: 'error', error: errorCode(e), ms: Date.now() - t0 });
+    return { ...created, text: `${bare(created.text)}${ask}` };
   }
 }
 
@@ -371,6 +404,30 @@ async function signIn(input) {
   log(`n8n signed in (${addr.zone}), ${r.scopes.length} scopes${r.missingScopes && r.missingScopes.length ? `; not granted: ${r.missingScopes.join(', ')}` : ''}`);
   const c = await connect();
   return { ...view(), ...c };
+}
+
+// The page of n8n the user needs when a step in the chat could not reach n8n (owner's demo, 17 Dec 2026: n8n was
+// down, then its MCP access was off, and the chat showed only a red error). StarkLLM does not run n8n, so it starts
+// nothing: it opens n8n itself (n8n shows its own sign-in when needed), n8n's MCP settings (Settings > AI > MCP, to
+// switch it on or make a new token), or, signed in with OAuth, StarkLLM's own sign-in at n8n. The user types every
+// password in n8n's page; StarkLLM never sees or fills one. The chat card checks again when the user comes back.
+const MCP_PAGE_CODES = new Set(['no-mcp', 'unauthorized', 'token-cleared', 'no-token']);
+async function openPage(code) {
+  const cfg = readConfig();
+  if (!cfg) return { error: 'not-set' };
+  if (isOffline()) return { error: 'offline' };
+  const addr = core.checkAddress(cfg.url, { hosts: cfg.hosts, ownPorts: ownPorts() });
+  if (addr.error) return { error: addr.error };
+  // 'not-running': the chat has no connection; why is in state.error (n8n down, MCP off, the sign-in ended)
+  const why = code === 'not-running' || !code ? state.error || 'unreachable' : String(code);
+  if (why === 'signin-needed' && cfg.auth === 'oauth') {
+    log('n8n: the sign-in page opens for the user (from the chat)');
+    return { page: 'signin', ...(await signIn({ url: cfg.url, hosts: cfg.hosts })) };
+  }
+  const page = MCP_PAGE_CODES.has(why) ? 'mcp' : 'n8n';
+  await shell.openExternal(page === 'mcp' ? `${addr.base}/settings/mcp` : `${addr.base}/`);
+  log(`n8n: its ${page === 'mcp' ? 'MCP settings' : 'page'} opened for the user (from the chat: ${why})`);
+  return { page, why };
 }
 
 // can this address sign in with OAuth? (only n8n's public metadata is read; nothing is saved)
@@ -452,6 +509,8 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   ipcMain.handle('n8n:connect', allowed(async () => { const r = await connect(); return { ...view(), ...r }; }));
   // the panel opens, or "Reconnect": is n8n there? (one cheap request; else connect again)
   ipcMain.handle('n8n:health', allowed(async () => health()));
+  // a step in the chat could not reach n8n: the page the user needs opens (openPage)
+  ipcMain.handle('n8n:open-page', allowed(async (_e, code) => openPage(String(code || '').slice(0, 40))));
   // the backups, one entry per workflow (name, times); with a connection, whether n8n still has each workflow
   ipcMain.handle('n8n:backups', allowed(async () => listBackups()));
   // restore one backup after the yes in the panel's dialog (the panel asks, like Disconnect does); in the call log
@@ -518,3 +577,4 @@ function startAgain() { if (readConfig() && !isOffline()) connect().catch(() => 
 
 module.exports = { register, owns, check, call, enabledTools, stop: stopForLevel, startAgain, view, health, autoCheck, useAudit, SECRET_KEY };
 module.exports.errorCode = errorCode;
+module.exports.openPage = openPage;

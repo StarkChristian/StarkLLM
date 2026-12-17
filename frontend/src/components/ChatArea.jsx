@@ -193,6 +193,15 @@ function toolRunsOf(messages) {
   return n;
 }
 
+// the user's latest own question (not a tool result): an n8n create fills what the call left out from it
+function lastAskedOf(messages) {
+  for (let k = messages.length - 1; k >= 0; k--) {
+    if (messages[k].role !== 'user' || toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) continue;
+    return String(messages[k].content || '').slice(0, 2000);
+  }
+  return '';
+}
+
 // documents, mails or web pages were read for an answer of this chat
 const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && m.sources && (Array.isArray(m.sources) ? m.sources.length > 0 : Object.keys(m.sources).length > 0));
 
@@ -229,7 +238,8 @@ const ChatMessageRenderer = React.memo(({
   isLatest,
   toolResult,
   chatContent,
-  toolRuns
+  toolRuns,
+  asked = ''
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
   // the answer of a web task is text of the web and never a tool call
@@ -335,6 +345,7 @@ const ChatMessageRenderer = React.memo(({
                         content={chatContent}
                         fresh={isFresh(msg)}
                         toolRuns={toolRuns}
+                        asked={asked}
                         lang={lang}
                       />
                     );
@@ -666,6 +677,7 @@ export default function ChatArea({
   // for the cards of tools: what is in this chat, and how many ran by themselves since the last question
   const chatContent = hasContent(messages);
   const toolRuns = toolRunsOf(messages);
+  const asked = lastAskedOf(messages);
   const [editText, setEditText] = useState("");
   const [inspectingSource, setInspectingSource] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -1021,6 +1033,7 @@ export default function ChatArea({
               isLatest={i === messages.length - 1}
               chatContent={chatContent}
               toolRuns={i === messages.length - 1 ? toolRuns : 0}
+              asked={i === messages.length - 1 ? asked : ''}
               toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
               onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? memory.summariseUpTo : null}
               pinButton={msg.id && !isGenerating ? <PinButton memory={memory} id={msg.id} className={styles.actionBtn} /> : null}

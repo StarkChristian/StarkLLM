@@ -32,7 +32,7 @@ const FORBIDDEN_SCOPE = /^(credential|project|agent):/;
 //   workflow:write    create_workflow_from_code, update_workflow, archive_workflow, restore_workflow_version,
 //                     publish_workflow, unpublish_workflow
 //   workflow:execute  execute_workflow, test_workflow
-//   execution:read    get_workflow_execution
+//   execution:read    get_workflow_execution, search_workflow_executions
 const SCOPE_OF = {
   search_workflows: ['workflow:read', 'workflow:list'],
   get_workflow_details: ['workflow:read'],
@@ -50,6 +50,7 @@ const SCOPE_OF = {
   test_workflow: ['workflow:execute'],
   execute_workflow: ['workflow:execute'],
   get_workflow_execution: ['execution:read'],
+  search_workflow_executions: ['execution:read'],
 };
 // the scopes that let StarkLLM change workflows (n8n's name and the older ones)
 const WRITE_SCOPES = ['workflow:write', 'workflow:create', 'workflow:update', 'workflow:delete', 'workflow:activate', 'workflow:deactivate'];
