@@ -92,7 +92,7 @@ def test_the_engine_never_runs_with_the_example_key_outside_development(tmp_path
 
 # ---- the settings are documented
 
-NOT_SETTINGS = {"STARKLLM_BUSY", "STARKLLM_ENGINE_MISSING", "STARKLLM_USER"}   # error codes of the desktop app
+NOT_SETTINGS = {"STARKLLM_BUSY", "STARKLLM_ENGINE_MISSING", "STARKLLM_TABS", "STARKLLM_USER"}   # error codes of the desktop app
 
 
 def test_every_starkllm_setting_is_on_the_settings_page():

@@ -59,7 +59,7 @@ test('a text of the page in such a line cannot become a link or formatting', () 
 
 test('the step line and the end message of a press that did not arrive are known texts', () => {
   const source = readFileSync(new URL('../src/utils/webTaskText.js', import.meta.url), 'utf8');
-  assert.ok(source.includes(`t('${LOST}')`) && source.includes(`t('${ENDED_SHOWN}')`));
+  assert.ok(source.includes(`tr('${LOST}')`) && source.includes(`tr('${ENDED_SHOWN}')`)); // tr: the task's language (F10)
   assert.equal(webTaskErrorText(LOST), LOST);       // English stays English
   assert.equal(webTaskErrorText(ENDED), ENDED_SHOWN);
   assert.equal(engineText(CUT), CUT);
