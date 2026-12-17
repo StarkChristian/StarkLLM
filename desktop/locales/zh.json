@@ -342,5 +342,6 @@
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM 浏览器中打开的标签页太多 – 请关闭一些标签页，然后重新开始任务。",
   "The same step failed three times ({step}): {error}": "同一步骤失败了三次（{step}）：{error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "来自搜索结果摘要：并未打开该网页本身，因此在依赖这些信息之前，请先在该网站上核实。",
-  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "点击两次都没有到达页面，因此没有按下任何内容，任务已结束。请重新开始任务。"
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "点击两次都没有到达页面，因此没有按下任何内容，任务已结束。请重新开始任务。",
+  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。"
 }

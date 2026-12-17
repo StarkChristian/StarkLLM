@@ -342,5 +342,6 @@
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "Trop d’onglets sont ouverts dans le navigateur StarkLLM – veuillez fermer quelques onglets et relancer la tâche.",
   "The same step failed three times ({step}): {error}": "La même étape a échoué trois fois ({step}) : {error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "D’après l’extrait d’un résultat de recherche : la page elle-même n’a pas été ouverte, vérifiez donc ces informations sur le site avant de vous y fier.",
-  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic n’a pas atteint la page à deux reprises : rien n’a été pressé et la tâche a été arrêtée. Veuillez relancer la tâche."
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic n’a pas atteint la page à deux reprises : rien n’a été pressé et la tâche a été arrêtée. Veuillez relancer la tâche.",
+  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté."
 }

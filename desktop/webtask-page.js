@@ -464,6 +464,8 @@ function pageScript() {
       const named = namedParts(textRoot).filter((x) => !pageText.includes(x));
       if (named.length) pageText = `${pageText}${pageText ? ' ' : ''}(Named parts: ${named.join('; ')})`;
     }
+    // the page wanted a passkey (webtask-page-preload.js refused it): a sign-in, the user's step (zh W13)
+    if (document.documentElement.hasAttribute('data-starkllm-passkey')) pageText = `(This page asked for a passkey or security key to sign in. StarkLLM refused it: signing in is the user's step in the window; ask the user to do it.) ${pageText}`;
     const diagram = diagramOf();
     const links = [...new Set([...document.querySelectorAll('a[href]')].slice(0, 3000).map((a) => String(a.href)).filter((h) => /^https?:/i.test(h) && h.length <= 2000))].slice(0, 1500);
     const height = Math.max(document.documentElement.scrollHeight, 1);

@@ -274,4 +274,22 @@ function statesFacts(answer) {
   return /[0-9\u0660-\u0669\u06f0-\u06f9\uff10-\uff19]/.test(text) || FOUND.test(text);
 }
 
-module.exports = { priceOrRating, addedPlace, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+// A question about a box that only the user ticks (consent, terms, privacy), in any of the ten languages, or one that
+// names the label of such a box (en W05: after the user declined, the model asked "Could you please tick ..." 5 times)
+const TICK = /\b(?:tick|check ?box|check the box|consent|agree|accept the|privacy|h[a\u00e4]kchen|ankreuz|zustimm|einverst|datenschutz|casilla|marca la|consentimiento|privacidad|acepta|cocher|coche[rz]? la|consentement|confidentialit|accepte[rz]? les|casella|spunta|acconsent|accett|onay kutusu|i\u015faretle|kabul et|gizlilik)|\u52fe\u9009|\u540c\u610f|\u9690\u79c1|\u30c1\u30a7\u30c3\u30af|\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc|\u0645\u0648\u0627\u0641\u0642|\u062e\u0635\u0648\u0635\u064a\u0629|\u062a\u06cc\u06a9|\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc/iu;
+const aboutBox = (question, labels) => TICK.test(String(question || '')) || labels.some((l) => sameQuestion(l, question));
+
+// The same question again after the user answered it without a choice (en W01: the morning slots asked 4 times): asked
+// twice at most; a third time the first fitting option is taken when the task or the user allows any (or a morning)
+// one, otherwise the task ends. list: what was asked so far ({ q, n, picked }); said: the task and the user's answers.
+const ANY = /\b(?:any|first|earliest|morning|egal|beliebig|irgendein|erste|fr\u00fch|vormittag|morgens|cualquier|primer|ma\u00f1ana|n'importe|premier|matin|qualsiasi|primo|mattina|herhangi|ilk|sabah)|\u4efb\u610f|\u968f\u4fbf|\u4e0a\u5348|\u65e9\u4e0a|\u5348\u524d|\u3069\u308c\u3067\u3082|\u0623\u064a|\u0635\u0628\u0627\u062d|\u0635\u0628\u062d|\u0647\u0631 \u0648\u0642\u062a/iu;
+function repeatAsk(list, question, said) {
+  const bare = (s) => fold(s).replace(/[^\p{L}\p{N}]+/gu, ''); // the very same question, not one like it
+  let entry = list.find((x) => bare(x.q) === bare(question));
+  if (!entry) list.push(entry = { q: String(question || ''), n: 0, picked: false });
+  if (++entry.n <= 2) return 'ask';
+  if (!entry.picked && ANY.test(String(said || ''))) { entry.picked = true; return 'pick'; }
+  return 'end';
+}
+
+module.exports = { aboutBox, repeatAsk, priceOrRating, addedPlace, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };

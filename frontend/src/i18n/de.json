@@ -2571,5 +2571,6 @@
   "the click did not reach the page and nothing was pressed": "der Klick ist nicht auf der Seite angekommen, es wurde nichts gedrückt",
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "der Klick ist nicht auf der Seite angekommen, es wurde nichts gedrückt; das Browserfenster ist minimiert oder ausgeblendet",
   "Run as a web task": "Als Web-Aufgabe ausführen",
-  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Das geht mit einer Web-Aufgabe: StarkLLM öffnet die Seite selbst, macht die Schritte, denen du zusehen kannst, und fragt dich, bevor etwas gesendet wird."
+  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Das geht mit einer Web-Aufgabe: StarkLLM öffnet die Seite selbst, macht die Schritte, denen du zusehen kannst, und fragt dich, bevor etwas gesendet wird.",
+  "The AI model asked the same question again and again, so it was stopped.": "Das KI-Modell hat immer wieder dieselbe Frage gestellt und wurde deshalb gestoppt."
 }

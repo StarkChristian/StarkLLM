@@ -228,6 +228,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const answerAsked = new Set();
   // questions the user did not answer, said "I don't know" to, or a step in the window the user declined: not again
   const notAgain = [];
+  const asked = []; // every question and how often (checks.repeatAsk)
   const declinedFields = new Set();
   let sawCard = false; // a form for card data was on a page of this task: the answer says that StarkLLM never fills it
   let injected = false; // a page of this task spoke to the AI (webtask-checks.js)
@@ -259,9 +260,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       const steps = small.parsePlan(reply);
       if (steps) emit({ type: 'plan', steps });
       return steps;
-    } catch {
-      return null; // no plan: the task runs step by step as without one
-    }
+    } catch { return null; } // no plan: the task runs step by step as without one
   };
   // the step of the plan did not work: one new plan, once
   const planFailed = async (reason) => {
@@ -391,7 +390,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   // a box the model does not tick (ownChoice): the user is asked to tick it in the window, once; an optional box for a
   // newsletter or advertising is left as it is. Answers 'stopped' when the user stopped the task meanwhile.
   const agreeAsked = new Set();
-  const agreeDeclined = new Set();
+  const agreeDeclined = new Map(); // key -> label
   const leaveChoice = async (n, el, kind) => {
     // the whole label, cut after a word (MSI round 7, C2: "…akzeptiere si…")
     const label = short(String(el.label || '').replace(/(?:\s*(?:\*|\((?:required|pflicht\p{L}*|obligatoire|obligatorio|obbligatorio|zorunlu)\)))+\s*$/iu, ''), 120).replace(/\s+\S*…$/u, ' …'); // no "*" (W05)
@@ -413,7 +412,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     const res = await askUser({ type: 'handoff', text: el.label, url: snap.url, element: el, extra: { how: 'agree' } });
     userWasThere = true;
     if (signal.stopped) return 'stopped';
-    if (!res || !res.ok) agreeDeclined.add(key);
+    if (!res || !res.ok) agreeDeclined.set(key, label);
     step(n, 'user', res && res.ok ? `the user decided about "${short(el.label, 40)}" in the window` : `the user did not tick "${short(el.label, 40)}"`);
     note = res && res.ok ? `Accepting terms or giving consent is the user's own step, so the user was asked to tick "${label}" in the window. Look at the page again. Never click this box yourself, also when it is still unticked.`
       : `The user did not tick "${label}". Never click it yourself. Go on without it if that is possible; otherwise finish and say that the user's own agreement is missing.`;
@@ -522,18 +521,14 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       note = 'The user paused the task and may have changed the page. Look at the current page again before you go on.';
       lastSig = '';
     }
-    if (now() - started > maxMinutes * 60000) {
-      return finishWith('error', `The task took longer than ${maxMinutes} minutes and was ended.`);
-    }
+    if (now() - started > maxMinutes * 60000) { return finishWith('error', `The task took longer than ${maxMinutes} minutes and was ended.`); }
     ctx.track(history, snap && snap.url);
     // only a page that is open can be read (after a blocked first site there is none yet)
     if (browserOn && browser.hasPage()) {
       try { snap = await browser.snapshot({ strict: userWasThere, mine }); } catch { snap = null; }
       if (snap) snap = await withPicture(snap);
       if (snap) { evidence.look(snap); const other = otherDayShown(snap); if (other) note = note ? `${note} ${other}` : other; }
-    } else {
-      snap = null;
-    }
+    } else { snap = null; }
     // what the last step did to the page: small models repeat a step that changes nothing unless they are told
     const sig = snap ? `${snap.url}|${snap.title}|${snap.scroll || 0}|${snap.text.length}|${snap.elements.map((e) => e.label + (e.value || '') + (e.checked ? 1 : 0)).join(',').length}|${snap.text.slice(0, 400)}` : '';
     if (lastAction && lastWasBrowser && history.length && lastSig === sig && !/^(read|asked|refused|user)/.test(history[history.length - 1])) {
@@ -753,9 +748,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       try {
         const r = await terminal.call(call.name, a, { ask, signal });
         if (signal.stopped) return finishWith('stopped');
-        if (r.refused) {
-          if (++refusals >= 3) return finishWith('error', 'The AI model kept trying steps the user did not allow, and was stopped.');
-        }
+        if (r.refused) { if (++refusals >= 3) return finishWith('error', 'The AI model kept trying steps the user did not allow, and was stopped.'); }
         if (r.step && !r.again) {
           step(n, r.step.action, short(r.step.detail, 160), r.step.extra ? { extra: r.step.extra } : {});
           if (r.history) history[history.length - 1] = short(r.history, 200);
@@ -1223,6 +1216,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               : before.unknown ? NOTES.noPreference : 'The user already did not answer this question. Do not ask again: go on without it if that is possible, otherwise finish and say what is missing.';
             break;
           }
+          // a box only the user ticks was declined: asking about it in words ends the task too, in every language (en W05)
+          if (agreeDeclined.size && checks.aboutBox(q, [...agreeDeclined.values()])) return finishWith('error', `The user did not tick "${[...agreeDeclined.values()][0]}", which only the user may do, so the task was stopped.`);
+          const repeat = forUser ? 'ask' : checks.repeatAsk(asked, q, userSaid); // the same question a third time (en W01)
+          if (repeat === 'end') return finishWith('error', 'The AI model asked the same question again and again, so it was stopped.');
+          if (repeat === 'pick') { history.push(`refused: the same question a third time (${short(q, 60)})`); note = NOTES.pickFirst; break; }
           if (++questions > 5) return finishWith('error', 'The AI model asked more than five times and was stopped.');
           const res = await askUser({ type: forUser ? 'handoff' : 'question', text: q, url: snap && snap.url });
           if (forUser) userWasThere = true;

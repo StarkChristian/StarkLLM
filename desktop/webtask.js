@@ -28,6 +28,8 @@ const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const frame = require('./webtask-frame');
+const { withoutPasskeys } = require('./webtask-passkey');
+const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no passkeys in a task's pages (zh W13)
 const { PAGE_SCRIPT, pageCall, untilQuiet } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
@@ -314,6 +316,7 @@ function prepareSession(partition = PARTITION) {
     },
     refuse: refuseFrame,
     hold: holdRequest,
+    headers: withoutPasskeys, // no passkey dialog of the system in a task (zh W13)
   });
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
@@ -741,7 +744,7 @@ function newTab(kind = 'user', url = '', { activate = true, afterActive = false,
     prepareLocalSession(local);
     writeLocalList(localList().map((e) => (e.origin === local ? { ...e, used: new Date().toISOString() } : e)));
   }
-  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
   views.set(tab.id, { view, failedUrl: '', local });
   win.contentView.addChildView(view);
   setupPage(view, tab.id);
@@ -1130,7 +1133,7 @@ function openBackgroundWindow() {
     width: 1180,
     height: 860,
     show: false,
-    webPreferences: { partition: bgPartition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { partition: bgPartition, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   const wc = bgWin.webContents;
   guardPage(wc);

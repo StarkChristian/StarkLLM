@@ -2571,5 +2571,6 @@
   "the click did not reach the page and nothing was pressed": "点击没有到达页面，没有按下任何内容",
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "点击没有到达页面，没有按下任何内容；浏览器窗口已最小化或隐藏",
   "Run as a web task": "作为网页任务运行",
-  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "这是网页任务的工作：StarkLLM 会自己打开网页，一步步操作（你可以看到），并在发送任何内容之前先问你。"
+  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "这是网页任务的工作：StarkLLM 会自己打开网页，一步步操作（你可以看到），并在发送任何内容之前先问你。",
+  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。"
 }

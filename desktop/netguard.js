@@ -51,7 +51,7 @@ class OfflineError extends Error {
 function hostOf(url) {
   try {
     return new URL(url).hostname.replace(/^\[|\]$/g, '').toLowerCase();
-  } catch (e) {
+  } catch {
     return String(url || '').toLowerCase();
   }
 }
@@ -169,7 +169,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       confidential = saved.level === 'confidential';
       offline = saved.offline === true || confidential || saved.level === 'offline';
       asked = saved.asked === true;
-    } catch (e) {
+    } catch {
       // no file: the first start, online as before. A file that is there and cannot be read (cut off when the power went, an
       // empty one): the user may have turned the switch on, so it is on until the user turns it off
       if (fs.existsSync(statePath)) { offline = true; asked = true; }
@@ -184,11 +184,11 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         if (!line.trim()) continue;
         try {
           out.push(JSON.parse(line));
-        } catch (e) {
+        } catch {
           // a half-written line
         }
       }
-    } catch (e) {
+    } catch {
       // no log yet
     }
     return out;
@@ -207,7 +207,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         const keep = readAll().slice(-maxKeep);
         fs.writeFileSync(logPath, keep.map((e) => JSON.stringify(e)).join('\n') + '\n');
       }
-    } catch (e) {
+    } catch {
       // the log must never stop the app
     }
   }
@@ -225,9 +225,9 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         fs.closeSync(f);
       }
       fs.renameSync(tmp, statePath); // the old or the new one, never half of it
-    } catch (e) {
+    } catch {
       // the disk is full ...: kept in memory for this run; an empty file needs no room and means offline at the next start
-      try { if (offline) fs.truncateSync(statePath, 0); } catch (e2) { /* no file yet */ }
+      try { if (offline) fs.truncateSync(statePath, 0); } catch { /* no file yet */ }
     }
   }
 
@@ -379,7 +379,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       if (logPath) {
         try {
           fs.writeFileSync(logPath, '');
-        } catch (e) {
+        } catch {
           // nothing to clear
         }
       }
@@ -401,7 +401,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     // onlyOrigin(details): for the storage of a tool on this PC that the user allowed (local-allow.js). true: the request
     // goes to that tool itself; anything else is not made: no other address of this PC, no home network, no internet,
     // also where a redirect leads. An answer that did not come from this PC is not taken. Never while fully offline.
-    attachSession(session, { feature = 'ui', blockLocal = false, gate = () => null, failed = () => {}, hold = () => null, refuse = () => false, allowLocal = () => false, resolve = null, found = () => {}, onlyOrigin = null } = {}) {
+    attachSession(session, { feature = 'ui', blockLocal = false, gate = () => null, failed = () => {}, hold = () => null, refuse = () => false, allowLocal = () => false, resolve = null, found = () => {}, onlyOrigin = null, headers = null } = {}) {
       const open = new Map();
       let proxied = false;
       const known = new Map(); // host -> { local, until }
@@ -494,7 +494,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
           return callback({ cancel: true });
         });
       } else if (blockLocal && typeof wb.onHeadersReceived === 'function') wb.onHeadersReceived(all, (details, callback) => {
-        if (!cameFromLocal(details)) return callback({});
+        if (!cameFromLocal(details)) return callback(headers ? { responseHeaders: headers(details.responseHeaders) } : {}); // headers: webtask-passkey.js
         stopped(details, false);
         return callback({ cancel: true });
       });
@@ -525,7 +525,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
 function safeUrl(url) {
   try {
     return new URL(url);
-  } catch (e) {
+  } catch {
     return { protocol: '', port: '' };
   }
 }
