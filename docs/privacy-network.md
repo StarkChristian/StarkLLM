@@ -53,6 +53,10 @@ offline" switch does to it. Feature = the key shown in the list.
 The texts the model reads for creating an n8n workflow (`desktop/n8n-simple.js`) show `example.org`, the reserved
 example domain, in calls to copy; StarkLLM never contacts it.
 
+The known news feeds of `desktop/n8n-news.js` are addresses StarkLLM writes into an n8n workflow when the user names
+a source without its address ("Tagesschau", "BBC"). The user's own n8n fetches them when that workflow runs (D16b);
+StarkLLM itself never contacts them: `www.tagesschau.de`, `www.spiegel.de`, `newsfeed.zeit.de`, `www.faz.net`, `www.heise.de`, `rss.dw.com`, `feeds.bbci.co.uk`, `rss.nytimes.com`, `www.theguardian.com`, `feeds.npr.org`, `www.aljazeera.com`, `www.lemonde.fr`, `www.france24.com`, `feeds.elpais.com`, `www.ansa.it`, `www.repubblica.it`, `www.ntv.com.tr`, `www3.nhk.or.jp`.
+
 Not present: crash reports, telemetry, usage statistics, advertising or feature flags. Electron's `crashReporter` is
 not started; the code has no analytics library.
 
