@@ -21,11 +21,11 @@ const autoRan = new Set();
 const autoKey = (chatId, raw) => `${chatId || ''}|${raw || ''}`;
 function alreadyRan(key) {
   if (autoRan.has(key)) return true;
-  try { return window.sessionStorage.getItem(`starkllm-autoran:${key}`) === '1'; } catch (e) { return false; }
+  try { return window.sessionStorage.getItem(`starkllm-autoran:${key}`) === '1'; } catch { return false; }
 }
 function markRan(key) {
   autoRan.add(key);
-  try { window.sessionStorage.setItem(`starkllm-autoran:${key}`, '1'); } catch (e) { /* memory only */ }
+  try { window.sessionStorage.setItem(`starkllm-autoran:${key}`, '1'); } catch { /* memory only */ }
 }
 
 // in the user's language when the card is shown (not when the file is loaded)
@@ -198,7 +198,7 @@ export default function ToolCallCard({
       const label = external ? externalToolLabel(toolName) : toolName;
       try {
         onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: label }), cancelledResult()));
-      } catch (err) {
+      } catch {
         sentRef.current = false;
       }
     }
@@ -209,7 +209,7 @@ export default function ToolCallCard({
     let argsObj = {};
     try {
       argsObj = JSON.parse(editedArgs);
-    } catch (err) {
+    } catch {
       setJsonError(t('Cannot run: JSON is invalid.'));
       return;
     }
@@ -229,6 +229,7 @@ export default function ToolCallCard({
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.')
               : r && r.code === 'unreachable' ? t('n8n does not answer. Is n8n running?') : r && r.code === 'unauthorized' ? t("n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.")
+                : r && r.code === 'signin-needed' ? t('n8n no longer accepts the sign-in. Sign in to n8n again.')
                 : (r && r.message) || t('Execution error'));
         setStatus(why === 'needs-check' || why === 'needs-approval' ? 'pending' : 'error');
         return;
@@ -293,7 +294,7 @@ export default function ToolCallCard({
     try {
       onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: label }), result));
       setSent(true);
-    } catch (err) {
+    } catch {
       sentRef.current = false; // the button below sends it again
     }
   }
@@ -410,6 +411,9 @@ export default function ToolCallCard({
       {status === 'executed' && execResult && (
         <div>
           {autoRun && <div className={styles.argsLabelNote}>{n8n ? t('n8n: ran without asking. StarkLLM saves a backup before every change.') : t('Allowed for this session: it ran without asking.')}</div>}
+          {n8nInfo && n8nInfo.protected && (
+            <div className={styles.argsError}><AlertTriangle size={13} /> {t('This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.')}</div>
+          )}
           {n8nInfo && tier !== 'read' && !n8nInfo.needsInput && (
             <div className={styles.argsLabelNote} style={{ color: n8nInfo.verified ? '#10b981' : 'var(--danger, #ef4444)' }}>
               {n8nInfo.verified ? t('Read back from n8n: verified.') : t('Not verified: StarkLLM could not read this back from n8n as done.')}

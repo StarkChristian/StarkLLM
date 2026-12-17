@@ -8,7 +8,7 @@ const localToken = () => ipcRenderer.sendSync('desktop:local-token') || null;
 try {
   const t = localToken();
   if (t && !window.localStorage.getItem('token')) window.localStorage.setItem('token', t);
-} catch (e) {
+} catch {
   // the web UI shows its login instead
 }
 
@@ -48,9 +48,17 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   n8n: {
     get: () => ipcRenderer.invoke('n8n:get'),
     save: (c) => ipcRenderer.invoke('n8n:save', {
-      url: String((c && c.url) || ''), token: String((c && c.token) || ''),
+      url: String((c && c.url) || ''), token: String((c && c.token) || ''), auth: c && c.auth === 'token' ? 'token' : '',
       hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
     }),
+    // sign in with OAuth: n8n's own page opens in the browser (desktop/n8n-oauth.js)
+    discover: (c) => ipcRenderer.invoke('n8n:discover', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    signIn: (c) => ipcRenderer.invoke('n8n:signin', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    cancelSignIn: () => ipcRenderer.invoke('n8n:signin-cancel'),
     connect: () => ipcRenderer.invoke('n8n:connect'),
     disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
     openBackups: () => ipcRenderer.invoke('n8n:open-backups'),
@@ -233,7 +241,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
 });
 
 // The start-up passphrase page (unlock.html) is a local file, not the app: it gets its own two calls and nothing else.
-if (window.location.protocol === 'file:' && /unlock\.html$/.test(window.location.pathname)) {
+if (window.location.protocol === 'file:' && window.location.pathname.endsWith('unlock.html')) {
   contextBridge.exposeInMainWorld('starkllmUnlock', {
     submit: (passphrase) => ipcRenderer.invoke('unlock:submit', passphrase),
     recover: (recoveryKey) => ipcRenderer.invoke('unlock:recover', recoveryKey),
