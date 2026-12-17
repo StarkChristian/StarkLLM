@@ -70,12 +70,12 @@ test('a card brings the chat in front without the keyboard; a minimised chat com
 test('the real window: arranged once a task, chat in front for a card, "Zum Chat" shows the card, put back at the end', () => {
   const main = source('webtask.js');
   assert.match(main, /if \(chat && !current\.arranged\) \{ current\.arranged = true; chatPlace\.arrange\(chat, win\); \}/);
-  assert.match(main, /\} else \{ presentTask\(\); chatToFront\(false\); \} \/\/ a card: seen, not focused; the chat above the window/);
+  assert.match(main, /\} else try \{ presentTask\(\); chatToFront\(false\); \} catch \{ \/\* placing windows never stops a task \*\/ \} \/\/ a card: seen, not focused; the chat above the window/);
   assert.match(main, /case 'task-chat': \{ const w = chatToFront\(\); if \(w\) w\.focus\(\); break; \}/);
   assert.match(main, /if \(c\) \{ chatPlace\.front\(c\); if \(send\) current\.sender\.send\('webtask:event', \{ id: current\.id, type: 'show-card' \}\); \}/);
   assert.match(main, /setTimeout\(\(\) => \{ if \(!current && !userShown\) \{ if \(win && !win\.isDestroyed\(\) && win\.isVisible\(\)\) win\.hide\(\); chatPlace\.restore\(\); \} \}, 5000\);/);
   // answered or decided: the task window on top again, so the form is seen (MSI film v3)
-  assert.match(main, /pending\.set\(qid, \(v\) => \{ resolve\(v\); if \(question\.type !== 'handoff'\) presentTask\(\); \}\);/);
+  assert.match(main, /pending\.set\(qid, \(v\) => \{ resolve\(v\); if \(question\.type !== 'handoff'\) try \{ presentTask\(\); \} catch \{ \/\* only the place \*\/ \} \}\);/);
   const card = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'components', 'WebTaskCard.jsx'), 'utf8');
   assert.match(card, /askEnd\.current\.scrollIntoView\(\{ block: 'nearest', behavior: 'smooth' \}\); \}, \[askId, task\.shown\]\);/);
 });

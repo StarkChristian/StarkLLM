@@ -8,7 +8,7 @@ const localToken = () => ipcRenderer.sendSync('desktop:local-token') || null;
 try {
   const t = localToken();
   if (t && !window.localStorage.getItem('token')) window.localStorage.setItem('token', t);
-} catch (e) {
+} catch {
   // the web UI shows its login instead
 }
 
@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     start: (id) => ipcRenderer.invoke('mcp:start', String(id || '')),
     stop: (id) => ipcRenderer.invoke('mcp:stop', String(id || '')),
     setTool: (id, tool, on) => ipcRenderer.invoke('mcp:set-tool', String(id || ''), String(tool || ''), Boolean(on)),
-    enabledTools: () => ipcRenderer.invoke('mcp:enabled-tools'),
+    enabledTools: (opts) => ipcRenderer.invoke('mcp:enabled-tools', opts && typeof opts === 'object' ? { model: String(opts.model || '') } : {}),
     // approval: { confirmed, checked, chatId } from the tool card (tool-policy.js decides what is enough)
     call: (name, args, approval) => ipcRenderer.invoke('mcp:call', String(name || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : {}, {
       confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''), content: Boolean(approval && approval.content),
@@ -48,12 +48,25 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   n8n: {
     get: () => ipcRenderer.invoke('n8n:get'),
     save: (c) => ipcRenderer.invoke('n8n:save', {
-      url: String((c && c.url) || ''), token: String((c && c.token) || ''),
+      url: String((c && c.url) || ''), token: String((c && c.token) || ''), auth: c && c.auth === 'token' ? 'token' : '',
       hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
     }),
+    // sign in with OAuth: n8n's own page opens in the browser (desktop/n8n-oauth.js)
+    discover: (c) => ipcRenderer.invoke('n8n:discover', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    signIn: (c) => ipcRenderer.invoke('n8n:signin', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    cancelSignIn: () => ipcRenderer.invoke('n8n:signin-cancel'),
     connect: () => ipcRenderer.invoke('n8n:connect'),
     disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
     openBackups: () => ipcRenderer.invoke('n8n:open-backups'),
+    // is n8n there? ("Reconnect" and the panel's opening; desktop/n8n.js health)
+    health: () => ipcRenderer.invoke('n8n:health'),
+    // the backups per workflow, and restoring one after the yes in the panel's dialog
+    backups: () => ipcRenderer.invoke('n8n:backups'),
+    restore: (backupId) => ipcRenderer.invoke('n8n:restore', String(backupId || '')),
   },
   // Settings › Connections (docs/connections.md): the catalog, installation, .mcpb bundles
   connections: {
@@ -233,7 +246,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
 });
 
 // The start-up passphrase page (unlock.html) is a local file, not the app: it gets its own two calls and nothing else.
-if (window.location.protocol === 'file:' && /unlock\.html$/.test(window.location.pathname)) {
+if (window.location.protocol === 'file:' && window.location.pathname.endsWith('unlock.html')) {
   contextBridge.exposeInMainWorld('starkllmUnlock', {
     submit: (passphrase) => ipcRenderer.invoke('unlock:submit', passphrase),
     recover: (recoveryKey) => ipcRenderer.invoke('unlock:recover', recoveryKey),
