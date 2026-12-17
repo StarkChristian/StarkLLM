@@ -166,7 +166,7 @@ test('V2: the click ring closes from 48 px to 8 px and fades; pointer and ring a
 
 test('V1: the task window goes away 5 s after the task, unless the user brought it up himself', () => {
   const main = source('webtask.js');
-  assert.match(main, /setTimeout\(\(\) => \{ if \(!current && !userShown && win && !win\.isDestroyed\(\) && win\.isVisible\(\)\) \{ win\.hide\(\); chatPlace\.restore\(\); \} \}, 5000\);/);
+  assert.match(main, /setTimeout\(\(\) => \{ if \(!current && !userShown\) \{ if \(win && !win\.isDestroyed\(\) && win\.isVisible\(\)\) win\.hide\(\); chatPlace\.restore\(\); \} \}, 5000\);/);
   assert.match(main, /win\.on\('focus', \(\) => \{ userShown = true; \}\);/);
   assert.match(main, /show: false, \/\/ shown by the caller/);
 });

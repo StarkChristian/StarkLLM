@@ -10,11 +10,14 @@ const { createChatPlace } = require('../webtask-place');
 
 const source = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8').replace(/\r\n/g, '\n');
 const AREA = { x: 0, y: 0, width: 1920, height: 1040 };
+// like Electron: setBounds keeps to the minimum size (the chat of main.js has 1080 x 700)
 function fakeWin(bounds, state = {}) {
-  const w = { bounds: { ...bounds }, ...state, calls: [] };
+  const w = { bounds: { ...bounds }, min: [0, 0], ...state, calls: [] };
   return Object.assign(w, {
     getBounds: () => ({ ...w.bounds }),
-    setBounds: (b) => { w.calls.push('setBounds'); w.bounds = { ...b }; },
+    setBounds: (b) => { w.calls.push('setBounds'); w.bounds = { ...b, width: Math.max(b.width, w.min[0]), height: Math.max(b.height, w.min[1]) }; },
+    getMinimumSize: () => [...w.min],
+    setMinimumSize: (x, y) => { w.min = [x, y]; },
     isMaximized: () => Boolean(w.max), isFullScreen: () => Boolean(w.full), isMinimized: () => Boolean(w.mini), isVisible: () => w.visible !== false,
     isDestroyed: () => Boolean(w.gone),
     showInactive: () => { w.calls.push('showInactive'); w.mini = false; w.visible = true; },
@@ -70,7 +73,31 @@ test('the real window: arranged once a task, chat in front for a card, "Zum Chat
   assert.match(main, /\} else \{ presentTask\(\); chatToFront\(false\); \} \/\/ a card: seen, not focused; the chat above the window/);
   assert.match(main, /case 'task-chat': \{ const w = chatToFront\(\); if \(w\) w\.focus\(\); break; \}/);
   assert.match(main, /if \(c\) \{ chatPlace\.front\(c\); if \(send\) current\.sender\.send\('webtask:event', \{ id: current\.id, type: 'show-card' \}\); \}/);
-  assert.match(main, /\{ win\.hide\(\); chatPlace\.restore\(\); \}/);
+  assert.match(main, /setTimeout\(\(\) => \{ if \(!current && !userShown\) \{ if \(win && !win\.isDestroyed\(\) && win\.isVisible\(\)\) win\.hide\(\); chatPlace\.restore\(\); \} \}, 5000\);/);
+  // answered or decided: the task window on top again, so the form is seen (MSI film v3)
+  assert.match(main, /pending\.set\(qid, \(v\) => \{ resolve\(v\); if \(question\.type !== 'handoff'\) presentTask\(\); \}\);/);
   const card = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'components', 'WebTaskCard.jsx'), 'utf8');
   assert.match(card, /askEnd\.current\.scrollIntoView\(\{ block: 'nearest', behavior: 'smooth' \}\); \}, \[askId, task\.shown\]\);/);
+});
+
+test('MSI film v3: exactly the space left of the task window, also with the chat\'s minimum width of 1080 px; all back at the end', () => {
+  const area = { x: 0, y: 0, width: 1680, height: 1002 };
+  const task = fakeWin({ x: 840, y: 0, width: 840, height: 1002 });
+  const chat = fakeWin({ x: 120, y: 41, width: 1440, height: 920 }, { min: [1080, 700] });
+  const p = createChatPlace(() => ({ getDisplayMatching: () => ({ workArea: area }) }), browserCore.chatBesideTask);
+  assert.equal(p.arrange(chat, task), true);
+  assert.deepEqual(chat.bounds, { x: 0, y: 0, width: 840, height: 1002 }, 'not 1080 px: no overlap');
+  p.restore();
+  assert.deepEqual(chat.bounds, { x: 120, y: 41, width: 1440, height: 920 });
+  assert.deepEqual(chat.min, [1080, 700], 'the minimum size is the chat\'s own again');
+});
+
+test('MSI film v3: a bound rounded by the system is no move of the user; the chat comes back', () => {
+  const task = fakeWin(browserCore.taskWindowBounds(AREA));
+  const chat = fakeWin({ x: 120, y: 41, width: 1440, height: 920 });
+  chat.setBounds = (b) => { chat.bounds = { ...b, width: b.width + 1 }; }; // Windows: one pixel more
+  const p = place();
+  p.arrange(chat, task);
+  p.restore();
+  assert.deepEqual(chat.bounds, { x: 120, y: 41, width: 1441, height: 920 });
 });
