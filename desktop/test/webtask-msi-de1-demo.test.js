@@ -121,7 +121,7 @@ test('D4: the task window goes to the right part of the chat display, comes forw
   assert.match(main, /if \(win\.isMinimized\(\) \|\| !win\.isVisible\(\)\) \{ if \(!win\.isVisible\(\)\) userShown = false; win\.showInactive\(\); \}\n  win\.moveTop\(\);/);
   assert.match(main, /win\.on\('minimize', \(\) => \{ if \(current && !current\.scheduled\) userHid = true; \}\);/);
   assert.match(main, /if \(!current\.shown\) \{ current\.shown = true; presentTask\(\); \}/);
-  assert.match(main, /else \{ presentTask\(\); chatToFront\(false\); \} \/\/ a card: seen, not focused/);
+  assert.match(main, /else try \{ presentTask\(\); chatToFront\(false\); \} catch \{ \/\* placing windows never stops a task \*\/ \} \/\/ a card: seen, not focused/);
   assert.match(main, /show: false, \/\/ shown by the caller/);
   assert.doesNotMatch(main.slice(main.indexOf('function presentTask'), main.indexOf('function openWindow')), /\.focus\(\)/);
 });

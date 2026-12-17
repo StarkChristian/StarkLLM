@@ -1799,10 +1799,10 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     let q = 0;
     const ask = (question) => new Promise((resolve) => {
       const qid = `${id}-q${++q}`;
-      pending.set(qid, (v) => { resolve(v); if (question.type !== 'handoff') presentTask(); }); // answered: the task window on top again
+      pending.set(qid, (v) => { resolve(v); if (question.type !== 'handoff') try { presentTask(); } catch { /* only the place */ } }); // answered: the task window on top again
       if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
       // a step for the user happens in the browser window: bring it to the front
-      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else { presentTask(); chatToFront(false); } // a card: seen, not focused; the chat above the window
+      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else try { presentTask(); chatToFront(false); } catch { /* placing windows never stops a task */ } // a card: seen, not focused; the chat above the window
       // native: after the yes on the card the main process asks once more in a dialog of its own; the card says so and waits
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null, ...(nativeQuestions.has(qid) ? { native: true } : {}) });
     });
