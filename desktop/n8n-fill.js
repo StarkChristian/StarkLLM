@@ -138,7 +138,7 @@ function complete(templates, input, asked) {
     const sayTime = timeIn(text);
     const sayMinutes = minutesIn(text);
     if (swap && templates[swap] && (swap === 'daily_call_url' ? sayTime && !sayMinutes : sayMinutes && !sayTime)) {
-      const { minutes, time, ...rest } = isObj(a.fields) ? a.fields : {};
+      const rest = Object.fromEntries(Object.entries(isObj(a.fields) ? a.fields : {}).filter(([k]) => k !== 'minutes' && k !== 'time'));
       a = { ...a, template: swap, fields: rest };
       filled.push(`template "${swap}"`);
     }
