@@ -79,6 +79,8 @@ const WEEKDAYS = [
 const WEEKDAYS_CJK = [['星期日', '星期天', '周日', '週日', '日曜'], ['星期一', '周一', '週一', '月曜'], ['星期二', '周二', '週二', '火曜'], ['星期三', '周三', '週三', '水曜'], ['星期四', '周四', '週四', '木曜'], ['星期五', '周五', '週五', '金曜'], ['星期六', '周六', '週六', '土曜']];
 const wordRe = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.map((w) => fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'u');
 const WEEKDAY_RE = WEEKDAYS.map(wordRe);
+// Persian Saturday is also the end of Sunday to Wednesday ("\u0633\u0647\u200c\u0634\u0646\u0628\u0647" is Tuesday, not Saturday)
+WEEKDAY_RE[6] = new RegExp(`(?<!(?:\u064a\u0643|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c)[\\s\u200c]?)${WEEKDAY_RE[6].source}`, 'u');
 // "next week" in the ten languages; with a weekday named too ("next week Tuesday") the weekday decides
 const NEXT_WEEK = wordRe(['next week', 'nächste woche', 'nächsten woche', 'kommende woche', 'kommenden woche', 'próxima semana', 'proxima semana', 'semana que viene',
   'semaine prochaine', 'prossima settimana', 'settimana prossima', 'gelecek hafta', 'haftaya', '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0642\u0627\u062f\u0645',
@@ -162,8 +164,14 @@ function datesIn(text, today, { relative = false } = {}) {
   return [...out];
 }
 
-// The dates a task asks for (with the user's answers in the chat): [] when it names none
-const taskDates = (texts, today) => [...new Set(texts.flatMap((x) => datesIn(x, today, { relative: true })))];
+
+// Dates of a person in the task (MSI round 8, W03: "born 01.01.1980" in the patient data became the wanted date):
+// a date right after a word for birth is no date of the task. -> the text without those dates
+const BIRTH = new RegExp(`(?<![\\p{L}])(?:date of birth|birth date|birthdate|birthday|born|dob|d\\.o\\.b\\.|geburtsdatum|geburtstag|geboren|geb\\.|fecha de nacimiento|nacido|nacida|nacimiento|date de naissance|n\u00e9e|n\u00e9|naissance|data di nascita|nato|nata|nascita|do\u011fum tarihi|do\u011fum|\u0648\u0644\u062f|\u0648\u0644\u062f\u062a|\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064a\u0644\u0627\u062f|\u0627\u0644\u0645\u064a\u0644\u0627\u062f|\u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u062f|\u0645\u062a\u0648\u0644\u062f|\u062a\u0648\u0644\u062f|\u51fa\u751f\u65e5\u671f|\u51fa\u751f|\u751f\u65e5|\u751f\u5e74\u6708\u65e5|\u8a95\u751f\u65e5)(?![\\p{L}])[^\\n\\d]{0,25}(?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{1,2}\\.?\\s*\\p{L}+\\.?,?\\s*\\d{4}|\\p{L}+\\s+\\d{1,2},?\\s+\\d{4}|\\d{4}\u5e74\\d{1,2}\u6708\\d{1,2}\u65e5?)`, 'giu');
+const withoutBirthDates = (text) => digits(text).replace(BIRTH, ' ');
+// The dates a task asks for (with the user's answers in the chat): [] when it names none. Never a day before today (a
+// date of the past is data, not the wanted day), never a date of birth
+const taskDates = (texts, today) => [...new Set(texts.flatMap((x) => datesIn(withoutBirthDates(x), today, { relative: true })))].filter((d) => d >= today);
 
 // A text with a date (the label of a slot, a value typed into a field) that is none of the wanted ones: the first such
 // date as YYYY-MM-DD, else ''. A text with one of the wanted dates is fine, also when it shows others too.
@@ -231,8 +239,11 @@ function fieldValue(kind, text, today) {
 // Friday 18.12"; "Die habe ich nicht" picks none): 'YYYY-MM-DD HH:MM', the day or the time alone, or ''.
 function chosenOption(question, answer, today) {
   const time = timeOf(answer);
-  const times = [...String(question || '').matchAll(/\d{1,2}[:.]\d{2}/g)].map((m) => timeOf(m[0]));
-  const asked = [...new Set([...datesIn(question, today), ...shortDates(question, today)])];
+  // "18:00", "21.15 Uhr", "18 Uhr", "6 pm" (round 10: a question in whole hours offered no time)
+  const times = [...String(question || '').replace(/\d{1,2}\.\d{1,2}\.(\d{2,4})?/g, ' ').matchAll(/(?<!\d)\d{1,2}(?:[:.]\d{2}(?!\d)(?:\s*(?:uhr|h))?|\s*(?:uhr|h|am|pm|a\.m\.|p\.m\.)(?![\p{L}]))/giu)].map((m) => timeOf(m[0])).filter(Boolean);
+  let asked = [...new Set([...datesIn(question, today), ...shortDates(question, today)])];
+  // options by weekday only ("Friday 18:00, Saturday 19:00"): those days
+  if (!asked.length) asked = weekdaysIn(question, today, []);
   const named = datesIn(answer, today, { relative: true });
   const day = asked.find((d) => named.includes(d)) ?? asked.find((d) => named.some((n) => weekdayOf(n) === weekdayOf(d)));
   const timeOk = Boolean(time && times.includes(time));
@@ -247,4 +258,4 @@ function chosenDates(question, answer, today) {
   return asked.filter((d) => named.some((n) => weekdayOf(n) === weekdayOf(d))).map(iso);
 }
 
-module.exports = { chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+module.exports = { withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

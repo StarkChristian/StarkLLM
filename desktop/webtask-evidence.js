@@ -144,6 +144,7 @@ function createEvidence(task) {
     get sendTask() { return send; },
     // something was typed (not a search), chosen or pressed with a yes: a form to send (MSI B2)
     get filled() { return writes > 0; },
+    get sends() { return sends; },
     // a click, Enter or a background request that sends, with the user's yes (webtask-core.js); snap: the page before it
     sent(snap) { sends++; beforeSend = successSigns(snap); },
     // every look at the page (webtask-core.js, before each step)

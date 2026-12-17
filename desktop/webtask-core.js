@@ -15,7 +15,7 @@
 const { SECRET_FIELD, isSecretField, systemPrompt, buildMessages, isNotFoundPage } = require('./webtask-prompt');
 const taskContext = require('./webtask-context');
 const { createFlow, changesByAddress, secretNumber, looksSecret, plainHost, siteOf } = require('./webtask-rules');
-const { fold, isPeriod, stepForUser, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn } = require('./webtask-words');
+const { fold, isPeriod, stepForUser, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn, isPersonalField, EMAIL_LIKE } = require('./webtask-words');
 const { createBasket, willSend, optionOf, sentences } = require('./webtask-basket');
 const { createEvidence, isSendTask } = require('./webtask-evidence');
 const localTools = require('./webtask-knowledge');
@@ -192,21 +192,6 @@ function cookieKind(el) {
   return el.cookies === 'accept' || el.cookies === 'decline' ? el.cookies : '';
 }
 
-// Fields for data about a person: an e-mail address, a name, a phone number, an address, a date of birth. The model
-// types there only what the user gave (2.7.2: an invented "alex.muster@example.com" went into a sign-up form). The
-// page's own signs come first (webtask-page.js: personal); these are the words of the labels, in the ten languages
-// (Arabic and Persian as \u escapes, in the spelling of fold()).
-const PERSONAL_FIELD = /e-?mail|courriel|correo electr|e-?posta|phone|telefon|téléphone|teléfono|\bmobile?\b|\bmobil\b|handy|\bcep\b|\bgsm\b|(first|last|full|given|family|middle|your) ?name|surname|vorname|nachname|prénom|nom de famille|apellido|cognome|soyad|\bad[ıi] soyad|address|adresse|anschrift|dirección|indirizzo|\badres|street|straße|strasse|\bcalle\b|post ?code|postal|zip ?code|\bzip\b|\bplz\b|postleitzahl|posta kodu|birth|geburts|naissance|nacimiento|nascita|doğum|邮箱|邮件|電子郵件|电话|手机|姓名|地址|邮编|生日|出生|メール|電話|氏名|名前|住所|郵便|生年月日|\u0627\u064a\u0645\u064a\u0644|\u0631\u0627\u064a\u0627\u0646\u0627\u0645\u0647|\u067e\u0633\u062a \u0627\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0643|\u062a\u0644\u0641\u0646|\u0645\u0648\u0628\u0627\u064a\u0644|\u0647\u0645\u0631\u0627\u0647|\u0646\u0634\u0627\u0646\u064a|\u0627\u062f\u0631\u0633|\u0643\u062f ?\u067e\u0633\u062a\u064a|\u062a\u0648\u0644\u062f|\u0646\u0627\u0645 \u062e\u0627\u0646\u0648\u0627\u062f\u06af\u064a|\u0628\u0631\u064a\u062f|\u0627\u064a\u0645\u064a\u0644|\u0647\u0627\u062a\u0641|\u062c\u0648\u0627\u0644|\u0627\u0644\u0645\u064a\u0644\u0627\u062f|\u0627\u0644\u0627\u0633\u0645|\u0627\u0633\u0645 \u0627\u0644\u0639\u0627\u0626\u0644\u0647|\u0627\u0644\u0644\u0642\u0628/i;
-// a label that is this word and nothing else ("Name *"); "User name", "File name" and "Name of the list" are other things
-const PERSONAL_ALONE = /^(your )?(name|nom|nome|nombre|ad|adınız|isim|\u0646\u0627\u0645|\u0627\u0633\u0645|\u0627\u0633\u0645\u0643)( \(.*\))?[\s*:]*$/i;
-const EMAIL_LIKE = /[^\s@]+@[^\s@.]+(\.[^\s@.]+)+/;
-function isPersonalField(info) {
-  if (!info) return false;
-  if (info.personal === true) return true;
-  const label = String(info.label || '').slice(0, 200);
-  return [label, fold(label)].some((x) => PERSONAL_FIELD.test(x) || PERSONAL_ALONE.test(x.trim()));
-}
-
 // what the user was shown: another name, place or target is another thing
 const looksOf = (e) => JSON.stringify([fold(e.label), (e.also || []).map((x) => fold(x)), e.role, e.href || '', e.action || '', Boolean(e.pays), Boolean(e.submits)]);
 
@@ -328,6 +313,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let userSaid = wanted; // the task and the user's answers: what a choice about the user may come from
   let dateRefusals = 0;
   const shownOther = new Set(); // days the page's form showed that the task did not ask for (told once each)
+  const typedSame = new Map(); // host, field and text of a typing step -> how often (W10)
   let chose = null; // { text, option, at, told }: the user chose an offered slot in ask_user (MSI rounds 6 and 8, T2)
   let lastMove = ''; // the last step through a calendar: 'back' or 'forward' (MSI round 8, W03)
   let sendAsks = 0;
@@ -505,7 +491,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const agreeDeclined = new Set();
   const leaveChoice = async (n, el, kind) => {
     // the whole label, cut after a word (MSI round 7, C2: "…akzeptiere si…")
-    const label = short(el.label, 120).replace(/\s+\S*…$/u, ' …');
+    const label = short(String(el.label || '').replace(/(?:\s*(?:\*|\((?:required|pflicht\p{L}*|obligatoire|obligatorio|obbligatorio|zorunlu)\)))+\s*$/iu, ''), 120).replace(/\s+\S*…$/u, ' …'); // no "*" (W05)
     if (kind === 'optin') {
       history.push(`refused: "${label}" stays unticked (optional, and the task does not ask for it)`);
       note = `"${label}" is an optional box for a newsletter, offers or advertising, and the task does not ask for it: it stays unticked. Do not click it again. Go on with the rest.`;
@@ -839,7 +825,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     counts.set(key, seen);
     if (!bannerClick && (repeats >= 4 || seen >= 5)) return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
     if (!bannerClick && (repeats >= 2 || seen >= 3)) {
-      note = 'You did exactly the same step several times. It does not help: do something different, or finish and say what is missing.';
+      note = call.name === 'type_text' && snap ? NOTES.typedTwice(short(((snap.elements.find((e) => e.i === Number((call.args || {}).element)) || {}).label), 60), short((call.args || {}).text, 30))
+        : 'You did exactly the same step several times. It does not help: do something different, or finish and say what is missing.';
       lastAction = '';
       // not done: it does not count for the guard above
       if (fp) guard.unsee(fp);
@@ -1100,6 +1087,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         case 'type_text': {
           const el = snap && snap.elements.find((e) => e.i === Number(a.element));
           if (!el) { note = `There is no field [${a.element}] on this page.`; break; }
+          // the same text into the same field a third time: it takes no typing (MSI round 8, W10: an hour field, 11 steps)
+          const typeKey = `${evidence.sends} ${hostOf(snap.url)} ${fold(el.label)} ${String(a.text || '').trim()}`;
+          typedSame.set(typeKey, (typedSame.get(typeKey) || 0) + 1);
+          if (typedSame.get(typeKey) > 2) { history.push(`refused: "${short(a.text, 30)}" typed into "${short(el.label, 40)}" a third time`); note = NOTES.typedTwice(short(el.label, 60), short(a.text, 30)); break; }
           const info = await browser.focusInfo(el.i);
           // also when the page does not say what the field is for: a card or account number is the user's to type
           if (isSecretField(el) || isSecretField(info) || secretNumber(a.text)) {
@@ -1313,6 +1304,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           if (!forUser && res && res.ok) {
+            guard.reset(); // after an answer the same step is no loop: the form filled again (MSI round 8, W04)
             flow.answer(res.text, snap && snap.url);
             checks.numbersIn(res.text, seenNumbers, todayDay);
             userSaid += ` ${res.text || ''}`;
@@ -1323,7 +1315,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             // a slot of the ones offered, chosen ("Then Friday at 18:00, please."): an order to do it now (MSI round 6, T2)
             // only an answer that names one of the offered options; "I don't have it" allows a clean end (round 8, W14)
             const option = sendTask && !checks.saysNo(res.text) && !checks.doesNotKnow(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';
-            chose = option ? { text: short(res.text, 200), option, at: history.length } : null;
+            chose = option ? { text: short(res.text, 200), option, at: history.length, sends: evidence.sends, notes: 0 } : null;
             if (checks.asksAboutCookies(q)) taskCookies = cookieButton(res.text) === 'accept' && !checks.saysNo(res.text) ? 'accept' : 'necessary';
           }
           if (forUser ? !(res && res.ok) : !(res && res.ok) || checks.doesNotKnow(res.text)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
@@ -1341,9 +1333,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             lastAction = '';
             break;
           }
-          // the user chose a slot and nothing was chosen, typed or clicked since: one more note to do it (T2)
-          if (chose && !chose.told && n < maxSteps && !history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h))) {
-            chose.told = true;
+          // the user chose a slot and nothing was sent since: one more note to do it (T2); a second one when the model went
+          // back to the form but finished before sending (MSI round 8, W04: "back to the form", then "could not confirm")
+          if (chose && evidence.sends === chose.sends && n < maxSteps && chose.notes < (history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h)) ? 2 : 1)) {
+            chose.notes++;
             note = NOTES.chose(chose.text, true, chose.option);
             lastAction = '';
             break;
