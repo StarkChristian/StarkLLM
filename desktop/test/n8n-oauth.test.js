@@ -294,6 +294,35 @@ test('a step that cannot reach n8n opens the page the user needs: n8n, its MCP s
   assert.ok(logs.some((l) => /MCP settings opened for the user/.test(l)));
 });
 
+// Topol film v4, 17 Dec 2026: "… und führe ihn einmal aus" was created, then the model asked "Möchtest du, dass ich den
+// Workflow jetzt ausführe?". A run asked for in the message runs once right after the create (never activated)
+test('a create whose message asks to run it now runs it once and returns the headlines; no run without that, never an activation', async () => {
+  const FILM = 'Erstelle mir einen n8n-Workflow TEST-Morgennachrichten, der mir jeden Morgen um 7 Uhr die Schlagzeilen der Tagesschau zeigt, und führe ihn einmal aus.';
+  const RECORDED = { name: 'TEST-Morgennachrichten', template: 'schedule_rss_text', fields: {} };
+  const count = (name) => fake.calls.filter((c) => c.name === name).length;
+  const runs0 = count('execute_workflow');
+  const pubs0 = count('publish_workflow');
+  const r = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', RECORDED, { confirmed: false, chatId: 'c-run', asked: FILM });
+  assert.strictEqual(r.ok, true, JSON.stringify(r));
+  assert.match(r.result, /^Created and read back from n8n/);
+  assert.match(r.result, /StarkLLM ran it once because the user asked \(not switched on\): Manual run of workflow \S+: execution \d+ ended: success[\s\S]*Output of the last step "Headlines as text"[\s\S]*- First headline/);
+  assert.strictEqual(count('execute_workflow'), runs0 + 1);
+  assert.strictEqual([...fake.calls].reverse().find((c) => c.name === 'execute_workflow').args.executionMode, 'manual');
+  for (const asked of ['Erstelle mir einen n8n-Workflow TEST-Ohne, der mir jeden Morgen um 7 Uhr die Schlagzeilen der Tagesschau zeigt.', 'Erstelle mir einen n8n-Workflow TEST-Aktiv, der mir jeden Morgen um 7 Uhr die Schlagzeilen der Tagesschau zeigt, und aktiviere ihn.']) {
+    const x = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'schedule_rss_text' }, { confirmed: false, chatId: 'c-run', asked });
+    assert.match(x.result, /^Created and read back from n8n/, asked);
+    assert.ok(!/StarkLLM ran it once|Run it now/.test(x.result), asked);
+  }
+  assert.strictEqual(count('execute_workflow'), runs0 + 1, 'no run without the ask');
+  assert.strictEqual(count('publish_workflow'), pubs0, 'never switched on');
+  assert.ok(logs.some((l) => /run_workflow \(asked in the message of the create\)/.test(l)));
+  // the run fails: the model is told to run it without asking again
+  fake.faults.executeFails = true;
+  const f = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'schedule_rss_text' }, { confirmed: false, chatId: 'c-run', asked: 'Make an n8n workflow TEST-Fail that shows me the BBC headlines every morning at 7am, and run it once.' });
+  fake.faults.executeFails = false;
+  assert.match(f.result, /StarkLLM tried to run it once because the user asked, and the run did not succeed[\s\S]*\nRun it now with run_workflow; the user already asked \u2014 do not ask again\.$/);
+});
+
 test('Disconnect revokes the sign-in at n8n and forgets it; no token reached a log, the call log or a file', async () => {
   const refresh = kept[oauth.REFRESH_KEY];
   const r = await ipc('n8n:disconnect');

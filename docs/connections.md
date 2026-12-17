@@ -304,6 +304,11 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   file), the card asks the app to build `schedule_rss_text` from the question; it runs like the call would have (no
   question, switched off; after content of other sources it needs the tick and is not built), and only a verified
   create replaces the "malformed" result for the model.
+  When that question asks to run the new workflow now ("und führe ihn einmal aus", "run it once", "show me now",
+  and the same in the ten languages; not "activate" and not a schedule such as "jeden Morgen"), StarkLLM runs it once
+  right after a verified create, the way `run_workflow` does and after the same policy check, never switches it on,
+  and adds the run's output to the result ("StarkLLM ran it once because the user asked"). When that run cannot
+  happen or fails, the result tells the model to run it with `run_workflow` without asking again.
   The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
   `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
   they say "Advanced, for large models".

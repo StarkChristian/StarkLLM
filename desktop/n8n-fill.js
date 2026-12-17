@@ -133,6 +133,23 @@ function complete(templates, input, asked) {
   return { args: a, filled, ask: '', built };
 }
 
+// the user's latest message asks to run the new workflow (or show its result) NOW, once (Topol film v4, 17 Dec 2026:
+// "… und führe ihn einmal aus" ended in "Möchtest du, dass ich den Workflow jetzt ausführe?"). Not "activate", not a
+// schedule ("jeden Morgen", "runs every day"), not "ausgeführt wird".
+const RUN_NOW_RE = new RegExp([
+  String.raw`\bführ(?:e)?\s+(?:(?!(?:jede[nmr]?|täglich|morgens|abends|um|alle|immer|stündlich)\b)[\p{L}\p{N}-]+\s+){0,3}aus\b`, String.raw`\b(?:jetzt|einmal|sofort|gleich)\s+(?:[\p{L}-]+\s+){0,2}(?:ausführen|testen|laufen lassen)\b`, String.raw`\bteste\s+(?:ihn|es|sie)\b`,
+  String.raw`\b(?:run|execute|test|try)\s+(?:it|this|that|the workflow|them)\b(?!\s+(?:every|each|daily|at)\b)`, String.raw`\brun\s+(?:it\s+)?(?:once|now|right away)\b`,
+  String.raw`\b(?:exécute|lance|teste)-(?:le|la)\b`, String.raw`\b(?:exécute|lance)[rz]?\s+(?:[\p{L}-]+\s+){0,2}(?:une fois|maintenant|tout de suite)\b`,
+  String.raw`\bejec[uú]ta(?:lo|la)\b`, String.raw`\bejecuta\p{L}*\s+(?:[\p{L}-]+\s+){0,2}(?:una vez|ahora)\b`,
+  String.raw`\besegui(?:lo|la)\b`, String.raw`\bavvia(?:lo|la)\b`, String.raw`\besegui\p{L}*\s+(?:[\p{L}-]+\s+){0,2}(?:una volta|ora|adesso)\b`,
+  String.raw`\b(?:bir kez|bir kere|şimdi|hemen)\s+çalıştır\p{L}*`,
+  String.raw`运行一次|执行一次|立即运行|现在运行|马上运行|运行它|一度実行|今すぐ実行|一回実行|実行して`,
+  '\u0627\u062c\u0631\u0627(?:\u06cc\u0634|\u0634)?\\s*\u06a9\u0646|\u06cc\u06a9 \u0628\u0627\u0631 \u0627\u062c\u0631\u0627|\u0627\u0644\u0627\u0646 \u0627\u062c\u0631\u0627',
+  '\u0634\u063a\u0651?\u0644\u0647|\u0646\u0641\u0651?\u0630\u0647|(?:\u0634\u063a\u0651?\u0644|\u0646\u0641\u0651?\u0630)\\S*\\s+(?:\u0645\u0631\u0629|\u0627\u0644\u0622\u0646)',
+  String.raw`\b(?:zeig\p{L}*|show|montre\p{L}*|muestr\p{L}*|mostra\p{L}*|göster\p{L}*)\b.{0,30}?\b(?:jetzt|sofort|now|right away|maintenant|ahora|adesso|şimdi)\b`,
+].join('|'), 'iu');
+const runIntent = (text) => RUN_NOW_RE.test(String(text || '').replace(/\u200c/g, ' '));
+
 const filledLine = (filled) => (filled.length ? `\nStarkLLM filled in from the user's message (the call left them out): ${filled.join(', ')}.` : '');
 
-module.exports = { complete, timeIn, sourceIn, nameIn, filledLine, QUESTIONS };
+module.exports = { runIntent, complete, timeIn, sourceIn, nameIn, filledLine, QUESTIONS };

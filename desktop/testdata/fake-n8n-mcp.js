@@ -217,6 +217,7 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
       case 'test_workflow':
       case 'execute_workflow': {
         const bad = needWf(); if (bad) return bad;
+        if (name === 'execute_workflow' && faults.executeFails) return errorText('Workflow could not be started');
         const id = String(nextExec++);
         executions.set(id, { workflowId: a.workflowId, polls: 0, mode: a.executionMode || 'test', startedAt: new Date(Date.now() + Number(id)).toISOString() });
         return text({ executionId: id, status: name === 'test_workflow' ? 'success' : 'started' });

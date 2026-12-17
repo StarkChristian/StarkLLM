@@ -102,3 +102,10 @@ test('still incomplete: ONE concrete question and the same tool with the call to
   assert.strictEqual((await c.run('create_workflow_simple', call, {})).verified, true);
   assert.ok(simple.TEMPLATES.schedule_rss_text);
 });
+
+test('run now, asked in the message: in the ten languages; never a schedule or an activation', () => {
+  for (const text of [DE, 'führe es aus', 'run it once', 'show me the headlines now', 'exécute-le', 'ejecútalo una vez', 'eseguilo', 'bir kez çalıştır', '运行一次', '一度実行して',
+    '\u06cc\u06a9 \u0628\u0627\u0631 \u0627\u062c\u0631\u0627\u06cc\u0634 \u06a9\u0646', '\u0634\u063a\u0644\u0647 \u0627\u0644\u0622\u0646']) assert.strictEqual(fill.runIntent(text), true, text);
+  for (const text of ['Aktiviere ihn', 'und aktiviere ihn', 'jeden Morgen um 7', 'führe ihn jeden Morgen aus', 'der jeden Morgen um 7 Uhr ausgeführt wird', 'run it every morning', 'a workflow that runs daily', 'switch it on',
+    '\u0647\u0631 \u0631\u0648\u0632 \u0627\u062c\u0631\u0627 \u0634\u0648\u062f', '']) assert.strictEqual(fill.runIntent(text), false, text);
+});

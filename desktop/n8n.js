@@ -10,6 +10,7 @@ const path = require('path');
 const client = require('./mcp-client');
 const core = require('./n8n-core');
 const simple = require('./n8n-simple');
+const fill = require('./n8n-fill');
 const { sizeOf } = require('./webtask-model');
 const oauth = require('./n8n-oauth');
 const toolArgs = require('./tool-args');
@@ -314,6 +315,7 @@ async function call(name, args, approval, policy, sourceName) {
       r = { ...r, verified: false, text: `${r.text}\n${core.PROTECTED_LINE}` };
     }
     policy.audit({ ...base, resultBytes: Buffer.byteLength(r.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: r.error ? 'error' : 'ok' });
+    if (tool.name === 'create_workflow_simple' && r.verified && r.workflowId && fill.runIntent(a.asked)) r = await runOnceAsked(connector, r, a, policy);
     // what n8n returns (names, parameters, the output of a run) is data of another source
     policy.noteResult({ chatId: a.chatId, untrusted: true, server: 'n8n', serverId: core.SERVER_ID, tool: tool.name });
     return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), filled: Array.isArray(r.filled) ? r.filled.length > 0 : false, backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name, protected: isProtected } };
@@ -331,6 +333,34 @@ async function call(name, args, approval, policy, sourceName) {
     if (code === 'signin-needed') log('n8n: the sign-in is no longer valid');
     // code: the chat card says it in the user's language (Topol, 11 Dec 2026: this line was English in the German app)
     return { error: 'failed', code, message: failText(e, code) };
+  }
+}
+
+// The user's message asked to run the new workflow now (Topol film v4, 17 Dec 2026: "… und führe ihn einmal aus" ended
+// in "Möchtest du, dass ich den Workflow jetzt ausführe?"): StarkLLM runs it once, as run_workflow would, after the
+// same policy check (auto, or the yes/tick the create got; after content of other sources the tick), never activates
+// it, and adds what the run gave. When it cannot, the model is told to run it without asking again.
+async function runOnceAsked(connector, created, a, policy) {
+  const runTool = state.tools.find((t) => t.name === 'run_workflow');
+  const ask = '\nRun it now with run_workflow; the user already asked \u2014 do not ask again.';
+  if (!runTool) return created;
+  const d = decide(runTool, policy, a.chatId);
+  const args = { workflowId: created.workflowId };
+  const base = { server: 'n8n', serverId: core.SERVER_ID, tool: runTool.name, tier: runTool.tier, args };
+  if ((!d.auto && a.confirmed !== true) || (d.needsCheck && a.checked !== true)) {
+    policy.audit({ ...base, outcome: 'refused', error: d.needsCheck ? 'needs-check' : 'needs-approval' });
+    return { ...created, text: `${created.text}${ask}` };
+  }
+  log('n8n call: run_workflow (asked in the message of the create)');
+  const t0 = Date.now();
+  try {
+    const run = await connector.run('run_workflow', args);
+    policy.audit({ ...base, resultBytes: Buffer.byteLength(run.text, 'utf8'), ms: Date.now() - t0, auto: d.auto && a.confirmed !== true, outcome: run.error ? 'error' : 'ok' });
+    if (run.error || run.status !== 'success') return { ...created, text: `${created.text}\nStarkLLM tried to run it once because the user asked, and the run did not succeed: ${run.text}${ask}` };
+    return { ...created, ran: true, text: `${created.text}\nStarkLLM ran it once because the user asked (not switched on): ${run.text}` };
+  } catch (e) {
+    policy.audit({ ...base, outcome: 'error', error: errorCode(e), ms: Date.now() - t0 });
+    return { ...created, text: `${created.text}${ask}` };
   }
 }
 
