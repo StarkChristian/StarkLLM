@@ -63,7 +63,7 @@ import { t, tIn, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
-import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled } from './utils/webTask';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled, asksForWebTask } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -1199,6 +1199,7 @@ export default function App() {
       await handleWebTask(text);
       return;
     }
+    if (webTaskBridge() && !offline && asksForWebTask(text)) { setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() }, { role: 'assistant', content: t('This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.'), webTaskOffer: text, timestamp: new Date() }]); return; } // a job on a named site: the web task in one click (D1)
     // a question right after an answer about an image, in the same chat: about that image, answered from it (not
     // from the documents of the workspace); the user can remove the image above the message box
     if (imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
@@ -1986,6 +1987,7 @@ export default function App() {
                 onSavePage: handleSaveWebTaskPage,
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
+                onRunAsTask: busy || offline ? null : (text) => handleWebTask(text, { model: currentModel }),
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
                 // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {

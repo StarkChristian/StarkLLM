@@ -439,7 +439,6 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     return Boolean(old);
   }
   // what the confirm card of a send names: the slot chosen and the dates typed, else the form's own date and time fields
-  // the day from the address when nothing names one ("?slot=2026-12-22T14:30", owner demo 17 Dec, D2)
   const cardWhen = (page) => dates.withDay(when.size ? [...when.values()] : page.elements.filter((e) => e.form && e.value && !isPersonalField(e) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}/.test(e.value)).map((e) => short(e.value, 40)).slice(0, 2), page.url, language, todayDay);
   // A click (a slot of another week) made the page fill its form with another day than the task's (MSI round 6, en W01:
   // "Wednesday, 30.12.2026, 09:00" for next Tuesday): the model is told once per day; the send is refused anyway.

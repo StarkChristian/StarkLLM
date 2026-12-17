@@ -163,6 +163,19 @@ export function retryModelOf(task, advice) {
   return stronger && stronger !== task.model ? stronger : '';
 }
 
+// A chat question that is a job on a named site ("Buche mir bei der Praxis ... (http://127.0.0.1:8602) einen Termin",
+// owner demo 17 Dec, D1): the chat model can only say "I can't connect"; the chat offers the web task in one click.
+// Both are needed: an address or a domain, and a verb of doing (book, buy, order, reserve, fill in, sign up, look up).
+const SITE = /https?:\/\/\S+|\bwww\.\S+|\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b|\blocalhost:\d+|\b[a-z0-9-]+\.(?:com|de|org|net|io|at|ch|fr|es|it|tr|ir|cn|jp|co|eu|info|app|shop|uk|nl)\b/i;
+const DOING = new RegExp([
+  String.raw`\b(?:book|buy|order|reserve|fill (?:in|out)|sign up|register|look (?:\w+ ){0,2}up|check (?:the )?(?:price|availability|opening))`,
+  String.raw`\b(?:buche|buch\b|kauf|bestell|reservier|ausf\u00fcll|f\u00fcll\w* \S+ aus|anmeld|registrier|nachschau|schau\w* \S+ nach)`,
+  String.raw`\b(?:reserv|compr|pid[ea]|pedir|rellen|r\u00e9serv|ach[e\u00e8]t|command|rempli|prenot|ordin|compil|rezervasyon|sat\u0131n al|sipari\u015f|doldur)`,
+  '\u9884\u8ba2|\u9884\u7ea6|\u9884\u5b9a|\u8d2d\u4e70|\u586b\u5199|\u4e88\u7d04|\u8cfc\u5165|\u6ce8\u6587|\u8a18\u5165',
+  '\u062d\u062c\u0632|\u0627\u0634\u062a\u0631|\u0634\u0631\u0627\u0621|\u0627\u0637\u0644\u0628|\u0627\u0645\u0644\u0623|\u0631\u0632\u0631\u0648|\u062e\u0631\u06cc\u062f|\u0628\u062e\u0631|\u0633\u0641\u0627\u0631\u0634|\u0646\u0648\u0628\u062a|\u062b\u0628\u062a\u200c?\u0646\u0627\u0645',
+].join('|'), 'iu');
+export const asksForWebTask = (text) => SITE.test(String(text || '')) && DOING.test(String(text || ''));
+
 // Where a question goes: 'task' (the web task / terminal of the desktop app) or 'chat'. Only the switches above the
 // message box decide it, nothing left over from an earlier task (2.7.0 rc1 §50: questions went on to the task runner
 // after "Web task" was turned off, until StarkLLM was restarted).

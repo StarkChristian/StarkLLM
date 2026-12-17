@@ -79,9 +79,7 @@ const cloudAllowed = new Set(); // cloud models the user allowed for web tasks, 
 let lastTaskLocal = ''; // the local tool the last task worked in ('' for a task on the internet)
 let ownPorts = () => []; // the ports of StarkLLM itself (set in register): never a "local tool"
 
-function hostOf(url) {
-  try { return plainHost(new URL(url).hostname); } catch { return ''; }
-}
+function hostOf(url) { try { return plainHost(new URL(url).hostname); } catch { return ''; } }
 
 // a host of a test of this program itself (never in an installed StarkLLM)
 function testHost(host) { return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host); }
@@ -483,9 +481,7 @@ function pointerOn(wc) {
   return Boolean(frameNow().shield && wc === activePage() && shield && shieldState === 'ok' && win.isVisible() && !win.isMinimized());
 }
 
-function reducedMotion() {
-  try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch { return false; }
-}
+function reducedMotion() { try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch { return false; } }
 
 // at: the middle of the element as the page measures it (CSS px). Returns how long the glide takes.
 function movePointer(wc, at, jump = false) {
@@ -660,9 +656,7 @@ async function userTakesOver() {
 async function userUses(tabId) { if (taskWorksIn(tabId)) await userTakesOver(); }
 
 // the task's tab goes out of sight (another tab, a panel): the task waits, it never works in a hidden tab
-async function userLeavesTask() {
-  if (current && !current.scheduled && tabs.active === current.tabId && taskWorksIn(current.tabId)) await userTakesOver();
-}
+async function userLeavesTask() { if (current && !current.scheduled && tabs.active === current.tabId && taskWorksIn(current.tabId)) await userTakesOver(); }
 
 // a page of StarkLLM itself: a title, a sentence and the address it is about
 function messagePage(title, text, url) {

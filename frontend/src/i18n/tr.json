@@ -2569,5 +2569,7 @@
   "the field did not take the value": "alan değeri kabul etmedi",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Bir tıklama iki kez sayfaya ulaşmadı; bu yüzden hiçbir şeye basılmadı ve görev sonlandırıldı. Lütfen görevi yeniden başlatın.",
   "the click did not reach the page and nothing was pressed": "tıklama sayfaya ulaşmadı ve hiçbir şeye basılmadı",
-  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "tıklama sayfaya ulaşmadı ve hiçbir şeye basılmadı; tarayıcı penceresi simge durumunda veya gizli"
+  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "tıklama sayfaya ulaşmadı ve hiçbir şeye basılmadı; tarayıcı penceresi simge durumunda veya gizli",
+  "Run as a web task": "Web görevi olarak çalıştır",
+  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Bu bir web görevi işi: StarkLLM sayfayı kendisi açar, izleyebileceğin adımları yapar ve bir şey göndermeden önce sana sorar."
 }

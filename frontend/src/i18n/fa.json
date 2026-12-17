@@ -2569,5 +2569,7 @@
   "the field did not take the value": "فیلد مقدار را نپذیرفت",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "یک کلیک دو بار به صفحه نرسید، بنابراین چیزی فشرده نشد و کار پایان یافت. لطفاً کار را دوباره شروع کنید.",
   "the click did not reach the page and nothing was pressed": "کلیک به صفحه نرسید و چیزی فشرده نشد",
-  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "کلیک به صفحه نرسید و چیزی فشرده نشد؛ پنجره مرورگر کوچک یا پنهان شده است"
+  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "کلیک به صفحه نرسید و چیزی فشرده نشد؛ پنجره مرورگر کوچک یا پنهان شده است",
+  "Run as a web task": "اجرا به‌عنوان کار وب",
+  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "این کار یک کار وب است: StarkLLM خودش صفحه را باز می‌کند، قدم‌ها را جلوی چشم شما انجام می‌دهد و پیش از فرستادن هر چیزی از شما می‌پرسد."
 }
