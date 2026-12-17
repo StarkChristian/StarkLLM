@@ -21,6 +21,7 @@ const { isOwnAddress } = require('./local-allow');
 const steer = require('./n8n-steer');
 const paths = require('./n8n-paths');
 const schedule = require('./n8n-schedule');
+const results = require('./n8n-results');
 const { steerText, UNVERIFIED_LINE, withUnverified, READ_ONLY_NOTE } = steer;
 const { cleanText, cleanTool } = require('./mcp-client');
 const simple = require('./n8n-simple');
@@ -293,10 +294,11 @@ const TOOLS = [
     description: 'Test-run a workflow with test data: triggers, nodes with credentials and HTTP requests get test data instead of reaching outside services. Without pinData StarkLLM prepares it; when n8n needs sample data, you get its shape and call again with pinData.',
     parameters: { type: 'object', properties: { ...WF, pinData: { type: 'object', description: 'Node name -> [{"json":{...}}] (optional)' }, triggerNodeName: { type: 'string' } }, required: ['workflowId'] } },
   { name: 'run_workflow', tier: 'write', mode: 'auto', needs: ['execute_workflow', 'get_workflow_execution'],
-    description: 'Run a workflow once by hand (manual run, the current draft), with real services. For a run without outside services use test_workflow. Returns how the run ended.',
+    description: 'Run a workflow once by hand (manual run, the current draft), with real services. For a run without outside services use test_workflow. Returns how the run ended and the output of its last step, to show the user.',
     parameters: { type: 'object', properties: { ...WF, triggerNodeName: { type: 'string' }, inputs: { type: 'object', description: 'Input of the trigger, if it needs one' } }, required: ['workflowId'] } },
   { name: 'get_execution', tier: 'read', mode: 'auto', needs: ['get_workflow_execution'], passthrough: 'get_workflow_execution',
     description: 'How a run of a workflow went (status; with includeData the output of the nodes).' },
+  results.TOOL,
   { name: 'activate_workflow', tier: 'exec', mode: 'confirm', needs: ['publish_workflow', 'get_workflow_details'],
     description: 'Switch a workflow on (publish it): from then on it runs by itself on its trigger. The user confirms in the chat first.',
     parameters: { type: 'object', properties: { ...WF }, required: ['workflowId'] } },
@@ -570,8 +572,11 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       if (r.error) return fail(`the run did not start: ${r.error}`, { workflowId });
       const executionId = r.data && r.data.executionId;
       if (!executionId) return fail('n8n started no run', { workflowId });
-      return runText('Manual run', workflowId, executionId, await waitForRun(workflowId, executionId));
+      const out = runText('Manual run', workflowId, executionId, await waitForRun(workflowId, executionId));
+      // what the run gave, for the chat (demo 17 Dec 2026: the headlines were never shown)
+      return out.status === 'success' ? { ...out, text: `${out.text}${await results.outputLines(call, workflowId, executionId)}` } : out;
     },
+    show_workflow_result: (args) => results.showResult({ call, fail, checkId }, args),
 
     async activate_workflow({ workflowId } = {}) {
       if (!checkId(workflowId)) return fail('workflowId is missing or not an n8n id');

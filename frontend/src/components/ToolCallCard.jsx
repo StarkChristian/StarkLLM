@@ -8,6 +8,7 @@ import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { routeTool, unknownToolText } from '../utils/toolRoute';
 import { parseToolCallJson, brokenCallText, brokenCallName } from '../utils/toolCallJson';
+import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
@@ -110,12 +111,57 @@ export default function ToolCallCard({
   // a tool of one of the user's MCP servers (R6): run by the desktop app after the yes below, not by the engine
   const external = isExternalTool(toolName) && !unknown;
 
+  // n8n could not be reached: the page the user needs opened once (utils/n8nReach.js); checked again on coming back
+  const [reach, setReach] = useState(null); // { text, back }
+  const [recheck, setRecheck] = useState(0);
+  const reachRef = useRef(false);
+  const openReach = (code) => {
+    const pages = n8nPages();
+    if (!code || !pages || !pages.openPage || !isLatest || !fresh || reachRef.current) return false;
+    reachRef.current = true;
+    setReach({ text: reachText(t, guessPage(code)), back: false });
+    pages.openPage(code).then((o) => {
+      if (o && o.connected) { // signed in again in n8n's page (OAuth): connected
+        setReach({ text: t('n8n answers again. Run this step again.'), back: true });
+        setStatus((s) => (s === 'error' ? 'pending' : s));
+        setRecheck((n) => n + 1);
+        return;
+      }
+      const text = reachText(t, o);
+      if (text) setReach((x) => ({ ...(x || {}), text }));
+    }).catch(() => {});
+    return true;
+  };
   useEffect(() => {
-    if (!external || isBrokenJson) return;
+    if (!reach || reach.back) return undefined;
+    const pages = n8nPages();
+    if (!pages || !pages.health) return undefined;
+    const onBack = () => {
+      pages.health().then((v) => {
+        if (!v || !v.connected) return;
+        reachRef.current = false;
+        setReach({ text: t('n8n answers again. Run this step again.'), back: true });
+        setExecError(null);
+        setNotThere(false);
+        setStatus((s) => (s === 'error' ? 'pending' : s));
+        setRecheck((n) => n + 1);
+      }).catch(() => {});
+    };
+    window.addEventListener('focus', onBack);
+    return () => window.removeEventListener('focus', onBack);
+  }, [reach, recheck]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!external && !route.routed) return;
+    if (isBrokenJson) return;
     const b = mcpBridge();
     if (!b || !b.check) return;
     b.check(toolName, chatId, (parsedCall && parsedCall.arguments) || {}, content).then((r) => {
-      if (!r || !r.ok) { if (route.routed) setNotThere(true); return; }
+      if (!r || !r.ok) {
+        if (isN8nTool(toolName) && reachCode(r) && openReach(reachCode(r))) return; // the card waits for n8n
+        if (route.routed) setNotThere(true);
+        return;
+      }
       const filled = filledArguments(r);
       if (filled) {
         setEditedArgs(filled.text);
@@ -123,7 +169,7 @@ export default function ToolCallCard({
       }
       setPolicy(r);
     }).catch(() => {});
-  }, [external, isBrokenJson, toolName, chatId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [external, isBrokenJson, toolName, chatId, recheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runRef = useRef(null);
   useEffect(() => {
@@ -287,6 +333,10 @@ export default function ToolCallCard({
         const why = r && r.error;
         // the desktop app asked in its own dialog and the user said no: the card waits as before
         if (why === 'cancelled' || why === 'busy') { setStatus('pending'); return; } // busy: another question is open, nobody was asked
+        if (n8n && reachCode(r)) {
+          reachRef.current = false; // a new failure in this card may open the page again
+          if (openReach(reachCode(r)) || reach) { setStatus('error'); return; }
+        }
         setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.')
@@ -517,7 +567,13 @@ export default function ToolCallCard({
         </div>
       )}
 
-      {status === 'error' && execError && (
+      {reach && (
+        <div className={reach.back ? styles.argsLabelNote : styles.argsError} role="status" style={{ marginTop: '0.5rem' }}>
+          {reach.text}
+        </div>
+      )}
+
+      {status === 'error' && execError && !reach && (
         <div className={styles.argsError} style={{ marginTop: '0.5rem' }}>
           <strong>{t('Error:')}</strong> {execError}
         </div>

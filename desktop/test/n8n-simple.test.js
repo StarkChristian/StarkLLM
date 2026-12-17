@@ -47,13 +47,14 @@ const TEMPLATE_INPUT = {
   webhook_set_respond: { path: 'new-order', fields: { status: 'received', count: 1 } },
   manual_http_if: { url: 'https://starkllm.test/api', field: 'status', op: 'equals', value: 'ok' },
   manual_set: { fields: { hello: 'world' } },
+  schedule_rss_text: { time: '07:00', url: 'https://starkllm.test/rss.xml' },
   schedule_rss_email: { time: '07:00', url: 'https://starkllm.test/rss.xml', to: 'me@starkllm.test' },
   schedule_rss_file: { time: '07:00', url: 'https://starkllm.test/rss.xml', path: '/home/node/.n8n-files/news.txt' },
   schedule_http_file: { time: '07:00', url: 'https://starkllm.test/data.json', path: '/home/node/.n8n-files/data.txt' },
 };
 
 test('every template becomes SDK code n8n accepts: its nodes in order, connected, values as given', () => {
-  assert.ok(Object.keys(simple.TEMPLATES).length >= 3 && Object.keys(simple.TEMPLATES).length <= 8);
+  assert.ok(Object.keys(simple.TEMPLATES).length >= 3 && Object.keys(simple.TEMPLATES).length <= 9);
   assert.deepStrictEqual(Object.keys(TEMPLATE_INPUT).sort(), Object.keys(simple.TEMPLATES).sort(), 'each template is tested');
   const expect = {
     daily_call_url: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.httpRequest'],
@@ -61,6 +62,7 @@ test('every template becomes SDK code n8n accepts: its nodes in order, connected
     webhook_set_respond: ['n8n-nodes-base.webhook', 'n8n-nodes-base.set', 'n8n-nodes-base.respondToWebhook'],
     manual_http_if: ['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.if'],
     manual_set: ['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.set'],
+    schedule_rss_text: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.rssFeedRead', 'n8n-nodes-base.aggregate', 'n8n-nodes-base.set'],
     schedule_rss_email: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.rssFeedRead', 'n8n-nodes-base.aggregate', 'n8n-nodes-base.emailSend'],
     schedule_rss_file: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.rssFeedRead', 'n8n-nodes-base.aggregate', 'n8n-nodes-base.set', 'n8n-nodes-base.convertToFile', 'n8n-nodes-base.readWriteFile'],
     schedule_http_file: ['n8n-nodes-base.scheduleTrigger', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.set', 'n8n-nodes-base.convertToFile', 'n8n-nodes-base.readWriteFile'],
@@ -475,7 +477,7 @@ test('templates schedule_rss_email and schedule_rss_file: the headline example i
   assert.deepStrictEqual([m.nodes[3].parameters.toEmail, m.nodes[3].parameters.fromEmail, m.nodes[3].parameters.subject], ['me@starkllm.test', 'me@starkllm.test', 'News of the day']);
   assert.match(m.nodes[3].parameters.text, /^=\{\{ \$json\.title\.slice\(0, 20\)\.map\(.*\$json\.link\[i\]\)\.join\('\\n'\) \}\}$/);
   assert.match(mail.notes.join(' '), /SMTP credential/);
-  assert.match(simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://starkllm.test/rss.xml' } }).error, /missing the field to\..*"template":"schedule_rss_email"/);
+  assert.match(simple.build({ template: 'schedule_rss_email', description: 'per E-Mail', fields: { time: '08:00', url: 'https://starkllm.test/rss.xml' } }).error, /missing the field to\..*"template":"schedule_rss_email"/);
   const file = simple.build({ template: 'schedule_rss_file', fields: { time: '06:30', url: 'https://starkllm.test/rss.xml', filename: '/home/node/.n8n-files/news.txt' } });
   assert.ok(!file.error, file.error);
   const f = runCode(file.code);
@@ -510,7 +512,7 @@ test('end to end: the RSS file template is created and read back with all six no
 test('made-up values are refused: placeholders and keys in urls; the model is told to ask, and for news to use RSS', () => {
   const step = (params, type = 'http_request') => simple.build({ steps: [{ type: 'manual_trigger' }, { type, params }] });
   const s09 = step({ url: 'https://newsapi.org/v2/top-headlines?country=de&apiKey=YOUR_API_KEY' });
-  assert.match(s09.error, /^step 2: the url carries a key or token .*Never put a key into a url and never invent one: ask the user.*For news: ask which news site the user wants, then use schedule_rss_email or schedule_rss_file/);
+  assert.match(s09.error, /^step 2: the url carries a key or token .*Never put a key into a url and never invent one: ask the user.*For news: ask which news site the user wants, then use schedule_rss_text \(or schedule_rss_email, schedule_rss_file/);
   for (const url of ['https://api.starkllm.test/x?token=abc', 'https://a.org/?api_key=1']) assert.match(step({ url }).error, /carries a key or token/, url);
   for (const [params, type] of [[{ url: 'https://<your feed url>' }], [{ url: 'https://your-feed-url.org' }, 'rss_read'], [{ to: '<your email>', from: 'a@b.org', subject: 's', text: 't' }, 'send_email'],
     [{ to: 'a@b.org', from: 'a@b.org', subject: 's', text: 'Key: YOUR_API_KEY' }, 'send_email'], [{ fields: { token: '[insert token]' } }, 'set_fields'], [{ path: '/home/xxx/news.txt' }, 'write_file']]) {
@@ -519,7 +521,7 @@ test('made-up values are refused: placeholders and keys in urls; the model is to
   // ordinary words are no placeholder
   assert.ok(!step({ to: 'a@b.org', from: 'c@d.org', subject: 'Your news', text: 'Thanks for your email. Your name is on the list.' }, 'send_email').error);
   assert.ok(!simple.build({ steps: [{ type: 'manual_trigger' }, { type: 'code', params: { js: 'const xxx = 1; return items;' } }] }).error, 'code is not checked for words');
-  assert.match(simple.PARAMETERS.properties.template.description, /For news use schedule_rss_email or schedule_rss_file with a feed the user names \(ask which news site\)/);
+  assert.match(simple.PARAMETERS.properties.template.description, /News: schedule_rss_text \(shown in the chat: show, zeig, als Text, ohne E-Mail\)/);
 });
 
 test('mail: the result says to ask whether the account is set up in n8n; a named service is not silently SMTP', () => {
@@ -569,7 +571,7 @@ test('http_request to a mail or chat service is refused: send_email or n8n\'s ow
 });
 
 test('a template that does not fit always proposes the matching steps; reminders get what n8n can do', () => {
-  const miss = simple.build({ template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://news.mine.de/rss' } }).error;
+  const miss = simple.build({ template: 'schedule_rss_email', description: 'mail me the news', fields: { time: '08:00', url: 'https://news.mine.de/rss' } }).error;
   assert.match(miss, /If no template fits, call create_workflow_simple again with exactly these arguments \(valid JSON; replace only a "<…>" value with the user's answer, change nothing else\): \{"steps":\[\{"type":"schedule_trigger".*"rss_read","name":"Read the feed","params":\{"url":"https:\/\/news\.mine\.de\/rss"\}.*"send_email","name":"Mail the news","params":\{"to":"<your to: ask the user>"/);
   // the proposed steps, copied as they are, are refused until the user answers
   const proposed = JSON.parse(miss.slice(miss.indexOf('{"steps"')));
@@ -622,15 +624,15 @@ test('cron and other near-misses of a schedule are read: every 6 hours, a daily 
 });
 
 test('a refused template proposes a whole call that is valid JSON and builds once the user\'s answer is filled in', () => {
-  const err = simple.build({ name: 'Weather', template: 'schedule_rss_email', fields: { time: '07:00', url: 'https://wetter.mine.de/rss' } }).error;
+  const err = simple.build({ name: 'Weather by mail', template: 'schedule_rss_email', fields: { time: '07:00', url: 'https://wetter.mine.de/rss' } }).error;
   const call = JSON.parse(err.slice(err.indexOf('{"steps"')));
-  assert.strictEqual(call.name, 'Weather');
+  assert.strictEqual(call.name, 'Weather by mail');
   assert.deepStrictEqual(call.steps.map((x) => x.type), ['schedule_trigger', 'rss_read', 'combine_items', 'send_email']);
   call.steps[3].params.to = 'me@mine.de';
   call.steps[3].params.from = 'me@mine.de';
   const b = simple.build(simple.normalize(call));
   assert.ok(!b.error, b.error);
-  assert.strictEqual(b.name, 'Weather');
+  assert.strictEqual(b.name, 'Weather by mail');
 });
 
 test('template choice: a file and no mail never builds the mail template; an address that is no feed prefers schedule_http_file', () => {

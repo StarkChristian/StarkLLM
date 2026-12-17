@@ -11,6 +11,8 @@
 // `.onTrue(…)`. n8n creates every workflow switched off; switching it on stays activate_workflow with the user's yes.
 
 const { cronSchedule } = require('./n8n-schedule');
+const feeds = require('./n8n-news');
+const { placeholderIn, placeholderError } = require('./n8n-madeup');
 
 const MAX_STEPS = 20;
 const MAX_TEXT = 2000;
@@ -85,6 +87,12 @@ const TEMPLATES = {
     example: { template: 'manual_http_if', fields: { url: 'https://example.org/api', field: 'status', op: 'equals', value: 'ok' } },
     steps: (f) => [{ type: 'manual_trigger', name: 'Start', params: {} }, { type: 'http_request', name: 'Call URL', params: { url: f.url, method: f.method || 'GET' } }, { type: 'if', name: 'Check answer', params: { field: f.field, op: f.op || 'is_not_empty', value: f.value } }],
   },
+  // news as text (demo 17 Dec 2026, "als Text zeigen"): the last step's output, shown by run_workflow/show_workflow_result
+  schedule_rss_text: {
+    title: 'News of the day as text', about: 'every day at HH:MM read an RSS feed and keep its headlines as text for the chat (no mail, no file)', fields: ['time', 'url'], required: ['time', 'url'],
+    example: { template: 'schedule_rss_text', fields: { time: '07:00', url: 'Tagesschau' } },
+    steps: (f) => [...RSS_STEPS(f), { type: 'set_fields', name: 'Headlines as text', params: { fields: { headlines: `={{ ${NEWS_LIST} }}` } } }],
+  },
   schedule_rss_email: {
     title: 'News of the day by mail', about: 'every day at HH:MM mail the headlines of an RSS feed', fields: ['time', 'url', 'to', 'from', 'subject'], required: ['time', 'url', 'to'],
     example: { template: 'schedule_rss_email', fields: { time: '08:00', url: 'https://example.org/rss.xml', to: 'me@example.org' } },
@@ -141,12 +149,12 @@ const PARAM_ALIASES = {
   send_email: { recipient: 'to', to_email: 'to', email: 'to', sender: 'from', from_email: 'from', title: 'subject', body: 'text', message: 'text', content: 'text' },
   respond_to_webhook: { body: 'text', message: 'text', response: 'text' },
   code: { code: 'js', javascript: 'js', jsCode: 'js' },
-  rss_read: { feed: 'url', feed_url: 'url', link: 'url' },
+  rss_read: { feed: 'url', feed_url: 'url', link: 'url', source: 'url' },
   combine_items: { field: 'fields', fields_to_combine: 'fields' },
   write_file: { file: 'path', filename: 'path', file_name: 'path', file_path: 'path', content: 'text', data: 'text' },
 };
 // the fields of a template under another name -> the field
-const FIELD_ALIASES = { at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method', recipient: 'to', email: 'to', to_email: 'to', file: 'path', filename: 'path', file_name: 'path', file_path: 'path' };
+const FIELD_ALIASES = { source: 'url', news_source: 'url', feed_name: 'url', site: 'url', at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method', recipient: 'to', email: 'to', to_email: 'to', file: 'path', filename: 'path', file_name: 'path', file_path: 'path' };
 const OP_ALIASES = { '==': 'equals', '=': 'equals', eq: 'equals', equal: 'equals', is: 'equals', '!=': 'not_equals', ne: 'not_equals', not_equal: 'not_equals', includes: 'contains', '>': 'greater', gt: 'greater', greater_than: 'greater', '<': 'less', lt: 'less', less_than: 'less', exists: 'is_not_empty', not_empty: 'is_not_empty', empty: 'is_empty' };
 const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', every_hours: 'hours', hour_s: 'hours', minutely: 'minute', every_minute: 'minute', min: 'minute', mins: 'minutes' };
 // services that need the user's own account: never a step here, and never swapped for another service
@@ -227,6 +235,7 @@ function normStep(s) {
   if (st.type === 'combine_items' && typeof p.fields === 'string') p.fields = p.fields.split(',').map((x) => x.trim()).filter(Boolean);
   if (st.type === 'write_file' && typeof p.append === 'string' && /^(true|false)$/i.test(p.append.trim())) p.append = p.append.trim().toLowerCase() === 'true';
   if (st.type === 'http_request') p.body = parseMaybe(p.body);
+  if ((st.type === 'rss_read' || st.type === 'http_request') && typeof p.url === 'string' && feeds.feedFor(p.url)) p.url = feeds.feedFor(p.url);
   if (p.body === undefined) delete p.body;
   return { ...st, params: p };
 }
@@ -252,6 +261,7 @@ function normalize(input) {
     if (t && isObj(a.fields)) {
       let f = rename(a.fields, FIELD_ALIASES, t.fields);
       if ('time' in f) f = { ...f, time: normTime(f.time) };
+      if (typeof f.url === 'string' && feeds.feedFor(f.url)) f = { ...f, url: feeds.feedFor(f.url) }; // "Tagesschau" -> its feed
       if ('minutes' in f) f = { ...f, minutes: toNum(f.minutes) };
       if (typeof f.op === 'string') { const o = f.op.trim().toLowerCase(); f = { ...f, op: own(OP_ALIASES, o) || typeKey(o) }; }
       if ('fields' in f) f = { ...f, fields: parseMaybe(f.fields) };
@@ -268,41 +278,6 @@ function normalize(input) {
   if (steps === undefined) delete a.steps; else a.steps = steps;
   if (a.description !== undefined && typeof a.description !== 'string') delete a.description;
   return a;
-}
-
-// ── values a model made up (Topol, 16 Dec 2026: "send me the news" became newsapi.org?apiKey=YOUR_API_KEY, unasked) ──
-const PLACEHOLDER_RE = /\byour[\s_-]*(api[\s_-]*)?(key|token|secret|password|email|e-mail|url|feed|address|id|name)\b|\bapi[_-]?key[_-]?here\b|<\s*(your|insert|enter|put|api|key|token|email|e-mail|url|feed|name|address|recipient)\b[^<>]{0,40}>|\b(x{3,8}|placeholder|changeme|replace[_-]?me|todo)\b|\[(your|insert|enter)[^\]]{0,40}\]/i;
-// in free text ("Thanks for your email") only what is clearly a gap to fill in
-const PLACEHOLDER_IN_TEXT_RE = /\bYOUR_[A-Z_]{2,}\b|<\s*(your|insert|enter|put)\b[^<>]{0,40}>|\[(your|insert|enter)[^\]]{0,40}\]|\bapi[_-]?key[_-]?here\b/i;
-const ADDRESS_KEYS = ['url', 'to', 'from', 'path'];
-const SECRET_QUERY_RE = /[?&](api[_-]?key|apikey|key|token|access[_-]?token|secret|password|auth)=/i;
-// the example domains (RFC 2606) as a feed, a URL or a mail address: copied from an example, never the user's
-// (Topol, 16 Dec 2026: "news of the day" got https://example.org/rss.xml and me@example.org)
-const EXAMPLE_DOMAIN_RE = /(?:^|[@/.])example\.(?:org|com|net)(?:[/:?#]|$)/i;
-// the first made-up value in the params of a step: { key, value, secret } or null
-function placeholderIn(params) {
-  const stack = [['', params]];
-  while (stack.length) {
-    const [k, v] = stack.pop();
-    if (typeof v === 'string') {
-      if (k === 'js') continue; // code is code: a string "xxx" in it is the user's business
-      if (k === 'url' && SECRET_QUERY_RE.test(v)) return { key: k, value: v, secret: true };
-      if (['url', 'to', 'from'].includes(k) && EXAMPLE_DOMAIN_RE.test(v.trim())) return { key: k, value: v, example: true };
-      if ((ADDRESS_KEYS.includes(k) ? PLACEHOLDER_RE : PLACEHOLDER_IN_TEXT_RE).test(v)) return { key: k, value: v };
-    } else if (v && typeof v === 'object') {
-      for (const [kk, vv] of Object.entries(v)) stack.push([Array.isArray(v) ? k : kk, vv]);
-    }
-  }
-  return null;
-}
-function placeholderError(where, found) {
-  const news = ' For news: ask which news site the user wants, then use schedule_rss_email or schedule_rss_file (or rss_read) with its RSS feed; no API key needed.';
-  if (found.example) {
-    const what = found.key === 'url' ? 'web address or feed (ask which site)' : 'mail address';
-    return `${where}: ${found.key} "${found.value.slice(0, 80)}" is an example address (example.org/example.com), not the user's. Never send it to n8n: ask the user for the real ${what}, then call again.${found.key === 'url' ? news : ''}`;
-  }
-  if (found.secret) return `${where}: the url carries a key or token ("${found.value.slice(0, 80)}"). Never put a key into a url and never invent one: ask the user; a real key belongs in an n8n credential.${news}`;
-  return `${where}: ${found.key || 'a value'} "${found.value.slice(0, 60)}" is a placeholder. Do not invent values: ask the user for the real ${found.key || 'value'}.${news}`;
 }
 
 // ── errors the model can act on: what is wrong, then a call to copy ──
@@ -531,7 +506,7 @@ const TEMPLATE_KEYS = Object.fromEntries(Object.entries(TEMPLATES).map(([id, t])
 // whole and valid JSON, so it can be sent as it is; only a "<…>" value waits for the user's answer
 function stepsOf(t, given, name) {
   const f = { ...(isObj(given) ? given : {}) };
-  for (const k of t.required) if (f[k] === undefined || f[k] === null || f[k] === '') f[k] = `<your ${k}: ask the user>`;
+  for (const k of t.required) if (f[k] === undefined || f[k] === null || f[k] === '' || (k === 'url' && feeds.invented(f[k]))) f[k] = (k === 'url' && f[k] && feeds.feedOnSite(f[k])) || `<your ${k}: ask the user>`;
   let steps;
   try { steps = t.steps(f); } catch { steps = STEPS_EXAMPLE.steps; }
   const call = { steps: steps.map(({ type, name: n, params }) => ({ type, name: n, params })), name: typeof name === 'string' && name.trim() ? name.trim().slice(0, 128) : t.title };
@@ -563,6 +538,12 @@ function planTemplate(id, fields, name, asked = '') {
     if (ff.path) return withNote(planTemplate(fileId, ff, name), `The request names a file and no mail, so ${fileId} was built instead of ${id}.`);
     return { error: `the request names a file and no mail: schedule_rss_email sends a mail. Use ${fileId} (path: the file on the n8n machine; ask the user).${stepsOf(TEMPLATES[fileId], ff, name)}` };
   }
+  // no mail address and no mail asked, or no path and "show" (demo 17 Dec 2026: "Feld to fehlt" twice): shown as text
+  const feedy = !f.url || (typeof f.url === 'string' && (FEED_RE.test(f.url) || feeds.feedFor(f.url)));
+  if ((id === 'schedule_rss_email' && !f.to && !f.path && feedy && !feeds.asksMail(text)) || (id === 'schedule_rss_file' && !f.path && feeds.asksShow(text))) {
+    const r = planTemplate('schedule_rss_text', Object.fromEntries(keys.filter((k) => ['time', 'url'].includes(k)).map((k) => [k, f[k]])), name);
+    return r.error ? r : withNote(r, `No ${id === 'schedule_rss_email' ? 'mail address was given and no mail asked for' : 'file was given'}, so schedule_rss_text was built: the headlines are shown as text (run_workflow, show_workflow_result). A mail needs the user's address and their SMTP account in n8n.`);
+  }
   const closer = closerTemplate(id, keys, f.url);
   const hint = `${closer ? ` The template ${closer} fits these fields better; or send steps.` : ''}${ex(closer ? TEMPLATES[closer].example : t.example)}`;
   const extra = keys.filter((k) => !t.fields.includes(k));
@@ -575,12 +556,13 @@ function planTemplate(id, fields, name, asked = '') {
     const r = planTemplate(closer, fields, name);
     return r.error ? r : withNote(r, `Template ${id} needs ${missing.join(', ')}; the fields you sent (${some(keys)}) are those of ${closer}, so ${closer} was built. Tell the user what it does.`);
   }
-  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${notTaken}${hint}${stepsOf(closer ? TEMPLATES[closer] : t, f, name)}` };
+  if (missing.length) return { error: `template ${id} is missing the field${missing.length > 1 ? 's' : ''} ${missing.join(', ')}.${notTaken}${missing.includes('url') && RSS_IDS.concat('schedule_rss_text').includes(id) ? ` ${feeds.KNOWN_TEXT}` : ''}${hint}${stepsOf(closer ? TEMPLATES[closer] : t, f, name)}` };
   // everything it needs is there: fields it does not take are left out, with a note
   const used = Object.fromEntries(keys.filter((k) => t.fields.includes(k)).map((k) => [k, f[k]]));
   const r = planSteps(t.steps(used), name || t.title);
   if (r.error) return { error: `template ${id}: ${r.error.replace(/^step \d+( \([a-z_]+\))?: /, '')}${ex(t.example)}${stepsOf(t, used, name)}` };
-  return extra.length ? withNote(r, `Template ${id} does not take ${some(extra)}; left out.`) : r;
+  const shown = id === 'schedule_rss_text' ? withNote(r, 'Next: run_workflow runs it now and shows the headlines. It runs by itself at its time only when switched on (activate_workflow, the user\'s yes); then show_workflow_result shows the newest headlines. Tell the user both.') : r;
+  return extra.length ? withNote(shown, `Template ${id} does not take ${some(extra)}; left out.`) : shown;
 }
 
 // { name, template?, fields?, steps? } -> { name, nodes: [{ key, type, version, trigger, name, parameters }], warnings, notes } or { error }
@@ -605,6 +587,16 @@ function plan(input) {
   }
   if (hasT) return planTemplate(a.template, a.fields, a.name, a.description);
   if (!hasS) return { error: `steps is missing: send a template with its fields, or a list of steps (step 1 is the trigger).${ex(TEMPLATES.daily_call_url.example)}` };
+  // a feed written to a file or mailed for a request to SHOW it (demo 17 Dec 2026, take 1: "als Text zeigen" became a
+  // file the n8n container could not write): the headlines are shown as text instead
+  const text = `${a.description || ''} ${a.name || ''}`;
+  const types = a.steps.map((st) => (isObj(st) ? st.type : ''));
+  if (types.includes('rss_read') && feeds.asksShow(text) && !PARTS[0][1].test(text.replace(/\btext\b/gi, '')) && !feeds.asksMail(text) && (types.includes('write_file') || types.includes('send_email'))) {
+    const rss = a.steps.find((st) => isObj(st) && st.type === 'rss_read');
+    const trig = a.steps[0] && isObj(a.steps[0]) && a.steps[0].type === 'schedule_trigger' && isObj(a.steps[0].params) ? a.steps[0].params.at : undefined;
+    const r = planTemplate('schedule_rss_text', { time: trig || '07:00', url: isObj(rss.params) ? rss.params.url : undefined }, a.name);
+    return r.error ? r : withNote(r, `The request asks to show the news as text, so schedule_rss_text was built (no ${types.includes('write_file') ? 'file' : 'mail'}): run_workflow shows the headlines.`);
+  }
   return planSteps(a.steps, a.name);
 }
 const withNote = (r, note) => ({ ...r, notes: [...(r.notes || []), note] });
@@ -699,16 +691,15 @@ function build(input) {
 }
 
 // ── what the model reads ──
-const DESCRIPTION = 'n8n workflow (switched off) WITHOUT code: template+fields OR steps, never both. '
-  + 'Templates: daily_call_url (time, url); every_minutes_call_url (minutes, url); webhook_set_respond (path); manual_http_if (url, field, value); '
-  + 'schedule_rss_email (time, url, to); schedule_rss_file (time, url, path); schedule_http_file (time, url, path); manual_set. '
-  + 'If no template fits, use steps, e.g. schedule_trigger, http_request, write_file. Reminder: schedule+send_email. '
-  + 'Ask one question or name your default. Mail/Telegram: the user\'s account; never swap services; ask.';
+const DESCRIPTION = 'n8n workflow (switched off) WITHOUT code: template+fields OR steps, never both. Templates: schedule_rss_text (time, url) news shown; '
+  + 'schedule_rss_email (time, url, to); schedule_rss_file (time, url, path); schedule_http_file (time, url, path); daily_call_url (time, url); every_minutes_call_url (minutes, url); '
+  + 'webhook_set_respond (path); manual_http_if (url, field, value); manual_set. url: feed or name (Tagesschau), never invented. '
+  + 'If no template fits, use steps, e.g. schedule_trigger. Ask one question or name your default. Mail: never swap services.';
 const PARAMETERS = {
   type: 'object',
   properties: {
     name: { type: 'string', description: 'Name of the workflow' },
-    template: { type: 'string', enum: Object.keys(TEMPLATES), description: `Only without steps. For news use schedule_rss_email or schedule_rss_file with a feed the user names (ask which news site). `
+    template: { type: 'string', enum: Object.keys(TEMPLATES), description: `Only without steps. News: schedule_rss_text (shown in the chat: show, zeig, als Text, ohne E-Mail), with the feed or name of a site the user names (Tagesschau, BBC; else ask). `
       + 'schedule_rss_email ONLY when the user asks for a mail (mail, E-Mail, correo, courriel, posta, e-posta, 邮件, メール, \u0627\u06cc\u0645\u06cc\u0644, \u0628\u0631\u064a\u062f). A file (file, Datei, fichier, archivo, dosya, 文件, ファイル, \u0641\u0627\u06cc\u0644, \u0645\u0644\u0641) -> a *_file template. '
       + `Any address that is not an RSS feed (weather, an API, a web page) -> schedule_http_file or daily_call_url. ${Object.entries(TEMPLATES).map(([id, t]) => `${id}: ${t.about}`).join('; ')}` },
     fields: { type: 'object', description: 'Only with template, e.g. {"time":"08:00","url":"https://example.org/feed"}' },
@@ -742,7 +733,7 @@ const PARTS = [
 ];
 // asked: the name and description the model gave; nodes: [{ name, type }] as n8n read them back -> the parts not built
 function notBuilt(asked, nodes) {
-  const text = String(asked || '');
+  const text = feeds.withoutNoMail(asked); // "ohne E-Mail" asks for no mail
   return PARTS.filter(([, words, type]) => words.test(text) && !nodes.some((n) => type.test(String(n.type || '')))).map(([label]) => label);
 }
 // the built steps (read back) and the parts not built, for the model to say plainly

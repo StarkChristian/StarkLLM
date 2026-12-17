@@ -373,6 +373,30 @@ async function signIn(input) {
   return { ...view(), ...c };
 }
 
+// The page of n8n the user needs when a step in the chat could not reach n8n (owner's demo, 17 Dec 2026: n8n was
+// down, then its MCP access was off, and the chat showed only a red error). StarkLLM does not run n8n, so it starts
+// nothing: it opens n8n itself (n8n shows its own sign-in when needed), n8n's MCP settings (Settings > AI > MCP, to
+// switch it on or make a new token), or, signed in with OAuth, StarkLLM's own sign-in at n8n. The user types every
+// password in n8n's page; StarkLLM never sees or fills one. The chat card checks again when the user comes back.
+const MCP_PAGE_CODES = new Set(['no-mcp', 'unauthorized', 'token-cleared', 'no-token']);
+async function openPage(code) {
+  const cfg = readConfig();
+  if (!cfg) return { error: 'not-set' };
+  if (isOffline()) return { error: 'offline' };
+  const addr = core.checkAddress(cfg.url, { hosts: cfg.hosts, ownPorts: ownPorts() });
+  if (addr.error) return { error: addr.error };
+  // 'not-running': the chat has no connection; why is in state.error (n8n down, MCP off, the sign-in ended)
+  const why = code === 'not-running' || !code ? state.error || 'unreachable' : String(code);
+  if (why === 'signin-needed' && cfg.auth === 'oauth') {
+    log('n8n: the sign-in page opens for the user (from the chat)');
+    return { page: 'signin', ...(await signIn({ url: cfg.url, hosts: cfg.hosts })) };
+  }
+  const page = MCP_PAGE_CODES.has(why) ? 'mcp' : 'n8n';
+  await shell.openExternal(page === 'mcp' ? `${addr.base}/settings/mcp` : `${addr.base}/`);
+  log(`n8n: its ${page === 'mcp' ? 'MCP settings' : 'page'} opened for the user (from the chat: ${why})`);
+  return { page, why };
+}
+
 // can this address sign in with OAuth? (only n8n's public metadata is read; nothing is saved)
 async function discover(input) {
   const i = input && typeof input === 'object' ? input : {};
@@ -452,6 +476,8 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   ipcMain.handle('n8n:connect', allowed(async () => { const r = await connect(); return { ...view(), ...r }; }));
   // the panel opens, or "Reconnect": is n8n there? (one cheap request; else connect again)
   ipcMain.handle('n8n:health', allowed(async () => health()));
+  // a step in the chat could not reach n8n: the page the user needs opens (openPage)
+  ipcMain.handle('n8n:open-page', allowed(async (_e, code) => openPage(String(code || '').slice(0, 40))));
   // the backups, one entry per workflow (name, times); with a connection, whether n8n still has each workflow
   ipcMain.handle('n8n:backups', allowed(async () => listBackups()));
   // restore one backup after the yes in the panel's dialog (the panel asks, like Disconnect does); in the call log
@@ -518,3 +544,4 @@ function startAgain() { if (readConfig() && !isOffline()) connect().catch(() => 
 
 module.exports = { register, owns, check, call, enabledTools, stop: stopForLevel, startAgain, view, health, autoCheck, useAudit, SECRET_KEY };
 module.exports.errorCode = errorCode;
+module.exports.openPage = openPage;

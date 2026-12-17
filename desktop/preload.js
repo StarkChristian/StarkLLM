@@ -64,6 +64,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     openBackups: () => ipcRenderer.invoke('n8n:open-backups'),
     // is n8n there? ("Reconnect" and the panel's opening; desktop/n8n.js health)
     health: () => ipcRenderer.invoke('n8n:health'),
+    // a step in the chat could not reach n8n: open the page of n8n the user needs (n8n, its MCP settings, the sign-in)
+    openPage: (code) => ipcRenderer.invoke('n8n:open-page', String(code || '')),
     // the backups per workflow, and restoring one after the yes in the panel's dialog
     backups: () => ipcRenderer.invoke('n8n:backups'),
     restore: (backupId) => ipcRenderer.invoke('n8n:restore', String(backupId || '')),

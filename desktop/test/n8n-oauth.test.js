@@ -274,6 +274,26 @@ test('n8n grants only reading: Settings and the model are told, a create call is
   assert.strictEqual(back.readOnly, null);
 });
 
+// owner's demo, 17 Dec 2026: n8n down or its MCP access off, and the chat showed only a red error. The chat card asks
+// for the page the user needs; StarkLLM opens it and never fills a password
+test('a step that cannot reach n8n opens the page the user needs: n8n, its MCP settings, or the sign-in', async () => {
+  browser = async () => {};
+  const mcpPage = await ipc('n8n:open-page', 'no-mcp');
+  assert.deepStrictEqual([mcpPage.page, opened[opened.length - 1]], ['mcp', `${base}/settings/mcp`]);
+  const home = await ipc('n8n:open-page', 'unreachable');
+  assert.deepStrictEqual([home.page, opened[opened.length - 1]], ['n8n', `${base}/`]);
+  // the sign-in ended: StarkLLM's own sign-in opens n8n's page; the user signs in there; connected again
+  fake.faults.refreshRefused = true;
+  fake.restart();
+  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__list_workflows', {}, { confirmed: false, chatId: 'c-page' })).code, 'signin-needed');
+  fake.faults.refreshRefused = false;
+  browser = approving(fake);
+  const back = await ipc('n8n:open-page', 'not-running');
+  assert.strictEqual(back.page, 'signin');
+  assert.strictEqual(back.connected, true, JSON.stringify(back));
+  assert.ok(logs.some((l) => /MCP settings opened for the user/.test(l)));
+});
+
 test('Disconnect revokes the sign-in at n8n and forgets it; no token reached a log, the call log or a file', async () => {
   const refresh = kept[oauth.REFRESH_KEY];
   const r = await ipc('n8n:disconnect');
