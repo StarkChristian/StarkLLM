@@ -8,6 +8,7 @@ import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { routeTool, unknownToolText } from '../utils/toolRoute';
 import { parseToolCallJson, brokenCallText, brokenCallName } from '../utils/toolCallJson';
+import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
@@ -66,6 +67,7 @@ export default function ToolCallCard({
   content = false, // documents, mails or web pages are in this chat
   fresh = true, // the answer was written just now, not loaded with an old chat
   toolRuns = 0, // results of tools since the user's last question
+  asked = '', // the user's latest question (an n8n create fills what the call left out from it; desktop/n8n-fill.js)
   lang = '' // the language of the answer (ChatArea answerLanguage): the card speaks it, not the interface's (owner, 16 Dec 2026)
 }) {
   // every text of this card in the chat's language; the interface language when the answer's is not known (tIn)
@@ -110,12 +112,57 @@ export default function ToolCallCard({
   // a tool of one of the user's MCP servers (R6): run by the desktop app after the yes below, not by the engine
   const external = isExternalTool(toolName) && !unknown;
 
+  // n8n could not be reached: the page the user needs opened once (utils/n8nReach.js); checked again on coming back
+  const [reach, setReach] = useState(null); // { text, back }
+  const [recheck, setRecheck] = useState(0);
+  const reachRef = useRef(false);
+  const openReach = (code) => {
+    const pages = n8nPages();
+    if (!code || !pages || !pages.openPage || !isLatest || !fresh || reachRef.current) return false;
+    reachRef.current = true;
+    setReach({ text: reachText(t, guessPage(code)), back: false });
+    pages.openPage(code).then((o) => {
+      if (o && o.connected) { // signed in again in n8n's page (OAuth): connected
+        setReach({ text: t('n8n answers again. Run this step again.'), back: true });
+        setStatus((s) => (s === 'error' ? 'pending' : s));
+        setRecheck((n) => n + 1);
+        return;
+      }
+      const text = reachText(t, o);
+      if (text) setReach((x) => ({ ...(x || {}), text }));
+    }).catch(() => {});
+    return true;
+  };
   useEffect(() => {
-    if (!external || isBrokenJson) return;
+    if (!reach || reach.back) return undefined;
+    const pages = n8nPages();
+    if (!pages || !pages.health) return undefined;
+    const onBack = () => {
+      pages.health().then((v) => {
+        if (!v || !v.connected) return;
+        reachRef.current = false;
+        setReach({ text: t('n8n answers again. Run this step again.'), back: true });
+        setExecError(null);
+        setNotThere(false);
+        setStatus((s) => (s === 'error' ? 'pending' : s));
+        setRecheck((n) => n + 1);
+      }).catch(() => {});
+    };
+    window.addEventListener('focus', onBack);
+    return () => window.removeEventListener('focus', onBack);
+  }, [reach, recheck]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!external && !route.routed) return;
+    if (isBrokenJson) return;
     const b = mcpBridge();
     if (!b || !b.check) return;
     b.check(toolName, chatId, (parsedCall && parsedCall.arguments) || {}, content).then((r) => {
-      if (!r || !r.ok) { if (route.routed) setNotThere(true); return; }
+      if (!r || !r.ok) {
+        if (isN8nTool(toolName) && reachCode(r) && openReach(reachCode(r))) return; // the card waits for n8n
+        if (route.routed) setNotThere(true);
+        return;
+      }
       const filled = filledArguments(r);
       if (filled) {
         setEditedArgs(filled.text);
@@ -123,7 +170,7 @@ export default function ToolCallCard({
       }
       setPolicy(r);
     }).catch(() => {});
-  }, [external, isBrokenJson, toolName, chatId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [external, isBrokenJson, toolName, chatId, recheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runRef = useRef(null);
   useEffect(() => {
@@ -198,13 +245,27 @@ export default function ToolCallCard({
   useEffect(() => {
     if (!isBrokenJson || !isLatest || !fresh || !onSendToolResult || sentRef.current || toolRuns >= MAX_AUTO_RUNS) return;
     sentRef.current = true;
-    try {
-      const read = parseToolCallJson(rawCallText || '');
-      onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: brokenCallName(rawCallText) }), brokenCallText(read.error || 'not a tool call with a name')));
-      setSent(true);
-    } catch {
-      sentRef.current = false;
+    const read = parseToolCallJson(rawCallText || '');
+    const tellModel = (result) => {
+      try {
+        onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: brokenCallName(rawCallText) }), result));
+        setSent(true);
+      } catch {
+        sentRef.current = false;
+      }
+    };
+    const broken = brokenCallText(read.error || 'not a tool call with a name');
+    // a malformed create of an n8n workflow (Topol film v3, 17 Dec 2026): when the user's message names one known
+    // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js); it runs like
+    // the call would have (switched off, no question; after content of other sources it needs the tick and is skipped)
+    const bridge = mcpBridge();
+    if (brokenCallName(rawCallText) === 'create_workflow_simple' && asked && bridge && bridge.call) {
+      bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
+        .then((r) => tellModel(r && r.ok && r.n8n && r.n8n.verified && r.n8n.filled ? r.result : broken))
+        .catch(() => tellModel(broken));
+      return;
     }
+    tellModel(broken);
   }, [isBrokenJson, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isBrokenJson) {
@@ -282,11 +343,15 @@ export default function ToolCallCard({
       setStatus('running');
       setExecError(null);
       if (auto !== true && allowForSession && policy && policy.canAllowSession && bridge.allowSession) await bridge.allowSession(toolName, chatId);
-      const r = await bridge.call(toolName, argsObj, { confirmed: auto !== true, checked, chatId, content });
+      const r = await bridge.call(toolName, argsObj, { confirmed: auto !== true, checked, chatId, content, asked });
       if (!r || !r.ok) {
         const why = r && r.error;
         // the desktop app asked in its own dialog and the user said no: the card waits as before
         if (why === 'cancelled' || why === 'busy') { setStatus('pending'); return; } // busy: another question is open, nobody was asked
+        if (n8n && reachCode(r)) {
+          reachRef.current = false; // a new failure in this card may open the page again
+          if (openReach(reachCode(r)) || reach) { setStatus('error'); return; }
+        }
         setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.')
@@ -517,7 +582,13 @@ export default function ToolCallCard({
         </div>
       )}
 
-      {status === 'error' && execError && (
+      {reach && (
+        <div className={reach.back ? styles.argsLabelNote : styles.argsError} role="status" style={{ marginTop: '0.5rem' }}>
+          {reach.text}
+        </div>
+      )}
+
+      {status === 'error' && execError && !reach && (
         <div className={styles.argsError} style={{ marginTop: '0.5rem' }}>
           <strong>{t('Error:')}</strong> {execError}
         </div>

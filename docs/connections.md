@@ -247,7 +247,7 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
 - **Tools** (`ext__n8n__*`, offered first in the chat's tool list): `list_workflows`, `get_workflow`,
   `workflow_sdk_reference`, `search_nodes`, `get_node_types`, `validate_workflow`, `create_workflow_simple`, `create_workflow`,
   `update_workflow`, `set_workflow_schedule`, `test_workflow`, `run_workflow` (always `executionMode: manual`, never
-  the live version), `get_execution`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it),
+  the live version), `get_execution`, `show_workflow_result`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it),
   `list_backups`, `restore_backup`. A tool is offered only when the n8n tools it needs exist (an older n8n offers fewer).
 - **Edits** (`update_workflow`): n8n 2.49.9 takes a `setNodeParameter` path only as a JSON Pointer
   (`/rule/interval/0/triggerAtHour`); StarkLLM turns the usual spellings (`rule.interval[0].triggerAtHour`,
@@ -256,10 +256,24 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   the closest one; a name that differs only in case or spaces is taken as the real one. `set_workflow_schedule`
   (`desktop/n8n-schedule.js`) sets the time of day of a Schedule Trigger (`triggerAtHour`/`triggerAtMinute`, or the
   minute and hour of a plain cron) and reads it back.
+- **Results in the chat** (`desktop/n8n-results.js`; owner's demo, 17 Dec 2026): after `run_workflow` ends with
+  success, StarkLLM reads the run back with `get_workflow_execution` (`includeData`, at most 25 items per node) and
+  adds the output of its last step as text (a headline list as "- title (link)"; other data cut to 1500 characters),
+  marked as data, with the line to show it to the user. `show_workflow_result` does the same for the newest finished
+  run of a workflow (`search_workflow_executions`, scope `execution:read`), e.g. the 7:00 run of a switched-on
+  workflow.
+- **When n8n cannot be reached from the chat** (`n8n:open-page`, `frontend/src/utils/n8nReach.js`): a step of the
+  newest answer that fails because n8n does not answer, its MCP access is off, the sign-in ended or the token was
+  refused opens, once, the page the user needs in the default browser: n8n itself (`<address>/`, where n8n shows its
+  own sign-in), n8n's MCP settings (`<address>/settings/mcp`), or StarkLLM's OAuth sign-in at n8n. The card says in
+  one sentence what to do there; when the user comes back to StarkLLM (window focus) it checks n8n again (`n8n:health`)
+  and offers the step again. StarkLLM does not run n8n, so it never starts it; every password is typed by the user in
+  n8n's page.
 - **Simple steps and templates** (`create_workflow_simple`, `desktop/n8n-simple.js`; 2.8.2): small local models
   (llama3.1:8b, qwen3.5:9b, qwen3:14b; Topol, 12 Dec 2026) could not write n8n Workflow SDK code. This tool takes
-  plain JSON instead: a template id with a few fields (`daily_call_url`, `every_minutes_call_url`,
-  `webhook_set_respond`, `manual_http_if`, `manual_set`) or up to 20 steps in order, each `{type, name?, params}`.
+  plain JSON instead: a template id with a few fields (`schedule_rss_text`, `schedule_rss_email`, `schedule_rss_file`,
+  `schedule_http_file`, `daily_call_url`, `every_minutes_call_url`, `webhook_set_respond`, `manual_http_if`,
+  `manual_set`) or up to 20 steps in order, each `{type, name?, params}`.
   Step types: `manual_trigger`, `schedule_trigger`, `webhook_trigger` (step 1 only), `set_fields`, `http_request`,
   `if`, `wait`, `send_email` (no credentials: the user picks the mail account in n8n), `respond_to_webhook`, `code`
   (the result warns). Steps are connected in order; an `if` passes to the next step on its true branch. Every value is
@@ -270,6 +284,35 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   way as `create_workflow` (`validate_workflow`, `create_workflow_from_code`, read-back). The workflow is created
   switched off and the read-back must show it off; switching it on stays `activate_workflow` with the yes. A copy of
   the new workflow is kept in the backups folder as `<time>-create.json`, and the call is in the call log.
+  News (`desktop/n8n-news.js`): `schedule_rss_text` keeps the headlines as text (Schedule, RSS, the titles and links,
+  a final "Headlines as text" step) for `run_workflow`/`show_workflow_result`. The mail template is built only when
+  the user asks for a mail or gives an address ("als Text zeigen", "ohne E-Mail", "show me" in the ten languages get
+  the text template; so do steps that write the feed to a file for a request to show it). A well-known source named
+  without an address (Tagesschau, Spiegel, Zeit, FAZ, heise, DW, BBC and its Persian, Arabic, Chinese, Turkish and
+  Spanish services, New York Times, Guardian, NPR, Al Jazeera, Le Monde, France 24, El País, ANSA, Repubblica, NTV,
+  NHK; each checked on 17 Dec 2026) becomes its feed; any other source needs its address from the user. A feed address
+  with a counting or repeated number in it (`…/1234567890.xml`) is refused as made up, with the real feed of that site
+  when it is one of these.
+  Fields the call left out (`desktop/n8n-fill.js`; Topol film v3, 17 Dec 2026: qwen3:14b sent `schedule_rss_text`
+  without `time` and `url`, then a malformed retry): the chat card sends the user's latest question with the call,
+  and StarkLLM fills a missing field from it only when it is unambiguous: one time of day ("7 Uhr", "07:00", "7am",
+  "à 8h", "7点", "7時", Persian and Arabic digits; an evening word makes 7 into 19:00), one known news source (its feed),
+  a mail address (only one), and the name after a naming word or a name-like word after "workflow". The result says
+  what StarkLLM filled in. What is still missing becomes one concrete question for the model to ask, with the same
+  call to repeat. The question is used only for this and is not stored in the workflow. When the model's
+  `create_workflow_simple` call is malformed and the question names one known source and one time (and no mail or
+  file), the card asks the app to build `schedule_rss_text` from the question; it runs like the call would have (no
+  question, switched off; after content of other sources it needs the tick and is not built), and only a verified
+  create replaces the "malformed" result for the model.
+  When that question asks to run the new workflow now ("und führe ihn einmal aus", "run it once", "show me now",
+  and the same in the ten languages; not "activate" and not a schedule such as "jeden Morgen"), StarkLLM runs it once
+  right after a verified create, the way `run_workflow` does and after the same policy check, never switches it on,
+  and adds the run's output to the result ("StarkLLM ran it once because the user asked"). When that run cannot
+  happen or fails, the result tells the model to run it with `run_workflow` without asking again.
+  The message is read as written and also with German umlauts spelled out ("fuehre", "ausfuehren", "taeglich") and
+  with accents left out. Results describe switching on in the user's words (say "activate it" and confirm the card);
+  tool names are marked "for you", and every result that names a tool tells the model never to name tools to the
+  user (`desktop/n8n-words.js`).
   The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
   `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
   they say "Advanced, for large models".

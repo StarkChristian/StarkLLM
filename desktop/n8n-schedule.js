@@ -148,7 +148,7 @@ async function setSchedule({ details, call, backups, fail, checkId, shortType },
   const verified = times.length > 0 && times.every((x) => x.hour === t.hour && x.minute === t.minute);
   const was = [...new Set(next.before.map((x) => hhmm(x.hour, x.minute)))].join(', ');
   const now = [...new Set(times.map((x) => hhmm(x.hour, x.minute)))].join(', ') || 'no time of day';
-  const live = after.wf.active ? `\nThe workflow is switched on: n8n runs its published version. If the new time does not apply in n8n, publish this change with activate_workflow (the user says yes first).` : '';
+  const live = after.wf.active ? `\nThe workflow is switched on: n8n runs its published version. If the new time does not apply in n8n, the user switches it on again to publish the change: they say "activate it" and confirm the card in the chat (for you: activate_workflow).` : '';
   return {
     text: `${verified ? 'Changed and read back from n8n' : 'NOT verified: the read-back does not show the new time'}: the schedule "${cleanText(node.name, 80)}" of workflow "${cleanText(after.wf.name, 120)}" (id ${workflowId}) runs at ${now} (it was ${was}${verified ? '' : `; wanted ${want}`}).${live}`
       + `\nBackup of the version before: ${backup.id} (restore_backup puts it back).`,
