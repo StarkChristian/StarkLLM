@@ -1801,7 +1801,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     let q = 0;
     const ask = (question) => new Promise((resolve) => {
       const qid = `${id}-q${++q}`;
-      pending.set(qid, resolve);
+      pending.set(qid, (v) => { resolve(v); if (question.type !== 'handoff') presentTask(); }); // answered: the task window on top again
       if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
       // a step for the user happens in the browser window: bring it to the front
       if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else { presentTask(); chatToFront(false); } // a card: seen, not focused; the chat above the window
@@ -1847,7 +1847,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
           pending.clear();
           nativeQuestions.clear();
           // V1: the task's window goes away 5 s after the end (its last page seen), unless the user brought it up himself
-          setTimeout(() => { if (!current && !userShown && win && !win.isDestroyed() && win.isVisible()) { win.hide(); chatPlace.restore(); } }, 5000);
+          setTimeout(() => { if (!current && !userShown) { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); chatPlace.restore(); } }, 5000);
         }
         send({ type: 'ended' });
         log(`web task ${id} ended`);
