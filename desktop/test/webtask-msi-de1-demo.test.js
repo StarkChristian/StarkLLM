@@ -8,6 +8,7 @@ const path = require('node:path');
 const { runTask } = require('../webtask-core');
 const dates = require('../webtask-dates');
 const browserCore = require('../browser-core');
+const frame = require('../webtask-frame');
 
 const AT = Date.UTC(2026, 11, 16, 17, 5); // Wednesday 16 Dec 2026, 18:05 in Berlin
 const ZONE = 'Europe/Berlin';
@@ -117,10 +118,55 @@ test('D4: the task window goes to the right part of the chat display, comes forw
   assert.deepEqual(browserCore.taskWindowBounds({ x: 1920, y: 0, width: 1366, height: 728 }), { x: 1920 + 1366 - 760, y: 0, width: 760, height: 728 });
   assert.deepEqual(browserCore.taskWindowBounds({ x: 0, y: 0, width: 700, height: 500 }), { x: 0, y: 0, width: 700, height: 500 });
   const main = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout has CRLF
-  assert.match(main, /if \(win\.isMinimized\(\) \|\| !win\.isVisible\(\)\) win\.showInactive\(\);\n  win\.moveTop\(\);/);
+  assert.match(main, /if \(win\.isMinimized\(\) \|\| !win\.isVisible\(\)\) \{ if \(!win\.isVisible\(\)\) userShown = false; win\.showInactive\(\); \}\n  win\.moveTop\(\);/);
   assert.match(main, /win\.on\('minimize', \(\) => \{ if \(current && !current\.scheduled\) userHid = true; \}\);/);
   assert.match(main, /if \(!current\.shown\) \{ current\.shown = true; presentTask\(\); \}/);
   assert.match(main, /else presentTask\(\); \/\/ a card: seen, not focused/);
   assert.match(main, /show: false, \/\/ shown by the caller/);
   assert.doesNotMatch(main.slice(main.indexOf('function presentTask'), main.indexOf('function openWindow')), /\.focus\(\)/);
+});
+
+// ── The MSI demo film (owner, 17 Dec): V1 no browser before the task, V2 a closing ring at the click, V3 a slow pointer,
+// V4 text typed visibly ──
+const source = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8').replace(/\r\n/g, '\n');
+
+test('V4: typing in parts gives exactly the text, 40-70 ms a part; a long text takes about 3 s at most', async () => {
+  for (const text of ['Max Mustermann', 'max@example.org', '', 'Gr\u00fc\u00dfe \ud83d\ude00 \u4e2d\u6587', 'x'.repeat(400)]) {
+    const typed = [];
+    let waited = 0;
+    assert.equal(await frame.typeInParts(text, { insert: async (s) => { typed.push(s); }, wait: async (ms) => { waited += ms; } }), true);
+    assert.equal(typed.join(''), text, 'the field gets exactly the value');
+    assert.ok(typed.length <= 50 && waited <= 50 * 70, text);
+    for (const p of frame.typingPlan(text)) assert.ok(p.ms >= 40 && p.ms <= 70);
+  }
+  assert.equal(frame.typingPlan('Max Mustermann').length, 14, 'a short text: one character at a time');
+  const typed = [];
+  let n = 0;
+  assert.equal(await frame.typeInParts('abcdef', { insert: async (s) => { typed.push(s); }, stop: () => ++n > 3, wait: async () => {} }), false);
+  assert.equal(typed.join(''), 'abc', 'the user took over: no more typing');
+});
+
+test('V3/V4 off for test and headless runs (STARKLLM_FAST_STEPS): the pointer jumps and the text comes at once', () => {
+  const main = source('webtask.js');
+  assert.match(main, /const VISIBLE_STEPS = !process\.env\.STARKLLM_FAST_STEPS;/);
+  assert.match(main, /frame\.glideMs\(from, to, reducedMotion\(\) \|\| !VISIBLE_STEPS\)/);
+  assert.match(main, /else if \(!hidden && VISIBLE_STEPS && win && win\.isVisible\(\) && !win\.isMinimized\(\)\) await frame\.typeInParts\(text, \{ insert: \(s\) => wc\.insertText\(s\), stop, wait: sleep \}\); else await wc\.insertText\(String\(text\)\);/);
+  // select_option, the spin button and filling a date stay as they were
+  assert.match(main, /if \(acts\.fill\) \{ const f = await inPage\(wc, `window\.__starkllm\.fillValue/);
+});
+
+test('V2: the click ring closes from 48 px to 8 px and fades; pointer and ring are in the app\'s own layer above the page, never in it', () => {
+  const html = source('webtask-overlay.html');
+  assert.match(html, /@keyframes ripple \{ 0% \{ left:-24px; top:-24px; width:48px; height:48px; opacity:1; \} 70% \{ left:-4px; top:-4px; width:8px; height:8px; opacity:1; \} 100% \{[^}]*opacity:0; \} \}/);
+  assert.match(html, /#ripple\.on \{ animation:ripple \.65s ease-out; \}/);
+  assert.match(html, /#pointer \{[^}]*pointer-events:none;/);
+  // the page reader (webtask-page.js) never sees them: they are not in the page at all
+  assert.doesNotMatch(source('webtask-page.js'), /ripple|weboverlay/);
+});
+
+test('V1: the task window goes away 5 s after the task, unless the user brought it up himself', () => {
+  const main = source('webtask.js');
+  assert.match(main, /setTimeout\(\(\) => \{ if \(!current && !userShown && win && !win\.isDestroyed\(\) && win\.isVisible\(\)\) win\.hide\(\); \}, 5000\);/);
+  assert.match(main, /win\.on\('focus', \(\) => \{ userShown = true; \}\);/);
+  assert.match(main, /show: false, \/\/ shown by the caller/);
 });

@@ -79,14 +79,10 @@ const cloudAllowed = new Set(); // cloud models the user allowed for web tasks, 
 let lastTaskLocal = ''; // the local tool the last task worked in ('' for a task on the internet)
 let ownPorts = () => []; // the ports of StarkLLM itself (set in register): never a "local tool"
 
-function hostOf(url) {
-  try { return plainHost(new URL(url).hostname); } catch { return ''; }
-}
+function hostOf(url) { try { return plainHost(new URL(url).hostname); } catch { return ''; } }
 
 // a host of a test of this program itself (never in an installed StarkLLM)
-function testHost(host) {
-  return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host);
-}
+function testHost(host) { return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host); }
 
 function isWeb(url) { return /^https?:\/\//i.test(String(url || '')); }
 
@@ -476,9 +472,7 @@ function pointerOn(wc) {
   return Boolean(frameNow().shield && wc === activePage() && shield && shieldState === 'ok' && win.isVisible() && !win.isMinimized());
 }
 
-function reducedMotion() {
-  try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch { return false; }
-}
+function reducedMotion() { try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch { return false; } }
 
 // at: the middle of the element as the page measures it (CSS px). Returns how long the glide takes.
 function movePointer(wc, at, jump = false) {
@@ -488,7 +482,7 @@ function movePointer(wc, at, jump = false) {
   if (!frame.inView(to, size)) { hidePointer(); return 0; }
   const from = pointer || { x: Math.round(size.width / 2), y: Math.round(size.height / 2) };
   if (pointer && from.x === to.x && from.y === to.y) return 0;
-  const ms = jump ? 0 : frame.glideMs(from, to, reducedMotion());
+  const ms = jump ? 0 : frame.glideMs(from, to, reducedMotion() || !VISIBLE_STEPS);
   pointer = to;
   sendPointer({ type: 'move', ...to, fromX: from.x, fromY: from.y, ms });
   return ms;
@@ -1000,11 +994,13 @@ function openBrowserForUser() {
 // Minimised by the user during the task: left so until the next task. The chat keeps the keyboard.
 let placed = false;
 let userHid = false;
+let userShown = false; // the user brought the window up himself (his browser, "Show window", a click into it): it stays after the task
+const VISIBLE_STEPS = !process.env.STARKLLM_FAST_STEPS; // the pointer glides, text is typed visibly (V3/V4); test runs set it off
 function presentTask() {
   if (!win || win.isDestroyed() || !current || current.scheduled || userHid) return;
   const chat = current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null;
   if (chat && !placed && screen) { win.setBounds(browser.taskWindowBounds(screen.getDisplayMatching(chat.getBounds()).workArea)); placed = true; }
-  if (win.isMinimized() || !win.isVisible()) win.showInactive();
+  if (win.isMinimized() || !win.isVisible()) { if (!win.isVisible()) userShown = false; win.showInactive(); }
   win.moveTop();
 }
 
@@ -1034,6 +1030,7 @@ function openWindow() {
   });
   win.on('resize', layout);
   win.on('minimize', () => { if (current && !current.scheduled) userHid = true; });
+  win.on('focus', () => { userShown = true; });
   win.on('page-title-updated', (event) => event.preventDefault());
   const own = win;
   win.on('closed', () => {
@@ -1044,7 +1041,7 @@ function openWindow() {
     for (const x of tabs.list) tabs.remove(x.id);
     lastTaskTab = null;
     Object.assign(ui, { panel: '', find: false, findText: '', found: null });
-    if (win === own) { win = null; placed = false; }
+    if (win === own) { win = null; placed = false; userShown = false; }
     if (current && !current.scheduled) {
       // closing the window ends the task, also a paused one (it waited for "Resume" for ever: 2.7.0 rc1 §50)
       current.signal.stopped = true;
@@ -1112,9 +1109,7 @@ async function inPage(wc, expression, ms = 10000) {
   try {
     // the reader and the call in one run: a navigation between two runs left the page without a reader (pageCall)
     return await Promise.race([wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code: pageCall(expression) }], false), limit]);
-  } finally {
-    clearTimeout(timer);
-  }
+  } finally { clearTimeout(timer); }
 }
 
 // A hidden window of its own for a scheduled run: the same storage as the web-task window, never shown, closed after
@@ -1254,9 +1249,7 @@ function electronBrowser(getWindow = null, signal = null) {
           await settle(wc);
           if (step && (await step.settled()).refused) return { refused: true };
         }
-      } finally {
-        if (step) step.end();
-      }
+      } finally { if (step) step.end(); }
       return { done: true };
     },
     async focusInfo(i) { return inPage(w(), `window.__starkllm.focusField(${Number(i)})`); },
@@ -1274,7 +1267,7 @@ function electronBrowser(getWindow = null, signal = null) {
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
-        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else await wc.insertText(String(text));
+        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (!hidden && VISIBLE_STEPS && win && win.isVisible() && !win.isMinimized()) await frame.typeInParts(text, { insert: (s) => wc.insertText(s), stop, wait: sleep }); else await wc.insertText(String(text));
         await inPage(wc, `window.__starkllm.wrote(${Number(i)})`).catch(() => {});
         if (enter) {
           if (stop()) return { stopped: 'taken' };
@@ -1847,6 +1840,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
           for (const resolve of pending.values()) resolve({ ok: false });
           pending.clear();
           nativeQuestions.clear();
+          // V1: the task's window goes away 5 s after the end (its last page seen), unless the user brought it up himself
+          setTimeout(() => { if (!current && !userShown && win && !win.isDestroyed() && win.isVisible()) win.hide(); }, 5000);
         }
         send({ type: 'ended' });
         log(`web task ${id} ended`);
