@@ -279,4 +279,15 @@ function staleChoice(option, values, today) {
   return '';
 }
 
-module.exports = { givenDate, staleChoice, withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+// The parts of a confirm card ("14:30 frei") with the day in front when none names one and the address has it
+// ("?slot=2026-12-22T14:30", owner demo 17 Dec, D2): "Dienstag, 22.12.2026" in the task's language
+function withDay(parts, url, language, today) {
+  if (!parts.length || parts.some((p) => datesIn(p, today).length || shortDates(p, today).length || weekdaysIn(p, today, []).length)) return parts;
+  let u = String(url || '');
+  try { u = decodeURIComponent(u); } catch { /* as it is */ }
+  const m = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/.exec(u);
+  if (!m) return parts;
+  return [new Intl.DateTimeFormat(localeOf(language), { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12))), ...parts];
+}
+
+module.exports = { withDay, givenDate, staleChoice, withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

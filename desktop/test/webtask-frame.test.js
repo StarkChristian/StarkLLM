@@ -110,6 +110,8 @@ class Win extends EventEmitter {
   isVisible() { return true; }
   isMinimized() { return Boolean(this.mini); }
   show() {}
+  showInactive() {}
+  moveTop() {}
   focus() {}
   setTitle() {}
   close() { this.gone = true; this.emit('closed'); }
@@ -130,7 +132,7 @@ require('../netguard').initShared(userData);
 const steps = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.fetch = async (url, opts) => {
-  if (/\/api\/show$/.test(String(url))) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
+  if (String(url).endsWith('/api/show')) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
   while (!steps.length) { await sleep(5); if (opts.signal && opts.signal.aborted) throw new Error('aborted'); }
   const call = steps.shift();
   return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ message: { content: '', tool_calls: [{ function: call }] } }) };
@@ -145,7 +147,7 @@ const sender = { isDestroyed: () => false, send: (_ch, e) => events.push(e) };
 const call = (name, ...args) => handlers[name]({ sender }, ...args);
 const win = () => wins.find((w) => !w.gone);
 const act = (what, arg = {}) => barIpc.emit('webbar:act', { sender: win().webContents }, what, arg);
-const isShield = (v) => /webtask-overlay\.html$/.test(v.webContents.getURL());
+const isShield = (v) => v.webContents.getURL().endsWith('webtask-overlay.html');
 const shield = () => win().contentView.children.find((v) => isShield(v) && v.bounds.width > frame.EDGE) || null; // over the page
 const shown = () => win().contentView.children.find((v) => v.visible && !isShield(v));
 const state = () => win().webContents.sent.filter(([ch]) => ch === 'webbar:state').pop()[1];
@@ -494,7 +496,7 @@ test('the colours of the strip and its buttons have enough contrast (WCAG AA)', 
   const html = fs.readFileSync(path.join(__dirname, '..', 'webtask-bar.html'), 'utf8');
   const sets = [...html.matchAll(/:root \{([^}]*)\}/g)].map((m) => Object.fromEntries([...m[1].matchAll(/--([\w-]+):(#[0-9a-f]{3,6})/g)].map((x) => [x[1], x[2]])));
   const lum = (hex) => {
-    const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1);
+    const h = hex.length === 4 ? hex.slice(1).split('').map((c) => c + c).join('') : hex.slice(1);
     const [r, g, b] = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
