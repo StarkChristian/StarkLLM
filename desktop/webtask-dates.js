@@ -258,4 +258,25 @@ function chosenDates(question, answer, today) {
   return asked.filter((d) => named.some((n) => weekdayOf(n) === weekdayOf(d))).map(iso);
 }
 
-module.exports = { withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+// A date the model types that the user wrote in another way ("1980-01-01" for "born 01.01.1980", MSI round 10): the
+// user's own spelling, typed as the user gave it; '' when the user wrote no such date or wrote it the same way
+const WRITTEN = /\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}\u5e74\d{1,2}\u6708\d{1,2}\u65e5?|\d{1,2}\.?\s*\p{L}+\.?,?\s*\d{4}/gu;
+function givenDate(text, said, today) {
+  const t = digits(text).trim();
+  const days = t && t.length <= 24 ? datesIn(t, today) : [];
+  if (days.length !== 1) return '';
+  for (const m of digits(said).matchAll(WRITTEN)) if (m[0] !== t && datesIn(m[0], today).includes(days[0])) return m[0];
+  return '';
+}
+// The form still holds another time or day than the option the user chose (MSI round 10, W04: "Neue Anfrage" kept
+// 20:00 and sent it again): that old value, else ''
+function staleChoice(option, values, today) {
+  const [, day = '', time = ''] = /^(\d{4}-\d{2}-\d{2})?\s?(\d{2}:\d{2})?$/.exec(String(option || '')) || [];
+  const times = values.filter((v) => /^\s*\d{1,2}[:.]\d{2}\s*(uhr|h)?\s*$/i.test(v));
+  if (time && times.length && !times.some((v) => timeOf(v) === time)) return times[0].trim();
+  const days = values.filter((v) => !times.includes(v) && datesIn(v, today).length);
+  if (day && days.length && !days.some((v) => datesIn(v, today).map(iso).includes(day))) return days[0].trim();
+  return '';
+}
+
+module.exports = { givenDate, staleChoice, withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

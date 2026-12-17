@@ -106,9 +106,10 @@ test('C3: a German task answered in English (English page): one more try in Germ
   assert.match(after(t.llm, 1), /Your answer is in English, but the user wrote the task in German/);
   assert.equal(t.answer.text, de, 'a German answer with an English quote passes');
   assert.match(t.llm.seen[0][0].content, /Antworten Sie auf Deutsch/, 'the prompt asks for the task language, whatever the page says');
-  // asked once: a second English answer goes out as it is
-  const twice = await go(english(), P, [['finish', { answer: en }], ['finish', { answer: en }]], { task: 'Fragen Sie das Restaurant, ob es vegane Gerichte gibt.' });
-  assert.equal(twice.llm.seen.length, 2);
+  // asked twice (round 11, W16): a third English answer goes out as it is
+  const twice = await go(english(), P, [['finish', { answer: en }], ['finish', { answer: en }], ['finish', { answer: en }]], { task: 'Fragen Sie das Restaurant, ob es vegane Gerichte gibt.' });
+  assert.match(after(twice.llm, 2), /STILL in English/);
+  assert.equal(twice.llm.seen.slice(3).filter((m) => /in English, but the user wrote/.test(said(m).slice(-3000))).length, 0, 'no third language note');
   // an English task is never asked about its language
   assert.equal(replies.judge(en, { visited: new Set(['restaurant.example']), asked: new Set(), language: 'English' }), null);
 });

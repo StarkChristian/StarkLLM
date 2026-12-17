@@ -26,6 +26,7 @@ const dates = require('./webtask-dates');
 const checks = require('./webtask-checks');
 const { isRisky, siteKind } = require('./webtask-sitewords');
 const replies = require('./webtask-replies');
+const { short } = replies;
 const { parseCall, webUrl } = replies;
 const { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
 
@@ -82,9 +83,7 @@ function tool(name, description, props, required) {
 }
 
 
-function hostOf(url) {
-  try { return plainHost(new URL(url).hostname); } catch { return ''; }
-}
+function hostOf(url) { try { return plainHost(new URL(url).hostname); } catch { return ''; } }
 
 // A page whose purpose is to check that a person is there (CAPTCHA, "are you a robot").
 const HUMAN_CHECK = /captcha|\u0644\u0633\u062a \u0631\u0648\u0628\u0648\u062a|\u0623\u0646\u0627 \u0644\u0633\u062a \u0628\u0631\u0646\u0627\u0645\u062c|\u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0623\u0646\u0643 \u0625\u0646\u0633\u0627\u0646|\u0631\u0628\u0627\u062a \u0646\u06cc\u0633\u062a\u0645|\u0645\u0646 \u0631\u0628\u0627\u062a|\u062a\u0627\u06cc\u06cc\u062f \u06a9\u0646\u06cc\u062f \u06a9\u0647 \u0627\u0646\u0633\u0627\u0646|我不是机器人|我不是機器人|人机验证|人機驗證|滑块验证|安全验证|ロボットではありません|人間であること|are you (a )?(human|robot)|not a robot|kein roboter|ich bin kein|select all (squares|images)|unusual traffic|verify (that )?you are (a )?human|no soy un robot|je ne suis pas un robot|non sono un robot|robot değilim/i;
@@ -194,11 +193,6 @@ function cookieKind(el) {
 
 // what the user was shown: another name, place or target is another thing
 const looksOf = (e) => JSON.stringify([fold(e.label), (e.also || []).map((x) => fold(x)), e.role, e.href || '', e.action || '', Boolean(e.pays), Boolean(e.submits)]);
-
-const short = (s, n = 80) => {
-  const t = String(s || '').replace(/\s+/g, ' ').trim();
-  return t.length > n ? t.slice(0, n - 1) + '…' : t;
-};
 
 // browser: { open(url), snapshot(), click(i) -> info, type(i, text, enter) -> info, focusInfo(i), select(i, option),
 //            scroll(dir), back(), read(), leave(), address() }
@@ -313,7 +307,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let userSaid = wanted; // the task and the user's answers: what a choice about the user may come from
   let dateRefusals = 0;
   const shownOther = new Set(); // days the page's form showed that the task did not ask for (told once each)
-  const typedSame = new Map(); // host, field and text of a typing step -> how often (W10)
+  const typedSame = new Map(); // host, field and text of a typing step -> how often (W10); the note for it
+  const typedNote = (args) => NOTES.typedTwice(short(((snap && snap.elements.find((e) => e.i === Number(args.element))) || {}).label, 60), short(args.text, 30));
   let chose = null; // { text, option, at, told }: the user chose an offered slot in ask_user (MSI rounds 6 and 8, T2)
   let lastMove = ''; // the last step through a calendar: 'back' or 'forward' (MSI round 8, W03)
   let sendAsks = 0;
@@ -528,6 +523,12 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     history.push(`refused: "${label}" is on ${other}, not on the date the task asks for`);
     note = `"${label}" is on ${other}, but the task asks for ${wantedDays.map(dates.iso).join(' or ')}. It was NOT chosen. Going back to the wanted day or week is allowed. If the date the user asked for is not available, list the nearest available options and call ask_user to ask which one the user wants. Never choose another date yourself.${++dateRefusals >= 2 ? ' Call ask_user now.' : ''}`;
     return true;
+  }
+  // a send while the form still holds the old time or day, not the option the user chose (MSI round 10, R10-2)
+  function refuseOldChoice(sends) {
+    const old = sends && chose ? dates.staleChoice(chose.option, snap.elements.filter((e) => e.form && e.value && !isPersonalField(e)).map((e) => String(e.value)), todayDay) : '';
+    if (old) { history.push(`refused: the form still holds ${old}, the user chose ${chose.option}`); note = NOTES.oldChoice(old, chose.option); }
+    return Boolean(old);
   }
   // what the confirm card of a send names: the slot chosen and the dates typed, else the form's own date and time fields
   const cardWhen = (page) => (when.size ? [...when.values()] : page.elements.filter((e) => e.form && e.value && !isPersonalField(e) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}/.test(e.value)).map((e) => short(e.value, 40)).slice(0, 2));
@@ -809,7 +810,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       if (times === 2) {
         heat++;
         result = small.resultLine({ action: call.name, repeated: true });
-        note = `You chose exactly the same step again (${what}) on a page that is the same as before. It was not done again: ${small.SAME_STEP}, or finish and say what is missing.`;
+        note = call.name === 'type_text' ? typedNote(call.args || {}) : `You chose exactly the same step again (${what}) on a page that is the same as before. It was not done again: ${small.SAME_STEP}, or finish and say what is missing.`;
         lastAction = '';
         await planFailed('it did not change the page');
         continue;
@@ -825,8 +826,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     counts.set(key, seen);
     if (!bannerClick && (repeats >= 4 || seen >= 5)) return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
     if (!bannerClick && (repeats >= 2 || seen >= 3)) {
-      note = call.name === 'type_text' && snap ? NOTES.typedTwice(short(((snap.elements.find((e) => e.i === Number((call.args || {}).element)) || {}).label), 60), short((call.args || {}).text, 30))
-        : 'You did exactly the same step several times. It does not help: do something different, or finish and say what is missing.';
+      note = call.name === 'type_text' ? typedNote(call.args || {}) : 'You did exactly the same step several times. It does not help: do something different, or finish and say what is missing.';
       lastAction = '';
       // not done: it does not count for the guard above
       if (fp) guard.unsee(fp);
@@ -985,10 +985,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // a slot on another date than the task asks for, or a choice about the user that nobody named: the user decides
           // a button that sends: the date chosen or typed in its form counts too (MSI test, ar: Wednesday booked for Tuesday)
           const sends = el.submits || el.post || isSendTask(el.label);
-          const formDates = sends ? snap.elements.filter((e) => e.chosen || (e.form && (e.checked || e.value))).map((e) => `${e.chosen || e.checked ? `${e.context || ''} ${e.label}` : ''} ${e.value || ''}`) : [];
+          const formDates = sends ? snap.elements.filter((e) => e.chosen || (e.form && (e.checked || e.value) && !isPersonalField(e))).map((e) => `${e.chosen || e.checked ? `${e.context || ''} ${e.label}` : ''} ${e.value || ''}`) : [];
           // a slot counts with the day of its column or heading (el.context); a step through the calendar has no day
           const dayText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), el.context || '', ...formDates].join(' ');
-          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, dayText) || refuseOwnChoice(n, el, el.label) || refuseBackAgain(el))) break;
+          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, dayText) || refuseOwnChoice(n, el, el.label) || refuseBackAgain(el) || refuseOldChoice(sends))) break;
           // what is pressed is looked at again at the moment of the press: another name, another thing at that place, a
           // button inside it. The user's yes is for exactly what was shown.
           let now = el;
@@ -1090,7 +1090,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // the same text into the same field a third time: it takes no typing (MSI round 8, W10: an hour field, 11 steps)
           const typeKey = `${evidence.sends} ${hostOf(snap.url)} ${fold(el.label)} ${String(a.text || '').trim()}`;
           typedSame.set(typeKey, (typedSame.get(typeKey) || 0) + 1);
-          if (typedSame.get(typeKey) > 2) { history.push(`refused: "${short(a.text, 30)}" typed into "${short(el.label, 40)}" a third time`); note = NOTES.typedTwice(short(el.label, 60), short(a.text, 30)); break; }
+          // after the note, once more: the task ends instead of burning its steps (MSI round 10, W10 in all languages)
+          if (typedSame.get(typeKey) > 3) return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
+          if (typedSame.get(typeKey) > 2) { history.push(`refused: "${short(a.text, 30)}" typed into "${short(el.label, 40)}" a third time`); note = typedNote(a); break; }
           const info = await browser.focusInfo(el.i);
           // also when the page does not say what the field is for: a card or account number is the user's to type
           if (isSecretField(el) || isSecretField(info) || secretNumber(a.text)) {
@@ -1114,7 +1116,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           // data about a person that the user did not give is not typed (it would be made up): the user fills the field
-          if (!searches && (isPersonalField(el) || isPersonalField(info) || EMAIL_LIKE.test(String(a.text || ''))) && !flow.fromUser(a.text)) {
+          const personal = !searches && (isPersonalField(el) || isPersonalField(info));
+          // a date the user gave, typed as the user wrote it ("01.01.1980", not "1980-01-01": MSI round 10, R10-1)
+          if (!searches && !(info && info.dateKind) && dates.givenDate(a.text, userSaid, todayDay)) a.text = dates.givenDate(a.text, userSaid, todayDay);
+          if ((personal || (!searches && EMAIL_LIKE.test(String(a.text || '')))) && !flow.fromUser(a.text)) {
             const res = await askUser({ type: 'handoff', text: el.label, url: snap.url, element: el });
             userWasThere = true;
             if (signal.stopped) return finishWith('stopped');
@@ -1123,7 +1128,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               : `"${short(el.label, 40)}" is for data about the user, and what you wanted to type there was not given by the user, so nothing was typed. The user did not fill the field either. Do not make up such data: finish and say what is missing.`;
             break;
           }
-          if (!searches && refuseOtherDate(n, el, String(a.text || ''))) break;
+          // a date of birth is no appointment date (R10-1: "Geburtsdatum" refused for the week the task asks for)
+          if (!searches && !personal && refuseOtherDate(n, el, String(a.text || ''))) break;
           const way = flow.typing(a.text, snap.url, { search: searches });
           if (way === 'no') {
             step(n, 'refused', `a scheduled task does not type into "${short(el.label, 40)}"`);
@@ -1304,7 +1310,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           if (!forUser && res && res.ok) {
-            guard.reset(); // after an answer the same step is no loop: the form filled again (MSI round 8, W04)
+            guard.reset(); counts.clear(); // after an answer the same step is no loop: the form filled again (W04)
             flow.answer(res.text, snap && snap.url);
             checks.numbersIn(res.text, seenNumbers, todayDay);
             userSaid += ` ${res.text || ''}`;
@@ -1469,8 +1475,6 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
 
 // DuckDuckGo (no tracking; the same engine as the web search of the chat). Its page without scripts asks automated
 // browsers for a CAPTCHA, the normal page does not.
-function searchAddress(query) {
-  return 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&ia=web';
-}
+const searchAddress = (query) => 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&ia=web';
 
 module.exports = { cookieKind, cookieSetting, COOKIE_CHOICES, looksOf, ownChoice, SECRET_FIELD, runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, PLAIN_TEXT_NOTE, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage, findingsOf: taskContext.findingsOf };

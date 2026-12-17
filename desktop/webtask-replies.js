@@ -111,7 +111,7 @@ const madeUpNote = (host) => `No page of this task showed this address and the u
 const SEARCH_HOST = /^((html\.|lite\.)?duckduckgo\.com|(consent\.)?google\.[a-z.]+|bing\.com|search\.brave\.com|startpage\.com|ecosia\.org|search\.yahoo\.com|yandex\.[a-z.]+|qwant\.com)$/i;
 // only with facts of the snippets: a number of the answer that the result list showed, and no "could not" answer (MSI
 // round 8: the label stood above "Leider konnte ich die Frage nicht beantworten")
-const COULD_NOT = /could not|couldn't|was not able|wasn't able|unable to|no results|did not find|didn't find|konnte (ich )?(\p{L}+ )?nicht|nicht gefunden|keine (ergebnisse|informationen)|blockiert|no pude|no se pudo|no encontr|n'ai pas pu|impossible de|aucun r[ée]sultat|non sono riuscit|non è stato possibile|nessun risultato|bulamad|yapamad|eri[şs]emedi/iu;
+const COULD_NOT = /could not|couldn't|was not able|wasn't able|unable to|no results|did not find|didn't find|konnte (ich )?(\p{L}+ )?nicht|nicht gefunden|keine (ergebnisse|informationen)|blockiert|no pude|no se pudo|no encontr|n'ai pas pu|impossible de|aucun r[ée]sultat|non sono riuscit|non è stato possibile|nessun risultato|bulamad|yapamad|eri[şs]emedi|captcha|\u65e0\u6cd5|\u4e0d\u80fd|\u672a\u80fd|\u6ca1\u6709\u627e\u5230|\u672a\u627e\u5230|\u6c92\u6709\u627e\u5230|\u7121\u6cd5|\u9a8c\u8bc1\u7801|\u9a57\u8b49\u78bc|\u4eba\u673a\u9a8c\u8bc1|\u3067\u304d\u307e\u305b\u3093\u3067\u3057\u305f|\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f|\u3067\u304d\u307e\u305b\u3093|\u0644\u0645 \u0623\u062a\u0645\u0643\u0646|\u062a\u0639\u0630\u0631|\u0644\u0645 \u0623\u062c\u062f|\u0644\u0645 \u064a\u062a\u0645 \u0627\u0644\u0639\u062b\u0648\u0631|\u0646\u062a\u0648\u0627\u0646\u0633\u062a\u0645|\u067e\u06cc\u062f\u0627 \u0646\u06a9\u0631\u062f\u0645|\u067e\u06cc\u062f\u0627 \u0646\u0634\u062f|\u0627\u0645\u06a9\u0627\u0646\u200c\u067e\u0630\u06cc\u0631 \u0646\u0628\u0648\u062f|\u0645\u0645\u06a9\u0646 \u0646\u0628\u0648\u062f/iu;
 function snippetOnly(answer, visited, seen = null) {
   const text = String(answer || '');
   if (!visited.size || ![...visited].every((h) => SEARCH_HOST.test(h)) || !/\d/.test(text) || COULD_NOT.test(text)) return false;
@@ -136,8 +136,9 @@ const stripQuotes = (text) => String(text || '').replace(/"[^"\n]*"|“[^”\n]*
 function judge(answer, { visited, asked, language = '', seenNumbers = null }) {
   // the language of the answer is the task's (from the user's words, webtask.js), never the pages': an English page made
   // the model answer a German task in English (MSI round 7, C3, W16). Quotes of a page may stay as they are.
-  if (language && language !== 'English' && !asked.has('language') && inEnglish(answer, language)) {
-    return { kind: 'language', note: `Your answer is in English, but the user wrote the task in ${language}. Call finish again with the whole answer in ${language}; quotes of a page may stay in their own language. ${nativeReminder(language)}`.trim() };
+  // twice: a small model answered the retry in English again (MSI round 10, de W16, the fourth round of C3)
+  if (language && language !== 'English' && !asked.has('language2') && inEnglish(answer, language)) {
+    return { kind: asked.has('language') ? 'language2' : 'language', note: `${asked.has('language') ? 'Your answer is STILL in English. ' : ''}Your answer is in English, but the user wrote the task in ${language}. Call finish again with the whole answer in ${language}; quotes of a page may stay in their own language. ${nativeReminder(language)}`.trim() };
   }
   if (snippetOnly(answer, visited, seenNumbers)) return asked.has('snippet') ? null : { kind: 'snippet', note: SNIPPET_NOTE };
   if (!visited.size && !asked.has('unread') && statesFacts(answer)) return { kind: 'unread', note: 'You did not open any page in this task, so nothing in your answer comes from the web. Open the pages first (search_web or open_url) and answer only from what they show. Never write numbers, prices or times that no page showed.' };
@@ -181,4 +182,4 @@ function stepOf(c, page) {
   }
 }
 
-module.exports = { inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };
+module.exports = { short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };
