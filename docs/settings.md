@@ -88,6 +88,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_PHONE_SILENT_MS` | 360000 | After this long without the engine the phone link says so. |
 | `STARKLLM_NO_SHIELD` | (none) | Web tasks without the see-through shield over the window (docs/web-tasks.md). |
 | `STARKLLM_WEBTASK_TEST_HOSTS` | (none) | Hosts a web task may open from a source run (tests). |
+| `STARKLLM_FAST_STEPS` | (none): visible steps | Any value: a web task works without the visible steps (the AI pointer jumps instead of gliding, text appears at once instead of being typed). Only for test runners and headless runs; not a setting for users. |
 
 ## Installer scripts (scripts/install)
 
