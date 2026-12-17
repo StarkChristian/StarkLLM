@@ -158,7 +158,7 @@ function pageScript() {
     return '';
   };
   const isCardField = (x) => x.tagName === 'INPUT' && x.getAttribute('type') !== 'hidden'
-    && (/^cc-/.test((x.getAttribute('autocomplete') || '').toLowerCase()) || ownKind(x) === 'payment');
+    && ((x.getAttribute('autocomplete') || '').toLowerCase().startsWith('cc-') || ownKind(x) === 'payment');
   // a short field for digits in the form of a card
   const besidePayment = (el) => {
     const short = el.maxLength > 0 && el.maxLength <= 7;
@@ -170,7 +170,7 @@ function pageScript() {
   const PAY_FRAME = /(stripe|adyen|paypal|braintree|klarna|checkout|worldpay|square|mollie|payu|iyzipay|datatrans|payone|unzer|razorpay|alipay|zarinpal|shaparak|mercadopago|redsys)[a-z0-9-]*\./i;
   const payFrame = (f) => {
     let host = '';
-    try { host = new URL(f.src, location.href).hostname; } catch (e) { /* no address */ }
+    try { host = new URL(f.src, location.href).hostname; } catch { /* no address */ }
     return (host && host !== location.hostname && PAY_FRAME.test(host)) || /card|payment|cvc|iban/i.test(`${f.getAttribute('name') || ''} ${f.id}`);
   };
   // the card fields that can be seen, and frames of payment providers
@@ -325,7 +325,7 @@ function pageScript() {
     if (el.tagName.toLowerCase() === 'a') {
       try {
         item.host = new URL(el.href, location.href).host;
-      } catch (e) { /* not a web link */ }
+      } catch { /* not a web link */ }
     }
     return item;
   }
@@ -689,14 +689,14 @@ async function untilQuiet(probe, { max = 6000, every = 250, sleep = (ms) => new 
   let still = 0; // looks in a row that saw the same page
   for (;;) {
     let q = null;
-    try { q = await probe(); } catch (e) { q = null; }
+    try { q = await probe(); } catch { q = null; }
     looks++;
     if (!q || typeof q !== 'object') return { quiet: false, looks };
     const filled = Boolean(q && (q.text > 0 || q.elements > 0));
     const same = Boolean(last && q.size === last.size && q.text === last.text && q.elements === last.elements);
     still = same ? still + 1 : 0;
     if (!q.busy && filled && still >= 2 && q.ready !== 'loading') return { quiet: true, looks, ...q };
-    if (now() >= until) return { quiet: false, looks, ...(q || {}) };
+    if (now() >= until) return { quiet: false, looks, ...q };
     last = q;
     await sleep(every);
   }
