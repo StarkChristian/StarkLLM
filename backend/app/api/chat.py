@@ -46,7 +46,7 @@ from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
 from app.services import date_check, date_list
-from app.services.date_list import dates_block as _dates_block  # the dates list of the prompt (tests read it here)
+from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
@@ -122,7 +122,7 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
         return unread, []
     if named:
         dates = [d for d in dates if d["filename"] in named] or dates
-    return _dates_block(today, dates[:DATES_IN_PROMPT]) + unread, []
+    return date_list.for_period(today, dates, message, DATES_IN_PROMPT) + unread, []  # "this week": its dates only
 
 
 def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> list:
@@ -1754,7 +1754,7 @@ async def _call_streamed(ct):
     def save_answer():
         chat_trace.finish(ct, ct.run.text, dict(speed, call_ms=round((time.perf_counter() - began) * 1000, 1)))
         answer_runs.save(ct.run, ct.run.text, _with_speed(_sources_used(ct.sources_json, ct.run.text, [ct.ws_context, ct.kb_context],
-                                                                  ct._valid), speed)
+                                                                  ct._valid, [req.message] if ct.tool_result_turn else ()), speed)
                          if ct.run.text.strip() else None)
 
     def produce(run):
@@ -1918,7 +1918,7 @@ async def _post_json(ct):
     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
     req, response, db = ct.req, ct.response, ct.db
     ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content)
-    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid),
+    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else ()),
                                 {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
     if not req.compare:
         ast_msg = models.Message(

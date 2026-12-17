@@ -64,3 +64,98 @@ def test_a_quotation_that_is_not_in_the_passages_is_listed():
     assert unverified('He answered "yes" and left.', [page]) == []  # too short to be a quotation
     saved = json.loads(_sources_used(json.dumps({"ws": [], "kb": [], "evidence": []}), fake, [page, ""]))
     assert saved["unverified_quotes"] == [fake.split(': "', 1)[1].rstrip('."') + "."]
+
+
+# Tablet round 16 Dec 2026 (#677): the answers as the PC gave them, about an Italian payslip asked in German. They share
+# only the sender's name and the year with the letters of that sender, and no source was shown under either.
+PAYSLIP = {"ui": "02_payslip_2026-11.txt (Chunk 1)", "file": "02_payslip_2026-11.txt",
+           "passages": ["LOGISTICA PADANA S.R.L. - CEDOLINO PAGA (BUSTA PAGA)\nPeriodo di paga: NOVEMBRE 2026\n"
+                        "NETTO IN BUSTA 1.669,31\nAccredito su IBAN IT60 X054 2811 1010 0000 0123 456"]}
+EMPLOYMENT = {"ui": "01_employment_contract.txt (Chunk 1)", "file": "01_employment_contract.txt",
+              "passages": ["Datore di lavoro: Logistica Padana S.r.l. Decorrenza dal 1 marzo 2026."]}
+STATEMENT = {"ui": "03_bank_statement_2026-11.txt (Chunk 1)", "file": "03_bank_statement_2026-11.txt",
+             "passages": ["27/11 ACCREDITO STIPENDIO LOGISTICA PADANA SRL 1.669,31 - Saldo al 30/11/2026"]}
+LETTERS = [PAYSLIP, EMPLOYMENT, STATEMENT]
+ASKED = ("Der Brief von Logistica Padana verlangt nichts spezifisch von Ihnen. Er ist ein Lohnzettel, der Ihre "
+         "Gehaltszahlung für den Monat November 2026 bestätigt.")
+WHY = ("Die Frage „Warum?“ ist etwas vage. Es handelt sich um einen Lohnzettel von Logistica Padana, der Ihre "
+       "Gehaltszahlung für den Monat November 2026 bestätigt.")
+
+
+def _saved(mode, answer, evidence=LETTERS):
+    import json
+    from app.api.chat import _sources_used
+    return json.loads(_sources_used(json.dumps({"mode": mode, "ws": [e["ui"] for e in evidence], "kb": [],
+                                                "evidence": evidence}), answer))
+
+
+def test_an_answer_about_the_documents_that_shares_little_keeps_the_first_best_document():
+    from app.services.answer_sources import best_guess
+    assert used_labels(ASKED, LETTERS) == []          # below the bar: only "Logistica", "Padana" and the year
+    assert best_guess(ASKED, LETTERS) == ["02_payslip_2026-11.txt (Chunk 1)"]   # the search's first among equals
+    assert _saved("documents", ASKED)["ws"] == ["02_payslip_2026-11.txt (Chunk 1)"]
+    assert _saved("documents", WHY)["ws"] == ["02_payslip_2026-11.txt (Chunk 1)"]
+    # the order of the search decides among equals
+    assert _saved("documents", ASKED, [STATEMENT, PAYSLIP, EMPLOYMENT])["ws"] == ["03_bank_statement_2026-11.txt (Chunk 1)"]
+
+
+def test_the_best_guess_is_only_for_questions_about_the_documents_and_never_for_a_year_or_a_refusal():
+    from app.services.answer_sources import best_guess
+    assert _saved("maybe", ASKED)["ws"] == []          # a message that only may be about them: as before (§15)
+    assert best_guess("Heute ist der 16. Dezember 2026.", LETTERS) == []
+    assert best_guess("Zu Logistica Padana habe ich keine Informationen über eine Kündigung.", LETTERS) == []
+    assert _saved("documents", "Hallo! Wie kann ich helfen?")["ws"] == []
+    # an answer that passes the bar keeps what it used, not the guess
+    assert _saved("documents", "Laut Logistica Padana beträgt das Netto 1.669,31 €.")["ws"] == [
+        "02_payslip_2026-11.txt (Chunk 1)", "03_bank_statement_2026-11.txt (Chunk 1)"]
+
+
+TAX = {"ui": "07_tax_notice.txt (Chunk 1)", "file": "07_tax_notice.txt",
+       "passages": ["Agenzia delle Entrate. Avviso di pagamento, scadenza 31/01/2027."]}
+
+
+def test_a_tie_of_different_files_is_guessed_only_when_the_search_ranked_one_of_them_first():
+    from app.services.answer_sources import best_guess
+    # payslip, contract and bank statement of one sender share the same with the answer; the search put the payslip first
+    assert best_guess(ASKED, [PAYSLIP, EMPLOYMENT, STATEMENT]) == ["02_payslip_2026-11.txt (Chunk 1)"]
+    # another letter came first in the search: none of the three is clearly the one, so no source rather than a wrong one
+    assert best_guess(ASKED, [TAX, PAYSLIP, EMPLOYMENT, STATEMENT]) == []
+    assert _saved("documents", ASKED, [TAX, PAYSLIP, EMPLOYMENT, STATEMENT])["ws"] == []
+    # two passages of one file are no tie between files
+    page2 = {**PAYSLIP, "ui": "02_payslip_2026-11.txt (Chunk 2)"}
+    assert best_guess(ASKED, [TAX, PAYSLIP, page2]) == ["02_payslip_2026-11.txt (Chunk 1)"]
+
+
+# "I found nothing about it" in the ten languages, each with the sender and the year, which alone would be a guess
+REFUSALS = [
+    "I couldn't find anything about Logistica Padana in 2026.",
+    "There is no information about a Logistica Padana bonus in 2026.",
+    "Zu Logistica Padana konnte ich für 2026 nichts finden.",
+    "Über Logistica Padana habe ich 2026 nichts gefunden.",
+    "Die Dokumente enthalten keine Information zu Logistica Padana 2026.",
+    "No he encontrado nada sobre Logistica Padana en 2026.",
+    "No hay información sobre Logistica Padana en 2026.",
+    "Je n'ai rien trouvé sur Logistica Padana en 2026.",
+    "Aucune information sur Logistica Padana en 2026.",
+    "Non ho trovato nulla su Logistica Padana nel 2026.",
+    "Nessuna informazione su Logistica Padana nel 2026.",
+    "Logistica Padana 2026 hakkında bir şey bulamadım.",
+    "Logistica Padana 2026 hakkında bilgi bulunmuyor.",
+    "\u062f\u0631\u0628\u0627\u0631\u0647 Logistica Padana 2026 \u0686\u06cc\u0632\u06cc \u067e\u06cc\u062f\u0627 \u0646\u06a9\u0631\u062f\u0645.",
+    "\u0647\u06cc\u0686 \u0627\u0637\u0644\u0627\u0639\u0627\u062a\u06cc \u062f\u0631\u0628\u0627\u0631\u0647 Logistica Padana 2026 \u0646\u06cc\u0633\u062a.",
+    "\u0644\u0645 \u0623\u062c\u062f \u0634\u064a\u0626\u0627 \u0639\u0646 Logistica Padana 2026.",
+    "\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0639\u0646 Logistica Padana 2026.",
+    "\u5728\u6587\u4ef6\u4e2d\u6ca1\u6709\u627e\u5230 Logistica Padana 2026 \u7684\u4fe1\u606f\u3002",
+    "\u6587\u4ef6\u4e2d\u6ca1\u6709\u76f8\u5173\u4fe1\u606f\uff1aLogistica Padana 2026\u3002",
+    "Logistica Padana 2026 \u306b\u3064\u3044\u3066\u306f\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f\u3002",
+    "Logistica Padana 2026 \u306b\u3064\u3044\u3066\u306e\u8a18\u8f09\u306f\u3042\u308a\u307e\u305b\u3093\u3002",
+]
+
+
+def test_an_answer_that_found_nothing_never_gets_a_guessed_source():
+    from app.services.answer_sources import best_guess
+    for refusal in REFUSALS:
+        assert best_guess(refusal, LETTERS) == [], refusal
+        assert _saved("documents", refusal)["ws"] == [], refusal
+    # the answers of the tablet round are no refusals
+    assert best_guess(ASKED, LETTERS) and best_guess(WHY, LETTERS)
