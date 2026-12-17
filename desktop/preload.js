@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     start: (id) => ipcRenderer.invoke('mcp:start', String(id || '')),
     stop: (id) => ipcRenderer.invoke('mcp:stop', String(id || '')),
     setTool: (id, tool, on) => ipcRenderer.invoke('mcp:set-tool', String(id || ''), String(tool || ''), Boolean(on)),
-    enabledTools: () => ipcRenderer.invoke('mcp:enabled-tools'),
+    enabledTools: (opts) => ipcRenderer.invoke('mcp:enabled-tools', opts && typeof opts === 'object' ? { model: String(opts.model || '') } : {}),
     // approval: { confirmed, checked, chatId } from the tool card (tool-policy.js decides what is enough)
     call: (name, args, approval) => ipcRenderer.invoke('mcp:call', String(name || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : {}, {
       confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''), content: Boolean(approval && approval.content),

@@ -114,7 +114,7 @@ export default function App() {
       try {
         const res = await fetch('/api/v1/dashboard/inbox/count', { headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) setInboxCount((await res.json()).new_count || 0);
-      } catch (_) { /* the number stays as it was */ }
+      } catch { /* the number stays as it was */ }
     };
     loadCount();
     const timer = setInterval(loadCount, 30000);
@@ -149,7 +149,7 @@ export default function App() {
           10000, { label: t('Details'), onClick: () => { setActiveView('settings'); setSettingsSection('watch'); } });
         }
         if (imported.length) setInboxCount((c) => c + imported.reduce((sum, n) => sum + n.count, 0));
-      } catch (_) { /* tried again shortly */ }
+      } catch { /* tried again shortly */ }
     };
     check();
     const timer = setInterval(check, 15000);
@@ -174,7 +174,7 @@ export default function App() {
   const setTerminalFolder = (f) => {
     setTerminalFolderState(f);
     if (!f) setUseTerminal(false);
-    try { const k = terminalFolderKey(terminalWsRef.current); if (f) localStorage.setItem(k, JSON.stringify(f)); else localStorage.removeItem(k); } catch (e) { /* private window */ }
+    try { const k = terminalFolderKey(terminalWsRef.current); if (f) localStorage.setItem(k, JSON.stringify(f)); else localStorage.removeItem(k); } catch { /* private window */ }
   };
   const webTaskRunningRef = useRef(false);
   const liveWebTaskRef = useRef(null); // the running web task: { id, chatId, user, card }
@@ -249,7 +249,7 @@ export default function App() {
     placeRef.current = {};
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     let old = null;
-    try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
+    try { old = localStorage.getItem('token'); } catch { /* no storage */ }
     if (old) endSession(old, window.starkllmDesktop?.phoneLink);
     unsentRef.current.clear();
     answers.all().forEach((a) => answers.stop(a));
@@ -362,7 +362,7 @@ export default function App() {
     if (token) {
       localStorage.setItem('token', token);
       // the phone link: phones paired with this account use this session (desktop app only)
-      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(token); } catch (e) { /* not the desktop app */ }
+      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(token); } catch { /* not the desktop app */ }
       fetchWorkspaces();
       fetchHouseholdInvites();
       fetchMe();
@@ -395,7 +395,7 @@ export default function App() {
           }
         }
       }
-    } catch (_) {}
+    } catch {}
   };
 
   useInstalledModel({
@@ -410,7 +410,7 @@ export default function App() {
     try {
       const res = await fetch('/api/v1/household', { headers: getHeaders() });
       if (res.ok) setHouseholdInvites(((await res.json()).invitations || []).length);
-    } catch (e) { /* the engine is still starting */ }
+    } catch { /* the engine is still starting */ }
   };
 
   const fetchWorkspaces = async (retryCount = 0) => {
@@ -654,7 +654,6 @@ export default function App() {
 
   const {
     chatFolders,
-    setChatFolders,
     fetchChatFolders,
     handleCreateFolder,
     handleRenameFolder,
@@ -862,7 +861,7 @@ export default function App() {
     try {
       const f = JSON.parse(localStorage.getItem(terminalFolderKey(wsId)) || 'null');
       setTerminalFolderState(f && f.folder ? f : null);
-    } catch (e) {
+    } catch {
       setTerminalFolderState(null);
     }
     setUseTerminal(false);
@@ -910,7 +909,7 @@ export default function App() {
           setChats(prev => [newChat, ...prev]);
           setActiveChatId(newChat.id);
         }
-      } catch (e) { /* the task still runs; it gets its chat when it is saved */ }
+      } catch { /* the task still runs; it gets its chat when it is saved */ }
     }
     // the chat is named after the task at once, so it can be told apart from empty "New Chat"s while the task runs or
     // waits for an answer (2.5.0 acceptance test: a waiting task's chat was taken for an empty one)
@@ -1006,7 +1005,7 @@ export default function App() {
       if (r.id && !taskId) taskId = r.id;
       setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
-      const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
+      const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
       // what the app itself found against the page: "incomplete answer" and "not confirmed" above the model's words (also
       // in the history), the rest under the answer, whatever the model wrote
       const { above, lines } = webTaskFactParts(state.facts);
@@ -1241,7 +1240,7 @@ export default function App() {
 
         // the tools of the user's MCP servers that are turned on (desktop app)
         let extraTools = [];
-        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools(); extraTools = (r && r.tools) || []; } } catch (e) { extraTools = []; }
+        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools({ model: effectiveModel || '' }); extraTools = (r && r.tools) || []; } } catch { extraTools = []; }
 
         const response = await fetch('/api/v1/chat/', {
           method: 'POST',

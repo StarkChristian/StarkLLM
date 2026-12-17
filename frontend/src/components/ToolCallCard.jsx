@@ -411,6 +411,9 @@ export default function ToolCallCard({
       {status === 'executed' && execResult && (
         <div>
           {autoRun && <div className={styles.argsLabelNote}>{n8n ? t('n8n: ran without asking. StarkLLM saves a backup before every change.') : t('Allowed for this session: it ran without asking.')}</div>}
+          {n8nAction === 'create_workflow_simple' && n8nInfo && n8nInfo.workflowId && (
+            <div className={styles.argsLabelNote}>{t('Made from simple steps, without code. It stays switched off until you say yes to switching it on.')}</div>
+          )}
           {n8nInfo && n8nInfo.protected && (
             <div className={styles.argsError}><AlertTriangle size={13} /> {t('This n8n is protected: it allows only reading and production runs, so StarkLLM cannot create or change workflows. The n8n admin can lift the protection in n8n; then try again.')}</div>
           )}
