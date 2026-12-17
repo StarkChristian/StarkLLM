@@ -415,11 +415,17 @@ function accountAfter({ account = '', session = '' }, { user = '', token = '' })
 // The height of the bar above the page: tabs, address bar, the favourites bar when shown, the find row when open.
 // local: the strip of a tab that shows a local tool the user allowed ("Local tool allowed: …")
 const HEIGHTS = { tabs: 36, toolbar: 44, favourites: 30, find: 40, local: 28 };
+// Where the task window goes when a task starts (owner, live demo 17 Dec: he did not see the browser at all): the right
+// part of the work area of the display the chat is on, at least 760 px wide, the whole height; the chat keeps the left
+function taskWindowBounds(area) {
+  const width = Math.min(area.width, Math.max(760, Math.round(area.width / 2)));
+  return { x: area.x + area.width - width, y: area.y, width, height: area.height };
+}
 function topHeight({ favouritesBar = false, find = false, local = false } = {}) {
   return HEIGHTS.tabs + HEIGHTS.toolbar + (favouritesBar ? HEIGHTS.favourites : 0) + (find ? HEIGHTS.find : 0) + (local ? HEIGHTS.local : 0);
 }
 
 module.exports = {
   MAX_TABS, MAX_FAVOURITES, MAX_HISTORY, MAX_DOWNLOADS, ZOOM_STEPS, HEIGHTS,
-  isWeb, cleanUrl, createTabs, taskTabChoice, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
+  taskWindowBounds, isWeb, cleanUrl, createTabs, taskTabChoice, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
 };

@@ -15,7 +15,7 @@
 //    that folder only, each change and command after the user's yes, the file changes can be undone afterwards.
 //    Commands run as the user, with the user's rights, without the secrets of StarkLLM's own environment;
 //  * scheduled web tasks (schedule-core.js) run in a hidden window and only look.
-const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage, systemPreferences } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage, systemPreferences, screen } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const { engineBase } = require('./native-engine');
@@ -63,7 +63,6 @@ let lastTerminal = null; // the terminal of the last task, for "Undo the file ch
 let lastTerminalTask = '';
 const running = new Set(); // child processes of commands that run now
 let stopTask = async () => {}; // 'webtask:stop', also for the strip of the window (set in register)
-let backgroundRun = false; // a scheduled task runs in a hidden window
 let userStarting = false; // the user's own task is starting: no scheduled run begins meanwhile
 const pending = new Map(); // question id -> resolve
 const nativeQuestions = new Map(); // question id -> { type, folder, ...what is shown, asking } (a command, a file that runs)
@@ -658,9 +657,7 @@ async function userTakesOver() {
 }
 
 // the user acts on this tab (navigates it): a task working there waits
-async function userUses(tabId) {
-  if (taskWorksIn(tabId)) await userTakesOver();
-}
+async function userUses(tabId) { if (taskWorksIn(tabId)) await userTakesOver(); }
 
 // the task's tab goes out of sight (another tab, a panel): the task waits, it never works in a hidden tab
 async function userLeavesTask() {
@@ -855,9 +852,7 @@ function setPanel(name) {
   sendBar();
 }
 
-function openExternal(url) {
-  if (isWeb(url)) shell.openExternal(url).catch(() => {});
-}
+function openExternal(url) { if (isWeb(url)) shell.openExternal(url).catch(() => {}); }
 
 // What a shortcut, a button of the bar or the menu does. Navigation in the task's tab, or hiding it, makes the task wait.
 async function command(action, arg) {
@@ -1007,6 +1002,19 @@ function openBrowserForUser() {
   return { ok: true };
 }
 
+// A task's window in front without the focus (owner, live demo 17 Dec): once when the task opens its page, again for a
+// confirm card or a question; placed beside the chat once per window (the user's own arrangement is kept after that).
+// Minimised by the user during the task: left so until the next task. The chat keeps the keyboard.
+let placed = false;
+let userHid = false;
+function presentTask() {
+  if (!win || win.isDestroyed() || !current || current.scheduled || userHid) return;
+  const chat = current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null;
+  if (chat && !placed && screen) { win.setBounds(browser.taskWindowBounds(screen.getDisplayMatching(chat.getBounds()).workArea)); placed = true; }
+  if (win.isMinimized() || !win.isVisible()) win.showInactive();
+  win.moveTop();
+}
+
 function openWindow() {
   if (win && !win.isDestroyed()) return win;
   prepareSession();
@@ -1015,7 +1023,7 @@ function openWindow() {
   win = new BrowserWindow({
     width: 1180,
     height: 860 + browser.topHeight({}),
-    show: !backgroundRun,
+    show: false, // shown by the caller: the user's own browser with the focus, a task without it (presentTask)
     title: t('StarkLLM web task'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
@@ -1032,6 +1040,7 @@ function openWindow() {
     if (s) { event.preventDefault(); command(s.action, s.n).catch(() => {}); }
   });
   win.on('resize', layout);
+  win.on('minimize', () => { if (current && !current.scheduled) userHid = true; });
   win.on('page-title-updated', (event) => event.preventDefault());
   const own = win;
   win.on('closed', () => {
@@ -1042,7 +1051,7 @@ function openWindow() {
     for (const x of tabs.list) tabs.remove(x.id);
     lastTaskTab = null;
     Object.assign(ui, { panel: '', find: false, findText: '', found: null });
-    if (win === own) win = null;
+    if (win === own) { win = null; placed = false; }
     if (current && !current.scheduled) {
       // closing the window ends the task, also a paused one (it waited for "Resume" for ever: 2.7.0 rc1 §50)
       current.signal.stopped = true;
@@ -1062,8 +1071,9 @@ function openWindow() {
 // a finished one (browser-core.js taskTabChoice): each task added a tab, and from the 21st task on (MAX_TABS) every
 // task failed with "Cannot read properties of null" (MSI 16 Dec, B1). No tab at all: an error the task says as it is.
 function taskPage() {
-  const w = openWindow();
+  openWindow();
   if (!current || current.scheduled) return activePage() || viewOf(newTab('user'));
+  if (!current.shown) { current.shown = true; presentTask(); } // in front once, at the task's first page (D4)
   // a task in a local tool works in a tab of that tool, every other task in an ordinary tab
   const local = current.local || '';
   if (current.tabId == null || !tabs.has(current.tabId) || localOfTab(current.tabId) !== local) {
@@ -1073,7 +1083,6 @@ function taskPage() {
     if (current.tabId == null) throw Object.assign(new Error('too many tabs are open'), { code: 'STARKLLM_TABS' });
     if (c.reuse != null) activateTab(c.reuse);
     if (viewOf(current.tabId)) viewOf(current.tabId).setBackgroundThrottling(false); // a covered task tab keeps working
-    if (!w.isVisible()) w.show();
     sendBar(); // the frame of the task's new tab
   }
   return viewOf(current.tabId);
@@ -1097,6 +1106,13 @@ async function settle(wc) {
 }
 
 // A script in the page, with a time limit: a page that never answers must not stop the task for ever.
+// el.click() on a button that sends: the page may leave before the answer comes back (owner demo 17 Dec, D3: booked, and
+// "the element is no longer on the page"). A page that went on counts as clicked; the element is never clicked twice.
+async function clickedInPage(wc, i, before) {
+  if (await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`).catch(() => false)) return true;
+  await sleep(300);
+  return !wc.isDestroyed() && (wc.getURL() !== before || wc.isLoading());
+}
 async function inPage(wc, expression, ms = 10000) {
   let timer;
   const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('the page did not answer')), ms); });
@@ -1166,7 +1182,7 @@ function electronBrowser(getWindow = null, signal = null) {
       if (stop()) return;
       if (!hidden) hidePointer();
       const wc = w();
-      if (!hidden && win && !win.isVisible()) win.show();
+      if (!hidden && win && !win.isVisible()) presentTask();
       await wc.loadURL(url).catch((e) => {
         // a page that redirects or stops early still counts; a blocked request (offline) does not
         if (getShared().isOffline()) {
@@ -1226,7 +1242,7 @@ function electronBrowser(getWindow = null, signal = null) {
         } else {
           if (!hidden) hidePointer(); // the place of this click is not known
           // something else is at that point (a banner, a page still scrolling): the element itself was clicked, if it is there
-          if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`))) throw new Error('the element is no longer on the page');
+          if (!(await clickedInPage(wc, i, before))) throw new Error('the element is no longer on the page');
         }
         await settle(wc);
         const held = step ? await step.settled() : { asked: false, refused: false };
@@ -1241,7 +1257,7 @@ function electronBrowser(getWindow = null, signal = null) {
             && (await inPage(wc, 'window.__starkllm.clickArrived()').catch(() => null)) === false) {
           // no press arrived (a covered window): once, the same checked and confirmed element, clicked inside the page
           const covered = !hidden && Boolean(win && !win.isDestroyed() && (win.isMinimized() || !win.isVisible()));
-          if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`).catch(() => false))) throw Object.assign(new Error(`the click did not reach the page and nothing was pressed${covered ? '; the browser window is minimised or hidden' : ''}`), { code: 'CLICK_LOST', covered });
+          if (!(await clickedInPage(wc, i, before))) throw Object.assign(new Error(`the click did not reach the page and nothing was pressed${covered ? '; the browser window is minimised or hidden' : ''}`), { code: 'CLICK_LOST', covered });
           await settle(wc);
           if (step && (await step.settled()).refused) return { refused: true };
         }
@@ -1466,9 +1482,7 @@ function runCommand(command, { cwd, timeoutMs, signal }) {
   });
 }
 
-function stopCommands() {
-  for (const child of running) killTree(child);
-}
+function stopCommands() { for (const child of running) killTree(child); }
 
 const ollamaPost = () => getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) describes a web page that has no readable text');
 
@@ -1594,14 +1608,10 @@ function readSchedules() {
   }
 }
 
-function writeSchedules(list) {
-  fs.writeFileSync(schedulesFile(), JSON.stringify(list.slice(0, schedule.MAX_SCHEDULES), null, 1));
-}
+function writeSchedules(list) { fs.writeFileSync(schedulesFile(), JSON.stringify(list.slice(0, schedule.MAX_SCHEDULES), null, 1)); }
 
 const scheduleListeners = new Set(); // chat pages that show the list
-function scheduleChanged() {
-  for (const wc of scheduleListeners) if (!wc.isDestroyed()) wc.send('webtask:schedules-changed');
-}
+function scheduleChanged() { for (const wc of scheduleListeners) if (!wc.isDestroyed()) wc.send('webtask:schedules-changed'); }
 
 async function stopScheduledRun() {
   if (!current || !current.scheduled) return;
@@ -1626,7 +1636,6 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   const signal = { stopped: false, paused: false, untilResumed: async () => {}, resume: () => {} };
   const abort = new AbortController();
   current = { id: `sch-${s.id}`, signal, sender: null, scheduled: true, abort };
-  backgroundRun = true;
   bgPartition = s.signedIn === true ? PARTITION : SCHEDULED_PARTITION;
   let url = '';
   let result;
@@ -1644,7 +1653,6 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
     result = { status: 'error', answer: String(e && e.message), url };
   } finally {
     current = null;
-    backgroundRun = false;
     // the hidden window of the run is closed; a window the user has open stays
     closeBackgroundWindow();
     const ses = sessionsReady.get(SCHEDULED_PARTITION);
@@ -1791,6 +1799,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // a model of this PC, without a project folder. Decided here, once, for the whole task.
     const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
     current = { id, signal, sender, local };
+    userHid = false; // a new task: the window comes forward again
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
       // the loop is waiting at its pause point (nothing of the task acts on the page now)
@@ -1803,7 +1812,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       pending.set(qid, resolve);
       if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
       // a step for the user happens in the browser window: bring it to the front
-      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); }
+      if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); } else presentTask(); // a card: seen, not focused
       // native: after the yes on the card the main process asks once more in a dialog of its own; the card says so and waits
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null, ...(nativeQuestions.has(qid) ? { native: true } : {}) });
     });

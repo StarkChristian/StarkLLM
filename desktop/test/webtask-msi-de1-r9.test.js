@@ -97,7 +97,7 @@ test('C-LOST: occlusion off (merged into disable-features), task views not throt
   const at = src.indexOf("window.__starkllm.clickArrived()");
   const part = src.slice(at, at + 900);
   // the fallback clicks element i (the one the gates checked), and the step's hold still decides
-  assert.match(part, /window\.__starkllm\.clickHere\(\$\{Number\(i\)\}\)/);
+  assert.match(part, /clickedInPage\(wc, i, before\)/); // clickHere(i) of the same element (owner demo, D3: a page that went on counts)
   assert.match(part, /win\.isMinimized\(\) \|\| !win\.isVisible\(\)/);
   assert.match(part, /step\.settled\(\)\)\.refused/);
 });
