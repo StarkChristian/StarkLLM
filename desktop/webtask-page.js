@@ -304,6 +304,36 @@ function pageScript() {
     return strict || signIn || byUser.has(el) ? { filled: true } : { value: clean(v, 60) };
   };
 
+  // The day a slot belongs to (MSI test, third round: "10:00 frei" in the column of Wednesday 23.12. was booked for a
+  // Tuesday): the header of its table column, else the nearest heading, legend or dated name above it (five levels)
+  function dayContext(el) {
+    const cell = el.closest('td,th');
+    const table = cell && cell.closest('table');
+    if (table) {
+      const head = (table.tHead && table.tHead.rows[0]) || table.rows[0];
+      const top = head && head.cells[cell.cellIndex];
+      if (top && top !== cell) return clean(top.innerText, 60);
+    }
+    for (let p = el.parentElement, k = 0; p && k < 5; p = p.parentElement, k++) {
+      const named = p.getAttribute('aria-label') || '';
+      if (/\d/.test(named)) return clean(named, 60);
+      // a day column without a heading ("<div>Di 22.12.</div><button>08:30 frei</button>", MSI round 6): a date
+      // attribute, else the nearest short text before the slot in the same box that writes a date
+      const at = p.getAttribute('data-date') || p.getAttribute('data-day');
+      if (at) return clean(at, 60);
+      let dated = '';
+      for (const c of p.children || []) {
+        if (c.contains(el)) break;
+        const text = (c.innerText || '').trim();
+        if (text.length <= 40 && /\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}|\d{1,2}\u6708\d{1,2}|\p{L}{2,}\.?,?\s+\d{1,2}\.\d{1,2}(?![\d:])|\d{1,2}\.?\s+(?:jan|feb|mär|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)/iu.test(text)) dated = text;
+      }
+      if (dated) return clean(dated, 60);
+      const h = p.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > [role=heading], :scope > legend, :scope > caption');
+      if (h && !h.contains(el)) return clean(h.innerText, 60);
+    }
+    return '';
+  }
+
   // one element as the rules and the model see it
   function describe(el, i, opts) {
     const role = roleOf(el);
@@ -315,7 +345,10 @@ function pageScript() {
     if (kind) item.kind = kind;
     if (!kind && personalOf(el)) item.personal = true;
     if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
+    if (['button', 'link', 'gridcell', 'option', 'radio'].includes(role) && /\d/.test(label)) { const day = dayContext(el); if (day) item.context = day; }
     if (role === 'checkbox' || role === 'radio' || role === 'switch') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
+    // a slot or a day that is chosen now (the date of the form being sent is checked against the task's: webtask-core.js)
+    else if (el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'date') item.chosen = true;
     if (el.tagName.toLowerCase() === 'select') {
       item.options = [...el.options].slice(0, 25).map((o) => clean(o.text, 40));
       // which option is chosen now: without it the model chooses the same option again and again
@@ -346,10 +379,15 @@ function pageScript() {
     }
     return out;
   };
+  // what the last textOf left out because a person cannot see it: never for the model, only to warn the user when it
+  // speaks to an AI (webtask-checks.js, aimsAtAssistant)
+  let lastUnseen = '';
   const textOf = (root, strict) => {
     let t = String((root && root.innerText) || '').replace(/\s+/g, ' ').trim();
+    lastUnseen = '';
     if (!root || !root.querySelectorAll) return t;
     const hide = unseen(root);
+    lastUnseen = hide.map((el) => String(el.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ').slice(0, 3000);
     if (strict) hide.push(...root.querySelectorAll('[contenteditable=true],[contenteditable=""],[contenteditable=plaintext-only]'));
     for (const el of hide) {
       const x = String(el.innerText || '').replace(/\s+/g, ' ').trim();
@@ -422,6 +460,7 @@ function pageScript() {
     // the text around what the window shows: after a scroll the model reads further down, not the top again
     const textRoot = rootOf();
     let pageText = textOf(textRoot, opts.strict);
+    const unseenText = lastUnseen;
     // an app whose page is mostly icons and drawn parts: the names a screen reader would say stand in for the text
     if (pageText.length < 200) {
       const named = namedParts(textRoot).filter((x) => !pageText.includes(x));
@@ -433,7 +472,7 @@ function pageScript() {
     const from = pageText.length <= MAX_TEXT ? 0 : Math.max(0, Math.min(pageText.length - MAX_TEXT, Math.floor((window.scrollY / height) * pageText.length) - 300));
     const text = (from > 0 ? '… ' : '') + pageText.slice(from, from + MAX_TEXT) + (from + MAX_TEXT < pageText.length ? ' …' : '');
     const more = document.documentElement.scrollHeight > window.scrollY + vh * 1.05;
-    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections, shortTexts: shortTexts(), ...(diagram ? { diagram } : {}) };
+    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections, shortTexts: shortTexts(), ...(unseenText ? { unseenText } : {}), ...(diagram ? { diagram } : {}) };
   }
 
   // The part of the page to read: its <main>, unless that is empty and the text is elsewhere.
@@ -598,7 +637,21 @@ function pageScript() {
     el.focus();
     if (typeof el.select === 'function') el.select();
     else if (el.isContentEditable) document.getSelection().selectAllChildren(el);
-    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el) };
+    const dateKind = el.tagName === 'INPUT' && DATE_KINDS.includes(el.type) ? el.type : '';
+    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(dateKind ? { dateKind } : {}) };
+  }
+  // a date or time field: typed text does not reach it (MSI test, W04: the date field stayed empty). Its value in its own
+  // format (YYYY-MM-DD, HH:MM), set the way the page's own scripts see a change, and read back.
+  const DATE_KINDS = ['date', 'time', 'datetime-local', 'month', 'week'];
+  function fillValue(i, value) {
+    const el = get(i);
+    if (!el || el.tagName !== 'INPUT') return null;
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    typed.set(el, el.value);
+    typing = null;
+    return { ok: el.value === value, value: el.value };
   }
   // is the keyboard in this field? (a page can move it elsewhere, also into a frame)
   function hasFocus(el) {
@@ -670,11 +723,14 @@ function pageScript() {
     return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, fillValue, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
 const PAGE_SCRIPT = `(${pageScript.toString()})();`;
+// One call into the page reader, with the reader defined in the same run: a page that navigated between two runs (bahn.de,
+// 16 Dec 2026: "Cannot read properties of undefined (reading 'scrollPage')") has no reader in the second one.
+const pageCall = (expression) => `${PAGE_SCRIPT}\n${expression};`;
 
 // Wait until the page has been built: probe() is quiet() of the page script. Done when three looks in a row are the same,
 // nothing says it is busy, and the page has something to read; at the latest after `max` ms (a page that stays empty
@@ -702,4 +758,4 @@ async function untilQuiet(probe, { max = 6000, every = 250, sleep = (ms) => new 
   }
 }
 
-module.exports = { PAGE_SCRIPT, untilQuiet };
+module.exports = { PAGE_SCRIPT, pageCall, untilQuiet };
