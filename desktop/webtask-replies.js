@@ -165,6 +165,13 @@ function judge(answer, { visited, asked, language = '', seenNumbers = null }) {
 }
 // Brackets a link was taken out of: "()", "\uff08\uff09", "[]", "\u3010\u3011", "\u300c\u300d" go with the space before them (MSI round 12, de W17)
 const withoutEmptyBrackets = (text) => String(text).replace(/[ \t]*(?:\([\s:]*\)|\uff08[\s:\uff1a]*\uff09|\[[\s:]*\]|\u3010\s*\u3011|\u300c\s*\u300d|\u300e\s*\u300f|<\s*>)/gu, '');
+// A point of a list that held only a link that was taken out goes with it ("- ", "* ("; MSI 18 Dec 2026, de W07); a line
+// the model wrote that way itself stays, and so does a rule ("---")
+const EMPTY_POINT = /^\s*(?:[-*\u2022]|\d+[.)])(?:\s[\s()[\]<>:;,.*_\uff08\uff09\uff1a-]*)?$/u;
+function withoutEmptyPoints(text, before) {
+  const own = new Set(String(before).split('\n'));
+  return String(text).split('\n').filter((x) => !EMPTY_POINT.test(x) || own.has(x)).join('\n');
+}
 // A phone number no page of the task showed is taken out of the answer, not only listed under it: a made-up number shown as
 // a fact can send someone to the wrong line (MSI round 13, zh W07: "0800 111 0 111", a crisis line, as the "pharmacy
 // hotline"). A short note in the answer's language stands in its place; a tel: link with it goes too. -> { text, removed }
@@ -204,7 +211,7 @@ function fix(answer, { visited, urls, seenNumbers, language, today = null }) {
     const esc = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     text = text.replace(new RegExp(`\\[([^\\]]*)\\]\\(${esc}[^)]*\\)`, 'g'), '$1').replace(new RegExp(`<?${esc}>?`, 'g'), '');
   }
-  return { answer: withoutEmptyBrackets(text).replace(/[ \t]+(?=[,.;:!?\u060c\u061b\u061f](?:\s|$)|[\u3001\u3002\uff0c\uff1b\uff1a\uff01\uff1f])/gu, '').replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...phones.removed, ...links.map((u) => u.slice(0, 80)), ...sites] };
+  return { answer: withoutEmptyPoints(withoutEmptyBrackets(text), answer).replace(/[ \t]+(?=[,.;:!?\u060c\u061b\u061f](?:\s|$)|[\u3001\u3002\uff0c\uff1b\uff1a\uff01\uff1f])/gu, '').replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...phones.removed, ...links.map((u) => u.slice(0, 80)), ...sites] };
 }
 
 // a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done

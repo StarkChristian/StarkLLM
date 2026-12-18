@@ -93,3 +93,10 @@ test('the address of a search the task opened stays in the answer when the site 
 test('a list that is no drop-down of the browser: the model is told to click it', () => {
   assert.match(NOTES.clickList(12, 'One way'), /Click \[12\].*"One way"/);
 });
+
+test('a point of a list whose only content was a link that was taken out goes, the others stay', () => {
+  const visited = new Set(['example.org']);
+  const answer = 'Sources:\n- https://made-up.example/a\n- (https://made-up.example/b\n* example.org: open until 22:00\n1. https://made-up.example/c\n---\n-\nEnd';
+  const out = replies.fix(answer, { visited, urls: new Set(), seenNumbers: new Set(['22:00', '22', '00']), language: 'English' }).answer;
+  assert.strictEqual(out, 'Sources:\n* example.org: open until 22:00\n---\n-\nEnd');
+});
