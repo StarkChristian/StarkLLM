@@ -105,8 +105,8 @@ function firstObject(text) {
 function parseAction(reply, actions, { compact = false, snap = null } = {}) {
   const content = String((reply && reply.content) || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   let obj = null;
-  try { obj = JSON.parse(content); } catch (e) {
-    try { obj = JSON.parse(firstObject(content)); } catch (e2) { obj = null; }
+  try { obj = JSON.parse(content); } catch {
+    try { obj = JSON.parse(firstObject(content)); } catch { obj = null; }
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
   const action = String(obj.action || '').trim().toLowerCase();
@@ -325,11 +325,11 @@ function parsePlan(reply) {
       const j = JSON.parse(text);
       if (Array.isArray(j)) steps = j;
       else if (j && Array.isArray(j.steps)) steps = j.steps;
-    } catch (e) { /* the next form */ }
+    } catch { /* the next form */ }
   }
   if (!steps) steps = content.split('\n').map((l) => (l.match(/^\s*(?:\d+[.):]|[-*•])\s+(.+)$/) || [])[1]).filter(Boolean);
   const clean = steps.filter((x) => typeof x === 'string').map((x) => x.replace(/\s+/g, ' ').trim().slice(0, 200)).filter(Boolean);
   return clean.length >= PLAN_MIN ? clean.slice(0, PLAN_MAX) : null;
 }
 
-module.exports = { shortList, sectionsOf, SHORT_ELEMENTS, SHORT_TEXT, COMPACT, compactActions, compactTools, fromCompactCall, inCompact, compactPrompt, isAddress, PLAN_SCHEMA, planMessages, parsePlan, inActions, ACTIONS, actionsFor, actionSchema, actionPrompt, parseAction, firstObject, pageHash, fingerprint, createLoopGuard, resultLine, sampling, SAME_STEP, BLOCKED_IS_FINAL };
+module.exports = { FIELD_ROLES, shortList, sectionsOf, SHORT_ELEMENTS, SHORT_TEXT, COMPACT, compactActions, compactTools, fromCompactCall, inCompact, compactPrompt, isAddress, PLAN_SCHEMA, planMessages, parsePlan, inActions, ACTIONS, actionsFor, actionSchema, actionPrompt, parseAction, firstObject, pageHash, fingerprint, createLoopGuard, resultLine, sampling, SAME_STEP, BLOCKED_IS_FINAL };

@@ -40,7 +40,7 @@ named as one bill when their number says so, else as possibly the same.
 import re
 from contextvars import ContextVar
 from datetime import date, timedelta
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, List, Optional
 
 from app.services import bill_identity, injected_names, letter_names
 from app.services import untrusted
@@ -289,6 +289,14 @@ _YEAR_END = re.compile(r"\b(end of (?:the |this )?year|year[- ]end|jahresende|en
                        r"yılın sonu\w*)" + _more("year_end"), re.I)
 # Chinese and Japanese months: "12月", "十二月"
 _CJK_MONTH = re.compile(r"(?<!\d)(1[0-2]|0?[1-9])\s*月|(?<![一二三四五六七八九十])(十[一二]?|[一二三四五六七八九])月")
+# "this week", "next week" (#676: "Welche Fristen stehen diese Woche an?" asked on 16 Dec 2026 listed items 23 to 46 days
+# away and missed the ones due on 16 and 22 Dec): the calendar week from today, or the whole next one; asked_week
+_THIS_WEEK = re.compile(r"\b(this week|the current week|(?:in )?diese[rnm]? woche|laufende[nr]? woche|cette semaine|"
+                        r"esta semana|questa settimana|bu hafta\w*)\b" + _more("this_week"), re.I)
+_NEXT_WEEK = re.compile(r"\b(next week|the coming week|the following week|nächste[nr]? woche|kommende[nr]? woche|"
+                        r"(?:la )?semaine prochaine|(?:la )?próxima semana|la semana que viene|(?:la )?settimana prossima|"
+                        r"(?:la )?prossima settimana|gelecek hafta\w*|önümüzdeki hafta\w*|haftaya)\b" + _more("next_week"), re.I)
+_ARABIC_SCRIPT = re.compile("[\u0600-\u06ff]")
 _CJK_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
 
 
@@ -301,8 +309,8 @@ _YEAR_AFTER = re.compile(rf"\s*[,.]?\s*(?:de |del |di |of |d['’]|yılı |anno 
 _YEAR_BEFORE = re.compile(rf"(?<!\d){_YEAR}(?:\s*年の?\s*|\s+yılı\w*\s+|['’]?\w{{0,4}}\s+)$", re.I)
 # "bis Ende 2027", "by the end of 2027", "fin 2027", "a finales de 2027", "fine del 2027", "2027 sonuna kadar", "2027年底"
 _END_OF_YEAR = re.compile(
-    rf"(?:\b(?:(?:the )?end of|ende|jahresende|year[- ]end|fin(?:ales)?|final|fine)\s+(?:of |de |del |di |d['’]|des )?"
-    rf"(?:the year |year |jahres? |l['’]an(?:née)? |année |an |el año |año |dell['’]anno |anno )?"
+    r"(?:\b(?:(?:the )?end of|ende|jahresende|year[- ]end|fin(?:ales)?|final|fine)\s+(?:of |de |del |di |d['’]|des )?"
+    r"(?:the year |year |jahres? |l['’]an(?:née)? |année |an |el año |año |dell['’]anno |anno )?"
     + (rf"|(?:{_PAYMENTS['end_of']})\s*(?:[{_ARABIC}]{{1,6}}\s+)?" if _PAYMENTS.get("end_of") else "")
     + rf"){_YEAR}|(?<!\d)(?P<y2>20\d\d)(?:['’]?\w{{0,4}}\s+(?:yılı\w*\s+)?son\w*|\s*年\s*[底末])", re.I)
 # "What do I have to pay in 2027?"
@@ -338,9 +346,24 @@ def _whole_year(year: int, today: date, name: str, past: bool = False):
     return (today if year > today.year and name == "year_end" else date(year, 1, 1)), date(year, 12, 31), name
 
 
+def asked_week(text: str, today: date, past: bool = False):
+    """(first day, last day, "week") for "this week" and "next week", or None. "This week" is today and the six days
+    after it, so it holds the rest of the calendar week and a question on a Wednesday still sees the Tuesday after
+    (#676: the items due on 16 and 22 Dec were missed on 16 Dec); about the past, the week's first day to today. "Next
+    week" is the whole calendar week after this one: Monday to Sunday, for a question in Arabic or Persian Saturday to
+    Friday (the week of Iran and of most Arab countries). today is the user's day (the PC's local date)."""
+    this, coming = _THIS_WEEK.search(text), _NEXT_WEEK.search(text)
+    if not (this or coming):
+        return None
+    last = today + timedelta(days=((4 if _ARABIC_SCRIPT.search(text) else 6) - today.weekday()) % 7)  # this week's end
+    if coming:
+        return (today if this else last + timedelta(days=1)), last + timedelta(days=7), "week"
+    return (last - timedelta(days=6), today, "week") if past else (today, today + timedelta(days=6), "week")
+
+
 def asked_period(message: str, today: date):
-    """(first day, last day, name) of the period a question asks about, or None: a month named in one of the languages
-    ("in December", "im Dezember", "a dicembre", "Aralık ayında"), "this month", "next month", "by the end of the year"
+    """(first day, last day, name) of the period a question asks about, or None: "this week", "next week" (asked_week),
+    a month named in one of the languages ("in December", "im Dezember", "a dicembre", "Aralık ayında"), "this month", "next month", "by the end of the year"
     (today to 31 December), "by the end of 2027" or "in 2027". A year named with the month counts ("im Oktober 2026",
     "December 2025", "next year"; A9). Without one, a month before the current one is the one of next year, or the last
     one when the question is about the past ("Was musste ich im Oktober zahlen?")."""
@@ -348,6 +371,9 @@ def asked_period(message: str, today: date):
     text = normalize_digits(message)
     past = bool(_PAST.search(text))
     named_year = None
+    week = asked_week(text, today, past)
+    if week:
+        return week
     if _THIS_MONTH.search(text):
         first = today.replace(day=1)
     elif _NEXT_MONTH.search(text):

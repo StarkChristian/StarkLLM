@@ -16,7 +16,7 @@ El interruptor está al final de la barra superior, en todas las páginas. Tiene
 
 Sitúe el puntero sobre una posición para leer qué permite. Un modo más privado se aplica al instante. Un modo menos privado pregunta antes: elija **Cambiar a «Conectado»** (o **Cambiar a «Sin conexión»**) para confirmarlo, o **Seguir en privado** para mantener el modo actual.
 
-El modo se mantiene después de reiniciar y lo aplican la aplicación y su motor, no solo la página. Mientras está en Sin conexión o Confidencial, los botones **Búsqueda web** y **Tarea web** de la conversación aparecen desactivados; lo que tenía activado vuelve cuando regresa a Conectado.
+El modo se mantiene después de reiniciar y lo aplican la aplicación y su motor, no solo la página. Mientras está en Sin conexión o Confidencial, el interruptor **Búsqueda web** y el modo **Tarea web** de la conversación aparecen desactivados; lo que tenía activado vuelve cuando regresa a Conectado.
 
 > **Nota:** El primer inicio necesita internet una vez, para descargar el motor y un modelo de IA. Hágalo antes de cambiar a Sin conexión.
 

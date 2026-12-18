@@ -35,18 +35,54 @@ _A = "['’]"
 # locale_data rules "period_from_letter")
 FROM_LETTER = {
     "en": r"(?:from|of|after)\s+the\s+date\s+(?:of|on)\s+(?:this|the|our)\s+(?:letter|notice|notification|decision|"
-          r"assessment|bill|invoice|statement|communication|calculation|demand)",
+          r"assessment|bill|invoice|statement|communication|calculation|demand)|"
+          r"(?:from|of|after)\s+(?:the\s+)?(?:date\s+of\s+)?purchase",
     "de": r"(?:ab|nach|seit)\s+(?:dem\s+)?(?:Datum|Ausstellungsdatum)\s+(?:dieses|des)\s+(?:Schreibens|Bescheids?|Briefes)|"
-          r"ab\s+(?:Bescheid|Rechnungs|Brief)datum",
+          r"ab\s+(?:Bescheid|Rechnungs|Brief|Kauf)datum|(?:ab|nach)\s+(?:dem\s+)?Kauf(?:tag)?",
     "fr": rf"(?:à\s+compter|à\s+partir|à\s+dater)\s+(?:de\s+la\s+date\s+(?:d{_A}\s?(?:établissement|émission|envoi)|"
-          rf"de\s+(?:la\s+)?(?:notification|présente?|cet|ce))|du\s+présent|de\s+la\s+présente)",
-    "es": r"(?:a\s+partir|desde)\s+(?:del\s+día\s+siguiente\s+al\s+de\s+(?:la\s+)?notificación|de\s+la\s+fecha\s+de\s+"
-          r"(?:la\s+notificación|(?:este|esta|la\s+presente|el\s+presente)\s+\w+|emisión))",
+          rf"de\s+(?:la\s+)?(?:notification|présente?|cet|ce))|du\s+présent|de\s+la\s+présente)|"
+          rf"(?:à\s+compter\s+de|après)\s+(?:la\s+date\s+d{_A}\s?)?(?:l{_A}\s?)?achat",
+    "es": r"(?:a\s+partir|desde)\s+(?:(?:del|el)\s+día\s+siguiente\s+al\s+de\s+(?:la\s+|esta\s+)?notificación|de\s+la\s+fecha\s+de\s+"
+          r"(?:la\s+notificación|(?:este|esta|la\s+presente|el\s+presente)\s+\w+|emisión))|"
+          r"(?:desde|a\s+partir\s+de)\s+la\s+(?:fecha\s+de\s+(?:la\s+)?)?compra",
     "it": rf"dalla\s+data\s+(?:della\s+presente|del\s+presente|di\s+questa|di\s+questo|di\s+emissione|"
-          rf"dell{_A}\s?(?:avviso|atto))",
-    "tr": r"(?:ihbarname|yazı|karar|belge|fatura|düzenleme)(?:nin|nın)?\s+tarihinden\s+itibaren|"
+          rf"dell{_A}\s?(?:avviso|atto))|dall{_A}\s?acquisto|dalla\s+data\s+(?:di\s+|d{_A}\s?)acquisto",
+    "tr": r"(?:ihbarname|yazı|karar|belge|fatura|düzenleme|satış|satın\s+alma|teslim)(?:nin|nın)?\s+tarihinden\s+itibaren|"
           r"bu\s+\w+\s+tarihinden\s+itibaren",
 }
+# a period under the return rule of a receipt ("RETURNS: unused items ... within 30 days with this receipt") runs from
+# the day of the purchase, the receipt's date, also where the receipt does not say so; the rule is a label ("RETURNS:",
+# "UMTAUSCH/RÜCKGABE:", "【返品・交換】"), so "the router must be returned within 30 days after the contract ends" is
+# none. Arabic and Persian words in locale_data rules "return_words".
+RETURNS = {
+    "en": r"returns?|refunds?", "de": r"r[üu]ckgabe|umtausch", "fr": r"retours?|remboursements?",
+    "es": r"devoluci[oó]n(?:es)?|cambios?", "it": r"resi|reso|cambi", "tr": r"[iİ]ade|değişim",
+}
+# a purchase, in the anchors of FROM (a period from the purchase is a shop's rule: no weekend moves it)
+PURCHASE = re.compile(r"purchase|kauf|achat|compra|acquist|satış|satın|购买|買上|買い上|購入|"
+                      "\u0627\u0644\u0634\u0631\u0627\u0621|\u062e\u0631\u06cc\u062f", re.IGNORECASE)
+NEAR_RETURN = 160
+# a scan: "3O days", "l4 giorni", "2O26", "dal1a data di acquist0", "次曰起" (#590): a token of figures with one or
+# two letters that look like them is read as figures, a word with one or two such figures as a word
+_TOKEN = re.compile(r"[A-Za-zÀ-ÿ0-9]+")
+_AS_FIGURE, _AS_LETTER = str.maketrans("OoIl", "0011"), str.maketrans("01", "ol")
+
+
+def _repair(text: str) -> str:
+    """The text with the usual misreadings of a scan put right, and without the spaces around its line breaks and the
+    runs of spaces of its layout (an Arabic receipt breaks "from the date of purchase" over two lines)."""
+    def one(m):
+        t = m.group(0)
+        figures, letters = sum(c.isdigit() for c in t), sum(c.isalpha() for c in t)
+        if figures and letters and letters <= 2 and all(c in "OoIl" for c in t if c.isalpha()):
+            return t.translate(_AS_FIGURE)
+        if figures and letters >= 3 and figures <= 2 and all(c in "01" for c in t if c.isdigit()) and not t[0].isdigit():
+            return t.translate(_AS_LETTER)
+        return t
+    text = re.sub(r"[ \t\u3000]*\n[ \t\u3000]*", "\n", re.sub(r"[ \t\u3000]{2,}", " ", text))
+    return _TOKEN.sub(one, text).replace("曰", "日")
+
+
 # German: the period runs from the day the notice counts as delivered, "der vierte Tag nach Aufgabe zur Post"
 _DE_DELIVERED = re.compile(r"bekannt\s*gegeben|Bekanntgabe", re.IGNORECASE)
 _DE_POST = re.compile(r"(?P<n>dritten|vierten|3\.|4\.)\s+Tag\s+nach\s+(?:der\s+)?Aufgabe\s+zur\s+Post", re.IGNORECASE)
@@ -73,6 +109,9 @@ def _data_rule(name: str) -> str:
 
 FROM = re.compile("|".join(f"(?:{f})" for f in list(FROM_LETTER.values()) + [_data_rule("period_from_letter")] if f),
                   re.IGNORECASE)
+RETURN = re.compile(r"(?:^|[\s\[【(])(?:" + "|".join(f"(?:{f})" for f in list(RETURNS.values())
+                                                        + [_data_rule("return_words")] if f)
+                    + r")(?:\s*[/・]\s*\w+)?\s*[:：】]", re.IGNORECASE | re.MULTILINE)
 MOVES = re.compile("|".join(f"(?:{f})" for f in list(WEEKEND_MOVES.values()) + [_data_rule("weekend_moves")] if f),
                    re.IGNORECASE)
 
@@ -103,6 +142,8 @@ class LetterPeriod:
     moved: Optional[date]  # the next working day when the end falls on a weekend
     letter_moves: bool   # the letter itself says a weekend end moves to the next working day
     objection: bool = False  # the sentence of the period is about an objection or appeal
+    purchase: bool = False   # counted from the day of a purchase (the date of the receipt)
+    sentence: str = ""       # the sentence of the period
 
     @property
     def result(self) -> date:
@@ -161,20 +202,36 @@ def _counted(text: str):
         length = 1 + len(re.match(r"\S*(?:\s+\S+)?", text[pos:]).group(0))
         m = _anchor(text, pos, length)
         if m:
-            yield pos, n, unit, 0, bool(_INCLUSIVE.search(m.group(0)))
+            yield pos, n, unit, 0, bool(_INCLUSIVE.search(m.group(0))), bool(PURCHASE.search(m.group(0)))
             continue
         # German: "Die Frist ... beträgt einen Monat. Sie beginnt mit Ablauf des Tages, an dem Ihnen dieser Bescheid
         # bekannt gegeben worden ist ... gilt die Bekanntgabe mit dem vierten Tag nach Aufgabe zur Post als bewirkt"
         window = text[pos:min(spots[i + 1][0] if i + 1 < len(spots) else len(text), pos + DE_AFTER + 200)]
         post = _DE_POST.search(window)
         if _DE_DELIVERED.search(window[:DE_AFTER]) and post:
-            yield pos, n, unit, _DE_POST_DAYS[post.group("n").lower()], False
+            yield pos, n, unit, _DE_POST_DAYS[post.group("n").lower()], False, False
+            continue
+        # the return rule of a receipt, in the paragraph before the period
+        before = text[max(0, pos - NEAR_RETURN):pos].split("\n\n")[-1]
+        if RETURN.search(before) and (i == 0 or spots[i - 1][0] < pos - len(before)):
+            yield pos, n, unit, 0, False, True
+
+
+def _receipt_date(text: str) -> Optional[str]:
+    """The date at the head of a receipt without a label ("2026年11月14日(土) 14:32" under the shop's address): the
+    first date of its first ten lines, for a text with a return rule. ISO or None."""
+    from app.services import date_facts
+    if not RETURN.search(text):
+        return None
+    head = "\n".join([line for line in text.splitlines() if line.strip()][:10])
+    found = date_facts.dates_in(head)
+    return found[0].isoformat() if found else None
 
 
 def counted_periods(passages: str) -> set:
     """{(number, unit)} of the periods the letters count from their own date, whether or not their date is known:
     date_facts never counts these from today."""
-    return {(n, unit) for _, raw in _blocks(passages) for _, n, unit, _, _ in _counted(normalize_digits(raw))}
+    return {(n, unit) for _, raw in _blocks(passages) for _, n, unit, *_ in _counted(_repair(normalize_digits(raw)))}
 
 
 def found(passages: str) -> List[LetterPeriod]:
@@ -185,35 +242,69 @@ def found(passages: str) -> List[LetterPeriod]:
     dates = {}
     for name, text in blocks:
         if not dates.get(name):
-            written = letter_date(text)
+            written = letter_date(_repair(text)) or _receipt_date(_repair(normalize_digits(text)))
             dates[name] = date.fromisoformat(written) if written else None
     out = []
     for name, raw in blocks:
-        text, letter = normalize_digits(raw), dates.get(name)
+        text, letter = _repair(normalize_digits(raw)), dates.get(name)
         if not letter:
             continue
-        for pos, n, unit, after, inclusive in _counted(text):
+        for pos, n, unit, after, inclusive, purchase in _counted(text):
             start = letter + timedelta(days=after)
             end = _end(start, n, unit, inclusive)
             moved = None
-            if end.weekday() in _weekend(text):
+            if end.weekday() in _weekend(text) and not purchase:
                 moved = end
                 while moved.weekday() in _weekend(text):
                     moved += timedelta(days=1)
             item = LetterPeriod(name, n, unit, letter, start, inclusive, end, moved, bool(MOVES.search(text)),
-                                bool(OBJECTION.search(_sentence(text, pos))))
+                                bool(OBJECTION.search(_sentence(text, pos))), purchase, _sentence(text, pos).strip())
             if all((o.file, o.n, o.unit) != (name, n, unit) for o in out):
                 out.append(item)
     return out
 
 
-def fact(p: LetterPeriod, cal: str = "gregorian") -> str:
+def deadlines(text: str, have: list) -> list:
+    """The last days of the periods a letter counts from its own date, as dates_service.FoundDate deadlines (an objection
+    when the sentence is about one), for the deadline list (#676: the traffic fines of the kit, "Within 28 days of the
+    date of this notice, tell us who was driving", "dentro de los 20 días naturales contados desde el día siguiente al
+    de esta notificación", had no due date at all). have: the dates found already; a day among them is not added twice
+    ("au plus tard le 15 janvier 2027" is the end of the 45 days). Not a return window of a receipt: that is no task."""
+    from app.services.dates_service import FoundDate
+    days = {f.date for f in have}
+    out = []
+    for p in found(text):
+        if p.purchase or p.result.isoformat() in days:
+            continue
+        days.add(p.result.isoformat())
+        out.append(FoundDate(date=p.result.isoformat(), kind="objection" if p.objection else "deadline",
+                             text=p.sentence[:240]))
+    return out
+
+
+def status(p: LetterPeriod, today: date, cal: str = "gregorian") -> str:
+    """Where today stands in the period: the last day itself still belongs to it (#590, MSI en/es Q24 on 14 December,
+    the last day of a 30-day return window: "30 days have passed, you can no longer return it")."""
+    from app.services.date_facts import say
+    left = (p.result - today).days
+    if left > 0:
+        return (f" Today, {say(today, cal)}, the period is still open: {left} more day{'s' if left > 1 else ''} after "
+                "today, the last day included.")
+    if left == 0:
+        return (f" Today, {say(today, cal)}, IS that last day: the period is still open today, to the end of the day; "
+                "it is not over.")
+    return f" That last day has passed: the period ended {-left} day{'s' if left < -1 else ''} before today."
+
+
+def fact(p: LetterPeriod, cal: str = "gregorian", today: Optional[date] = None) -> str:
     """One line of the DATE FACTS (date_check.letter_rows reads "the period ends on" and "if it moves")."""
     from app.services.date_facts import say
     of = f" of {p.file}" if p.file else ""
     if p.start != p.letter:
         way = (f"counted from the day the letter counts as delivered, {say(p.start, cal)} (the letter dated "
                f"{say(p.letter, cal)} says so), that day not counted")
+    elif p.purchase:
+        way = f"counted from the day of purchase, the date of the receipt, {say(p.letter, cal)}, that day not counted"
     elif p.inclusive:
         way = f"counted from the date of the letter, {say(p.letter, cal)}, that day counted as day 1"
     else:
@@ -227,4 +318,4 @@ def fact(p: LetterPeriod, cal: str = "gregorian") -> str:
     elif p.moved:
         line += (" That day is a weekend day; only where the letter or the law moves such a last day to the next "
                  f"working day, that is {say(p.moved, cal)}.")
-    return line + " Count this period from the letter, never from today."
+    return line + (status(p, today, cal) if today else "") + " Count this period from the letter, never from today."

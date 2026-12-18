@@ -9,7 +9,7 @@ from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
 from app.api.system import is_admin
-from app.services import household
+from app.services import household, tool_args
 from app.services.mcp_service import mcp_service, TOOL_SCHEMAS
 
 router = APIRouter()
@@ -169,6 +169,12 @@ def execute_mcp_tool(
     # Use confirmed/edited arguments if provided by the user in UI, else use original
     args = req.arguments if req.arguments is not None else pending.get("original_arguments", {})
     workspace_id = pending.get("workspace_id")
+
+    # the arguments must match the tool's input schema, or the tool does not run (#569)
+    wrong = tool_args.problem_note({"name": tool_name, "arguments": args}, TOOL_SCHEMAS)
+    if wrong or not isinstance(args, dict):
+        logger.info(f"Execution Gate: '{tool_name}' not run, its arguments do not match the tool's schema")
+        return {"success": False, "tool_name": tool_name, "error": wrong or "The arguments must be a JSON object."}
 
     logger.info(f"Execution Gate: Authorized execution of '{tool_name}' for user {current_user.id} (call_id: {req.call_id})")
 

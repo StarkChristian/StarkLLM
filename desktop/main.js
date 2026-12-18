@@ -1,5 +1,7 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
 const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
+// a separate test copy (--starkllm-profile=<folder>): all its files there, before anything reads userData (test-profile.js)
+require('./test-profile').applyProfile(app);
 const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
 const fs = require('fs');
 const path = require('path');
@@ -48,7 +50,7 @@ if (rules) app.commandLine.appendSwitch('host-resolver-rules', rules);
 const startFolder = process.cwd();
 try {
   process.chdir(app.isPackaged ? path.dirname(process.execPath) : __dirname);
-} catch (e) {
+} catch {
   // the folder cannot be entered: programs are started with full paths anyway
 }
 let starting = false;
@@ -57,7 +59,7 @@ let updater = null;
 function logLine(line) {
   try {
     fs.appendFileSync(userPaths().log, `[${new Date().toISOString()}] ${line}\n`);
-  } catch (e) {
+  } catch {
     // logging must never stop the app
   }
 }
@@ -160,12 +162,12 @@ function initApp() {
     if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop'));
     refreshTrayMenu();
     refreshMacMenu();
-    try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
+    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
   });
   // ... and which calendar for dates (Settings > Language & Locale): the history of the browser window
   ipcMain.on('desktop:set-calendar', (event, calendar) => {
     if (!fromAppPage(event) || !i18n.setCalendar(calendar)) return;
-    try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
+    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
   });
   // Settings > About in the web UI (only the app's own page may ask)
   ipcMain.on('desktop:local-token', (event) => {
@@ -257,12 +259,12 @@ function initApp() {
   const ownPorts = () => {
     const ports = [];
     for (const address of [APP_URL, apiUrl()]) {
-      try { const u = new URL(address); ports.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch (e) { /* no address yet */ }
+      try { const u = new URL(address); ports.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch { /* no address yet */ }
     }
     try {
       const s = phoneLink ? phoneLink.status() : null;
       if (s) ports.push(Number(s.port) || 0, Number(s.direct && s.direct.port) || 0);
-    } catch (e) { /* the phone link is off */ }
+    } catch { /* the phone link is off */ }
     return ports.filter(Boolean);
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
@@ -361,10 +363,7 @@ function createMainWindow() {
     mainWindow.show();
     // once, at the first start: stay online (default) or go fully offline; the engine starts with the answer
     try {
-      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, log: logLine })) {
-        applyOffline();
-        refreshTrayMenu();
-      }
+      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, log: logLine })) { applyOffline(); refreshTrayMenu(); }
     } catch (e) {
       logLine(`offline question: ${e.message}`);
     }
@@ -392,6 +391,7 @@ function createMainWindow() {
     // a link in an answer or a document: the browser opens it
     if (what === 'browser') shell.openExternal(url);
     else if (what === 'install-ollama') installOllamaThenStart();
+    else if (what === 'update') updater.check({ manual: true }).catch((e) => logLine(`update check: ${e.message}`));
     else if (what === 'retry') {
       // Retry also tries a new engine again at once, instead of a day after it failed
       forgetFailedUpdate();
@@ -408,7 +408,7 @@ function createMainWindow() {
     showUntrusted();
   });
 
-  mainWindow.on('close', (event) => {
+  mainWindow.on('close', (_event) => {
     if (!isQuitting) {
       // Allow standard close on Windows
       mainWindow = null;
@@ -468,9 +468,9 @@ async function loadApp() {
 
 async function showEngineProblem(result) {
   const diagnosis = await diagnose({ ...result, logFile: userPaths().log });
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(buildErrorPage(diagnosis)));
-  }
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(buildErrorPage(diagnosis)));
+  // no engine or no Ollama: when a new version helps most (#574), so the update check does not wait a day for it
+  if (updater && (!result.ok || !result.ollama)) updater.engineProblem().catch((e) => logLine(`update check: ${e.message}`));
 }
 
 // The start screen stays at least this long, so the logo is seen even when the engine is already running,
@@ -500,7 +500,7 @@ async function accountOf(token) {
     if (!res.ok) return '';
     const me = await res.json();
     return typeof me.username === 'string' ? me.username : '';
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -517,7 +517,7 @@ async function phoneSessionFor(token) {
     const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/phone-session', headers: { authorization: `Bearer ${token}` }, fetchImpl: engineFetch('A session for a paired phone') });
     if (!res.ok) return '';
     return (await res.json()).access_token || '';
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -527,7 +527,7 @@ function phoneSealAvailable() {
   try {
     return Boolean(safeStorage && safeStorage.isEncryptionAvailable && safeStorage.isEncryptionAvailable())
       && !(typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text');
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -615,7 +615,7 @@ function registerProtectionHandlers() {
       try {
         const res = await engineFetch('Is protection on, for a recovery key')(`${apiUrl()}/api/v1/system/protection/status`, { headers: { authorization: `Bearer ${localToken}` }, signal: AbortSignal.timeout(8000) });
         return res.ok ? await res.json() : null;
-      } catch (e) {
+      } catch {
         return null;
       }
     },
@@ -736,7 +736,7 @@ function backupScheduler() {
       notify: (title, body) => {
         try {
           if (Notification.isSupported()) new Notification({ title, body }).show();
-        } catch (e) {
+        } catch {
           // a missing notification must not matter
         }
       },

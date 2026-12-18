@@ -1,0 +1,42 @@
+# Dependabot version updates (#568): once a week, grouped, few pull requests at a time.
+# Minor and patch updates of one ecosystem come as one grouped pull request; a major update comes alone, because it
+# usually needs its own changes. Every pull request goes through checks.yml like any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directories:
+      - /frontend
+      - /desktop
+      - /relay
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      npm-minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      pip-minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # raised only together with tests/test_native_network.py (see the comment in backend/requirements.txt)
+      - dependency-name: onnxruntime

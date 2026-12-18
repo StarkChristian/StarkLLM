@@ -32,8 +32,8 @@ Each document shows its state (**Indexed**, **Pending**, **Indexing** or **Faile
 
 ## Use it in the chat {#use}
 
-1. In the chat, choose **Knowledge Base** above the message box. It changes to **Knowledge Base ON**.
-2. Next to it, a second button shows which folders are searched, for example **Searching all knowledge base folders**. Choose it to pick the folders this workspace uses, then **Save Settings**.
+1. In the chat, switch on **Knowledge Base** in the message box.
+2. Next to it, a small gear shows which folders are searched, for example **Searching all knowledge base folders**. Choose it to pick the folders this workspace uses, then **Save Settings**.
 
 Documents you added to a workspace belong to that workspace anyway; this choice is only about the Knowledge Base folders.
 

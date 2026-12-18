@@ -155,9 +155,9 @@ targets:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: ShareViewController
           NSExtensionAttributes:
-            NSExtensionActivationRule:
-              NSExtensionActivationSupportsFileWithMaxCount: 1
-              NSExtensionActivationSupportsImageWithMaxCount: 1
+            # one file or picture the app can send (UploadFile.types). A predicate, not the dictionary rule: Safari shares
+            # a PDF with the page's address beside it, which the dictionary rule refused; a web page alone still does not match
+            NSExtensionActivationRule: "SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"com.adobe.pdf\" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.image\" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"org.idpf.epub-container\" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"org.openxmlformats.wordprocessingml.document\" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"org.openxmlformats.presentationml.presentation\" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"org.openxmlformats.spreadsheetml.sheet\" OR (ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.plain-text\" AND NOT (ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.url\"))).@count >= 1).@count >= 1"
     dependencies:
       - package: StarkCore
       - package: StarkLink

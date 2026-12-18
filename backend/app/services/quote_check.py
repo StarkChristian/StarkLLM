@@ -36,10 +36,16 @@ def _words(text: str) -> List[str]:
     return [w.lower() for w in WORD.findall(text or "")]
 
 
+# code (```…``` and `…`) is never a quotation of a document: workflow names, paths, fields
+CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+# bold markdown inside a quotation is the answer's own emphasis, not the document's words
+BOLD = re.compile(r"\*\*|__")
+
+
 def quotations(answer: str) -> List[str]:
     out = []
-    for m in QUOTE.finditer(answer or ""):
-        quote = next(g for g in m.groups() if g).strip()
+    for m in QUOTE.finditer(CODE.sub(" ", answer or "")):
+        quote = BOLD.sub("", next(g for g in m.groups() if g)).strip()
         if len(_words(quote)) >= MIN_WORDS and quote not in out:
             out.append(quote)
     return out
@@ -57,12 +63,21 @@ def _found(piece: List[str], passages: List[List[str]], joined: List[str]) -> bo
     return False
 
 
-def unverified(answer: str, passages: Iterable[str]) -> List[str]:
-    """The quotations of the answer whose words are not in the passages (each piece between "..." checked)."""
+def unverified(answer: str, passages: Iterable[str], known: Iterable[str] = ()) -> List[str]:
+    """The quotations of the answer whose words are not in the passages (each piece between "..." checked).
+
+    Only for an answer given from documents: without passages (a chat with n8n, a tool result) nothing is checked.
+    Topol, 16 Dec 2026 (de/en/fa): in n8n chats the note listed workflow names, status lines, file names and bold
+    text as if they were quotations of documents. known: other texts of the turn (a tool result): a quotation that
+    stands in one of them is that tool's value, not a document's."""
+    texts = [p for p in passages if p and p.strip()]
+    if not texts:
+        return []
     quotes = quotations(answer)
+    own = [" ".join(_words(k)) for k in known if k]
+    quotes = [q for q in quotes if not any(" ".join(_words(q)) in k for k in own)]
     if not quotes:
         return []
-    texts = [p for p in passages if p]
     words = [_words(p) for p in texts]
     joined = [" ".join(w) for w in words]
     out = []

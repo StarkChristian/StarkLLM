@@ -50,10 +50,11 @@ Bir programın erişimini kesmek için anahtarını silin (**Anahtarı sil**) ve
 2. Asistanın görebileceği her iş akışında, iş akışı ayarlarında **Available in MCP** seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır. Asistan hiç iş akışı bulamazsa, henüz hiçbiri MCP'de kullanılabilir değildir; bozuk bir şey yoktur.
 3. StarkLLM'de n8n'in adresini (genellikle http://127.0.0.1:5678) ve belirteci girin, ardından **Bağlan**'a tıklayın. n8n'in **Connect a client** altında gösterdiği JSON'un tamamını da adres alanına yapıştırabilirsiniz; StarkLLM adresi ve belirteci oradan alır.
 
-Artık sohbette asistandan iş akışlarını listelemesini, açıklamasını, oluşturmasını, değiştirmesini ve test etmesini isteyebilirsiniz. Bu, sorulmadan yapılır. Bir iş akışını açmak ve silmek her zaman sohbetteki **Onayla ve çalıştır** onayınızı bekler.
+Artık sohbette asistandan iş akışlarını listelemesini, açıklamasını, oluşturmasını, değiştirmesini ve test etmesini isteyebilirsiniz. Bu, sorulmadan yapılır. Bir iş akışını açmak ve silmek her zaman sohbetteki **Onayla ve çalıştır** onayınızı bekler. Kart, iş akışının adını gösterir.
 
-- **Yedekler:** StarkLLM her değişiklik, silme veya geri yüklemeden önce iş akışını veri klasörüne bir dosya olarak kaydeder (her iş akışının son 20 sürümü). Sohbetteki sonucun altında **Bu değişiklikten önceki sürümü geri yükle** onu geri getirir. Silinen bir iş akışı n8n'in arşivindedir; n8n onu oradan geri alabilir.
+- **Yedekler:** StarkLLM her değişiklik, silme veya geri yüklemeden önce iş akışını veri klasörüne bir dosya olarak kaydeder (her iş akışının son 20 sürümü). Sohbetteki sonucun altında **Bu değişiklikten önceki sürümü geri yükle** onu geri getirir. Sayfa her iş akışının yedeklerini zamanlarıyla listeler; **Geri yükle** onayınızdan sonra birini geri getirir. Silinmiş bir iş akışı kapalı olarak yeni bir iş akışı şeklinde geri gelir; eskisi n8n'in arşivinde kalır.
 - **Doğrulanmış:** StarkLLM her değişiklikten sonra iş akışını n8n'den geri okur ve yalnızca geri okuduğunu bildirir.
+- **Bağlantı:** Bu sayfa açıldığında StarkLLM n8n'in yanıt verip vermediğini kontrol eder; **Yeniden bağlan** tekrar kontrol eder. n8n çalışmıyorsa bağlantı birkaç dakika içinde kendiliğinden geri gelir. n8n kayıtlı belirteci reddederse (n8n yeniden başladığında olur) StarkLLM onu kaldırır: n8n'de yeni bir belirteç oluşturun ve buraya yapıştırın.
 - **Nerede:** Yalnızca bu bilgisayarda veya ev ağınızda bir adres ya da **Diğer ana bilgisayarlar** altında eklediğiniz bir ana bilgisayar (yalnızca https). Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
 
 > **Not:** n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız.
