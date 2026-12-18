@@ -30,7 +30,11 @@ const NOTES = {
   userTime: (time, days) => `Not finished: the user DID name a time in an answer: ${time}${days ? ` (on ${days})` : ''}. Never write that the user gave no time. If ${time} is free on that day, choose it now and click the button that books (StarkLLM shows the user the confirm card first). If it is not free, call finish and say plainly that ${time} was not available and that nothing else was booked.`,
   noPreference: 'The user has no more to say about this (no preference, or does not know). Do not ask it again. If it was a choice between options the page offers and the task names none, take the first option that fits the task: on the day and at the time the task names, never another day or time (StarkLLM shows the user what will be sent before anything is sent). If no offered option fits, call finish and say plainly what the user asked for was not available and that nothing else was booked; otherwise finish and say what is missing.',
   pickFirst: 'The user already answered this question twice without choosing one, and the task allows any (or a morning) one: take the first offered option that fits the task and go on. Do not ask again.',
-  pickSuggestion: 'This field suggests entries as you type: click the fitting one in the list that opened (an option, for example with the airport code). Typing again does not choose it. If no list opened or nothing fits, finish and say what is missing.',
+  pickSuggestion: 'This field suggests entries as you type: click the fitting one in the list that opened (an option, for example with the airport code). Typing again does not choose it. If no list opened or nothing fits: when the field keeps your text, go on (the other fields, then the button that searches); otherwise finish and say what is missing.',
+  // Enter in such a field chose nothing and sent the page off with the old value (MSI beta.3, W17)
+  enterNotPressed: (label) => `Enter was NOT pressed in "${label}": in this field it does not choose a suggestion.`,
+  notKept: (label, text, shows) => `"${label}" now shows "${shows}", not "${text}": the text you typed did not stay, so the page still works with "${shows}". Do not go on as if "${text}" were set.`,
+  cheaper: (label, price) => `Not finished: your answer names a cheapest price, but this page shows a lower one: "${label}". Look at it (click it if that shows the list) and compare. If ${price} does not fit the task (for example another day), call finish and say that a lower price is shown and why you did not choose it.`,
   scrollNothing: 'The last scroll showed nothing new, so it was NOT done again. Use what the page shows, open a link or a section, or finish and say what is missing.',
   targetRefused: (url) => `The user did NOT allow going to ${url} (the confirm card for it was declined). It is not opened in any other way: no open_url, no other link to it. Use what you already have, or finish and say that this page was not opened because the user did not allow it.`,
   placeAdded: (place) => `"${place}" was NOT searched: the user did not name this place, and no page showed it. Never add a city or a place the user did not name: search without it, or call ask_user and ask where.`,
@@ -105,4 +109,13 @@ function snippetText(language) {
   return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText };
+// What stands in an answer where a phone number was that no page of the task showed (MSI round 13, zh W07: a crisis line
+// named as the "pharmacy hotline"); in brackets of the answer's script, unless the number already stood in brackets
+function phoneRemovedText(language, bracketed = false) {
+  const code = LANGUAGE_CODES[language] || 'en';
+  const t = (key) => i18n.tIn(code, key);
+  const say = t('number removed: no page showed it');
+  return bracketed ? say : ['zh', 'ja'].includes(code) ? `\uff08${say}\uff09` : `(${say})`;
+}
+
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText, phoneRemovedText };

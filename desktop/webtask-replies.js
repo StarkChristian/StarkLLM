@@ -2,11 +2,12 @@
 // final answer against what the task really read (MSI real-app run, 16 Dec 2026): a flight task that opened no page
 // answered with a price table "found on Google Flights and Kayak", "seen at 14:32"; an Amazon link that no page showed
 // ended in a 404. judge: one more try for the model; fix: what the app does when the answer stays so. No Electron here.
-const { unseenNumbers, numbersIn, statesFacts, URL_RE } = require('./webtask-checks');
-const { nothingReadText, snippetText } = require('./webtask-texts');
+const { unseenNumbers, numbersIn, statesFacts, phonesNotSeen, URL_RE } = require('./webtask-checks');
+const { nothingReadText, snippetText, phoneRemovedText } = require('./webtask-texts');
 const { maskAddress, secretNumber } = require('./webtask-rules');
 const { sectionsOf } = require('./webtask-small');
 const { taskLanguage, scriptLanguage, wordScores, nativeReminder } = require('./task-language');
+const { namesPast } = require('./webtask-dates');
 
 const short = (s, n = 80) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
@@ -151,20 +152,46 @@ function judge(answer, { visited, asked, language = '', seenNumbers = null }) {
 }
 // Brackets a link was taken out of: "()", "\uff08\uff09", "[]", "\u3010\u3011", "\u300c\u300d" go with the space before them (MSI round 12, de W17)
 const withoutEmptyBrackets = (text) => String(text).replace(/[ \t]*(?:\([\s:]*\)|\uff08[\s:\uff1a]*\uff09|\[[\s:]*\]|\u3010\s*\u3011|\u300c\s*\u300d|\u300e\s*\u300f|<\s*>)/gu, '');
+// A phone number no page of the task showed is taken out of the answer, not only listed under it: a made-up number shown as
+// a fact can send someone to the wrong line (MSI round 13, zh W07: "0800 111 0 111", a crisis line, as the "pharmacy
+// hotline"). A short note in the answer's language stands in its place; a tel: link with it goes too. -> { text, removed }
+const OPEN = /[(\uff08[]\s*$/;
+const CLOSE = /^\s*[)\uff09\]]/;
+function withoutPhones(answer, seen, language) {
+  const text = String(answer).replace(/\[([^\]]*)\]\(tel:[^)]*\)/gi, '$1');
+  const phones = phonesNotSeen(text, seen);
+  let out = text;
+  for (const p of [...phones].reverse()) {
+    const bracketed = OPEN.test(out.slice(0, p.at)) && CLOSE.test(out.slice(p.end));
+    out = out.slice(0, p.at).replace(/tel:\s*$/i, '') + phoneRemovedText(language, bracketed) + out.slice(p.end);
+  }
+  return { text: out, removed: phones.map((p) => p.text) };
+}
+// A sentence that proposes to try again at a time that is already over goes (MSI round 13, zh W17: "try again around
+// November 2026", written in December 2026). today: the day number of webtask-dates.js. -> { text, removed }
+const RETRY = /try (?:it )?again|try later|retry|check (?:again|back)|come back|later|erneut|noch ?einmal|nochmal|sp\u00e4ter|wieder|de nuevo|otra vez|m\u00e1s tarde|volver a|\u00e0 nouveau|de nouveau|r\u00e9essay|plus tard|revenir|di nuovo|riprov|pi\u00f9 tardi|tekrar|yeniden|daha sonra|\u0645\u0631\u0629 \u0623\u062e\u0631\u0649|\u0644\u0627\u062d\u0642\u0627|\u062f\u0648\u0628\u0627\u0631\u0647|\u0628\u0639\u062f\u0627|\u518d\u8bd5|\u91cd\u8bd5|\u518d\u6b21|\u518d\u67e5|\u7a0d\u540e|\u5c4a\u65f6|\u5230\u65f6|\u518d\u6765|\u518d\u770b|\u518d\u5c1d\u8bd5|\u518d\u5ea6|\u3082\u3046\u4e00\u5ea6|\u5f8c\u3067|\u6539\u3081\u3066/iu;
+function withoutPastRetry(text, today) {
+  if (today == null) return { text, removed: 0 };
+  const pieces = String(text).split(/(?<=[\u3002\uff01\uff1f\n])|(?<=[.!?])(?=\s)/u);
+  const kept = pieces.filter((x) => !(RETRY.test(x) && namesPast(x, today)));
+  return kept.length && kept.length < pieces.length ? { text: kept.join('').replace(/^\s+/, ''), removed: pieces.length - kept.length } : { text, removed: 0 };
+}
 // What the app does with an answer that stays so. -> { answer, unverified } or null
-function fix(answer, { visited, urls, seenNumbers, language }) {
+function fix(answer, { visited, urls, seenNumbers, language, today = null }) {
   if (!visited.size) return statesFacts(answer) ? { answer: nothingReadText(language), unverified: unseenNumbers(answer, seenNumbers) } : null;
   const links = linksNotSeen(answer, urls);
   const snippet = snippetOnly(answer, visited, seenNumbers);
   // the site of a snippet was named by the search engine's page: the label above the answer says where it is from
   const sites = snippet ? [] : sitesNotOpened(answer, visited);
-  if (!links.length && !sites.length && !snippet) return null;
-  let text = snippet ? `${snippetText(language)}\n\n${String(answer)}` : String(answer);
+  const past = withoutPastRetry(answer, today);
+  const phones = withoutPhones(past.text, seenNumbers, language);
+  if (!links.length && !sites.length && !snippet && !phones.removed.length && !past.removed) return null;
+  let text = snippet ? `${snippetText(language)}\n\n${phones.text}` : phones.text;
   for (const u of links) {
     const esc = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     text = text.replace(new RegExp(`\\[([^\\]]*)\\]\\(${esc}[^)]*\\)`, 'g'), '$1').replace(new RegExp(`<?${esc}>?`, 'g'), '');
   }
-  return { answer: withoutEmptyBrackets(text).replace(/[ \t]+(?=[,.;:!?\u060c\u061b\u061f](?:\s|$)|[\u3001\u3002\uff0c\uff1b\uff1a\uff01\uff1f])/gu, '').replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...links.map((u) => u.slice(0, 80)), ...sites] };
+  return { answer: withoutEmptyBrackets(text).replace(/[ \t]+(?=[,.;:!?\u060c\u061b\u061f](?:\s|$)|[\u3001\u3002\uff0c\uff1b\uff1a\uff01\uff1f])/gu, '').replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...phones.removed, ...links.map((u) => u.slice(0, 80)), ...sites] };
 }
 
 // a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done

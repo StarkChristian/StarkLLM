@@ -171,9 +171,18 @@ function phonesIn(text) {
     const s = m[0].replace(/[\s(\-/\u00a0]+$/, '');
     const d = s.replace(/\D/g, '');
     if (d.length < 7 || d.length > 15 || /^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$|^\d{4}-\d{1,2}-\d{1,2}$/.test(s.trim())) continue;
-    out.push({ text: s.trim(), key: `tel:${d.slice(-8)}`, at: m.index, end: m.index + s.length });
+    // "(0800 111 0 111)": the bracket around the number is not part of it (MSI round 13, ar W07)
+    const lead = s.startsWith('(') && !s.includes(')') ? 1 : 0;
+    out.push({ text: s.slice(lead).trim(), key: `tel:${d.slice(-8)}`, at: m.index + lead, end: m.index + s.length });
   }
   return out;
+}
+// -> the phone numbers of the answer that no page showed, with their place in it (MSI round 13, zh W07: "0800 111 0 111", a
+// crisis line, named as the "pharmacy hotline"; the app takes them out of the answer, webtask-replies.js fix)
+function phonesNotSeen(answer, seen) {
+  if (!seen) return [];
+  const t = digitsOf(answer).replace(URL_RE, (u) => ' '.repeat(u.length));
+  return phonesIn(t).filter((p) => !seen.has(p.key));
 }
 const DATE_TOKEN = /^(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[./](\d{1,2})[./](\d{4}))$/;
 function dateKey(token) {
@@ -366,4 +375,4 @@ function repeatAsk(list, question, said) {
   return 'end';
 }
 
-module.exports = { URL_RE, looksLikeHumanCheck, declines, lacks, namesField, codeLike, aboutBox, repeatAsk, priceOrRating, addedPlace, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+module.exports = { URL_RE, looksLikeHumanCheck, declines, lacks, namesField, codeLike, aboutBox, repeatAsk, priceOrRating, addedPlace, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, phonesNotSeen, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };

@@ -344,6 +344,7 @@
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "Nel browser di StarkLLM sono aperte troppe schede: chiudine alcune e avvia di nuovo l’attività.",
   "The same step failed three times ({step}): {error}": "Lo stesso passaggio non è riuscito tre volte ({step}): {error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "Dall’anteprima di un risultato di ricerca: la pagina stessa non è stata aperta, quindi verifica questi dati sul sito prima di fidarti.",
+  "number removed: no page showed it": "numero rimosso: nessuna pagina lo mostrava",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic non è arrivato alla pagina per due volte, quindi non è stato premuto nulla e l’attività è stata terminata. Avvia di nuovo l’attività.",
   "The AI model asked the same question again and again, so it was stopped.": "Il modello di IA ha fatto la stessa domanda più e più volte, quindi è stato fermato."
 }
