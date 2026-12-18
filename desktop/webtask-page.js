@@ -78,6 +78,13 @@ function pageScript() {
     // what somebody wrote into it is not its name
     if (el.isContentEditable) return clean(el.getAttribute('aria-placeholder') || el.getAttribute('data-placeholder') || el.getAttribute('title') || '');
     const text = clean(el.innerText);
+    // a day of a calendar that shows only its number: the whole date stands in its part's name (Google Flights: "10" on
+    // the page, "Sunday, January 10, 2027" for a screen reader; MSI 18 Dec 2026, W17)
+    if (/^\d{1,2}(?!\d)/.test(text) && el.closest('[role=gridcell]')) {
+      const part = el.querySelector('[aria-label]');
+      const date = part && clean(part.getAttribute('aria-label'));
+      if (date && /\p{L}|\d{4}/u.test(date) && date.includes(text.match(/^\d+/)[0])) return clean(date + text.replace(/^\d+/, ''));
+    }
     if (text) return text;
     const img = el.querySelector && el.querySelector('img[alt]');
     if (img) return clean(img.getAttribute('alt'));
@@ -439,9 +446,21 @@ function pageScript() {
       const r = el.getBoundingClientRect();
       return r.top >= vh && r.top < vh * 2.5;
     };
+    // What lies beside the window comes last, and a day of a calendar there, or in a month the calendar hides, not at all:
+    // Google Flights keeps 12 months in the page, 365 days before the "Done" button, which then never reached the
+    // model (MSI 18 Dec 2026, W17: 353rd of 360)
+    const beside = (el) => el.getBoundingClientRect().right <= 0 || el.getBoundingClientRect().left >= window.innerWidth;
+    const hiddenDay = (el) => {
+      const cell = el.closest('[role=gridcell]');
+      if (!cell || beside(el)) return Boolean(cell);
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint && document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      return Boolean(top) && !cell.contains(top) && !top.contains(cell);
+    };
     payNow = null;
     payNow = payFields();
-    const chosen = [...all.filter(inView), ...all.filter(near)].slice(0, MAX_ELEMENTS);
+    const seen = all.filter((el) => inView(el) && !hiddenDay(el));
+    const chosen = [...seen.filter((el) => !beside(el)), ...all.filter((el) => near(el) && !hiddenDay(el)), ...seen.filter(beside)].slice(0, MAX_ELEMENTS);
     numbered = new Map();
     // the sections of the page: its headings, in the order of the page (the short view for small models lists them,
     // and "read section N" reads one and goes there)

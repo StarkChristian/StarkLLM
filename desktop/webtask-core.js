@@ -1109,7 +1109,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           const chosen = sel && typeof sel === 'object' ? sel.chosen : sel;
-          if (!chosen) { note = `The list [${el.i}] has no option "${short(a.option, 40)}".`; break; }
+          if (!chosen) { note = el.role === 'select' ? `The list [${el.i}] has no option "${short(a.option, 40)}".` : NOTES.clickList(el.i, short(a.option, 40)); break; }
           step(n, 'select', `[${el.i}] ${short(el.label, 40)} = "${short(chosen, 40)}"`);
           evidence.wrote(snap.url);
           break;
