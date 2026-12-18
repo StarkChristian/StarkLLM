@@ -17,6 +17,7 @@ const KNOWN = [
   [/^The AI model kept trying "(.*)", which a scheduled task does not do, and was stopped\.$/, (m, tr) => tr('The AI model kept trying “{label}”, which a scheduled task does not do, and was stopped.', { label: m[1] })],
   [/^The AI model twice chose a step with arguments that do not fit it \((.*)\), so the task was stopped\.$/, (m, tr) => tr('The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.', { step: m[1] })],
   [/^The AI model kept trying steps the user did not allow, and was stopped\.$/, (m, tr) => tr('The AI model kept trying steps you did not allow, and was stopped.')],
+  [/^The AI model asked the same question again and again, so it was stopped\.$/, (m, tr) => tr('The AI model asked the same question again and again, so it was stopped.')],
   [/^The AI model asked more than five times and was stopped\.$/, (m, tr) => tr('The AI model asked more than five times and was stopped.')],
   [/^The task was not finished in (\d+) steps\.$/, (m, tr) => tr('The task was not finished in {steps} steps.', { steps: m[1] })],
   [/^(\S+) was not opened because you did not allow it\.$/, (m, tr) => tr('{site} was not opened because you did not allow it.', { site: m[1] })],

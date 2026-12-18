@@ -262,7 +262,7 @@ def test_a_payment_question_gets_every_letter_with_status_and_the_scam_flag(tmp_
     assert "file=Tasa-aduana-paquete.pdf | sender=Aduanas Paquetería" in block and "LIKELY FRAUD, DO NOT PAY" in block
     assert f"date={_when(12)} | days_left=12" in block  # Spanish: dd/mm/yyyy
     # just after midnight the PC is a day ahead of the engine: the counts follow the PC's date
-    assert "days_left=11" in pc_block and "days_left=20" in pc_block and "days_left=12" not in pc_block
+    assert "days_left=11" in pc_block and "days_left=20" in pc_block and f"date={_when(12)} | days_left=12" not in pc_block  # the letter's line; year_end may be 12 days ahead too
     assert [r["filename"] for r in rows] == ["IBI-Ayuntamiento.pdf", "Derrama-comunidad.pdf", "Tasa-aduana-paquete.pdf"]
     evidence = _letter_evidence(rows)
     assert [e["label"] for e in evidence] == ["IBI-Ayuntamiento.pdf (Page 1)", "Derrama-comunidad.pdf (Page 1)",

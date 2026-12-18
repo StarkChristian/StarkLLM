@@ -5,9 +5,12 @@
 """
 import datetime as dt
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -175,8 +178,76 @@ class RunFolderTest(unittest.TestCase):
 
     def test_one_run_at_a_time(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertIsNotNone(nightly.take_lock(d))
-            self.assertIsNone(nightly.take_lock(d))
+            lock, note = nightly.take_lock(d)
+            self.assertEqual((lock.name, note), ("nightly.lock", ""))
+            self.assertEqual(nightly.take_lock(d), (None, ""))
+            self.assertEqual([p.name for p in Path(d).iterdir()], ["nightly.lock"])
+
+
+class OldLockTest(unittest.TestCase):
+    """A lock counts while its process lives, however old it is; a left-over lock never stops the next night."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir, self.lock = Path(tmp.name), Path(tmp.name) / "nightly.lock"
+        self.child = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+        self.addCleanup(self.end_child)
+
+    def end_child(self):
+        if self.child.poll() is None:
+            self.child.communicate(b"\n", timeout=30)
+
+    def write(self, text, age_hours=0.0):
+        self.lock.write_text(text, encoding="ascii")
+        t = time.time() - age_hours * 3600
+        os.utime(self.lock, (t, t))
+
+    def assert_replaced(self, why):
+        lock, note = nightly.take_lock(self.dir)
+        self.assertEqual(lock, self.lock)
+        self.assertIn("old lock of ", note)
+        self.assertIn(why, note)
+        self.assertEqual(self.lock.read_text(encoding="ascii").split()[0], str(os.getpid()))
+
+    def test_dead_process(self):
+        pid, start = self.child.pid, nightly.process_start(self.child.pid)
+        self.end_child()
+        for text in (str(pid), f"{pid} {start}"):
+            self.write(text)
+            self.assert_replaced(f"process {pid} has ended")
+
+    def test_living_process_keeps_its_lock(self):
+        pid, start = self.child.pid, nightly.process_start(self.child.pid)
+        self.assertLess(abs(time.time() - start), 60)
+        for text, age in ((str(pid), 0), (f"{pid} {start}", 0), (f"{pid} {start}", 40)):
+            self.write(text, age)
+            self.assertEqual(nightly.take_lock(self.dir), (None, ""))
+            self.assertEqual(self.lock.read_text(encoding="ascii"), text)
+
+    def test_pid_used_again_by_another_program(self):
+        pid = self.child.pid
+        self.write(str(pid), age_hours=1)  # the old lock format: the PID alone, the process is younger than the lock
+        self.assert_replaced(f"PID {pid} is another program")
+        self.write(f"{pid} {time.time() - 7200}")
+        self.assert_replaced(f"PID {pid} is another program")
+
+    def test_broken_lock(self):
+        for text in ("", "abc", "12x 5", "-1"):
+            self.write(text)
+            self.assert_replaced("has ended" if text == "-1" else "unreadable")
+        self.lock.write_bytes(b"\x00\xff\x00")
+        self.assert_replaced("unreadable")
+
+    def test_process_that_cannot_be_read_falls_back_to_30_hours(self):
+        orig, nightly.process_start = nightly.process_start, lambda pid: 0.0
+        try:
+            self.write("4711", age_hours=29)
+            self.assertEqual(nightly.take_lock(self.dir), (None, ""))
+            self.write("4711", age_hours=31)
+            self.assert_replaced("older than 30 hours")
+        finally:
+            nightly.process_start = orig
 
 
 class FakeEngine(BaseHTTPRequestHandler):
