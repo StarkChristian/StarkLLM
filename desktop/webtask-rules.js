@@ -10,7 +10,7 @@ const { saysDate } = require('./webtask-dates');
 
 // "Example.ORG." -> "example.org"
 const plainHost = (h) => String(h || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
-const parsed = (url) => { try { return new URL(String(url)); } catch (e) { return null; } };
+const parsed = (url) => { try { return new URL(String(url)); } catch { return null; } };
 const hostOf = (url) => { const u = parsed(url); return u ? plainHost(u.hostname) : ''; };
 
 // The part of a host name one owner has ("www.shop.co.uk" -> "shop.co.uk"), without a list of all suffixes: where many
@@ -82,7 +82,7 @@ function maskAddress(url) {
   if (!u || (!u.search && !u.username && !u.password)) return String(url || '');
   u.username = '';
   u.password = '';
-  for (const [k] of [...u.searchParams]) if (SECRET_KEY.test(k)) u.searchParams.set(k, '(hidden)');
+  for (const k of Array.from(u.searchParams.keys())) if (SECRET_KEY.test(k)) u.searchParams.set(k, '(hidden)');
   return u.href;
 }
 
@@ -91,7 +91,7 @@ const CHANGES = /^(log-?out|sign-?out|log-?off|unsubscribe|opt-?out|delete|remov
 function changesByAddress(url) {
   const u = parsed(url);
   if (!u) return false;
-  const part = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+  const part = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
   const segments = u.pathname.split('/').filter(Boolean).map((s) => part(s).replace(/\.(php|aspx?|jsp|do|html?)$/i, ''));
   if (segments.some((s) => /^(log-?out|sign-?out|log-?off|unsubscribe)$/i.test(s))) return true;
   // the last word of a path with nothing else can be a page about it ("/order"): only with a parameter or a number
@@ -128,7 +128,7 @@ function copied(text, from) {
   for (let k = 0; k + COPY <= t.length; k += 1) if (from.includes(t.slice(k, k + COPY))) return true;
   return false;
 }
-const decoded = (s) => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return String(s); } };
+const decoded = (s) => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch { return String(s); } };
 const MAX_ADDRESS = 2000;
 const SEARCH_ENGINE = /(^|\.)duckduckgo\.com$/;
 
@@ -251,7 +251,7 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
 // ── Text of pages and files as the model may read it ──
 // The same idea as sanitize_passage of the engine (backend/app/services/untrusted.py): no invisible characters, nothing
 // that looks like a part of the conversation or the end of the frame it stands in.
-const INVISIBLE = /[\u200b\u2060\ufeff\u00ad\u180e\u2061-\u2064\u3164\uffa0\u115f\u1160\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c\u034f\ufe00-\ufe0e]|[\u{e0000}-\u{e01ef}]/gu;
+const INVISIBLE = /[\u200b\u2060\ufeff\u00ad\u180e\u2061-\u2064\u3164\uffa0\u115f\u1160\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]|[\ufe00-\ufe0e]|\u034f|[\u{e0000}-\u{e01ef}]/gu;
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g;
 const FRAME = /<\s*\/?\s*untrusted_[a-z_]*[^>]{0,60}>/gi;
 const TEMPLATE = /<\|[^|<>\n]{1,40}\|>|\[\/?INST\]|<<\s*\/?SYS\s*>>|<\s*\/?\s*(?:start|end)_of_turn\s*>|<\s*\/?\s*(?:tool_call|tool_response|function_call|think|im_start|im_end)\s*>/gi;

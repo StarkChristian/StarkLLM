@@ -87,8 +87,8 @@ const praxis = () => ({
 const W02 = '请帮我预约下周二14:30的门诊，姓名 Max Muster。';
 
 test('W02: "next Tuesday" in five languages is 22.12. on Friday 18.12.; "下周二" said on a Monday is the Tuesday of the week after', () => {
-  for (const t of [W02, 'Termin nächsten Dienstag um 14:30', 'next Tuesday at 14:30', 'الثلاثاء القادم 14:30',
-    'سه‌شنبه آینده ساعت 14:30', '来週火曜日 14:30']) {
+  for (const t of [W02, 'Termin nächsten Dienstag um 14:30', 'next Tuesday at 14:30', '\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621 \u0627\u0644\u0642\u0627\u062f\u0645 14:30',
+    '\u0633\u0647\u200c\u0634\u0646\u0628\u0647 \u0622\u06cc\u0646\u062f\u0647 \u0633\u0627\u0639\u062a 14:30', '来週火曜日 14:30']) {
     assert.deepEqual(days([t]), ['2026-12-22'], t);
     assert.deepEqual(dates.taskTimes([t]), ['14:30'], t);
   }
@@ -140,8 +140,8 @@ test('birth date: written the way the German page writes dates, never in the cha
   for (const [task, language] of [
     ['请预约下周二14:30，Max Muster，出生日期 1980年1月1日。', 'Chinese'],
     ['来週火曜日 14:30 に予約してください。Max Muster、生年月日 1980年1月1日。', 'Japanese'],
-    ['احجز موعدا يوم الثلاثاء القادم 14:30 لـ Max Muster، تاريخ الميلاد ١٩٨٠-٠١-٠١', 'Arabic'],
-    ['برای Max Muster نوبت بگیر، تاریخ تولد 1980-01-01', 'Persian']]) {
+    ['\u0627\u062d\u062c\u0632 \u0645\u0648\u0639\u062f\u0627 \u064a\u0648\u0645 \u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621 \u0627\u0644\u0642\u0627\u062f\u0645 14:30 \u0644\u0640 Max Muster\u060c \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064a\u0644\u0627\u062f \u0661\u0669\u0668\u0660-\u0660\u0661-\u0660\u0661', 'Arabic'],
+    ['\u0628\u0631\u0627\u06cc Max Muster \u0646\u0648\u0628\u062a \u0628\u06af\u06cc\u0631\u060c \u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u062f 1980-01-01', 'Persian']]) {
     const t = await go(form(), F, [['type_text', { element: 1, text: '1980-01-01' }]], { task, language });
     assert.deepEqual(t.did, ['type 1 01.01.1980'], language);
   }
@@ -162,7 +162,7 @@ test('a link taken out of the answer leaves the text around it (zh, ja, ar); emp
   const fixed = (answer) => replies.fix(answer, { visited, urls: new Set(), seenNumbers: new Set(), language: 'Chinese' }).answer;
   assert.equal(fixed('请登录（https://www.amazon.de/ap/signin），需要您的密码。'), '请登录，需要您的密码。');
   assert.equal(fixed('リンクhttps://www.amazon.de/ap/signinを開いてください。'), 'リンクを開いてください。');
-  assert.equal(fixed('الرابط https://www.amazon.de/ap/signin، ثم سجل الدخول.'), 'الرابط، ثم سجل الدخول.');
+  assert.equal(fixed('\u0627\u0644\u0631\u0627\u0628\u0637 https://www.amazon.de/ap/signin\u060c \u062b\u0645 \u0633\u062c\u0644 \u0627\u0644\u062f\u062e\u0648\u0644.'), '\u0627\u0644\u0631\u0627\u0628\u0637\u060c \u062b\u0645 \u0633\u062c\u0644 \u0627\u0644\u062f\u062e\u0648\u0644.');
   assert.equal(fixed('Bitte lehnen Sie ab (https://consent.google.com/ml?x=1). Danke.'), 'Bitte lehnen Sie ab. Danke.');
   assert.equal(fixed('链接【https://a.example.net/x】已删除 [](https://b.example.net/y)。'), '链接已删除。');
   assert.deepEqual(replies.linksNotSeen('见 https://de.wikipedia.org/wiki/Köln。', new Set()), ['https://de.wikipedia.org/wiki/Köln'], 'accents stay in a path');
@@ -173,7 +173,7 @@ test('a link taken out of the answer leaves the text around it (zh, ja, ar); emp
 test('W07: a phone number no page showed is listed as a whole, in every language; one a page showed is not', async () => {
   const seen = checks.numbersIn('Öffnungszeiten 08:00 bis 20:00, Filiale 111, Zimmer 020', new Set());
   for (const text of ['客服电话0800 111 0202。', '（https://www.example.com/hilfe）客服电话：0800 111 0202，周一至周五',
-    'Rufen Sie 0800-111-0202 an.', 'اتصل بالرقم ٠٨٠٠ ١١١ ٠٢٠٢', '電話：０８００ １１１ ０２０２']) {
+    'Rufen Sie 0800-111-0202 an.', '\u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0631\u0642\u0645 \u0660\u0668\u0660\u0660 \u0661\u0661\u0661 \u0660\u0662\u0660\u0662', '電話：０８００ １１１ ０２０２']) {
     assert.deepEqual(checks.unseenNumbers(text, seen), ['0800 111 0202'].map((x) => (text.includes('-') ? '0800-111-0202' : x)), text);
   }
   assert.deepEqual(checks.unseenNumbers('Rufen Sie 0800 111 0202 an.', checks.numbersIn('Hotline: +49 800 1110202', new Set())), [], 'the same number with the country code');
