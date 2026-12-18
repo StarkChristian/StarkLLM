@@ -106,7 +106,12 @@ const codeLike = (value) => {
 // Two questions that ask the same thing: the same words for the most part (in any order)
 // Chinese and Japanese have no spaces: pairs of characters (MSI round 12, zh W14 asked the same thing three times)
 const CJK = /[\u3040-\u30ff\u3400-\u9fff]/u;
-const wordsOf = (s) => new Set(fold(s).split(/[^\p{L}\p{N}]+/u).flatMap((w) => (CJK.test(w) ? [...w].slice(1).map((c, k) => w[k] + c) : [w])).filter((w) => w.length > 2 || CJK.test(w)));
+// Arabic and Persian write "the", "and", "for the" and "your" onto the word ("\u0627\u0644\u062a\u0623\u0645\u064a\u0646", "\u062a\u0623\u0645\u064a\u0646\u0643": the insurance, your
+// insurance): compared without them, or the same question counts as a new one (MSI 18 Dec 2026, ar W14 asked twice)
+const bareArabic = (w) => w.replace(/^[\u0648\u0641]?(?:[\u0628\u0643]?\u0627\u0644|\u0644\u0644)(?=\p{L}{3})/u, '').replace(/(?<=^\p{L}{3,})(?:\u0643\u0645|\u0647\u0627|\u0643|\u064a|\u0647)$/u, '');
+// small words of a question that say nothing about what is asked: "your", "please", "what is" (Persian, Arabic)
+const ASKING = new Set(['\u0634\u0645\u0627', '\u062e\u0648\u062f', '\u0686\u06cc\u0633\u062a', '\u0644\u0637\u0641\u0627', '\u064a\u0631\u062c\u0649', '\u0641\u0636\u0644\u0643', '\u0647\u0644'].map((x) => fold(x)));
+const wordsOf = (s) => new Set(fold(s).split(/[^\p{L}\p{N}]+/u).flatMap((w) => (CJK.test(w) ? [...w].slice(1).map((c, k) => w[k] + c) : [bareArabic(w)])).filter((w) => (w.length > 2 && !ASKING.has(w)) || CJK.test(w)));
 function sameQuestion(a, b) {
   const x = wordsOf(a);
   const y = wordsOf(b);
