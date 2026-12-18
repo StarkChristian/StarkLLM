@@ -225,7 +225,7 @@ test('ask once: "weiß ich nicht" and a declined step in the window are not aske
   const t = await go(form(), F, [q1, ['ask_user', { question: 'Bitte nennen Sie Ihre Versichertennummer.' }], q1, q1, q1],
     { task: 'Melden Sie mich an.', answer: () => ({ ok: true, text: 'weiß ich nicht' }) });
   assert.equal(t.asked.length, 1);
-  assert.match(said(t.llm.seen[2]), /already said that they do not know this/);
+  assert.match(said(t.llm.seen[2]), /The user has no more to say about this \(no preference, or does not know\)\. Do not ask it again/);
   const login = ['ask_user', { question: 'Bitte melden Sie sich im Fenster an.' }];
   const h = await go(form(), F, [login, login, login], { task: 'Melden Sie mich an.', answer: () => ({ ok: false }) });
   assert.deepEqual(h.asked.map((q) => q.type), ['handoff']);

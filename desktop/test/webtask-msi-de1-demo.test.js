@@ -150,7 +150,7 @@ test('V3/V4 off for test and headless runs (STARKLLM_FAST_STEPS): the pointer ju
   const main = source('webtask.js');
   assert.match(main, /const VISIBLE_STEPS = !process\.env\.STARKLLM_FAST_STEPS;/);
   assert.match(main, /frame\.glideMs\(from, to, reducedMotion\(\) \|\| !VISIBLE_STEPS\)/);
-  assert.match(main, /else if \(!hidden && VISIBLE_STEPS && win && win\.isVisible\(\) && !win\.isMinimized\(\)\) await frame\.typeInParts\(text, \{ insert: \(s\) => wc\.insertText\(s\), stop, wait: sleep \}\); else await wc\.insertText\(String\(text\)\);/);
+  assert.match(main, /(?:else |\); )if \(!hidden && VISIBLE_STEPS && win && win\.isVisible\(\) && !win\.isMinimized\(\)\) await frame\.typeInParts\(text, \{ insert: \(s\) => wc\.insertText\(s\), stop, wait: sleep \}\); else await wc\.insertText\(String\(text\)\);/);
   // select_option, the spin button and filling a date stay as they were
   assert.match(main, /if \(acts\.fill\) \{ const f = await inPage\(wc, `window\.__starkllm\.fillValue/);
 });

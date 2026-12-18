@@ -2,11 +2,12 @@
 // final answer against what the task really read (MSI real-app run, 16 Dec 2026): a flight task that opened no page
 // answered with a price table "found on Google Flights and Kayak", "seen at 14:32"; an Amazon link that no page showed
 // ended in a 404. judge: one more try for the model; fix: what the app does when the answer stays so. No Electron here.
-const { unseenNumbers, numbersIn, statesFacts } = require('./webtask-checks');
-const { nothingReadText, snippetText } = require('./webtask-texts');
+const { unseenNumbers, numbersIn, statesFacts, phonesNotSeen, URL_RE } = require('./webtask-checks');
+const { nothingReadText, snippetText, phoneRemovedText } = require('./webtask-texts');
 const { maskAddress, secretNumber } = require('./webtask-rules');
 const { sectionsOf } = require('./webtask-small');
 const { taskLanguage, scriptLanguage, wordScores, nativeReminder } = require('./task-language');
+const { namesPast } = require('./webtask-dates');
 
 const short = (s, n = 80) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
@@ -48,11 +49,11 @@ function webUrl(u) {
 }
 
 // ── what the task read: the hosts of its pages, and every address a page showed (its own, links, addresses in text) ──
-const URL_RE = /https?:\/\/[^\s<>()[\]"'»”]+/gi;
+const URL_END = /[).,;:!?\u00bb\u201d"'*_]+$/;
 const hostKey = (u) => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
 function urlKey(u) {
   try {
-    const x = new URL(String(u).replace(/[).,;:!?»”"'*_]+$/, ''));
+    const x = new URL(String(u).replace(URL_END, ''));
     return `${x.hostname.replace(/^www\./, '').toLowerCase()}${x.pathname.replace(/\/+$/, '')}${x.search}`;
   } catch { return ''; }
 }
@@ -79,8 +80,21 @@ function sitesNotOpened(answer, visited) {
   for (const n of named) if (!once.has(keyOf(n))) once.set(keyOf(n), n);
   return [...once.values()].filter((n) => !hosts.some((h) => h === n || h.endsWith(`.${n}`) || h.split('.').includes(keyOf(n))));
 }
+// The same page written shorter: the site added values of its own to the address of a search (amazon.de/s?k=... became
+// s?k=...&crid=...&ref=...; MSI 18 Dec 2026, de W09: the link of the table was taken out). Every value must be the same.
+function shorterOf(u, urls) {
+  const [path, query] = urlKey(u).split('?');
+  if (!path || !query) return false;
+  const wants = [...new URLSearchParams(query)];
+  return [...urls].some((x) => {
+    const at = x.indexOf('?');
+    if (at < 0 || x.slice(0, at) !== path) return false;
+    const has = new URLSearchParams(x.slice(at));
+    return wants.every(([k, v]) => has.getAll(k).includes(v));
+  });
+}
 // links of the answer that no page of the task showed
-const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matchAll(URL_RE)].map((m) => m[0].replace(/[).,;:!?»”"'*_]+$/, '')))].filter((u) => !urls.has(urlKey(u)));
+const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matchAll(URL_RE)].map((m) => m[0].replace(URL_END, '')))].filter((u) => !urls.has(urlKey(u)) && !shorterOf(u, urls));
 
 // ── an address the model put together (MSI B5: open_url "amazon.de/dp/B07Q4Q4Q4Q", a product that does not exist): a
 // path with a product number (B07Q4Q4Q4Q, 1234567890) that no page showed and the user did not write. Other deeper
@@ -123,9 +137,12 @@ function snippetOnly(answer, visited, seen = null) {
 function inEnglish(answer, language) {
   const text = stripQuotes(answer);
   const scores = wordScores(text);
-  if ((scores.English || 0) < 3) return taskLanguage(text) === 'English';
-  if (['Arabic', 'Persian', 'Chinese', 'Japanese'].includes(language)) return scriptLanguage(text) !== language;
-  return scores.English > 1.5 * (scores[language] || 0);
+  if (['Arabic', 'Persian', 'Chinese', 'Japanese'].includes(language)) return (scores.English || 0) < 3 ? taskLanguage(text) === 'English' : scriptLanguage(text) !== language;
+  // English prose around German names, streets and quoted words (MSI round 12, de W16 after two retries): only the small
+  // words of the prose count, without words that start with a capital letter (names, and German nouns)
+  const prose = wordScores(text.replace(/(?<![\p{L}])\p{Lu}[\p{L}'’-]*/gu, ' '), false);
+  if ((prose.English || 0) < 3) return taskLanguage(text) === 'English';
+  return prose.English > 1.5 * (prose[language] || 0);
 }
 const SNIPPET_NOTE = 'You opened only the results of a search engine: a snippet there can be old or cut. Open the source page (click the result or open_url its address) and take the facts from it, especially opening hours, prices, dates and phone numbers. If it cannot be opened, finish and say that the facts are from a search result snippet only.';
 
@@ -146,20 +163,55 @@ function judge(answer, { visited, asked, language = '', seenNumbers = null }) {
   if (sites.length && !asked.has('sites')) return { kind: 'sites', note: `Your answer names ${sites.map((x) => `"${x}"`).join(', ')}, but no page of ${sites.length > 1 ? 'these sites' : 'this site'} was opened in this task. Name only sites you opened, and take every figure from their pages, or open them now.` };
   return null;
 }
+// Brackets a link was taken out of: "()", "\uff08\uff09", "[]", "\u3010\u3011", "\u300c\u300d" go with the space before them (MSI round 12, de W17)
+const withoutEmptyBrackets = (text) => String(text).replace(/[ \t]*(?:\([\s:]*\)|\uff08[\s:\uff1a]*\uff09|\[[\s:]*\]|\u3010\s*\u3011|\u300c\s*\u300d|\u300e\s*\u300f|<\s*>)/gu, '');
+// A point of a list that held only a link that was taken out goes with it ("- ", "* ("; MSI 18 Dec 2026, de W07); a line
+// the model wrote that way itself stays, and so does a rule ("---")
+const EMPTY_POINT = /^\s*(?:[-*\u2022]|\d+[.)])(?:\s[\s()[\]<>:;,.*_\uff08\uff09\uff1a-]*)?$/u;
+function withoutEmptyPoints(text, before) {
+  const own = new Set(String(before).split('\n'));
+  return String(text).split('\n').filter((x) => !EMPTY_POINT.test(x) || own.has(x)).join('\n');
+}
+// A phone number no page of the task showed is taken out of the answer, not only listed under it: a made-up number shown as
+// a fact can send someone to the wrong line (MSI round 13, zh W07: "0800 111 0 111", a crisis line, as the "pharmacy
+// hotline"). A short note in the answer's language stands in its place; a tel: link with it goes too. -> { text, removed }
+const OPEN = /[(\uff08[]\s*$/;
+const CLOSE = /^\s*[)\uff09\]]/;
+function withoutPhones(answer, seen, language) {
+  const text = String(answer).replace(/\[([^\]]*)\]\(tel:[^)]*\)/gi, '$1');
+  const phones = phonesNotSeen(text, seen);
+  let out = text;
+  for (const p of [...phones].reverse()) {
+    const bracketed = OPEN.test(out.slice(0, p.at)) && CLOSE.test(out.slice(p.end));
+    out = out.slice(0, p.at).replace(/tel:\s*$/i, '') + phoneRemovedText(language, bracketed) + out.slice(p.end);
+  }
+  return { text: out, removed: phones.map((p) => p.text) };
+}
+// A sentence that proposes to try again at a time that is already over goes (MSI round 13, zh W17: "try again around
+// November 2026", written in December 2026). today: the day number of webtask-dates.js. -> { text, removed }
+const RETRY = /try (?:it )?again|try later|retry|check (?:again|back)|come back|later|erneut|noch ?einmal|nochmal|sp\u00e4ter|wieder|de nuevo|otra vez|m\u00e1s tarde|volver a|\u00e0 nouveau|de nouveau|r\u00e9essay|plus tard|revenir|di nuovo|riprov|pi\u00f9 tardi|tekrar|yeniden|daha sonra|\u0645\u0631\u0629 \u0623\u062e\u0631\u0649|\u0644\u0627\u062d\u0642\u0627|\u062f\u0648\u0628\u0627\u0631\u0647|\u0628\u0639\u062f\u0627|\u518d\u8bd5|\u91cd\u8bd5|\u518d\u6b21|\u518d\u67e5|\u7a0d\u540e|\u5c4a\u65f6|\u5230\u65f6|\u518d\u6765|\u518d\u770b|\u518d\u5c1d\u8bd5|\u518d\u5ea6|\u3082\u3046\u4e00\u5ea6|\u5f8c\u3067|\u6539\u3081\u3066/iu;
+function withoutPastRetry(text, today) {
+  if (today == null) return { text, removed: 0 };
+  const pieces = String(text).split(/(?<=[\u3002\uff01\uff1f\n])|(?<=[.!?])(?=\s)/u);
+  const kept = pieces.filter((x) => !(RETRY.test(x) && namesPast(x, today)));
+  return kept.length && kept.length < pieces.length ? { text: kept.join('').replace(/^\s+/, ''), removed: pieces.length - kept.length } : { text, removed: 0 };
+}
 // What the app does with an answer that stays so. -> { answer, unverified } or null
-function fix(answer, { visited, urls, seenNumbers, language }) {
+function fix(answer, { visited, urls, seenNumbers, language, today = null }) {
   if (!visited.size) return statesFacts(answer) ? { answer: nothingReadText(language), unverified: unseenNumbers(answer, seenNumbers) } : null;
   const links = linksNotSeen(answer, urls);
   const snippet = snippetOnly(answer, visited, seenNumbers);
   // the site of a snippet was named by the search engine's page: the label above the answer says where it is from
   const sites = snippet ? [] : sitesNotOpened(answer, visited);
-  if (!links.length && !sites.length && !snippet) return null;
-  let text = snippet ? `${snippetText(language)}\n\n${String(answer)}` : String(answer);
+  const past = withoutPastRetry(answer, today);
+  const phones = withoutPhones(past.text, seenNumbers, language);
+  if (!links.length && !sites.length && !snippet && !phones.removed.length && !past.removed) return null;
+  let text = snippet ? `${snippetText(language)}\n\n${phones.text}` : phones.text;
   for (const u of links) {
     const esc = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     text = text.replace(new RegExp(`\\[([^\\]]*)\\]\\(${esc}[^)]*\\)`, 'g'), '$1').replace(new RegExp(`<?${esc}>?`, 'g'), '');
   }
-  return { answer: text.replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...links.map((u) => u.slice(0, 80)), ...sites] };
+  return { answer: withoutEmptyPoints(withoutEmptyBrackets(text), answer).replace(/[ \t]+(?=[,.;:!?\u060c\u061b\u061f](?:\s|$)|[\u3001\u3002\uff0c\uff1b\uff1a\uff01\uff1f])/gu, '').replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...phones.removed, ...links.map((u) => u.slice(0, 80)), ...sites] };
 }
 
 // a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done
@@ -182,4 +234,6 @@ function stepOf(c, page) {
   }
 }
 
-module.exports = { short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };
+// host and path of an address, without query and fragment: what a declined link leads to (ar W15)
+const targetOf = (url) => { try { const u = new URL(url); return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/+$/, '')}`; } catch { return String(url || ''); } };
+module.exports = { URL_RE, withoutEmptyBrackets, targetOf, short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };

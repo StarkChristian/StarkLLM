@@ -7,6 +7,7 @@
 //    told to ask the user (otherDate in webtask-core.js), until the user names that date in an answer.
 // No Electron here. Arabic and Persian words are \u escapes (docs/RULES.md, R2).
 const { fold } = require('./webtask-words');
+const { taskLanguage } = require('./task-language');
 
 // the task's language (task-language.js names) -> the locale for its dates
 const LOCALES = { English: 'en-GB', German: 'de-DE', Spanish: 'es-ES', French: 'fr-FR', Italian: 'it-IT', Turkish: 'tr-TR', Arabic: 'ar', Persian: 'fa-IR', Chinese: 'zh-CN', Japanese: 'ja-JP' };
@@ -57,7 +58,7 @@ function taskDayLine(task, format, today) {
   if (week) out.push(`next week = ${format.format(new Date(week[0] * DAY_MS + DAY_MS / 2))} to ${format.format(new Date(week[6] * DAY_MS + DAY_MS / 2))} (${iso(week[0])} to ${iso(week[6])})`);
   for (let wd = 0; wd < 7; wd++) {
     if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
-    const day = today + ((wd - weekdayOf(today) + 7) % 7 || 7) + (AFTER_NEXT.test(t) ? 7 : 0);
+    const day = cjkNextWeek(raw, wd, today) ?? today + ((wd - weekdayOf(today) + 7) % 7 || 7) + (AFTER_NEXT.test(t) ? 7 : 0);
     out.push(`${WEEKDAYS[wd][0][0].toUpperCase()}${WEEKDAYS[wd][0].slice(1)} = ${format.format(new Date(day * DAY_MS + DAY_MS / 2))} (${iso(day)})`);
   }
   if (!out.length) return '';
@@ -93,6 +94,12 @@ function nextWeek(text, today) {
   if (WEEKDAY_RE.some((re) => re.test(t)) || WEEKDAYS_CJK.some((names) => names.some((w) => raw.includes(w)))) return null;
   const monday = today + ((8 - weekdayOf(today)) % 7 || 7);
   return Array.from({ length: 7 }, (_, k) => monday + k);
+}
+// "下周二", "下週二", "下星期二", "来週火曜": the weekday of the next calendar week (Monday to Sunday), not the first such day
+// after today: said on a Monday, "下周二" is the Tuesday of the week after (MSI round 12, zh W02). null when not so written.
+function cjkNextWeek(raw, wd, today) {
+  if (!NEXT_WEEK_CJK.some((w) => WEEKDAYS_CJK[wd].some((d) => raw.includes(w + d.replace(/^(?:星期|周|週)/, ''))))) return null;
+  return today + ((8 - weekdayOf(today)) % 7 || 7) + ((wd + 6) % 7);
 }
 // "the Tuesday after next": a week after the first one (in the date guard and in taskDayLine)
 const AFTER_NEXT = wordRe(['after next', 'übernächste', 'übernächsten', 'übernächster', 'übernächstes']);
@@ -155,6 +162,8 @@ function datesIn(text, today, { relative = false } = {}) {
   for (const [ahead, re, cjk] of RELATIVE) if (re.test(t) || cjk.some((w) => raw.includes(w))) add(today + ahead);
   for (let wd = 0; wd < 7; wd++) {
     if (!WEEKDAY_RE[wd].test(t) && !WEEKDAYS_CJK[wd].some((w) => raw.includes(w))) continue;
+    const cjk = cjkNextWeek(raw, wd, today);
+    if (cjk != null) { add(cjk); continue; }
     const first = today + ((wd - weekdayOf(today) + 7) % 7) + (AFTER_NEXT.test(t) ? 7 : 0);
     add(first);
     // "next Tuesday" is the first Tuesday after today (the list of the next days in the prompt says so: MSI test, en/ar
@@ -246,7 +255,8 @@ function chosenOption(question, answer, today) {
   if (!asked.length) asked = weekdaysIn(question, today, []);
   const named = datesIn(answer, today, { relative: true });
   const day = asked.find((d) => named.includes(d)) ?? asked.find((d) => named.some((n) => weekdayOf(n) === weekdayOf(d)));
-  const timeOk = Boolean(time && times.includes(time));
+  // a question that offers days only ("22.12. or 29.12.?"): the time the answer names with the day (MSI round 13, zh W02)
+  const timeOk = Boolean(time && (times.includes(time) || (!times.length && day != null)));
   if (!timeOk && day == null) return '';
   return [day != null ? iso(day) : '', timeOk ? time : ''].filter(Boolean).join(' ');
 }
@@ -255,19 +265,116 @@ function chosenDates(question, answer, today) {
   const asked = [...new Set([...datesIn(question, today), ...shortDates(question, today)])];
   const named = datesIn(answer, today, { relative: true });
   if (!named.length) return asked.map(iso);
+  // "Tuesday 14:30" to "22.12. or 29.12.?": the Tuesday the word means (the 22nd), not every Tuesday of the question
+  // (MSI round 13, zh W02: both became wanted, so the week of the 22nd was skipped again)
+  const exact = asked.filter((d) => named.includes(d));
+  if (exact.length) return exact.map(iso);
   return asked.filter((d) => named.some((n) => weekdayOf(n) === weekdayOf(d))).map(iso);
 }
 
-// A date the model types that the user wrote in another way ("1980-01-01" for "born 01.01.1980", MSI round 10): the
-// user's own spelling, typed as the user gave it; '' when the user wrote no such date or wrote it the same way
+// A date the model types that the user gave (MSI round 10: "1980-01-01" for "born 01.01.1980"): written the way the
+// PAGE writes dates, never in the chat's way (MSI round 12, zh W01-W03: "1980-01-01" became "1980\u5e741\u67081\u65e5" in a
+// German form, because the user wrote it so in a Chinese task). style: pageDateStyle; without one, the user's own spelling
+// when it is in digits and dots, dashes or slashes. '' when the user gave no such date or nothing is to change.
 const WRITTEN = /\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}\u5e74\d{1,2}\u6708\d{1,2}\u65e5?|\d{1,2}\.?\s*\p{L}+\.?,?\s*\d{4}/gu;
-function givenDate(text, said, today) {
+function givenDate(text, said, today, style = '') {
   const t = digits(text).trim();
   const days = t && t.length <= 24 ? datesIn(t, today) : [];
   if (days.length !== 1) return '';
-  for (const m of digits(said).matchAll(WRITTEN)) if (m[0] !== t && datesIn(m[0], today).includes(days[0])) return m[0];
-  return '';
+  const spelt = [...digits(said).matchAll(WRITTEN)].map((m) => m[0]).filter((m) => datesIn(m, today).includes(days[0]));
+  if (!spelt.length) return '';
+  const out = style ? writeDate(days[0], style) : spelt.find((m) => m !== t && dateStyle(m) && dateStyle(m) !== 'cjk') || '';
+  return out && out !== t ? out : '';
 }
+// Does said give the date of text, a whole date with its year, in any spelling ("01.01.1980" for "1980\u5e741\u67081\u65e5")?
+function saysDate(text, said) {
+  const t = digits(text).trim();
+  const days = t && t.length <= 24 && /\d{4}/.test(t) ? datesIn(t, 0) : [];
+  return days.length === 1 && [...digits(said).matchAll(WRITTEN)].some((m) => datesIn(m[0], 0).includes(days[0]));
+}
+// How a date is written: 'dot' 31.12.2026, 'iso' 2026-12-31, 'dmy' 31/12/2026, 'mdy' 12/31/2026, 'cjk' 2026\u5e7412\u670831\u65e5, ''
+// unknown. From a written date, or from a hint like "TT.MM.JJJJ", "DD/MM/YYYY", "YYYY-MM-DD" (the label or placeholder).
+const HINTS = [[/(?:TT|DD|JJ|GG)\.MM\.(?:JJ|YY|AA|GG)/i, 'dot'], [/(?:JJJJ|YYYY|AAAA)-MM-(?:TT|DD|JJ|GG)/i, 'iso'], [/(?:TT|DD|JJ|GG)\/MM\/(?:JJ|YY|AA|GG)/i, 'dmy'],
+  [/MM\/(?:TT|DD)\/(?:JJ|YY)/i, 'mdy'], [/\u5e74.{0,3}\u6708.{0,3}\u65e5/u, 'cjk']];
+function dateStyle(text) {
+  const t = digits(text);
+  for (const [re, style] of HINTS) if (re.test(t)) return style;
+  if (/\d{4}-\d{1,2}-\d{1,2}/.test(t)) return 'iso';
+  if (/\d{4}\u5e74\d{1,2}\u6708|\d{1,2}\u6708\d{1,2}[\u65e5\u53f7]/u.test(t)) return 'cjk';
+  if (/(?<![\d.])\d{1,2}\.\d{1,2}\.(?:\d{2,4})?(?![\d])/.test(t)) return 'dot';
+  const m = /(?<![\d/])(\d{1,2})\/(\d{1,2})\/\d{2,4}/.exec(t);
+  return m ? (Number(m[2]) > 12 ? 'mdy' : 'dmy') : '';
+}
+// The style of dates in a field of a page: its label, placeholder or value first, then the dates the page writes, then the
+// language of its words (German and Turkish pages write 31.12.2026). '' when nothing tells it.
+const LANGUAGE_STYLE = { German: 'dot', Turkish: 'dot', Chinese: 'cjk', Japanese: 'cjk' };
+function pageDateStyle(el, info, snap) {
+  const own = dateStyle([el && el.label, el && el.value, info && info.label].filter(Boolean).join(' '));
+  if (own || !snap) return own;
+  const words = [snap.title, snap.text, ...(snap.elements || []).map((e) => `${e.label || ''} ${e.value || ''}`)].join(' ');
+  const counts = {};
+  for (const m of digits(words).matchAll(/\d{4}-\d{1,2}-\d{1,2}|\d{4}\u5e74\d{1,2}\u6708\d{1,2}\u65e5|(?<![\d.])\d{1,2}\.\d{1,2}\.(?:\d{2,4})?|(?<![\d/])\d{1,2}\/\d{1,2}\/\d{2,4}/gu)) {
+    const style = dateStyle(m[0]);
+    counts[style] = (counts[style] || 0) + 1;
+  }
+  const best = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+  return best || LANGUAGE_STYLE[taskLanguage(words)] || '';
+}
+function writeDate(day, style) {
+  const [y, m, d] = iso(day).split('-');
+  if (style === 'dot') return `${d}.${m}.${y}`;
+  if (style === 'dmy') return `${d}/${m}/${y}`;
+  if (style === 'mdy') return `${m}/${d}/${y}`;
+  if (style === 'cjk') return `${y}\u5e74${Number(m)}\u6708${Number(d)}\u65e5`;
+  return iso(day);
+}
+
+// ── the time a task asks for (MSI round 12, zh W02: "\u4e0b\u5468\u4e8c 14:30", and 08:30 of another week was booked) ──
+// "14:30", "14.30 Uhr", "19 Uhr", "7 pm", "14h30", "14\u70b930\u5206", "\u4e0b\u5348\u4e24\u70b9" is not read (words for numbers).
+const CLOCKS = [
+  [/(?<![\d.:])(\d{1,2})\s*[:\uff1a]\s*(\d{2})(?!\d)/gu, (m) => [m[1], m[2]]],
+  [/(?<![\d.:])(\d{1,2})[.h](\d{2})(?:\s*(?:uhr|h))?(?![\d\p{L}])/giu, (m) => (/h/i.test(m[0]) ? [m[1], m[2]] : null)],
+  [/(?<![\d.:])(\d{1,2})\s*(?:uhr|o'?clock)(?![\p{L}])/giu, (m) => [m[1], '00']],
+  [/(?<![\d.:])(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/giu, (m) => [String(Number(m[1]) % 12 + (/p/i.test(m[3]) ? 12 : 0)), m[2] || '00']],
+  [/(?<![\d])(\d{1,2})\s*[\u70b9\u9ede\u6642\u65f6](?:\s*(\d{1,2})\s*\u5206?|(\u534a))?/gu, (m) => [m[1], m[3] ? '30' : m[2] || '00']],
+];
+// words around a time that make it a range or a guess ("ab 14 Uhr", "between", "\u4ee5\u540e", "\u5de6\u53f3", "\u0628\u0639\u062f"): no exact time
+const AROUND = /(?<![\p{L}])(?:ab|after|nach|before|vor|bis|until|till|between|zwischen|from|von|around|gegen|etwa|ca|circa|approx\p{L}*|later|sp\u00e4ter|fr\u00fcher|earlier|desde|despu\u00e9s|antes|entre|hacia|apr\u00e8s|avant|vers|dopo|prima|tra|fra|verso|sonra|\u00f6nce|aras\u0131|civar\u0131|\u0628\u0639\u062f|\u0642\u0628\u0644|\u0628\u064a\u0646|\u062d\u0648\u0627\u0644\u064a|\u0627\u0632|\u062a\u0627|\u062d\u062f\u0648\u062f)(?![\p{L}])|\u4ee5\u540e|\u4e4b\u540e|\u4ee5\u524d|\u4e4b\u524d|\u5de6\u53f3|\u524d\u540e|\u5230|\u81f3|\u304b\u3089|\u307e\u3067|\u4ee5\u964d|\u9803|\u3054\u308d|[-\u2013~\uff5e]/iu;
+const PM_CJK = /(?:\u4e0b\u5348|\u665a\u4e0a|\u508d\u665a|\u5348\u5f8c|\u591c)\s*$/u;
+const NO_DATES = /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\.\d{1,2}\.(?:\d{2,4})?|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|(?:\d{4}\u5e74)?\d{1,2}\u6708\d{1,2}[\u65e5\u53f7\u865f]?/gu;
+// -> [{ time: 'HH:MM', ranged }] of a text, dates taken out first
+function timesIn(text) {
+  const t = digits(text).replace(NO_DATES, (x) => ' '.repeat(x.length));
+  const out = [];
+  const taken = [];
+  for (const [re, parts] of CLOCKS) {
+    for (const m of t.matchAll(re)) {
+      if (taken.some(([a, b]) => m.index < b && m.index + m[0].length > a)) continue;
+      const p = parts(m);
+      if (!p) continue;
+      let h = Number(p[0]);
+      if (h < 12 && PM_CJK.test(t.slice(Math.max(0, m.index - 4), m.index))) h += 12;
+      if (h > 23 || Number(p[1]) > 59) continue;
+      taken.push([m.index, m.index + m[0].length]);
+      const near = `${t.slice(Math.max(0, m.index - 14), m.index)} ${t.slice(m.index + m[0].length, m.index + m[0].length + 8)}`;
+      out.push({ time: `${String(h).padStart(2, '0')}:${p[1]}`, ranged: AROUND.test(near) });
+    }
+  }
+  return out;
+}
+// The times the task (and the user's answers) ask for: [] when it names none, or names one as a range or a guess
+function taskTimes(texts) {
+  const all = texts.flatMap((x) => timesIn(withoutBirthDates(x)));
+  return all.some((x) => x.ranged) ? [] : [...new Set(all.map((x) => x.time))];
+}
+// A text with a time (a slot, a typed value) that is none of the wanted ones: that time, else ''
+function otherTime(text, wanted) {
+  if (!wanted.length) return '';
+  const times = timesIn(text).map((x) => x.time);
+  return times.length && !times.some((x) => wanted.includes(x)) ? times[0] : '';
+}
+// A yes to a question that offers times ("08:30 or 09:00?"), with no time of its own: the question's times
+const chosenTimes = (question, answer) => (timesIn(answer).length ? [] : timesIn(question).map((x) => x.time));
 // The form still holds another time or day than the option the user chose (MSI round 10, W04: "Neue Anfrage" kept
 // 20:00 and sent it again): that old value, else ''
 function staleChoice(option, values, today) {
@@ -290,4 +397,18 @@ function withDay(parts, url, language, today) {
   return [new Intl.DateTimeFormat(localeOf(language), { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12))), ...parts];
 }
 
-module.exports = { withDay, givenDate, staleChoice, withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+// A month that is over ("November 2026", "2026\u5e7411\u6708", "11/2026", "2026-11") or a day before today with its year, in a
+// text (MSI round 13, zh W17: "try again around November 2026", written on 18 Dec 2026). -> true
+const MONTH_YEAR = new RegExp(`(?<![\\p{L}])(${MONTH_NAMES})\\.?\\s+(?:de\\s+)?(\\d{4})(?!\\d)|(\\d{4})\\s*\u5e74\\s*(\\d{1,2})\\s*\u6708(?!\\s*\\d)|(?<![\\d./])(\\d{1,2})\\/(\\d{4})(?!\\d)|(?<![\\d./-])(\\d{4})-(\\d{1,2})(?![\\d-])`, 'gu');
+function namesPast(text, today) {
+  const t = fold(digits(text));
+  const now = new Date(today * DAY_MS);
+  const current = now.getUTCFullYear() * 12 + now.getUTCMonth();
+  for (const m of t.matchAll(MONTH_YEAR)) {
+    const [y, mo] = m[1] ? [m[2], MONTH_OF.get(m[1])] : m[3] ? [m[3], m[4] - 1] : m[5] ? [m[6], m[5] - 1] : [m[7], m[8] - 1];
+    if (mo >= 0 && mo < 12 && Number(y) * 12 + mo < current) return true;
+  }
+  return datesIn(t, today).some((d) => d < today);
+}
+
+module.exports = { namesPast, weekdaysIn, weekdayOf, saysDate, withDay, givenDate, pageDateStyle, dateStyle, writeDate, timesIn, taskTimes, otherTime, chosenTimes, staleChoice, withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };

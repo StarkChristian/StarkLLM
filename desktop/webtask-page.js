@@ -82,6 +82,13 @@ function pageScript() {
     // what somebody wrote into it is not its name
     if (el.isContentEditable) return clean(el.getAttribute('aria-placeholder') || el.getAttribute('data-placeholder') || el.getAttribute('title') || '');
     const text = clean(el.innerText);
+    // a day of a calendar that shows only its number: the whole date stands in its part's name (Google Flights: "10" on
+    // the page, "Sunday, January 10, 2027" for a screen reader; MSI 18 Dec 2026, W17)
+    if (/^\d{1,2}(?!\d)/.test(text) && el.closest('[role=gridcell]')) {
+      const part = el.querySelector('[aria-label]');
+      const date = part && clean(part.getAttribute('aria-label'));
+      if (date && /\p{L}|\d{4}/u.test(date) && date.includes(text.match(/^\d+/)[0])) return clean(date + text.replace(/^\d+/, ''));
+    }
     if (text) return text;
     const img = el.querySelector && el.querySelector('img[alt]');
     if (img) return clean(img.getAttribute('alt'));
@@ -230,6 +237,14 @@ function pageScript() {
     return isGet(form) && fields.length > 0 && fields.every((x) => !kindOf(x) && !['email', 'tel'].includes(x.getAttribute('type'))
       && (x.getAttribute('type') === 'search' || inSearchArea(x) || SEARCH_NAME.test(x.getAttribute('name') || '')));
   }
+  // A field that suggests entries (an airport, a place), one of several such fields or beside a date field: Enter chooses no
+  // suggestion there, it sends the page off with the old value (MSI beta.3, W17). Not a search box, which Enter sends: by
+  // its type, its role or its name ("q"), or the only field of its kind in its form, search area or page.
+  const isSearchBox = (el) => el.getAttribute('type') === 'search' || el.getAttribute('role') === 'searchbox' || SEARCH_NAME.test(el.getAttribute('name') || '');
+  const suggests = (el) => (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && (el.getAttribute('role') === 'combobox' || /^(list|both)$/.test(el.getAttribute('aria-autocomplete') || '')
+    || el.getAttribute('aria-haspopup') === 'listbox' || ['aria-controls', 'aria-owns'].some((a) => { const list = document.getElementById(el.getAttribute(a) || ''); return Boolean(list && list.getAttribute('role') === 'listbox'); }));
+  const picks = (el) => suggests(el) && !isSearchBox(el) && [...(el.form || el.closest('form,[role=search],search') || document.body).querySelectorAll('input,textarea')]
+    .some((x) => x !== el && !x.disabled && visible(x) && labelOf(x) !== labelOf(el) && (DATE_KINDS.includes(x.getAttribute('type')) || (suggests(x) && !isSearchBox(x))));
   // a cookie banner: a dialog, something fixed over the page or named like one, that speaks of cookies
   const COOKIE = /cookie|çerez|クッキー|\u0643\u0648\u0643\u064a\u0632|\u062a\u0639\u0631\u064a\u0641 \u0627\u0644\u0627\u0631\u062a\u0628\u0627\u0637|\u06a9\u0648\u06a9\u06cc/i;
   const inConsent = (el) => {
@@ -289,7 +304,7 @@ function pageScript() {
   const SELECTOR = [
     'a[href]', 'button', 'input:not([type=hidden])', 'textarea', 'select', 'summary',
     '[role=button]', '[role=link]', '[role=tab]', '[role=menuitem]', '[role=checkbox]', '[role=radio]', '[role=option]',
-    '[role=combobox]', '[role=textbox]', '[role=switch]', '[role=searchbox]', '[contenteditable=true]', '[onclick]',
+    '[role=combobox]', '[role=textbox]', '[role=switch]', '[role=searchbox]', '[role=spinbutton]', '[role=slider]', '[contenteditable=true]', '[onclick]',
   ].join(',');
 
   // what is in a field, as far as the model may know it: what StarkLLM typed itself, or what the page put there. What the
@@ -344,7 +359,10 @@ function pageScript() {
     const kind = kindOf(el);
     if (kind) item.kind = kind;
     if (!kind && personalOf(el)) item.personal = true;
+    if (picks(el)) item.picks = true;
     if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
+    // a picker field without text (bahn.de "Stunden", MSI round 12): its number, so a step that changed it shows
+    if (spinOf(el)) item.value = clean(el.getAttribute('aria-valuetext') || String(spinOf(el).now), 20);
     if (['button', 'link', 'gridcell', 'option', 'radio'].includes(role) && /\d/.test(label)) { const day = dayContext(el); if (day) item.context = day; }
     if (role === 'checkbox' || role === 'radio' || role === 'switch') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
     // a slot or a day that is chosen now (the date of the form being sent is checked against the task's: webtask-core.js)
@@ -432,9 +450,21 @@ function pageScript() {
       const r = el.getBoundingClientRect();
       return r.top >= vh && r.top < vh * 2.5;
     };
+    // What lies beside the window comes last, and a day of a calendar there, or in a month the calendar hides, not at all:
+    // Google Flights keeps 12 months in the page, 365 days before the "Done" button, which then never reached the
+    // model (MSI 18 Dec 2026, W17: 353rd of 360)
+    const beside = (el) => el.getBoundingClientRect().right <= 0 || el.getBoundingClientRect().left >= window.innerWidth;
+    const hiddenDay = (el) => {
+      const cell = el.closest('[role=gridcell]');
+      if (!cell || beside(el)) return Boolean(cell);
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint && document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      return Boolean(top) && !cell.contains(top) && !top.contains(cell);
+    };
     payNow = null;
     payNow = payFields();
-    const chosen = [...all.filter(inView), ...all.filter(near)].slice(0, MAX_ELEMENTS);
+    const seen = all.filter((el) => inView(el) && !hiddenDay(el));
+    const chosen = [...seen.filter((el) => !beside(el)), ...all.filter((el) => near(el) && !hiddenDay(el)), ...seen.filter(beside)].slice(0, MAX_ELEMENTS);
     numbered = new Map();
     // the sections of the page: its headings, in the order of the page (the short view for small models lists them,
     // and "read section N" reads one and goes there)
@@ -466,6 +496,8 @@ function pageScript() {
       const named = namedParts(textRoot).filter((x) => !pageText.includes(x));
       if (named.length) pageText = `${pageText}${pageText ? ' ' : ''}(Named parts: ${named.join('; ')})`;
     }
+    // the page wanted a passkey (webtask-page-preload.js refused it): a sign-in, the user's step (zh W13)
+    if (document.documentElement.hasAttribute('data-starkllm-passkey')) pageText = `(This page asked for a passkey or security key to sign in. StarkLLM refused it: signing in is the user's step in the window; ask the user to do it.) ${pageText}`;
     const diagram = diagramOf();
     const links = [...new Set([...document.querySelectorAll('a[href]')].slice(0, 3000).map((a) => String(a.href)).filter((h) => /^https?:/i.test(h) && h.length <= 2000))].slice(0, 1500);
     const height = Math.max(document.documentElement.scrollHeight, 1);
@@ -628,6 +660,15 @@ function pageScript() {
     return true;
   }
 
+  // A number picker that takes no typing (role=spinbutton or slider, not an <input>): its number now, else null. The
+  // arrow keys change it (webtask.js: type).
+  function spinOf(el) {
+    if (!el || el.tagName === 'INPUT' || !['spinbutton', 'slider'].includes(el.getAttribute('role'))) return null;
+    const now = Number(el.getAttribute('aria-valuenow'));
+    return Number.isFinite(now) && el.getAttribute('aria-valuenow') !== null ? { now, min: Number(el.getAttribute('aria-valuemin') || -Infinity), max: Number(el.getAttribute('aria-valuemax') || Infinity) } : null;
+  }
+  const spinNow = (i) => spinOf(get(i));
+
   // before typing: focus the field and select what is in it, so typed text replaces it
   function focusField(i) {
     const el = get(i);
@@ -638,7 +679,9 @@ function pageScript() {
     if (typeof el.select === 'function') el.select();
     else if (el.isContentEditable) document.getSelection().selectAllChildren(el);
     const dateKind = el.tagName === 'INPUT' && DATE_KINDS.includes(el.type) ? el.type : '';
-    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(dateKind ? { dateKind } : {}) };
+    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(picks(el) ? { picks: true } : {}), ...(dateKind ? { dateKind } : {}), ...(spinOf(el) ? { spin: spinOf(el) } : {}),
+      // an empty combobox: what it shows is a chip beside it (Skyscanner "Köln (CGN)", W17), which Backspace removes
+      ...(roleOf(el) === 'combobox' && el.tagName === 'INPUT' && !el.value ? { chip: true } : {}) };
   }
   // a date or time field: typed text does not reach it (MSI test, W04: the date field stayed empty). Its value in its own
   // format (YYYY-MM-DD, HH:MM), set the way the page's own scripts see a change, and read back.
@@ -723,7 +766,7 @@ function pageScript() {
     return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, fillValue, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, fillValue, linkOf, armClick, clickArrived, clickHere, focusField, spinNow, choose, scrollPage, read, section, quiet };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
@@ -732,30 +775,5 @@ const PAGE_SCRIPT = `(${pageScript.toString()})();`;
 // 16 Dec 2026: "Cannot read properties of undefined (reading 'scrollPage')") has no reader in the second one.
 const pageCall = (expression) => `${PAGE_SCRIPT}\n${expression};`;
 
-// Wait until the page has been built: probe() is quiet() of the page script. Done when three looks in a row are the same,
-// nothing says it is busy, and the page has something to read; at the latest after `max` ms (a page that stays empty
-// is read as it is). A page that cannot say (no answer, an error) is read at once: waiting would not help. Measured with n8n 3.5 (8 Dec 2026): at the end of the load its list and its canvas are an empty
-// frame, so the web task read "no text, no elements"; about a second later the whole page is there. A workflow opened from
-// the list (a change of the app's own address, no load) shows only its header for a moment (37 characters, 15 elements,
-// the same in two looks 110 ms apart) before the canvas: so three looks, half a second of quiet, not two.
-async function untilQuiet(probe, { max = 6000, every = 250, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => Date.now() } = {}) {
-  const until = now() + max;
-  let last = null;
-  let looks = 0;
-  let still = 0; // looks in a row that saw the same page
-  for (;;) {
-    let q = null;
-    try { q = await probe(); } catch { q = null; }
-    looks++;
-    if (!q || typeof q !== 'object') return { quiet: false, looks };
-    const filled = Boolean(q && (q.text > 0 || q.elements > 0));
-    const same = Boolean(last && q.size === last.size && q.text === last.text && q.elements === last.elements);
-    still = same ? still + 1 : 0;
-    if (!q.busy && filled && still >= 2 && q.ready !== 'loading') return { quiet: true, looks, ...q };
-    if (now() >= until) return { quiet: false, looks, ...q };
-    last = q;
-    await sleep(every);
-  }
-}
-
-module.exports = { PAGE_SCRIPT, pageCall, untilQuiet };
+// waiting until a page has been built: webtask-quiet.js
+module.exports = { PAGE_SCRIPT, pageCall, untilQuiet: require('./webtask-quiet').untilQuiet };
