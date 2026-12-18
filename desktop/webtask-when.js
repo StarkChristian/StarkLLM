@@ -31,11 +31,21 @@ function createWhen({ sendTask, todayDay, dateTexts, history }) {
   const SLOT_ROLES = new Set(['button', 'link', 'gridcell', 'option', 'radio']);
   const slotOn = (snap, days) => snap.elements.some((e) => SLOT_ROLES.has(e.role) && dates.timesIn(e.label).length && !checks.movesOnly(e.label)
     && [...dates.datesIn(`${e.context || ''} ${e.label}`, todayDay), ...dates.shortDates(`${e.context || ''} ${e.label}`, todayDay)].some((d) => days.includes(d)));
+  // The day in a slot's own address ("...?slot=2026-12-23T08:30", its label only "08:30 frei"), when the slot writes no
+  // date: one ISO date, no more (an address may hold today or the week too) -> the day, else null (MSI 18 Dec 2026, W02:
+  // Wednesday 23.12. was clicked for Tuesday, because the page showed the wanted day as well)
+  const linkDay = (el, text) => {
+    if (!el.href || !SLOT_ROLES.has(el.role) || !dates.timesIn(el.label).length || dates.datesIn(text, todayDay).length || dates.shortDates(text, todayDay).length) return null;
+    const found = [...new Set((String(el.href).match(/(?<!\d)20\d{2}-\d{2}-\d{2}(?!\d)/g) || []).flatMap((x) => dates.datesIn(x, todayDay)))];
+    return found.length === 1 ? found[0] : null;
+  };
   // A slot that names no date of its own, only its weekday ("Dienstag 08:30") or only its time ("08:30" under "Di", the date
   // in a heading the slot does not carry), on a page whose dates are all of another week: the page's day of the wanted
   // weekday (MSI round 13, zh W02: 29.12. 08:30 passed as "a Tuesday" for "下周二" = 22.12., and the form was filled in).
   // -> that date, else ''
   const undated = (el, text, days, snap) => {
+    const linked = days.length ? linkDay(el, text) : null;
+    if (linked != null) return days.includes(linked) ? '' : dates.iso(linked);
     if (!snap || !days.length || dates.datesIn(text, todayDay).length || dates.shortDates(text, todayDay).length) return '';
     const named = dates.weekdaysIn(text, todayDay, days).filter((d) => days.includes(d));
     const slot = SLOT_ROLES.has(el.role) && dates.timesIn(text).length > 0; // a slot, or a send whose form holds one
@@ -46,9 +56,11 @@ function createWhen({ sendTask, todayDay, dateTexts, history }) {
   };
   // The page's text writes the day and its free times after it ("Di 22.12. 14:30 frei | Mi 23.12."), its slot buttons only
   // the time (MSI round 13, zh W02: "Nächste Woche" was not refused, the buttons had no date): a time after the wanted day,
-  // before the next date, that is not marked as taken
+  // before the next date, that is not marked as taken. Each time has its own mark ("08:00 belegt 14:30 frei", MSI 18 Dec
+  // 2026: one "belegt" made the whole day count as full); a range is one time, a mark before the first time is the day's.
   const TAKEN = /ausgebucht|belegt|besetzt|vergeben|booked|full|taken|unavailable|complet|esaurit|agotad|dolu|\u5df2\u6ee1|\u7ea6\u6ee1|\u5df2\u7ea6|\u6e80\u5e2d|\u0645\u062d\u062c\u0648\u0632/iu;
   const DATE_AT = /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./]\d{1,2}\.?(?:\d{2,4})?|\d{1,2}\u6708\d{1,2}[\u65e5\u53f7]/gu;
+  const RANGE = /\d{1,2}[:.]\d{2}\s*(?:-|\u2013|~|\u81f3|\bbis\b|\bto\b)\s*(?=\d{1,2}[:.]\d{2})/giu;
   const textSlotOn = (snap, days) => {
     const t = String(snap.text || '');
     const at = [...t.matchAll(DATE_AT)];
@@ -56,7 +68,9 @@ function createWhen({ sendTask, todayDay, dateTexts, history }) {
       const day = [...dates.datesIn(m[0], todayDay), ...dates.shortDates(m[0], todayDay)];
       if (!day.some((d) => days.includes(d))) return false;
       const part = t.slice(m.index + m[0].length, k + 1 < at.length ? at[k + 1].index : t.length);
-      return dates.timesIn(part).length > 0 && !TAKEN.test(part);
+      const [head, ...slots] = part.replace(RANGE, '').split(/(?<!\d)(?=\d{1,2}[:.]\d{2}(?!\d))/);
+      if (!slots.length) return dates.timesIn(head).length > 0 && !TAKEN.test(head);
+      return !TAKEN.test(head) && slots.some((x) => dates.timesIn(x).length > 0 && !TAKEN.test(x));
     });
   };
   return {

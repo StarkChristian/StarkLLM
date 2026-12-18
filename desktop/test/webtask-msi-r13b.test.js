@@ -161,6 +161,31 @@ test('W02: a full wanted day in the page text still lets the model move on ("Fri
   assert.deepEqual(t.did, ['click 1']);
 });
 
+// The page of the MSI test (18 Dec 2026, 32044882): taken and free times in one column, the day only in the link's address
+test('W02: "Nächste Woche" is refused while one time of the wanted day is free among taken ones; a range or a full day is not free', async () => {
+  const moves = async (day) => {
+    const pages = praxis();
+    pages[W1].text = `Montag, 21.12.2026 08:00 belegt Dienstag, 22.12.2026 ${day} Mittwoch, 23.12.2026 08:30 frei`;
+    pages[W1].elements = pages[W1].elements.filter((e) => e.i !== 3);
+    return (await go(pages, W1, [['click', { element: 1 }]], { task: MORNING })).did;
+  };
+  assert.deepEqual(await moves('08:00 belegt 11:15 belegt 14:30 frei 15:00 belegt'), [], 'refused');
+  assert.deepEqual(await moves('08:00 belegt 14:30 belegt'), ['click 1']);
+  assert.deepEqual(await moves('08:00-11:30 belegt'), ['click 1']);
+  assert.deepEqual(await moves('ausgebucht 08:00 14:30'), ['click 1']);
+});
+
+test('W02: a slot "08:30 frei" whose address says Wednesday 23.12. is refused, also when the page shows the wanted Tuesday; the Tuesday slot is taken', async () => {
+  const pages = praxis();
+  const slot = (i, at) => ({ i, role: 'link', label: `${at.slice(11)} frei`, nav: true, href: `https://praxis.test/daten?slot=${at}` });
+  pages[W1].elements = [slot(3, '2026-12-22T14:30'), slot(4, '2026-12-23T08:30')];
+  for (const task of [MORNING, 'Buche mir einen Termin am nächsten Dienstag, 22.12.2026, für Max Muster.']) {
+    const t = await go(pages, W1, [['click', { element: 4 }], ['click', { element: 3 }]], { task, language: 'German' });
+    assert.match(said(t.llm.seen[1]), /"08:30 frei" is on 2026-12-23, but the task asks for 2026-12-22/);
+    assert.deepEqual(t.did, ['click 3']);
+  }
+});
+
 // ── 3. zh W17: a retry at a time that is over ──
 test('W17: a sentence that proposes to try again in a month that is over is removed; a future one stays', () => {
   assert.equal(fixed('目前没有找到合适的航班。建议在2026年11月左右再试。祝您旅途愉快！', 'Chinese').answer, '目前没有找到合适的航班。祝您旅途愉快！');
