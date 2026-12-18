@@ -1,6 +1,6 @@
 ---
 title: Conversación
-summary: Haga preguntas sobre sus cartas y documentos, use las opciones que hay encima del cuadro de mensaje y haga preguntas al margen.
+summary: Haga preguntas sobre sus cartas y documentos, use las opciones del cuadro de mensaje y haga preguntas al margen.
 keywords: conversación, chat, preguntar, pregunta, respuesta, mensaje, enviar, voz, micrófono, imagen, fuentes, exportar, resumir, comparar modelos, búsqueda web, pregunta al margen, recordar
 ---
 
@@ -21,13 +21,16 @@ Encima de la conversación encontrará **Preguntas al margen**, **Resumir esta c
 
 ## Opciones para su pregunta {#options}
 
-El botón **+** junto al cuadro de mensaje ofrece **Añadir un archivo**, **Añadir una imagen** y **Añadir una plantilla de prompt**. También puede soltar archivos en la ventana o pegar una captura de pantalla en el cuadro. Una imagen se envía a un modelo de visión en este PC.
+El botón **+** del cuadro de mensaje ofrece **Añadir un archivo**, **Añadir una imagen** y **Añadir una plantilla de prompt**. También puede soltar archivos en la ventana o pegar una captura de pantalla en el cuadro. Una imagen se envía a un modelo de visión en este PC.
 
-Los botones que hay encima del cuadro de mensaje activan y desactivan fuentes adicionales:
+Dos pequeños interruptores en el cuadro de mensaje eligen de dónde sale la respuesta:
 
-- **Base de conocimiento**: busca también en las carpetas de su base de conocimiento. Cuando está activada, un segundo botón muestra en qué carpetas se busca y le permite elegirlas. Consulte [Espacios de trabajo](help:workspaces#folders).
+- **Base de conocimiento**: busca también en las carpetas de su base de conocimiento. Cuando está activada, un pequeño engranaje a su lado muestra en qué carpetas se busca y le permite elegirlas. Consulte [Espacios de trabajo](help:workspaces#folders).
 - **Búsqueda web**: su pregunta se envía a DuckDuckGo (o, si no responde, a Startpage, Mojeek o Wikipedia). La búsqueda web y las tareas web están desactivadas mientras el interruptor de privacidad está en **Sin conexión** o **Confidencial**. Consulte [Interruptor de privacidad](help:privacy#levels).
-- **Tarea web** y **Terminal**: en la aplicación de escritorio para Windows, StarkLLM trabaja en sitios web con su propio navegador, o en una carpeta de proyecto que usted elija. Le pregunta antes de comprar, reservar o enviar algo, y antes de cada comando o cambio de archivo. Consulte [Tareas web](help:web-tasks#start).
+
+En **Modos**, el menú **+** ofrece además formas de trabajar. Un modo activado aparece como una etiqueta de color en el cuadro de mensaje; su **x** lo desactiva:
+
+- **Tarea web** y **Terminal**: en la aplicación de escritorio para Windows, StarkLLM trabaja en sitios web con su propio navegador, o en una carpeta de proyecto que usted elija. Le pregunta antes de comprar, reservar o enviar algo, y antes de cada comando o cambio de archivo. El **Terminal** aparece en el menú solo después de activar **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y seguridad** > **Privacidad y red**. Consulte [Tareas web](help:web-tasks#start).
 - **Comparar modelos**: hace la misma pregunta a un segundo modelo de este PC. Después usted elige **Conservar la primera respuesta** o **Conservar la segunda respuesta**.
 
 Si en Ajustes hay elegido un proveedor en la nube, un aviso indica qué servicio recibe su pregunta.

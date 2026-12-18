@@ -3,6 +3,7 @@ import logging
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
+from app.core import config
 from app.core.config import settings
 logger = logging.getLogger(__name__)
 
@@ -317,8 +318,11 @@ def _settle_index_deletions():
 @app.on_event("startup")
 def on_startup():
     if not app_auth.available():
-        logger.warning("SECRET_KEY is a published example. Set a key of your own (docker-compose.yml, .env): sessions and "
-                       "saved keys are only as private as it is.")
+        logger.warning("SECRET_KEY is a published example (allowed with STARKLLM_ENV=development only). Set a key of your "
+                       "own (docker-compose.yml, .env): sessions are only as private as it is.")
+    elif config.SECRET_KEY_SOURCE == "stored":
+        logger.warning("SECRET_KEY of the environment is a published example: this engine uses its own key instead, kept in "
+                       "data/engine-secret.key (sessions of before end; sign in again). Set one in .env to choose it.")
     try:  # decisions about deleted documents must not pass to new ones with the same id (N38)
         from app.db.models import forget_orphans
         from app.db.session import SessionLocal

@@ -35,7 +35,7 @@ Klasörler bir çalışma alanının sohbetlerini düzenli tutar.
 
 Bilgi tabanınız, bu bilgisayarda tüm çalışma alanlarının kullanabileceği bir klasörler kümesidir. Bir çalışma alanının bunlardan hangilerinde arama yapacağını siz seçersiniz:
 
-1. Sohbette mesaj kutusunun üstündeki **Bilgi Tabanı** seçeneğini açın.
+1. Sohbette mesaj kutusundaki **Bilgi Tabanı** anahtarını açın.
 2. Yanındaki, hangi klasörlerde arandığını gösteren düğmeye basın (örneğin **Tüm bilgi tabanı klasörlerinde aranıyor**).
 3. Bu çalışma alanının kullanması gereken klasörleri işaretleyin ve **Ayarları Kaydet** düğmesine basın.
 

@@ -41,15 +41,15 @@ jobs:
       scenarios: ${{ steps.pick.outputs.scenarios }}
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: desktop/package-lock.json
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: starkllm-engine-mac-arm64
           path: engine-package
@@ -159,7 +159,7 @@ jobs:
           node .github/scripts/mac-first-start.mjs "$APP" "$RUNNER_TEMP/letter.png" "128,40" "$PWD/out" | tee first-start.txt
           { echo; echo '```'; grep '^\[' first-start.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: desktop-mac-first-start
@@ -169,7 +169,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: starkllm-mac-arm64-TEST-ONLY-not-signed-by-apple
           path: desktop/dist/StarkLLM-*-mac-arm64.zip
@@ -186,13 +186,13 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 110
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: starkllm-mac-arm64-TEST-ONLY-not-signed-by-apple
           path: app
@@ -225,7 +225,7 @@ jobs:
           node .github/scripts/mac-${{ matrix.name }}.mjs "$APP" "$RUNNER_TEMP/letters" "$PWD/out" | tee result.txt
           { echo "### ${{ matrix.name }}"; echo; echo '```'; grep '^\[' result.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: mac-scenario-${{ matrix.name }}

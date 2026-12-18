@@ -189,6 +189,12 @@ test('a tool that can run programs needs the yes in the dialog for each call; th
   assert.equal(calls.length, 1);
   reset({ response: 0, checkboxChecked: true });
   assert.equal((await invoke('mcp:call', `ext__${id}__add`, { a: 1, b: 2 }, flags)).result, '3');
+  // arguments the tool's input schema does not allow: nothing runs, the model gets a note to call again (#569)
+  reset({ response: 0, checkboxChecked: true });
+  const wrong = await invoke('mcp:call', `ext__${id}__add`, { a: 'one', b: 2 }, flags);
+  assert.equal(wrong.invalid, true);
+  assert.match(wrong.result, /did not run the tool ext__\w+__add: argument "a" must be a number/);
+  assert.ok((await invoke('mcp:audit', 5)).entries.some((e) => e.outcome === 'invalid' && /"a" must be a number/.test(e.error)));
 });
 
 test('a tool of a server without rules of the catalog is asked about each time, whatever its name', async () => {

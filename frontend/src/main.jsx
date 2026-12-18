@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './a11y.css'
 import './themes-extra.css'
+import './chatLayout.css'
 import { savedTheme, schemeOf } from './utils/themeIds'
+import { savedChatLayout, applyChatLayout } from './utils/chatLayout'
 import App from './App.jsx'
 
 // Apply saved theme before first render to avoid flash
@@ -11,6 +13,8 @@ import App from './App.jsx'
 const startTheme = savedTheme(localStorage);
 document.documentElement.setAttribute('data-theme', startTheme);
 document.documentElement.setAttribute('data-scheme', schemeOf(startTheme));
+// the layout of the chat page (utils/chatLayout.js), apart from the colours: also before the first render
+applyChatLayout(document.documentElement, savedChatLayout(localStorage));
 
 import { ToastProvider } from './components/Toast';
 

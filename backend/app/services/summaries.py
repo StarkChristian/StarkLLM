@@ -39,7 +39,9 @@ PAGES_PER_SECTION = 10       # documents without a table of contents
 GROUP = 10                   # sections per part summary
 CHAT_QUIET_S = 60            # no summary call within this time after a chat question
 ACTIVE_FOR_S = 30 * 60       # a workspace counts as "in use" this long after its last chat question or document list
-CONTEXT_BUDGET = 20_000      # characters of summaries in one answer
+CONTEXT_BUDGET = 20_000      # characters of summaries in one answer when the window is not known
+# with the window known: tokens of it (context_budget.section_budgets, #560), so Persian or Chinese summaries do not
+# crowd out the passages or fill the window alone
 SAVE_EVERY = 5               # sections between saves (a restart continues from there)
 REST_WITH_BATTERY = 1.0      # gentle pace: after each model call rest as long as it took (laptops on mains power) ...
 REST_WITHOUT_BATTERY = 0.3   # ... or a third of it (desktop PCs, mini PCs, the engine in Docker)
@@ -633,8 +635,9 @@ def pick(docs, message):
     return docs if len(docs) == 1 else []
 
 
-def context_for(workspace_id: int, message: str):
-    """(text for the answer, source labels): the summaries of the document(s) the question is about, or ("", [])."""
+def context_for(workspace_id: int, message: str, budget_tokens: int = None):
+    """(text for the answer, source labels): the summaries of the document(s) the question is about, or ("", []).
+    budget_tokens: what they may take of the model's window (else CONTEXT_BUDGET characters)."""
     from app.db import models
     from app.db.session import SessionLocal
     db = SessionLocal()
@@ -644,7 +647,7 @@ def context_for(workspace_id: int, message: str):
     finally:
         db.close()
     chosen = pick(docs, message)
-    return build_context([(d["name"], load(d["path"])) for d in chosen], message)
+    return build_context([(d["name"], load(d["path"])) for d in chosen], message, budget_tokens)
 
 
 OVERVIEW_CHARS = 2_500
@@ -679,10 +682,13 @@ def overview_for(workspace_id: int, sources) -> str:
     return ""
 
 
-def build_context(named_data, message):
-    """(text, labels) from [(file name, summaries)]."""
+def build_context(named_data, message, budget_tokens: int = None):
+    """(text, labels) from [(file name, summaries)]; budget_tokens: estimated tokens of all of them (#560), else
+    CONTEXT_BUDGET characters."""
+    from app.services import context_budget
     blocks, labels = [], []
-    budget = CONTEXT_BUDGET // max(1, len(named_data))
+    size = context_budget.estimate_tokens if budget_tokens else len
+    budget = (budget_tokens or CONTEXT_BUDGET) // max(1, len(named_data))
     for name, data in named_data:
         d = {"name": name}
         if not data or not data.get("document"):
@@ -696,10 +702,10 @@ def build_context(named_data, message):
             parts.append(f"[Summary of {d['name']}, {_pages_text(p['pages'])} ({p['titles'][0]} to {p['titles'][1]})]\n{p['summary']}")
         text, used = "", 0
         for block in parts:
-            if used + len(block) > budget:
+            if used + size(block) > budget:
                 break
             text += block + "\n\n"
-            used += len(block)
+            used += size(block)
         blocks.append(text.strip())
         labels.append(f"{d['name']} (summary of the whole document)")
     return "\n\n".join(blocks), labels
