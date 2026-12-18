@@ -105,4 +105,11 @@ function cookieKind(el) {
   return el.cookies === 'accept' || el.cookies === 'decline' ? el.cookies : '';
 }
 
-module.exports = { isSearch, isChoice, clickNeedsYes, nameNeedsYes, ownChoice, COOKIE_CHOICES, cookieSetting, cookieKind };
+// A cookie page of its own (consent.google.com, consent.youtube.com, consent.yahoo.com): the whole page is the banner,
+// though it is no dialog and nothing on it is fixed (webtask-page.js does not see a banner there). Every button of it
+// counts as a button of the banner, in the snapshot and in the last look before the press (MSI round 13, de W17: the
+// element read again at the press had no consent, so "Alle ablehnen" in Google's POST form became a send that asks).
+const isConsentHost = (host) => /^consent\./i.test(String(host || ''));
+const asBannerButton = (el, host) => (el && !el.consent && el.role === 'button' && isConsentHost(host) ? { ...el, consent: true } : el);
+
+module.exports = { isSearch, isChoice, clickNeedsYes, nameNeedsYes, ownChoice, COOKIE_CHOICES, cookieSetting, cookieKind, isConsentHost, asBannerButton };

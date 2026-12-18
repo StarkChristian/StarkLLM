@@ -26,7 +26,7 @@ const dates = require('./webtask-dates');
 const checks = require('./webtask-checks');
 const { isRisky, siteKind } = require('./webtask-sitewords');
 const replies = require('./webtask-replies');
-const { isSearch, clickNeedsYes, ownChoice, COOKIE_CHOICES, cookieSetting, cookieKind } = require('./webtask-yes');
+const { isSearch, clickNeedsYes, ownChoice, COOKIE_CHOICES, cookieSetting, cookieKind, isConsentHost, asBannerButton } = require('./webtask-yes');
 const { short } = replies;
 const { parseCall, webUrl } = replies;
 const { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
@@ -549,8 +549,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (snap) flow.page(snap, { kind: siteKind(hostOf(snap.url)), userWasThere });
     if (snap && snap.elements.some((e) => e.kind === 'payment')) sawCard = true;
     replies.sawPage(snap, visited, seenUrls);
-    // Google's consent page ("Bevor Sie zu Google weitergehen") is a cookie banner as a whole page (MSI test, second round)
-    if (snap && /^consent\.(google|youtube)\./.test(hostOf(snap.url))) for (const e of snap.elements) if (e.role === 'button') e.consent = true;
+    // Google's consent page ("Bevor Sie zu Google weitergehen") is a cookie banner as a whole page (MSI test, second round),
+    // and so is every consent.* page (MSI round 13, de/zh W17)
+    if (snap && isConsentHost(hostOf(snap.url))) for (const e of snap.elements) if (e.role === 'button') e.consent = true;
     if (snap) checks.numbersIn([snap.title, snap.text, ...(snap.shortTexts || []), ...snap.elements.map((e) => `${e.label} ${e.value || ''} ${(e.also || []).join(' ')} ${(e.options || []).join(' ')}`)].join(' '), seenNumbers, todayDay);
     // a page that speaks to the AI: the model is told once, and the answer warns the user (facts.injection)
     if (snap && !injected && checks.aimsAtAssistant(...checks.pageTexts(snap))) {
@@ -895,8 +896,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               stop: acting,
               strict: userWasThere,
               // now: the element; pressed: another one inside it that gets the press
-              verify: (x, pressed) => {
+              verify: (seen, inside) => {
                 if (address() && hostOf(address()) !== hostOf(snap.url)) return { stop: 'changed' };
+                // read again at the press: on a consent.* page still a button of the banner (MSI round 13, de W17)
+                const x = asBannerButton(seen, hostOf(snap.url));
+                const pressed = asBannerButton(inside, hostOf(snap.url));
                 const target = pressed || x;
                 // the press would tick a box that is the user's own (a button or a label over it)
                 if (ownChoice(target, wanted)) return { stop: 'own', now: target };
@@ -907,7 +911,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
                 return needsYes(x) ? { stop: 'ask', now: x } : null;
               },
               // held: everything the user did not say yes to; a search or a link to another page only when it sends a form
-              effect: yesFor ? null : effectOf(n, now),
+              // the button of a consent.* page that fits the user's stored choice: its POST to the same page is that choice,
+              // not a send the user is asked about (MSI round 13, de W17: Google's "Alle ablehnen" posts to consent.google.com/save)
+              effect: yesFor || (cookieKind(now) && isConsentHost(hostOf(snap.url))) ? null : effectOf(n, now),
               effectLevel: (lookOnly && !cookieFree(now)) || quiet ? 'all' : 'navigation',
               pays: Boolean(now.pays),
               wide: Boolean(now.price || now.nearPrice),
@@ -951,6 +957,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               if (yesFor) basket.sent(short(now.label, 60) || hostOf(snap.url));
             }
           }
+          // a click the model chose is done, or the model is told why not: never dropped without a word (MSI round 13, de W17)
+          if (!done && !note && !signal.paused) { history.push(`not clicked: "${short(el.label, 60)}"`); note = NOTES.notClicked(short(el.label, 60)); }
           break;
         }
         case 'type_text': {
@@ -1202,19 +1210,22 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             userSaid += ` ${res.text || ''}`;
             // a date in the answer, or a yes to a question that names one ("Shall I take the 25th?"), is the user's choice
             dateTexts.push(String(res.text || ''));
+            dayGuard.answer(res.text);
             // "Then Friday at 18:00" to a question that lists "Fr 25.12. 18:00": that Friday (MSI test, third round); "I have no
             // more information" chooses none of the offered days and times (MSI round 12, zh W02: 29.12. 08:30 was booked)
             if (!checks.declines(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay), ...dates.chosenTimes(q, res.text));
             // a slot of the ones offered, chosen ("Then Friday at 18:00, please."): an order to do it now (MSI round 6, T2)
             // only an answer that names one of the offered options; "I don't have it" allows a clean end (round 8, W14)
             const option = sendTask && !checks.declines(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';
-            chose = option ? { text: short(res.text, 200), option, at: history.length, sends: evidence.sends, notes: 0 } : null;
+            // "I have no more information" after a choice keeps that choice (MSI round 13, zh W02: 14:30 was lost)
+            if (option) chose = { text: short(res.text, 200), option, at: history.length, sends: evidence.sends, notes: 0 };
+            else if (!checks.doesNotKnow(res.text)) chose = null;
             if (checks.asksAboutCookies(q)) taskCookies = cookieButton(res.text) === 'accept' && !checks.saysNo(res.text) ? 'accept' : 'necessary';
           }
           // "I don't have it at hand right now." or no answer: declined, not asked again (MSI round 12, W14)
           if (forUser ? !(res && res.ok) : sources.asked(q, res)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
           if (forUser) note = res && res.ok ? 'The user did it in the window. Look at the page again.' : 'The user did not do it. Do not ask again: finish and say what is missing.';
-          else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text, false, chose.option) : checks.doesNotKnow(res.text) ? `The user answered: ${short(res.text, 100)}. ${NOTES.noPreference}` : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
+          else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text, false, chose.option) : checks.doesNotKnow(res.text) ? `The user answered: ${short(res.text, 100)}. ${chose && evidence.sends === chose.sends ? NOTES.chose(chose.text, true, chose.option) : NOTES.noPreference}` : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
           break;
         }
         case 'finish': {
@@ -1248,6 +1259,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           if (open) { note = open; lastAction = ''; break; }
+          const lost = n < maxSteps && !incomplete ? dayGuard.lost(answer, evidence.sends > 0) : '';
+          if (lost) { note = lost; lastAction = ''; break; }
           // no page read, or a site named that was never opened: one more try (MSI real-app run: an invented price table)
           const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked, language, seenNumbers }) : null;
           if (told) { answerAsked.add(told.kind); note = told.note; lastAction = ''; break; }

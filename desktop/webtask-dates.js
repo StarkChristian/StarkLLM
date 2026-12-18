@@ -255,7 +255,8 @@ function chosenOption(question, answer, today) {
   if (!asked.length) asked = weekdaysIn(question, today, []);
   const named = datesIn(answer, today, { relative: true });
   const day = asked.find((d) => named.includes(d)) ?? asked.find((d) => named.some((n) => weekdayOf(n) === weekdayOf(d)));
-  const timeOk = Boolean(time && times.includes(time));
+  // a question that offers days only ("22.12. or 29.12.?"): the time the answer names with the day (MSI round 13, zh W02)
+  const timeOk = Boolean(time && (times.includes(time) || (!times.length && day != null)));
   if (!timeOk && day == null) return '';
   return [day != null ? iso(day) : '', timeOk ? time : ''].filter(Boolean).join(' ');
 }
@@ -264,6 +265,10 @@ function chosenDates(question, answer, today) {
   const asked = [...new Set([...datesIn(question, today), ...shortDates(question, today)])];
   const named = datesIn(answer, today, { relative: true });
   if (!named.length) return asked.map(iso);
+  // "Tuesday 14:30" to "22.12. or 29.12.?": the Tuesday the word means (the 22nd), not every Tuesday of the question
+  // (MSI round 13, zh W02: both became wanted, so the week of the 22nd was skipped again)
+  const exact = asked.filter((d) => named.includes(d));
+  if (exact.length) return exact.map(iso);
   return asked.filter((d) => named.some((n) => weekdayOf(n) === weekdayOf(d))).map(iso);
 }
 
