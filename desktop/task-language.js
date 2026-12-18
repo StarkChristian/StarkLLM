@@ -84,10 +84,11 @@ function taskLanguage(task) {
 
 // The common words of each Latin-script language in a text, as counts (webtask-replies.js: an answer in English to a
 // task in another language, MSI round 8)
-function wordScores(text) {
+// withLetters false: the common words alone (names like "Köln" or "Müller" say nothing about the prose around them)
+function wordScores(text, withLetters = true) {
   const lower = String(text || '').toLowerCase();
   const out = {};
-  for (const [lang, [words, letters]] of Object.entries(HINTS)) out[lang] = count(words, lower) + (letters ? 2 * count(letters, lower) : 0);
+  for (const [lang, [words, letters]] of Object.entries(HINTS)) out[lang] = count(words, lower) + (letters && withLetters ? 2 * count(letters, lower) : 0);
   return out;
 }
 

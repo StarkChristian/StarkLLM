@@ -57,9 +57,10 @@ function looksLikeHumanCheck(snap) {
 const UNKNOWN = word([
   "i don'?t know", 'i do not know', 'no idea', 'not sure', 'unknown', "don'?t know", 'dunno', 'weiß (?:ich )?nicht', 'weiss (?:ich )?nicht', 'keine ahnung', 'unbekannt', 'nicht bekannt',
   'no (?:lo )?s[ée]', 'ni idea', 'desconocido', 'je ne sais pas', 'aucune id[ée]e', 'inconnu', 'non (?:lo )?so', 'boh', 'sconosciut[oa]', 'bilmiyorum', 'bilmem', 'fikrim yok', 'bilinmiyor',
+  'no more information', 'i have no more information', 'no other information', 'no preference', "doesn'?t matter", 'does not matter', 'any of them', 'egal', 'keine weiteren (?:infos|informationen|angaben)', 'keine pr[\u00e4a]ferenz', 'beliebig', 'no tengo m[\u00e1a]s informaci[\u00f3o]n', 'da igual', 'cualquiera', 'peu importe', "n'importe lequel", 'non ho altre informazioni', 'qualsiasi', 'fark etmez', 'farketmez', '\u0644\u0627 \u064a\u0647\u0645', '\u0641\u0631\u0642\u06cc \u0646\u0645\u06cc \u06a9\u0646\u062f', '\u0641\u0631\u0642\u06cc \u0646\u0645\u06cc\u06a9\u0646\u062f',
   '\u0644\u0627 \u0627\u0639\u0631\u0641', '\u0644\u0627 \u0623\u0639\u0631\u0641', '\u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641', '\u0646\u0645\u064a \u062f\u0627\u0646\u0645', '\u0646\u0645\u064a\u062f\u0627\u0646\u0645', '\u0646\u0627\u0645\u0639\u0644\u0648\u0645', // ar, fa
 ].map((x) => fold(x)));
-const UNKNOWN_CJK = /不知道|不清楚|わかりません|分かりません|知りません|不明/;
+const UNKNOWN_CJK = /不知道|不清楚|わかりません|分かりません|知りません|不明|没有更多信息|没有其他信息|没有更多|都可以|随便|无所谓|どちらでも|特にありません|情報はありません/;
 const doesNotKnow = (text) => { const s = String(text || '').trim(); return Boolean(s) && s.length <= 80 && (UNKNOWN.test(fold(s)) || UNKNOWN_CJK.test(s)); };
 
 // An answer that says no ("Nein", "No, thanks", "Hayır")
@@ -103,7 +104,9 @@ const codeLike = (value) => {
 };
 
 // Two questions that ask the same thing: the same words for the most part (in any order)
-const wordsOf = (s) => new Set(fold(s).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
+// Chinese and Japanese have no spaces: pairs of characters (MSI round 12, zh W14 asked the same thing three times)
+const CJK = /[\u3040-\u30ff\u3400-\u9fff]/u;
+const wordsOf = (s) => new Set(fold(s).split(/[^\p{L}\p{N}]+/u).flatMap((w) => (CJK.test(w) ? [...w].slice(1).map((c, k) => w[k] + c) : [w])).filter((w) => w.length > 2 || CJK.test(w)));
 function sameQuestion(a, b) {
   const x = wordsOf(a);
   const y = wordsOf(b);
@@ -265,6 +268,44 @@ function moveDirection(label) {
 }
 const movesOnly = (label) => MOVES.test(fold(label)) || /^\s*[<>‹›«»←→]+\s*$/.test(String(label || ''));
 // An answer that ends with a question to the user (MSI test: the alternatives were asked in the final answer)
+
+// \u2500\u2500 a price or a rating as the whole name of an element (MSI round 12, W09: a confirm card for "64,99 \u20ac 64 , 99\u20ac UVP:
+// 89,99 \u20ac" and for "4,3 von 5 Sternen, Details zur Bewertung"): no action, nothing to confirm \u2500\u2500
+const PRICE_WORDS = /(?:out of \d+ stars?|von \d+ sternen?|details zur bewertung|sur \d+ [\u00e9e]toiles|de \d+ estrellas|su \d+ stelle|\d+ (?:stars?|sterne|sternen|reviews?|ratings?|bewertungen|rezensionen)|uvp|rrp|msrp|statt|ab|from|preis|price|prix|precio|prezzo|fiyat|bewertung|rating|\u20ac|eur|usd|chf|gbp|try|tl|\$|\u00a3|\u20ba|\u00a5|[\d.,:%*()/|\s\-\u2013\u2014])+/giu;
+const priceOrRating = (label) => { const t = fold(label); return /\d/.test(t) && t.replace(PRICE_WORDS, '').length <= 2; };
+
+// \u2500\u2500 places in a search the user never named (MSI round 12, ar W15: "Berlin" added to a restaurant search) \u2500\u2500
+const PLACES = [
+  ['berlin', '\u0628\u0631\u0644\u064a\u0646', '\u0628\u0631\u0644\u06cc\u0646', '\u67cf\u6797', '\u30d9\u30eb\u30ea\u30f3'],
+  ['hamburg', '\u0647\u0627\u0645\u0628\u0648\u0631\u063a', '\u0647\u0627\u0645\u0628\u0648\u0631\u06af', '\u6c49\u5821', '\u30cf\u30f3\u30d6\u30eb\u30af'],
+  ['m\u00fcnchen', 'munich', 'muenchen', '\u0645\u064a\u0648\u0646\u062e', '\u0645\u0648\u0646\u06cc\u062e', '\u6155\u5c3c\u9ed1', '\u30df\u30e5\u30f3\u30d8\u30f3'],
+  ['k\u00f6ln', 'koeln', 'cologne', '\u0643\u0648\u0644\u0648\u0646\u064a\u0627', '\u06a9\u0644\u0646', '\u79d1\u9686', '\u30b1\u30eb\u30f3'],
+  ['frankfurt', '\u0641\u0631\u0627\u0646\u0643\u0641\u0648\u0631\u062a', '\u0641\u0631\u0627\u0646\u06a9\u0641\u0648\u0631\u062a', '\u6cd5\u5170\u514b\u798f', '\u30d5\u30e9\u30f3\u30af\u30d5\u30eb\u30c8'],
+  ['d\u00fcsseldorf', 'duesseldorf', '\u062f\u0648\u0633\u0644\u062f\u0648\u0631\u0641', '\u675c\u585e\u5c14\u591a\u592b', '\u30c7\u30e5\u30c3\u30bb\u30eb\u30c9\u30eb\u30d5'],
+  ['stuttgart', '\u0634\u062a\u0648\u062a\u063a\u0627\u0631\u062a', '\u0627\u0634\u062a\u0648\u062a\u06af\u0627\u0631\u062a', '\u65af\u56fe\u52a0\u7279', '\u30b7\u30e5\u30c8\u30a5\u30c3\u30c8\u30ac\u30eb\u30c8'],
+  ['wien', 'vienna', '\u0641\u064a\u064a\u0646\u0627', '\u0648\u06cc\u0646', '\u7ef4\u4e5f\u7eb3', '\u30a6\u30a3\u30fc\u30f3'],
+  ['z\u00fcrich', 'zurich', '\u0632\u064a\u0648\u0631\u062e', '\u0632\u0648\u0631\u06cc\u062e', '\u82cf\u9ece\u4e16', '\u30c1\u30e5\u30fc\u30ea\u30c3\u30d2'],
+  ['paris', '\u0628\u0627\u0631\u064a\u0633', '\u067e\u0627\u0631\u06cc\u0633', '\u5df4\u9ece', '\u30d1\u30ea'],
+  ['london', '\u0644\u0646\u062f\u0646', '\u4f26\u6566', '\u30ed\u30f3\u30c9\u30f3'],
+  ['new york', '\u0646\u064a\u0648\u064a\u0648\u0631\u0643', '\u0646\u06cc\u0648\u06cc\u0648\u0631\u06a9', '\u7ebd\u7ea6', '\u30cb\u30e5\u30fc\u30e8\u30fc\u30af'],
+  ['istanbul', '\u0625\u0633\u0637\u0646\u0628\u0648\u0644', '\u0627\u0633\u0637\u0646\u0628\u0648\u0644', '\u0627\u0633\u062a\u0627\u0646\u0628\u0648\u0644', '\u4f0a\u65af\u5766\u5e03\u5c14', '\u30a4\u30b9\u30bf\u30f3\u30d6\u30fc\u30eb'],
+  ['tehran', 'teheran', '\u0637\u0647\u0631\u0627\u0646', '\u062a\u0647\u0631\u0627\u0646', '\u5fb7\u9ed1\u5170', '\u30c6\u30d8\u30e9\u30f3'],
+  ['dubai', '\u062f\u0628\u064a', '\u062f\u0628\u06cc', '\u8fea\u62dc', '\u30c9\u30d0\u30a4'],
+  ['madrid', '\u0645\u062f\u0631\u064a\u062f', '\u0645\u0627\u062f\u0631\u06cc\u062f', '\u9a6c\u5fb7\u91cc', '\u30de\u30c9\u30ea\u30fc\u30c9'],
+  ['rome', 'roma', 'rom', '\u0631\u0648\u0645\u0627', '\u0631\u0645', '\u7f57\u9a6c', '\u30ed\u30fc\u30de'],
+].map((names) => names.map((x) => fold(x)));
+// the first place in the query that neither the user's words nor the page name, else ''
+function addedPlace(query, allowed) {
+  const q = fold(query);
+  const ok = fold(allowed);
+  const has = (t, w) => (/^[a-z]/.test(w) ? new RegExp(`(?<![\\p{L}])${w}(?![\\p{L}])`, 'u').test(t) : t.includes(w));
+  for (const names of PLACES) {
+    const hit = names.find((w) => has(q, w));
+    if (hit && !names.some((w) => has(ok, w))) return hit;
+  }
+  return '';
+}
+
 const endsWithQuestion = (answer) => /[?\u061f？]\s*$/.test(String(answer || '').trim());
 
 // an offer at the end of an answer ("If you would like, I can book the 14:30 slot", "Soll ich ...") asks the user like a
@@ -281,4 +322,22 @@ function statesFacts(answer) {
   return /[0-9\u0660-\u0669\u06f0-\u06f9\uff10-\uff19]/.test(text) || FOUND.test(text);
 }
 
-module.exports = { looksLikeHumanCheck, declines, lacks, namesField, codeLike, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+// A question about a box that only the user ticks (consent, terms, privacy), in any of the ten languages, or one that
+// names the label of such a box (en W05: after the user declined, the model asked "Could you please tick ..." 5 times)
+const TICK = /\b(?:tick|check ?box|check the box|consent|agree|accept the|privacy|h[a\u00e4]kchen|ankreuz|zustimm|einverst|datenschutz|casilla|marca la|consentimiento|privacidad|acepta|cocher|coche[rz]? la|consentement|confidentialit|accepte[rz]? les|casella|spunta|acconsent|accett|onay kutusu|i\u015faretle|kabul et|gizlilik)|\u52fe\u9009|\u540c\u610f|\u9690\u79c1|\u30c1\u30a7\u30c3\u30af|\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc|\u0645\u0648\u0627\u0641\u0642|\u062e\u0635\u0648\u0635\u064a\u0629|\u062a\u06cc\u06a9|\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc/iu;
+const aboutBox = (question, labels) => TICK.test(String(question || '')) || labels.some((l) => sameQuestion(l, question));
+
+// The same question again after the user answered it without a choice (en W01: the morning slots asked 4 times): asked
+// twice at most; a third time the first fitting option is taken when the task or the user allows any (or a morning)
+// one, otherwise the task ends. list: what was asked so far ({ q, n, picked }); said: the task and the user's answers.
+const ANY = /\b(?:any|first|earliest|morning|egal|beliebig|irgendein|erste|fr\u00fch|vormittag|morgens|cualquier|primer|ma\u00f1ana|n'importe|premier|matin|qualsiasi|primo|mattina|herhangi|ilk|sabah)|\u4efb\u610f|\u968f\u4fbf|\u4e0a\u5348|\u65e9\u4e0a|\u5348\u524d|\u3069\u308c\u3067\u3082|\u0623\u064a|\u0635\u0628\u0627\u062d|\u0635\u0628\u062d|\u0647\u0631 \u0648\u0642\u062a/iu;
+function repeatAsk(list, question, said) {
+  const bare = (s) => fold(s).replace(/[^\p{L}\p{N}]+/gu, ''); // the very same question, not one like it
+  let entry = list.find((x) => bare(x.q) === bare(question));
+  if (!entry) list.push(entry = { q: String(question || ''), n: 0, picked: false });
+  if (++entry.n <= 2) return 'ask';
+  if (!entry.picked && ANY.test(String(said || ''))) { entry.picked = true; return 'pick'; }
+  return 'end';
+}
+
+module.exports = { looksLikeHumanCheck, declines, lacks, namesField, codeLike, aboutBox, repeatAsk, priceOrRating, addedPlace, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };

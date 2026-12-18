@@ -123,9 +123,12 @@ function snippetOnly(answer, visited, seen = null) {
 function inEnglish(answer, language) {
   const text = stripQuotes(answer);
   const scores = wordScores(text);
-  if ((scores.English || 0) < 3) return taskLanguage(text) === 'English';
-  if (['Arabic', 'Persian', 'Chinese', 'Japanese'].includes(language)) return scriptLanguage(text) !== language;
-  return scores.English > 1.5 * (scores[language] || 0);
+  if (['Arabic', 'Persian', 'Chinese', 'Japanese'].includes(language)) return (scores.English || 0) < 3 ? taskLanguage(text) === 'English' : scriptLanguage(text) !== language;
+  // English prose around German names, streets and quoted words (MSI round 12, de W16 after two retries): only the small
+  // words of the prose count, without words that start with a capital letter (names, and German nouns)
+  const prose = wordScores(text.replace(/(?<![\p{L}])\p{Lu}[\p{L}'’-]*/gu, ' '), false);
+  if ((prose.English || 0) < 3) return taskLanguage(text) === 'English';
+  return prose.English > 1.5 * (prose[language] || 0);
 }
 const SNIPPET_NOTE = 'You opened only the results of a search engine: a snippet there can be old or cut. Open the source page (click the result or open_url its address) and take the facts from it, especially opening hours, prices, dates and phone numbers. If it cannot be opened, finish and say that the facts are from a search result snippet only.';
 
@@ -182,4 +185,6 @@ function stepOf(c, page) {
   }
 }
 
-module.exports = { short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };
+// host and path of an address, without query and fragment: what a declined link leads to (ar W15)
+const targetOf = (url) => { try { const u = new URL(url); return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/+$/, '')}`; } catch { return String(url || ''); } };
+module.exports = { targetOf, short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };

@@ -2629,5 +2629,8 @@
   "the field did not take the value": "フィールドが値を受け付けませんでした",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "クリックが 2 回ともページに届かなかったため、何も押されず、タスクは終了しました。タスクをもう一度開始してください。",
   "the click did not reach the page and nothing was pressed": "クリックがページに届かず、何も押されませんでした",
-  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "クリックがページに届かず、何も押されませんでした；ブラウザーのウィンドウが最小化されているか非表示です"
+  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "クリックがページに届かず、何も押されませんでした；ブラウザーのウィンドウが最小化されているか非表示です",
+  "Run as a web task": "Web タスクとして実行",
+  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "これは Web タスクの仕事です。StarkLLM が自分でページを開き、見ている前で手順を進め、何かを送信する前に必ず確認します。",
+  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。"
 }

@@ -28,6 +28,8 @@ const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const frame = require('./webtask-frame');
+const { withoutPasskeys } = require('./webtask-passkey');
+const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no passkeys in a task's pages (zh W13)
 const chatPlace = require('./webtask-place').createChatPlace(() => screen, browser.chatBesideTask);
 const { PAGE_SCRIPT, pageCall, untilQuiet } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
@@ -133,6 +135,15 @@ function setAccount(user) {
 // Per StarkLLM account, empty at first. Only 'webtask:local-origin-add' adds to it, after the user's yes in a dialog of
 // the main process; no page, no task and no AI model can.
 let localCache = null;
+// a number picker takes no typing (MSI round 12, W10: bahn.de "Stunden"): the arrow keys, as often as needed, then read back
+async function spinTo(wc, i, spin, text) {
+  const want = /^\s*-?\d+\s*$/.test(String(text)) ? Number(text) : NaN;
+  if (!Number.isFinite(want) || want < spin.min || want > spin.max || Math.abs(want - spin.now) > 100) throw new Error('the field did not take the value');
+  for (let k = 0, key = want > spin.now ? 'Up' : 'Down'; k < Math.abs(want - spin.now); k++) sendInput(wc, { type: 'keyDown', keyCode: key }, { type: 'keyUp', keyCode: key });
+  await sleep(150);
+  const now = await inPage(wc, `window.__starkllm.spinNow(${Number(i)})`).catch(() => null);
+  if (!now || now.now !== want) throw new Error('the field did not take the value');
+}
 function localFile() { return path.join(app.getPath('userData'), 'webtask-local.json'); }
 
 function localList() {
@@ -304,6 +315,7 @@ function prepareSession(partition = PARTITION) {
     },
     refuse: refuseFrame,
     hold: holdRequest,
+    headers: withoutPasskeys, // no passkey dialog of the system in a task (zh W13)
   });
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
@@ -646,9 +658,7 @@ async function userTakesOver() {
 async function userUses(tabId) { if (taskWorksIn(tabId)) await userTakesOver(); }
 
 // the task's tab goes out of sight (another tab, a panel): the task waits, it never works in a hidden tab
-async function userLeavesTask() {
-  if (current && !current.scheduled && tabs.active === current.tabId && taskWorksIn(current.tabId)) await userTakesOver();
-}
+async function userLeavesTask() { if (current && !current.scheduled && tabs.active === current.tabId && taskWorksIn(current.tabId)) await userTakesOver(); }
 
 // a page of StarkLLM itself: a title, a sentence and the address it is about
 function messagePage(title, text, url) {
@@ -733,7 +743,7 @@ function newTab(kind = 'user', url = '', { activate = true, afterActive = false,
     prepareLocalSession(local);
     writeLocalList(localList().map((e) => (e.origin === local ? { ...e, used: new Date().toISOString() } : e)));
   }
-  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
   views.set(tab.id, { view, failedUrl: '', local });
   win.contentView.addChildView(view);
   setupPage(view, tab.id);
@@ -1129,7 +1139,7 @@ function openBackgroundWindow() {
     width: 1180,
     height: 860,
     show: false,
-    webPreferences: { partition: bgPartition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { partition: bgPartition, preload: PAGE_PRELOAD, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   const wc = bgWin.webContents;
   guardPage(wc);
@@ -1273,7 +1283,7 @@ function electronBrowser(getWindow = null, signal = null) {
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
-        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (!hidden && VISIBLE_STEPS && win && win.isVisible() && !win.isMinimized()) await frame.typeInParts(text, { insert: (s) => wc.insertText(s), stop, wait: sleep }); else await wc.insertText(String(text));
+        if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (info.spin) await spinTo(wc, i, info.spin, text); else { if (info.chip) sendInput(wc, { type: 'keyDown', keyCode: 'Backspace' }, { type: 'keyUp', keyCode: 'Backspace' }); if (!hidden && VISIBLE_STEPS && win && win.isVisible() && !win.isMinimized()) await frame.typeInParts(text, { insert: (s) => wc.insertText(s), stop, wait: sleep }); else await wc.insertText(String(text)); }
         await inPage(wc, `window.__starkllm.wrote(${Number(i)})`).catch(() => {});
         if (enter) {
           if (stop()) return { stopped: 'taken' };
@@ -1370,9 +1380,7 @@ function readRules() {
   try {
     const r = JSON.parse(fs.readFileSync(rulesFile(), 'utf8'));
     return r && typeof r === 'object' ? r : {};
-  } catch {
-    return {};
-  }
+  } catch { return {}; }
 }
 
 function writeRule(host, rule) {
@@ -1393,9 +1401,7 @@ function readFolders() {
   try {
     const f = JSON.parse(fs.readFileSync(foldersFile(), 'utf8'));
     return Array.isArray(f) ? f.filter((x) => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 }
 
 // a whole drive, the user's own folder, Windows or the programs: not a project folder
@@ -1497,9 +1503,7 @@ async function describePicture(model, png) {
     return String((j.message && j.message.content) || '').trim().slice(0, 3000);
   } catch {
     return '';
-  } finally {
-    clearTimeout(timer);
-  }
+  } finally { clearTimeout(timer); }
 }
 
 // The context window per model (context-size.js: the model's limit, the video memory, STARKLLM_CONTEXT_MAX), shared by
@@ -1593,9 +1597,7 @@ function readSchedules() {
   try {
     const list = JSON.parse(fs.readFileSync(schedulesFile(), 'utf8'));
     return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
+  } catch { return []; }
 }
 
 function writeSchedules(list) { fs.writeFileSync(schedulesFile(), JSON.stringify(list.slice(0, schedule.MAX_SCHEDULES), null, 1)); }

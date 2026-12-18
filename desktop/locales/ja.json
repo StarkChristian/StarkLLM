@@ -343,5 +343,6 @@
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM ブラウザーで開いているタブが多すぎます – いくつかのタブを閉じてから、タスクをもう一度開始してください。",
   "The same step failed three times ({step}): {error}": "同じ手順が 3 回失敗しました（{step}）：{error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "検索結果の抜粋からの情報です。ページ自体は開いていないため、頼りにする前にサイトでこれらの情報を確認してください。",
-  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "クリックが 2 回ともページに届かなかったため、何も押されず、タスクは終了しました。タスクをもう一度開始してください。"
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "クリックが 2 回ともページに届かなかったため、何も押されず、タスクは終了しました。タスクをもう一度開始してください。",
+  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。"
 }
