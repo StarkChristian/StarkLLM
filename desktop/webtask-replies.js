@@ -80,8 +80,21 @@ function sitesNotOpened(answer, visited) {
   for (const n of named) if (!once.has(keyOf(n))) once.set(keyOf(n), n);
   return [...once.values()].filter((n) => !hosts.some((h) => h === n || h.endsWith(`.${n}`) || h.split('.').includes(keyOf(n))));
 }
+// The same page written shorter: the site added values of its own to the address of a search (amazon.de/s?k=... became
+// s?k=...&crid=...&ref=...; MSI 18 Dec 2026, de W09: the link of the table was taken out). Every value must be the same.
+function shorterOf(u, urls) {
+  const [path, query] = urlKey(u).split('?');
+  if (!path || !query) return false;
+  const wants = [...new URLSearchParams(query)];
+  return [...urls].some((x) => {
+    const at = x.indexOf('?');
+    if (at < 0 || x.slice(0, at) !== path) return false;
+    const has = new URLSearchParams(x.slice(at));
+    return wants.every(([k, v]) => has.getAll(k).includes(v));
+  });
+}
 // links of the answer that no page of the task showed
-const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matchAll(URL_RE)].map((m) => m[0].replace(URL_END, '')))].filter((u) => !urls.has(urlKey(u)));
+const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matchAll(URL_RE)].map((m) => m[0].replace(URL_END, '')))].filter((u) => !urls.has(urlKey(u)) && !shorterOf(u, urls));
 
 // ── an address the model put together (MSI B5: open_url "amazon.de/dp/B07Q4Q4Q4Q", a product that does not exist): a
 // path with a product number (B07Q4Q4Q4Q, 1234567890) that no page showed and the user did not write. Other deeper
