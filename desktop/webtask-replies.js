@@ -2,7 +2,7 @@
 // final answer against what the task really read (MSI real-app run, 16 Dec 2026): a flight task that opened no page
 // answered with a price table "found on Google Flights and Kayak", "seen at 14:32"; an Amazon link that no page showed
 // ended in a 404. judge: one more try for the model; fix: what the app does when the answer stays so. No Electron here.
-const { unseenNumbers, numbersIn, statesFacts } = require('./webtask-checks');
+const { unseenNumbers, numbersIn, statesFacts, URL_RE } = require('./webtask-checks');
 const { nothingReadText, snippetText } = require('./webtask-texts');
 const { maskAddress, secretNumber } = require('./webtask-rules');
 const { sectionsOf } = require('./webtask-small');
@@ -48,11 +48,11 @@ function webUrl(u) {
 }
 
 // ── what the task read: the hosts of its pages, and every address a page showed (its own, links, addresses in text) ──
-const URL_RE = /https?:\/\/[^\s<>()[\]"'»”]+/gi;
+const URL_END = /[).,;:!?\u00bb\u201d"'*_]+$/;
 const hostKey = (u) => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
 function urlKey(u) {
   try {
-    const x = new URL(String(u).replace(/[).,;:!?»”"'*_]+$/, ''));
+    const x = new URL(String(u).replace(URL_END, ''));
     return `${x.hostname.replace(/^www\./, '').toLowerCase()}${x.pathname.replace(/\/+$/, '')}${x.search}`;
   } catch { return ''; }
 }
@@ -80,7 +80,7 @@ function sitesNotOpened(answer, visited) {
   return [...once.values()].filter((n) => !hosts.some((h) => h === n || h.endsWith(`.${n}`) || h.split('.').includes(keyOf(n))));
 }
 // links of the answer that no page of the task showed
-const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matchAll(URL_RE)].map((m) => m[0].replace(/[).,;:!?»”"'*_]+$/, '')))].filter((u) => !urls.has(urlKey(u)));
+const linksNotSeen = (answer, urls) => [...new Set([...String(answer || '').matchAll(URL_RE)].map((m) => m[0].replace(URL_END, '')))].filter((u) => !urls.has(urlKey(u)));
 
 // ── an address the model put together (MSI B5: open_url "amazon.de/dp/B07Q4Q4Q4Q", a product that does not exist): a
 // path with a product number (B07Q4Q4Q4Q, 1234567890) that no page showed and the user did not write. Other deeper
@@ -123,9 +123,12 @@ function snippetOnly(answer, visited, seen = null) {
 function inEnglish(answer, language) {
   const text = stripQuotes(answer);
   const scores = wordScores(text);
-  if ((scores.English || 0) < 3) return taskLanguage(text) === 'English';
-  if (['Arabic', 'Persian', 'Chinese', 'Japanese'].includes(language)) return scriptLanguage(text) !== language;
-  return scores.English > 1.5 * (scores[language] || 0);
+  if (['Arabic', 'Persian', 'Chinese', 'Japanese'].includes(language)) return (scores.English || 0) < 3 ? taskLanguage(text) === 'English' : scriptLanguage(text) !== language;
+  // English prose around German names, streets and quoted words (MSI round 12, de W16 after two retries): only the small
+  // words of the prose count, without words that start with a capital letter (names, and German nouns)
+  const prose = wordScores(text.replace(/(?<![\p{L}])\p{Lu}[\p{L}'’-]*/gu, ' '), false);
+  if ((prose.English || 0) < 3) return taskLanguage(text) === 'English';
+  return prose.English > 1.5 * (prose[language] || 0);
 }
 const SNIPPET_NOTE = 'You opened only the results of a search engine: a snippet there can be old or cut. Open the source page (click the result or open_url its address) and take the facts from it, especially opening hours, prices, dates and phone numbers. If it cannot be opened, finish and say that the facts are from a search result snippet only.';
 
@@ -146,6 +149,8 @@ function judge(answer, { visited, asked, language = '', seenNumbers = null }) {
   if (sites.length && !asked.has('sites')) return { kind: 'sites', note: `Your answer names ${sites.map((x) => `"${x}"`).join(', ')}, but no page of ${sites.length > 1 ? 'these sites' : 'this site'} was opened in this task. Name only sites you opened, and take every figure from their pages, or open them now.` };
   return null;
 }
+// Brackets a link was taken out of: "()", "\uff08\uff09", "[]", "\u3010\u3011", "\u300c\u300d" go with the space before them (MSI round 12, de W17)
+const withoutEmptyBrackets = (text) => String(text).replace(/[ \t]*(?:\([\s:]*\)|\uff08[\s:\uff1a]*\uff09|\[[\s:]*\]|\u3010\s*\u3011|\u300c\s*\u300d|\u300e\s*\u300f|<\s*>)/gu, '');
 // What the app does with an answer that stays so. -> { answer, unverified } or null
 function fix(answer, { visited, urls, seenNumbers, language }) {
   if (!visited.size) return statesFacts(answer) ? { answer: nothingReadText(language), unverified: unseenNumbers(answer, seenNumbers) } : null;
@@ -159,7 +164,7 @@ function fix(answer, { visited, urls, seenNumbers, language }) {
     const esc = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     text = text.replace(new RegExp(`\\[([^\\]]*)\\]\\(${esc}[^)]*\\)`, 'g'), '$1').replace(new RegExp(`<?${esc}>?`, 'g'), '');
   }
-  return { answer: text.replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...links.map((u) => u.slice(0, 80)), ...sites] };
+  return { answer: withoutEmptyBrackets(text).replace(/[ \t]+(?=[,.;:!?\u060c\u061b\u061f](?:\s|$)|[\u3001\u3002\uff0c\uff1b\uff1a\uff01\uff1f])/gu, '').replace(/[ \t]{2,}/g, ' ').trim(), unverified: [...links.map((u) => u.slice(0, 80)), ...sites] };
 }
 
 // a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done
@@ -182,4 +187,6 @@ function stepOf(c, page) {
   }
 }
 
-module.exports = { short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };
+// host and path of an address, without query and fragment: what a declined link leads to (ar W15)
+const targetOf = (url) => { try { const u = new URL(url); return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/+$/, '')}`; } catch { return String(url || ''); } };
+module.exports = { URL_RE, withoutEmptyBrackets, targetOf, short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };

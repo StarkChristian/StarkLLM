@@ -2629,5 +2629,8 @@
   "the field did not take the value": "il campo non ha accettato il valore",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic non è arrivato alla pagina per due volte, quindi non è stato premuto nulla e l’attività è stata terminata. Avvia di nuovo l’attività.",
   "the click did not reach the page and nothing was pressed": "il clic non è arrivato alla pagina e non è stato premuto nulla",
-  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "il clic non è arrivato alla pagina e non è stato premuto nulla; la finestra del browser è ridotta a icona o nascosta"
+  "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "il clic non è arrivato alla pagina e non è stato premuto nulla; la finestra del browser è ridotta a icona o nascosta",
+  "Run as a web task": "Esegui come attività web",
+  "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Questo è un compito per un’attività web: StarkLLM apre la pagina, esegue i passi che puoi seguire e ti chiede prima di inviare qualcosa.",
+  "The AI model asked the same question again and again, so it was stopped.": "Il modello di IA ha fatto la stessa domanda più e più volte, quindi è stato fermato."
 }

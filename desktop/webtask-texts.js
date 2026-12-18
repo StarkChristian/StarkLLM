@@ -23,6 +23,18 @@ const SEND_NOTES = {
 // offered slots in ask_user, and the task is to do it now, not to finish with "if you like, I can book it" (T2)
 const NOTES = {
   otherDay: (label, other, wanted) => `The form on this page now shows ${other} ("${label}"), but the task asks for ${wanted}. That is another day: go back and choose a slot on ${wanted}, or call ask_user if that day has no free slot. Never send the form with this date.`,
+  noTyping: 'If the field takes no typing, it takes a choice: use select_option for a list, or click it and click the value in what opens.',
+  // a click that came back without a press (what is at that place changed at each look) (MSI round 13, de W17)
+  notClicked: (label) => `"${label}" was NOT clicked: what is at that place on the page changed at the moment of the press. Look at the page as it is now and choose again; if the same happens again, call finish and say what is missing.`,
+  // the final answer drops the time the user named in an answer (MSI round 13, zh W02)
+  userTime: (time, days) => `Not finished: the user DID name a time in an answer: ${time}${days ? ` (on ${days})` : ''}. Never write that the user gave no time. If ${time} is free on that day, choose it now and click the button that books (StarkLLM shows the user the confirm card first). If it is not free, call finish and say plainly that ${time} was not available and that nothing else was booked.`,
+  noPreference: 'The user has no more to say about this (no preference, or does not know). Do not ask it again. If it was a choice between options the page offers and the task names none, take the first option that fits the task: on the day and at the time the task names, never another day or time (StarkLLM shows the user what will be sent before anything is sent). If no offered option fits, call finish and say plainly what the user asked for was not available and that nothing else was booked; otherwise finish and say what is missing.',
+  pickFirst: 'The user already answered this question twice without choosing one, and the task allows any (or a morning) one: take the first offered option that fits the task and go on. Do not ask again.',
+  pickSuggestion: 'This field suggests entries as you type: click the fitting one in the list that opened (an option, for example with the airport code). Typing again does not choose it. If no list opened or nothing fits, finish and say what is missing.',
+  scrollNothing: 'The last scroll showed nothing new, so it was NOT done again. Use what the page shows, open a link or a section, or finish and say what is missing.',
+  targetRefused: (url) => `The user did NOT allow going to ${url} (the confirm card for it was declined). It is not opened in any other way: no open_url, no other link to it. Use what you already have, or finish and say that this page was not opened because the user did not allow it.`,
+  placeAdded: (place) => `"${place}" was NOT searched: the user did not name this place, and no page showed it. Never add a city or a place the user did not name: search without it, or call ask_user and ask where.`,
+  noField: (label) => `"${label}" is no field and no button: it only shows a price or a rating. Nothing was typed and nothing was pressed there. Use the buttons and links of the page.`,
   typedTwice: (label, text) => `"${text}" was typed into "${label}" twice already and the field does not keep it, so it was NOT typed again. This field takes a choice, not typing: use select_option if it is a list, or click it (or the arrows or the options next to it) and click the value in what opens. If that is not possible, finish and say what is missing.`,
   oldChoice: (old, option) => `It was NOT sent: the form still holds "${old}", but the user chose ${option}. Put the user's choice into that field first (select the text in it and type the new value, or choose it), then click the button that sends.`,
   chose: (answer, again, option = '') => `${again ? 'Not finished: the user chose' : 'The user chose'}: "${answer}"${option ? ` (${option})` : ''}. Do it now: choose exactly that on the page (the day and the time the user named); if the form is empty again, fill it in again with that day and time; then click the button that sends. StarkLLM shows the user the confirm card before the send. Do not ask again${again ? ', and finish only after that click or when the page shows that it is not possible' : ' and do not finish before that'}.`,
@@ -39,8 +51,10 @@ const ENDS = [
   [/^The AI model twice chose a step with arguments that do not fit it \((.*)\), so the task was stopped\.$/, (m, t) => t('The AI model twice chose a step with arguments that do not fit it ({step}), so the task was stopped.', { step: m[1] })],
   [/^The AI model kept trying steps the user did not allow, and was stopped\.$/, (m, t) => t('The AI model kept trying steps you did not allow, and was stopped.')],
   [/^The user did not tick "(.*)", which only the user may do, so the task was stopped\.$/, (m, t) => t('You did not tick “{label}”, which only you may do, so the task was stopped.', { label: m[1] })],
+  [/^The AI model asked the same question again and again, so it was stopped\.$/, (m, t) => t('The AI model asked the same question again and again, so it was stopped.')],
   [/^The AI model asked more than five times and was stopped\.$/, (m, t) => t('The AI model asked more than five times and was stopped.')],
   [/^The task was not finished in (\d+) steps\.$/, (m, t) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
+  [/^The cookie page of (\S+) did not let the task continue after "(.*)" was clicked\.$/, (m, t) => t('The cookie page of {site} did not let the task continue after “{label}” was clicked.', { site: m[1], label: m[2] })], // MSI round 12, W17
   [/^(\S+) was not opened because you did not allow it\.$/, (m, t) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
   [/^A click did not reach the page twice, so nothing was pressed and the task was ended\. Please start the task again\.$/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.')],
   [/^A click did not reach the page twice/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
@@ -74,6 +88,12 @@ function notDoneText(language, kind) {
     : t('It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.');
 }
 
+// What is put above the answer when a form was sent with a number or a code that no one gave (MSI round 12, W14)
+function unsourcedText(language, values) {
+  const t = (key, v) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key, v);
+  return t('It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.', { values: values.map((v) => `"${v}"`).join(', ') });
+}
+
 // What replaces an answer of a web task that opened no page at all (MSI real-app run: a price table "from Google Flights")
 function nothingReadText(language) {
   const t = (key, values) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key, values);
@@ -85,4 +105,4 @@ function snippetText(language) {
   return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, nothingReadText, snippetText };
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText };

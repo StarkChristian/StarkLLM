@@ -15,20 +15,23 @@
 const { SECRET_FIELD, isSecretField, systemPrompt, buildMessages, isNotFoundPage } = require('./webtask-prompt');
 const taskContext = require('./webtask-context');
 const { createFlow, changesByAddress, secretNumber, looksSecret, plainHost, siteOf } = require('./webtask-rules');
-const { fold, isPeriod, stepForUser, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn, isPersonalField, EMAIL_LIKE } = require('./webtask-words');
+const { fold, stepForUser, isCommit, cookieButton, isPersonalField, EMAIL_LIKE } = require('./webtask-words');
 const { createBasket, willSend, optionOf, sentences } = require('./webtask-basket');
 const { createEvidence, isSendTask } = require('./webtask-evidence');
 const localTools = require('./webtask-knowledge');
-const { needsYesInTool, originOfRequest } = require('./local-allow');
+const { originOfRequest } = require('./local-allow');
 const small = require('./webtask-small');
 const toolArgs = require('./tool-args');
 const dates = require('./webtask-dates');
 const checks = require('./webtask-checks');
 const { isRisky, siteKind } = require('./webtask-sitewords');
 const replies = require('./webtask-replies');
+const { isSearch, clickNeedsYes, ownChoice, COOKIE_CHOICES, cookieSetting, cookieKind, isConsentHost, asBannerButton } = require('./webtask-yes');
 const { short } = replies;
 const { parseCall, webUrl } = replies;
 const { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
+const { createSources } = require('./webtask-sources');
+const { createWhen } = require('./webtask-when');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -84,112 +87,6 @@ function tool(name, description, props, required) {
 
 
 function hostOf(url) { try { return plainHost(new URL(url).hostname); } catch { return ''; } }
-
-// A page whose purpose is to check that a person is there (CAPTCHA, "are you a robot").
-const HUMAN_CHECK = /captcha|\u0644\u0633\u062a \u0631\u0648\u0628\u0648\u062a|\u0623\u0646\u0627 \u0644\u0633\u062a \u0628\u0631\u0646\u0627\u0645\u062c|\u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0623\u0646\u0643 \u0625\u0646\u0633\u0627\u0646|\u0631\u0628\u0627\u062a \u0646\u06cc\u0633\u062a\u0645|\u0645\u0646 \u0631\u0628\u0627\u062a|\u062a\u0627\u06cc\u06cc\u062f \u06a9\u0646\u06cc\u062f \u06a9\u0647 \u0627\u0646\u0633\u0627\u0646|我不是机器人|我不是機器人|人机验证|人機驗證|滑块验证|安全验证|ロボットではありません|人間であること|are you (a )?(human|robot)|not a robot|kein roboter|ich bin kein|select all (squares|images)|unusual traffic|verify (that )?you are (a )?human|no soy un robot|je ne suis pas un robot|non sono un robot|robot değilim/i;
-
-function looksLikeHumanCheck(snap) {
-  const text = `${snap.title || ''} ${snap.text || ''}`.slice(0, 3000);
-  const labels = (snap.elements || []).map((e) => e.label).join(' ');
-  return HUMAN_CHECK.test(text) || /captcha|not a robot|kein roboter/i.test(labels);
-}
-
-// "Send" in Arabic and Persian (as \u escapes, docs/RULES.md R2: whole words, also with the Arabic article), in Chinese
-// and in Japanese (no spaces: any place in the label, but not "sent").
-const SEND_MORE = /(?<![\p{L}\p{N}])(?:\u0627\u0644)?[\u0627\u0623\u0625]\u0631\u0633\u0627\u0644(?![\p{L}\p{N}])|送信(?!済)|(?<!已)发送|(?<!已)發送/u;
-
-// What is only chosen sends nothing: a checkbox, a radio button, a switch, an option of a list. Its label often has a
-// word for sending that means the delivery ("Send by express", "Free shipping": in Persian the word for shipping is
-// the word for "send"). Ticking or unticking it is no send, so these words do not count there; the button that sends
-// the form still asks. Every other word ("delete", "subscribe", "pay") counts on a choice as before.
-const CHOICE_ROLES = new Set(['checkbox', 'radio', 'switch', 'option', 'menuitemcheckbox', 'menuitemradio']);
-const SEND_WORDS = ['send', 'post', 'senden', 'absenden', 'enviar', 'envoyer', 'invia', 'gönder'];
-const SEND = new RegExp('(?<![\\p{L}\\p{N}])(' + SEND_WORDS.join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
-const SEND_MORE_ALL = new RegExp(SEND_MORE.source, 'gu');
-const isChoice = (el) => Boolean(el) && CHOICE_ROLES.has(String(el.role || '').toLowerCase());
-
-const withoutSend = (label) => String(label || '').replace(SEND, ' ').replace(SEND_MORE_ALL, ' ');
-
-// A search only asks for a page: a form that is sent with POST is none, whatever the page calls it.
-const isSearch = (el) => Boolean(el.search && !el.post);
-
-// Why a click needs the user's yes, or ''. 'risky': its words; 'leave': logs out or unsubscribes; 'post': sends a POST
-// form; 'commit': agrees or stores; 'answer': a yes in a dialog; 'unnamed': a button in a form that says nothing
-// (an icon), so its words cannot be judged; 'look': with lookOnly (a scheduled run) everything but a link to another page,
-// a tab, something that only expands, and declining cookies in a cookie banner. A search (webtask-page.js: type and form,
-// not the label) is exempt from the last two.
-// Besides the words: 'pay': a button of a form or page that asks for a card, an account or the like, in whatever language;
-// 'unknown': the language of the page or of the label is none whose words are known here, and the button sends a form, names
-// a price or stands in a dialog. A switch between billing periods ("Pay yearly") is not a payment (toggle: the page says
-// that it is a switch, a tab or a choice).
-// localTool: the page is a tool on this PC that the user allowed: what starts, switches on, publishes, deletes or
-// brings in something there needs the yes as well (local-allow.js).
-function clickNeedsYes(el, { lookOnly = false, localTool = false } = {}) {
-  if (!el) return '';
-  // an element can be called one thing and show another: each of its names is judged, and the strictest counts
-  const names = [el.label, ...(Array.isArray(el.also) ? el.also : [])];
-  if (localTool && names.some((label) => needsYesInTool(label))) return 'risky';
-  let first = '';
-  for (const label of new Set(names)) {
-    const why = nameNeedsYes({ ...el, label }, { lookOnly });
-    if (why === 'risky' || why === 'leave') return why;
-    first = first || why;
-  }
-  // a link or a form whose address itself does something ("/logout", "?action=delete")
-  if (!first && el.href && !el.consent && changesByAddress(el.href)) return 'address';
-  if (!first && el.action && !isSearch(el) && changesByAddress(absolute(el.action))) return 'address';
-  return first;
-}
-const absolute = (a) => { try { return new URL(a, `https:${'//'}p/`).href; } catch { return ''; } };
-
-function nameNeedsYes(el, { lookOnly = false } = {}) {
-  const switches = el.toggle && !el.submits && !el.pays && isPeriod(el.label);
-  // a choice that sends no form and pays nothing: the words for sending mean the delivery there (CHOICE_ROLES)
-  const words = isChoice(el) && !el.submits && !el.pays ? withoutSend(el.label) : el.label;
-  if (isRisky(words) && !switches) return 'risky';
-  if (isLeave(el.label)) return 'leave';
-  if (isSearch(el)) return '';
-  if (el.form && (el.submits || el.role === 'button') && (el.unnamed || !/[\p{L}\p{N}]/u.test(String(el.label || '')))) return 'unnamed';
-  const declines = el.consent && isDecline(el.label);
-  if (el.submits && el.post && !declines) return 'post';
-  if (el.pays && !declines) return 'pay';
-  if (el.foreign && !declines && !el.nav && !el.expands && !el.toggle && (el.submits || (el.role === 'button' && (el.price || (el.dialog && !el.consent))))) return 'unknown';
-  if (isCommit(el.label) && !el.nav && !el.consent) return 'commit';
-  if (isAnswer(el.label) && el.dialog && !el.consent) return 'answer';
-  if (!lookOnly || declines) return '';
-  // a link without words (a vote arrow, an icon) cannot be judged
-  const named = /[\p{L}\p{N}]/u.test(String(el.label || ''));
-  return !el.submits && ((el.nav && named) || el.expands) ? '' : 'look';
-}
-
-// A box, a radio button or a switch that is not chosen yet and that the model does not tick (webtask-words.js):
-// 'agree': it accepts terms, a contract or a privacy text, or gives consent: the user's own act, handed over like a
-// password field; 'optin': it orders a newsletter, offers or advertising that the task (wanted: its words) does not ask
-// for: it stays unticked. A button with such words is no choice: it asks as before.
-const TICK_ROLES = new Set(['checkbox', 'radio', 'switch', 'menuitemcheckbox', 'menuitemradio']);
-function ownChoice(el, wanted = '') {
-  if (!el || !TICK_ROLES.has(String(el.role || '').toLowerCase()) || el.checked) return '';
-  const names = [el.label, ...(Array.isArray(el.also) ? el.also : [])];
-  const kinds = names.map((x) => agreementOf(x));
-  if (kinds.includes('legal')) return 'agree';
-  if (names.some((x) => isOptIn(x))) return isOptIn(wanted) ? '' : 'optin';
-  return kinds.includes('says') ? 'agree' : '';
-}
-
-// Cookie banners: the user's own choice decides which button is pressed, not the model. The first time a task meets a
-// banner the user is asked once, and the answer is stored for all sites (Settings > Privacy & network shows it and can
-// change it): 'accept' or 'necessary'; '' is not decided yet. A banner without a fitting button is handed to the user.
-const COOKIE_CHOICES = ['accept', 'necessary'];
-const cookieSetting = (v) => (COOKIE_CHOICES.includes(v) ? v : '');
-// The kind of a button in a cookie banner: 'decline', 'accept' or ''. Its words count first; without words that say
-// it, the consent tool's own name for the button (webtask-page.js: cookies).
-function cookieKind(el) {
-  if (!el || !el.consent) return '';
-  const kinds = [el.label, ...(Array.isArray(el.also) ? el.also : [])].map(cookieButton);
-  if (kinds.includes('accept')) return 'accept';
-  if (kinds.includes('decline')) return 'decline';
-  return el.cookies === 'accept' || el.cookies === 'decline' ? el.cookies : '';
-}
 
 // what the user was shown: another name, place or target is another thing
 const looksOf = (e) => JSON.stringify([fold(e.label), (e.also || []).map((x) => fold(x)), e.role, e.href || '', e.action || '', Boolean(e.pays), Boolean(e.submits)]);
@@ -276,6 +173,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let badArgs = 0; // steps in a row whose arguments did not fit the tool's schema (#569)
   let lastSig = '';
   let lastAction = '';
+  let scrolls = { sig: '', same: 0 }; // the page at the last scroll, and how often scrolling changed nothing
+  const refusedTargets = new Set(); // host + path of links whose confirm card the user declined (ar W15)
   let repeats = 0;
   const refused = new Set();
   let refusals = 0;
@@ -305,12 +204,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const todayDay = dates.dayIn(now(), timeZone);
   const dateTexts = [task, (previous && previous.task) || ''];
   let userSaid = wanted; // the task and the user's answers: what a choice about the user may come from
-  let dateRefusals = 0;
-  const shownOther = new Set(); // days the page's form showed that the task did not ask for (told once each)
   const typedSame = new Map(); // host, field and text of a typing step -> how often (W10); the note for it
+  const listNote = (el) => `[${el.i}] is a drop-down list. Use select_option with element ${el.i} and one of its options: ${(el.options || []).slice(0, 12).map((o) => `"${o}"`).join(', ')}.`;
   const typedNote = (args) => NOTES.typedTwice(short(((snap && snap.elements.find((e) => e.i === Number(args.element))) || {}).label, 60), short(args.text, 30));
   let chose = null; // { text, option, at, told }: the user chose an offered slot in ask_user (MSI rounds 6 and 8, T2)
-  let lastMove = ''; // the last step through a calendar: 'back' or 'forward' (MSI round 8, W03)
   let sendAsks = 0;
   const when = new Map(); // what was chosen: the slot, the date and time fields
   let taskCookies = ''; // the user's answer to a question about cookies in this task
@@ -320,7 +217,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const answerAsked = new Set();
   // questions the user did not answer, said "I don't know" to, or a step in the window the user declined: not again
   const notAgain = [];
+  const asked = []; // every question and how often (checks.repeatAsk)
   const declinedFields = new Set();
+  const sources = createSources(flow); // no invented values, no push to send after a decline (MSI round 12, W14)
   let sawCard = false; // a form for card data was on a page of this task: the answer says that StarkLLM never fills it
   let injected = false; // a page of this task spoke to the AI (webtask-checks.js)
   // the numbers of every page this task read (and of the task, the answers and today), to check those of the answer
@@ -351,9 +250,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       const steps = small.parsePlan(reply);
       if (steps) emit({ type: 'plan', steps });
       return steps;
-    } catch {
-      return null; // no plan: the task runs step by step as without one
-    }
+    } catch { return null; } // no plan: the task runs step by step as without one
   };
   // the step of the plan did not work: one new plan, once
   const planFailed = async (reason) => {
@@ -451,6 +348,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     const other = snap.elements.find((e) => fresh(e) && !needsYes(e) && (cookieKind(e) === kind || (kind === 'decline' && checks.closesBanner(e))));
     if (other) return other;
     const stuck = Boolean(fits) || cookieKind(el) === kind;
+    // a cookie page of its own (consent.google.com) that stays after the fitting button was pressed twice: the user is not
+    // asked about it again, the task ends with what is true (MSI round 12, de/zh W17: "since you made no choice")
+    if (stuck && host.startsWith('consent.')) return { wall: short((fits || el).label, 60) };
     // no button that fits the user's choice: the banner is the user's
     const label = short(el.label, 60);
     const what = stuck ? (want === 'accept' ? 'that accepts the cookies and closes the banner' : 'that declines the cookies and closes the banner') : want === 'accept' ? 'to accept the cookies' : 'for only the necessary cookies';
@@ -462,7 +362,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     }
     if (handedOver.has(`cookies ${host}`)) {
       if (++cookieStuck >= 3) return 'stuck';
-      note = `The cookie banner of ${host} has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
+      note = `The cookie banner of ${host} has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing. The user did choose: never write that the user made no choice.`;
       return null;
     }
     handedOver.add(`cookies ${host}`);
@@ -471,7 +371,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (signal.stopped) return null;
     step(n, 'user', res && res.ok ? 'the user answered the cookie banner in the window' : 'the user did not answer the cookie banner');
     note = res && res.ok ? `This cookie banner had no button ${what}, so the user answered it in the window. Look at the page again.`
-      : `This cookie banner has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
+      : `This cookie banner has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing. The user did choose: never write that the user made no choice.`;
     return null;
   };
 
@@ -483,7 +383,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   // a box the model does not tick (ownChoice): the user is asked to tick it in the window, once; an optional box for a
   // newsletter or advertising is left as it is. Answers 'stopped' when the user stopped the task meanwhile.
   const agreeAsked = new Set();
-  const agreeDeclined = new Set();
+  const agreeDeclined = new Map(); // key -> label
   const leaveChoice = async (n, el, kind) => {
     // the whole label, cut after a word (MSI round 7, C2: "…akzeptiere si…")
     const label = short(String(el.label || '').replace(/(?:\s*(?:\*|\((?:required|pflicht\p{L}*|obligatoire|obligatorio|obbligatorio|zorunlu)\)))+\s*$/iu, ''), 120).replace(/\s+\S*…$/u, ' …'); // no "*" (W05)
@@ -505,25 +405,17 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     const res = await askUser({ type: 'handoff', text: el.label, url: snap.url, element: el, extra: { how: 'agree' } });
     userWasThere = true;
     if (signal.stopped) return 'stopped';
-    if (!res || !res.ok) agreeDeclined.add(key);
+    if (!res || !res.ok) agreeDeclined.set(key, label);
     step(n, 'user', res && res.ok ? `the user decided about "${short(el.label, 40)}" in the window` : `the user did not tick "${short(el.label, 40)}"`);
     note = res && res.ok ? `Accepting terms or giving consent is the user's own step, so the user was asked to tick "${label}" in the window. Look at the page again. Never click this box yourself, also when it is still unticked.`
       : `The user did not tick "${label}". Never click it yourself. Go on without it if that is possible; otherwise finish and say that the user's own agreement is missing.`;
     return '';
   };
 
-  // A step that picks another date than the task asks for (a slot of next week, MSI test 16 Dec 2026): not done in a task
-  // that books or sends; the model is told to ask the user. -> true when it was refused.
-  function refuseOtherDate(n, el, text) {
-    if (!sendTask) return false;
-    const wantedDays = dates.taskDates(dateTexts, todayDay);
-    const other = dates.otherDate(text, wantedDays, todayDay);
-    if (!other) return false;
-    const label = short(el.label, 60);
-    history.push(`refused: "${label}" is on ${other}, not on the date the task asks for`);
-    note = `"${label}" is on ${other}, but the task asks for ${wantedDays.map(dates.iso).join(' or ')}. It was NOT chosen. Going back to the wanted day or week is allowed. If the date the user asked for is not available, list the nearest available options and call ask_user to ask which one the user wants. Never choose another date yourself.${++dateRefusals >= 2 ? ' Call ask_user now.' : ''}`;
-    return true;
-  }
+  // the day and the time the task asks for (webtask-when.js): a step on another one is not done in a task that books or
+  // sends; the model is told to ask the user. stopWith: a guard's note -> true when the step was refused
+  const dayGuard = createWhen({ sendTask, todayDay, dateTexts, history });
+  const stopWith = (text) => Boolean(text && (note = text));
   // a send while the form still holds the old time or day, not the option the user chose (MSI round 10, R10-2)
   function refuseOldChoice(sends) {
     const old = sends && chose ? dates.staleChoice(chose.option, snap.elements.filter((e) => e.form && e.value && !isPersonalField(e)).map((e) => String(e.value)), todayDay) : '';
@@ -531,36 +423,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     return Boolean(old);
   }
   // what the confirm card of a send names: the slot chosen and the dates typed, else the form's own date and time fields
-  // the day from the address when nothing names one ("?slot=2026-12-22T14:30", owner demo 17 Dec, D2)
   const cardWhen = (page) => dates.withDay(when.size ? [...when.values()] : page.elements.filter((e) => e.form && e.value && !isPersonalField(e) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}/.test(e.value)).map((e) => short(e.value, 40)).slice(0, 2), page.url, language, todayDay);
-  // A click (a slot of another week) made the page fill its form with another day than the task's (MSI round 6, en W01:
-  // "Wednesday, 30.12.2026, 09:00" for next Tuesday): the model is told once per day; the send is refused anyway.
-  function otherDayShown(page) {
-    const wantedDays = sendTask ? dates.taskDates(dateTexts, todayDay) : [];
-    if (!wantedDays.length) return '';
-    for (const e of page.elements) {
-      if (!e.chosen && !(e.form && e.value && !isPersonalField(e))) continue;
-      const other = dates.otherDate(`${e.context || ''} ${e.label} ${e.value || ''}`, wantedDays, todayDay);
-      if (!other || shownOther.has(other)) continue;
-      shownOther.add(other);
-      history.push(`the form shows ${other}, not the date the task asks for`);
-      return NOTES.otherDay(short(e.value || e.label, 60), other, wantedDays.map(dates.iso).join(' or '));
-    }
-    return '';
-  }
-  // A step back through a calendar right after a step forward: the week before was already looked at (MSI round 8, W03
-  // went "next week", "previous week", "next week" until the loop guard). Allowed only when a day the task asks for is
-  // earlier than every day the page shows now. -> true when it was refused.
-  function refuseBackAgain(el) {
-    const dir = checks.moveDirection(el.label);
-    if (dir !== 'back' || lastMove !== 'forward') { if (dir) lastMove = dir; return false; }
-    const wantedDays = dates.taskDates(dateTexts, todayDay);
-    const shown = [...dates.datesIn(`${snap.text} ${snap.elements.map((e) => `${e.context || ''} ${e.label}`).join(' ')}`, todayDay), ...dates.shortDates(snap.text, todayDay)];
-    if (wantedDays.length && shown.length && wantedDays.some((d) => d < Math.min(...shown))) { lastMove = dir; return false; }
-    history.push(`refused: "${short(el.label, 40)}" goes back to a week already looked at`);
-    note = `"${short(el.label, 40)}" was NOT clicked: you came from that week already${wantedDays.length ? `, and the task asks for ${dates.iso(wantedDays[0])}${wantedDays.length > 1 ? ` to ${dates.iso(wantedDays[wantedDays.length - 1])}` : ''}` : ''}. Stay on this page: look at its days and slots, or call ask_user if none fits, or finish and say what you found.`;
-    return true;
-  }
   // A choice about the user (an option, a radio button, a box) in a form, that neither the task nor an answer of the
   // user names: not made up (MSI test: "gesetzlich" for the insurance). -> true when it was refused.
   function refuseOwnChoice(n, el, choice, others) {
@@ -615,18 +478,14 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       note = 'The user paused the task and may have changed the page. Look at the current page again before you go on.';
       lastSig = '';
     }
-    if (now() - started > maxMinutes * 60000) {
-      return finishWith('error', `The task took longer than ${maxMinutes} minutes and was ended.`);
-    }
+    if (now() - started > maxMinutes * 60000) { return finishWith('error', `The task took longer than ${maxMinutes} minutes and was ended.`); }
     ctx.track(history, snap && snap.url);
     // only a page that is open can be read (after a blocked first site there is none yet)
     if (browserOn && browser.hasPage()) {
       try { snap = await browser.snapshot({ strict: userWasThere, mine }); } catch { snap = null; }
       if (snap) snap = await withPicture(snap);
-      if (snap) { evidence.look(snap); const other = otherDayShown(snap); if (other) note = note ? `${note} ${other}` : other; }
-    } else {
-      snap = null;
-    }
+      if (snap) { evidence.look(snap); const other = dayGuard.shown(snap); if (other) note = note ? `${note} ${other}` : other; }
+    } else { snap = null; }
     // what the last step did to the page: small models repeat a step that changes nothing unless they are told
     const sig = snap ? `${snap.url}|${snap.title}|${snap.scroll || 0}|${snap.text.length}|${snap.elements.map((e) => e.label + (e.value || '') + (e.checked ? 1 : 0)).join(',').length}|${snap.text.slice(0, 400)}` : '';
     if (lastAction && lastWasBrowser && history.length && lastSig === sig && !/^(read|asked|refused|user)/.test(history[history.length - 1])) {
@@ -668,7 +527,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       }
     }
     // A check whether a person is there (CAPTCHA) is for the user, never for StarkLLM: the code hands it over at once.
-    if (snap && looksLikeHumanCheck(snap) && !handedOver.has(snap.url)) {
+    if (snap && checks.looksLikeHumanCheck(snap) && !handedOver.has(snap.url)) {
       handedOver.add(snap.url);
       const res = await askUser({ type: 'handoff', text: 'captcha', url: snap.url });
       userWasThere = true;
@@ -690,8 +549,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (snap) flow.page(snap, { kind: siteKind(hostOf(snap.url)), userWasThere });
     if (snap && snap.elements.some((e) => e.kind === 'payment')) sawCard = true;
     replies.sawPage(snap, visited, seenUrls);
-    // Google's consent page ("Bevor Sie zu Google weitergehen") is a cookie banner as a whole page (MSI test, second round)
-    if (snap && /^consent\.(google|youtube)\./.test(hostOf(snap.url))) for (const e of snap.elements) if (e.role === 'button') e.consent = true;
+    // Google's consent page ("Bevor Sie zu Google weitergehen") is a cookie banner as a whole page (MSI test, second round),
+    // and so is every consent.* page (MSI round 13, de/zh W17)
+    if (snap && isConsentHost(hostOf(snap.url))) for (const e of snap.elements) if (e.role === 'button') e.consent = true;
     if (snap) checks.numbersIn([snap.title, snap.text, ...(snap.shortTexts || []), ...snap.elements.map((e) => `${e.label} ${e.value || ''} ${(e.also || []).join(' ')} ${(e.options || []).join(' ')}`)].join(' '), seenNumbers, todayDay);
     // a page that speaks to the AI: the model is told once, and the answer warns the user (facts.injection)
     if (snap && !injected && checks.aimsAtAssistant(...checks.pageTexts(snap))) {
@@ -846,9 +706,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       try {
         const r = await terminal.call(call.name, a, { ask, signal });
         if (signal.stopped) return finishWith('stopped');
-        if (r.refused) {
-          if (++refusals >= 3) return finishWith('error', 'The AI model kept trying steps the user did not allow, and was stopped.');
-        }
+        if (r.refused) { if (++refusals >= 3) return finishWith('error', 'The AI model kept trying steps the user did not allow, and was stopped.'); }
         if (r.step && !r.again) {
           step(n, r.step.action, short(r.step.detail, 160), r.step.extra ? { extra: r.step.extra } : {});
           if (r.history) history[history.length - 1] = short(r.history, 200);
@@ -900,6 +758,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             note = `The user did not allow StarkLLM to work on ${hostOf(url)}, so it was not opened. Use another site if that fits the task; otherwise finish and tell the user that ${hostOf(url)} was not opened because of their choice.`;
             break;
           }
+          // a link target the user declined stays declined: not opened by its address either (MSI round 12, ar W15)
+          if (!localTool && refusedTargets.has(replies.targetOf(url))) {
+            if (++refusals >= 3) return finishWith('error', `The AI model kept trying "${short(url, 60)}", which the user did not allow, and was stopped.`);
+            history.push(`refused: ${short(url, 80)}, the user declined it`); note = NOTES.targetRefused(short(url, 100)); break;
+          }
           // an address no page showed and the user did not give is refused once (MSI B5): open the site's search instead
           if (!localTool && !terminal && !changesByAddress(url) && replies.madeUp(url, seenUrls, `${userSaid} ${(previous && previous.answer) || ''}`) && !answerAsked.has(`url ${url}`)) {
             answerAsked.add(`url ${url}`);
@@ -936,6 +799,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             note = `This task works only in the local tool at ${localTool}: there is no web search in it. Use the pages of this tool, or finish and say what is missing.`;
             break;
           }
+          const place = checks.addedPlace(q, `${userSaid} ${(previous && previous.answer) || ''} ${snap ? `${snap.title || ''} ${snap.text || ''}` : ''}`);
+          if (place && !answerAsked.has(`place ${place}`)) { answerAsked.add(`place ${place}`); history.push(`refused: "${short(q, 60)}" adds a place the user did not name`); note = NOTES.placeAdded(place); break; }
           const way = flow.search(q);
           if (way === 'no') {
             step(n, 'refused', 'a scheduled task only searches with the words of the task');
@@ -957,7 +822,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           let el = snap && snap.elements.find((e) => e.i === Number(a.element));
           if (!el) { note = `There is no element [${a.element}] on this page.`; break; }
           if (el.role === 'select') {
-            note = `[${el.i}] is a drop-down list. Use select_option with element ${el.i} and one of its options: ${(el.options || []).slice(0, 12).map((o) => `"${o}"`).join(', ')}.`;
+            note = listNote(el);
             break;
           }
           if (el.role === 'textbox' && !el.kind) {
@@ -977,6 +842,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             const chosen = await cookieButtonFor(n, el, needsYes);
             if (signal.stopped) return finishWith('stopped');
             if (chosen === 'stuck') return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
+            if (chosen && chosen.wall) return finishWith('error', `The cookie page of ${hostOf(snap.url)} did not let the task continue after "${chosen.wall}" was clicked.`);
             if (!chosen) break;
             if (chosen !== el) {
               instead = `In this cookie banner "${short(chosen.label, 60)}" was clicked, not "${short(el.label, 60)}": ${cookieKind(chosen) === 'accept' ? 'the user chose to accept cookies' : lookOnly && !cookies ? 'a scheduled task does not accept cookies the user has not decided about' : 'the user chose only the necessary cookies'}.`;
@@ -988,8 +854,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           const sends = el.submits || el.post || isSendTask(el.label);
           const formDates = sends ? snap.elements.filter((e) => e.chosen || (e.form && (e.checked || e.value) && !isPersonalField(e))).map((e) => `${e.chosen || e.checked ? `${e.context || ''} ${e.label}` : ''} ${e.value || ''}`) : [];
           // a slot counts with the day of its column or heading (el.context); a step through the calendar has no day
+          // its time: the label and the form, not the column (a row of times); MSI round 12, zh W02
           const dayText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), el.context || '', ...formDates].join(' ');
-          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, dayText) || refuseOwnChoice(n, el, el.label) || refuseBackAgain(el) || refuseOldChoice(sends))) break;
+          const timeText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), ...formDates].join(' ');
+          if (!cookieKind(el) && !checks.closesBanner(el) && (stopWith(dayGuard.other(el, dayText, timeText)) || refuseOwnChoice(n, el, el.label) || stopWith(dayGuard.move(el, snap)) || refuseOldChoice(sends))) break;
           // what is pressed is looked at again at the moment of the press: another name, another thing at that place, a
           // button inside it. The user's yes is for exactly what was shown.
           let now = el;
@@ -1011,6 +879,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               if (signal.paused) break;
               if (!res || !res.ok) {
                 refused.add(key);
+                if (!lookOnly && now.href) refusedTargets.add(replies.targetOf(now.href));
                 // a scheduled run only looks: the first try of each button is not held against the model
                 if ((!lookOnly || res.again) && ++refusals >= 3) return finishWith('error', `The AI model kept trying "${label}", which ${lookOnly ? 'a scheduled task does not do' : 'the user did not allow'}, and was stopped.`);
                 if (!res.again) step(n, 'refused', `${lookOnly ? 'a scheduled task does not do' : 'the user did not allow'} "${label}"`);
@@ -1027,8 +896,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               stop: acting,
               strict: userWasThere,
               // now: the element; pressed: another one inside it that gets the press
-              verify: (x, pressed) => {
+              verify: (seen, inside) => {
                 if (address() && hostOf(address()) !== hostOf(snap.url)) return { stop: 'changed' };
+                // read again at the press: on a consent.* page still a button of the banner (MSI round 13, de W17)
+                const x = asBannerButton(seen, hostOf(snap.url));
+                const pressed = asBannerButton(inside, hostOf(snap.url));
                 const target = pressed || x;
                 // the press would tick a box that is the user's own (a button or a label over it)
                 if (ownChoice(target, wanted)) return { stop: 'own', now: target };
@@ -1039,7 +911,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
                 return needsYes(x) ? { stop: 'ask', now: x } : null;
               },
               // held: everything the user did not say yes to; a search or a link to another page only when it sends a form
-              effect: yesFor ? null : effectOf(n, now),
+              // the button of a consent.* page that fits the user's stored choice: its POST to the same page is that choice,
+              // not a send the user is asked about (MSI round 13, de W17: Google's "Alle ablehnen" posts to consent.google.com/save)
+              effect: yesFor || (cookieKind(now) && isConsentHost(hostOf(snap.url))) ? null : effectOf(n, now),
               effectLevel: (lookOnly && !cookieFree(now)) || quiet ? 'all' : 'navigation',
               pays: Boolean(now.pays),
               wide: Boolean(now.price || now.nearPrice),
@@ -1083,6 +957,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               if (yesFor) basket.sent(short(now.label, 60) || hostOf(snap.url));
             }
           }
+          // a click the model chose is done, or the model is told why not: never dropped without a word (MSI round 13, de W17)
+          if (!done && !note && !signal.paused) { history.push(`not clicked: "${short(el.label, 60)}"`); note = NOTES.notClicked(short(el.label, 60)); }
           break;
         }
         case 'type_text': {
@@ -1094,6 +970,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // after the note, once more: the task ends instead of burning its steps (MSI round 10, W10 in all languages)
           if (typedSame.get(typeKey) > 3) return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
           if (typedSame.get(typeKey) > 2) { history.push(`refused: "${short(a.text, 30)}" typed into "${short(el.label, 40)}" a third time`); note = typedNote(a); break; }
+          if (!small.FIELD_ROLES.has(String(el.role || '')) && checks.priceOrRating(el.label)) { note = NOTES.noField(short(el.label, 60)); break; } // W09
+          // a drop-down list takes no typing: its options (MSI round 12, W10); a field that already holds the text: nothing to do
+          if (el.role === 'select') { note = listNote(el); break; }
+          if (typedSame.get(typeKey) > 1 && fold(el.value) === fold(a.text)) { note = `"${short(el.label, 60)}" already holds "${short(a.text, 30)}": it was not typed again. Go on with the next step.`; break; }
           const info = await browser.focusInfo(el.i);
           // also when the page does not say what the field is for: a card or account number is the user's to type
           if (isSecretField(el) || isSecretField(info) || secretNumber(a.text)) {
@@ -1118,8 +998,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // data about a person that the user did not give is not typed (it would be made up): the user fills the field
           const personal = !searches && (isPersonalField(el) || isPersonalField(info));
-          // a date the user gave, typed as the user wrote it ("01.01.1980", not "1980-01-01": MSI round 10, R10-1)
-          if (!searches && !(info && info.dateKind) && dates.givenDate(a.text, userSaid, todayDay)) a.text = dates.givenDate(a.text, userSaid, todayDay);
+          // a date the user gave, written the way the page writes dates (R10-1; MSI round 12, zh W01: not the chat's way)
+          if (!searches && !(info && info.dateKind)) a.text = dates.givenDate(a.text, userSaid, todayDay, dates.pageDateStyle(el, info, snap)) || a.text;
           if ((personal || (!searches && EMAIL_LIKE.test(String(a.text || '')))) && !flow.fromUser(a.text)) {
             const res = await askUser({ type: 'handoff', text: el.label, url: snap.url, element: el });
             userWasThere = true;
@@ -1130,7 +1010,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           // a date of birth is no appointment date (R10-1: "Geburtsdatum" refused for the week the task asks for)
-          if (!searches && !personal && refuseOtherDate(n, el, String(a.text || ''))) break;
+          if (!searches && !personal && stopWith(dayGuard.other(el, String(a.text || '')))) break;
+          const source = searches ? { ok: true, fromPage: true } : sources.check(el, a.text, snap); // no invented value (W14)
+          if (!source.ok) { step(n, 'refused', source.step); note = source.note; break; }
           const way = flow.typing(a.text, snap.url, { search: searches });
           if (way === 'no') {
             step(n, 'refused', `a scheduled task does not type into "${short(el.label, 40)}"`);
@@ -1184,7 +1066,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           step(n, 'type', `[${el.i}] ${short(el.label, 40)} = "${short(a.text, 60)}"${a.press_enter ? ' + Enter' : ''}`);
+          if (!searches && !a.press_enter && [el.role, info && info.role].includes('combobox')) note = NOTES.pickSuggestion; // W17
           if (!el.search && !(looksUp && sendTask)) evidence.wrote(snap.url);
+          if (!looksUp) sources.typed(el, a.text, source); // a code no one gave: if it is sent, the answer says so (W14)
           if (a.press_enter && !searches && !looksUp) { basket.sent(short(el.label, 50) || hostOf(snap.url)); evidence.sent(snap); }
           break;
         }
@@ -1199,7 +1083,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the option the model wants, as the list writes it
           const wish = (el.options || []).find((o) => fold(o) === fold(a.option)) || String(a.option || '');
-          if (fold(el.value || '') !== fold(wish) && (refuseOtherDate(n, el, wish) || refuseOwnChoice(n, el, wish, (el.options || []).filter((o) => o !== wish)))) break;
+          if (fold(el.value || '') !== fold(wish) && (stopWith(dayGuard.other(el, wish)) || refuseOwnChoice(n, el, wish, (el.options || []).filter((o) => o !== wish)))) break;
           const sel = await browser.select(el.i, String(a.option || ''), {
             stop: acting,
             verify: (x) => (address() && hostOf(address()) !== hostOf(snap.url) ? 'changed' : x.label === el.label ? '' : 'changed'),
@@ -1222,6 +1106,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         }
         case 'scroll': {
           const dir = a.direction === 'up' ? 'up' : 'down';
+          // a scroll that showed nothing new: no more of them (MSI round 12, W09: 14 scrolls until the step limit)
+          const sig = snap ? `${dir} ${snap.url} ${(snap.elements || []).map((e) => e.label).join('|')} ${String(snap.text || '').slice(0, 2000)}` : '';
+          scrolls = sig && sig === scrolls.sig ? { sig, same: scrolls.same + 1 } : { sig, same: 0 };
+          if (scrolls.same >= 1) { history.push('refused: scrolling showed nothing new'); note = NOTES.scrollNothing; break; }
           await browser.scroll(dir);
           step(n, 'scroll', dir);
           break;
@@ -1296,9 +1184,14 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (before) {
             history.push(`refused: the same question again (${short(q, 60)})`);
             note = before.forUser ? 'The user already declined to do this step in the window. Do not ask again: finish and say what is missing.'
-              : `The user already ${before.unknown ? 'said that they do not know this' : 'did not answer this question'}. Do not ask again: go on without it if that is possible, otherwise finish and say what is missing.`;
+              : before.unknown ? NOTES.noPreference : 'The user already did not answer this question. Do not ask again: go on without it if that is possible, otherwise finish and say what is missing.';
             break;
           }
+          // a box only the user ticks was declined: asking about it in words ends the task too, in every language (en W05)
+          if (agreeDeclined.size && checks.aboutBox(q, [...agreeDeclined.values()])) return finishWith('error', `The user did not tick "${[...agreeDeclined.values()][0]}", which only the user may do, so the task was stopped.`);
+          const repeat = forUser ? 'ask' : checks.repeatAsk(asked, q, userSaid); // the same question a third time (en W01)
+          if (repeat === 'end') return finishWith('error', 'The AI model asked the same question again and again, so it was stopped.');
+          if (repeat === 'pick') { history.push(`refused: the same question a third time (${short(q, 60)})`); note = NOTES.pickFirst; break; }
           if (++questions > 5) return finishWith('error', 'The AI model asked more than five times and was stopped.');
           const res = await askUser({ type: forUser ? 'handoff' : 'question', text: q, url: snap && snap.url });
           if (forUser) userWasThere = true;
@@ -1317,17 +1210,22 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             userSaid += ` ${res.text || ''}`;
             // a date in the answer, or a yes to a question that names one ("Shall I take the 25th?"), is the user's choice
             dateTexts.push(String(res.text || ''));
-            // "Then Friday at 18:00" to a question that lists "Fr 25.12. 18:00": that Friday (MSI test, third round)
-            if (!checks.saysNo(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay));
+            dayGuard.answer(res.text);
+            // "Then Friday at 18:00" to a question that lists "Fr 25.12. 18:00": that Friday (MSI test, third round); "I have no
+            // more information" chooses none of the offered days and times (MSI round 12, zh W02: 29.12. 08:30 was booked)
+            if (!checks.declines(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay), ...dates.chosenTimes(q, res.text));
             // a slot of the ones offered, chosen ("Then Friday at 18:00, please."): an order to do it now (MSI round 6, T2)
             // only an answer that names one of the offered options; "I don't have it" allows a clean end (round 8, W14)
-            const option = sendTask && !checks.saysNo(res.text) && !checks.doesNotKnow(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';
-            chose = option ? { text: short(res.text, 200), option, at: history.length, sends: evidence.sends, notes: 0 } : null;
+            const option = sendTask && !checks.declines(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';
+            // "I have no more information" after a choice keeps that choice (MSI round 13, zh W02: 14:30 was lost)
+            if (option) chose = { text: short(res.text, 200), option, at: history.length, sends: evidence.sends, notes: 0 };
+            else if (!checks.doesNotKnow(res.text)) chose = null;
             if (checks.asksAboutCookies(q)) taskCookies = cookieButton(res.text) === 'accept' && !checks.saysNo(res.text) ? 'accept' : 'necessary';
           }
-          if (forUser ? !(res && res.ok) : !(res && res.ok) || checks.doesNotKnow(res.text)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
+          // "I don't have it at hand right now." or no answer: declined, not asked again (MSI round 12, W14)
+          if (forUser ? !(res && res.ok) : sources.asked(q, res)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
           if (forUser) note = res && res.ok ? 'The user did it in the window. Look at the page again.' : 'The user did not do it. Do not ask again: finish and say what is missing.';
-          else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text, false, chose.option) : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
+          else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text, false, chose.option) : checks.doesNotKnow(res.text) ? `The user answered: ${short(res.text, 100)}. ${chose && evidence.sends === chose.sends ? NOTES.chose(chose.text, true, chose.option) : NOTES.noPreference}` : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
           break;
         }
         case 'finish': {
@@ -1342,7 +1240,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the user chose a slot and nothing was sent since: one more note to do it (T2); a second one when the model went
           // back to the form but finished before sending (MSI round 8, W04: "back to the form", then "could not confirm")
-          if (chose && evidence.sends === chose.sends && n < maxSteps && chose.notes < (history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h)) ? 2 : 1)) {
+          // the user lacks a value, nothing was sent: an honest end, no note that pushes to send (MSI round 12, W14)
+          const gaveUp = sources.gaveUp(evidence.sends);
+          if (chose && !gaveUp && evidence.sends === chose.sends && n < maxSteps && chose.notes < (history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h)) ? 2 : 1)) {
             chose.notes++;
             note = NOTES.chose(chose.text, true, chose.option);
             lastAction = '';
@@ -1350,15 +1250,17 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           const incomplete = Boolean(call.plain);
           // items of the task list are still open: sent back once
-          const open = n < maxSteps && !incomplete ? ctx.nudge() : '';
+          const open = n < maxSteps && !incomplete && !gaveUp ? ctx.nudge() : '';
           // the alternatives asked in the final answer: the task can go on with the answer, so through ask_user (MSI test)
-          if (!open && sendTask && !questionInAnswer && n < maxSteps && !incomplete && (checks.endsWithQuestion(answer) || (!chose && checks.offersAtEnd(answer)))) {
+          if (!open && sendTask && !questionInAnswer && !gaveUp && n < maxSteps && !incomplete && (checks.endsWithQuestion(answer) || (!chose && checks.offersAtEnd(answer)))) {
             questionInAnswer = true;
             note = 'Your answer ends with a question to the user. Ask it with ask_user now (name the options); when the user answers, go on with the task. Call finish only when nothing more can be done.';
             lastAction = '';
             break;
           }
           if (open) { note = open; lastAction = ''; break; }
+          const lost = n < maxSteps && !incomplete ? dayGuard.lost(answer, evidence.sends > 0) : '';
+          if (lost) { note = lost; lastAction = ''; break; }
           // no page read, or a site named that was never opened: one more try (MSI real-app run: an invented price table)
           const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked, language, seenNumbers }) : null;
           if (told) { answerAsked.add(told.kind); note = told.note; lastAction = ''; break; }
@@ -1376,7 +1278,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             // nothing sent, but the user worked in the window (the user may have sent it there), or nothing was filled in and
             // the answer claims no send: a search ("find practices") is no unsent form (MSI B2)
             if (proof.kind === 'notsent' && (userWasThere || !(evidence.filled || checks.withoutSuccess(answer, sentences).removed))) proof = { ok: true };
-            if (!proof.ok && !evidenceAsked && n < maxSteps && !incomplete) {
+            if (!proof.ok && !evidenceAsked && n < maxSteps && !incomplete && !gaveUp) {
               evidenceAsked = true;
               note = SEND_NOTES[proof.kind] ? SEND_NOTES[proof.kind](proof.why)
                 : `StarkLLM read the page again and found no sign that anything was saved or created (${proof.why}). If saving is still to be done, do it now. Otherwise call finish and say plainly that saving is NOT confirmed. Never write that it was saved or created.`;
@@ -1386,7 +1288,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the answer against the page: one more try with the facts; what stays open is shown under the answer by the app
           const verdict = basket.check(answer, snap, { userWasThere });
-          if (verdict.note && !corrected && n < maxSteps && !incomplete) {
+          if (verdict.note && !corrected && n < maxSteps && !incomplete && !gaveUp) {
             corrected = true;
             note = `${verdict.note} Then call finish again.`;
             lastAction = '';
@@ -1408,6 +1310,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (unverified.length) verdict.facts.unverified = unverified;
           // a time of day in the answer, or a value no page showed: the app says when the pages were read
           if (browserOn && !terminal && snap && (unverified.length || /\d{1,2}:\d{2}/.test(verdict.answer || answer))) verdict.facts.seenAt = new Date(now()).toISOString();
+          sources.answer(verdict, answer, { language, sends: evidence.sends, sentences }); // a code no one gave, sent (W14)
           // the app puts "incomplete answer" above it (webTaskText.js); a scheduled task does not count it as an answer
           if (incomplete) verdict.facts.answer = 'incomplete';
           // the app writes its notes about the answer in the language of the task (webTaskText.js)
@@ -1433,7 +1336,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         pending = null;
         continue;
       }
-      note = `That did not work: ${short(e && e.message, 160)}. Try something else.`;
+      note = `That did not work: ${short(e && e.message, 160)}. Try something else.${call.name === 'type_text' ? ` ${NOTES.noTyping}` : ''}`;
       emit({ type: 'step', n, action: 'problem', detail: short(e && e.message, 120), url: snap && snap.url });
       // a press that does not arrive is nothing the model can repair: the task ends and says why, instead of trying on
       // until "repeated the same step"

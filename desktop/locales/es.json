@@ -332,15 +332,18 @@
   "The AI model asked more than five times and was stopped.": "El modelo de IA preguntó más de cinco veces y se detuvo.",
   "The task was not finished in {steps} steps.": "La tarea no se terminó en {steps} pasos.",
   "{site} was not opened because you did not allow it.": "{site} no se abrió porque usted no lo permitió.",
+  "The cookie page of {site} did not let the task continue after “{label}” was clicked.": "La página de cookies de {site} no dejó continuar la tarea después de pulsar «{label}».",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "Un clic no llegó a la página dos veces, así que no se pulsó nada y la tarea se terminó. Puede que la ventana de Lucy by StarkLLM esté tapada o minimizada: muéstrela e inicie la tarea de nuevo.",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM detuvo esta tarea: el modelo de IA eligió tres veces el mismo paso y la página no cambió. El paso: {step}. Pasos realizados antes: {steps}. Se detuvo en {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM detuvo esta tarea: el modelo de IA eligió tres veces el mismo paso y nada cambió. El paso: {step}. Pasos realizados antes: {steps}.",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "NO está confirmado que se haya realizado: la página no muestra ninguna confirmación.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "NO se envió, reservó ni pidió nada: StarkLLM no pulsó el botón que lo envía.",
+  "It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.": "Se envió con un valor que usted no dio y que ninguna página mostraba: {values}. Compruébelo con el sitio.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "No marcó «{label}», algo que solo usted puede hacer, así que la tarea se detuvo.",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "No se consultó nada: en esta tarea no se abrió ninguna página, así que las cifras que escribió el modelo de IA no proceden de ningún sitio.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "Hay demasiadas pestañas abiertas en el navegador de StarkLLM: cierre algunas pestañas y vuelva a iniciar la tarea.",
   "The same step failed three times ({step}): {error}": "El mismo paso falló tres veces ({step}): {error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "Del fragmento de un resultado de búsqueda: la página en sí no se abrió, así que compruebe estos datos en el sitio antes de fiarse de ellos.",
-  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic no llegó dos veces a la página, así que no se pulsó nada y la tarea terminó. Vuelva a iniciar la tarea."
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic no llegó dos veces a la página, así que no se pulsó nada y la tarea terminó. Vuelva a iniciar la tarea.",
+  "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo."
 }

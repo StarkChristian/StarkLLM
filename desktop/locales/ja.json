@@ -332,15 +332,18 @@
   "The AI model asked more than five times and was stopped.": "AI モデルが 5 回を超えて質問したため停止しました。",
   "The task was not finished in {steps} steps.": "タスクは {steps} ステップ以内に完了しませんでした。",
   "{site} was not opened because you did not allow it.": "許可されなかったため、{site} は開きませんでした。",
+  "The cookie page of {site} did not let the task continue after “{label}” was clicked.": "「{label}」をクリックした後も、{site} の Cookie ページでタスクを続行できませんでした。",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "クリックが 2 回ページに届かなかったため、何も押されず、タスクを終了しました。Lucy by StarkLLM のウィンドウが隠れているか、最小化されている可能性があります。ウィンドウを表示して、タスクをもう一度開始してください。",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、ページが変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。停止したサイト: {site}。",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、何も変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "完了したことは確認されていません。ページに確認の表示がありません。",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "送信・予約・注文は行われていません。StarkLLM は送信ボタンを押していません。",
+  "It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.": "あなたが指定しておらず、どのページにも表示されていなかった値で送信されました：{values}。サイトで確認してください。",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "「{label}」にチェックが入っていません。これはご本人にしかできないため、タスクを停止しました。",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "何も調べていません。このタスクではページを一度も開いていないため、AI モデルが書いた数値はどのサイトのものでもありません。",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM ブラウザーで開いているタブが多すぎます – いくつかのタブを閉じてから、タスクをもう一度開始してください。",
   "The same step failed three times ({step}): {error}": "同じ手順が 3 回失敗しました（{step}）：{error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "検索結果の抜粋からの情報です。ページ自体は開いていないため、頼りにする前にサイトでこれらの情報を確認してください。",
-  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "クリックが 2 回ともページに届かなかったため、何も押されず、タスクは終了しました。タスクをもう一度開始してください。"
+  "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "クリックが 2 回ともページに届かなかったため、何も押されず、タスクは終了しました。タスクをもう一度開始してください。",
+  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。"
 }
