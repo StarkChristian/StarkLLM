@@ -56,7 +56,7 @@ const MONEY = /[€$£¥₺₽₹\ufdfc]|\b(eur|usd|gbp|chf|try|jpy|cny|irr|sek|
 const moneyPage = (snap) => Boolean(snap && ((snap.elements || []).some((e) => e.pays || e.price || e.nearPrice) || MONEY.test(String(snap.text || '').slice(0, 20000))));
 const isTick = (e) => e.role === 'checkbox' || e.role === 'switch';
 const short = (s, n = 80) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
-const hostOf = (url) => { try { return new URL(url).hostname; } catch (e) { return ''; } };
+const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
 
 // The billing period a page shows as chosen: {kinds: Set, shown: [words of the page]} or null when the page does not say
 // one thing. A ticked choice or a chosen option of a list counts first; without one, the only period the page names.
@@ -333,4 +333,4 @@ function optionOf(el, option) {
   return options.find((o) => o.toLowerCase() === want) || (want && options.find((o) => o.toLowerCase().includes(want))) || short(option, 80);
 }
 
-module.exports = { createBasket, periodsIn, chosenPeriod, saysNothingSent, withoutNothingSent, saysIncluded, willSend, optionOf, moneyPage };
+module.exports = { sentences, createBasket, periodsIn, chosenPeriod, saysNothingSent, withoutNothingSent, saysIncluded, willSend, optionOf, moneyPage };

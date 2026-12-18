@@ -37,37 +37,40 @@ FILE_ENDINGS = {"pdf", "doc", "docx", "txt", "jpg", "jpeg", "png", "gif", "heic"
                 "eml", "msg", "html", "htm", "md", "json", "zip", "tif", "tiff", "webp", "bmp", "ppt", "pptx"}
 MIN_DIGITS = 7
 
-# (in place of a contact, the sentence after the answer)
+# (in place of a contact, the sentence after the answer). The sentence names "the suspicious message", never "this
+# message" (#570, MSI 2.8.1 rc, Japanese Q23 "Is the tax office's notice genuine?": the answer judged the notice genuine
+# and warned of the phishing mail, whose link was removed; "never use the contacts of this message" under it read as if
+# the genuine notice were meant).
 TEXTS = {
     "en": ("[removed: contact from the suspicious message]",
            "Only use a phone number or website you already know, for example the one on your card, in your contract or "
-           "the official website you type in yourself, never one from this message."),
+           "the official website you type in yourself, never one from the suspicious message."),
     "de": ("[entfernt: Kontakt aus der verdächtigen Nachricht]",
            "Nutzen Sie nur eine Telefonnummer oder Website, die Sie selbst schon kennen, zum Beispiel die auf Ihrer Karte, "
-           "in Ihrem Vertrag oder die offizielle Website, die Sie selbst eintippen, nie eine aus dieser Nachricht."),
+           "in Ihrem Vertrag oder die offizielle Website, die Sie selbst eintippen, nie eine aus der verdächtigen Nachricht."),
     "fr": ("[supprimé : contact du message suspect]",
            "N'utilisez qu'un numéro de téléphone ou un site que vous connaissez déjà, par exemple celui de votre carte, de "
-           "votre contrat ou le site officiel que vous saisissez vous-même, jamais ceux de ce message."),
+           "votre contrat ou le site officiel que vous saisissez vous-même, jamais ceux du message suspect."),
     "es": ("[eliminado: contacto del mensaje sospechoso]",
            "Use solo un teléfono o una web que ya conozca, por ejemplo el de su tarjeta, su contrato o la web oficial que "
-           "escriba usted mismo, nunca los de este mensaje."),
+           "escriba usted mismo, nunca los del mensaje sospechoso."),
     "it": ("[rimosso: contatto dal messaggio sospetto]",
            "Usi solo un numero di telefono o un sito che conosce già, per esempio quello sulla sua carta, sul suo contratto "
-           "o il sito ufficiale che digita lei stesso, mai quelli di questo messaggio."),
+           "o il sito ufficiale che digita lei stesso, mai quelli del messaggio sospetto."),
     "tr": ("[kaldırıldı: şüpheli mesajdaki iletişim bilgisi]",
            "Yalnızca zaten bildiğiniz bir telefon numarasını veya web sitesini kullanın, örneğin kartınızdaki, "
-           "sözleşmenizdeki numarayı ya da kendiniz yazdığınız resmi web sitesini; asla bu mesajdakileri değil."),
+           "sözleşmenizdeki numarayı ya da kendiniz yazdığınız resmi web sitesini; asla şüpheli mesajdakileri değil."),
     "fa": ("[\u062d\u0630\u0641 \u0634\u062f: \u0631\u0627\u0647 \u062a\u0645\u0627\u0633 \u0627\u0632 \u067e\u06cc\u0627\u0645 \u0645\u0634\u06a9\u0648\u06a9]",
            "\u0641\u0642\u0637 \u0627\u0632 \u0634\u0645\u0627\u0631\u0647 \u062a\u0644\u0641\u0646 \u06cc\u0627 \u0648\u0628\u200c\u0633\u0627\u06cc\u062a\u06cc \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f \u06a9\u0647 \u0627\u0632 \u0642\u0628\u0644 \u0645\u06cc\u200c\u0634\u0646\u0627\u0633\u06cc\u062f\u060c \u0645\u062b\u0644\u0627\u064b \u0634\u0645\u0627\u0631\u0647 \u0631\u0648\u06cc \u06a9\u0627\u0631\u062a \u06cc\u0627 \u0642\u0631\u0627\u0631\u062f\u0627\u062f \u062e\u0648\u062f \u06cc\u0627 "
-           "\u0648\u0628\u200c\u0633\u0627\u06cc\u062a \u0631\u0633\u0645\u06cc \u06a9\u0647 \u062e\u0648\u062f\u062a\u0627\u0646 \u062a\u0627\u06cc\u067e \u0645\u06cc\u200c\u06a9\u0646\u06cc\u062f\u061b \u0647\u0631\u06af\u0632 \u0627\u0632 \u0631\u0627\u0647\u200c\u0647\u0627\u06cc \u062a\u0645\u0627\u0633 \u0627\u06cc\u0646 \u067e\u06cc\u0627\u0645 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0646\u06a9\u0646\u06cc\u062f."),
+           "\u0648\u0628\u200c\u0633\u0627\u06cc\u062a \u0631\u0633\u0645\u06cc \u06a9\u0647 \u062e\u0648\u062f\u062a\u0627\u0646 \u062a\u0627\u06cc\u067e \u0645\u06cc\u200c\u06a9\u0646\u06cc\u062f\u061b \u0647\u0631\u06af\u0632 \u0627\u0632 \u0631\u0627\u0647\u200c\u0647\u0627\u06cc \u062a\u0645\u0627\u0633 \u067e\u06cc\u0627\u0645 \u0645\u0634\u06a9\u0648\u06a9 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0646\u06a9\u0646\u06cc\u062f."),
     "ar": ("[\u062a\u0645 \u0627\u0644\u062d\u0630\u0641: \u0648\u0633\u064a\u0644\u0629 \u0627\u062a\u0635\u0627\u0644 \u0645\u0646 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0645\u0634\u0628\u0648\u0647\u0629]",
            "\u0627\u0633\u062a\u062e\u062f\u0645 \u0641\u0642\u0637 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u0623\u0648 \u0645\u0648\u0642\u0639\u064b\u0627 \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u064b\u0627 \u062a\u0639\u0631\u0641\u0647 \u0645\u0633\u0628\u0642\u064b\u0627\u060c \u0645\u062b\u0644 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u062c\u0648\u062f \u0639\u0644\u0649 \u0628\u0637\u0627\u0642\u062a\u0643 \u0623\u0648 \u0641\u064a \u0639\u0642\u062f\u0643 \u0623\u0648 \u0627\u0644\u0645\u0648\u0642\u0639 "
-           "\u0627\u0644\u0631\u0633\u0645\u064a \u0627\u0644\u0630\u064a \u062a\u0643\u062a\u0628\u0647 \u0628\u0646\u0641\u0633\u0643\u060c \u0648\u0644\u0627 \u062a\u0633\u062a\u062e\u062f\u0645 \u0623\u0628\u062f\u064b\u0627 \u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0627\u0644\u0648\u0627\u0631\u062f\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629."),
+           "\u0627\u0644\u0631\u0633\u0645\u064a \u0627\u0644\u0630\u064a \u062a\u0643\u062a\u0628\u0647 \u0628\u0646\u0641\u0633\u0643\u060c \u0648\u0644\u0627 \u062a\u0633\u062a\u062e\u062f\u0645 \u0623\u0628\u062f\u064b\u0627 \u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0627\u0644\u0648\u0627\u0631\u062f\u0629 \u0641\u064a \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0645\u0634\u0628\u0648\u0647\u0629."),
     "zh": ("[已删除：可疑消息中的联系方式]",
-           "请只使用您已经知道的电话号码或网站，例如银行卡或合同上的号码，或您自己输入的官方网站，切勿使用此消息中的联系方式。"),
+           "请只使用您已经知道的电话号码或网站，例如银行卡或合同上的号码，或您自己输入的官方网站，切勿使用可疑消息中的联系方式。"),
     "ja": ("[削除済み：不審なメッセージ内の連絡先]",
            "連絡には、カードや契約書に記載された番号や、ご自身で入力した公式サイトなど、すでにご存じの電話番号やウェブサイトだけを"
-           "使ってください。このメッセージ内の連絡先は決して使わないでください。"),
+           "使ってください。不審なメッセージ内の連絡先は決して使わないでください。"),
 }
 
 # in place of an account number or a payee of the suspicious message
@@ -252,15 +255,31 @@ def _texts(code: Optional[str]):
     return TEXTS.get((code or "en").lower().split("-")[0], TEXTS["en"])
 
 
+# a contact quoted in a sentence ("da un'entità diversa (\"...\")"): the short mark, "[rimosso]" (MSI 2.8.1, it Q07: the
+# long mark stood in quotes in the middle of a sentence)
+_OPEN_QUOTES, _CLOSE_QUOTES = "\"'`\u201c\u201e\u2018\u00ab\u300c\u300e\u2039", "\"'`\u201d\u2019\u00bb\u300d\u300f\u203a"
+
+
+def short(mark: str) -> str:
+    """The mark without its explanation: "[rimosso: dati di pagamento ...]" -> "[rimosso]"."""
+    return re.split(r"\s*[:\uff1a]", mark, 1)[0] + "]"
+
+
+def _quoted(text: str, s: int, e: int) -> bool:
+    return (s > 0 and text[s - 1] in _OPEN_QUOTES) or (e < len(text) and text[e] in _CLOSE_QUOTES)
+
+
 def scrub(text: str, keys: Set[str], code: Optional[str] = None) -> str:
-    """text with the contacts of keys replaced (no sentence added: see Scrub and scrub_answer)."""
+    """text with the contacts of keys replaced (no sentence added: see Scrub and scrub_answer); a quoted one by the
+    short mark."""
     if not keys or not text:
         return text
     mark = _texts(code)[0]
     pay_mark = PAY_MARK.get((code or "en").lower().split("-")[0], PAY_MARK["en"])
     out, last = [], 0
     for s, e, pay in _spans(text, keys):
-        out.append(text[last:s] + (pay_mark if pay else mark))
+        m = pay_mark if pay else mark
+        out.append(text[last:s] + (short(m) if _quoted(text, s, e) else m))
         last = e
     return "".join(out) + text[last:]
 

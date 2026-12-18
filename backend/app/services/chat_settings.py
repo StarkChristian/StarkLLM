@@ -13,7 +13,8 @@ from app.services import context_budget
 logger = logging.getLogger(__name__)
 
 # trigger_percent: measured with tests/test_long_chat_context.py (16384 window, 40 turns): see the PR for the numbers
-DEFAULTS = {"auto_summary": True, "trigger_percent": 75, "keep_turns": 3, "context_sizes": {}}
+# trace: a local trace of every answer for testers (services/chat_trace.py, #563), off unless the user turns it on
+DEFAULTS = {"auto_summary": True, "trigger_percent": 75, "keep_turns": 3, "context_sizes": {}, "trace": False}
 TRIGGER_RANGE = (50, 95)
 KEEP_RANGE = (1, 10)
 CONTEXT_CEILING = 262144     # no model we offer reads more; the engine limit on the PC is applied when it is used
@@ -43,6 +44,7 @@ def clean(data) -> dict:
         "trigger_percent": _int_in(data.get("trigger_percent"), *TRIGGER_RANGE, DEFAULTS["trigger_percent"]),
         "keep_turns": _int_in(data.get("keep_turns"), *KEEP_RANGE, DEFAULTS["keep_turns"]),
         "context_sizes": sizes,
+        "trace": data.get("trace") is True,
     }
 
 

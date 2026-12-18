@@ -32,8 +32,8 @@ Cada documento muestra su estado (**Indexado**, **Pendiente**, **Indexación** o
 
 ## Usarla en la conversación {#use}
 
-1. En la conversación, elija **Base de conocimiento** encima del cuadro de mensaje. Cambia a **Base de conocimiento activada**.
-2. Al lado, un segundo botón muestra en qué carpetas se busca, por ejemplo **Buscando en todas las carpetas de la base de conocimiento**. Elíjalo para escoger las carpetas que usa este espacio de trabajo y luego **Guardar ajustes**.
+1. En la conversación, active **Base de conocimiento** en el cuadro de mensaje.
+2. Al lado, un pequeño engranaje muestra en qué carpetas se busca, por ejemplo **Buscando en todas las carpetas de la base de conocimiento**. Elíjalo para escoger las carpetas que usa este espacio de trabajo y luego **Guardar ajustes**.
 
 Los documentos que haya añadido a un espacio de trabajo pertenecen a ese espacio de trabajo de todos modos; esta elección solo afecta a las carpetas de la base de conocimiento.
 

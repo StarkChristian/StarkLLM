@@ -56,7 +56,7 @@ test('the tools the assistant gets fit the engine (description < 600, schema < 3
     assert.match(`ext__n8n__${t.name}`, /^ext__[a-z0-9-]{1,40}__[A-Za-z0-9_.-]{1,64}$/);
   }
   const confirm = all.filter((t) => t.mode === 'confirm').map((t) => t.name).sort();
-  assert.deepStrictEqual(confirm, ['activate_workflow', 'delete_workflow'], 'only activate and delete ask');
+  assert.deepStrictEqual(confirm, ['activate_workflow', 'delete_workflow'], 'only activate and delete ask (restore is the undo; owner, 12 Dec 2026)');
   // an older n8n with the first MCP tools only
   const old = core.toolsFor(['search_workflows', 'get_workflow_details', 'execute_workflow'].map((name) => ({ name }))).map((t) => t.name);
   assert.deepStrictEqual(old, ['list_workflows', 'get_workflow', 'list_backups']);
@@ -163,7 +163,7 @@ test('edit: an answer of n8n without the change in the read-back is NOT verified
   s.fake.faults.updateLies = false;
   const fail = await c.run('update_workflow', { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Nope', newName: 'X' }] });
   assert.strictEqual(fail.verified, false);
-  assert.match(fail.text, /^Error: n8n did not change the workflow \(nothing was saved\): Node "Nope" not found/);
+  assert.match(fail.text, /^Error: operation 0 \(renameNode\): the workflow has no node named "Nope"\. Its nodes are: "Start", "Hello"\..*nothing was changed/);
   s.fake.faults.readBackFails = true;
   const blind = await c.run('get_workflow', { workflowId: 'wf0001' });
   assert.match(blind.text, /^Error: internal error/);
@@ -209,7 +209,7 @@ test('activate and deactivate are read back; a refused activation is reported as
   assert.match(off.text, /^Switched off and read back from n8n/);
 });
 
-test('delete: backup first, archived in n8n, and restore says how to bring it back', async (t) => {
+test('delete: backup first, archived in n8n; restore creates it again from the backup, once', async (t) => {
   const s = await setup(t);
   await client.connect(s.conn);
   const c = connector(s);
@@ -220,9 +220,45 @@ test('delete: backup first, archived in n8n, and restore says how to bring it ba
   assert.ok(fs.existsSync(path.join(s.dir, `${del.backupId}.json`)));
   assert.strictEqual(s.fake.workflows.get('wf0001').wf.isArchived, true);
   const again = await c.run('restore_backup', { backupId: del.backupId });
-  assert.strictEqual(again.verified, false);
-  assert.match(again.text, /unarchive "Old flow", or import the backup file/);
+  assert.strictEqual(again.verified, true, again.text);
+  assert.match(again.text, /^Restored as a new workflow and read back from n8n: "Old flow" \(new id wf0002\), 2 nodes, switched off/);
+  assert.match(again.text, /workflow wf0001 is in n8n's archive and stays as it is/);
+  assert.strictEqual(again.workflowId, 'wf0002');
+  assert.strictEqual(again.restoredFrom, 'wf0001');
+  const made = s.fake.workflows.get('wf0002').wf;
+  assert.deepStrictEqual(made.nodes.map((n) => n.name), ['Start', 'Hello']);
+  assert.deepStrictEqual(made.connections, s.fake.workflows.get('wf0001').wf.connections);
+  assert.strictEqual(made.active, false);
+  assert.ok(!/fromJSON|import /.test(lastCall(s.fake, 'create_workflow_from_code').args.code), 'only what n8n\'s interpreter allows');
+  // a second restore of the same backup creates nothing new
+  const twice = await c.run('restore_backup', { backupId: del.backupId });
+  assert.match(twice.text, /^Already restored: workflow "Old flow" \(id wf0002\)/);
+  assert.strictEqual(s.fake.workflows.size, 2);
   assert.match((await c.run('delete_workflow', { workflowId: 'wf0001' })).text, /already deleted/);
+});
+
+// real n8n, 16 Dec 2026: after delete_workflow, list_backups for "TEST-de-1" said "No backups yet" (it looked for the
+// name as an id), so the model had no backup id and restore_backup failed; Settings showed the backups
+test('a deleted workflow: list_backups finds its backups by name, restore_backup by name creates it again', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'TEST-de-1' });
+  const del = await c.run('delete_workflow', { workflowId: 'TEST-de-1' });
+  assert.strictEqual(del.verified, true, del.text);
+  const list = await c.run('list_backups', { workflowId: 'TEST-de-1' });
+  assert.ok(list.text.includes(del.backupId), list.text);
+  assert.match(list.text, /before delete of "TEST-de-1" \(workflow wf0001, deleted in n8n/);
+  assert.match((await c.run('list_backups', { workflowId: 'test-DE-1' })).text, /wf0001/, 'case does not count');
+  assert.match((await c.run('list_backups', { workflowId: 'Nope' })).text, /^No backups of "Nope"\. Backups exist of: "TEST-de-1"/);
+  // the model gives the name instead of a backup id: the newest backup, created again and read back
+  const r = await c.run('restore_backup', { backupId: 'TEST-de-1' });
+  assert.strictEqual(r.verified, true, r.text);
+  assert.match(r.text, /^Used the newest backup of "TEST-de-1": wf0001\/[^ ]+-delete\. Restored as a new workflow and read back from n8n: "TEST-de-1" \(new id wf0002\)/);
+  assert.deepStrictEqual(s.fake.workflows.get('wf0002').wf.nodes.map((n) => n.name), ['Start', 'Hello']);
+  // and by the backup id list_backups gave: already restored, nothing new
+  assert.match((await c.run('restore_backup', { backupId: del.backupId })).text, /^Already restored/);
+  assert.match((await c.run('restore_backup', { backupId: 'nothing-like-this' })).text, /^Error: no backup/);
 });
 
 test('a workflow name given as workflowId is turned into its id; an unknown or shared name is not', async (t) => {
@@ -289,4 +325,143 @@ test('the JSON n8n shows under "Connect a client" gives the address and the toke
     assert.strictEqual(a.zone, 'this_pc', u);
     assert.match(a.endpoint, /:5678\/mcp-server\/http$/);
   }
+});
+
+// ── #577 items 3 and 5, Topol's notes: restore of a deleted workflow, the backups for Settings, closest names, the card ──
+// a workflow with an IF (both outputs), a second input of a node, a credential, a disabled node and a sticky note
+const branchy = () => ({
+  id: 'wfX', name: 'Orders', active: false, isArchived: false, settings: { availableInMCP: true }, publicationStatus: { status: 'not_published' },
+  nodes: [
+    { id: 'a', name: 'Webhook', type: 'n8n-nodes-base.webhook', typeVersion: 2.1, position: [0, 0], webhookId: 'hook-1', parameters: { path: 'orders', httpMethod: 'POST' } },
+    { id: 'b', name: 'Big order?', type: 'n8n-nodes-base.if', typeVersion: 2.2, position: [200, 0], parameters: { conditions: { conditions: [{ leftValue: '={{ $json.total }}', rightValue: 100 }] } } },
+    { id: 'c', name: 'Mail "boss"', type: 'n8n-nodes-base.emailSend', typeVersion: 2.1, position: [400, -100], credentials: { smtp: { id: '7', name: 'Office mail' } }, parameters: { subject: 'Big one' } },
+    { id: 'd', name: 'Log', type: 'n8n-nodes-base.set', typeVersion: 3.4, position: [400, 100], disabled: true, parameters: {} },
+    { id: 'e', name: 'Merge', type: 'n8n-nodes-base.merge', typeVersion: 3, position: [600, 0], parameters: {} },
+    { id: 'f', name: 'Note', type: 'n8n-nodes-base.stickyNote', typeVersion: 1, position: [0, 300], parameters: { content: 'Ask Mia first', width: 300, height: 120 } },
+  ],
+  connections: {
+    Webhook: { main: [[{ node: 'Big order?', type: 'main', index: 0 }]] },
+    'Big order?': { main: [[{ node: 'Mail "boss"', type: 'main', index: 0 }], [{ node: 'Log', type: 'main', index: 0 }]] },
+    'Mail "boss"': { main: [[{ node: 'Merge', type: 'main', index: 0 }]] },
+    Log: { main: [[{ node: 'Merge', type: 'main', index: 1 }]] },
+  },
+});
+const plant = (fake, wf) => { const e = { wf, versions: [] }; wf.versionId = 'v-x'; wf.updatedAt = '2026-12-08T12:00:00.000Z'; e.versions.push({ versionId: 'v-x', nodes: wf.nodes, connections: wf.connections }); fake.workflows.set(wf.id, e); };
+
+test('restore of a deleted workflow: written from the backup with branches, inputs, credentials and notes; also when n8n has it no more', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  plant(s.fake, branchy());
+  const del = await c.run('delete_workflow', { workflowId: 'wfX' });
+  assert.strictEqual(del.verified, true);
+  s.fake.purge('wfX'); // gone for good, not only archived
+  const r = await c.run('restore_backup', { backupId: del.backupId });
+  assert.strictEqual(r.verified, true, r.text);
+  assert.match(r.text, /^Restored as a new workflow and read back from n8n: "Orders" \(new id wf0001\), 6 nodes, switched off/);
+  assert.match(r.text, /workflow wfX is no longer in n8n/);
+  const made = s.fake.workflows.get('wf0001').wf;
+  const want = branchy();
+  assert.deepStrictEqual(made.connections, want.connections, 'both outputs of the IF and the second input of Merge');
+  assert.deepStrictEqual(made.nodes.find((n) => n.name === 'Mail "boss"').credentials, { smtp: { id: '7', name: 'Office mail' } });
+  assert.strictEqual(made.nodes.find((n) => n.name === 'Note').parameters.content, 'Ask Mia first');
+  const code = lastCall(s.fake, 'create_workflow_from_code').args.code;
+  assert.match(code, /^const n1 = trigger\(\{"type":"n8n-nodes-base.webhook"/m);
+  assert.match(code, /^const n6 = sticky\("Ask Mia first", \[\], /m);
+  assert.match(code, /\.connect\(n2, 1, n4, 0\)/);
+  assert.match(code, /\.connect\(n4, 0, n5, 1\)/);
+  assert.match(code, /export default w1;\n$/);
+  // a copy of the new workflow is kept, and Settings lists both workflows with their names
+  const groups = core.backupGroups(s.backups, { live: new Set(['wf0001']) });
+  assert.deepStrictEqual(groups.map((g) => [g.workflowId, g.name, g.inN8n]).sort(), [['wf0001', 'Orders', true], ['wfX', 'Orders', false]]);
+  const x = groups.find((g) => g.workflowId === 'wfX');
+  assert.strictEqual(x.backups[0].action, 'delete');
+  assert.match(x.backups[0].time, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+  assert.strictEqual(core.backupGroups(s.backups)[0].inN8n, null, 'without n8n: not known');
+});
+
+test('restore of a deleted workflow: what cannot be written is refused with the reason and the file; n8n refusing it creates nothing', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  const ai = branchy();
+  ai.id = 'wfAI';
+  ai.connections['Log'] = { ai_languageModel: [[{ node: 'Merge', type: 'ai_languageModel', index: 0 }]] };
+  plant(s.fake, ai);
+  const del = await c.run('delete_workflow', { workflowId: 'wfAI' });
+  const n = s.fake.calls.length;
+  const r = await c.run('restore_backup', { backupId: del.backupId });
+  assert.strictEqual(r.error, true);
+  assert.match(r.text, /AI sub-node connections \(ai_languageModel\).*import the backup file .*wfAI.*unarchive "Orders"/s);
+  assert.ok(!s.fake.calls.slice(n).some((x) => x.name === 'create_workflow_from_code'), 'nothing reached create');
+  // n8n refuses the code: nothing is created, and the user learns how to do it by hand
+  const plain = branchy();
+  plain.id = 'wfP';
+  plain.name = 'INVALID flow';
+  plant(s.fake, plain);
+  const del2 = await c.run('delete_workflow', { workflowId: 'wfP' });
+  const r2 = await c.run('restore_backup', { backupId: del2.backupId });
+  assert.strictEqual(r2.error, true);
+  assert.match(r2.text, /n8n refused the workflow StarkLLM wrote from the backup, nothing was created/);
+  assert.strictEqual([...s.fake.workflows.keys()].filter((k) => /^wf\d/.test(k)).length, 0);
+});
+
+test('workflow not found: the result names the closest workflows; nonsense never leads to a search', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Daily report' });
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Invoice reminder' });
+  const r = await c.run('get_workflow', { workflowId: 'Dayly report' });
+  assert.strictEqual(r.error, true);
+  assert.match(r.text, /Closest workflows in n8n: "Daily report" \(id wf0001\)\. Never guess an id: if the user clearly meant one of these, use its id; otherwise ask the user which one\./);
+  assert.doesNotMatch(r.text, /Invoice/);
+  const none = await c.run('delete_workflow', { workflowId: 'Quarterly taxes' });
+  assert.match(none.text, /No workflow in n8n has a similar name; list_workflows shows them all/);
+  const n = s.fake.calls.length;
+  await c.run('get_workflow', { workflowId: '../../etc' });
+  assert.strictEqual(s.fake.calls.length, n);
+  assert.ok(core.likeness('Daily report', 'daily report') === 1);
+  assert.ok(core.likeness('Daily report', 'Dayly report') > 0.8);
+  assert.ok(core.likeness('Daily report', 'Quarterly taxes') < 0.4);
+});
+
+test('the confirm card: the workflow\'s name as n8n has it, a deleted one for a restore, the closest names for an unknown one', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Daily report' });
+  assert.deepStrictEqual(await c.target('activate_workflow', { workflowId: 'wf0001' }), { workflowId: 'wf0001', name: 'Daily report', active: false });
+  assert.deepStrictEqual(await c.target('delete_workflow', { workflowId: 'daily REPORT' }), { workflowId: 'wf0001', name: 'Daily report', active: false });
+  const unknown = await c.target('delete_workflow', { workflowId: 'Daily reprot' });
+  assert.strictEqual(unknown.missing, true);
+  assert.deepStrictEqual(unknown.closest, [{ id: 'wf0001', name: 'Daily report' }]);
+  const del = await c.run('delete_workflow', { workflowId: 'wf0001' });
+  const tr = await c.target('restore_backup', { backupId: del.backupId });
+  assert.strictEqual(tr.name, 'Daily report');
+  assert.strictEqual(tr.deleted, true);
+  assert.strictEqual(tr.action, 'delete');
+  assert.deepStrictEqual(await c.target('restore_backup', { backupId: 'nope' }), { missing: true });
+  assert.strictEqual(core.isoOf('2026-12-08T09-05-03-120Z-1'), '2026-12-08T09:05:03.120Z');
+});
+
+test('a guessed id ("news_workflow_id"): the one workflow of that name is used; two such names or none: the model asks', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'News' });
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Invoice reminder' });
+  const r = await c.run('get_workflow', { workflowId: 'news_workflow_id' });
+  assert.strictEqual(r.verified, true, r.text);
+  assert.strictEqual(r.workflowId, 'wf0001');
+  const off = await c.run('deactivate_workflow', { workflowId: 'the-news-workflow' });
+  assert.strictEqual(off.workflowId, 'wf0001', off.text);
+  // a second "News Workflow": nothing is chosen; both are named and the model is told to ask
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'News Workflow' });
+  const two = await c.run('get_workflow', { workflowId: 'news_workflow_id' });
+  assert.strictEqual(two.error, true);
+  assert.match(two.text, /Closest workflows in n8n: .*"News" \(id wf0001\).*ask the user which one/);
+  // not a guessed id: an exact name only, as before
+  assert.strictEqual((await c.run('get_workflow', { workflowId: 'News' })).workflowId, 'wf0001');
+  assert.strictEqual((await c.run('get_workflow', { workflowId: 'Invoice' })).error, true, 'no fuzzy choice');
 });

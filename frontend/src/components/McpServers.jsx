@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Play, Square, Trash2, AlertTriangle, CheckCircle } from 'lucide-react';
 import styles from './Settings.module.css';
-import { t } from '../i18n';
+import { t, tIn } from '../i18n';
 import { list } from '../utils/locale';
 import { mcpBridge } from '../utils/mcpBridge';
 import { connectionsBridge, serversOfKinds, sortTools } from '../utils/connections';
@@ -9,19 +9,20 @@ import { webTaskErrorText } from '../utils/webTaskText';
 import ConfirmDialog from './ConfirmDialog';
 
 // the risk tier of a tool, in words (docs/connections.md)
-export const tierText = (tier) => ({
-  read: t('Reads'),
-  write: t('Changes'),
-  exec: t('Runs, sends or deletes'),
-  blocked: t('Always off'),
-}[tier] || t('Runs, sends or deletes'));
+// tr: the translate function (a tool card in the chat passes the chat's language)
+export const tierText = (tier, tr = t) => ({
+  read: tr('Reads'),
+  write: tr('Changes'),
+  exec: tr('Runs, sends or deletes'),
+  blocked: tr('Always off'),
+}[tier] || tr('Runs, sends or deletes'));
 
 const TIER_COLORS = { read: 'var(--success, #10b981)', write: '#d4af37', exec: 'var(--danger, #ef4444)', blocked: 'var(--text-secondary)' };
 
-export function TierBadge({ tier }) {
+export function TierBadge({ tier, lang = '' }) {
   return (
     <span style={{ fontSize: '0.72rem', border: `1px solid ${TIER_COLORS[tier] || TIER_COLORS.exec}`, color: TIER_COLORS[tier] || TIER_COLORS.exec, borderRadius: 4, padding: '0 4px', whiteSpace: 'nowrap' }}>
-      {tierText(tier)}
+      {tierText(tier, (x) => tIn(lang, x))}
     </span>
   );
 }

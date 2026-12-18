@@ -304,7 +304,7 @@ def section(today: date, question: str, passages: str = "") -> str:
         found = [p for p in periods(question) if p not in notice] + notice
         written = []
     anchors = (asked or [named or today])[:MAX_ANCHORS]
-    lines = [letter_periods.fact(p, cal) for p in own[:MAX_PERIODS]]
+    lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
     if asked or found:
         lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
                   for a in anchors for n, unit in found[:MAX_PERIODS]]

@@ -35,7 +35,7 @@ Les dossiers permettent de ranger les conversations d'un espace de travail.
 
 Votre base de connaissances est un ensemble de dossiers sur ce PC que tous les espaces de travail peuvent utiliser. Vous choisissez ceux dans lesquels un espace de travail cherche :
 
-1. Dans la conversation, activez **Base de connaissances** au-dessus de la zone de message.
+1. Dans la conversation, activez **Base de connaissances** dans la zone de message.
 2. Appuyez sur le bouton à côté, qui indique les dossiers parcourus (par exemple **Recherche dans tous les dossiers de la base de connaissances**).
 3. Cochez les dossiers que cet espace de travail doit utiliser et appuyez sur **Enregistrer les paramètres**.
 

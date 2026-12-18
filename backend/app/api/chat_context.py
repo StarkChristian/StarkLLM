@@ -15,7 +15,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_pins, chat_settings
+from app.services import chat_compaction, chat_pins, chat_settings, chat_trace
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -55,6 +55,20 @@ def get_settings(current_user: models.User = Depends(get_current_user)):
 def put_settings(body: dict, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     user = db.get(models.User, current_user.id)
     return chat_settings.save(db, user, body)
+
+
+@router.get("/trace")
+def get_trace(limit: int = 50, current_user: models.User = Depends(get_current_user)):
+    """The local trace of this account's newest answers, newest first (#563; only when tracing is on: Settings > Chat
+    "trace"). Sizes, names and times; never the text of a question, a document or an answer."""
+    return {"enabled": chat_trace.enabled(chat_settings.read(current_user)),
+            "answers": chat_trace.read(current_user.id, limit)}
+
+
+@router.delete("/trace")
+def delete_trace(current_user: models.User = Depends(get_current_user)):
+    chat_trace.clear(current_user.id)
+    return {"ok": True}
 
 
 @router.get("/settings/context-size")
