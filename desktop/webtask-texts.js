@@ -105,4 +105,13 @@ function snippetText(language) {
   return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText };
+// What stands in an answer where a phone number was that no page of the task showed (MSI round 13, zh W07: a crisis line
+// named as the "pharmacy hotline"); in brackets of the answer's script, unless the number already stood in brackets
+function phoneRemovedText(language, bracketed = false) {
+  const code = LANGUAGE_CODES[language] || 'en';
+  const t = (key) => i18n.tIn(code, key);
+  const say = t('number removed: no page showed it');
+  return bracketed ? say : ['zh', 'ja'].includes(code) ? `\uff08${say}\uff09` : `(${say})`;
+}
+
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText, phoneRemovedText };

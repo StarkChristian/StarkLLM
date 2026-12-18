@@ -344,6 +344,7 @@
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM tarayıcısında çok fazla sekme açık – lütfen bazı sekmeleri kapatın ve görevi yeniden başlatın.",
   "The same step failed three times ({step}): {error}": "Aynı adım üç kez başarısız oldu ({step}): {error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "Bir arama sonucu özetinden: sayfanın kendisi açılmadı, bu yüzden bu bilgilere güvenmeden önce lütfen sitede kontrol edin.",
+  "number removed: no page showed it": "numara kaldırıldı: hiçbir sayfada görünmüyordu",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Bir tıklama iki kez sayfaya ulaşmadı; bu yüzden hiçbir şeye basılmadı ve görev sonlandırıldı. Lütfen görevi yeniden başlatın.",
   "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu."
 }

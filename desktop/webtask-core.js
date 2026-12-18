@@ -857,7 +857,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // its time: the label and the form, not the column (a row of times); MSI round 12, zh W02
           const dayText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), el.context || '', ...formDates].join(' ');
           const timeText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), ...formDates].join(' ');
-          if (!cookieKind(el) && !checks.closesBanner(el) && (stopWith(dayGuard.other(el, dayText, timeText)) || refuseOwnChoice(n, el, el.label) || stopWith(dayGuard.move(el, snap)) || refuseOldChoice(sends))) break;
+          if (!cookieKind(el) && !checks.closesBanner(el) && (stopWith(dayGuard.other(el, dayText, timeText, snap)) || refuseOwnChoice(n, el, el.label) || stopWith(dayGuard.move(el, snap)) || refuseOldChoice(sends))) break;
           // what is pressed is looked at again at the moment of the press: another name, another thing at that place, a
           // button inside it. The user's yes is for exactly what was shown.
           let now = el;
@@ -1010,7 +1010,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           // a date of birth is no appointment date (R10-1: "Geburtsdatum" refused for the week the task asks for)
-          if (!searches && !personal && stopWith(dayGuard.other(el, String(a.text || '')))) break;
+          if (!searches && !personal && stopWith(dayGuard.other(el, String(a.text || ''), undefined, snap))) break;
           const source = searches ? { ok: true, fromPage: true } : sources.check(el, a.text, snap); // no invented value (W14)
           if (!source.ok) { step(n, 'refused', source.step); note = source.note; break; }
           const way = flow.typing(a.text, snap.url, { search: searches });
@@ -1083,7 +1083,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the option the model wants, as the list writes it
           const wish = (el.options || []).find((o) => fold(o) === fold(a.option)) || String(a.option || '');
-          if (fold(el.value || '') !== fold(wish) && (stopWith(dayGuard.other(el, wish)) || refuseOwnChoice(n, el, wish, (el.options || []).filter((o) => o !== wish)))) break;
+          if (fold(el.value || '') !== fold(wish) && (stopWith(dayGuard.other(el, wish, wish, snap)) || refuseOwnChoice(n, el, wish, (el.options || []).filter((o) => o !== wish)))) break;
           const sel = await browser.select(el.i, String(a.option || ''), {
             stop: acting,
             verify: (x) => (address() && hostOf(address()) !== hostOf(snap.url) ? 'changed' : x.label === el.label ? '' : 'changed'),
@@ -1304,7 +1304,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // numbers, prices, times and durations of the answer that no page of the task showed (MSI test: "2h 5m" Berlin-New
           // York with a stop, a "time seen" of another year); the app adds when the pages were read, by its own clock
           // still so: an answer without any page read is replaced; links and sites no page showed are taken out and listed
-          const fixed = browserOn && !terminal ? replies.fix(verdict.answer || answer, { visited, urls: seenUrls, seenNumbers, language }) : null;
+          const fixed = browserOn && !terminal ? replies.fix(verdict.answer || answer, { visited, urls: seenUrls, seenNumbers, language, today: todayDay }) : null;
           if (fixed) verdict.answer = fixed.answer;
           const unverified = browserOn && !terminal ? [...new Set([...(fixed ? fixed.unverified : []), ...checks.unseenNumbers(verdict.answer || answer, seenNumbers)])].slice(0, 10) : [];
           if (unverified.length) verdict.facts.unverified = unverified;
