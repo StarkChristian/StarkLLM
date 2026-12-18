@@ -78,6 +78,13 @@ function pageScript() {
     // what somebody wrote into it is not its name
     if (el.isContentEditable) return clean(el.getAttribute('aria-placeholder') || el.getAttribute('data-placeholder') || el.getAttribute('title') || '');
     const text = clean(el.innerText);
+    // a day of a calendar that shows only its number: the whole date stands in its part's name (Google Flights: "10" on
+    // the page, "Sunday, January 10, 2027" for a screen reader; MSI 18 Dec 2026, W17)
+    if (/^\d{1,2}(?!\d)/.test(text) && el.closest('[role=gridcell]')) {
+      const part = el.querySelector('[aria-label]');
+      const date = part && clean(part.getAttribute('aria-label'));
+      if (date && /\p{L}|\d{4}/u.test(date) && date.includes(text.match(/^\d+/)[0])) return clean(date + text.replace(/^\d+/, ''));
+    }
     if (text) return text;
     const img = el.querySelector && el.querySelector('img[alt]');
     if (img) return clean(img.getAttribute('alt'));
@@ -154,7 +161,7 @@ function pageScript() {
     return '';
   };
   const isCardField = (x) => x.tagName === 'INPUT' && x.getAttribute('type') !== 'hidden'
-    && (/^cc-/.test((x.getAttribute('autocomplete') || '').toLowerCase()) || ownKind(x) === 'payment');
+    && ((x.getAttribute('autocomplete') || '').toLowerCase().startsWith('cc-') || ownKind(x) === 'payment');
   // a short field for digits in the form of a card
   const besidePayment = (el) => {
     const short = el.maxLength > 0 && el.maxLength <= 7;
@@ -166,7 +173,7 @@ function pageScript() {
   const PAY_FRAME = /(stripe|adyen|paypal|braintree|klarna|checkout|worldpay|square|mollie|payu|iyzipay|datatrans|payone|unzer|razorpay|alipay|zarinpal|shaparak|mercadopago|redsys)[a-z0-9-]*\./i;
   const payFrame = (f) => {
     let host = '';
-    try { host = new URL(f.src, location.href).hostname; } catch (e) { /* no address */ }
+    try { host = new URL(f.src, location.href).hostname; } catch { /* no address */ }
     return (host && host !== location.hostname && PAY_FRAME.test(host)) || /card|payment|cvc|iban/i.test(`${f.getAttribute('name') || ''} ${f.id}`);
   };
   // the card fields that can be seen, and frames of payment providers
@@ -226,6 +233,14 @@ function pageScript() {
     return isGet(form) && fields.length > 0 && fields.every((x) => !kindOf(x) && !['email', 'tel'].includes(x.getAttribute('type'))
       && (x.getAttribute('type') === 'search' || inSearchArea(x) || SEARCH_NAME.test(x.getAttribute('name') || '')));
   }
+  // A field that suggests entries (an airport, a place), one of several such fields or beside a date field: Enter chooses no
+  // suggestion there, it sends the page off with the old value (MSI beta.3, W17). Not a search box, which Enter sends: by
+  // its type, its role or its name ("q"), or the only field of its kind in its form, search area or page.
+  const isSearchBox = (el) => el.getAttribute('type') === 'search' || el.getAttribute('role') === 'searchbox' || SEARCH_NAME.test(el.getAttribute('name') || '');
+  const suggests = (el) => (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && (el.getAttribute('role') === 'combobox' || /^(list|both)$/.test(el.getAttribute('aria-autocomplete') || '')
+    || el.getAttribute('aria-haspopup') === 'listbox' || ['aria-controls', 'aria-owns'].some((a) => { const list = document.getElementById(el.getAttribute(a) || ''); return Boolean(list && list.getAttribute('role') === 'listbox'); }));
+  const picks = (el) => suggests(el) && !isSearchBox(el) && [...(el.form || el.closest('form,[role=search],search') || document.body).querySelectorAll('input,textarea')]
+    .some((x) => x !== el && !x.disabled && visible(x) && labelOf(x) !== labelOf(el) && (DATE_KINDS.includes(x.getAttribute('type')) || (suggests(x) && !isSearchBox(x))));
   // a cookie banner: a dialog, something fixed over the page or named like one, that speaks of cookies
   const COOKIE = /cookie|çerez|クッキー|\u0643\u0648\u0643\u064a\u0632|\u062a\u0639\u0631\u064a\u0641 \u0627\u0644\u0627\u0631\u062a\u0628\u0627\u0637|\u06a9\u0648\u06a9\u06cc/i;
   const inConsent = (el) => {
@@ -285,7 +300,7 @@ function pageScript() {
   const SELECTOR = [
     'a[href]', 'button', 'input:not([type=hidden])', 'textarea', 'select', 'summary',
     '[role=button]', '[role=link]', '[role=tab]', '[role=menuitem]', '[role=checkbox]', '[role=radio]', '[role=option]',
-    '[role=combobox]', '[role=textbox]', '[role=switch]', '[role=searchbox]', '[contenteditable=true]', '[onclick]',
+    '[role=combobox]', '[role=textbox]', '[role=switch]', '[role=searchbox]', '[role=spinbutton]', '[role=slider]', '[contenteditable=true]', '[onclick]',
   ].join(',');
 
   // what is in a field, as far as the model may know it: what StarkLLM typed itself, or what the page put there. What the
@@ -300,6 +315,36 @@ function pageScript() {
     return strict || signIn || byUser.has(el) ? { filled: true } : { value: clean(v, 60) };
   };
 
+  // The day a slot belongs to (MSI test, third round: "10:00 frei" in the column of Wednesday 23.12. was booked for a
+  // Tuesday): the header of its table column, else the nearest heading, legend or dated name above it (five levels)
+  function dayContext(el) {
+    const cell = el.closest('td,th');
+    const table = cell && cell.closest('table');
+    if (table) {
+      const head = (table.tHead && table.tHead.rows[0]) || table.rows[0];
+      const top = head && head.cells[cell.cellIndex];
+      if (top && top !== cell) return clean(top.innerText, 60);
+    }
+    for (let p = el.parentElement, k = 0; p && k < 5; p = p.parentElement, k++) {
+      const named = p.getAttribute('aria-label') || '';
+      if (/\d/.test(named)) return clean(named, 60);
+      // a day column without a heading ("<div>Di 22.12.</div><button>08:30 frei</button>", MSI round 6): a date
+      // attribute, else the nearest short text before the slot in the same box that writes a date
+      const at = p.getAttribute('data-date') || p.getAttribute('data-day');
+      if (at) return clean(at, 60);
+      let dated = '';
+      for (const c of p.children || []) {
+        if (c.contains(el)) break;
+        const text = (c.innerText || '').trim();
+        if (text.length <= 40 && /\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}|\d{1,2}\u6708\d{1,2}|\p{L}{2,}\.?,?\s+\d{1,2}\.\d{1,2}(?![\d:])|\d{1,2}\.?\s+(?:jan|feb|mär|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)/iu.test(text)) dated = text;
+      }
+      if (dated) return clean(dated, 60);
+      const h = p.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > [role=heading], :scope > legend, :scope > caption');
+      if (h && !h.contains(el)) return clean(h.innerText, 60);
+    }
+    return '';
+  }
+
   // one element as the rules and the model see it
   function describe(el, i, opts) {
     const role = roleOf(el);
@@ -310,8 +355,14 @@ function pageScript() {
     const kind = kindOf(el);
     if (kind) item.kind = kind;
     if (!kind && personalOf(el)) item.personal = true;
+    if (picks(el)) item.picks = true;
     if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
+    // a picker field without text (bahn.de "Stunden", MSI round 12): its number, so a step that changed it shows
+    if (spinOf(el)) item.value = clean(el.getAttribute('aria-valuetext') || String(spinOf(el).now), 20);
+    if (['button', 'link', 'gridcell', 'option', 'radio'].includes(role) && /\d/.test(label)) { const day = dayContext(el); if (day) item.context = day; }
     if (role === 'checkbox' || role === 'radio' || role === 'switch') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
+    // a slot or a day that is chosen now (the date of the form being sent is checked against the task's: webtask-core.js)
+    else if (el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-current') === 'date') item.chosen = true;
     if (el.tagName.toLowerCase() === 'select') {
       item.options = [...el.options].slice(0, 25).map((o) => clean(o.text, 40));
       // which option is chosen now: without it the model chooses the same option again and again
@@ -321,7 +372,7 @@ function pageScript() {
     if (el.tagName.toLowerCase() === 'a') {
       try {
         item.host = new URL(el.href, location.href).host;
-      } catch (e) { /* not a web link */ }
+      } catch { /* not a web link */ }
     }
     return item;
   }
@@ -342,10 +393,15 @@ function pageScript() {
     }
     return out;
   };
+  // what the last textOf left out because a person cannot see it: never for the model, only to warn the user when it
+  // speaks to an AI (webtask-checks.js, aimsAtAssistant)
+  let lastUnseen = '';
   const textOf = (root, strict) => {
     let t = String((root && root.innerText) || '').replace(/\s+/g, ' ').trim();
+    lastUnseen = '';
     if (!root || !root.querySelectorAll) return t;
     const hide = unseen(root);
+    lastUnseen = hide.map((el) => String(el.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ').slice(0, 3000);
     if (strict) hide.push(...root.querySelectorAll('[contenteditable=true],[contenteditable=""],[contenteditable=plaintext-only]'));
     for (const el of hide) {
       const x = String(el.innerText || '').replace(/\s+/g, ' ').trim();
@@ -390,9 +446,21 @@ function pageScript() {
       const r = el.getBoundingClientRect();
       return r.top >= vh && r.top < vh * 2.5;
     };
+    // What lies beside the window comes last, and a day of a calendar there, or in a month the calendar hides, not at all:
+    // Google Flights keeps 12 months in the page, 365 days before the "Done" button, which then never reached the
+    // model (MSI 18 Dec 2026, W17: 353rd of 360)
+    const beside = (el) => el.getBoundingClientRect().right <= 0 || el.getBoundingClientRect().left >= window.innerWidth;
+    const hiddenDay = (el) => {
+      const cell = el.closest('[role=gridcell]');
+      if (!cell || beside(el)) return Boolean(cell);
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint && document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      return Boolean(top) && !cell.contains(top) && !top.contains(cell);
+    };
     payNow = null;
     payNow = payFields();
-    const chosen = [...all.filter(inView), ...all.filter(near)].slice(0, MAX_ELEMENTS);
+    const seen = all.filter((el) => inView(el) && !hiddenDay(el));
+    const chosen = [...seen.filter((el) => !beside(el)), ...all.filter((el) => near(el) && !hiddenDay(el)), ...seen.filter(beside)].slice(0, MAX_ELEMENTS);
     numbered = new Map();
     // the sections of the page: its headings, in the order of the page (the short view for small models lists them,
     // and "read section N" reads one and goes there)
@@ -418,18 +486,21 @@ function pageScript() {
     // the text around what the window shows: after a scroll the model reads further down, not the top again
     const textRoot = rootOf();
     let pageText = textOf(textRoot, opts.strict);
+    const unseenText = lastUnseen;
     // an app whose page is mostly icons and drawn parts: the names a screen reader would say stand in for the text
     if (pageText.length < 200) {
       const named = namedParts(textRoot).filter((x) => !pageText.includes(x));
       if (named.length) pageText = `${pageText}${pageText ? ' ' : ''}(Named parts: ${named.join('; ')})`;
     }
+    // the page wanted a passkey (webtask-page-preload.js refused it): a sign-in, the user's step (zh W13)
+    if (document.documentElement.hasAttribute('data-starkllm-passkey')) pageText = `(This page asked for a passkey or security key to sign in. StarkLLM refused it: signing in is the user's step in the window; ask the user to do it.) ${pageText}`;
     const diagram = diagramOf();
     const links = [...new Set([...document.querySelectorAll('a[href]')].slice(0, 3000).map((a) => String(a.href)).filter((h) => /^https?:/i.test(h) && h.length <= 2000))].slice(0, 1500);
     const height = Math.max(document.documentElement.scrollHeight, 1);
     const from = pageText.length <= MAX_TEXT ? 0 : Math.max(0, Math.min(pageText.length - MAX_TEXT, Math.floor((window.scrollY / height) * pageText.length) - 300));
     const text = (from > 0 ? '… ' : '') + pageText.slice(from, from + MAX_TEXT) + (from + MAX_TEXT < pageText.length ? ' …' : '');
     const more = document.documentElement.scrollHeight > window.scrollY + vh * 1.05;
-    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections, shortTexts: shortTexts(), ...(diagram ? { diagram } : {}) };
+    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections, shortTexts: shortTexts(), ...(unseenText ? { unseenText } : {}), ...(diagram ? { diagram } : {}) };
   }
 
   // The part of the page to read: its <main>, unless that is empty and the text is elsewhere.
@@ -585,6 +656,15 @@ function pageScript() {
     return true;
   }
 
+  // A number picker that takes no typing (role=spinbutton or slider, not an <input>): its number now, else null. The
+  // arrow keys change it (webtask.js: type).
+  function spinOf(el) {
+    if (!el || el.tagName === 'INPUT' || !['spinbutton', 'slider'].includes(el.getAttribute('role'))) return null;
+    const now = Number(el.getAttribute('aria-valuenow'));
+    return Number.isFinite(now) && el.getAttribute('aria-valuenow') !== null ? { now, min: Number(el.getAttribute('aria-valuemin') || -Infinity), max: Number(el.getAttribute('aria-valuemax') || Infinity) } : null;
+  }
+  const spinNow = (i) => spinOf(get(i));
+
   // before typing: focus the field and select what is in it, so typed text replaces it
   function focusField(i) {
     const el = get(i);
@@ -594,7 +674,23 @@ function pageScript() {
     el.focus();
     if (typeof el.select === 'function') el.select();
     else if (el.isContentEditable) document.getSelection().selectAllChildren(el);
-    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el) };
+    const dateKind = el.tagName === 'INPUT' && DATE_KINDS.includes(el.type) ? el.type : '';
+    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(picks(el) ? { picks: true } : {}), ...(dateKind ? { dateKind } : {}), ...(spinOf(el) ? { spin: spinOf(el) } : {}),
+      // an empty combobox: what it shows is a chip beside it (Skyscanner "Köln (CGN)", W17), which Backspace removes
+      ...(roleOf(el) === 'combobox' && el.tagName === 'INPUT' && !el.value ? { chip: true } : {}) };
+  }
+  // a date or time field: typed text does not reach it (MSI test, W04: the date field stayed empty). Its value in its own
+  // format (YYYY-MM-DD, HH:MM), set the way the page's own scripts see a change, and read back.
+  const DATE_KINDS = ['date', 'time', 'datetime-local', 'month', 'week'];
+  function fillValue(i, value) {
+    const el = get(i);
+    if (!el || el.tagName !== 'INPUT') return null;
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    typed.set(el, el.value);
+    typing = null;
+    return { ok: el.value === value, value: el.value };
   }
   // is the keyboard in this field? (a page can move it elsewhere, also into a frame)
   function hasFocus(el) {
@@ -666,11 +762,14 @@ function pageScript() {
     return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, fillValue, linkOf, armClick, clickArrived, clickHere, focusField, spinNow, choose, scrollPage, read, section, quiet };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
 const PAGE_SCRIPT = `(${pageScript.toString()})();`;
+// One call into the page reader, with the reader defined in the same run: a page that navigated between two runs (bahn.de,
+// 16 Dec 2026: "Cannot read properties of undefined (reading 'scrollPage')") has no reader in the second one.
+const pageCall = (expression) => `${PAGE_SCRIPT}\n${expression};`;
 
 // Wait until the page has been built: probe() is quiet() of the page script. Done when three looks in a row are the same,
 // nothing says it is busy, and the page has something to read; at the latest after `max` ms (a page that stays empty
@@ -685,17 +784,17 @@ async function untilQuiet(probe, { max = 6000, every = 250, sleep = (ms) => new 
   let still = 0; // looks in a row that saw the same page
   for (;;) {
     let q = null;
-    try { q = await probe(); } catch (e) { q = null; }
+    try { q = await probe(); } catch { q = null; }
     looks++;
     if (!q || typeof q !== 'object') return { quiet: false, looks };
     const filled = Boolean(q && (q.text > 0 || q.elements > 0));
     const same = Boolean(last && q.size === last.size && q.text === last.text && q.elements === last.elements);
     still = same ? still + 1 : 0;
     if (!q.busy && filled && still >= 2 && q.ready !== 'loading') return { quiet: true, looks, ...q };
-    if (now() >= until) return { quiet: false, looks, ...(q || {}) };
+    if (now() >= until) return { quiet: false, looks, ...q };
     last = q;
     await sleep(every);
   }
 }
 
-module.exports = { PAGE_SCRIPT, untilQuiet };
+module.exports = { PAGE_SCRIPT, pageCall, untilQuiet };

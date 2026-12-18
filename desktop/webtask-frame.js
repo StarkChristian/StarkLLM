@@ -42,9 +42,29 @@ function keyRule(input) {
   return 'block';
 }
 
-// The AI's pointer glides to the place of the next click: how long, in ms (0: it jumps, reduced motion)
+// The AI's pointer glides to the place of the next click: how long, in ms (0: it jumps, reduced motion). 400-800 ms by
+// the distance, slow enough to follow (owner, MSI demo film 17 Dec, V3)
 function glideMs(from, to, reduced = false) {
-  return reduced ? 0 : Math.round(Math.min(500, 300 + Math.hypot(to.x - from.x, to.y - from.y) / 4));
+  return reduced ? 0 : Math.round(Math.min(800, 400 + Math.hypot(to.x - from.x, to.y - from.y) / 3));
+}
+
+// Typing the user can follow (owner, MSI demo film 17 Dec, V4): the text in parts, 40-70 ms after each; at most 50
+// parts, so a long text takes about 3 s at most. The parts together are exactly the text (no character is changed).
+function typingPlan(text, rand = Math.random) {
+  const chars = Array.from(String(text));
+  const size = Math.max(1, Math.ceil(chars.length / 50));
+  const parts = [];
+  for (let k = 0; k < chars.length; k += size) parts.push({ text: chars.slice(k, k + size).join(''), ms: 40 + Math.round(rand() * 30) });
+  return parts;
+}
+// insert: puts a part into the field (the real typing of the browser); stop: the user took over; wait: a pause
+async function typeInParts(text, { insert, stop = () => false, wait, rand }) {
+  for (const p of typingPlan(text, rand)) {
+    if (stop()) return false;
+    await insert(p.text);
+    await wait(p.ms);
+  }
+  return true;
 }
 
 // is the point on the page the user sees? Outside it there is no pointer (no invented place).
@@ -57,4 +77,4 @@ function seeThrough(bitmap) {
   return true;
 }
 
-module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView };
+module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView, typingPlan, typeInParts };

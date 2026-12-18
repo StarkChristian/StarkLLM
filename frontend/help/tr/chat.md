@@ -1,6 +1,6 @@
 ---
 title: Sohbet
-summary: Mektuplarınız ve belgeleriniz hakkında soru sorun, mesaj kutusunun üstündeki seçenekleri kullanın ve yan sorular sorun.
+summary: Mektuplarınız ve belgeleriniz hakkında soru sorun, mesaj kutusundaki seçenekleri kullanın ve yan sorular sorun.
 keywords: sohbet, sor, soru, yanıt, cevap, mesaj, gönder, ses, mikrofon, görsel, kaynaklar, dışa aktar, özetle, modelleri karşılaştır, web araması, yan soru, hatırla
 ---
 
@@ -21,13 +21,16 @@ Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dı�
 
 ## Sorunuz için seçenekler {#options}
 
-Mesaj kutusunun yanındaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İstem şablonu ekleyin** seçeneklerini sunar. Dosyaları pencereye de bırakabilir veya kutuya bir ekran görüntüsü yapıştırabilirsiniz. Bir görsel, bu bilgisayardaki bir görme modeline gider.
+Mesaj kutusundaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İstem şablonu ekleyin** seçeneklerini sunar. Dosyaları pencereye de bırakabilir veya kutuya bir ekran görüntüsü yapıştırabilirsiniz. Bir görsel, bu bilgisayardaki bir görme modeline gider.
 
-Mesaj kutusunun üstündeki düğmeler ek kaynakları açar ve kapatır:
+Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 
-- **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken ikinci bir düğme hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
+- **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken yanındaki küçük bir dişli hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
 - **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels).
-- **Web görevi** ve **Terminal**: Windows'taki masaüstü uygulamasında StarkLLM, web sitelerinde kendi tarayıcısıyla ya da seçtiğiniz bir proje klasöründe çalışır. Herhangi bir şey satın almadan, rezervasyon yapmadan veya göndermeden önce ve her komuttan ya da dosya değişikliğinden önce size sorar. Bkz. [Web görevleri](help:web-tasks#start).
+
+**+** menüsü **Modlar** altında çalışma biçimleri de sunar. Açık olan bir mod, mesaj kutusunda renkli bir etiket olarak görünür; etiketin **x** düğmesi onu kapatır:
+
+- **Web görevi** ve **Terminal**: Windows'taki masaüstü uygulamasında StarkLLM, web sitelerinde kendi tarayıcısıyla ya da seçtiğiniz bir proje klasöründe çalışır. Herhangi bir şey satın almadan, rezervasyon yapmadan veya göndermeden önce ve her komuttan ya da dosya değişikliğinden önce size sorar. **Terminal**, menüde ancak **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** içinde **Terminali + menüsünde göster** seçeneğini açtıktan sonra görünür. Bkz. [Web görevleri](help:web-tasks#start).
 - **Modelleri karşılaştır**: aynı soruyu bu bilgisayardaki ikinci bir modele sorun. Ardından **İlk yanıtı tut** veya **İkinci yanıtı tut** seçeneğini seçersiniz.
 
 Ayarlar'da bir bulut sağlayıcısı seçiliyse bir bildirim, sorunuzu hangi hizmetin aldığını söyler.

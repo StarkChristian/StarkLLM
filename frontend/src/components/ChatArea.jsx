@@ -1,15 +1,14 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import BrandMark from './BrandMark';
+import StartPage from './StartPage';
 import WebTaskCard from './WebTaskCard';
 import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
-  Edit2, Download, FileText, AlertTriangle, Sparkles, Code, 
+  Edit2, Download, FileText, AlertTriangle,
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
 } from 'lucide-react';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
-import { STARTER_PROMPTS } from './starterPrompts';
 import RememberThis from './RememberThis';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
@@ -19,6 +18,8 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
+import { parseToolCallJson } from '../utils/toolCallJson';
+import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
 import SourceChipText from './SourceChipText';
@@ -31,7 +32,6 @@ import { answerDirections } from '../utils/answerBidi';
 import { t, tIn, answerLanguage, language, translationsOf } from '../i18n';
 import { directionOf } from '../i18n/locales.js';
 import { pickVoice } from '../utils/speech';
-import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
@@ -76,7 +76,7 @@ const md = new MarkdownIt({
     if (validLang) {
       try {
         highlightedCode = hljs.highlight(str, { language: validLang, ignoreIllegals: true }).value;
-      } catch (__) {
+      } catch {
         highlightedCode = md.utils.escapeHtml(str);
       }
     } else {
@@ -109,7 +109,7 @@ async function voicesFor(token) {
     try {
       const res = await fetch('/api/v1/voice/voices', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       voiceList = res.ok ? (await res.json()).voices : [];
-    } catch (_) { voiceList = []; }
+    } catch { voiceList = []; }
   }
   return voiceList;
 }
@@ -152,17 +152,12 @@ function parseContentWithToolCalls(content) {
   let parsed = null;
   let isBroken = false;
 
-  if (!rawJson || (!rawJson.startsWith('{') && !rawJson.endsWith('}'))) {
+  // near-misses of small models (a comma before }, ```json fences, a } missing at the end) are mended (toolCallJson.js)
+  const read = rawJson ? parseToolCallJson(rawJson) : { error: 'empty' };
+  parsed = read.error ? null : read.value;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.name || typeof parsed.name !== 'string') {
     isBroken = true;
-  } else {
-    try {
-      parsed = JSON.parse(rawJson);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.name || typeof parsed.name !== 'string') {
-        isBroken = true;
-      }
-    } catch {
-      isBroken = true;
-    }
+    parsed = null;
   }
 
   const segments = [];
@@ -196,6 +191,15 @@ function toolRunsOf(messages) {
     n++;
   }
   return n;
+}
+
+// the user's latest own question (not a tool result): an n8n create fills what the call left out from it
+function lastAskedOf(messages) {
+  for (let k = messages.length - 1; k >= 0; k--) {
+    if (messages[k].role !== 'user' || toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) continue;
+    return String(messages[k].content || '').slice(0, 2000);
+  }
+  return '';
 }
 
 // documents, mails or web pages were read for an answer of this chat
@@ -234,7 +238,8 @@ const ChatMessageRenderer = React.memo(({
   isLatest,
   toolResult,
   chatContent,
-  toolRuns
+  toolRuns,
+  asked = ''
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
   // the answer of a web task is text of the web and never a tool call
@@ -340,6 +345,8 @@ const ChatMessageRenderer = React.memo(({
                         content={chatContent}
                         fresh={isFresh(msg)}
                         toolRuns={toolRuns}
+                        asked={asked}
+                        lang={lang}
                       />
                     );
                   }
@@ -350,6 +357,7 @@ const ChatMessageRenderer = React.memo(({
               ) : (
                 <div dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
+              {msg.webTaskOffer && webTaskActions && webTaskActions.onRunAsTask && <div className={styles.compareButtons}><button type="button" className={styles.comparePrimary} onClick={() => webTaskActions.onRunAsTask(msg.webTaskOffer)}>{t('Run as a web task')}</button></div>}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
                 <div className={styles.compareBox}>
@@ -461,6 +469,20 @@ const ChatMessageRenderer = React.memo(({
               {tIn(lang, 'StarkLLM did not find these quoted words in the documents. Check them before you rely on them:')}
               {msg.unverifiedQuotes.map((q, qi) => <bdi key={qi} dir="auto" style={{ display: 'block', fontStyle: 'italic', marginTop: 4 }}>“{q}”</bdi>)}
             </span>
+          </div>
+        )}
+
+        {msg.role === 'assistant' && msg.n8nClaim && (
+          <div className={styles.chatErrorBox} role="note" lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
+            <AlertTriangle size={14} className={styles.chatErrorIcon} />
+            <span style={{ flex: 1 }}>{tIn(lang, N8N_CLAIM_NOTE)}</span>
+          </div>
+        )}
+
+        {msg.role === 'assistant' && !msg.n8nClaim && Array.isArray(msg.n8nSteps) && msg.n8nSteps.length > 0 && (
+          <div className={styles.chatErrorBox} role="note" lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
+            <AlertTriangle size={14} className={styles.chatErrorIcon} />
+            <span style={{ flex: 1 }}>{tIn(lang, N8N_STEPS_NOTE, { steps: msg.n8nSteps.map((k) => tIn(lang, N8N_STEP_LABELS[k] || k)).join(', ') })}</span>
           </div>
         )}
 
@@ -646,7 +668,6 @@ export default function ChatArea({
     wasGenerating.current = isGenerating;
     if (said) setAnnouncement(said);
   }, [isGenerating, messages]);
-  const starterFileRef = useRef(null);
   const scrollContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
   
@@ -657,6 +678,7 @@ export default function ChatArea({
   // for the cards of tools: what is in this chat, and how many ran by themselves since the last question
   const chatContent = hasContent(messages);
   const toolRuns = toolRunsOf(messages);
+  const asked = lastAskedOf(messages);
   const [editText, setEditText] = useState("");
   const [inspectingSource, setInspectingSource] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -908,58 +930,7 @@ export default function ChatArea({
     <div className={styles.container}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
-        <div className={styles.welcomeContainer}>
-          <BrandMark label="StarkLLM" className={styles.welcomeLogo} />
-          <h1 className={styles.welcomeTitle}>StarkLLM</h1>
-          <p className={styles.welcomeSubtitle}>
-            {t('Your private assistant for letters and documents, on this PC.')}
-          </p>
-          {/* EU AI Act, Article 50(1): it is clear from the first screen that the user talks to an AI */}
-          <p className={styles.welcomeAiNote}>
-            {t('StarkLLM is an AI assistant. Its answers are generated by an AI model and can contain mistakes. Please check important information.')}
-          </p>
-
-          {notices.map((m, i) => (
-            <p key={i} className={styles.welcomeNotice} role="status">{m.content}</p>
-          ))}
-
-          <div className={styles.suggestionsGrid}>
-            {STARTER_PROMPTS.map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  type="button"
-                  key={idx}
-                  className={styles.suggestionCard}
-                  onClick={() => {
-                    if (item.upload) starterFileRef.current && starterFileRef.current.click();
-                    else if (onSelectStarter) onSelectStarter(item.promptFor && newestDocument ? item.promptFor(newestDocument) : item.prompt);
-                  }}
-                >
-                  <div className={styles.suggestionHeader}>
-                    <Icon size={16} className={styles.suggestionIcon} />
-                    <span>{item.title}</span>
-                  </div>
-                  <div className={styles.suggestionDesc}>{item.desc}</div>
-                </button>
-              );
-            })}
-            <input
-              ref={starterFileRef}
-              type="file"
-              multiple
-              accept={UPLOAD_ACCEPT}
-              hidden
-              onChange={async (e) => {
-                const files = [...(e.target.files || [])];
-                e.target.value = '';
-                for (const f of files) {
-                  try { onUpload && (await onUpload(f)); } catch (_) { /* the chat shows the error */ }
-                }
-              }}
-            />
-          </div>
-        </div>
+        <StartPage notices={notices} newestDocument={newestDocument} onSelectStarter={onSelectStarter} onUpload={onUpload} />
       ) : (
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
@@ -1063,6 +1034,7 @@ export default function ChatArea({
               isLatest={i === messages.length - 1}
               chatContent={chatContent}
               toolRuns={i === messages.length - 1 ? toolRuns : 0}
+              asked={i === messages.length - 1 ? asked : ''}
               toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
               onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? memory.summariseUpTo : null}
               pinButton={msg.id && !isGenerating ? <PinButton memory={memory} id={msg.id} className={styles.actionBtn} /> : null}

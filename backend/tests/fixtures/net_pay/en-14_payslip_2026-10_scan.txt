@@ -1,0 +1,22 @@
+N0RTHGATE L0GISTICS LTD - PAYSL1P
+
+Emp1oyee: Emma C1arke        Emp1oyee no.: 00417
+Tax code: 1257L              NI number: QQ 12 34 56 C
+Pay peri0d: 0ctober 2026     Pay date: 30 0ctober 2026
+
+PAYMENTS
+Basic sa1ary                        £2,600.00
+0vertime    0.0 hrs                     £0.00
+GR0SS PAY                           £2,600.00
+
+DEDUCTI0NS
+lncome tax (PAYE)                     £310.50
+Nationa1 lnsurance                    £124.16
+Pensi0n 5%                            £130.00
+T0TAL DEDUCTI0NS                      £564.66
+
+NET PAY                             £2,035.34
+
+Paid to: acc0unt ending 5432
+Ho1iday: 25 days entit1ement, 16 days taken, 9 days remaining.
+-- page 1/1 -- scanned 02.11.2026 --

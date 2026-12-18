@@ -107,6 +107,29 @@ struct QueueTests {
         #expect(queue.forPC("f").isEmpty && pc.queueSending == nil)
     }
 
+    /// M08: the app ends while a question waits; after the next start it is shown again and sent once
+    @Test func aWaitingQuestionOutlivesARestartAndIsSentOnce() async {
+        let before = FakeChat()
+        before.mode = .unreachable
+        let first = model(before, queue)
+        let chat = first.newChat(in: letters)
+        chat.input = "Is my rent paid?"
+        chat.send()
+        await until { first.waiting.count == 1 }
+        first.retire()
+        // a new start of the app: a new queue on the same file, a new model of the same PC, the PC reachable again
+        let after = FakeChat()
+        after.mode = .unreachable
+        let again = queue
+        let second = model(after, again)
+        await until { second.waiting.map(\.text) == ["Is my rent paid?"] }
+        after.mode = .answer
+        await until { second.waiting.isEmpty && !second.answered.isEmpty }
+        #expect(second.answered.map(\.question) == ["Is my rent paid?"])
+        #expect(after.asked.filter { $0.message == "Is my rent paid?" }.count == 1, "sent once")
+        #expect(before.asked.allSatisfy { $0.message == "Is my rent paid?" } && again.forPC("f").isEmpty)
+    }
+
     @Test func aQuestionThatIsNotKeptSaysWhyAndStaysInTheField() async {
         let service = FakeChat(), keys = MemoryQueueKey()
         service.mode = .unreachable

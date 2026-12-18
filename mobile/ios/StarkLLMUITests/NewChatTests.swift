@@ -49,4 +49,27 @@ final class NewChatTests: XCTestCase {
         picture.lifetime = .keepAlways
         add(picture)
     }
+
+    /// #572 "offline new chat returns to Home" is by design: a new chat opens with the PC out of reach, and when its only
+    /// question has to wait on this device, the chat closes and Home shows it under "Waiting questions" with the notice
+    func testNewChatOffline() {
+        app.launchArguments += ["-StarkDemoOffline", "YES"]
+        app.launch()
+        let new = app.buttons["new_chat_button"]
+        XCTAssert(new.waitForExistence(timeout: 10), "no new-chat button on Home")
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: new)
+        waitForExpectations(timeout: 10)
+        new.tap()
+        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "the new chat did not open")
+        field.tap()
+        field.typeText("Is my rent paid?")
+        app.buttons["arrow.up"].tap()
+        // the chat shows that it waits for the PC while it tries; then it closes and Home lists the question
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15), "not back on Home")
+        let waiting = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Waiting' OR label CONTAINS[c] 'stays on this device'")).firstMatch
+        XCTAssert(waiting.waitForExistence(timeout: 5), "the question does not wait visibly on Home")
+        shot("offline-waiting-on-home")
+    }
+
 }
