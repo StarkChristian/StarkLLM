@@ -1,6 +1,8 @@
 package com.starkllm.app.ui
 
 import com.starkllm.app.data.ChatSummary
+import com.starkllm.app.newestChats
+import com.starkllm.app.recentSources
 import com.starkllm.app.data.RecentChat
 import com.starkllm.app.data.Workspace
 import org.junit.Assert.assertEquals
@@ -51,5 +53,26 @@ class ChatListTest {
         assertEquals(LocalDate.of(2026, 12, 14), localDayOf("2026-12-14", berlin))
         val groups = chatGroups(listOf(chat(letters, 9, "x", "")), 1, "", today, berlin)
         assertEquals(listOf(ChatDay.EARLIER), groups.map { it.first })
+    }
+
+    // #672: a PC with many workspaces (oldest first); the chosen one was the eleventh, its chats were never read
+    @Test
+    fun theChosenWorkspaceIsAlwaysReadThenTheNewestOthers() {
+        val all = (1..12).map { Workspace(it, "ws$it") }
+        assertEquals(listOf(11, 12, 10, 9, 8, 7, 6, 5), recentSources(all, 11).map { it.id })
+        // nothing chosen yet: the drawer shows the first workspace, so that one is read
+        assertEquals(listOf(1, 12, 11), recentSources(all, null, max = 3).map { it.id })
+        assertEquals(listOf(1, 3), recentSources(listOf(Workspace(1), Workspace(3)), 7).map { it.id })
+        assertEquals(emptyList<Workspace>(), recentSources(emptyList(), 1))
+    }
+
+    @Test
+    fun allChatsOfTheChosenWorkspaceStayBesideTheNewestOfAll() {
+        val busy = (1..5).map { chat(other, 100 + it, "neu $it", "2026-12-16T0$it:00:00") }
+        val mine = listOf(chat(letters, 1, "Hallo", "2026-12-10T08:00:00"), chat(letters, 2, "Test PR669 offline", "2026-12-09T08:00:00"))
+        val kept = newestChats(mine + busy, chosenId = 1, max = 3)
+        assertEquals(listOf(105, 104, 103, 1, 2), kept.map { it.chat.id })
+        assertEquals(listOf(1, 2), chatGroups(kept, 1, "", today, berlin).flatMap { g -> g.second.map { it.chat.id } })
+        assertEquals(listOf(105, 104, 103), newestChats(mine + busy, chosenId = 9, max = 3).map { it.chat.id })
     }
 }
