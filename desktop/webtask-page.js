@@ -226,6 +226,14 @@ function pageScript() {
     return isGet(form) && fields.length > 0 && fields.every((x) => !kindOf(x) && !['email', 'tel'].includes(x.getAttribute('type'))
       && (x.getAttribute('type') === 'search' || inSearchArea(x) || SEARCH_NAME.test(x.getAttribute('name') || '')));
   }
+  // A field that suggests entries (an airport, a place), one of several such fields or beside a date field: Enter chooses no
+  // suggestion there, it sends the page off with the old value (MSI beta.3, W17). Not a search box, which Enter sends: by
+  // its type, its role or its name ("q"), or the only field of its kind in its form, search area or page.
+  const isSearchBox = (el) => el.getAttribute('type') === 'search' || el.getAttribute('role') === 'searchbox' || SEARCH_NAME.test(el.getAttribute('name') || '');
+  const suggests = (el) => (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && (el.getAttribute('role') === 'combobox' || /^(list|both)$/.test(el.getAttribute('aria-autocomplete') || '')
+    || el.getAttribute('aria-haspopup') === 'listbox' || ['aria-controls', 'aria-owns'].some((a) => { const list = document.getElementById(el.getAttribute(a) || ''); return Boolean(list && list.getAttribute('role') === 'listbox'); }));
+  const picks = (el) => suggests(el) && !isSearchBox(el) && [...(el.form || el.closest('form,[role=search],search') || document.body).querySelectorAll('input,textarea')]
+    .some((x) => x !== el && !x.disabled && visible(x) && labelOf(x) !== labelOf(el) && (DATE_KINDS.includes(x.getAttribute('type')) || (suggests(x) && !isSearchBox(x))));
   // a cookie banner: a dialog, something fixed over the page or named like one, that speaks of cookies
   const COOKIE = /cookie|çerez|クッキー|\u0643\u0648\u0643\u064a\u0632|\u062a\u0639\u0631\u064a\u0641 \u0627\u0644\u0627\u0631\u062a\u0628\u0627\u0637|\u06a9\u0648\u06a9\u06cc/i;
   const inConsent = (el) => {
@@ -340,6 +348,7 @@ function pageScript() {
     const kind = kindOf(el);
     if (kind) item.kind = kind;
     if (!kind && personalOf(el)) item.personal = true;
+    if (picks(el)) item.picks = true;
     if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
     // a picker field without text (bahn.de "Stunden", MSI round 12): its number, so a step that changed it shows
     if (spinOf(el)) item.value = clean(el.getAttribute('aria-valuetext') || String(spinOf(el).now), 20);
@@ -647,7 +656,7 @@ function pageScript() {
     if (typeof el.select === 'function') el.select();
     else if (el.isContentEditable) document.getSelection().selectAllChildren(el);
     const dateKind = el.tagName === 'INPUT' && DATE_KINDS.includes(el.type) ? el.type : '';
-    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(dateKind ? { dateKind } : {}), ...(spinOf(el) ? { spin: spinOf(el) } : {}),
+    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el), ...(picks(el) ? { picks: true } : {}), ...(dateKind ? { dateKind } : {}), ...(spinOf(el) ? { spin: spinOf(el) } : {}),
       // an empty combobox: what it shows is a chip beside it (Skyscanner "Köln (CGN)", W17), which Backspace removes
       ...(roleOf(el) === 'combobox' && el.tagName === 'INPUT' && !el.value ? { chip: true } : {}) };
   }
