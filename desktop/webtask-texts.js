@@ -74,6 +74,12 @@ function notDoneText(language, kind) {
     : t('It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.');
 }
 
+// What is put above the answer when a form was sent with a number or a code that no one gave (MSI round 12, W14)
+function unsourcedText(language, values) {
+  const t = (key, v) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key, v);
+  return t('It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.', { values: values.map((v) => `"${v}"`).join(', ') });
+}
+
 // What replaces an answer of a web task that opened no page at all (MSI real-app run: a price table "from Google Flights")
 function nothingReadText(language) {
   const t = (key, values) => i18n.tIn(LANGUAGE_CODES[language] || 'en', key, values);
@@ -85,4 +91,4 @@ function snippetText(language) {
   return t('From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.');
 }
 
-module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, nothingReadText, snippetText };
+module.exports = { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText, unsourcedText, nothingReadText, snippetText };

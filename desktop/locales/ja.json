@@ -337,6 +337,7 @@
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、何も変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "完了したことは確認されていません。ページに確認の表示がありません。",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "送信・予約・注文は行われていません。StarkLLM は送信ボタンを押していません。",
+  "It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.": "あなたが指定しておらず、どのページにも表示されていなかった値で送信されました：{values}。サイトで確認してください。",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "「{label}」にチェックが入っていません。これはご本人にしかできないため、タスクを停止しました。",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "何も調べていません。このタスクではページを一度も開いていないため、AI モデルが書いた数値はどのサイトのものでもありません。",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM ブラウザーで開いているタブが多すぎます – いくつかのタブを閉じてから、タスクをもう一度開始してください。",

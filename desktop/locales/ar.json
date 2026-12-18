@@ -337,6 +337,7 @@
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "أوقف StarkLLM هذه المهمة: اختار نموذج الذكاء الاصطناعي الخطوة نفسها ثلاث مرات ولم يتغير شيء. الخطوة: {step}. عدد الخطوات المنفذة قبل ذلك: {steps}.",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "لم يتم التأكد من إتمام العملية: الصفحة لا تعرض أي تأكيد.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "لم يتم الإرسال أو الحجز أو الطلب: لم يضغط StarkLLM على زر الإرسال.",
+  "It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.": "تم الإرسال بقيمة لم تقدّمها ولم تظهر في أي صفحة: {values}. يرجى التحقق منها لدى الموقع.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "لم تقم بتحديد “{label}”، وهذا لا يفعله إلا أنت، لذلك تم إيقاف المهمة.",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "لم يتم البحث عن أي شيء: لم تُفتح أي صفحة في هذه المهمة، لذا فإن الأرقام التي كتبها نموذج الذكاء الاصطناعي ليست من أي موقع.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "توجد علامات تبويب كثيرة جدًا مفتوحة في متصفح StarkLLM – يرجى إغلاق بعضها وبدء المهمة من جديد.",

@@ -337,6 +337,7 @@
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM bu görevi durdurdu: yapay zekâ modeli aynı adımı üç kez seçti ve hiçbir şey değişmedi. Adım: {step}. Bundan önce yapılan adım sayısı: {steps}.",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "İşlemin gerçekleştiği ONAYLANMADI: sayfa hiçbir onay göstermiyor.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "Gönderilmedi, rezerve edilmedi ve sipariş verilmedi: StarkLLM gönderme düğmesine BASMADI.",
+  "It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.": "Vermediğiniz ve hiçbir sayfada görünmeyen bir değerle gönderildi: {values}. Lütfen bunu sitede kontrol edin.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "Yalnızca sizin işaretleyebileceğiniz “{label}” kutusunu işaretlemediniz, bu yüzden görev durduruldu.",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "Hiçbir şeye bakılmadı: bu görevde hiçbir sayfa açılmadı, bu yüzden yapay zekâ modelinin yazdığı rakamlar hiçbir siteden gelmiyor.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM tarayıcısında çok fazla sekme açık – lütfen bazı sekmeleri kapatın ve görevi yeniden başlatın.",

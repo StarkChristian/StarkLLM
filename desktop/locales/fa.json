@@ -337,6 +337,7 @@
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM این کار را متوقف کرد: مدل هوش مصنوعی سه بار همان گام را انتخاب کرد و چیزی تغییر نکرد. گام: {step}. گام‌های انجام‌شده پیش از آن: {steps}.",
   "It is NOT confirmed that it went through: the page shows no confirmation.": "تأیید نشده است که انجام شده باشد: صفحه هیچ تأییدی نشان نمی‌دهد.",
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "ارسال، رزرو یا سفارش انجام نشد: StarkLLM دکمهٔ ارسال را نزد.",
+  "It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.": "با مقداری ارسال شد که شما نداده‌اید و در هیچ صفحه‌ای نبود: {values}. لطفاً آن را در سایت بررسی کنید.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "شما «{label}» را علامت نزدید و این کار فقط با خود شماست، پس کار متوقف شد.",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "چیزی جست‌وجو نشد: در این کار هیچ صفحه‌ای باز نشد، پس اعدادی که مدل هوش مصنوعی نوشته از هیچ سایتی نیستند.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "تعداد زبانه‌های باز در مرورگر StarkLLM بیش از حد است – لطفاً چند زبانه را ببندید و کار را دوباره شروع کنید.",

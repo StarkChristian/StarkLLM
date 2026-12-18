@@ -29,6 +29,7 @@ const replies = require('./webtask-replies');
 const { short } = replies;
 const { parseCall, webUrl } = replies;
 const { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
+const { createSources } = require('./webtask-sources');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -84,15 +85,6 @@ function tool(name, description, props, required) {
 
 
 function hostOf(url) { try { return plainHost(new URL(url).hostname); } catch { return ''; } }
-
-// A page whose purpose is to check that a person is there (CAPTCHA, "are you a robot").
-const HUMAN_CHECK = /captcha|\u0644\u0633\u062a \u0631\u0648\u0628\u0648\u062a|\u0623\u0646\u0627 \u0644\u0633\u062a \u0628\u0631\u0646\u0627\u0645\u062c|\u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0623\u0646\u0643 \u0625\u0646\u0633\u0627\u0646|\u0631\u0628\u0627\u062a \u0646\u06cc\u0633\u062a\u0645|\u0645\u0646 \u0631\u0628\u0627\u062a|\u062a\u0627\u06cc\u06cc\u062f \u06a9\u0646\u06cc\u062f \u06a9\u0647 \u0627\u0646\u0633\u0627\u0646|我不是机器人|我不是機器人|人机验证|人機驗證|滑块验证|安全验证|ロボットではありません|人間であること|are you (a )?(human|robot)|not a robot|kein roboter|ich bin kein|select all (squares|images)|unusual traffic|verify (that )?you are (a )?human|no soy un robot|je ne suis pas un robot|non sono un robot|robot değilim/i;
-
-function looksLikeHumanCheck(snap) {
-  const text = `${snap.title || ''} ${snap.text || ''}`.slice(0, 3000);
-  const labels = (snap.elements || []).map((e) => e.label).join(' ');
-  return HUMAN_CHECK.test(text) || /captcha|not a robot|kein roboter/i.test(labels);
-}
 
 // "Send" in Arabic and Persian (as \u escapes, docs/RULES.md R2: whole words, also with the Arabic article), in Chinese
 // and in Japanese (no spaces: any place in the label, but not "sent").
@@ -321,6 +313,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   // questions the user did not answer, said "I don't know" to, or a step in the window the user declined: not again
   const notAgain = [];
   const declinedFields = new Set();
+  const sources = createSources(flow); // no invented values, no push to send after a decline (MSI round 12, W14)
   let sawCard = false; // a form for card data was on a page of this task: the answer says that StarkLLM never fills it
   let injected = false; // a page of this task spoke to the AI (webtask-checks.js)
   // the numbers of every page this task read (and of the task, the answers and today), to check those of the answer
@@ -668,7 +661,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       }
     }
     // A check whether a person is there (CAPTCHA) is for the user, never for StarkLLM: the code hands it over at once.
-    if (snap && looksLikeHumanCheck(snap) && !handedOver.has(snap.url)) {
+    if (snap && checks.looksLikeHumanCheck(snap) && !handedOver.has(snap.url)) {
       handedOver.add(snap.url);
       const res = await askUser({ type: 'handoff', text: 'captcha', url: snap.url });
       userWasThere = true;
@@ -1131,6 +1124,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // a date of birth is no appointment date (R10-1: "Geburtsdatum" refused for the week the task asks for)
           if (!searches && !personal && refuseOtherDate(n, el, String(a.text || ''))) break;
+          const source = searches ? { ok: true, fromPage: true } : sources.check(el, a.text, snap); // no invented value (W14)
+          if (!source.ok) { step(n, 'refused', source.step); note = source.note; break; }
           const way = flow.typing(a.text, snap.url, { search: searches });
           if (way === 'no') {
             step(n, 'refused', `a scheduled task does not type into "${short(el.label, 40)}"`);
@@ -1185,6 +1180,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           step(n, 'type', `[${el.i}] ${short(el.label, 40)} = "${short(a.text, 60)}"${a.press_enter ? ' + Enter' : ''}`);
           if (!el.search && !(looksUp && sendTask)) evidence.wrote(snap.url);
+          if (!looksUp) sources.typed(el, a.text, source); // a code no one gave: if it is sent, the answer says so (W14)
           if (a.press_enter && !searches && !looksUp) { basket.sent(short(el.label, 50) || hostOf(snap.url)); evidence.sent(snap); }
           break;
         }
@@ -1321,11 +1317,12 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             if (!checks.saysNo(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay));
             // a slot of the ones offered, chosen ("Then Friday at 18:00, please."): an order to do it now (MSI round 6, T2)
             // only an answer that names one of the offered options; "I don't have it" allows a clean end (round 8, W14)
-            const option = sendTask && !checks.saysNo(res.text) && !checks.doesNotKnow(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';
+            const option = sendTask && !checks.declines(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';
             chose = option ? { text: short(res.text, 200), option, at: history.length, sends: evidence.sends, notes: 0 } : null;
             if (checks.asksAboutCookies(q)) taskCookies = cookieButton(res.text) === 'accept' && !checks.saysNo(res.text) ? 'accept' : 'necessary';
           }
-          if (forUser ? !(res && res.ok) : !(res && res.ok) || checks.doesNotKnow(res.text)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
+          // "I don't have it at hand right now." or no answer: declined, not asked again (MSI round 12, W14)
+          if (forUser ? !(res && res.ok) : sources.asked(q, res)) notAgain.push({ q, forUser, unknown: Boolean(res && res.ok) });
           if (forUser) note = res && res.ok ? 'The user did it in the window. Look at the page again.' : 'The user did not do it. Do not ask again: finish and say what is missing.';
           else note = res && res.ok ? (chose && chose.at === history.length ? NOTES.chose(chose.text, false, chose.option) : `The user answered: ${short(res.text || 'done', 300)}`) : 'The user did not answer. Finish and say what is missing.';
           break;
@@ -1342,7 +1339,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the user chose a slot and nothing was sent since: one more note to do it (T2); a second one when the model went
           // back to the form but finished before sending (MSI round 8, W04: "back to the form", then "could not confirm")
-          if (chose && evidence.sends === chose.sends && n < maxSteps && chose.notes < (history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h)) ? 2 : 1)) {
+          // the user lacks a value, nothing was sent: an honest end, no note that pushes to send (MSI round 12, W14)
+          const gaveUp = sources.gaveUp(evidence.sends);
+          if (chose && !gaveUp && evidence.sends === chose.sends && n < maxSteps && chose.notes < (history.slice(chose.at).some((h) => /^(click|type|select)\b/.test(h)) ? 2 : 1)) {
             chose.notes++;
             note = NOTES.chose(chose.text, true, chose.option);
             lastAction = '';
@@ -1350,9 +1349,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           const incomplete = Boolean(call.plain);
           // items of the task list are still open: sent back once
-          const open = n < maxSteps && !incomplete ? ctx.nudge() : '';
+          const open = n < maxSteps && !incomplete && !gaveUp ? ctx.nudge() : '';
           // the alternatives asked in the final answer: the task can go on with the answer, so through ask_user (MSI test)
-          if (!open && sendTask && !questionInAnswer && n < maxSteps && !incomplete && (checks.endsWithQuestion(answer) || (!chose && checks.offersAtEnd(answer)))) {
+          if (!open && sendTask && !questionInAnswer && !gaveUp && n < maxSteps && !incomplete && (checks.endsWithQuestion(answer) || (!chose && checks.offersAtEnd(answer)))) {
             questionInAnswer = true;
             note = 'Your answer ends with a question to the user. Ask it with ask_user now (name the options); when the user answers, go on with the task. Call finish only when nothing more can be done.';
             lastAction = '';
@@ -1376,7 +1375,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             // nothing sent, but the user worked in the window (the user may have sent it there), or nothing was filled in and
             // the answer claims no send: a search ("find practices") is no unsent form (MSI B2)
             if (proof.kind === 'notsent' && (userWasThere || !(evidence.filled || checks.withoutSuccess(answer, sentences).removed))) proof = { ok: true };
-            if (!proof.ok && !evidenceAsked && n < maxSteps && !incomplete) {
+            if (!proof.ok && !evidenceAsked && n < maxSteps && !incomplete && !gaveUp) {
               evidenceAsked = true;
               note = SEND_NOTES[proof.kind] ? SEND_NOTES[proof.kind](proof.why)
                 : `StarkLLM read the page again and found no sign that anything was saved or created (${proof.why}). If saving is still to be done, do it now. Otherwise call finish and say plainly that saving is NOT confirmed. Never write that it was saved or created.`;
@@ -1386,7 +1385,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the answer against the page: one more try with the facts; what stays open is shown under the answer by the app
           const verdict = basket.check(answer, snap, { userWasThere });
-          if (verdict.note && !corrected && n < maxSteps && !incomplete) {
+          if (verdict.note && !corrected && n < maxSteps && !incomplete && !gaveUp) {
             corrected = true;
             note = `${verdict.note} Then call finish again.`;
             lastAction = '';
@@ -1408,6 +1407,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (unverified.length) verdict.facts.unverified = unverified;
           // a time of day in the answer, or a value no page showed: the app says when the pages were read
           if (browserOn && !terminal && snap && (unverified.length || /\d{1,2}:\d{2}/.test(verdict.answer || answer))) verdict.facts.seenAt = new Date(now()).toISOString();
+          sources.answer(verdict, answer, { language, sends: evidence.sends, sentences }); // a code no one gave, sent (W14)
           // the app puts "incomplete answer" above it (webTaskText.js); a scheduled task does not count it as an answer
           if (incomplete) verdict.facts.answer = 'incomplete';
           // the app writes its notes about the answer in the language of the task (webTaskText.js)
