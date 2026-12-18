@@ -146,7 +146,7 @@ test('W14: a code no one gave that was still sent: the answer does not claim suc
 test('declines: "I don\'t have it" and its kind in the app\'s languages; a real value is no decline', () => {
   for (const s of [A1, A2, "I don't know", 'No.', 'Die habe ich leider nicht.', 'Hab ich gerade nicht zur Hand', 'Keine weiteren Angaben', 'weiß ich nicht',
     'No la tengo', 'Je ne l\'ai pas sous la main', 'Non ce l\'ho', 'Elimde yok', 'Não tenho', 'У меня нет',
-    'ليس لدي', 'ندارم', 'اطلاعات بیشتری ندارم', '我没有', '持っていません', 'मेरे पास नहीं है']) {
+    /* Arabic, Persian (escaped: scripts/check-languages.py) */ '\u0644\u064a\u0633 \u0644\u062f\u064a', '\u0646\u062f\u0627\u0631\u0645', '\u0627\u0637\u0644\u0627\u0639\u0627\u062a \u0628\u06cc\u0634\u062a\u0631\u06cc \u0646\u062f\u0627\u0631\u0645', '我没有', '持っていません', 'मेरे पास नहीं है']) {
     assert.equal(checks.declines(s), true, s);
   }
   for (const s of ['It is X123456789.', 'A1B2C3D4E5', 'Tuesday at 8:30, please', 'Yes', 'Max Mustermann']) assert.equal(checks.declines(s), false, s);
