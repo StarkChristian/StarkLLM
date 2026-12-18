@@ -332,6 +332,7 @@
   "The AI model asked more than five times and was stopped.": "AI 模型提问超过五次，已被停止。",
   "The task was not finished in {steps} steps.": "任务未在 {steps} 个步骤内完成。",
   "{site} was not opened because you did not allow it.": "由于您未允许，{site} 未被打开。",
+  "The cookie page of {site} did not let the task continue after “{label}” was clicked.": "点击“{label}”后，{site} 的 Cookie 页面没有让任务继续进行。",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "有一次点击两次都没有到达页面，因此没有按下任何内容，任务已结束。Lucy by StarkLLM 窗口可能被遮挡或已最小化：请显示该窗口，然后重新开始任务。",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，而页面没有变化。该步骤：{step}。此前已完成的步骤数：{steps}。停止于 {site}。",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。",

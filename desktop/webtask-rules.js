@@ -6,6 +6,7 @@
 //  * the user's site rules, also for subdomains;
 //  * text of pages and files as the model may read it.
 const { fold, isLeave } = require('./webtask-words');
+const { saysDate } = require('./webtask-dates');
 
 // "Example.ORG." -> "example.org"
 const plainHost = (h) => String(h || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
@@ -191,7 +192,8 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
     userWasAt(url) { const s = siteOf(hostOf(url)); if (s) secretFrom.add(s); },
     answer(text, url) { answers.push({ text: String(text || ''), site: siteOf(hostOf(url)) }); },
     // Did the user give this text: in the task (or the one before it) or in an answer in the chat? Letters and digits count.
-    fromUser(text) { const t = squeeze(text); return !t || own.includes(t) || answers.some((a) => squeeze(a.text).includes(t)); },
+    // a date counts in any spelling: the app writes it the way the page does (MSI round 12, zh W01: "1980\u5e741\u67081\u65e5" -> 01.01.1980)
+    fromUser(text) { const t = squeeze(text); return !t || own.includes(t) || answers.some((a) => squeeze(a.text).includes(t)) || saysDate(text, [asked, ...answers.map((a) => a.text)].join(' ')); },
     approve(host) { approved.add(plainHost(host)); },
     approveSearches() { searches = true; },
     // May this address be opened? '' yes, 'ask' only after the user's yes, 'no' never

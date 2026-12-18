@@ -332,6 +332,7 @@
   "The AI model asked more than five times and was stopped.": "El modelo de IA preguntó más de cinco veces y se detuvo.",
   "The task was not finished in {steps} steps.": "La tarea no se terminó en {steps} pasos.",
   "{site} was not opened because you did not allow it.": "{site} no se abrió porque usted no lo permitió.",
+  "The cookie page of {site} did not let the task continue after “{label}” was clicked.": "La página de cookies de {site} no dejó continuar la tarea después de pulsar «{label}».",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "Un clic no llegó a la página dos veces, así que no se pulsó nada y la tarea se terminó. Puede que la ventana de Lucy by StarkLLM esté tapada o minimizada: muéstrela e inicie la tarea de nuevo.",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM detuvo esta tarea: el modelo de IA eligió tres veces el mismo paso y la página no cambió. El paso: {step}. Pasos realizados antes: {steps}. Se detuvo en {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM detuvo esta tarea: el modelo de IA eligió tres veces el mismo paso y nada cambió. El paso: {step}. Pasos realizados antes: {steps}.",

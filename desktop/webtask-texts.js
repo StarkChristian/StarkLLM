@@ -24,7 +24,7 @@ const SEND_NOTES = {
 const NOTES = {
   otherDay: (label, other, wanted) => `The form on this page now shows ${other} ("${label}"), but the task asks for ${wanted}. That is another day: go back and choose a slot on ${wanted}, or call ask_user if that day has no free slot. Never send the form with this date.`,
   noTyping: 'If the field takes no typing, it takes a choice: use select_option for a list, or click it and click the value in what opens.',
-  noPreference: 'The user has no more to say about this (no preference, or does not know). Do not ask it again. If it was a choice between options the page offers and the task names none, take the first option that fits the task (StarkLLM shows the user what will be sent before anything is sent); otherwise finish and say what is missing.',
+  noPreference: 'The user has no more to say about this (no preference, or does not know). Do not ask it again. If it was a choice between options the page offers and the task names none, take the first option that fits the task: on the day and at the time the task names, never another day or time (StarkLLM shows the user what will be sent before anything is sent). If no offered option fits, call finish and say plainly what the user asked for was not available and that nothing else was booked; otherwise finish and say what is missing.',
   pickFirst: 'The user already answered this question twice without choosing one, and the task allows any (or a morning) one: take the first offered option that fits the task and go on. Do not ask again.',
   pickSuggestion: 'This field suggests entries as you type: click the fitting one in the list that opened (an option, for example with the airport code). Typing again does not choose it. If no list opened or nothing fits, finish and say what is missing.',
   scrollNothing: 'The last scroll showed nothing new, so it was NOT done again. Use what the page shows, open a link or a section, or finish and say what is missing.',
@@ -50,6 +50,7 @@ const ENDS = [
   [/^The AI model asked the same question again and again, so it was stopped\.$/, (m, t) => t('The AI model asked the same question again and again, so it was stopped.')],
   [/^The AI model asked more than five times and was stopped\.$/, (m, t) => t('The AI model asked more than five times and was stopped.')],
   [/^The task was not finished in (\d+) steps\.$/, (m, t) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
+  [/^The cookie page of (\S+) did not let the task continue after "(.*)" was clicked\.$/, (m, t) => t('The cookie page of {site} did not let the task continue after “{label}” was clicked.', { site: m[1], label: m[2] })], // MSI round 12, W17
   [/^(\S+) was not opened because you did not allow it\.$/, (m, t) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
   [/^A click did not reach the page twice, so nothing was pressed and the task was ended\. Please start the task again\.$/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.')],
   [/^A click did not reach the page twice/, (m, t) => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],

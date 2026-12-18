@@ -148,13 +148,33 @@ function looksUpOnly(el, info) {
   return role === 'searchbox' || role === 'combobox' || LOOK_UP.test(fold(`${el.label || ''} ${(info && info.label) || ''}`));
 }
 
+// An address ends at a space, at brackets and quotes, and at full-width punctuation and the letters of Chinese, Japanese,
+// Korean and Arabic script, which follow it without a space (MSI round 12, zh: "\uff08https://www.amazon.de/ap/signin\uff09\uff0c\u9700\u8981\u60a8"
+// lost all the text after the link with it). Latin letters with accents stay: paths have them (de.wikipedia.org/wiki/K\u00f6ln).
+const URL_STOP = '\\s<>()[\\]{}"\'\u00ab\u00bb\u201c\u201d\u2018\u2019\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff';
+const URL_RE = new RegExp(`https?:\\/\\/[^${URL_STOP}]+`, 'gi');
+
 // ── numbers of an answer that no page showed ──
 // A number is compared by its digits (12,99 and 12.99; 14:00 and 14.00); a duration by its hours and minutes ("2h 5m",
 // "2 Std. 5 Min."). Single digits are not judged. seen: a Set to add to (the numbers of the pages a task read).
 // a date is one number: 18.12.2026 and 2026-12-18 are the same day (else "18.12.202" is cut out of it)
 const NUMBER = /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d+(?:[.,:'\u202f\u00a0 ]\d{2,3})*(?:[.,]\d+)?/g;
 const DURATION = /(\d{1,2})\s*(?:h|hr|hrs|hours?|std\.?|stunden?|sa|saat|ore|heures?|horas?|小时|時間|\u0633\u0627\u0639\u0629|\u0633\u0627\u0639\u062a)\.?\s*(?:und |and |e |et |y )?(\d{1,2})\s*(?:m|min|mins|minutes?|minuten?|dk|dakika|minuti|分|\u062f\u0642\u064a\u0642\u0629|\u062f\u0642\u064a\u0642\u0647)(?![\p{L}])/giu;
-const digitsOf = (s) => String(s || '').replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
+const digitsOf = (s) => String(s || '').replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x6f0)).replace(/[\uff10-\uff19]/g, (c) => String(c.charCodeAt(0) - 0xff10));
+// A phone number is one number: "0800 111 0202", "+49 (0)30 123-456", "138 0013 8000" (MSI round 12, zh W07: a hotline no page
+// showed was cut into "0800 111 020" and "2", and its groups passed as numbers seen on a page, "0800" from "08:00").
+// Compared by its last eight digits, so "+49 800 1110202" on a page is "0800 111 0202" in the answer.
+const PHONE = /(?<![\d.,:/])(?:(?:\+|00|\(?0)[\d\s\-/()\u00a0]{5,}\d|1[3-9]\d[\s-]?\d{4}[\s-]?\d{4})(?![\d]|[.,:]\d)/g;
+function phonesIn(text) {
+  const out = [];
+  for (const m of text.matchAll(PHONE)) {
+    const s = m[0].replace(/[\s(\-/\u00a0]+$/, '');
+    const d = s.replace(/\D/g, '');
+    if (d.length < 7 || d.length > 15 || /^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$|^\d{4}-\d{1,2}-\d{1,2}$/.test(s.trim())) continue;
+    out.push({ text: s.trim(), key: `tel:${d.slice(-8)}`, at: m.index, end: m.index + s.length });
+  }
+  return out;
+}
 const DATE_TOKEN = /^(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[./](\d{1,2})[./](\d{4}))$/;
 function dateKey(token) {
   const m = DATE_TOKEN.exec(token);
@@ -168,6 +188,7 @@ function numbersIn(text, seen = new Set(), today = null) {
   // "Do 24.12" on a page is 2026-12-24 in the answer (MSI test, third round: listed as not found)
   if (today != null) for (const day of [...dates.datesIn(t, today), ...dates.shortDates(t, today)]) seen.add(dates.iso(day));
   for (const m of t.matchAll(DURATION)) seen.add(`${Number(m[1])}h${Number(m[2])}`);
+  for (const p of phonesIn(t)) seen.add(p.key);
   // also word by word: "25.12 18:00" is a date and a time, not one number with a space in it
   for (const m of [...t.matchAll(NUMBER), ...t.split(/\s+/).flatMap((w) => [...w.matchAll(NUMBER)])]) {
     if (dateKey(m[0])) { seen.add(dateKey(m[0])); continue; }
@@ -181,13 +202,18 @@ function numbersIn(text, seen = new Set(), today = null) {
 }
 // -> the numbers and durations of the answer that are not in seen, as the answer writes them (at most eight)
 function unseenNumbers(answer, seen) {
-  const t = digitsOf(answer).replace(/https?:\/\/\S+/g, ' ');
+  const t = digitsOf(answer).replace(URL_RE, ' ');
   const out = [];
   const add = (x) => { if (!out.includes(x) && out.length < 8) out.push(x); };
   const durations = [...t.matchAll(DURATION)];
   for (const m of durations) if (!seen.has(`${Number(m[1])}h${Number(m[2])}`)) add(m[0].trim());
   const inDuration = (i) => durations.some((m) => i >= m.index && i < m.index + m[0].length);
+  // a phone number as a whole: seen or not, its groups are not judged one by one
+  const phones = phonesIn(t);
+  for (const p of phones) if (!seen.has(p.key)) add(p.text);
+  const inPhone = (m) => phones.some((p) => m.index < p.end && m.index + m[0].length > p.at);
   for (const m of t.matchAll(NUMBER)) {
+    if (inPhone(m)) continue;
     if (dateKey(m[0])) { if (!seen.has(dateKey(m[0]))) add(m[0]); continue; }
     const d = m[0].replace(/\D/g, '');
     // a bare day number ("am 24.") is no value of its own
@@ -340,4 +366,4 @@ function repeatAsk(list, question, said) {
   return 'end';
 }
 
-module.exports = { looksLikeHumanCheck, declines, lacks, namesField, codeLike, aboutBox, repeatAsk, priceOrRating, addedPlace, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };
+module.exports = { URL_RE, looksLikeHumanCheck, declines, lacks, namesField, codeLike, aboutBox, repeatAsk, priceOrRating, addedPlace, slotText, moveDirection, movesOnly, endsWithQuestion, offersAtEnd, statesFacts, withoutSuccess, claimsDone, asksToSend, looksUpOnly, numbersIn, unseenNumbers, aimsAtAssistant, pageTexts, doesNotKnow, saysNo, sameQuestion, asksAboutCookies, closesBanner, choiceStated };

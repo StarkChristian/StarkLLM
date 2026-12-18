@@ -332,6 +332,7 @@
   "The AI model asked more than five times and was stopped.": "AI モデルが 5 回を超えて質問したため停止しました。",
   "The task was not finished in {steps} steps.": "タスクは {steps} ステップ以内に完了しませんでした。",
   "{site} was not opened because you did not allow it.": "許可されなかったため、{site} は開きませんでした。",
+  "The cookie page of {site} did not let the task continue after “{label}” was clicked.": "「{label}」をクリックした後も、{site} の Cookie ページでタスクを続行できませんでした。",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "クリックが 2 回ページに届かなかったため、何も押されず、タスクを終了しました。Lucy by StarkLLM のウィンドウが隠れているか、最小化されている可能性があります。ウィンドウを表示して、タスクをもう一度開始してください。",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、ページが変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。停止したサイト: {site}。",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、何も変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。",

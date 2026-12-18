@@ -31,6 +31,7 @@ const { short } = replies;
 const { parseCall, webUrl } = replies;
 const { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NOTES, NOTES, endText, notDoneText } = require('./webtask-texts');
 const { createSources } = require('./webtask-sources');
+const { createWhen } = require('./webtask-when');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -203,13 +204,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const todayDay = dates.dayIn(now(), timeZone);
   const dateTexts = [task, (previous && previous.task) || ''];
   let userSaid = wanted; // the task and the user's answers: what a choice about the user may come from
-  let dateRefusals = 0;
-  const shownOther = new Set(); // days the page's form showed that the task did not ask for (told once each)
   const typedSame = new Map(); // host, field and text of a typing step -> how often (W10); the note for it
   const listNote = (el) => `[${el.i}] is a drop-down list. Use select_option with element ${el.i} and one of its options: ${(el.options || []).slice(0, 12).map((o) => `"${o}"`).join(', ')}.`;
   const typedNote = (args) => NOTES.typedTwice(short(((snap && snap.elements.find((e) => e.i === Number(args.element))) || {}).label, 60), short(args.text, 30));
   let chose = null; // { text, option, at, told }: the user chose an offered slot in ask_user (MSI rounds 6 and 8, T2)
-  let lastMove = ''; // the last step through a calendar: 'back' or 'forward' (MSI round 8, W03)
   let sendAsks = 0;
   const when = new Map(); // what was chosen: the slot, the date and time fields
   let taskCookies = ''; // the user's answer to a question about cookies in this task
@@ -350,6 +348,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     const other = snap.elements.find((e) => fresh(e) && !needsYes(e) && (cookieKind(e) === kind || (kind === 'decline' && checks.closesBanner(e))));
     if (other) return other;
     const stuck = Boolean(fits) || cookieKind(el) === kind;
+    // a cookie page of its own (consent.google.com) that stays after the fitting button was pressed twice: the user is not
+    // asked about it again, the task ends with what is true (MSI round 12, de/zh W17: "since you made no choice")
+    if (stuck && host.startsWith('consent.')) return { wall: short((fits || el).label, 60) };
     // no button that fits the user's choice: the banner is the user's
     const label = short(el.label, 60);
     const what = stuck ? (want === 'accept' ? 'that accepts the cookies and closes the banner' : 'that declines the cookies and closes the banner') : want === 'accept' ? 'to accept the cookies' : 'for only the necessary cookies';
@@ -361,7 +362,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     }
     if (handedOver.has(`cookies ${host}`)) {
       if (++cookieStuck >= 3) return 'stuck';
-      note = `The cookie banner of ${host} has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
+      note = `The cookie banner of ${host} has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing. The user did choose: never write that the user made no choice.`;
       return null;
     }
     handedOver.add(`cookies ${host}`);
@@ -370,7 +371,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (signal.stopped) return null;
     step(n, 'user', res && res.ok ? 'the user answered the cookie banner in the window' : 'the user did not answer the cookie banner');
     note = res && res.ok ? `This cookie banner had no button ${what}, so the user answered it in the window. Look at the page again.`
-      : `This cookie banner has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
+      : `This cookie banner has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing. The user did choose: never write that the user made no choice.`;
     return null;
   };
 
@@ -411,18 +412,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     return '';
   };
 
-  // A step that picks another date than the task asks for (a slot of next week, MSI test 16 Dec 2026): not done in a task
-  // that books or sends; the model is told to ask the user. -> true when it was refused.
-  function refuseOtherDate(n, el, text) {
-    if (!sendTask) return false;
-    const wantedDays = dates.taskDates(dateTexts, todayDay);
-    const other = dates.otherDate(text, wantedDays, todayDay);
-    if (!other) return false;
-    const label = short(el.label, 60);
-    history.push(`refused: "${label}" is on ${other}, not on the date the task asks for`);
-    note = `"${label}" is on ${other}, but the task asks for ${wantedDays.map(dates.iso).join(' or ')}. It was NOT chosen. Going back to the wanted day or week is allowed. If the date the user asked for is not available, list the nearest available options and call ask_user to ask which one the user wants. Never choose another date yourself.${++dateRefusals >= 2 ? ' Call ask_user now.' : ''}`;
-    return true;
-  }
+  // the day and the time the task asks for (webtask-when.js): a step on another one is not done in a task that books or
+  // sends; the model is told to ask the user. stopWith: a guard's note -> true when the step was refused
+  const dayGuard = createWhen({ sendTask, todayDay, dateTexts, history });
+  const stopWith = (text) => Boolean(text && (note = text));
   // a send while the form still holds the old time or day, not the option the user chose (MSI round 10, R10-2)
   function refuseOldChoice(sends) {
     const old = sends && chose ? dates.staleChoice(chose.option, snap.elements.filter((e) => e.form && e.value && !isPersonalField(e)).map((e) => String(e.value)), todayDay) : '';
@@ -431,34 +424,6 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   }
   // what the confirm card of a send names: the slot chosen and the dates typed, else the form's own date and time fields
   const cardWhen = (page) => dates.withDay(when.size ? [...when.values()] : page.elements.filter((e) => e.form && e.value && !isPersonalField(e) && /\d{1,2}[:.]\d{2}|\d{1,2}\.\d{1,2}\.|\d{4}-\d{2}-\d{2}/.test(e.value)).map((e) => short(e.value, 40)).slice(0, 2), page.url, language, todayDay);
-  // A click (a slot of another week) made the page fill its form with another day than the task's (MSI round 6, en W01:
-  // "Wednesday, 30.12.2026, 09:00" for next Tuesday): the model is told once per day; the send is refused anyway.
-  function otherDayShown(page) {
-    const wantedDays = sendTask ? dates.taskDates(dateTexts, todayDay) : [];
-    if (!wantedDays.length) return '';
-    for (const e of page.elements) {
-      if (!e.chosen && !(e.form && e.value && !isPersonalField(e))) continue;
-      const other = dates.otherDate(`${e.context || ''} ${e.label} ${e.value || ''}`, wantedDays, todayDay);
-      if (!other || shownOther.has(other)) continue;
-      shownOther.add(other);
-      history.push(`the form shows ${other}, not the date the task asks for`);
-      return NOTES.otherDay(short(e.value || e.label, 60), other, wantedDays.map(dates.iso).join(' or '));
-    }
-    return '';
-  }
-  // A step back through a calendar right after a step forward: the week before was already looked at (MSI round 8, W03
-  // went "next week", "previous week", "next week" until the loop guard). Allowed only when a day the task asks for is
-  // earlier than every day the page shows now. -> true when it was refused.
-  function refuseBackAgain(el) {
-    const dir = checks.moveDirection(el.label);
-    if (dir !== 'back' || lastMove !== 'forward') { if (dir) lastMove = dir; return false; }
-    const wantedDays = dates.taskDates(dateTexts, todayDay);
-    const shown = [...dates.datesIn(`${snap.text} ${snap.elements.map((e) => `${e.context || ''} ${e.label}`).join(' ')}`, todayDay), ...dates.shortDates(snap.text, todayDay)];
-    if (wantedDays.length && shown.length && wantedDays.some((d) => d < Math.min(...shown))) { lastMove = dir; return false; }
-    history.push(`refused: "${short(el.label, 40)}" goes back to a week already looked at`);
-    note = `"${short(el.label, 40)}" was NOT clicked: you came from that week already${wantedDays.length ? `, and the task asks for ${dates.iso(wantedDays[0])}${wantedDays.length > 1 ? ` to ${dates.iso(wantedDays[wantedDays.length - 1])}` : ''}` : ''}. Stay on this page: look at its days and slots, or call ask_user if none fits, or finish and say what you found.`;
-    return true;
-  }
   // A choice about the user (an option, a radio button, a box) in a form, that neither the task nor an answer of the
   // user names: not made up (MSI test: "gesetzlich" for the insurance). -> true when it was refused.
   function refuseOwnChoice(n, el, choice, others) {
@@ -519,7 +484,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (browserOn && browser.hasPage()) {
       try { snap = await browser.snapshot({ strict: userWasThere, mine }); } catch { snap = null; }
       if (snap) snap = await withPicture(snap);
-      if (snap) { evidence.look(snap); const other = otherDayShown(snap); if (other) note = note ? `${note} ${other}` : other; }
+      if (snap) { evidence.look(snap); const other = dayGuard.shown(snap); if (other) note = note ? `${note} ${other}` : other; }
     } else { snap = null; }
     // what the last step did to the page: small models repeat a step that changes nothing unless they are told
     const sig = snap ? `${snap.url}|${snap.title}|${snap.scroll || 0}|${snap.text.length}|${snap.elements.map((e) => e.label + (e.value || '') + (e.checked ? 1 : 0)).join(',').length}|${snap.text.slice(0, 400)}` : '';
@@ -876,6 +841,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             const chosen = await cookieButtonFor(n, el, needsYes);
             if (signal.stopped) return finishWith('stopped');
             if (chosen === 'stuck') return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
+            if (chosen && chosen.wall) return finishWith('error', `The cookie page of ${hostOf(snap.url)} did not let the task continue after "${chosen.wall}" was clicked.`);
             if (!chosen) break;
             if (chosen !== el) {
               instead = `In this cookie banner "${short(chosen.label, 60)}" was clicked, not "${short(el.label, 60)}": ${cookieKind(chosen) === 'accept' ? 'the user chose to accept cookies' : lookOnly && !cookies ? 'a scheduled task does not accept cookies the user has not decided about' : 'the user chose only the necessary cookies'}.`;
@@ -887,8 +853,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           const sends = el.submits || el.post || isSendTask(el.label);
           const formDates = sends ? snap.elements.filter((e) => e.chosen || (e.form && (e.checked || e.value) && !isPersonalField(e))).map((e) => `${e.chosen || e.checked ? `${e.context || ''} ${e.label}` : ''} ${e.value || ''}`) : [];
           // a slot counts with the day of its column or heading (el.context); a step through the calendar has no day
+          // its time: the label and the form, not the column (a row of times); MSI round 12, zh W02
           const dayText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), el.context || '', ...formDates].join(' ');
-          if (!cookieKind(el) && !checks.closesBanner(el) && (refuseOtherDate(n, el, dayText) || refuseOwnChoice(n, el, el.label) || refuseBackAgain(el) || refuseOldChoice(sends))) break;
+          const timeText = checks.movesOnly(el.label) ? '' : [el.label, ...(el.also || []), ...formDates].join(' ');
+          if (!cookieKind(el) && !checks.closesBanner(el) && (stopWith(dayGuard.other(el, dayText, timeText)) || refuseOwnChoice(n, el, el.label) || stopWith(dayGuard.move(el, snap)) || refuseOldChoice(sends))) break;
           // what is pressed is looked at again at the moment of the press: another name, another thing at that place, a
           // button inside it. The user's yes is for exactly what was shown.
           let now = el;
@@ -1022,8 +990,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // data about a person that the user did not give is not typed (it would be made up): the user fills the field
           const personal = !searches && (isPersonalField(el) || isPersonalField(info));
-          // a date the user gave, typed as the user wrote it ("01.01.1980", not "1980-01-01": MSI round 10, R10-1)
-          if (!searches && !(info && info.dateKind) && dates.givenDate(a.text, userSaid, todayDay)) a.text = dates.givenDate(a.text, userSaid, todayDay);
+          // a date the user gave, written the way the page writes dates (R10-1; MSI round 12, zh W01: not the chat's way)
+          if (!searches && !(info && info.dateKind)) a.text = dates.givenDate(a.text, userSaid, todayDay, dates.pageDateStyle(el, info, snap)) || a.text;
           if ((personal || (!searches && EMAIL_LIKE.test(String(a.text || '')))) && !flow.fromUser(a.text)) {
             const res = await askUser({ type: 'handoff', text: el.label, url: snap.url, element: el });
             userWasThere = true;
@@ -1034,7 +1002,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           // a date of birth is no appointment date (R10-1: "Geburtsdatum" refused for the week the task asks for)
-          if (!searches && !personal && refuseOtherDate(n, el, String(a.text || ''))) break;
+          if (!searches && !personal && stopWith(dayGuard.other(el, String(a.text || '')))) break;
           const source = searches ? { ok: true, fromPage: true } : sources.check(el, a.text, snap); // no invented value (W14)
           if (!source.ok) { step(n, 'refused', source.step); note = source.note; break; }
           const way = flow.typing(a.text, snap.url, { search: searches });
@@ -1107,7 +1075,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           }
           // the option the model wants, as the list writes it
           const wish = (el.options || []).find((o) => fold(o) === fold(a.option)) || String(a.option || '');
-          if (fold(el.value || '') !== fold(wish) && (refuseOtherDate(n, el, wish) || refuseOwnChoice(n, el, wish, (el.options || []).filter((o) => o !== wish)))) break;
+          if (fold(el.value || '') !== fold(wish) && (stopWith(dayGuard.other(el, wish)) || refuseOwnChoice(n, el, wish, (el.options || []).filter((o) => o !== wish)))) break;
           const sel = await browser.select(el.i, String(a.option || ''), {
             stop: acting,
             verify: (x) => (address() && hostOf(address()) !== hostOf(snap.url) ? 'changed' : x.label === el.label ? '' : 'changed'),
@@ -1234,8 +1202,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             userSaid += ` ${res.text || ''}`;
             // a date in the answer, or a yes to a question that names one ("Shall I take the 25th?"), is the user's choice
             dateTexts.push(String(res.text || ''));
-            // "Then Friday at 18:00" to a question that lists "Fr 25.12. 18:00": that Friday (MSI test, third round)
-            if (!checks.saysNo(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay));
+            // "Then Friday at 18:00" to a question that lists "Fr 25.12. 18:00": that Friday (MSI test, third round); "I have no
+            // more information" chooses none of the offered days and times (MSI round 12, zh W02: 29.12. 08:30 was booked)
+            if (!checks.declines(res.text)) dateTexts.push(...dates.chosenDates(q, res.text, todayDay), ...dates.chosenTimes(q, res.text));
             // a slot of the ones offered, chosen ("Then Friday at 18:00, please."): an order to do it now (MSI round 6, T2)
             // only an answer that names one of the offered options; "I don't have it" allows a clean end (round 8, W14)
             const option = sendTask && !checks.declines(res.text) ? dates.chosenOption(q, res.text, todayDay) : '';

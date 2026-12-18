@@ -332,6 +332,7 @@
   "The AI model asked more than five times and was stopped.": "سأل نموذج الذكاء الاصطناعي أكثر من خمس مرات فتم إيقافه.",
   "The task was not finished in {steps} steps.": "لم تكتمل المهمة خلال {steps} خطوة.",
   "{site} was not opened because you did not allow it.": "لم يُفتح {site} لأنك لم تسمح بذلك.",
+  "The cookie page of {site} did not let the task continue after “{label}” was clicked.": "لم تسمح صفحة ملفات تعريف الارتباط في {site} بمتابعة المهمة بعد النقر على «{label}».",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.": "لم تصل نقرة إلى الصفحة مرتين، فلم يُضغط على أي شيء وأُنهيت المهمة. ربما تكون نافذة Lucy by StarkLLM محجوبة أو مصغّرة: أظهرها وابدأ المهمة من جديد.",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "أوقف StarkLLM هذه المهمة: اختار نموذج الذكاء الاصطناعي الخطوة نفسها ثلاث مرات ولم تتغير الصفحة. الخطوة: {step}. عدد الخطوات المنفذة قبل ذلك: {steps}. توقف عند {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "أوقف StarkLLM هذه المهمة: اختار نموذج الذكاء الاصطناعي الخطوة نفسها ثلاث مرات ولم يتغير شيء. الخطوة: {step}. عدد الخطوات المنفذة قبل ذلك: {steps}.",
