@@ -397,4 +397,18 @@ function withDay(parts, url, language, today) {
   return [new Intl.DateTimeFormat(localeOf(language), { timeZone: 'UTC', weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12))), ...parts];
 }
 
-module.exports = { saysDate, withDay, givenDate, pageDateStyle, dateStyle, writeDate, timesIn, taskTimes, otherTime, chosenTimes, staleChoice, withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
+// A month that is over ("November 2026", "2026\u5e7411\u6708", "11/2026", "2026-11") or a day before today with its year, in a
+// text (MSI round 13, zh W17: "try again around November 2026", written on 18 Dec 2026). -> true
+const MONTH_YEAR = new RegExp(`(?<![\\p{L}])(${MONTH_NAMES})\\.?\\s+(?:de\\s+)?(\\d{4})(?!\\d)|(\\d{4})\\s*\u5e74\\s*(\\d{1,2})\\s*\u6708(?!\\s*\\d)|(?<![\\d./])(\\d{1,2})\\/(\\d{4})(?!\\d)|(?<![\\d./-])(\\d{4})-(\\d{1,2})(?![\\d-])`, 'gu');
+function namesPast(text, today) {
+  const t = fold(digits(text));
+  const now = new Date(today * DAY_MS);
+  const current = now.getUTCFullYear() * 12 + now.getUTCMonth();
+  for (const m of t.matchAll(MONTH_YEAR)) {
+    const [y, mo] = m[1] ? [m[2], MONTH_OF.get(m[1])] : m[3] ? [m[3], m[4] - 1] : m[5] ? [m[6], m[5] - 1] : [m[7], m[8] - 1];
+    if (mo >= 0 && mo < 12 && Number(y) * 12 + mo < current) return true;
+  }
+  return datesIn(t, today).some((d) => d < today);
+}
+
+module.exports = { namesPast, weekdaysIn, weekdayOf, saysDate, withDay, givenDate, pageDateStyle, dateStyle, writeDate, timesIn, taskTimes, otherTime, chosenTimes, staleChoice, withoutBirthDates, chosenOption, nextWeek, chosenDates, shortDates, fieldValue, todayLine, dayIn, datesIn, taskDates, otherDate, iso, localeOf, localZone };
