@@ -978,6 +978,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (typedSame.get(typeKey) > 3) return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
           if (typedSame.get(typeKey) > 2) { history.push(`refused: "${short(a.text, 30)}" typed into "${short(el.label, 40)}" a third time`); note = typedNote(a); break; }
           if (!small.FIELD_ROLES.has(String(el.role || '')) && checks.priceOrRating(el.label)) { note = NOTES.noField(short(el.label, 60)); break; } // W09
+          const noField = suggest.notAField(el, snap); // W17
+          if (noField) { history.push(`refused: typing into "${short(el.label, 40)}", which is no field`); note = noField; break; }
           // a drop-down list takes no typing: its options (MSI round 12, W10); a field that already holds the text: nothing to do
           if (el.role === 'select') { note = listNote(el); break; }
           if (typedSame.get(typeKey) > 1 && fold(el.value) === fold(a.text)) { note = `"${short(el.label, 60)}" already holds "${short(a.text, 30)}": it was not typed again. ${el.picks ? NOTES.pickSuggestion : 'Go on with the next step.'}`; break; }

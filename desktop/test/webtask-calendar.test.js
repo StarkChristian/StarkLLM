@@ -123,3 +123,13 @@ test('a search button pressed again names the fields that are empty, never what 
   assert.strictEqual(stillEmpty({ role: 'button', label: 'Buchen' }, snap, pressed), '');
   assert.strictEqual(stillEmpty(button, { ...snap, elements: [snap.elements[0]] }, pressed), '');
 });
+
+test('text is not typed into a button or a tab: the model gets the fields of the page now', () => {
+  const { notAField } = require('../webtask-suggest');
+  const snap = { url: 'https://flights.example/', elements: [{ i: 14, role: 'combobox', label: 'Where from?' }, { i: 15, role: 'button', label: 'Explore destinations' },
+    { i: 16, role: 'tab', label: 'Frankfurt am Main' }, { i: 17, role: 'textbox', label: 'Password', kind: 'password' }] };
+  assert.match(notAField(snap.elements[1], snap), /Nothing was typed: \[15\] "Explore destinations" is a button.*now: \[14\] "Where from\?"\.$/);
+  assert.match(notAField(snap.elements[2], snap), /is a tab/);
+  assert.strictEqual(notAField(snap.elements[0], snap), '');
+  assert.match(notAField(snap.elements[1], { elements: [] }), /no field on the page/);
+});

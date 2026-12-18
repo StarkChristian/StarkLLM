@@ -84,4 +84,13 @@ function stillEmpty(el, snap, pressed) {
   return names.length ? NOTES.stillEmpty(short(el.label, 40), names) : '';
 }
 
-module.exports = { notKept, sameValue, cheaperShown, stillEmpty };
+// Text for something that takes none (MSI 18 Dec 2026, W17: after the calendar closed the numbers had moved, and "Berlin" was
+// typed into the button "Explore destinations"). -> the note with the fields of the page now, or ''
+const NO_FIELD = new Set(['button', 'link', 'tab', 'menuitem', 'option', 'checkbox', 'radio', 'switch']);
+function notAField(el, snap) {
+  if (!NO_FIELD.has(String(el.role || '').toLowerCase())) return '';
+  const fields = snap.elements.filter((e) => FIELD_ROLES.has(e.role) && e.role !== 'select' && e.label && !e.kind).slice(0, 6);
+  return NOTES.notAField(el.i, short(el.label, 60), el.role, fields.map((e) => `[${e.i}] "${short(e.label, 40)}"`));
+}
+
+module.exports = { notKept, sameValue, cheaperShown, stillEmpty, notAField };
