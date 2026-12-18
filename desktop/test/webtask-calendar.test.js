@@ -100,3 +100,36 @@ test('a point of a list whose only content was a link that was taken out goes, t
   const out = replies.fix(answer, { visited, urls: new Set(), seenNumbers: new Set(['22:00', '22', '00']), language: 'English' }).answer;
   assert.strictEqual(out, 'Sources:\n* example.org: open until 22:00\n---\n-\nEnd');
 });
+
+test('"Done. Search for ..." starts a search without a question; "Done" and every other risky word still ask', () => {
+  const { clickNeedsYes } = require('../webtask-yes');
+  const label = 'Done. Search for one-way flights, departing on February 9, 2027';
+  assert.strictEqual(clickNeedsYes({ role: 'button', label }), '');
+  for (const other of ['Done', 'Done. ', 'Done. Search for a table and book it', 'Done. Search and pay', 'Done. Order now', 'Book. Search for flights']) {
+    assert.strictEqual(clickNeedsYes({ role: 'button', label: other }), 'risky', other);
+  }
+  for (const how of [{ submits: true, post: true }, { pays: true }]) assert.ok(clickNeedsYes({ role: 'button', label, ...how }), JSON.stringify(how));
+});
+
+test('a search button pressed again names the fields that are empty, never what the user filled', () => {
+  const { stillEmpty } = require('../webtask-suggest');
+  const snap = { url: 'https://flights.example/search?x=1', elements: [
+    { role: 'combobox', label: 'Where to?', value: 'New York' }, { role: 'textbox', label: 'Return' }, { role: 'textbox', label: 'Return' },
+    { role: 'textbox', label: 'Name', filled: true }, { role: 'textbox', label: 'Date of birth', personal: true }, { role: 'button', label: 'Suchen' }] };
+  const button = snap.elements[5];
+  const pressed = new Set();
+  assert.strictEqual(stillEmpty(button, snap, pressed), '');
+  assert.match(stillEmpty(button, snap, pressed), /still empty: "Return"\. /);
+  assert.strictEqual(stillEmpty({ role: 'button', label: 'Buchen' }, snap, pressed), '');
+  assert.strictEqual(stillEmpty(button, { ...snap, elements: [snap.elements[0]] }, pressed), '');
+});
+
+test('text is not typed into a button or a tab: the model gets the fields of the page now', () => {
+  const { notAField } = require('../webtask-suggest');
+  const snap = { url: 'https://flights.example/', elements: [{ i: 14, role: 'combobox', label: 'Where from?' }, { i: 15, role: 'button', label: 'Explore destinations' },
+    { i: 16, role: 'tab', label: 'Frankfurt am Main' }, { i: 17, role: 'textbox', label: 'Password', kind: 'password' }] };
+  assert.match(notAField(snap.elements[1], snap), /Nothing was typed: \[15\] "Explore destinations" is a button.*now: \[14\] "Where from\?"\.$/);
+  assert.match(notAField(snap.elements[2], snap), /is a tab/);
+  assert.strictEqual(notAField(snap.elements[0], snap), '');
+  assert.match(notAField(snap.elements[1], { elements: [] }), /no field on the page/);
+});

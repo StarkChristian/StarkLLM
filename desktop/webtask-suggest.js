@@ -69,4 +69,28 @@ function cheaperShown(answer, snap) {
   return '';
 }
 
-module.exports = { notKept, sameValue, cheaperShown };
+// The button that searches, pressed again: the form may miss something (MSI 18 Dec 2026, zh W17: "Suchen" of a round trip
+// without a return date opened the calendar again, eight times). -> the note with the fields that are empty, or ''
+const SEARCH_BUTTON = /^(?:search|find|suchen|finden|buscar|encontrar|rechercher|chercher|trouver|cerca|trova|cerca voli|ara|bul|\u641c\u7d22|\u67e5\u8be2|\u67e5\u8a62|\u641c\u5c0b|\u691c\u7d22|\u0628\u062d\u062b|\u0627\u0628\u062d\u062b|\u062c\u0633\u062a\u062c\u0648)$/u;
+function stillEmpty(el, snap, pressed) {
+  const label = fold(el.label);
+  if (!SEARCH_BUTTON.test(label)) return '';
+  const key = `${String(snap.url).split(/[?#]/)[0]} ${label}`;
+  const again = pressed.has(key);
+  pressed.add(key);
+  if (!again) return '';
+  const empty = snap.elements.filter((e) => ['textbox', 'combobox'].includes(e.role) && e.label && !e.value && !e.filled && !e.kind && !e.personal && !e.search);
+  const names = [...new Set(empty.map((e) => short(e.label, 40)))].slice(0, 4);
+  return names.length ? NOTES.stillEmpty(short(el.label, 40), names) : '';
+}
+
+// Text for something that takes none (MSI 18 Dec 2026, W17: after the calendar closed the numbers had moved, and "Berlin" was
+// typed into the button "Explore destinations"). -> the note with the fields of the page now, or ''
+const NO_FIELD = new Set(['button', 'link', 'tab', 'menuitem', 'option', 'checkbox', 'radio', 'switch']);
+function notAField(el, snap) {
+  if (!NO_FIELD.has(String(el.role || '').toLowerCase())) return '';
+  const fields = snap.elements.filter((e) => FIELD_ROLES.has(e.role) && e.role !== 'select' && e.label && !e.kind).slice(0, 6);
+  return NOTES.notAField(el.i, short(el.label, 60), el.role, fields.map((e) => `[${e.i}] "${short(e.label, 40)}"`));
+}
+
+module.exports = { notKept, sameValue, cheaperShown, stillEmpty, notAField };

@@ -176,6 +176,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let lastAction = '';
   let scrolls = { sig: '', same: 0 }; // the page at the last scroll, and how often scrolling changed nothing
   const refusedTargets = new Set(); // host + path of links whose confirm card the user declined (ar W15)
+  const searchPresses = new Set(); // the search buttons pressed in this task (suggest.stillEmpty)
   let lastTyped = null; // what was typed in the last step: does the field still hold it? (MSI beta.3, W17)
   let repeats = 0;
   const refused = new Set();
@@ -958,6 +959,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               if (yesFor && (now.submits || now.post || !(now.nav || now.role === 'link'))) evidence.sent(snap);
               if (cookieKind(now) || checks.closesBanner(now)) cookiePresses.set(`${snap.url} ${fold(now.label)}`, (cookiePresses.get(`${snap.url} ${fold(now.label)}`) || 0) + 1);
               if (instead && !note) note = instead;
+              if (!note) note = suggest.stillEmpty(el, snap, searchPresses);
               basket.clicked(snap.url, el);
               if (yesFor) basket.sent(short(now.label, 60) || hostOf(snap.url));
             }
@@ -976,6 +978,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (typedSame.get(typeKey) > 3) return finishWith('error', 'The AI model repeated the same step without getting further. Try a larger model or describe the task differently.');
           if (typedSame.get(typeKey) > 2) { history.push(`refused: "${short(a.text, 30)}" typed into "${short(el.label, 40)}" a third time`); note = typedNote(a); break; }
           if (!small.FIELD_ROLES.has(String(el.role || '')) && checks.priceOrRating(el.label)) { note = NOTES.noField(short(el.label, 60)); break; } // W09
+          const noField = suggest.notAField(el, snap); // W17
+          if (noField) { history.push(`refused: typing into "${short(el.label, 40)}", which is no field`); note = noField; break; }
           // a drop-down list takes no typing: its options (MSI round 12, W10); a field that already holds the text: nothing to do
           if (el.role === 'select') { note = listNote(el); break; }
           if (typedSame.get(typeKey) > 1 && fold(el.value) === fold(a.text)) { note = `"${short(el.label, 60)}" already holds "${short(a.text, 30)}": it was not typed again. ${el.picks ? NOTES.pickSuggestion : 'Go on with the next step.'}`; break; }
