@@ -22,6 +22,10 @@ const isChoice = (el) => Boolean(el) && CHOICE_ROLES.has(String(el.role || '').t
 
 const withoutSend = (label) => String(label || '').replace(SEND, ' ').replace(SEND_MORE_ALL, ' ');
 
+// "Done. Search for one-way flights, departing on ..." closes a calendar and starts the search (Google Flights, MSI 18 Dec
+// 2026, en W17): "Done" alone asks as before, and so does any other risky word in the label ("Done. Search and book").
+const doneSearch = (label) => String(label || '').replace(/^\s*done[\s.,:!-]+(?=search (?:for )?\p{L})/iu, '');
+
 // A search only asks for a page: a form that is sent with POST is none, whatever the page calls it.
 const isSearch = (el) => Boolean(el.search && !el.post);
 
@@ -60,7 +64,7 @@ function nameNeedsYes(el, { lookOnly = false } = {}) {
   const switches = el.toggle && !el.submits && !el.pays && isPeriod(el.label);
   // a choice that sends no form and pays nothing: the words for sending mean the delivery there (CHOICE_ROLES)
   const words = isChoice(el) && !el.submits && !el.pays ? withoutSend(el.label) : el.label;
-  if (isRisky(words) && !switches) return 'risky';
+  if (isRisky(el.submits || el.post || el.pays ? words : doneSearch(words)) && !switches) return 'risky';
   if (isLeave(el.label)) return 'leave';
   if (isSearch(el)) return '';
   if (el.form && (el.submits || el.role === 'button') && (el.unnamed || !/[\p{L}\p{N}]/u.test(String(el.label || '')))) return 'unnamed';

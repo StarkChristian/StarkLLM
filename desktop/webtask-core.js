@@ -176,6 +176,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let lastAction = '';
   let scrolls = { sig: '', same: 0 }; // the page at the last scroll, and how often scrolling changed nothing
   const refusedTargets = new Set(); // host + path of links whose confirm card the user declined (ar W15)
+  const searchPresses = new Set(); // the search buttons pressed in this task (suggest.stillEmpty)
   let lastTyped = null; // what was typed in the last step: does the field still hold it? (MSI beta.3, W17)
   let repeats = 0;
   const refused = new Set();
@@ -958,6 +959,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               if (yesFor && (now.submits || now.post || !(now.nav || now.role === 'link'))) evidence.sent(snap);
               if (cookieKind(now) || checks.closesBanner(now)) cookiePresses.set(`${snap.url} ${fold(now.label)}`, (cookiePresses.get(`${snap.url} ${fold(now.label)}`) || 0) + 1);
               if (instead && !note) note = instead;
+              if (!note) note = suggest.stillEmpty(el, snap, searchPresses);
               basket.clicked(snap.url, el);
               if (yesFor) basket.sent(short(now.label, 60) || hostOf(snap.url));
             }
