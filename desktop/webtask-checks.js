@@ -75,14 +75,18 @@ const DONT_HAVE = word([
   'kann ich nicht (?:sagen|angeben|geben)', 'no (?:la |lo |le )?tengo', 'no (?:la |lo )?s[ée]', "je ne l'?ai pas", "je n'?ai pas", 'pas sous la main', "non (?:ce l'?ho|l'?ho|ho)", "non (?:lo )?so",
   '(?:elimde|bende) (?:[^ ]+ )?yok', 'n[ãa]o (?:o |a )?(?:tenho|sei)', '\u0443 \u043c\u0435\u043d\u044f (?:\u0435\u0433\u043e |\u0435\u0451 |\u0435\u0435 )?\u043d\u0435\u0442', '\u043d\u0435 \u0437\u043d\u0430\u044e',
   '\u0644\u064a\u0633 \u0644\u062f\u064a', '\u0644\u0627 (?:\u0623|\u0627)\u0645\u0644\u0643', '\u0645\u0627 \u0639\u0646\u062f\u064a', // ar
-  '\u0646\u062f\u0627\u0631\u0645', '\u0646\u0645\u06cc \u062f\u0627\u0646\u0645', // fa
+  // "I don't have it with me now", "I don't know it", "I don't remember it" (MSI 18 Dec 2026, ar W14: asked again after the first)
+  '(?:\u0644\u064a\u0633|\u0644\u064a\u0633\u062a|\u0645\u0627|\u0644\u0627 \u064a\u0648\u062c\u062f) (?:\u0647\u0648 |\u0627\u0644\u0631\u0642\u0645 )?(?:\u0645\u0639\u064a|\u0639\u0646\u062f\u064a|\u0644\u062f\u064a|\u0628\u062d\u0648\u0632\u062a\u064a)', '\u0644\u0627 (?:\u0623\u0639\u0631\u0641|\u0623\u062a\u0630\u0643\u0631|\u0623\u0630\u0643\u0631)(?:\u0647|\u0647\u0627)?',
+  '\u0646\u062f\u0627\u0631\u0645', '\u0646\u0645\u06cc \u062f\u0627\u0646\u0645', '\u0647\u0645\u0631\u0627\u0647\u0645 \u0646\u06cc\u0633\u062a', '\u06cc\u0627\u062f\u0645 \u0646\u06cc\u0633\u062a', // fa
   '\u092e\u0947\u0930\u0947 \u092a\u093e\u0938 (?:\u092f\u0939 |\u0935\u0939 )?\u0928\u0939\u0940\u0902', '\u092a\u0924\u093e \u0928\u0939\u0940\u0902', // hi
 ].map((x) => fold(x)));
 const DONT_HAVE_CJK = /没有|沒有|没带|沒帶|持っていません|持ってない|手元にない|手元にありません|わかりません|分かりません/;
+// "I have no objection", "I have no problem" is a yes, though it has the words for not having (Arabic, Persian)
+const NO_OBJECTION = /\u0645\u0627\u0646\u0639|\u0627\u0639\u062a\u0631\u0627\u0636|\u0645\u0634\u0643\u0644|\u0645\u062e\u0627\u0644\u0641\u062a/;
 // lacks: the user does not have or know the value; declines: that, or a plain "No"
 const lacks = (text) => {
   const s = String(text || '').trim();
-  return Boolean(s) && s.length <= 160 && (doesNotKnow(s) || DONT_HAVE.test(fold(s)) || DONT_HAVE_CJK.test(s));
+  return Boolean(s) && s.length <= 160 && (doesNotKnow(s) || (DONT_HAVE.test(fold(s)) && !NO_OBJECTION.test(fold(s))) || DONT_HAVE_CJK.test(s));
 };
 const declines = (text) => lacks(text) || saysNo(text);
 
@@ -106,7 +110,12 @@ const codeLike = (value) => {
 // Two questions that ask the same thing: the same words for the most part (in any order)
 // Chinese and Japanese have no spaces: pairs of characters (MSI round 12, zh W14 asked the same thing three times)
 const CJK = /[\u3040-\u30ff\u3400-\u9fff]/u;
-const wordsOf = (s) => new Set(fold(s).split(/[^\p{L}\p{N}]+/u).flatMap((w) => (CJK.test(w) ? [...w].slice(1).map((c, k) => w[k] + c) : [w])).filter((w) => w.length > 2 || CJK.test(w)));
+// Arabic and Persian write "the", "and", "for the" and "your" onto the word ("\u0627\u0644\u062a\u0623\u0645\u064a\u0646", "\u062a\u0623\u0645\u064a\u0646\u0643": the insurance, your
+// insurance): compared without them, or the same question counts as a new one (MSI 18 Dec 2026, ar W14 asked twice)
+const bareArabic = (w) => w.replace(/^[\u0648\u0641]?(?:[\u0628\u0643]?\u0627\u0644|\u0644\u0644)(?=\p{L}{3})/u, '').replace(/(?<=^\p{L}{3,})(?:\u0643\u0645|\u0647\u0627|\u0643|\u064a|\u0647)$/u, '');
+// small words of a question that say nothing about what is asked: "your", "please", "what is" (Persian, Arabic)
+const ASKING = new Set(['\u0634\u0645\u0627', '\u062e\u0648\u062f', '\u0686\u06cc\u0633\u062a', '\u0644\u0637\u0641\u0627', '\u064a\u0631\u062c\u0649', '\u0641\u0636\u0644\u0643', '\u0647\u0644'].map((x) => fold(x)));
+const wordsOf = (s) => new Set(fold(s).split(/[^\p{L}\p{N}]+/u).flatMap((w) => (CJK.test(w) ? [...w].slice(1).map((c, k) => w[k] + c) : [bareArabic(w)])).filter((w) => (w.length > 2 && !ASKING.has(w)) || CJK.test(w)));
 function sameQuestion(a, b) {
   const x = wordsOf(a);
   const y = wordsOf(b);
