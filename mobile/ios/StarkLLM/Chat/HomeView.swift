@@ -109,6 +109,7 @@ struct HomeView: View {
         }
         .task { if pc.workspaces == nil { await pc.refresh() } }
         .onChange(of: pc.workspace?.id) { _, id in
+            Task { await pc.chosenWorkspaceChanged() }
             guard id != nil, let text = held else { return }
             held = nil
             if pc.info == String(localized: "ask_waits_for_pc") { pc.info = nil }

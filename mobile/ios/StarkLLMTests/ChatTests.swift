@@ -262,10 +262,19 @@ class FakeChat: ChatService, @unchecked Sendable {
     }
     func workspaces() async throws -> [Workspace] {
         try call("workspaces")
-        return [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")]
+        return workspaceList ?? [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")]
     }
+    /// other workspaces and their chats (RecentTests)
+    var workspaceList: [Workspace]?
+    var chatsOf: [Int: [ChatSummary]]?
+    private var _chatsAsked: [Int] = []
+    var chatsAsked: [Int] { lock.withLock { _chatsAsked } }
     func models() async throws -> [String] { ["m1"] }
-    func chats(workspaceID: Int) async throws -> [ChatSummary] { workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : [] }
+    func chats(workspaceID: Int) async throws -> [ChatSummary] {
+        lock.withLock { _chatsAsked.append(workspaceID) }
+        if let chatsOf { return chatsOf[workspaceID] ?? [] }
+        return workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : []
+    }
     func stopAnswer(chatID: Int) async throws {
         lock.withLock { _stops.append(chatID) }
         if stopFails { throw APIError(.server) }

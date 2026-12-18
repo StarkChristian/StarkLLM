@@ -25,3 +25,15 @@ export function citedSources(msg) {
   if (citedWs.length + citedKb.length === 0) return msg.sourcesMode === 'maybe' ? { ws: [], kb: [] } : { ws, kb };
   return { ws: citedWs, kb: citedKb };
 }
+
+// The web sources of an answer from the engine's headers -> [{ title, url }]. Titles may contain commas: the JSON
+// header keeps them whole (older engines send only the comma lists X-Web-Sources and X-Web-Sources-Urls).
+export function webSourcesOf(headers) {
+  const get = (name) => { const v = headers.get(name); return v ? decodeURIComponent(v) : ''; };
+  try {
+    const j = JSON.parse(get('X-Web-Sources-Json'));
+    if (Array.isArray(j)) return j.filter(x => x && x.title).map(x => ({ title: String(x.title), url: String(x.url || '') }));
+  } catch { /* the lists below */ }
+  const urls = get('X-Web-Sources-Urls').split(',').filter(Boolean);
+  return get('X-Web-Sources').split(',').filter(Boolean).map((title, idx) => ({ title, url: urls[idx] || '' }));
+}

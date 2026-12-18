@@ -116,8 +116,10 @@ def script_language(message: str) -> Optional[str]:
 
 
 def hint_scores(message: str) -> Dict[str, int]:
-    """How many common words (and marks, counted twice) of each Latin-script language the message holds."""
-    text = (message or "").lower()
+    """How many common words (and marks, counted twice) of each Latin-script language the message holds. A word with a
+    digit in it is a name or a number, never a common word: "TEST-en-3" made "Switch on TEST-en-3" Dutch (real n8n,
+    16 Dec 2026), and the English chat was answered in the interface language."""
+    text = re.sub(r"\S*\d\S*", " ", (message or "").lower())
     scores = {}
     for lang, (words, letters) in _LANGUAGE_HINTS.items():
         score = len(re.findall(words, text)) + (2 * len(re.findall(letters, text)) if letters else 0)

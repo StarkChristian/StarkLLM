@@ -120,7 +120,10 @@ const EXTRA = [
   ['dialog/new-workspace', async (page) => { await nav('Chat')(page); await page.waitForTimeout(500); await clickTitle('New Workspace')(page); }],
   ['dialog/sources', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.locator('button[class*="sourceGroup"]').first().click(); }],
   ['dialog/side-questions', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await clickTitle('Side questions')(page); await page.getByRole('dialog', { name: 'Side question' }).waitFor(); }],
-  ['chat/add-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Add a file, an image or a prompt template' }).click(); await page.getByRole('menu', { name: 'Add to your message' }).waitFor(); }],
+  ['chat/add-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Add to your message, or choose a mode' }).click(); await page.getByRole('menu', { name: 'Add to your message' }).waitFor(); }],
+  // chat page F (#575): a mode chosen in the + menu is a chip in the box (here the picker of the second model), the
+  // knowledge base switch on with its gear
+  ['chat/mode-chip', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('switch', { name: 'Knowledge Base' }).click(); await page.getByRole('button', { name: 'Add to your message, or choose a mode' }).click(); await page.getByRole('menuitemcheckbox', { name: 'Compare models' }).click(); await page.getByRole('combobox', { name: 'Second model' }).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...HELP_VIEWS,
   ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),

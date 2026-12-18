@@ -11,7 +11,7 @@ import calendar
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import amount_facts, date_facts
+from app.services import amount_facts, contract_end, date_facts, net_pay
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 
 MAX_MONTHS = 4  # the months nearest to today, so a letter full of old dates does not fill the prompt
@@ -150,6 +150,11 @@ def _solar_line(d: date, today: date, names: List[str]) -> str:
     return f"- {persian} = {english}, {_from_today(d, today)}"
 
 
+def _asks_weekday(question: Optional[str]) -> bool:
+    from app.services.date_check import WEEKDAY_ASKED
+    return bool(WEEKDAY_ASKED.search(question or ""))
+
+
 def solar_dates(today: date, *texts: Optional[str]) -> str:
     """Today and every date of the texts near today (at most MAX_SOLAR_DATES) with its weekday in the language of the
     question (texts[0]). For a Persian question SOLAR_RULE and one line per day (_solar_line); for German,
@@ -159,6 +164,8 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     question = texts[0] if texts else ""
     solar = date_facts.calendar_of(question or "", "") == "solar"
     names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
+    if not names and language_of(question or "") == "English" and _asks_weekday(question):
+        names = list(WEEKDAYS)  # #633: the weekday asked for, from the list (en Q11/Q15 got it wrong from the CALENDAR)
     if len(names) != 7:
         return ""
     found = [today] + [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]
@@ -174,7 +181,7 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     return LOCAL_RULE + "WEEKDAY NAMES (worked out by StarkLLM):\n" + "\n".join(lines) + "\n"
 
 
-def prompt_part(today: date, *texts: Optional[str]) -> str:
+def prompt_part(today: date, *texts: Optional[str], workspace=None) -> str:
     """RULE, the CALENDAR and the DATE FACTS (date_facts.py), the Solar Hijri dates of a Persian question and the order
     of the amounts of a comparison (amount_facts.py) for the system prompt, or "" without a date near today and
     without a period. texts: the question first, then the passages. A date the question names as today ("Today is
@@ -186,5 +193,10 @@ def prompt_part(today: date, *texts: Optional[str]) -> str:
     # which of the amounts is larger (amount_facts.py), for a question that compares them
     # the weekdays of the dates of the question, the passages and the DATE FACTS, in the language of the question
     local = solar_dates(named or today, *texts, facts) if section or facts else ""
+    passages = "\n".join(t or "" for t in texts[1:])
+    # net pay from the passages and the whole payslips (#571, #634); the end of the minimum term and the notice period
+    # of a contract, kept apart (contract_end.py, #619)
     return ((RULE + section + facts if section or facts else "") + local
-            + amount_facts.section(question or "", "\n".join(t or "" for t in texts[1:])))
+            + amount_facts.section(question or "", passages)
+            + net_pay.section(question or "", passages + "\n" + net_pay.whole_documents(question or "", workspace))
+            + contract_end.section(named or today, question or "", passages, date_facts.calendar_of(question or "", passages)))

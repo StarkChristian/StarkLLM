@@ -4,6 +4,7 @@ import BrandMark from './components/BrandMark';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
@@ -45,9 +46,10 @@ import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
-import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
+import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
+import { webSourcesOf } from './utils/citedSources';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
 import { UI_LOCALE, list } from './utils/locale';
@@ -59,11 +61,11 @@ import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
-import { t, language, calendar } from './i18n';
+import { t, tIn, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
-import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled, asksForWebTask } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -114,7 +116,7 @@ export default function App() {
       try {
         const res = await fetch('/api/v1/dashboard/inbox/count', { headers: { Authorization: `Bearer ${token}` } });
         if (res.ok) setInboxCount((await res.json()).new_count || 0);
-      } catch (_) { /* the number stays as it was */ }
+      } catch { /* the number stays as it was */ }
     };
     loadCount();
     const timer = setInterval(loadCount, 30000);
@@ -149,7 +151,7 @@ export default function App() {
           10000, { label: t('Details'), onClick: () => { setActiveView('settings'); setSettingsSection('watch'); } });
         }
         if (imported.length) setInboxCount((c) => c + imported.reduce((sum, n) => sum + n.count, 0));
-      } catch (_) { /* tried again shortly */ }
+      } catch { /* tried again shortly */ }
     };
     check();
     const timer = setInterval(check, 15000);
@@ -166,15 +168,15 @@ export default function App() {
   // Web tasks (docs/web-tasks.md): only in the desktop app, which has the browser window
   const [useWebTask, setUseWebTask] = useState(false);
   // the terminal of tasks: a project folder the user chose in the folder dialog of the desktop app
-  // the folder is kept per workspace; the terminal is on only while the user turned it on (not after a restart)
+  // the folder is kept per workspace; the terminal is on only while turned on here and in Settings (terminalSetting.js)
   const [terminalFolder, setTerminalFolderState] = useState(null);
-  const [useTerminal, setUseTerminal] = useState(false);
+  const [terminalOn, setUseTerminal] = useState(false); const useTerminal = terminalOn && terminalEnabled();
   const terminalFolderKey = (wsId) => `webtask_folder_${wsId || 0}`;
   const terminalWsRef = useRef(0);
   const setTerminalFolder = (f) => {
     setTerminalFolderState(f);
     if (!f) setUseTerminal(false);
-    try { const k = terminalFolderKey(terminalWsRef.current); if (f) localStorage.setItem(k, JSON.stringify(f)); else localStorage.removeItem(k); } catch (e) { /* private window */ }
+    try { const k = terminalFolderKey(terminalWsRef.current); if (f) localStorage.setItem(k, JSON.stringify(f)); else localStorage.removeItem(k); } catch { /* private window */ }
   };
   const webTaskRunningRef = useRef(false);
   const liveWebTaskRef = useRef(null); // the running web task: { id, chatId, user, card }
@@ -249,7 +251,7 @@ export default function App() {
     placeRef.current = {};
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     let old = null;
-    try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
+    try { old = localStorage.getItem('token'); } catch { /* no storage */ }
     if (old) endSession(old, window.starkllmDesktop?.phoneLink);
     unsentRef.current.clear();
     answers.all().forEach((a) => answers.stop(a));
@@ -362,7 +364,7 @@ export default function App() {
     if (token) {
       localStorage.setItem('token', token);
       // the phone link: phones paired with this account use this session (desktop app only)
-      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(token); } catch (e) { /* not the desktop app */ }
+      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(token); } catch { /* not the desktop app */ }
       fetchWorkspaces();
       fetchHouseholdInvites();
       fetchMe();
@@ -395,7 +397,7 @@ export default function App() {
           }
         }
       }
-    } catch (_) {}
+    } catch {}
   };
 
   useInstalledModel({
@@ -410,7 +412,7 @@ export default function App() {
     try {
       const res = await fetch('/api/v1/household', { headers: getHeaders() });
       if (res.ok) setHouseholdInvites(((await res.json()).invitations || []).length);
-    } catch (e) { /* the engine is still starting */ }
+    } catch { /* the engine is still starting */ }
   };
 
   const fetchWorkspaces = async (retryCount = 0) => {
@@ -654,7 +656,6 @@ export default function App() {
 
   const {
     chatFolders,
-    setChatFolders,
     fetchChatFolders,
     handleCreateFolder,
     handleRenameFolder,
@@ -862,7 +863,7 @@ export default function App() {
     try {
       const f = JSON.parse(localStorage.getItem(terminalFolderKey(wsId)) || 'null');
       setTerminalFolderState(f && f.folder ? f : null);
-    } catch (e) {
+    } catch {
       setTerminalFolderState(null);
     }
     setUseTerminal(false);
@@ -910,7 +911,7 @@ export default function App() {
           setChats(prev => [newChat, ...prev]);
           setActiveChatId(newChat.id);
         }
-      } catch (e) { /* the task still runs; it gets its chat when it is saved */ }
+      } catch { /* the task still runs; it gets its chat when it is saved */ }
     }
     // the chat is named after the task at once, so it can be told apart from empty "New Chat"s while the task runs or
     // waits for an answer (2.5.0 acceptance test: a waiting task's chat was taken for an empty one)
@@ -1006,22 +1007,21 @@ export default function App() {
       if (r.id && !taskId) taskId = r.id;
       setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
-      const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
-      // what the app itself found against the page stands under the answer, whatever the model wrote
-      const lines = webTaskFactLines(state.facts);
-      // a "done" without evidence on the page: the app's "not confirmed" stands above the model's words, also in the history
-      const unconfirmed = state.facts && state.facts.saved === 'unconfirmed' ? `${lines.shift()}\n\n` : '';
+      const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
+      // what the app itself found against the page: "incomplete answer" and "not confirmed" above the model's words (also
+      // in the history), the rest under the answer, whatever the model wrote; in the language of the task (facts.lang)
+      const { above, lines } = webTaskFactParts(state.facts, (text, values) => tIn(state.facts && state.facts.lang, text, values));
       const found = lines.map((line) => `\n\n${line}`).join('');
-      const content = state.status === 'done' ? unconfirmed + state.answer + found + pageLink
+      const content = state.status === 'done' ? above + state.answer + found + pageLink
         : state.status === 'stopped' ? stoppedText
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
+          : tIn(state.lang, 'The web task was not finished.') + (state.error ? ` ${webTaskEndText(state, (text, values) => tIn(state.lang, text, values))}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from
         const res = await fetch('/api/v1/chat/web-task', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: unconfirmed + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
+          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: above + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
         });
         if (res.ok) {
           const { chat_id } = await res.json();
@@ -1201,6 +1201,7 @@ export default function App() {
       await handleWebTask(text);
       return;
     }
+    if (webTaskBridge() && !offline && asksForWebTask(text)) { setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() }, { role: 'assistant', content: t('This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.'), webTaskOffer: text, timestamp: new Date() }]); return; } // a job on a named site: the web task in one click (D1)
     // a question right after an answer about an image, in the same chat: about that image, answered from it (not
     // from the documents of the workspace); the user can remove the image above the message box
     if (imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
@@ -1242,7 +1243,7 @@ export default function App() {
 
         // the tools of the user's MCP servers that are turned on (desktop app)
         let extraTools = [];
-        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools(); extraTools = (r && r.tools) || []; } } catch (e) { extraTools = []; }
+        try { const b = mcpBridge(); if (b && savedProvider === 'ollama') { const r = await b.enabledTools({ model: effectiveModel || '' }); extraTools = (r && r.tools) || []; } } catch { extraTools = []; }
 
         const response = await fetch('/api/v1/chat/', {
           method: 'POST',
@@ -1293,26 +1294,13 @@ export default function App() {
       const kbUsedHeader = response.headers.get('X-KB-Used') === 'true';
       const kbSourcesHeader = response.headers.get('X-KB-Sources') ? decodeURIComponent(response.headers.get('X-KB-Sources')) : '';
       const wsSourcesHeader = response.headers.get('X-WS-Sources') ? decodeURIComponent(response.headers.get('X-WS-Sources')) : '';
-      const webSourcesHeader = response.headers.get('X-Web-Sources') ? decodeURIComponent(response.headers.get('X-Web-Sources')) : '';
-      const webSourcesUrlsHeader = response.headers.get('X-Web-Sources-Urls') ? decodeURIComponent(response.headers.get('X-Web-Sources-Urls')) : '';
       const cloudHostHeader = response.headers.get('X-Cloud-Provider') || null;
       const sourcesModeHeader = response.headers.get('X-Sources-Mode') || null;
       const memoryUsed = parseMemoryHeader(response.headers.get('X-Memory-Sources'));
       let docWarnings = [];
       try { docWarnings = JSON.parse(decodeURIComponent(response.headers.get('X-Doc-Warnings') || '%5B%5D')); } catch { docWarnings = []; }
 
-      const webTitles = webSourcesHeader ? webSourcesHeader.split(',').filter(Boolean) : [];
-      const webUrls = webSourcesUrlsHeader ? webSourcesUrlsHeader.split(',').filter(Boolean) : [];
-      // titles may contain commas: the JSON header keeps them whole (older engines send only the lists)
-      let webSourcesData = null;
-      try {
-        const j = JSON.parse(decodeURIComponent(response.headers.get('X-Web-Sources-Json') || ''));
-        if (Array.isArray(j)) webSourcesData = j.filter(x => x && x.title).map(x => ({ title: String(x.title), url: String(x.url || '') }));
-      } catch { webSourcesData = null; }
-      if (!webSourcesData) webSourcesData = webTitles.map((title, idx) => ({
-        title,
-        url: webUrls[idx] || ''
-      }));
+      const webSourcesData = webSourcesOf(response.headers);
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
@@ -1355,6 +1343,8 @@ export default function App() {
       const primaryOk = !fullText.trimStart().startsWith('Error generating response');
       const estimate = primaryOk && !ruleAnswer ? estimatedSpeed(fullText, firstPieceAt, lastPieceAt) : null;
       if (estimate) setMessages(prev => patchTurn(prev, answer.turnId, m => (m.speedStats && m.speedStats.exact ? {} : { speedStats: estimate })));
+
+      if (primaryOk) setMessages(prev => markN8nClaim(prev, answer.turnId, fullText, extraTools)); // "created" with no n8n tool behind it
 
       if (primaryOk && compareModel && savedProvider === 'ollama' && compareModel !== effectiveModel) {
         clearTimeout(timeoutId); // the second model has its own time: loading it can take minutes
@@ -1988,6 +1978,7 @@ export default function App() {
                 onSavePage: handleSaveWebTaskPage,
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
+                onRunAsTask: busy || offline ? null : (text) => handleWebTask(text, { model: currentModel }),
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
                 // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {

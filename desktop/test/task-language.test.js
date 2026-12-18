@@ -47,7 +47,8 @@ test('the final answer and the questions of the task are asked for in its langua
 
 test('the runner uses the task\'s language before the interface language, and knows the new interface languages', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
-  assert.match(src, /const language = taskLanguage\(task\) \|\| LANGUAGE_NAMES\[/);
+  // a short follow-up ("ja") takes the language of the task before it, then the interface's (MSI B1)
+  assert.match(src, /const language = taskLanguage\(task\) \|\| \(opts\.previous && taskLanguage\(String\(opts\.previous\.task \|\| ''\)\)\) \|\| LANGUAGE_NAMES\[/);
   assert.match(src, /language: taskLanguage\(s\.task\) \|\| LANGUAGE_NAMES\[s\.language\]/);
   for (const code of ['ar', 'fa', 'zh', 'ja']) assert.match(src, new RegExp(`${code}: '`));
 });

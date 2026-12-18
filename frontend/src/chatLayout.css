@@ -1,0 +1,7 @@
+/* The layouts of the chat page (utils/chatLayout.js), apart from the colour themes: main.jsx sets
+   <html data-chat-layout>. "standard" is chat page F (issue #575): one column of 780 px for the answers and the
+   message box. A later layout (paper sheet, focus) overrides these values and adds its own rules here. */
+:root {
+  --chat-col: 780px;   /* the column of the conversation and of the message box */
+  --chat-box-radius: 20px;
+}
