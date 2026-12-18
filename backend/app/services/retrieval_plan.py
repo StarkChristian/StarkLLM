@@ -60,6 +60,11 @@ def window(model: str, provider: Optional[str], base_url: Optional[str]) -> int:
         return context_budget.DEFAULT_CONTEXT
 
 
+def summary_budget(model: str, provider: Optional[str], base_url: Optional[str], num_predict=None) -> int:
+    """Tokens the layered summaries of a whole-document question may take in this model's window (#560)."""
+    return context_budget.section_budgets(window(model, provider, base_url), num_predict)["summaries"]
+
+
 def whole_budget(window_tokens: int, num_predict=None) -> int:
     """Tokens the whole workspace may take: WHOLE_SHARE of the window, and never more than is left after the answer,
     the estimate's margin and the reserve."""

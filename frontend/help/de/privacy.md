@@ -16,7 +16,7 @@ Der Schalter sitzt auf jeder Seite am Ende der oberen Leiste. Er hat drei Stellu
 
 Halten Sie den Mauszeiger über eine Stellung, um zu lesen, was sie erlaubt. Ein privaterer Modus wird sofort eingestellt. Ein weniger privater Modus fragt zuerst: Wählen Sie **Zu „Verbunden“ wechseln** (oder **Zu „Offline“ wechseln**), um zu bestätigen, oder **Privat bleiben**, um den aktuellen Modus zu behalten.
 
-Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Engine durchgesetzt, nicht nur von der Seite. Solange Sie Offline oder Vertraulich sind, werden die Schaltflächen **Websuche** und **Web-Aufgabe** im Chat als ausgeschaltet angezeigt; was Sie eingeschaltet hatten, kehrt zurück, wenn Sie wieder zu Verbunden wechseln.
+Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Engine durchgesetzt, nicht nur von der Seite. Solange Sie Offline oder Vertraulich sind, werden der Schalter **Websuche** und der Modus **Web-Aufgabe** im Chat als ausgeschaltet angezeigt; was Sie eingeschaltet hatten, kehrt zurück, wenn Sie wieder zu Verbunden wechseln.
 
 > **Hinweis:** Der erste Start braucht einmal das Internet, um die Engine und ein KI-Modell herunterzuladen. Erledigen Sie das, bevor Sie zu Offline wechseln.
 

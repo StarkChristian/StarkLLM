@@ -51,7 +51,7 @@ function userPaths() {
   const p = {
     log: path.join(base, 'engine.log'),
     data: path.join(base, 'data'),
-    kb: path.join(app.getPath('documents'), 'StarkLLM Knowledge Base'),
+    kb: require('./test-profile').kbDir(path.join(app.getPath('documents'), 'StarkLLM Knowledge Base')), // a test copy: never the user's
     secret: path.join(base, 'secret.key')
   };
   fs.mkdirSync(p.data, { recursive: true });
@@ -62,7 +62,7 @@ function userPaths() {
 function log(line) {
   try {
     fs.appendFileSync(userPaths().log, `[${new Date().toISOString()}] ${line}\n`);
-  } catch (e) {
+  } catch {
     // logging must never stop the start
   }
 }
@@ -72,7 +72,7 @@ function secretKey(file) {
   try {
     const k = fs.readFileSync(file, 'utf8').trim();
     if (k.length >= 32) return k;
-  } catch (e) {
+  } catch {
     // first start
   }
   const k = crypto.randomBytes(32).toString('hex');
@@ -171,7 +171,7 @@ async function engineHealth() {
   if (!r.ok) return null;
   try {
     return JSON.parse(r.body);
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -297,7 +297,7 @@ async function ollamaModels() {
   if (!r.ok) return null;
   try {
     return (JSON.parse(r.body).models || []).map((m) => m.name);
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -307,7 +307,7 @@ function postJson(url, body, timeoutMs = 8000) {
     const req = http.request(onThisPc(url, { ipv6: false }), { method: 'POST', headers: { 'Content-Type': 'application/json' }, timeout: timeoutMs }, (res) => {
       let buf = '';
       res.on('data', (c) => { if (buf.length < 1e6) buf += c; });
-      res.on('end', () => { try { resolve(JSON.parse(buf)); } catch (e) { resolve(null); } });
+      res.on('end', () => { try { resolve(JSON.parse(buf)); } catch { resolve(null); } });
     });
     req.on('timeout', () => req.destroy());
     req.on('error', () => resolve(null));
@@ -322,7 +322,7 @@ async function ollamaDetails() {
   let models = [];
   try {
     models = JSON.parse(r.body).models || [];
-  } catch (e) {
+  } catch {
     return [];
   }
   return Promise.all(models.map(async (m) => {
@@ -381,7 +381,7 @@ function ollamaServerLog() {
     fs.readSync(fd, buf, 0, len, size - len);
     fs.closeSync(fd);
     return buf.toString('utf8');
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -392,7 +392,7 @@ async function ollamaLoadedCount() {
   if (!r.ok) return 1;
   try {
     return (JSON.parse(r.body).models || []).length;
-  } catch (e) {
+  } catch {
     return 1;
   }
 }
@@ -418,7 +418,7 @@ async function restartOllama() {
 function hasIndex(dataDir) {
   try {
     return fs.readdirSync(path.join(dataDir, 'chroma'), { withFileTypes: true }).some((e) => e.isDirectory());
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -427,7 +427,7 @@ const modelsFile = () => path.join(app.getPath('userData'), 'models.json');
 function readSavedModels() {
   try {
     return JSON.parse(fs.readFileSync(modelsFile(), 'utf8'));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -482,7 +482,7 @@ function pullModelNow(name, onStatus, signal) {
           let msg;
           try {
             msg = JSON.parse(line);
-          } catch (e) {
+          } catch {
             continue;
           }
           if (msg.error) failed = msg.error;
@@ -502,7 +502,7 @@ function pullModelNow(name, onStatus, signal) {
       let ended = false;
       res.on('end', () => {
         ended = true;
-        failed || res.statusCode >= 400 ? reject(new Error(failed || `HTTP ${res.statusCode}`)) : resolve();
+        if (failed || res.statusCode >= 400) reject(new Error(failed || `HTTP ${res.statusCode}`)); else resolve();
       });
       // A dropped connection ends the response without 'end'; without this the start would wait forever.
       res.on('close', () => {
@@ -689,7 +689,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   const ready = await native.waitForPackage(dir, { log, onWait: () => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...') });
   if (!ready.ok) log('starting the engine anyway');
   const readLog = () => {
-    try { return native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { return []; } // no log yet
+    try { return native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch { return []; } // no log yet
   };
   // what answers as this very engine but certainly has another key is not it: told at once (a second look, so a program
   // that is just ending does not count)
@@ -743,7 +743,7 @@ function rollbackFile() {
 function readRollback(file = rollbackFile()) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -789,7 +789,7 @@ function localTimeZone() {
 async function containersOf(docker, compose, { runCmd = run } = {}) {
   const same = (x) => {
     let f = path.resolve(String(x).trim());
-    try { f = fs.realpathSync.native(f); } catch (e) { /* not there (any more) */ }
+    try { f = fs.realpathSync.native(f); } catch { /* not there (any more) */ }
     return IS_WIN ? f.toLowerCase() : f;
   };
   const want = same(compose);

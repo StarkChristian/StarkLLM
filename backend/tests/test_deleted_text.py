@@ -277,6 +277,15 @@ for k in range(40):
         assert traces(folder, f"letter {DOC}") == [] and not chroma_clean.needed(str(folder))
 
 
+def test_the_start_cleans_in_a_process_of_its_own(dirty, monkeypatch):
+    """The engine process never reads the deleted text: at the start the store is cleaned in a child process."""
+    def here(*a, **k):
+        raise AssertionError("cleaned in the engine process")
+    monkeypatch.setattr(chroma_clean, "_clean_store", here)
+    assert clean_at_start(dirty, say=lambda *a, **k: None) == "done"
+    assert traces(dirty, f"letter {DOC}") == []
+
+
 def test_what_is_written_after_the_newest_document_was_deleted(tmp_path):
     """The log's numbers: the rows of the newest document go, and the next ones must not get their numbers."""
     folder = tmp_path / "c"
@@ -539,7 +548,7 @@ def test_the_time_limit(dirty):
 
 def test_after_the_time_limit_it_is_tried_once_a_day(dirty, monkeypatch):
     with monkeypatch.context() as m:
-        m.setattr(chroma_clean, "clean", lambda folder: (_ for _ in ()).throw(sqlite3.OperationalError("interrupted")))
+        m.setattr(chroma_clean, "_clean_in_child", lambda folder: (_ for _ in ()).throw(sqlite3.OperationalError("interrupted")))
         assert clean_at_start(dirty).startswith("failed")
     assert clean_at_start(dirty).startswith("skipped: the last attempt did not come to its end")
     real = time.time
@@ -566,11 +575,11 @@ def test_a_full_disk_leaves_the_store_as_it_is(dirty, room):
 def test_an_attempt_that_never_ended_is_not_repeated_at_every_start(dirty, monkeypatch):
     tried = os.path.join(dirty, chroma_clean.TRIED)
     with monkeypatch.context() as m:
-        m.setattr(chroma_clean, "clean", lambda folder: (_ for _ in ()).throw(AssertionError if not os.path.exists(tried) else MemoryError()))
+        m.setattr(chroma_clean, "_clean_in_child", lambda folder: (_ for _ in ()).throw(AssertionError if not os.path.exists(tried) else MemoryError()))
         assert clean_at_start(dirty).startswith("failed")                 # an error it can tell: tried again at the next start
     assert not os.path.exists(tried)
     run(f"import sys, os; sys.path.insert(0, {BACKEND!r}); from app.core import chroma_clean as c; "
-        f"c.clean = lambda folder: os._exit(0); c.clean_at_start({dirty!r})")    # killed in it, as by the kernel
+        f"c._clean_in_child = lambda folder: os._exit(0); c.clean_at_start({dirty!r})")    # killed in it, as by the kernel
     assert os.path.exists(tried)
     assert clean_at_start(dirty).startswith("skipped: the last attempt did not come to its end")
     os.remove(tried)
@@ -592,7 +601,7 @@ def test_the_folders_are_wiped_while_the_file_is_locked(dirty, monkeypatch):
             other.close()
         return real(folder, while_in_use, con=con)
     monkeypatch.setattr(chroma_store, "wipe_index_leftovers", watched)
-    assert clean_at_start(dirty) == "done" and seen == ["database is locked"]
+    assert clean(dirty) is True and seen == ["database is locked"]       # in this process: the start runs the same in a child
 
 
 def test_the_size_limit_is_a_gigabyte():

@@ -203,20 +203,39 @@ final class PCModel {
         }
     }
 
-    /// the newest chats of all workspaces (at most 8 workspaces are asked)
+    /// the workspaces whose chats Recent was read from
+    private var recentRead: Set<Int> = []
+
+    /// The workspaces whose chats Recent reads, at most 8: the chosen one always, then the newest others. The PC lists
+    /// workspaces oldest first, so taking the first 8 left out the chats of every newer one (#672; Android #673).
+    nonisolated static func recentSources(_ workspaces: [Workspace], chosen: Int?) -> [Workspace] {
+        let mine = workspaces.filter { $0.id == chosen }
+        let others = workspaces.filter { $0.id != chosen }.sorted { $0.id > $1.id }
+        return Array((mine + others).prefix(8))
+    }
+
+    /// the newest chats of the workspaces of `recentSources`
     func loadRecent() async {
         silent = false      // read after the PC answered something
         guard let workspaces else { return }
         let service = self.service
+        let sources = Self.recentSources(workspaces, chosen: workspace?.id)
         let found = await withTaskGroup(of: [RecentChat].self) { group in
-            for ws in workspaces.prefix(8) {
+            for ws in sources {
                 group.addTask { ((try? await service.chats(workspaceID: ws.id)) ?? []).map { RecentChat(workspace: ws, chat: $0) } }
             }
             var all: [RecentChat] = []
             for await list in group { all += list }
             return all
         }
+        recentRead = Set(sources.map(\.id))
         recent = Array(found.sorted { $0.chat.createdAt > $1.chat.createdAt }.prefix(8))
+    }
+
+    /// a workspace was chosen: if Recent did not read its chats yet, it reads them now
+    func chosenWorkspaceChanged() async {
+        guard let id = workspace?.id, workspaces != nil, !recentRead.contains(id) else { return }
+        await loadRecent()
     }
 
     func loadChats(_ workspace: Workspace) async {

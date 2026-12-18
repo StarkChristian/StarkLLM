@@ -20,6 +20,7 @@ import os
 import pathlib
 import shutil
 import sqlite3
+import subprocess
 import sys
 import time
 
@@ -140,18 +141,27 @@ def _check(con) -> None:
         raise Skipped("the search index is being changed")
 
 
-def clean(chroma_dir: str, max_seconds: float = MAX_SECONDS, max_bytes: int = MAX_BYTES) -> bool:
-    """Clean the store in `chroma_dir`. True: done; False: done, but ChromaDB has not applied its whole log yet (the next
-    start cleans again). Raises Skipped, or what went wrong; the store is then as it was."""
-    path = os.path.join(chroma_dir, "chroma.sqlite3")
+def _ready(chroma_dir: str, max_bytes: int = MAX_BYTES) -> None:
+    """Raises Skipped when the store must not be cleaned now."""
     if _open_in_this_process(chroma_dir):
         raise Skipped("the store is open already")
-    from app.core.chroma_store import wipe_index_leftovers   # before the file is ours: it takes a moment to import
-    size = os.path.getsize(path)
+    size = os.path.getsize(os.path.join(chroma_dir, "chroma.sqlite3"))
     if size > max_bytes:
         raise Skipped(f"the index is too big ({size >> 20} MB)")
     if shutil.disk_usage(chroma_dir).free < SPACE * size + (16 << 20):
         raise Skipped("not enough free disk space")
+
+
+def clean(chroma_dir: str, max_seconds: float = MAX_SECONDS, max_bytes: int = MAX_BYTES) -> bool:
+    """Clean the store in `chroma_dir`, in this process. True: done; False: done, but ChromaDB has not applied its whole
+    log yet (the next start cleans again). Raises Skipped, or what went wrong; the store is then as it was."""
+    _ready(chroma_dir, max_bytes)
+    return _clean_store(chroma_dir, max_seconds)
+
+
+def _clean_store(chroma_dir: str, max_seconds: float = MAX_SECONDS) -> bool:
+    path = os.path.join(chroma_dir, "chroma.sqlite3")
+    from app.core.chroma_store import wipe_index_leftovers   # before the file is ours: it takes a moment to import
     # SQLite's temporary copy stays in the data folder: the system's may be small, and is another place for the text
     before = {name: os.environ.get(name) for name in ("SQLITE_TMPDIR", "TMP", "TEMP")}
     os.environ.update({name: chroma_dir for name in before})
@@ -191,6 +201,45 @@ def clean(chroma_dir: str, max_seconds: float = MAX_SECONDS, max_bytes: int = MA
     return waiting == 0 and wiped
 
 
+# At the start the clean-up runs in a process of its own. The text it reads (SQLite's page cache, the full-text index)
+# stays in that process's memory and ends with it, so the engine that opens the store afterwards, and the index files
+# it creates (chroma_store.py, "Leftovers in the HNSW files"), never had it.
+CHILD = ("import sys, json; sys.path.insert(0, sys.argv[1]); from app.core import chroma_clean as c; "
+         "print('RESULT ' + json.dumps(c._child(sys.argv[2])), flush=True)")
+CHILD_TIMEOUT = 10 * MAX_SECONDS                             # SQLite stops itself after MAX_SECONDS; this is the last resort
+
+
+def _child(chroma_dir: str) -> dict:
+    try:
+        return {"whole": _clean_store(chroma_dir)}
+    except Skipped as e:
+        return {"skipped": str(e)}
+    except sqlite3.OperationalError as e:
+        return {"error": str(e), "sqlite": True}
+    except Exception as e:
+        return {"error": f"{type(e).__name__}: {e}"}
+
+
+def _clean_in_child(chroma_dir: str, timeout: float = CHILD_TIMEOUT) -> bool:
+    """_clean_store in a process of its own; the same result, Skipped or error as in this process."""
+    backend = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        r = subprocess.run([sys.executable, "-s", "-P", "-c", CHILD, backend, chroma_dir], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout, env={**os.environ, "PYTHONUTF8": "1"},
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired:
+        raise sqlite3.OperationalError("interrupted: the clean-up took too long")
+    line = [x for x in r.stdout.splitlines() if x.startswith("RESULT ")]
+    if not line:
+        raise RuntimeError(f"the clean-up ended with exit code {r.returncode}: {r.stderr.strip()[-300:]}")
+    result = json.loads(line[-1][7:])
+    if "skipped" in result:
+        raise Skipped(result["skipped"])
+    if "error" in result:
+        raise (sqlite3.OperationalError if result.get("sqlite") else RuntimeError)(result["error"])
+    return bool(result["whole"])
+
+
 def clean_at_start(chroma_dir: str, *, restore_pending: bool = False, protection_state: dict = None, say=print) -> str:
     """The step of the start sequence. Returns what happened ("clean", "done", "again", "skipped: ...", "failed: ...") and
     says so in the log. Never raises: whatever happens, the engine starts."""
@@ -214,7 +263,8 @@ def clean_at_start(chroma_dir: str, *, restore_pending: bool = False, protection
         _write(tried, json.dumps({"at": time.time()}))       # before it begins: a start that is killed in it is not repeated
         slow = False
         try:
-            whole = clean(chroma_dir)
+            _ready(chroma_dir)
+            whole = _clean_in_child(chroma_dir)
         except sqlite3.OperationalError as e:
             slow = "interrupt" in str(e)
             raise

@@ -10,6 +10,12 @@ A follow-up ("And how much more ...?", "Und ...?", "Et combien ...?", "E quanto 
 a short question that points back with "it" or "sie") is searched together with the question before it, and the
 documents the previous answer used are preferred sources, so the earlier letter stays in the retrieval and among the
 sources of the answer.
+
+2.8.1-beta.2 (MSI, qwen3.8:27b), ja: after "When is the bill due?" and "What late fee applies?" the follow-up
+「なぜ請求されるのですか」 ("Why would it be charged?") names nothing and points back with no pronoun (Japanese, like
+Persian, Turkish, Spanish or Italian, drops the subject). It was not taken as a follow-up, was searched alone, and the
+answer explained the bill itself (Q4 management fee) instead of the late fee. A short "why" question is now a follow-up
+in all ten languages, and the prompt names the previous question as what an unnamed subject refers to (prompt_note).
 """
 import json
 import re
@@ -43,19 +49,35 @@ _POINTS_BACK = re.compile(
     "(?<![\u0600-\u06ff])(?:\u0647\u0630\u0627|\u0647\u0630\u0647|\u0630\u0644\u0643|\u062a\u0644\u0643|\u0622\u0646|\u0627\u06cc\u0646|\u0627\u0648\u0646|\u0627\u06cc\u0646\u0648|\u0647\u0645\u06cc\u0646|\u0647\u0645\u0627\u0646)(?![\u0600-\u06ff])",
     re.IGNORECASE,
 )
+# a short "why ...?" asks about what was said before ("Warum muss ich das zahlen?", 「なぜ請求されるのですか」, "Neden
+# ödemem gerekiyor?"): the languages that drop the subject have no pronoun to point back with
+_WHY = re.compile(
+    r"^\W*(?:why|how come|warum|wieso|weshalb|weswegen|pourquoi|por ?qu[eé]|perch[eéè]|come mai|"
+    r"neden|niye|niçin|ne için)\b|"
+    r"^\W*(?:なぜ|何故|どうして|なんで|何で|为什么|為什麼|为何|為何|怎么会|怎麼會)|"
+    # Arabic: why (and its dialect form); Persian: why, for what
+    "^\\W*(?:\u0644\u0645\u0627\u0630\u0627|\u0644\u064a\u0634|\u0686\u0631\u0627|\u0628\u0631\u0627\u06cc \u0686\u0647)(?![\u0600-\u06ff])",
+    re.IGNORECASE,
+)
 # Chinese and Japanese write no spaces: two of their characters count as one word
 _CJK_CHAR = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
 SHORT_WORDS = 14     # a follow-up is a short question
 POINTING_WORDS = 9   # one that only points back has to be shorter still
 
 
+def _words(message: str) -> int:
+    cjk = len(_CJK_CHAR.findall(message or ""))
+    return len(re.findall(r"\w+", _CJK_CHAR.sub(" ", message or ""))) + (cjk + 1) // 2
+
+
 def is_follow_up(message: str) -> bool:
     """A short question that continues the one before it (the ten languages of the app)."""
-    cjk = len(_CJK_CHAR.findall(message or ""))
-    count = len(re.findall(r"\w+", _CJK_CHAR.sub(" ", message or ""))) + (cjk + 1) // 2
+    count = _words(message)
     if not count or count > SHORT_WORDS:
         return False
-    return bool(_STARTS.search(message)) or (count <= POINTING_WORDS and bool(_POINTS_BACK.search(message)))
+    if _STARTS.search(message):
+        return True
+    return count <= POINTING_WORDS and bool(_POINTS_BACK.search(message) or _WHY.search(message))
 
 
 def previous_turn(history: Iterable[Tuple[str, str, Optional[str]]]) -> Tuple[Optional[str], List[Tuple[str, int]]]:
@@ -85,3 +107,32 @@ def previous_turn(history: Iterable[Tuple[str, str, Optional[str]]]) -> Tuple[Op
 def search_text(message: str, previous_question: Optional[str]) -> str:
     """What a follow-up is searched with: the question before it and the follow-up itself."""
     return f"{previous_question.strip()}\n{message}" if previous_question else message
+
+
+NOTE_MAX_CHARS = 300   # the previous question as quoted in the prompt
+
+
+NO_SUBJECT_WORDS = 5   # a question that points back in this few words names no subject of its own
+
+
+def names_no_subject(message: str) -> bool:
+    """A follow-up that does not say what it is about: a short "why" ("\u306a\u305c\u8acb\u6c42\u3055\u308c\u308b\u306e\u3067\u3059\u304b") or a
+    few words that only point back ("And that one?"). "And how much is the rent in the contract?" names its own subject."""
+    count = _words(message)
+    return bool(count) and (count <= POINTING_WORDS and bool(_WHY.search(message))
+                            or count <= NO_SUBJECT_WORDS and bool(_POINTS_BACK.search(message)))
+
+
+def prompt_note(previous_question: Optional[str], message: Optional[str] = None) -> str:
+    """The note behind a follow-up question in the prompt: what an unnamed subject ("Why?", 「なぜ…」,
+    "\u0686\u0631\u0627…") refers to. In English, like the other notes of the prompt; the previous question is quoted as
+    the user wrote it, so it names the subject in the user's own language."""
+    question = " ".join((previous_question or "").split())
+    if not question or (message is not None and not names_no_subject(message)):
+        return ""   # a follow-up with a subject of its own is answered for that subject
+    if len(question) > NOTE_MAX_CHARS:
+        question = question[:NOTE_MAX_CHARS].rstrip() + "…"
+    return (f"This question follows on from the user's previous question: \"{question}\". If it does not itself "
+            "say what it is about (for example only \"why\", \"how much\" or \"when\", or only \"it\" or \"this\"), "
+            "it is about the same thing as that previous question, not about something else in the documents: answer it "
+            "for that.")

@@ -35,7 +35,7 @@ Le cartelle tengono in ordine le chat di un'area di lavoro.
 
 La Sua base di conoscenza è un insieme di cartelle su questo PC che tutte le aree di lavoro possono usare. Lei sceglie in quali di esse cerca un'area di lavoro:
 
-1. Nella chat, attivi **Base di conoscenza** sopra la casella dei messaggi.
+1. Nella chat, attivi **Base di conoscenza** nella casella dei messaggi.
 2. Prema il pulsante accanto, che mostra in quali cartelle si cerca (per esempio **Ricerca in tutte le cartelle della base di conoscenza**).
 3. Spunti le cartelle che quest'area di lavoro deve usare e prema **Salva impostazioni**.
 

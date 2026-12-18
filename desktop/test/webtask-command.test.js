@@ -28,7 +28,7 @@ function loadWebtask(port) {
   process.env.STARKLLM_OLLAMA_URL = `http://127.0.0.1:${port}`;
   const real = Module._load;
   Module._load = function load(request, ...rest) {
-    if (request === 'electron') return { app: { getPath: () => userData, on() {} }, dialog: {}, BrowserWindow: { getAllWindows: () => [] }, session: {}, Notification: {}, shell: {} };
+    if (request === 'electron') return { app: { getPath: () => userData, on() {} }, dialog: {}, BrowserWindow: { getAllWindows: () => [], fromWebContents: () => null }, session: {}, Notification: {}, shell: {} };
     return real.call(this, request, ...rest);
   };
   require('../netguard').initShared(userData).setOffline(true); // no browser window: the folder only

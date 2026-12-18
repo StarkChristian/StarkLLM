@@ -23,7 +23,19 @@ struct DemoChatService: ChatService {
         AppGroup.defaults?.set(false, forKey: key)
     }
 
-    let answer = String(localized: "demo_answer")
+    /// `-StarkDemoLatin YES`: an English chat in any app language (an answer with a list, a source named like
+    /// 07_rechnung_de.txt, a title ending in "?"), to look at Latin text in a right-to-left app (#652)
+    static var latin: Bool { UserDefaults.standard.bool(forKey: "StarkDemoLatin") }
+    static let latinAnswer = """
+        The additional payment is **52.40 EUR**.
+
+        - due on 15 December
+        - new monthly amount: 81.00 EUR
+        - contract number 4711-B (see 07_rechnung_de.txt)
+
+        Please transfer the amount within 14 days.
+        """
+    let answer = latin ? latinAnswer : String(localized: "demo_answer")
     private var full: String { UserDefaults.standard.bool(forKey: "StarkDemoTable") ? answer + table : answer }
 
     /// `-StarkDemoTable YES`: the answer ends with a table, one row in Persian (escaped: only the catalogs hold Arabic script)
@@ -46,10 +58,12 @@ struct DemoChatService: ChatService {
     /// `-StarkDemoInput TEXT`: the question field starts with this text (the Simulator cannot type every script)
     static var input: String { isOn ? UserDefaults.standard.string(forKey: "StarkDemoInput") ?? "" : "" }
     private var question: String {
-        Self.mixed ? "\u{0645}\u{0628}\u{0644}\u{063A} invoice.pdf \u{0686}\u{0642}\u{062F}\u{0631} \u{0627}\u{0633}\u{062A}\u{061F}"
+        Self.latin ? "Which deadlines are coming up?" : Self.mixed ? "\u{0645}\u{0628}\u{0644}\u{063A} invoice.pdf \u{0686}\u{0642}\u{062F}\u{0631} \u{0627}\u{0633}\u{062A}\u{061F}"
             : String(localized: "demo_question")
     }
-    private var title: String { Self.mixed ? Self.bill : String(localized: "demo_chat_title") }
+    private var title: String {
+        Self.latin ? "Which deadlines are coming up?" : Self.mixed ? Self.bill : String(localized: "demo_chat_title")
+    }
 
     func hello() async throws -> Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home") }
     func workspaces() async throws -> [Workspace] {
@@ -74,7 +88,7 @@ struct DemoChatService: ChatService {
         return ChatSession(chatID: 42, title: title, messages: [
             SessionMessage(role: "user", content: question),
             SessionMessage(role: "assistant", content: full, sources: AnswerSources(
-                documents: ["electricity.pdf", "contract.pdf"],
+                documents: Self.latin ? ["07_rechnung_de.txt", "electricity.pdf"] : ["electricity.pdf", "contract.pdf"],
                 unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [])),
         ])
     }

@@ -11,9 +11,6 @@ from fastapi.responses import StreamingResponse
 from app.db import models
 from app.services import injected_names
 from app.services.llm_service import take_stream_stats
-from app.services.payments_overview import (
-    asked_period, letter_rows, named_letters, overview_block, replaced_rows,
-)
 from app.services.document_checks import fact_block, note
 from app.services.locale_rules import LANGUAGE_NAMES
 from app.services.language_detect import language_of
@@ -24,10 +21,9 @@ from app.services import untrusted
 from app.services.follow_up import previous_turn, search_text
 from app.core.config import settings
 from app.services import named_files
-from app.services.date_list import dates_block as _dates_block  # the dates list of the prompt (tests read it here)
 from typing import Optional
 from app.services.chat_pipeline.citations import (
-    EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, DATES_IN_PROMPT,
+    EVIDENCE_CHARS, EVIDENCE_PER_SOURCE,
 )
 
 logger = logging.getLogger("app.api.chat")
@@ -74,14 +70,18 @@ def _measured(chunks, speed: dict):
         speed["seconds"] += got["seconds"]
         if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
             speed["cut"] = True
+        if got.get("prompt_tokens"):  # the engine's real prompt size of the last request (#561)
+            speed["prompt_tokens"] = got["prompt_tokens"]
 
 
 def _with_speed(sources_json, speed: dict):
     """The saved sources of an answer with the model's speed ("speed": tokens and seconds of writing, without loading
     the model): the speed line under the answer. Unchanged when the model did not say. An answer Ollama cut off
-    because the window was full is marked "cut": true."""
+    because the window was full is marked "cut": true. "prompt_tokens": the engine's own count of the prompt of the
+    answer (Ollama's prompt_eval_count, #561), where it said one."""
     has_speed = bool(speed.get("tokens") and speed.get("seconds"))
-    if not sources_json or not (has_speed or speed.get("cut")):
+    prompt_tokens = speed.get("prompt_tokens")
+    if not sources_json or not (has_speed or speed.get("cut") or prompt_tokens):
         return sources_json
     try:
         data = json.loads(sources_json)
@@ -89,6 +89,8 @@ def _with_speed(sources_json, speed: dict):
             data["speed"] = {"tokens": int(speed["tokens"]), "seconds": round(float(speed["seconds"]), 3)}
         if speed.get("cut"):
             data["cut"] = True
+        if prompt_tokens:
+            data["prompt_tokens"] = int(prompt_tokens)
         return json.dumps(data)
     except Exception:  # the speed line must never cost the answer
         return sources_json
@@ -137,13 +139,14 @@ def answer_language_code(message: str, ui_language: Optional[str] = None) -> Opt
 APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
 
 
-def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None) -> str:
+def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None,
+                    chat_language: Optional[str] = None) -> str:
     """The language of the notices, warnings and tips of an answer (2.8, owner on Topol: a Persian question in the
     Arabic interface got Arabic boxes around a Persian answer): the language the user asks the answer in, else the
     language of the question, when it is one of the app's languages; else the interface language; else English. The
     interface itself (buttons, menus, the message box) keeps its own language."""
     for code in (_LANGUAGE_CODES.get(wished or ""), _LANGUAGE_CODES.get(language_of(message or "") or ""),
-                 (ui_language or "").lower().split("-")[0]):
+                 _LANGUAGE_CODES.get(chat_language or ""), (ui_language or "").lower().split("-")[0]):
         if code in APP_LANGUAGES:
             return code
     return "en"
@@ -204,9 +207,9 @@ def _image_before(db, chat_id: int, question_id: int) -> Optional[str]:
 
 
 def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
-    """(the text to search with, the workspace files to prefer) for a follow-up question: the question before it and
-    the documents its answer used (services/follow_up.py). The messages after the question being answered now (a first
-    answer when two models are compared) are not looked at."""
+    """(the text to search with, the workspace files to prefer, the question before it) for a follow-up question: the
+    question before it and the documents its answer used (services/follow_up.py). The messages after the question being
+    answered now (a first answer when two models are compared) are not looked at."""
     # newest first by time, then by id: messages saved within one clock tick share a time (Windows CI), and their order
     # was then arbitrary, so the question before the follow-up could be missed
     rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id)
@@ -218,7 +221,7 @@ def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
     ids = [doc_id for scope, doc_id in docs if scope == "ws"]
     paths = [p for (p,) in db.query(models.Document.filepath).filter(
         models.Document.workspace_id == workspace_id, models.Document.id.in_(ids)).all()] if ids else []
-    return search_text(message, question), paths
+    return search_text(message, question), paths, question
 
 
 def _model_read_block(items) -> str:
@@ -341,3 +344,25 @@ def _question_before_tool_result(db, chat_id: int) -> str:
         if m.role == "user" and m.content and not is_tool_result(m.content):
             return m.content
     return ""
+
+
+def chat_language(db, chat_id: int, message: str = "") -> Optional[str]:
+    """The language the user writes this chat in, for a message whose own language cannot be told ("Switch on
+    TEST-en-3", "7:30 please"): that of the newest own message (not a tool result) whose language can be told, so the
+    answer and its cards keep the chat's language instead of the interface's (real n8n, 16 Dec 2026: an English chat on
+    a German interface was answered in German for a whole turn, and the confirm card was German too). None when the
+    message tells its language itself, or when nothing does."""
+    if language_of(message or ""):
+        return None
+    try:
+        rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id, models.Message.role == "user")
+                .order_by(models.Message.created_at.desc(), models.Message.id.desc()).limit(20).all())
+    except Exception as e:
+        logger.warning(f"language of the chat not found: {e}")
+        return None
+    for m in rows:
+        if m.content and not is_tool_result(m.content):
+            lang = language_of(m.content)
+            if lang:
+                return lang
+    return None
