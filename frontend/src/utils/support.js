@@ -45,11 +45,11 @@ export async function gatherDiagnostics(token, { level = '', language = '' } = {
   try {
     const r = await fetch('/api/v1/version');
     if (r.ok) out.app_version = String((await r.json()).version || '');
-  } catch (_) { /* engine not reachable */ }
+  } catch { /* engine not reachable */ }
   try {
     const r = await fetch('/api/v1/auth/me', { headers: auth(token) });
     if (r.ok) out.model = String((await r.json()).default_model || '');
-  } catch (_) { /* not signed in */ }
+  } catch { /* not signed in */ }
   const nav = typeof navigator !== 'undefined' ? navigator : {};
   out.platform = String(nav.userAgentData?.platform || nav.platform || '').slice(0, 60);
   out.desktop_app = typeof window !== 'undefined' && Boolean(window.starkllmDesktop);
@@ -67,7 +67,7 @@ export async function askLocalModel(token, { question, passages, language, signa
       method: 'POST', headers: auth(token), signal,
       body: JSON.stringify({ question, language, passages: passages.map(({ topic, title, text }) => ({ topic, title, text })) }),
     });
-  } catch (_) {
+  } catch {
     return '';
   }
   if (!res.ok || !res.body) return '';
@@ -91,7 +91,7 @@ export async function sendSupport(token, payload) {
   let res;
   try {
     res = await fetch('/api/v1/help/support', { method: 'POST', headers: auth(token), body: JSON.stringify(payload) });
-  } catch (_) {
+  } catch {
     return { ok: false, error: 'unreachable' };
   }
   if (res.ok) return { ok: true };
