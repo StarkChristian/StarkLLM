@@ -36,8 +36,14 @@ class ReachAndBidiScreenTest : ScreenTest() {
 
     @Test
     fun webSearchCannotBeTurnedOnWhileThePcCannotBeReached() {
-        val chat = Demo.state().copy(screen = Demo.chat, lines = Demo.chatLines)
+        val demo = Demo.state()
+        val chat = demo.copy(screen = Demo.chat, lines = Demo.chatLines,
+            hello = demo.hello?.copy(features = listOf(com.starkllm.app.data.FEATURE_WEB_SEARCH)))
         show(fontScale = 1.0f) { a, vm -> ChatScreen(chat.copy(hello = null), vm, Demo.chat, a, openDrawer = {}) }
+        compose.onNodeWithTag("web-switch", useUnmergedTree = true).assertDoesNotExist()
+        close()
+        // asked again whether it can be reached: the switch stays, dimmed
+        show(fontScale = 1.0f) { a, vm -> ChatScreen(chat.copy(checking = true), vm, Demo.chat, a, openDrawer = {}) }
         compose.onNodeWithTag("web-switch", useUnmergedTree = true).assertIsNotEnabled()
         close()
         show(fontScale = 1.0f) { a, vm -> ChatScreen(chat, vm, Demo.chat, a, openDrawer = {}) }

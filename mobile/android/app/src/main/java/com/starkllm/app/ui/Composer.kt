@@ -124,6 +124,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.offersWebSearch
 import com.starkllm.app.online
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
@@ -400,9 +401,9 @@ private fun BoxSwitches(state: UiState, vm: AppViewModel, modifier: Modifier) {
     // no scrolling: the text of a switch keeps a bounded width and ends with "…" only if even the short name does not fit
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         BoxSwitch(state.useKnowledgeBase, stringResource(R.string.use_kb), stringResource(R.string.switch_kb_short), narrow, "kb-switch", vm::setKnowledgeBase)
-        // the PC searches the web only while it is online (backend: chat.py turns it off in offline mode)
-        // and only when it answered its last hello (#645): while it cannot be reached the switch is dimmed and cannot be changed
-        if (state.pc?.offline != true) {
+        // only for a PC that says it searches the web for a phone, and not while that PC is offline (offersWebSearch);
+        // only when it answered its last hello (#645): while it cannot be reached the switch is dimmed and cannot be changed
+        if (state.offersWebSearch) {
             BoxSwitch(state.useWebSearch, stringResource(R.string.web_search), stringResource(R.string.switch_web_short), narrow, "web-switch",
                 vm::setWebSearch, enabled = state.online)
         }

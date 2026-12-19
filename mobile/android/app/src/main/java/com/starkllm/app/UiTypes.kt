@@ -6,6 +6,7 @@ import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.EngineStatus
+import com.starkllm.app.data.FEATURE_WEB_SEARCH
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Home
 import com.starkllm.app.data.Link
@@ -200,3 +201,14 @@ val UiState.reach: Reach get() = reachOf(link != null, hello != null, silent, ch
 
 /** the PC answered its last hello: what needs it (the web search, the live Lucy) may look available */
 val UiState.online: Boolean get() = reach == Reach.CONNECTED
+
+/**
+ * The Web switch is shown, and a question asks for the web, only when the PC says that it searches the web for a phone.
+ * No PC up to 2.8.3 does (phonelink.js drops "use_web_search"): the switch was shown and did nothing (Flip5, 19 Dec 2026).
+ */
+val UiState.offersWebSearch: Boolean get() = hello?.features.orEmpty().contains(FEATURE_WEB_SEARCH) && pc?.offline != true
+
+/** back after this time in the background, the lists of Today are read again, not only the hello */
+internal const val LISTS_OLD_MS = 3 * 60_000L
+
+internal fun listsAreOld(awayMs: Long): Boolean = awayMs >= LISTS_OLD_MS

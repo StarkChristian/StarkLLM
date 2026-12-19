@@ -66,9 +66,10 @@ fun documentSummary(doc: RecentDocument, kind: String?, deadlines: List<Deadline
             d.filename == doc.filename && !d.amount.isNullOrBlank() &&
                 (doc.workspaceId == null || d.workspaceId == null || d.workspaceId == doc.workspaceId)
         }?.amount?.trim()
+    val shown = amount?.let { com.starkllm.app.ui.Words.amount(it) }
     val sender = doc.sender?.trim()?.takeIf { it.isNotEmpty() }
-    if (sender == null && kind == null) return com.starkllm.app.ui.Words.parts(listOfNotNull(doc.filename.ifBlank { null }, amount), locale)
-    return com.starkllm.app.ui.Words.parts(listOfNotNull(sender, kind, amount), locale)
+    if (sender == null && kind == null) return com.starkllm.app.ui.Words.parts(listOfNotNull(doc.filename.ifBlank { null }, shown), locale)
+    return com.starkllm.app.ui.Words.parts(listOfNotNull(sender, kind, shown), locale)
 }
 
 /** The kinds of letters the PC knows (facts_service.py TYPES), as in the desktop app's inbox (Inbox.jsx TYPE_LABEL) */

@@ -41,7 +41,12 @@ data class Hello(
     @SerialName("via_relay") val viaRelay: Boolean = false,
     /** the way this answer came: "home", "direct" or "relay" (2.7; older PCs send only via_relay) */
     val via: String = "",
+    /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
+    val features: List<String> = emptyList(),
 )
+
+/** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */
+const val FEATURE_WEB_SEARCH = "web_search"
 
 /** the way the last answer came, for the top bar ("Connected · away · direct") */
 val Hello.route: Route

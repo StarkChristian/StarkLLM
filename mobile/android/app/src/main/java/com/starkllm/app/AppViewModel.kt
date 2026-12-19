@@ -170,16 +170,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Back from the background (#645): the PC is asked again whether it can be reached. One that could not be reached
-     * before (or whose workspaces are missing) is read again as a whole; else only the short hello.
+     * before (or whose workspaces are missing), or after a few minutes away, is read again as a whole; else only the hello.
      */
-    fun checkConnection() {
+    fun checkConnection(awayMs: Long = 0) {
         val a = api ?: return
         val s = _state.value
         if (s.checking || s.busy) return
         if (s.hello == null || !s.workspacesRead) return refreshAll()
         launchForPc {
             try {
-                checkedHello(a)
+                if (checkedHello(a).signedIn && listsAreOld(awayMs)) refreshAll()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -444,7 +444,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // the chat of this question (a new chat gets its number from the PC with the first answer)
         var askedIn: Int? = screen.chatId
         val request = ChatRequest(screen.workspace.id, screen.chatId, question, language = Locale.getDefault().language,
-            model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase, useWebSearch = s0.useWebSearch)
+            model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase, useWebSearch = s0.useWebSearch && s0.offersWebSearch)
         answer = launchForPc {
             try {
                 val chatId = a.ask(request, onChat = { id ->
@@ -594,7 +594,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 var starting = false
                 try {
                     val request = ChatRequest(q.workspaceId, q.chatId, q.text, language = q.language, model = q.model,
-                        useKnowledgeBase = q.useKnowledgeBase, useWebSearch = q.useWebSearch)
+                        useKnowledgeBase = q.useKnowledgeBase, useWebSearch = q.useWebSearch && _state.value.offersWebSearch)
                     // stored as "sending" first: a question that went out is never sent again on its own
                     val outcome = questions.send(q) {
                         try {

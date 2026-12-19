@@ -50,6 +50,8 @@ class ChatFTest : ScreenTest() {
         RecentChat(Workspace(2, "Versicherungen"), ChatSummary(10, "Kfz-Versicherung", createdAt = now.toString())),
     )
     private val chatState = Demo.state().copy(screen = Demo.chat, lines = Demo.chatLines, recent = recent)
+    /** a later PC, which says that it searches the web for a phone */
+    private val webState = chatState.copy(hello = chatState.hello?.copy(features = listOf(com.starkllm.app.data.FEATURE_WEB_SEARCH)))
 
     @Test
     fun theDrawerBeginsWithNewChatAndListsTheChatsOfTheWorkspaceByDay() {
@@ -84,7 +86,7 @@ class ChatFTest : ScreenTest() {
     fun theChatHasTheMenuLucyAboveThePlainAnswerAndTheTwoSwitches() {
         for (language in listOf("en", "fa", "ar")) {
             for (theme in listOf("warm-light", "warm-dark")) {
-                show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f, theme = theme) { a, vm -> ChatScreen(chatState, vm, Demo.chat, a, openDrawer = {}) }
+                show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f, theme = theme) { a, vm -> ChatScreen(webState, vm, Demo.chat, a, openDrawer = {}) }
                 compose.onNodeWithContentDescription(activity.getString(R.string.menu)).assertExists()
                 compose.onNodeWithTag("kb-switch", useUnmergedTree = true).assertExists()
                 compose.onNodeWithTag("web-switch", useUnmergedTree = true).assertExists()
@@ -101,7 +103,7 @@ class ChatFTest : ScreenTest() {
     fun theSwitchesAreSwitchesAndTurnTheirSettingOnAndOff() {
         show(fontScale = 1.0f, theme = "warm-dark") { a, vm ->
             val live = vm.state.collectAsState().value
-            ChatScreen(chatState.copy(useKnowledgeBase = live.useKnowledgeBase, useWebSearch = live.useWebSearch), vm, Demo.chat, a, openDrawer = {})
+            ChatScreen(webState.copy(useKnowledgeBase = live.useKnowledgeBase, useWebSearch = live.useWebSearch), vm, Demo.chat, a, openDrawer = {})
         }
         val kb = compose.onNodeWithTag("kb-switch", useUnmergedTree = true)
         kb.assertIsOff()
@@ -147,10 +149,19 @@ class ChatFTest : ScreenTest() {
         assertTrue(nodesWithText(activity.getString(R.string.home_title)).isNotEmpty())
     }
 
+    /** Flip5, 19 Dec: the switch was on, the PC dropped it and answered without the web */
+    @Test
+    fun noWebSwitchForAPcThatDoesNotSayItSearchesTheWebForAPhone() {
+        show(fontScale = 1.0f) { a, vm -> ChatScreen(chatState.copy(useWebSearch = true), vm, Demo.chat, a, openDrawer = {}) }
+        compose.onNodeWithTag("kb-switch", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("web-switch", useUnmergedTree = true).assertDoesNotExist()
+        screenshot("f-chat-no-web")
+    }
+
     @Test
     fun noWebSwitchWhileThePcIsOffline() {
         show(fontScale = 1.0f) { a, vm ->
-            ChatScreen(chatState.copy(pc = com.starkllm.app.data.PcStatus(offline = true)), vm, Demo.chat, a, openDrawer = {})
+            ChatScreen(webState.copy(pc = com.starkllm.app.data.PcStatus(offline = true)), vm, Demo.chat, a, openDrawer = {})
         }
         compose.onNodeWithTag("kb-switch", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("web-switch", useUnmergedTree = true).assertDoesNotExist()

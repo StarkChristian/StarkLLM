@@ -39,6 +39,25 @@ class ReachTest {
     }
 
     @Test
+    fun theWebSearchIsOfferedOnlyByAPcThatSaysSo() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val today = json.decodeFromString(Hello.serializer(), """{"pc_name":"Topol","version":"2.8.3","signed_in":true,"level":"manage"}""")
+        assertFalse(UiState(link = link, hello = today).offersWebSearch)
+        val later = json.decodeFromString(Hello.serializer(), """{"pc_name":"Topol","signed_in":true,"features":["something","web_search"]}""")
+        assertTrue(UiState(link = link, hello = later).offersWebSearch)
+        assertFalse(UiState(link = link, hello = later, pc = com.starkllm.app.data.PcStatus(offline = true)).offersWebSearch)
+        assertFalse("unknown while it cannot be reached", UiState(link = link).offersWebSearch)
+    }
+
+    @Test
+    fun theListsAreReadAgainAfterAFewMinutesAway() {
+        assertFalse(listsAreOld(0))
+        assertFalse(listsAreOld(60_000))
+        assertTrue(listsAreOld(LISTS_OLD_MS))
+        assertTrue(listsAreOld(11 * 60_000L))
+    }
+
+    @Test
     fun everyStateHasItsText() {
         assertNull(reachText(Reach.NONE, null))
         assertEquals(R.string.pc_checking, reachText(Reach.CHECKING, hello))

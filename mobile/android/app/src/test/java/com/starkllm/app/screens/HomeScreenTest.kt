@@ -28,7 +28,7 @@ class HomeScreenTest : ScreenTest() {
         home()
         val invoice = activity.getString(R.string.kind_invoice)
         // the amount of the Stadtwerke letter comes from its deadline, the water bill's from the PC (letter_amount)
-        compose.onNodeWithText("Stadtwerke Musterstadt · $invoice · 486,00 EUR").assertExists()
+        compose.onNodeWithText("Stadtwerke Musterstadt · $invoice · 486,00\u00A0EUR").assertExists()
         compose.onNodeWithText("Sampleton Water Ltd · $invoice · 63.40 GBP").assertExists()
         compose.onNodeWithText("IMG_4711.jpg").assertExists()
         assertTrue(nodesWithText("Stadtwerke-Rechnung.pdf").isEmpty())
@@ -137,7 +137,7 @@ class HomeScreenTest : ScreenTest() {
         val invoice = activity.getString(R.string.kind_invoice)
         compose.onNodeWithTag("tag-check", useUnmergedTree = true).assertExists()
         compose.onNodeWithText(activity.getString(R.string.tag_check), useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Eaux de Sampleton SA · $invoice · 63,40 EUR").assertExists()
+        compose.onNodeWithText("Eaux de Sampleton SA · $invoice · 63,40\u00A0EUR").assertExists()
         // one tag each: the ordinary letter has none
         assertEquals(1, compose.onAllNodesWithTag("tag-scam", useUnmergedTree = true).fetchSemanticsNodes().size)
         assertEquals(1, compose.onAllNodesWithTag("tag-check", useUnmergedTree = true).fetchSemanticsNodes().size)
@@ -148,7 +148,7 @@ class HomeScreenTest : ScreenTest() {
         home()
         compose.onNodeWithTag("tag-scam", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("tag-check", useUnmergedTree = true).assertDoesNotExist()
-        compose.onNodeWithText("Stadtwerke Musterstadt · ${activity.getString(R.string.kind_invoice)} · 486,00 EUR").assertExists()
+        compose.onNodeWithText("Stadtwerke Musterstadt · ${activity.getString(R.string.kind_invoice)} · 486,00\u00A0EUR").assertExists()
     }
 
     @Test
