@@ -39,6 +39,7 @@ Mac'te `Ctrl` yerine `Cmd` kullanın.
 Uygulamanın her yerinde:
 
 - `Ctrl+K`: **Her yerde ara…** penceresini açar veya kapatır
+- `Ctrl+F`: açık sohbette sözcük arar
 - `Esc`: bir pencereyi, iletişim kutusunu veya menüyü kapatır
 - `F1`: **Yardım merkezi**
 

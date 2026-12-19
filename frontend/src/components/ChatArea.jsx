@@ -5,13 +5,15 @@ import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
   Edit2, Download, FileText, AlertTriangle,
-  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
+  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers, Search
 } from 'lucide-react';
 import { useChatFollow } from '../hooks/useChatFollow';
 import { useSteady } from '../hooks/useSteady';
 import NewestButton from './NewestButton';
 import RenderedText from './RenderedText';
 import ChatDots from './ChatDots';
+import ChatFind from './ChatFind';
+import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
@@ -622,7 +624,7 @@ const ChatMessageRenderer = React.memo(({
           )}
         </div>
       {msg.role !== 'system' && (
-        <div className={styles.metaRow}>
+        <div className={styles.metaRow} data-find-skip>
           {msg.timestamp && (
             <span className={styles.timestamp}>
               {serverDate(msg.timestamp).toLocaleTimeString(UI_LOCALE, { hour: '2-digit', minute: '2-digit' })}
@@ -688,6 +690,9 @@ export default function ChatArea({
   }, [isGenerating, messages]);
   // the end stays in view while an answer grows, until the reader scrolls up; follow.goTo(key) goes to one message
   const follow = useChatFollow({ messages, chatId });
+  const [finding, setFinding] = useState(false); // find in this chat (Ctrl+F, ChatFind.jsx)
+  const openFind = useCallback(() => setFinding(true), []);
+  const closeFind = useCallback(() => setFinding(false), []);
   
   const [buttons, setButtons] = useState(null); // the column of the chat buttons: the dots fold into it (ChatDots.jsx)
   const [playingIndex, setPlayingIndex] = useState(null);
@@ -939,6 +944,7 @@ export default function ChatArea({
   // The start page stays until the first question: upload notes ("… is ready") are shown on it, above the
   // suggestions, so "What does this letter want from me?" is one click away after adding a letter.
   const isWelcomeState = messages.every((m) => m.role === 'system');
+  useEffect(() => { if (isWelcomeState) setFinding(false); }, [isWelcomeState]); // a new chat: the bar would come back with its first question and take the keyboard
   const notices = isWelcomeState ? messages : [];
 
   return (
@@ -951,6 +957,9 @@ export default function ChatArea({
           {(onExport || onSummarize) && messages.length > 1 && (
             <div className={styles.exportFloating} ref={setButtons}>
               <ChatMemoryMeter memory={memory} />
+              <button className={styles.exportBtn} onClick={openFind} title={shortcutText(t('Find in this chat (Ctrl+F)'))} aria-label={t('Find in this chat')}>
+                <Search size={18} />
+              </button>
               {/* side questions about a selected text (components/SideQuestion.jsx): the panel, also by keyboard */}
               <button
                 className={styles.exportBtn}
@@ -1061,6 +1070,7 @@ export default function ChatArea({
         </div>
         <ChatDots key={chatId ?? 'new'} messages={messages} headings={TOOL_RESULT_HEADINGS} pinned={memory.ctx && memory.ctx.pins} box={follow.box} goTo={follow.goTo}
           isGenerating={isGenerating} buttons={buttons} />
+        <ChatFind follow={follow} messages={messages} chatId={chatId} open={finding} onOpen={openFind} onClose={closeFind} />
         {follow.away && <NewestButton onClick={follow.toNewest} />}
         </>
       )}
