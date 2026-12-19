@@ -67,3 +67,8 @@ test('the chat has the bar and its button; moving goes through the shared scroll
   assert.match(read('ChatArea.jsx'), /onClick=\{openFind\}/);
   assert.match(read('ChatFind.jsx'), /scrollToElement\(box, range, \{ center: true \}\)/);
 });
+
+test('a new chat closes the bar: it does not come back with the first question and take the keyboard', () => {
+  const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+  assert.match(area, /useEffect\(\(\) => \{ if \(isWelcomeState\) setFinding\(false\); \}, \[isWelcomeState\]\);/);
+});

@@ -921,6 +921,7 @@ export default function ChatArea({
   // The start page stays until the first question: upload notes ("… is ready") are shown on it, above the
   // suggestions, so "What does this letter want from me?" is one click away after adding a letter.
   const isWelcomeState = messages.every((m) => m.role === 'system');
+  useEffect(() => { if (isWelcomeState) setFinding(false); }, [isWelcomeState]); // a new chat: the bar would come back with its first question and take the keyboard
   const notices = isWelcomeState ? messages : [];
 
   return (
