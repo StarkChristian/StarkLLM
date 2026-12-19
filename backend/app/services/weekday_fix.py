@@ -15,7 +15,7 @@ import re
 from datetime import date
 from typing import Optional
 
-from app.services import date_check, date_facts
+from app.services import date_check, date_facts, day_count_fix
 from app.services.locale_rules import normalize_digits
 
 HOLD = 1200  # characters without the end of a paragraph: let go up to the last sentence end
@@ -52,7 +52,7 @@ def fix(text: str, today: date, language: Optional[str], question: str = "", sta
             if s < start:
                 continue
             out = out[:s] + _right_word(out[s:e], right, language) + out[e:]
-        return out
+        return day_count_fix.fix(out, today, question, start)
     except Exception:  # a check of its own may never cost the answer
         return text
 

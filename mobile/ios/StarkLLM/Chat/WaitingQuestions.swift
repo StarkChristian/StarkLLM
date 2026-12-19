@@ -60,7 +60,7 @@ struct WaitingRow: View {
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
         layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: question.text).lineLimit(3)
+                Text(verbatim: question.text).lines(3)
                 Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Brand.red : Brand.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

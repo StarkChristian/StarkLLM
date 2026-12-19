@@ -7,7 +7,7 @@ StarkLLM ist ein KI-Assistent, der auf Ihrem eigenen PC läuft. Diese App ist se
 – Zeigt ein Brief Anzeichen von Betrug, weist die App darauf hin: erst prüfen, dann zahlen.
 – Sprechen Sie Ihre Frage. Ihr PC schreibt sie auf.
 
-Zum Koppeln scannen Sie den QR-Code, den Ihr PC anzeigt. Zu Hause verbindet sich die App über Ihr Heimnetz. Unterwegs geht sie über den Relay-Server von StarkLLM, in einer verschlüsselten Verbindung, die an das Zertifikat Ihres eigenen PCs gebunden ist. Der Relay-Server kann sie nicht lesen.
+Zum Koppeln scannen Sie den QR-Code, den Ihr PC anzeigt. Zu Hause verbindet sich die App über Ihr Heimnetz. Unterwegs verbindet sie sich direkt, wo die Netze es zulassen, sonst über den Relay-Server von StarkLLM. Die Verbindung ist immer verschlüsselt und an das Zertifikat Ihres eigenen PCs gebunden. Der Relay-Server kann sie nicht lesen.
 
 Ihre Dokumente bleiben auf Ihrem PC. Kein Konto bei uns, kein Tracking, keine Werbung, keine Analyse. Auf Wunsch sperren Sie die App mit Face ID.
 
