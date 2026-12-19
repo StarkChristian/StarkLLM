@@ -8,10 +8,10 @@ Instructions change how StarkLLM answers without repeating yourself in every mes
 
 ## Custom instructions {#instructions}
 
-Open **Settings** > **Answers and AI model** > **Custom Instructions**. There are two fields:
+Open **Settings** > **Answers and AI model** > **About you and how to answer**. There are two fields:
 
-- **Profile Context**: what StarkLLM should know about you, for example your job or the town you live in.
-- **Custom Instructions**: how StarkLLM should answer, for example "Always be concise", "Use bullet points" or "Use a formal tone".
+- **About you**: what StarkLLM should know about you, for example your job or the town you live in.
+- **How StarkLLM should answer**: for example "Always be concise", "Use bullet points" or "Use a formal tone".
 
 Choose **Save Instructions**. They are used for the answers of your account in every workspace.
 

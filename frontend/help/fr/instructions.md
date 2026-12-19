@@ -8,10 +8,10 @@ Les instructions changent la façon dont StarkLLM répond, sans que vous ayez à
 
 ## Instructions personnalisées {#instructions}
 
-Ouvrez **Paramètres** > **Réponses et modèle d'IA** > **Instructions personnalisées**. Il y a deux champs :
+Ouvrez **Paramètres** > **Réponses et modèle d'IA** > **À propos de vous et comment répondre**. Il y a deux champs :
 
-- **Contexte du profil** : ce que StarkLLM doit savoir de vous, par exemple votre métier ou la ville où vous habitez.
-- **Instructions personnalisées** : comment StarkLLM doit répondre, par exemple « Sois toujours concis », « Utilise des listes à puces » ou « Adopte un ton formel ».
+- **À propos de vous** : ce que StarkLLM doit savoir de vous, par exemple votre métier ou la ville où vous habitez.
+- **Comment StarkLLM doit répondre** : par exemple « Sois toujours concis », « Utilise des listes à puces » ou « Adopte un ton formel ».
 
 Choisissez **Enregistrer les instructions**. Elles s'appliquent aux réponses de votre compte dans tous les espaces de travail.
 

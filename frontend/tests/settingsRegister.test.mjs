@@ -102,13 +102,27 @@ const OLD = [
   ['about', 'Contact Email', 'contact', 'about'],
 ];
 
+// names that became plainer (the old text, the text of today)
+const RENAMED = {
+  'Color Theme & Palette': 'Colour theme', 'Language & Locale': 'Language', 'Profile Context': 'About you', 'Custom Instructions': 'How StarkLLM should answer',
+  'Local Ollama Model': 'AI model', 'AI Inference Provider': 'AI provider', 'Base URL': 'Address', 'API Key': 'Key', 'Model ID': 'Model',
+  'Privacy Note:': 'Not local: your questions and the document passages found for them are sent to {host}. The chat shows this while it is active.',
+  'Temperature ({value})': 'Creativity', 'Top P ({value})': 'Variety of words', 'Max Tokens': 'Longest answer', 'Reset to Defaults': 'Back to the usual values',
+  'Summarize when the memory is {percent} % full': '{percent} % full', 'Newest turns always kept word for word': 'Newest questions kept word for word',
+  'Context size for {model}': 'How much the AI reads at once',
+};
+// what the pages show: their own texts, and the name of each setting drawn with <SettingRow id> or nameOf (settingsTexts.js)
+const PANELS = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
+const SETTING_NAMES = Object.fromEntries([...read('utils/settingsTexts.js').matchAll(/^ {2}'?([\w-]+)'?: \[t\('([^']+)'\)/gm)].map((m) => [m[1], m[2]]));
+const drawn = (id) => PANELS.includes(`<SettingRow id="${id}"`);
+
 test('no entry of the old Settings is lost: each has its place, and its text is still shown', () => {
-  const shown = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
   for (const [old, text, id, page, expert = false] of OLD) {
     const s = settingById(id);
     assert.ok(s, `${old} > ${text}: no setting ${id}`);
     assert.deepEqual([s.old, s.page, Boolean(s.expert)], [old, page, expert], `${old} > ${text}`);
-    assert.ok(shown.includes(`t('${text}'`), `"${text}" is not shown anywhere any more`);
+    const now = RENAMED[text] || text;
+    assert.ok(PANELS.includes(`t('${now}'`) || (SETTING_NAMES[id] === now && drawn(id)), `"${now}" is not shown anywhere any more`);
   }
   const mapped = new Set(OLD.map((o) => o[2]));
   assert.deepEqual(SETTINGS.filter((s) => !mapped.has(s.id)).map((s) => s.id), [], 'a setting without an entry in the list above');
@@ -153,9 +167,7 @@ test('letters are compared however they are typed', () => {
 });
 
 test('a name that a page does not show word for word is marked there, so the search can go to it', () => {
-  const panels = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
-  const names = Object.fromEntries([...read('utils/settingsTexts.js').matchAll(/^ {2}'?([\w-]+)'?: \[t\('([^']+)'\)/gm)].map((m) => [m[1], m[2]]));
-  const lost = SETTINGS.filter((s) => !panels.includes(`t('${names[s.id]}')`) && !new RegExp(`data-setting="[^"]*\\b${s.id}\\b`).test(panels));
+  const lost = SETTINGS.filter((s) => !PANELS.includes(`t('${SETTING_NAMES[s.id]}')`) && !drawn(s.id) && !new RegExp(`data-setting="[^"]*\\b${s.id}\\b`).test(PANELS));
   assert.deepEqual(lost.map((s) => s.id), []);
 });
 

@@ -7,12 +7,14 @@ import { SETTINGS_PAGES } from '../src/utils/settingsPages.js';
 const SRC = new URL('../src/', import.meta.url);
 const files = readdirSync(SRC, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /\.jsx?$/.test(f));
 const code = Object.fromEntries(files.map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]));
-const settings = code['components/Settings.jsx'];
+// Settings and its pages
+const OWN = files.filter((f) => /^components\/Settings\w*\.jsx$/.test(f) || f === 'hooks/useGeneration.js');
+const settings = OWN.map((f) => code[f]).join('\n');
 
 test('every choice Settings keeps in the window is read somewhere else', () => {
   const kept = new Set([...settings.matchAll(/localStorage\.setItem\('([\w-]+)'/g)].map((m) => m[1]));
   for (const key of kept) {
-    const readers = files.filter((f) => f !== 'components/Settings.jsx' && code[f].includes(key));
+    const readers = files.filter((f) => !OWN.includes(f) && code[f].includes(key));
     assert.ok(readers.length > 0, `${key} is saved in Settings and read by no other part of the app`);
   }
   // the documents are always read when they are added, and always split by meaning: no switch says otherwise
@@ -20,8 +22,8 @@ test('every choice Settings keeps in the window is read somewhere else', () => {
 });
 
 test('"Clear" of the workspace instructions saves the empty text, not the one before', () => {
-  assert.match(settings, /const saveWsSystemPrompt = async \(text\) =>/);
-  assert.match(settings, /JSON\.stringify\(\{ system_prompt: text \}\)/);
+  assert.match(settings, /const saveWsSystemPrompt = \(text\) => put\(/);
+  assert.match(settings, /\{ system_prompt: text \}/);
   assert.match(settings, /setWsSystemPrompt\(''\); saveWsSystemPrompt\(''\);/);
 });
 

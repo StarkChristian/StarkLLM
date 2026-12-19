@@ -42,7 +42,7 @@ También puedes [preguntar a Lucy](help:support#ask-lucy) «¿Cómo hago…?» o
 
 Lucy es la pequeña robot azul de StarkLLM. Cuando el recorrido guiado termina por primera vez, le saluda una sola vez en el **Panel** con un breve consejo: las preguntas como «¿Cómo hago…?» tienen respuesta en la ayuda, con el botón **?** o `F1`. Pulse **Entendido** para cerrar su mensaje; no vuelve a aparecer. Después solo aparece en las páginas vacías, por ejemplo cuando todavía no tiene documentos, con un breve consejo sobre qué hacer allí.
 
-Lucy nunca tapa botones y nunca aparece en los mensajes de error. Para ocultarla, pulse **Ocultar a Lucy** en su bocadillo. Para que vuelva, vaya a **Ajustes** > **Apariencia e idioma** > **Apariencia** y active **Mostrar a Lucy, la robot ayudante**.
+Lucy nunca tapa botones y nunca aparece en los mensajes de error. Para ocultarla, pulse **Ocultar a Lucy** en su bocadillo. Para que vuelva, vaya a **Ajustes** > **Apariencia e idioma** y active **Mostrar a Lucy, la robot ayudante**.
 
 > **Nota:** StarkLLM es un asistente de IA. Sus respuestas pueden contener errores, así que compruebe la información importante en el documento original.
 

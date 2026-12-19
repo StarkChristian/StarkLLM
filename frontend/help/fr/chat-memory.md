@@ -23,7 +23,7 @@ Certaines choses doivent parvenir mot pour mot à l’IA, comme une clause de co
 
 ## Réglages des conversations {#settings}
 
-Dans **Paramètres › Réponses et modèle d'IA › Conversation**, vous choisissez :
+Dans **Paramètres › Réponses et modèle d'IA**, vous choisissez :
 
 - si les longues conversations sont résumées automatiquement ;
 - à quel niveau de remplissage de la mémoire (75 % par défaut) ;

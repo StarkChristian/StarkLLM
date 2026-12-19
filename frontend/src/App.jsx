@@ -1826,7 +1826,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={chooseModel} />
         )}
 
         {activeView === 'chat' && (

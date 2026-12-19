@@ -8,10 +8,10 @@ You can change how StarkLLM looks and which language it speaks. Your choices are
 
 ## Themes and text size {#themes}
 
-Open **Settings** > **Look and language** > **Appearance**.
+Open **Settings** > **Look and language**.
 
-- **Color Theme & Palette**: a list of dark and light themes. Each card shows the colours, a name and a short description. Click a card and the theme is used straight away. Themes with the badge **Pattern** have small drawings in the background. **High Contrast Dark** and **High Contrast Light** use strong contrast and thick focus rings, which helps if text is hard to read.
-- **Font Size**: **Small**, **Medium** or **Large**. Choose **Apply Settings** to use it.
+- **Colour theme**: dark and light themes as small pictures; the button next to the name shows the rest. Click one and it is used straight away. Some themes have small drawings in the background. **High Contrast Dark** and **High Contrast Light** use strong contrast and thick focus rings, which helps if text is hard to read.
+- **Font Size**: **Small**, **Medium** or **Large**. It applies at once.
 - **Show Lucy, the helper robot**: Lucy explains the first steps and shows up on empty pages. Turn the switch off to hide her.
 
 You can also change the theme without opening Settings: choose **Color Theme** at the bottom of the sidebar and pick a theme from the list.
@@ -20,15 +20,15 @@ A new installation starts with the theme **Doodle Night**.
 
 ## Language and calendar {#language}
 
-Open **Settings** > **Look and language** > **Language & Locale**.
+Open **Settings** > **Look and language**.
 
-Choose your language from the list. The languages are ordered by how many people speak them, the largest first. Each card shows the language's own name and its name in your current language. The page reloads when you change it.
+Choose your language from the list. The languages are ordered by how many people speak them, the largest first. Each entry shows the language's own name and its name in your current language. The page reloads when you change it.
 
 If you never choose a language, StarkLLM uses the language of Windows when it has a translation for it, and English otherwise. Arabic and Persian are shown from right to left.
 
 > **Note:** The language of the AI's answers does not depend on this setting. The AI answers in the language of your question.
 
-Under **Calendar** you choose the calendar of the dates StarkLLM writes, for example in deadlines, the inbox and chat times. Each choice shows today's date as an example:
+Under **Calendar** you choose the calendar of the dates StarkLLM writes, for example in deadlines, the inbox and chat times. Below the name you see today's date in that calendar:
 
 - **Automatic, by language**: the calendar that suits your language. For Persian this is the Solar Hijri calendar; for all other languages, including Arabic, it is the Gregorian calendar.
 - **Gregorian**: the calendar used in most of the world.

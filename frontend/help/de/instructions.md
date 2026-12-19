@@ -8,10 +8,10 @@ Mit Anweisungen ändern Sie, wie StarkLLM antwortet, ohne sich in jeder Nachrich
 
 ## Eigene Anweisungen {#instructions}
 
-Öffnen Sie **Einstellungen** > **Antworten und KI-Modell** > **Eigene Anweisungen**. Es gibt zwei Felder:
+Öffnen Sie **Einstellungen** > **Antworten und KI-Modell** > **Über Sie und wie geantwortet wird**. Es gibt zwei Felder:
 
 - **Über Sie**: was StarkLLM über Sie wissen soll, zum Beispiel Ihren Beruf oder den Ort, in dem Sie wohnen.
-- **Eigene Anweisungen**: wie StarkLLM antworten soll, zum Beispiel „Antworte immer knapp“, „Verwende Aufzählungspunkte“ oder „Verwende einen förmlichen Ton“.
+- **Wie StarkLLM antworten soll**: zum Beispiel „Antworte immer knapp“, „Verwende Aufzählungspunkte“ oder „Verwende einen förmlichen Ton“.
 
 Wählen Sie **Anweisungen speichern**. Sie gelten für die Antworten Ihres Kontos in jedem Arbeitsbereich.
 

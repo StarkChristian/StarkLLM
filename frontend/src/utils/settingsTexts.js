@@ -2,27 +2,35 @@
 // id: [name, search words, technical words that are the same in every language]. The name is the one the page shows.
 import { t } from '../i18n';
 
+// The word experts know a setting by, small under its name; the same in every language.
+export const TECHNICAL = {
+  temperature: 'Temperature',
+  'top-p': 'Top P',
+  'max-tokens': 'Max Tokens',
+  'context-size': 'Context size',
+};
+
 export const SETTING_TEXT = {
-  theme: [t('Color Theme & Palette'), t('dark, light, colours, night, background, design'), 'theme'],
+  theme: [t('Colour theme'), t('dark, light, colours, night, background, design'), 'theme'],
   'font-size': [t('Font Size'), t('text size, letters, bigger, smaller, zoom'), 'font'],
   lucy: [t('Show Lucy, the helper robot'), t('robot, figure, mascot, help')],
   language: [t('Language'), t('translation, interface, language of the answers'), 'language'],
   calendar: [t('Calendar'), t('date, month, year, Gregorian, Hijri')],
   shortcuts: [t('Keyboard Shortcuts'), t('keys, hotkeys, keyboard'), 'Ctrl'],
 
-  model: [t('Local Ollama Model'), t('AI model, change the model, faster, better'), 'LLM Ollama qwen llama gemma mistral'],
-  'about-you': [t('Profile Context'), t('about me, who I am, my job, my name')],
-  instructions: [t('Custom Instructions'), t('tone, style, short answers, polite, how to answer'), 'prompt'],
+  model: [t('AI model'), t('AI model, change the model, faster, better'), 'LLM Ollama qwen llama gemma mistral'],
+  'about-you': [t('About you'), t('about me, who I am, my job, my name')],
+  instructions: [t('How StarkLLM should answer'), t('tone, style, short answers, polite, how to answer'), 'prompt'],
   'workspace-instructions': [t('Instructions for this workspace'), t('role, only this workspace'), 'system prompt'],
   'long-chats': [t('Summarize long chats automatically'), t('conversation memory, summary, forgets')],
-  provider: [t('AI Inference Provider'), t('online AI, cloud, address, key, where the AI runs'), 'API key Base URL Model ID OpenAI DeepSeek OpenRouter Groq LM Studio'],
-  temperature: [t('Temperature'), t('creative, exact, random'), 'temperature'],
-  'top-p': [t('Top P'), t('variety of words, random'), 'top_p nucleus sampling'],
-  'max-tokens': [t('Max Tokens'), t('length of the answer, longest answer, cut off'), 'max_tokens'],
+  provider: [t('AI provider'), t('online AI, cloud, address, key, where the AI runs'), 'API key Base URL Model ID OpenAI DeepSeek OpenRouter Groq LM Studio'],
+  temperature: [t('Creativity'), t('creative, exact, random'), 'temperature'],
+  'top-p': [t('Variety of words'), t('variety of words, random'), 'top_p nucleus sampling'],
+  'max-tokens': [t('Longest answer'), t('length of the answer, longest answer, cut off'), 'max_tokens'],
   'summary-at': [t('When a long chat is summarized'), t('conversation memory, summary, forgets'), '%'],
-  'keep-turns': [t('Newest turns always kept word for word'), t('conversation memory, summary, forgets')],
-  'context-size': [t('Context size'), t('how much the AI reads at once, memory, slow'), 'context num_ctx tokens'],
-  'reset-model': [t('Reset to Defaults'), t('standard values, undo'), 'reset'],
+  'keep-turns': [t('Newest questions kept word for word'), t('conversation memory, summary, forgets')],
+  'context-size': [t('How much the AI reads at once'), t('context size, memory, slow'), 'context size num_ctx tokens'],
+  'reset-model': [t('Back to the usual values'), t('standard values, undo'), 'reset'],
 
   'reading-languages': [t('Reading photos and scans'), t('text recognition, scanner, photo, language pack'), 'OCR Tesseract'],
   'file-types': [t('Supported File Types'), t('formats, Word, Excel, pictures'), 'PDF DOCX XLSX PPTX EPUB CSV JPG PNG'],

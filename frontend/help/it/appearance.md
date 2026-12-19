@@ -8,10 +8,10 @@ Può cambiare l'aspetto di StarkLLM e la lingua in cui si esprime. Le Sue scelte
 
 ## Temi e dimensione del testo {#themes}
 
-Apra **Impostazioni** > **Aspetto e lingua** > **Aspetto**.
+Apra **Impostazioni** > **Aspetto e lingua**.
 
-- **Tema colore e tavolozza**: un elenco di temi scuri e chiari. Ogni scheda mostra i colori, un nome e una breve descrizione. Clicchi su una scheda e il tema viene applicato subito. I temi con l'etichetta **Motivo** hanno piccoli disegni sullo sfondo. **Contrasto elevato scuro** e **Contrasto elevato chiaro** usano un contrasto forte e cornici di selezione spesse, utili se il testo è difficile da leggere.
-- **Dimensione del carattere**: **Piccola**, **Media** o **Grande**. Scelga **Applica impostazioni** per usarla.
+- **Tema dei colori**: temi scuri e chiari come piccole immagini; il pulsante accanto al nome mostra gli altri. Faccia clic su un tema e si applica subito. Alcuni temi hanno piccoli disegni sullo sfondo. **Contrasto elevato scuro** e **Contrasto elevato chiaro** usano un contrasto forte e cornici di selezione spesse, utili se il testo è difficile da leggere.
+- **Dimensione del carattere**: **Piccola**, **Media** o **Grande**. Vale subito.
 - **Mostra Lucy, il robot assistente**: Lucy spiega i primi passi e compare nelle pagine vuote. Disattivi l'interruttore per nasconderla.
 
 Può cambiare il tema anche senza aprire le Impostazioni: scelga **Tema colore** in fondo alla barra laterale e selezioni un tema dall'elenco.
@@ -20,15 +20,15 @@ Una nuova installazione parte con il tema **Scarabocchi notturni**.
 
 ## Lingua e calendario {#language}
 
-Apra **Impostazioni** > **Aspetto e lingua** > **Lingua e formati**.
+Apra **Impostazioni** > **Aspetto e lingua**.
 
-Scelga la Sua lingua dall'elenco. Le lingue sono ordinate in base al numero di persone che le parlano, a partire dalla più diffusa. Ogni scheda mostra il nome della lingua nella lingua stessa e nella Sua lingua attuale. Quando la cambia, la pagina si ricarica.
+Scelga la Sua lingua dall'elenco. Le lingue sono ordinate in base al numero di persone che le parlano, a partire dalla più diffusa. Ogni voce mostra il nome della lingua nella lingua stessa e nella Sua lingua attuale. Quando la cambia, la pagina si ricarica.
 
 Se non sceglie mai una lingua, StarkLLM usa la lingua di Windows, se dispone di una traduzione, altrimenti l'inglese. L'arabo e il persiano sono visualizzati da destra a sinistra.
 
 > **Nota:** La lingua delle risposte dell'IA non dipende da questa impostazione. L'IA risponde nella lingua della Sua domanda.
 
-In **Calendario** sceglie il calendario delle date scritte da StarkLLM, per esempio nelle scadenze, nella posta in arrivo e negli orari delle chat. Ogni opzione mostra come esempio la data di oggi:
+In **Calendario** sceglie il calendario delle date scritte da StarkLLM, per esempio nelle scadenze, nella posta in arrivo e negli orari delle chat. Sotto il nome vede la data di oggi in quel calendario:
 
 - **Automatico, in base alla lingua**: il calendario adatto alla Sua lingua. Per il persiano è il calendario dell'egira solare; per tutte le altre lingue, arabo compreso, è il calendario gregoriano.
 - **Gregoriano**: il calendario usato nella maggior parte del mondo.

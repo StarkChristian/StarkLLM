@@ -104,19 +104,17 @@ test('the token meter beside the model picker: tokens used of the current model 
   assert.equal(meterView(null, null), null);
 });
 
-test('Settings > Chat: context sizes per model, the page, the meter and help are wired', () => {
+test('Settings, long chats: context sizes per model, the page, the meter and help are wired', () => {
   assert.deepEqual(withContextSize({ a: 8192 }, 'b', '16384'), { a: 8192, b: 16384 });
   assert.deepEqual(withContextSize({ a: 8192, b: 1 }, 'b', ''), { a: 8192 });
   assert.deepEqual(withContextSize({ a: 8192 }, 'a', null), {});
   assert.deepEqual(withContextSize(null, '', 4096), {});
-  const settings = read('components', 'Settings.jsx');
-  assert.match(settings, /\{ id: 'chat', label: t\('Chat'\), desc: /);
-  assert.match(settings, /shown === 'chat' && <ChatSettings token=\{token\} currentModel=\{currentModel\} \/>/);
-  assert.match(read('utils', 'settingsPages.js'), /id: 'answers', panels: \[[^\]]*'chat'/);
+  assert.match(read('components', 'Settings.jsx'), /place\.page === 'answers' && !shown && <SettingsAnswers token=\{token\} currentModel=\{currentModel\}/);
+  assert.match(read('utils', 'settingsPages.js'), /id: 'answers', here: \[[^\]]*'chat'/);
   assert.match(read('components', 'Sidebar.jsx'), /<SidebarTokenMeter token=\{token\} chatId=\{activeChatId\} model=\{currentModel\}/);
-  assert.match(read('components', 'ChatSettings.jsx'), /<HelpButton topic="chat-memory#settings" \/>/);
+  assert.match(read('components', 'SettingsAnswers.jsx'), /<HelpButton topic="chat-memory#settings" \/>/);
   // every text of the page and the meter is translated in every language, with its place holders
-  const code = read('components', 'ChatSettings.jsx') + read('components', 'ChatMemory.jsx');
+  const code = read('components', 'SettingsAnswers.jsx') + read('components', 'ChatMemory.jsx');
   const texts = [...code.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]);
   assert.ok(texts.length >= 30, String(texts.length));
   for (const file of fs.readdirSync(path.join(src, 'i18n')).filter((f) => f.endsWith('.json'))) {
