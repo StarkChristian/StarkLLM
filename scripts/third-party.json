@@ -133,7 +133,7 @@
    "version": "3.11",
    "licence": "PSF-2.0",
    "link": "https://www.python.org/",
-   "where": "engine (Windows, Docker image)"
+   "where": "engine (Windows, Docker image); 3.12 and 3.14: desktop app for Windows (Connections)"
   },
   {
    "part": "Runtimes and tools",
