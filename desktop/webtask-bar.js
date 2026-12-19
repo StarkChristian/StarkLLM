@@ -2,6 +2,7 @@
 // the favourite star, what the running task does, the favourites bar, find in page, and the panels for favourites,
 // history and downloads. It only asks the desktop app (webtask-bar-preload.js); it has no network and no Node.
 // Everything is built with textContent (page titles are not trusted).
+/* global showStart */
 const $ = (id) => document.getElementById(id);
 const bar = window.starkllmBar;
 let editing = false;
@@ -28,6 +29,7 @@ const ICONS = {
   close: 'M18 6L6 18M6 6l12 12',
   edit: 'M4 20h4L19 9l-4-4L4 16z',
   folder: 'M3 6h6l2 2h10v11H3z',
+  search: 'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 0 1 15 0z',
 };
 // a copy of an icon of the page (one path) with another drawing
 function icon(name) {
@@ -36,7 +38,7 @@ function icon(name) {
   return svg;
 }
 
-const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const letterOf = (url, title) => (hostOf(url) || title || '·').slice(0, 1);
 const fill = (text, values) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
 
@@ -47,7 +49,7 @@ function openUrl(url, e) {
 
 function showTabs(s) {
   const strip = $('tabs');
-  for (const old of [...strip.querySelectorAll('.tab')]) old.remove();
+  for (const old of strip.querySelectorAll('.tab')) old.remove();
   for (const tab of s.tabs) {
     const letter = el('span', { class: `letter${tab.loading ? ' loading' : ''}${tab.task ? ` task${tab.task === 'paused' ? ' paused' : ''}` : ''}` }, letterOf(tab.url, tab.title));
     const close = el('button', { title: words.closeTab, onclick: (e) => { e.stopPropagation(); bar.act('close', { id: tab.id }); } }, icon('close'));
@@ -315,6 +317,7 @@ function render() {
   if (s.panel !== 'favourites') editFav = '';
   lastPanel = s.panel;
   showPanel(s);
+  showStart(s);
   document.documentElement.lang = s.lang || 'en';
   document.documentElement.dir = ['ar', 'fa', 'he', 'ur'].includes(s.lang) ? 'rtl' : 'ltr';
 }
