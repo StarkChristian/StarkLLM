@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setupSteps, setupReady, firstMode, askForLocalTool, takeLocalToolFill } from '../src/utils/n8nSetup.js';
+import { otherAddress, setupSteps, setupReady, firstMode, askForLocalTool, takeLocalToolFill } from '../src/utils/n8nSetup.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const states = (s) => setupSteps(s).map((x) => `${x.id}:${x.state}`).join(' ');
@@ -48,6 +48,20 @@ test('the address is only filled in, once, and only one of this PC; the user add
   assert.match(panel, /onSubmit=\{addLocalTool\}/);
 });
 
+test('n8n names another address for itself: both are shown, only for that error', () => {
+  const r = { oauth: false, reason: 'oauth-other-origin', named: 'http://localhost:5678', address: 'http://localhost:5679' };
+  assert.deepEqual(otherAddress(r), { named: 'http://localhost:5678', address: 'http://localhost:5679' });
+  assert.deepEqual(otherAddress({ error: 'oauth-other-origin', named: 'http://a', address: 'http://b' }), { named: 'http://a', address: 'http://b' });
+  for (const x of [null, { oauth: true }, { ...r, reason: 'unreachable' }, { ...r, named: '' }]) assert.equal(otherAddress(x), null);
+});
+
+test('the setting to copy for n8n has the plain address, without invisible direction marks', () => {
+  const src = read('../src/components/N8nSetupSteps.jsx');
+  assert.match(src, /N8N_EDITOR_BASE_URL=\{plain\}/);
+  assert.match(src, /WEBHOOK_URL=\{plain\}/);
+  assert.match(src, /plain: o\.address \}/);
+});
+
 test('every text of the checklist is in all ten languages and keeps the words of n8n', () => {
   const src = read('../src/components/N8nSetupSteps.jsx');
   const keys = [...src.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
@@ -58,7 +72,7 @@ test('every text of the checklist is in all ten languages and keeps the words of
     const d = JSON.parse(read(`../src/i18n/${lang}.json`));
     for (const k of keys) {
       assert.ok(typeof d[k] === 'string' && d[k].trim(), `${lang}: ${k}`);
-      for (const word of ['{address}', '{allowed}', 'Enable', 'Instance level MCP']) if (k.includes(word)) assert.ok(d[k].includes(word), `${lang}: ${word}`);
+      for (const word of ['{address}', '{allowed}', '{named}', 'N8N_EDITOR_BASE_URL={plain}', 'WEBHOOK_URL={plain}', 'Enable', 'Instance level MCP']) if (k.includes(word)) assert.ok(d[k].includes(word), `${lang}: ${word}`);
     }
     // the help names the page and the button as the interface does
     for (const k of ['unexpected', 'bad-token']) {

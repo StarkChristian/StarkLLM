@@ -400,7 +400,7 @@ async function signIn(input) {
   } catch (e) {
     const code = e && e.code ? errorCode(e) : 'oauth-failed';
     log(`n8n sign-in did not finish: ${code}`);
-    return { ...view(), error: code };
+    return { ...view(), error: code, named: (e && e.named) || '', address: new URL(addr.base).origin };
   } finally {
     pendingSignIn = null;
   }
@@ -448,7 +448,8 @@ async function discover(input) {
     const ep = await oauth.discover(addr.base, netFetch(addr));
     return { oauth: Boolean(ep.register) };
   } catch (e) {
-    return { oauth: false, reason: errorCode(e) };
+    // n8n names another address for itself (Docker with another port): the panel shows both and what to set in n8n
+    return { oauth: false, reason: errorCode(e), named: (e && e.named) || '', address: new URL(addr.base).origin };
   }
 }
 

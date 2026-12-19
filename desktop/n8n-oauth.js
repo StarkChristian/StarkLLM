@@ -58,7 +58,7 @@ const WRITE_SCOPES = ['workflow:write', 'workflow:create', 'workflow:update', 'w
 
 // an error with only a code (n8n.js and the Settings page put it in words)
 class OAuthError extends Error {
-  constructor(code) { super(code); this.code = code; }
+  constructor(code, named = '') { super(code); this.code = code; this.named = named; } // named: the other origin n8n gave for itself
 }
 
 // supported: n8n's scopes_supported (or null): per tool n8n's name when listed, else an older name n8n lists
@@ -101,7 +101,9 @@ function onBase(address, base) {
   let u;
   try { u = new URL(String(address)); } catch { throw new OAuthError('oauth-unavailable'); }
   const b = new URL(base);
-  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || !sameOrigin(u, b)) throw new OAuthError('oauth-other-origin');
+  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || !sameOrigin(u, b)) {
+    throw new OAuthError('oauth-other-origin', /^https?:$/.test(u.protocol) ? u.origin.slice(0, 200) : '');
+  }
   return `${b.origin}${u.pathname}${u.search}`;
 }
 

@@ -2662,5 +2662,6 @@
   "Check again": "再次检查",
   "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM 未能完成对 n8n 的请求。n8n 可能正在运行：这不是没有响应。请重试；错误类型记录在 StarkLLM 的日志中。",
   "Use {address}": "使用 {address}",
-  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "这里 n8n 的地址是 {address}，但 Lucy by StarkLLM 可以打开的是 {allowed}。StarkLLM 将它们视为两个不同的地址。请在这里也使用已允许的地址，或者另外允许这个地址。"
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "这里 n8n 的地址是 {address}，但 Lucy by StarkLLM 可以打开的是 {allowed}。StarkLLM 将它们视为两个不同的地址。请在这里也使用已允许的地址，或者另外允许这个地址。",
+  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "这个 n8n 称自己的地址是 {named}，但这里的地址是 {address}。登录时两者必须相同。请使用设置 N8N_EDITOR_BASE_URL={plain} 启动 n8n（在 Docker 中还需 WEBHOOK_URL={plain}），然后再次检查。或者在下方使用访问令牌。"
 }

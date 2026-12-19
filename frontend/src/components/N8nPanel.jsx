@@ -5,8 +5,8 @@ import { t, locale } from '../i18n';
 import HelpButton from './HelpButton';
 import ConfirmDialog from './ConfirmDialog';
 import { list } from '../utils/locale';
-import N8nSetupSteps from './N8nSetupSteps';
-import { firstMode, askForLocalTool } from '../utils/n8nSetup';
+import N8nSetupSteps, { otherAddressText } from './N8nSetupSteps';
+import { firstMode, askForLocalTool, otherAddress } from '../utils/n8nSetup';
 
 // The user's own n8n (docs/connections.md, "n8n"; desktop/n8n.js): its address and a way to sign in. Recommended:
 // "Sign in with n8n" (OAuth, desktop/n8n-oauth.js): n8n's own page opens in the browser, and the sign-in survives a
@@ -72,6 +72,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
   const [restored, setRestored] = useState(null); // { id, ok, workflowId }
   const [restoring, setRestoring] = useState('');
   const [setup, setSetup] = useState(null); // the checklist: what is done (bridge.setup)
+  const [other, setOther] = useState(null); // n8n names another address for itself: { named, address }
   const [looking, setLooking] = useState(false);
   const lookNo = useRef(0); // only the newest answer counts
   const take = useCallback((r, fill = false) => {
@@ -91,6 +92,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
     const ok = Boolean(found && found.oauth);
     setLooking(false);
     setOauthOk(ok);
+    setOther(otherAddress(found));
     setSetup(seen);
     if (!chosen.current) setMode(firstMode({ configured, auth, oauth: ok, mcp: seen ? seen.mcp : true }));
   }, [bridge]);
@@ -138,6 +140,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
     setError('');
     try {
       const r = await bridge.signIn({ url, hosts: hostList() });
+      setOther(otherAddress(r));
       take(r, !!(r && !r.error));
       if (r && !r.error) { setMode('oauth'); chosen.current = true; }
     } finally {
@@ -208,7 +211,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}
       </p>
-      <N8nSetupSteps setup={setup} checking={looking} signingIn={signingIn || busy} tokenOnly={!oauthMode && !oauthOk} onSignIn={signIn} onCheck={lookAgain}
+      <N8nSetupSteps setup={setup} checking={looking} signingIn={signingIn || busy} tokenOnly={!oauthMode && !oauthOk} other={other} onSignIn={signIn} onCheck={lookAgain}
         onUse={takeAllowed} onOpen={(step) => bridge.setupOpen(step, { url, hosts: hostList() })}
         onLocal={(origin) => { askForLocalTool(origin); if (onOpenPrivacy) onOpenPrivacy(); }} />
       <ol style={{ fontSize: '0.86rem', listStyle: guided && oauthMode ? 'none' : undefined, paddingInlineStart: guided && oauthMode ? 0 : '1.2rem', margin: '0.4rem 0 0.8rem' }}>
@@ -285,7 +288,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
       )}
       {error && (
         <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginTop: '0.6rem' }} role="alert">
-          <AlertTriangle size={14} /> {n8nErrorText(error)}
+          <AlertTriangle size={14} /> {error === 'oauth-other-origin' && other ? otherAddressText(other) : n8nErrorText(error)}
           {error === 'signin-needed' && !oauthMode && (
             <>{' '}<button type="button" className="btn-secondary" onClick={signIn} disabled={signingIn}><LogIn size={14} /> {t('Sign in to n8n again')}</button></>
           )}

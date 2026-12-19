@@ -14,6 +14,7 @@ const opened = [];
 const allowedOrigins = new Set();
 const added = [];
 let offline = false;
+let webTasks = true; // off on macOS, where the browser of StarkLLM has no web tasks: the same tests must pass there
 const load = Module._load;
 Module._load = function (name, ...rest) {
   if (name === 'electron') {
@@ -24,6 +25,7 @@ Module._load = function (name, ...rest) {
   }
   // the list of local tools is only read: any other use of webtask.js would show here
   if (name === './webtask') return new Proxy({ localFor: (u) => { const o = new URL(u).origin; return allowedOrigins.has(o) ? o : ''; } }, { get: (o, k) => { if (k !== 'localFor') added.push(String(k)); return o[k]; } });
+  if (name === './platform-features') return { ...load.call(this, name, ...rest), featureOn: () => webTasks };
   return load.call(this, name, ...rest);
 };
 const n8n = require('../n8n');
@@ -105,6 +107,8 @@ test('only the two pages of this n8n open; a wrong or foreign address and fully 
 test('the step for the local address is only for an n8n on this PC, and n8n.js never writes the list', async () => {
   const r = await ipc('n8n:setup', { url: 'http://localhost:1' });
   assert.strictEqual(r.local, 'no');
+  webTasks = false;
+  try { assert.strictEqual((await ipc('n8n:setup', { url: 'http://localhost:1' })).local, '', 'no web tasks here: the step is not offered'); } finally { webTasks = true; }
   const src = fs.readFileSync(path.join(__dirname, '..', 'n8n.js'), 'utf8');
   assert.match(src, /addr\.zone !== 'this_pc' \|\| [^\n]* \? '' :/);
   assert.doesNotMatch(src, /local-origin|writeLocalList|addLocalTool/);
@@ -186,4 +190,67 @@ test('allowed under the other name of this PC (localhost, 127.0.0.1): it is offe
     assert.deepStrictEqual(added, []);
   } finally { await both.close(); }
   assert.deepStrictEqual(steps.otherNames('http://192.168.0.5:5678'), []);
+});
+
+test('n8n names another port for itself (Docker): both addresses come back, the rule stays, nothing is saved', async () => {
+  const oauthOpts = {};
+  const f = createFakeN8n({ oauth: oauthOpts });
+  const url = await f.listen();
+  oauthOpts.issuer = 'http://localhost:5678';
+  const openedBefore = opened.length;
+  try {
+    const want = { named: 'http://localhost:5678', address: url };
+    const d = await ipc('n8n:discover', { url });
+    assert.deepStrictEqual(d, { oauth: false, reason: 'oauth-other-origin', ...want });
+    const r = await ipc('n8n:signin', { url });
+    assert.deepStrictEqual({ error: r.error, named: r.named, address: r.address }, { error: 'oauth-other-origin', ...want });
+    assert.strictEqual(opened.length, openedBefore, 'no page opened');
+    assert.ok(!f.oauth.requests.some((q) => /register|authorize|token/.test(q.path)), 'nothing sent to the other address or registered');
+    assert.strictEqual((await ipc('n8n:get')).url, base);
+    oauthOpts.issuer = 'javascript:alert(1)';
+    assert.strictEqual((await ipc('n8n:discover', { url })).named, '', 'only a web address is shown');
+  } finally { await f.close(); }
+});
+
+// "n8n does not answer" with a valid token (19 Dec 2026): every step after the login, as a server may answer it
+test('after the login: an answer in a stream that stays open connects at once; an odd answer is never "unreachable"', async () => {
+  const http = require('http');
+  const sse = (m) => `event: message\r\ndata: ${JSON.stringify(m)}\r\n\r\n`;
+  const results = { initialize: { protocolVersion: '2025-06-18', capabilities: {}, serverInfo: { name: 'n8n MCP Server', version: '1' } }, 'tools/list': { tools: [{ name: 'search_workflows', description: 'x', inputSchema: { type: 'object' } }] } };
+  let how = {};
+  const server = http.createServer((q, res) => {
+    let body = '';
+    q.on('data', (b) => { body += b; });
+    q.on('end', () => {
+      const m = JSON.parse(body);
+      if (m.id === undefined) { res.writeHead(202); res.end(); return; }
+      const way = how[m.method] || 'open';
+      const answer = { jsonrpc: '2.0', id: m.id, result: results[m.method] };
+      if (way === 'cut') { res.destroy(); return; }
+      if (way === 'http500') { res.writeHead(500); res.end('{}'); return; }
+      if (way === 'rpc') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ jsonrpc: '2.0', id: m.id, error: { code: -32603, message: 'Internal server error' } })); return; }
+      if (way === 'html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<html>'); return; }
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      if (way === 'none') { res.end(': nothing\n\n'); return; }
+      // first a notification, then the answer in two pieces, then the stream stays open with keep-alive lines
+      const text = sse({ jsonrpc: '2.0', method: 'notifications/message', params: {} }) + sse(answer);
+      res.write(text.slice(0, -30));
+      setTimeout(() => { res.write(text.slice(-30)); const k = setInterval(() => res.write(': keepalive\n\n'), 50); res.on('close', () => clearInterval(k)); }, 20);
+    });
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const { HttpConnection, connect } = require('../mcp-client');
+  const run = async () => { try { return (await connect(new HttpConnection({ url }))).raw.length; } catch (e) { return n8n.errorCode(e); } };
+  try {
+    const t0 = Date.now();
+    assert.strictEqual(await run(), 1);
+    assert.ok(Date.now() - t0 < 5000, 'not waiting for the end of the stream');
+    for (const step of ['initialize', 'tools/list']) {
+      for (const [way, code] of [['http500', 'n8n-error'], ['rpc', 'n8n-error'], ['html', 'unexpected'], ['none', 'unexpected'], ['cut', 'unreachable']]) {
+        how = { [step]: way };
+        assert.strictEqual(await run(), code, `${step} ${way}`);
+      }
+    }
+  } finally { server.close(); server.closeAllConnections(); }
 });

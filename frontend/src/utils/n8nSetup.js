@@ -27,6 +27,11 @@ export function setupSteps(setup) {
   });
 }
 
+// n8n names another address for itself than the one entered (Docker with another port: n8n says http://localhost:5678, the
+// user opens http://localhost:5679): both, for the text that says what to set in n8n; null when they agree
+export const otherAddress = (r) => (r && (r.reason === 'oauth-other-origin' || r.error === 'oauth-other-origin') && r.named && r.address ? { named: r.named, address: r.address } : null);
+export const ltr = (address) => `\u2066${address}\u2069`; // an address stays left to right in Persian and Arabic
+
 export const setupReady = (steps) => steps.every((s) => s.state === 'done');
 
 // the sign-in is offered first; the access token only when this n8n, with its MCP access on, has no sign-in for apps

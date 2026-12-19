@@ -2662,5 +2662,6 @@
   "Check again": "もう一度確認",
   "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM は n8n への要求を完了できませんでした。n8n は動いているかもしれません。応答がなかったわけではありません。もう一度お試しください。エラーの種類は StarkLLM のログにあります。",
   "Use {address}": "{address} を使う",
-  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "ここでは n8n のアドレスは {address} ですが、Lucy by StarkLLM が開けるのは {allowed} です。StarkLLM では別々のアドレスとして扱われます。ここでも許可済みのアドレスを使うか、もう一方も許可してください。"
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "ここでは n8n のアドレスは {address} ですが、Lucy by StarkLLM が開けるのは {allowed} です。StarkLLM では別々のアドレスとして扱われます。ここでも許可済みのアドレスを使うか、もう一方も許可してください。",
+  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "この n8n は自分のアドレスを {named} としていますが、ここでのアドレスは {address} です。サインインには両方が同じである必要があります。設定 N8N_EDITOR_BASE_URL={plain} を付けて n8n を起動し（Docker では WEBHOOK_URL={plain} も）、もう一度確認してください。または下でアクセストークンを使ってください。"
 }

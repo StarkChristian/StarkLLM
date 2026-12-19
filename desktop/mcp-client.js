@@ -135,6 +135,37 @@ class StdioConnection {
 }
 
 // ── streamable HTTP: a server that runs on this PC ──
+// The answer with this id among the "data:" events of a stream; null when the stream ends without it. It is taken as
+// soon as it is there: a server may keep the stream open after it (keep-alive lines), and waiting for the end would
+// turn a good answer into a timeout, "the server does not answer" (19 Dec 2026).
+async function answerOf(res, id) {
+  let rest = '';
+  // the finished events of the text so far; end: the last one needs no empty line
+  const find = (end) => {
+    const blocks = rest.split(/\r?\n\r?\n/);
+    rest = end ? '' : blocks.pop();
+    for (const block of blocks) {
+      const data = block.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
+      if (!data) continue;
+      try {
+        const msg = JSON.parse(data);
+        if (msg && msg.id === id) return msg;
+      } catch { /* not JSON */ }
+    }
+    return null;
+  };
+  if (!res.body || typeof res.body.getReader !== 'function') { rest = await res.text(); return find(true); }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { done, value } = await reader.read();
+    rest += done ? decoder.decode() : decoder.decode(value, { stream: true });
+    const msg = find(done);
+    if (msg) { if (!done) reader.cancel().catch(() => {}); return msg; }
+    if (done) return null;
+  }
+}
+
 class HttpConnection {
   // allowLan: only for catalog connections that say so (Home Assistant on the home network; docs/connections.md);
   // headers: extra headers (Authorization from Windows Credential Manager), never stored with the connection
@@ -163,20 +194,9 @@ class HttpConnection {
       if (sid) this.session = sid;
       if (res.status === 202) return null;
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
       const type = res.headers.get('content-type') || '';
-      if (type.includes('text/event-stream')) {
-        // the answer is one of the "data:" events
-        for (const block of text.split(/\r?\n\r?\n/)) {
-          const data = block.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
-          if (!data) continue;
-          try {
-            const msg = JSON.parse(data);
-            if (msg.id === body.id) return msg;
-          } catch { /* not JSON */ }
-        }
-        return null;
-      }
+      if (type.includes('text/event-stream')) return await answerOf(res, body.id);
+      const text = await res.text();
       return text ? JSON.parse(text) : null;
     } finally {
       clearTimeout(timer);

@@ -204,6 +204,9 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
 - **Errors (`desktop/n8n-errors.js`):** `unreachable` only when nothing answers (refused, timeout, no such name);
   anything else that is no answer of n8n is `unexpected`, with the class of the error in the log, never its message. A
   pasted text that cannot be a token (spaces, line breaks, other characters) is refused before it is saved or sent.
+- **n8n names another address for itself** (Docker with another port: n8n says `http://localhost:5678`, the user opens
+  `:5679`): the sign-in is refused as before (`oauth-other-origin`); the panel names both addresses and the setting of
+  n8n that makes them equal (`N8N_EDITOR_BASE_URL`, with Docker also `WEBHOOK_URL`). The access token works without it.
 - **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and one of two
   ways to sign in. `n8n.json` keeps only the address, the added hosts and which way (`auth`: `oauth` or `token`).
   - **Sign in with n8n (recommended, 2.8.2; `desktop/n8n-oauth.js`).** Why: n8n's static instance-MCP token becomes
