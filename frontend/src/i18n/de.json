@@ -1641,6 +1641,7 @@
   "Cloud": "Cloud",
   "Required": "Erforderlich",
   "Please choose a full folder path.": "Bitte wählen Sie einen vollständigen Ordnerpfad.",
+  "Please choose a folder on this PC whose path has no comma or semicolon.": "Bitte wählen Sie einen Ordner auf diesem PC, dessen Pfad kein Komma und kein Semikolon enthält.",
   "Please enter a number from 1 to 65535.": "Bitte geben Sie eine Zahl von 1 bis 65535 ein.",
   "Only addresses on this PC are allowed here.": "Hier sind nur Adressen auf diesem PC erlaubt.",
   "Refused: this would listen on every network interface (0.0.0.0).": "Abgelehnt: Das würde auf jeder Netzwerkschnittstelle lauschen (0.0.0.0).",
