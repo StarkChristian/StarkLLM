@@ -1,7 +1,7 @@
 ---
 title: Belge araması ayarları
 summary: StarkLLM'in belgelerinizde doğru bölümleri nasıl bulduğunu ayarlayın ve daha iyi arama sonuçları için isteğe bağlı yeniden sıralayıcıyı ekleyin.
-keywords: belge araması, arama ayarları, getirme, RAG, karma arama, anahtar sözcük araması, sorgu yeniden yazımı, bağlam sıkıştırma, anlamsal parçalama, yeniden sıralayıcı, reranker, bölümler, daha iyi yanıtlar
+keywords: belge araması, arama ayarları, getirme, RAG, karma arama, anahtar sözcük araması, sorgu yeniden yazımı, bağlam sıkıştırma, yeniden sıralayıcı, reranker, bölümler, daha iyi yanıtlar
 ---
 
 StarkLLM, belgelerinizle ilgili bir soruyu yanıtlamadan önce belgelerde en uygun bölümleri arar ve bunları yapay zekâ modeline verir. Bu sayfa bu aramayı ayarlamanızı sağlar. Standart ayarlar çoğu kişiye uygundur.
@@ -10,7 +10,6 @@ StarkLLM, belgelerinizle ilgili bir soruyu yanıtlamadan önce belgelerde en uyg
 
 **Ayarlar** > **Belgeler ve mektuplar** > **Belge araması** bölümünü açın. Siz değiştirene kadar tüm anahtarlar açıktır:
 
-- **Anlamsal Parçalama**: belgeleri sabit sayıda karakterden sonra değil, anlam sınırlarında böler.
 - **Karma Arama (Vektör + TF-IDF)**: anlama göre aramayı, tam olarak yazdığınız sözcüklerle yapılan aramayla birleştirir. Bu, adlar, sayılar ve nadir sözcükler için yararlıdır.
 - **Sorgu Yeniden Yazımı**: yapay zekâ modeli sorunuzun birkaç farklı biçimini yazar; böylece farklı ifade edilmiş bölümler de bulunur. Bu biraz ek zaman alır. Web araması açıkken kullanılmaz.
 - **Bağlam Sıkıştırma**: bulunan bölümlerde birden fazla geçen cümleleri, yapay zekâ modeline gitmeden önce çıkarır.
