@@ -47,7 +47,7 @@ function checkUrl(url, { allowLan = false } = {}) {
   let u;
   try {
     u = new URL(String(url || ''));
-  } catch (e) {
+  } catch {
     return 'invalid-url';
   }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return 'invalid-url';
@@ -245,7 +245,6 @@ function applyForm(entry, values = {}, { chosen = () => false } = {}) {
 // ── risk tiers ──
 const glob = (pattern) => new RegExp(`^${String(pattern).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
 const matches = (list, name) => (list || []).some((p) => glob(p).test(name));
-const RANK = { read: 0, write: 1, exec: 2 };
 
 // "blocked" (can never be turned on), "read", "write" or "exec" (exec, send or delete)
 // An exact name wins; among patterns the most dangerous tier wins; else the entry's default.
