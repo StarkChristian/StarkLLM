@@ -67,16 +67,16 @@ The plan follows StarkLLM's privacy rules ([RULES.md](RULES.md), [privacy-networ
 ## What this change adds to the rules
 
 - **No new host.** Tabs, favourites, history, find, zoom and the downloads list make no connection of their own.
-  The icon of a site comes from the visited page itself (2.8.3, `desktop/webtask-icons.js`): one request to the server
+  The icon of a site comes from the visited page itself (after 2.8.3, `desktop/webtask-icons.js`): one request to the server
   of the open page, with the storage of that tab and without cookies, through the network layer. No other host, no
   service for icons, never for a local tool or the home network, never while a task works in the tab, no SVG, at most
   256 KB; the page's own process makes a 32 px picture of it. Icons stay in memory until StarkLLM closes; sites that
   were not open in this run show their first letter. "Clear history" forgets the icons too.
-- **The start page** (2.8.3) is drawn by the window itself and loads nothing: search, favourites, *Often used* (sites
+- **The start page** (after 2.8.3) is drawn by the window itself and loads nothing: search, favourites, *Often used* (sites
   opened in at least two different hours) and *Pick up where you left off* (the last four pages). Both lists are
   counted from the history below; pages a task opened do not count. A site or page can be taken out, a switch hides
   both lists, "Clear history" empties them. The search engine is asked only after Enter.
-- **The look** (2.8.3, #696): tabs on top, the address below with the whole host emphasised (a host that is too long is
+- **The look** (after 2.8.3, #696): tabs on top, the address below with the whole host emphasised (a host that is too long is
   cut at its start; `http://` and an open lock name a page without encryption; other scripts show as `xn--`), history,
   downloads and favourites beside the page, in a window under 900 px over it. Pages a task opened are marked
   "Opened by Lucy" in the history. Violet is kept for "Lucy works", teal for "Your turn".

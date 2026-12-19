@@ -8,7 +8,7 @@ const MAX_HIDDEN = 200;
 const HOUR = 3600000;
 
 const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
-// the search itself is the field on the page; before 2.8.3 every window also opened its front page
+// the search itself is the field on the page; up to 2.8.3 every window also opened its front page
 const isSearch = (host) => /(^|\.)duckduckgo\.com$/.test(host);
 
 // Does this tab show the start page? A tab of the user without a page; never a tab in which a task works or is about to.
