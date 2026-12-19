@@ -7,8 +7,8 @@ const { featureOn } = require('../platform-features');
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
 
-test('terminal and web tasks are off on macOS and on elsewhere', () => {
-  for (const f of ['terminal', 'webTasks', 'programConnections']) {
+test('what is not proven on macOS is off there and on elsewhere', () => {
+  for (const f of ['terminal', 'webTasks', 'programConnections', 'appUpdates']) {
     assert.equal(featureOn(f, 'darwin'), false, f);
     assert.equal(featureOn(f, 'win32'), true, f);
     assert.equal(featureOn(f, 'linux'), true, f);

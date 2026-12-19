@@ -10,6 +10,8 @@ const path = require('path');
 const { spawn: nodeSpawn } = require('child_process');
 const { t, direction } = require('./i18n');
 const { getShared } = require('./netguard');
+const { featureOn } = require('./platform-features');
+const macUpdate = require('./mac-update');
 
 const RELEASES_API = 'https://api.github.com/repos/StarkChristian/StarkLLM/releases/latest';
 const DOWNLOAD_PAGE = 'https://www.starkllm.com/download';
@@ -21,7 +23,7 @@ function newCancellation() {
   try {
     const { CancellationToken } = require('builder-util-runtime');
     return new CancellationToken();
-  } catch (e) {
+  } catch {
     return undefined;
   }
 }
@@ -110,7 +112,7 @@ function backupTime(dir, name) {
   if (Number.isFinite(stamped)) return stamped;
   try {
     return fs.statSync(path.join(dir, name)).mtimeMs;
-  } catch (e) {
+  } catch {
     return 0;
   }
 }
@@ -131,7 +133,7 @@ function backupDatabase(userData, version, log = () => {}, { now = new Date() } 
     log(`database backup before the update failed: ${e.message}`);
     try {
       fs.rmSync(target, { force: true }); // no half copy that looks like a backup
-    } catch (_) { /* nothing was written */ }
+    } catch { /* nothing was written */ }
     return { ok: false, error: e };
   }
   log(`database backed up to ${target}`);
@@ -230,7 +232,7 @@ async function sameFile(file, sums) {
     const hash = crypto.createHash('sha512');
     for await (const part of fs.createReadStream(file)) hash.update(part);
     return sums.includes(hash.digest('base64'));
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -242,10 +244,13 @@ async function sameFile(file, sums) {
 // message box opens, so the page never stays on "0 %" while the box waits (2.8.0-rc4, 8 Dec 2026).
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
   spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform, cancellation = newCancellation,
-  checkTimeoutMs = CHECK_TIMEOUT_MS, stallMs = DOWNLOAD_STALL_MS, appPath = process.execPath }) {
+  checkTimeoutMs = CHECK_TIMEOUT_MS, stallMs = DOWNLOAD_STALL_MS, appPath = process.execPath,
+  updatesOn = featureOn('appUpdates', platform), nativeUpdater = null, canReplace = macUpdate.canReplace }) {
   // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
   // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
-  const noUpdates = platform === 'darwin';
+  const noUpdates = !updatesOn;
+  const mac = platform === 'darwin';
+  let staged = ''; // Mac: the version macOS has accepted; it is installed at the next quit
   // Only the installed app can replace itself; the portable exe and runs from source cannot.
   const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && !noUpdates);
   if (selfUpdate) {
@@ -272,7 +277,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   function readSettings() {
     try {
       return JSON.parse(fs.readFileSync(file(), 'utf8')) || {};
-    } catch (e) {
+    } catch {
       return {};
     }
   }
@@ -367,6 +372,8 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   // goes to the page (onStatus 'error') and to a message box with "Try again" and the download page.
   async function offerSelfUpdate(d, current) {
     if (busy) return { ...d, busy: true };
+    if (mac && staged === d.latest) return askMacRestart(d);
+    if (mac && !canReplace(appPath)) return offerMove(d);
     busy = true;
     try {
       onStatus({ phase: 'available', version: d.latest });
@@ -415,11 +422,8 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       });
       if (again !== 1) return { ...d, downloaded: true, backupFailed: true, error: backup.error.message, stage: 'install' };
     }
-    const { response: restart } = await dialog.showMessageBox(parent(), {
-      type: 'info', title: t('StarkLLM update'), message: t('StarkLLM {version} is ready to install.', { version: d.latest }),
-      detail: t('Restart now to install it, or it is installed when you quit StarkLLM. The first start after the update prepares the new engine (a few minutes).'),
-      buttons: [t('Restart now'), t('When I quit')], defaultId: 0, cancelId: 1
-    });
+    if (mac) return stageOnMac(d);
+    const restart = await askRestart(d);
     pending = { latest: d.latest, current };
     if (restart !== 0) return { ...d, downloaded: true };
     for (;;) {
@@ -433,6 +437,61 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       if (!(await showBlocked(d.latest, current))) return { ...d, downloaded: true, blocked: true, error: started.error.message, stage: 'install' };
       log('start of the installer tried again');
     }
+  }
+
+  const askRestart = async (d) => (await dialog.showMessageBox(parent(), {
+    type: 'info', title: t('StarkLLM update'), message: t('StarkLLM {version} is ready to install.', { version: d.latest }),
+    detail: t('Restart now to install it, or it is installed when you quit StarkLLM. The first start after the update prepares the new engine (a few minutes).'),
+    buttons: [t('Restart now'), t('When I quit')], defaultId: 0, cancelId: 1
+  })).response;
+
+  // Mac, after the download and the copy of the database: macOS checks and accepts the new version while StarkLLM still
+  // runs, so a refusal is told here and the old version stays. Then it is installed at the next quit, now or later.
+  async function stageOnMac(d) {
+    busy = true;
+    try {
+      for (;;) {
+        try {
+          await macUpdate.stage(nativeUpdater);
+          break;
+        } catch (error) {
+          log(`macOS did not accept the update: ${error.message}`);
+          onStatus({ phase: 'error', stage: 'install', error: error.message });
+          const { response } = await dialog.showMessageBox(parent(), {
+            type: 'warning', title: t('StarkLLM update'), message: t('The update could not be installed.'),
+            detail: t('{error}\n\nYou can install it from the download page instead.', { error: error.message }),
+            buttons: [t('Try again'), t('Open download page'), t('Close')], defaultId: 0, cancelId: 2
+          });
+          if (response === 1) shell.openExternal(DOWNLOAD_PAGE);
+          if (response !== 0) return { ...d, downloaded: true, error: error.message, stage: 'install' };
+        }
+      }
+    } finally {
+      busy = false;
+    }
+    staged = d.latest;
+    log(`macOS accepted update ${d.latest}; it is installed when StarkLLM ends`);
+    return askMacRestart(d);
+  }
+
+  async function askMacRestart(d) {
+    if ((await askRestart(d)) !== 0) return { ...d, downloaded: true };
+    autoUpdater.quitAndInstall();
+    return { ...d, downloaded: true, installing: true };
+  }
+
+  // Mac: StarkLLM runs where it cannot be replaced (mac-update.js, canReplace)
+  async function offerMove(d) {
+    onStatus({ phase: 'available', version: d.latest });
+    const { response } = await dialog.showMessageBox(parent(), {
+      type: 'info', title: t('StarkLLM update'), message: t('StarkLLM {version} is available.', { version: d.latest }),
+      detail: t('StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.'),
+      buttons: [t('Open download page'), t('Later'), t('Skip this version')], defaultId: 1, cancelId: 1
+    });
+    onStatus({ phase: 'done' });
+    if (response === 0) shell.openExternal(DOWNLOAD_PAGE);
+    if (response === 2) writeSettings({ skipVersion: d.latest });
+    return { ...d, mustMove: true };
   }
 
   // One check and download through electron-updater: { ok: true }, or { ok: false, error, cut } (cut: the user's own
@@ -535,7 +594,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   // "When I quit", and after a refused start: start the installer while the app closes. If Windows refuses again, the
   // next start offers the update again (the file is already downloaded); there is no window left for a message.
   function installOnQuit() {
-    if (!pending || !selfUpdate) return;
+    if (!pending || !selfUpdate || mac) return; // a Mac installs the accepted version by itself
     pending = null;
     runInstaller(false).catch((e) => log(`installer on quit: ${e.message}`));
   }
@@ -588,6 +647,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   }
 
   return {
+    available: !noUpdates, // false: this system gets no updates (platform-features.js), so no menu entries
     onStart,
     engineProblem,
     check,
