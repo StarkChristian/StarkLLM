@@ -21,7 +21,7 @@ StarkLLM vous demande avant d'agir :
 - Avant de travailler sur un site de banque, de paiement, de santé ou d'administration, il demande : **Autoriser pour cette tâche**, **Toujours autoriser ce site**, **Pas maintenant** ou **Jamais sur ce site**. Les sites pour adultes sont bloqués.
 - Au premier bandeau de cookies, il vous demande une seule fois si vous voulez **Accepter** les cookies ou **Uniquement les nécessaires**, et retient votre réponse pour tous les sites web.
 
-Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouvez choisir **Enregistrer cette page dans l’espace de travail** et poser des questions à son sujet plus tard. **Ouvrir Lucy by StarkLLM** ouvre le navigateur pour votre propre usage. Les tâches web fonctionnent bien mieux avec un modèle local plus grand (14B ou plus).
+Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouvez choisir **Enregistrer cette page dans l’espace de travail** et poser des questions à son sujet plus tard. **Ouvrir Lucy by StarkLLM** ouvre le navigateur pour votre propre usage. Les tâches web fonctionnent bien mieux avec un modèle local plus grand (14B ou plus). Le grand bouton **Ouvrir le navigateur**, au-dessus du menu, l'ouvre à tout moment et indique quand Lucy a besoin de vous.
 
 ## Tâches web planifiées {#scheduled}
 
