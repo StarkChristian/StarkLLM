@@ -13,13 +13,14 @@
 // them for this step (.github/workflows/checks.yml). Locally: NODE_PATH=<dir with playwright and axe-core>.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(process.argv[2] || path.join(HERE, '..', 'dist'));
 import { THEME_IDS as ALL_THEMES } from '../src/utils/themeIds.js';
 const THEMES = (process.env.THEMES || ALL_THEMES.join(',')).split(',').filter(Boolean);
@@ -124,6 +125,7 @@ const EXTRA = [
   // chat page F (#575): a mode chosen in the + menu is a chip in the box (here the picker of the second model), the
   // knowledge base switch on with its gear
   ['chat/mode-chip', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('switch', { name: 'Knowledge Base' }).click(); await page.getByRole('button', { name: 'Add to your message, or choose a mode' }).click(); await page.getByRole('menuitemcheckbox', { name: 'Compare models' }).click(); await page.getByRole('combobox', { name: 'Second model' }).waitFor(); }],
+  ['chat/find', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.keyboard.press('Control+f'); await page.getByRole('search', { name: 'Find in this chat' }).getByRole('textbox').fill('letter'); await page.getByText(/^1 of \d+$/).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...HELP_VIEWS,
   ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),

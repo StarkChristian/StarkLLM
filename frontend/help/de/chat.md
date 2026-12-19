@@ -9,7 +9,7 @@ Fragen Sie StarkLLM in Ihren eigenen Worten zu Ihren Dokumenten. Jeder Chat geh�
 ## Eine Frage stellen {#ask}
 
 1. Klicken Sie in der Seitenleiste auf **Chat**. Ein neuer Chat zeigt Vorschläge wie **Was will dieser Brief von mir?**. Klicken Sie auf einen davon oder tippen Sie Ihre eigene Frage.
-2. Tippen Sie in das Feld **Nachricht an StarkLLM oder Datei hierher ziehen…** und drücken Sie `Enter`, um zu senden. `Shift+Enter` beginnt eine neue Zeile.
+2. Tippen Sie in das Feld **Nachricht an StarkLLM oder Datei hierher ziehen…** und drücken Sie `Enter`, um zu senden. `Shift+Enter` oder `Ctrl+Enter` beginnt eine neue Zeile.
 3. Wenn Sie lieber sprechen, drücken Sie auf das Mikrofon (**Sprachnachricht aufnehmen**), sprechen Sie und drücken Sie dann auf **Stoppen**. Ihre Worte werden auf diesem PC ins Feld geschrieben.
 4. Während eine Antwort geschrieben wird, beenden Sie sie mit **Antwort anhalten**.
 
@@ -18,6 +18,8 @@ Unter einer Antwort nennt **Dokumente** oder **Wissensdatenbank** die Dateien, d
 Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein falsches Fristdatum oder einen falschen Wochentag, ergänzt StarkLLM eine Zeile mit dem richtigen. Wenn Sie fragen, ob Sie einen Brief oder eine eingefügte Textnachricht bezahlen sollen, die Anzeichen eines Betrugs zeigt, beginnt die Antwort mit der Warnung, und Kontonummer und Zahlungsempfänger daraus werden nicht wiederholt.
 
 Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
+
+Ab drei Fragen stehen am Rand des Gesprächs kleine Punkte, einer für jede Frage. Zeigen Sie auf einen Punkt, um die Frage und den Anfang der Antwort zu sehen, und klicken Sie darauf, um dorthin zu gehen. Die Schaltfläche über den Punkten, **Fragen in diesem Chat**, öffnet eine Liste aller Fragen mit einer Suche. In einem schmalen Fenster wird nur diese Schaltfläche angezeigt.
 
 ## Optionen für Ihre Frage {#options}
 

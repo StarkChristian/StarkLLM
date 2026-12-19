@@ -9,7 +9,7 @@ StarkLLM'e belgelerinizi kendi sözcüklerinizle sorun. Her sohbet bir çalışm
 ## Soru sorun {#ask}
 
 1. Kenar çubuğunda **Sohbet** seçeneğine tıklayın. Yeni bir sohbet **Bu mektup benden ne istiyor?** gibi öneriler gösterir. Birine tıklayın veya kendi sorunuzu yazın.
-2. **StarkLLM'e mesaj yazın veya buraya bir dosya bırakın...** kutusuna yazın ve göndermek için `Enter` tuşuna basın. `Shift+Enter` yeni bir satır başlatır.
+2. **StarkLLM'e mesaj yazın veya buraya bir dosya bırakın...** kutusuna yazın ve göndermek için `Enter` tuşuna basın. `Shift+Enter` veya `Ctrl+Enter` yeni bir satır başlatır.
 3. Yazmak yerine konuşmak için mikrofona (**Sesli mesaj kaydet**) basın, konuşun ve ardından **Durdur** düğmesine basın. Söyledikleriniz bu bilgisayarda yazıya dökülerek kutuya eklenir.
 4. Bir yanıt yazılırken onu sonlandırmak için **Oluşturmayı durdur** düğmesine basın.
 
@@ -18,6 +18,8 @@ Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandı�
 Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
 
 Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+
+Üç sorudan itibaren konuşmanın yanında her soru için küçük bir nokta durur. Soruyu ve yanıtın başını görmek için bir noktanın üzerine gelin, oraya gitmek için noktaya tıklayın. Noktaların üstündeki **Bu sohbetteki sorular** düğmesi, bütün soruların aranabilir listesini açar. Dar bir pencerede yalnızca bu düğme görünür.
 
 ## Sorunuz için seçenekler {#options}
 

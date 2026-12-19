@@ -39,13 +39,14 @@ On a Mac, use `Cmd` instead of `Ctrl`.
 Anywhere in the app:
 
 - `Ctrl+K`: open or close **Search everything…**
+- `Ctrl+F`: find words in the open chat
 - `Esc`: close a window, dialog or menu
 - `F1`: **Help centre**
 
 In the message box:
 
 - `Enter`: send the message
-- `Shift+Enter`: start a new line
+- `Shift+Enter` or `Ctrl+Enter`: start a new line
 - `Ctrl+Z`: undo typing
 
 In **Search everything…**:

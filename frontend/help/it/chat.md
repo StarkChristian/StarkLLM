@@ -9,7 +9,7 @@ Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartien
 ## Fare una domanda {#ask}
 
 1. Clicchi su **Chat** nella barra laterale. Una nuova chat mostra suggerimenti come **Cosa mi chiede questa lettera?**. Ne clicchi uno oppure scriva la Sua domanda.
-2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` va a capo.
+2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` o `Ctrl+Enter` va a capo.
 3. Per parlare invece di scrivere, prema il microfono (**Registra messaggio vocale**), parli e poi prema **Ferma**. Le Sue parole vengono trascritte nella casella su questo PC.
 4. Mentre una risposta viene scritta, prema **Interrompi generazione** per fermarla.
 
@@ -18,6 +18,8 @@ Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. 
 Le date e i giorni della settimana in una risposta vengono controllati: se il modello di IA indica una data di scadenza o un giorno della settimana sbagliati, StarkLLM aggiunge una riga con quello corretto. Quando Lei chiede se deve pagare una lettera o un messaggio di testo incollato che mostra segni di truffa, la risposta inizia con l'avvertimento e non ripete il numero di conto né il beneficiario che vi compaiono.
 
 Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
+
+Da tre domande in poi, accanto alla conversazione ci sono piccoli punti, uno per ogni domanda. Punti il mouse su un punto per vedere la domanda e l’inizio della risposta, e faccia clic per andarci. Il pulsante sopra i punti, **Domande di questa chat**, apre un elenco di tutte le domande con una ricerca. In una finestra stretta si vede solo questo pulsante.
 
 ## Opzioni per la Sua domanda {#options}
 

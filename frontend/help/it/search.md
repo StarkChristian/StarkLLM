@@ -39,13 +39,14 @@ Su un Mac, usi `Cmd` invece di `Ctrl`.
 In qualsiasi punto dell'app:
 
 - `Ctrl+K`: apre o chiude **Cerca ovunque…**
+- `Ctrl+F`: cerca parole nella chat aperta
 - `Esc`: chiude una finestra, una finestra di dialogo o un menu
 - `F1`: **Centro assistenza**
 
 Nella casella dei messaggi:
 
 - `Enter`: invia il messaggio
-- `Shift+Enter`: va a capo
+- `Shift+Enter` o `Ctrl+Enter`: va a capo
 - `Ctrl+Z`: annulla la digitazione
 
 In **Cerca ovunque…**:

@@ -11,7 +11,7 @@ const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.
 test('the card sends the user\'s latest question with an external call; only the newest answer gets it', () => {
   assert.match(card, /bridge\.call\(toolName, argsObj, \{ confirmed: auto !== true, checked, chatId, content, asked \}\)/);
   assert.match(area, /asked=\{i === messages\.length - 1 \? asked : ''\}/);
-  assert.match(area, /function lastAskedOf\(messages\)[\s\S]*?toolResultOf\(messages\[k\]/, 'a tool result is no question');
+  assert.match(area, /function lastAskedOf\(messages\)[\s\S]*?toolResultAt\(messages, k\)/, 'a tool result is no question');
 });
 
 test('a malformed create_workflow_simple: the app builds it only when the desktop reports a verified, filled create', () => {

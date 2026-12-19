@@ -39,13 +39,14 @@ Auf einem Mac verwenden Sie `Cmd` statt `Ctrl`.
 Überall in der App:
 
 - `Ctrl+K`: **Überall suchen…** öffnen oder schließen
+- `Ctrl+F`: Wörter im geöffneten Chat suchen
 - `Esc`: ein Fenster, einen Dialog oder ein Menü schließen
 - `F1`: **Hilfe-Center**
 
 Im Eingabefeld:
 
 - `Enter`: die Nachricht senden
-- `Shift+Enter`: eine neue Zeile beginnen
+- `Shift+Enter` oder `Ctrl+Enter`: eine neue Zeile beginnen
 - `Ctrl+Z`: Eingabe rückgängig machen
 
 In **Überall suchen…**:
