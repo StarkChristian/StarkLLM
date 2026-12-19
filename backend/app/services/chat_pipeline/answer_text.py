@@ -346,6 +346,13 @@ def _question_before_tool_result(db, chat_id: int) -> str:
     return ""
 
 
+def message_language(message: str, chat_lang: Optional[str]) -> Optional[str]:
+    """The language of this message; the chat's one only for a message too short to tell. A longer unclear one gives None
+    ("answer in the language of the user's message"): a French question of twelve words after a Spanish one, which hints
+    at French and Dutch alike, was answered in Spanish (2.8.2)."""
+    return language_of(message or "") or (chat_lang if len((message or "").split()) <= 6 else None)
+
+
 def chat_language(db, chat_id: int, message: str = "") -> Optional[str]:
     """The language the user writes this chat in, for a message whose own language cannot be told ("Switch on
     TEST-en-3", "7:30 please"): that of the newest own message (not a tool result) whose language can be told, so the
