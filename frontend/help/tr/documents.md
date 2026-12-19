@@ -14,6 +14,7 @@ Dosyaları birkaç yolla ekleyebilirsiniz:
 - Sohbette **+** düğmesine, ardından **Dosya ekleyin** seçeneğine basın.
 - Dosyaları StarkLLM penceresinin herhangi bir yerine bırakın.
 - **Belgeleri Yönet** içinde **Dosya yükle** düğmesine basın.
+- Windows'ta bir dosyaya sağ tıklayın, **Birlikte aç** ve ardından **StarkLLM** seçin. StarkLLM dosyayı eklesin mi yoksa yalnızca soruları mı yanıtlasın diye sorar.
 
 Dosyalar açık olan çalışma alanına eklenir.
 

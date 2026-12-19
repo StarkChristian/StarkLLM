@@ -14,6 +14,7 @@ Sie können Dateien auf mehreren Wegen hinzufügen:
 - Drücken Sie im Chat auf **+** und dann auf **Datei hinzufügen**.
 - Ziehen Sie Dateien an eine beliebige Stelle des StarkLLM-Fensters.
 - Drücken Sie in **Dokumente verwalten** auf **Dateien hochladen**.
+- Klicken Sie in Windows mit der rechten Maustaste auf eine Datei und wählen Sie **Öffnen mit** und dann **StarkLLM**. StarkLLM fragt, ob es die Datei hinzufügen oder nur Fragen dazu beantworten soll.
 
 Die Dateien kommen in den geöffneten Arbeitsbereich.
 

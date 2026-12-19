@@ -35,6 +35,7 @@ const exportPdf = require('./export-pdf');
 const { pageAddress, resolverRules, onThisPc } = require('./local-address');
 const mcp = require('./mcp');
 const connections = require('./connections');
+const openWith = require('./open-with');
 const { macMenuTemplate } = require('./mac-menu');
 const { createConfirm } = require('./native-confirm');
 const { showText } = require('./long-text');
@@ -74,14 +75,9 @@ if (!gotTheLock) {
   app.on('second-instance', (_event, argv, folder) => {
     // StarkLLM still runs without its main window (another window kept it open): starting it again brings the main
     // window back instead of showing nothing (2.7.0 rc2 §51)
-    if ((!mainWindow || mainWindow.isDestroyed()) && app.isReady()) createMainWindow();
-    // a .mcpb bundle opened while StarkLLM runs: Settings › Connections shows it and asks first (connections.js)
-    for (const a of argv || []) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(folder || startFolder, a), mainWindow);
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.show();
-      mainWindow.focus();
-    }
+    if (app.isReady()) openMainWindow();
+    // a file opened with StarkLLM while it runs: the window shows it and asks first (open-with.js, connections.js)
+    openWith.take(argv, folder || startFolder, mainWindow);
   });
 
   // macOS hands over an opened .mcpb file this way (Windows: argv), also before the app is ready
@@ -233,7 +229,8 @@ function initApp() {
     auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl'), taintFile: path.join(app.getPath('userData'), 'connections-taint.json') });
   // Settings › Connections: the catalog, installations through the bundled runtimes, .mcpb bundles (docs/connections.md)
   connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, confirm });
-  for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(startFolder, a), null);
+  openWith.register(ipcMain, { fromApp, log: logLine, openBundle: connections.openBundleFile });
+  openWith.take(process.argv, startFolder, null);
   app.on('will-quit', () => mcp.stopAll());
   const privacyState = () => ({ offline: guard.isOffline(), level: guard.getLevel(), localCounts: guard.localCounts() });
   ipcMain.handle('privacy:get', (event) => (fromApp(event) ? privacyState() : { error: 'not allowed' }));

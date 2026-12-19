@@ -14,6 +14,7 @@ Vous pouvez ajouter des fichiers de plusieurs façons :
 - Dans la conversation, appuyez sur **+** puis sur **Ajouter un fichier**.
 - Déposez des fichiers n'importe où sur la fenêtre de StarkLLM.
 - Dans **Gérer les documents**, appuyez sur **Envoyer des fichiers**.
+- Dans Windows, faites un clic droit sur un fichier, choisissez **Ouvrir avec** puis **StarkLLM**. StarkLLM demande s’il doit ajouter le fichier ou seulement répondre à des questions à son sujet.
 
 Les fichiers sont ajoutés à l'espace de travail ouvert.
 

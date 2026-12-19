@@ -14,6 +14,7 @@ Puede añadir archivos de varias formas:
 - En la conversación, pulse **+** y luego **Añadir un archivo**.
 - Suelte archivos en cualquier parte de la ventana de StarkLLM.
 - En **Gestionar documentos**, pulse **Subir archivos**.
+- En Windows, haga clic con el botón derecho en un archivo y elija **Abrir con** y luego **StarkLLM**. StarkLLM pregunta si debe añadir el archivo o solo responder preguntas sobre él.
 
 Los archivos se añaden al espacio de trabajo abierto.
 

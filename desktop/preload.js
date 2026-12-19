@@ -95,6 +95,18 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       return () => ipcRenderer.removeListener('connections:open-mcpb', handler);
     },
   },
+  // files opened with StarkLLM in Explorer (open-with.js): the page sees a name and a token, never a path; the content
+  // only after the user chose what to do with the file
+  openWith: {
+    files: () => ipcRenderer.invoke('open-with:files'),
+    read: (token) => ipcRenderer.invoke('open-with:read', String(token || '')),
+    dismiss: (token) => ipcRenderer.invoke('open-with:dismiss', String(token || '')),
+    onFile: (cb) => {
+      const handler = () => cb();
+      ipcRenderer.on('open-with:file', handler);
+      return () => ipcRenderer.removeListener('open-with:file', handler);
+    },
+  },
   openKnowledgeFolder: () => ipcRenderer.invoke('kb:open-folder'),
   // Settings > Letters from a folder: the folder dialog; the page gets the chosen path ({ folder } or { canceled })
   chooseFolder: () => ipcRenderer.invoke('watch:choose-folder'),
