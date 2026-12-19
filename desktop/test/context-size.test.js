@@ -72,3 +72,14 @@ test('webtask.js asks the sizer instead of a fixed 16384', () => {
   assert.ok(!/num_ctx:\s*16384/.test(src));
   assert.ok(/num_ctx:\s*numCtx/.test(src));
 });
+
+test('a model the chat has loaded with a larger window keeps it; a smaller one does not make the step smaller', async () => {
+  const routes = { show: show(131072), ps: { models: [{ name: 'qwen3:8b', context_length: 32768 }, { name: 'other:1b', context_length: 4096 }] } };
+  const { post } = fakeOllama(routes);
+  const sizer = cs.createContextSizer({ post, ollamaUrl: 'http://127.0.0.1:11434', hardwareFile: '/nonexistent', env: {} });
+  const step = [{ role: 'user', content: 'Open the page' }];
+  assert.strictEqual(await sizer.numCtx('qwen3:8b', step, []), 32768);
+  assert.strictEqual(await sizer.numCtx('other:1b', step, []), 16384);
+  routes.ps = { models: [] };   // unloaded: back to what the step needs
+  assert.strictEqual(await sizer.numCtx('qwen3:8b', step, []), 16384);
+});

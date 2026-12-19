@@ -4,7 +4,8 @@
 //    (<data>/hardware.json, written by hardware.js), the setting STARKLLM_CONTEXT_MAX (default 32768));
 //  * never below the 16384 every web task got before, unless the model cannot do more; 16384 when /api/show fails;
 //  * per request the smallest of 16384, 32768, ... that holds the prompt, so a normal step keeps today's window and only
-//    a large one (terminal mode with many files) gets more. Per model it only grows: a new size reloads the model.
+//    a large one (terminal mode with many files) gets more. Per model it only grows: a new size reloads the model. A model
+//    the chat has loaded with a larger window (Ollama's /api/ps) keeps it, for the same reason.
 const fs = require('fs');
 const path = require('path');
 
@@ -147,11 +148,19 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
     cache.set(model, { size, at: now(), ttl });
     return size;
   }
+  // the window the model is loaded with now; 0 when it is not loaded or Ollama does not say
+  async function loadedWindow(model) {
+    try {
+      const ps = await json(`${ollamaUrl}/api/ps`);
+      const m = ((ps && ps.models) || []).find((x) => x && (x.name === model || x.model === model || x.name === `${model}:latest`));
+      return (m && positiveInt(m.context_length)) || 0;
+    } catch (e) { return 0; }
+  }
   async function numCtx(model, messages, tools, numPredict) {
     const max = await maxContext(model);
     const size = Math.max(windowFor(neededWindow(messages, tools, numPredict), max), Math.min(used.get(model) || 0, max));
     used.set(model, size);
-    return size;
+    return Math.max(size, await loadedWindow(model));
   }
   return { maxContext, numCtx };
 }

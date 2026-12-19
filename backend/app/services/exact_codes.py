@@ -44,14 +44,19 @@ def _is_code(token: str) -> bool:
     return digits >= 5
 
 
+def spans(text: str) -> List[tuple]:
+    """Where the codes of a text stand, (start, end) in order (the text with its digits in one form already)."""
+    spaced = [(m.start(), m.end()) for m in _SPACED.finditer(text)]
+    found = [(a, b) for a, b in spaced if not _MONEY.fullmatch(text[a:b])]
+    found += [(m.start(), m.end()) for m in _TOKEN.finditer(text)
+              if _is_code(m.group(0)) and not any(a <= m.start() and m.end() <= b for a, b in spaced)]
+    return sorted(found)
+
+
 def codes(question: str) -> List[str]:
     """The codes of a question as written (digits in one form), at most MAX_CODES."""
     text = plain(question)
-    found = [(m.start(), m.group(0)) for m in _SPACED.finditer(text) if not _MONEY.fullmatch(m.group(0))]
-    inside = [(m.start(), m.end()) for m in _SPACED.finditer(text)]
-    found += [(m.start(), m.group(0)) for m in _TOKEN.finditer(text)
-              if _is_code(m.group(0)) and not any(a <= m.start() and m.end() <= b for a, b in inside)]
-    return list(dict.fromkeys(c for _, c in sorted(found)))[:MAX_CODES]
+    return list(dict.fromkeys(text[a:b] for a, b in spans(text)))[:MAX_CODES]
 
 
 def pattern(code: str) -> Pattern:

@@ -14,7 +14,7 @@ import { useEscape } from '../utils/useEscape';
 import { formatTokens, isPinned, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
-export const headings = () => [t('How you want answers'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
+export const headings = () => [t('How you want answers'), t('Warnings'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
   t('Documents and files'), t('Open questions')];
 
 const OPEN_EVENT = 'starkllm:chat-memory';

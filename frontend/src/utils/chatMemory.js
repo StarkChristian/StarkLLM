@@ -4,7 +4,7 @@
 
 // the section headings the model writes (in English, chat_compaction.SECTIONS); `shown` is the same list in the
 // language of the interface (ChatMemory.jsx, headings())
-export const MODEL_HEADINGS = ['STANDING INSTRUCTIONS', 'FACTS THE USER GAVE', 'GOALS', 'DECISIONS AND AGREEMENTS',
+export const MODEL_HEADINGS = ['STANDING INSTRUCTIONS', 'WARNINGS', 'FACTS THE USER GAVE', 'GOALS', 'DECISIONS AND AGREEMENTS',
   'DOCUMENTS AND FILES', 'OPEN QUESTIONS'];
 const sections = (shown) => MODEL_HEADINGS.map((model, i) => [model, (shown && shown[i]) || model]);
 
