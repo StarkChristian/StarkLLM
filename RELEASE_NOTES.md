@@ -1,5 +1,17 @@
 # StarkLLM Release Notes
 
+## Version 2.8.3 — Connections that start, and tools the chat really uses
+
+- **Connections to Git, Excel, Word, Blender and others start on Windows.** Windows 11 with Smart App Control blocked their program files. StarkLLM now brings a Python that is signed by its publisher, so nothing unsigned has to be started. If such a connection did not start before, remove it in Settings → Connections and add it again.
+- **Your connected tools work in the chat.** A request to the "Files" connection was cut off when the folder has a long path ("Malformed Tool Call JSON"), or the answer was that your documents say nothing about it. Both are fixed: the chat now uses the tool and asks you before each call, as before.
+- **Clearer messages.** When Windows blocks a program file of a connection, StarkLLM says so.
+
+Every connection still asks you before it reads or changes anything. Answers depend on the AI model: a small model can still overlook a tool.
+
+Your documents, chats and search index stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.8.2 — Safer web tasks, deadlines counted right, a tidier chat page
 
 - **Web tasks that keep to your words.** StarkLLM checks the day and time against your words before it books, and does not type a number or a name you did not give. When something is missing, it asks once and then says plainly what it could not do. A phone number that no page showed is taken out of the answer.

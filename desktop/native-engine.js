@@ -14,7 +14,7 @@ const { spawn, execFile, execFileSync } = require('child_process');
 const { download, powershell } = require('./ollama-install');
 const { formatBytes } = require('./progress');
 const { getShared } = require('./netguard');
-const { system32 } = require('./programs');
+const { system32, APP_CONTROL } = require('./programs');
 const { t } = require('./i18n');
 
 const OFFICIAL = 'https://github.com/StarkChristian/StarkLLM/releases/download';
@@ -528,7 +528,6 @@ async function stopLeftEngine(port, engineDirs, { platform = process.platform, p
 //   ImportError: DLL load failed while importing _ext: An Application Control policy has blocked this file.
 // in the language of Windows. Returns the blocked package and module ("ctranslate2 / _ext"), or null.
 // macOS says so from the dynamic linker: a library with a broken or foreign signature, or one the system policy refuses.
-const APP_CONTROL = /Anwendungssteuerungsrichtlinie|Application Control policy|application control|WinError 4551|code signature (invalid|in <|not valid)|library load (denied|disallowed) by system policy/i;
 function blockedFile(lines) {
   const text = [].concat(lines || []);
   const hit = text.findIndex((l) => APP_CONTROL.test(l));

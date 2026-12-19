@@ -204,7 +204,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   mcp.writeServers([...mcp.readServers(), server]);
   log(`Connection installed: ${entry.id} ${server.version}`);
   let startError = '';
-  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 300); }
+  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 400); }
   return { ok: true, serverId, startError: startError || setupWarning, servers: mcp.view() };
 }
 
@@ -297,7 +297,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   mcp.writeServers([...mcp.readServers(), server]);
   log(`Connection installed from a bundle: ${man.name} ${man.version}`);
   let startError = '';
-  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 300); }
+  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 400); }
   return { ok: true, serverId, startError, servers: mcp.view() };
 }
 

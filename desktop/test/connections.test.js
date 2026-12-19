@@ -735,3 +735,12 @@ test('Windows: a Python server starts with the signed python.exe, not with the l
   assert.equal(runtimes.launchCommand(entry('word'), p).command, path.join(p.uvBin, 'wordmcp.exe'));
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('a program file that Windows blocks is recognised in the error of a connection', () => {
+  const { APP_CONTROL } = require('../programs');
+  for (const t of [
+    'ImportError: DLL load failed while importing _ssl: An Application Control policy has blocked this file.',
+    'ImportError: DLL load failed while importing _ssl: Diese Datei wurde durch eine Anwendungssteuerungsrichtlinie blockiert.',
+  ]) assert.match(t, APP_CONTROL);
+  assert.doesNotMatch('ModuleNotFoundError: No module named wordmcp', APP_CONTROL);
+});

@@ -52,4 +52,7 @@ function withoutFolderInPath(env, folder, platform = process.platform) {
   return { ...env, [key]: dirs.join(platform === 'win32' ? ';' : ':') };
 }
 
-module.exports = { system32, systemRoot, findProgram, pathFolders, withoutFolderInPath };
+// Windows (Smart App Control, application control) or macOS refused a program file: what their messages say
+const APP_CONTROL = /Anwendungssteuerungsrichtlinie|Application Control policy|application control|WinError 4551|code signature (invalid|in <|not valid)|library load (denied|disallowed) by system policy/i;
+
+module.exports = { APP_CONTROL, system32, systemRoot, findProgram, pathFolders, withoutFolderInPath };
