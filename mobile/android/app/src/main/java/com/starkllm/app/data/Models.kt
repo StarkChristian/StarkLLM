@@ -234,6 +234,8 @@ data class ChatRequest(
     val language: String? = null,
     val model: String? = null,
     @SerialName("use_knowledge_base") val useKnowledgeBase: Boolean = false,
+    /** the PC also searches the web; it ignores this while it is offline (backend chat.py) */
+    @SerialName("use_web_search") val useWebSearch: Boolean = false,
 )
 
 /** What an answer says about its sources (backend: chat.py, _sources_used): the documents it used, and quotations that

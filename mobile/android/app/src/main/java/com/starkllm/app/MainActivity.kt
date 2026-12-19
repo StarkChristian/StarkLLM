@@ -107,8 +107,9 @@ class MainActivity : FragmentActivity() {
                 }
             }
             intent.getStringExtra(EXTRA_OPEN) == OPEN_DEADLINES -> if (vm.state.value.link != null) vm.go(Screen.Deadlines)
+            // the "Ask" shortcut and tile: a new chat with the keyboard up (Today has no question field since chat page F)
             intent.getStringExtra(EXTRA_OPEN) == OPEN_ASK -> if (vm.state.value.link != null) {
-                vm.go(Screen.Home)
+                vm.startNewChat()
                 focusAsk++
             }
             // Debug builds only (src/debug/AndroidManifest.xml): a starkllm://pair link opened with adb. The app asks first.
