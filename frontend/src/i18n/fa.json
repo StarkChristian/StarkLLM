@@ -1913,6 +1913,8 @@
   "StarkLLM is writing the answer…": "StarkLLM در حال نوشتن پاسخ است…",
   "The model is loading…": "مدل در حال بارگذاری است…",
   "Answer: {answer}": "پاسخ: {answer}",
+  "Tell me when an answer is ready": "وقتی پاسخ آماده شد به من خبر بده",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "یک اعلان کوتاه از کامپیوتر شما، وقتی پاسخ بیشتر از {seconds} ثانیه طول کشیده و پنجرهٔ StarkLLM جلو نیست. این اعلان هیچ‌وقت سؤال شما یا پاسخ را نشان نمی‌دهد.",
   "Conversation": "گفتگو",
   "Previous page": "صفحهٔ قبلی",
   "Next page": "صفحهٔ بعدی",

@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { Layers } from 'lucide-react';
 import styles from './ChatSettings.module.css';
+import AnswerNotice from './AnswerNotice';
 import HelpButton from './HelpButton';
 import { useToast } from './Toast';
 import { t } from '../i18n';
@@ -96,6 +97,7 @@ export default function ChatSettings({ token, currentModel }) {
 
       <button type="button" className={styles.save} disabled={busy}
         onClick={() => save({ ...prefs, context_sizes: withContextSize(prefs.context_sizes, currentModel, size) })}>{t('Save')}</button>
+      <AnswerNotice />
     </div>
   );
 }

@@ -1913,6 +1913,8 @@
   "StarkLLM is writing the answer…": "StarkLLM sta scrivendo la risposta…",
   "The model is loading…": "Il modello è in caricamento…",
   "Answer: {answer}": "Risposta: {answer}",
+  "Tell me when an answer is ready": "Avvisami quando una risposta è pronta",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "Un breve avviso del Suo computer quando una risposta ha richiesto più di {seconds} secondi e StarkLLM non è in primo piano. Non mostra mai la Sua domanda né la risposta.",
   "Conversation": "Conversazione",
   "Previous page": "Pagina precedente",
   "Next page": "Pagina successiva",

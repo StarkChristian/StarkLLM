@@ -1913,6 +1913,8 @@
   "StarkLLM is writing the answer…": "StarkLLM yanıtı yazıyor…",
   "The model is loading…": "Model yükleniyor…",
   "Answer: {answer}": "Yanıt: {answer}",
+  "Tell me when an answer is ready": "Bir yanıt hazır olduğunda bana haber ver",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "Bir yanıt {seconds} saniyeden uzun sürdüğünde ve StarkLLM ön planda olmadığında bilgisayarınızın kısa bir bildirimi. Sorunuzu veya yanıtı asla göstermez.",
   "Conversation": "Sohbet",
   "Previous page": "Önceki sayfa",
   "Next page": "Sonraki sayfa",

@@ -1913,6 +1913,8 @@
   "StarkLLM is writing the answer…": "StarkLLM يكتب الإجابة…",
   "The model is loading…": "يجري تحميل النموذج…",
   "Answer: {answer}": "الإجابة: {answer}",
+  "Tell me when an answer is ready": "أخبرني عندما تصبح الإجابة جاهزة",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "إشعار قصير من حاسوبك عندما تستغرق الإجابة أكثر من {seconds} ثوانٍ ولا تكون نافذة StarkLLM في المقدمة. لا يُظهر الإشعار سؤالك ولا الإجابة أبدًا.",
   "Conversation": "المحادثة",
   "Previous page": "الصفحة السابقة",
   "Next page": "الصفحة التالية",

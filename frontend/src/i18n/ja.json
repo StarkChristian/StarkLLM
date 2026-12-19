@@ -1913,6 +1913,8 @@
   "StarkLLM is writing the answer…": "StarkLLM が回答を作成中…",
   "The model is loading…": "モデルを読み込んでいます…",
   "Answer: {answer}": "回答: {answer}",
+  "Tell me when an answer is ready": "回答ができたら知らせる",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "回答に {seconds} 秒より長くかかり、StarkLLM が手前に表示されていないときに、パソコンの短い通知でお知らせします。質問や回答の内容は表示されません。",
   "Conversation": "会話",
   "Previous page": "前のページ",
   "Next page": "次のページ",

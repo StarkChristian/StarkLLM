@@ -225,6 +225,8 @@
   "Paste": "貼り付け",
   "Select all": "すべて選択",
   "No suggestions": "候補はありません",
+  "Your answer is ready": "回答ができました",
+  "Click here to open the chat.": "ここをクリックするとチャットが開きます。",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS が StarkLLM エンジンのプログラムファイル({file})をブロックしました。GitHub の StarkLLM ページで報告してください。詳細は {log} にあります。",
   "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac 版の StarkLLM には Apple チップ（M1 以降）を搭載した Mac が必要です。",
   "Another program on this PC answers at port {port}, and it is not the engine of this StarkLLM. Nothing was sent to it. Close that program or restart the PC, then press Retry.": "この PC の別のプログラムがポート {port} で応答しており、この StarkLLM のエンジンではありません。そこには何も送信していません。そのプログラムを閉じるか PC を再起動してから「再試行」を押してください。",

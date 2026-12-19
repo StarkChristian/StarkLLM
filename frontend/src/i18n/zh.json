@@ -1913,6 +1913,8 @@
   "StarkLLM is writing the answer…": "StarkLLM 正在撰写回答…",
   "The model is loading…": "正在加载模型…",
   "Answer: {answer}": "回答：{answer}",
+  "Tell me when an answer is ready": "回答准备好时通知我",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "当回答用时超过 {seconds} 秒且 StarkLLM 不在最前面时，您的电脑会显示一条简短通知。通知中绝不会显示您的问题或回答。",
   "Conversation": "对话",
   "Previous page": "上一页",
   "Next page": "下一页",
