@@ -10,6 +10,7 @@ const { guessTier } = require('./connections-core');
 const MAX_BUNDLE = 256 * 1024 * 1024;
 const MAX_UNPACKED = 1024 * 1024 * 1024;
 const MAX_FILES = 20000;
+const { pyEnv, pythonChoice, pythonFor } = require('./runtimes');
 const SERVER_TYPES = ['node', 'python', 'binary', 'uv'];
 
 // ── ZIP ──
@@ -204,12 +205,13 @@ function bundleServer(man, { dir, values = {}, secretIds = [], paths }) {
   if (cmd === 'node' || man.serverType === 'node' && /(^|[\\/])node(\.exe)?$/i.test(cmd)) command = paths.node;
   else if (/^python3?(\.exe)?$/i.test(cmd) || man.serverType === 'python' && /python/i.test(path.basename(cmd))) {
     command = paths.uv;
-    pre = ['run', '--no-project', '--python', '3.12', 'python'];
-    Object.assign(env, { UV_PYTHON_INSTALL_DIR: paths.uvPython, UV_CACHE_DIR: paths.uvCache, UV_PYTHON_PREFERENCE: 'only-managed', UV_NO_CONFIG: '1' });
+    pre = ['run', '--no-project', '--python', pythonFor(paths, '3.12'), 'python'];
+    Object.assign(env, pyEnv(paths), { UV_PYTHON_INSTALL_DIR: paths.uvPython, UV_CACHE_DIR: paths.uvCache, ...pythonChoice(paths), UV_NO_CONFIG: '1' });
   } else if (cmd === 'uv' || cmd === 'uvx') {
     command = paths.uv;
     if (cmd === 'uvx') pre = ['tool', 'run'];
-    Object.assign(env, { UV_PYTHON_INSTALL_DIR: paths.uvPython, UV_CACHE_DIR: paths.uvCache, UV_PYTHON_PREFERENCE: 'only-managed', UV_NO_CONFIG: '1' });
+    if (paths.python['3.12']) env.UV_PYTHON = paths.python['3.12'];
+    Object.assign(env, pyEnv(paths), { UV_PYTHON_INSTALL_DIR: paths.uvPython, UV_CACHE_DIR: paths.uvCache, ...pythonChoice(paths), UV_NO_CONFIG: '1' });
   } else {
     // a program of the bundle itself: it must be inside the bundle's folder
     const full = path.resolve(dir, sub(cmd));

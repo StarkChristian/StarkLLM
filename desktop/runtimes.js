@@ -1,5 +1,6 @@
 // The runtimes StarkLLM brings for connections, so the user installs nothing (docs/connections.md):
-//  * uv (Astral) installs Python servers into StarkLLM's own folder, with a Python that uv manages there;
+//  * uv (Astral) installs Python servers into StarkLLM's own folder; on Windows with the Python of the Python Software
+//    Foundation that StarkLLM brings (signed: Smart App Control lets it run), elsewhere with one that uv manages there;
 //  * Node.js (with npm) installs and runs Node servers.
 // Both are put into the installer by build/fetch-runtimes.js (pinned versions, SHA-256 checked) under resources/runtime.
 // This module only builds the commands; connections.js runs them through the network layer. No Electron here.
@@ -24,6 +25,9 @@ function runtimePaths({ resourcesPath, userData, platform = process.platform }) 
     node: platform === 'win32' ? path.join(rt, 'node', 'node.exe') : path.join(rt, 'node', 'bin', 'node'),
     npmCli: platform === 'win32' ? path.join(rt, 'node', 'node_modules', 'npm', 'bin', 'npm-cli.js') : path.join(rt, 'node', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'),
     base,
+    // { '3.12': <python.exe>, '3.14': ... } on Windows
+    python: platform === 'win32' ? Object.fromEntries(['3.12', '3.14'].map((v) => [v, path.join(rt, `python${v}`, 'python.exe')])) : {},
+    pycache: path.join(base, 'pycache'),
     uvTools: path.join(base, 'uv', 'tools'),
     uvBin: path.join(base, 'uv', 'bin'),
     uvPython: path.join(base, 'uv', 'python'),
@@ -37,15 +41,26 @@ function runtimePaths({ resourcesPath, userData, platform = process.platform }) 
 // uv works only inside StarkLLM's folder: its own tools, Python and cache; the user's uv settings are not read
 function uvEnv(p) {
   return {
+    ...pyEnv(p),
     UV_TOOL_DIR: p.uvTools,
     UV_TOOL_BIN_DIR: p.uvBin,
     UV_PYTHON_INSTALL_DIR: p.uvPython,
     UV_CACHE_DIR: p.uvCache,
-    UV_PYTHON_PREFERENCE: 'only-managed',
+    ...pythonChoice(p),
     UV_NO_CONFIG: '1',
     UV_NO_PROGRESS: '1',
   };
 }
+
+// UTF-8 for every Python server and its setup (Blender's add-on setup ended with UnicodeEncodeError: it prints an arrow,
+// and a pipe on Windows has the old code page); the compiled files never go into the program folder
+const pyEnv = (p) => ({ PYTHONUTF8: '1', PYTHONPYCACHEPREFIX: p.pycache });
+
+// with StarkLLM's own Python uv downloads none; the user's own Pythons are not used either way (the path is given)
+const pythonChoice = (p) => (Object.keys(p.python).length ? { UV_PYTHON_PREFERENCE: 'only-system', UV_PYTHON_DOWNLOADS: 'never' } : { UV_PYTHON_PREFERENCE: 'only-managed' });
+const pythonFor = (p, version) => p.python[version] || version;
+// the step that fetches a Python: none when StarkLLM brings it
+const pythonSteps = (p, version, forWhat) => (p.python[version] ? [] : [{ command: p.uv, args: ['python', 'install', version], env: uvEnv(p), host: HOSTS.python, purpose: `Python ${version} for ${forWhat}` }]);
 
 function npmEnv(p) {
   return {
@@ -67,13 +82,13 @@ function installSteps(entry, p) {
   const steps = [];
   if (pkg.runtime === 'uv') {
     const spec = `${pkg.name}==${pkg.version}`;
-    steps.push({ command: p.uv, args: ['python', 'install', pkg.python], env: uvEnv(p), host: HOSTS.python, purpose: `Python ${pkg.python} for ${entry.id}` });
-    steps.push({ command: p.uv, args: ['tool', 'install', '--force', '--python', pkg.python, spec], env: uvEnv(p), host: HOSTS.pypi, purpose: spec });
+    steps.push(...pythonSteps(p, pkg.python, entry.id));
+    steps.push({ command: p.uv, args: ['tool', 'install', '--force', '--python', pythonFor(p, pkg.python), spec], env: uvEnv(p), host: HOSTS.pypi, purpose: spec });
   } else if (pkg.runtime === 'npm') {
     const spec = `${pkg.name}@${pkg.version}`;
     if (pkg.python) {
-      steps.push({ command: p.uv, args: ['python', 'install', pkg.python], env: uvEnv(p), host: HOSTS.python, purpose: `Python ${pkg.python} for ${entry.id}` });
-      steps.push({ command: p.uv, args: ['python', 'find', pkg.python], env: uvEnv(p), capture: 'python' });
+      steps.push(...pythonSteps(p, pkg.python, entry.id));
+      steps.push({ command: p.uv, args: ['python', 'find', pythonFor(p, pkg.python)], env: uvEnv(p), capture: 'python' });
     }
     // --ignore-scripts: no install script of the package (or of its dependencies) runs
     steps.push({ command: p.node, args: [p.npmCli, 'install', '--prefix', npmDir(p, entry.id), '--no-audit', '--no-fund', '--ignore-scripts', '--omit=dev', '--no-save', spec], env: npmEnv(p), host: HOSTS.npm, purpose: spec });
@@ -84,12 +99,42 @@ function installSteps(entry, p) {
 // the program a stdio entry starts (after installation): { command, args } before the entry's own arguments
 function launchCommand(entry, p, { electronPath = process.execPath, connectorsDir = path.join(__dirname, 'connectors') } = {}) {
   const pkg = entry.package || {};
-  if (pkg.runtime === 'uv') return { command: path.join(p.uvBin, `${pkg.bin}${p.exe}`), args: [] };
-  if (pkg.runtime === 'npm') return { command: p.node, args: [npmBinPath(npmDir(p, entry.id), pkg.name, pkg.bin)] };
+  if (pkg.runtime === 'uv') return uvLaunch(pkg, p);
+  if (pkg.runtime === 'npm') return { command: p.node, args: [npmBinPath(npmDir(p, entry.id), pkg.name, pkg.bin)], ...(pkg.python ? { env: pyEnv(p) } : {}) };
   if (pkg.runtime === 'builtin') {
     // Electron as Node (ELECTRON_RUN_AS_NODE): the connector is unpacked next to app.asar (package.json asarUnpack)
     const script = path.join(connectorsDir, pkg.script).replace(/app\.asar([\\/])/, 'app.asar.unpacked$1');
     return { command: electronPath, args: [script], env: { ELECTRON_RUN_AS_NODE: '1' } };
+  }
+  return null;
+}
+
+// Windows: the launcher uv writes (wordmcp.exe) is a new, unsigned program on every PC, and Smart App Control blocks it. The
+// signed python.exe of the tool's environment calls the same entry point instead (its entry_points.txt). -P: no module is
+// taken from the folder it starts in.
+function uvLaunch(pkg, p) {
+  const launcher = { command: path.join(p.uvBin, `${pkg.bin}${p.exe}`), args: [], env: pyEnv(p) };
+  if (p.platform !== 'win32') return launcher;
+  const env = path.join(p.uvTools, pkg.name.replace(/\[.*\]$/, ''));
+  const python = path.join(env, 'Scripts', 'python.exe');
+  const point = fs.existsSync(python) ? entryPoint(path.join(env, 'Lib', 'site-packages'), pkg.bin) : null;
+  if (!point) return launcher;
+  const code = `import sys; sys.argv[0] = '${pkg.bin}'; from ${point.module} import ${point.attr.split('.')[0]}; sys.exit(${point.attr}())`;
+  return { command: python, args: ['-P', '-c', code], env: pyEnv(p) };
+}
+
+// "name = module:function" of [console_scripts] in one of the installed packages: { module, attr } or null
+function entryPoint(sitePackages, bin) {
+  let dirs = [];
+  try { dirs = fs.readdirSync(sitePackages).filter((d) => d.endsWith('.dist-info')); } catch (e) { return null; }
+  for (const d of dirs) {
+    let text = '';
+    try { text = fs.readFileSync(path.join(sitePackages, d, 'entry_points.txt'), 'utf8'); } catch (e) { continue; }
+    const scripts = (text.split(/^\s*\[console_scripts\]\s*$/m)[1] || '').split(/^\s*\[/m)[0];
+    for (const line of scripts.split(/\r?\n/)) {
+      const m = line.match(/^\s*([\w.-]+)\s*=\s*([A-Za-z_][\w.]*)\s*:\s*([A-Za-z_][\w.]*)\s*(\[.*\])?\s*$/);
+      if (m && m[1] === bin) return { module: m[2], attr: m[3] };
+    }
   }
   return null;
 }
@@ -125,4 +170,4 @@ function uninstallSteps(entry, p) {
   return [];
 }
 
-module.exports = { HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, npmBinPath, setupSteps, uninstallSteps, npmDir };
+module.exports = { pyEnv, pythonChoice, pythonFor, pythonSteps, entryPoint, HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, npmBinPath, setupSteps, uninstallSteps, npmDir };

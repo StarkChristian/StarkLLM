@@ -115,8 +115,9 @@ function launchFor(server) {
 
 function runtimeReady(entry) {
   const rt = entry.package && entry.package.runtime;
-  if (rt === 'uv') return fs.existsSync(paths.uv);
-  if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || fs.existsSync(paths.uv));
+  const pythonReady = (v) => fs.existsSync(paths.uv) && (!paths.python[v] || fs.existsSync(paths.python[v]));
+  if (rt === 'uv') return pythonReady(entry.package.python);
+  if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || pythonReady(entry.package.python));
   return true;
 }
 
@@ -284,7 +285,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   if (man.serverType === 'python' || man.command === 'uv' || man.command === 'uvx') {
     if (isOffline()) return { error: 'offline' };
     if (!fs.existsSync(paths.uv)) return { error: 'runtime-missing' };
-    await runSteps([{ command: paths.uv, args: ['python', 'install', '3.12'], env: runtimes.uvEnv(paths), host: runtimes.HOSTS.python, purpose: `Python for ${man.name}` }], { onProgress });
+    await runSteps(runtimes.pythonSteps(paths, '3.12', man.name), { onProgress });
   }
   mcpb.unpackBundle(bytes, dir);
   if (node === process.execPath) srv.env.ELECTRON_RUN_AS_NODE = '1';
