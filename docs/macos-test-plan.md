@@ -12,9 +12,8 @@ proven), **not tested**.
 Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) the packed test app on macOS 15.8.2 (30 Nov 2026),
 [R2](https://github.com/StarkChristian/StarkLLM/actions/runs/46515150525) all tests on macOS (30 Nov 2026), [R3](https://github.com/StarkChristian/StarkLLM/actions/runs/46521205774) all tests on macOS again (30 Nov 2026, PR 267),
 [R4](https://github.com/StarkChristian/StarkLLM/actions/runs/46555374847) the scenarios daily, safety, privacy and endurance (1 Dec 2026, PR 276; privacy and endurance are red there),
-[R5](https://github.com/StarkChristian/StarkLLM/actions/runs/46555380622) daily, safety and privacy (1 Dec 2026, PR 275; safety and privacy are red there, safety for a script error).
-
-R6: [R6](https://github.com/StarkChristian/StarkLLM/actions/runs/50417308119) daily, safety and privacy (19 Dec 2026, version 2.8.1 with a change to a connection): all three passed.
+[R5](https://github.com/StarkChristian/StarkLLM/actions/runs/46555380622) daily, safety and privacy (1 Dec 2026, PR 275; safety and privacy are red there, safety for a script error),
+[R6](https://github.com/StarkChristian/StarkLLM/actions/runs/50417308119) daily, safety and privacy (19 Dec 2026, version 2.8.1 with a change to a connection): all three passed.
 
 ## State on 19 Dec 2026
 
