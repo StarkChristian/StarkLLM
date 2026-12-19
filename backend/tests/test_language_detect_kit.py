@@ -34,6 +34,7 @@ def test_short_commands_never_get_a_wrong_language_and_rarely_none():
 
 
 @pytest.mark.parametrize("question, language", [
+    ("Senden neyden asla s\u00f6z etmemeni istedim?", "Turkish"),  # long chat L09: "senden" is a German word too
     ("Cambia la fecha de inicio en proyecto.txt al 11 de marzo de 2027.", "Spanish"),
     ("Borra la l\u00ednea Leche de compra.txt.", "Spanish"),
     ("Pourquoi les feuilles changent-elles de couleur en automne ?", "French"),

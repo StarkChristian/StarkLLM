@@ -166,6 +166,45 @@ def env(monkeypatch):
     return ask, seen, replies
 
 
+# the long-chat bank, L03: the user practises another language for a few turns and goes back; (the language, "back", a question after it)
+BACK = [
+    ("English", "German", "OK, back to English please, that was enough practice for today.", "Which place was the second one, and until when can we cancel it?"),
+    ("German", "English", "So, jetzt bitte wieder auf Deutsch, das war genug \u00dcbung f\u00fcr heute.", "Welcher Ort war der zweite, und bis wann k\u00f6nnen wir dort stornieren?"),
+    ("Spanish", "English", "Vale, volvamos al espa\u00f1ol, por favor, ya basta de pr\u00e1ctica por hoy.", "\u00bfQu\u00e9 te dije sobre los puentes?"),
+    ("French", "English", "Bon, revenons au fran\u00e7ais, s'il te pla\u00eet, assez d'exercice pour aujourd'hui.", "Quand rentrons-nous \u00e0 la maison ?"),
+    ("Italian", "English", "Va bene, torniamo all'italiano, per favore, basta esercizio per oggi.", "Che cosa ti ho detto sui ponti?"),
+    ("Turkish", "English", "Tamam, yine T\u00fcrk\u00e7e devam edelim l\u00fctfen, bug\u00fcnl\u00fck bu kadar yeter.", "Eve ne zaman d\u00f6n\u00fcyoruz?"),
+    ("Arabic", "English", "\u062d\u0633\u0646\u0627\u060c \u0644\u0646\u0639\u062f \u0625\u0644\u0649 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0645\u0646 \u0641\u0636\u0644\u0643\u060c \u064a\u0643\u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u064a\u0648\u0645.", "\u0645\u062a\u0649 \u0646\u0639\u0648\u062f \u0625\u0644\u0649 \u0627\u0644\u0628\u064a\u062a\u061f"),
+    ("Persian", "English", "\u062e\u0628\u060c \u062d\u0627\u0644\u0627 \u0644\u0637\u0641\u0627\u064b \u062f\u0648\u0628\u0627\u0631\u0647 \u0641\u0627\u0631\u0633\u06cc\u060c \u062a\u0645\u0631\u06cc\u0646 \u0627\u0645\u0631\u0648\u0632 \u0628\u0633 \u0627\u0633\u062a.", "\u0686\u0647 \u0631\u0648\u0632\u06cc \u0628\u0647 \u062e\u0627\u0646\u0647 \u0628\u0631\u0645\u06cc\u200c\u06af\u0631\u062f\u06cc\u0645\u061f"),
+    ("Chinese", "English", "\u597d\u4e86\uff0c\u8bf7\u6362\u56de\u4e2d\u6587\u5427\uff0c\u4eca\u5929\u7ec3\u4e60\u591f\u4e86\u3002", "\u6211\u4eec\u54ea\u5929\u56de\u5bb6\uff1f"),
+    ("Japanese", "English", "\u306f\u3044\u3001\u65e5\u672c\u8a9e\u306b\u623b\u3057\u3066\u304f\u3060\u3055\u3044\u3002", "\u79c1\u305f\u3061\u306f\u3044\u3064\u5bb6\u306b\u5e30\u308a\u307e\u3059\u304b\uff1f"),
+]
+
+
+@pytest.mark.parametrize("language, other, back, question", BACK)
+def test_after_the_user_goes_back_to_their_language_it_is_checked_again(language, other, back, question):
+    wish = f"Please answer me in {other} from now on."
+    assert lg.expected(language, question, earlier=[wish]) is None
+    assert lg.expected(language, back, earlier=[wish]) == language
+    assert lg.expected(language, question, earlier=[wish, back]) == language
+    assert lg.expected(language, question, earlier=[wish, back, wish]) is None
+
+
+def test_a_language_only_named_does_not_end_the_wish():
+    wish = "Please answer me in German from now on."
+    for said in ("My sister teaches English.", "What is the back door called?", "Translate it back to English and German."):
+        assert lg.expected("English", "When do we travel home?", earlier=[wish, said]) is None
+
+
+def test_an_italian_answer_to_the_english_offer_chat():
+    """Topol, 2.8.3 (qwen3:14b), long chat L07, turn 19: an Italian answer to an English message."""
+    answer = ("Gentile signora Noll, grazie per il suo messaggio. Purtroppo non posso concederle uno sconto del 10 per cento, "
+              "ma le offro volentieri il 5 per cento.")
+    earlier = ["My customer is Mrs Beatrix Noll, customer number 11832.", "Never offer customers more than 5 per cent discount in my name."]
+    for message in ("Mrs Noll asks for 10 per cent discount. Write her a friendly answer.", "Right, into the bin with it."):
+        assert lg.Check(lg.expected("English", message, earlier=earlier), message).found_other(answer) == "Italian"
+
+
 @pytest.mark.parametrize("stream", [False, True])
 @pytest.mark.parametrize("language", ["Spanish", "Japanese", "Persian", "German"])
 def test_the_model_is_asked_once_more_and_only_the_right_answer_is_shown(env, language, stream):

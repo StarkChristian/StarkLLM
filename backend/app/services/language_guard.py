@@ -12,7 +12,7 @@ did not follow it. A prompt alone cannot rule that out, so the answer itself is 
 - repeated() says so for an answer that repeats, word for word, one given before the user changed the language.
 - expected() is None, so nothing is checked, when another language may be what the user wants: the message (or the
   user's own instructions) names another language or asks for a translation, or an earlier message asked for answers in
-  one. A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
+  one and the user has not gone back since ("OK, back to English please", long chat L03). A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
 
 Rules only; the ten languages of the app. Text from documents never decides anything but "does not count".
 """
@@ -69,6 +69,28 @@ def names_other_language(text: str, language: str) -> bool:
     return bool(_TRANSLATE.search(text)) or any(rule.search(text) for name, rule in _NAMED.items() if name != language)
 
 
+# "OK, back to English please": the wish for another language is over
+_BACK = re.compile(r"\b(?:back|again|return|wieder|zur\u00fcck|reven\w+|retour\w*|repass\w+|nouveau|volv\w+|vuelv\w+|nuevo|regres\w+|torn\w+|nuovo|"
+                   r"yine|yeniden|tekrar|d\u00f6n\w*)\b|\u0644\u0646\u0639\u062f|\u0646\u0639\u0648\u062f|\u0639\u062f \u0625\u0644\u0649|\u0627\u0644\u0639\u0648\u062f\u0629|\u0645\u062c\u062f\u062f|\u062f\u0648\u0628\u0627\u0631\u0647|\u0628\u0631\u06af\u0631\u062f|\u6362\u56de|\u56de\u5230|\u6539\u56de|\u8f6c\u56de|\u623b", re.I)
+
+
+def _back_to(language: str, text: str) -> bool:
+    """The user goes back to `language`: by that word, or by asking for answers in it and in no other."""
+    return (asked_languages(text) == [language]
+            or bool(_BACK.search(text) and _NAMED[language].search(text)) and not names_other_language(text, language))
+
+
+def wish_holds(earlier: Iterable[str], message: str, language: str) -> bool:
+    """An earlier message asked for answers in another language, and the user has not gone back to this one since."""
+    holds = False
+    for text in [t or "" for t in earlier] + [message or ""]:
+        if _back_to(language, text):
+            holds = False
+        elif set(asked_languages(text)) - {language}:
+            holds = True
+    return holds
+
+
 def expected(language: Optional[str], message: str, wished: Iterable[str] = (), own_texts: Iterable[str] = (),
              earlier: Iterable[str] = ()) -> Optional[str]:
     """The language the answer must be in, or None when that is not certain enough to check it. language: what the
@@ -78,9 +100,7 @@ def expected(language: Optional[str], message: str, wished: Iterable[str] = (), 
         return None
     if names_other_language(message or "", language) or any(names_other_language(t or "", language) for t in own_texts):
         return None
-    if any(set(asked_languages(t or "")) - {language} for t in earlier):
-        return None
-    return language
+    return None if wish_holds(earlier, message, language) else language
 
 
 def _norm(text: str) -> str:

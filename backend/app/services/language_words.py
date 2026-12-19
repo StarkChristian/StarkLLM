@@ -63,7 +63,8 @@ WORDS = {
         error such note notes fine size font come arrive task tasks answer answers settings nothing local key
         choose address try account run runs running phone network ask allow window yet saved question changed
         connection password own click sent stopped failed back tools while once stay same yourself see used
-        reads reading found keep keeps shows available image colour color far away home server base""",
+        reads reading found keep keeps shows available image colour color far away home server base
+        good""",
     "Turkish": """
         ben sen biz siz onlar bana sana ona bize size onlara beni seni onu bizi sizi onları benim senin onun bizim sizin
         onların kendi bu şu o bunu şunu bunun şunun buna şuna bunlar şunlar burada şurada orada bunda bundan ondan
@@ -91,7 +92,8 @@ WORDS = {
         tam ses ad adı a et adında yeniden yalnızca hiçbir şey geri izin yerel edin ayarlar açın tamamen arama
         bilgi zaten araç sohbet seçin kez kapalı görev deneyin devam açık telefon soru gizli bağlı tekrar aynı
         görevleri girin büyük iş anahtar olmadan kullanın önceki sonraki örneğin ancak küçük hızlı hata birlikte
-        dosyalarımda komşuma uzakta server renk""",
+        dosyalarımda komşuma uzakta server renk
+        senden benden sizden bizden neyden asla istedim istedin""",
     "French": """
         je j' tu il elle on nous vous ils elles me m' te t' se s' moi toi lui leur leurs soi mon ma mes ton ta tes son sa
         ses notre nos votre vos le la les l' un une des du de d' au aux ce cet cette ces ça cela ceci c' y en
@@ -186,7 +188,8 @@ WORDS = {
         indirizzo dati domanda chiave strumenti nessuna nessun rete locale password finestra connessione
         completamente accesso vengono usare usa messaggio corso volta clic versione riprova richiede scelga
         finché errore chiede codice salvato porta memoria immagine inserisca esempio parte momento carta base
-        color colore autunno size foglio server""",
+        color colore autunno size foglio server
+        tengo""",
     "Dutch": """
         ik jij je hij zij ze wij we jullie u mij me jou hem haar ons hen hun zich mijn jouw uw zijn onze
         de het een 't deze dit die dat geen elke elk alle alles veel meer minder weinig andere ander
