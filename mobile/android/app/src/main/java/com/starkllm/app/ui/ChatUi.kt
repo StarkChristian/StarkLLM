@@ -556,7 +556,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
             if (list != null && list.isEmpty()) EmptyHint(stringResource(R.string.no_chats))
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list.orEmpty(), key = { it.id }) { chat ->
-                    ListCard(StarkIcons.Chat, bidi(chat.title).ifBlank { stringResource(R.string.new_chat) }, onClick = { vm.openChat(screen.workspace, chat) }) {
+                    ListCard(StarkIcons.Chat, chatTitle(chat.title), onClick = { vm.openChat(screen.workspace, chat) }) {
                         if (state.canSend) {
                             IconButton(onClick = { toDelete = chat }) {
                                 Icon(Icons.Filled.Delete, stringResource(R.string.delete_chat), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -571,7 +571,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.delete_chat), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.delete_chat_confirm, bidi(chat.title)), style = MaterialTheme.typography.bodyMedium) },
+            text = { Text(stringResource(R.string.delete_chat_confirm, chatTitle(chat.title)), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { vm.deleteChat(screen.workspace, chat); toDelete = null }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
@@ -606,7 +606,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     }
     StarkScaffold(topBar = {
         // chat page F: the menu opens the drawer (the chats, the places); the system's Back returns to where the chat was opened
-        Bar(bidi(screen.title).ifBlank { stringResource(R.string.new_chat) }, subtitle = bidi(screen.workspace.name).ifEmpty { null },
+        Bar(chatTitle(screen.title), subtitle = bidi(screen.workspace.name).ifEmpty { null },
             onBack = if (openDrawer == null) ({ vm.back(); Unit }) else null, onMenu = openDrawer) {
             if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
         }

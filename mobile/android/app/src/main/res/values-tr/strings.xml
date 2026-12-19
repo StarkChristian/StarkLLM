@@ -254,6 +254,10 @@
     <string name="src_photo">Fotoğraf</string>
     <string name="src_part">Bölüm %1$s</string>
     <string name="src_at">%1$s anında</string>
+    <string name="src_slide">Slayt %1$s</string>
+    <string name="src_sheet">Çalışma sayfası “%1$s”</string>
+    <string name="src_section">Bölüm “%1$s”</string>
+    <string name="src_chapter">Kitap bölümü “%1$s”</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>

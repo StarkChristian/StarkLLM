@@ -161,7 +161,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(if (r.chat.pinned) Icons.Filled.Star else StarkIcons.Chat, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(bidi(r.chat.title).ifBlank { stringResource(R.string.new_chat) }, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        Text(chatTitle(r.chat.title), maxLines = 2, overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal))
                     }
@@ -184,7 +184,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.delete_chat), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.delete_chat_confirm, bidi(r.chat.title)), style = MaterialTheme.typography.bodyMedium) },
+            text = { Text(stringResource(R.string.delete_chat_confirm, chatTitle(r.chat.title)), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { vm.deleteChat(r.workspace, r.chat); toDelete = null }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)

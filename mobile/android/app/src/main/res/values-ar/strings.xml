@@ -262,6 +262,10 @@
     <string name="src_photo">صورة</string>
     <string name="src_part">الجزء %1$s</string>
     <string name="src_at">عند %1$s</string>
+    <string name="src_slide">الشريحة %1$s</string>
+    <string name="src_sheet">الورقة «%1$s»</string>
+    <string name="src_section">القسم «%1$s»</string>
+    <string name="src_chapter">الفصل «%1$s»</string>
     <string name="src_ocr">مقروء من الصورة</string>
     <string name="src_vision">وصفه نموذج الصور</string>
     <string name="home_photo">تصوير خطاب</string>

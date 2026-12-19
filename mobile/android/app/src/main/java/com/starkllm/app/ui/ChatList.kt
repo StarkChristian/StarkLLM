@@ -1,10 +1,24 @@
 package com.starkllm.app.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.starkllm.app.R
 import com.starkllm.app.data.RecentChat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+
+/**
+ * The title of a chat as the app shows it. A chat without a question yet, or of a picture only, has an English name the PC
+ * gave it by itself ("New Chat", "Image"; backend chat.py): it is said in the app's language. What a person wrote stays.
+ */
+@Composable
+internal fun chatTitle(title: String): String = when (title.trim()) {
+    "", "New Chat", "Untitled Chat" -> stringResource(R.string.new_chat)
+    "Image" -> stringResource(R.string.src_photo)
+    else -> bidi(title)
+}
 
 /** The groups of the chat list in the drawer (chat page F on the phone): pinned first, then by the day they began */
 enum class ChatDay { PINNED, TODAY, YESTERDAY, EARLIER }

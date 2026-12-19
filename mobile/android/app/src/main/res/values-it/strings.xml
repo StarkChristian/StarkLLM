@@ -255,6 +255,10 @@
     <string name="src_photo">Foto</string>
     <string name="src_part">Parte %1$s</string>
     <string name="src_at">a %1$s</string>
+    <string name="src_slide">Diapositiva %1$s</string>
+    <string name="src_sheet">Foglio “%1$s”</string>
+    <string name="src_section">Sezione “%1$s”</string>
+    <string name="src_chapter">Capitolo “%1$s”</string>
     <string name="src_ocr">letto dall\'immagine</string>
     <string name="src_vision">descritto dal modello di immagini</string>
     <string name="home_photo">Fotografare una lettera</string>
