@@ -89,13 +89,13 @@ jobs:
           # Each folder is only imported by code StarkLLM does not run; the next step proves the parts that stay work.
           #   kubernetes        ChromaDB requires it for its distributed server (segment_directory); the local database
           #                     StarkLLM uses never imports it
-          #   piper\hebrew      Piper's Hebrew voices (loaded only for a Hebrew voice; StarkLLM ships none). Arabic
-          #                     (piper\tashkeel) stays for the planned Arabic voice
+          #   piper_tts\hebrew  Piper's Hebrew voices (loaded only for a Hebrew voice; StarkLLM ships none). Arabic
+          #                     (piper_tts\tashkeel) stays for the planned Arabic voice
           #   test folders      pandas\tests, numpy\tests, chromadb\test: the projects' own test suites
           # The licences (*.dist-info) stay in the package.
           $sp = "$env:PKG\runtime\Lib\site-packages"
           $before = (Get-ChildItem $env:PKG -Recurse -File | Measure-Object Length -Sum).Sum
-          foreach ($d in 'kubernetes', 'piper\hebrew', 'pandas\tests', 'numpy\tests', 'chromadb\test') {
+          foreach ($d in 'kubernetes', 'piper_tts\hebrew', 'pandas\tests', 'numpy\tests', 'chromadb\test') {
             if (-not (Test-Path "$sp\$d")) { throw "expected $d in the package (did a new version move it? check before removing anything else)" }
             Remove-Item -Recurse -Force "$sp\$d"
           }
@@ -136,7 +136,7 @@ jobs:
           assert col.count() == 2
           r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
           assert r['ids'][0] == ['1'], r
-          from piper import PiperVoice
+          from piper_tts import PiperVoice
           import pypdfium2, faster_whisper, av, pandas, numpy
           print('local database, piper, PDF, voice input and pandas load without the removed parts')
           "@
