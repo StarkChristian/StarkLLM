@@ -1,4 +1,4 @@
-"""Settings > Privacy and permissions: the fully offline switch and the list of outgoing connections (roadmap phase 3)."""
+"""Settings > Privacy: the fully offline switch and the list of outgoing connections (roadmap phase 3)."""
 import csv
 import logging
 import io

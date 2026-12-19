@@ -73,7 +73,7 @@ test('the question is in every language of the interface (all ten), else English
       q.detail.split('\n\n').forEach((part, i) => assert.notStrictEqual(part, en.detail.split('\n\n')[i], `${code}: part ${i + 1} of the explanation is missing`));
     }
     i18n.setLanguage('de');
-    assert.match(question().detail, /Datenschutz & Netzwerk/);
+    assert.match(question().detail, /Datenschutz und Erlaubnisse/);
   } finally {
     i18n.setLanguage('en');
   }

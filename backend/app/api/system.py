@@ -228,7 +228,7 @@ def check_code(code: str) -> Optional[str]:
     """Return a reason if the snippet must not run, otherwise None."""
     try:
         tree = ast.parse(code)
-    except SyntaxError as e:
+    except SyntaxError:
         return None  # syntax errors are reported by Python itself, with a normal traceback
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):

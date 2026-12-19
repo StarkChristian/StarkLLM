@@ -21,7 +21,7 @@ function newCancellation() {
   try {
     const { CancellationToken } = require('builder-util-runtime');
     return new CancellationToken();
-  } catch (e) {
+  } catch {
     return undefined;
   }
 }
@@ -110,7 +110,7 @@ function backupTime(dir, name) {
   if (Number.isFinite(stamped)) return stamped;
   try {
     return fs.statSync(path.join(dir, name)).mtimeMs;
-  } catch (e) {
+  } catch {
     return 0;
   }
 }
@@ -131,7 +131,7 @@ function backupDatabase(userData, version, log = () => {}, { now = new Date() } 
     log(`database backup before the update failed: ${e.message}`);
     try {
       fs.rmSync(target, { force: true }); // no half copy that looks like a backup
-    } catch (_) { /* nothing was written */ }
+    } catch { /* nothing was written */ }
     return { ok: false, error: e };
   }
   log(`database backed up to ${target}`);
@@ -230,7 +230,7 @@ async function sameFile(file, sums) {
     const hash = crypto.createHash('sha512');
     for await (const part of fs.createReadStream(file)) hash.update(part);
     return sums.includes(hash.digest('base64'));
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -272,7 +272,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   function readSettings() {
     try {
       return JSON.parse(fs.readFileSync(file(), 'utf8')) || {};
-    } catch (e) {
+    } catch {
       return {};
     }
   }

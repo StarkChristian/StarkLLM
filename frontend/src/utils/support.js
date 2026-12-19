@@ -6,7 +6,7 @@
 // put them into a short answer (POST /api/v1/help/answer, backend/app/api/help.py: the model of this PC only, never
 // one that runs elsewhere). It answers NO_ANSWER when the sections do not answer the question.
 // Support: POST /api/v1/help/support sends exactly the payload the form showed (utils/help.js, supportRequest), through
-// the engine's network layer: recorded in Settings > Privacy and permissions, refused in Offline and Confidential.
+// the engine's network layer: recorded in Settings > Privacy & network, refused in Offline and Confidential.
 import { DIAGNOSTIC_KEYS } from './help.js';
 
 export const NO_ANSWER = 'NO_ANSWER';

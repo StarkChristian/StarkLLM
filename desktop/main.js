@@ -185,7 +185,7 @@ function initApp() {
     const err = await shell.openPath(dir);
     return err ? { error: err } : { ok: true };
   });
-  // Settings > Privacy and permissions: the fully offline switch and the list of connections of the app (only the app's own page may ask)
+  // Settings > Privacy: the fully offline switch and the list of connections of the app (only the app's own page may ask)
   const fromApp = (event) => Boolean(event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL));
   // Settings > Letters from a folder: the folder dialog (the engine watches the folder; the app only asks for it)
   const chosenFolders = new Set();

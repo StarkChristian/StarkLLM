@@ -12,7 +12,7 @@ export const rank = (level) => Math.max(0, LEVELS.indexOf(level));
 export const isLoosening = (from, to) => rank(to) < rank(from);
 export const morePrivate = (a, b) => (rank(a) >= rank(b) ? a : b);
 
-// What works at each level (true) and what is switched off (false): the table of Settings > Privacy and permissions.
+// What works at each level (true) and what is switched off (false): the table of Settings > Privacy & network.
 // The names of the rows are in PrivacyPanel.jsx (blockLabel).
 export const BLOCKS = [
   { id: 'on_this_pc', connected: true, offline: true, confidential: true },

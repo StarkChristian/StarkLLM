@@ -114,7 +114,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     ipcRenderer.on('updates:status', handler);
     return () => ipcRenderer.removeListener('updates:status', handler);
   },
-  // Settings > Privacy and permissions: the fully offline switch of the app and the list of its outgoing connections
+  // Settings > Privacy: the fully offline switch of the app and the list of its outgoing connections
   getPrivacy: () => ipcRenderer.invoke('privacy:get'),
   setOffline: (on) => ipcRenderer.invoke('privacy:set-offline', Boolean(on)),
   // the privacy switch of the top bar: 'connected', 'offline' (the fully offline switch) or 'confidential'
