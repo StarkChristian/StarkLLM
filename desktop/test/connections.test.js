@@ -438,7 +438,11 @@ test('.mcpb: bad bundles are refused', () => {
 test('install commands use the bundled runtimes, pinned versions, StarkLLM\'s own folders, and no install scripts', () => {
   const p = runtimes.runtimePaths({ resourcesPath: 'C:\\StarkLLM\\resources', userData: 'C:\\Users\\A\\AppData\\Roaming\\StarkLLM', platform: 'win32' });
   const z = runtimes.installSteps(entry('zotero'), p);
-  assert.deepEqual(z.map((s) => s.args), [['python', 'install', '3.12'], ['tool', 'install', '--force', '--python', '3.12', 'zotero-mcp-server==0.17.4']]);
+  // Windows: the signed Python StarkLLM brings; nothing is downloaded but the package
+  assert.deepEqual(z.map((s) => s.args), [['tool', 'install', '--force', '--python', p.python['3.12'], 'zotero-mcp-server==0.17.4']]);
+  assert.ok(z.every((s) => s.env.UV_PYTHON_DOWNLOADS === 'never' && s.env.PYTHONUTF8 === '1'));
+  const mac = runtimes.runtimePaths({ resourcesPath: '/r', userData: '/u', platform: 'darwin' });
+  assert.deepEqual(runtimes.installSteps(entry('zotero'), mac).map((s) => s.args.slice(0, 2)), [['python', 'install'], ['tool', 'install']]);
   assert.ok(z.every((s) => s.command === p.uv && s.env.UV_TOOL_DIR.startsWith(p.base) && s.env.UV_NO_CONFIG === '1' && s.host));
   const f = runtimes.installSteps(entry('files'), p);
   assert.equal(f.length, 1);
@@ -447,7 +451,7 @@ test('install commands use the bundled runtimes, pinned versions, StarkLLM\'s ow
   assert.equal(f[0].args[f[0].args.length - 1], '@modelcontextprotocol/server-filesystem@2.4.1');
   assert.equal(f[0].host, 'https://registry.npmjs.org/');
   const d = runtimes.installSteps(entry('davinci-resolve'), p);
-  assert.deepEqual(d.map((s) => s.capture || ''), ['', 'python', '']);
+  assert.deepEqual(d.map((s) => s.capture || ''), ['python', '']);
   assert.deepEqual(runtimes.setupSteps(entry('blender'), p).map((s) => s.args.slice(-1)), [['install-addon']]);
   assert.equal(runtimes.setupSteps(entry('davinci-resolve'), p)[0].host, runtimes.HOSTS.pypi);
   assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.uvBin, 'mcp-server-git.exe'));
@@ -680,4 +684,63 @@ test('macOS: secrets are sealed (the key is in the Keychain), never plain, and r
   const none = createSecretStore({ platform: 'darwin', file, seal: null, unseal: null });
   assert.equal(none.kind, 'none');
   await assert.rejects(none.set('c1/apiKey', 'x'), /no protected place/);
+});
+
+test('closing the privacy switch ends the program of an installation, and only while it runs', async (t) => {
+  if (process.platform === 'darwin') {
+    const real = Object.getOwnPropertyDescriptor(process, 'platform');
+    Object.defineProperty(process, 'platform', { ...real, value: 'linux' });
+    t.after(() => Object.defineProperty(process, 'platform', real));
+  }
+  const { createGuard } = require('../netguard');
+  const { runStep } = require('../connections');
+  for (const level of ['offline', 'confidential']) {
+    const g = createGuard();
+    const started = Date.now();
+    let child = null;
+    const spawnFn = (...a) => { child = require('child_process').spawn(...a); return child; };
+    const running = runStep({ command: process.execPath, args: ['-e', 'setTimeout(() => {}, 20000)'], env: {}, host: 'https://pypi.org/simple/', purpose: 'test' }, { guard: g, spawnFn });
+    setTimeout(() => g.setLevel(level), 300);
+    await assert.rejects(running, (e) => e.code === 'STARKLLM_OFFLINE');
+    assert.ok(Date.now() - started < 10000, 'the program went on');
+    assert.ok(child.exitCode !== null || child.signalCode !== null);
+    assert.equal(g.list()[0].outcome, 'cut');
+    assert.deepEqual(g.lastStopped(), ['connection_install']);
+  }
+  // a program that is over is not looked for again: its number may belong to another one by then
+  const g = createGuard();
+  let signal = null;
+  const begin = g.begin;
+  g.begin = (...a) => { const h = begin(...a); signal = h.signal; return h; };
+  await runStep({ command: process.execPath, args: ['-e', ''], env: {}, host: 'https://pypi.org/simple/', purpose: 'test' }, { guard: g });
+  assert.equal(require('events').getEventListeners(signal, 'abort').length, 0);
+});
+
+test('Windows: a Python server starts with the signed python.exe, not with the launcher uv wrote', () => {
+  const dir = tmp();
+  const p = runtimes.runtimePaths({ resourcesPath: path.join(dir, 'r'), userData: path.join(dir, 'u'), platform: 'win32' });
+  const env = path.join(p.uvTools, 'mcp-office');
+  const info = path.join(env, 'Lib', 'site-packages', 'mcp_office-0.7.0.dist-info');
+  fs.mkdirSync(info, { recursive: true });
+  fs.mkdirSync(path.join(env, 'Scripts'), { recursive: true });
+  fs.writeFileSync(path.join(env, 'Scripts', 'python.exe'), '');
+  fs.writeFileSync(path.join(info, 'entry_points.txt'), '[other]\nwordmcp = wrong:main\n\n[console_scripts]\r\nexcelmcp = excelmcp.server:main\r\nwordmcp = wordmcp.server:app.run\r\n');
+  const w = runtimes.launchCommand(entry('word'), p);
+  assert.equal(w.command, path.join(env, 'Scripts', 'python.exe'));
+  assert.deepEqual(w.args, ['-P', '-c', "import sys; sys.argv[0] = 'wordmcp'; from wordmcp.server import app; sys.exit(app.run())"]);
+  assert.equal(w.env.PYTHONUTF8, '1');
+  // the setup of an entry runs the same way
+  assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.uvBin, 'mcp-server-git.exe')); // not installed: the launcher
+  fs.writeFileSync(path.join(info, 'entry_points.txt'), "[console_scripts]\nwordmcp = os;evil:main\n");
+  assert.equal(runtimes.launchCommand(entry('word'), p).command, path.join(p.uvBin, 'wordmcp.exe'));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a program file that Windows blocks is recognised in the error of a connection', () => {
+  const { APP_CONTROL } = require('../programs');
+  for (const t of [
+    'ImportError: DLL load failed while importing _ssl: An Application Control policy has blocked this file.',
+    'ImportError: DLL load failed while importing _ssl: Diese Datei wurde durch eine Anwendungssteuerungsrichtlinie blockiert.',
+  ]) assert.match(t, APP_CONTROL);
+  assert.doesNotMatch('ModuleNotFoundError: No module named wordmcp', APP_CONTROL);
 });

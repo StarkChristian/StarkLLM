@@ -6,6 +6,14 @@
 
 const FENCE = /^```[a-zA-Z]*\s*\n?([\s\S]*?)\n?\s*```$/;
 
+// A Windows path with single backslashes ("C:\Users\me\test.txt"): \U is no JSON at all, and \t or \n would silently turn
+// into a tab or a new line. Only strings that begin with a drive letter and ONE backslash are changed; there every single
+// backslash becomes two, also the one before the closing quote ("C:\docs\"). The values of path arguments always; other
+// strings only when the call is no JSON otherwise ("A:\nfirst line" is a text, not a path).
+const PATH_VALUE = /("[A-Za-z_]*(?:path|file|folder|dir|directory|source|destination|cwd|repo|root)s?"\s*:\s*)("[A-Za-z]:\\(?!\\)[^"\r\n]*")/gi;
+const ANY_PATH = /"[A-Za-z]:\\(?!\\)[^"\r\n]*"/g;
+const double = (m) => m.replace(/\\+/g, (b) => (b.length % 2 ? b + '\\' : b));
+
 function mend(text) {
   let out = '';
   const stack = [];
@@ -36,12 +44,12 @@ function mend(text) {
 }
 
 export function parseToolCallJson(raw) {
-  let text = String(raw || '').trim();
+  let text = String(raw || '').trim().replace(PATH_VALUE, (_, key, value) => key + double(value));
   try { return { value: JSON.parse(text) }; } catch (e) {
     const first = e && e.message ? e.message : 'not JSON';
     const fenced = FENCE.exec(text);
     if (fenced) text = fenced[1].trim();
-    const mended = mend(text);
+    const mended = mend(text.replace(ANY_PATH, double));
     if (mended !== null) {
       try { return { value: JSON.parse(mended), mended: true }; } catch { /* the first error is the one to tell */ }
     }
