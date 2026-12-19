@@ -33,12 +33,12 @@ test('without the secrets there is no release, and the error names what is missi
     for (const name of Object.keys(ALL)) assert.match(e.message, new RegExp(name));
     return /docs\/mac-release-secrets\.md/.test(e.message);
   });
-  const { CSC_KEY_PASSWORD, ...noPassword } = ALL;
+  const { CSC_KEY_PASSWORD: _password, ...noPassword } = ALL;
   assert.throws(() => config.releaseConfig(noPassword, there), (e) => /CSC_KEY_PASSWORD/.test(e.message) && !e.message.includes('MIIK'));
 });
 
 test('signing without notarizing is no release either', () => {
-  const { APPLE_API_ISSUER, ...noIssuer } = ALL;
+  const { APPLE_API_ISSUER: _issuer, ...noIssuer } = ALL;
   const s = config.secrets(noIssuer, there);
   assert.equal(s.sign, true);
   assert.equal(s.notarize, false);
