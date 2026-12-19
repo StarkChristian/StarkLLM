@@ -5,6 +5,7 @@
 - **Connections to Git, Excel, Word, Blender and others start on Windows.** Windows 11 with Smart App Control blocked their program files. StarkLLM now brings a Python that is signed by its publisher, so nothing unsigned has to be started. If such a connection did not start before, remove it in Settings → Connections and add it again.
 - **Your connected tools work in the chat.** A request to the "Files" connection was cut off when the folder has a long path ("Malformed Tool Call JSON"), or the answer was that your documents say nothing about it. Both are fixed: the chat now uses the tool and asks you before each call, as before.
 - **Clearer messages.** When Windows blocks a program file of a connection, StarkLLM says so.
+- **The language of your question.** In rare cases a longer question in a new language was answered in the language the chat had before. Fixed.
 
 Every connection still asks you before it reads or changes anything. Answers depend on the AI model: a small model can still overlook a tool.
 

@@ -291,3 +291,11 @@ def test_without_connected_tools_the_strict_refusal_stays(env):
     ask("What does the file say?", tools=())
     assert "you MUST refuse to answer" in model.prompts[-1]
     assert "LOCAL TOOLS reaches" not in model.messages[-1][-1]["content"]
+
+
+def test_the_chats_language_counts_only_for_a_short_message():
+    from app.services.chat_pipeline.answer_text import message_language
+    long_one = "Pourquoi les feuilles changent-elles de couleur en automne ? R\u00e9ponds en deux phrases."
+    assert message_language(long_one, "Spanish") in (None, "French")
+    assert message_language("7:30 please", "English") == "English"
+    assert message_language("TEST-en-3", "German") == "German"
