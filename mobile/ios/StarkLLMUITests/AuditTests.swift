@@ -59,7 +59,7 @@ final class AuditTests: XCTestCase {
     }
 
     private func ask() {
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         field.tap()
         field.typeText("How much do I have to pay?")
         check("home-typing", audit: false)

@@ -25,7 +25,7 @@ final class ColdStartTests: XCTestCase {
         app.go(to: .home)
         new.tap()
         XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "the new chat did not open")
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         field.tap()
         field.typeText("Is my rent paid?")
         app.buttons["arrow.up"].tapWhenStill(in: app)

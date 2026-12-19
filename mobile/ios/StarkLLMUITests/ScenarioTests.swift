@@ -64,7 +64,7 @@ final class ScenarioTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Stopping…"].exists)
     }
 
-    /// M11: a chat deleted from the workspace's list is gone after the confirmation
+    /// M11: a chat deleted from the menu's list is gone after the confirmation
     func testM11DeleteChat() {
         app.launch()
         // there is at least one chat to delete
@@ -74,29 +74,17 @@ final class ScenarioTests: XCTestCase {
         // a real PC holds the user's own chats: only the chat made here may be deleted, found by its title
         let title = app.navigationBars.firstMatch.identifier
         XCTAssertFalse(title.isEmpty || title == "New chat", "the new chat has no title to find it by")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        let workspace = app.buttons.matching(NSPredicate(format: "label == 'Workspaces'")).firstMatch
-        XCTAssert(workspace.waitForExistence(timeout: 5))
-        // the workspace's chat list: the list at the end of Home
-        let link = app.buttons.matching(NSPredicate(format: "label == %@", env["SCEN_WORKSPACE"] ?? "Letters")).firstMatch
-        // above the ask bar, which lies over the end of the list (on the iPad a tap there hit its Add button)
-        let bar = app.buttons["Add"].firstMatch
-        for _ in 0..<10 where !link.exists || !link.isHittable || (bar.exists && link.frame.maxY > bar.frame.minY - 60) {
-            app.swipeUp()
-        }
-        link.tap()
-        // the chats: the rows with a button (the first row is the "Chats" heading)
-        let rows = app.cells.containing(.button, identifier: nil)
-        XCTAssert(rows.firstMatch.waitForExistence(timeout: 10), "no chats in the workspace")
-        sleep(2)
-        // a long list shows only some of its rows: the deleted chat's title is counted, not the rows
-        let mine = NSPredicate(format: "label == %@", title)
-        let same = app.buttons.matching(mine)
-        let first = app.cells.containing(mine).firstMatch
-        XCTAssert(first.waitForExistence(timeout: 5), "the chat made here is not in the list")
+        // the menu lists the chats of the chosen workspace, where the new chat was made
+        app.openMenu()
+        let same = app.buttons.matching(NSPredicate(format: "identifier == 'menu_chat' AND label == %@", title))
+        let first = same.firstMatch
+        XCTAssert(first.waitForExistence(timeout: 10), "the chat made here is not in the menu")
+        for _ in 0..<6 where !first.isHittable { app.swipeUp() }
         let before = same.count
-        first.swipeLeft()
-        app.buttons.matching(NSPredicate(format: "label == 'Delete chat' OR label == 'Delete'")).firstMatch.tap()
+        first.press(forDuration: 1.2)
+        let delete = app.buttons["Delete chat"].firstMatch
+        XCTAssert(delete.waitForExistence(timeout: 5), "held long, the chat offers no Delete")
+        delete.tap()
         let confirm = app.alerts.buttons["Delete"]
         XCTAssert(confirm.waitForExistence(timeout: 5), "no confirmation")
         shot("M11-confirm")
@@ -227,7 +215,7 @@ final class ScenarioTests: XCTestCase {
     // MARK: helpers
 
     private func ask(_ text: String) {
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         XCTAssert(field.waitForExistence(timeout: 20), "no question field")
         field.tap()
         field.typeText(text)
