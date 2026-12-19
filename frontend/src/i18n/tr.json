@@ -1630,6 +1630,7 @@
   "Cloud": "Bulut",
   "Required": "Zorunlu",
   "Please choose a full folder path.": "Lütfen tam bir klasör yolu seçin.",
+  "Please choose a folder on this PC whose path has no comma or semicolon.": "Lütfen bu bilgisayarda, yolunda virgül veya noktalı virgül bulunmayan bir klasör seçin.",
   "Please enter a number from 1 to 65535.": "Lütfen 1 ile 65535 arasında bir sayı girin.",
   "Only addresses on this PC are allowed here.": "Burada yalnızca bu bilgisayardaki adreslere izin verilir.",
   "Refused: this would listen on every network interface (0.0.0.0).": "Reddedildi: bu, her ağ arabiriminde dinler (0.0.0.0).",

@@ -1630,6 +1630,7 @@
   "Cloud": "ابری",
   "Required": "الزامی",
   "Please choose a full folder path.": "لطفاً یک مسیر کامل پوشه انتخاب کنید.",
+  "Please choose a folder on this PC whose path has no comma or semicolon.": "لطفاً پوشه‌ای روی همین رایانه انتخاب کنید که در مسیرش ویرگول یا نقطه‌ویرگول نباشد.",
   "Please enter a number from 1 to 65535.": "لطفاً عددی از ۱ تا ۶۵۵۳۵ وارد کنید.",
   "Only addresses on this PC are allowed here.": "اینجا فقط آدرس‌های روی این رایانه مجاز هستند.",
   "Refused: this would listen on every network interface (0.0.0.0).": "رد شد: این کار روی همهٔ رابط‌های شبکه گوش می‌دهد (0.0.0.0).",
