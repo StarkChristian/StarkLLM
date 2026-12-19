@@ -1,6 +1,7 @@
 package com.starkllm.app.data
 
 import android.content.Context
+import com.starkllm.app.ui.ChatLayout
 import com.starkllm.app.ui.DEFAULT_THEME
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -18,11 +19,19 @@ class AppPrefs(context: Context) {
 
     /**
      * The chosen theme (ui/Themes.kt). Only a pick in the settings writes it, so nothing saved means nobody chose: that
-     * gives DEFAULT_THEME, Doodle Night (2.8.1; up to 2.8.0 it was "system"). A saved "system" was picked and stays.
+     * gives DEFAULT_THEME, "Automatic" with the warm colours (14 Dec 2026; 2.8.1: Doodle Night). A saved theme stays.
      */
     var theme: String
         get() = (prefs.getString("theme", null) ?: DEFAULT_THEME).let { if (it == "glass") "midnight" else it }
         set(v) { prefs.edit().putString("theme", v).apply() }
+
+    /**
+     * The layout of the chat on this device (ui/ChatLayout.kt), apart from the colours (theme): F, "standard", for now;
+     * Paper and Focus come later as choices. Stored here only, not sent to the PC (owner, 14 Dec 2026: per device).
+     */
+    var layout: ChatLayout
+        get() = ChatLayout.of(prefs.getString("layout", null))
+        set(v) { prefs.edit().putString("layout", v.id).apply() }
 
     /** the app's own language below Android 13 (a language tag, "" = the phone's); from 13 on Android keeps it (AppLanguage) */
     var language: String
@@ -55,6 +64,11 @@ class AppPrefs(context: Context) {
     var useKnowledgeBase: Boolean
         get() = prefs.getBoolean("kb", false)
         set(v) { prefs.edit().putBoolean("kb", v).apply() }
+
+    /** the PC also searches the web (the switch beside +), off unless turned on */
+    var useWebSearch: Boolean
+        get() = prefs.getBoolean("web", false)
+        set(v) { prefs.edit().putBoolean("web", v).apply() }
 
     /** the open deadlines last seen (widget, reminders), soonest first */
     var cachedDeadlines: List<Deadline>

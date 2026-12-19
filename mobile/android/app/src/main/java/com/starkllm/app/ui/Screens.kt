@@ -93,6 +93,9 @@ import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.Shared
 import com.starkllm.app.UiState
+import com.starkllm.app.Reach
+import com.starkllm.app.online
+import com.starkllm.app.reach
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.Route
@@ -139,7 +142,8 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
             ThemeBackground(LocalStarkTheme.current)
             ModalNavigationDrawer(
                 drawerState = drawer,
-                gesturesEnabled = topLevel && state.link != null,
+                // also in a chat (chat page F: the menu button there opens it, Back returns to Today)
+                gesturesEnabled = (topLevel || state.screen is Screen.Chat) && state.link != null,
                 drawerContent = {
                     if (state.link != null) Drawer(state, vm) { scope.launch { drawer.close() } }
                 },
@@ -162,7 +166,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                         Screen.Home -> HomeScreen(state, vm, activity, openDrawer, focusAsk)
                         Screen.Workspaces -> WorkspacesScreen(state, vm, openDrawer)
                         is Screen.Chats -> ChatsScreen(state, vm, screen)
-                        is Screen.Chat -> ChatScreen(state, vm, (state.screen as? Screen.Chat)?.takeIf { it.nonce == screen.nonce } ?: screen, activity)
+                        is Screen.Chat -> ChatScreen(state, vm, (state.screen as? Screen.Chat)?.takeIf { it.nonce == screen.nonce } ?: screen, activity, openDrawer)
                         Screen.Deadlines -> DeadlinesScreen(state, vm, openDrawer)
                         Screen.ThisPc -> ThisPcScreen(state, vm, activity, openDrawer)
                         Screen.Settings -> SettingsScreen(state, vm, activity, openDrawer)
@@ -208,104 +212,14 @@ internal fun InfoBanner(text: String, onDismiss: () -> Unit) {
 
 private const val INFO_SHOWN_MS = 5_000L
 
-// ---- the drawer
-
-@Composable
-private fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
-    var pcs by remember { mutableStateOf(false) }
-    ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.background, modifier = Modifier.padding(end = 56.dp)) {
-        LazyColumn {
-            item {
-                Row(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlowingMark(30.dp)
-                    Text("StarkLLM", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), modifier = Modifier.padding(start = 6.dp))
-                }
-                Surface(
-                    onClick = { pcs = !pcs },
-                    shape = CardShape,
-                    color = glassFill(), border = glassBorder(),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                ) {
-                    Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(StarkIcons.Computer, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                            Text(state.link?.pcName.orEmpty(), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            StatusLine(state)
-                        }
-                        Icon(if (pcs) StarkIcons.ExpandLess else StarkIcons.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (pcs) {
-                    state.links.forEach { l ->
-                        NavigationDrawerItem(
-                            label = { Text(l.pcName, style = MaterialTheme.typography.bodyMedium) },
-                            icon = { if (l.id == state.link?.id) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) else Spacer(Modifier.size(18.dp)) },
-                            selected = false,
-                            onClick = { pcs = false; close(); vm.switchPc(l.id) },
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                        )
-                    }
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.add_pc), style = MaterialTheme.typography.bodyMedium) },
-                        icon = { Icon(Icons.Filled.Add, null, Modifier.size(18.dp)) },
-                        selected = false,
-                        onClick = { pcs = false; close(); vm.addPc() },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                // first item: a new chat in the chosen workspace (owner 14 Dec: it must be easy to find)
-                DrawerItem(Icons.Filled.Edit, stringResource(R.string.new_chat), false) { close(); vm.startNewChat() }
-                DrawerItem(Icons.Filled.Home, stringResource(R.string.nav_home), state.screen == Screen.Home) { close(); vm.go(Screen.Home) }
-                DrawerItem(StarkIcons.Document, stringResource(R.string.nav_documents), state.screen == Screen.Documents) { close(); vm.go(Screen.Documents) }
-                DrawerItem(StarkIcons.Folder, stringResource(R.string.workspaces), state.screen == Screen.Workspaces) { close(); vm.go(Screen.Workspaces) }
-                DrawerItem(Icons.Filled.DateRange, stringResource(R.string.nav_deadlines), state.screen == Screen.Deadlines) { close(); vm.go(Screen.Deadlines) }
-                DrawerItem(StarkIcons.Computer, stringResource(R.string.nav_this_pc), state.screen == Screen.ThisPc) { close(); vm.go(Screen.ThisPc) }
-                DrawerItem(StarkIcons.Shield, stringResource(R.string.nav_privacy), state.screen == Screen.Privacy) { close(); vm.go(Screen.Privacy) }
-                DrawerItem(Icons.Filled.Settings, stringResource(R.string.nav_settings), state.screen == Screen.Settings) { close(); vm.go(Screen.Settings) }
-                DrawerItem(StarkIcons.Help, stringResource(R.string.nav_guide), state.screen == Screen.Guide) { close(); vm.go(Screen.Guide) }
-                if (state.recent.isNotEmpty()) {
-                    HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
-                    SectionLabel(stringResource(R.string.recent))
-                }
-            }
-            items(state.recent, key = { "${it.workspace.id}-${it.chat.id}" }) { r ->
-                NavigationDrawerItem(
-                    label = {
-                        Column {
-                            Text(r.chat.title.ifBlank { stringResource(R.string.new_chat) }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(r.workspace.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                        }
-                    },
-                    selected = false,
-                    onClick = { close(); vm.openChat(r.workspace, r.chat) },
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
-            }
-            item { Spacer(Modifier.height(24.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun DrawerItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
-    NavigationDrawerItem(
-        label = { Text(label, style = MaterialTheme.typography.bodyLarge) },
-        icon = { Icon(icon, null, Modifier.size(20.dp)) },
-        selected = selected,
-        onClick = onClick,
-        colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent),
-        modifier = Modifier.padding(horizontal = 12.dp),
-    )
-}
+// ---- the drawer: ui/Drawer.kt
 
 @Composable
 internal fun StatusLine(state: UiState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val ok = state.hello != null && !state.silent
-        Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (ok) Connected else MaterialTheme.colorScheme.outline))
+        Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (state.online) Connected else MaterialTheme.colorScheme.outline))
         Text(
-            stringResource(if (state.silent) R.string.connection_busy else if (ok) connectedText(state.hello) else R.string.not_connected),
+            stringResource(reachText(state.reach, state.hello) ?: R.string.not_connected),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -487,7 +401,7 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
                         TextButton(onClick = {
                             vm.upload(ws, name, UriBody(context, shared.uri, shared.mime))
                             onDone()
-                        }) { Text(ws.name) }
+                        }) { Text(bidi(ws.name)) }
                     }
                 }
             }
@@ -498,21 +412,33 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
 }
 
 /**
- * A screen on the theme's background (ThemeBackground under the whole app shows through). [nav]: one of the four main
- * places, which get the floating pill at the bottom (design B, ui/Glass.kt).
+ * A screen on the theme's background (ThemeBackground under the whole app shows through). The floating pill of design B
+ * is gone (chat page F, 14 Dec 2026): the drawer is the one way between the places.
  */
 @Composable
 internal fun StarkScaffold(
     topBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
-    nav: NavTab? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) = Scaffold(
-    topBar = topBar, bottomBar = { if (nav != null) FloatingNav(nav) else bottomBar() }, floatingActionButton = floatingActionButton,
+    topBar = topBar, bottomBar = bottomBar, floatingActionButton = floatingActionButton,
     // transparent, so the theme's pattern shows; the text colour must then be given (it would be black)
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )
+
+/**
+ * What the top bar and the drawer say about the PC (#645): "Connecting…" while a hello is on its way, "Connected" (and
+ * how) only after one was answered, "Busy or not answering", or "Not reachable". null: no PC is paired.
+ */
+@StringRes
+internal fun reachText(reach: Reach, hello: Hello?): Int? = when (reach) {
+    Reach.NONE -> null
+    Reach.CHECKING -> R.string.pc_checking
+    Reach.CONNECTED -> connectedText(hello)
+    Reach.BUSY -> R.string.connection_busy
+    Reach.UNREACHABLE -> R.string.pc_unreachable
+}
 
 /** "Connected", "Connected · away · direct" or "Connected · away · via relay": the way the last answer came */
 @StringRes

@@ -90,6 +90,19 @@
     <string name="model_default">Quello predefinito del PC</string>
     <string name="use_kb">Base di conoscenza</string>
     <string name="use_kb_hint">Cercare anche nelle cartelle della base di conoscenza</string>
+    <string name="switch_kb_short">Doc</string>
+    <string name="web_search">Ricerca web</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Cerca chat</string>
+    <string name="chats_pinned">Fissate</string>
+    <string name="chats_today">Oggi</string>
+    <string name="chats_yesterday">Ieri</string>
+    <string name="chats_earlier">Precedenti</string>
+    <string name="manage_workspaces">Gestisci aree di lavoro</string>
+    <string name="home_title">Oggi</string>
+    <string name="new_chat_hint">Chieda di una lettera o di qualsiasi altra cosa</string>
+    <string name="asks_in">Chiede in</string>
+    <string name="recent_chats">Chat recenti</string>
     <string name="uploaded">Inviato a «%1$s». Il PC lo sta leggendo.</string>
     <string name="dictation_empty">Non è stato capito nulla. Tenete premuto il pulsante mentre parlate.</string>
     <string name="action_backup_done">Il backup sul PC è fatto e verificato.</string>
@@ -169,6 +182,8 @@
     <string name="theme_rose">Crepuscolo rosa</string>
     <string name="theme_mist">Nebbia</string>
     <string name="theme_doodle_plus">Scarabocchi</string>
+    <string name="theme_warm_light">Carta calda</string>
+    <string name="theme_warm_dark">Marrone caldo</string>
     <string name="theme_system">Automatico</string>
     <string name="calendar">Calendario</string>
     <string name="calendar_auto">Automatico, in base alla lingua</string>
@@ -295,4 +310,6 @@
     <string name="documents_none">Nessun nuovo documento.</string>
     <string name="language">Lingua</string>
     <string name="language_system">Lingua del telefono</string>
+    <string name="pc_checking">Connessione…</string>
+    <string name="pc_unreachable">Non raggiungibile</string>
 </resources>

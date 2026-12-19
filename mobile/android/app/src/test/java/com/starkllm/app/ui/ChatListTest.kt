@@ -1,0 +1,55 @@
+package com.starkllm.app.ui
+
+import com.starkllm.app.data.ChatSummary
+import com.starkllm.app.data.RecentChat
+import com.starkllm.app.data.Workspace
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** The chat list of the drawer (chat page F on the phone): one workspace, pinned first, then by day */
+class ChatListTest {
+    private val berlin = ZoneId.of("Europe/Berlin")
+    private val today = LocalDate.of(2026, 12, 15)
+    private val letters = Workspace(1, "Briefe")
+    private val other = Workspace(2, "Versicherungen")
+    private fun chat(ws: Workspace, id: Int, title: String, at: String, pinned: Boolean = false) = RecentChat(ws, ChatSummary(id, title, pinned, at))
+
+    private val recent = listOf(
+        chat(letters, 1, "Stadtwerke Nachzahlung", "2026-12-15T08:00:00"),
+        chat(letters, 2, "Steuerbescheid", "2026-12-14T12:00:00.123456"),
+        chat(letters, 3, "Mietvertrag", "2026-11-02T09:00:00Z"),
+        chat(letters, 4, "Wichtig", "2026-10-01T09:00:00", pinned = true),
+        chat(other, 5, "Kfz-Versicherung", "2026-12-15T07:00:00"),
+        // 23:30 UTC on the 14th is 00:30 on the 15th in Berlin: today there
+        chat(letters, 6, "Nach Mitternacht", "2026-12-14T23:30:00"),
+    )
+
+    @Test
+    fun pinnedFirstThenTodayYesterdayEarlierOfTheChosenWorkspaceOnly() {
+        val groups = chatGroups(recent, 1, "", today, berlin)
+        assertEquals(listOf(ChatDay.PINNED, ChatDay.TODAY, ChatDay.YESTERDAY, ChatDay.EARLIER), groups.map { it.first })
+        assertEquals(listOf(4), groups[0].second.map { it.chat.id })
+        // newest first by the PC's time: 08:00 UTC on the 15th is after 23:30 UTC on the 14th
+        assertEquals(listOf(1, 6), groups[1].second.map { it.chat.id })
+        assertEquals(listOf(2), groups[2].second.map { it.chat.id })
+        assertEquals(listOf(3), groups[3].second.map { it.chat.id })
+    }
+
+    @Test
+    fun theSearchKeepsMatchingTitlesAndLeavesEmptyGroupsOut() {
+        val groups = chatGroups(recent, 1, "  steuer ", today, berlin)
+        assertEquals(listOf(ChatDay.YESTERDAY), groups.map { it.first })
+        assertEquals(emptyList<Pair<ChatDay, List<RecentChat>>>(), chatGroups(recent, 1, "nichts", today, berlin))
+    }
+
+    @Test
+    fun anUnreadableTimeIsEarlier() {
+        assertNull(localDayOf("gestern", berlin))
+        assertEquals(LocalDate.of(2026, 12, 14), localDayOf("2026-12-14", berlin))
+        val groups = chatGroups(listOf(chat(letters, 9, "x", "")), 1, "", today, berlin)
+        assertEquals(listOf(ChatDay.EARLIER), groups.map { it.first })
+    }
+}

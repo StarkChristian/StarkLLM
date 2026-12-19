@@ -90,6 +90,19 @@
     <string name="model_default">Celui du PC par défaut</string>
     <string name="use_kb">Base de connaissances</string>
     <string name="use_kb_hint">Chercher aussi dans les dossiers de la base de connaissances</string>
+    <string name="switch_kb_short">Docs</string>
+    <string name="web_search">Recherche web</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Rechercher des discussions</string>
+    <string name="chats_pinned">Épinglées</string>
+    <string name="chats_today">Aujourd’hui</string>
+    <string name="chats_yesterday">Hier</string>
+    <string name="chats_earlier">Plus tôt</string>
+    <string name="manage_workspaces">Gérer les espaces de travail</string>
+    <string name="home_title">Aujourd’hui</string>
+    <string name="new_chat_hint">Posez une question sur une lettre ou sur autre chose</string>
+    <string name="asks_in">Pose la question dans</string>
+    <string name="recent_chats">Discussions récentes</string>
     <string name="uploaded">Envoyé à « %1$s ». Le PC le lit maintenant.</string>
     <string name="dictation_empty">Rien n\'a été compris. Maintenez le bouton pendant que vous parlez.</string>
     <string name="action_backup_done">La sauvegarde sur le PC est faite et vérifiée.</string>
@@ -169,6 +182,8 @@
     <string name="theme_rose">Crépuscule rose</string>
     <string name="theme_mist">Brume</string>
     <string name="theme_doodle_plus">Gribouillis</string>
+    <string name="theme_warm_light">Papier chaud</string>
+    <string name="theme_warm_dark">Brun chaud</string>
     <string name="theme_system">Automatique</string>
     <string name="calendar">Calendrier</string>
     <string name="calendar_auto">Automatique, selon la langue</string>
@@ -295,4 +310,6 @@
     <string name="documents_none">Aucun nouveau document.</string>
     <string name="language">Langue</string>
     <string name="language_system">Langue du téléphone</string>
+    <string name="pc_checking">Connexion…</string>
+    <string name="pc_unreachable">Injoignable</string>
 </resources>
