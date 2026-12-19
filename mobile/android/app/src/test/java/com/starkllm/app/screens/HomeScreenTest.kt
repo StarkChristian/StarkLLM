@@ -29,7 +29,7 @@ class HomeScreenTest : ScreenTest() {
         val invoice = activity.getString(R.string.kind_invoice)
         // the amount of the Stadtwerke letter comes from its deadline, the water bill's from the PC (letter_amount)
         compose.onNodeWithText("Stadtwerke Musterstadt · $invoice · 486,00\u00A0EUR").assertExists()
-        compose.onNodeWithText("Sampleton Water Ltd · $invoice · 63.40 GBP").assertExists()
+        compose.onNodeWithText("Sampleton Water Ltd · $invoice · 63.40\u00A0GBP").assertExists()
         compose.onNodeWithText("IMG_4711.jpg").assertExists()
         assertTrue(nodesWithText("Stadtwerke-Rechnung.pdf").isEmpty())
         screenshot("home")
