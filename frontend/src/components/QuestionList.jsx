@@ -52,7 +52,16 @@ export default function QuestionList({ questions, messages, pins, current, fromE
   // the list opens at the question the reader is at
   useEffect(() => {
     const row = rows.current && rows.current.querySelector('[aria-current]');
-    if (row) rows.current.scrollTop = row.offsetTop - 40;
+    if (!row) return undefined;
+    let frame = 0;
+    // right below the day; again in the next pictures: rows out of sight have a guessed height until they were drawn
+    const show = (more) => {
+      if (!rows.current) return;
+      rows.current.scrollTop = row.offsetTop - rows.current.firstElementChild.offsetHeight;
+      if (more) frame = requestAnimationFrame(() => show(more - 1));
+    };
+    show(3);
+    return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
     const outside = (e) => { if (ref.current && !ref.current.contains(e.target) && !e.target.closest('[data-question-list]')) onClose(); };

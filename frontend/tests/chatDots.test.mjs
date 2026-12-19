@@ -128,3 +128,9 @@ test('Turkish: a capital i with a dot is one letter, the word is marked at its p
   assert.deepEqual(foundLine(msg, 'izmir').filter((p) => p.hit).map((p) => p.text), ['\u0130zmir']);
   assert.equal(searchForm('\u0130').length, 1);
 });
+
+test('the list opens with the question the reader is at in sight, also once the rows have their real height', () => {
+  const list = read('components/QuestionList.jsx');
+  assert.match(list, /scrollTop = row\.offsetTop - rows\.current\.firstElementChild\.offsetHeight/, 'below the day, which stays on top');
+  assert.match(list, /requestAnimationFrame\(\(\) => show\(more - 1\)\)/, 'rows out of sight only have a guessed height (content-visibility)');
+});
