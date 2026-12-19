@@ -17,7 +17,7 @@ Under an answer, **Documents** or **Knowledge base** names the files it used. Cl
 
 Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
 
-Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. To rename, pin, move or delete a chat, point at it in the sidebar.
+Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
 
 From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
 

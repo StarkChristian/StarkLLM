@@ -24,6 +24,7 @@ import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
+import HintButton from './HoverHint';
 import { toolResultOf } from '../utils/toolResult';
 import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
@@ -525,83 +526,83 @@ const ChatMessageRenderer = React.memo(({
         
         {msg.role !== 'system' && !msg.isError && msg.content.length > 0 && (
           <div className={styles.messageActions}>
-              <button 
+              <HintButton 
                 className={`${styles.actionBtn} ${copied ? styles.success : ''}`}
                 onClick={() => handleCopy(msg.content, i)}
-                title={t('Copy to clipboard')}
+                name={t('Copy to clipboard')}
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
-              </button>
+              </HintButton>
               
               {onRemember && !msg.greeting && (
-                <button
+                <HintButton
                   className={styles.actionBtn}
                   onClick={() => onRemember(msg)}
-                  title={t('Remember this')}
+                  name={t('Remember this')} text={t('StarkLLM keeps this text and uses it in later chats. You can shorten it first.')}
                 >
                   <BrainCircuit size={14} />
-                </button>
+                </HintButton>
               )}
 
               {msg.role === 'user' && !editing && onEdit && (
-                <button 
+                <HintButton 
                   className={styles.actionBtn} 
                   onClick={() => handleStartEdit(i, msg.content)}
-                  title={t('Edit message')}
+                  name={t('Edit message')}
                 >
                   <Edit2 size={14} />
-                </button>
+                </HintButton>
               )}
 
               {onSummariseUpTo && (
-                <button className={styles.actionBtn} onClick={() => onSummariseUpTo(msg.id)} title={t('Summarize everything up to here')}>
+                <HintButton className={styles.actionBtn} onClick={() => onSummariseUpTo(msg.id)} name={t('Summarize everything up to here')} text={t('From then on, the AI reads a short summary of the older messages. They all stay here for you.')}>
                   <Layers size={14} />
-                </button>
+                </HintButton>
               )}
               {onPin && <PinButton pinned={pinned} onPin={onPin} id={msg.id} className={styles.actionBtn} />}
 
               {msg.role === 'assistant' && onRegenerate && (
-                <button 
+                <HintButton 
                   className={styles.actionBtn} 
                   onClick={() => onRegenerate(i)}
-                  title={t('Regenerate response')}
+                  name={t('Regenerate response')} text={t('The AI answers the same question once more.')}
                 >
                   <RefreshCw size={14} />
-                </button>
+                </HintButton>
               )}
 
               {msg.role === 'assistant' && msg.content.length > 0 && (
                 <>
-                  <button
+                  <HintButton
                     className={`${styles.actionBtn} ${localFeedback === 'positive' ? styles.feedbackActive : ''}`}
                     onClick={() => handleFeedback('positive')}
-                    title={t('Good response')}
+                    name={t('Good response')}
                     style={localFeedback === 'positive' ? { color: 'var(--success)', background: 'rgba(16,185,129,0.12)' } : {}}
                   >
                     <ThumbsUp size={14} />
-                  </button>
-                  <button
+                  </HintButton>
+                  <HintButton
                     className={`${styles.actionBtn} ${localFeedback === 'negative' ? styles.feedbackActive : ''}`}
                     onClick={() => handleFeedback('negative')}
-                    title={t('Bad response')}
+                    name={t('Bad response')}
                     style={localFeedback === 'negative' ? { color: 'var(--danger)', background: 'rgba(239,68,68,0.12)' } : {}}
                   >
                     <ThumbsDown size={14} />
-                  </button>
+                  </HintButton>
                 </>
               )}
               
               {msg.role === 'assistant' && onExportAnswer && (
                 <span style={{ position: 'relative', display: 'inline-flex' }}>
-                  <button
+                  <HintButton
                     className={styles.actionBtn}
                     onClick={() => setExportOpen(!exportOpen)}
-                    title={t('Save this answer as Word or PDF')}
+                    name={t('Save this answer as Word or PDF')}
                     aria-haspopup="menu"
                     aria-expanded={exportOpen}
                   >
                     <FileDown size={14} />
-                  </button>
+                  </HintButton>
                   {exportOpen && (
                     <span className={styles.answerExportMenu} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx'); }}>{t('Word document (.docx)')}</button>
@@ -612,13 +613,13 @@ const ChatMessageRenderer = React.memo(({
               )}
 
               {msg.role === 'assistant' && !isRTL(msg.content) && (
-                <button 
+                <HintButton 
                   className={`${styles.actionBtn} ${playing ? styles.playing : ''}`} 
                   onClick={() => playAudio(msg.content, i)}
-                  title={playing ? t('Stop audio') : t('Play audio')}
+                  name={playing ? t('Stop audio') : t('Play audio')}
                 >
                   {playing ? <Square size={14} fill="currentColor" /> : <Volume2 size={14} />}
-                </button>
+                </HintButton>
               )}
             </div>
           )}
@@ -957,38 +958,37 @@ export default function ChatArea({
           {(onExport || onSummarize) && messages.length > 1 && (
             <div className={styles.exportFloating} ref={setButtons}>
               <ChatMemoryMeter memory={memory} />
-              <button className={styles.exportBtn} onClick={openFind} title={shortcutText(t('Find in this chat (Ctrl+F)'))} aria-label={t('Find in this chat')}>
+              <HintButton beside className={styles.exportBtn} onClick={openFind} name={t('Find in this chat')} shortcut={shortcutText(t('Ctrl+F'))} text={t('Searches for words in your questions and in the answers.')}>
                 <Search size={18} />
-              </button>
+              </HintButton>
               {/* side questions about a selected text (components/SideQuestion.jsx): the panel, also by keyboard */}
-              <button
+              <HintButton beside
                 className={styles.exportBtn}
                 onClick={openSideQuestions}
-                title={t('Side questions')}
-                aria-label={t('Side questions')}
+                name={t('Side questions')} text={t('Ask something in between without changing the chat. The answer opens in its own small window.')}
               >
                 <MessageCircleQuestion size={18} />
-              </button>
+              </HintButton>
               {onSummarize && messages.length >= 3 && (
-                <button
+                <HintButton beside
                   className={styles.exportBtn}
                   onClick={onSummarize}
-                  title={t('Summarize this chat')}
+                  name={t('Summarize this chat')} text={t('The AI writes down the most important points of this chat in short.')}
                 >
                   <FileText size={18} />
-                </button>
+                </HintButton>
               )}
               {onExport && (
                 <>
-                  <button
+                  <HintButton beside
                     className={styles.exportBtn}
                     onClick={() => setShowExportMenu(!showExportMenu)}
-                    title={t('Export chat')}
+                    name={t('Export chat')} text={t('Saves this chat as Word, PDF or another file.')}
                     aria-haspopup="menu"
                     aria-expanded={showExportMenu}
                   >
                     <Download size={18} />
-                  </button>
+                  </HintButton>
                   {showExportMenu && (
                     <div className={styles.exportMenu} role="menu" aria-label={t('Export chat')} onKeyDown={(e) => menuKeys(e, () => setShowExportMenu(false))}>
                       <button role="menuitem" onClick={() => { onExport('docx'); setShowExportMenu(false); }}>

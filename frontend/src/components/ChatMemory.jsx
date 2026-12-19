@@ -8,6 +8,7 @@ import { X, Layers, Gauge, Pin, PinOff } from 'lucide-react';
 import modal from './SummaryModal.module.css';
 import styles from './ChatMemory.module.css';
 import DialogBox from './DialogBox';
+import HintButton from './HoverHint';
 import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
@@ -114,12 +115,13 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, 
 }
 
 export function PinButton({ pinned, onPin, id, className }) {
-  const label = pinned ? t('Unpin this message') : t('Pin: the AI keeps this message whole');
+  const label = pinned ? t('Unpin this message') : t('Pin this message');
   return (
-    <button type="button" className={className} onClick={() => onPin({ message_id: id }, !pinned)} title={label}
-      aria-label={label} aria-pressed={pinned}>
+    <HintButton className={className} onClick={() => onPin({ message_id: id }, !pinned)} name={label}
+      text={pinned ? t('The AI may then sum it up when the chat gets long.') : t('The AI then keeps this message whole, even in a long chat.')}
+      aria-pressed={pinned}>
       {pinned ? <PinOff size={14} /> : <Pin size={14} />}
-    </button>
+    </HintButton>
   );
 }
 
@@ -158,12 +160,11 @@ export function ChatMemoryMeter({ memory }) {
   if (!level) return null;
   const label = t('Conversation memory: {percent} %', { percent: ctx.percent });
   return (
-    <button type="button" className={`${styles.meter} ${styles[level]}`} onClick={() => memory.setOpen(true)}
-      title={`${label}\n${t('How full the AI’s memory of this chat was at the last answer. When it gets full, StarkLLM keeps a summary of the older part.')}`}
-      aria-label={label}>
+    <HintButton beside className={`${styles.meter} ${styles[level]}`} onClick={() => memory.setOpen(true)}
+      name={label} text={t('Shows how full the AI’s memory of this chat is. When it gets full, StarkLLM sums up the older part by itself.')}>
       <Gauge size={14} aria-hidden="true" />
       <span className={styles.meterBar} aria-hidden="true"><span style={{ width: `${Math.max(4, Math.min(100, ctx.percent))}%` }} /></span>
-    </button>
+    </HintButton>
   );
 }
 

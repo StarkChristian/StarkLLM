@@ -291,6 +291,24 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
     }
     await z.ctx.close();
   }
+  // the icon buttons explain themselves (components/HoverHint.jsx): with the mouse, with Tab; Escape closes the hint
+  const hints = await openApp(browser, THEMES[0], 'hints');
+  try {
+    const p = hints.page; const hint = p.getByRole('tooltip');
+    await p.getByRole('button', { name: 'Color Theme' }).hover(); await hint.waitFor();
+    await hint.hover(); await p.waitForTimeout(400);
+    expect(await hint.count() === 1, 'the mouse can move onto the hint of a button');
+    await p.mouse.move(700, 300); await p.waitForTimeout(400);
+    expect(await hint.count() === 0, 'the hint goes when the mouse leaves');
+    await p.locator('[data-help-open]').last().focus(); await p.keyboard.press('Tab'); await hint.waitFor();
+    const said = await p.evaluate(() => document.getElementById(document.activeElement.getAttribute('aria-describedby'))?.textContent || '');
+    expect(said.length > 10, 'the focused button is described by its hint');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+    expect(await hint.count() === 0, 'Escape closes the hint');
+    await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    expect(await hint.count() === 0, 'no hint over the menu its button opened');
+  } catch (e) { kbFailures.push(`hints: ${e.message.split('\n')[0]}`); }
+  await hints.ctx.close();
   // text typed by a tool (text expander, dictation): 5,000 characters of the ten languages without a pause, none is lost
   const fast = await openApp(browser, THEMES[0], 'fast typing');
   try {

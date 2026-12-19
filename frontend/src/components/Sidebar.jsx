@@ -15,6 +15,7 @@ import EmptyState from './EmptyState';
 import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
+import HintButton from './HoverHint';
 import { t } from '../i18n';
 import { openHelp } from '../utils/help';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
@@ -757,23 +758,23 @@ export default function Sidebar({
           <SidebarStatusDot token={token} />
         </div>
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>
-          <button
+          <HintButton
             className={styles.themeToggleBtn}
             onClick={() => openHelp()}
-            title={t('Open the help centre (F1)')}
+            name={t('Open the help centre (F1)')}
             data-help-open
           >
             <CircleHelp size={16} aria-hidden="true" />
-          </button>
-          <button
+          </HintButton>
+          <HintButton
             className={styles.themeToggleBtn}
             data-tour="theme"
             onClick={() => setShowThemeMenu(prev => !prev)}
-            title={t('Color Theme')}
+            name={t('Color Theme')} text={t('Choose how StarkLLM looks: light or dark, in many colors.')}
             aria-expanded={showThemeMenu}
           >
             <Palette size={16} />
-          </button>
+          </HintButton>
 
           {showThemeMenu && (
             <div className={styles.themePopover} role="group" aria-label={t('Color Theme')}>
@@ -799,9 +800,9 @@ export default function Sidebar({
           )}
 
           {!isLocal && (
-            <button className={styles.logoutBtn} onClick={onLogout} title={t('Log out')}>
+            <HintButton className={styles.logoutBtn} onClick={onLogout} name={t('Log out')}>
               <LogOut size={16} />
-            </button>
+            </HintButton>
           )}
         </div>
       </div>

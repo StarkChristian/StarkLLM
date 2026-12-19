@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, List, Pin } from 'lucide-react';
 import styles from './ChatDots.module.css';
 import QuestionList from './QuestionList';
+import HintButton from './HoverHint';
 import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { pageDirection, textDirection } from '../utils/bidi';
@@ -164,8 +165,8 @@ const Dots = React.memo(function Dots({ questions, messagesRef, pins, box, goTo,
   const folded = space.folded || fit < 1;
   const now = Math.min(current, total - 1);
   const listButton = (className) => (
-    <button type="button" data-question-list className={`${styles.listButton} ${className}`} onClick={() => { setHot(null); setListOpen((o) => !o); }}
-      title={label} aria-label={label} aria-haspopup="dialog" aria-expanded={listOpen}><List size={folded ? 18 : 16} aria-hidden="true" /></button>
+    <HintButton beside data-question-list className={`${styles.listButton} ${className}`} onClick={() => { setHot(null); setListOpen((o) => !o); }}
+      name={label} text={t('Shows all your questions. Choose one to jump to it.')} aria-haspopup="dialog" aria-expanded={listOpen}><List size={folded ? 18 : 16} aria-hidden="true" /></HintButton>
   );
   const list = listOpen && (
     <QuestionList questions={questions} messages={messagesRef.current} pins={pins} current={questions[now].key} fromEnd={folded} onPick={go} onClose={closeList} />
