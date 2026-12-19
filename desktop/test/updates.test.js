@@ -338,7 +338,9 @@ test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check
 test('the page and the menus of a Mac follow the updater', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
   assert.match(main, /note: r && r\.note,\s+upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
-  assert.match(main, /process\.platform === 'darwin' \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
+  assert.match(main, /!updater\.available \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
+  assert.strictEqual(harness({ platform: 'darwin' }).u.available, false);
+  assert.strictEqual(harness({ platform: 'win32' }).u.available, true);
 });
 
 test('the installer is checked again right before it starts: a file changed after the download is not started', async () => {
