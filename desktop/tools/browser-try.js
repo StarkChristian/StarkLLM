@@ -47,7 +47,7 @@ function fakeOllama() {
 async function until(fn, ms = 20000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
-    try { if (await fn()) return true; } catch (e) { /* not yet */ }
+    try { if (await fn()) return true; } catch { /* not yet */ }
     await sleep(200);
   }
   return false;
