@@ -32,6 +32,9 @@ An item may be skipped only with the owner's explicit OK, written into the relea
 - [ ] The beta build (`X.Y.Z-beta.N`) is signed like the release.
 - [ ] Fresh install and in-app update from the previous public version on a real Windows PC: data, settings, chats,
       backup, signature and the first engine start.
+- [ ] **No publishing while this is open:** the update ran *inside the app* from the previous public version (offer,
+      download, "Restart now", new engine answers, data kept, copy of the database), with and without Microsoft's C++
+      runtime (`scripts/release/update-from-public.ps1`). Running the installer by hand does not count.
 - [ ] Answer quality run on a second PC (main languages): no empty answers, no leaked reasoning, no regression.
 - [ ] Each changed feature checked on a real setup (for example n8n, phone pairing, tablet).
 - [ ] A short check of the interface in all ten languages; screenshots per language when the interface changed.
@@ -69,7 +72,7 @@ An item may be skipped only with the owner's explicit OK, written into the relea
 ## After
 
 - [ ] In-app update from the previous release on a real Windows PC: update found, downloaded, installed, engine
-      updated, documents and chats still there.
+      updated, documents and chats still there. Run the workflow "In-app update from the public version" as well.
 - [ ] Fresh install on a PC without StarkLLM: start, add a letter, ask a question, get an answer with a source.
 - [ ] *Windows trust* report: which files Smart App Control would block (R6). After the certificate: none.
 - [ ] Rules review: go through docs/RULES.md. Did a rule slow work down without preventing anything? Change or

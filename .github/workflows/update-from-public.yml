@@ -14,8 +14,6 @@ on:
       to:
         description: 'Expected afterwards (the latest published version)'
         default: '2.8.2'
-  push:
-    branches: ['ci/update-from-public']
 
 permissions:
   contents: read
