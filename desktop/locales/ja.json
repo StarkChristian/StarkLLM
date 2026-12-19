@@ -342,9 +342,13 @@
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "「{label}」にチェックが入っていません。これはご本人にしかできないため、タスクを停止しました。",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "何も調べていません。このタスクではページを一度も開いていないため、AI モデルが書いた数値はどのサイトのものでもありません。",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "StarkLLM ブラウザーで開いているタブが多すぎます – いくつかのタブを閉じてから、タスクをもう一度開始してください。",
+  "The task was ended early, because {sites} kept showing an error or the same page. No complete result was found.": "{sites} がエラーまたは同じページを繰り返し表示したため、タスクを早めに終了しました。完全な結果は見つかりませんでした。",
+  "Noted until then: {notes}": "それまでのメモ：{notes}",
+  "The AI model wrote that something is not open yet, sold out or not offered, but no page of this task said so. Please check that on the site.": "AI モデルは、まだ受付が始まっていない、売り切れ、または提供されていないと書きましたが、このタスクで開いたどのページにもその記載はありませんでした。サイトでご確認ください。",
   "The same step failed three times ({step}): {error}": "同じ手順が 3 回失敗しました（{step}）：{error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "検索結果の抜粋からの情報です。ページ自体は開いていないため、頼りにする前にサイトでこれらの情報を確認してください。",
   "number removed: no page showed it": "番号を削除しました：どのページにも表示されていませんでした",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "クリックが 2 回ともページに届かなかったため、何も押されず、タスクは終了しました。タスクをもう一度開始してください。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。",
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows がこの接続のプログラムファイルをブロックしました。この PC の Smart App Control または別の規則で許可されていません。接続を削除して、もう一度追加してください。解決しない場合は、GitHub の StarkLLM のページで報告してください。"
 }

@@ -23,7 +23,7 @@ struct ChatView: View {
                     }
                     ForEach(Array(model.lines.enumerated()), id: \.offset) { i, line in
                         Group {
-                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line) }
+                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1) }
                         }
                         .id(i)
                     }
@@ -82,6 +82,10 @@ struct ChatView: View {
         .onDisappear {
             if pc.shownChat === model { pc.shownChat = nil }
             model.leave()
+        }
+        // the line changes quietly: VoiceOver is told that Stop was noted
+        .onChange(of: model.stopping) { _, on in
+            if on, model.isWriting { AccessibilityNotification.Announcement(String(localized: "answer_stopping")).post() }
         }
         .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
@@ -146,6 +150,8 @@ private struct QuestionView: View {
 
 struct AnswerView: View {
     let line: ChatLine
+    /// Stop was tapped; before the PC's first sign it can take a while until the answer ends
+    var stopping = false
     @State private var copied = false
 
     var body: some View {
@@ -153,7 +159,7 @@ struct AnswerView: View {
             if line.text.isEmpty && line.streaming {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text("thinking").foregroundStyle(Brand.quiet)
+                    Text(stopping ? "answer_stopping" : "thinking").foregroundStyle(Brand.quiet)
                 }
                 .accessibilityElement(children: .combine)
             } else {
@@ -162,7 +168,7 @@ struct AnswerView: View {
             if line.streaming && !line.text.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("answer_writing").font(.footnote).foregroundStyle(.secondary)
+                    Text(stopping ? "answer_stopping" : "answer_writing").font(.footnote).foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -299,16 +305,26 @@ struct InputBar: View {
         }
     }
 
+    /// The system's field keeps its hint on one line and cuts it ("Fragen S…" with the largest text). With larger text than
+    /// usual the hint is drawn here instead: on two lines, smaller if needed, in the height the field has anyway.
+    private var largeText: Bool { size > .large }
+    private var hint: Text { Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet) }
+
     private var field: some View {
         HStack(alignment: .bottom, spacing: 2) {
             AttachMenu(pc: pc, workspace: workspace)
             TextField("message_hint", text: $text,
-                      prompt: Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet), axis: .vertical)
+                      prompt: largeText ? Text(verbatim: "") : hint, axis: .vertical)
                 .accessibilityLabel(Text("message_hint"))
                 // an iPhone in landscape has no room for more
                 .lineLimit(1...(height == .compact ? 2 : 6))
                 // the field keeps the height of the old text size when the size changes while the app is open: a new one is measured afresh (the text stays)
                 .id(size)
+                .overlay(alignment: .leading) {
+                    if largeText, text.isEmpty {
+                        hint.lineLimit(2).minimumScaleFactor(0.4).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
                 .padding(.vertical, 11)
             if answering {
                 round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
