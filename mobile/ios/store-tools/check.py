@@ -1,9 +1,10 @@
-"""Check the App Store texts against Apple's limits.
+"""Check the App Store texts against Apple's limits, and that they name the demo button as the app does.
 
 Run:  python3 -I mobile/ios/store-tools/check.py
 Looks at every locale folder in mobile/ios/store/ and mobile/ios/store-extra/.
 Exit code 0 when everything passes, 1 otherwise.
 """
+import json
 import os
 import re
 import sys
@@ -17,12 +18,22 @@ LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170, "description": 40
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
 
+CATALOG = os.path.join(os.path.dirname(HERE), "StarkLLM", "Resources", "Localizable.xcstrings")
+
+
+def demo_labels():
+    """the demo button's text in each app language"""
+    with open(CATALOG, encoding="utf-8") as f:
+        texts = json.load(f)["strings"]["demo_try"]["localizations"]
+    return {lang: entry["stringUnit"]["value"] for lang, entry in texts.items()}
+
+
 def read(path):
     with open(path, encoding="utf-8") as f:
         return f.read().strip()
 
 
-def check_locale(folder):
+def check_locale(folder, labels):
     errors, sizes = [], {}
     texts = {}
     for key in FILES:
@@ -41,6 +52,12 @@ def check_locale(folder):
             errors.append(f"{key} has a line break")
         if EMOJI.search(text):
             errors.append(f"{key} contains an emoji")
+
+    # App Store "de-DE" is the app's "de"; "zh-Hans" is the same in both
+    loc = os.path.basename(folder)
+    label = labels.get(loc) or labels.get(loc.split("-")[0])
+    if not label or label not in texts.get("description", ""):
+        errors.append(f"description does not name the demo button as the app does: {label}")
 
     kw = texts.get("keywords", "")
     if kw:
@@ -63,6 +80,7 @@ def check_locale(folder):
 def main():
     failed = False
     found = 0
+    labels = demo_labels()
     for root in ROOTS:
         if not os.path.isdir(root):
             continue
@@ -71,7 +89,7 @@ def main():
             if not os.path.isdir(folder) or loc.startswith((".", "_")):
                 continue
             found += 1
-            errors, s = check_locale(folder)
+            errors, s = check_locale(folder, labels)
             where = os.path.relpath(folder, os.path.dirname(HERE))
             summary = " ".join(f"{k[:5]}={s.get(k, '-')}" for k in FILES)
             print(f"{'FAIL' if errors else 'ok  '} {where:22} {summary}")

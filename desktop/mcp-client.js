@@ -12,6 +12,7 @@
 
 const { spawn } = require('child_process');
 const { system32, APP_CONTROL } = require('./programs');
+const { guardGroup, groups } = require('./process-group');
 
 const PROTOCOL = '2025-06-18';
 const CALL_SECONDS = 60;
@@ -69,7 +70,8 @@ class StdioConnection {
     }
     this.child = viaShell
       ? spawnFn([command, ...args].map(quote).join(' '), [], { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: system32('cmd') })
-      : spawnFn(command, args, { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+      : spawnFn(command, args, { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, detached: groups });
+    this.endGroup = guardGroup(this.child);
     this.child.stdin.on('error', () => {}); // the server ended: the pending calls fail with its exit message
     this.pending = new Map();
     this.nextId = 1;
@@ -135,7 +137,7 @@ class StdioConnection {
       // the server with every program it started (a .cmd launcher starts node, which starts the server)
       require('child_process').execFile(system32('taskkill'), ['/pid', String(this.child.pid), '/T', '/F'], { windowsHide: true }, () => {});
     } else {
-      try { this.child.kill(); } catch { /* gone */ }
+      this.endGroup(); // the server with every program it started, also one that does not listen to SIGTERM
     }
   }
 }
