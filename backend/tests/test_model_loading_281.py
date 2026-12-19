@@ -295,11 +295,13 @@ def test_thinking_twice_ends_with_the_empty_answer_error(monkeypatch):
     assert e.value.kind == "empty_answer" and len(seen) == 2
 
 
-def test_empty_answer_without_thinking_is_not_asked_again(monkeypatch):
+def test_empty_answer_without_thinking_is_asked_again_once(monkeypatch):
+    # until 2.8.3 it was the error at once (2 of 150 requests with a tool on a real PC)
     seen = []
+    empty = [{"message": {"content": " "}}, {"done": True}]
     with pytest.raises(L.LLMBackendError) as e:
-        _stream(monkeypatch, [FakeResponse([{"message": {"content": " "}}, {"done": True}])], seen=seen)
-    assert e.value.kind == "empty_answer" and len(seen) == 1
+        _stream(monkeypatch, [FakeResponse(empty), FakeResponse(empty)], seen=seen)
+    assert e.value.kind == "empty_answer" and len(seen) == 2
 
 
 def test_not_streamed_answer_with_only_thinking_is_asked_again(monkeypatch):
