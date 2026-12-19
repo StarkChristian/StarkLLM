@@ -56,7 +56,7 @@ function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
     const endGroup = guardGroup(child); // a step that hangs ends with what it started, also when StarkLLM quits
     let out = '';
     let err = '';
-    const timer = setTimeout(() => { endGroup(); try { child.kill(); } catch (e) { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    const timer = setTimeout(() => { endGroup(); try { child.kill(); } catch { /* gone */ } }, STEP_MINUTES * 60 * 1000);
     child.stdout.on('data', (b) => { out = (out + b.toString('utf8')).slice(-20000); });
     child.stderr.on('data', (b) => { err = (err + b.toString('utf8')).slice(-20000); });
     child.on('error', (e) => { clearTimeout(timer); if (handle) handle.fail(e); reject(new Error(`could not start ${path.basename(step.command)}: ${e.message}`)); });
@@ -146,7 +146,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   if (entry.package.dataDirEnv) env[entry.package.dataDirEnv] = path.join(paths.base, 'data', entry.id);
   // the setup of the entry (the Blender add-on, the GIMP plug-in ...), with the program that was just installed
   const launch = launchFor({ kind: 'catalog', catalogId: entry.id });
-  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...(launch.env || {}) } }));
+  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
   // DaVinci Resolve's setup ends with a check that needs Resolve itself: without it the helper is still in place, and the
   // server says what is missing when it is used
   let setupWarning = '';
@@ -312,7 +312,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
       return { error: e && e.code === 'STARKLLM_OFFLINE' ? 'offline' : e && e.code === 'STARKLLM_BUSY' ? 'busy' : 'failed', message: String((e && e.message) || e).slice(0, 300) };
     }
   };
-  const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch (e) { /* window closed */ } };
+  const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch { /* window closed */ } };
   ipcMain.handle('connections:catalog', allowed(async (_e, lang) => {
     const installed = mcp.readServers().filter((s) => s.kind === 'catalog');
     const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en').map((e) => {
@@ -328,7 +328,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     chosenFolders.add(r.filePaths[0]);
     return { path: r.filePaths[0] };
   }));
-  ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...(opts || {}), onProgress: progressTo(event, id) })));
+  ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...opts, onProgress: progressTo(event, id) })));
   ipcMain.handle('connections:uninstall', allowed(async (_e, serverId) => uninstall(serverId)));
   ipcMain.handle('connections:choose-bundle', allowed(async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);

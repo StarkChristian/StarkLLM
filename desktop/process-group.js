@@ -16,7 +16,7 @@ const groups = process.platform !== 'win32';
 function guardGroup(child) {
   if (!groups || !child.pid) return () => {};
   const guard = spawn('/bin/sh', ['-c', GUARD, 'starkllm-guard', String(child.pid)], { detached: true, stdio: ['pipe', 'ignore', 'ignore'], env: { PATH: '/bin:/usr/bin' } });
-  guard.on('error', () => { try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { /* gone */ } }); // no guard: nothing may run without one
+  guard.on('error', () => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gone */ } }); // no guard: nothing may run without one
   guard.stdin.on('error', () => {});
   guard.unref();
   const stop = () => { guard.stdin.end(); };

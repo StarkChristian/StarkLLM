@@ -7,7 +7,7 @@ const { StdioConnection } = require('../mcp-client');
 
 const STUBBORN = path.join(__dirname, '..', 'testdata', 'stubborn-server.js');
 const skip = process.platform === 'win32' ? 'Windows ends the tree with taskkill' : false;
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const firstLine = (stream) => new Promise((resolve) => {
   let text = '';
   stream.on('data', (b) => { text += b; if (text.includes('\n')) resolve(JSON.parse(text.split('\n')[0])); });
