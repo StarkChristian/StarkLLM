@@ -31,7 +31,7 @@ export function SettingRow({ id, name, technical = TECHNICAL[id], hint, icon: Ic
 
 export function Switch({ checked, onChange, label, disabled }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled}
+    <button type="button" role="switch" aria-checked={Boolean(checked)} aria-label={label} disabled={disabled}
       className={`${styles.switch} ${checked ? styles.switchOn : ''}`} onClick={() => onChange(!checked)}>
       <span className={styles.thumb} />
     </button>

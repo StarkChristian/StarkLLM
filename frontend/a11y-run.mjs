@@ -101,8 +101,8 @@ const MAIN = [
 ];
 // Settings: [page of the list, panel opened from it] (utils/settingsPages.js)
 const SETTINGS = [
-  ['Look and language'], ['Look and language', 'Appearance'], ['Look and language', 'Language & Locale'], ['Look and language', 'Keyboard Shortcuts'],
-  ['Answers and AI model'], ['Answers and AI model', 'Model Settings'], ['Answers and AI model', 'Custom Instructions'], ['Answers and AI model', 'Instructions for this workspace'],
+  ['Look and language'], ['Look and language', 'Keyboard Shortcuts'],
+  ['Answers and AI model'], ['Answers and AI model', 'About you and how to answer'], ['Answers and AI model', 'Instructions for this workspace'],
   ['Documents and letters'], ['Documents and letters', 'Reading photos and scans'], ['Documents and letters', 'Knowledge Base'], ['Documents and letters', 'Document search'],
   ['Privacy and permissions'], ['Protection and backup'], ['Protection and backup', 'Protection'], ['Protection and backup', 'Backup & Restore'],
   ['Apps and tools'], ['Apps and tools', 'Local Tools'], ['Apps and tools', 'Other apps'], ['Updates and about'],
@@ -139,6 +139,8 @@ const EXTRA = [
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...HELP_VIEWS,
   ['settings/search', async (page) => { await nav('Settings')(page); await page.getByRole('searchbox', { name: 'Search settings' }).first().fill('backup'); await page.locator('[data-results] button').first().waitFor(); }],
+  // the closed part for experts, with the form of an online AI
+  ['settings/Answers and AI model › For experts', async (page) => { await openSettings(page, 'Answers and AI model'); await page.locator('summary', { hasText: 'For experts' }).click(); await page.getByRole('button', { name: 'Online or other' }).click(); }],
   ...SETTINGS.map(([s, panel]) => [`settings/${s}${panel ? ` › ${panel}` : ''}`, (page) => openSettings(page, s, panel)]),
 ];
 
