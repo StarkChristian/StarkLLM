@@ -110,11 +110,14 @@ const RENAMED = {
   'Temperature ({value})': 'Creativity', 'Top P ({value})': 'Variety of words', 'Max Tokens': 'Longest answer', 'Reset to Defaults': 'Back to the usual values',
   'Summarize when the memory is {percent} % full': '{percent} % full', 'Newest turns always kept word for word': 'Newest questions kept word for word',
   'Context size for {model}': 'How much the AI reads at once',
+  'Hybrid Search (Vector + TF-IDF)': 'Search by words and by meaning', 'Query Rewriting': 'Put the question into other words', 'Context Compression': 'Leave out repeated sentences',
+  'Enable Local MCP Host': 'The AI may ask for tools', list_workspace_files: 'List your files', search_local_kb: 'Search your documents', fetch_cited_chunk: 'Read a passage',
+  'Configured Servers (Local Only)': 'They run inside StarkLLM; nothing leaves this PC.',
 };
 // what the pages show: their own texts, and the name of each setting drawn with <SettingRow id> or nameOf (settingsTexts.js)
 const PANELS = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
 const SETTING_NAMES = Object.fromEntries([...read('utils/settingsTexts.js').matchAll(/^ {2}'?([\w-]+)'?: \[t\('([^']+)'\)/gm)].map((m) => [m[1], m[2]]));
-const drawn = (id) => PANELS.includes(`<SettingRow id="${id}"`);
+const drawn = (id) => PANELS.includes(`<SettingRow id="${id}"`) || PANELS.includes(`['${id}', 'rag_`);   // the list in SettingsDocumentSearch.jsx
 
 test('no entry of the old Settings is lost: each has its place, and its text is still shown', () => {
   for (const [old, text, id, page, expert = false] of OLD) {

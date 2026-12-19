@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Lock, Unlock, ShieldCheck, ShieldAlert, Loader, CheckCircle, Copy } from 'lucide-react';
 import styles from './Settings.module.css';
+import { SettingRow, Experts } from './SettingsParts';
 import { t } from '../i18n';
 import { needsRecoveryKey, showsUnlock } from '../utils/protectionKey';
 import { day } from '../utils/locale';
@@ -207,6 +208,7 @@ export default function ProtectionSettings({ token }) {
   const working = step === 'running' || step === 'turning-off' || (status && status.running);
 
   return (
+    <>
     <div className={styles.panel}>
       <div className={styles.panelHeader}>
         <Lock size={18} />
@@ -373,21 +375,6 @@ export default function ProtectionSettings({ token }) {
         </div>
       )}
 
-      {on && !working && !locked && (
-        <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Locked search index')}</h4>
-          <div className={styles.hint}>
-            {t('The search index keeps a list of numbers for every piece of text, plus its file name, page and path. Locking the search index hides these too, so nothing about your documents can be read from the disk. It needs more memory while StarkLLM runs (about 400 MB for every 100,000 pieces of text, which is several thousand letters) and is loaded when StarkLLM starts.')}
-          </div>
-          <strong style={{ fontSize: '0.9rem' }}>
-            {status.vector_mode === 'secure' ? t('The search index is locked.') : t('The search index is not locked yet.')}
-          </strong>
-          {status.vector_mode === 'secure'
-            ? <button className="btn-secondary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('chroma')}>{t('Go back to the normal search index')}</button>
-            : <button className="btn-primary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('secure')}>{t('Lock the search index')}</button>}
-        </div>
-      )}
-
       <div style={card}>
         <h4 style={{ margin: 0 }}>{t('Windows drive encryption (recommended as well)')}</h4>
         <div className={styles.hint}>
@@ -403,5 +390,18 @@ export default function ProtectionSettings({ token }) {
         </div>
       )}
     </div>
+    {on && !working && !locked && (
+      <Experts what={t('Also locks the list the search uses')}>
+        <SettingRow id="locked-index" name={t('Locked search index')} hint={t('The search index keeps a list of numbers for every piece of text, plus its file name, page and path. Locking the search index hides these too, so nothing about your documents can be read from the disk. It needs more memory while StarkLLM runs (about 400 MB for every 100,000 pieces of text, which is several thousand letters) and is loaded when StarkLLM starts.')} below={(
+          <>
+            <p className={styles.hint}><strong>{status.vector_mode === 'secure' ? t('The search index is locked.') : t('The search index is not locked yet.')}</strong></p>
+            {status.vector_mode === 'secure'
+              ? <button className="btn-secondary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('chroma')}>{t('Go back to the normal search index')}</button>
+              : <button className="btn-primary" disabled={busy} style={{ width: 'fit-content' }} onClick={() => moveIndex('secure')}>{t('Lock the search index')}</button>}
+          </>
+        )} />
+      </Experts>
+    )}
+    </>
   );
 }

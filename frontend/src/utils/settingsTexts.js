@@ -8,6 +8,10 @@ export const TECHNICAL = {
   'top-p': 'Top P',
   'max-tokens': 'Max Tokens',
   'context-size': 'Context size',
+  'hybrid-search': 'Hybrid Search (Vector + TF-IDF)',
+  'query-rewriting': 'Query Rewriting',
+  'context-compression': 'Context Compression',
+  'tool-host': 'Local MCP Host',
 };
 
 export const SETTING_TEXT = {
@@ -38,9 +42,9 @@ export const SETTING_TEXT = {
   'letters-mail': [t('Letters from e-mail'), t('mailbox, attachments, import'), 'IMAP mail Gmail Outlook'],
   'letter-details': [t('Your details for letters'), t('sender, name, address, reply letter')],
   reranker: [t('Better search with a reranker (optional)'), t('find better, best passages first'), 'reranker'],
-  'hybrid-search': [t('Hybrid Search (Vector + TF-IDF)'), t('search by words and by meaning'), 'hybrid TF-IDF RAG'],
-  'query-rewriting': [t('Query Rewriting'), t('search, other words for the question'), 'query rewriting RAG'],
-  'context-compression': [t('Context Compression'), t('search, repeated sentences'), 'context compression RAG'],
+  'hybrid-search': [t('Search by words and by meaning'), t('search by words and by meaning'), 'hybrid TF-IDF RAG'],
+  'query-rewriting': [t('Put the question into other words'), t('search, other words for the question'), 'query rewriting RAG'],
+  'context-compression': [t('Leave out repeated sentences'), t('search, repeated sentences'), 'context compression RAG'],
 
   'privacy-mode': [t('Privacy mode'), t('internet off, offline, connected, confidential, data protection')],
   'mode-blocks': [t('What each mode blocks'), t('what is switched off, table')],
@@ -68,8 +72,8 @@ export const SETTING_TEXT = {
   n8n: [t('Your own n8n'), t('workflow, automation, backups of workflows'), 'n8n'],
   'other-apps': [t('Allow other apps'), t('other programs, editor, assistant, use StarkLLM'), 'API VS Code Cursor Claude'],
   'app-keys': [t('Keys'), t('create a key, delete a key, program'), 'API key'],
-  'tool-host': [t('Enable Local MCP Host'), t('tools of the AI, allow'), 'MCP'],
-  'builtin-tools': [t('Active Read-Only Tools'), t('list files, search, read a passage'), 'list_workspace_files search_local_kb fetch_cited_chunk'],
+  'tool-host': [t('The AI may ask for tools'), t('tools of the AI, allow'), 'MCP'],
+  'builtin-tools': [t('Built-in tools'), t('list files, search, read a passage'), 'list_workspace_files search_local_kb fetch_cited_chunk'],
   'tool-servers': [t('Tool servers (MCP) on this PC'), t('own server, add a program'), 'MCP npx'],
   'mcpb-file': [t('Install from a .mcpb file'), t('bundle, package, install'), 'mcpb dxt'],
   'call-log': [t('Show the call log'), t('what the tools did, log')],
