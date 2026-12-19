@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.core import netguard
 from app.services import context_budget
 from app.services import ollama_first_token
-from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, request_window  # noqa: F401
+from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, status_marker, without_thinking  # noqa: F401
 
 
@@ -549,6 +549,7 @@ class LLMService:
                     if response.status_code >= 400:
                         raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
                     data = response.json()
+                    note_call(payload, data)
                     context_budget.note_engine_count(model, payload["messages"], data.get("prompt_eval_count"), options.get("num_ctx"))
                     message = data.get("message") or {}
                     if message.get("content"):
@@ -601,6 +602,7 @@ class LLMService:
                         raise explain_ollama_error(model, str(data["error"])[:300])
                     out.append((data.get("message") or {}).get("content") or "")
                     if data.get("done"):
+                        note_call(payload, data)
                         break
         except requests.exceptions.Timeout as e:
             raise TimeoutError("the model took too long") from e

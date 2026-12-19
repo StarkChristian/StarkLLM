@@ -15,7 +15,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_pins, chat_settings, chat_trace
+from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, model_window
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -82,9 +82,12 @@ def context_size(model: str, provider: str = "ollama", base_url: Optional[str] =
 
 
 @router.get("/{chat_id:int}/context")
-def chat_context(chat_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+def chat_context(chat_id: int, calls_after: Optional[int] = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """The summary of the chat and how full the conversation memory of its last answer was."""
-    return chat_compaction.state(db, get_chat_or_404(db, chat_id, current_user.id))
+    out = chat_compaction.state(db, get_chat_or_404(db, chat_id, current_user.id))
+    if calls_after is not None:      # the test programs: the window and the loading time of every request to the model
+        out["model_calls"] = model_window.calls_since(calls_after)
+    return out
 
 
 @router.put("/{chat_id:int}/summary")

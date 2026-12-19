@@ -138,6 +138,8 @@ def _once(url: str, payload: dict, on_status=None):
                 if data.get("error"):
                     # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
                     raise L.explain_ollama_error(payload.get("model"), str(data["error"])[:300])
+                if data.get("done"):
+                    L.note_call(payload, data)
                 if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
                     L._stream_stats.value = {"tokens": int(data["eval_count"]),
                                              "seconds": float(data["eval_duration"]) / 1e9}

@@ -310,11 +310,7 @@ async def image_question(
     """A question about an image (docs/roadmap-2026-12.md, R2): the image goes to a vision model of the local Ollama,
     the answer streams back as text. The image is not stored; the history keeps the question with a note."""
     from app.services import image_question as iq
-    ws = (
-        db.query(models.Workspace)
-        .filter(models.Workspace.id == workspace_id, household.ws_visible(current_user.id))
-        .first()
-    )
+    ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, household.ws_visible(current_user.id)).first()
     if not ws:
         raise HTTPException(status_code=404, detail="Workspace not found")
     from starlette.concurrency import run_in_threadpool
@@ -327,6 +323,7 @@ async def image_question(
     chosen = await run_in_threadpool(iq.choose_model, (model or "").strip() or None, installed, _ollama_show)
     if not chosen:
         raise HTTPException(status_code=409, detail={"code": "no-vision-model", "suggest": iq.SUGGESTED_MODEL})
+    await run_in_threadpool(chat_settings.use_window, chat_settings.read(current_user), chosen)
     if chat_id:
         chat_obj = db.query(models.Chat).filter(models.Chat.id == chat_id, models.Chat.workspace_id == ws.id, household.chat_owned(ws, current_user.id)).first()
         if not chat_obj:
@@ -356,6 +353,7 @@ async def image_question(
 
     run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
                                                      request_id=request_id))
+
 
     def answer(run):
         try:
@@ -1553,8 +1551,8 @@ async def _fit_messages(ct):
     # (2.8) only *suggestions* from the user's own messages: the user accepts or dismisses them in the memory panel
     if not req.compare and total_messages % 5 == 0 and total_messages > 0:
         background_tasks.add_task(memory_service.suggest_from_conversation,
-                                  [(msg.role, msg.content) for msg in history[-20:]],
-                                  household.memory_scope(ct.ws, current_user.id), ct.chat_obj.id)
+                                  [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
+                                  ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None)
 
     # what the answer must never repeat: the instructions, without the documents, web results, memory and dates
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)

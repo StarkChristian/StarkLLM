@@ -73,6 +73,18 @@ def save(db, user, data) -> dict:
     return out
 
 
+def use_window(prefs: dict, model: str, provider: str = "ollama", base_url: str = None) -> None:
+    """For a question beside the chat (a side question, a picture, the help): the window the chats of this account use
+    for the model, also when no chat was asked yet since the start. Another one would load the model again."""
+    from app.services import model_window
+    try:
+        top = context_budget.window_for(model, provider, base_url)
+        model_window.choose_window(model, window(prefs, model, top) if context_size(prefs, model) else None,
+                                   context_budget.smallest_chat_window(model, top))
+    except Exception as e:
+        logger.warning(f"chat window not applied: {e}")
+
+
 def context_size(settings: dict, model: str):
     """The window the user chose for this model, or None (the engine decides)."""
     return ((settings or {}).get("context_sizes") or {}).get(str(model or "")) or None

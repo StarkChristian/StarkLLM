@@ -10,7 +10,9 @@ checked() goes over the text the model wrote:
 4. warnings stay: the lines of the WARNINGS section so far, and one line for every scam the app warned about (or the
    answer named) in the folded messages. An account number that stands only in such a message is no fact of the user and moves to the warnings;
 5. what the user asked never to be done ("never tell her about the cat") stands in the standing instructions;
-6. the text is brought to the room a summary has (summary_sections.shorten).
+6. a date or an amount only an answer gave, with no document behind it, was worked out by the model and is no fact: it is
+   marked "(?)" and leaves the facts ("six weeks before 31 May", answered as 30 April, stayed in a summary as a deadline);
+7. the text is brought to the room a summary has (summary_sections.shorten).
 """
 import json
 import logging
@@ -28,6 +30,8 @@ USER, OTHER = 2, 1          # how much a place counts: what the user said (or th
 MAX_PER_MESSAGE = 8         # sentences brought back from one message (a pasted letter has many figures)
 MAX_BACK = 24               # and from all the messages of one fold
 SENTENCE_CHARS = 240
+UNSURE = "(?)"
+OPEN = "OPEN QUESTIONS"
 EXCERPT_CHARS = 80
 
 # words that announce a correction, and words that stand between or around an old and a new value. Arabic and Persian escaped
@@ -141,6 +145,8 @@ class Turn(NamedTuple):
     scam: bool = False       # the app called this pasted message a scam
     warnings: tuple = ()     # the scam warnings above this answer
     asked: str = ""          # the question of this answer
+    alone: bool = False      # an answer with no tool result or web page behind it: its figures are the user's, a passage's or its own
+    passages: tuple = ()     # the passages of documents the answer was given
 
 
 # "it is not a scam", "no sign of fraud": the denial in a sentence. Arabic, Persian, Chinese and Japanese escaped
@@ -155,6 +161,18 @@ def _called_scam(question: str, answer: str) -> bool:
         return False
     said = [p for p in _pieces(answer) if pasted_scam.SCAM_QUESTION.search(p)]
     return bool(said) and not _DENIES.search(said[0])
+
+
+def _behind(row) -> tuple:
+    """(True when nothing but documents and the chat stood behind this answer, the passages of those documents)"""
+    try:
+        data = json.loads(getattr(row, "sources", None) or "{}") or {}
+        evidence = data.get("evidence") or []
+        known = {e.get(k) for e in evidence for k in ("ui", "label")}
+        others = [s for k in ("ws", "kb") for s in data.get(k) or [] if s not in known]     # e.g. the summary of a long document
+        return not (data.get("web") or data.get("memory") or others), tuple(str(p) for e in evidence for p in e.get("passages") or [])
+    except (TypeError, ValueError, AttributeError):
+        return False, ()
 
 
 def turns(rows: list) -> list:
@@ -172,21 +190,57 @@ def turns(rows: list) -> list:
         asked = text if user else asked
         follows = rows[i + 1] if user and i + 1 < len(rows) else None
         scam = follows is not None and follows.role != "user" and any(w.get("pasted") for w in app_warnings(follows))
-        out.append(Turn(text, user, scam, warned, asked))
+        alone, passages = _behind(r) if r.role == "assistant" else (False, ())
+        out.append(Turn(text, user, scam, warned, asked, alone, passages))
     return out
 
 
 def _sources(old: dict, said_in: list) -> list:
     """Everything the new summary may take a value from: the summary so far, then the messages in their order."""
     from app.services.memory_service import addresses_ai
-    said = [_said(line, cv.values(line), USER, 0, section == sec.WARNINGS, section)
-            for section, lines in old.items() for line in lines]
+    said = []
+    for section, lines in old.items():
+        for line in lines:
+            found = cv.values(line)
+            unsure = [v for v in found if _unsure(line, v)]   # worked out by an answer: never becomes a fact by being copied
+            said.append(_said(line, [v for v in found if v not in unsure], USER, 0, section == sec.WARNINGS, section))
+            said += [_said(line, unsure, OTHER, 0)] if unsure else []
     for i, t in enumerate(said_in, 1):
         for piece in _pieces(t.text):
             found = cv.values(piece)
             if found and not addresses_ai(piece):
                 said.append(_said(piece, found, USER if t.user else OTHER, i, t.scam))
     return said
+
+
+def _unsure(line: str, v) -> bool:
+    return line[v.end:].lstrip().startswith(UNSURE)
+
+
+def _worked_out(said_in: list, said: list, told: list) -> list:
+    """The dates and amounts that stand only in answers: not in anything the user wrote in the whole chat (told), the
+    summary so far, a tool result or a passage the answer was given."""
+    given = [v for s in said if s.weight == USER for v in s.values]
+    given += [v for t in list(told) + [p for t in said_in for p in t.passages] + [t.text for t in said_in if not t.alone] for v in cv.values(t)]
+    own = [v for t in said_in if t.alone for v in cv.values(t.text)] + [v for s in said if s.weight == OTHER and not s.order for v in s.values]
+    return [v for v in own if (v.kind == "date" or (v.kind == "num" and v.strong)) and not cv.find(v, given)]
+
+
+def _mark_worked_out(sections: dict, own: list) -> None:
+    """"(?)" behind every value of `own`; a line of the facts with nothing else in it becomes an open question."""
+    for section in [s for s in sections if s not in (sec.WARNINGS, sec.STANDING, DOCUMENTS)]:
+        out = []
+        for line in sections[section]:
+            here = [v for v in cv.values(line) if cv.worth_keeping(v)]
+            mine = [v for v in here if cv.find(v, own)]
+            for v in sorted(mine, key=lambda v: -v.end):
+                if not _unsure(line, v):
+                    line = f"{line[:v.end]} {UNSURE}{line[v.end:]}"
+            if mine and len(mine) == len(here) and section == sec.FACTS:
+                sections.setdefault(OPEN, []).append(line)
+            else:
+                out.append(line)
+        sections[section] = out
 
 
 def _replaced_pairs(said: list) -> list:
@@ -283,7 +337,7 @@ def _right_line(line: str, said: list, everything: list, users: list, taken: lis
             elif v.kind in ("iban", "code"):
                 new = "(?)"
             elif v.strong:
-                new = v.text + " (?)"
+                new = v.text if _unsure(line, v) else f"{v.text} {UNSURE}"
             else:
                 continue   # a small number the model counted or wrote as a figure ("two rooms")
         line = line[:v.start] + new + line[v.end:]
@@ -404,8 +458,10 @@ def _keep_wishes(sections: dict, said_in: list) -> None:
 
 # ------------------------------------------------------------------------------------------------ all of it
 
-def checked(summary: str, old_summary: str, said_in: list, window: int = None, max_chars: int = 6000) -> str:
-    """The summary the model wrote, put right by the messages (turns()) it was made from and the summary before it."""
+def checked(summary: str, old_summary: str, said_in: list, window: int = None, max_chars: int = 6000,
+            told: list = ()) -> str:
+    """The summary the model wrote, put right by the messages (turns()) it was made from and the summary before it.
+    told: everything the user wrote in this chat."""
     old, sections = sec.read(old_summary), sec.read(summary)
     if not sections:   # a model that wrote no heading: its lines are facts, nothing is thrown away
         sections = {sec.FACTS: [ln.strip().lstrip("-*\u2022 ").strip() for ln in str(summary or "").splitlines() if ln.strip(" -*\u2022")]}
@@ -425,6 +481,7 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
             if line not in out:
                 out.append(line)
         sections[section] = out
+    _mark_worked_out(sections, _worked_out(said_in, said, told))
     _move_scam_accounts(sections, said)
     back = _bring_back(sections, said, old)
     for section, lines in sections.items():     # a line that came back may have more than the lost value, and one of them corrected

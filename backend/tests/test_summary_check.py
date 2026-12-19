@@ -238,3 +238,49 @@ def test_a_pasted_scam_only_the_answer_names_is_a_warning():
         rows = [SimpleNamespace(role="user", content=mail, sources=None), SimpleNamespace(role="assistant", content=answer, sources=None)]
         out = check(f"{sec.WARNINGS}:\n- none\n{sec.FACTS}:\n- Deposit to GB96 ZZFX 9900 0155 5120 90", sc.turns(rows))
         assert bool(out[sec.WARNINGS]) is scam and any("ZZFX" in f for f in out[sec.FACTS]) is not scam, (answer, out)
+
+
+# ------------------------------------------------------------------------------------------------ what an answer worked out
+
+def own(text, **k):
+    return a(text, alone=True, **k)
+
+
+def test_a_date_only_the_answer_worked_out_is_no_fact():
+    """MSI, L02: "six weeks before 31 May" answered as 30 April stayed in the second summary as the deadline."""
+    talk = [u("My notice period is six weeks and my last day is 31 May 2027."), own("Then hand it in by 30 April 2027.")]
+    written = f"{sec.FACTS}:\n- Last day 31 May 2027\n- Notice deadline: 30 April 2027\n{'DECISIONS AND AGREEMENTS'}:\n- Hand in the notice by 30 April 2027, last day 31 May 2027"
+    first = sc.checked(written, "", talk, 16384)
+    got = sec.read(first)
+    assert got[sec.FACTS] == ["Last day 31 May 2027"]
+    assert got["OPEN QUESTIONS"] == ["Notice deadline: 30 April 2027 (?)"]
+    assert got["DECISIONS AND AGREEMENTS"] == ["Hand in the notice by 30 April 2027 (?), last day 31 May 2027"]
+    # the next model drops the mark: the date does not become a fact by being copied
+    second = sec.read(sc.checked(first.replace(" (?)", ""), first, [u("Thanks."), own("You are welcome.")], 16384))
+    assert "Notice deadline: 30 April 2027 (?)" in second["OPEN QUESTIONS"] and sec.FACTS in second
+    assert not any("30 April" in ln for ln in second[sec.FACTS]) and not any("(?) (?)" in ln for ls in second.values() for ln in ls)
+
+
+def test_a_wrong_sum_of_an_answer_is_marked_and_the_users_amounts_are_not():
+    got = check(f"{sec.FACTS}:\n- Deposit 1,740 euros\n- Deposit and rent together 2,990 euros",
+                [u("The deposit is 1,740 euros and the rent 870 euros."), own("Together that is 2,990 euros.")])
+    assert "Deposit 1,740 euros" in got[sec.FACTS] and "Deposit and rent together 2,990 euros (?)" in got["OPEN QUESTIONS"]
+
+
+@pytest.mark.parametrize("turns,told", [
+    ([u("When does it end?"), own("On 30 April 2027.", passages=("The contract ends on 30 April 2027.",))], []),
+    ([u("When does it end?"), a("The tool says 30 April 2027."), own("On 30 April 2027.")], []),
+    ([u("When does it end?"), own("On 30 April 2027.")], ["It ends on 30.04.2027, by the way."]),
+    ([u("When does it end?"), own("On 30 April 2027."), u("Right, 30 April it is.")], []),
+])
+def test_a_date_with_something_behind_it_stays_as_it_is(turns, told):
+    out = sc.checked(f"{sec.FACTS}:\n- Ends on 30 April 2027", "", turns, 16384, told=told)
+    assert "- Ends on 30 April 2027\n" in out
+
+
+def test_what_stands_behind_an_answer_is_read_from_its_sources():
+    def row(**s):
+        return SimpleNamespace(sources=json.dumps(s))
+    assert sc._behind(row(ws=["[a.pdf]"], evidence=[{"label": "[a.pdf]", "passages": ["30 April"]}])) == (True, ("30 April",))
+    assert sc._behind(row(web=[{"title": "x"}]))[0] is False and sc._behind(row(ws=["Summary of a.pdf"]))[0] is False
+    assert sc._behind(row(mode="none")) == (True, ())

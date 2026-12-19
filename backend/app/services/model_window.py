@@ -5,6 +5,7 @@ chat, the summary of a long chat, a side question and a title therefore use the 
 out in context_budget.py."""
 import logging
 import time
+from collections import deque
 
 from app.services import context_budget
 
@@ -23,12 +24,32 @@ _chosen: dict = {}            # model -> the size the user chose for it in Setti
 _smallest: dict = {}         # model -> the smallest window a chat with it gets (context_budget.smallest_chat_window)
 _loaded: dict = {}            # model -> (the size it is loaded with, when it was read)
 LOADED_SECONDS = 20
+_calls: deque = deque(maxlen=100)      # the last requests to a model on this PC: what the size cost (calls_since)
+_counted = [0]
+
+
+def note_call(payload: dict, data: dict) -> None:
+    """Ollama's own time for loading the model before this answer. Only sizes and times, never a text; for the test
+    programs (eval/long-chat), which count how often the model was loaded again."""
+    _counted[0] += 1
+    _calls.append({"n": _counted[0], "model": payload.get("model"), "window": (payload.get("options") or {}).get("num_ctx"),
+                   "load_seconds": round((data.get("load_duration") or 0) / 1e9, 2), "prompt_tokens": data.get("prompt_eval_count")})
+
+
+def calls_since(n: int) -> list:
+    return [c for c in list(_calls) if c["n"] > n]
+
+
+def _name(model: str) -> str:
+    """"m" and "m:latest" are one model."""
+    return str(model or "").removesuffix(":latest")
 
 
 def choose_window(model: str, size, smallest: int = CONTEXT_MIN) -> None:
     """The window the chat uses for this model because the user chose it (None: automatic); every other request with the
     model then uses the same. smallest: what the chat needs at least, so that it does not start in a small
     window and load the model again a few questions later."""
+    model = _name(model)
     _smallest[model] = int(smallest)
     if size:
         _chosen[model] = int(size)
@@ -36,8 +57,15 @@ def choose_window(model: str, size, smallest: int = CONTEXT_MIN) -> None:
         _chosen.pop(model, None)
 
 
+def room_for(model: str, messages: list, num_predict=None) -> int:
+    """How many tokens a background request can still add to these messages without a larger window than the chat's."""
+    model = _name(model)
+    window = chosen_window(model) or max(_context_used.get(model, 0), _smallest.get(model, CONTEXT_MIN))
+    return int((window - context_budget.needed_window(messages, num_predict)) / context_budget.correction(model, messages))
+
+
 def chosen_window(model: str):
-    return _chosen.get(model)
+    return _chosen.get(_name(model))
 
 
 def loaded_window(model: str, now: float = None) -> int:
@@ -81,6 +109,7 @@ def request_window(model: str, messages: list, num_predict=None) -> int:
     model again. The size the user chose for the chat, else the one that grew with the prompts so far, else the size the
     model is already loaded with (a web task); only a prompt that would not fit gets more, so that none of it is lost."""
     need = context_budget.needed_window(messages, num_predict, model=model)
+    model = _name(model)
     chosen = chosen_window(model)
     if chosen and need <= chosen:
         size = chosen
