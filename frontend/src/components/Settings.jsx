@@ -426,9 +426,9 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     desktop: Boolean(desktop), web: Boolean(webTaskBridge()), connections: hasConnections(), phone: hasPhoneLink(), admin: isAdmin !== false,
   }), SETTING_TEXT);
   const content = useRef(null);
-  const [target, setTarget] = useState(null);
-  useEffect(() => (target ? jumpToSetting(() => content.current, target, SETTING_TEXT[target][0]) : undefined), [target]);
-  const openHit = (hit) => { openSection(hit.page); if (hit.setting) { focusRow.current = false; setTarget(hit.setting); } };
+  const [target, setTarget] = useState(null);   // { id } is new each time: the same setting can be chosen twice
+  useEffect(() => (target ? jumpToSetting(() => content.current, target.id, SETTING_TEXT[target.id][0]) : undefined), [target]);
+  const openHit = (hit) => { openSection(hit.page); if (hit.setting) { focusRow.current = false; setTarget({ id: hit.setting }); } };
   const openGroup = (gid) => { const g = groups.find((x) => x.id === gid); if (g) openSection(g.sections[0].id); };
   const backToOverview = () => {
     if (pushed.current) { window.history.back(); return; } // popstate shows the overview
