@@ -6,6 +6,66 @@ import { t, language } from '../i18n';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { languageLabel } from '../utils/dictation';
 
+const MODEL_NAMES = () => ({
+  base: t('Standard: small and fast'),
+  small: t('Medium: fewer mistakes, a little slower'),
+  large: t('Large: the fewest mistakes, slow on most PCs'),
+});
+
+// The speech model for dictation: which one is used, and a larger one with its size. Nothing is fetched by itself.
+function SpeechModel({ state, busy, headers, onChoose, onFetched }) {
+  const toast = useToast();
+  const [download, setDownload] = useState(state.models?.download);
+  const running = download?.state === 'running';
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const r = await fetch('/api/v1/voice/progress', { headers });
+        if (!r.ok) return;
+        const now = (await r.json()).download;
+        setDownload(now);
+        if (now?.state === 'done') onFetched();
+        if (now?.state === 'failed') toast.error(t('The speech model could not be fetched. Please try again later.'));
+      } catch (_) { /* asked again in a second */ }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
+  const choices = state.models?.choices || [];
+  if (!choices.length) return null;
+  const names = MODEL_NAMES();
+  const get = async (model) => {
+    try {
+      const r = await fetch('/api/v1/voice/model/download', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ model }) });
+      if (r.status === 409) { toast.info(t('StarkLLM is offline. Allow the internet for the download, then try again.')); return; }
+      if (!r.ok) throw new Error(String(r.status));
+      setDownload((await r.json()).download);
+    } catch (_) {
+      toast.error(t('The speech model could not be fetched. Please try again later.'));
+    }
+  };
+  return (
+    <div className={styles.formGroup}>
+      <label className={styles.label} htmlFor="dictation-model">{t('Speech model for dictation')}</label>
+      <select id="dictation-model" className="input-field" value={state.model || 'auto'} disabled={busy} onChange={(e) => onChoose(e.target.value)}>
+        <option value="auto">{t('Automatic: the best one on this PC that is quick enough')}</option>
+        {choices.filter((c) => c.here || c.model === 'base').map((c) => <option key={c.model} value={c.model}>{names[c.model]}</option>)}
+      </select>
+      {running ? (
+        <p className={styles.hint} role="status">{t('The speech model is being fetched once: {done} of {size} MB', { done: download.received_mb, size: download.size_mb })}</p>
+      ) : choices.filter((c) => !c.here).map((c) => (
+        <p className={styles.hint} key={c.model}>
+          {names[c.model]}{' '}
+          <button type="button" className="btn-secondary" disabled={busy} onClick={() => get(c.model)}>
+            {t('Fetch it now ({size} MB)', { size: c.size_mb })}
+          </button>
+          {!c.quick && <> {t('Probably too slow on this PC.')}</>}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 // "Languages I speak" (Settings, Language): dictation chooses among these. Stored in the engine's database on this
 // PC as language codes and counters (backend/app/services/dictation.py), never sound or text.
 export default function DictationLanguages({ token }) {
@@ -27,7 +87,7 @@ export default function DictationLanguages({ token }) {
       setState(await res.json());
     } catch (_) {
       toast.error(failed);
-      setState((s) => s || { languages: [ui], proposed: [], supported: [], model: 'base', failed: true });
+      setState((s) => s || { languages: [ui], proposed: [], supported: [], model: 'auto', failed: true });
     } finally {
       setBusy(false);
     }
@@ -87,16 +147,9 @@ export default function DictationLanguages({ token }) {
         )}
       </div>
 
-      {state.large_available && (
-        <div className={styles.formGroup}>
-          <label className={styles.label} htmlFor="dictation-model">{t('Speech model for dictation')}</label>
-          <select id="dictation-model" className="input-field" value={state.model || 'base'} disabled={busy}
-            onChange={(e) => call('PUT', 'languages', { model: e.target.value }, t('Your languages could not be saved.'))}>
-            <option value="base">{t('Standard (fast)')}</option>
-            <option value="large">{t('More exact, slower (the large speech model that is already on this PC)')}</option>
-          </select>
-        </div>
-      )}
+      <SpeechModel state={state} busy={busy} headers={headers}
+        onChoose={(model) => call('PUT', 'languages', { model }, t('Your languages could not be saved.'))}
+        onFetched={() => call('GET', 'languages', null, t('Your languages could not be loaded.'))} />
 
       <p className={styles.hint}><Lock size={12} /> {t('Stored only on this PC: language codes and counters, never sound or text. A recording stays in memory for at most two minutes, so that it can be written down again in another language, and is never saved.')}</p>
       <button type="button" className="btn-secondary" disabled={busy || state.failed}

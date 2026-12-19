@@ -29,6 +29,8 @@ import unicodedata
 import uuid
 from typing import Callable, Dict, List, Optional, Tuple
 
+from app.services import dictation_names, speech_models
+
 logger = logging.getLogger(__name__)
 
 RATE = 16000
@@ -43,7 +45,8 @@ MIN_SPEECH = 0.3        # seconds of speech below which nothing was said
 PASSAGE_SECONDS = 3.0   # a passage shorter than this never changes the language on its own
 PASSAGE_PAUSE = 0.7     # seconds of silence that end a passage
 MAX_BYTES = 25 * 1024 * 1024
-MODELS = ("base", "large")
+LONG_SILENCE = 2.0      # seconds of silence that are left out
+MODELS = speech_models.CHOICES
 
 
 class DictationError(ValueError):
@@ -203,13 +206,37 @@ def _decode(data: bytes):
     return audio
 
 
-def _write(model, audio, language: Optional[str]) -> str:
-    segments, _info = model.transcribe(audio, beam_size=5, language=language, vad_filter=True,
-                                       condition_on_previous_text=False)
-    kept = [s.text.strip() for s in segments
-            if not invented(s.text, getattr(s, "no_speech_prob", 0.0), getattr(s, "avg_logprob", 0.0),
-                            getattr(s, "compression_ratio", 1.0))]
-    return " ".join(t for t in kept if t).strip()
+def _without_silence(audio, parts: List[Tuple[int, int]]):
+    """The recording without its long silences (the model invents sentences there)."""
+    import numpy as np
+    kept: List[List[int]] = []
+    for a, b in parts:
+        if kept and a - kept[-1][1] < LONG_SILENCE * RATE:
+            kept[-1][1] = b
+        else:
+            kept.append([a, b])
+    return np.concatenate([audio[a:b] for a, b in kept]) if kept else audio[:0]
+
+
+def _probabilities(model, audio):
+    """The model's probability per language. The sound is prepared exactly as `transcribe` does it, so that a model that
+    remembers its last sound (speech_models.Whisper) listens only once."""
+    features = model.feature_extractor(audio)
+    return model.detect_language(features=features[..., :-1])[2]
+
+
+def _write(model, audio, language: Optional[str], names: str = "", tell: Optional[Callable] = None) -> str:
+    segments, _info = model.transcribe(audio, beam_size=5, language=language, condition_on_previous_text=False,
+                                       hotwords=names or None)
+    kept = []
+    for s in segments:      # a generator: the work happens here
+        if tell:
+            tell(getattr(s, "end", 0.0) or 0.0)
+        if invented(s.text, getattr(s, "no_speech_prob", 0.0), getattr(s, "avg_logprob", 0.0),
+                    getattr(s, "compression_ratio", 1.0)) or (names and dictation_names.echo(s.text, names)):
+            continue
+        kept.append(s.text.strip())
+    return dictation_names.own_name(" ".join(t for t in kept if t).strip())
 
 
 def _empty(reason: str, seconds: float) -> Dict:
@@ -218,29 +245,40 @@ def _empty(reason: str, seconds: float) -> Dict:
 
 
 def listen(data: bytes, languages: List[str], recent: Optional[Dict[str, float]] = None, fixed: Optional[str] = None,
-           model=None, speech: Optional[Callable] = None, decode: Optional[Callable] = None) -> Dict:
+           model=None, speech: Optional[Callable] = None, decode: Optional[Callable] = None, names: str = "",
+           tell: Optional[Callable] = None) -> Dict:
     """A recording -> {"text", "empty", "reason", "language", "uncertain", "alternatives", "outside", "parts",
-    "seconds"}. fixed: the language is given (the user's choice for this recording). model, speech, decode: for tests."""
+    "seconds"}. fixed: the language is given (the user's choice for this recording). model: the speech model or a function that
+    gives it; names: what the model is told beforehand (dictation_names.hint); tell(stage, seconds written, seconds):
+    how far it is. speech, decode: for tests."""
     audio = (decode or _decode)(data)
     seconds = len(audio) / RATE
     parts = (speech or _speech)(audio)
     spoken = sum(b - a for a, b in parts) / RATE
     if spoken < MIN_SPEECH:
         return _empty("no_speech", seconds)
+    if tell:
+        tell("loading", 0.0, seconds)
     if model is None:
         from app.services.voice_service import voice_service
         model = voice_service.model
+    elif callable(model) and not hasattr(model, "transcribe"):
+        model = model()
+    if tell:
+        tell("writing", 0.0, seconds)
 
     def pick(chunk, secs):
-        _lang, _p, probs = model.detect_language(audio=chunk)
-        return choose(probs, languages, recent, secs)
+        return choose(_probabilities(model, chunk), languages, recent, secs)
 
     if fixed:
         overall = {"language": fixed, "uncertain": False, "alternatives": [l for l in languages if l != fixed], "outside": False}
         runs = [(fixed, 0, len(audio))]
+    elif len(languages) == 1 and spoken < OUTSIDE_SECONDS:
+        # too short to take another language than the only one the user speaks: the question is not asked
+        overall = choose({}, languages)
+        runs = [(overall["language"], 0, len(audio))]
     else:
-        first, last = parts[0][0], parts[-1][1]
-        overall = pick(audio[first:last], spoken)
+        overall = pick(_without_silence(audio, parts), spoken)
         runs = [(overall["language"], 0, len(audio))]
         passages = passages_of(parts)
         if len(passages) > 1 and (len(languages) != 1 or overall["outside"]):
@@ -259,7 +297,9 @@ def listen(data: bytes, languages: List[str], recent: Optional[Dict[str, float]]
                 runs = [tuple(m) for m in merged]
     written = []
     for lang, a, b in runs:
-        text = _write(model, audio if len(runs) == 1 else audio[a:b], lang)
+        inside = [(max(p, a), min(q, b)) for p, q in parts if q > a and p < b]
+        text = _write(model, _without_silence(audio, inside), lang, names,
+                      (lambda done, at=a / RATE: tell("writing", min(at + done, seconds), seconds)) if tell else None)
         if text:
             written.append({"language": lang, "text": text})
     if not written:
@@ -272,54 +312,10 @@ def listen(data: bytes, languages: List[str], recent: Optional[Dict[str, float]]
             "outside": bool(overall["outside"]), "parts": written if mixed else [], "seconds": round(seconds, 1)}
 
 
-# ------------------------------------------------------------------------------------------------ the larger model
-
-_large = None
-_large_lock = threading.Lock()
-
-
-def large_name() -> str:
-    from app.services import recordings
-    name = recordings.RECORDING_MODEL
-    return "" if (not name or name == "base") else name
-
-
-def large_available() -> bool:
-    """Whether the larger speech model (the one for recordings) is on this PC already. Never downloads."""
-    name = large_name()
-    if not name:
-        return False
-    try:
-        from app.core import onnx_quiet
-        onnx_quiet.quiet()
-        from faster_whisper.utils import download_model
-        download_model(name, local_files_only=True)
-        return True
-    except Exception:
-        return False
-
-
-def large_model():
-    """The larger model, loaded from this PC only; None when it is not here."""
-    global _large
-    with _large_lock:
-        if _large is None and large_available():
-            try:
-                import os
-                from app.core import onnx_quiet
-                onnx_quiet.quiet()
-                from faster_whisper import WhisperModel
-                name, threads = large_name(), max(1, (os.cpu_count() or 2) // 2)  # half of the processor, as for recordings
-                _large = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=threads, local_files_only=True)
-            except Exception as e:
-                logger.warning(f"Dictation: the larger speech model could not be loaded ({e})")
-        return _large
-
-
 # ------------------------------------------------------------------------------------------------ what is remembered
 
 def _blank() -> Dict:
-    return {"chosen": [], "used": {}, "heard": {}, "proposed": [], "declined": [], "model": "base"}
+    return {"chosen": [], "used": {}, "heard": {}, "proposed": [], "declined": [], "model": "auto"}
 
 
 def read_profile(db, user_id: int) -> Dict:
@@ -337,7 +333,7 @@ def read_profile(db, user_id: int) -> Dict:
         for key in ("used", "heard"):
             if isinstance(saved.get(key), dict):
                 out[key] = {c: float(n) for c, n in saved[key].items() if code_of(c) == c and isinstance(n, (int, float))}
-        out["model"] = saved.get("model") if saved.get("model") in MODELS else "base"
+        out["model"] = saved.get("model") if saved.get("model") in MODELS else "auto"
     return out
 
 
@@ -373,8 +369,7 @@ def summary(profile: Dict, app_language: Optional[str] = None) -> Dict:
     return {"languages": languages_of(profile, app_language), "chosen": bool(profile["chosen"]),
             "proposed": [c for c in profile["proposed"] if c not in profile["chosen"]],
             "used": {c: round(n, 2) for c, n in profile["used"].items()},
-            "model": profile["model"] if (profile["model"] == "base" or large_available()) else "base",
-            "large_available": large_available(), "learn_after": LEARN_AFTER, "hold_seconds": HOLD_SECONDS,
+            "model": profile["model"], "models": speech_models.summary(profile["model"]), "learn_after": LEARN_AFTER, "hold_seconds": HOLD_SECONDS,
             "supported": sorted(known_languages())}
 
 
@@ -417,7 +412,8 @@ def _purge(now: Optional[float] = None) -> None:
                 e["audio"] = None
 
 
-def hold(user_id: int, audio: bytes, result: Dict, languages: List[str], large: bool, now: Optional[float] = None) -> str:
+def hold(user_id: int, audio: bytes, result: Dict, languages: List[str], model: str, now: Optional[float] = None,
+         names: str = "") -> str:
     """Keep a recording in memory for HOLD_SECONDS (one per user: an older one goes). Returns its id."""
     _purge(now)
     key = uuid.uuid4().hex
@@ -425,7 +421,7 @@ def hold(user_id: int, audio: bytes, result: Dict, languages: List[str], large: 
         for e in _held.values():
             if e["user"] == user_id:
                 e["audio"] = None
-        _held[key] = {"user": user_id, "audio": audio, "at": time.time() if now is None else now, "large": large,
+        _held[key] = {"user": user_id, "audio": audio, "at": time.time() if now is None else now, "model": model, "names": names,
                       "language": result.get("language"), "outside": bool(result.get("outside")), "languages": list(languages)}
     if now is None:  # the sound leaves memory on time even when nothing else is asked
         timer = threading.Timer(HOLD_SECONDS + 1, _purge)

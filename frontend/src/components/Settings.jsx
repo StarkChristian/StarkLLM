@@ -7,6 +7,7 @@ import ChatSettings from './ChatSettings';
 import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
+import DictationLanguages from './DictationLanguages';
 import MailImportSettings from './MailImportSettings';
 import { useLucyVisible } from './Lucy';
 import { setHidden as setLucyHidden } from '../utils/lucy';
@@ -1348,6 +1349,7 @@ print(response.choices[0].message.content)`;
             </div>
           )}
 
+          {shown === 'language' && <DictationLanguages token={token} />}
           {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
           {shown === 'chat' && <ChatSettings token={token} currentModel={currentModel} />}
           {/* ───── Watched folders for letters ───── */}

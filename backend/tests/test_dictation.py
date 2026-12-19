@@ -23,6 +23,7 @@ from app.db import models
 from app.db.session import SessionLocal
 from app.main import app
 from app.services import dictation as D
+from app.services import speech_models as S
 from app.services import voice_service as V
 
 client = TestClient(app)
@@ -100,7 +101,10 @@ class FakeModel:
     def __init__(self, segments=None):
         self.detected, self.written, self.segments = [], [], segments
 
-    def detect_language(self, audio=None, **_):
+    feature_extractor = staticmethod(lambda audio: np.append(audio, 0))     # the sound itself, one frame longer
+
+    def detect_language(self, features=None, **_):
+        audio = features
         level = round(float(np.median(np.abs(audio))), 1)
         self.detected.append(len(audio))
         probs = {0.1: {"de": 0.9, "fa": 0.05}, 0.2: {"fa": 0.6, "ar": 0.3, "de": 0.02},
@@ -152,7 +156,7 @@ def test_only_invented_segments_give_no_text():
 def test_a_recording_is_written_in_the_users_language():
     result, model = _listen(_sound((0.2, 4)), ["de", "fa"])
     assert result["text"] == "fa:4" and result["language"] == "fa" and not result["uncertain"] and not result["empty"]
-    assert model.written[0][2]["vad_filter"] is True and model.written[0][2]["condition_on_previous_text"] is False
+    assert model.written[0][2]["condition_on_previous_text"] is False
     result, _ = _listen(_sound((0.3, 4)), ["de", "fa"], recent={"fa": 5})
     assert result["language"] == "fa" and result["uncertain"] and result["alternatives"] == ["de"]
 
@@ -249,6 +253,7 @@ def fake(monkeypatch):
     """The engine with the fake model: the uploaded bytes name the sound (b"0.2:4" = Persian, four seconds)."""
     model = FakeModel()
     monkeypatch.setattr(V.voice_service, "_model", model)
+    monkeypatch.setattr(S, "here", lambda name: name == "base")
     monkeypatch.setattr(D, "_speech", _speech)
 
     def decode(data):
@@ -269,7 +274,7 @@ def test_api_default_is_the_language_of_the_app_and_the_choice_is_stored(fake):
     r = _say(h, b"0.1:4", languages="auto", ui_language="de-DE").json()
     assert r["text"] == "de:4" and r["language"] == "de" and r["model"] == "base" and r["id"]
     got = client.get("/api/v1/voice/languages?ui_language=de", headers=h).json()
-    assert got["languages"] == ["de"] and got["chosen"] is False and got["model"] == "base"
+    assert got["languages"] == ["de"] and got["chosen"] is False and got["model"] == "auto" and got["models"]["using"] == "base"
     put = client.put("/api/v1/voice/languages", headers=h, json={"languages": ["de", "fa-IR", "nonsense"]}).json()
     assert put["languages"] == ["de", "fa"] and put["chosen"] is True
     r = _say(h, b"0.2:4", languages="auto", ui_language="de").json()
@@ -356,7 +361,7 @@ def test_only_language_codes_and_counters_are_stored_and_nothing_goes_to_disk(fa
         saved = json.loads(row.data)
     finally:
         db.close()
-    assert saved == {"chosen": [], "declined": [], "heard": {}, "model": "base", "proposed": [], "used": {"de": 1.0}}
+    assert saved == {"chosen": [], "declined": [], "heard": {}, "model": "auto", "proposed": [], "used": {"de": 1.0}}
     assert r["text"] not in row.data
     assert isinstance(models.DictationProfile.__table__.c.data.type, ProtectedText)   # protected at rest like the profile
 
@@ -371,16 +376,12 @@ def test_api_too_large_and_unreadable_are_said_plainly(fake, monkeypatch):
     assert r.status_code == 422 and r.json()["detail"] == "unreadable"
 
 
-def test_the_larger_model_is_offered_only_when_it_is_on_this_pc_and_never_downloaded(fake, monkeypatch):
+def test_a_larger_model_is_used_only_when_it_is_on_this_pc(fake, monkeypatch):
     _, h = _user()
-    src = inspect.getsource(D.large_model) + inspect.getsource(D.large_available)
-    assert src.count("local_files_only=True") == 2 and "netguard" not in src
-    monkeypatch.setattr(D, "large_available", lambda: False)
-    assert client.get("/api/v1/voice/languages", headers=h).json()["large_available"] is False
     assert client.put("/api/v1/voice/languages", headers=h, json={"model": "large"}).status_code == 422
     big = FakeModel()
-    monkeypatch.setattr(D, "large_available", lambda: True)
-    monkeypatch.setattr(D, "large_model", lambda: big)
+    monkeypatch.setattr(S, "here", lambda name: name in ("base", "large"))
+    monkeypatch.setattr(S, "get", lambda name: {"large": big}[name])
     assert client.put("/api/v1/voice/languages", headers=h, json={"model": "large"}).json()["model"] == "large"
     r = _say(h, b"0.1:4", languages="auto", ui_language="de").json()
     assert r["model"] == "large" and big.written and not fake.written

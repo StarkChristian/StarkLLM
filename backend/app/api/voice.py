@@ -1,14 +1,13 @@
 import os
-import shutil
 import tempfile
-import traceback
 import logging
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.db import models
-from app.services import dictation
+from app.services import dictation, dictation_names, speech_models
+from app.core import netguard
 from app.services import vault
 from app.services.voice_service import voice_service, mark_ai_generated, AI_MARK, available_voices, voice_for_language
 from pydantic import BaseModel
@@ -61,31 +60,52 @@ class ProposalIn(BaseModel):
 _STATUS = {"too_large": 413, "unreadable": 422, "gone": 410, "no_model": 503}
 
 
-def _listen(data, languages, recent=None, fixed=None, large=False):
+# how far the dictation of an account is: {"stage": loading | writing, "done": seconds written, "seconds": all}
+_progress: dict = {}
+
+
+def _speech_model(name: str):
+    return voice_service.model if name == "base" else speech_models.get(name)
+
+
+def _listen(user_id, data, languages, recent=None, fixed=None, name="base", names=""):
     """dictation.listen with the errors a client can show: {"detail": "unreadable" | "too_large" | "no_model" | "failed"}."""
+    missing = False
+
+    def model():
+        nonlocal missing
+        try:
+            return _speech_model(name)
+        except Exception:
+            missing = True      # the speech model itself could not be loaded (offline, blocked)
+            raise
+
+    def tell(stage, done, seconds):
+        _progress[user_id] = {"stage": stage, "done": round(done, 1), "seconds": round(seconds, 1)}
     try:
-        model = dictation.large_model() if large else None
-        result = dictation.listen(data, languages, recent, fixed=fixed, model=model)
-        result["model"] = "large" if model is not None else "base"
+        result = dictation.listen(data, languages, recent, fixed=fixed, model=model, names=names, tell=tell)
+        result["model"] = name
         return result
     except dictation.DictationError as e:
         raise HTTPException(status_code=_STATUS.get(e.code, 422), detail=e.code)
     except Exception:
         logger.error("Voice transcription error:", exc_info=True)
-        missing = voice_service._model is None  # the speech model itself could not be loaded (offline, blocked)
         raise HTTPException(status_code=503 if missing else 500, detail="no_model" if missing else "failed")
+    finally:
+        _progress.pop(user_id, None)
 
 
 # not "async": the speech model works for seconds, and the engine must answer its other calls meanwhile
 @router.post("/transcribe")
 def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None), languages: Optional[str] = Form(None),
-               ui_language: Optional[str] = Form(None), model: Optional[str] = Form(None),
+               ui_language: Optional[str] = Form(None), model: Optional[str] = Form(None), workspace_id: Optional[int] = Form(None),
                db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """Dictation (services/dictation.py). The recording is read in memory, never written to disk.
 
     languages: "auto" (the user's languages as stored here) or codes like "de,fa"; ui_language: the language of the
     app, the user's only language until a choice was made. An app from before this change sends only `language`:
-    that language is used as given, as before. The answer always has "text"; the other fields are new."""
+    that language is used as given, as before. workspace_id: the open workspace; its names help the speech model
+    (dictation_names.py). The answer always has "text"; the other fields are new."""
     data = file.file.read(dictation.MAX_BYTES + 1)
     profile = dictation.read_profile(db, current_user.id)
     fixed = None
@@ -95,12 +115,42 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
     else:
         sent = [] if (languages or "").strip().lower() in ("", "auto") else dictation.codes_of(languages)
         mine = sent or dictation.languages_of(profile, ui_language or language)
-    large = (model if model in dictation.MODELS else profile["model"]) == "large"
-    result = _listen(data, mine, profile["used"], fixed=fixed, large=large)
+    name = speech_models.pick(model if model in dictation.MODELS else profile["model"])
+    names = dictation_names.hint(dictation_names.workspace_names(db, current_user.id, workspace_id))
+    result = _listen(current_user.id, data, mine, profile["used"], fixed=fixed, name=name, names=names)
     if not result["empty"]:
-        result["id"] = dictation.hold(current_user.id, data, result, mine, large)
+        result["id"] = dictation.hold(current_user.id, data, result, mine, name, names=names)
         result["hold_seconds"] = dictation.HOLD_SECONDS
     return result
+
+
+@router.post("/prepare")
+def prepare(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """The microphone button was pressed: the speech model is loaded while the user still speaks."""
+    name = speech_models.pick(dictation.read_profile(db, current_user.id)["model"])
+    state = "ready" if name == "base" and voice_service._model is not None else speech_models.prepare(name)
+    return {"model": name, "state": state, "here": state == "ready" or speech_models.here(name), "size_mb": speech_models.CATALOG[name]["size_mb"],
+            "download": speech_models.downloading()}
+
+
+@router.get("/progress")
+def progress(current_user: models.User = Depends(get_current_user)):
+    """How far the dictation of this account is, and a download of a speech model."""
+    return {"dictation": _progress.get(current_user.id), "download": speech_models.downloading()}
+
+
+class ModelIn(BaseModel):
+    model: str
+
+
+@router.post("/model/download")
+def download_model(body: ModelIn, current_user: models.User = Depends(get_current_user)):
+    """Fetch a speech model, because the user said yes to its size. `GET /progress` follows it."""
+    if body.model not in speech_models.CATALOG or not speech_models.whisper_name(body.model):
+        raise HTTPException(status_code=422, detail="model")
+    if netguard.is_offline():
+        raise HTTPException(status_code=409, detail="offline")
+    return {"download": speech_models.download(body.model)}
 
 
 @router.post("/again")
@@ -112,7 +162,7 @@ def again(body: AgainIn, current_user: models.User = Depends(get_current_user)):
     code = dictation.code_of(body.language)
     if not code or code not in entry["languages"] + [entry["language"]]:
         raise HTTPException(status_code=422, detail="language")
-    result = _listen(entry["audio"], entry["languages"], fixed=code, large=entry["large"])
+    result = _listen(current_user.id, entry["audio"], entry["languages"], fixed=code, name=entry["model"], names=entry["names"])
     if not result["empty"]:
         entry["outside"] = entry["outside"] and code == entry["language"]
         entry["language"] = code
@@ -151,7 +201,7 @@ def put_languages(body: LanguagesIn, ui_language: Optional[str] = None, db: Sess
         profile["chosen"] = chosen
         profile["proposed"] = [c for c in profile["proposed"] if c not in chosen]
     if body.model is not None:
-        if body.model not in dictation.MODELS or (body.model == "large" and not dictation.large_available()):
+        if body.model not in dictation.MODELS or (body.model in speech_models.CATALOG and body.model != "base" and not speech_models.here(body.model)):
             raise HTTPException(status_code=422, detail="model")
         profile["model"] = body.model
     dictation.write_profile(db, current_user.id, profile)

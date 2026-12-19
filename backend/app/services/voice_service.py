@@ -1,7 +1,6 @@
 import os
 import re
 import logging
-from app.core import netguard
 from app.core import onnx_quiet
 import subprocess
 import sys
@@ -67,32 +66,16 @@ MAX_SPOKEN, SPEAK_SECONDS = 200_000, 1800     # characters read aloud at once (a
 
 class VoiceService:
     def __init__(self):
-        # Force CPU to avoid CUDA library errors in slim docker image
-        # The model is downloaded on first use, so load it lazily: the backend
-        # must start even when the model cannot be fetched (e.g. offline).
-        self._model = None
+        self._model = None     # a model given from outside (tests); else the one of speech_models
 
     @property
     def model(self):
-        if self._model is None:
-            logger.info("Initializing WhisperModel on CPU...")
-            try:
-                # imported here, not at the top: faster_whisper loads ctranslate2 and PyAV (native libraries). If one
-                # of them cannot load (Windows blocked it, a missing runtime), only voice input fails, not the engine.
-                onnx_quiet.quiet()
-                from faster_whisper import WhisperModel
-                try:
-                    # the model is on this PC after its first download: then nothing is fetched at all
-                    self._model = WhisperModel("base", device="cpu", compute_type="int8", local_files_only=True)
-                except Exception:
-                    # first use: a one-time download from huggingface.co, recorded, and refused while fully offline
-                    with netguard.external("speech_model_download", "huggingface.co",
-                                           purpose="One-time download of the speech recognition model"):
-                        self._model = WhisperModel("base", device="cpu", compute_type="int8")
-            except Exception as e:
-                logger.error(f"Error initializing WhisperModel: {e}")
-                raise
-        return self._model
+        """The speech model "base", loaded at its first use (speech_models.py): the engine must start even when the
+        model cannot be fetched (offline) or its libraries cannot load."""
+        if self._model is not None:
+            return self._model
+        from app.services import speech_models
+        return speech_models.get("base")
 
     def transcribe(self, audio_path: str, language: Optional[str] = None) -> str:
         """Speech to text. The language is found by the model itself (the "base" model knows about 100 languages);

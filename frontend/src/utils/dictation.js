@@ -94,3 +94,25 @@ export function offersOtherLanguage(result) {
   return Boolean(result && result.id && result.language && (result.uncertain || result.outside)
     && Array.isArray(result.alternatives) && result.alternatives.length);
 }
+
+// What the box says while the engine works: the first time it fetches its speech model, then it loads it, then it
+// writes, with the seconds that are done in a longer recording. Returns [English text, values].
+export function workingText(progress) {
+  const download = progress && progress.download;
+  if (download && download.state === 'running') {
+    return ['The speech model is being fetched once: {done} of {size} MB', { done: download.received_mb, size: download.size_mb }];
+  }
+  const now = progress && progress.dictation;
+  if (now && now.stage === 'loading') return ['The speech model is starting…', {}];
+  if (now && now.seconds >= 20 && now.done > 0) return ['Writing down: {done} of {seconds} seconds', { done: Math.round(now.done), seconds: Math.round(now.seconds) }];
+  return ['Writing down what you said…', {}];
+}
+
+// The offer of a larger speech model is made until the user says no, once per model
+const DECLINED = 'starkllm-speech-model-declined';
+export function offerDeclined(model, store = globalThis.localStorage) {
+  try { return (store.getItem(DECLINED) || '').split(',').includes(model); } catch (_) { return false; }
+}
+export function declineOffer(model, store = globalThis.localStorage) {
+  try { store.setItem(DECLINED, [...new Set([...(store.getItem(DECLINED) || '').split(',').filter(Boolean), model])].join(',')); } catch (_) { /* private window */ }
+}

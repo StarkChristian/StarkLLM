@@ -4,9 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, languageLabel, addDictated,
-  replaceDictated, keptIn, offersOtherLanguage } from '../src/utils/dictation.js';
+  replaceDictated, keptIn, offersOtherLanguage, workingText, offerDeclined, declineOffer } from '../src/utils/dictation.js';
 
-const INPUT = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+const INPUT = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8')
+  + fs.readFileSync(new URL('../src/utils/useDictation.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/DictationLanguages.jsx', import.meta.url), 'utf8');
 
 test('a double click starts one recording, and a click while the text is written does nothing', () => {
@@ -115,6 +116,40 @@ test('the settings page shows, changes and forgets the languages and says what i
   assert.match(PANEL, /call\('PUT', 'languages'/);
   assert.match(PANEL, /call\('DELETE', 'languages'/);
   assert.match(PANEL, /languages\/proposal/);
-  assert.match(PANEL, /large_available/);
   assert.match(PANEL, /never sound or text/);
+});
+
+test('the microphone button: the speech model is loaded at once, the workspace is named, the progress is asked', () => {
+  // the first thing after the click, before the microphone opens: the model loads while the user speaks
+  assert.match(INPUT, /discardedRef\.current = false;\s+prepare\(\);/);
+  assert.match(INPUT, /fetch\('\/api\/v1\/voice\/prepare', \{ method: 'POST'/);
+  assert.match(INPUT, /formData\.append\('workspace_id'/);
+  assert.match(INPUT, /\/api\/v1\/voice\/progress/);
+});
+
+test('what is shown while the engine works says what it really does', () => {
+  const download = { model: 'base', state: 'running', received_mb: 60, size_mb: 148 };
+  assert.deepEqual(workingText({ download, dictation: { stage: 'loading', done: 0, seconds: 5 } }),
+    ['The speech model is being fetched once: {done} of {size} MB', { done: 60, size: 148 }]);
+  assert.equal(workingText({ download: { ...download, state: 'done' }, dictation: { stage: 'loading' } })[0], 'The speech model is starting\u2026');
+  assert.deepEqual(workingText({ dictation: { stage: 'writing', done: 31.4, seconds: 90 } }), ['Writing down: {done} of {seconds} seconds', { done: 31, seconds: 90 }]);
+  assert.equal(workingText({ dictation: { stage: 'writing', done: 2, seconds: 5 } })[0], 'Writing down what you said\u2026');   // too short to count
+  assert.equal(workingText(null)[0], 'Writing down what you said\u2026');
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']) {
+    const texts = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    for (const p of [{ download }, { dictation: { stage: 'loading' } }, { dictation: { done: 1, seconds: 30 } }, null]) assert.ok(texts[workingText(p)[0]], lang);
+  }
+});
+
+test('a larger speech model: offered with its size, fetched only after a click, a no is remembered', () => {
+  const kept = new Map();
+  const store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+  assert.equal(offerDeclined('small', store), false);
+  declineOffer('small', store);
+  assert.equal(offerDeclined('small', store), true);
+  assert.equal(offerDeclined('large', store), false);
+  const notes = fs.readFileSync(new URL('../src/components/DictationNotes.jsx', import.meta.url), 'utf8');
+  assert.match(notes, /\{size\} MB\) and works without the internet/);
+  assert.match(notes, /answerOffer\(true\)\}>\{t\('Fetch it'\)\}/);
+  for (const source of [INPUT, PANEL]) assert.equal((source.match(/voice\/model\/download/g) || []).length, 1);
 });
