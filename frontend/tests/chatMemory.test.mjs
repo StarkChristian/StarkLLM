@@ -78,7 +78,7 @@ test('the chat window shows the meter, the divider, the button and the dialog; t
   const area = read('components', 'ChatArea.jsx');
   assert.match(area, /<ChatMemoryMeter memory=\{memory\} \/>/);
   assert.match(area, /\{i === dividerAt && <SummaryDivider memory=\{memory\} \/>\}/);
-  assert.match(area, /onSummariseUpTo=\{canSummariseAt\(messages, i, isGenerating\) \? memory\.summariseUpTo : null\}/);
+  assert.match(area, /onSummariseUpTo=\{canSummariseAt\(messages, i, isGenerating\) \? steady\.summariseUpTo : null\}/);
   assert.match(area, /<SummaryDialog memory=\{memory\} \/>/);
   assert.match(read('App.jsx'), /onOpenChat=\{\(id\) => \{.*loadChat\(id\)/);
   const memory = read('components', 'ChatMemory.jsx');
@@ -143,6 +143,6 @@ test('pins: which message is pinned, which documents can still be pinned, and ev
     for (const s of texts) assert.ok(dict[s], `${file}: ${s}`);
   }
   // the pin sits under each message of the chat, and the dialog lists the pins
-  assert.match(read('components', 'ChatArea.jsx'), /pinButton=\{msg\.id && !isGenerating \? <PinButton/);
+  assert.match(read('components', 'ChatArea.jsx'), /onPin=\{msg\.id && !isGenerating \? steady\.setPin : null\}/);
   assert.match(comp, /<PinnedSection memory=\{memory\} \/>/);
 });
