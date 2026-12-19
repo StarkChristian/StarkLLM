@@ -25,7 +25,7 @@
 
 /* between the phone layout and a window with free space beside the messages: the column of the export buttons stays
    free, they covered the user's picture */
-@media (min-width: 769px) and (max-width: 1320px) {
+@media (min-width: 621px) and (max-width: 1320px) {
   .messages { padding-inline-end: 68px; }
 }
 

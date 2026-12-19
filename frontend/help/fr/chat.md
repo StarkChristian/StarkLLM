@@ -19,6 +19,8 @@ Les dates et les jours de la semaine d'une réponse sont vérifiés : si le mod�
 
 Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
 
+À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
+
 ## Options pour votre question {#options}
 
 Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter une image** et **Ajouter un modèle de prompt**. Vous pouvez aussi déposer des fichiers sur la fenêtre ou coller une capture d'écran dans la zone. Une image est transmise à un modèle de vision sur ce PC.

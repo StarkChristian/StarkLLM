@@ -10,6 +10,7 @@ import {
 import { useChatFollow } from '../hooks/useChatFollow';
 import NewestButton from './NewestButton';
 import RenderedText from './RenderedText';
+import ChatDots from './ChatDots';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
@@ -674,6 +675,7 @@ export default function ChatArea({
   // the end stays in view while an answer grows, until the reader scrolls up; follow.goTo(key) goes to one message
   const follow = useChatFollow({ messages, chatId });
   
+  const [buttons, setButtons] = useState(null); // the column of the chat buttons: the dots fold into it (ChatDots.jsx)
   const [playingIndex, setPlayingIndex] = useState(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -926,7 +928,7 @@ export default function ChatArea({
       ) : (
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
-            <div className={styles.exportFloating}>
+            <div className={styles.exportFloating} ref={setButtons}>
               <ChatMemoryMeter memory={memory} />
               {/* side questions about a selected text (components/SideQuestion.jsx): the panel, also by keyboard */}
               <button
@@ -1036,6 +1038,8 @@ export default function ChatArea({
             </div>
           ))}
         </div>
+        <ChatDots key={chatId ?? 'new'} messages={messages} headings={TOOL_RESULT_HEADINGS} pinned={memory.ctx && memory.ctx.pins} box={follow.box} goTo={follow.goTo}
+          isGenerating={isGenerating} buttons={buttons} />
         {follow.away && <NewestButton onClick={follow.toNewest} />}
         </>
       )}
