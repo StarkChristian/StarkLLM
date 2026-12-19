@@ -1,9 +1,10 @@
-// "The AI is working in this window": what the browser window shows while a web task works in the tab the user sees.
+// "Lucy is working in this window": what the browser window shows while a web task works in the tab the user sees.
 // Pure decisions, no Electron (tested in test/webtask-frame.test.js); webtask.js lays the views out and webtask-bar.html
 // paints the frame and the strip in the space beside the page. Nothing of it is put into the web page.
 
 const EDGE = 8;    // the frame around the page, px
-const STRIP = 48;  // the strip above the page ("The AI is working in this window"), px
+const STRIP = 48;  // the strip above the page ("Lucy is working in this window"), px
+const STEPS = 134; // her last steps below it, when the user opens them, px (five lines)
 const OFF = Object.freeze({ space: false, mode: 'off', why: '', shield: false });
 
 // task: { scheduled, tabId, signal: { paused, stopped } } or null; tabId: the tab asked about; waiting: the task waits for
@@ -25,11 +26,14 @@ function waitsForUser(taskId, questionIds) {
 }
 
 // where the page is: below the bar, with the frame's space when a task works in it; side: the width of the panel beside
-// it (right of the page; left of it in a right-to-left interface)
-function pageBounds({ width, height, top, space, side = 0, rtl = false }) {
-  const y = top + (space ? STRIP + EDGE : 0);
+// it (right of the page; left of it in a right-to-left interface); steps: the list of steps is open. While the AI works
+// (working) the list moves the page down and leaves its size alone, its end is then below the window: a page that gets
+// another size may move what the AI is about to click.
+function pageBounds({ width, height, top, space, side = 0, rtl = false, steps = false, working = false }) {
+  const list = space && steps ? STEPS : 0;
+  const y = top + (space ? STRIP + EDGE : 0) + list;
   const x = space ? EDGE : 0;
-  return { x: x + (rtl ? side : 0), y, width: Math.max(0, width - 2 * x - side), height: Math.max(0, height - y - x) };
+  return { x: x + (rtl ? side : 0), y, width: Math.max(0, width - 2 * x - side), height: Math.max(0, height - y - x + (working ? list : 0)) };
 }
 
 // History, downloads and favourites open beside the page; in a narrow window in its place (0)
@@ -81,4 +85,4 @@ function seeThrough(bitmap) {
   return true;
 }
 
-module.exports = { panelWidth, EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView, typingPlan, typeInParts };
+module.exports = { panelWidth, STEPS, EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView, typingPlan, typeInParts };

@@ -92,8 +92,21 @@
   .ai-strip { display:flex; align-items:center; gap:10px; padding:0 12px; box-sizing:border-box; background:var(--ai-bg); color:var(--ai-ink); overflow:hidden; }
   .ai-strip.nudge { background:var(--ai-hot); }
   .ai-strip.user { background:var(--turn-bg); color:var(--turn-ink); }
-  .ai-strip .ai-mark { width:22px; height:22px; color:var(--ai); flex:none; }
-  .ai-strip.user .ai-mark { color:var(--turn); }
+  /* Lucy herself (the colours of frontend/src/components/Lucy.jsx) */
+  .ai-strip .ai-mark { box-sizing:border-box; width:36px; height:36px; padding:3px; border:2px solid var(--ai); border-radius:50%; flex:none; stroke:none; }
+  .ai-strip.user .ai-mark { border-color:var(--turn); }
+  .ai-mark .hair { stroke:#f6b800; stroke-width:26; } .ai-mark rect { fill:#3a84c4; stroke:#0b2340; stroke-width:16; }
+  .ai-mark circle { fill:#221d1a; } .ai-mark .light { fill:#fff; } .ai-mark .mouth { stroke:#d6363d; stroke-width:38; }
+  .ai-strip time { flex:none; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .ai-strip #aiMore { width:30px; padding:0; border-color:transparent; }
+  #aiMore[aria-expanded=true] svg { transform:rotate(180deg); }
+  .ai-steps { position:absolute; inset-inline:0; box-sizing:border-box; margin:0; padding:6px 12px 8px; padding-inline-start:58px; list-style:none; overflow:auto; background:var(--ai-bg); color:var(--ai-ink); user-select:text; }
+  .ai-steps.user { background:var(--turn-bg); color:var(--turn-ink); }
+  .ai-steps li { display:flex; gap:10px; line-height:24px; }
+  .ai-steps li:last-child { font-weight:600; }
+  .ai-steps i { flex:none; min-width:18px; font-style:normal; font-variant-numeric:tabular-nums; }
+  .ai-steps span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  html[dir=rtl] .ai-steps span { text-align:right; }
   .ai-strip .ai-words { flex:1; min-width:0; line-height:1.25; }
   .ai-strip .ai-words div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #aiTitle { font-weight:700; font-size:14px; }
@@ -119,13 +132,13 @@
   @keyframes breathe { 0%, 100% { opacity:.25; } 50% { opacity:1; } }
   .still .ai-frame::after { animation-play-state:paused; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  @media (max-width:620px) { #aiHint { display:none; } .ai-strip button { padding:0 10px; } }
+  @media (max-width:620px) { .ai-strip button { padding:0 10px; } .ai-strip time { display:none; } .ai-steps { padding-inline-start:12px; } }
   @media (max-width:480px) { .ai-strip .ai-mark { display:none; } .ai-strip { gap:6px; padding:0 6px; } .ai-strip .ai-words div { white-space:normal; } #aiTitle { font-size:12px; } }
   @media (prefers-reduced-motion:reduce) { .ai-frame::after { animation:none; opacity:.8; } .dot { animation:none; } }
   @media (forced-colors:active) {
     .ai-frame { border:5px solid Highlight; }
     .ai-frame.user { border:5px dashed CanvasText; }
-    .ai-strip { border-bottom:1px solid CanvasText; }
+    .ai-strip, .ai-steps { border-bottom:1px solid CanvasText; }
     .ai-strip button, .ai-strip button.solid { border-color:ButtonText; color:ButtonText; background:ButtonFace; }
   }
 
@@ -202,19 +215,23 @@
   <span id="localText"></span>
 </div>
 <section class="ai-strip hide" id="aiStrip" aria-labelledby="aiTitle">
-  <svg class="ai-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3"/><rect x="4" y="6" width="16" height="13" rx="4"/><path d="M9 12v1.5M15 12v1.5"/></svg>
+  <svg class="ai-mark" viewBox="222 0 824 846" aria-hidden="true"><path class="hair" d="M508 262C508 170 486 110 448 62M633 262C633 170 640 90 660 30M757 262C757 190 770 130 808 80"/><rect x="262" y="258" width="744" height="548" rx="60"/><circle cx="467" cy="478" r="78"/><circle cx="798" cy="478" r="78"/><circle class="light" cx="490" cy="452" r="20"/><circle class="light" cx="821" cy="452" r="20"/><path class="mouth" d="M551 628C575 690 690 692 716 622"/></svg>
   <div class="ai-words"><div id="aiTitle"></div><div id="aiHint"></div></div>
+  <time id="aiTime"></time>
+  <button id="aiMore" aria-controls="aiSteps"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   <button id="aiTake" class="solid" aria-keyshortcuts="Escape"></button>
   <button id="aiBack" class="solid"></button>
   <button id="aiChat" class="solid"></button>
   <button id="aiStop"></button>
 </section>
+<ol class="ai-steps hide" id="aiSteps"></ol>
 <div class="ai-frame hide" id="aiFrame" aria-hidden="true"></div>
 <div class="sr" id="aiLive" role="status" aria-live="polite"></div>
 <main class="start hide" id="start"></main>
 <div class="panel hide" id="panel"><div class="inner" id="panelInner"></div></div>
 <script src="webtask-look.js"></script>
 <script src="webtask-start.js"></script>
+<script src="webtask-steps.js"></script>
 <script src="webtask-bar.js"></script>
 </body>
 </html>

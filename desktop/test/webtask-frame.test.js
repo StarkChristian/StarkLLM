@@ -301,6 +301,21 @@ test('a panel beside the page keeps the frame ("Your turn"), one that covers the
   assert.equal(state().tabs.find((x) => x.id !== state().active).task, 'paused', 'the tab of the task keeps its mark');
 }));
 
+test('Lucy\'s line: her steps, and the list above the page without a new size for the page', () => run(async () => {
+  const before = shown().bounds;
+  assert.match(state().line.steps[0].text, /Opened garden\.example/);
+  act('task-steps');
+  await until(() => state().frame.steps === frame.STEPS, 'the list');
+  assert.deepEqual(shown().bounds, { ...before, y: before.y + frame.STEPS });
+  assert.deepEqual(shield().bounds, shown().bounds, 'the shield stays over the page');
+  act('task-take-over');
+  await until(() => is('user'), 'your turn');
+  assert.equal(shown().bounds.height, before.height - frame.STEPS, 'the user sees all of the page');
+  act('task-steps');
+  await until(() => !state().frame.steps, 'closed');
+  assert.deepEqual(shown().bounds, before);
+}));
+
 test('a picture of the shield: see-through, not, not known', () => {
   assert.equal(frame.seeThrough(Buffer.from([9, 9, 9, 0, 1, 1, 1, 0])), true);
   assert.equal(frame.seeThrough(Buffer.from([0, 0, 0, 0, 0, 0, 0, 255])), false);
