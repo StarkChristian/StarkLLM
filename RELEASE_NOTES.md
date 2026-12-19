@@ -23,9 +23,9 @@ Your documents, chats and search index stay as they are.
 - **A tidier chat page.** The switches of the message box are in the "+" menu.
 - **n8n.** Sign in once and stay connected, also after n8n restarts. Create a workflow from simple steps or a template, and restore a deleted one.
 - **When the engine does not start,** the app offers a newer version at once, if you allow update checks. The engine now also starts on a PC without Microsoft's Visual C++ runtime.
-- Many smaller fixes. A copy of your data is made before each update.
+- Many smaller fixes. A copy of your data is made before each update from within the app.
 
-Still difficult: web tasks on sites that ask for a CAPTCHA or block automatic visitors, for example some flight searches. StarkLLM then says that it did not finish.
+Still difficult: web tasks on sites that ask for a CAPTCHA or block automatic visitors, for example some flight searches. StarkLLM then says that it did not finish. Also, the connections to Git, Blender, Word and Excel may not start on some PCs (fixed in 2.8.3).
 
 Your documents, chats and search index stay as they are.
 
