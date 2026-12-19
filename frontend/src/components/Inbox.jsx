@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText } from 'lucide-react';
+import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2 } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
 import { replyActionFor, replyModalKey } from '../utils/replyLetter';
@@ -19,6 +19,7 @@ import AmbiguousDate, { ChosenDate } from './AmbiguousDate';
 import { LucyHelper } from './Lucy';
 import styles from './Inbox.module.css';
 import { tabKeys } from '../utils/menuKeys';
+import { moveToTrash, useTrashChanged } from '../utils/trash';
 
 // The document inbox (docs/document-inbox-design.md, B4): what StarkLLM read in each new letter, to check and mark
 // done, and the letters grouped into cases by sender. Every fact links to the page it was read from. StarkLLM only
@@ -73,7 +74,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       const wanted = sessionStorage.getItem('starkllm_inbox_tab');
       sessionStorage.removeItem('starkllm_inbox_tab');
       return wanted === 'deadlines' ? 'deadlines' : 'new';
-    } catch (_) { return 'new'; }
+    } catch { return 'new'; }
   });
   const [viewing, setViewing] = useState(null);
   const [editing, setEditing] = useState(null); // { key, title }
@@ -89,7 +90,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       setData(body);
       setError(false);
       if (onCountChange) onCountChange(body.new_count);
-    } catch (_) {
+    } catch {
       setError(true);
     }
   };
@@ -99,6 +100,8 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
     const timer = setInterval(load, 20000);  // new uploads show up without a reload
     return () => clearInterval(timer);
   }, [token]);
+
+  useTrashChanged(load); // a letter went into the trash or came back
 
   const save = async (doc, change) => {
     await fetch(`/api/v1/dashboard/inbox/${doc.scope}/${doc.id}`, {
@@ -203,6 +206,11 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
             {!isEditing && (
               <button className={styles.iconBtn} title={t('Rename')} onClick={() => setEditing({ key, title: doc.title || suggestedTitle(doc) })}>
                 <Pencil size={15} />
+              </button>
+            )}
+            {!isEditing && doc.can_delete && (
+              <button className={styles.iconBtn} title={t('Move to the trash')} onClick={() => moveToTrash({ kind: 'document', id: doc.id, name: doc.filename, workspaceId: doc.workspace_id })}>
+                <Trash2 size={15} aria-hidden="true" />
               </button>
             )}
             {doc.status === 'new' ? (
@@ -368,7 +376,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
           onClose={() => setReplying(null)}
           onOpenSource={(fact) => open(replying, fact)}
           onOpenSettings={onViewChange ? () => {
-            try { sessionStorage.setItem('starkllm_settings_section', 'letters'); } catch (_) { /* private mode */ }
+            try { sessionStorage.setItem('starkllm_settings_section', 'letters'); } catch { /* private mode */ }
             setReplying(null);
             onViewChange('settings');
           } : null}

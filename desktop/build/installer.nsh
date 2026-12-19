@@ -36,3 +36,60 @@
 !macro customUnInstallCheckCurrentUser
   !insertmacro starkllmOldUninstallerResult
 !macroend
+
+; "Open with" in Explorer (docs/open-with.md). StarkLLM is listed for these types and nothing else changes:
+;   - only a value with our own name is added to <type>\OpenWithProgids; the default value of a type, its UserChoice and
+;     the entries of other programs are never written;
+;   - our own key StarkLLM.OpenFile says which name Windows shows and which program is started with the file.
+; SHCTX is HKEY_CURRENT_USER or, for an installation for all users, HKEY_LOCAL_MACHINE.
+; Keep the types equal to EXTENSIONS in desktop/open-with.js.
+!define STARKLLM_OPEN_ID "StarkLLM.OpenFile"
+!define STARKLLM_OPEN_NAME "StarkLLM"
+
+!macro starkllmEachOpenType MACRO
+  !insertmacro ${MACRO} "pdf"
+  !insertmacro ${MACRO} "docx"
+  !insertmacro ${MACRO} "txt"
+  !insertmacro ${MACRO} "md"
+  !insertmacro ${MACRO} "png"
+  !insertmacro ${MACRO} "jpg"
+  !insertmacro ${MACRO} "jpeg"
+  !insertmacro ${MACRO} "webp"
+  !insertmacro ${MACRO} "tif"
+  !insertmacro ${MACRO} "tiff"
+!macroend
+
+!macro starkllmAddOpenType EXT
+  WriteRegNone SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${STARKLLM_OPEN_ID}"
+!macroend
+
+; only our own value: the key of the type stays, other programs use it
+!macro starkllmRemoveOpenType EXT
+  DeleteRegValue SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${STARKLLM_OPEN_ID}"
+!macroend
+
+; Explorer reads the list again (SHCNE_ASSOCCHANGED)
+!macro starkllmTellExplorer
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+!macroend
+
+!macro starkllmRemoveOpenWith
+  !insertmacro starkllmEachOpenType starkllmRemoveOpenType
+  DeleteRegKey SHCTX "Software\Classes\${STARKLLM_OPEN_ID}"
+!macroend
+
+!macro customInstall
+  !insertmacro starkllmRemoveOpenWith
+  WriteRegStr SHCTX "Software\Classes\${STARKLLM_OPEN_ID}\DefaultIcon" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME},0"
+  WriteRegStr SHCTX "Software\Classes\${STARKLLM_OPEN_ID}\Application" "ApplicationName" "${STARKLLM_OPEN_NAME}"
+  WriteRegStr SHCTX "Software\Classes\${STARKLLM_OPEN_ID}\shell\open" "FriendlyAppName" "${STARKLLM_OPEN_NAME}"
+  WriteRegStr SHCTX "Software\Classes\${STARKLLM_OPEN_ID}\shell\open\command" "" '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'
+  !insertmacro starkllmEachOpenType starkllmAddOpenType
+  !insertmacro starkllmTellExplorer
+!macroend
+
+; also before an update: the new version writes its own entries again
+!macro customUnInstall
+  !insertmacro starkllmRemoveOpenWith
+  !insertmacro starkllmTellExplorer
+!macroend

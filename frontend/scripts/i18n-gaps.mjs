@@ -1,7 +1,7 @@
 // What a missing t() looks like on screen (§53), found in the source, for scripts/check-i18n.mjs and its test:
 //  * English text written straight into JSX ("Podcast • Briefing • Quiz"), into a text attribute (title="Pause") or
 //    into a label property of a list (badge: 'Storage' in the command palette);
-//  * a key of the network layers without a name in Settings › Privacy & network (the raw "connection_install");
+//  * a key of the network layers without a name in Settings › Privacy and permissions (the raw "connection_install");
 //  * a connection of the catalog (desktop/connections/catalog.json) without a text in one of the UI languages.
 // Pure functions of the source text: tests/i18nGaps.test.mjs feeds them examples.
 

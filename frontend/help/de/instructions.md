@@ -8,10 +8,10 @@ Mit Anweisungen ändern Sie, wie StarkLLM antwortet, ohne sich in jeder Nachrich
 
 ## Eigene Anweisungen {#instructions}
 
-Öffnen Sie **Einstellungen** > **KI und Antworten** > **Eigene Anweisungen**. Es gibt zwei Felder:
+Öffnen Sie **Einstellungen** > **Antworten und KI-Modell** > **Über Sie und wie geantwortet wird**. Es gibt zwei Felder:
 
 - **Über Sie**: was StarkLLM über Sie wissen soll, zum Beispiel Ihren Beruf oder den Ort, in dem Sie wohnen.
-- **Eigene Anweisungen**: wie StarkLLM antworten soll, zum Beispiel „Antworte immer knapp“, „Verwende Aufzählungspunkte“ oder „Verwende einen förmlichen Ton“.
+- **Wie StarkLLM antworten soll**: zum Beispiel „Antworte immer knapp“, „Verwende Aufzählungspunkte“ oder „Verwende einen förmlichen Ton“.
 
 Wählen Sie **Anweisungen speichern**. Sie gelten für die Antworten Ihres Kontos in jedem Arbeitsbereich.
 
@@ -20,7 +20,7 @@ Wählen Sie **Anweisungen speichern**. Sie gelten für die Antworten Ihres Konto
 Ein Arbeitsbereich kann eine eigene Rolle haben, zum Beispiel Programmierhilfe, juristische Analyse oder Sprachlehrer.
 
 1. Wechseln Sie zu dem Arbeitsbereich, den Sie ändern möchten. Die Seite bezieht sich immer auf den aktiven Arbeitsbereich und zeigt seinen Namen.
-2. Öffnen Sie **Einstellungen** > **KI und Antworten** > **Anweisungen für diesen Arbeitsbereich**.
+2. Öffnen Sie **Einstellungen** > **Antworten und KI-Modell** > **Anweisungen für diesen Arbeitsbereich**.
 3. Schreiben Sie die Anweisungen in **Systemanweisung des Arbeitsbereichs**.
 4. Wählen Sie **Anweisungen speichern**.
 
