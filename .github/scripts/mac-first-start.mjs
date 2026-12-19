@@ -134,7 +134,7 @@ try {
   say(`quit: app and engine ended after ${((Date.now() - quitAt) / 1000).toFixed(1)} s (${exited})`);
   if (appFiles() !== before) fail('files were written into the app (that breaks its signature)');
   execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', appPath], { stdio: 'inherit' });
-  say('nothing was written into the app, its (ad-hoc) signature is intact');
+  say('nothing was written into the app, its signature is intact');
 } catch (e) {
   failure = e;
   console.log(`FAILED: ${e.message}`);

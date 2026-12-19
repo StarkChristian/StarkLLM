@@ -15,7 +15,8 @@ for in the reminders behind the question, where the model reads last before it a
   passages ahead (the first MAX_DATES), to be taken as given;
 * a question whether a purchase can still be returned (RETURN_ASKED): the last day of the receipt's return window
   (letter_periods, #605) and where today stands (still open, today the last day, or over);
-* a question by when to pay: the one amount due of the best-matching document (pay_amount.py).
+* a question by when to pay: the one amount due of the best-matching document (pay_amount.py);
+* a question about a payment of a month no statement covers: that it is not covered (month_covered.py, #663).
 
 English, like the other reminders; the dates as date_facts.say writes them for the question (Solar Hijri first for a
 Persian one). Arabic and Persian script as escapes (docs/RULES.md, R2).
@@ -24,7 +25,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts, pay_amount
+from app.services import date_check, date_facts, month_covered, pay_amount
 
 MAX_DATES = 4
 
@@ -105,7 +106,7 @@ def return_window(question: str, passages: str, today: date, cal: str) -> str:
 
 
 def reminder(prompt: str, question: str, passages: str, today: Optional[date], skip: Iterable[str] = ()) -> List[str]:
-    """The reminders behind the question (at most four lines), [] when it asks for none of them; skip: the documents
+    """The reminders behind the question (at most five lines), [] when it asks for none of them; skip: the documents
     with signs of a scam."""
     if not today or not question:
         return []
@@ -113,7 +114,8 @@ def reminder(prompt: str, question: str, passages: str, today: Optional[date], s
         cal = date_facts.calendar_of(question, passages or "")
         return [r for r in (last_day(prompt or "", question, cal), days_until(question, passages or "", today, cal),
                             return_window(question, passages or "", today, cal),
-                            pay_amount.reminder(question, passages or "", skip)) if r]
+                            pay_amount.reminder(question, passages or "", skip),
+                            month_covered.reminder(question, passages or "", today, cal)) if r]
     except Exception:  # a reminder of its own may never cost the answer
         return []
 

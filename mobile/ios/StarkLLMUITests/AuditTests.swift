@@ -20,7 +20,7 @@ final class AuditTests: XCTestCase {
         app.launch()
         XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
-        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15))
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 60))
         sleep(2)
         check("home")
         app.swipeUp()

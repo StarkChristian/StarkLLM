@@ -118,3 +118,74 @@ jobs:
             desktop/dist/*.zip
           compression-level: 0
           retention-days: 14
+
+  # the dmg as a user gets it, on a Mac that has never seen it: no StarkLLM, no certificate, and an Ollama that does not
+  # run. Starting Ollama is the app's part (library validation and the hardened runtime are those of the release).
+  first-start:
+    needs: release
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: starkllm-mac-arm64-release
+          path: release
+
+      - name: Gatekeeper on the downloaded dmg, then the app in a user's folder
+        run: |
+          dmg=$(ls release/*.dmg)
+          mark="0081;$(printf %x "$(date +%s)");Safari;"
+          xattr -w com.apple.quarantine "$mark" "$dmg"
+          spctl -a -t open --context context:primary-signature -vv "$dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          mkdir -p "$RUNNER_TEMP/Programs"
+          app="$RUNNER_TEMP/Programs/StarkLLM.app"
+          ditto "$RUNNER_TEMP/dmg/StarkLLM.app" "$app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          xattr -w com.apple.quarantine "$mark" "$app"
+          spctl --assess --type execute -vv "$app"
+          echo "APP=$app" >>"$GITHUB_ENV"
+
+      - name: Ollama and two small models, then Ollama off
+        env:
+          # as in desktop-mac.yml
+          OLLAMA_URL: https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-darwin.tgz
+          OLLAMA_SHA256: c335802128e9ac33fc0599fa9da661c3d44fbe0dc0176bb6a2f4134386205942
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ollama.tgz" "$OLLAMA_URL"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/ollama.tgz" | shasum -a 256 -c -
+          sudo mkdir -p /usr/local/lib/ollama-test /usr/local/bin
+          sudo tar -xzf "$RUNNER_TEMP/ollama.tgz" -C /usr/local/lib/ollama-test
+          sudo ln -sf /usr/local/lib/ollama-test/ollama /usr/local/bin/ollama
+          /usr/local/bin/ollama serve >"$RUNNER_TEMP/ollama.log" 2>&1 &
+          server=$!
+          for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull qwen2.5:0.5b
+          ollama pull nomic-embed-text
+          kill $server
+          wait $server 2>/dev/null || true
+          mkdir -p "$HOME/Library/Application Support/StarkLLM"
+          echo '{"text":"qwen2.5:0.5b","embedding":"nomic-embed-text","vision":"qwen2.5:0.5b"}' >"$HOME/Library/Application Support/StarkLLM/models.json"
+
+      - name: First start, a scanned letter, one question
+        run: |
+          set -o pipefail
+          PYTHONDONTWRITEBYTECODE=1 "$APP/Contents/Resources/engine-native/runtime/bin/python3" -I -B .github/scripts/mac-letters.py "$RUNNER_TEMP/letters"
+          node .github/scripts/mac-first-start.mjs "$APP" "$RUNNER_TEMP/letters/rechnung.png" "128,40" "$PWD/out" | tee first-start.txt
+          { echo "### First start of the signed app"; echo; echo '```'; grep '^\[' first-start.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: mac-release-first-start
+          path: |
+            out/
+            first-start.txt
+          retention-days: 7
+          if-no-files-found: ignore
