@@ -21,7 +21,7 @@ from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
 from app.services.locale_rules import language_name
-from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
+from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_facts, answer_runs, prompt_labels

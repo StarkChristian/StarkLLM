@@ -1,41 +1,26 @@
 """The language of a message (moved here from api/chat.py in 2.7 so the document search can use it too).
 
-Latin-script languages are told apart by their common words (`_LANGUAGE_HINTS`). A message written mostly in another
+Latin-script languages are told apart by their common words (services/language_words.py). A message written mostly in another
 script is named by its script: Arabic, Persian and Urdu by the letters only one of them uses, Japanese by its kana,
 Chinese by Han characters without kana, and so on. Before 2.7 an Arabic or Japanese question had no language at all,
 so the answer fell back to the interface language and came in English (scenario test §49, ar-03 and ja-01).
 """
 import re
-from typing import Dict, Optional
+from typing import Dict, List, Optional, Tuple
 
-# The instructions and many documents are in English or German; a small model then often answers in their language
-# instead of the user's. The language of the message is named at the end of the prompt, where it weighs most.
-_LANGUAGE_HINTS = {
-    # (function words, letters/marks counted twice). Words shared by several Romance languages ("la", "en") are left
-    # out: in "La lettera del pacco è autentica?" the French "la" and "è" outweighed Italian (N52). "è" alone is
-    # Italian (French writes "est"); French "ç" only before a/o/u, Turkish "ç" anywhere ("gerçek").
-    "German": (r"\b(ich|du|wer|hallo|und|der|die|das|ist|nicht|mein\w*|wie|was|wann|bis|kann|muss|habe|bitte|für|mir|"
-               r"mich|ein\w*|im|von|mit|zu|echt|bezahlen|"
-               # §52: "Welche Dateien liegen in dem Ordner?" had none of the words above and was answered in English
-               r"welch\w*|dem|den|sind|gibt|liegt|liegen|auf|oder|noch|auch|zum|zur|warum|wo|dies\w*)\b", r"[äöüß]"),
-    "English": (r"\b(i|the|and|is|my|what|when|how|can|do|does|have|please|you|to|of|by|which|until|are|it|will|this|that|these|those|summari[sz]e|show|tell|letter|bill|invoice)\b",
-                None),
-    "Turkish": (r"\b(ve|bir|bu|ne|nedir|zaman|mı|mi|mu|mü|için|ile|benim|gitmezsem|olur|nasıl|kadar|gerekiyor|"
-                r"edebilirim|var|yok|geç|hangi|neler|nerede|içinde)\b", r"[çğışöü]"),
-    "French": (r"\b(je|j|le|les|est|et|mon|ma|mes|quand|comment|pourquoi|que|qu|une|des|pour|du|dois|puis|peux|elle|"
-               r"au|aux|jusqu|où|quel|quelle|cette|avec|ici|ce|ces|quoi|combien|facture|résume)\b", r"[êâîûœë]|ç[aou]|(?<!\w)à(?!\w)"),
-    "Spanish": (r"\b(yo|el|los|las|es|y|mi|cuándo|cómo|qué|una|para|tengo|puedo|del|hasta|cuánto|cuál|dónde|por|"
-                r"con|está|debo|año|este|esta|estos|cuánta|cuántos|cuántas|factura|dame|todos|todas|mis|documentos|resumen)\b", r"[ñ¿¡]"),
-    "Italian": (r"\b(io|il|lo|gli|è|e|mio|mia|quando|come|che|una|per|ho|posso|del|della|dello|delle|sono|entro|cosa|"
-                r"devo|non|questo|questa|quale|perché|quanto|quanta|quanti|bolletta|lettera|scadenza|riassumi|"
-                # Topol 2.8.1-beta.4: "Dammi una breve panoramica di tutti i miei documenti." had only "una" (also
-                # Spanish), so no language, and the German interface answered it in German
-                r"dammi|di|tutti|tutte|miei|dei|degli|nel|nella|documenti|panoramica)\b", r"(?<!\w)è(?!\w)|\w[àìò](?!\w)"),
-    "Dutch": (r"\b(ik|het|een|en|is|mijn|wanneer|hoe|wat|niet|moet|kan)\b", None),
-    "Polish": (r"\b(ja|jest|i|mój|moja|kiedy|jak|co|nie|czy|muszę)\b", r"[ąęłńśźż]"),
-    "Portuguese": (r"\b(eu|os|as|meu|minha|quando|como|uma|para|tenho|posso|não|você|está)\b", r"[ãõ]"),
-    "Russian": (r"\b(я|что|как|когда|мой|моя|это|не|есть|надо|нужно|сколько)\b", r"[а-яё]"),
-}
+from app.services.language_words import ENDING_FROM, ENDINGS, MARKS, OWN_LETTERS, WORDS
+
+MIN_POINTS = 2   # common words (and marks, counted twice) before a language is named: one word is a coincidence
+LEAD = 2         # points ahead of every other language
+UNOPPOSED = 3    # ... or one point, when this many fit the language and nothing speaks for the other alone
+LEAD_FACTOR = 1.5  # and this many times the points the other language has for itself
+
+_WORD_LISTS = {lang: frozenset(words.split()) for lang, words in WORDS.items()}
+_ENDINGS = {lang: tuple(endings.split("|")) for lang, endings in ENDINGS.items()}
+_MARK_RES = {lang: re.compile(marks) for lang, marks in MARKS.items()}
+_OWN_RES = {lang: re.compile(letters) for lang, letters in OWN_LETTERS.items()}
+_ANY = frozenset().union(*_WORD_LISTS.values())
+_ELISIONS = frozenset(w for words in _WORD_LISTS.values() for w in words if w.endswith("'"))
 
 # Scripts by Unicode block. Han and kana are counted twice: one character carries about as much as a short Latin word,
 # so "“National Tax Recovery Unit”寄来的信是真的吗？" is a Chinese question, not an English one.
@@ -115,29 +100,95 @@ def script_language(message: str) -> Optional[str]:
             "Devanagari": "Hindi"}.get(script)
 
 
-def hint_scores(message: str) -> Dict[str, int]:
-    """How many common words (and marks, counted twice) of each Latin-script language the message holds. A word with a
-    digit in it is a name or a number, never a common word: "TEST-en-3" made "Switch on TEST-en-3" Dutch (real n8n,
-    16 Dec 2026), and the English chat was answered in the interface language."""
-    text = re.sub(r"\S*\d\S*", " ", (message or "").lower())
-    scores = {}
-    for lang, (words, letters) in _LANGUAGE_HINTS.items():
-        score = len(re.findall(words, text)) + (2 * len(re.findall(letters, text)) if letters else 0)
-        if score:
-            scores[lang] = score
-    return scores
+# what stands in a message without being its language: quoted text, file names, addresses, and words with a digit
+# ("TEST-en-3" made "Switch on TEST-en-3" Dutch, real n8n, 16 Dec 2026)
+_QUOTED = re.compile("\"[^\"\\n]*\"|[\u201c\u201e\u201d][^\u201c\u201d\\n]*[\u201c\u201d]|\u00ab[^\u00bb\\n]*\u00bb|`[^`\\n]*`")
+_NO_WORDS = re.compile(r"https?://\S+|\S+@\S+|[\w-]+(?:\.[\w-]+)*\.(?:pdf|txt|docx?|xlsx?|pptx?|csv|md|eml|png|jpe?g|json|html?|"
+                       r"zip|py|js|odt|ods|rtf|log|ics|com|org|net)\b|\S*[\d_\\]\S*|(?<!\S)/\S+|\be-(?=\w)", re.IGNORECASE)
+_TOKEN = re.compile(r"[^\W\d_]+")
+
+
+def _own_text(message: str) -> str:
+    """The message in lower case without quoted text, file names and numbers; with its quoted text when no word is left
+    without it."""
+    text = (message or "").replace("\u2019", "'").replace("\u0130", "i").lower()
+    outside = _QUOTED.sub(" ", text)
+    if len(_TOKEN.findall(_NO_WORDS.sub(" ", outside))) >= 1:
+        text = outside
+    return _NO_WORDS.sub(" ", text)
+
+
+def _tokens(text: str) -> List[str]:
+    """The words; an elision keeps its apostrophe ("l'"), and so does an ending behind a name ("'de", the English 's)."""
+    out, ending = [], False
+    for m in _TOKEN.finditer(text):
+        word = ("'" if ending else "") + m.group(0)
+        joined = text[m.end():m.end() + 1] == "'" and text[m.end() + 1:m.end() + 2].isalpha()
+        elision = joined and word + "'" in _ELISIONS
+        out.append(word + "'" if elision else word)
+        ending = joined and not elision
+    return out
+
+
+def _has_ending(word: str, lang: str) -> bool:
+    return len(word) >= ENDING_FROM and word not in _ANY and word.endswith(_ENDINGS[lang])
+
+
+def _points(message: str) -> Dict[str, List[float]]:
+    """{language: its points for each word and each mark of the message}: every list has the same places, so two
+    languages can be compared without what they share. A word of one letter ("a", "o", "i") counts half."""
+    text = _own_text(message)
+    words = _tokens(text)
+    marks = {lang: {m.start() for m in rule.finditer(text)} for lang, rule in _MARK_RES.items()}
+    places = sorted(set().union(*marks.values()))
+    out = {}
+    for lang, known in _WORD_LISTS.items():
+        row = [(0.5 if len(w) == 1 else 1) if w in known or _has_ending(w, lang) else 0 for w in words]
+        if not known.isdisjoint(words) or (lang in _OWN_RES and _OWN_RES[lang].search(text)):  # a Swedish "för" is not German
+            out[lang] = row + [2 if p in marks.get(lang, ()) else 0 for p in places]
+    return out
+
+
+def hint_scores(message: str) -> Dict[str, float]:
+    """How many common words (and marks, counted twice) of each Latin-script language the message holds. Words of
+    several languages count for each of them: compare two languages with apart()."""
+    return {lang: sum(row) for lang, row in _points(message).items()}
+
+
+def apart(message: str, one: str, other: str) -> Tuple[float, float]:
+    """What speaks for one of two languages and not for the other: (points of one, points of the other)."""
+    points = _points(message)
+    none = [0] * max([len(row) for row in points.values()] or [0])
+    a, b = points.get(one, none), points.get(other, none)
+    return sum(max(0, x - y) for x, y in zip(a, b)), sum(max(0, y - x) for x, y in zip(a, b))
+
+
+def latin_language(message: str) -> Optional[str]:
+    """The Latin-script language of the message by its common words: the one ahead of all others (LEAD, LEAD_FACTOR),
+    None when no language is. No language is better than a wrong one: then the chat's or the app's language counts."""
+    points = _points(message)
+    if not points:
+        return None
+    best = max(points, key=lambda lang: sum(points[lang]))
+    mine = points[best]
+    if sum(mine) < MIN_POINTS:
+        return None
+    for lang, row in points.items():
+        if lang == best:
+            continue
+        own = sum(max(0, x - y) for x, y in zip(mine, row))
+        its = sum(max(0, y - x) for x, y in zip(mine, row))
+        ahead = own - its >= LEAD or (own and not its and sum(mine) >= UNOPPOSED)
+        if not ahead or own < LEAD_FACTOR * its:
+            return None
+    return best
 
 
 def language_of(message: str):
-    """The language of a short message: by its script when that is not Latin, else by its common words; None when
-    unclear."""
+    """The language of a message: by its script when that is not Latin, else by its common words; None when unclear."""
     by_script = script_language(message)
     if by_script:
         return by_script
-    scores = hint_scores(message)
-    if not scores:
-        return None
-    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
-    if len(ranked) > 1 and ranked[0][1] < ranked[1][1] * 1.5:
-        return None
-    return ranked[0][0]
+    if main_script(message) == "Cyrillic":  # not Ukrainian (script_language)
+        return "Russian"
+    return latin_language(message)
