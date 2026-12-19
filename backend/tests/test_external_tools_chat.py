@@ -307,7 +307,7 @@ def test_the_next_tool_is_called_not_asked_for_in_words(env):
     ask, model, _ = env
     _, cid = ask("Which files are in the folder?")
     strict = " ".join(model.prompts[-1].split())
-    assert "Rechnung Nr. 4711" in strict and "STRICT RAG ENFORCEMENT" in strict
+    assert "Rechnung Nr. 4711" in strict and "STRICT DOCUMENT RAG MODE" in strict
     assert "write the tool call block. Do not ask in words whether you may: the app asks the user" in strict
     ask("Result of the tool list_directory:\n\n[FILE] a.pdf\n[FILE] notes.txt", chat_id=cid)
     after = " ".join(model.prompts[-1].split())
