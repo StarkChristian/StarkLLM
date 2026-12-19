@@ -120,3 +120,11 @@ test('a near message is glided to, a far one is there at once', () => {
   scrollToMessage(box, 'k');
   assert.deepEqual(box.calls, ['smooth', 'instant']);
 });
+
+test('the chat list does not scroll sideways: the title for a screen reader stays inside its row', () => {
+  const css = readFileSync(new URL('../src/components/Sidebar.module.css', import.meta.url), 'utf8');
+  const rule = css.match(/\n\.chatTitleText \{([^}]*)\}/)[1];
+  // .sr-only is placed freely (position: absolute): only a row that is its reference and hides what is too long keeps it
+  assert.match(rule, /position: relative;/);
+  assert.match(rule, /overflow: hidden;/);
+});
