@@ -2633,5 +2633,12 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "tıklama sayfaya ulaşmadı ve hiçbir şeye basılmadı; tarayıcı penceresi simge durumunda veya gizli",
   "Run as a web task": "Web görevi olarak çalıştır",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Bu bir web görevi işi: StarkLLM sayfayı kendisi açar, izleyebileceğin adımları yapar ve bir şey göndermeden önce sana sorar.",
-  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu."
+  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu.",
+  "Build it in front of me in the n8n editor: every day at {time}, the headlines of {feed} ({address})": "n8n düzenleyicisinde gözümün önünde kur: her gün saat {time}’de {feed} başlıkları ({address})",
+  "Built in the n8n editor in front of you. The steps are below.": "n8n düzenleyicisinde gözünüzün önünde kuruldu. Adımlar aşağıda.",
+  "StarkLLM builds it in the n8n editor now: watch the Lucy by StarkLLM window and the steps below.": "StarkLLM şimdi bunu n8n düzenleyicisinde kuruyor: Lucy by StarkLLM penceresini ve aşağıdaki adımları izleyin.",
+  "It was not finished in the n8n editor. You can create it in the background instead.": "n8n düzenleyicisinde tamamlanmadı. Bunun yerine arka planda oluşturabilirsiniz.",
+  "StarkLLM can build this workflow in front of you in the n8n editor, click by click, explain every step here in the chat, and run it once so you see the result. It does not switch it on. Or it creates it in the background, as before.": "StarkLLM bu iş akışını n8n düzenleyicisinde gözünüzün önünde, tık tık kurabilir, her adımı burada sohbette açıklayabilir ve sonucu görmeniz için bir kez çalıştırabilir. Onu açmaz. Ya da eskisi gibi arka planda oluşturur.",
+  "Create it in the background": "Arka planda oluştur",
+  "Show me in the n8n editor": "Bana n8n düzenleyicisinde göster"
 }

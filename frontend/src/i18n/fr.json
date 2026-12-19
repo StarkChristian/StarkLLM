@@ -2633,5 +2633,12 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "le clic n’a pas atteint la page et rien n’a été pressé; la fenêtre du navigateur est réduite ou masquée",
   "Run as a web task": "Exécuter comme tâche web",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "C’est un travail pour une tâche web : StarkLLM ouvre la page lui-même, fait les étapes que vous pouvez suivre et vous demande avant d’envoyer quoi que ce soit.",
-  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté."
+  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté.",
+  "Build it in front of me in the n8n editor: every day at {time}, the headlines of {feed} ({address})": "Construis-le sous mes yeux dans l’éditeur de n8n : chaque jour à {time}, les titres de {feed} ({address})",
+  "Built in the n8n editor in front of you. The steps are below.": "Construit sous vos yeux dans l’éditeur de n8n. Les étapes sont ci-dessous.",
+  "StarkLLM builds it in the n8n editor now: watch the Lucy by StarkLLM window and the steps below.": "StarkLLM le construit maintenant dans l’éditeur de n8n : regardez la fenêtre de Lucy by StarkLLM et les étapes ci-dessous.",
+  "It was not finished in the n8n editor. You can create it in the background instead.": "Il n’a pas été terminé dans l’éditeur de n8n. Vous pouvez le créer en arrière-plan à la place.",
+  "StarkLLM can build this workflow in front of you in the n8n editor, click by click, explain every step here in the chat, and run it once so you see the result. It does not switch it on. Or it creates it in the background, as before.": "StarkLLM peut construire ce workflow sous vos yeux dans l’éditeur de n8n, clic par clic, expliquer chaque étape ici dans le chat et l’exécuter une fois pour que vous voyiez le résultat. Il ne l’active pas. Ou il le crée en arrière-plan, comme avant.",
+  "Create it in the background": "Le créer en arrière-plan",
+  "Show me in the n8n editor": "Me montrer dans l’éditeur de n8n"
 }
