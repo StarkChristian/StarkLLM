@@ -3986,6 +3986,72 @@
         }
       }
     },
+    "deadlines_kept_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏محفوظ على هذا الجهاز. قد لا يكون محدَّثًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät gespeichert. Kann veraltet sein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved on this device. May be out of date."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardado en este dispositivo. Puede estar desactualizado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏ذخیره‌شده در این دستگاه. ممکن است به‌روز نباشد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistré sur cet appareil. Peut ne plus être à jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvato su questo dispositivo. Potrebbe non essere aggiornato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスに保存された内容です。最新でない可能性があります。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihazda kayıtlı. Güncel olmayabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存在此设备上，可能不是最新的。"
+          }
+        }
+      }
+    },
     "delete": {
       "extractionState": "manual",
       "localizations": {

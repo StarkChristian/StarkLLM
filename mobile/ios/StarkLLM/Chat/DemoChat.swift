@@ -65,13 +65,26 @@ struct DemoChatService: ChatService {
         Self.latin ? "Which deadlines are coming up?" : Self.mixed ? Self.bill : String(localized: "demo_chat_title")
     }
 
-    func hello() async throws -> Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home") }
+    /// `-StarkDemoColdStart YES`: the app starts while the PC cannot be reached, with what was kept from before (#668)
+    static var coldStart: Bool { UserDefaults.standard.bool(forKey: "StarkDemoColdStart") }
+
+    func hello() async throws -> Hello {
+        if Self.coldStart {
+            try await Task.sleep(for: .seconds(2))
+            throw APIError(.unreachable)
+        }
+        return answered
+    }
+    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home") }
     func workspaces() async throws -> [Workspace] {
         // UI tests: the workspaces come late, as away from home (-StarkDemoSlowWorkspaces <seconds>)
         let late = UserDefaults.standard.double(forKey: "StarkDemoSlowWorkspaces")
         if late > 0 { try await Task.sleep(for: .seconds(late)) }
-        return [Workspace(id: 1, name: Self.mixed ? Self.letters : String(localized: "demo_ws_letters")),
-                Workspace(id: 2, name: String(localized: "demo_ws_home"))]
+        return sampleWorkspaces
+    }
+    var sampleWorkspaces: [Workspace] {
+        [Workspace(id: 1, name: Self.mixed ? Self.letters : String(localized: "demo_ws_letters")),
+         Workspace(id: 2, name: String(localized: "demo_ws_home"))]
     }
     func models() async throws -> [String] { ["llama3.2:3b", "qwen3:8b"] }
     func chats(workspaceID: Int) async throws -> [ChatSummary] {
@@ -138,6 +151,10 @@ struct DemoChatService: ChatService {
     }
 
     func deadlines() async throws -> Deadlines {
+        if Self.coldStart { throw APIError(.unreachable) }
+        return try sampleDeadlines()
+    }
+    func sampleDeadlines() throws -> Deadlines {
         try JSONDecoder().decode(Deadlines.self, from: Data(#"""
         {"today":"\#(day(0))","deadlines":[
         {"key":"a","date":"\#(day(-10))","state":"overdue","days":-10,"sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_city"))","amount":"35.00 EUR","text":"\#(Self.json("demo_deadline_fine"))","filename":"fine.pdf"},
@@ -172,7 +189,7 @@ struct DemoChatService: ChatService {
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         try await Task.sleep(for: .seconds(2))
         // `-StarkDemoOffline YES`: the PC cannot be reached
-        if UserDefaults.standard.bool(forKey: "StarkDemoOffline") { throw APIError(.unreachable) }
+        if Self.coldStart || UserDefaults.standard.bool(forKey: "StarkDemoOffline") { throw APIError(.unreachable) }
         onChat(42)
         for n in stride(from: 0, through: full.count, by: 8) {
             onText(String(full.prefix(n)))

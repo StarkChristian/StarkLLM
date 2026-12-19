@@ -54,6 +54,10 @@ final class ScenarioTests: XCTestCase {
         // there is at least one chat to delete
         ask("A chat to delete")
         XCTAssert(copies(1), "no answer")
+        sleep(2)
+        // a real PC holds the user's own chats: only the chat made here may be deleted, found by its title
+        let title = app.navigationBars.firstMatch.identifier
+        XCTAssertFalse(title.isEmpty || title == "New chat", "the new chat has no title to find it by")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let workspace = app.buttons.matching(NSPredicate(format: "label == 'Workspaces'")).firstMatch
         XCTAssert(workspace.waitForExistence(timeout: 5))
@@ -70,9 +74,10 @@ final class ScenarioTests: XCTestCase {
         XCTAssert(rows.firstMatch.waitForExistence(timeout: 10), "no chats in the workspace")
         sleep(2)
         // a long list shows only some of its rows: the deleted chat's title is counted, not the rows
-        let first = rows.firstMatch
-        let title = first.buttons.firstMatch.label
-        let same = app.buttons.matching(NSPredicate(format: "label == %@", title))
+        let mine = NSPredicate(format: "label == %@", title)
+        let same = app.buttons.matching(mine)
+        let first = app.cells.containing(mine).firstMatch
+        XCTAssert(first.waitForExistence(timeout: 5), "the chat made here is not in the list")
         let before = same.count
         first.swipeLeft()
         app.buttons.matching(NSPredicate(format: "label == 'Delete chat' OR label == 'Delete'")).firstMatch.tap()
@@ -84,6 +89,29 @@ final class ScenarioTests: XCTestCase {
         note("chats titled '\(title)': \(before) -> \(same.count)")
         shot("M11-deleted")
         XCTAssertLessThan(same.count, before, "the chat is still listed")
+    }
+
+    /// #672: Recent shows chats of workspaces beyond the PC's first eight. Reads only; prints numbers, no titles.
+    func testRecentOfNewerWorkspaces() throws {
+        try XCTSkipUnless(real, "the demo has two workspaces")
+        app.launch()
+        let menu = app.buttons.matching(NSPredicate(format: "label == 'Workspaces'")).firstMatch
+        XCTAssert(menu.waitForExistence(timeout: 40), "the PC's workspaces did not come")
+        sleep(8)
+        menu.tap()
+        sleep(1)
+        let names = app.collectionViews.buttons.allElementsBoundByIndex.map(\.label)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        var seen: Set<Int> = []
+        for _ in 0..<4 {
+            for label in app.cells.buttons.allElementsBoundByIndex.map(\.label) {
+                if let i = names.lastIndex(where: { label.hasSuffix(", " + $0) }) { seen.insert(i + 1) }
+            }
+            app.swipeUp()
+        }
+        note("workspaces: \(names.count), Recent shows chats of number: \(seen.sorted())")
+        try XCTSkipIf(names.count <= 8, "the PC has \(names.count) workspaces: the old limit did not matter")
+        XCTAssert(seen.contains { $0 > 8 }, "no chat of a workspace beyond the first eight")
     }
 
     /// M08 (demo only): the PC cannot be reached; the question waits visibly and is not lost
@@ -108,7 +136,7 @@ final class ScenarioTests: XCTestCase {
         let send = app.buttons["arrow.up"]
         XCTAssert(send.waitForExistence(timeout: 5), "no send button")
         // Home waits for the PC's workspace before it sends
-        send.tap()
+        send.tapWhenStill(in: app)
     }
 
     /// n answers with their Copy button
