@@ -56,6 +56,27 @@ test('the image is kept too; its preview is given back once, when it goes', () =
   assert.deepEqual(released, ['blob:1', 'blob:2']);
 });
 
+test('typed without a pause: every letter is kept at once, the page hears of it once per picture', () => {
+  const waiting = [];
+  const d = createDrafts({ later: (fn) => waiting.push(fn) });
+  let heard = 0;
+  d.subscribe(() => { heard += 1; });
+  let text = '';
+  for (let i = 0; i < 5000; i += 1) {
+    text += String.fromCodePoint([0x61, 0xe4, 0x627, 0x6af, 0x4e2d, 0x3042, 0x11f, 0x1f600][i % 8]);
+    d.typeText('a', text);
+    assert.equal(d.get('a').text, text);
+  }
+  assert.equal(heard, 0);
+  assert.equal(waiting.length, 1);
+  waiting.pop()();
+  assert.equal(heard, 1);
+  d.typeText('a', `${text}!`);
+  assert.equal(waiting.length, 1, 'the next picture');
+  d.setText('a', '');
+  assert.equal(heard, 2, 'sending empties the box at once');
+});
+
 test('signing out leaves nothing', () => {
   const d = createDrafts({ release: () => {} });
   d.setText('a', 'x'); d.setImage('b', { url: 'blob:1' }); d.setText('c', 'y');
@@ -71,4 +92,5 @@ test('nothing is written to the disk; the app clears and moves the texts', () =>
   assert.match(read('hooks/useDraft.js'), /!token \|\| \(b\.username && b\.username !== username\)\) drafts\.clear\(\)/);
   assert.match(read('App.jsx'), /useDraftKeeper\(\{ token, username, workspaceId: activeWorkspace\?\.id, chatId: activeChatId \}\)/);
   assert.match(read('components/InputBar.jsx'), /= useDraft\(activeWorkspace\?\.id, chatId\)/);
+  assert.match(read('components/InputBar.jsx'), /const written = textNow\(\);/, 'what is sent holds the last keys too');
 });

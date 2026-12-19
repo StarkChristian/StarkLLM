@@ -8,8 +8,10 @@ export function useDraft(workspaceId, chatId) {
   const key = draftKey(workspaceId, chatId);
   const { text, image } = useSyncExternalStore(drafts.subscribe, () => drafts.get(key));
   const setText = useCallback((next) => drafts.setText(key, next), [key]);
+  const typeText = useCallback((next) => drafts.typeText(key, next), [key]);
+  const textNow = useCallback(() => drafts.get(key).text, [key]); // also what was typed since the page was drawn
   const setImage = useCallback((next) => drafts.setImage(key, next), [key]);
-  return { text, setText, image, setImage };
+  return { text, setText, typeText, textNow, image, setImage };
 }
 
 // For the app, whatever page is open: a new chat that gets its number keeps what is typed, and nothing is left for

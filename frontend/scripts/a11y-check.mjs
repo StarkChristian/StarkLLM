@@ -291,6 +291,21 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
     }
     await z.ctx.close();
   }
+  // text typed by a tool (text expander, dictation): 5,000 characters of the ten languages without a pause, none is lost
+  const fast = await openApp(browser, THEMES[0], 'fast typing');
+  try {
+    await nav('Chat')(fast.page); await fast.page.waitForTimeout(800);
+    const sample = [...'Frist \u00e4\u00f6\u00fc\u00df \u00e9\u00e8\u00e7 \u00f1\u00bf \u00f2\u00f9 \u011f\u0131\u0130\u015f \u0627\u0644\u0645\u0648\u0639\u062f \u0645\u0647\u0644\u062a \u06af\u067e\u0686 \u671f\u9650\u4e2d\u6587 \u671f\u9650\u306f\u3044\u3064 \u{1F600}\n'];
+    const typed = Array.from({ length: 5000 }, (_, i) => sample[i % sample.length]);
+    const kept = await fast.page.locator('textarea').first().evaluate(async (box, letters) => {
+      box.focus();
+      for (const c of letters) document.execCommand('insertText', false, c);
+      await new Promise((r) => setTimeout(r, 400));
+      return box.value.replace(/(^|\n)[\u200e\u200f]/g, '$1');
+    }, typed);
+    expect(kept === typed.join(''), `5,000 characters without a pause: ${[...kept].length} of them are in the message box`);
+  } catch (e) { kbFailures.push(`fast typing: ${e.message.split('\n')[0]}`); }
+  await fast.ctx.close();
   // 400 % zoom of a window of 1424x880 is 356x220 CSS pixels (WCAG 1.4.10); 375x812 is a phone: the message box and
   // Send are inside the window, the sidebar opens and closes with its button
   for (const [w, h, label] of [[356, 220, '400 % zoom'], [375, 812, 'a phone']]) {
