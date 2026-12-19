@@ -11,6 +11,7 @@ const path = require('path');
 const core = require('./connections-core');
 const runtimes = require('./runtimes');
 const mcpb = require('./mcpb');
+const { guardGroup, groups } = require('./process-group');
 const mcp = require('./mcp');
 const { createSecretStore } = require('./secret-store');
 const { getShared } = require('./netguard');
@@ -46,15 +47,16 @@ function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
     }
     let child;
     try {
-      child = spawnFn(step.command, step.args, { env: mcp.serverEnv(step.env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      child = spawnFn(step.command, step.args, { env: mcp.serverEnv(step.env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], detached: groups });
     } catch (e) {
       if (handle) handle.fail(e);
       reject(e);
       return;
     }
+    const endGroup = guardGroup(child); // a step that hangs ends with what it started, also when StarkLLM quits
     let out = '';
     let err = '';
-    const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    const timer = setTimeout(() => { endGroup(); try { child.kill(); } catch (e) { /* gone */ } }, STEP_MINUTES * 60 * 1000);
     child.stdout.on('data', (b) => { out = (out + b.toString('utf8')).slice(-20000); });
     child.stderr.on('data', (b) => { err = (err + b.toString('utf8')).slice(-20000); });
     child.on('error', (e) => { clearTimeout(timer); if (handle) handle.fail(e); reject(new Error(`could not start ${path.basename(step.command)}: ${e.message}`)); });
