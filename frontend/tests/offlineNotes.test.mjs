@@ -55,3 +55,22 @@ test('both notes are translated into every language', () => {
     }
   }
 });
+
+test('the Model Hub can be closed during a download: the privacy switch lies under it', () => {
+  const hub = read('components/ModelHubModal.jsx');
+  assert.match(hub, /if \(e\.key === 'Escape'\) \{\s*onClose\(\);/);
+  const at = hub.search(/className=\{styles\.closeBtn\} *\r?\n/);
+  assert.ok(at > 0);
+  assert.doesNotMatch(hub.slice(at, hub.indexOf('</button>', at)), /disabled/);
+  assert.doesNotMatch(hub, /!pullingModel && onClose\(\)/);
+  // a model that finishes while the window is closed does not change the model of the open chat
+  assert.match(hub, /if \(onModelSelect && \(openRef\.current \|\| !currentModel\)\)/);
+});
+
+test('a download the switch ended says so in the language of the app, without the English sentence of the engine', () => {
+  const hub = read('components/ModelHubModal.jsx');
+  const at = hub.indexOf("console.error('Pull failed:'");
+  const part = hub.slice(at, hub.indexOf('} finally {', at));
+  assert.match(part, /offlineRef\.current \|\| \/\^Fully offline mode is on:\//);
+  assert.ok(part.indexOf(`t('${NOTES[1]}')`) > 0 && part.indexOf(`t('${NOTES[1]}')`) < part.indexOf("t('Download failed: {error}'"));
+});

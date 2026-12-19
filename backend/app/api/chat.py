@@ -71,7 +71,7 @@ from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
 from app.services.chat_pipeline.answer_text import (  # noqa: F401
-    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result, chat_language,
+    local_today, _LANGUAGE_CODES, NATIVE_REMINDERS, _measured, _with_speed, _rule_answer, answer_language_code, APP_LANGUAGES, notice_language, IMAGE_LINE, image_of_question, history_text, _with_language, _warning_files, _named_warnings, _image_before, _follow_up_context, _model_read_block, _letter_evidence, DEADLINE_RULES, _safety_section, _chat_model, _EXT_NAME, _external_tools, _BAD_ROOT, _question_before_tool_result, chat_language, message_language,
 )
 from app.services.chat_pipeline.letter_checks import (  # noqa: F401
     _GENERIC_NOUNS, _SYNONYMS, _terms_missing, _topic_lookup, NO_GOOD_SOURCE_NOTE, _NAMES_A_LETTER, _QUESTION_FILLER, _AUTHENTICITY, SCAM_QUESTION, is_scam_question, _judged_letter_only, _COMMON_ACRONYMS, _WORD, _lower, _question_words, _CJK_LETTERS, _common_word, _matched, _title, _about_words, _is_about, _vague, _SUM, _calculation, _numbers, _mentions, _starts_document, _document_heads, _document_warnings, _unasked_scams, _with_unasked, _waiting,
@@ -1236,11 +1236,9 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     # the retrieved text is data between markers; the prompt says so (services/untrusted.py)
     ct.ws_block = untrusted.data_block(ct.ws_context) if ct.ws_context else ""
     ct.no_passages = "(none: no passage of the user's documents is about this question)"
-    # with documents the mode rules say "answer only from the passages": the user's own tools come first for what
-    # they reach (2.7.0 rc2: "the provided document context does not contain information about the local file system")
-    ct.tool_rule = ("- LOCAL TOOLS (see above) are turned on. If the question is about something such a tool reaches and the\n"
-                 "  passages do not answer it (for example which files are in a folder on this PC), write the tool call\n"
-                 "  block instead of saying that it is not in the documents.\n") if ct.ext_tools else ""
+    # the user's own tools come first for what they reach (2.7.0 rc2: "the context does not contain the local file system")
+    ct.own_tools, ct.tools_first = tool_scope.own_tools_first(ct)
+    ct.tool_rule = tool_scope.TOOL_RULE if ct.ext_tools else ""
     # only with such dates in the passages: without them the prompt stays what it was
     ct.solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ct.ws_context}\n{ct.kb_context}") else ""
     ct.calendar_rule = weekday_calendar.prompt_part(ct._today, req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
@@ -1254,12 +1252,15 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     else:
         ct.strict_refusal = (
             "- IF the provided context DOES NOT contain the exact information needed to answer the question, you MUST refuse to answer: say briefly, in the language of the user's message (see LANGUAGE below), that the answer is not in the provided documents. Do NOT attempt to answer from your outside knowledge. Do NOT guess.")
+        ct.strict_refusal = tool_scope.STRICT_REFUSAL if ct.own_tools else ct.strict_refusal
 
 
 async def _fit_mode(ct):
     """Fit: the instructions of the mode (documents, documents maybe, general)."""
     _sk = prompt_skills.document_skills(f"{ct.ws_context}\n{ct.kb_context}")  # rules only for what the passages hold (#562)
-    if ct.is_rag_intent or ct.matched_filepaths:
+    if ct.tools_first:
+        ct.mode_instructions = tool_scope.tools_first_rules(ct)
+    elif ct.is_rag_intent or ct.matched_filepaths:
         ct.mode_instructions = f"""
 ═══════════════════════════════════════
 STRICT DOCUMENT RAG MODE
@@ -1457,7 +1458,7 @@ WEB SEARCH
 ═══════════════════════════════════════
 {ct.web_section}
 """ if ct.web_section else ""
-    ct._lang = language_of(req.message) or ct._chat_lang
+    ct._lang = message_language(req.message, ct._chat_lang)
     if ct.tool_result_turn:
         # the question's language, else the chat's, else the interface language: never the result line's (§52)
         ct._lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language) or ct._lang
@@ -1596,7 +1597,7 @@ async def _fit_messages(ct):
         _native = {**answer_reminders.SHORT_REMINDERS, **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
-    ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
+    ct._reminders = " ".join(reminder := tool_scope.reminder(ct) + reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
     reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message)] if n]  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
