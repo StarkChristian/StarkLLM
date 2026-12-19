@@ -47,6 +47,15 @@ export function questionsOf(messages, headings, before = []) {
   return items.length === before.length && items.every((item, k) => sameItem(item, before[k])) ? before : items;
 }
 
+// The end of a shortened text: at a space, when there is one near it. Japanese and Chinese have none, and a space far
+// before the end would leave nearly nothing.
+const NEAR = 30;
+function shorten(text, max) {
+  const cut = [...text.slice(0, max + 1)].slice(0, -1).join('');   // not through the middle of a character of two parts
+  const space = cut.search(/\s+\S*$/);
+  return `${space >= cut.length - NEAR ? cut.slice(0, space) : cut} \u2026`;
+}
+
 // The text of a preview is plain text: marks of Markdown are taken out, and React writes it as text, never as HTML.
 const texts = new WeakMap();
 export function previewText(msg, max = 220) {
@@ -58,7 +67,7 @@ export function previewText(msg, max = 220) {
   if (content.trim() && content.trim() !== STOPPED_MARK) {
     const start = content.slice(0, max * 12);               // a long answer is not read to its end for two lines
     text = msg.role === 'user' ? start.replace(/\s+/g, ' ').trim() : spokenText(start, max);
-    if (text.length > max + 2) text = `${text.slice(0, max).replace(/\s+\S*$/, '')} \u2026`;
+    if (text.length > max + 2) text = shorten(text, max);
   }
   texts.set(msg, { content, max, text });
   return text;
@@ -122,9 +131,9 @@ export function dotForKey(key, index, total) {
 }
 
 // Arabic and Persian write two letters with different characters, and a zero-width non-joiner between parts of a word:
-// what is typed finds both forms. One character for one character, so a place in the form is a place in the text.
+// what is typed finds both forms. The Turkish capital i with a dot would become two characters. One character for one character, so a place in the form is a place in the text.
 const SAME = { '\u064a': '\u06cc', '\u0649': '\u06cc', '\u0643': '\u06a9', '\u200c': ' ' };
-export const searchForm = (s) => String(s).toLowerCase().replace(/[\u064a\u0649\u0643\u200c]/g, (c) => SAME[c]);
+export const searchForm = (s) => String(s).replace(/\u0130/g, 'i').toLowerCase().replace(/[\u064a\u0649\u0643\u200c]/g, (c) => SAME[c]);
 
 // the whole plain text of a message and its search form, made once: typing in the search field only compares
 const wholes = new WeakMap();
@@ -162,7 +171,8 @@ export function foundLine(msg, query, max = 160) {
   const words = form.length === plain.length ? wordsOf(query) : [];
   const places = words.map((w) => form.indexOf(w)).filter((p) => p >= 0);
   const from = places.length ? Math.min(...places) : 0;
-  const start = from > 30 ? plain.lastIndexOf(' ', from - 15) + 1 : 0;
+  const space = plain.lastIndexOf(' ', from - 15) + 1;
+  const start = from <= 30 ? 0 : space >= from - 15 - NEAR ? space : from - 15; // no space near (Japanese, Chinese)
   const end = Math.min(plain.length, start + max);
   const parts = [];
   if (start > 0) parts.push({ text: '\u2026 ', hit: false });

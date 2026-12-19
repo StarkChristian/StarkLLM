@@ -111,3 +111,20 @@ test('the dots use the one scroll helper of the chat and stand beside the text, 
   // from the width where the app has its own bar, the column of the chat buttons stays free of text
   assert.match(read('components/ChatArea.module.css'), /min-width: 621px\) and \(max-width: 1320px\)/);
 });
+
+test('Japanese and Chinese have no spaces: the line begins near the word, and a short text keeps its words', () => {
+  const long = '\u3053\u308c\u306f\u9577\u3044\u6587\u7ae0\u3067\u3059\u3002'.repeat(60);
+  const word = '\u671f\u9650';                                             // "deadline"
+  const msg = { role: 'user', content: `${long}${word}${long}` };
+  const line = foundLine(msg, word);
+  assert.equal(line.find((p) => p.hit)?.text, word);
+  assert.ok(line.map((p) => p.text).join('').indexOf(word) < 45);
+  assert.ok(previewText({ role: 'user', content: `ABC ${long}` }, 100).length > 90, 'not only "ABC"');
+  assert.ok(!/[\ud800-\udbff](?![\udc00-\udfff])/.test(previewText({ role: 'user', content: `a${'\u{1F600}'.repeat(200)}` }, 100)));
+});
+
+test('Turkish: a capital i with a dot is one letter, the word is marked at its place', () => {
+  const msg = { role: 'user', content: '\u0130stanbul ve \u0130zmir' };
+  assert.deepEqual(foundLine(msg, 'izmir').filter((p) => p.hit).map((p) => p.text), ['\u0130zmir']);
+  assert.equal(searchForm('\u0130').length, 1);
+});
