@@ -30,7 +30,7 @@ test('a text that names a settings page names one that exists', () => {
   for (const f of files) {
     // the texts shown ('...' or "..."), not the comments; "In n8n, open Settings" is about n8n's own settings
     for (const [, text] of code[f].matchAll(/\b(?:t|tr)\((?:'|")((?:[^'"\\]|\\.)*Settings \u203a (?:[^'"\\]|\\.)*)/g)) {
-      if (text.includes('In n8n, open Settings') || text.includes('Settings \u203a {page}')) continue;
+      if (text.includes('In n8n, open Settings') || text.startsWith('n8n opens its MCP settings') || text.includes('Settings \u203a {page}')) continue;
       const rest = text.split('Settings \u203a ')[1].toLowerCase();
       if (![...names].some((n) => rest.startsWith(n.toLowerCase()))) wrong.push(`${f}: ${text}`);
     }

@@ -110,9 +110,9 @@ test('Settings > Chat: context sizes per model, the page, the meter and help are
   assert.deepEqual(withContextSize({ a: 8192 }, 'a', null), {});
   assert.deepEqual(withContextSize(null, '', 4096), {});
   const settings = read('components', 'Settings.jsx');
-  assert.match(settings, /\{ id: 'chat', label: t\('Chat'\) \}/);
+  assert.match(settings, /\{ id: 'chat', label: t\('Chat'\), desc: /);
   assert.match(settings, /shown === 'chat' && <ChatSettings token=\{token\} currentModel=\{currentModel\} \/>/);
-  assert.match(read('utils', 'settingsGroups.js'), /'model', 'chat'/);
+  assert.match(read('utils', 'settingsPages.js'), /id: 'answers', panels: \[[^\]]*'chat'/);
   assert.match(read('components', 'Sidebar.jsx'), /<SidebarTokenMeter token=\{token\} chatId=\{activeChatId\} model=\{currentModel\}/);
   assert.match(read('components', 'ChatSettings.jsx'), /<HelpButton topic="chat-memory#settings" \/>/);
   // every text of the page and the meter is translated in every language, with its place holders

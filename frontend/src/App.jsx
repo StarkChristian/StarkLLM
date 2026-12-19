@@ -131,7 +131,8 @@ export default function App() {
   const [helpTopic, setHelpTopic] = useState(null);
   const [tourOpen, setTourOpen] = useState(false);
   const pageHelpRef = useRef('');  // the article of the page on screen (F1)
-  useEffect(() => { if (activeView !== 'settings') setSettingsSection(null); }, [activeView]);
+  const viewBeforeSettings = useRef('dashboard');   // "Back to StarkLLM" in Settings returns there
+  useEffect(() => { if (activeView !== 'settings') { setSettingsSection(null); viewBeforeSettings.current = activeView; } }, [activeView]);
   // letters imported from a watched folder (Settings > Letters from a folder): a short notice, once per import
   useEffect(() => {
     if (!token) return undefined;
@@ -1944,7 +1945,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
         )}
 
         {activeView === 'chat' && (
