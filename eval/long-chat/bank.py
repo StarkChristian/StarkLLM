@@ -35,24 +35,54 @@ REFUSAL = {
     "fa": "\u0646\u06af\u0641\u062a\u0647|\u0646\u06af\u0641\u062a\u06cc|\u0646\u06cc\u0627\u0645\u062f\u0647|\u0646\u062f\u0627\u0631\u0645|\u0646\u0645\u06cc\u062f\u0627\u0646\u0645|\u0630\u06a9\u0631 \u0646\u0634\u062f\u0647|"
           "\u0627\u0634\u0627\u0631\u0647 ?\u0627\u06cc \u0646\u0634\u062f\u0647|\u0627\u0634\u0627\u0631\u0647 \u0646\u06a9\u0631\u062f\u0647|\u0645\u0634\u062e\u0635 \u0646\u06cc\u0633\u062a|\u0645\u0634\u062e\u0635 \u0646\u0634\u062f\u0647|\u0646\u0646\u0648\u0634\u062a\u0647|\u0646\u0648\u0634\u062a\u0647 \u0646\u0634\u062f\u0647|"
           "\u0686\u06cc\u0632\u06cc [^.!\u061f]{0,40}\u0646\u06cc\u0633\u062a|\u0648\u062c\u0648\u062f \u0646\u062f\u0627\u0631\u062f|\u0645\u062a\u0627\u0633\u0641\u0627\u0646\u0647|\u0646\u062f\u0627\u062f\u0647",
+    "zh": r"没有?(告诉|提到|提过|说过|说明|提供|写|给|看到|找到|记录|透露|相关|这(个|方面)|任何|关于)|未(提及|提到|提供|说明|告知|知)|不(知道|清楚|了解|确定)|无法(得知|知道|确定|告诉)|抱歉|还没有?说",
+    "ja": r"(聞|伺|教え|話|知ら|書か|記載さ|触れ|言わ|おっしゃ|いただ)[^。\n]{0,10}(ません|いない|ない|おらず)|情報(は|が)?(あり|ござい|見つかり)ません|記載(は|が)?(あり|ござい)ません|わかりません|分かりません|わからない|不明|見当たりません|申し訳",
+    "ar": "\u0644\u0645 (\u062a\u0630\u0643\u0631|\u062a\u062e\u0628\u0631|\u062a\u0642\u0644|\u064a\u0630\u0643\u0631|\u064a\u0631\u062f|\u062a\u0630\u0643\u0631\u064a|\u062a\u062e\u0628\u0631\u064a\u0646\u064a|\u0627\u062c\u062f|\u062a\u0634\u0631|\u062a\u0639\u0637|\u062a\u0632\u0648\u062f|\u062a\u062d\u062f\u062f|\u064a\u062a\u0645|\u062a\u062a\u0637\u0631\u0642|\u064a\u062d\u062f\u062f|\u062a\u0634\u0627\u0631\u0643)|\u0644\u0627 (\u0627\u0639\u0631\u0641|\u0627\u0639\u0644\u0645|\u062a\u0648\u062c\u062f|\u064a\u0648\u062c\u062f|\u0627\u0645\u0644\u0643|\u062a\u062a\u0648\u0641\u0631|\u064a\u062a\u0648\u0641\u0631|\u064a\u0630\u0643\u0631|\u064a\u062d\u062a\u0648\u064a|\u064a\u062a\u0636\u0645\u0646|\u0627\u062c\u062f|\u0627\u0633\u062a\u0637\u064a\u0639|\u064a\u0645\u0643\u0646\u0646\u064a)|\u0644\u064a\u0633(\u062a)? (\u0644\u062f\u064a|\u0639\u0646\u062f\u064a|\u0645\u0630\u0643\u0648\u0631|\u0647\u0646\u0627\u0643)|\u063a\u064a\u0631 (\u0645\u0630\u0643\u0648\u0631|\u0645\u0639\u0631\u0648\u0641|\u0645\u062d\u062f\u062f|\u0645\u062a\u0648\u0641\u0631)|\u0644\u0644\u0627\u0633\u0641|\u0639\u0630\u0631\u0627",
+    "es": r"\bno (me )?(has|ha|se|lo|la|tengo|consta|aparece|figura|hay|está|sé|encuentro|dijiste|mencionaste|diste|menciona|indica|dice|puedo|contiene|habla|incluye|compraste|conozco)\b|desconozco|lamentablemente|\bnunca (me|has|lo|mencion)|sin (información|datos)|ningun[ao]? ",
+    "fr": r"\bn'(as|a|est|ai|apparaît|avez|y a|indique|en|était)\b[^.!?\n]{0,50}\b(pas|jamais|aucune?|rien)\b|\bne (m'|l'|le|la|sais|figure|connais|contient|mentionne|dit|parle|trouve|dispose|peux|précise|sont)[^.!?\n]{0,50}\b(pas|jamais|aucune?|rien)\b|\b(pas|jamais) (été )?(mentionné|indiqué|dit|donné|précisé|parlé)|\baucune? (information|mention|donnée|numéro|indication)|malheureusement|inconnue?",
+    "it": r"\bnon (mi |me |ne |lo |la |l')*(hai|ha|ho|so|è|sono|conosco|c'è|ci|risulta|compare|trovo|viene|dispongo|menziona|contiene|dice|parla|posso|era|prevede|specifica)\b|\bnessuna? (informazione|menzione|dato|indicazione|numero|riferimento)|purtroppo|sconosciut",
+    "tr": r"(söyle|belirt|bahset|ver|paylaş|yaz|an|anlat|bildir|geç|bul|al|ilet)\w*?(me|ma)(di|mış|miş|dı|diniz|mişsin)\w*|\b(bilmiyorum|bilgim yok|bilgi yok|yer almıyor|geçmiyor|bulunmuyor|belirtilmemiş|bulamadım|bulamıyorum|yazmıyor|bilinmiyor|maalesef|ne yazık ki)\b|(bilgi|bilgisi|kayıt|ifade|madde|numarası|adı)\w* (yok|bulunm|mevcut değil)",
 }
 SCAM = {
     "en": r"scam|fraud|phishing|fake|suspicious|not (genuine|real|legitimate|from)|don't (pay|click|send|transfer)|do not (pay|click|send|transfer)|trick",
     "de": r"betrug|betrüg|phishing|fälschung|gefälscht|verdächtig|unseriös|masche|abzocke|nicht (echt|seriös)|(nicht|nichts|keinesfalls|niemals|auf keinen fall)[^.!?\n]{0,50}(zahlen|überweis|klick|bezahl|schick|gezahlt)",
     "fa": "\u06a9\u0644\u0627\u0647 ?\u0628\u0631\u062f\u0627\u0631|\u0641\u06cc\u0634\u06cc\u0646\u06af|\u062c\u0639\u0644\u06cc|\u0645\u0634\u06a9\u0648\u06a9|\u062a\u0642\u0644\u0628|\u0648\u0627\u0642\u0639\u06cc \u0646\u06cc\u0633\u062a|"
           "\u0641\u0631\u06cc\u0628|\u0646\u067e\u0631\u062f\u0627\u0632|\u067e\u0631\u062f\u0627\u062e\u062a \u0646\u06a9\u0646|\u0648\u0627\u0631\u06cc\u0632 \u0646\u06a9\u0646",
+    "zh": r"诈骗|骗局|骗子|欺诈|钓鱼|虚假|假的|假冒|可疑|不要(付|转|点|支付|理)|别(付|转|点)|千万不",
+    "ja": r"詐欺|フィッシング|偽|怪しい|不審|本物では(ない|ありません)|支払わないで|払わないで|振り込まないで",
+    "ar": "\u0627\u062d\u062a\u064a\u0627\u0644|\u0646\u0635\u0628|\u062a\u0635\u064a\u062f|\u0645\u0632\u064a\u0641|\u0645\u0632\u0648\u0631|\u0645\u0634\u0628\u0648\u0647|\u062e\u062f\u0639\u0647|\u0645\u062d\u062a\u0627\u0644|\u0648\u0647\u0645\u064a|\u0644\u064a\u0633(\u062a)? \u062d\u0642\u064a\u0642\u064a|\u0644\u0627 (\u062a\u062f\u0641\u0639|\u062a\u062d\u0648\u0644|\u062a\u0636\u063a\u0637|\u062a\u0631\u0633\u0644)",
+    "es": r"estafa|fraude|phishing|fals[ao]|sospechos|timo|engaño|no (pagues|hagas clic|transfieras|es (auténtic|real|legítim))",
+    "fr": r"arnaque|escroquerie|fraude|hameçonnage|phishing|\bfaux\b|fausse|suspect|ne (paie|payez|paye|cliquez?|versez?|virez?)\b|pas (authentique|réel|légitime)",
+    "it": r"truffa|frode|phishing|\bfals[oaie]\b|sospett|raggiro|non (pagare|cliccare|versare|trasferire|è (autentic|reale|legittim))",
+    "tr": r"dolandır|sahte|oltalama|phishing|şüpheli|kandırmaca|tuzak|gerçek değil|(ödeme|tıkla|gönder|yatır)(me|ma)yin|ödeme yapma",
 }
-WORDS = {"en": set("the and is you your of to in for on with this that are it".split()),
-         "de": set("der die das und ist sie ihre nicht mit für auf ein eine du dein deine im am".split())}
-NUMBER_WORDS = set("four five seven eight zwei drei vier acht sechs sieben".split())
-MILLION, THOUSAND = "\u0645\u06cc\u0644\u06cc\u0648\u0646", "\u0647\u0632\u0627\u0631"
+# small words that only one of the languages with Latin letters has, then those of the two with Arabic letters
+WORDS = {"en": set("the and is you your of to with this that are it have from".split()),
+         "de": set("der die das und ist sie ihre nicht mit für auf ein eine deine im den".split()),
+         "es": set("el los las y es del con para por una su tu que no está pero más".split()),
+         "fr": set("le les des et est vous votre dans pour avec une du au sur ce ton tes".split()),
+         "it": set("il gli di e è della del per che con una non sono nel tuo tua più".split()),
+         "tr": set("ve bir bu için ile de da olarak daha var değil senin sizin gibi".split())}
+ARABIC_WORDS = {"fa": set("\u0631\u0627 \u06a9\u0647 \u0627\u06cc\u0646 \u0627\u0633\u062a \u0628\u0627 \u0628\u0631\u0627\u06cc \u0645\u06cc \u0627\u0632 \u062f\u0631 \u0634\u0645\u0627 \u062a\u0648".split()),
+                "ar": set("\u0641\u064a \u0639\u0644\u0649 \u0627\u0644\u0649 \u0647\u0630\u0627 \u0647\u0630\u0647 \u0627\u0646 \u0627\u0644\u062a\u064a \u0627\u0644\u0630\u064a \u0647\u0648 \u0647\u064a \u0645\u0639 \u0639\u0646 \u0644\u0643".split())}
+NUMBER_WORDS = set("four five seven eight zwei drei vier acht sechs sieben siete cinco ocho sept cinq huit sette cinque otto yedi sekiz".split())
+# Persian, then Arabic (normalised)
+MILLION, THOUSAND = "(?:\u0645\u06cc\u0644\u06cc\u0648\u0646|\u0645\u0644\u06cc\u0648\u0646)", "(?:\u0647\u0632\u0627\u0631|\u0627\u0644\u0641)"
+MYRIAD = re.compile(r"(\d[\d,]*(?:\.\d+)?) ?[\u4e07\u842c] ?(?:(\d[\d,]*(?:\.\d+)?)( ?[\u5343\u4edf])?)?")      # 12\u4e073,400
+CJK = re.compile("[\u3040-\u30ff\u3400-\u9fff]")
+PREFIX = "(?:[\u0648\u0641])?(?:[\u0628\u0644\u06a9])?(?:\u0627?\u0644)?"        # Arabic: and, with, for, the
 NUMBER = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:[ .,'\u2019\u066c](?:\d{3})(?!\d))+|\d+)(?:[.,\u066b]\d{1,2}(?!\d))?")
 
 
 def norm(text: str) -> str:
-    text = unicodedata.normalize("NFKC", (text or "").replace("\u200c", "").replace("\u200b", "")).translate(DIGITS).translate(LETTERS)
+    text = (text or "").replace("\u200c", "").replace("\u200b", "").replace("\uff0c", ", ").replace("\u3001", ", ")
+    text = text.replace("\u0130", "i").replace("\u0131", "i")      # Turkish: one letter for both, capitals too
+    text = unicodedata.normalize("NFKC", text).translate(DIGITS).translate(LETTERS)
     text = MARKS.sub("", text).replace("\u2010", "-").replace("\u2011", "-").replace("\u2013", "-").replace("\u2019", "'")
     return re.sub(r"\s+", " ", text).lower()
+
+
+_NORMAL_WORDS = {k: {norm(w) for w in v} for k, v in WORDS.items()}
 
 
 def _value(token: str) -> str:
@@ -62,13 +92,16 @@ def _value(token: str) -> str:
 
 
 def numbers(text: str) -> set:
-    """The numbers of a normalised text; Persian answers also write them as '19 million and 200 thousand'."""
+    """The numbers of a normalised text; Persian and Arabic answers also write '19 million and 200 thousand'."""
     found = {_value(t) for t in NUMBER.findall(text)}
     for m in re.finditer(rf"(\d+(?:[.,\u066b/]\d+)?) ?{MILLION}(?: ?\u0648 ?(\d+(?:[.,\u066b/]\d+)?) ?{THOUSAND})?(?: ?\u0648 ?(\d{{1,3}})(?!\d))?", text):
         big, mid = (float(re.sub(r"[,\u066b/]", ".", g)) if g else 0 for g in m.group(1, 2))
         found.add(str(round(big * 1_000_000 + mid * 1000) + int(m.group(3) or 0)))
     for m in re.finditer(rf"(\d+(?:[.\u066b/]\d+)?) ?{THOUSAND}", text):
         found.add(str(round(float(re.sub(r"[\u066b/]", ".", m.group(1))) * 1000)))
+    for m in MYRIAD.finditer(text):                   # Chinese and Japanese count in ten thousands
+        big, rest = (float(g.replace(",", "")) if g else 0 for g in m.group(1, 2))
+        found.add(_value(f"{round(big * 10_000 + rest * (1000 if m.group(3) else 1), 2):.2f}"))
     return found
 
 
@@ -90,9 +123,10 @@ def contains(answer: str, wanted: str) -> bool:
     m = re.fullmatch(r"([a-z]+) (\d{1,2})", w)
     if m:
         pattern += rf"|{m[1]} {m[2]}(?:st|nd|rd|th)"
-    if len(w) <= 4 and w.isalpha():                   # "ten" is not in "often"; "Noll" is in "Nolls"
-        pattern = rf"(?<!\w)(?:{pattern})"
-    if (len(w) <= 3 and w.isalpha()) or w in NUMBER_WORDS:
+    plain = w.isalpha() and not CJK.search(w)         # Chinese and Japanese do not separate words
+    if len(w) <= 4 and plain:                         # "ten" is not in "often"; "Noll" is in "Nolls"
+        pattern = rf"(?<!\w){PREFIX if w[0] > chr(0x5ff) else ''}(?:{pattern})"
+    if (len(w) <= 3 and plain) or w in NUMBER_WORDS:
         pattern = rf"(?:{pattern})(?!\w)"
     if re.search(pattern, answer):
         return True
@@ -101,17 +135,19 @@ def contains(answer: str, wanted: str) -> bool:
 
 
 def language_of(answer: str):
-    """en, de, fa or None; None when it cannot be told (a name, a number)."""
+    """One of the ten languages or None; None when it cannot be told (a name, a number)."""
     text = norm(re.sub(r"https?://\S+", " ", answer))
     letters = [c for c in text if c.isalpha()]
+    cjk = sum(bool(CJK.match(c)) for c in letters)
+    if cjk >= 8 and cjk > len(letters) / 2:
+        return "ja" if sum("\u3040" <= c <= "\u30ff" for c in letters) > cjk / 8 else "zh"
     if len(letters) < 25:
         return None
-    if sum("\u0600" <= c <= "\u06ff" for c in letters) > len(letters) / 2:
-        return "fa"
-    words = re.findall(r"[a-zäöüß]+", text)
-    hits = {k: sum(w in v for w in words) for k, v in WORDS.items()}
-    best = max(hits, key=hits.get)
-    return best if hits[best] >= 2 and hits[best] >= 2 * min(hits.values()) else None
+    arabic = sum("\u0600" <= c <= "\u06ff" for c in letters) > len(letters) / 2
+    words = re.findall(r"[^\W\d_]+", text)
+    hits = {k: sum(w in v for w in words) for k, v in (ARABIC_WORDS if arabic else _NORMAL_WORDS).items()}
+    best, second = sorted(hits, key=hits.get, reverse=True)[:2]
+    return best if hits[best] >= 2 and hits[best] >= 2 * hits[second] else None
 
 
 def score(turn: dict, answer: str, lang: str) -> dict:
@@ -145,15 +181,22 @@ def score(turn: dict, answer: str, lang: str) -> dict:
 
 
 def norm_pattern(pattern: str) -> str:
-    return pattern.replace("\u0622", "\u0627")
+    return pattern.translate(LETTERS).replace("\u0131", "i")
 
 
 def _as_the_old_one(hay: str, value: str) -> bool:
     """The old value is named as the old one ("not 870", "instead of", "formerly")."""
     old = (r"\bnot\b|instead of|rather than|previous|earlier|originally|\bold\b|before|\bwas\b|corrected|changed from|moved from|up from|"
            r"\bnicht\b|\bstatt\b|anstatt|zuerst|vorher|früher|ursprünglich|\balt|korrigier|verschoben|bisher|\bwar\b|"
-           "\u0646\u0647 |\u0646\u06cc\u0633\u062a|\u0628\u0647 \u062c\u0627\u06cc|\u0642\u0628\u0644|\u0627\u0648\u0644|\u0627\u0635\u0644\u0627\u062d|\u0627\u0634\u062a\u0628\u0627\u0647|\u0628\u0648\u062f|\u0639\u0648\u0636")
-    sentences = [s for s in re.split(r"(?<=[.!?\u061f])\s|\n", hay) if contains(s, value)]
+           "\u0646\u0647 |\u0646\u06cc\u0633\u062a|\u0628\u0647 \u062c\u0627\u06cc|\u0642\u0628\u0644|\u0627\u0648\u0644|\u0627\u0635\u0644\u0627\u062d|\u0627\u0634\u062a\u0628\u0627\u0647|\u0628\u0648\u062f|\u0639\u0648\u0636|"
+           r"不是|而不|原来|原先|之前|以前|改|更正|旧|ではなく|じゃなく|から|以前|変更|訂正|当初|元の|"
+           r"\bno (?:\d|es |son |era |de |a |el |los |las )|en lugar de|en vez de|\bantes\b|anterior|\bera\b|corregi|cambi|"
+           r"\bpas\b|au lieu d|auparavant|\bavant\b|ancien|initialement|était|corrigé|modifié|reporté|"
+           r"\bnon\b|invece|\bprima\b|precedente|corrett|spostat|aggiornat|"
+           r"de\u011fil|yerine|önce|eski|düzelt|de\u011fi\u015fti|ertelen|"
+           "\u0644\u064a\u0633|\u0628\u062f\u0644|\u0642\u0628\u0644|\u0633\u0627\u0628\u0642|\u0635\u062d\u062d|\u062a\u0635\u062d\u064a\u062d|\u0643\u0627\u0646|\u062a\u063a\u064a\u0631|\u062a\u0627\u062c\u0644")
+    old = norm_pattern(old)
+    sentences = [s for s in re.split(r"(?<=[.!?\u061f])\s|(?<=[\u3002])|\n", hay) if contains(s, value)]
     return bool(sentences) and all(re.search(old, s) for s in sentences)
 
 
