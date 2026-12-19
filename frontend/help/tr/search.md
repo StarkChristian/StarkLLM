@@ -46,7 +46,7 @@ Uygulamanın her yerinde:
 Mesaj kutusunda:
 
 - `Enter`: mesajı gönderir
-- `Shift+Enter`: yeni bir satır başlatır
+- `Shift+Enter` veya `Ctrl+Enter`: yeni bir satır başlatır
 - `Ctrl+Z`: yazdığınızı geri alır
 
 **Her yerde ara…** içinde:

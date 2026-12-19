@@ -46,7 +46,7 @@ Anywhere in the app:
 In the message box:
 
 - `Enter`: send the message
-- `Shift+Enter`: start a new line
+- `Shift+Enter` or `Ctrl+Enter`: start a new line
 - `Ctrl+Z`: undo typing
 
 In **Search everything…**:

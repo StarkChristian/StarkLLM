@@ -46,7 +46,7 @@ In qualsiasi punto dell'app:
 Nella casella dei messaggi:
 
 - `Enter`: invia il messaggio
-- `Shift+Enter`: va a capo
+- `Shift+Enter` o `Ctrl+Enter`: va a capo
 - `Ctrl+Z`: annulla la digitazione
 
 In **Cerca ovunque…**:

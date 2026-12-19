@@ -46,7 +46,7 @@ En cualquier parte de la aplicación:
 En el cuadro de mensaje:
 
 - `Enter`: enviar el mensaje
-- `Shift+Enter`: empezar una línea nueva
+- `Shift+Enter` o `Ctrl+Enter`: empezar una línea nueva
 - `Ctrl+Z`: deshacer lo escrito
 
 En **Buscar en todo…**:

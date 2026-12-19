@@ -9,7 +9,7 @@ Fragen Sie StarkLLM in Ihren eigenen Worten zu Ihren Dokumenten. Jeder Chat geh�
 ## Eine Frage stellen {#ask}
 
 1. Klicken Sie in der Seitenleiste auf **Chat**. Ein neuer Chat zeigt Vorschläge wie **Was will dieser Brief von mir?**. Klicken Sie auf einen davon oder tippen Sie Ihre eigene Frage.
-2. Tippen Sie in das Feld **Nachricht an StarkLLM oder Datei hierher ziehen…** und drücken Sie `Enter`, um zu senden. `Shift+Enter` beginnt eine neue Zeile.
+2. Tippen Sie in das Feld **Nachricht an StarkLLM oder Datei hierher ziehen…** und drücken Sie `Enter`, um zu senden. `Shift+Enter` oder `Ctrl+Enter` beginnt eine neue Zeile.
 3. Wenn Sie lieber sprechen, drücken Sie auf das Mikrofon (**Sprachnachricht aufnehmen**), sprechen Sie und drücken Sie dann auf **Stoppen**. Ihre Worte werden auf diesem PC ins Feld geschrieben.
 4. Während eine Antwort geschrieben wird, beenden Sie sie mit **Antwort anhalten**.
 

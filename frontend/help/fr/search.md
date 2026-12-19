@@ -46,7 +46,7 @@ Partout dans l'application :
 Dans la zone de message :
 
 - `Enter` : envoyer le message
-- `Shift+Enter` : commencer une nouvelle ligne
+- `Shift+Enter` ou `Ctrl+Enter` : commencer une nouvelle ligne
 - `Ctrl+Z` : annuler la saisie
 
 Dans **Tout rechercher…** :
