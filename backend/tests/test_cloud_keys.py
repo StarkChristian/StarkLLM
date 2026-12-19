@@ -22,8 +22,9 @@ from app.core.config import settings
 from app.db import models
 from app.db.session import SessionLocal, engine
 from app.main import app, on_shutdown
-from app.services import chat_compaction, cloud_keys
+from app.services import backup_service, chat_compaction, cloud_keys
 from app_requests import app_request
+from test_encrypted_backup import PASS, make, protect, world  # noqa: F401  (fixture and helpers)
 
 KEY = "made-up-" + uuid.uuid4().hex
 ADDRESS = "https://api.example.org/v1"
@@ -162,3 +163,23 @@ def test_signing_out_the_app_and_the_end_of_the_engine_forget_it(env, monkeypatc
     hand(env, env.a)
     on_shutdown()
     assert not has(env.a)
+
+
+@pytest.mark.parametrize("protected", [False, True])
+def test_a_backup_holds_no_key(env, world, tmp_path, protected):  # noqa: F811
+    """Neither the engine's memory nor the desktop app's file goes into it, not even a file that lies in the engine's own
+    folder of the same name (desktop/cloud-key.js writes it to `protection` of the app's profile folder)."""
+    if protected:
+        protect(world)
+    world.fill()
+    hand(env, env.a)
+    for folder in (tmp_path / "protection", tmp_path / "data" / "protection"):
+        folder.mkdir(exist_ok=True)
+        (folder / "cloud-keys.json").write_text('{"accounts": {"1": {"sealed": "%s"}}}' % KEY, encoding="utf-8")
+    dest = tmp_path / "unpacked"
+    dest.mkdir()
+    manifest = backup_service.extract_backup(make(world), PASS, str(dest))
+    names = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()]
+    assert "db/starkllm.db" in names and len(names) >= 3, "the backup was unpacked"
+    assert not [n for n in names + list(manifest["files"]) if "cloud-key" in n]
+    assert all(KEY.encode() not in (dest / n).read_bytes() for n in names)
