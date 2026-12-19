@@ -80,7 +80,11 @@ function showTabs(s) {
   const again = focused && list.querySelector(`[data-id="${focused}"]`);
   if (again) again.focus();
   $('newTab').title = words.newTab;
+  seeTab();
 }
+// more tabs than the row holds: the one in front is in sight
+function seeTab() { const on = $('tabList').querySelector('.tab.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+window.addEventListener('resize', seeTab);
 
 function showFavouritesBar(s) {
   const favs = $('favs');

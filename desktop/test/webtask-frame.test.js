@@ -119,7 +119,7 @@ class Win extends EventEmitter {
 const barIpc = Object.assign(new EventEmitter(), { handle() {} });
 const electron = {
   app: { getPath: () => userData, getVersion: () => '0.0.0', isPackaged: false, on() {}, getLocale: () => 'en' },
-  BrowserWindow: Win, WebContentsView: View, ipcMain: barIpc,
+  BrowserWindow: Win, nativeTheme: new EventEmitter(), WebContentsView: View, ipcMain: barIpc,
   session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, on() {}, webRequest: new Proxy({}, { get: () => () => {} }) }), defaultSession: {} },
   dialog: {}, Notification: class { static isSupported() { return false; } }, shell: {}, Menu: {}, clipboard: {}, net: {}, safeStorage: { isEncryptionAvailable: () => false },
 };

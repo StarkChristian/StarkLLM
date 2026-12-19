@@ -141,7 +141,6 @@
   "Use the integrated graphics for AI": "استخدام الرسومات المدمجة للذكاء الاصطناعي",
   "Restart StarkLLM to change this?": "هل تريد إعادة تشغيل StarkLLM لتغيير ذلك؟",
   "StarkLLM restarts Ollama (the local AI runtime) with the new setting. Your chats and documents are not affected.": "يعيد StarkLLM تشغيل Ollama (بيئة تشغيل الذكاء الاصطناعي المحلية) بالإعداد الجديد. لن تتأثر محادثاتك ومستنداتك.",
-  "StarkLLM web task": "مهمة ويب من StarkLLM",
   "StarkLLM is fully offline: web tasks are off.": "StarkLLM في وضع دون اتصال بالكامل: مهام الويب متوقفة.",
   "Choose the project folder for the terminal": "اختيار مجلد المشروع للطرفية",
   "StarkLLM: the answer changed": "StarkLLM: تغيّرت الإجابة",

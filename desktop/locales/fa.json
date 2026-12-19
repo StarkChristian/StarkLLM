@@ -141,7 +141,6 @@
   "Use the integrated graphics for AI": "استفاده از گرافیک داخلی برای هوش مصنوعی",
   "Restart StarkLLM to change this?": "برای اعمال این تغییر، StarkLLM دوباره راه‌اندازی شود؟",
   "StarkLLM restarts Ollama (the local AI runtime) with the new setting. Your chats and documents are not affected.": "StarkLLM برنامهٔ Ollama (محیط اجرای محلی هوش مصنوعی) را با تنظیم جدید دوباره راه‌اندازی می‌کند. گفتگوها و اسناد شما تغییری نمی‌کنند.",
-  "StarkLLM web task": "کار وب StarkLLM",
   "StarkLLM is fully offline: web tasks are off.": "StarkLLM کاملاً آفلاین است: کارهای وب خاموش هستند.",
   "Choose the project folder for the terminal": "پوشهٔ پروژه را برای ترمینال انتخاب کنید",
   "StarkLLM: the answer changed": "StarkLLM: پاسخ تغییر کرد",

@@ -141,7 +141,6 @@
   "Use the integrated graphics for AI": "使用集成显卡运行 AI",
   "Restart StarkLLM to change this?": "要重启 StarkLLM 以更改此设置吗？",
   "StarkLLM restarts Ollama (the local AI runtime) with the new setting. Your chats and documents are not affected.": "StarkLLM 会使用新设置重启 Ollama（本地 AI 运行时）。您的对话和文档不受影响。",
-  "StarkLLM web task": "StarkLLM 网页任务",
   "StarkLLM is fully offline: web tasks are off.": "StarkLLM 处于完全离线状态：网页任务已关闭。",
   "Choose the project folder for the terminal": "选择终端的项目文件夹",
   "StarkLLM: the answer changed": "StarkLLM：回答已变化",

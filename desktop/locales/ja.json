@@ -141,7 +141,6 @@
   "Use the integrated graphics for AI": "AI に内蔵グラフィックスを使う",
   "Restart StarkLLM to change this?": "この設定を変更するために StarkLLM を再起動しますか?",
   "StarkLLM restarts Ollama (the local AI runtime) with the new setting. Your chats and documents are not affected.": "StarkLLM は新しい設定で Ollama (ローカル AI ランタイム) を再起動します。チャットとドキュメントには影響しません。",
-  "StarkLLM web task": "StarkLLM Web タスク",
   "StarkLLM is fully offline: web tasks are off.": "StarkLLM は完全オフラインです: Web タスクはオフです。",
   "Choose the project folder for the terminal": "ターミナル用のプロジェクトフォルダーを選択",
   "StarkLLM: the answer changed": "StarkLLM: 回答が変わりました",

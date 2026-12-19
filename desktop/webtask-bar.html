@@ -20,9 +20,12 @@
   .hide { display:none !important; }
 
   /* tabs (the heights of the bars are those of browser-core.js) */
-  .tabs { display:flex; align-items:flex-end; gap:1px; height:42px; padding:0 10px; box-sizing:border-box; background:var(--strip); overflow:hidden; }
-  #tabList { display:flex; min-width:0; gap:1px; }
-  .tab { position:relative; display:flex; align-items:center; gap:9px; flex:0 1 216px; min-width:44px; height:35px; padding:0 7px 0 12px; box-sizing:border-box; border-radius:10px 10px 0 0; cursor:default; color:var(--muted); }
+  /* on Windows the row is the title bar of the window (webtask-titlebar.js): the place of the window's own buttons stays
+     free (titlebar-area-*, the whole width elsewhere), and its empty part moves the window */
+  .tabs { display:flex; align-items:flex-end; gap:1px; height:42px; --gap:10px; padding:0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--gap)) 0 calc(env(titlebar-area-x, 0px) + var(--gap)); box-sizing:border-box; background:var(--strip); overflow:hidden; -webkit-app-region:drag; }
+  #tabList, #newTab { -webkit-app-region:no-drag; }
+  #tabList { display:flex; min-width:0; gap:1px; overflow:hidden; padding:0 10px; margin:0 -10px; }
+  .tab { position:relative; display:flex; align-items:center; gap:9px; flex:0 1 216px; min-width:44px; container-type:inline-size; contain-intrinsic-inline-size:197px; height:35px; padding:0 7px 0 12px; box-sizing:border-box; border-radius:10px 10px 0 0; cursor:default; color:var(--muted); }
   [dir=rtl] .tab { padding:0 12px 0 7px; }
   .tab:hover { background:var(--hover); }
   .tab.on { background:var(--bg); color:var(--ink); font-weight:600; }
@@ -38,7 +41,9 @@
   .tab .title { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tab button { width:22px; height:22px; border-radius:6px; color:inherit; }
   .tab button svg { width:13px; height:13px; }
-  #newTab { width:30px; height:30px; margin:0 6px 3px; }
+  /* many tabs: the icon alone, in the tab in front its close button */
+  @container (max-width:48px) { .tab .title, .tab:not(.on) button, .tab.on .site { display:none; } }
+  #newTab { width:30px; height:30px; margin:0 6px 3px; margin-inline-end:24px; }
 
   /* address bar */
   .bar { display:flex; align-items:center; gap:3px; height:50px; padding:0 10px; box-sizing:border-box; }
@@ -178,7 +183,7 @@
   .error { color:var(--danger); font-size:12px; }
   label.check { display:flex; align-items:center; gap:8px; color:var(--muted); padding:0 8px 8px; }
   label.check input { flex:none; accent-color:var(--accent); }
-  @media (max-width:640px) { #external, #favourites { display:none; } form { margin:0 4px; } .tabs { padding:0 4px; } }
+  @media (max-width:640px) { #external, #favourites { display:none; } form { margin:0 4px; } .tabs { --gap:4px; } }
 </style>
 </head>
 <body>

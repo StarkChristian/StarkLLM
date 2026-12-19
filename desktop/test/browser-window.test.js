@@ -12,6 +12,7 @@ test('the window opens with its own start page: nothing is loaded', async () => 
   assert.deepEqual(views()[0].webContents.loads, [], 'no address, also not the one of the search engine');
   assert.equal(shown(), undefined, 'no page view lies over the start page');
   assert.equal(state().tabs[0].title, 'Start page');
+  assert.equal(win().title, 'Start page \u00b7 StarkLLM', 'the window has the name of the page, like every browser');
   assert.equal(state().url, '');
 });
 
@@ -24,6 +25,7 @@ test('an address or a search from it opens in the same tab; the house button com
   await until(() => state().start, 'start page again');
   assert.deepEqual(views()[0].webContents.loads, ['https://garden.example', 'about:blank']);
   assert.equal(shown(), undefined);
+  assert.equal(state().tabs[0].title, 'Start page', 'not "about:blank"');
   assert.equal(state().canBack, true, 'Back returns to the page before');
   assert.deepEqual(state().start.recent.map((p) => p.url), ['https://garden.example/'], 'the blank page is not in the history');
 });

@@ -30,6 +30,7 @@ const browser = require('./browser-core');
 const start = require('./browser-start');
 const { words } = require('./webtask-bar-words');
 const frame = require('./webtask-frame');
+const titleBar = require('./webtask-titlebar');
 const { createLine } = require('./webtask-line');
 const { createIcons } = require('./webtask-icons');
 const { withoutPasskeys } = require('./webtask-passkey');
@@ -566,10 +567,10 @@ function handBack() {
 
 function titleOfTab(id) {
   const wc = viewOf(id);
-  if (!wc) return '';
+  if (!wc || onStart(id)) return wc ? t('Start page') : ''; // Electron calls the empty page "about:blank"
   const url = wc.getURL();
   const v = views.get(id);
-  return wc.getTitle() && !String(url).startsWith('data:') ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || (onStart(id) ? t('Start page') : t('New tab'));
+  return wc.getTitle() && !String(url).startsWith('data:') ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || t('New tab');
 }
 
 function urlOfTab(id) {
@@ -628,7 +629,7 @@ function sendBar() {
   const s = barState();
   if (s && placedKey !== frameKey()) layout(); // the frame comes, changes or goes
   if (s && !win.webContents.isDestroyed()) win.webContents.send('webbar:state', s);
-  if (s && tabs.active != null) win.setTitle(`${titleOfTab(tabs.active)} · ${t('StarkLLM web task')}`);
+  if (s && tabs.active != null) win.setTitle(`${titleOfTab(tabs.active)} · StarkLLM`);
 }
 
 // the user uses the window while a task runs: the task waits (like "Take over"); a step it is doing now finishes first
@@ -1026,8 +1027,7 @@ function openWindow() {
     minWidth: 420,
     minHeight: 360,
     show: false, // shown by the caller: the user's own browser with the focus, a task without it (presentTask)
-    title: t('StarkLLM web task'),
-    autoHideMenuBar: true,
+    title: 'StarkLLM', autoHideMenuBar: true, ...titleBar.options(browser.HEIGHTS.tabs),
     webPreferences: { preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   win.webContents.loadFile(path.join(__dirname, 'webtask-bar.html')).catch(() => {});
@@ -1045,6 +1045,7 @@ function openWindow() {
   win.on('minimize', () => { if (current && !current.scheduled) userHid = true; });
   win.on('focus', () => { userShown = true; });
   win.on('page-title-updated', (event) => event.preventDefault());
+  titleBar.follow(win, browser.HEIGHTS.tabs);
   const own = win;
   win.on('closed', () => {
     for (const v of views.values()) if (!v.view.webContents.isDestroyed()) v.view.webContents.close();

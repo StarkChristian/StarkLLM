@@ -14,7 +14,7 @@ function contents() {
   let destroyed = false;
   const wc = Object.assign(new EventEmitter(), {
     id: ++ids, sent: [], loads: [],
-    isDestroyed: () => destroyed, close() { destroyed = true; }, getURL: () => pages.at(-1), getTitle: () => (pages.at(-1) ? `Page ${pages.at(-1)}` : ''), isLoading: () => false,
+    isDestroyed: () => destroyed, close() { destroyed = true; }, getURL: () => pages.at(-1), getTitle: () => (/^about:/.test(pages.at(-1)) ? pages.at(-1) : pages.at(-1) ? `Page ${pages.at(-1)}` : ''), isLoading: () => false,
     loadURL: async (u) => { wc.loads.push(u); const href = new URL(u).href; pages.push(href); wc.emit('did-navigate', {}, href); wc.emit('did-stop-loading'); }, loadFile: async (f) => { pages.push(f); },
     capturePage: async () => ({ toBitmap: () => Buffer.alloc(8) }),
     navigationHistory: { canGoBack: () => pages.length > 2, canGoForward: () => false }, getZoomFactor: () => 1, focus() {}, stopFindInPage() {},
@@ -52,13 +52,14 @@ class Win extends EventEmitter {
   moveTop() {}
   focus() {}
   setTitle(t) { this.title = t; }
+  setTitleBarOverlay(o) { this.overlay = o; }
   close() { this.gone = true; this.emit('closed'); }
 }
 const barHandlers = {};
 const barIpc = Object.assign(new EventEmitter(), { handle: (n, fn) => { barHandlers[n] = fn; } });
 const electron = {
   app: { getPath: () => userData, getVersion: () => '0.0.0', isPackaged: false, on() {}, getLocale: () => 'en' },
-  BrowserWindow: Win, WebContentsView: View, ipcMain: barIpc,
+  BrowserWindow: Win, WebContentsView: View, ipcMain: barIpc, nativeTheme: Object.assign(new EventEmitter(), { shouldUseDarkColors: false }),
   session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, on() {}, webRequest: new Proxy({}, { get: () => () => {} }) }), defaultSession: {} },
   dialog: {}, Notification: class { static isSupported() { return false; } }, shell: {}, Menu: {}, clipboard: {}, net: {}, safeStorage: { isEncryptionAvailable: () => false },
 };
@@ -75,7 +76,7 @@ const events = [];
 const sender = { isDestroyed: () => false, send: (_ch, e) => events.push(e) };
 const win = () => wins.find((w) => !w.gone);
 module.exports = {
-  webtask, barHandlers, events, sleep, win,
+  electron, webtask, barHandlers, events, sleep, win,
   until: async (fn, what) => { for (let k = 0; k < 1200; k++) { if (fn()) return; await sleep(5); } throw new Error(`never: ${what}`); },
   call: (name, ...args) => handlers[name]({ sender }, ...args),
   views: () => win().contentView.children,
