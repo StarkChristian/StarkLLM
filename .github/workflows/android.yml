@@ -44,7 +44,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "24"
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+      # basic: the open source (MIT) cache; the default since v6 is a proprietary part with terms of use of its own
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
       # also the screens' tests (Robolectric, demo data): TalkBack labels, the largest text, flex mode, cover screen;
       # their screenshots are in the reports artifact (outputs/screens)
       - name: Unit tests
