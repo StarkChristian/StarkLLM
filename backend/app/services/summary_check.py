@@ -7,9 +7,10 @@ checked() goes over the text the model wrote:
    taken out and anything else is marked "(?)";
 2. a correction of the user in plain words ("not 850 but 870") is carried into a line that still has the old value;
 3. a value the user gave that the summary lost comes back with the user's own sentence, unless the user replaced it later;
-4. warnings stay: the lines of the WARNINGS section so far, and one line for every scam the app warned about in the folded
-   answers. An account number that stands only in such a message is no fact of the user and moves to the warnings;
-5. the text is brought to the room a summary has (summary_sections.shorten).
+4. warnings stay: the lines of the WARNINGS section so far, and one line for every scam the app warned about (or the
+   answer named) in the folded messages. An account number that stands only in such a message is no fact of the user and moves to the warnings;
+5. what the user asked never to be done ("never tell her about the cat") stands in the standing instructions;
+6. the text is brought to the room a summary has (summary_sections.shorten).
 """
 import json
 import logging
@@ -45,6 +46,16 @@ _NOT_BEFORE = re.compile(  # right in front of the old value: "not 850", "statt 
     r"|\u4e0d\u662f|\u800c\u4e0d\u662f|\u4e0d\u518d\u662f|\u0644\u064a\u0633|\u0628\u062f\u0644 \u0645\u0646|\u0628\u062f\u0644\u0627 \u0645\u0646|\u0646\u0647|\u0628\u0647 \u062c\u0627\u06cc)[^\d.;\n]{0,14}$", re.IGNORECASE)
 _NOT_AFTER = re.compile(  # right behind it: "850 de\u011fil", "850\u3067\u306f\u306a\u304f"
     r"^[^\d.;\n]{0,10}(?:de\u011fil|yerine|\u3067\u306f\u306a\u304f|\u3058\u3083\u306a\u304f|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f)", re.IGNORECASE)
+# "please never ...", the user's own order; Persian and Arabic escaped
+_NEVER = re.compile(
+    r"\b(?:never(?! (?:been|had|seen|heard|knew|was|were|did))|niemals|unter keinen umst\u00e4nden|auf keinen fall|jamais|nunca|jam\u00e1s|non \w+ mai|mai pi\u00f9|asla)\b"
+    r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b"
+    r"|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632|\u0644\u0627 [^.\n]{0,40}\u0623\u0628\u062f\u0627", re.IGNORECASE)
+_ORDER = re.compile(   # spoken to the assistant: "please", or the sentence (or what follows a colon) starts with the order
+    r"\b(?:please|bitte|s'il te pla\u00eet|s'il vous pla\u00eet|stp|por favor|per favore|l\u00fctfen)\b|\u8bf7|\u304f\u3060\u3055\u3044"
+    r"|\u0644\u0637\u0641\u0627|\u0645\u0646 \u0641\u0636\u0644\u0643|(?:^|[:\uff1a] ?)(?:(?!(?:ich|wir|er|sie|es)\b)\w+ (?:\w+ ){0,4}niemals|never|ne \w+ jamais|jamais|nunca|non \w+ mai|asla|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632"
+    r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b|\u0644\u0627 )|\bnever mention it\b", re.IGNORECASE)
+MAX_WISH_MESSAGE = 400     # a wish stands in a message the user typed, never in a pasted letter
 _SENTENCE = re.compile(r"(?<=[^\d\s][.!?])\s+|(?<=\d{4}[.!?])\s+|(?<=\d[!?])\s+|(?<=[\u3002\uff01\uff1f\u061f])\s*|\n+")
 _ABBREVIATION = re.compile(r"(?:^|\W)\w{1,3}\.$")
 _QUESTION = re.compile(r"[?\uff1f\u061f]\s*$")
@@ -131,6 +142,20 @@ class Turn(NamedTuple):
     asked: str = ""          # the question of this answer
 
 
+# "it is not a scam", "no sign of fraud": the denial in a sentence. Arabic, Persian, Chinese and Japanese escaped
+_DENIES = re.compile(r"\b(?:not?|isn't|without|nicht|kein\w*|ohne|pas|aucun\w*|sans|sin|ning\u00fan\w*|non|nessun\w*|senza|de\u011fil\w*|yok)\b"
+                     r"|\u4e0d\u662f|\u6ca1\u6709|\u5e76\u975e|\u306a\u3044|\u3042\u308a\u307e\u305b\u3093|\u0644\u064a\u0633|\u0644\u0627 \u062a\u0648\u062c\u062f|\u0646\u06cc\u0633\u062a|\u0646\u062f\u0627\u0631\u062f", re.IGNORECASE)
+
+
+def _called_scam(question: str, answer: str) -> bool:
+    """The answer calls the message the user pasted a scam, where the app's own check was not sure (no red box)."""
+    from app.services import genuine_claim, pasted_scam
+    if not pasted_scam.pasted(question) or genuine_claim.CLAIM.search(answer):
+        return False
+    said = [p for p in _pieces(answer) if pasted_scam.SCAM_QUESTION.search(p)]
+    return bool(said) and not _DENIES.search(said[0])
+
+
 def turns(rows: list) -> list:
     """The messages (rows of the database, questions and answers) as Turns: what the app warned about stands at the
     answer, so question and answer are read together here, before they are divided over several calls."""
@@ -139,10 +164,14 @@ def turns(rows: list) -> list:
     for i, r in enumerate(rows):
         text = str(r.content or "")
         user = r.role == "user" and not is_tool_result(text)
+        warned = tuple(app_warnings(r)) if r.role == "assistant" else ()
+        if r.role == "assistant" and not warned and i and _called_scam(str(rows[i - 1].content or "") if rows[i - 1].role == "user" else "", text):
+            warned = ({"kind": "scam_signs", "pasted": True},)
+            out[-1] = out[-1]._replace(scam=out[-1].user)
         asked = text if user else asked
         follows = rows[i + 1] if user and i + 1 < len(rows) else None
         scam = follows is not None and follows.role != "user" and any(w.get("pasted") for w in app_warnings(follows))
-        out.append(Turn(text, user, scam, tuple(app_warnings(r)) if r.role == "assistant" else (), asked))
+        out.append(Turn(text, user, scam, warned, asked))
     return out
 
 
@@ -210,7 +239,7 @@ def _meant(value, line: str, said: list, taken: list):
                 continue
             if not shared and alike < (0.6 if v.kind == "date" else 0.75):
                 continue
-            score = shared + 3 * alike + (0.5 if s.weight == USER else 0) + (0 if cv.find(v, taken) else 1)
+            score = shared + 3 * alike + (0.5 if s.weight == USER else 0) + (0 if cv.find(v, taken) else 0.5)
             known = next((k for k in scored if cv.same(k[1], v)), None)
             if known is None:
                 scored.append([score, v])
@@ -353,6 +382,25 @@ def _move_scam_accounts(sections: dict, said: list) -> None:
                 sections.setdefault(sec.WARNINGS, []).append(line)
 
 
+def _keep_wishes(sections: dict, said_in: list) -> None:
+    """What the user asked never to be done, in the user's words, when the model left it out."""
+    from app.services.memory_service import addresses_ai
+    now = sections.setdefault(sec.STANDING, [])
+    for t in said_in:
+        text = t.text.strip()
+        if not t.user or t.scam or "\n" in text or len(text) > MAX_WISH_MESSAGE:
+            continue
+        pieces = _pieces(text)
+        for i, piece in enumerate(pieces):
+            if not _NEVER.search(piece) or not _ORDER.search(piece) or _QUESTION.search(piece):
+                continue
+            # "She hates talk about her divorce. Never mention it": the sentence before says what
+            line = piece if i == 0 or len(_words(piece)) > 4 else f"{pieces[i - 1]} {piece}"
+            words = _words(line)
+            if not addresses_ai(line) and not any(len(words & _words(n)) >= 0.6 * len(words) for n in now):
+                now.append(line)
+
+
 # ------------------------------------------------------------------------------------------------ all of it
 
 def checked(summary: str, old_summary: str, said_in: list, window: int = None, max_chars: int = 6000) -> str:
@@ -376,7 +424,11 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
         sections[section] = out
     _move_scam_accounts(sections, said)
     back = _bring_back(sections, said, old)
+    for section, lines in sections.items():     # a line that came back may have more than the lost value, and one of them corrected
+        if section != sec.WARNINGS:
+            sections[section] = list(dict.fromkeys(_apply_corrections(ln, pairs) for ln in lines))
     _keep_warnings(sections, old, said_in)
+    _keep_wishes(sections, said_in)
     gone = sec.shorten(sections, sec.room(window), max_chars)
     if fixed or back or gone:
         logger.info(f"Chat summary checked: {fixed} value(s) put right, {back} line(s) brought back, {gone} left out for room")

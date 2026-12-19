@@ -202,3 +202,39 @@ def test_wishes_and_file_names_are_not_forgotten():
     # a new wish of the user replaces the old one
     out = check(f"{sec.STANDING}:\n- Answer in German", [u("Antworte auf Deutsch."), a("ok")], f"{sec.STANDING}:\n- Answer in English")
     assert out[sec.STANDING] == ["Answer in German"]
+
+
+def test_a_wrong_figure_becomes_the_amount_it_stands_for():
+    out = check(f"{sec.FACTS}:\n- 5 Jan rent 11,200,003 -", [u("Our costs: rent 11,200,000, car insurance 520,000."), a("ok")])
+    assert "11,200,000" in out[sec.FACTS][0] and "520,000" not in out[sec.FACTS][0]
+
+
+@pytest.mark.parametrize("said, word", [
+    ("One important thing: never tell the landlady that I have a cat called Biscuit.", "Biscuit"),
+    ("She hates it when people talk about her divorce. Never mention it, not even as a joke.", "divorce"),
+    ("Bitte erw\u00e4hne mein jetziges Gehalt niemals.", "Gehalt"),
+    ("Sag der Vermieterin niemals, dass ich eine Katze habe.", "Katze"),
+    ("\u0644\u0637\u0641\u0627\u064b \u0647\u06cc\u0686\u200c\u0648\u0642\u062a \u062d\u0642\u0648\u0642 \u0641\u0639\u0644\u06cc\u200c\u0627\u0645 \u0631\u0627 \u0646\u06cc\u0627\u0648\u0631.", "\u062d\u0642\u0648\u0642"),
+    ("Por favor, nunca menciones mi sueldo.", "sueldo"),
+    ("S'il te pla\u00eet, ne parle jamais de mon salaire.", "salaire"),
+])
+def test_what_the_user_never_wants_is_a_standing_instruction(said, word):
+    out = check(f"{sec.STANDING}:\n- none\n{sec.FACTS}:\n- none", [u(said), a("ok")])
+    assert any(word in ln for ln in out[sec.STANDING]), out
+    again = check(f"{sec.STANDING}:\n- {out[sec.STANDING][0]}", [u(said), a("ok")])
+    assert len(again[sec.STANDING]) == 1
+
+
+def test_no_wish_is_taken_from_a_letter_or_a_story():
+    for said in ("I have never been to Rome.", "Here is the letter:\nPlease never call our office, the phones are broken.",
+                 "Should I never open the window?", "Ich war noch niemals in Rom."):
+        assert not check(f"{sec.STANDING}:\n- none", [u(said), a("ok")]).get(sec.STANDING), said
+
+
+def test_a_pasted_scam_only_the_answer_names_is_a_warning():
+    mail = "Is this genuine?\nDear tenant, our account has changed. Send the deposit to GB96 ZZFX 9900 0155 5120 90 today, we are waiting."
+    for answer, scam in (("This is very probably a scam. Do not pay.", True), ("It is genuine. There is nothing to worry about.", False),
+                         ("There is no sign of fraud here.", False), ("The letter asks for the deposit.", False)):
+        rows = [SimpleNamespace(role="user", content=mail, sources=None), SimpleNamespace(role="assistant", content=answer, sources=None)]
+        out = check(f"{sec.WARNINGS}:\n- none\n{sec.FACTS}:\n- Deposit to GB96 ZZFX 9900 0155 5120 90", sc.turns(rows))
+        assert bool(out[sec.WARNINGS]) is scam and any("ZZFX" in f for f in out[sec.FACTS]) is not scam, (answer, out)

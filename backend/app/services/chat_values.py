@@ -12,7 +12,7 @@ from typing import List, NamedTuple, Optional
 
 from app.services import dates_service as ds
 from app.services import document_checks, exact_codes
-from app.services.locale_rules import JALALI_MONTH_PATTERN, MONTH_PATTERN, gregorian_to_jalali, jalali_month_number, \
+from app.services.locale_rules import MONTH_PATTERN, gregorian_to_jalali, jalali_month_number, \
     month_number, normalize_digits
 
 
@@ -136,7 +136,11 @@ def likeness(a: Value, b: Value) -> float:
         return ((x.day == y.day) + (x.month == y.month) + (x.year == y.year)) / 3
     if a.kind in ("iban", "code"):
         return difflib.SequenceMatcher(None, a.key[0], b.key[0]).ratio() if a.kind == b.kind else 0.0
-    return difflib.SequenceMatcher(None, digits(a), digits(b)).ratio()
+    x, y = digits(a), digits(b)
+    ratio = difflib.SequenceMatcher(None, x, y).ratio()
+    if len(x) == len(y):     # 11,200,003 is 11,200,000 with one wrong figure, not 520,000; 580 is 850
+        return max(ratio, sum(i == j for i, j in zip(x, y)) / max(1, len(x)))
+    return 0.8 * ratio
 
 
 def worth_keeping(v: Value) -> bool:
