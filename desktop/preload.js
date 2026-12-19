@@ -137,6 +137,15 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     forgetPassword: (id) => ipcRenderer.invoke('mail:forget-password', Number(id) || 0),
     deliver: () => ipcRenderer.invoke('mail:deliver'),
   },
+  // Settings > Model, an online AI service: its key goes to the key store of the computer (cloud-key.js) and from there to
+  // the engine's memory; the page learns that one is saved and for which address, never the key
+  cloudKey: {
+    status: (session) => ipcRenderer.invoke('cloud-key:status', String(session || '')),
+    save: (session, key, address) => ipcRenderer.invoke('cloud-key:save', String(session || ''), String(key || ''), String(address || '')),
+    remove: (session) => ipcRenderer.invoke('cloud-key:remove', String(session || '')),
+    deliver: (session) => ipcRenderer.invoke('cloud-key:deliver', String(session || '')),
+    signedOut: (session) => ipcRenderer.invoke('cloud-key:signed-out', String(session || '')),
+  },
   // Settings > Backup: automatic weekly backup into a folder the user chooses (backup-schedule.js)
   backup: {
     status: () => ipcRenderer.invoke('backup:status'),

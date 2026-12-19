@@ -18,7 +18,7 @@ Si un espace de travail du même nom existe déjà, StarkLLM vous le signale, ca
 
 Pour changer d'espace de travail, ouvrez la liste sous **Espace de travail** dans la barre latérale et cliquez sur un nom. Vous pouvez aussi appuyer sur `Ctrl+K` et choisir un espace de travail sous **Changer d'espace de travail**. Voir [Recherche](help:search#search).
 
-Chaque espace de travail peut avoir ses propres instructions pour l'assistant : **Paramètres** > **IA et réponses** > **Instructions pour cet espace de travail**. Voir [Instructions](help:instructions#workspace).
+Chaque espace de travail peut avoir ses propres instructions pour l'assistant : **Paramètres** > **Réponses et modèle d'IA** > **Instructions pour cet espace de travail**. Voir [Instructions](help:instructions#workspace).
 
 ## Dossiers {#folders}
 

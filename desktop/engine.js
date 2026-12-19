@@ -597,7 +597,7 @@ async function ensureOllama(status, progress, warnings) {
     if (hasModel(models, name)) continue;
     if (getShared().isOffline()) {
       log(`pull ${name} skipped: the app is fully offline`);
-      warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy to download it.', { model: name }));
+      warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy and permissions to download it.', { model: name }));
       continue;
     }
     if (why && name === choice.text) status(why);
@@ -664,7 +664,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   } catch (e) {
     log('engine package: ' + e.message);
     if (e && e.code === 'STARKLLM_OFFLINE') {
-      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy, start StarkLLM once online, then turn it on again.') };
+      return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.') };
     }
     if (e && e.code === 'STARKLLM_ENGINE_MISSING') {
       return { ok: false, native: true, stage: 'engine', detail: t('The engine files of this installation are missing or incomplete. Please install StarkLLM again over it. Your chats and documents stay as they are.') };
@@ -946,7 +946,7 @@ async function startEngine(appUrl, onStatus) {
     up = await noBuildUp();
     if (up.code !== 0) {
       up.lines.slice(-8).forEach((l) => log('compose (offline): ' + l));
-      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
+      return { ok: false, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy and permissions, start StarkLLM once online, then turn it on again.'), log: up.lines.slice(-8) };
     }
   } else if (usePrebuilt()) {
     const images = engineImages(app.getVersion());
