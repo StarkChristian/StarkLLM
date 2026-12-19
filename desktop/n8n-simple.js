@@ -205,7 +205,7 @@ function normStep(s) {
     // a cron expression instead of every/at (S04: "0 */6 * * *"): read when it is a plain schedule
     for (const k of ['cron', 'expression', 'cronExpression', 'every', 'at']) {
       const c = cronSchedule(p[k]);
-      if (c) { p = { ...c }; break; }
+      if (c) { p = { ...c, ...(p.days === undefined ? {} : { days: p.days }) }; break; }
       // one it cannot read (weekdays, a list) is said as such, not as an unknown param
       if (['cron', 'expression', 'cronExpression'].includes(k) && typeof p[k] === 'string') { const { [k]: v, ...rest } = p; p = { ...rest, every: v }; break; }
     }
@@ -221,7 +221,7 @@ function normStep(s) {
     if ('at' in p) p.at = normTime(p.at);
     for (const k of ['minutes', 'minute', 'hours']) if (k in p) p[k] = toNum(p[k]);
     // 120 minutes is every 2 hours (n8n takes 1 to 59 minutes)
-    if (p.every === 'minutes' && Number.isInteger(p.minutes) && p.minutes >= 60 && p.minutes % 60 === 0 && p.minutes <= 23 * 60) p = { every: p.minutes === 60 ? 'hour' : 'hours', ...(p.minutes === 60 ? {} : { hours: p.minutes / 60 }), minute: 0 };
+    if (p.every === 'minutes' && Number.isInteger(p.minutes) && p.minutes >= 60 && p.minutes % 60 === 0 && p.minutes <= 23 * 60) p = { every: p.minutes === 60 ? 'hour' : 'hours', ...(p.minutes === 60 ? {} : { hours: p.minutes / 60 }), minute: 0, ...(p.days === undefined ? {} : { days: p.days }) };
   }
   if (st.type === 'wait' && 'amount' in p) p.amount = toNum(p.amount);
   if (st.type === 'wait' && typeof p.unit === 'string' && UNITS.includes(`${p.unit.toLowerCase()}s`)) p.unit = `${p.unit.toLowerCase()}s`;
@@ -351,6 +351,8 @@ function paramsOf(key, p, where, ctx) {
     case 'manual_trigger': return { parameters: {} };
     case 'schedule_trigger': {
       const every = String(p.every || 'day').toLowerCase().replace(/s$/, '');
+      // weekdays next to "every N hours": refused, never left out without a word
+      if (p.days !== undefined && every !== 'day') return e('days goes only with every:"day"; the simple schedule has no weekdays: leave days out');
       if (every === 'day') {
         const m = TIME_RE.exec(String(p.at || '09:00'));
         if (!m) return e('at must be a time like "08:30" (or a plain cron like "30 8 * * *")');
@@ -602,7 +604,8 @@ function planWith(input) {
   }
   const rs = planSteps(a.steps, a.name);
   // steps of a webhook that cannot be built (S17, 18 Dec 2026): the webhook template with the same path and fields
-  if (rs.error && types[0] === 'webhook_trigger') {
+  // (only when the template does all the steps ask for: a refused address or an IF is never dropped)
+  if (rs.error && types[0] === 'webhook_trigger' && types.every((t) => ['webhook_trigger', 'set_fields', 'respond_to_webhook'].includes(t))) {
     const st = (k) => (a.steps.find((x) => isObj(x) && x.type === k) || {}).params || {};
     const fields = isObj(st('set_fields').fields) ? st('set_fields').fields : undefined;
     const rt = planTemplate('webhook_set_respond', { path: st('webhook_trigger').path, ...(fields ? { fields } : {}) }, a.name);

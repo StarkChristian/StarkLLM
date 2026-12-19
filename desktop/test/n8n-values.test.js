@@ -106,3 +106,40 @@ test('S15-en: "mail me" never becomes an HTTP call to an invented mail address; 
   // an address the user gave is theirs
   assert.ok(!simple.build({ template: 'every_minutes_call_url', fields: { minutes: 5, url: 'https://status.mycompany.de/send-email' }, _asked: 'Every 5 minutes call status.mycompany.de/send-email and mail me' }).error);
 });
+
+test('"every N minutes" in the ten languages; a number of minutes without "every" is no interval', () => {
+  for (const s of ['every 15 minutes', 'alle 15 Minuten', 'toutes les 15 minutes', 'cada 15 minutos', 'ogni 15 minuti', '15 dakikada bir', 'her 15 dakikada',
+    '每15分钟', '15分ごとに', '\u0647\u0631 \u06f1\u06f5 \u062f\u0642\u06cc\u0642\u0647', '\u0643\u0644 15 \u062f\u0642\u064a\u0642\u0629']) {
+    assert.strictEqual(fill.minutesIn(s), 15, s);
+    assert.strictEqual(fill.timeIn(s), null, s); // "alle 15 Minuten" was also 15:00
+  }
+  for (const s of ['stuendlich', '每小时', '\u0647\u0631 \u0633\u0627\u0639\u062a', '\u0643\u0644 \u0633\u0627\u0639\u0629']) assert.strictEqual(fill.minutesIn(s), 60, s);
+  for (const s of ['wait 15 minutes', 'in 15 Minuten', '7時15分', '\u0647\u0631 \u0633\u0627\u0639\u062a \u06f7']) assert.strictEqual(fill.minutesIn(s), null, s);
+  assert.strictEqual(fill.timeIn('毎朝7時15分に'), '07:15');
+  const b = make({}, 'Rufe httpbin.org/get alle 15 Minuten auf.');
+  assert.deepStrictEqual([rule(b).field, rule(b).minutesInterval], ['minutes', 15]);
+  const d = make({ template: 'daily_call_url', fields: { time: '07:00' } }, 'Every morning call httpbin.org/get and give up after 5 minutes.');
+  assert.strictEqual(rule(d).field, 'days');
+});
+
+test('the user\'s own site is no example address, but a key or a gap in its url is still refused', () => {
+  const at = (url) => simple.build({ template: 'manual_http_if', fields: { url, field: 'status', value: 'ok' }, _asked: 'Call api.myshop.de and check the status.' });
+  assert.ok(!at('https://api.myshop.de/v1').error);
+  assert.match(at('https://api.myshop.de/v1?api_key=abc').error, /carries a key/);
+  assert.match(at('https://api.myshop.de/YOUR_ID').error, /placeholder/);
+});
+
+test('the webhook template never replaces steps it does not have: a refused address stays refused', () => {
+  const b = simple.build({ steps: [{ type: 'webhook_trigger', params: { path: 'x' } }, { type: 'http_request', params: { url: 'https://example.org/api' } }, { type: 'respond_to_webhook' }] });
+  assert.match(b.error, /example address/);
+});
+
+test('weekdays next to an hourly or minute schedule are refused, not left out without a word', () => {
+  const s = (params) => simple.build({ steps: [{ type: 'schedule_trigger', params: { days: ['Mon', 'Fri'], ...params } }, { type: 'http_request', params: { url: 'https://httpbin.org/get' } }] }).error;
+  for (const p of [{ every: 'hours', hours: 2 }, { every: 'minutes', minutes: 10 }, { every: 'minutes', minutes: 60 }, { cron: '0 8 * * *' }]) assert.match(s(p) || '', /no weekdays/, JSON.stringify(p));
+});
+
+test('a bracket that belongs to an address stays, one around it goes', () => {
+  assert.strictEqual(values.normUrl('https://en.wikipedia.org/wiki/Mercury_(planet)'), 'https://en.wikipedia.org/wiki/Mercury_(planet)');
+  assert.deepStrictEqual(values.urlsIn('call it (https://httpbin.org/get).'), ['https://httpbin.org/get']);
+});

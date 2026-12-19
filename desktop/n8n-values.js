@@ -25,7 +25,9 @@ const TLDS = 'com|org|net|io|ai|app|dev|co|info|biz|de|at|ch|nl|be|fr|es|it|pt|p
 const BARE_RE = new RegExp(`^(?:[a-z0-9-]+\\.)+(?:${TLDS})(?::\\d{1,5})?(?:[/?#]\\S*)?$`, 'i');
 function normUrl(v) {
   if (typeof v !== 'string') return v;
-  const s = v.trim().replace(/^[<"'“„]+|[>"'”]+$/g, '').replace(/[.,;!?)]+$/, '');
+  let s = v.trim().replace(/^[<"'“„]+|[>"'”]+$/g, '').replace(/[.,;!?]+$/, '');
+  // a bracket around the address goes, one that belongs to it ("/wiki/Mercury_(planet)") stays
+  while (s.endsWith(')') && s.split(')').length > s.split('(').length) s = s.slice(0, -1).replace(/[.,;!?]+$/, '');
   if (/^https?:\/\//i.test(s)) return s;
   return BARE_RE.test(s) ? `https://${s}` : v;
 }

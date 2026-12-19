@@ -25,11 +25,12 @@ const MORNING_RE = /\b(?:morgens?|früh|morning|matin|mattina|mañana|sabah\w*)\
 // "7:30", "7.30 Uhr", "7 Uhr", "7h", "7 am", "7点", "7時", "\u0633\u0627\u0639\u062a \u06f7", "um 7"
 const CLOCK_RE = /(?<![\d.:/])(\d{1,2})[:.](\d{2})(?![\d:]|\.\d)\s*([ap]\.?\s?m\.?)?/gi;
 const UNIT_RE = /(?<![\d.:/])(\d{1,2})\s*(uhr|h\b|heures?\b|o'?clock|[ap]\.?\s?m\.?(?![a-z])|点|時|\u0635\u0628\u062d|\u0639\u0635\u0631|\u0634\u0628)/gi;
-const AT_RE = /(?:\b(?:um|at|à|a las|alle|saat)|\u0633\u0627\u0639\u062a|\u0627\u0644\u0633\u0627\u0639\u0629)\s+(\d{1,2})(?![\d:.])/gi;
+const AT_RE = /(?:\b(?:um|at|à|a las|alle|saat)|\u0633\u0627\u0639\u062a|\u0627\u0644\u0633\u0627\u0639\u0629)\s+(\d{1,2})(?![\d:.]|\s*(?:min|dakika|stund|std\b|tage|sek|wochen|\u062f\u0642))/gi; // not 'alle 15 Minuten'
 
 // the one time of day in a message ("HH:MM"), or null (none, or two different ones)
 function timeIn(text) {
-  const s = digits(text);
+  // "7点15分", "7時15分" is 7:15, not 7 o'clock
+  const s = digits(text).replace(/(\d{1,2})\s*[点點时時]\s*(\d{1,2})\s*分/g, (_, h, m) => `${h}:${two(m)} `);
   const any = (re) => spellings(s).some((v) => re.test(v) || new RegExp(ascii(re.source), 'i').test(ascii(v)));
   const evening = any(EVENING_RE) && !any(MORNING_RE);
   const found = new Set();
@@ -47,13 +48,16 @@ function timeIn(text) {
 }
 
 // "every 15 minutes", "alle 15 Minuten", "toutes les 15 minutes", "cada 15 minutos", "ogni 15 minuti", "15 dakikada bir",
-// "每15分钟", "15分ごと" -> 15; only one such number
+// "每15分钟", "15分ごと", "\u0647\u0631 \u06f1\u06f5 \u062f\u0642\u06cc\u0642\u0647", "\u0643\u0644 15 \u062f\u0642\u064a\u0642\u0629" -> 15; only one such number. The word for "every" has to be
+// there: "wait 15 minutes" and "7時15分" (7:15) are no interval
+const EVERY_MIN_RE = /\b(?:every|each|alle|jede|toutes les|cada|ogni|her)\s+(\d{1,3})\s*(?:min\b|mins\b|minut\w*|dakika\w*)|(?<!\d)(\d{1,3})\s*dakikada\s+bir|每隔?\s*(\d{1,3})\s*分|(?<!\d)(\d{1,3})\s*分(?:間)?(?:ごと|毎|おき)|(?:\u0647\u0631|\u0643\u0644|\u06a9\u0644)\s+(\d{1,3})\s*\u062f\u0642(?:\u06cc|\u064a|\u0627)/gi;
+const HOURLY_RE = /\b(?:every hour|each hour|hourly|stündlich|jede stunde|toutes les heures|chaque heure|cada hora|ogni ora|her saat|saatte bir)\b|每(?:个|個)?小[时時]|毎時|1時間(?:ごと|毎)|\u0647\u0631 \u0633\u0627\u0639\u062a(?!\s*\d)|\u0643\u0644 \u0633\u0627\u0639\u0629/i;
 function minutesIn(text) {
   const s = digits(text);
   const found = new Set();
-  for (const m of s.matchAll(/(\d{1,3})\s*(?:minutes?|mins?|minuten|minutos?|minuti|dakika\w*|分)/gi)) found.add(Number(m[1]));
+  for (const m of s.matchAll(EVERY_MIN_RE)) found.add(Number(m.slice(1).find(Boolean)));
   // "every hour" is 60 minutes (the schedule makes it hourly)
-  if (/\b(?:every hour|hourly|stündlich|jede stunde|toutes les heures|cada hora|ogni ora|her saat)\b|每小时|毎時/i.test(s)) found.add(60);
+  if (spellings(s).some((v) => HOURLY_RE.test(v))) found.add(60);
   return found.size === 1 ? [...found][0] : null;
 }
 
@@ -115,7 +119,6 @@ function complete(templates, input, asked) {
   let built = false;
   if (!hasT && !hasS) {
     // nothing to build from (a malformed or empty call): the news template, only when the message names one known
-    // source and one time and asks for no mail and no file
     // source and one time and asks for no mail and no file; or a web address called at one time of day, or every N
     // minutes / every hour (S07-en, 18 Dec 2026: three malformed calls in a row)
     const time = timeIn(text);
