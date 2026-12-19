@@ -26,7 +26,7 @@ Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter 
 Deux petits interrupteurs dans la zone de message choisissent d'où vient la réponse :
 
 - **Base de connaissances** : cherche aussi dans les dossiers de votre base de connaissances. Lorsqu'elle est activée, une petite roue dentée à côté indique les dossiers parcourus et vous permet de les choisir. Voir [Espaces de travail](help:workspaces#folders).
-- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels).
+- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels). Les utilisateurs expérimentés peuvent employer [leur propre clé d'un service de recherche](help:models#web-search-key).
 
 Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode activé s'affiche comme une pastille de couleur dans la zone de message ; son **x** le désactive :
 

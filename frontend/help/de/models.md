@@ -43,3 +43,13 @@ Darunter können Sie die Antworten feiner einstellen:
 - **Längste Antwort**: die längste erlaubte Antwort. Lassen Sie das Feld leer, um die eigene Grenze des Modells zu verwenden.
 
 Eine Änderung dieser Werte wird sofort gespeichert. **Zurücksetzen** stellt die üblichen Werte wieder her.
+
+## Websuche mit eigenem Schlüssel {#web-search-key}
+
+Für erfahrene Nutzer, ebenfalls im Teil **Für Fachleute** und nur in der Desktop-App. Sie können Ihre [Websuchen](help:chat#options) von einem offiziellen Suchdienst beantworten lassen: **Brave Search** oder **Mojeek**. Dafür brauchen Sie einen Schlüssel dieses Dienstes; der Link zu seiner Seite steht in den Einstellungen.
+
+- Wenn die **Websuche** an ist, fragt StarkLLM zuerst diesen Dienst. Ist der Schlüssel falsch oder aufgebraucht oder antwortet der Dienst nicht, sagt der Chat das, und StarkLLM sucht wie bisher ohne Ihren Schlüssel im Web.
+- Der Dienst erhält Ihre Frage und Ihren Schlüssel, aber keine Dokumente und nichts anderes aus dem Chat. Er kann Ihnen dafür Geld berechnen. StarkLLM verdient daran nichts.
+- Die gefundenen Seiten stehen unter der Antwort. Die Dienste erlauben nicht, sie aufzubewahren: Wenn Sie den Chat später wieder öffnen, ist nur noch die Antwort da. Auch ein Export des Chats enthält sie nicht.
+- Der Schlüssel liegt im geschützten Schlüsselspeicher dieses Computers. Er wird nie wieder angezeigt und ist nicht Teil einer Sicherung. **Schlüssel entfernen** löscht ihn.
+- **Schlüssel testen** macht eine Suche nach dem Wort „test“. Nichts wird gesendet, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht.

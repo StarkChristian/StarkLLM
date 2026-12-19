@@ -67,6 +67,7 @@ except ImportError:
 from app.services.chat_pipeline.web_search import (  # noqa: F401
     WEB_SEARCH_ENGINES, WIKIPEDIA_AGENT, _SEARCH_REGIONS, search_regions, _QUESTION_WORDS, wiki_keywords, wikipedia_search, search_query,
 )
+from app.services.chat_pipeline import own_search
 from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
@@ -887,6 +888,9 @@ async def _retrieve_web(ct):
             # the question to several search engines at once.
             failed = 0
             query = search_query(req.message)
+            own = own_search.first(ct, query, answer_language_code(req.message, getattr(req, "language", None)))
+            if own is not None:
+                return own
             regions = search_regions(language_of(req.message) or language_name(getattr(req, "language", None)))
             for backend, host in WEB_SEARCH_ENGINES:
                 engine_failed = True
@@ -1131,7 +1135,7 @@ async def _retrieve_checks(ct):
         "ws": ct.ws_sources,
         "evidence": evidence,
         "warnings": ct.warnings, "waiting_warnings": ct.waiting_warnings,
-        "web": [{"title": t, "url": (ct.web_source_urls[i] if i < len(ct.web_source_urls) else "")} for i, t in enumerate(ct.web_sources)],
+        **own_search.saved(ct),
         "cloud": cloud_host(req.provider or "ollama", req.base_url),
         "memory": ct.memory_sources,
     })
@@ -1850,9 +1854,7 @@ async def _call_streamed(ct):
             "X-KB-Used": "true" if (req.use_knowledge_base and bool(ct.kb_results)) else "false",
             "X-KB-Sources": urllib.parse.quote("|".join(ct.kb_sources)),
             "X-WS-Sources": urllib.parse.quote("|".join(ct.ws_sources)),
-            "X-Web-Sources": urllib.parse.quote(",".join(ct.web_sources)),
-            "X-Web-Sources-Urls": urllib.parse.quote(",".join(ct.web_source_urls)),
-            "X-Web-Sources-Json": urllib.parse.quote(json.dumps([{"title": t, "url": (ct.web_source_urls[i] if i < len(ct.web_source_urls) else "")} for i, t in enumerate(ct.web_sources)])),
+            **own_search.headers(ct),
             "X-Cloud-Provider": ct.cloud,
             "X-Chat-Renamed": "true" if ct.chat_renamed else "false",
             "X-Doc-Warnings": urllib.parse.quote(json.dumps(ct.warnings)),
@@ -1935,9 +1937,7 @@ async def _post_json(ct):
     response.headers["X-KB-Used"] = kb_used_val
     response.headers["X-KB-Sources"] = urllib.parse.quote("|".join(ct.kb_sources))
     response.headers["X-WS-Sources"] = urllib.parse.quote("|".join(json.loads(saved_sources).get("ws") or []))
-    response.headers["X-Web-Sources"] = urllib.parse.quote(",".join(ct.web_sources))
-    response.headers["X-Web-Sources-Urls"] = urllib.parse.quote(",".join(ct.web_source_urls))
-    response.headers["X-Web-Sources-Json"] = urllib.parse.quote(json.dumps([{"title": t, "url": (ct.web_source_urls[i] if i < len(ct.web_source_urls) else "")} for i, t in enumerate(ct.web_sources)]))
+    response.headers.update(own_search.headers(ct))
     response.headers["X-Cloud-Provider"] = ct.cloud
     response.headers["X-Chat-Renamed"] = "true" if ct.chat_renamed else "false"
     response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(json.loads(saved_sources).get("warnings") or []))

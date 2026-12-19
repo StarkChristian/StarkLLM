@@ -24,6 +24,7 @@ function featureLabel(key) {
     case 'model_download': return t('AI model download');
     case 'ollama_cloud_model': return t('Ollama cloud model');
     case 'web_search': return t('Web search');
+    case 'web_search_key': return t('Web search with your own key');
     case 'web_import': return t('Web page import');
     case 'youtube_import': return t('YouTube import');
     case 'github_import': return t('GitHub import');

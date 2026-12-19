@@ -43,3 +43,13 @@ Bunun altında yanıtlara ince ayar yapabilirsiniz:
 - **En uzun yanıt**: izin verilen en uzun yanıt. Modelin kendi sınırını kullanmak için boş bırakın.
 
 Bu değerlerdeki değişiklik hemen kaydedilir. **Sıfırla** olağan değerlere döner.
+
+## Kendi anahtarınızla web araması {#web-search-key}
+
+Deneyimli kullanıcılar için; bu da **Uzmanlar için** bölümünde ve yalnızca masaüstü uygulamasında bulunur. [Web aramalarınızı](help:chat#options) resmî bir arama hizmetine yaptırabilirsiniz: **Brave Search** veya **Mojeek**. Bunun için o hizmetten bir anahtar gerekir; sayfasının bağlantısı ayarlardadır.
+
+- **Web araması** açıkken StarkLLM önce bu hizmete sorar. Anahtar yanlışsa ya da tükenmişse veya hizmet yanıt vermiyorsa sohbet bunu söyler ve StarkLLM eskisi gibi web'de anahtarınız olmadan arar.
+- Hizmet sorunuzu ve anahtarınızı alır, ama hiçbir belgeyi ve sohbetten başka hiçbir şeyi almaz. Bunun için sizden ücret alabilir. StarkLLM bundan hiçbir şey kazanmaz.
+- Bulunan sayfalar yanıtın altında durur. Hizmetler bunların saklanmasına izin vermez: sohbeti daha sonra yeniden açtığınızda yalnızca yanıt durur. Sohbetin dışa aktarılan dosyasında da yer almazlar.
+- Anahtar bu bilgisayarın korumalı anahtar deposunda tutulur. Bir daha gösterilmez ve yedeğin parçası değildir. **Anahtarı kaldır** onu siler.
+- **Anahtarı dene**, “test” sözcüğü için tek bir arama yapar. [Gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumundayken hiçbir şey gönderilmez.

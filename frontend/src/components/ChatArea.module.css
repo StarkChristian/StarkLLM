@@ -310,7 +310,7 @@ button.sourceGroup:focus-visible {
   gap: 6px;
   background-color: rgba(16, 185, 129, 0.06);
   border: 1px solid rgba(16, 185, 129, 0.18);
-  color: #10b981;
+  color: var(--text-primary);
   font-size: 0.74rem;
   padding: 4px 10px;
   border-radius: 6px;
@@ -337,9 +337,11 @@ button.sourceGroup:focus-visible {
 
 .webSourceDomain {
   font-size: 0.65rem;
-  opacity: 0.6;
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
+
+.webSourceLink svg { color: var(--success); flex-shrink: 0; }
 
 
 /* ── RTL & BiDi Support ── */

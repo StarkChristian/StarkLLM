@@ -5,6 +5,7 @@
  * HTML meta tags) and for people (a short note in the user's language).
  * No import of the i18n module here: the page passes the locale and the note, so node can test this file.
  */
+import { keptWebSources } from './searchKey.js';
 
 export const AI_NOTE = 'Created with AI assistance (StarkLLM)';
 export const GENERATOR = 'StarkLLM';
@@ -31,7 +32,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
       ai_generated: true,
       generator: GENERATOR,
       ai_note: aiNote,
-      messages: messages.filter(m => m.role !== 'system')
+      messages: messages.filter(m => m.role !== 'system').map(m => (m.webService ? { ...m, webSources: keptWebSources(m) } : m))
     }, null, 2);
   } else if (format === 'html') {
     ext = 'html';
@@ -169,8 +170,8 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
         const sources = [];
         if (msg.wsSources?.length) sources.push(`📂 Workspace: ${msg.wsSources.join(', ')}`);
         if (msg.kbSources?.length) sources.push(`📚 Knowledge Base: ${msg.kbSources.join(', ')}`);
-        if (msg.webSources?.length) {
-          msg.webSources.forEach(src => {
+        if (keptWebSources(msg).length) {
+          keptWebSources(msg).forEach(src => {
             const title = typeof src === 'string' ? src : src.title;
             const url = typeof src === 'string' ? '' : src.url;
             sources.push(url ? `🌐 [${title}](${url})` : `🌐 ${title}`);
@@ -210,8 +211,8 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
         const sources = [];
         if (msg.wsSources?.length) sources.push(`Workspace: ${msg.wsSources.join(', ')}`);
         if (msg.kbSources?.length) sources.push(`Knowledge Base: ${msg.kbSources.join(', ')}`);
-        if (msg.webSources?.length) {
-          msg.webSources.forEach(src => {
+        if (keptWebSources(msg).length) {
+          keptWebSources(msg).forEach(src => {
             const title = typeof src === 'string' ? src : src.title;
             const url = typeof src === 'string' ? '' : src.url;
             sources.push(url ? `${title} (${url})` : title);

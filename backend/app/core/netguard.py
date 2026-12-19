@@ -49,6 +49,7 @@ FEATURES: Dict[str, str] = {
     "model_download": "Download of an AI model by the local Ollama",
     "ollama_cloud_model": "A cloud model of Ollama (it runs on Ollama's servers, not on this PC)",
     "web_search": "Web search the user switched on for a question",
+    "web_search_key": "Web search with the user's own key of a search service",
     "web_import": "Import of a web page the user entered",
     "youtube_import": "Import of a YouTube transcript the user entered",
     "github_import": "Import of a GitHub repository the user entered",

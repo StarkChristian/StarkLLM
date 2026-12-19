@@ -158,6 +158,14 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     deliver: (session) => ipcRenderer.invoke('cloud-key:deliver', String(session || '')),
     signedOut: (session) => ipcRenderer.invoke('cloud-key:signed-out', String(session || '')),
   },
+  // the user's own key of a search service (docs/search-key.md): the same, with the name of the service as its address
+  searchKey: {
+    status: (session) => ipcRenderer.invoke('search-key:status', String(session || '')),
+    save: (session, key, service) => ipcRenderer.invoke('search-key:save', String(session || ''), String(key || ''), String(service || '')),
+    remove: (session) => ipcRenderer.invoke('search-key:remove', String(session || '')),
+    deliver: (session) => ipcRenderer.invoke('search-key:deliver', String(session || '')),
+    signedOut: (session) => ipcRenderer.invoke('search-key:signed-out', String(session || '')),
+  },
   // Settings > Backup: automatic weekly backup into a folder the user chooses (backup-schedule.js)
   backup: {
     status: () => ipcRenderer.invoke('backup:status'),

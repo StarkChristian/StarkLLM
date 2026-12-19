@@ -26,7 +26,7 @@ The **+** button in the message box offers **Add a file**, **Add an image** and 
 Two small switches in the message box choose where the answer comes from:
 
 - **Knowledge Base**: also search the folders of your knowledge base. When it is on, a small gear next to it shows which folders are searched and lets you choose them. See [Workspaces](help:workspaces#folders).
-- **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels).
+- **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels). Experienced users can use [their own key of a search service](help:models#web-search-key).
 
 Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
 

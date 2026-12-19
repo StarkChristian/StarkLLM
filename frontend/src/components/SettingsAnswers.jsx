@@ -11,6 +11,7 @@ import { Row } from './SettingsNav';
 import ModelFitBadge from './ModelFitBadge';
 import HelpButton from './HelpButton';
 import CloudKeyField from './CloudKeyField';
+import SearchKeyRow from './SearchKeyRow';
 import { useGeneration, USUAL } from '../hooks/useGeneration';
 import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import { modelSettings, withContextSize } from '../utils/chatMemory';
@@ -181,8 +182,9 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
         </Card>
       )}
       {me && (
-        <Experts what={t('Online AI, length and style of the answers, memory')} alert={alert}>
+        <Experts what={t('Online AI, web search with your own key, length and style of the answers, memory')} alert={alert}>
           <ProviderRow token={token} gen={gen} saved={saved} />
+          <SearchKeyRow token={token} saved={saved} />
           <SettingRow id="temperature" htmlFor="set-temperature" note={note('temperature')} hint={t('Low: exact and always much the same. High: freer, with more surprises.')}>
             <Slider id="set-temperature" min={0} max={1.5} step={0.1} value={me.temperature} text={count(me.temperature)} onChange={(v) => value('temperature', 'temperature', v)} />
           </SettingRow>

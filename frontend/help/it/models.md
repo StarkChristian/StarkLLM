@@ -43,3 +43,13 @@ Più in basso può regolare con precisione le risposte:
 - **Risposta più lunga**: la lunghezza massima consentita di una risposta. Lasci il campo vuoto per usare il limite del modello.
 
 Una modifica di questi valori viene salvata subito. **Ripristina** riporta i valori abituali.
+
+## Ricerca web con la propria chiave {#web-search-key}
+
+Per utenti esperti, anch'essa nella parte **Per esperti** e solo nell'app desktop. Può affidare le Sue [ricerche web](help:chat#options) a un servizio di ricerca ufficiale: **Brave Search** o **Mojeek**. Serve una chiave di quel servizio; il link alla sua pagina è nelle impostazioni.
+
+- Quando la **Ricerca web** è attiva, StarkLLM chiede prima a questo servizio. Se la chiave è sbagliata o esaurita, o il servizio non risponde, la chat lo dice e StarkLLM cerca nel web senza la Sua chiave, come prima.
+- Il servizio riceve la Sua domanda e la Sua chiave, ma nessun documento e nient'altro della chat. Può addebitarLe un costo. StarkLLM non ci guadagna nulla.
+- Le pagine trovate si trovano sotto la risposta. I servizi non permettono di conservarle: quando riaprirà la chat più tardi, ci sarà solo la risposta. Nemmeno un'esportazione della chat le contiene.
+- La chiave è custodita nell'archivio chiavi protetto di questo computer. Non viene più mostrata e non fa parte di un backup. **Rimuovi la chiave** la elimina.
+- **Prova la chiave** fa una ricerca della parola «test». Non viene inviato nulla finché l'[interruttore della privacy](help:privacy#levels) è su Offline o Riservato.

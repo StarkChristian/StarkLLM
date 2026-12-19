@@ -22,6 +22,7 @@ import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
+import WebServiceNote from './WebServiceNote';
 import SourceChipText from './SourceChipText';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
@@ -386,7 +387,7 @@ const ChatMessageRenderer = React.memo(({
                 </div>
               )}
 
-              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.cloudHost || (msg.memorySources && msg.memorySources.length > 0)) && (
+              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.webService || msg.cloudHost || (msg.memorySources && msg.memorySources.length > 0)) && (
                 <div className={styles.sourcesContainer}>
                   {msg.memorySources && msg.memorySources.length > 0 && (
                     <button
@@ -454,6 +455,7 @@ const ChatMessageRenderer = React.memo(({
                       );
                     })
                   )}
+                  <WebServiceNote own={msg.webService} lang={lang} styles={styles} />
                 </div>
               )}
             </>
