@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useChatFollow } from '../hooks/useChatFollow';
 import NewestButton from './NewestButton';
+import RenderedText from './RenderedText';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
@@ -353,11 +354,11 @@ const ChatMessageRenderer = React.memo(({
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <RenderedText key={sIdx} dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} md={md} text={seg.text} />
                   ) : null;
                 })
               ) : (
-                <div dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <RenderedText dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} md={md} text={msg.content} />
               )}
               {msg.webTaskOffer && webTaskActions && webTaskActions.onRunAsTask && <div className={styles.compareButtons}><button type="button" className={styles.comparePrimary} onClick={() => webTaskActions.onRunAsTask(msg.webTaskOffer)}>{t('Run as a web task')}</button></div>}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
@@ -370,7 +371,7 @@ const ChatMessageRenderer = React.memo(({
                     {msg.compare.status === 'error' && <span>{t('The second model did not answer.')}</span>}
                     {msg.compare.status === 'stopped' && <span>{t('Stopped')}</span>}
                   </div>
-                  {msg.compare.content && <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.compare.content) }} />}
+                  {msg.compare.content && <RenderedText dir="auto" md={md} text={msg.compare.content} />}
                   {msg.compare.status !== 'running' && onKeepCompared && (
                     <div className={styles.compareButtons}>
                       <button type="button" onClick={() => onKeepCompared(i, false)}>

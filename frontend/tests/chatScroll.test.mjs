@@ -104,3 +104,9 @@ test('the chat page uses it: no jump to the end of its own, every message can be
   assert.match(src, /data-message-key=\{messageKey\(msg, i\)\}/);
   assert.match(src, /follow\.away && <NewestButton onClick=\{follow\.toNewest\}/);
 });
+
+test('an older answer is not written anew with every word: a selection in it stays', () => {
+  const chat = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(chat, /dangerouslySetInnerHTML/);
+  assert.match(readFileSync(new URL('../src/components/RenderedText.jsx', import.meta.url), 'utf8'), /React\.memo\(/);
+});
