@@ -44,6 +44,8 @@ import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { useDraftKeeper } from './hooks/useDraft';
+import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
 import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
@@ -85,6 +87,7 @@ export default function App() {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   useEffect(() => { activeChatIdRef.current = activeChatId; }, [activeChatId]);
+  useDraftKeeper({ token, username, workspaceId: activeWorkspace?.id, chatId: activeChatId }); // unsent text, per chat
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const chatSearchQueryRef = useRef(chatSearchQuery);
   useEffect(() => {
@@ -711,6 +714,7 @@ export default function App() {
         const remaining = prev.filter(c => c.id !== chatId);
         return remaining;
       });
+      drafts.forget(draftKey(null, chatId));
       if (activeChatId === chatId) {
         // Switch to next available chat
         const remaining = chats.filter(c => c.id !== chatId);
@@ -2024,6 +2028,7 @@ export default function App() {
               onStopGeneration={handleStopGeneration}
               token={token}
               activeWorkspace={activeWorkspace}
+              chatId={activeChatId}
               onOpenKbSettings={() => setShowKbModal(true)}
             />
           </div>
