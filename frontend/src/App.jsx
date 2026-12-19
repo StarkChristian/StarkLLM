@@ -591,13 +591,15 @@ export default function App() {
     }
   };
 
+  const docsOf = useRef(null); // the workspace whose documents are shown
+  docsOf.current = activeWorkspace?.id;
   const fetchWorkspaceDocs = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
       if (res.status === 401) { handleLogout(); return; }
       if (!res.ok) return;
       const data = await res.json();
-      setWorkspaceDocs(data);
+      if (docsOf.current === workspaceId) setWorkspaceDocs(data); // not the answer for the workspace before
     } catch (err) {
       console.error('Error fetching workspace documents:', err);
     }
@@ -615,6 +617,7 @@ export default function App() {
         const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
         if (!res.ok) return;
         const data = await res.json();
+        if (docsOf.current !== workspaceId) return;
         setWorkspaceDocs(data);
 
         // Stop polling when all docs are in a terminal state
@@ -654,6 +657,15 @@ export default function App() {
       if (docPollingRef.current) clearInterval(docPollingRef.current);
     };
   }, [activeWorkspace?.id]);
+
+  // Letters also arrive without this window: from the phone, a watched folder, an e-mail. The list was read only when the
+  // workspace changed, so Manage Documents did not show a letter that the inbox already had.
+  useEffect(() => {
+    if (!activeWorkspace || !token) return undefined;
+    if (showDocManager) fetchWorkspaceDocs(activeWorkspace.id);
+    const timer = setInterval(() => fetchWorkspaceDocs(activeWorkspace.id), 20000); // like the inbox
+    return () => clearInterval(timer);
+  }, [activeWorkspace?.id, token, showDocManager]);
 
   const {
     chatFolders,

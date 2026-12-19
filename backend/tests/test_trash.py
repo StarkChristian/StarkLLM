@@ -196,6 +196,21 @@ def test_a_document_that_must_be_read_again_is(me, monkeypatch, change):
     assert started == [(doc_id, path)] and documents(me) == [doc_id]
 
 
+def test_every_letter_of_the_inbox_can_go_to_the_trash_from_there(me):
+    """Also one that came from a phone into another workspace of the same name: the row knows its own workspace."""
+    twin = client.post(f"{API}/workspaces/", json={"name": "Home"}, headers=me.h).json()["id"]
+    here, there = letter(me)[0], letter(me, twin, filename="phone.pdf", body=BILL + " 2")[0]
+    with SessionLocal() as db:      # added before the account was noted, as an older version did
+        db.query(models.Document).filter(models.Document.id == there).update({"added_by": None})
+        db.commit()
+    rows = get(me, "/dashboard/inbox")["documents"]
+    assert {r["id"] for r in rows} == {here, there}
+    for r in rows:
+        assert r["can_delete"] is True
+        delete_doc(me, r["id"], r["workspace_id"])
+    assert get(me, "/dashboard/inbox")["documents"] == [] and len(bin_of(me)) == 2
+
+
 def test_the_same_file_can_be_added_again(me):
     from app.api.documents import _same_document
     doc_id, path = letter(me, filename="note.txt")

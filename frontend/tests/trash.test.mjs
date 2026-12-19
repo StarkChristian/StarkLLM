@@ -44,3 +44,11 @@ test('the texts say that the trash is still on this PC and when it is emptied', 
     assert.ok(src.includes(part), part);
   }
 });
+
+test('Manage Documents shows what arrived without this window (phone, watched folder, e-mail)', () => {
+  const app = read('../src/App.jsx');
+  const effect = app.slice(app.indexOf('// Letters also arrive without this window'), app.indexOf('[activeWorkspace?.id, token, showDocManager]'));
+  assert.match(effect, /if \(showDocManager\) fetchWorkspaceDocs\(activeWorkspace\.id\);/); // when it is opened
+  assert.match(effect, /setInterval\(\(\) => fetchWorkspaceDocs\(activeWorkspace\.id\), 20000\)/); // and while it is open
+  assert.match(app, /if \(docsOf\.current === workspaceId\) setWorkspaceDocs\(data\)/); // a late answer is not shown elsewhere
+});
