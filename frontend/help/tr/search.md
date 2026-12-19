@@ -55,6 +55,6 @@ Mesaj kutusunda:
 
 Mesaj kutusunun yanındaki **+** menüsünde `↑` ve `↓` öğeler arasında gezinir, `Esc` menüyü kapatır.
 
-Bu listeyi istediğiniz zaman **Ayarlar** > **Genel** > **Klavye Kısayolları** bölümünde görebilirsiniz.
+Bu listeyi istediğiniz zaman **Ayarlar** > **Görünüm ve dil** > **Klavye Kısayolları** bölümünde görebilirsiniz.
 
 > **Not:** Açık sayfanın yardımı her zaman bir tık uzağınızdadır: **?** düğmesine basın. Bkz. [Başlarken](help:getting-started#help).

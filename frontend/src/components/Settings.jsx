@@ -166,8 +166,9 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   }, [focus]);
 
   const [query, setQuery] = useState('');
-  // the setting to show on the page that opens (the notice about an online AI in the chat leads to the provider)
-  const [target, setTarget] = useState(() => (section === 'model' && currentCloudHost() ? 'provider' : null));
+  // the setting to show on the page that opens (the notice about an online AI in the chat leads to the provider); { id } is
+  // new each time: the same one can be chosen twice
+  const [target, setTarget] = useState(() => (section === 'model' && currentCloudHost() ? { id: 'provider' } : null));
   const open = (id, how) => {
     const to = placeOf(pages, id);
     if (!pushed.current && to.page !== 'overview') push();
@@ -181,9 +182,9 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     desktop: Boolean(desktop), web: Boolean(webTaskBridge()), connections: hasConnections(), phone: hasPhoneLink(), admin: isAdmin !== false,
   }), SETTING_TEXT);
   const hits = searchSettings(items, query);
-  const openHit = (hit) => { open(hit.open, 'row'); if (hit.setting) { setFocus(null); setTarget(hit.setting); } };
+  const openHit = (hit) => { open(hit.open, 'row'); if (hit.setting) { setFocus(null); setTarget({ id: hit.setting }); } };
   const search = { value: query, onChange: setQuery, onEnter: () => hits && hits[0] && openHit(hits[0]) };
-  useEffect(() => (target ? jumpToSetting(() => content.current, target, SETTING_TEXT[target][0]) : undefined), [target]);
+  useEffect(() => (target ? jumpToSetting(() => content.current, target.id, SETTING_TEXT[target.id][0]) : undefined), [target]);
   // a page starts at its top
   const scroller = useRef(null);
   useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [place.page, place.panel]);
@@ -451,7 +452,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                 </p>
 
                 <p className={styles.aboutText}>
-                  {t('Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself: downloads (the engine, AI models, speech and OCR files), an online AI model, web search, imports from the web (web pages, YouTube, GitHub), the live prices widget and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy & network lists every connection.')}
+                  {t('Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself: downloads (the engine, AI models, speech and OCR files), an online AI model, web search, imports from the web (web pages, YouTube, GitHub), the live prices widget and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy and permissions lists every connection.')}
                 </p>
 
                 <div className={styles.aboutGrid}>

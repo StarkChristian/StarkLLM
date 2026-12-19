@@ -92,7 +92,7 @@ export default function ProtectionSettings({ token }) {
         setStep('idle');
         if (m.state === 'done' && m.direction === 'disable') {
           // protection is off for good: the safety copy (locked with the key) and the key are no longer needed
-          try { await call('/finalize', { method: 'POST' }); if (bridge()) await bridge().forgetKey(); } catch (e) { /* the page shows the state */ }
+          try { await call('/finalize', { method: 'POST' }); if (bridge()) await bridge().forgetKey(); } catch { /* the page shows the state */ }
           await refresh();
         }
         if (m.state === 'failed' || m.state === 'rolled_back') {

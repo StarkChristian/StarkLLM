@@ -55,6 +55,6 @@ In **Überall suchen…**:
 
 Im Menü **+** neben dem Eingabefeld wechseln `↑` und `↓` zwischen den Einträgen, und `Esc` schließt das Menü.
 
-Diese Liste sehen Sie jederzeit unter **Einstellungen** > **Allgemein** > **Tastenkürzel**.
+Diese Liste sehen Sie jederzeit unter **Einstellungen** > **Aussehen und Sprache** > **Tastenkürzel**.
 
 > **Hinweis:** Hilfe zur geöffneten Seite ist immer nur einen Klick entfernt: Drücken Sie auf die Schaltfläche **?**. Siehe [Erste Schritte](help:getting-started#help).

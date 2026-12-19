@@ -4,13 +4,13 @@ summary: Conecte StarkLLM con aplicaciones de este PC, añada sus propios servid
 keywords: conexiones, aplicaciones, MCP, servidor de herramientas, herramientas, herramientas locales, mcpb, paquete, instalar, Obsidian, Zotero, Blender, otras aplicaciones, API, VS Code, Cursor, clave, integración, n8n
 ---
 
-StarkLLM puede trabajar junto con otros programas de este PC. Para ello hay tres páginas en **Ajustes** > **Aplicaciones y conexiones**: **Conexiones**, **Herramientas locales** y **Otras aplicaciones**. Las conexiones y los servidores de herramientas requieren la aplicación de escritorio, y se detienen mientras el interruptor de privacidad está en Sin conexión o Confidencial.
+StarkLLM puede trabajar junto con otros programas de este PC. Para ello hay tres páginas en **Ajustes** > **Aplicaciones y herramientas**: **Conexiones**, **Herramientas locales** y **Otras aplicaciones**. Las conexiones y los servidores de herramientas requieren la aplicación de escritorio, y se detienen mientras el interruptor de privacidad está en Sin conexión o Confidencial.
 
 ## Conectar una aplicación {#connections}
 
 **Conexiones** muestra conexiones ya preparadas para aplicaciones populares. StarkLLM instala por sí mismo lo que hace falta.
 
-1. Abra **Ajustes** > **Aplicaciones y conexiones** > **Conexiones**.
+1. Abra **Ajustes** > **Aplicaciones y herramientas** > **Conexiones**.
 2. Busque la aplicación y haga clic en **Instalar**. Lea **Antes de empezar**: algunas aplicaciones necesitan primero un paso por su parte.
 3. Rellene el formulario, por ejemplo elija una carpeta con **Elegir carpeta…**, y haga clic en **Instalar y conectar**.
 4. Después de instalarla, todas las herramientas de la conexión están desactivadas. Active solo las que quiera usar.
@@ -23,7 +23,7 @@ También puede instalar una conexión empaquetada (un archivo .mcpb) con **Elegi
 
 ## Herramientas locales {#local-tools}
 
-**Ajustes** > **Aplicaciones y conexiones** > **Herramientas locales** sirve para los servidores de herramientas (MCP) que añada usted mismo.
+**Ajustes** > **Aplicaciones y herramientas** > **Herramientas locales** sirve para los servidores de herramientas (MCP) que añada usted mismo.
 
 - **Activar el host MCP local** permite a la IA solicitar las herramientas propias de StarkLLM, que solo leen, como listar los archivos de un espacio de trabajo o buscar en la base de conocimiento. Cada llamada necesita su confirmación.
 - En **Servidores de herramientas (MCP) en este PC**, haga clic en **Añadir un servidor de herramientas**. Póngale un **Nombre** y elija **Un programa que StarkLLM inicia** o **Un servidor que ya funciona en este PC (dirección)**. Haga clic en **Añadir e iniciar**.
@@ -32,7 +32,7 @@ Un servidor de herramientas es un programa independiente: funciona con sus permi
 
 ## Dejar que otras aplicaciones usen StarkLLM {#other-apps}
 
-**Ajustes** > **Aplicaciones y conexiones** > **Otras aplicaciones** permite que programas de este PC, como VS Code, Cursor, asistentes de IA compatibles con MCP o sus propios scripts, busquen en sus documentos y hagan preguntas sobre ellos. No pueden cambiar ni eliminar nada.
+**Ajustes** > **Aplicaciones y herramientas** > **Otras aplicaciones** permite que programas de este PC, como VS Code, Cursor, asistentes de IA compatibles con MCP o sus propios scripts, busquen en sus documentos y hagan preguntas sobre ellos. No pueden cambiar ni eliminar nada.
 
 1. Active **Permitir otras aplicaciones**. Solo el administrador puede cambiar esto.
 2. En **Claves**, escriba un nombre como «VS Code» y haga clic en **Crear clave**. Copie la clave ahora: StarkLLM no puede volver a mostrarla.
@@ -44,7 +44,7 @@ Para cortar el acceso a un programa, elimine su clave (**Eliminar clave**) o des
 
 ## Su propio n8n {#n8n}
 
-**Ajustes** > **Aplicaciones y conexiones** > **Herramientas locales** > **Su propio n8n** conecta StarkLLM con su propio n8n a través del acceso MCP de n8n. El asistente trabaja entonces en n8n por usted, sin hacer clic en la página de n8n.
+**Ajustes** > **Aplicaciones y herramientas** > **Herramientas locales** > **Su propio n8n** conecta StarkLLM con su propio n8n a través del acceso MCP de n8n. El asistente trabaja entonces en n8n por usted, sin hacer clic en la página de n8n.
 
 1. En n8n, abra **Settings › AI › Instance level MCP** y haga clic en **Enable**. En **Connect a client**, elija el token de acceso (API key), no OAuth, y cópielo. n8n lo muestra solo una vez.
 2. En cada flujo de trabajo que el asistente pueda ver, active **Available in MCP** en los ajustes del flujo de trabajo. Los flujos de trabajo nuevos que crea el asistente lo tienen. Si el asistente no encuentra flujos de trabajo, aún no hay ninguno disponible en MCP; no hay nada roto.

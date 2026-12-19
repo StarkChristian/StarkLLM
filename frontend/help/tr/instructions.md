@@ -8,10 +8,10 @@ Talimatlar, her mesajda kendinizi tekrarlamadan StarkLLM'in nasıl yanıt verdi�
 
 ## Özel talimatlar {#instructions}
 
-**Ayarlar** > **Yapay zekâ ve yanıtlar** > **Özel Talimatlar** bölümünü açın. İki alan vardır:
+**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** > **Hakkınızda ve nasıl yanıtlanacağı** bölümünü açın. İki alan vardır:
 
-- **Profil Bağlamı**: StarkLLM'in sizin hakkınızda bilmesi gerekenler; örneğin mesleğiniz veya yaşadığınız şehir.
-- **Özel Talimatlar**: StarkLLM'in nasıl yanıt vermesi gerektiği; örneğin "Her zaman kısa ve öz ol", "Madde işaretleri kullan" veya "Resmî bir dil kullan".
+- **Hakkınızda**: StarkLLM'in sizin hakkınızda bilmesi gerekenler; örneğin mesleğiniz veya yaşadığınız şehir.
+- **StarkLLM nasıl yanıt vermeli**: örneğin "Her zaman kısa ve öz ol", "Madde işaretleri kullan" veya "Resmî bir dil kullan".
 
 **Talimatları Kaydet** düğmesini seçin. Talimatlar, hesabınızın tüm çalışma alanlarındaki yanıtlarında kullanılır.
 
@@ -20,7 +20,7 @@ Talimatlar, her mesajda kendinizi tekrarlamadan StarkLLM'in nasıl yanıt verdi�
 Bir çalışma alanının kendi rolü olabilir; örneğin bir kodlama asistanı, bir hukuk analisti veya bir dil öğretmeni.
 
 1. Değiştirmek istediğiniz çalışma alanına geçin. Sayfa her zaman etkin çalışma alanı üzerinde çalışır ve onun adını gösterir.
-2. **Ayarlar** > **Yapay zekâ ve yanıtlar** > **Bu çalışma alanı için talimatlar** bölümünü açın.
+2. **Ayarlar** > **Yanıtlar ve yapay zekâ modeli** > **Bu çalışma alanı için talimatlar** bölümünü açın.
 3. Talimatları **Çalışma Alanı Sistem İstemi** alanına yazın.
 4. **Talimatları Kaydet** düğmesini seçin.
 

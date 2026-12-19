@@ -27,17 +27,19 @@ Masaüstü uygulamasında kurulu modeller, web görevlerine ne kadar uygun olduk
 
 ## Model Ayarları {#settings}
 
-**Ayarlar** > **Yapay zekâ ve yanıtlar** > **Model Ayarları** bölümünü açın.
+**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** bölümünü açın.
 
-**Yapay Zeka Çıkarım Sağlayıcısı** altında şunlardan birini seçin:
+Modeli **Yapay zekâ modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
 
-- **Yerel Ollama**: model bu bilgisayarda çalışır. Modeli **Yerel Ollama Modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
-- **Özel / Bulut API**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Temel URL**, **API Anahtarı** ve **Model Kimliği** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz. Masaüstü uygulaması anahtarı bu bilgisayarın korumalı anahtar deposunda saklar ve bir daha göstermez; anahtar yedeklere dahil değildir.
+Diğer her şey, başta kapalı olan **Uzmanlar için** bölümündedir. **Yapay zekânın çalıştığı yer** altında seçin:
+
+- **Bu PC'de**: model bu bilgisayarda çalışır.
+- **Çevrimiçi veya başka**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Adres**, **Anahtar** ve **Model** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz. Masaüstü uygulaması anahtarı bu bilgisayarın korumalı anahtar deposunda saklar ve bir daha göstermez; anahtar yedeklere dahil değildir. **Kaydet ve bu yapay zekâyı kullan** düğmesini seçene kadar hiçbir şey değişmez.
 
 Bunun altında yanıtlara ince ayar yapabilirsiniz:
 
-- **Sıcaklık**: yüksek değerler yanıtları daha yaratıcı, düşük değerler daha öngörülebilir yapar.
-- **Top P**: sözcük seçiminin ne kadar çeşitli olacağını belirler.
-- **Maks. Token**: izin verilen en uzun yanıt. Modelin kendi sınırını kullanmak için boş bırakın.
+- **Yaratıcılık**: yüksek değerler yanıtları daha yaratıcı, düşük değerler daha öngörülebilir yapar.
+- **Sözcük çeşitliliği**: sözcük seçiminin ne kadar çeşitli olacağını belirler.
+- **En uzun yanıt**: izin verilen en uzun yanıt. Modelin kendi sınırını kullanmak için boş bırakın.
 
-Değişikliklerinizi saklamak için **Ayarları Kaydet**, standart değerlere dönmek için **Varsayılanlara Sıfırla** düğmesini seçin.
+Bu değerlerdeki değişiklik hemen kaydedilir. **Sıfırla** olağan değerlere döner.

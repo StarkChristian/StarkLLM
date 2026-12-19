@@ -27,17 +27,19 @@ In the desktop app, installed models also show how well they suit web tasks.
 
 ## Model Settings {#settings}
 
-Open **Settings** > **AI and answers** > **Model Settings**.
+Open **Settings** > **Answers and AI model**.
 
-Under **AI Inference Provider** choose:
+Pick the model under **AI model**; the list shows how well each model fits this PC.
 
-- **Local Ollama**: the model runs on this PC. Pick it under **Local Ollama Model**; the list shows how well each model fits this PC.
-- **Custom / Cloud API**: an online service or another program that speaks the same language. Enter the **Base URL**, the **API Key** and the **Model ID**, or start from one of the **Quick Presets**. If the address is not on this PC, StarkLLM warns that your questions and the document passages found for them are sent to that service, and the chat shows this while it is active. Online services do not work while the [privacy switch](help:privacy#levels) is on Offline or Confidential. The desktop app keeps the key in the protected key store of this computer and never shows it again; it is not part of a backup.
+Everything else is in the part **For experts**, which is closed at first. Under **AI provider** choose:
+
+- **On this PC**: the model runs on this PC.
+- **Online or other**: an online service or another program that speaks the same language. Enter the **Address**, the **Key** and the **Model**, or start from one of the **Quick Presets**. If the address is not on this PC, StarkLLM warns that your questions and the document passages found for them are sent to that service, and the chat shows this while it is active. Online services do not work while the [privacy switch](help:privacy#levels) is on Offline or Confidential. The desktop app keeps the key in the protected key store of this computer and never shows it again; it is not part of a backup. Nothing changes before you choose **Save and use this AI**.
 
 Below that you can fine-tune the answers:
 
-- **Temperature**: higher values make answers more creative, lower values more predictable.
-- **Top P**: controls how varied the word choice is.
-- **Max Tokens**: the longest answer allowed. Leave it empty to use the model's own limit.
+- **Creativity**: higher values make answers more creative, lower values more predictable.
+- **Variety of words**: controls how varied the word choice is.
+- **Longest answer**: the longest answer allowed. Leave it empty to use the model's own limit.
 
-Choose **Save Settings** to keep your changes, or **Reset to Defaults** to go back to the standard values.
+A change of these values is saved at once. **Reset** goes back to the usual values.

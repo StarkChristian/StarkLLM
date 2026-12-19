@@ -27,17 +27,19 @@ Dans l'application de bureau, les modèles installés indiquent aussi dans quell
 
 ## Paramètres du modèle {#settings}
 
-Ouvrez **Paramètres** > **IA et réponses** > **Paramètres du modèle**.
+Ouvrez **Paramètres** > **Réponses et modèle d'IA**.
 
-Sous **Fournisseur d'inférence IA**, choisissez :
+Le modèle se choisit sous **Modèle d'IA** ; la liste indique dans quelle mesure chaque modèle convient à ce PC.
 
-- **Ollama local** : le modèle fonctionne sur ce PC. Choisissez-le sous **Modèle Ollama local** ; la liste indique dans quelle mesure chaque modèle convient à ce PC.
-- **API personnalisée / cloud** : un service en ligne ou un autre programme qui parle le même langage. Saisissez l'**URL de base**, la **Clé API** et l'**ID du modèle**, ou partez de l'un des **Préréglages rapides**. Si l'adresse n'est pas sur ce PC, StarkLLM vous avertit que vos questions et les passages de documents trouvés pour y répondre sont envoyés à ce service, et la conversation l'indique tant qu'il est actif. Les services en ligne ne fonctionnent pas tant que le [sélecteur de confidentialité](help:privacy#levels) est sur Hors ligne ou Confidentiel. L'application de bureau garde la clé dans le magasin de clés protégé de cet ordinateur et ne l'affiche plus ; elle ne fait pas partie d'une sauvegarde.
+Le reste se trouve dans la partie **Pour les experts**, fermée au départ. Sous **Où l'IA fonctionne**, choisissez :
+
+- **Sur ce PC** : le modèle fonctionne sur ce PC.
+- **En ligne ou autre** : un service en ligne ou un autre programme qui parle le même langage. Saisissez l'**Adresse**, la **Clé** et le **Modèle**, ou partez de l'un des **Préréglages rapides**. Si l'adresse n'est pas sur ce PC, StarkLLM vous avertit que vos questions et les passages de documents trouvés pour y répondre sont envoyés à ce service, et la conversation l'indique tant qu'il est actif. Les services en ligne ne fonctionnent pas tant que le [sélecteur de confidentialité](help:privacy#levels) est sur Hors ligne ou Confidentiel. L'application de bureau garde la clé dans le magasin de clés protégé de cet ordinateur et ne l'affiche plus ; elle ne fait pas partie d'une sauvegarde. Rien ne change avant que vous choisissiez **Enregistrer et utiliser cette IA**.
 
 En dessous, vous pouvez affiner les réponses :
 
-- **Température** : des valeurs plus élevées rendent les réponses plus créatives, des valeurs plus basses plus prévisibles.
-- **Top P** : contrôle la variété du choix des mots.
-- **Tokens max.** : la longueur maximale d'une réponse. Laissez le champ vide pour utiliser la limite propre au modèle.
+- **Créativité** : des valeurs plus élevées rendent les réponses plus créatives, des valeurs plus basses plus prévisibles.
+- **Variété des mots** : contrôle la variété du choix des mots.
+- **Réponse la plus longue** : la longueur maximale d'une réponse. Laissez le champ vide pour utiliser la limite propre au modèle.
 
-Choisissez **Enregistrer les paramètres** pour conserver vos modifications, ou **Rétablir les valeurs par défaut** pour revenir aux valeurs standard.
+Une modification de ces valeurs est enregistrée aussitôt. **Réinitialiser** rétablit les valeurs habituelles.

@@ -8,14 +8,14 @@ Votre compte vous permet de vous connecter à StarkLLM. La **Protection** verrou
 
 ## Votre compte {#account}
 
-Ouvrez **Paramètres** > **Général** > **Compte**.
+Ouvrez **Paramètres** > **Compte**.
 
 - **Nom d'utilisateur** affiche le nom avec lequel vous vous êtes connecté. Il ne peut plus être modifié après l'inscription.
 - Pour changer votre mot de passe, saisissez votre **Mot de passe actuel**, puis deux fois le **Nouveau mot de passe**, et cliquez sur **Changer le mot de passe**. Le nouveau mot de passe doit comporter au moins 6 caractères.
 
 ## Protéger vos données {#protection}
 
-Ouvrez **Paramètres** > **Confidentialité et sécurité** > **Protection**. La protection nécessite l'application de bureau, et seul l'administrateur de ce StarkLLM peut la modifier. La clé est conservée dans le magasin de clés Windows de votre compte : vous n'avez donc pas de mot de passe à saisir chaque jour.
+Ouvrez **Paramètres** > **Protection et sauvegarde** > **Protection**. La protection nécessite l'application de bureau, et seul l'administrateur de ce StarkLLM peut la modifier. La clé est conservée dans le magasin de clés Windows de votre compte : vous n'avez donc pas de mot de passe à saisir chaque jour.
 
 ### Activer la protection
 

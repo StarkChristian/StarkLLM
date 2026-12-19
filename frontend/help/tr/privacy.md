@@ -4,7 +4,7 @@ summary: Bağlı, Çevrimdışı veya Gizli modu seçin, her modun neyi engelled
 keywords: gizlilik, çevrimdışı, tamamen çevrimdışı, gizli, bağlı, internet, ağ, bağlantılar, telemetri, çerezler, site kuralları, yerel araçlar, ağ günlüğü, dışa aktar
 ---
 
-StarkLLM, siz internet gerektiren bir özelliği açmadıkça internete hiçbir bağlantı kurmaz. Üst çubuktaki gizlilik anahtarı tüm bağlantıları bir kerede kesmenizi sağlar; **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** ise uygulamanın kurduğu her bağlantıyı gösterir.
+StarkLLM, siz internet gerektiren bir özelliği açmadıkça internete hiçbir bağlantı kurmaz. Üst çubuktaki gizlilik anahtarı tüm bağlantıları bir kerede kesmenizi sağlar; **Ayarlar** > **Gizlilik ve izinler** ise uygulamanın kurduğu her bağlantıyı gösterir.
 
 ## Üç gizlilik modu {#levels}
 
@@ -14,7 +14,7 @@ Anahtar her sayfada üst çubuğun sonundadır. Üç konumu vardır:
 - **Çevrimdışı**: internete hiçbir şey gitmez. Web araması, web görevleri, güncellemeler, indirmeler, çevrimiçi yapay zekâ sağlayıcıları, araç sunucuları ve telefon bağlantısı kapalıdır. Bu bilgisayardaki her şey çalışmaya devam eder: sohbet, belgeler, arama ve yapay zekâ modeli.
 - **Gizli**: Çevrimdışı gibidir; ayrıca StarkLLM bir proje klasöründe hiçbir görev çalıştırmaz ve kopyalama düğmeleri panoya hiçbir şey koymaz. Belgeleriniz bu bilgisayardan asla çıkmaz.
 
-Neye izin verdiğini okumak için işaretçiyi bir konumun üzerinde tutun. Daha gizli bir mod hemen uygulanır. Daha az gizli bir mod önce sorar: onaylamak için **“Bağlı” moduna geç** (veya **“Çevrimdışı” moduna geç**) seçeneğini, mevcut modu korumak için **Gizli kal** seçeneğini seçin.
+Neye izin verdiğini okumak için işaretçiyi bir konumun üzerinde tutun. Daha gizli bir mod hemen uygulanır. Daha az gizli bir mod önce sorar: onaylamak için **“Bağlı” moduna geç** (veya **“Çevrimdışı” moduna geç**) seçeneğini, mevcut modu korumak için **Gizli kal** seçeneğini seçin. Çevrimdışı ve Gizli modları o anda sürmekte olanı da durdurur: indirmeler ve çevrimiçi yanıtlar hemen kesilir. İki istisna vardır: başlamış bir web araması birkaç saniye daha sürebilir; Docker kullanılıyorsa motorun kendisinin başlamış indirmesi sonuna kadar devam eder.
 
 Mod yeniden başlatmadan sonra da korunur ve yalnızca sayfa tarafından değil, uygulama ve motoru tarafından uygulanır. Çevrimdışı veya Gizli moddayken sohbetteki **Web Araması** anahtarı ve **Web görevi** modu kapalı gösterilir; açtığınız özellikler Bağlı moda döndüğünüzde geri gelir.
 
@@ -22,9 +22,9 @@ Mod yeniden başlatmadan sonra da korunur ve yalnızca sayfa tarafından değil,
 
 Masaüstü uygulamasında bildirim alanı menüsü de geçerli modu gösterir.
 
-## Gizlilik ve ağ sayfası {#settings}
+## Gizlilik ve izinler sayfası {#settings}
 
-**Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** bölümünü açın. Burada şunları bulursunuz:
+**Ayarlar** > **Gizlilik ve izinler** bölümünü açın. Burada şunları bulursunuz:
 
 - **Gizlilik modu**: üst çubuktakiyle aynı anahtar, kısa bir açıklamayla birlikte.
 - **Her mod neyi engeller**: her modda neye **İzin verilir** ve neyin **Kapalı** olduğunu özellik özellik gösteren bir tablo.

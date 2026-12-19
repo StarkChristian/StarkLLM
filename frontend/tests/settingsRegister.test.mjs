@@ -173,3 +173,10 @@ test('a name that a page does not show word for word is marked there, so the sea
   const lost = SETTINGS.filter((s) => !PANELS.includes(`t('${SETTING_NAMES[s.id]}')`) && !drawn(s.id) && !new RegExp(`data-setting="[^"]*\\b${s.id}\\b`).test(PANELS));
   assert.deepEqual(lost.map((s) => s.id), []);
 });
+
+test('the same setting can be chosen in the search a second time', () => {
+  // the effect that goes to it runs on a new value only: an object made at each choice, not the id
+  const page = read('components/Settings.jsx');
+  assert.match(page, /if \(hit\.setting\) \{[^}]*setTarget\(\{ id: hit\.setting \}\)/);
+  assert.match(page, /jumpToSetting\(\(\) => content\.current, target\.id, /);
+});

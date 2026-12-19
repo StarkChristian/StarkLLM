@@ -55,6 +55,6 @@ En **Buscar en todo…**:
 
 En el menú **+** junto al cuadro de mensaje, `↑` y `↓` se mueven entre los elementos y `Esc` cierra el menú.
 
-Puede ver esta lista en cualquier momento en **Ajustes** > **General** > **Atajos de teclado**.
+Puede ver esta lista en cualquier momento en **Ajustes** > **Apariencia e idioma** > **Atajos de teclado**.
 
 > **Nota:** La ayuda de la página abierta siempre está a un clic: pulse el botón **?**. Consulte [Primeros pasos](help:getting-started#help).

@@ -170,7 +170,7 @@ function AskBox({ ask, onReply }) {
         <ShieldAlert size={18} />
         <div className={styles.askBody}>
           <p>{t('The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?', { site: shown(ask.text) })}</p>
-          <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.')}</p>
+          <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy and permissions.')}</p>
           {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the Lucy by StarkLLM window.')}</p>}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept')}</button>
@@ -235,7 +235,7 @@ function RepeatForm({ onSchedule, task }) {
     setState(ok ? `saved:${ruleInWords(rule)}` : 'failed');
   };
   if (state.startsWith('saved:')) {
-    return <span className={styles.hint}>{t('Scheduled {when}. It only looks; results are under Settings › Privacy & network.', { when: state.slice(6) })}</span>;
+    return <span className={styles.hint}>{t('Scheduled {when}. It only looks; results are under Settings › Privacy and permissions.', { when: state.slice(6) })}</span>;
   }
   if (!open) {
     return (
