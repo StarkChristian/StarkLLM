@@ -13,14 +13,16 @@ const SECRET_QUERY_RE = /[?&](api[_-]?key|apikey|key|token|access[_-]?token|secr
 // (Topol, 16 Dec 2026: "news of the day" got https://example.org/rss.xml and me@example.org)
 const EXAMPLE_DOMAIN_RE = /(?:^|[@/.])example\.(?:org|com|net)(?:[/:?#]|$)/i;
 // the first made-up value in the params of a step: { key, value, secret } or null
-function placeholderIn(params) {
+// mine(key, value): an address on a site the user named is no example address; every other check stays (a key in the
+// url or a gap to fill in is refused on the user's own site too)
+function placeholderIn(params, mine = () => false) {
   const stack = [['', params]];
   while (stack.length) {
     const [k, v] = stack.pop();
     if (typeof v === 'string') {
       if (k === 'js') continue; // code is code: a string "xxx" in it is the user's business
       if (k === 'url' && SECRET_QUERY_RE.test(v)) return { key: k, value: v, secret: true };
-      if (['url', 'to', 'from'].includes(k) && EXAMPLE_DOMAIN_RE.test(v.trim())) return { key: k, value: v, example: true };
+      if (['url', 'to', 'from'].includes(k) && EXAMPLE_DOMAIN_RE.test(v.trim()) && !mine(k, v)) return { key: k, value: v, example: true };
       if (k === 'url' && feeds.invented(v)) return { key: k, value: v, invented: true };
       if ((ADDRESS_KEYS.includes(k) ? PLACEHOLDER_RE : PLACEHOLDER_IN_TEXT_RE).test(v)) return { key: k, value: v };
     } else if (v && typeof v === 'object') {
