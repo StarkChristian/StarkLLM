@@ -6,7 +6,10 @@ from pydantic_settings import BaseSettings
 # The libraries the engine uses can report usage to their makers; StarkLLM never allows that, wherever it runs
 # (docker-compose.yml sets the same variables). setdefault: a developer may still choose otherwise on purpose.
 for _name, _value in (("ANONYMIZED_TELEMETRY", "False"), ("HF_HUB_DISABLE_TELEMETRY", "1"), ("DO_NOT_TRACK", "1"),
-                      ("RAGAS_DO_NOT_TRACK", "true")):
+                      ("RAGAS_DO_NOT_TRACK", "true"),
+                      # speech models come through Python's own connections, which the privacy switch can end; hf-xet
+                      # (Rust) opens its own, past the network layer
+                      ("HF_HUB_DISABLE_XET", "1")):
     os.environ.setdefault(_name, _value)
 
 class Settings(BaseSettings):
