@@ -33,7 +33,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import solar_hijri, weekday_calendar, weekday_fix
+from app.services import solar_hijri, user_dates, weekday_calendar, weekday_fix
 from app.services import injected_names, untrusted
 from app.services import source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
@@ -1661,11 +1661,11 @@ async def _call_prepare(ct):
                                              hold=answer_guard.HOLD_WITH_CONNECTIONS if ct.ext_tools else 0)
     ct._tool_guard = _tool_guard
 
-    ct._language = language_guard.for_turn(ct)  # an answer in another language than the question's (#592, #664)
+    ct._language, ct._user_dates = language_guard.for_turn(ct), user_dates.for_turn(ct)  # another language (#592, #664) or date than the user's
 
     def _answer_stream(again=False):
         return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)), ct._tool_guard(), ct._answer_code, ct._top_source)
+                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1879,7 +1879,7 @@ async def _call_json(ct):
         )
         def _clean(resp):
             text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
