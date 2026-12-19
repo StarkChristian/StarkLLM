@@ -20,13 +20,16 @@ ANSWER_TOKENS = context_budget.ANSWER_TOKENS
 
 _context_used: dict = {}
 _chosen: dict = {}            # model -> the size the user chose for it in Settings > Chat, as the last chat used it
+_smallest: dict = {}         # model -> the smallest window a chat with it gets (context_budget.smallest_chat_window)
 _loaded: dict = {}            # model -> (the size it is loaded with, when it was read)
 LOADED_SECONDS = 20
 
 
-def choose_window(model: str, size) -> None:
+def choose_window(model: str, size, smallest: int = CONTEXT_MIN) -> None:
     """The window the chat uses for this model because the user chose it (None: automatic); every other request with the
-    model then uses the same."""
+    model then uses the same. smallest: what the chat needs at least, so that it does not start in a small
+    window and load the model again a few questions later."""
+    _smallest[model] = int(smallest)
     if size:
         _chosen[model] = int(size)
     else:
@@ -84,7 +87,7 @@ def request_window(model: str, messages: list, num_predict=None) -> int:
     else:
         # more than 16384 only when the prompt needs it and the model and the PC allow it (context_budget)
         limit = context_budget.max_context(model) if need > CONTEXT_MAX else CONTEXT_MAX
-        size = max(context_window(messages, num_predict, limit, model), chosen or _context_used.get(model, 0))
+        size = max(context_window(messages, num_predict, limit, model), chosen or _context_used.get(model, 0), _smallest.get(model, 0))
         if not chosen:
             _context_used[model] = size
             size = max(size, loaded_window(model))

@@ -42,6 +42,7 @@ STYLE_MAX_CHARS = 400     # the standing instructions repeated at the end of the
 
 MARKER = "running summary"   # in the first line of the request: the fake model of the tests knows the call by it
 SECTIONS = summary_sections.SECTIONS
+SMALL_WINDOW = 4096       # up to here a summary is short and made early: the system prompt takes most of the window
 MAX_PARTS = 4             # one very long message of the user is read in up to this many parts, each in a call of its own
 
 REQUEST = f"""You keep the {MARKER} of a long conversation between a user and StarkLLM, a private assistant on the
@@ -159,7 +160,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
             if chat_settings.context_size(prefs, model):   # the size the user chose for this model (Settings > Chat)
                 window = options["num_ctx"] = chat_settings.window(prefs, model, window)
             # the summary, a side question and every other request with this model use the same window
-            model_window.choose_window(model, options.get("num_ctx"))
+            model_window.choose_window(model, options.get("num_ctx"), context_budget.smallest_chat_window(model, window))
         keep = chat_pins.kept_positions(chat, len(context_budget.split_prompt(messages)[1])) if chat is not None else set()
         # the window in estimated tokens: the engine's own counts of this model correct the estimate (#561)
         window = int(int(window) / context_budget.correction(model, messages))
@@ -225,10 +226,13 @@ def needs_summary(report: dict) -> bool:
     automatic summaries turned off, nor for less than MIN_FOLD_TOKENS of new history."""
     report = report or {}
     budget, window = report.get("budget") or 0, report.get("window") or 0
-    if budget <= 0 or window <= 0 or report.get("auto_summary") is False:
+    if window <= 0 or report.get("auto_summary") is False:
         return False
     fresh = report.get("fresh_tokens", report.get("history_tokens")) or 0
-    if fresh < MIN_FOLD_TOKENS:
+    # in a small window the documents may leave the history no room at all (budget below 0): the summary is then the only
+    # thing of the older turns the model reads
+    small = window <= SMALL_WINDOW
+    if fresh < (min(MIN_FOLD_TOKENS, window // 4) if small else MIN_FOLD_TOKENS) or (budget <= 0 and not small):
         return False
     if not report.get("has_summary") and fresh > FIRST_AT_TOKENS:
         return True
@@ -261,9 +265,10 @@ def _turn_lines(rows: list, limit: int = CHUNK_TOKENS) -> list:
     """The messages to fold as (line, its summary_check.Turn, message id where a message ends, else None); old tool
     results and long answers shortened like in the prompt. What the user wrote is read whole: a message longer than
     `limit` tokens comes in parts (at most MAX_PARTS)."""
-    from app.services import summary_check
+    from app.services import relative_days, summary_check
     rows = [r for r in rows if r.role in ("user", "assistant")]
-    turns = summary_check.turns(rows)
+    turns = [t._replace(text=relative_days.dated(t.text, relative_days.local_day(r.created_at))) if t.user else t
+             for r, t in zip(rows, summary_check.turns(rows))]
     said = {i for i, t in enumerate(turns) if t.user}
     msgs = [{"role": r.role, "content": t.text} for r, t in zip(rows, turns)]
     short, _ = context_budget.shorten_old(msgs + [{"role": "user", "content": ""}] * context_budget.KEEP_RECENT, keep=said)
@@ -314,14 +319,16 @@ def _chunks(lines: list, limit: int) -> list:
     return chunks + ([(texts, turns, upto)] if texts else [])
 
 
-def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list, started: float) -> str:
+def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list, started: float, window=None) -> str:
     """One summary call; None when a chat question came in meanwhile (the user's answer goes first) or it failed."""
     from app.services import summaries
     from app.services.llm_service import llm_service
     body = ("Summary so far:\n" + (old_summary.strip() or "(none yet)") + "\n\nMessages to add:\n"
             + untrusted.data_block("\n\n".join(lines)))
-    messages = [{"role": "system", "content": REQUEST}, {"role": "user", "content": body}]
-    options = {"temperature": 0.2, "num_predict": SUMMARY_TOKENS + 400}
+    length = min(SUMMARY_TOKENS, summary_sections.room(window))     # a small window gets a shorter summary
+    request = REQUEST.replace(f"At most {SUMMARY_TOKENS} tokens", f"At most {length} tokens")
+    messages = [{"role": "system", "content": request}, {"role": "user", "content": body}]
+    options = {"temperature": 0.2, "num_predict": length + length // 3}
     out = []
     try:
         for piece in llm_service.generate_chat(model, messages, stream=True, options=options, provider=provider or "ollama",
@@ -390,11 +397,12 @@ def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manua
             return {"ok": False, "reason": "nothing to summarise"}
         if not window:   # started by the user: the window a chat with this model has
             window = chat_settings.window(prefs, model, context_budget.window_for(model, provider, base_url))
-        limit = min(CHUNK_TOKENS, max(1500, int(window * 0.4)))
+        # beside the request, the summary so far and the new one; a window of 4096 or less has room for little more
+        limit = min(CHUNK_TOKENS, int(window * (0.4 if window > SMALL_WINDOW else 0.25)))
         read_as = {r.id: r.created_at for r in fold}
         summary, done, reason = old or "", None, ""
         for chunk, turns, upto_id in _chunks(_turn_lines(fold, limit), limit):
-            text = _ask_model(model, provider, base_url, api_key, summary, chunk, started)
+            text = _ask_model(model, provider, base_url, api_key, summary, chunk, started, window)
             text = None if text is None else clean_summary(text)
             if not text:
                 reason = "interrupted" if text is None else "empty"

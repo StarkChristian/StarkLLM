@@ -10,7 +10,7 @@ STANDING, WARNINGS, FACTS = "STANDING INSTRUCTIONS", "WARNINGS", "FACTS THE USER
 SECTIONS = (STANDING, WARNINGS, FACTS, "GOALS", "DECISIONS AND AGREEMENTS", "DOCUMENTS AND FILES", "OPEN QUESTIONS")
 # what goes first when a summary is too long; warnings and standing instructions never do
 LEAST_FIRST = ("OPEN QUESTIONS", "GOALS", "DECISIONS AND AGREEMENTS", "DOCUMENTS AND FILES", FACTS)
-MIN_TOKENS, MAX_TOKENS, WINDOW_SHARE = 1000, 3000, 0.15   # the room of a summary: a share of the model's window
+MIN_TOKENS, MAX_TOKENS, WINDOW_SHARE = 450, 3000, 0.15   # the room of a summary: a share of the model's window
 LINE_MAX_CHARS = 600
 
 # "nothing in this section", as models write it in the ten languages (Arabic and Persian escaped)

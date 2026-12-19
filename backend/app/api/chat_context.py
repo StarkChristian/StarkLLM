@@ -76,7 +76,8 @@ def context_size(model: str, provider: str = "ollama", base_url: Optional[str] =
                  current_user: models.User = Depends(get_current_user)):
     """What the engine allows for this model on this PC, and the size the user chose for it (null: the engine decides)."""
     out = chat_settings.engine_limit(model[:200], provider, base_url)
-    out["chosen"] = chat_settings.context_size(chat_settings.read(current_user), model)
+    prefs = chat_settings.read(current_user)
+    out["chosen"] = chat_settings.window(prefs, model, out["max"]) if chat_settings.context_size(prefs, model) else None
     return out
 
 

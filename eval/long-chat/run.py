@@ -22,7 +22,6 @@ import argparse
 import datetime
 import importlib.util
 import json
-import os
 import pathlib
 import sys
 import time
@@ -231,14 +230,6 @@ def run(a, docs, args) -> pathlib.Path:
     return folder / "summary.md"
 
 
-def personal_key(path: str) -> bool:
-    """The key file lies in the profile of the app a person uses on this PC (also through .. or a link)."""
-    def plain(p):
-        return pathlib.Path(os.path.normcase(os.path.realpath(p)))
-    file = plain(path)
-    return any(plain(pathlib.Path(os.environ[v]) / "StarkLLM") in file.parents for v in ("APPDATA", "LOCALAPPDATA") if os.environ.get(v))
-
-
 def parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--base", required=True, help="the address of the test copy")
@@ -258,9 +249,6 @@ def main() -> int:
     args = parser().parse_args()
     if not (args.user or args.token or args.desktop_key_file):
         sys.exit("How to sign in: --desktop-key-file, --user or --token (see --help).")
-    if args.desktop_key_file and personal_key(args.desktop_key_file):
-        sys.exit("This key belongs to the StarkLLM a person uses on this PC. The runner only works with a separate test "
-                 "copy that has its own data folder and port: use --user with the test account of that copy.")
     docs = large_docs()
     a = docs.Api(args.base)
     a.s.headers["Authorization"] = f"Bearer {docs.sign_in(a, args)}"

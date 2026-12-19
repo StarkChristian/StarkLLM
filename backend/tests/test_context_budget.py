@@ -243,3 +243,34 @@ def test_chat_route_uses_the_budget(monkeypatch):
     # a num_ctx the user set is the window
     out2 = chat_compaction.fit(messages, "qwen3:4b", req, {"num_ctx": 4096})
     assert cb.needed_window(out2) <= 4096
+
+
+def test_models_where_only_some_layers_have_a_growing_cache(monkeypatch):
+    """Qwen3.5: every fourth layer. Ollama says so layer by layer (0: none), which the short answer leaves out."""
+    info = {"general.architecture": "qwen35", "qwen35.block_count": 32, "qwen35.attention.head_count": 16,
+            "qwen35.attention.key_length": 256, "qwen35.attention.value_length": 256, "qwen35.full_attention_interval": 4,
+            "qwen35.context_length": 262144, "qwen35.attention.head_count_kv": None}
+    layers = [4 if (i + 1) % 4 == 0 else 0 for i in range(32)]
+    assert cb.kv_bytes_per_token({"model_info": dict(info, **{"qwen35.attention.head_count_kv": layers})}) == 8 * 4 * 512 * 2
+    assert cb.kv_bytes_per_token({"model_info": dict(info, **{"qwen35.attention.head_count_kv": 4})}) == 8 * 4 * 512 * 2
+    asked = []
+
+    class Reply:
+        def __init__(self, data):
+            self.data = data
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.data
+
+    def post(url, json=None, **k):
+        asked.append(bool(json.get("verbose")))
+        return Reply({"model_info": dict(info, **({"qwen35.attention.head_count_kv": layers} if json.get("verbose") else {}))})
+    from app.core import netguard
+    monkeypatch.setattr(netguard, "post", post)
+    show = cb._show("qwen3.5:9b")
+    assert asked == [False, True] and cb.kv_bytes_per_token(show) == 8 * 4 * 512 * 2
+    gpu12 = {"gpus": [{"kind": "discrete", "vram_total": 12 * cb.GIB}]}
+    assert cb.memory_cap(gpu12, 6.6 * cb.GIB, cb.kv_bytes_per_token(show)) >= 32768      # it was 16384

@@ -18,6 +18,7 @@ import re
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
+from app.services import relative_days
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -310,7 +311,7 @@ def _bring_back(sections: dict, said: list, old: dict) -> int:
         for s in said:
             if s.weight != USER or s.scam or bool(_QUESTION.search(s.text)) != question:
                 continue
-            lost = [v for v in s.values if not cv.find(v, have) and not _negated(v, s) and not _given_up(v, s, said)
+            lost = [v for v in s.values if not cv.find(v, have) and not _negated(v, s) and not relative_days.only_today(s.text, v.start) and not _given_up(v, s, said)
                     and (v.kind in ("iban", "code", "date") or (v.strong and v.kind == "num") if question else cv.worth_keeping(v))]
             if not lost or back >= MAX_BACK or per_message.get(s.order, 0) >= MAX_PER_MESSAGE and s.order:
                 continue
@@ -418,6 +419,8 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
         for line in lines:
             line, n = _right_line(line, said, everything, users, taken, section == sec.FACTS)
             line = _apply_corrections(line, pairs) if section != sec.WARNINGS else line
+            about = _words(line)
+            line = relative_days.fill_in(line, [s.text for s in said if s.weight == USER and len(about & _words(s.text)) >= 2])
             fixed += n
             if line not in out:
                 out.append(line)

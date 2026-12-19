@@ -17,7 +17,7 @@ test('the estimate matches the engine: CJK 1/char, digits 1, Latin chars/3.5', (
   assert.strictEqual(cs.estimateTokens('a'.repeat(350)), 100);
   assert.strictEqual(cs.estimateTokens('请问这封信是什么意思'), 10);
   assert.strictEqual(cs.estimateTokens('1234567890'), 10);
-  assert.strictEqual(cs.estimateTokens('\u0628'.repeat(25)), 10);
+  assert.strictEqual(cs.estimateTokens('\u0628'.repeat(25)), 14); // as the engine: 25 / 1.8
 });
 
 test('model limit, cache size and memory cap', () => {
@@ -82,4 +82,20 @@ test('a model the chat has loaded with a larger window keeps it; a smaller one d
   assert.strictEqual(await sizer.numCtx('other:1b', step, []), 16384);
   routes.ps = { models: [] };   // unloaded: back to what the step needs
   assert.strictEqual(await sizer.numCtx('qwen3:8b', step, []), 16384);
+});
+
+test('Persian and Arabic text is counted like the engine counts it', () => {
+  // the numbers of backend/app/services/context_budget.estimate_tokens for the same texts
+  const fa = '\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645 \u0641\u0631\u062f\u0627 \u0628\u0631\u0648\u0645 '.repeat(100);
+  const n = cs.estimateTokens(fa);
+  assert.strictEqual(n, 975);
+  assert.strictEqual(cs.estimateTokens('\u06f1\u06f2\u06f3\u06f4\u06f5'), 8);
+});
+
+test('a model where only every fourth layer has a growing cache', () => {
+  const info = { 'general.architecture': 'qwen35', 'qwen35.block_count': 32, 'qwen35.attention.head_count': 16, 'qwen35.attention.key_length': 256,
+    'qwen35.attention.value_length': 256, 'qwen35.full_attention_interval': 4, 'qwen35.context_length': 262144 };
+  const layers = Array.from({ length: 32 }, (_, i) => ((i + 1) % 4 ? 0 : 4));
+  assert.strictEqual(cs.kvBytesPerToken({ model_info: { ...info, 'qwen35.attention.head_count_kv': layers } }), 8 * 4 * 512 * 2);
+  assert.strictEqual(cs.kvBytesPerToken({ model_info: { ...info, 'qwen35.attention.head_count_kv': 4 } }), 8 * 4 * 512 * 2);
 });

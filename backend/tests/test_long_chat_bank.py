@@ -178,11 +178,11 @@ def test_the_runner_of_the_bank(monkeypatch, tmp_path):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
     for own in (tmp_path / "Roaming" / "StarkLLM" / "secret.key", tmp_path / "Local" / "StarkLLM" / "x" / "secret.key",
                 tmp_path / "test" / ".." / "Roaming" / "StarkLLM" / "secret.key"):
-        assert runner.personal_key(str(own))
-        monkeypatch.setattr(sys, "argv", ["run.py", "--base", "http://127.0.0.1:1", "--desktop-key-file", str(own)])
-        with pytest.raises(SystemExit, match="separate test copy"):
-            runner.main()
-    assert not runner.personal_key(str(tmp_path / "StarkLLM-test" / "secret.key"))
+        for main in (runner.main, runner.large_docs().main):          # the large-document runner shares the sign-in
+            monkeypatch.setattr(sys, "argv", ["run.py", "--base", "http://127.0.0.1:1", "--desktop-key-file", str(own)])
+            with pytest.raises(SystemExit, match="separate test copy"):
+                main()
+    assert not runner.large_docs().personal_key(str(tmp_path / "StarkLLM-test" / "secret.key"))
     monkeypatch.setattr(context_budget, "window_for", lambda *a, **k: 8192)
     name = f"runner_{uuid.uuid4().hex[:8]}"
     db = SessionLocal()

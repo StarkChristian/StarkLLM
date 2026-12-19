@@ -240,10 +240,10 @@ def ollama(monkeypatch):
     monkeypatch.setattr(netguard, "post", post)
     monkeypatch.setattr(netguard, "get", lambda url, **k: _Reply({"models": state["loaded"]}))
     monkeypatch.setattr(context_budget, "max_context", lambda model, now=None: 32768)
-    for store in (model_window._context_used, model_window._chosen, model_window._loaded):
+    for store in (model_window._context_used, model_window._chosen, model_window._loaded, model_window._smallest, context_budget._no_room):
         store.clear()
     yield state
-    for store in (model_window._context_used, model_window._chosen, model_window._loaded):
+    for store in (model_window._context_used, model_window._chosen, model_window._loaded, model_window._smallest, context_budget._no_room):
         store.clear()
 
 
@@ -284,3 +284,46 @@ def test_the_window_a_web_task_loaded_is_kept(ollama):
     model_window._loaded.clear()
     llm.llm_service.generate_chat("m", short)
     assert ollama["sizes"][-1] == 4096
+
+
+def test_a_chat_never_starts_below_8192_when_the_pc_allows_it(ollama, monkeypatch):
+    from app.services import chat_settings
+    prefs = chat_settings.clean({"context_sizes": {"m": 4096}})
+    _chat_turn(monkeypatch, None)
+    _chat_turn(monkeypatch, 4096)                       # a size chosen in an older version
+    assert ollama["sizes"] == [8192, 8192]
+    assert chat_settings.engine_limit("m")["min"] == 8192
+    assert chat_settings.window(prefs, "m", 4096) == 4096        # the model cannot read more
+    context_budget._no_room["m"] = True                          # this PC has no memory for more
+    assert chat_settings.window(prefs, "m", 32768) == 4096 and chat_settings.engine_limit("m")["min"] == 2048
+
+
+def test_memory_decides_about_8192():
+    gib = 1024 ** 3
+    kv = 36 * 8 * 256 * 2
+    assert context_budget.fits_in_memory({"ram_total": 16 * gib, "gpus": []}, 5 * gib, kv, 8192)
+    assert not context_budget.fits_in_memory({"ram_total": 8 * gib, "gpus": []}, 9 * gib, kv, 8192)
+    assert context_budget.fits_in_memory({}, 9 * gib, kv, 8192)  # unknown: as before
+
+
+def test_a_window_of_4096_gets_a_short_summary(chat, monkeypatch):
+    """Documents that leave the history no room (a budget below 0) were a reason to make no summary at all."""
+    assert cc.needs_summary({"window": 4096, "budget": -300, "fixed_tokens": 3400, "fresh_tokens": 1300, "auto_summary": True})
+    assert not cc.needs_summary({"window": 4096, "budget": -300, "fixed_tokens": 3400, "fresh_tokens": 300, "auto_summary": True})
+    assert not cc.needs_summary({"window": 4096, "budget": -300, "fresh_tokens": 1300, "auto_summary": False})
+    chat_id, say = chat
+    sizes = []
+
+    def generate(model, messages, stream=False, options=None, **k):
+        sizes.append(context_budget.needed_window(messages, options["num_predict"]))
+        return iter([forgetful(messages[1]["content"], 0)])
+    monkeypatch.setattr(llm.llm_service, "generate_chat", generate)
+    for i in range(3):
+        for f in FACTS[i * 3:i * 3 + 3]:
+            say(f)
+        [say("Go on.") for _ in range(3)]
+        assert cc.compact(chat_id, "m", window=4096)["ok"]
+    text = stored(chat_id)[0]
+    assert max(sizes) <= 4096, sizes                                # the request for it fits as well
+    assert context_budget.estimate_tokens(text) <= sec.room(4096) < 650
+    assert "K-SL 4711" in text and "DE89 3704 0044 0532 0130 00" in text
