@@ -202,7 +202,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 
 | Component | Version | Licence | Link | Where |
 | --- | --- | --- | --- | --- |
-| Python | 3.11 | PSF-2.0 | https://www.python.org/ | engine (Windows, Docker image) |
+| Python | 3.11 | PSF-2.0 | https://www.python.org/ | engine (Windows, Docker image); 3.12 and 3.14: desktop app for Windows (Connections) |
 | python-build-standalone (Python) | 3.11 | PSF-2.0; build scripts MPL-2.0 | https://github.com/astral-sh/python-build-standalone | engine (macOS) |
 | Microsoft Visual C++ runtime (engine for Windows; vcruntime140 comes with Python) | 14 | Microsoft Visual C++ Redistributable licence (Redistributable Code) | https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files | msvcp140.dll, msvcp140_1.dll |
 | uv |  | Apache-2.0 OR MIT | https://github.com/astral-sh/uv | desktop app (Connections) |

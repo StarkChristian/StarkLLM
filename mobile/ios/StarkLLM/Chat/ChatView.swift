@@ -23,7 +23,7 @@ struct ChatView: View {
                     }
                     ForEach(Array(model.lines.enumerated()), id: \.offset) { i, line in
                         Group {
-                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line) }
+                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1) }
                         }
                         .id(i)
                     }
@@ -82,6 +82,10 @@ struct ChatView: View {
         .onDisappear {
             if pc.shownChat === model { pc.shownChat = nil }
             model.leave()
+        }
+        // the line changes quietly: VoiceOver is told that Stop was noted
+        .onChange(of: model.stopping) { _, on in
+            if on, model.isWriting { AccessibilityNotification.Announcement(String(localized: "answer_stopping")).post() }
         }
         .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
@@ -146,6 +150,8 @@ private struct QuestionView: View {
 
 struct AnswerView: View {
     let line: ChatLine
+    /// Stop was tapped; before the PC's first sign it can take a while until the answer ends
+    var stopping = false
     @State private var copied = false
 
     var body: some View {
@@ -153,7 +159,7 @@ struct AnswerView: View {
             if line.text.isEmpty && line.streaming {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text("thinking").foregroundStyle(Brand.quiet)
+                    Text(stopping ? "answer_stopping" : "thinking").foregroundStyle(Brand.quiet)
                 }
                 .accessibilityElement(children: .combine)
             } else {
@@ -162,7 +168,7 @@ struct AnswerView: View {
             if line.streaming && !line.text.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("answer_writing").font(.footnote).foregroundStyle(.secondary)
+                    Text(stopping ? "answer_stopping" : "answer_writing").font(.footnote).foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }
