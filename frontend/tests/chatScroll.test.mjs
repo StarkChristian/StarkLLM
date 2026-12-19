@@ -110,3 +110,13 @@ test('an older answer is not written anew with every word: a selection in it sta
   assert.doesNotMatch(chat, /dangerouslySetInnerHTML/);
   assert.match(readFileSync(new URL('../src/components/RenderedText.jsx', import.meta.url), 'utf8'), /React\.memo\(/);
 });
+
+test('a near message is glided to, a far one is there at once', () => {
+  const box = makeBox({ content: 9000, top: 8500 });
+  const at = (px) => ({ getAttribute: () => 'k', firstElementChild: { getBoundingClientRect: () => ({ top: 100 + px, height: 50 }) } });
+  box.querySelectorAll = () => [at(-1000)];
+  scrollToMessage(box, 'k');
+  box.querySelectorAll = () => [at(-6000)];
+  scrollToMessage(box, 'k');
+  assert.deepEqual(box.calls, ['smooth', 'instant']);
+});

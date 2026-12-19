@@ -39,8 +39,13 @@ export function topFor(box, el, { center = false, margin = 16 } = {}) {
   return Math.max(0, Math.round(center ? top - (box.clientHeight - inner.height) / 2 : top - margin));
 }
 
+// gliding through a whole long chat takes most of a second and shows nothing: further than this many views it jumps
+const GLIDE_VIEWS = 3;
+
 export function scrollToElement(box, el, { smooth = true, center = false } = {}) {
-  box.scrollTo({ top: topFor(box, el, { center }), behavior: smooth && !lessMotion() ? 'smooth' : 'instant' });
+  const top = topFor(box, el, { center });
+  const near = Math.abs(top - box.scrollTop) <= GLIDE_VIEWS * box.clientHeight;
+  box.scrollTo({ top, behavior: smooth && near && !lessMotion() ? 'smooth' : 'instant' });
 }
 
 // Goes to one message; false when it is not in the box. In the chat use goTo() of hooks/useChatFollow.js, which also
