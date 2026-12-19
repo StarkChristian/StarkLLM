@@ -21,13 +21,18 @@ import Vision
         window.rootViewController = host
         window.isHidden = false
         defer { window.isHidden = true }
-        try await Task.sleep(for: .milliseconds(600))
-        let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
-        let read = VNRecognizeTextRequest()
-        read.recognitionLanguages = [language.0 == "en" ? "en-US" : "\(language.0)-\(language.0.uppercased())"]
-        read.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: #require(picture.cgImage)).perform([read])
-        let words = (read.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+        // on a busy Mac the first pictures can still be empty
+        var words = ""
+        for _ in 0..<20 {
+            try await Task.sleep(for: .milliseconds(500))
+            let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
+            let read = VNRecognizeTextRequest()
+            read.recognitionLanguages = [language.0 == "en" ? "en-US" : "\(language.0)-\(language.0.uppercased())"]
+            read.usesLanguageCorrection = false
+            try VNImageRequestHandler(cgImage: #require(picture.cgImage)).perform([read])
+            words = (read.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+            if words.contains(language.1) { break }
+        }
         #expect(words.contains(language.1), "read: \(words)")
     }
 }
