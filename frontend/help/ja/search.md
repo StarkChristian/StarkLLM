@@ -45,7 +45,7 @@ Mac では `Ctrl` の代わりに `Cmd` を使います。
 メッセージ欄で:
 
 - `Enter`: メッセージを送信
-- `Shift+Enter`: 改行
+- `Shift+Enter` または `Ctrl+Enter`: 改行
 - `Ctrl+Z`: 入力を元に戻す
 
 「**すべてを検索…**」で:

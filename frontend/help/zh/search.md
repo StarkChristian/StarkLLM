@@ -45,7 +45,7 @@ StarkLLM 可以同时搜索您所有的工作区、对话和文档。搜索在�
 在消息框中：
 
 - `Enter`：发送消息
-- `Shift+Enter`：换行
+- `Shift+Enter` 或 `Ctrl+Enter`：换行
 - `Ctrl+Z`：撤消输入
 
 在**搜索全部…**中：

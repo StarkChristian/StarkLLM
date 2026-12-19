@@ -9,7 +9,7 @@ Ask StarkLLM about your documents in your own words. Each chat belongs to a work
 ## Ask a question {#ask}
 
 1. Click **Chat** in the sidebar. A new chat shows suggestions such as **What does this letter want from me?**. Click one, or type your own question.
-2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` starts a new line.
+2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` or `Ctrl+Enter` starts a new line.
 3. To speak instead, press the microphone (**Record voice message**), talk, then press **Stop**. Your words are written into the box on this PC.
 4. While an answer is being written, press **Stop generating** to end it.
 
