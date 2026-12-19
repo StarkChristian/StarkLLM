@@ -108,6 +108,10 @@ const mcp = require('../mcp');
 const core = require('../connections-core');
 
 test('mcp.js: the tool is offered, asks, runs and is logged; a tool error is an error everywhere', async (t) => {
+  // connections that start a program are off on a Mac (platform-features.js); the way through mcp.js is the same
+  const real = Object.getOwnPropertyDescriptor(process, 'platform');
+  if (process.platform === 'darwin') Object.defineProperty(process, 'platform', { ...real, value: 'linux' });
+  t.after(() => Object.defineProperty(process, 'platform', real));
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const h = {};
   mcp.register({ handle: (name, fn) => { h[name] = fn; } }, { fromApp: () => true, auditFile: path.join(userData, 'audit.jsonl') });
