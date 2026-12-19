@@ -8,7 +8,7 @@ You can change how StarkLLM looks and which language it speaks. Your choices are
 
 ## Themes and text size {#themes}
 
-Open **Settings** > **General** > **Appearance**.
+Open **Settings** > **Look and language** > **Appearance**.
 
 - **Color Theme & Palette**: a list of dark and light themes. Each card shows the colours, a name and a short description. Click a card and the theme is used straight away. Themes with the badge **Pattern** have small drawings in the background. **High Contrast Dark** and **High Contrast Light** use strong contrast and thick focus rings, which helps if text is hard to read.
 - **Font Size**: **Small**, **Medium** or **Large**. Choose **Apply Settings** to use it.
@@ -20,7 +20,7 @@ A new installation starts with the theme **Doodle Night**.
 
 ## Language and calendar {#language}
 
-Open **Settings** > **General** > **Language & Locale**.
+Open **Settings** > **Look and language** > **Language & Locale**.
 
 Choose your language from the list. The languages are ordered by how many people speak them, the largest first. Each card shows the language's own name and its name in your current language. The page reloads when you change it.
 

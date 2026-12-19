@@ -1,5 +1,5 @@
 // 2.8: a web task that wanted an address of this PC which is not allowed ends with a text that asks for no yes: it says
-// where the user allows a tool (Settings > Privacy & network > "Local tools on this PC"), and the card offers that page.
+// where the user allows a tool (Settings > Privacy and permissions > "Local tools on this PC"), and the card offers that page.
 // That section stands above the connection list, which can be very long.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ test('the end of the task says where a tool is allowed and asks for no yes', () 
   assert.ok(!isLocalBlocked('example.org was not opened because you did not allow it.'));
   const text = webTaskErrorText(ENDED);
   assert.match(text, /^The address http:\/\/127\.0\.0\.1:5678 is blocked/);
-  assert.match(text, /Settings › Privacy & network › “Local tools on this PC”/);
+  assert.match(text, /Settings › Privacy and permissions › “Local tools on this PC”/);
   assert.match(text, /an answer in the chat cannot allow it/);
   assert.ok(!text.includes('?'), 'no question');
   // the core writes exactly the sentence the page knows
@@ -36,7 +36,7 @@ test('the text is in every language, with the address and the names of the page 
     assert.ok(text && text !== KEY, code);
     for (const part of ['{address}', '{page}', '{section}']) assert.ok(text.includes(part), `${code} ${part}`);
     assert.ok(!/[?\u061F\uFF1F]/.test(text), `${code}: no question`);
-    assert.ok(d['Privacy & network'] && d['Local tools on this PC'] && d['Open Settings'], code);
+    assert.ok(d['Privacy and permissions'] && d['Local tools on this PC'] && d['Open Settings'], code);
   }
 });
 

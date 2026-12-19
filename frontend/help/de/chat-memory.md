@@ -23,7 +23,7 @@ Manches muss die KI wörtlich lesen, etwa eine Vertragsklausel oder eine genaue 
 
 ## Einstellungen für Chats {#settings}
 
-Unter **Einstellungen › KI und Antworten › Chat** legen Sie fest:
+Unter **Einstellungen › Antworten und KI-Modell › Chat** legen Sie fest:
 
 - ob lange Chats automatisch zusammengefasst werden;
 - bei welchem Füllstand des Gedächtnisses (standardmäßig 75 %);

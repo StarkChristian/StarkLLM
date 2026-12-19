@@ -8,7 +8,7 @@ Vous pouvez changer l'apparence de StarkLLM et la langue qu'il parle. Vos choix 
 
 ## Thèmes et taille du texte {#themes}
 
-Ouvrez **Paramètres** > **Général** > **Apparence**.
+Ouvrez **Paramètres** > **Apparence et langue** > **Apparence**.
 
 - **Thème et palette de couleurs** : une liste de thèmes sombres et clairs. Chaque carte montre les couleurs, un nom et une courte description. Cliquez sur une carte et le thème s'applique immédiatement. Les thèmes portant le badge **Motif** ont de petits dessins en arrière-plan. **Contraste élevé sombre** et **Contraste élevé clair** utilisent un fort contraste et des contours de focus épais, ce qui aide si le texte est difficile à lire.
 - **Taille de police** : **Petite**, **Moyenne** ou **Grande**. Choisissez **Appliquer les paramètres** pour l'utiliser.
@@ -20,7 +20,7 @@ Une nouvelle installation démarre avec le thème **Gribouillis de nuit**.
 
 ## Langue et calendrier {#language}
 
-Ouvrez **Paramètres** > **Général** > **Langue et région**.
+Ouvrez **Paramètres** > **Apparence et langue** > **Langue et région**.
 
 Choisissez votre langue dans la liste. Les langues sont classées selon le nombre de personnes qui les parlent, la plus parlée en premier. Chaque carte affiche le nom de la langue dans cette langue et son nom dans votre langue actuelle. La page se recharge lorsque vous la changez.
 

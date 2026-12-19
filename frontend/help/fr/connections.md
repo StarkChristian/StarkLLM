@@ -4,13 +4,13 @@ summary: Connectez StarkLLM à des applications sur ce PC, ajoutez vos propres s
 keywords: connexions, applications, MCP, serveur d'outils, outils, outils locaux, mcpb, paquet, installer, Obsidian, Zotero, Blender, autres applications, API, VS Code, Cursor, clé, intégration, n8n
 ---
 
-StarkLLM peut travailler avec d'autres programmes sur ce PC. Trois pages y sont consacrées dans **Paramètres** > **Applications et connexions** : **Connexions**, **Outils locaux** et **Autres applications**. Les connexions et les serveurs d'outils nécessitent l'application de bureau, et ils sont arrêtés tant que le sélecteur de confidentialité est sur Hors ligne ou Confidentiel.
+StarkLLM peut travailler avec d'autres programmes sur ce PC. Trois pages y sont consacrées dans **Paramètres** > **Applications et outils** : **Connexions**, **Outils locaux** et **Autres applications**. Les connexions et les serveurs d'outils nécessitent l'application de bureau, et ils sont arrêtés tant que le sélecteur de confidentialité est sur Hors ligne ou Confidentiel.
 
 ## Connecter une application {#connections}
 
 **Connexions** liste des connexions prêtes à l'emploi vers des applications courantes. StarkLLM installe lui-même ce qui est nécessaire.
 
-1. Ouvrez **Paramètres** > **Applications et connexions** > **Connexions**.
+1. Ouvrez **Paramètres** > **Applications et outils** > **Connexions**.
 2. Trouvez l'application et cliquez sur **Installer**. Lisez **Avant de commencer** : certaines applications demandent d'abord une étape de leur côté.
 3. Remplissez le formulaire, par exemple choisissez un dossier avec **Choisir un dossier…**, puis cliquez sur **Installer et connecter**.
 4. Après l'installation, tous les outils de la connexion sont désactivés. N'activez que les outils que vous souhaitez.
@@ -23,7 +23,7 @@ Vous pouvez aussi installer une connexion sous forme de paquet (un fichier .mcpb
 
 ## Outils locaux {#local-tools}
 
-**Paramètres** > **Applications et connexions** > **Outils locaux** sert aux serveurs d'outils (MCP) que vous ajoutez vous-même.
+**Paramètres** > **Applications et outils** > **Outils locaux** sert aux serveurs d'outils (MCP) que vous ajoutez vous-même.
 
 - **Activer l'hôte MCP local** permet à l'IA de demander les outils propres à StarkLLM, en lecture seule, comme lister les fichiers d'un espace de travail ou chercher dans la base de connaissances. Chaque appel nécessite votre confirmation.
 - Sous **Serveurs d’outils (MCP) sur ce PC**, cliquez sur **Ajouter un serveur d’outils**. Donnez-lui un **Nom** et choisissez **Un programme que StarkLLM lance** ou **Un serveur qui fonctionne déjà sur ce PC (adresse)**. Cliquez sur **Ajouter et démarrer**.
@@ -32,7 +32,7 @@ Un serveur d'outils est un programme à part entière : il s'exécute avec vos d
 
 ## Permettre à d'autres applications d'utiliser StarkLLM {#other-apps}
 
-**Paramètres** > **Applications et connexions** > **Autres applications** permet à des programmes sur ce PC, comme VS Code, Cursor, des assistants IA compatibles MCP ou vos propres scripts, de chercher dans vos documents et de poser des questions à leur sujet. Ils ne peuvent rien modifier ni supprimer.
+**Paramètres** > **Applications et outils** > **Autres applications** permet à des programmes sur ce PC, comme VS Code, Cursor, des assistants IA compatibles MCP ou vos propres scripts, de chercher dans vos documents et de poser des questions à leur sujet. Ils ne peuvent rien modifier ni supprimer.
 
 1. Activez **Autoriser d'autres applications**. Seul l'administrateur peut modifier ce réglage.
 2. Sous **Clés**, tapez un nom comme « VS Code » et cliquez sur **Créer une clé**. Copiez la clé tout de suite : StarkLLM ne pourra plus l'afficher.
@@ -44,7 +44,7 @@ Pour couper l'accès d'un programme, supprimez sa clé (**Supprimer la clé**) o
 
 ## Votre propre n8n {#n8n}
 
-**Paramètres** > **Applications et connexions** > **Outils locaux** > **Votre propre n8n** relie StarkLLM à votre propre n8n par l'accès MCP de n8n. L'assistant travaille alors pour vous dans n8n, sans cliquer dans la page de n8n.
+**Paramètres** > **Applications et outils** > **Outils locaux** > **Votre propre n8n** relie StarkLLM à votre propre n8n par l'accès MCP de n8n. L'assistant travaille alors pour vous dans n8n, sans cliquer dans la page de n8n.
 
 1. Dans n8n, ouvrez **Settings › AI › Instance level MCP** et cliquez sur **Enable**. Sous **Connect a client**, choisissez le jeton d'accès (API key), pas OAuth, et copiez-le. n8n ne l'affiche qu'une fois.
 2. Dans chaque workflow que l'assistant peut voir, activez **Available in MCP** dans les paramètres du workflow. Les nouveaux workflows créés par l'assistant l'ont. Si l'assistant ne trouve aucun workflow, aucun n'est encore disponible dans MCP ; rien n'est cassé.

@@ -27,7 +27,7 @@ Dans l'application de bureau, les modèles installés indiquent aussi dans quell
 
 ## Paramètres du modèle {#settings}
 
-Ouvrez **Paramètres** > **IA et réponses** > **Paramètres du modèle**.
+Ouvrez **Paramètres** > **Réponses et modèle d'IA** > **Paramètres du modèle**.
 
 Sous **Fournisseur d'inférence IA**, choisissez :
 

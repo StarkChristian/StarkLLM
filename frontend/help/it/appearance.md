@@ -8,7 +8,7 @@ Può cambiare l'aspetto di StarkLLM e la lingua in cui si esprime. Le Sue scelte
 
 ## Temi e dimensione del testo {#themes}
 
-Apra **Impostazioni** > **Generale** > **Aspetto**.
+Apra **Impostazioni** > **Aspetto e lingua** > **Aspetto**.
 
 - **Tema colore e tavolozza**: un elenco di temi scuri e chiari. Ogni scheda mostra i colori, un nome e una breve descrizione. Clicchi su una scheda e il tema viene applicato subito. I temi con l'etichetta **Motivo** hanno piccoli disegni sullo sfondo. **Contrasto elevato scuro** e **Contrasto elevato chiaro** usano un contrasto forte e cornici di selezione spesse, utili se il testo è difficile da leggere.
 - **Dimensione del carattere**: **Piccola**, **Media** o **Grande**. Scelga **Applica impostazioni** per usarla.
@@ -20,7 +20,7 @@ Una nuova installazione parte con il tema **Scarabocchi notturni**.
 
 ## Lingua e calendario {#language}
 
-Apra **Impostazioni** > **Generale** > **Lingua e formati**.
+Apra **Impostazioni** > **Aspetto e lingua** > **Lingua e formati**.
 
 Scelga la Sua lingua dall'elenco. Le lingue sono ordinate in base al numero di persone che le parlano, a partire dalla più diffusa. Ogni scheda mostra il nome della lingua nella lingua stessa e nella Sua lingua attuale. Quando la cambia, la pagina si ricarica.
 

@@ -16,7 +16,7 @@ const note = (ok) => ({ padding: 12, borderRadius: 8, fontSize: '0.9rem', lineHe
   border: `1px solid ${ok ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}` });
 
 const MESSAGES = {
-  offline: t('The phone link is closed while StarkLLM is fully offline (Settings > Privacy & network).'),
+  offline: t('The phone link is closed while StarkLLM is fully offline (Settings > Privacy and permissions).'),
   'port-busy': t('The phone link could not start: its network ports are used by another program.'),
   certificate: t('The phone link could not create its encryption certificate.'),
   failed: t('The phone link could not start.'),

@@ -126,7 +126,8 @@ export default function App() {
   const [helpTopic, setHelpTopic] = useState(null);
   const [tourOpen, setTourOpen] = useState(false);
   const pageHelpRef = useRef('');  // the article of the page on screen (F1)
-  useEffect(() => { if (activeView !== 'settings') setSettingsSection(null); }, [activeView]);
+  const viewBeforeSettings = useRef('dashboard');   // "Back to StarkLLM" in Settings returns there
+  useEffect(() => { if (activeView !== 'settings') { setSettingsSection(null); viewBeforeSettings.current = activeView; } }, [activeView]);
   // letters imported from a watched folder (Settings > Letters from a folder): a short notice, once per import
   useEffect(() => {
     if (!token) return undefined;
@@ -1821,7 +1822,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
         )}
 
         {activeView === 'chat' && (
@@ -1864,7 +1865,7 @@ export default function App() {
                 onUndo: handleUndoTerminal,
                 onRunAsTask: busy || offline ? null : (text) => handleWebTask(text, { model: currentModel }),
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
-                // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
+                // Settings > Privacy and permissions, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {
                   try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
                   setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings');

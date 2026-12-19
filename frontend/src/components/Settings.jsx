@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, Archive, FileText, Info, Terminal, BrainCircuit, Globe, Keyboard } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, Archive, FileText, Info, Terminal, BrainCircuit, Globe, Keyboard, ShieldCheck, Lock, Smartphone, Plug, LayoutGrid, ArrowLeft } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
@@ -32,9 +32,9 @@ import { t, language, setLanguage, calendar, setCalendar, calendarExample } from
 import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
-import { shownSection } from '../utils/settingsNav';
-import { SettingsOverview, GroupNav, groupLabel } from './SettingsNav';
-import { groupSections, groupOf, searchItems } from '../utils/settingsGroups';
+import { SettingsList, SettingsPick, Results, Row, Rows } from './SettingsNav';
+import { pagesHere, placeOf, shownPanel, up, searchItems } from '../utils/settingsPages';
+import { searchSettings } from '../utils/settingsSearch';
 import { settingsHere } from '../utils/settingsRegister';
 import { SETTING_TEXT } from '../utils/settingsTexts';
 import { jumpToSetting } from '../utils/settingsJump';
@@ -49,29 +49,46 @@ const CALENDAR_NAMES = {
   'islamic-umalqura': t('Islamic (Hijri)'),
 };
 
-const SECTIONS = [
-  { id: 'account',  label: t('Account') },
-  { id: 'instructions', label: t('Custom Instructions') },
-  { id: 'workspace-prompt', label: t('Instructions for this workspace') },
-  { id: 'model',    label: t('Model Settings') }, { id: 'chat', label: t('Chat') },
-  { id: 'rag',      label: t('Document search') },
-  { id: 'kb',       label: t('Knowledge Base') },
-  { id: 'watch',    label: t('Letters from a folder') },
-  { id: 'connections', label: t('Connections') },
-  { id: 'mcp',      label: t('Local Tools') },
-  { id: 'dev-api',  label: t('Other apps') },
-  { id: 'privacy',  label: t('Privacy & network') },
-  { id: 'phone',    label: t('Phone') },
-  { id: 'ui',       label: t('Appearance') },
-  { id: 'language', label: t('Language & Locale') },
-  { id: 'ocr',      label: t('Reading photos and scans') },
-  { id: 'letters',  label: t('Your details for letters') },
-  { id: 'mail',     label: t('Letters from e-mail') },
-  { id: 'shortcuts', label: t('Keyboard Shortcuts') },
-  { id: 'protection', label: t('Protection') },
-  { id: 'system',   label: t('Backup & Restore') },
-  { id: 'about',    label: t('About StarkLLM') },
+// the pages of the list (utils/settingsPages.js), with one line under the title
+const PAGES = [
+  { id: 'overview', label: t('Overview'), title: t('Settings'), desc: t('Choose a page, or search for a setting.'), icon: LayoutGrid },
+  { id: 'look', label: t('Look and language'), desc: t('How StarkLLM looks and which language it speaks'), icon: Palette },
+  { id: 'answers', label: t('Answers and AI model'), desc: t('Which AI answers, and how'), icon: BrainCircuit },
+  { id: 'documents', label: t('Documents and letters'), desc: t('What StarkLLM reads and where letters come from'), icon: FileText },
+  { id: 'privacy', label: t('Privacy and permissions'), desc: t('What may leave this PC, what StarkLLM may do, and what it did'), icon: ShieldCheck },
+  { id: 'safety', label: t('Protection and backup'), desc: t('How your data is locked and kept safe'), icon: Lock },
+  { id: 'apps', label: t('Apps and tools'), desc: t('Other programs that work with StarkLLM'), icon: Plug },
+  { id: 'phone', label: t('Phone'), desc: t('Use StarkLLM on this PC from your phone'), icon: Smartphone },
+  { id: 'account', label: t('Account'), desc: t('Your user name and your password'), icon: User },
+  { id: 'about', label: t('Updates and about'), desc: t('Version, updates, licence and contact'), icon: Info },
 ];
+
+// the panels a page opens one step below it
+const SECTIONS = [
+  { id: 'ui', label: t('Appearance'), desc: t('Colour theme, font size and Lucy') },
+  { id: 'language', label: t('Language & Locale'), desc: t('The language of StarkLLM and the calendar') },
+  { id: 'shortcuts', label: t('Keyboard Shortcuts'), desc: t('All shortcuts at a glance') },
+  { id: 'model', label: t('Model Settings'), desc: t('Which AI model answers, and where it runs') },
+  { id: 'instructions', label: t('Custom Instructions'), desc: t('What StarkLLM should know about you, and the tone you like') },
+  { id: 'workspace-prompt', label: t('Instructions for this workspace'), desc: t('Only for the workspace you are in') },
+  { id: 'chat', label: t('Chat'), desc: t('How long chats are kept in mind') },
+  { id: 'ocr', label: t('Reading photos and scans'), desc: t('Which languages StarkLLM can read on paper') },
+  { id: 'kb', label: t('Knowledge Base'), desc: t('Which files StarkLLM can read') },
+  { id: 'watch', label: t('Letters from a folder'), desc: t('For example the folder your scanner saves to') },
+  { id: 'mail', label: t('Letters from e-mail'), desc: t('Takes the attachments of the e-mails you choose') },
+  { id: 'letters', label: t('Your details for letters'), desc: t('Your name and address, as the sender of reply letters') },
+  { id: 'rag', label: t('Document search'), desc: t('How passages are found in your documents') },
+  { id: 'privacy', label: t('Privacy & network') },
+  { id: 'protection', label: t('Protection'), desc: t('Locks your documents and chats on this PC') },
+  { id: 'system', label: t('Backup & Restore'), desc: t('Make, test and restore a backup') },
+  { id: 'connections', label: t('Connections'), desc: t('Programs StarkLLM may use, for example your files') },
+  { id: 'mcp', label: t('Local Tools'), desc: t('Your own n8n, and tools of the AI on this PC') },
+  { id: 'dev-api', label: t('Other apps'), desc: t('Programs that may use StarkLLM, for example VS Code') },
+  { id: 'phone', label: t('Phone') },
+  { id: 'account', label: t('Account') },
+  { id: 'about', label: t('About StarkLLM') },
+];
+const NAMES = Object.fromEntries([...SECTIONS, ...PAGES].map((x) => [x.id, x.label]));
 
 function Toggle({ checked, onChange, label, hint }) {
   return (
@@ -99,7 +116,7 @@ const isEmbeddingModel = (m) => /embed/i.test(m);
 
 const FONT_SIZES = [['small', t('Small')], ['medium', t('Medium')], ['large', t('Large')]];
 
-export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section, onShown }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section, onShown, onLeave, onNavigate }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
   const [exampleKey, setExampleKey] = useState(false);
@@ -121,7 +138,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   const [pwMsg, setPwMsg] = useState(null);
   const [pwLoading, setPwLoading] = useState(false);
 
-  // Developer API
   // Custom Instructions
   const [profileContext, setProfileContext] = useState('');
   const [customInstructions, setCustomInstructions] = useState('');
@@ -364,85 +380,89 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   const isLocal = username === 'local';
   // the phone link exists only in the desktop app
   const sections = SECTIONS.filter((s) => !(isLocal && s.id === 'account') && !(s.id === 'phone' && !hasPhoneLink()) && !(s.id === 'connections' && !hasConnections()));
-  // another page can open a settings page once (the reply letter of the inbox opens "Your details for letters")
-  const openedFromElsewhere = useRef(Boolean(section));
-  const [activeSection, setActiveSection] = useState(() => {
-    try {
-      const wanted = sessionStorage.getItem('starkllm_settings_section');
-      sessionStorage.removeItem('starkllm_settings_section');
-      if (!section && wanted) { openedFromElsewhere.current = true; return wanted; }
-    } catch { /* private mode */ }
-    // the overview is shown first; behind it, the first page of the first group
-    return section || groupSections(sections)[0].sections[0].id;
-  });
-  // a page opened directly from elsewhere (section) is shown and marked like a clicked one
-  useEffect(() => { if (section) setActiveSection(section); }, [section]);
-  // the page shown and the tab marked are one value (N49)
-  const shown = shownSection(sections.map((s) => s.id), activeSection);
+  const pages = pagesHere(sections.map((s) => s.id));
 
-  // The pages in groups (utils/settingsGroups.js). Settings opens on an overview of the groups as cards; a card opens
-  // its group with a short list. A page asked for from elsewhere (section, or the one-time page of sessionStorage)
-  // opens directly inside its group.
-  const groups = groupSections(sections);
-  const shownGroup = groupOf(groups, shown);
-  const [overview, setOverview] = useState(() => !openedFromElsewhere.current);
-  const [cameFrom, setCameFrom] = useState(null);
-  const focusRow = useRef(false);
-  // opening a group from the overview adds a step to the history, so the back key (Alt+Left, the mouse back button)
-  // returns to the overview; the step is taken back when the group is left another way
-  const pushed = useRef(false);
-  const groupNow = useRef(shownGroup.id);
-  groupNow.current = shownGroup.id;
-  useEffect(() => { if (section) setOverview(false); }, [section]);
+  // Where one is: a page, or a panel one step below it (utils/settingsPages.js). Asked for from elsewhere (section, or
+  // the one-time page of sessionStorage: the reply letter of the inbox opens "Your details for letters"), it opens there.
+  const [place, setPlace] = useState(() => {
+    let wanted = section;
+    try {
+      wanted = wanted || sessionStorage.getItem('starkllm_settings_section');
+      sessionStorage.removeItem('starkllm_settings_section');
+    } catch { /* private mode */ }
+    return placeOf(pages, wanted || 'overview');
+  });
+  useEffect(() => { if (section) setPlace(placeOf(pages, section)); }, [section]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = shownPanel(pages, place);
+  const page = PAGES.find((p) => p.id === place.page);
   // the page on screen (null: the overview), for the help of the top bar's "?" and F1
-  useEffect(() => { if (onShown) onShown(overview ? null : shown); }, [overview, shown, onShown]);
+  const helpId = shown || (place.page === 'overview' ? null : place.page);
+  useEffect(() => { if (onShown) onShown(helpId); }, [helpId, onShown]);
+
+  // The back key (Alt+Left, the mouse back button) goes one step up, like Esc. For that there is one step in the
+  // history as long as one is below the overview; it is taken back when Settings is left another way.
+  const content = useRef(null);
+  const [focus, setFocus] = useState(null);   // what gets the keyboard after a step: a row of a page, or the way back
+  const pushed = useRef(false);
+  const here = useRef(place);
+  here.current = place;
+  const push = () => { try { window.history.pushState({ starkllmSettings: true }, ''); pushed.current = true; } catch { /* no history */ } };
+  const goUp = () => {
+    const to = up(here.current);
+    if (!to) return;
+    setPlace(to);
+    setFocus(here.current.panel ? `panel-${here.current.panel}` : `page-${here.current.page}`);
+    if (to.page !== 'overview') push();
+  };
+  const back = () => { if (pushed.current) window.history.back(); else goUp(); };   // popstate goes up
+  const goUpRef = useRef(goUp);
+  goUpRef.current = goUp;
   useEffect(() => {
-    if (!overview && focusRow.current) { focusRow.current = false; document.getElementById(`sg-row-${shown}`)?.focus(); }
-  }, [overview, shown]);
-  useEffect(() => {
-    const onPop = () => {
-      if (!pushed.current) return;
-      pushed.current = false;
-      setCameFrom(groupNow.current);
-      setOverview(true);
-    };
+    const onPop = () => { if (pushed.current) { pushed.current = false; goUpRef.current(); } };
     window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
       if (pushed.current) { pushed.current = false; try { window.history.back(); } catch { /* no history */ } }
     };
   }, []);
-  const openSection = (id) => {
+  useEffect(() => {
+    if (!focus) return;
+    (document.getElementById(focus) || document.getElementById('settings-back'))?.focus();
+    setFocus(null);
+  }, [focus]);
+
+  const [query, setQuery] = useState('');
+  const [target, setTarget] = useState(null);   // the setting to show on the page that opens; { id } is new each time: the same one can be chosen twice
+  const open = (id, how) => {
+    const to = placeOf(pages, id);
+    if (!pushed.current && to.page !== 'overview') push();
+    setPlace(to);
+    setQuery('');
     setTarget(null);
-    if (overview) {
-      focusRow.current = true;
-      try { window.history.pushState({ starkllmSettings: 'group' }, ''); pushed.current = true; } catch { /* no history */ }
-    }
-    setActiveSection(id);
-    setOverview(false);
+    if (how === 'row') setFocus(to.panel ? 'settings-back' : 'settings-title');
+    if (onNavigate) onNavigate();
   };
-  // the search of the overview: single settings and pages; a setting opens its page and is shown there
-  const items = searchItems(groups, groupLabel, settingsHere({
+  const items = searchItems(pages, NAMES, settingsHere({
     desktop: Boolean(desktop), web: Boolean(webTaskBridge()), connections: hasConnections(), phone: hasPhoneLink(), admin: isAdmin !== false,
   }), SETTING_TEXT);
-  const content = useRef(null);
-  const [target, setTarget] = useState(null);   // { id } is new each time: the same setting can be chosen twice
+  const hits = searchSettings(items, query);
+  const openHit = (hit) => { open(hit.open, 'row'); if (hit.setting) { setFocus(null); setTarget({ id: hit.setting }); } };
+  const search = { value: query, onChange: setQuery, onEnter: () => hits && hits[0] && openHit(hits[0]) };
   useEffect(() => (target ? jumpToSetting(() => content.current, target.id, SETTING_TEXT[target.id][0]) : undefined), [target]);
-  const openHit = (hit) => { openSection(hit.page); if (hit.setting) { focusRow.current = false; setTarget({ id: hit.setting }); } };
-  const openGroup = (gid) => { const g = groups.find((x) => x.id === gid); if (g) openSection(g.sections[0].id); };
-  const backToOverview = () => {
-    if (pushed.current) { window.history.back(); return; } // popstate shows the overview
-    setCameFrom(shownGroup.id);
-    setOverview(true);
-  };
-  // Esc in a group returns to the overview, unless a field, a menu or a dialog uses it
+  // a page starts at its top
+  const scroller = useRef(null);
+  useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [place.page, place.panel]);
+
+  // Esc goes one step up, unless a field, a menu or a dialog uses it
   const onPageKey = (e) => {
-    if (e.key !== 'Escape' || overview || e.defaultPrevented) return;
+    if (e.key !== 'Escape' || e.defaultPrevented || !up(place)) return;
     const el = e.target;
     if (el.closest && el.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]')) return;
     e.preventDefault();
-    backToOverview();
+    back();
   };
+  const listed = pages.map((p) => ({ ...p, ...PAGES.find((x) => x.id === p.id) }));
+  const panelsOf = (id) => pages.find((p) => p.id === id).panels.map((x) => SECTIONS.find((s) => s.id === x));
 
   const getHeaders = (extra = {}) => ({
     Authorization: `Bearer ${token}`,
@@ -508,18 +528,30 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   };
 
   return (
-    <div className={styles.page} onKeyDown={onPageKey}>
-      <div className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>{t('Settings')}</h1>
-        <p className={styles.pageSubtitle}>{t('Manage your account and application preferences.')}</p>
-      </div>
+    <div className={styles.page} onKeyDown={onPageKey} ref={scroller}>
+      <SettingsList pages={listed} current={hits ? '' : place.page} onOpen={open} onLeave={onLeave} search={search} />
+      <div className={styles.inner}>
+        <SettingsPick pages={listed} current={place.page} onOpen={open} search={search} />
+        {place.panel && !hits ? (
+          <h1 className={styles.crumb}>
+            <button type="button" id="settings-back" onClick={back}><ArrowLeft size={17} aria-hidden="true" />{page.label}</button>
+          </h1>
+        ) : (
+          <div className={styles.pageHeader}>
+            <h1 className={styles.pageTitle} id="settings-title" tabIndex={-1}>{hits ? t('Results for “{query}”', { query: query.trim() }) : page.title || page.label}</h1>
+            {!hits && <p className={styles.pageSubtitle}>{page.desc}</p>}
+          </div>
+        )}
+        {hits && <Results hits={hits} query={query} pages={listed} onOpen={openHit} />}
+        {!hits && place.page === 'overview' && (
+          <Rows>{listed.slice(1).map((p) => <Row key={p.id} id={`page-${p.id}`} label={p.label} hint={p.desc} icon={p.icon} onOpen={() => open(p.id, 'row')} />)}</Rows>
+        )}
+        {!hits && !shown && place.page !== 'overview' && (
+          <Rows>{panelsOf(place.page).map((s) => <Row key={s.id} id={`panel-${s.id}`} label={s.label} hint={s.desc} onOpen={() => open(s.id, 'row')} />)}</Rows>
+        )}
 
-      {overview && <SettingsOverview groups={groups} onOpenGroup={openGroup} onOpen={openSection} items={items} onOpenHit={openHit} focusGroup={cameFrom} />}
-      <div className={styles.layout} style={overview ? { display: 'none' } : undefined}>
-        <GroupNav group={shownGroup} shown={shown} onOpen={openSection} onBack={backToOverview} />
-
-        {/* ── Content panels ── */}
-        <div className={styles.content} ref={content}>
+        {/* ── the panels (hidden, not closed, while the search shows its results: what was typed there stays) ── */}
+        <div className={styles.content} ref={content} hidden={Boolean(hits)}>
 
           {/* ───── Account ───── */}
           {shown === 'account' && (
@@ -1445,7 +1477,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                 </p>
 
                 <p className={styles.aboutText}>
-                  {t('Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself: downloads (the engine, AI models, speech and OCR files), an online AI model, web search, imports from the web (web pages, YouTube, GitHub), the live prices widget and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy & network lists every connection.')}
+                  {t('Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself: downloads (the engine, AI models, speech and OCR files), an online AI model, web search, imports from the web (web pages, YouTube, GitHub), the live prices widget and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy and permissions lists every connection.')}
                 </p>
 
                 <div className={styles.aboutGrid}>
