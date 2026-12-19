@@ -61,8 +61,9 @@ final class NewChatTests: XCTestCase {
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: new)
         waitForExpectations(timeout: 10)
         new.tap()
+        // first the chat, then its field: while it slides in, the button of Today is still there
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 10), "the new chat did not open")
         let field = app.questionField()
-        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "the new chat did not open")
         field.tap()
         field.typeText("Is my rent paid?")
         app.buttons["arrow.up"].tapWhenStill(in: app)
