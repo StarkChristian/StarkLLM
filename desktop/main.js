@@ -153,7 +153,7 @@ function initApp() {
     failed: (d) => { if (/ERR_(CONNECTION|SOCKET|EMPTY_RESPONSE|ADDRESS)/.test(String(d.error)) && sameOrigin(onThisPc(d.url), onThisPc(APP_URL))) trust.forget(); }
   });
   applyOffline();
-  updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
+  updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }, { log: logLine }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
     onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
   // The web UI tells the desktop app which language the user chose (Settings > Language), for dialogs and the tray menu
   ipcMain.on('desktop:set-language', (event, code) => {

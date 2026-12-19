@@ -12,17 +12,20 @@ const { macNativeUpdater, appBundle, canReplace, stage } = require('../mac-updat
 
 const EXE = '/Applications/StarkLLM.app/Contents/MacOS/StarkLLM';
 const ACCEPT = 'update-downloaded';
+const SILENT = 'no answer';
+const settle = () => new Promise((r) => setTimeout(r, 5));
+// Electron's autoUpdater as main.js gets it, with updates switched on
+const wired = (native, log) => macNativeUpdater(() => {}, { log, platform: 'darwin', on: true, load: () => native });
 
 // Electron's autoUpdater: each check ends with the next of the given answers
 function fakeNative(answers, order = []) {
   const n = new EventEmitter();
-  n.on('error', () => {}); // electron-updater listens too
   n.checks = 0;
   n.checkForUpdates = () => {
     n.checks++;
     order.push('stage');
     const a = answers.shift();
-    setImmediate(() => (a === ACCEPT ? n.emit(ACCEPT) : n.emit('error', new Error(a))));
+    if (a !== SILENT) setImmediate(() => (a === ACCEPT ? n.emit(ACCEPT) : n.emit('error', new Error(a))));
   };
   return n;
 }
@@ -35,7 +38,8 @@ function mac({ answers, native = [ACCEPT], database = true, latest = '2.9.0', ..
   }
   const order = [];
   const seen = { dialogs: [], opened: [], spawned: 0, quit: 0, status: [], order };
-  const squirrel = fakeNative(native, order);
+  seen.log = [];
+  const squirrel = wired(fakeNative(native, order), (m) => seen.log.push(m));
   const au = new EventEmitter();
   au.checkForUpdates = async () => ({ updateInfo: { version: latest } });
   au.downloadUpdate = async () => { order.push('download'); };
@@ -46,7 +50,7 @@ function mac({ answers, native = [ACCEPT], database = true, latest = '2.9.0', ..
     shell: { openExternal: (x) => seen.opened.push(x) },
     net: { fetch: async () => ({ ok: true, status: 200, json: async () => ({ tag_name: `v${latest}` }) }) },
     getWindow: () => null,
-    onStatus: (s) => seen.status.push(s),
+    onStatus: (s) => seen.status.push(s), log: (m) => seen.log.push(m),
     spawn: () => { seen.spawned++; throw new Error('a Mac starts no installer'); },
     quit: () => { seen.quit++; },
     autoUpdater: au, nativeUpdater: squirrel, platform: 'darwin', updatesOn: true, canReplace: () => true, appPath: EXE,
@@ -133,8 +137,8 @@ test('canReplace: read-only copy, dmg, missing rights and a run from source', ()
 
 test('while updates are off, macOS\'s updater is not even loaded', () => {
   const load = () => assert.fail('loaded');
-  assert.equal(macNativeUpdater(() => {}, 'darwin', load), null);
-  assert.equal(macNativeUpdater(() => {}, 'win32', load), null);
+  assert.equal(macNativeUpdater(() => {}, { platform: 'darwin', load }), null);
+  assert.equal(macNativeUpdater(() => {}, { platform: 'win32', on: true, load }), null);
 });
 
 test('stage ends after its time limit, and leaves no listener behind', async () => {
@@ -147,3 +151,51 @@ test('stage ends after its time limit, and leaves no listener behind', async () 
   await assert.rejects(stage(n, 1000), /no feed/);
   assert.deepEqual(n.eventNames(), []);
 });
+
+test('an error that comes when nobody waits any more is logged and does not end the app', async () => {
+  const log = [];
+  const n = wired(new EventEmitter(), (m) => log.push(m));
+  n.checkForUpdates = () => setImmediate(() => n.emit(ACCEPT));
+  await stage(n, 1000);
+  n.emit('error', new Error('after success'));
+  n.checkForUpdates = () => {};
+  await assert.rejects(stage(n, 10), /did not finish/);
+  n.emit('error', new Error('after the time limit'));
+  n.emit('error', 'only a text');
+  assert.deepEqual(log, ['macOS updater: after success', 'macOS updater: after the time limit', 'macOS updater: only a text']);
+});
+
+test('accepted after the time limit, the box is closed: it is logged, and the user is asked about the restart', async () => {
+  const m = mac({ answers: [0, 2, 1], native: [SILENT], stageTimeoutMs: 10 });
+  const r = await ask(m.u);
+  assert.equal(r.stage, 'install', 'told as a failure first');
+  m.squirrel.emit(ACCEPT);
+  await settle();
+  assert.equal(m.seen.dialogs.at(-1), 'StarkLLM 2.9.0 is ready to install.');
+  assert.deepEqual(m.seen.status.at(-1), { phase: 'done' }, 'the page shows no failure any more');
+  assert.ok(m.seen.log.some((l) => /accepted update 2\.9\.0 late/.test(l)));
+  const boxes = m.seen.dialogs.length;
+  m.squirrel.emit(ACCEPT);
+  m.squirrel.emit('error', new Error('later still'));
+  await settle();
+  assert.equal(m.seen.dialogs.length, boxes, 'asked once');
+  await ask(m.u);
+  assert.deepEqual(m.seen.order, ['download', 'stage'], 'not loaded or handed over again');
+});
+
+for (const [name, answer] of [['"Try again"', 0], ['"Close"', 2]]) {
+  test(`accepted while the box about the failure is still open, then ${name}: the restart is asked, nothing is handed over again`, async () => {
+    let m = null;
+    const answers = [0, answer, 0];
+    const dialog = { showMessageBox: async (_w, o) => {
+      m.seen.dialogs.push(o.message);
+      if (o.message === 'The update could not be installed.') m.squirrel.emit(ACCEPT);
+      return { response: answers.shift() };
+    } };
+    m = mac({ answers: [], native: [SILENT], stageTimeoutMs: 10, dialog });
+    const r = await ask(m.u);
+    assert.equal(r.installing, true);
+    assert.deepEqual(m.seen.order, ['download', 'stage', 'restart']);
+    assert.deepEqual(m.seen.dialogs.slice(-2), ['The update could not be installed.', 'StarkLLM 2.9.0 is ready to install.']);
+  });
+}

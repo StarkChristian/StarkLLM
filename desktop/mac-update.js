@@ -54,9 +54,13 @@ function stage(native, timeoutMs = STAGE_TIMEOUT_MS) {
 
 // Electron's autoUpdater on a Mac where updates are on, else null. beforeRestart: "Restart now" closes the windows before
 // 'before-quit' comes; main.js then must not hide them to the menu bar, or the restart never happens.
-function macNativeUpdater(beforeRestart, platform = process.platform, load = () => require('electron').autoUpdater) {
-  if (platform !== 'darwin' || !featureOn('appUpdates', platform)) return null;
+// The 'error' listener stays for good: Squirrel can report one after stage() has ended, and an 'error' nobody listens to
+// would end the app.
+function macNativeUpdater(beforeRestart, { log = () => {}, platform = process.platform, on = featureOn('appUpdates', platform),
+  load = () => require('electron').autoUpdater } = {}) {
+  if (platform !== 'darwin' || !on) return null;
   const native = load();
+  native.on('error', (e) => log(`macOS updater: ${e instanceof Error ? e.message : e}`));
   native.on('before-quit-for-update', beforeRestart);
   return native;
 }

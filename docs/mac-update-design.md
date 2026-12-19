@@ -28,6 +28,10 @@ Two messages are new:
 that back. So the database is copied first; if that fails, macOS never gets the new version. This is why
 `autoInstallOnAppQuit` stays off: with it, electron-updater would hand the zip over right after the download.
 
+**A late answer.** We wait ten minutes for Squirrel.Mac and then say that the update could not be installed. It cannot be
+told to stop, so it may still accept the version later and install it at the next quit. When that happens, the log says so and
+the user gets the usual question, "Restart now" or "When I quit". A late error is only logged.
+
 The Windows installer, its helper window and `installOnQuit` are not used on a Mac.
 
 ## What has to be shown with two signed versions

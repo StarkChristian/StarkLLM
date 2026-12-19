@@ -245,12 +245,14 @@ async function sameFile(file, sums) {
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
   spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform, cancellation = newCancellation,
   checkTimeoutMs = CHECK_TIMEOUT_MS, stallMs = DOWNLOAD_STALL_MS, appPath = process.execPath,
-  updatesOn = featureOn('appUpdates', platform), nativeUpdater = null, canReplace = macUpdate.canReplace }) {
+  updatesOn = featureOn('appUpdates', platform), nativeUpdater = null, canReplace = macUpdate.canReplace, stageTimeoutMs = macUpdate.STAGE_TIMEOUT_MS }) {
   // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
   // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
   const noUpdates = !updatesOn;
   const mac = platform === 'darwin';
   let staged = ''; // Mac: the version macOS has accepted; it is installed at the next quit
+  let handed = ''; // Mac: the version last given to macOS
+  let staging = false; // Mac: stage() waits for the answer
   // Only the installed app can replace itself; the portable exe and runs from source cannot.
   const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && !noUpdates);
   if (selfUpdate) {
@@ -450,10 +452,12 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   async function stageOnMac(d) {
     busy = true;
     try {
-      for (;;) {
+      while (staged !== d.latest) {
         try {
-          await macUpdate.stage(nativeUpdater);
-          break;
+          handed = d.latest;
+          staging = true;
+          await macUpdate.stage(nativeUpdater, stageTimeoutMs).finally(() => { staging = false; });
+          staged = d.latest;
         } catch (error) {
           log(`macOS did not accept the update: ${error.message}`);
           onStatus({ phase: 'error', stage: 'install', error: error.message });
@@ -463,16 +467,27 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
             buttons: [t('Try again'), t('Open download page'), t('Close')], defaultId: 0, cancelId: 2
           });
           if (response === 1) shell.openExternal(DOWNLOAD_PAGE);
-          if (response !== 0) return { ...d, downloaded: true, error: error.message, stage: 'install' };
+          // accepted while the box was open (lateAccept): then it is not a failure any more, whatever was chosen
+          if (response !== 0 && staged !== d.latest) return { ...d, downloaded: true, error: error.message, stage: 'install' };
         }
       }
     } finally {
       busy = false;
     }
-    staged = d.latest;
     log(`macOS accepted update ${d.latest}; it is installed when StarkLLM ends`);
     return askMacRestart(d);
   }
+
+  // macOS can still accept a version after the time limit, when the user was already told that it failed. It is then
+  // installed at the next quit, so the user is told that too, with the same question as after a normal update.
+  function lateAccept() {
+    if (staging || !handed || staged === handed) return;
+    staged = handed;
+    log(`macOS accepted update ${staged} late, after it was reported as failed; it is installed when StarkLLM ends`);
+    onStatus({ phase: 'done' });
+    if (!busy) askMacRestart({ latest: staged }).catch((e) => log(`update: ${e.message}`)); // else stageOnMac goes on to it
+  }
+  if (nativeUpdater) nativeUpdater.on('update-downloaded', lateAccept);
 
   async function askMacRestart(d) {
     if ((await askRestart(d)) !== 0) return { ...d, downloaded: true };
