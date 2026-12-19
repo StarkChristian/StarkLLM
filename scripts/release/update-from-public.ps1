@@ -1,5 +1,6 @@
 # Real in-app update on a throw-away Windows machine (GitHub runner). Never run it on a PC with your own StarkLLM data.
-param([string]$From, [string]$To, [switch]$WithoutRuntime)
+# -Files: the signed files of a release that is not published yet; a server on this machine stands in for GitHub then.
+param([string]$From, [string]$To, [switch]$WithoutRuntime, [string]$Files = '')
 $ErrorActionPreference = 'Stop'
 if (-not $env:GITHUB_ACTIONS) { throw 'only for a throw-away GitHub machine' }
 $data = "$env:APPDATA\StarkLLM"; $exe = "$env:LOCALAPPDATA\Programs\StarkLLM\StarkLLM.exe"; $api = 'http://127.0.0.1:5173'
@@ -49,6 +50,18 @@ if ($WithoutRuntime) {
     if (Test-Path $f) { takeown.exe /F $f | Out-Null; icacls.exe $f /grant "$($env:USERNAME):F" | Out-Null; Rename-Item $f "$d.off"; "hidden: $d" }
   }
 }
+$asked = "$PWD\shots\stand-in.log"
+if ($Files) {
+  $cert = New-SelfSignedCertificate -DnsName 'api.github.com', 'github.com' -CertStoreLocation Cert:\LocalMachine\My -NotBefore (Get-Date).AddDays(-1) -NotAfter (Get-Date).AddDays(30)
+  $pfx = "$env:RUNNER_TEMP\stand-in.pfx"
+  Export-PfxCertificate $cert -FilePath $pfx -Password (ConvertTo-SecureString 'test' -AsPlainText -Force) | Out-Null
+  Import-PfxCertificate $pfx -CertStoreLocation Cert:\LocalMachine\Root -Password (ConvertTo-SecureString 'test' -AsPlainText -Force) | Out-Null
+  Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 api.github.com`r`n127.0.0.1 github.com`r`n"
+  ipconfig.exe /flushdns | Out-Null
+  $null = Start-Process node -ArgumentList 'scripts/release/release-stand-in.js', "`"$Files`"", $To, "`"$pfx`"", "`"$asked`"" -WindowStyle Hidden -PassThru -RedirectStandardError "$PWD\shots\stand-in-error.txt"
+  Start-Sleep 4; if (-not (Test-Path $asked)) { Get-Content "$PWD\shots\stand-in-error.txt"; throw 'the stand-in for GitHub did not start' }
+  "offered by the stand-in: $((Invoke-RestMethod 'https://api.github.com/repos/StarkChristian/StarkLLM/releases/latest').tag_name)"
+}
 '{"updateCheck":true}' | Set-Content "$data\settings.json"
 # The app offers a release by itself one day after it came out: put the clock two days ahead.
 Set-Date (Get-Date).AddDays(2) | Out-Null
@@ -68,6 +81,7 @@ Start-Sleep 8
 Answer 'StarkLLM update' '2-ready' 12
 $end = (Get-Date).AddMinutes(10); Start-Sleep 20; Shot '3-installing'
 while ((Get-Date) -lt $end) { try { if ((Version) -eq $To) { break } } catch {}; Start-Sleep 5 }
+if ($Files) { Get-Content $asked; if (-not (Select-String -Path $asked -Pattern '^200 .*Setup\.exe$')) { throw 'the installer did not come from the stand-in' } }
 "version now: $(Version)"; if ((Version) -ne $To) { Shot 'not-updated'; Get-Content "$data\engine.log" -Tail 60; throw "still $(Version)" }
 if ((Get-AuthenticodeSignature $exe).Status -ne 'Valid') { throw 'the new program has no valid signature' }
 $end = (Get-Date).AddMinutes(10); $v = $null
