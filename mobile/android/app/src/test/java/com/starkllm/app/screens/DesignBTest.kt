@@ -22,13 +22,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Design B, "violet glass" (owner, 7 Dec): the screens in English, Persian and Arabic, in the PC's two default themes
- * (Paper light, Doodle Night dark), with the floating pill as in the app. The screenshots are named
+ * Design B, "violet glass" (owner, 7 Dec): the screens in English, Persian and Arabic, in the two default colours
+ * (14 Dec 2026: the warm Paper colours light, the warm brown dark), with the floating pill as in the app. The screenshots are named
  * b-<screen>-<language>-<theme>.png (build/outputs/screens).
  */
 class DesignBTest : ScreenTest() {
     private val languages = listOf("en", "fa", "ar")
-    private val themes = listOf("paper", "doodle-night")
+    private val themes = listOf("warm-light", "warm-dark")
     private val chatState = Demo.state().copy(screen = Demo.chat, lines = Demo.chatLines + com.starkllm.app.data.ChatLine("assistant",
         "Die Nachzahlung ist bis zum 01.12.2026 zu überweisen.", com.starkllm.app.data.AnswerSources(listOf("Steuerbescheid-2025.pdf (Page 2)"), emptyList())))
 

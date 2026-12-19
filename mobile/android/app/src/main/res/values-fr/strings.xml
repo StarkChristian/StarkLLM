@@ -169,6 +169,8 @@
     <string name="theme_rose">Crépuscule rose</string>
     <string name="theme_mist">Brume</string>
     <string name="theme_doodle_plus">Gribouillis</string>
+    <string name="theme_warm_light">Papier chaud</string>
+    <string name="theme_warm_dark">Brun chaud</string>
     <string name="theme_system">Automatique</string>
     <string name="calendar">Calendrier</string>
     <string name="calendar_auto">Automatique, selon la langue</string>
