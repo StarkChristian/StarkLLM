@@ -41,3 +41,14 @@ test('the chat reads tool calls with the mending parser, and a broken one is sen
   assert.match(card, /if \(!isBrokenJson \|\| !isLatest \|\| !fresh \|\| !onSendToolResult \|\| sentRef\.current \|\| toolRuns >= MAX_AUTO_RUNS\) return;/);
   assert.match(card, /brokenCallText\(read\.error/);
 });
+
+test('a Windows path with single backslashes is read as the path it is', () => {
+  const path = (raw) => parseToolCallJson(raw).value.arguments.path;
+  assert.equal(path('{"name":"x","arguments":{"path":"C:\\Users\\me\\list.txt"}}'), 'C:\\Users\\me\\list.txt');
+  assert.equal(path('{"name":"x","arguments":{"path":"C:\\test\\new\\a.txt"}}'), 'C:\\test\\new\\a.txt'); // not a tab, not a line
+  assert.equal(path('{"name":"x","arguments":{"path":"C:\\docs\\"}}'), 'C:\\docs\\');
+  assert.equal(path('{"name":"x","arguments":{"path":"C:\\\\test\\\\a.txt"}}'), 'C:\\test\\a.txt'); // right already
+  assert.deepEqual(parseToolCallJson('{"name":"x","arguments":{"paths":["C:\\Users\\a.txt"]}}').value.arguments.paths, ['C:\\Users\\a.txt']);
+  // a text that only looks like the start of a path keeps its line break
+  assert.equal(parseToolCallJson('{"name":"x","arguments":{"path":"C:\\test\\a.txt","content":"A:\\nfirst"}}').value.arguments.content, 'A:\nfirst');
+});

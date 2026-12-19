@@ -1,0 +1,58 @@
+name: In-app update from the public version (Windows)
+
+# The way a user updates: installs a published version, lets the app offer the newer one, answers the app's own
+# questions ("Download and install", "Restart now"), and checks that the new version runs with the data kept.
+# Run it before AND right after every release (RELEASE_CHECKLIST.md). "without-vcredist" hides Microsoft's C++
+# runtime first, like a fresh Windows: engines before 2.8.2 do not start there, and the app must still offer the update.
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'Installed first, a published version'
+        default: '2.8.1'
+      to:
+        description: 'Expected afterwards (the latest published version)'
+        default: '2.8.2'
+      before-publishing:
+        description: 'The newer version is still a draft release: its signed files come from a stand-in for GitHub'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write # only so that the files of a draft release can be read
+    strategy:
+      fail-fast: false
+      matrix:
+        pc: [normal, without-vcredist]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: The signed files of the draft release
+        if: inputs.before-publishing
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TO: ${{ inputs.to }}
+        run: |
+          gh release download "v$env:TO" --repo $env:GITHUB_REPOSITORY --dir new -p "StarkLLM-v$env:TO-Setup.exe" -p "*.blockmap" -p latest.yml
+          Get-ChildItem new | Select-Object Name, Length
+      - name: Update from inside the app
+        shell: pwsh
+        env:
+          FROM: ${{ inputs.from || '2.8.1' }}
+          TO: ${{ inputs.to || '2.8.2' }}
+          PC: ${{ matrix.pc }}
+          DRAFT: ${{ inputs.before-publishing }}
+        run: ./scripts/release/update-from-public.ps1 -From $env:FROM -To $env:TO -WithoutRuntime:($env:PC -eq 'without-vcredist') -Files $(if ($env:DRAFT -eq 'true') { "$PWD\new" } else { '' })
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: update-${{ matrix.pc }}
+          path: shots/

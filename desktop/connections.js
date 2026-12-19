@@ -118,8 +118,9 @@ function launchFor(server) {
 
 function runtimeReady(entry) {
   const rt = entry.package && entry.package.runtime;
-  if (rt === 'uv') return fs.existsSync(paths.uv);
-  if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || fs.existsSync(paths.uv));
+  const pythonReady = (v) => fs.existsSync(paths.uv) && (!paths.python[v] || fs.existsSync(paths.python[v]));
+  if (rt === 'uv') return pythonReady(entry.package.python);
+  if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || pythonReady(entry.package.python));
   return true;
 }
 
@@ -206,7 +207,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   mcp.writeServers([...mcp.readServers(), server]);
   log(`Connection installed: ${entry.id} ${server.version}`);
   let startError = '';
-  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 300); }
+  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 400); }
   return { ok: true, serverId, startError: startError || setupWarning, servers: mcp.view() };
 }
 
@@ -287,7 +288,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   if (man.serverType === 'python' || man.command === 'uv' || man.command === 'uvx') {
     if (isOffline()) return { error: 'offline' };
     if (!fs.existsSync(paths.uv)) return { error: 'runtime-missing' };
-    await runSteps([{ command: paths.uv, args: ['python', 'install', '3.12'], env: runtimes.uvEnv(paths), host: runtimes.HOSTS.python, purpose: `Python for ${man.name}` }], { onProgress });
+    await runSteps(runtimes.pythonSteps(paths, '3.12', man.name), { onProgress });
   }
   mcpb.unpackBundle(bytes, dir);
   if (node === process.execPath) srv.env.ELECTRON_RUN_AS_NODE = '1';
@@ -299,7 +300,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   mcp.writeServers([...mcp.readServers(), server]);
   log(`Connection installed from a bundle: ${man.name} ${man.version}`);
   let startError = '';
-  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 300); }
+  try { await mcp.start(server); } catch (e) { startError = String(e.message || e).slice(0, 400); }
   return { ok: true, serverId, startError, servers: mcp.view() };
 }
 
