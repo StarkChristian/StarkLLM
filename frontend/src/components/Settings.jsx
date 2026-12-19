@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, Archive, FileText, Info, Terminal, BrainCircuit, Globe, Keyboard } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
@@ -118,32 +118,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   const [pwLoading, setPwLoading] = useState(false);
 
   // Developer API
-  const [copiedSnippet, setCopiedSnippet] = useState(null);
-
-  const pythonSnippet = `from openai import OpenAI
-
-client = OpenAI(
-    base_url="http://localhost:8000/v1",
-    api_key="stark-local"
-)
-
-response = client.chat.completions.create(
-    model="starkllm-default",
-    messages=[{"role": "user", "content": "Hello StarkLLM!"}]
-)
-print(response.choices[0].message.content)`;
-
-  const curlSnippet = `curl http://localhost:8000/v1/chat/completions \\
-  -H "Content-Type: application/json" \\
-  -d '{"model": "starkllm-default", "messages": [{"role": "user", "content": "Hello!"}]}'`;
-
-  const handleCopySnippet = (text, key) => {
-    navigator.clipboard.writeText(text);
-    setCopiedSnippet(key);
-    setTimeout(() => setCopiedSnippet(null), 2000);
-  };
-
-
   // Custom Instructions
   const [profileContext, setProfileContext] = useState('');
   const [customInstructions, setCustomInstructions] = useState('');
@@ -282,9 +256,6 @@ print(response.choices[0].message.content)`;
   };
 
   // RAG
-  const [semanticChunking, setSemanticChunking] = useState(
-    localStorage.getItem('rag_semantic_chunking') !== 'false'
-  );
   const [hybridSearch, setHybridSearch] = useState(
     localStorage.getItem('rag_hybrid_search') !== 'false'
   );
@@ -296,12 +267,6 @@ print(response.choices[0].message.content)`;
   );
   const [ragSaved, setRagSaved] = useState(false);
 
-  // KB
-  const [autoIndex, setAutoIndex] = useState(
-    localStorage.getItem('kb_auto_index') === 'true'
-  );
-  const [kbSaved, setKbSaved] = useState(false);
-
   // MCP Host
   const [mcpEnabled, setMcpEnabled] = useState(true);
   const [mcpTools, setMcpTools] = useState({
@@ -310,8 +275,6 @@ print(response.choices[0].message.content)`;
     fetch_cited_chunk: true
   });
   const [mcpServers, setMcpServers] = useState([]);
-  const [mcpLoading, setMcpLoading] = useState(false);
-  const [mcpSaved, setMcpSaved] = useState(false);
 
   useEffect(() => {
     fetch('/api/v1/mcp/config', { headers: { Authorization: `Bearer ${token}` } })
@@ -327,26 +290,20 @@ print(response.choices[0].message.content)`;
   }, [token]);
 
   const saveMcpSettings = async (override) => {
-    setMcpLoading(true);
     const payload = {
       enabled: override && override.enabled !== undefined ? override.enabled : mcpEnabled,
       tools: override && override.tools !== undefined ? override.tools : mcpTools,
       servers: mcpServers
     };
     try {
-      const res = await fetch('/api/v1/mcp/config', {
+      await fetch('/api/v1/mcp/config', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        setMcpSaved(true);
-        setTimeout(() => setMcpSaved(false), 2000);
-      }
     } catch (err) {
       console.error('Failed to save MCP config:', err);
     }
-    setMcpLoading(false);
   };
 
   // UI
@@ -370,14 +327,15 @@ print(response.choices[0].message.content)`;
       .catch(() => {});
   }, [token, activeWorkspace]);
 
-  const saveWsSystemPrompt = async () => {
+  // text: what is saved. "Clear" hands over the empty text itself: the state of this render still holds the old one.
+  const saveWsSystemPrompt = async (text) => {
     if (!activeWorkspace) return;
     setWsPromptLoading(true);
     try {
       const res = await fetch(`/api/v1/workspaces/${activeWorkspace.id}/system-prompt`, {
         method: 'PUT',
         headers: getHeaders(),
-        body: JSON.stringify({ system_prompt: wsSystemPrompt })
+        body: JSON.stringify({ system_prompt: text })
       });
       if (res.ok) {
         setWsPromptSaved(true);
@@ -409,7 +367,7 @@ print(response.choices[0].message.content)`;
       const wanted = sessionStorage.getItem('starkllm_settings_section');
       sessionStorage.removeItem('starkllm_settings_section');
       if (!section && wanted) { openedFromElsewhere.current = true; return wanted; }
-    } catch (_) { /* private mode */ }
+    } catch { /* private mode */ }
     // the overview is shown first; behind it, the first page of the first group
     return section || groupSections(sections)[0].sections[0].id;
   });
@@ -447,13 +405,13 @@ print(response.choices[0].message.content)`;
     window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
-      if (pushed.current) { pushed.current = false; try { window.history.back(); } catch (_) { /* no history */ } }
+      if (pushed.current) { pushed.current = false; try { window.history.back(); } catch { /* no history */ } }
     };
   }, []);
   const openSection = (id) => {
     if (overview) {
       focusRow.current = true;
-      try { window.history.pushState({ starkllmSettings: 'group' }, ''); pushed.current = true; } catch (_) { /* no history */ }
+      try { window.history.pushState({ starkllmSettings: 'group' }, ''); pushed.current = true; } catch { /* no history */ }
     }
     setActiveSection(id);
     setOverview(false);
@@ -518,18 +476,11 @@ print(response.choices[0].message.content)`;
   };
 
   const saveRag = () => {
-    localStorage.setItem('rag_semantic_chunking', semanticChunking);
     localStorage.setItem('rag_hybrid_search', hybridSearch);
     localStorage.setItem('rag_query_rewriting', queryRewriting);
     localStorage.setItem('rag_context_compression', contextCompression);
     setRagSaved(true);
     setTimeout(() => setRagSaved(false), 2000);
-  };
-
-  const saveKb = () => {
-    localStorage.setItem('kb_auto_index', autoIndex);
-    setKbSaved(true);
-    setTimeout(() => setKbSaved(false), 2000);
   };
 
   const saveUi = () => {
@@ -722,7 +673,7 @@ print(response.choices[0].message.content)`;
                   <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
                     <button
                       className="btn-primary"
-                      onClick={saveWsSystemPrompt}
+                      onClick={() => saveWsSystemPrompt(wsSystemPrompt)}
                       disabled={wsPromptLoading}
                     >
                       {wsPromptLoading ? t('Saving…') : wsPromptSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Instructions')}</>}
@@ -730,7 +681,7 @@ print(response.choices[0].message.content)`;
                     {wsSystemPrompt && (
                       <button
                         className="btn-secondary"
-                        onClick={() => { setWsSystemPrompt(''); saveWsSystemPrompt(); }}
+                        onClick={() => { setWsSystemPrompt(''); saveWsSystemPrompt(''); }}
                         style={{ opacity: 0.7 }}
                       >
                         {t('Clear')}
@@ -1005,12 +956,6 @@ print(response.choices[0].message.content)`;
 
               <div className={styles.toggleGroup}>
                 <Toggle
-                  checked={semanticChunking}
-                  onChange={setSemanticChunking}
-                  label={t('Semantic Chunking')}
-                  hint={t('Splits documents at semantic boundaries instead of fixed character counts. Improves context quality.')}
-                />
-                <Toggle
                   checked={hybridSearch}
                   onChange={setHybridSearch}
                   label={t('Hybrid Search (Vector + TF-IDF)')}
@@ -1050,17 +995,8 @@ print(response.choices[0].message.content)`;
                 <h2>{t('Knowledge Base Settings')}</h2>
               </div>
               <p className={styles.panelDesc}>
-                {t('Control how documents are indexed and managed in your personal Knowledge Base.')}
+                {t('StarkLLM reads every document you add by itself. You do not have to start anything.')}
               </p>
-
-              <div className={styles.toggleGroup}>
-                <Toggle
-                  checked={autoIndex}
-                  onChange={setAutoIndex}
-                  label={t('Auto-index on Upload')}
-                  hint={t('Automatically start indexing documents when they are added to a folder.')}
-                />
-              </div>
 
               <div className={styles.formGroup}>
                 <label className={styles.label}>{t('Supported File Types')}</label>
@@ -1071,10 +1007,6 @@ print(response.choices[0].message.content)`;
                 </div>
                 <p className={styles.hint}>{t('Only the formats listed above can be indexed in the Knowledge Base.')}</p>
               </div>
-
-              <button className="btn-primary" onClick={saveKb}>
-                {kbSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save KB Settings')}</>}
-              </button>
             </div>
           )}
 

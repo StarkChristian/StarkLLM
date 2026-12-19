@@ -1,7 +1,7 @@
 ---
 title: Document search settings
 summary: Adjust how StarkLLM finds the right passages in your documents, and add the optional reranker for better search results.
-keywords: document search, search settings, retrieval, RAG, hybrid search, keyword search, query rewriting, context compression, semantic chunking, reranker, passages, better answers
+keywords: document search, search settings, retrieval, RAG, hybrid search, keyword search, query rewriting, context compression, reranker, passages, better answers
 ---
 
 Before StarkLLM answers a question about your documents, it searches them for the passages that fit best and gives those to the AI model. This page lets you adjust that search. The standard settings suit most people.
@@ -10,7 +10,6 @@ Before StarkLLM answers a question about your documents, it searches them for th
 
 Open **Settings** > **Documents and letters** > **Document search**. All switches are on until you change them:
 
-- **Semantic Chunking**: splits documents at boundaries of meaning instead of after a fixed number of characters.
 - **Hybrid Search (Vector + TF-IDF)**: combines a search by meaning with a search for your exact words. This helps with names, numbers and rare words.
 - **Query Rewriting**: the AI model writes a few other versions of your question, so passages worded differently are found as well. This takes a little extra time. It is not used while web search is on.
 - **Context Compression**: removes sentences that appear more than once in the passages found, before they go to the AI model.
