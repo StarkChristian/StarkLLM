@@ -1,7 +1,8 @@
 import Foundation
 
 /// How urgent a deadline is, from the state the PC gave it (deadlines_service.py: overdue, today, soon = within a week,
-/// upcoming). The app never counts days itself: its clock or time zone could differ from the PC's. (Android: `Letters.kt`)
+/// upcoming). The app does not count days itself while the PC answers: its clock or time zone could differ from the PC's.
+/// Only deadlines kept from an earlier day are counted here (`onDay`). (Android: `Letters.kt`)
 public enum Urgency: Sendable { case overdue, thisWeek, later, done }
 
 extension Deadline: Identifiable {
@@ -37,6 +38,27 @@ extension Deadline: Identifiable {
 
     /// year, month and day of a readable date, else nil
     public var day: DateComponents? { isoDay(date) }
+
+    /// A deadline kept from an earlier day, counted again for `today` with the PC's rules (`_state`): what was "today"
+    /// yesterday is overdue. A date that cannot be read keeps the PC's state.
+    public func onDay(_ today: DateComponents) -> Deadline {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        guard let day, let due = calendar.date(from: day),
+              let now = calendar.date(from: DateComponents(year: today.year, month: today.month, day: today.day)),
+              let left = calendar.dateComponents([.day], from: now, to: due).day else { return self }
+        var d = self
+        d.days = left
+        d.state = left < 0 ? "overdue" : left == 0 ? "today" : left <= 7 ? "soon" : "upcoming"
+        return d
+    }
+}
+
+/// the day by this device's clock, in its own time zone
+public func dayHere(_ now: Date = Date(), timeZone: TimeZone = .current) -> DateComponents {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    return calendar.dateComponents([.year, .month, .day], from: now)
 }
 
 /// "2026-11-29" as year, month and day; nil for anything that is not a day of the calendar
