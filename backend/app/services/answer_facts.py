@@ -16,6 +16,7 @@ for in the reminders behind the question, where the model reads last before it a
 * a question whether a purchase can still be returned (RETURN_ASKED): the last day of the receipt's return window
   (letter_periods, #605) and where today stands (still open, today the last day, or over);
 * a question by when to pay: the one amount due of the best-matching document (pay_amount.py);
+* a question for the total of amounts the user gave in the chat: the calculation (sum_facts.py);
 * a question about a payment of a month no statement covers: that it is not covered (month_covered.py, #663).
 
 English, like the other reminders; the dates as date_facts.say writes them for the question (Solar Hijri first for a
@@ -25,7 +26,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts, month_covered, pay_amount
+from app.services import date_check, date_facts, month_covered, pay_amount, sum_facts
 
 MAX_DATES = 4
 
@@ -126,5 +127,5 @@ def for_chat(ct) -> List[str]:
     passages = "\n".join(t or "" for t in (getattr(ct, "ws_context", ""), getattr(ct, "kb_context", "")))
     found = [w for name in ("warnings", "waiting_warnings", "scam_removal") for w in getattr(ct, name, None) or []]
     scams = [w.get("file") for w in found if isinstance(w, dict) and w.get("kind") == "scam_signs"]
-    return reminder(getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages,
-                    getattr(ct, "_today", None), skip=scams)
+    return [r for r in (sum_facts.reminder(sum_facts.for_chat(ct)),) if r] + reminder(
+        getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages, getattr(ct, "_today", None), skip=scams)

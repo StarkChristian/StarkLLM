@@ -24,7 +24,7 @@ from app.services.locale_rules import language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
-from app.services import answer_facts, answer_runs, prompt_labels
+from app.services import answer_facts, answer_runs, prompt_labels, sum_facts
 from app.services import answer_reminders, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
@@ -1740,8 +1740,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = scam_aside.after_notes(ct, _pay_code, date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account,
-        ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))  # + a scam letter used (#586)
+    ct._after_notes = sum_facts.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account,
+        ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))  # + a scam letter used (#586), a total worked out
 
 
 async def _call_streamed(ct):
