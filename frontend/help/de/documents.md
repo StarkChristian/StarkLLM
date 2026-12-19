@@ -37,9 +37,21 @@ Für das ausgewählte Dokument können Sie:
 - **Öffnen**: es Seite für Seite ansehen, darin suchen oder auf **Originaldatei herunterladen** drücken.
 - **Dokumentzustand**: sehen, was StarkLLM lesen konnte und was möglicherweise fehlt.
 - **Neu indexieren**: die Datei erneut lesen und die Suche aktualisieren.
-- **Löschen**: darauf drücken und dann auf **Wirklich löschen?** drücken, um das Dokument zu entfernen.
+- **In den Papierkorb** oder **Endgültig löschen**: siehe [Papierkorb](help:documents#trash).
 
 Sie können auch **+ Webseite**, **+ YouTube-Video**, **+ GitHub-Repository** und **+ Neue Notiz** hinzufügen. Die ersten drei brauchen das Internet und funktionieren daher nur, wenn der Datenschutz-Schalter auf **Verbunden** steht.
+
+## Papierkorb {#trash}
+
+Gelöschte Chats und Dokumente kommen zuerst in den Papierkorb. Ein Dokument löschen Sie in **Dokumente verwalten**, in seiner Zeile im Posteingang oder in seiner Vorschau, einen Chat in der Seitenleiste. War es ein Versehen, drücken Sie gleich auf **Rückgängig**.
+
+Der Knopf **Papierkorb** unten in der Seitenleiste zeigt, was dort liegt und seit wann. Was im Papierkorb liegt, ist noch auf diesem PC, aber StarkLLM benutzt es nicht: nicht in Listen, Suche oder Antworten, nicht für Fristen und nicht auf Ihrem Handy.
+
+- **Wiederherstellen** bringt einen Chat oder ein Dokument zurück, mit allem, was Sie dazu festgelegt haben.
+- **Endgültig löschen** und **Papierkorb leeren** entfernen es von diesem PC. StarkLLM fragt vorher; das kann nicht rückgängig gemacht werden. Frühere Sicherungen können es noch enthalten.
+- Aus dem Papierkorb wird nichts von selbst gelöscht: Nur Sie leeren ihn.
+
+Haben Sie aus einem Chat etwas im Langzeitgedächtnis gespeichert, fragt StarkLLM, bevor es den Chat endgültig löscht: **Im Gedächtnis behalten** oder **Auch vergessen**. Jedes Konto sieht nur seinen eigenen Papierkorb. Ein Chat, den Sie auf dem Handy löschen, kommt in den Papierkorb auf dem PC.
 
 ## Eine Besprechung aufnehmen {#meeting}
 

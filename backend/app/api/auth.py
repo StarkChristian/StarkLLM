@@ -16,14 +16,13 @@ from sqlalchemy.exc import IntegrityError
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import func
 
 from app.core import app_auth, netguard
 from app.core.names import may_be_new, name_key, stored_form
 from app.core.app_auth import require_app
 from app.core.config import settings
 from app.db.session import get_db
-from app.db.models import Chat, Document, EndedSession, User, Workspace
+from app.db.models import EndedSession, User, Workspace
 
 router = APIRouter()
 
@@ -374,6 +373,8 @@ def logout(token: str = Depends(oauth2_scheme), current_user: User = Depends(get
     the desktop app signs it in again with the same session."""
     if current_user.username == LOCAL_USERNAME and password_state(current_user) == 0:
         return {"ok": True, "ended": False}
+    from app.services import cloud_keys
+    cloud_keys.forget(current_user.id)   # the desktop app hands it over again after the next sign-in
     now = int(datetime.utcnow().replace(tzinfo=timezone.utc).timestamp())
     ends = int(jwt.get_unverified_claims(token).get("exp") or now + 366 * 86400)
     db.query(EndedSession).filter(EndedSession.ends < now).delete()

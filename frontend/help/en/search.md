@@ -55,6 +55,6 @@ In **Search everything…**:
 
 In the **+** menu next to the message box, `↑` and `↓` move between the items and `Esc` closes the menu.
 
-You can see this list at any time in **Settings** > **General** > **Keyboard Shortcuts**.
+You can see this list at any time in **Settings** > **Look and language** > **Keyboard Shortcuts**.
 
 > **Note:** Help for the open page is always one click away: press the **?** button. See [Getting started](help:getting-started#help).

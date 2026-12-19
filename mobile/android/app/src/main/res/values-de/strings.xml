@@ -40,7 +40,7 @@
     <string name="new_chat">Neuer Chat</string>
     <string name="no_chats">Noch keine Chats in diesem Arbeitsbereich.</string>
     <string name="delete_chat">Chat löschen</string>
-    <string name="delete_chat_confirm">„%1$s“ auch auf dem PC löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="delete_chat_confirm">„%1$s“ auch auf dem PC löschen? Hat StarkLLM auf dem PC einen Papierkorb, kommt der Chat zuerst dorthin. Mit einer älteren Version lässt sich das nicht rückgängig machen.</string>
     <string name="delete">Löschen</string>
     <string name="empty_chat_hint">Fragen Sie alles zu den Dokumenten in diesem Arbeitsbereich.</string>
     <string name="message_hint">Fragen Sie Ihre Dokumente…</string>
@@ -95,7 +95,7 @@
     <string name="action_backup_done">Die Sicherung auf dem PC ist fertig und geprüft.</string>
     <string name="action_backup_failed">Die Sicherung auf dem PC hat nicht geklappt. Siehe Einstellungen &gt; Sicherung auf dem PC.</string>
     <string name="action_offline_started">Der PC schaltet StarkLLM vollständig offline. Bitte prüfen Sie es auf dem PC.</string>
-    <string name="action_offline_failed">StarkLLM auf dem PC wurde nicht offline geschaltet. Siehe Einstellungen &gt; Datenschutz &amp; Netzwerk auf dem PC.</string>
+    <string name="action_offline_failed">StarkLLM auf dem PC wurde nicht offline geschaltet. Siehe Einstellungen &gt; Datenschutz und Erlaubnisse auf dem PC.</string>
     <string name="state_overdue">Überfällig</string>
     <string name="state_today">Heute</string>
     <string name="state_soon">Diese Woche</string>
@@ -126,7 +126,7 @@
     <string name="actions">Aktionen auf dem PC</string>
     <string name="action_backup">Jetzt sichern</string>
     <string name="action_offline">Vollständig offline schalten</string>
-    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
+    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz und Erlaubnisse).</string>
     <string name="action_offline_go">Offline schalten</string>
     <string name="actions_not_allowed">Um vom Telefon aus eine Sicherung zu starten oder StarkLLM offline zu schalten, erlauben Sie auf dem PC unter Einstellungen &gt; Telefon „verwalten“.</string>
     <string name="paired_pcs">Gekoppelte PCs</string>
@@ -211,7 +211,7 @@
     <string name="help_privacy_title">Datenschutz und Sicherheit</string>
     <string name="help_privacy">• Dokumente und KI-Modell verlassen nie Ihren PC; das Telefon zeigt nur Antworten.\n• Die Verbindung ist verschlüsselt, und das Telefon vertraut nur dem PC, dessen QR-Code es gescannt hat.\n• Der Schlüssel des Telefons liegt verschlossen im Android-Keystore; die App hat kein Cloud-Backup, keine Werbung und kein Tracking.\n• Einstellungen &gt; App-Sperre fragt beim Öffnen nach dem Fingerabdruck.</string>
     <string name="help_trouble_title">Wenn etwas nicht klappt</string>
-    <string name="help_trouble">• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist das Telefon im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen &gt; Telefon ändern.\n• „Vollständig offline“: auf dem PC unter Einstellungen &gt; Datenschutz &amp; Netzwerk zurückschalten.</string>
+    <string name="help_trouble">• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist das Telefon im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen &gt; Telefon ändern.\n• „Vollständig offline“: auf dem PC unter Einstellungen &gt; Datenschutz und Erlaubnisse zurückschalten.</string>
     <string name="camera_unavailable">Die Kamera lässt sich gerade nicht nutzen (das Telefon hat keine, oder eine andere App verwendet sie). Schließen Sie andere Kamera-Apps und versuchen Sie es erneut.</string>
     <string name="permission_title">Berechtigung nötig</string>
     <string name="open_settings">Einstellungen öffnen</string>

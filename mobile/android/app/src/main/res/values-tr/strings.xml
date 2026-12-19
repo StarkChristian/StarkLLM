@@ -40,7 +40,7 @@
     <string name="new_chat">Yeni sohbet</string>
     <string name="no_chats">Bu çalışma alanında henüz sohbet yok.</string>
     <string name="delete_chat">Sohbeti sil</string>
-    <string name="delete_chat_confirm">\"%1$s\" bilgisayarda da silinsin mi? Bu geri alınamaz.</string>
+    <string name="delete_chat_confirm">\"%1$s\" bilgisayarda da silinsin mi? Bilgisayardaki StarkLLM\'de çöp kutusu varsa önce oraya gider. Daha eski bir sürümde bu geri alınamaz.</string>
     <string name="delete">Sil</string>
     <string name="empty_chat_hint">Bu çalışma alanındaki belgeler hakkında her şeyi sorun.</string>
     <string name="message_hint">Belgelerinize soru sorun…</string>
@@ -95,7 +95,7 @@
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>
     <string name="action_backup_failed">Bilgisayardaki yedekleme olmadı. Bilgisayarda Ayarlar &gt; Yedekleme\'ye bakın.</string>
     <string name="action_offline_started">Bilgisayar StarkLLM\'i tamamen çevrimdışı yapıyor. Lütfen bilgisayarda kontrol edin.</string>
-    <string name="action_offline_failed">Bilgisayardaki StarkLLM çevrimdışı yapılamadı. Bilgisayarda Ayarlar &gt; Gizlilik ve ağ bölümüne bakın.</string>
+    <string name="action_offline_failed">Bilgisayardaki StarkLLM çevrimdışı yapılamadı. Bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümüne bakın.</string>
     <string name="state_overdue">Gecikmiş</string>
     <string name="state_today">Bugün</string>
     <string name="state_soon">Bu hafta</string>
@@ -126,7 +126,7 @@
     <string name="actions">Bilgisayarda işlemler</string>
     <string name="action_backup">Şimdi yedekle</string>
     <string name="action_offline">Tamamen çevrimdışı yap</string>
-    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve ağ).</string>
+    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve izinler).</string>
     <string name="action_offline_go">Çevrimdışı yap</string>
     <string name="actions_not_allowed">Bu telefondan yedekleme başlatmak veya StarkLLM\'i çevrimdışı yapmak için bilgisayarda Ayarlar &gt; Telefon bölümünden \"yönetme\" izni verin.</string>
     <string name="paired_pcs">Eşlenen bilgisayarlar</string>
@@ -211,7 +211,7 @@
     <string name="help_privacy_title">Gizlilik ve güvenlik</string>
     <string name="help_privacy">• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz; telefon yalnızca yanıtları gösterir.\n• Bağlantı şifrelidir ve telefon yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Telefonun anahtarı Android Keystore\'da kilitlidir; uygulamada bulut yedeği, reklam ve izleme yoktur.\n• Ayarlar &gt; Uygulama kilidi, uygulama açılırken parmak izinizi ister.</string>
     <string name="help_trouble_title">Bir şey çalışmazsa</string>
-    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve ağ bölümünden geri açın.</string>
+    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden geri açın.</string>
     <string name="camera_unavailable">Kamera şu anda kullanılamıyor (bu telefonda kamera yok veya başka bir uygulama kullanıyor). Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
     <string name="permission_title">İzin gerekli</string>
     <string name="open_settings">Ayarları aç</string>

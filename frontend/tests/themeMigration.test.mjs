@@ -33,13 +33,15 @@ test('every chosen theme stays as it is; nothing saved or an unknown id gives th
 
 test('every place that sets data-theme also sets data-scheme, and reads the saved theme through savedTheme()', () => {
   const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-  for (const f of ['../src/main.jsx', '../src/utils/themes.js', '../src/components/Settings.jsx']) {
+  for (const f of ['../src/main.jsx', '../src/utils/themes.js']) {
     const src = read(f);
     const themes = (src.match(/setAttribute\('data-theme'/g) || []).length;
     assert.ok(themes > 0, f);
     assert.equal((src.match(/setAttribute\('data-scheme'/g) || []).length, themes, f);
     assert.doesNotMatch(src, /getItem\('ui_theme'\)/, `${f}: read the theme with savedTheme()`);
   }
+  // Settings itself sets neither: it uses applyTheme of themes.js
+  assert.doesNotMatch(read('../src/components/SettingsLook.jsx'), /data-scheme|ui_theme|setAttribute/);
 });
 
 test('a new installation and a used one without a saved theme get Doodle Night, which is not written', () => {
@@ -74,7 +76,7 @@ test('2.8.1: the Midnight Indigo 2.8.0 saved by itself moves to Doodle Night onc
 test('picking a theme in Settings or the sidebar marks it as chosen (applyTheme)', () => {
   const src = readFileSync(new URL('../src/utils/themes.js', import.meta.url), 'utf8');
   assert.match(src, /export function applyTheme[\s\S]*?localStorage\.setItem\(CHOSEN_MARKER, 'true'\)[\s\S]*?\n}/);
-  for (const f of ['../src/components/Settings.jsx', '../src/components/Sidebar.jsx']) {
+  for (const f of ['../src/components/SettingsLook.jsx', '../src/components/Sidebar.jsx']) {
     assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /applyTheme\((newTheme|themeId)\)/, f);
   }
   assert.equal(CHOSEN_MARKER, 'ui_theme_chosen');
