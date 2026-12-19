@@ -1,0 +1,34 @@
+/* Draft A: while Settings is open, its list takes the place of the side bar. One list, one page. */
+body { display:flex; min-height:100vh; }
+.side { width:290px; flex:none; background:var(--side); border-inline-end:1px solid var(--line); padding:10px 14px 16px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
+.home { display:flex; align-items:center; gap:10px; padding:4px 6px 14px; font-weight:600; width:100%; }
+.home .ic { color:var(--hint); }
+.side .find { margin-bottom:14px; }
+.nav { display:flex; align-items:center; gap:12px; width:100%; min-height:42px; padding:8px 12px; border-radius:var(--radius-md); color:var(--hint); font-weight:500; }
+.nav:hover { background:var(--bg-hover); color:var(--title); }
+.nav[aria-current] { background:var(--bg-active); color:var(--title); font-weight:650; }
+.nav[aria-current] .ic { color:var(--accent-bright); }
+.side hr { border:0; border-top:1px solid var(--line); margin:10px 8px; }
+.main { flex:1; min-width:0; display:flex; flex-direction:column; }
+.bar { display:flex; align-items:center; justify-content:flex-end; gap:10px; height:50px; padding:0 14px; border-bottom:1px solid var(--line); background:var(--side); flex:none; }
+[dir=rtl] .bar { justify-content:flex-start; }
+.page { width:100%; max-width:876px; margin:0 auto; padding:26px 28px 36px; }
+.page > h1 { font-size:var(--text-2xl); font-weight:700; letter-spacing:-.02em; line-height:1.25; }
+[dir=rtl] .page > h1 { letter-spacing:0; }
+.page > p { color:var(--hint); margin-top:4px; }
+.from { display:flex; align-items:center; gap:8px; }
+.from .ic { color:var(--accent-bright); }
+.pick, .back2 { display:none; }
+
+/* a narrow window: the list becomes one button above the page */
+@media (max-width:860px) {
+  .side { display:none; }
+  .pick { display:flex; flex-direction:column; gap:10px; padding:14px 16px 0; }
+  .pick .sel { width:100%; min-height:44px; font-weight:600; justify-content:flex-start; background:var(--card); }
+  .pick .sel .ic:first-child { color:var(--accent-bright); }
+  .pick .sel .ic:last-child { margin-inline-start:auto; }
+  .page { padding:20px 16px 32px; }
+  .back2 { width:40px; height:40px; border-radius:var(--radius-md); display:grid; place-items:center; margin-inline-end:auto; }
+  [dir=rtl] .back2 { order:9; margin-inline-end:0; margin-inline-start:auto; }
+}
+@media (max-width:600px) { .three, .themes { grid-template-columns:1fr 1fr; } .row { flex-wrap:wrap; } .row .txt { min-width:220px; } }
