@@ -73,7 +73,10 @@ _PERSON = re.compile(
     "(?<![\u0621-\u06d3])(?:\u0648?(?:\u0645\u0639|\u0639\u0644\u064a|\u0625\u0644\u064a|\u0644)(?:\u0647\u0627|\u0647|\u0647\u0645)|\u0647\u064a|\u0647\u0648|"
     "\u0627\u0648|(?:\u0647\u0645\u0631\u0627\u0647|\u0628\u0631\u0627\u06cc|\u0628\u0647|\u0627\u0632)\u200c?(?:\u0634|\u0627\u0634))(?![\u0621-\u06d3])")
 # the polite "Sie" typed in small letters: "k\u00f6nnen sie mir ...", "haben sie ..."
-_POLITE = re.compile(r"^\W*(?:k\u00f6nn\w*|w\u00fcrde\w*|haben|hatten|sind|wissen|sehen|finden|m\u00f6cht\w*|\w+en)\s+sie\b", re.IGNORECASE)
+_POLITE = re.compile(r"^\W*(?:(?:was|wie|wann|wo|warum|womit|welche\w*)\s+)?(?:k\u00f6nn\w*|w\u00fcrde\w*|haben|hatten|sind|wissen|sehen|finden|m\u00f6cht\w*|\w+en)\s+sie\b", re.IGNORECASE)
+# a subject in front of the pronoun: a name or a German noun (a capital letter after the first word: "How old is Lily and when
+# is her birthday?"), or a word with its article ("Quand la facture est-elle due ?")
+_OWN_NOUN = re.compile(r"\w\W+(?!I\b)[A-Z\u00c0-\u00dd\u0130\u015e\u011e]\w+|\b(?i:the|my|our|der|die|das|mein\w*|unser\w*|la|le|les|l'|ma|mon|mes|cette|ce|el|los|las|mi|il|lo|gli)\s+\w{3,}")
 # what has to be done or brought, with nobody and nothing named, in the languages that leave the subject out:
 # "Qu\u00e9 tiene que llevar y ...", "Cosa deve portare e ...", "\u6301\u3061\u7269\u306f\u4f55\u3067"
 _UNSAID = re.compile(
@@ -112,7 +115,7 @@ def names_nobody(message: str) -> bool:
     if re.search("[\u0600-\u06ff]", m.group(0)) and not re.search("\\s\u0648", before):
         # Arabic and Persian put the verb or "what things" between the question word and "with her"
         return len(topic_words(" ".join(before.split()[1:]))) <= 1
-    return not topic_words(before)
+    return not _OWN_NOUN.search(before) and not topic_words(before)
 
 
 def is_follow_up(message: str) -> bool:

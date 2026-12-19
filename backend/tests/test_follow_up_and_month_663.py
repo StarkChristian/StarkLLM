@@ -21,6 +21,9 @@ Q12 = {
     "fa": "\u0686\u0647 \u0686\u06cc\u0632\u0647\u0627\u06cc\u06cc \u0628\u0627\u06cc\u062f \u0647\u0645\u0631\u0627\u0647\u0634 \u0628\u0627\u0634\u062f \u0648 \u062a\u0627 \u06a9\u06cc \u0628\u0627\u06cc\u062f \u0647\u0632\u06cc\u0646\u0647 \u0631\u0627 \u0628\u067e\u0631\u062f\u0627\u0632\u0645\u061f",
 }
 OWN_SUBJECT = [
+    "How old is Lily and when is her birthday?", "Wie alt ist Tom und wann hat er Geburtstag?",
+    "Quand la facture est-elle due ?", "How much is the bill and when did she send it?",
+    "Wie können sie mir helfen?", "Was können sie?",
     "When does Lily leave, and what does she need?", "How much is the rent in my contract?",
     "Wann fährt Emilia ab, und was muss sie mitnehmen?", "Können Sie mir den Vertrag erklären?",
     "können sie mir den vertrag erklären?", "¿Qué tiene que pagar el inquilino?", "¿Cuándo tengo que pagar la luz?",
