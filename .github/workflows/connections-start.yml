@@ -9,6 +9,7 @@ on:
     paths:
       - desktop/runtimes.js
       - desktop/mcp-client.js
+      - desktop/connections.js
       - desktop/build/fetch-runtimes.js
       - desktop/connections/catalog.json
       - desktop/tools/connections-start.js
