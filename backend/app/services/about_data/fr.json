@@ -9,6 +9,7 @@
   "model": "(?:modele|llm|ia)(?: (?:de langage|de langue|dia|linguistique|d ia))?",
   "youare": "(?:es tu|tes|tu es|etes vous|vous etes|est)"
  },
+ "to_you": "\\b(?:ta|tu|toi|ton|tes|vous|votre|vos)\\b",
  "patterns": {
   "maker": [
    "<who> <ta> <made>",

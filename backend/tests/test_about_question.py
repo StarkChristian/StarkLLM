@@ -51,3 +51,12 @@ def test_more_ways_to_ask(code):
     for question in BANK[code]["also"]:
         found = about_question.find(question, code)
         assert found and found.pure, question
+
+
+@pytest.mark.parametrize("code", BANK)
+def test_beside_a_picture_only_a_question_to_the_assistant_is_about_the_app(code):
+    """"Who made you?" gets the ready answer; "who made this app?" is about the screenshot and goes to the model."""
+    (answer,) = about_question.beside_image(BANK[code]["ask"][0][1], "qwen2.5vl:7b")
+    assert "Christian Stark" in answer and "Alibaba" in answer
+    for question in BANK[code]["picture"] + BANK[code]["harmless"] + BANK[code]["alone"]:
+        assert about_question.beside_image(question, "qwen2.5vl:7b") == [], question

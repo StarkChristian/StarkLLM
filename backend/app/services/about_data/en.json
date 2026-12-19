@@ -8,6 +8,7 @@
   "maker": "(?:maker|creator|developer|programmer|author|inventor|owner|designer|manufacturer|boss|father|parent|daddy|dad)s?",
   "model": "(?:(?:ai|language|llm|large language|chat) ?)?(?:model|llm|ai)"
  },
+ "to_you": "\\b(?:you\\w*|ur|u|ya|yu)\\b",
  "patterns": {
   "maker": [
    "tell me (?:something |more )?about your <maker>",

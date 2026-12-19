@@ -9,6 +9,7 @@
   "maker": "(?:entwickler|erfinder|schopfer|macher|hersteller|programmierer|erschaffer|ersteller|autor|chef|besitzer|eigentumer|vater|anbieter)(?:in)?",
   "model": "(?:ki ?|sprach ?|llm ?|ai ?)?(?:modell|model|llm|ki)"
  },
+ "to_you": "\\b(?:du|dich|dir|dein\\w*|euch|euer|Sie)\\b",
  "patterns": {
   "maker": [
    "<who> (?:hat|haben|hatte)(?: denn| eigentlich| so)? (?:<you>|<app>)(?: denn| eigentlich| ursprunglich| mal)* <made>",

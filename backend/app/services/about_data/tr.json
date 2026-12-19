@@ -8,6 +8,7 @@
   "maker": "(?:yapimci|gelistirici|yaratici|yaratici|programci|sahib|uretici|tasarimci|mucid|patron|baba|yazar)\\w*",
   "model": "(?:(?:dil|yapay zeka|ai|llm) ?)?(?:model|llm|yapay zeka)\\w*"
  },
+ "to_you": "\\b(?:sen\\w*|siz\\w*|\\w+s[iu]n(?:iz|uz)?|\\w+(?:in|un)iz)\\b",
  "patterns": {
   "maker": [
    "(?:sen |siz )?(?:kimin|hangi sirketin) (?:urunusun|eserisin|yapimisin)(?:uz)?",

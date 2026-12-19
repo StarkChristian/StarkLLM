@@ -198,6 +198,19 @@ def only_about_app(message: str) -> bool:
     return bool(found and found.pure and "person" not in found.kinds)
 
 
+def beside_image(message: str, model_name: str) -> List[str]:
+    """"Who made you?" with a picture attached (api/chat.py, image_question): the ready answer, the model is not asked.
+    Only when the question speaks to the assistant or names StarkLLM: "who made this app?" and "who made it?" are
+    about the picture, and so is everything else ([])."""
+    found = find(message)
+    if not found or not found.pure or not set(found.kinds) <= {"maker", "other"}:
+        return []
+    asked, to_you = fold(message), DATA[found.code]["to_you"]  # "Sie" only with its capital letter, so in the message
+    if "starkllm" not in asked and not re.search(to_you, asked) and not re.search(to_you, message):
+        return []
+    return [Turn(found, found.code, about_facts.model_info(model_name)).ready()]
+
+
 def find_in_chat(message: str, earlier: Iterable[str], code: Optional[str] = None) -> Optional[Found]:
     """find() with the questions before this one, oldest first: a follow-up of a follow-up counts as well."""
     before = False

@@ -9,6 +9,7 @@
   "maker": "(?:creador|desarrollador|programador|inventor|autor|fabricante|dueno|propietario|jefe|padre)(?:a|es|as)?",
   "model": "(?:modelo|llm|ia)(?: de (?:lenguaje|ia|inteligencia artificial|idioma)| linguistico)?"
  },
+ "to_you": "\\b(?:te|tu|tus|eres|fuiste|has|vienes)\\b",
  "patterns": {
   "maker": [
    "de quien eres",

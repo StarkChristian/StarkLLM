@@ -359,7 +359,7 @@ async def image_question(
 
     def answer(run):
         try:
-            for chunk in run.read(lambda: llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
+            for chunk in run.read(lambda: about_question.beside_image(message, chosen) or llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
                 run.emit(chunk)
         except LLMBackendError as e:
             if not run.stopped:

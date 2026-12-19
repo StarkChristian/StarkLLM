@@ -11,7 +11,7 @@ Bir şeyin nasıl çalıştığını bilmiyorsanız önce Lucy'ye sorun. Bu yard
 **Yardım merkezi**ni **?** düğmesiyle veya `F1` ile açın. Hiçbir makale açık değilken sorunuzu **Lucy'ye sor** altına yazın, örneğin "Nasıl yedek alırım?", ve **Sor** düğmesine basın.
 
 - Lucy yardımın sorunuzu yanıtlayan bölümlerini bulur ve **Yardımdan:** altında listeler. Makaleyi o yerde açmak için birine tıklayın.
-- Yapay zekâ modeliniz bu bilgisayarda çalışıyorsa bu bölümlerden kısa bir yanıt da yazar. Yardımdan başka hiçbir şey kullanmaz: yardım soruyu yanıtlamıyorsa yardım metninin kendisini gösterir.
+- Yapay zekâ modeliniz bu bilgisayarda çalışıyorsa bu bölümlerden kısa bir yanıt da yazar. Yalnızca yardımı ve uygulamanın kendisi hakkında bildiklerini (örneğin onu kimin yaptığını) kullanır: yardım soruyu yanıtlamıyorsa yardım metninin kendisini gösterir.
 - Yardımda bununla ilgili bir şey yoksa **Yardımda bununla ilgili bir şey bulamadım.** der ve **Destek'e sor** ile **İyileştirme öner** seçeneklerini sunar.
 
 Sorunuz bu bilgisayardan asla çıkmaz. Lucy her gizlilik modunda, Çevrimdışı ve Gizli modlarda da çalışır; hiçbir zaman çevrimiçi bir yapay zekâ sağlayıcısı veya bulut modeli kullanmaz.

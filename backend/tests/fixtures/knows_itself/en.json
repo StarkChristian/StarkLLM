@@ -185,5 +185,9 @@
   "what kind of AI are you?",
   "who invented you?",
   "is StarkLLM open source?"
+ ],
+ "picture": [
+  "Who made this app?",
+  "Who made it?"
  ]
 }

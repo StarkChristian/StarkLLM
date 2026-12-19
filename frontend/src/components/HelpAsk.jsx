@@ -51,7 +51,7 @@ export default function HelpAsk({ articles, token, onOpen, onSupport }) {
   return (
     <section className={styles.ask} aria-labelledby="help-ask-title">
       <h3 id="help-ask-title" className={styles.askTitle}>{t('Ask Lucy')}</h3>
-      <p className={styles.askNote}>{t('Lucy answers from this help only, here on this PC. Your question is not sent anywhere.')}</p>
+      <p className={styles.askNote}>{t('Lucy answers only from this help and what the app knows about itself, here on this PC. Your question is not sent anywhere.')}</p>
       <form className={styles.askForm} onSubmit={ask}>
         <input type="text" className={styles.askInput} value={question} maxLength={500}
           onChange={(e) => setQuestion(e.target.value)} placeholder={t('How do I…?')} aria-label={t('Your question for Lucy')} />

@@ -8,6 +8,7 @@
   "maker": "(?:creator|sviluppator|programmator|inventor|autor|produttor|proprietari|cap|padr|ideator)[eio]",
   "model": "(?:modello|llm|ia)(?: (?:linguistico|di linguaggio|ai|ia|di ia))?"
  },
+ "to_you": "\\b(?:ti|tu|tuo|sei|vieni|La)\\b",
  "patterns": {
   "maker": [
    "<who> <you> ?(?:ha|a|hanno|abbia) <made>",
