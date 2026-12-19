@@ -2355,14 +2355,19 @@ def create_chat(
 def delete_chat(
     chat_id: int,
     forever: bool = False,
+    forget_memories: bool = False,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    """Put a chat into the trash; with forever=true delete it and all its messages for good (not from a phone)."""
+    """Put a chat into the trash; with forever=true delete it and all its messages for good (not from a phone);
+    forget_memories: with what the user saved to the memory from it."""
     chat_obj = get_chat_or_404(db, chat_id, current_user.id)
     for_good = forever and not netguard.is_phone_request()
     if for_good:
-        trash.delete_chat_for_good(db, chat_obj.workspace, chat_obj)
+        try:
+            trash.delete_chat_for_good(db, chat_obj.workspace, chat_obj, forget_memories)
+        except trash.TrashProblem as e:
+            raise HTTPException(status_code=e.status, detail=e.detail)
     else:
         trash.move_chat(db, chat_obj)
     return {"status": "deleted", "in_trash": not for_good}

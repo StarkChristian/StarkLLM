@@ -30,7 +30,7 @@ from app.core import crypto
 from app.core.chroma_store import wipe_index_leftovers
 from app.core.collection_names import NAMES_LOCK, exchanging
 from app.core.config import settings
-from app.core.protection import ProtectedText, ProtectionLocked, ProtectionState, protection as default_protection
+from app.core.protection import ProtectedText, ProtectionState, protection as default_protection
 from app.services import vault
 
 logger = logging.getLogger(__name__)

@@ -48,9 +48,9 @@ Kenar çubuğunun altındaki **Çöp kutusu** düğmesi, orada ne olduğunu ve n
 
 - **Geri yükle**, sohbeti veya belgeyi onunla ilgili tüm kararlarınızla birlikte geri getirir.
 - **Kalıcı olarak sil** ve **Çöp kutusunu boşalt** onu bu bilgisayardan kaldırır. StarkLLM önce sorar; bu geri alınamaz. Daha önce aldığınız yedeklerde hâlâ bulunabilir.
-- **30 gün sonra kendiliğinden kalıcı olarak sil** başlangıçta açıktır. Çöp kutusunu yalnızca kendiniz boşaltmak istiyorsanız kapatın.
+- Çöp kutusundan hiçbir şey kendiliğinden silinmez: onu yalnızca siz boşaltırsınız.
 
-Bir sohbetten uzun süreli belleğe kaydettikleriniz, siz onları bellekte silene kadar orada kalır. Her hesap yalnızca kendi çöp kutusunu görür. Telefonda sildiğiniz sohbet bilgisayardaki çöp kutusuna gider.
+Bir sohbetten uzun süreli belleğe bilgi kaydettiyseniz StarkLLM sohbeti kalıcı olarak silmeden önce sorar: **Bellekte kalsınlar** veya **Onlar da unutulsun**. Her hesap yalnızca kendi çöp kutusunu görür. Telefonda sildiğiniz sohbet bilgisayardaki çöp kutusuna gider.
 
 ## Toplantı kaydedin {#meeting}
 

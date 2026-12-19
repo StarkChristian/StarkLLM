@@ -1,4 +1,4 @@
-"""The trash (2.8.3, services/trash.py): a deleted chat or document is out of every list, search, answer, deadline and
+"""The trash (services/trash.py): a deleted chat or document is out of every list, search, answer, deadline and
 phone, comes back whole, or goes for good, and then nothing of it is left. Every account has its own."""
 import os
 import sqlite3
@@ -293,6 +293,39 @@ def test_memory_suggestions_go_with_the_chat_and_saved_ones_stay(me):
     assert state() == ([], ["a"]) and memory_service.memory_collection.get(ids=["s"])["ids"] == []
 
 
+@pytest.mark.parametrize("way", ["one", "all", "directly"])
+@pytest.mark.parametrize("forget", [False, True])
+def test_the_user_decides_about_what_was_learned_from_a_chat(me, way, forget):
+    cid, other = chat(me), chat(me)
+    base = {"workspace_id": me.ws, "created_at": "2026-12-01", "status": "active"}
+    memory_service.memory_collection.add(ids=["m1", "m2", "o"], documents=["pays in cash", "has two cats", "likes tea"],
+                                         embeddings=[[1.0], [2.0], [3.0]],
+                                         metadatas=[{**base, "chat_id": cid}, {**base, "chat_id": cid}, {**base, "chat_id": other}])
+    ask = f"forget_memories={str(forget).lower()}"
+    if way == "directly":
+        assert client.delete(f"{API}/chat/session/{cid}?forever=true&{ask}", headers=me.h).status_code == 200
+    else:
+        client.delete(f"{API}/chat/session/{cid}", headers=me.h)
+        assert [i["memories"] for i in get(me, "/trash")["items"]] == [2]       # the app asks because of this number
+        url = f"{API}/trash/chat/{cid}" if way == "one" else f"{API}/trash"
+        assert client.delete(f"{url}?{ask}", headers=me.h).status_code == 200
+    assert row(models.Chat, cid) is None
+    left = {m["id"] for m in memory_service.get_memories(me.ws)}
+    assert left == ({"o"} if forget else {"m1", "m2", "o"})
+
+
+def test_if_the_memory_cannot_be_changed_the_chat_waits_in_the_trash(me, monkeypatch):
+    cid = chat(me)
+    client.delete(f"{API}/chat/session/{cid}", headers=me.h)
+
+    def broken(*_a, **_k):
+        raise RuntimeError("index")
+    monkeypatch.setattr(memory_service, "forget_chat", broken)
+    assert client.delete(f"{API}/trash/chat/{cid}?forget_memories=true", headers=me.h).status_code == 503
+    assert bin_of(me) == [("chat", cid)]
+    assert client.delete(f"{API}/trash/chat/{cid}", headers=me.h).status_code == 200    # kept: as before
+
+
 # ---------------------------------------------------------------------------------------------------------- who and when
 
 def test_every_account_has_its_own_trash(me):
@@ -365,26 +398,20 @@ def test_a_deleted_workspace_takes_its_trash_with_it(me):
     assert os.listdir(settings.UPLOAD_DIR) == [] and not row(models.Document, doc_id) and not row(models.Chat, cid)
 
 
-def test_after_thirty_days_unless_it_is_switched_off(me):
-    doc_id, _ = letter(me)
+def test_only_the_user_empties_the_trash(me, monkeypatch):
+    doc_id, path = letter(me)
     cid = chat(me)
     delete_doc(me, doc_id)
     client.delete(f"{API}/chat/session/{cid}", headers=me.h)
-    item = get(me, "/trash")["items"][0]
-    assert get(me, "/trash")["days"] == 30 and item["removed_at"] > item["deleted_at"]
-    now = datetime.utcnow()
+    long_ago = datetime.utcnow() - timedelta(days=400)
     with SessionLocal() as db:
-        trash.empty_expired(db, now + timedelta(days=29))
-    assert len(bin_of(me)) == 2
-    assert client.put(f"{API}/trash/settings", json={"auto_empty": False}, headers=me.h).json() == {"days": 0}
-    assert get(me, "/trash")["items"][0]["removed_at"] is None
-    with SessionLocal() as db:
-        trash.empty_expired(db, now + timedelta(days=400))
-    assert len(bin_of(me)) == 2
-    client.put(f"{API}/trash/settings", json={"auto_empty": True}, headers=me.h)
-    with SessionLocal() as db:
-        trash.empty_expired(db, now + timedelta(days=31))
-    assert bin_of(me) == [] and not row(models.Document, doc_id)
+        db.query(models.Document).filter_by(id=doc_id).update({"trashed_at": long_ago})
+        db.query(models.Chat).filter_by(id=cid).update({"trashed_at": long_ago})
+        db.query(models.Message).filter_by(chat_id=cid).update({"created_at": long_ago - timedelta(days=1)})
+        db.commit()
+    trash._stop.clear()
+    trash._run()                # what runs after a start; it ends, nothing comes back later to empty the trash
+    assert {i for _k, i in bin_of(me)} == {doc_id, cid} and os.path.exists(path)
 
 
 def test_a_phone_deletes_into_the_trash_and_never_for_good(me, monkeypatch):
@@ -430,7 +457,7 @@ def test_the_database_of_an_older_version_gets_the_columns(tmp_path):
     file = str(tmp_path / "old.db")
     ensure_schema_of_file(file)
     con = sqlite3.connect(file)
-    new = {"chats": ["trashed_at"], "documents": ["trashed_at", "trashed_by", "trashed_status"], "users": ["trash_days"]}
+    new = {"chats": ["trashed_at"], "documents": ["trashed_at", "trashed_by", "trashed_status"]}
     for table, columns in new.items():
         for c in columns:
             con.execute(f"ALTER TABLE {table} DROP COLUMN {c}")

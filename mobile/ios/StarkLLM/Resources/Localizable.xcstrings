@@ -4254,61 +4254,61 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏هل تريد حذف «%1$@» من الكمبيوتر أيضًا؟ إذا كان على الكمبيوتر StarkLLM 2.8.3 أو أحدث فسينتقل أولًا إلى سلة المهملات هناك. في إصدار أقدم لا يمكن التراجع عن ذلك."
+            "value": "‏هل تريد حذف «%1$@» من الكمبيوتر أيضًا؟ إذا كان لدى StarkLLM على الكمبيوتر سلة مهملات فستنتقل إليها أولًا. في إصدار أقدم لا يمكن التراجع عن ذلك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„%1$@“ auch auf dem PC löschen? Ab StarkLLM 2.8.3 auf dem PC kommt der Chat dort zuerst in den Papierkorb. Mit einer älteren Version lässt sich das nicht rückgängig machen."
+            "value": "„%1$@“ auch auf dem PC löschen? Hat StarkLLM auf dem PC einen Papierkorb, kommt der Chat zuerst dorthin. Mit einer älteren Version lässt sich das nicht rückgängig machen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete \"%1$@\" on the PC as well? On a PC with StarkLLM 2.8.3 or newer it goes to the trash there first. On an older version this cannot be undone."
+            "value": "Delete \"%1$@\" on the PC as well? If StarkLLM on the PC has a trash, it goes there first. On an older version this cannot be undone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Eliminar «%1$@» también en el PC? Con StarkLLM 2.8.3 o posterior en el PC, va primero a la papelera. Con una versión anterior no se puede deshacer."
+            "value": "¿Eliminar «%1$@» también en el PC? Si StarkLLM en el PC tiene papelera, va primero allí. Con una versión anterior no se puede deshacer."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏«%1$@» روی رایانه هم حذف شود؟ اگر StarkLLM روی رایانه 2.8.3 یا تازه‌تر باشد، اول به سطل زباله آنجا می‌رود. در نسخه قدیمی‌تر این کار برگشت‌پذیر نیست."
+            "value": "‏«%1$@» روی رایانه هم حذف شود؟ اگر StarkLLM روی رایانه سطل زباله داشته باشد، اول به آنجا می‌رود. در نسخه قدیمی‌تر این کار برگشت‌پذیر نیست."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer « %1$@ » aussi sur le PC ? Avec StarkLLM 2.8.3 ou plus récent sur le PC, il va d’abord dans la corbeille. Avec une version plus ancienne, cette action est définitive."
+            "value": "Supprimer « %1$@ » aussi sur le PC ? Si StarkLLM sur le PC a une corbeille, il y va d’abord. Avec une version plus ancienne, cette action est définitive."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminare «%1$@» anche sul PC? Con StarkLLM 2.8.3 o successivo sul PC finisce prima nel cestino. Con una versione precedente non si può annullare."
+            "value": "Eliminare «%1$@» anche sul PC? Se StarkLLM sul PC ha un cestino, finisce prima lì. Con una versione precedente non si può annullare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PC 上の「%1$@」も削除しますか? PC の StarkLLM が 2.8.3 以降なら、まず PC のごみ箱に入ります。古いバージョンでは元に戻せません。"
+            "value": "PC 上の「%1$@」も削除しますか? PC の StarkLLM にごみ箱があれば、まずそこに入ります。古いバージョンでは元に戻せません。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "\"%1$@\" bilgisayarda da silinsin mi? Bilgisayarda StarkLLM 2.8.3 veya daha yenisi varsa önce oradaki çöp kutusuna gider. Daha eski bir sürümde bu geri alınamaz."
+            "value": "\"%1$@\" bilgisayarda da silinsin mi? Bilgisayardaki StarkLLM'de çöp kutusu varsa önce oraya gider. Daha eski bir sürümde bu geri alınamaz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "同时在电脑上删除“%1$@”吗？如果电脑上是 StarkLLM 2.8.3 或更新版本，它会先进入回收站。在旧版本上，此操作无法撤消。"
+            "value": "同时在电脑上删除“%1$@”吗？如果电脑上的 StarkLLM 有回收站，它会先进入那里。在旧版本上，此操作无法撤消。"
           }
         }
       }

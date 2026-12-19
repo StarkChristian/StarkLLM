@@ -5,13 +5,12 @@ import logging
 import threading
 import time
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
-from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db, SessionLocal
 from app.db import models
 from app.db.models import DocStatus
 import re
-from typing import Optional, List
+from typing import Optional
 from pydantic import BaseModel
 from app.services.rag_service import rag_service, HTMLTextExtractor
 from app.services.llm_service import describe_indexing_error
@@ -664,7 +663,6 @@ def ingest_youtube(
     if not video_id:
         raise HTTPException(status_code=400, detail="Invalid YouTube URL. Please provide a valid video link or video ID.")
 
-    import json
 
     # Fetch title & author via YouTube oEmbed
     video_title = f"YouTube Video {video_id}"
@@ -819,7 +817,6 @@ def ingest_github(
             detail="Invalid GitHub repository. Format: https://github.com/owner/repo or owner/repo"
         )
 
-    import json
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) StarkLLM-Agent/1.0",

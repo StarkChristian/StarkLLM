@@ -48,9 +48,9 @@ Il pulsante **Cestino**, in basso nella barra laterale, mostra che cosa c'è e d
 
 - **Ripristina** riporta una chat o un documento con tutto ciò che ha deciso al riguardo.
 - **Elimina per sempre** e **Svuota il cestino** lo tolgono da questo PC. StarkLLM chiede prima; non si può annullare. I backup fatti prima potrebbero contenerlo ancora.
-- **Elimina per sempre da solo dopo 30 giorni** è attivo all'inizio. Lo disattivi se vuole svuotare il cestino solo da sé.
+- Nulla viene eliminato da solo dal cestino: solo Lei lo svuota.
 
-Ciò che ha salvato da una chat nella memoria a lungo termine resta lì finché non lo elimina nella memoria. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del PC.
+Se da una chat ha salvato informazioni nella memoria a lungo termine, StarkLLM chiede prima di eliminarla per sempre: **Tenerle nella memoria** o **Dimenticare anche queste**. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del PC.
 
 ## Registrare una riunione {#meeting}
 

@@ -106,8 +106,6 @@ export default function DocumentViewerModal({
     };
   }, [isOpen, workspaceId, documentId, initialFilename, initialPage, token]);
 
-  if (!isOpen) return null;
-
   const totalPages = docData?.pages?.length || 1;
   const currentText = docData?.pages?.find(p => p.page === currentPage)?.text || docData?.full_text || '';
 
@@ -121,6 +119,8 @@ export default function DocumentViewerModal({
   useEffect(() => {
     if (cited && markRef.current) markRef.current.scrollIntoView({ block: 'center' });
   }, [cited && cited[0], currentPage, loading]);
+
+  if (!isOpen) return null;   // after every hook: React needs the same ones at each render
 
   const renderHighlightedContent = (text, query) => {
     if (cited) {

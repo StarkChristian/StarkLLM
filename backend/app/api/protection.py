@@ -7,7 +7,7 @@ import binascii
 import json
 import logging
 import threading
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel

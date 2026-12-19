@@ -56,7 +56,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
       const res = await fetch('/api/v1/household', { headers });
       if (!res.ok) throw new Error();
       setData(await res.json());
-    } catch (_) {
+    } catch {
       setError(t('The shared workspaces could not be loaded.'));
     } finally {
       setLoading(false);
@@ -70,7 +70,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
     const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
     if (!res.ok) {
       let detail = null;
-      try { detail = (await res.json())?.detail; } catch (_) { /* no body */ }
+      try { detail = (await res.json())?.detail; } catch { /* no body */ }
       setError(ERRORS[detail?.code] || (String(detail?.code || '').startsWith('index_') || res.status === 423
         ? deleteProblem(res.status, detail) : t('That did not work. Please try again.')));
       return false;

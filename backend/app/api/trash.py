@@ -1,10 +1,8 @@
 """The trash (services/trash.py): what this account deleted, restoring it, deleting it for good. Not for phones: what
 a phone deletes goes into the trash of its account on the PC (desktop/phonelink.js lets nothing of this through)."""
-from datetime import timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
@@ -25,25 +23,13 @@ Kind = Literal["chat", "document"]
 
 @router.get("")
 def list_trash(db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
-    days = trash.days_of(user)
-    return {"days": days, "items": [{
+    found = trash.rows(db, user.id)
+    saved = trash.saved_memories(found)
+    return {"items": [{
         "kind": kind, "id": row.id, "name": (row.title if kind == "chat" else row.filename) or "",
         "workspace_id": ws.id, "workspace": ws.name, "deleted_at": row.trashed_at.isoformat(),
-        "removed_at": (row.trashed_at + timedelta(days=days)).isoformat() if days else None,
-    } for kind, row, ws in trash.rows(db, user.id)]}
-
-
-class TrashSettings(BaseModel):
-    auto_empty: bool
-
-
-@router.put("/settings")
-def set_trash_settings(body: TrashSettings, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
-    """Whether what lies in the trash for 30 days is deleted for good by itself."""
-    days = trash.DAYS if body.auto_empty else 0
-    db.get(models.User, user.id).trash_days = days
-    db.commit()
-    return {"days": days}
+        "memories": saved.get(row.id, 0) if kind == "chat" else 0,   # facts the user saved from it: kept or forgotten?
+    } for kind, row, ws in found]}
 
 
 @router.post("/{kind}/{item_id}/restore")
@@ -67,14 +53,14 @@ def restore(kind: Kind, item_id: int, db: Session = Depends(get_db), user: model
 
 
 @router.delete("/{kind}/{item_id}")
-def delete_for_good(kind: Kind, item_id: int, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+def delete_for_good(kind: Kind, item_id: int, forget_memories: bool = False, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
     try:
-        trash.delete_for_good(db, kind, item_id, user.id)
+        trash.delete_for_good(db, kind, item_id, user.id, forget_memories)
     except trash.TrashProblem as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
     return {"status": "deleted"}
 
 
 @router.delete("")
-def empty_trash(db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
-    return trash.empty(db, user.id)
+def empty_trash(forget_memories: bool = False, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    return trash.empty(db, user.id, forget_memories)

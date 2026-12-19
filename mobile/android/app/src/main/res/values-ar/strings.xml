@@ -40,7 +40,7 @@
     <string name="new_chat">محادثة جديدة</string>
     <string name="no_chats">لا توجد محادثات في مساحة العمل هذه بعد.</string>
     <string name="delete_chat">حذف المحادثة</string>
-    <string name="delete_chat_confirm">هل تريد حذف «%1$s» من الكمبيوتر أيضًا؟ إذا كان على الكمبيوتر StarkLLM 2.8.3 أو أحدث فسينتقل أولًا إلى سلة المهملات هناك. في إصدار أقدم لا يمكن التراجع عن ذلك.</string>
+    <string name="delete_chat_confirm">هل تريد حذف «%1$s» من الكمبيوتر أيضًا؟ إذا كان لدى StarkLLM على الكمبيوتر سلة مهملات فستنتقل إليها أولًا. في إصدار أقدم لا يمكن التراجع عن ذلك.</string>
     <string name="delete">حذف</string>
     <string name="empty_chat_hint">اسأل عن أي شيء في مستندات مساحة العمل هذه.</string>
     <string name="message_hint">اسأل عن مستنداتك…</string>

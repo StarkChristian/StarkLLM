@@ -387,7 +387,7 @@ def on_startup():
         mail_import.start()
 
     from app.services import trash
-    trash.start()   # what is left of an interrupted deletion, and what lies there longer than the user wants
+    trash.start()   # sorts out what an interrupted deletion or an older version left; it empties nothing
 
 @app.on_event("shutdown")
 def on_shutdown():
@@ -415,12 +415,10 @@ def on_shutdown():
 # the allowlist. Combined with the 127.0.0.1 port binding in docker-compose,
 # only the local machine can reach this port.
 # ---------------------------------------------------------------------------
-import socket as _socket
 import logging as _logging
 
 _logger = _logging.getLogger(__name__)
 
-from fastapi import Header
 from pydantic import BaseModel as _BM
 from app.db.session import SessionLocal as _SL
 from app.db.models import User as _User

@@ -41,7 +41,7 @@
     <string name="new_chat">New chat</string>
     <string name="no_chats">No chats in this workspace yet.</string>
     <string name="delete_chat">Delete chat</string>
-    <string name="delete_chat_confirm">Delete \"%1$s\" on the PC as well? On a PC with StarkLLM 2.8.3 or newer it goes to the trash there first. On an older version this cannot be undone.</string>
+    <string name="delete_chat_confirm">Delete \"%1$s\" on the PC as well? If StarkLLM on the PC has a trash, it goes there first. On an older version this cannot be undone.</string>
     <string name="delete">Delete</string>
     <string name="empty_chat_hint">Ask anything about the documents in this workspace.</string>
     <string name="message_hint">Ask about your documents…</string>

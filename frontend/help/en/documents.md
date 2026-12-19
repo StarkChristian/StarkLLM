@@ -48,9 +48,9 @@ The button **Trash** at the bottom of the sidebar shows what is there and since 
 
 - **Restore** brings a chat or document back with everything you decided about it.
 - **Delete for good** and **Empty the trash** remove it from this PC. StarkLLM asks first; this cannot be undone. Backups you made before may still contain it.
-- **Delete for good by itself after 30 days** is on at the start. Switch it off if you want to empty the trash only yourself.
+- Nothing is deleted from the trash by itself: only you empty it.
 
-Facts you saved to the long-term memory from a chat stay there until you delete them in the memory. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the PC.
+If you saved facts from a chat to the long-term memory, StarkLLM asks before it deletes the chat for good: **Keep them in the memory** or **Forget them too**. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the PC.
 
 ## Record a meeting {#meeting}
 

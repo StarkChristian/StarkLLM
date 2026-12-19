@@ -47,12 +47,11 @@ ADDED_COLUMNS = (
     ("chats", "summary_auto", "INTEGER"),
     ("users", "chat_settings", "TEXT"),   # Settings > Chat (services/chat_settings.py)
     ("chats", "pins", "TEXT"),   # pinned messages and documents of a chat (services/chat_pins.py)
-    # 2.8.3: the trash (services/trash.py)
+    # the trash (services/trash.py)
     ("chats", "trashed_at", "DATETIME"),
     ("documents", "trashed_at", "DATETIME"),
     ("documents", "trashed_by", "INTEGER"),
     ("documents", "trashed_status", "TEXT"),
-    ("users", "trash_days", "INTEGER"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

@@ -57,12 +57,18 @@
   line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
-.auto {
+.learned {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  line-height: calc(1.5 * var(--lh-scale, 1));
+}
+
+.learned label {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
-  font-size: 0.875rem;
+  min-height: 32px;
   cursor: pointer;
 }
 

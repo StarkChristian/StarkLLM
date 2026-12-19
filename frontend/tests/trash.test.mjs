@@ -38,11 +38,22 @@ test('every way to delete for good goes through the question with the name', () 
   }
 });
 
-test('the texts say that the trash is still on this PC and when it is emptied', () => {
+test('the texts say that the trash is still on this PC and that only the user empties it', () => {
   const src = component('Trash');
-  for (const part of ['It is still on this PC.', 'is still on this PC, but StarkLLM does not use it', 'by itself after 30 days', 'Deleted for good on {date}', 'Backups you made before may still contain it']) {
+  for (const part of ['It is still on this PC.', 'is still on this PC, but StarkLLM does not use it', 'Nothing is deleted from the trash by itself; only you empty it.', 'Backups you made before may still contain it']) {
     assert.ok(src.includes(part), part);
   }
+});
+
+test('before a chat is deleted for good, the user says what happens to what Lucy learned from it', () => {
+  const src = component('Trash');
+  assert.match(src, /\{learned > 0 && \([\s\S]{0,900}t\('Keep them in the memory'\)[\s\S]{0,200}t\('Forget them too'\)/);
+  assert.match(src, /const ask = \(next\) => \{ setForget\(false\);/, 'nothing is forgotten without a choice');
+  assert.equal((src.match(/setQuestion\((?!null)/g) || []).length, 1, 'every question starts with "keep"');
+  assert.match(src, /const query = learned && forget \? '\?forget_memories=true' : ''/);
+  assert.match(src, /call\(`\/api\/v1\/trash\$\{query\}`/);
+  assert.match(src, /`\/api\/v1\/trash\/\$\{item\.kind\}\/\$\{item\.id\}\$\{query\}`/);
+  assert.match(src, /label: t\('Delete for good now'\), onClick: \(\) => askNow\(item\)/, 'also right after moving it there');
 });
 
 test('Manage Documents shows what arrived without this window (phone, watched folder, e-mail)', () => {

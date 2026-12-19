@@ -1906,10 +1906,7 @@ export default function App() {
           <Dashboard
             token={token}
             username={username}
-            workspaces={workspaces}
-            onNewWorkspace={openNewWorkspaceModal}
             onViewChange={setActiveView}
-            onSelectWorkspace={handleSelectWorkspace}
             chats={chats}
             onSelectChat={handleSelectChat}
             onUpload={activeWorkspace ? handleFileUpload : null}

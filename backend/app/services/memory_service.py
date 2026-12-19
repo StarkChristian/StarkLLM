@@ -311,13 +311,14 @@ class MemoryService:
         self.memory_collection.delete(ids=[memory_id])
         return True
 
-    def forget_suggestions_of_chat(self, workspace_id, chat_id: int):
-        """The chat is deleted for good: what was only suggested from it goes too."""
+    def forget_chat(self, workspace_id, chat_id: int, saved: bool = False):
+        """The chat is deleted for good: what was only suggested from it goes too, and with saved what the user kept."""
         coll = self.memory_collection
-        found = coll.get(where={"$and": [{"workspace_id": workspace_id}, {"chat_id": int(chat_id)},
-                                         {"status": STATUS_SUGGESTED}]}, include=[]).get("ids")
-        if found:
-            coll.delete(ids=found)
+        found = coll.get(where={"$and": [{"workspace_id": workspace_id}, {"chat_id": int(chat_id)}]}, include=["metadatas"])
+        ids = [i for i, m in zip(found.get("ids") or [], found.get("metadatas") or [])
+               if saved or (m or {}).get("status") == STATUS_SUGGESTED]
+        if ids:
+            coll.delete(ids=ids)
 
     def clear_memories(self, workspace_id: int):
         """Delete every memory and suggestion of a workspace."""

@@ -1,4 +1,4 @@
-"""The trash (2.8.3): what the user deletes can be brought back, or deleted for good.
+"""The trash: what the user deletes can be brought back, or deleted for good.
 
 Deleting a chat or a document marks its row (chats.trashed_at, documents.trashed_at). From then on no query of the
 engine sees it (db/models.py, WITH_TRASH): it is in no list, search, answer, deadline, export or phone. Everything the
@@ -6,11 +6,11 @@ user decided about it (title, case, reminders, done marks) stays with the row an
 
 A document's passages leave the search index at once, so no search path can find them. They are kept beside the file
 (<file>.trash.json, written through the vault: encrypted while protection is on, in the backup like the file), so
-restoring does not read and embed the document again. A chat's memory suggestions are hidden with it; what the user saved
-to the memory is theirs and stays until they delete it there.
+restoring does not read and embed the document again. A chat's memory suggestions are hidden with it.
 
-"For good" removes the same things deleting removed before 2.8.3: the file, its summaries, its passages, the messages
-and the decisions. After 30 days that happens by itself, unless the account switched it off (users.trash_days = 0).
+"For good" removes the same things deleting removed before there was a trash: the file, its summaries, its passages, the
+messages and the decisions. Only the user does that, nothing is ever deleted from the trash by itself. What the user
+saved to the memory from a chat is theirs: the app asks then whether it is kept (forget_memories).
 
 An older version knows no trash and shows these rows again. So nothing is lost there, a document waits in the status of
 one that was being read: the older version reads it again by itself. settle() sorts that out after the next update.
@@ -33,11 +33,10 @@ from app.db.models import WITH_TRASH, DocStatus
 
 logger = logging.getLogger(__name__)
 
-DAYS = 30                       # after how many days the trash is emptied by itself, unless the user switched it off
 WAITS = DocStatus.EMBEDDING     # a document's status in the trash (see above)
 KEPT = ".trash.json"
-CHECK_EVERY_S = 6 * 3600
-_LOCK = threading.RLock()       # one change of the trash at a time: a restore and the emptying can meet
+TRY_AGAIN_S = 600
+_LOCK = threading.RLock()       # one change of the trash at a time: a restore and a deletion can meet
 
 
 class TrashProblem(RuntimeError):
@@ -242,16 +241,22 @@ def restore_chat(db, chat) -> None:
         db.commit()
 
 
-def delete_chat_for_good(db, ws, chat) -> None:
+def delete_chat_for_good(db, ws, chat, forget_memories: bool = False) -> None:
+    """The chat, its messages and the memory suggestions from it. forget_memories: also what the user saved to the memory
+    from it; when the memory cannot be changed now, nothing is deleted (TrashProblem)."""
     from app.services import answer_runs, household
     from app.services.memory_service import memory_service
     with _LOCK:
         answer_runs.discard(chat.id)
         try:
-            memory_service.forget_suggestions_of_chat(household.memory_scope(ws, chat.user_id or ws.user_id), chat.id)
+            memory_service.forget_chat(household.memory_scope(ws, chat.user_id or ws.user_id), chat.id, saved=forget_memories)
         except ProtectionLocked:
             raise
-        except Exception as e:              # as before the trash: a chat can be deleted while the index cannot be changed
+        except Exception as e:
+            if forget_memories:
+                logger.error("What was saved to the memory from a chat could not be removed, the chat was not deleted: %s", e)
+                raise TrashProblem(answer(IndexBusy() if is_locked(e) else IndexDamaged()))
+            # as before the trash: a chat can be deleted while the index cannot be changed
             logger.warning("The memory suggestions of a deleted chat could not be removed: %s", e)
         db.query(models.Message).filter(models.Message.chat_id == chat.id).delete()
         db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat.id).delete()
@@ -288,13 +293,30 @@ def find(db, user_id: int, kind: str, item_id: int):
     return next(((row, ws) for k, row, ws in rows(db, user_id) if k == kind and row.id == item_id), None)
 
 
-def days_of(user) -> int:
-    """After how many days this account's trash is emptied by itself; 0: never."""
-    days = getattr(user, "trash_days", None)
-    return DAYS if days is None else max(0, int(days))
+def saved_memories(found: list) -> dict:
+    """{chat id: how many facts the user saved to the memory from it}, for rows(); {} when the memory cannot be read now
+    (then they are kept)."""
+    from app.services import household
+    from app.services.memory_service import memory_service
+    chats = {}
+    for kind, row, ws in found:
+        if kind == "chat":
+            chats.setdefault(household.memory_scope(ws, row.user_id or ws.user_id), set()).add(row.id)
+    counts = {}
+    try:
+        for scope, ids in chats.items():
+            for m in memory_service.get_memories(scope):
+                if m["chat_id"] in ids:
+                    counts[m["chat_id"]] = counts.get(m["chat_id"], 0) + 1
+    except ProtectionLocked:
+        raise
+    except Exception as e:
+        logger.warning("Trash: the memory could not be read: %s", e)
+        return {}
+    return counts
 
 
-def delete_for_good(db, kind: str, item_id: int, user_id: int) -> None:
+def delete_for_good(db, kind: str, item_id: int, user_id: int, forget_memories: bool = False) -> None:
     """An entry of this account's trash. TrashProblem when it is not there (any more) or cannot be deleted now."""
     with _LOCK:                             # looked up inside: it may have been restored a moment ago
         found = find(db, user_id, kind, item_id)
@@ -303,16 +325,16 @@ def delete_for_good(db, kind: str, item_id: int, user_id: int) -> None:
         if kind == "document":
             delete_document_for_good(db, found[1], found[0], user_id)
         else:
-            delete_chat_for_good(db, found[1], found[0])
+            delete_chat_for_good(db, found[1], found[0], forget_memories)
 
 
-def empty(db, user_id: int, before: datetime = None) -> dict:
-    """Delete for good what is in the account's trash (before: only what was deleted before that time)."""
+def empty(db, user_id: int, forget_memories: bool = False) -> dict:
+    """Delete for good what is in the account's trash."""
     deleted = left = 0
-    todo = [(kind, row.id) for kind, row, _ws in rows(db, user_id) if before is None or row.trashed_at < before]
+    todo = [(kind, row.id) for kind, row, _ws in rows(db, user_id)]
     for kind, item_id in todo:
         try:
-            delete_for_good(db, kind, item_id, user_id)
+            delete_for_good(db, kind, item_id, user_id, forget_memories)
             deleted += 1
         except ProtectionLocked:
             raise
@@ -321,19 +343,6 @@ def empty(db, user_id: int, before: datetime = None) -> dict:
             left += 1
             logger.warning("An entry of the trash could not be deleted for good: %s", e)
     return {"deleted": deleted, "left": left}
-
-
-def empty_expired(db, now: datetime = None) -> int:
-    """What lies in a trash longer than its account wants. Returns how many entries went."""
-    if protection.locked:
-        return 0
-    now, gone = now or datetime.utcnow(), 0
-    for user_id, days in [(u.id, days_of(u)) for u in db.query(models.User).all()]:
-        if days:
-            gone += empty(db, user_id, before=now - timedelta(days=days))["deleted"]
-    if gone:
-        logger.info("Trash: %d entries older than the set time were deleted for good", gone)
-    return gone
 
 
 # ------------------------------------------------------------------------------------------------------ at the start
@@ -391,22 +400,19 @@ _stop = threading.Event()
 
 def _run():
     from app.db.session import SessionLocal
-    settled = False
     while not _stop.is_set():
         if protection.locked:
             _stop.wait(10)                  # names, files and the encrypted index open with the unlock in the app
             continue
         db = SessionLocal()
         try:
-            if not settled:
-                settle(db)
-                settled = True
-            empty_expired(db)
+            settle(db)
+            return
         except Exception as e:
             logger.error("The trash could not be looked after: %s", e)
         finally:
             db.close()
-        _stop.wait(CHECK_EVERY_S)
+        _stop.wait(TRY_AGAIN_S)
 
 
 def start():

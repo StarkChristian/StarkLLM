@@ -48,9 +48,9 @@ Der Knopf **Papierkorb** unten in der Seitenleiste zeigt, was dort liegt und sei
 
 - **Wiederherstellen** bringt einen Chat oder ein Dokument zurück, mit allem, was Sie dazu festgelegt haben.
 - **Endgültig löschen** und **Papierkorb leeren** entfernen es von diesem PC. StarkLLM fragt vorher; das kann nicht rückgängig gemacht werden. Frühere Sicherungen können es noch enthalten.
-- **Nach 30 Tagen von selbst endgültig löschen** ist am Anfang eingeschaltet. Schalten Sie es aus, wenn Sie den Papierkorb nur selbst leeren möchten.
+- Aus dem Papierkorb wird nichts von selbst gelöscht: Nur Sie leeren ihn.
 
-Was Sie aus einem Chat im Langzeitgedächtnis gespeichert haben, bleibt dort, bis Sie es im Gedächtnis löschen. Jedes Konto sieht nur seinen eigenen Papierkorb. Ein Chat, den Sie auf dem Handy löschen, kommt in den Papierkorb auf dem PC.
+Haben Sie aus einem Chat etwas im Langzeitgedächtnis gespeichert, fragt StarkLLM, bevor es den Chat endgültig löscht: **Im Gedächtnis behalten** oder **Auch vergessen**. Jedes Konto sieht nur seinen eigenen Papierkorb. Ein Chat, den Sie auf dem Handy löschen, kommt in den Papierkorb auf dem PC.
 
 ## Eine Besprechung aufnehmen {#meeting}
 

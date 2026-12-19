@@ -48,9 +48,9 @@ El botón **Papelera**, abajo en la barra lateral, muestra lo que hay y desde cu
 
 - **Restaurar** devuelve un chat o documento con todo lo que usted decidió sobre él.
 - **Eliminar para siempre** y **Vaciar la papelera** lo quitan de este PC. StarkLLM pregunta antes; no se puede deshacer. Las copias de seguridad anteriores aún pueden contenerlo.
-- **Eliminar para siempre de forma automática después de 30 días** está activado al principio. Desactívelo si quiere vaciar la papelera solo usted.
+- Nada se elimina de la papelera por sí solo: solo usted la vacía.
 
-Lo que guardó de un chat en la memoria a largo plazo se queda allí hasta que lo elimine en la memoria. Cada cuenta ve solo su propia papelera. Un chat que elimina en el teléfono va a la papelera del PC.
+Si guardó datos de una conversación en la memoria a largo plazo, StarkLLM pregunta antes de eliminarla para siempre: **Conservarlos en la memoria** u **Olvidarlos también**. Cada cuenta ve solo su propia papelera. Un chat que elimina en el teléfono va a la papelera del PC.
 
 ## Grabar una reunión {#meeting}
 

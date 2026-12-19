@@ -6,7 +6,7 @@ import {
   LayoutDashboard, MessageSquare, Database, Settings,
   Plus, LogOut, Monitor, ChevronRight, Trash2, Check, X,
   MessageCircle, ChevronDown, FolderOpen, BrainCircuit,
-  Pencil, Search, Pin, PinOff, AlignLeft, SearchCheck,
+  Pencil, Search, Pin, PinOff, AlignLeft,
   FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users, CircleHelp
 } from 'lucide-react';
 import { SidebarStatusDot } from './SystemStatusWidget';

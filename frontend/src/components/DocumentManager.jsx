@@ -3,7 +3,7 @@ import styles from './DocumentManager.module.css';
 import { 
   X, FileText, Trash2, Eye, Calendar, HardDrive, File, 
   CheckCircle2, AlertTriangle, RefreshCw, Loader, XCircle,
-  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff
+  Globe, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff
 } from 'lucide-react';
 import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
@@ -151,7 +151,7 @@ export default function DocumentManager({
     try {
       const res = await fetch(`/api/v1/meetings?workspace_id=${workspaceId}`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setMeetingsByDoc(Object.fromEntries(((await res.json()).meetings || []).map((m) => [m.document_id, m])));
-    } catch (_) { /* no meeting buttons */ }
+    } catch { /* no meeting buttons */ }
   };
   useEffect(() => { if (isOpen) loadMeetings(); }, [isOpen, workspaceId, documents]);
   const deleteAudio = async (meeting) => {
@@ -343,7 +343,7 @@ export default function DocumentManager({
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) setPicture(await res.json());
-    } catch (_) { /* the preview says what is wrong */ }
+    } catch { /* the preview says what is wrong */ }
   };
 
   const fetchPreview = async (docId) => {
@@ -357,7 +357,7 @@ export default function DocumentManager({
       if (!res.ok) throw new Error('Failed to load preview');
       const data = await res.json();
       setPreviewText(data.preview || t('No text preview available.'));
-    } catch (err) {
+    } catch {
       setPreviewText(t('Error loading preview.'));
     } finally {
       setLoadingPreview(false);
@@ -438,7 +438,7 @@ export default function DocumentManager({
                     const files = [...(e.target.files || [])];
                     e.target.value = '';
                     for (const f of files) {
-                      try { await onUpload(f); } catch (_) { /* the chat shows the error */ }
+                      try { await onUpload(f); } catch { /* the chat shows the error */ }
                     }
                   }}
                 />

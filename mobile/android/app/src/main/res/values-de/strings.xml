@@ -40,7 +40,7 @@
     <string name="new_chat">Neuer Chat</string>
     <string name="no_chats">Noch keine Chats in diesem Arbeitsbereich.</string>
     <string name="delete_chat">Chat löschen</string>
-    <string name="delete_chat_confirm">„%1$s“ auch auf dem PC löschen? Ab StarkLLM 2.8.3 auf dem PC kommt der Chat dort zuerst in den Papierkorb. Mit einer älteren Version lässt sich das nicht rückgängig machen.</string>
+    <string name="delete_chat_confirm">„%1$s“ auch auf dem PC löschen? Hat StarkLLM auf dem PC einen Papierkorb, kommt der Chat zuerst dorthin. Mit einer älteren Version lässt sich das nicht rückgängig machen.</string>
     <string name="delete">Löschen</string>
     <string name="empty_chat_hint">Fragen Sie alles zu den Dokumenten in diesem Arbeitsbereich.</string>
     <string name="message_hint">Fragen Sie Ihre Dokumente…</string>

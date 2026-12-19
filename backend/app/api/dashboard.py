@@ -93,7 +93,6 @@ def get_dashboard_stats(
         "kb_documents": kb_doc_count or 0,
     }
 
-from fastapi import HTTPException
 
 
 def _fetch_market_json(feature: str, url: str, headers: dict = None) -> dict:

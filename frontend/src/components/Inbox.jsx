@@ -74,7 +74,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       const wanted = sessionStorage.getItem('starkllm_inbox_tab');
       sessionStorage.removeItem('starkllm_inbox_tab');
       return wanted === 'deadlines' ? 'deadlines' : 'new';
-    } catch (_) { return 'new'; }
+    } catch { return 'new'; }
   });
   const [viewing, setViewing] = useState(null);
   const [editing, setEditing] = useState(null); // { key, title }
@@ -90,7 +90,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       setData(body);
       setError(false);
       if (onCountChange) onCountChange(body.new_count);
-    } catch (_) {
+    } catch {
       setError(true);
     }
   };
@@ -376,7 +376,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
           onClose={() => setReplying(null)}
           onOpenSource={(fact) => open(replying, fact)}
           onOpenSettings={onViewChange ? () => {
-            try { sessionStorage.setItem('starkllm_settings_section', 'letters'); } catch (_) { /* private mode */ }
+            try { sessionStorage.setItem('starkllm_settings_section', 'letters'); } catch { /* private mode */ }
             setReplying(null);
             onViewChange('settings');
           } : null}

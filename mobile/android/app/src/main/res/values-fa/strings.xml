@@ -40,7 +40,7 @@
     <string name="new_chat">گفتگوی جدید</string>
     <string name="no_chats">هنوز گفتگویی در این فضای کاری نیست.</string>
     <string name="delete_chat">حذف گفتگو</string>
-    <string name="delete_chat_confirm">«%1$s» روی رایانه هم حذف شود؟ اگر StarkLLM روی رایانه 2.8.3 یا تازه‌تر باشد، اول به سطل زباله آنجا می‌رود. در نسخه قدیمی‌تر این کار برگشت‌پذیر نیست.</string>
+    <string name="delete_chat_confirm">«%1$s» روی رایانه هم حذف شود؟ اگر StarkLLM روی رایانه سطل زباله داشته باشد، اول به آنجا می‌رود. در نسخه قدیمی‌تر این کار برگشت‌پذیر نیست.</string>
     <string name="delete">حذف</string>
     <string name="empty_chat_hint">هر چیزی دربارهٔ اسناد این فضای کاری بپرسید.</string>
     <string name="message_hint">دربارهٔ اسنادتان بپرسید…</string>

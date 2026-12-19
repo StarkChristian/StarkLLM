@@ -48,9 +48,9 @@ Le bouton **Corbeille**, en bas de la barre latérale, montre ce qui s'y trouve 
 
 - **Restaurer** ramène un chat ou un document avec tout ce que vous avez décidé à son sujet.
 - **Supprimer définitivement** et **Vider la corbeille** le retirent de ce PC. StarkLLM demande d'abord ; cette action est définitive. Vos sauvegardes précédentes peuvent encore le contenir.
-- **Supprimer définitivement et automatiquement après 30 jours** est activé au départ. Désactivez-le si vous voulez vider la corbeille uniquement vous-même.
+- Rien n'est supprimé tout seul de la corbeille : vous seul la videz.
 
-Ce que vous avez enregistré d'un chat dans la mémoire à long terme y reste jusqu'à ce que vous le supprimiez dans la mémoire. Chaque compte ne voit que sa propre corbeille. Un chat supprimé sur le téléphone va dans la corbeille du PC.
+Si vous avez enregistré des informations d'une conversation dans la mémoire à long terme, StarkLLM demande avant de la supprimer définitivement : **Les garder dans la mémoire** ou **Les oublier aussi**. Chaque compte ne voit que sa propre corbeille. Un chat supprimé sur le téléphone va dans la corbeille du PC.
 
 ## Enregistrer une réunion {#meeting}
 

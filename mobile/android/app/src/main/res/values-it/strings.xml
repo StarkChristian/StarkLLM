@@ -40,7 +40,7 @@
     <string name="new_chat">Nuova chat</string>
     <string name="no_chats">Ancora nessuna chat in quest\'area di lavoro.</string>
     <string name="delete_chat">Elimina chat</string>
-    <string name="delete_chat_confirm">Eliminare «%1$s» anche sul PC? Con StarkLLM 2.8.3 o successivo sul PC finisce prima nel cestino. Con una versione precedente non si può annullare.</string>
+    <string name="delete_chat_confirm">Eliminare «%1$s» anche sul PC? Se StarkLLM sul PC ha un cestino, finisce prima lì. Con una versione precedente non si può annullare.</string>
     <string name="delete">Elimina</string>
     <string name="empty_chat_hint">Chiedete qualsiasi cosa sui documenti di quest\'area di lavoro.</string>
     <string name="message_hint">Chiedete ai vostri documenti…</string>

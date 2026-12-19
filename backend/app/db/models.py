@@ -17,7 +17,6 @@ class User(Base):
     name_key = Column(String, nullable=True)
     hashed_password = Column(String)
     chat_settings = Column(String, nullable=True)   # Settings > Chat as JSON (services/chat_settings.py)
-    trash_days = Column(Integer, nullable=True)     # after how many days the trash is emptied; 0: never; empty: 30
     own_password = Column(Integer, nullable=True)   # 1: chosen by the person; 0: none yet ("local"); empty: before 2.7.1
     # with 0: the password it says that about (auth.py, password_state). An older version changes the password only.
     own_password_for = Column(String, nullable=True)
