@@ -1,37 +1,31 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, Archive, FileText, Info, Terminal, BrainCircuit, Globe, Keyboard, ShieldCheck, Lock, Smartphone, Plug, LayoutGrid, ArrowLeft } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, Archive, FileText, Info, Terminal, BrainCircuit, ShieldCheck, Lock, Smartphone, Plug, LayoutGrid, ArrowLeft } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
-import ChatSettings from './ChatSettings';
 import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
-import { useLucyVisible } from './Lucy';
-import { setHidden as setLucyHidden } from '../utils/lucy';
 import ProtectionSettings from './ProtectionSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
-import { keyName } from '../utils/shortcuts';
-import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
-import { schemeOf } from '../utils/themeIds';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
 import PrivacyPanel from './PrivacyPanel';
 import McpServers from './McpServers';
 import N8nPanel from './N8nPanel';
-import ModelFitBadge from './ModelFitBadge';
-import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
 import { engineText } from '../utils/engineTexts';
 import { useUpdateCheck, UpdateLines } from './UpdateCheck';
-import { t, language, setLanguage, calendar, setCalendar, calendarExample } from '../i18n';
-import { languageName, CALENDARS } from '../i18n/locales';
-import { SUPPORTED_LANGUAGES } from '../utils/languages';
-import { cloudHostFor } from '../utils/cloud';
+import SettingsLook from './SettingsLook';
+import SettingsShortcuts from './SettingsShortcuts';
+import SettingsAnswers from './SettingsAnswers';
+import { InstructionsPanel, WorkspaceInstructionsPanel } from './SettingsInstructions';
+import { currentCloudHost } from '../utils/cloud';
+import { t } from '../i18n';
 import { SettingsList, SettingsPick, Results, Row, Rows } from './SettingsNav';
 import { pagesHere, placeOf, shownPanel, up, searchItems } from '../utils/settingsPages';
 import { searchSettings } from '../utils/settingsSearch';
@@ -39,15 +33,6 @@ import { settingsHere } from '../utils/settingsRegister';
 import { SETTING_TEXT } from '../utils/settingsTexts';
 import { jumpToSetting } from '../utils/settingsJump';
 import { webTaskBridge } from '../utils/webTask';
-import { installedChoice } from '../utils/modelChoice';
-import { isolate } from '../utils/bidi';
-
-const CALENDAR_NAMES = {
-  auto: t('Automatic, by language'),
-  gregory: t('Gregorian'),
-  persian: t('Solar Hijri (Iran, Afghanistan)'),
-  'islamic-umalqura': t('Islamic (Hijri)'),
-};
 
 // the pages of the list (utils/settingsPages.js), with one line under the title
 const PAGES = [
@@ -65,13 +50,9 @@ const PAGES = [
 
 // the panels a page opens one step below it
 const SECTIONS = [
-  { id: 'ui', label: t('Appearance'), desc: t('Colour theme, font size and Lucy') },
-  { id: 'language', label: t('Language & Locale'), desc: t('The language of StarkLLM and the calendar') },
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), desc: t('All shortcuts at a glance') },
-  { id: 'model', label: t('Model Settings'), desc: t('Which AI model answers, and where it runs') },
-  { id: 'instructions', label: t('Custom Instructions'), desc: t('What StarkLLM should know about you, and the tone you like') },
+  { id: 'instructions', label: t('About you and how to answer'), desc: t('What StarkLLM should know about you, and the tone you like') },
   { id: 'workspace-prompt', label: t('Instructions for this workspace'), desc: t('Only for the workspace you are in') },
-  { id: 'chat', label: t('Chat'), desc: t('How long chats are kept in mind') },
   { id: 'ocr', label: t('Reading photos and scans'), desc: t('Which languages StarkLLM can read on paper') },
   { id: 'kb', label: t('Knowledge Base'), desc: t('Which files StarkLLM can read') },
   { id: 'watch', label: t('Letters from a folder'), desc: t('For example the folder your scanner saves to') },
@@ -88,6 +69,8 @@ const SECTIONS = [
   { id: 'account', label: t('Account') },
   { id: 'about', label: t('About StarkLLM') },
 ];
+// pages that draw their settings themselves; the others show their panels as rows
+const DRAWN = ['look', 'answers'];
 const NAMES = Object.fromEntries([...SECTIONS, ...PAGES].map((x) => [x.id, x.label]));
 
 function Toggle({ checked, onChange, label, hint }) {
@@ -110,13 +93,7 @@ function Toggle({ checked, onChange, label, hint }) {
   );
 }
 
-// Embedding models only turn text into numbers for the search; they cannot answer, so the chat model list leaves them out
-// (image models like llava stay: they can chat).
-const isEmbeddingModel = (m) => /embed/i.test(m);
-
-const FONT_SIZES = [['small', t('Small')], ['medium', t('Medium')], ['large', t('Large')]];
-
-export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section, onShown, onLeave, onNavigate }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, onModel, section, onShown, onLeave, onNavigate }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
   const [exampleKey, setExampleKey] = useState(false);
@@ -138,11 +115,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   const [pwMsg, setPwMsg] = useState(null);
   const [pwLoading, setPwLoading] = useState(false);
 
-  // Custom Instructions
-  const [profileContext, setProfileContext] = useState('');
-  const [customInstructions, setCustomInstructions] = useState('');
-  const [instructionsSaved, setInstructionsSaved] = useState(false);
-  const [instructionsLoading, setInstructionsLoading] = useState(false);
   // Backup and restore are for the administrator of this StarkLLM only (the engine refuses everyone else).
   // null while unknown, so the controls do not flash up for an account that may not use them.
   const [isAdmin, setIsAdmin] = useState(null);
@@ -153,127 +125,9 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
       .then(data => {
         setIsAdmin(data.is_admin !== false);
         setHasPassword(data.has_password !== false);
-        if (data.profile_context) setProfileContext(data.profile_context);
-        if (data.custom_instructions) setCustomInstructions(data.custom_instructions);
-        
-        if (data.default_model) setModelName(data.default_model);
-        if (data.temperature !== null) setTemperature(data.temperature);
-        if (data.top_p !== null) setTopP(data.top_p);
-        if (data.max_tokens !== null) setMaxTokens(data.max_tokens);
       })
       .catch(err => { setIsAdmin(true); console.error('Failed to load user profile', err); });
   }, [token]);
-
-  const saveInstructions = async () => {
-    setInstructionsLoading(true);
-    try {
-      const res = await fetch('/api/v1/auth/instructions', {
-        method: 'PUT',
-        headers: getHeaders(),
-        body: JSON.stringify({
-          profile_context: profileContext,
-          custom_instructions: customInstructions,
-        })
-      });
-      if (res.ok) {
-        setInstructionsSaved(true);
-        setTimeout(() => setInstructionsSaved(false), 2000);
-      }
-    } catch (err) {
-      console.error('Failed to save instructions', err);
-    }
-    setInstructionsLoading(false);
-  };
-
-  // Model & Generation
-  const [availableModels, setAvailableModels] = useState([]);
-  const [modelName, setModelName] = useState('');
-  const [temperature, setTemperature] = useState(0.7);
-  const [topP, setTopP] = useState(0.9);
-  const [maxTokens, setMaxTokens] = useState('');
-  const [modelSaved, setModelSaved] = useState(false);
-  const [modelLoading, setModelLoading] = useState(false);
-  const [modelFits, setModelFits] = useState({});
-  const [pcInfo, setPcInfo] = useState(null);
-  const [bestChat, setBestChat] = useState(null); // the best installed chat model for this PC
-  const [missingModel, setMissingModel] = useState(''); // the chosen model, when it is not installed
-
-  // Multi-Provider & Cloud API
-  const [provider, setProvider] = useState(localStorage.getItem('llm_provider') || 'ollama');
-  const [baseUrl, setBaseUrl] = useState(localStorage.getItem('llm_base_url') || '');
-  const [apiKey, setApiKey] = useState(localStorage.getItem('llm_api_key') || '');
-  const [customModel, setCustomModel] = useState(localStorage.getItem('llm_custom_model') || '');
-
-  useEffect(() => {
-    fetch('/api/v1/chat/models', { headers: getHeaders() })
-      .then(res => res.json())
-      .then(data => {
-        if (data.models) {
-          setAvailableModels(data.models);
-          // The model the chat uses, not simply the first one: that was llava, an image model (2.0.11),
-          // and Save would have switched the chat to it.
-          setModelName(prev => prev || currentModel);
-        }
-      })
-      .catch(err => console.error('Failed to load models', err));
-    // the model picker: whether each installed model fits this PC, and the model recommended for it
-    fetch('/api/v1/chat/models/detailed', { headers: getHeaders() })
-      .then(res => (res.ok ? res.json() : null))
-      .then(data => {
-        setBestChat(data?.best_chat || null);
-        if (data?.models) setModelFits(Object.fromEntries(data.models.filter(m => m?.name && m.fit).map(m => [m.name, m.fit])));
-      })
-      .catch(() => {});
-    fetch('/api/v1/chat/models/hardware', { headers: getHeaders() })
-      .then(res => (res.ok ? res.json() : null))
-      .then(data => { if (data) setPcInfo(data); })
-      .catch(() => {});
-  }, []);
-
-  // a saved model that is not installed (any more): the best installed one is shown, with a note
-  useEffect(() => {
-    if (provider !== 'ollama' || !modelName) return;
-    const choice = installedChoice(modelName, availableModels, availableModels.includes(currentModel) ? currentModel : bestChat);
-    if (choice.replaced) setMissingModel(modelName);
-    if (choice.model !== modelName) setModelName(choice.model);
-  }, [provider, modelName, availableModels, bestChat, currentModel]);
-
-  const saveModelSettings = async () => {
-    setModelLoading(true);
-    try {
-      localStorage.setItem('llm_provider', provider);
-      localStorage.setItem('llm_base_url', baseUrl);
-      localStorage.setItem('llm_api_key', apiKey);
-      localStorage.setItem('llm_custom_model', customModel);
-
-      const res = await fetch('/api/v1/auth/generation-settings', {
-        method: 'PUT',
-        headers: getHeaders(),
-        body: JSON.stringify({
-          default_model: provider === 'openai_compatible' ? (customModel || modelName || null) : (modelName || null),
-          temperature: parseFloat(temperature),
-          top_p: parseFloat(topP),
-          max_tokens: maxTokens ? parseInt(maxTokens, 10) : null
-        })
-      });
-      if (res.ok) {
-        setModelSaved(true);
-        setTimeout(() => setModelSaved(false), 2000);
-      }
-    } catch (err) {
-      console.error('Failed to save generation settings', err);
-    }
-    setModelLoading(false);
-  };
-
-  const resetModelSettings = () => {
-    setTemperature(0.7);
-    setTopP(0.9);
-    setMaxTokens('');
-    if (availableModels.length > 0) {
-      setModelName(installedChoice(currentModel, availableModels, bestChat).model);
-    }
-  };
 
   // RAG
   const [hybridSearch, setHybridSearch] = useState(
@@ -295,8 +149,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     fetch_cited_chunk: true
   });
   const [mcpServers, setMcpServers] = useState([]);
-  const [mcpLoading, setMcpLoading] = useState(false);
-  const [mcpSaved, setMcpSaved] = useState(false);
 
   useEffect(() => {
     fetch('/api/v1/mcp/config', { headers: { Authorization: `Bearer ${token}` } })
@@ -312,76 +164,20 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   }, [token]);
 
   const saveMcpSettings = async (override) => {
-    setMcpLoading(true);
     const payload = {
       enabled: override && override.enabled !== undefined ? override.enabled : mcpEnabled,
       tools: override && override.tools !== undefined ? override.tools : mcpTools,
       servers: mcpServers
     };
     try {
-      const res = await fetch('/api/v1/mcp/config', {
+      await fetch('/api/v1/mcp/config', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        setMcpSaved(true);
-        setTimeout(() => setMcpSaved(false), 2000);
-      }
     } catch (err) {
       console.error('Failed to save MCP config:', err);
     }
-    setMcpLoading(false);
-  };
-
-  // UI
-  const [fontSize, setFontSize] = useState(localStorage.getItem('ui_font_size') || 'medium');
-  const [theme, setTheme] = useState(() => getCurrentTheme());
-  const [uiSaved, setUiSaved] = useState(false);
-  const lucyOn = useLucyVisible();
-
-  // Workspace AI Persona
-  const [wsSystemPrompt, setWsSystemPrompt] = useState('');
-  const [wsPromptSaved, setWsPromptSaved] = useState(false);
-  const [wsPromptLoading, setWsPromptLoading] = useState(false);
-
-  useEffect(() => {
-    if (!activeWorkspace) return;
-    fetch(`/api/v1/workspaces/${activeWorkspace.id}/system-prompt`, {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then(r => r.json())
-      .then(d => setWsSystemPrompt(d.system_prompt || ''))
-      .catch(() => {});
-  }, [token, activeWorkspace]);
-
-  // text: what is saved. "Clear" hands over the empty text itself: the state of this render still holds the old one.
-  const saveWsSystemPrompt = async (text) => {
-    if (!activeWorkspace) return;
-    setWsPromptLoading(true);
-    try {
-      const res = await fetch(`/api/v1/workspaces/${activeWorkspace.id}/system-prompt`, {
-        method: 'PUT',
-        headers: getHeaders(),
-        body: JSON.stringify({ system_prompt: text })
-      });
-      if (res.ok) {
-        setWsPromptSaved(true);
-        setTimeout(() => setWsPromptSaved(false), 2000);
-      }
-    } catch (e) { console.error(e); }
-    setWsPromptLoading(false);
-  };
-
-  // Apply saved theme on mount
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.setAttribute('data-scheme', schemeOf(theme));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleThemeChange = (newTheme) => {
-    setTheme(newTheme);
-    applyTheme(newTheme);
   };
 
   // The local user of the desktop app has no account to manage (no password, nothing to sign out of)
@@ -440,7 +236,8 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   }, [focus]);
 
   const [query, setQuery] = useState('');
-  const [target, setTarget] = useState(null);   // the setting to show on the page that opens
+  // the setting to show on the page that opens (the notice about an online AI in the chat leads to the provider)
+  const [target, setTarget] = useState(() => (section === 'model' && currentCloudHost() ? 'provider' : null));
   const open = (id, how) => {
     const to = placeOf(pages, id);
     if (!pushed.current && to.page !== 'overview') push();
@@ -524,17 +321,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     setTimeout(() => setRagSaved(false), 2000);
   };
 
-  const saveUi = () => {
-    localStorage.setItem('ui_font_size', fontSize);
-    localStorage.setItem('ui_theme', theme);
-    document.documentElement.style.fontSize =
-      fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px';
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.setAttribute('data-scheme', schemeOf(theme));
-    setUiSaved(true);
-    setTimeout(() => setUiSaved(false), 2000);
-  };
-
   return (
     <div className={styles.page} onKeyDown={onPageKey} ref={scroller}>
       <SettingsList pages={listed} current={hits ? '' : place.page} onOpen={open} onLeave={onLeave} search={search} />
@@ -554,7 +340,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
         {!hits && place.page === 'overview' && (
           <Rows>{listed.slice(1).map((p) => <Row key={p.id} id={`page-${p.id}`} label={p.label} hint={p.desc} icon={p.icon} onOpen={() => open(p.id, 'row')} />)}</Rows>
         )}
-        {!hits && !shown && place.page !== 'overview' && (
+        {!hits && !shown && place.page !== 'overview' && !DRAWN.includes(place.page) && (
           <Rows>{panelsOf(place.page).map((s) => <Row key={s.id} id={`panel-${s.id}`} label={s.label} hint={s.desc} onOpen={() => open(s.id, 'row')} />)}</Rows>
         )}
 
@@ -638,361 +424,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                   {pwLoading ? t('Saving…') : <><Save size={14} /> {t('Change Password')}</>}
                 </button>
               </form>
-            </div>
-          )}
-
-          {/* ───── Custom Instructions ───── */}
-          {shown === 'instructions' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <FileText size={18} />
-                <h2>{t('Custom Instructions')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {t('Personalize how StarkLLM interacts with you globally. These settings shape the AI\'s default behavior and persona.')}
-              </p>
-
-              <div className={styles.formGroup}>
-                <label className={styles.label} htmlFor="set-field-3">{t('Profile Context')}</label>
-                <textarea id="set-field-3"
-                  className="input-field"
-                  placeholder={t('What would you like StarkLLM to know about you to provide better responses? (e.g. I work as a frontend developer, I live in Berlin...)')}
-                  rows={4}
-                  value={profileContext}
-                  onChange={e => setProfileContext(e.target.value)}
-                  style={{ resize: 'vertical' }}
-                />
-              </div>
-
-              <div className={styles.formGroup}>
-                <label className={styles.label} htmlFor="set-field-4">{t('Custom Instructions')}</label>
-                <textarea id="set-field-4"
-                  className="input-field"
-                  placeholder={t('How would you like StarkLLM to respond? (e.g. Always be concise, use bullet points, adopt a formal tone...)')}
-                  rows={4}
-                  value={customInstructions}
-                  onChange={e => setCustomInstructions(e.target.value)}
-                  style={{ resize: 'vertical' }}
-                />
-              </div>
-
-              <button 
-                className="btn-primary" 
-                onClick={saveInstructions} 
-                disabled={instructionsLoading}
-                style={{ marginTop: 12 }}
-              >
-                {instructionsLoading ? t('Saving…') : instructionsSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Instructions')}</>}
-              </button>
-            </div>
-          )}
-
-          {/* ───── Workspace AI Persona ───── */}
-          {shown === 'workspace-prompt' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <BrainCircuit size={18} />
-                <h2>{t('Instructions for this workspace')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {(() => {
-                  // the workspace name is shown in bold where the translation puts {name}
-                  const [before, after = ''] = t('Instructions for the workspace {name}: they replace StarkLLM\'s default instructions in this workspace only, for example for a coding assistant, a legal analyst or a language tutor.').split('{name}');
-                  return <>{before}<strong>{activeWorkspace?.name || t('active workspace')}</strong>{after}</>;
-                })()}
-              </p>
-
-              {!activeWorkspace ? (
-                <div className={styles.msg}>
-                  {t('No active workspace selected. Switch to a workspace to configure its AI persona.')}
-                </div>
-              ) : (
-                <>
-                  <div className={styles.formGroup}>
-                    <label className={styles.label} htmlFor="set-field-5">{t('Workspace System Prompt')}</label>
-                    <textarea id="set-field-5"
-                      className="input-field"
-                      placeholder={t('Example:') + '\n' + t('You are a senior Python software engineer specializing in data pipelines and ML systems. Always provide production-ready code with error handling. Prefer asyncio for I/O-bound tasks. When reviewing code, highlight security issues first.')}
-                      rows={10}
-                      value={wsSystemPrompt}
-                      onChange={e => setWsSystemPrompt(e.target.value)}
-                      style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: '0.85rem' }}
-                    />
-                    <p className={styles.hint}>
-                      {t('Leave empty to use the default StarkLLM personality. Changes apply to all new messages in this workspace.')}
-                    </p>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
-                    <button
-                      className="btn-primary"
-                      onClick={() => saveWsSystemPrompt(wsSystemPrompt)}
-                      disabled={wsPromptLoading}
-                    >
-                      {wsPromptLoading ? t('Saving…') : wsPromptSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Instructions')}</>}
-                    </button>
-                    {wsSystemPrompt && (
-                      <button
-                        className="btn-secondary"
-                        onClick={() => { setWsSystemPrompt(''); saveWsSystemPrompt(''); }}
-                        style={{ opacity: 0.7 }}
-                      >
-                        {t('Clear')}
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* ───── Model & Generation ───── */}
-          {shown === 'model' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <Cpu size={18} />
-                <h2>{t('Model & Generation')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {t('Fine-tune the language model\'s output generation parameters.')}
-              </p>
-
-              <div className={styles.formGroup}>
-                <label className={styles.label}>{t('AI Inference Provider')}</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 4 }}>
-                  <button 
-                    type="button"
-                    onClick={() => setProvider('ollama')}
-                    style={{
-                      padding: '12px 14px',
-                      borderRadius: 8,
-                      border: provider === 'ollama' ? '1px solid var(--accent)' : '1px solid var(--border-color)',
-                      background: provider === 'ollama' ? 'var(--bg-active)' : 'transparent',
-                      color: provider === 'ollama' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                      cursor: 'pointer',
-                      textAlign: 'start'
-                    }}
-                  >
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 2 }}>{t('🏠 Local Ollama')}</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('100% Private & Offline')}</div>
-                  </button>
-
-                  <button 
-                    type="button"
-                    onClick={() => setProvider('openai_compatible')}
-                    style={{
-                      padding: '12px 14px',
-                      borderRadius: 8,
-                      border: provider === 'openai_compatible' ? '1px solid var(--accent)' : '1px solid var(--border-color)',
-                      background: provider === 'openai_compatible' ? 'var(--bg-active)' : 'transparent',
-                      color: provider === 'openai_compatible' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                      cursor: 'pointer',
-                      textAlign: 'start'
-                    }}
-                  >
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 2 }}>{t('🌐 Custom / Cloud API')}</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('DeepSeek, OpenRouter, Groq, LM Studio')}</div>
-                  </button>
-                </div>
-              </div>
-
-              {provider === 'openai_compatible' && (
-                <div style={{
-                  background: 'rgba(255, 255, 255, 0.025)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: 8,
-                  padding: 16,
-                  marginBottom: 16,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 12
-                }}>
-                  <div>
-                    <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600, display: 'block', marginBottom: 6 }}>{t('Quick Presets')}</label>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <button 
-                        type="button" 
-                        className="badge badge-accent" 
-                        style={{ cursor: 'pointer', padding: '5px 10px' }}
-                        onClick={() => {
-                          setBaseUrl('https://api.deepseek.com/v1');
-                          setCustomModel('deepseek-chat');
-                        }}
-                      >
-                        {t('DeepSeek (V3)')}
-                      </button>
-                      <button 
-                        type="button" 
-                        className="badge badge-accent" 
-                        style={{ cursor: 'pointer', padding: '5px 10px' }}
-                        onClick={() => {
-                          setBaseUrl('https://api.deepseek.com/v1');
-                          setCustomModel('deepseek-reasoner');
-                        }}
-                      >
-                        {t('DeepSeek R1 (Reasoning)')}
-                      </button>
-                      <button 
-                        type="button" 
-                        className="badge badge-accent" 
-                        style={{ cursor: 'pointer', padding: '5px 10px' }}
-                        onClick={() => {
-                          setBaseUrl('https://openrouter.ai/api/v1');
-                          setCustomModel('anthropic/claude-3.5-sonnet');
-                        }}
-                      >
-                        {t('OpenRouter (Claude 3.5)')}
-                      </button>
-                      <button 
-                        type="button" 
-                        className="badge badge-accent" 
-                        style={{ cursor: 'pointer', padding: '5px 10px' }}
-                        onClick={() => {
-                          setBaseUrl('https://api.groq.com/openai/v1');
-                          setCustomModel('llama-3.3-70b-versatile');
-                        }}
-                      >
-                        {t('Groq Cloud (Fast)')}
-                      </button>
-                      <button 
-                        type="button" 
-                        className="badge badge-accent" 
-                        style={{ cursor: 'pointer', padding: '5px 10px' }}
-                        onClick={() => {
-                          setBaseUrl('http://localhost:1234/v1');
-                          setCustomModel('local-model');
-                        }}
-                      >
-                        {t('LM Studio (Local)')}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className={styles.formGroup} style={{ marginBottom: 0 }}>
-                    <label className={styles.label} htmlFor="set-field-6">{t('Base URL')}</label>
-                    <input id="set-field-6" 
-                      type="text" 
-                      className="input-field" 
-                      placeholder={t('e.g. https://api.deepseek.com/v1')}
-                      value={baseUrl}
-                      onChange={e => setBaseUrl(e.target.value)}
-                    />
-                    {cloudHostFor('openai_compatible', baseUrl) && (
-                      <div style={{ fontSize: '0.78rem', color: 'var(--warning)', marginTop: 6 }}>
-                        {t('Not local: your questions and the document passages found for them are sent to {host}. The chat shows this while it is active.', { host: cloudHostFor('openai_compatible', baseUrl) })}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className={styles.formGroup} style={{ marginBottom: 0 }}>
-                    <label className={styles.label} htmlFor="set-field-7">{t('API Key')}</label>
-                    <input id="set-field-7" 
-                      type="password" 
-                      className="input-field" 
-                      placeholder={t('sk-...')}
-                      value={apiKey}
-                      onChange={e => setApiKey(e.target.value)}
-                    />
-                  </div>
-
-                  <div className={styles.formGroup} style={{ marginBottom: 0 }}>
-                    <label className={styles.label} htmlFor="set-field-8">{t('Model ID')}</label>
-                    <input id="set-field-8" 
-                      type="text" 
-                      className="input-field" 
-                      placeholder={t('e.g. deepseek-chat, gpt-4o, claude-3-5-sonnet')}
-                      value={customModel}
-                      onChange={e => setCustomModel(e.target.value)}
-                    />
-                  </div>
-
-                  <div style={{ fontSize: '0.75rem', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.08)', padding: '6px 10px', borderRadius: 6, border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                    🔒 <strong>{t('Privacy Note:')}</strong> {t('When using external cloud APIs, chat messages are transmitted to the external provider\'s servers.')}
-                  </div>
-                </div>
-              )}
-
-              {provider === 'ollama' && (
-                <div className={styles.formGroup}>
-                  <label className={styles.label} htmlFor="set-field-9">{t('Local Ollama Model')}</label>
-                  <select id="set-field-9" 
-                    className="input-field" 
-                    value={modelName} 
-                    onChange={(e) => setModelName(e.target.value)}
-                  >
-                    <option value="">{t('Default Backend Model')}</option>
-                    {availableModels.filter(m => !isEmbeddingModel(m) || m === modelName).map(m => (
-                      <option key={m} value={m}>{modelFits[m] ? `${m} · ${fitLabel(modelFits[m])}` : m}</option>
-                    ))}
-                  </select>
-                  <p className={styles.hint}>{t('Choose the active local AI model to use for chat.')}</p>
-                  {missingModel && modelName === bestChat && (
-                    <p className={styles.hint} role="status">{t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(missingModel), model: isolate(modelName) })}</p>
-                  )}
-                  {modelName && <ModelFitBadge fit={modelFits[modelName]} />}
-                  {pcInfo?.recommendation?.text?.name && (
-                    <p className={styles.hint}>
-                      {recommendationSentence(pcInfo.recommendation, pcInfo.hardware, { name: modelName, fit: modelFits[modelName] })}{' '}
-                      {t('This PC: {hardware}', { hardware: hardwareSummary(pcInfo.hardware) })}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className={styles.divider} />
-
-              <div className={styles.formGroup} data-setting="temperature">
-                <label className={styles.label} htmlFor="set-field-10">
-                  {t('Temperature ({value})', { value: temperature })}
-                </label>
-                <input id="set-field-10" 
-                  type="range" 
-                  min="0.0" 
-                  max="1.5" 
-                  step="0.1" 
-                  value={temperature}
-                  onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                  style={{ width: '100%', accentColor: 'var(--accent-color)' }}
-                />
-                <p className={styles.hint}>{t('Higher values make output more creative. Lower values make it more deterministic.')}</p>
-              </div>
-
-              <div className={styles.formGroup} data-setting="top-p">
-                <label className={styles.label} htmlFor="set-field-11">
-                  {t('Top P ({value})', { value: topP })}
-                </label>
-                <input id="set-field-11" 
-                  type="range" 
-                  min="0.0" 
-                  max="1.0" 
-                  step="0.05" 
-                  value={topP}
-                  onChange={(e) => setTopP(parseFloat(e.target.value))}
-                  style={{ width: '100%', accentColor: 'var(--accent-color)' }}
-                />
-                <p className={styles.hint}>{t('Controls diversity via nucleus sampling.')}</p>
-              </div>
-
-              <div className={styles.formGroup}>
-                <label className={styles.label} htmlFor="set-field-12">{t('Max Tokens')}</label>
-                <input id="set-field-12" 
-                  type="number" 
-                  className="input-field" 
-                  placeholder={t('e.g. 1024 (leave empty for model default)')}
-                  value={maxTokens}
-                  onChange={(e) => setMaxTokens(e.target.value)}
-                />
-                <p className={styles.hint}>{t('Maximum length of the generated response.')}</p>
-              </div>
-
-              <div style={{ display: 'flex', gap: '8px', marginTop: 12 }}>
-                <button className="btn-primary" onClick={saveModelSettings} disabled={modelLoading}>
-                  {modelLoading ? t('Saving…') : modelSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Settings')}</>}
-                </button>
-                <button className="btn-secondary" onClick={resetModelSettings} disabled={modelLoading}>
-                  {t('Reset to Defaults')}
-                </button>
-              </div>
             </div>
           )}
 
@@ -1156,286 +587,19 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
 
           {shown === 'phone' && <PhoneSettings />}
 
-          {/* ───── UI ───── */}
-          {shown === 'ui' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <Palette size={18} />
-                <h2>{t('Appearance')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {t('Customize the visual experience of StarkLLM.')}
-              </p>
-
-              <div className={styles.formGroup}>
-                <label className={styles.label}>{t('Font Size')}</label>
-                <div className={styles.segmentedControl}>
-                  {FONT_SIZES.map(([size, label]) => (
-                    <button
-                      key={size}
-                      className={`${styles.segment} ${fontSize === size ? styles.segmentActive : ''}`}
-                      onClick={() => setFontSize(size)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.formGroup}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
-                  <label className={styles.label} style={{ margin: 0 }}>{t('Color Theme & Palette')}</label>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    {t('{count} themes available', { count: AVAILABLE_THEMES.length })}
-                  </span>
-                </div>
-                <div className={styles.themeGrid}>
-                  {AVAILABLE_THEMES.map(th => {
-                    const isSelected = theme === th.id;
-                    const text = themeText(th.id);
-                    return (
-                      <div
-                        key={th.id}
-                        className={`${styles.themeCard} ${isSelected ? styles.themeCardActive : ''}`}
-                        onClick={() => handleThemeChange(th.id)}
-                        role="button"
-                        tabIndex={0}
-                      >
-                        {/* Visual Preview Banner */}
-                        <div
-                          className={styles.themePreviewBanner}
-                          data-theme={th.pattern ? th.id : undefined}
-                          style={th.pattern ? {
-                            // the theme's own pattern: its CSS variables apply to this element
-                            backgroundColor: th.bg,
-                            backgroundImage: 'var(--bg-pattern)',
-                            backgroundSize: 'var(--bg-pattern-size)',
-                            borderInlineStart: `4px solid ${th.accent}`
-                          } : {
-                            background: th.card,
-                            borderInlineStart: `4px solid ${th.accent}`
-                          }}
-                        >
-                          <div className={styles.themeDotGroup}>
-                            <span className={styles.themeDot} style={{ background: th.bg }} title={t('Background')} />
-                            <span className={styles.themeDot} style={{ background: th.card }} title={t('Surface')} />
-                            <span className={styles.themeDot} style={{ background: th.accent, boxShadow: `0 0 8px ${th.accent}` }} title={t('Accent')} />
-                          </div>
-                          <div
-                            style={{
-                              width: '28px',
-                              height: '14px',
-                              borderRadius: '4px',
-                              background: th.gradient,
-                              opacity: 0.95
-                            }}
-                          />
-                        </div>
-
-                        {/* Text info */}
-                        <div className={styles.themeCardBody}>
-                          <div className={styles.themeTitleRow}>
-                            <span className={styles.themeName}>{text.name}</span>
-                            <span className={styles.themeBadge}>{text.badge}</span>
-                          </div>
-                          <p className={styles.themeDesc}>{text.desc}</p>
-                        </div>
-
-                        {isSelected && <CheckCircle size={18} className={styles.themeCheck} />}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <Toggle
-                checked={lucyOn}
-                onChange={(on) => setLucyHidden(!on)}
-                label={t('Show Lucy, the helper robot')}
-                hint={t('Lucy explains the first steps and shows up on empty pages. She never covers buttons and never appears in error messages.')}
-              />
-
-              <button className="btn-primary" onClick={saveUi}>
-                {uiSaved ? <><CheckCircle size={14} /> {t('Applied!')}</> : <><Save size={14} /> {t('Apply Settings')}</>}
-              </button>
-            </div>
-          )}
-
-          {/* ───── Language & Locale ───── */}
-          {shown === 'language' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <Globe size={24} className={styles.panelIcon} />
-                <h2>{t('Language & Locale')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {t('Without a choice here, StarkLLM uses the language of Windows. The page reloads when you change it.')}
-              </p>
-
-              <div className={styles.languageGrid} data-setting="language">
-                {SUPPORTED_LANGUAGES.map(lang => {
-                  const isActive = lang.code === language();
-                  const nameHere = languageName(lang.code, language());
-                  return (
-                    <div
-                      key={lang.code}
-                      className={`${styles.languageCard} ${isActive ? styles.languageCardActive : ''}`}
-                      onClick={() => setLanguage(lang.code)}
-                    >
-                      <div className={styles.languageHeaderRow}>
-                        <div className={styles.languageTitleGroup}>
-                          <span className={styles.languageFlag}>{lang.code.toUpperCase()}</span>
-                          <div className={styles.languageNames}>
-                            <span className={styles.languageNative}>{lang.nativeName}</span>
-                            {nameHere !== lang.nativeName && <span className={styles.languageEnglish}>{nameHere}</span>}
-                          </div>
-                        </div>
-                        {isActive ? (
-                          <span className={styles.languageBadgeActive}>{t('Active')}</span>
-                        ) : (
-                          <span className={styles.languageBadgeRoadmap}>{t('Select')}</span>
-                        )}
-                      </div>
-
-                    </div>
-                  );
-                })}
-              </div>
-
-              <h3 id="calendar-title" className={styles.calendarTitle}>{t('Calendar')}</h3>
-              <p className={styles.panelDesc}>
-                {t('The calendar of the dates StarkLLM writes. Your language and your documents stay as they are. The page reloads when you change it.')}
-              </p>
-              <div className={styles.languageGrid} role="group" aria-labelledby="calendar-title">
-                {CALENDARS.map((choice) => {
-                  const active = choice === calendar();
-                  return (
-                    <button
-                      key={choice}
-                      type="button"
-                      aria-pressed={active}
-                      className={`${styles.languageCard} ${styles.calendarCard} ${active ? styles.languageCardActive : ''}`}
-                      onClick={() => setCalendar(choice)}
-                    >
-                      <span className={styles.languageNative}>{CALENDAR_NAMES[choice]}</span>
-                      <span className={styles.languageEnglish}>{calendarExample(choice)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className={styles.languageRoadmapNotice}>
-                <strong>{t('Answers')}</strong>
-                <span>
-                  {t('The AI answers in the language of your question, whatever the interface language.')}
-                </span>
-              </div>
-            </div>
-          )}
+          {/* ───── Look and language, Answers and AI model ───── */}
+          {place.page === 'look' && !shown && <SettingsLook onOpen={(id) => open(id, 'row')} />}
+          {shown === 'shortcuts' && <SettingsShortcuts />}
+          {place.page === 'answers' && !shown && <SettingsAnswers token={token} currentModel={currentModel} onModel={onModel} activeWorkspace={activeWorkspace} onOpen={(id) => open(id, 'row')} />}
+          {shown === 'instructions' && <InstructionsPanel token={token} />}
+          {shown === 'workspace-prompt' && <WorkspaceInstructionsPanel token={token} activeWorkspace={activeWorkspace} />}
 
           {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
-          {shown === 'chat' && <ChatSettings token={token} currentModel={currentModel} />}
           {/* ───── Watched folders for letters ───── */}
           {shown === 'watch' && <WatchedFolders token={token} />}
           {/* ───── Your details for reply letters ───── */}
           {shown === 'letters' && <LetterProfileSettings token={token} />}
           {shown === 'mail' && <MailImportSettings token={token} />}
-
-          {/* ───── Keyboard Shortcuts ───── */}
-          {shown === 'shortcuts' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <Keyboard size={18} />
-                <h2>{t('Keyboard Shortcuts')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {t('Quick reference for all keyboard shortcuts available in StarkLLM.')}
-              </p>
-
-              {[
-                {
-                  category: t('Navigation & Search'),
-                  shortcuts: [
-                    { keys: [keyName('Ctrl'), 'K'], desc: t('Open Global Search / Command Palette') },
-                    { keys: ['Esc'], desc: t('Close modal, dialog, or dropdown') },
-                    { keys: ['F1'], desc: t('Help centre') },
-                  ]
-                },
-                {
-                  category: t('Chat'),
-                  shortcuts: [
-                    { keys: ['Enter'], desc: t('Send message') },
-                    { keys: ['Shift', 'Enter'], desc: t('Insert new line in message') },
-                    { keys: [keyName('Ctrl'), 'Z'], desc: t('Undo text in input field') },
-                  ]
-                },
-                {
-                  category: t('Message Actions'),
-                  shortcuts: [
-                    { keys: [t('Copy button')], desc: t('Copy message content to clipboard') },
-                    { keys: [t('Edit button ✏️')], desc: t('Edit a user message (re-runs from that point)') },
-                    { keys: [t('Regenerate button ↺')], desc: t('Regenerate the last AI response') },
-                  ]
-                },
-                {
-                  category: t('Input Bar'),
-                  shortcuts: [
-                    { keys: [t('Paperclip 📎')], desc: t('Attach a file') },
-                    { keys: [t('Microphone 🎙️')], desc: t('Start / stop voice input') },
-                    { keys: [t('Templates button 📝')], desc: t('Open Prompt Templates library') },
-                    { keys: [t('Knowledge base button 🗃️')], desc: t('Toggle Knowledge Base retrieval') },
-                    { keys: [t('Web search button 🌐')], desc: t('Toggle Web Search') },
-                  ]
-                },
-              ].map(group => (
-                <div key={group.category} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div className={styles.panelSubheader} style={{ marginTop: '8px' }}>
-                    {group.category}
-                  </div>
-                  <div style={{
-                    background: 'var(--bg-tertiary)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    overflow: 'hidden'
-                  }}>
-                    {group.shortcuts.map((s, si) => (
-                      <div key={si} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '10px 16px',
-                        borderBottom: si < group.shortcuts.length - 1 ? '1px solid var(--border-subtle)' : 'none',
-                        gap: '16px'
-                      }}>
-                        <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>{s.desc}</span>
-                        <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
-                          {s.keys.map((k, ki) => (
-                            <React.Fragment key={ki}>
-                              {ki > 0 && <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', alignSelf: 'center' }}>+</span>}
-                              <kbd style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                padding: '2px 8px',
-                                background: 'var(--bg-primary)',
-                                border: '1px solid var(--border-color)',
-                                borderBottom: '2px solid var(--border-color)',
-                                borderRadius: '6px',
-                                fontSize: '0.78rem',
-                                fontFamily: 'ui-monospace, monospace',
-                                color: 'var(--text-primary)',
-                                fontWeight: 500,
-                                whiteSpace: 'nowrap'
-                              }}>{k}</kbd>
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
 
           {/* ───── System ───── */}
           {shown === 'protection' && <ProtectionSettings token={token} />}

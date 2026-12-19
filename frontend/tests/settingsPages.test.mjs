@@ -24,6 +24,9 @@ test('every old page id leads to its page', () => {
   });
   // and the register says the same for every single setting
   for (const s of SETTINGS) assert.equal(at[s.old], s.page, s.id);
+  // a page that shows its settings itself opens without a panel
+  assert.deepEqual(placeOf(pages, 'model'), { page: 'answers', panel: null });
+  assert.deepEqual(placeOf(pages, 'instructions'), { page: 'answers', panel: 'instructions' });
 });
 
 test('Settings.jsx names the same pages and panels, and draws every panel', () => {
@@ -70,6 +73,6 @@ test('the search finds single settings, panels and pages, and knows what to open
 });
 
 test('a setting whose panel is not there on this machine is not found', () => {
-  const items = searchItems(pagesHere(['ui']), NAMES, SETTINGS, TEXTS);
-  assert.deepEqual(items.filter((i) => i.setting).map((i) => i.setting), ['theme', 'font-size', 'lucy']);
+  const found = searchItems(pagesHere(['mail']), NAMES, SETTINGS, TEXTS).filter((i) => i.setting && !['look', 'answers'].includes(i.page));
+  assert.deepEqual(found.map((i) => i.setting), ['letters-mail']);
 });
