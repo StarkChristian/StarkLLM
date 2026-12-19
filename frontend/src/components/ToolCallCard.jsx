@@ -11,7 +11,7 @@ import { parseToolCallJson, brokenCallText, brokenCallName, brokenStopText, isCr
 import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 import N8nTutorChoice from './N8nTutorChoice';
-import { tutorOfferFor, offerOrCreate, isBrokenCreate } from '../utils/n8nTutor';
+import { tutorOfferFor, offerOrCreate } from '../utils/n8nTutor';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
@@ -113,8 +113,11 @@ export default function ToolCallCard({
   const tutorAsked = useRef(false); // the desktop app was asked for that offer: before it, a create never runs by itself
   // onTutor is null while the answer is still being written: the button waits, the offer does not
   const tutorInEditor = !onTutor ? null : async () => {
+    // the values the user changed in the card count here too; without designed steps for them the card runs as before
+    const offer = isBrokenJson ? tutor.offer : await tutorOfferFor(JSON.parse(editedArgs), asked);
+    if (!offer) { setTutor(null); return; }
     setTutor((x) => ({ ...x, state: 'running' }));
-    const end = await onTutor(tutor.offer, lang);
+    const end = await onTutor(offer, lang);
     setTutor((x) => (x ? { ...x, state: end === 'done' ? 'done' : 'unfinished' } : x));
   };
 
@@ -265,7 +268,7 @@ export default function ToolCallCard({
   useEffect(() => {
     if (!isBrokenJson || !isLatest || !fresh || !onSendToolResult || sentRef.current || toolRuns >= MAX_AUTO_RUNS) return;
     // a malformed create the app may build itself (below): the offer of the tutor first, as for a good call
-    if (!brokenGo && asked && isBrokenCreate(rawCallText)) {
+    if (!brokenGo && asked && isCreateCall(rawCallText)) {
       if (tutorAsked.current) return;
       tutorAsked.current = true;
       offerOrCreate({ bridge: mcpBridge(), chatId, content, asked, show: (offer) => setTutor({ offer, state: 'offer' }), create: () => setBrokenGo(true) });
@@ -555,7 +558,7 @@ export default function ToolCallCard({
           )}
 
           {tutor && (
-            <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); handleConfirmRun(true); }} onEditor={tutorInEditor} />
+            <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); handleConfirmRun(true); }} onEditor={jsonError || blockedByCheck ? null : tutorInEditor} />
           )}
           {!tutor && <div className={styles.btnRow}>
             <button className={styles.cancelBtn} onClick={handleCancel}>

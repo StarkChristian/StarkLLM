@@ -1,4 +1,4 @@
-# n8n tutor: the workflow is built in front of the user (2.8.3)
+# n8n tutor: the workflow is built in front of the user
 
 When the assistant creates a simple n8n workflow (`create_workflow_simple`, `desktop/n8n-simple.js`), the tool card can
 offer two ways:
@@ -46,6 +46,8 @@ the chat. It is never switched on: "Publish" stays the user's decision.
 - **Version check first.** The n8n version is read from the editor page before any click. Without a data file for
   that major.minor version (or when the version cannot be read), nothing is clicked; the chat says so and offers the
   background creation.
+- **Nothing twice.** When the workflow is saved but the run failed or took too long, or n8n's result panel looks
+  different after the run, the card does not offer the background creation: the workflow is already in n8n.
 - **Sign-in is the user's.** On n8n's sign-in page the tutor hands over to the user (the hand-off card of web tasks);
   it never types n8n credentials. After "Continue" it checks again (twice at most).
 - **Only the user's own n8n.** The address comes from the n8n settings, and it must be in the user's list of local

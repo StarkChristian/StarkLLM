@@ -19,9 +19,6 @@ export async function tutorOfferFor(args, asked) {
   }
 }
 
-// a malformed call of create_workflow_simple; its name may come after a step's "name", so the whole text is searched
-export const isBrokenCreate = (raw) => /"name"\s*:\s*"(?:ext__[^_"]+__)?create_workflow_simple"/.test(String(raw || ''));
-
 // a malformed create_workflow_simple the app can build from the user's message: the same offer first, as for a good call
 // (19 Dec 2026: it was created in the background without the choice). bridge: utils/mcpBridge.js; show: the card shows
 // the choice; create: the background creation, which then runs only on the user's click. -> 'offered' | 'created'

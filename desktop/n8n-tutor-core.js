@@ -92,7 +92,7 @@ class Stop extends Error {
 // tutor: { template, values, base }; localTool: the address of this PC the user allowed for this task (webtask.js)
 async function runTutor({ tutor, localTool = '', lang = '', page, ask = async () => ({ ok: false }), emit = () => {}, signal = {}, wait = sleep, pace = 1200, findMs = FIND_MS, runMs = RUN_MS }) {
   const t = textsIn(lang);
-  const fail = (text) => { emit({ type: 'error', text }); return { status: 'error', text }; };
+  const fail = (text, done = false) => { emit({ type: 'error', text, ...(done ? { built: true } : {}) }); return { status: 'error', text }; };
   const chosen = cleanTutor(tutor);
   if (!chosen) return fail(STOPS.invalid(t));
   let base = '';
@@ -110,6 +110,8 @@ async function runTutor({ tutor, localTool = '', lang = '', page, ask = async ()
   };
   const say = async (text) => { if (text) { emit({ type: 'step', action: 'tutor', detail: text, url: await page.url() }); await wait(pace); } };
 
+  let built = false; // n8n has the whole workflow: a stop after that is no reason to create it a second time
+  let ran = false;
   try {
     await guard();
     // 1. n8n's editor with a new workflow; n8n's own sign-in is the user's (StarkLLM never types the password)
@@ -126,10 +128,23 @@ async function runTutor({ tutor, localTool = '', lang = '', page, ask = async ()
         if ((await page.count(data.targets[s.target], s.text || '')) > 0) k++;
         continue;
       }
-      if (s.do === 'saved') await untilSaved({ page, wait, ms: findMs, mismatch });
-      else if (s.do === 'run') await untilRun({ page, data, nodes: s.nodes, wait, ms: runMs, t });
-      else if (s.do === 'output') output = await page.text(data.targets[s.target], s.text || '');
-      else await act({ s, data, page, guard, wait, findMs, mismatch });
+      if (s.do === 'saved') { await untilSaved({ page, wait, ms: findMs, mismatch }); built = true; }
+      else if (s.do === 'run') { await untilRun({ page, data, nodes: s.nodes, wait, ms: runMs, t }); ran = true; }
+      else if (s.do === 'output') {
+        for (let w = 0; !headlinesOf(output).length && w <= findMs; w += 250) { // n8n fills the panel a moment after it opens
+          if (w) await wait(250);
+          output = await page.text(data.targets[s.target], s.text || '');
+        }
+        if (!headlinesOf(output).length) continue;
+      } else {
+        try {
+          await act({ s, data, page, guard, wait, findMs, mismatch });
+        } catch (e) {
+          // the workflow is there and it ran: only n8n's own panel with the result looks different, which the answer says
+          if (ran && e instanceof Stop && e.kind === 'error') break;
+          throw e;
+        }
+      }
       await say(s.say);
     }
     const text = plan.done(v, headlinesOf(output), t);
@@ -137,7 +152,7 @@ async function runTutor({ tutor, localTool = '', lang = '', page, ask = async ()
     return { status: 'done', text };
   } catch (e) {
     if (e instanceof Stop && e.kind === 'stopped') { emit({ type: 'stopped' }); return { status: 'stopped' }; }
-    if (e instanceof Stop) return fail(e.message);
+    if (e instanceof Stop) return fail(e.message, built && e.kind === 'run');
     if (e && e.code === 'STARKLLM_USER') { emit({ type: 'stopped' }); return { status: 'stopped' }; }
     return fail(String((e && e.message) || e));
   }
@@ -203,7 +218,14 @@ async function act({ s, data, page, guard, wait, findMs, mismatch }) {
   if (!target) throw mismatch();
   for (let k = 0; k < 2; k++) {
     const n = await locate(page, target, s.text || '', wait, findMs, mismatch);
-    const r = s.do === 'type' ? await page.type(n, s.value, Boolean(s.enter)) : await page.click(n);
+    let r;
+    try {
+      r = s.do === 'type' ? await page.type(n, s.value, Boolean(s.enter)) : await page.click(n);
+    } catch (e) {
+      // n8n drew the panel anew between the look and the click: nothing was clicked (webtask.js), look again
+      if (!/is no longer on the page/.test(String(e && e.message))) throw e;
+      r = { stopped: 'changed' };
+    }
     if (r && r.refused) throw new Stop('', 'stopped');
     if (!r || !r.stopped) return;
     if (r.stopped === 'taken') await guard();
@@ -224,9 +246,9 @@ async function untilSaved({ page, wait, ms, mismatch }) {
 
 async function untilRun({ page, data, nodes, wait, ms, t }) {
   for (let w = 0; ; w += 500) {
-    if ((await page.count(data.targets.nodeFailed, '')) > 0) throw new Stop(STOPS.runFailed(t));
+    if ((await page.count(data.targets.nodeFailed, '')) > 0) throw new Stop(STOPS.runFailed(t), 'run');
     if ((await page.count(data.targets.nodeDone, '')) >= nodes) return;
-    if (w >= ms) throw new Stop(STOPS.runSlow(t));
+    if (w >= ms) throw new Stop(STOPS.runSlow(t), 'run');
     await wait(500);
   }
 }

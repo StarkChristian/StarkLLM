@@ -1031,7 +1031,7 @@ export default function App() {
           refreshChatList(activeWorkspace.id).catch(() => {});
         }
       }
-      return state.status; // how it ended (the n8n tutor's card offers the background creation when it did not finish)
+      return state.built ? 'done' : state.status; // how it ended: the n8n tutor's card offers the background creation when it was not built
     } catch (err) {
       fail(t('The web task could not start.'));
       console.error('Web task error:', err);
