@@ -2457,7 +2457,7 @@
   "This is an address of StarkLLM itself, not of n8n.": "این نشانی خود StarkLLM است، نه n8n.",
   "Only an address on this PC or in your home network, or a host you added below.": "فقط نشانی‌ای روی این رایانه یا در شبکهٔ خانگی شما، یا میزبانی که پایین‌تر افزوده‌اید.",
   "A host you added must use https://, so that the token is sent encrypted.": "میزبانی که افزوده‌اید باید از https://‎ استفاده کند تا توکن رمزگذاری‌شده فرستاده شود.",
-  "The token has spaces or line breaks. Copy it again from n8n.": "توکن فاصله یا شکست خط دارد. آن را دوباره از n8n کپی کنید.",
+  "This cannot be an access token of n8n: it has spaces, line breaks or other characters that do not belong in it. Copy it again from n8n.": "این نمی‌تواند توکن دسترسی n8n باشد: فاصله، شکست خط یا نویسه‌های دیگری دارد که جایشان در آن نیست. آن را دوباره از n8n کپی کنید.",
   "This system has no protected place for the token.": "این سیستم جای محافظت‌شده‌ای برای توکن ندارد.",
   "Paste the access token from n8n.": "توکن دسترسی را از n8n جای‌گذاری کنید.",
   "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n توکن را نپذیرفت. این بعد از راه‌اندازی دوبارهٔ n8n پیش می‌آید. در n8n بخش دسترسی MCP را باز کنید، روی «Generate new token» بزنید و توکن تازه را اینجا جای‌گذاری کنید.",
@@ -2659,5 +2659,8 @@
   "Do this now": "این را اکنون انجام دهید",
   "Please check in n8n": "لطفاً در n8n نگاه کنید",
   "Later": "بعداً",
-  "Check again": "بررسی دوباره"
+  "Check again": "بررسی دوباره",
+  "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM نتوانست درخواست به n8n را تمام کند. شاید n8n روشن باشد: مشکل، پاسخ ندادن n8n نیست. لطفاً دوباره امتحان کنید؛ نوع خطا در گزارش StarkLLM نوشته شده است.",
+  "Use {address}": "استفاده از {address}",
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "اینجا نشانی n8n برابر {address} است، ولی Lucy by StarkLLM اجازه دارد {allowed} را باز کند. StarkLLM این دو را دو نشانی جدا می‌داند. اینجا هم از نشانی مجاز استفاده کنید، یا نشانی دیگر را هم مجاز کنید."
 }

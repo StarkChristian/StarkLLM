@@ -2457,7 +2457,7 @@
   "This is an address of StarkLLM itself, not of n8n.": "Bu, n8n'in değil StarkLLM'in kendi adresi.",
   "Only an address on this PC or in your home network, or a host you added below.": "Yalnızca bu bilgisayarda veya ev ağınızda bir adres ya da aşağıda eklediğiniz bir ana bilgisayar.",
   "A host you added must use https://, so that the token is sent encrypted.": "Eklediğiniz bir ana bilgisayar https:// kullanmalıdır; böylece belirteç şifreli gönderilir.",
-  "The token has spaces or line breaks. Copy it again from n8n.": "Belirteçte boşluk veya satır sonu var. n8n'den yeniden kopyalayın.",
+  "This cannot be an access token of n8n: it has spaces, line breaks or other characters that do not belong in it. Copy it again from n8n.": "Bu, n8n'in bir erişim belirteci olamaz: içinde boşluk, satır sonu veya oraya ait olmayan başka karakterler var. n8n'den yeniden kopyalayın.",
   "This system has no protected place for the token.": "Bu sistemde belirteç için korumalı bir yer yok.",
   "Paste the access token from n8n.": "n8n'deki erişim belirtecini yapıştırın.",
   "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n belirteci reddetti. Bu, n8n yeniden başlatıldıktan sonra olur. n8n'de MCP erişimini açın, \"Generate new token\" düğmesine tıklayın ve yeni belirteci buraya yapıştırın.",
@@ -2659,5 +2659,8 @@
   "Do this now": "Şimdi yapın",
   "Please check in n8n": "Lütfen n8n'de bakın",
   "Later": "Sonra",
-  "Check again": "Yeniden kontrol et"
+  "Check again": "Yeniden kontrol et",
+  "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM n8n'e gönderilen isteği tamamlayamadı. n8n çalışıyor olabilir: bu, yanıt gelmemesi değildir. Lütfen yeniden deneyin; hatanın türü StarkLLM günlüğündedir.",
+  "Use {address}": "{address} adresini kullan",
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "Burada n8n'in adresi {address}, ama Lucy by StarkLLM {allowed} adresini açabilir. StarkLLM bunları iki farklı adres sayar. Burada da izin verilen adresi kullanın veya diğerine de izin verin."
 }

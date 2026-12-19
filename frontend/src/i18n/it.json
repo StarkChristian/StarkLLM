@@ -2457,7 +2457,7 @@
   "This is an address of StarkLLM itself, not of n8n.": "Questo è un indirizzo di StarkLLM stesso, non di n8n.",
   "Only an address on this PC or in your home network, or a host you added below.": "Solo un indirizzo su questo PC o nella Sua rete domestica, oppure un host che ha aggiunto qui sotto.",
   "A host you added must use https://, so that the token is sent encrypted.": "Un host aggiunto deve usare https://, così il token viene inviato cifrato.",
-  "The token has spaces or line breaks. Copy it again from n8n.": "Il token contiene spazi o a capo. Lo copi di nuovo da n8n.",
+  "This cannot be an access token of n8n: it has spaces, line breaks or other characters that do not belong in it. Copy it again from n8n.": "Questo non può essere un token di accesso di n8n: contiene spazi, interruzioni di riga o altri caratteri che non vi appartengono. Lo copi di nuovo da n8n.",
   "This system has no protected place for the token.": "Questo sistema non ha un luogo protetto per il token.",
   "Paste the access token from n8n.": "Incolli il token di accesso di n8n.",
   "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n ha rifiutato il token. Succede dopo un riavvio di n8n. In n8n apra l'accesso MCP, clicchi su «Generate new token» e incolli qui il nuovo token.",
@@ -2659,5 +2659,8 @@
   "Do this now": "Da fare adesso",
   "Please check in n8n": "Controlli in n8n",
   "Later": "Più tardi",
-  "Check again": "Controlla di nuovo"
+  "Check again": "Controlla di nuovo",
+  "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM non ha potuto completare la richiesta a n8n. n8n forse è in funzione: non è una risposta mancante. Riprovi; il tipo di errore è nel registro di StarkLLM.",
+  "Use {address}": "Usare {address}",
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "Qui n8n ha l’indirizzo {address}, ma Lucy by StarkLLM può aprire {allowed}. Per StarkLLM sono due indirizzi diversi. Usi anche qui quello consentito, oppure consenta anche l’altro."
 }

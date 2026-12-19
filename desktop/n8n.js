@@ -15,6 +15,7 @@ const words = require('./n8n-words');
 const { sizeOf } = require('./webtask-model');
 const oauth = require('./n8n-oauth');
 const firstSteps = require('./n8n-setup');
+const { isConnectionError, errorName, isToken } = require('./n8n-errors');
 const toolArgs = require('./tool-args');
 const { getShared } = require('./netguard');
 
@@ -56,16 +57,18 @@ function writeConfig(c) {
 }
 
 // an error of the connection -> a code the Settings page puts in words (no token, no answer text of the server)
-const OWN_CODES = new Set(['token-cleared', 'signin-needed', 'secrets', 'unreachable', 'n8n-error', 'oauth-unavailable', 'oauth-registration-refused', 'oauth-other-origin',
+const OWN_CODES = new Set(['token-cleared', 'signin-needed', 'secrets', 'unreachable', 'unexpected', 'n8n-error', 'oauth-unavailable', 'oauth-registration-refused', 'oauth-other-origin',
   'oauth-denied', 'oauth-timeout', 'oauth-state', 'oauth-failed', 'oauth-cancelled']);
 function errorCode(e) {
   if (e && OWN_CODES.has(e.code)) return e.code;
+  if (e && e.answered) return 'n8n-error'; // n8n's own error answer
   const m = String((e && e.message) || e || '');
   if (/HTTP 40[13]/.test(m)) return 'unauthorized';
   if (/HTTP 404|HTTP 405/.test(m)) return 'no-mcp';
   if (/offline/i.test(m)) return 'offline';
   if (/HTTP \d+/.test(m)) return 'n8n-error';
-  return 'unreachable';
+  // only a missing answer is "n8n does not answer"; anything else is said as what it is (n8n-errors.js)
+  return isConnectionError(e) ? 'unreachable' : 'unexpected';
 }
 
 function stop() {
@@ -126,13 +129,15 @@ async function connect({ fresh = false } = {}) {
       conn = new client.HttpConnection({ url: addr.endpoint, checked: true, fetchFn: await oauthFetch(addr, store) });
     } catch (e) {
       state.error = errorCode(e);
-      log(`n8n did not connect: ${state.error}`);
+      log(`n8n did not connect: ${state.error} (${errorName(e)})`);
       return { error: state.error };
     }
   } else {
     let token = null;
     try { token = store ? await store.get(SECRET_KEY) : null; } catch { state.error = 'secrets'; return { error: 'secrets' }; }
     if (!token) { state.error = 'no-token'; return { error: 'no-token' }; }
+    // saved by an older version, or damaged: it cannot be sent, so nothing is sent
+    if (!isToken(token)) { state.error = 'bad-token'; log('n8n did not connect: the saved access token is not a valid token'); return { error: 'bad-token' }; }
     conn = new client.HttpConnection({ url: addr.endpoint, checked: true, headers: { Authorization: `Bearer ${token}` }, fetchFn: netFetch(addr) });
   }
   try {
@@ -156,7 +161,7 @@ async function connect({ fresh = false } = {}) {
     // signed in with OAuth: n8n refusing even after the silent refresh means the sign-in is gone
     if (cfg.auth === 'oauth' && state.error === 'unauthorized') state.error = 'signin-needed';
     if (cfg.auth !== 'oauth' && state.error === 'unauthorized' && (await clearRefusedToken()) && !fresh) state.error = 'token-cleared';
-    log(`n8n did not connect: ${state.error}`);
+    log(`n8n did not connect: ${state.error} (${errorName(e)})`);
     return { error: state.error };
   }
 }
@@ -175,7 +180,7 @@ async function health() {
       checkedAt = Date.now();
       return view();
     } catch (e) {
-      log(`n8n health check failed: ${errorCode(e)}; connecting again`);
+      log(`n8n health check failed: ${errorCode(e)} (${errorName(e)}); connecting again`);
     }
   }
   const r = await connect();
@@ -184,7 +189,7 @@ async function health() {
 
 // the timer: a connection is checked; a lost one (n8n not running, an error of n8n) is tried again. Nothing is tried
 // again that needs the user (a refused token or sign-in, a wrong address).
-const RETRY = new Set(['unreachable', 'n8n-error', 'no-mcp', 'no-tools', 'offline']);
+const RETRY = new Set(['unreachable', 'unexpected', 'n8n-error', 'no-mcp', 'no-tools', 'offline']);
 async function autoCheck() {
   if (!readConfig() || isOffline() || pendingSignIn) return;
   if (state.connector || RETRY.has(state.error)) await health();
@@ -274,6 +279,7 @@ async function check(name, chatId, content, policy, sourceName, args) {
 function failText(e, code) {
   if (code === 'signin-needed') return 'n8n: the sign-in to n8n is no longer valid. The user can sign in again in Settings › Local Tools › Your own n8n.';
   if (code === 'unreachable') return 'n8n: no answer (is n8n running?)';
+  if (code === 'unexpected') return `n8n: the request could not be finished (${errorName(e)}). This is not a missing answer of n8n; nothing is known about the result.`;
   if (e && e.code) return `n8n: ${code}`;
   return `n8n: ${String((e && e.message) || e).slice(0, 200)}`;
 }
@@ -325,7 +331,7 @@ async function call(name, args, approval, policy, sourceName) {
     let code = errorCode(e);
     const cfg = readConfig();
     if (cfg && cfg.auth === 'oauth' && code === 'unauthorized') code = 'signin-needed';
-    policy.audit({ ...base, outcome: 'error', error: e && e.code ? code : e.message, ms: Date.now() - t0 });
+    policy.audit({ ...base, outcome: 'error', error: (e && e.code) || code === 'unexpected' ? `${code} (${errorName(e)})` : e.message, ms: Date.now() - t0 });
     if (code === 'signin-needed' || code === 'unauthorized') {
       // the tools leave the chat until the user acts; a refused access token is removed (clearRefusedToken)
       const cleared = code === 'unauthorized' && (await clearRefusedToken());
@@ -412,7 +418,7 @@ async function signIn(input) {
 // nothing: it opens n8n itself (n8n shows its own sign-in when needed), n8n's MCP settings (Settings > AI > MCP, to
 // switch it on or make a new token), or, signed in with OAuth, StarkLLM's own sign-in at n8n. The user types every
 // password in n8n's page; StarkLLM never sees or fills one. The chat card checks again when the user comes back.
-const MCP_PAGE_CODES = new Set(['no-mcp', 'unauthorized', 'token-cleared', 'no-token']);
+const MCP_PAGE_CODES = new Set(['no-mcp', 'unauthorized', 'token-cleared', 'no-token', 'bad-token']);
 async function openPage(code) {
   const cfg = readConfig();
   if (!cfg) return { error: 'not-set' };
@@ -425,6 +431,7 @@ async function openPage(code) {
     log('n8n: the sign-in page opens for the user (from the chat)');
     return { page: 'signin', ...(await signIn({ url: cfg.url, hosts: cfg.hosts })) };
   }
+  if (why === 'unexpected') return { page: '', why }; // n8n's page would not help: the card says what happened
   const page = MCP_PAGE_CODES.has(why) ? 'mcp' : 'n8n';
   await shell.openExternal(page === 'mcp' ? `${addr.base}/settings/mcp` : `${addr.base}/`);
   log(`n8n: its ${page === 'mcp' ? 'MCP settings' : 'page'} opened for the user (from the chat: ${why})`);
@@ -454,11 +461,22 @@ async function setupState(input) {
   if (addr.error) return { error: addr.error };
   if (isOffline()) return { error: 'offline' };
   const origin = new URL(addr.base).origin;
-  const local = addr.zone !== 'this_pc' || !require('./platform-features').featureOn('webTasks') ? '' : require('./webtask').localFor(`${origin}/`) ? 'yes' : 'no';
+  const webtask = () => require('./webtask');
+  const local = addr.zone !== 'this_pc' || !require('./platform-features').featureOn('webTasks') ? '' : webtask().localFor(`${origin}/`) ? 'yes' : 'no';
   const seen = await firstSteps.look({ base: addr.base, endpoint: addr.endpoint, fetchFn: netFetch(addr) });
   const connected = seen.running && Boolean(state.connector) && state.base === addr.base;
   // a working connection proves the two steps before it
-  return { origin, ...seen, ...(connected ? { account: true, mcp: true } : {}), connected, local };
+  // "localhost" and 127.0.0.1 are two addresses in that list: the same n8n may be allowed under its other name. It is
+  // only offered (the panel asks), and only when the same n8n answers there
+  let allowedAs = '';
+  for (const url of local === 'no' && seen.running ? firstSteps.otherNames(addr.base) : []) {
+    if (allowedAs || !webtask().localFor(`${new URL(url).origin}/`)) continue;
+    const there = core.checkAddress(url, { ownPorts: ownPorts() });
+    if (there.error) continue;
+    const same = await firstSteps.look({ base: there.base, endpoint: there.endpoint, fetchFn: netFetch(there) });
+    if (same.running && same.account === seen.account && same.mcp === seen.mcp) allowedAs = there.base;
+  }
+  return { origin, allowedAs, ...seen, ...(connected ? { account: true, mcp: true } : {}), connected, local };
 }
 
 // the page of n8n for one step, in the user's browser (only the two pages n8n-setup.js names)
@@ -525,7 +543,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const addr = core.checkAddress(url, { hosts, ownPorts: ownPorts() });
     if (addr.error) return { ...view(), error: addr.error };
     const token = pasted && pasted.token ? pasted.token : (core.fromPasted(i.token) ? '' : String(i.token || '').trim());
-    if (token && (token.length > 4000 || /[\s\u0000-\u001f]/.test(token))) return { ...view(), error: 'bad-token' };
+    if (token && !isToken(token)) return { ...view(), error: 'bad-token' };
     const store = secrets();
     if (token) {
       if (!store) return { ...view(), error: 'secrets' };

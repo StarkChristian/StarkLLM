@@ -2457,7 +2457,7 @@
   "This is an address of StarkLLM itself, not of n8n.": "هذا عنوان لـ StarkLLM نفسه، وليس لـ n8n.",
   "Only an address on this PC or in your home network, or a host you added below.": "فقط عنوان على هذا الكمبيوتر أو في شبكتك المنزلية، أو مضيف أضفته أدناه.",
   "A host you added must use https://, so that the token is sent encrypted.": "يجب أن يستخدم المضيف الذي أضفته https://‎ حتى يُرسل الرمز مشفّرًا.",
-  "The token has spaces or line breaks. Copy it again from n8n.": "يحتوي الرمز على مسافات أو فواصل أسطر. انسخه مجددًا من n8n.",
+  "This cannot be an access token of n8n: it has spaces, line breaks or other characters that do not belong in it. Copy it again from n8n.": "لا يمكن أن يكون هذا رمز وصول من n8n: فيه مسافات أو فواصل أسطر أو أحرف أخرى لا مكان لها فيه. انسخه مرة أخرى من n8n.",
   "This system has no protected place for the token.": "لا يوجد في هذا النظام مكان محمي لحفظ الرمز.",
   "Paste the access token from n8n.": "الصق رمز الوصول من n8n.",
   "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "رفض n8n الرمز. يحدث هذا بعد إعادة تشغيل n8n. افتح وصول MCP في n8n، وانقر على «Generate new token»، ثم الصق الرمز الجديد هنا.",
@@ -2659,5 +2659,8 @@
   "Do this now": "افعل هذا الآن",
   "Please check in n8n": "يُرجى التحقق في n8n",
   "Later": "لاحقًا",
-  "Check again": "تحقّق مرة أخرى"
+  "Check again": "تحقّق مرة أخرى",
+  "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "لم يتمكن StarkLLM من إكمال الطلب إلى n8n. ربما يكون n8n قيد التشغيل: المشكلة ليست غياب الرد. يُرجى المحاولة مرة أخرى؛ نوع الخطأ مسجّل في سجل StarkLLM.",
+  "Use {address}": "استخدام {address}",
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "عنوان n8n هنا هو {address}، لكن المسموح لـ Lucy by StarkLLM بفتحه هو {allowed}. يعدّهما StarkLLM عنوانين مختلفين. استخدم العنوان المسموح به هنا أيضًا، أو اسمح بالعنوان الآخر كذلك."
 }

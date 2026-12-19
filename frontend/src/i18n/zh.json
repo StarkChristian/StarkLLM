@@ -2457,7 +2457,7 @@
   "This is an address of StarkLLM itself, not of n8n.": "这是 StarkLLM 自己的地址，不是 n8n 的地址。",
   "Only an address on this PC or in your home network, or a host you added below.": "只能是这台电脑上或您家庭网络中的地址，或您在下面添加的主机。",
   "A host you added must use https://, so that the token is sent encrypted.": "您添加的主机必须使用 https://，这样令牌才会加密发送。",
-  "The token has spaces or line breaks. Copy it again from n8n.": "令牌中有空格或换行。请从 n8n 重新复制。",
+  "This cannot be an access token of n8n: it has spaces, line breaks or other characters that do not belong in it. Copy it again from n8n.": "这不可能是 n8n 的访问令牌：其中有空格、换行或其他不该有的字符。请从 n8n 重新复制。",
   "This system has no protected place for the token.": "此系统没有受保护的位置来保存令牌。",
   "Paste the access token from n8n.": "请粘贴 n8n 的访问令牌。",
   "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n 拒绝了该令牌。n8n 重启后会出现这种情况。请在 n8n 中打开 MCP 访问，点击“Generate new token”，然后把新令牌粘贴到这里。",
@@ -2659,5 +2659,8 @@
   "Do this now": "现在请做这一步",
   "Please check in n8n": "请在 n8n 中查看",
   "Later": "稍后",
-  "Check again": "再次检查"
+  "Check again": "再次检查",
+  "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM 未能完成对 n8n 的请求。n8n 可能正在运行：这不是没有响应。请重试；错误类型记录在 StarkLLM 的日志中。",
+  "Use {address}": "使用 {address}",
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "这里 n8n 的地址是 {address}，但 Lucy by StarkLLM 可以打开的是 {allowed}。StarkLLM 将它们视为两个不同的地址。请在这里也使用已允许的地址，或者另外允许这个地址。"
 }

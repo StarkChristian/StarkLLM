@@ -58,9 +58,13 @@ test('every text of the checklist is in all ten languages and keeps the words of
     const d = JSON.parse(read(`../src/i18n/${lang}.json`));
     for (const k of keys) {
       assert.ok(typeof d[k] === 'string' && d[k].trim(), `${lang}: ${k}`);
-      for (const word of ['{address}', 'Enable', 'Instance level MCP']) if (k.includes(word)) assert.ok(d[k].includes(word), `${lang}: ${word}`);
+      for (const word of ['{address}', '{allowed}', 'Enable', 'Instance level MCP']) if (k.includes(word)) assert.ok(d[k].includes(word), `${lang}: ${word}`);
     }
     // the help names the page and the button as the interface does
+    for (const k of ['unexpected', 'bad-token']) {
+      const text = read('../src/components/N8nPanel.jsx').match(new RegExp(`'?${k}'?: t\\('([^']*)'`))[1];
+      assert.ok(d[text], `${lang}: ${k}`);
+    }
     const help = d[keys.find((k) => k.startsWith('Only needed if'))];
     assert.ok(help.includes(d.Add) && help.includes(d['Privacy & network']), lang);
   }

@@ -103,7 +103,12 @@ test('an endpoint on another origin is refused; localhost, 127.0.0.1 and [::1] w
   const ep = await oauth.discover(url3, fetch);
   assert.ok(ep.token.startsWith(`${url3}/`) && ep.register.startsWith(`${url3}/`), 'endpoints on the address the user entered');
   // nothing answers: a clear code, nothing else
-  await assert.rejects(oauth.discover('http://127.0.0.1:9', fetch), (e) => e.code === 'unreachable');
+  const gone = createFakeN8n({});
+  const goneUrl = await gone.listen();
+  await gone.close();
+  await assert.rejects(oauth.discover(goneUrl, fetch), (e) => e.code === 'unreachable');
+  // a request that is never sent (a port fetch refuses) is not "n8n does not answer"
+  await assert.rejects(oauth.discover('http://127.0.0.1:9', fetch), (e) => e.code === 'unexpected');
 });
 
 test('a state that does not match is refused, and so is a denial; the page has no script', async () => {

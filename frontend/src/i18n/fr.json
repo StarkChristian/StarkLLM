@@ -2457,7 +2457,7 @@
   "This is an address of StarkLLM itself, not of n8n.": "C’est une adresse de StarkLLM lui-même, pas de n8n.",
   "Only an address on this PC or in your home network, or a host you added below.": "Seulement une adresse sur ce PC ou dans votre réseau domestique, ou un hôte que vous avez ajouté ci-dessous.",
   "A host you added must use https://, so that the token is sent encrypted.": "Un hôte ajouté doit utiliser https://, afin que le jeton soit envoyé chiffré.",
-  "The token has spaces or line breaks. Copy it again from n8n.": "Le jeton contient des espaces ou des sauts de ligne. Copiez-le à nouveau depuis n8n.",
+  "This cannot be an access token of n8n: it has spaces, line breaks or other characters that do not belong in it. Copy it again from n8n.": "Ceci ne peut pas être un jeton d’accès de n8n : il contient des espaces, des sauts de ligne ou d’autres caractères qui n’y ont pas leur place. Copiez-le à nouveau depuis n8n.",
   "This system has no protected place for the token.": "Ce système n’a pas d’emplacement protégé pour le jeton.",
   "Paste the access token from n8n.": "Collez le jeton d’accès de n8n.",
   "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n a refusé le jeton. Cela arrive après un redémarrage de n8n. Dans n8n, ouvrez l'accès MCP, cliquez sur « Generate new token », puis collez ici le nouveau jeton.",
@@ -2659,5 +2659,8 @@
   "Do this now": "À faire maintenant",
   "Please check in n8n": "À vérifier dans n8n",
   "Later": "Plus tard",
-  "Check again": "Vérifier à nouveau"
+  "Check again": "Vérifier à nouveau",
+  "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM n’a pas pu terminer la requête vers n8n. n8n est peut-être en marche : ce n’est pas une absence de réponse. Veuillez réessayer ; le type d’erreur figure dans le journal de StarkLLM.",
+  "Use {address}": "Utiliser {address}",
+  "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "Ici, n8n a l’adresse {address}, mais Lucy by StarkLLM peut ouvrir {allowed}. Pour StarkLLM, ce sont deux adresses différentes. Utilisez ici aussi celle qui est autorisée, ou autorisez également l’autre."
 }

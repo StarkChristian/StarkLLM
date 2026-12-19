@@ -48,7 +48,7 @@ function localUrl(u) {
     const url = new URL(String(u || ''));
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     return ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(url.hostname) ? url.href : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -92,7 +92,7 @@ class StdioConnection {
       this.buffer = this.buffer.slice(k + 1);
       if (!line) continue;
       let msg;
-      try { msg = JSON.parse(line); } catch (e) { continue; } // a program that prints other text on stdout
+      try { msg = JSON.parse(line); } catch { continue; } // a program that prints other text on stdout
       if (msg.id != null && this.pending.has(msg.id)) {
         const { resolve, reject } = this.pending.get(msg.id);
         this.pending.delete(msg.id);
@@ -129,7 +129,7 @@ class StdioConnection {
       // the server with every program it started (a .cmd launcher starts node, which starts the server)
       require('child_process').execFile(system32('taskkill'), ['/pid', String(this.child.pid), '/T', '/F'], { windowsHide: true }, () => {});
     } else {
-      try { this.child.kill(); } catch (e) { /* gone */ }
+      try { this.child.kill(); } catch { /* gone */ }
     }
   }
 }
@@ -156,6 +156,8 @@ class HttpConnection {
     try {
       const headers = { ...this.extraHeaders, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': PROTOCOL };
       if (this.session) headers['Mcp-Session-Id'] = this.session;
+      // a header the network layer refuses is refused here first: its own error message would repeat the secret
+      for (const [name, value] of Object.entries(headers)) if (/[^\t\x20-\x7e\x80-\xff]/.test(String(value))) throw new TypeError(`the header ${name} has a character that is not allowed`);
       const res = await this.fetch(this.url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctrl.signal, redirect: 'error' });
       const sid = res.headers.get('mcp-session-id');
       if (sid) this.session = sid;
@@ -171,7 +173,7 @@ class HttpConnection {
           try {
             const msg = JSON.parse(data);
             if (msg.id === body.id) return msg;
-          } catch (e) { /* not JSON */ }
+          } catch { /* not JSON */ }
         }
         return null;
       }
@@ -185,7 +187,7 @@ class HttpConnection {
     const id = this.nextId++;
     const msg = await this.post({ jsonrpc: '2.0', id, method, params }, seconds);
     if (!msg) throw new Error('no answer');
-    if (msg.error) throw new Error(cleanText(msg.error.message || 'error', 300));
+    if (msg.error) throw Object.assign(new Error(cleanText(msg.error.message || 'error', 300)), { answered: true }); // the server answered: no connection problem
     return msg.result;
   }
 

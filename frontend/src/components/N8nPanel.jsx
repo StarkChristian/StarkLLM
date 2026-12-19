@@ -27,7 +27,7 @@ export const n8nErrorText = (code) => ({
   'not-local': t('Only an address on this PC or in your home network, or a host you added below.'),
   'needs-https': t('A host you added must use https://, so that the token is sent encrypted.'),
   'bad-json': t('This text has no n8n address with an access token. Copy it again from n8n.'),
-  'bad-token': t('The token has spaces or line breaks. Copy it again from n8n.'),
+  'bad-token': t('This cannot be an access token of n8n: it has spaces, line breaks or other characters that do not belong in it. Copy it again from n8n.'),
   secrets: t('This system has no protected place for the token.'),
   'no-token': t('Paste the access token from n8n.'),
   'token-cleared': t('n8n refused the saved token, so StarkLLM removed it. This happens after n8n restarts. In n8n, open the MCP access, click "Generate new token", then paste the new token here.'),
@@ -37,6 +37,7 @@ export const n8nErrorText = (code) => ({
   'no-mcp': t('n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.'),
   'n8n-error': t('n8n answered with an error. Please check n8n.'),
   unreachable: t('n8n does not answer at this address. Is it running?'),
+  unexpected: t('StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.'),
   'no-tools': t('This n8n offers no workflow tools. Please update n8n.'),
   offline: t('StarkLLM is fully offline: tool servers are off.'),
   'signin-needed': t('n8n no longer accepts the sign-in. Sign in to n8n again.'),
@@ -143,6 +144,16 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
       setSigningIn(false);
     }
   };
+  // the same n8n under the name that is allowed for StarkLLM's browser (localhost or 127.0.0.1), after the user's click
+  const takeAllowed = async (address) => {
+    setUrl(address);
+    let s = state;
+    if (state && state.configured) {
+      setBusy(true);
+      try { s = await bridge.save({ url: address, hosts: hostList() }); take(s); } finally { setBusy(false); }
+    }
+    probe(address, hostList(), s && s.configured, s && s.auth);
+  };
   const reconnect = async () => {
     setChecking(true);
     setError('');
@@ -198,7 +209,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}
       </p>
       <N8nSetupSteps setup={setup} checking={looking} signingIn={signingIn || busy} tokenOnly={!oauthMode && !oauthOk} onSignIn={signIn} onCheck={lookAgain}
-        onOpen={(step) => bridge.setupOpen(step, { url, hosts: hostList() })}
+        onUse={takeAllowed} onOpen={(step) => bridge.setupOpen(step, { url, hosts: hostList() })}
         onLocal={(origin) => { askForLocalTool(origin); if (onOpenPrivacy) onOpenPrivacy(); }} />
       <ol style={{ fontSize: '0.86rem', listStyle: guided && oauthMode ? 'none' : undefined, paddingInlineStart: guided && oauthMode ? 0 : '1.2rem', margin: '0.4rem 0 0.8rem' }}>
         {oauthMode
