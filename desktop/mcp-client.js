@@ -85,6 +85,7 @@ class StdioConnection {
     };
     // (Windows refuses a program by its rules with an error Node does not know: "spawn UNKNOWN")
     this.child.on('error', (e) => fail(`the program could not start: ${e.message}`));
+    this.ended = new Promise((resolve) => { this.child.once('exit', resolve); this.child.once('error', resolve); });
     this.child.on('exit', (code) => fail(`the program ended (exit code ${code})${this.stderr ? ': ' + this.stderr.trim().slice(-300) : ''}`));
   }
 
