@@ -16,6 +16,10 @@ if [ "${1:-}" = --check ]; then check=1; shift; fi
 folder=${1:-}
 fail() { echo "$*" >&2; exit 1; }
 
+# before anything is typed: GitHub's program, also where a Terminal does not look by itself
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/bin:$HOME/.local/bin"
+[ -n "$check" ] || gh auth status >/dev/null 2>&1 || fail "GitHub's program gh is missing or not signed in (gh auth login)"
+
 [ -d "$folder" ] || fail "usage: $0 [--check] <folder with the .p12 and the AuthKey_….p8>"
 [ "$(stat -f %Lp "$folder")" = 700 ] || fail "the folder is readable by others; first: chmod 700 '$folder'"
 shopt -s nullglob
