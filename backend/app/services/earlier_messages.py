@@ -5,8 +5,8 @@ second summary the overtime supplement of 25 per cent was gone and the answer sa
 messages themselves are still in the chat, so the lines that fit the question are taken from there, word for word, and
 put next to it: nothing has to be guessed beforehand, and a longer chat loses nothing.
 
-The search is done by the program and by words (no model call, nothing to load): shortened words, pairs of characters in Chinese
-and Japanese, rare ones count more. It reads only what the user wrote, never a message the app called a scam nor a
+The search is done by the program, by words and by the dates and numbers of the question (no model call, nothing to load):
+shortened words, pairs of characters in Chinese and Japanese, rare ones count more. A line of a list comes with the title of its list. It reads only what the user wrote, never a message the app called a scam nor a
 line that speaks to an AI, and leaves out what the user replaced later. A question in other words than the text finds
 nothing; then the prompt is as before."""
 import logging
@@ -25,6 +25,8 @@ HEAD = ("Earlier in this chat the user wrote or pasted the following, word for w
 TOKENS, WINDOW_SHARE = 400, 0.05
 PIECE_CHARS = 420          # a paragraph, or some sentences of a long one
 MAX_PIECES = 5
+ROW_WORDS, TITLE_CHARS = 8, 160
+_WORD = re.compile(r"[^\W\d_]+")
 MAX_MESSAGES = 600
 MIN_SHARE = 0.25           # of the weight of the question's words
 _ARTICLE = re.compile("(?<!\\w)[\u0648\u0641\u0628\u0643]?(?:\u0627\u0644|\u0644\u0644)(?=\\w{2})")   # the Arabic article, written together with its word
@@ -35,18 +37,22 @@ def _words(text: str) -> set:
 
 
 def _pieces(text: str) -> list:
-    out = []
+    """(a paragraph or some sentences, the title of the list it is a line of or "")"""
+    out, title = [], ""
     for line in str(text or "").splitlines():
         line, now = " ".join(line.split()), ""
         if len(line) <= PIECE_CHARS:
-            out += [line] if line else []
+            row = len(_WORD.findall(line)) <= ROW_WORDS and any(c.isdigit() for c in line)
+            if line:
+                out.append((line, title if row else ""))
+            title = title if row else line[:TITLE_CHARS]
             continue
         for sentence in sc._pieces(line):
             if now and len(now) + len(sentence) > PIECE_CHARS:
-                out.append(now)
+                out.append((now, ""))
                 now = ""
             now = f"{now} {sentence}".strip()[:2 * PIECE_CHARS]
-        out += [now] if now else []
+        out += [(now, "")] if now else []
     return out
 
 
@@ -62,28 +68,37 @@ def _still_true(piece: str, order: int, said: list):
 def search(rows: list, question: str, tokens: int = TOKENS) -> list:
     """The lines of the user's messages among rows (the chat before this question) that fit the question, oldest first."""
     from app.services.memory_service import addresses_ai
-    asked = _words(question)
-    turns = [t for t in sc.turns(rows)]
-    pieces = [(i, p, _words(p)) for i, t in enumerate(turns, 1) if t.user and not t.scam for p in _pieces(t.text)
-              if not sc._QUESTION.search(p) and not addresses_ai(p)]
+    asked, figures = _words(question), [v for v in cv.values(question) if cv.worth_keeping(v)]
+    asked |= {f"#{k}" for k in range(len(figures))}
+    turns, pieces, titles = sc.turns(rows), [], {}
+    for i, t in enumerate(turns, 1):
+        for p, title in _pieces(t.text) if t.user and not t.scam else ():
+            if sc._QUESTION.search(p) or addresses_ai(p):
+                continue
+            here = cv.values(p) if figures else []
+            words = _words(p) | {f"#{k}" for k, v in enumerate(figures) if cv.find(v, here)}
+            pieces.append((i, p, words | _words(title) if words & asked else words))     # "greenhouse" stands in the title only
+            titles[p] = title
     often = Counter(w for _, _, words in pieces for w in words & asked)
     if not often:
         return []
     weight = {w: math.log(1 + len(pieces) / n) for w, n in often.items()}
     least = MIN_SHARE * sum(weight.values())
-    scored = sorted(((sum(weight[w] for w in words & asked), i, p) for i, p, words in pieces if words & asked), key=lambda s: (-s[0], -s[1]))
+    scored = sorted(((sum(weight[w] for w in words & asked), i, p, at) for at, (i, p, words) in enumerate(pieces) if words & asked),
+                    key=lambda s: (-s[0], -s[1]))
     said, out, used = None, [], 0
-    for score, i, piece in scored:
+    for score, i, piece, at in scored:
         if score < least or len(out) >= MAX_PIECES:
             break
         if any(piece == p for _, p, _ in out):
             continue
         said = sc._sources({}, turns) if said is None else said
-        line = _still_true(piece, i, said)
+        # a line of a list says nothing about another line with the same words
+        line = f"{titles[piece]} | {piece}" if titles[piece] else _still_true(piece, i, said)
         size = context_budget.estimate_tokens(line or "")
         if line and used + size <= tokens:
             used += size
-            out.append((i, piece, line))
+            out.append((at, piece, line))
     return [(piece, line) for _, piece, line in sorted(out, key=lambda o: o[0])]
 
 

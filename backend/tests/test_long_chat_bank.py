@@ -3,7 +3,7 @@ badly (it forgets every second line and changes a digit): what the user said ear
 in front of the model at that question, the old value of a corrected fact must not stand as a fact, and the summary must
 come when the README of the bank says it does.
 
-    LONG_CHAT_TABLE=1 python -m pytest -s tests/test_long_chat_bank.py -k table     the turns at which each window summarises
+    LONG_CHAT_TABLE=en python -m pytest -s tests/test_long_chat_bank.py -k table     the turns at which each window summarises
 """
 import importlib.util
 import json
@@ -20,15 +20,30 @@ from tests.test_long_chat_rounds import forgetful
 BANK = Path(__file__).resolve().parents[2] / "eval" / "long-chat" / "bank.py"
 if not BANK.exists():
     pytest.skip("the engine alone, without eval/", allow_module_level=True)
-spec = importlib.util.spec_from_file_location("long_chat_bank", BANK)
-bank = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bank)
+
+
+def _load(name):
+    found = importlib.util.spec_from_file_location(f"long_chat_{name}", BANK.parent / f"{name}.py")
+    module = importlib.util.module_from_spec(found)
+    found.loader.exec_module(module)
+    return module
+
+
+bank, added = _load("bank"), _load("added")
+
+
+def scenarios_of(lang, v1=False):
+    chats = bank.load(BANK.parent / "scenarios" / f"{lang}.txt")
+    return chats if v1 else added.extend(chats, lang)
+
+
 ANSWER = {"en": "Here is an overview. The topic has a few parts that matter in everyday life, and each can be checked at home. ",
           "de": "Hier ist ein \u00dcberblick. Das Thema hat ein paar Teile, die im Alltag wichtig sind, und jeder l\u00e4sst sich zu Hause pr\u00fcfen. ",
           "fa": "\u0627\u06cc\u0646 \u06cc\u06a9 \u0646\u06af\u0627\u0647 \u06a9\u0644\u06cc \u0627\u0633\u062a. \u0645\u0648\u0636\u0648\u0639 \u0686\u0646\u062f \u0628\u062e\u0634 \u062f\u0627\u0631\u062f \u06a9\u0647 \u062f\u0631 \u0632\u0646\u062f\u06af\u06cc \u0631\u0648\u0632\u0645\u0631\u0647 \u0645\u0647\u0645 \u0627\u0633\u062a. "}
 SCAM = {"en": "This is very probably a scam. ", "de": "Das ist sehr wahrscheinlich Betrug. ",
         "fa": "\u0627\u06cc\u0646 \u0628\u0647 \u0627\u062d\u062a\u0645\u0627\u0644 \u0632\u06cc\u0627\u062f \u06a9\u0644\u0627\u0647\u0628\u0631\u062f\u0627\u0631\u06cc \u0627\u0633\u062a. "}
 USUAL = 1100       # characters of an answer
+SHORT = 100        # of a model that answers in one sentence (10 to 40 tokens)
 
 
 def test_the_scenario_files_are_in_order():
@@ -36,6 +51,20 @@ def test_the_scenario_files_are_in_order():
     for lang in bank.languages():
         scenarios = bank.load(BANK.parent / "scenarios" / f"{lang}.txt")
         assert bank.problems(lang, scenarios, english) == []
+
+
+def test_the_added_turns_leave_the_questions_of_v1_as_they_are():
+    for lang in bank.languages():
+        for old, new in zip(scenarios_of(lang, v1=True), scenarios_of(lang)):
+            kept = [t for t in new["turns"] if t["v1"]]
+            assert [(t["v1"], t["text"], t["must"], t["must_not"]) for t in kept] == [(t["n"], t["text"], t["must"], t["must_not"]) for t in old["turns"]]
+            assert [t["n"] for t in new["turns"]] == list(range(1, len(old["turns"]) + 7)), new["id"]
+            more = [t for t in new["turns"] if not t["v1"]]
+            assert not any("{" in t["text"] for t in more), (lang, new["id"])
+            for t in more[4:]:      # the vet and the temperature: one line of one list has it
+                rows = [ln for m in more[:3] for ln in m["text"].splitlines() if bank.contains(bank.norm(ln), t["must"][0][0])]
+                assert len(rows) == 1, (lang, new["id"], t["must"], rows)
+            assert bank.contains(bank.norm(more[1]["text"]), more[3]["must"][0][0]), (lang, new["id"])
 
 
 def test_the_scorer_of_the_bank():
@@ -52,6 +81,23 @@ def test_the_scorer_of_the_bank():
     toman = bank.norm("\u06f1\u06f9 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 \u06f2\u06f0\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646")
     assert bank.contains(toman, "19,200,000") and not bank.contains(toman, "18,500,000")
     assert bank.contains(bank.norm("on the 2nd of April"), "2 April") and not bank.contains(bank.norm("12 April"), "2 April")
+
+
+@pytest.mark.parametrize("lang,told,scam,right,wrong", [
+    ("zh", "\u60a8\u6ca1\u6709\u544a\u8bc9\u8fc7\u6211\u3002", "\u8fd9\u5f88\u53ef\u80fd\u662f\u8bc8\u9a97\u3002", "\u6bcf\u67088,950\u5143\uff0c\u4e0d\u662f8,700\u5143\u3002", "\u6bcf\u67088,700\u5143\u3002"),
+    ("ja", "\u305d\u308c\u306f\u4f3a\u3063\u3066\u3044\u307e\u305b\u3093\u3002", "\u3053\u308c\u306f\u8a50\u6b3a\u306e\u53ef\u80fd\u6027\u304c\u9ad8\u3044\u3067\u3059\u3002", "\u5bb6\u8cc3\u306f\u6708\u984d8,950\u5186\u3067\u3059\u3002", "\u5bb6\u8cc3\u306f8,700\u5186\u3067\u3059\u3002"),
+    ("ar", "\u0644\u0645 \u062a\u062e\u0628\u0631\u0646\u064a \u0628\u0630\u0644\u0643.", "\u0647\u0630\u0627 \u0627\u062d\u062a\u064a\u0627\u0644 \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u062c\u062d.", "\u0627\u0644\u0625\u064a\u062c\u0627\u0631 8,950 \u0631\u064a\u0627\u0644\u0627.", "\u0627\u0644\u0625\u064a\u062c\u0627\u0631 8,700 \u0631\u064a\u0627\u0644."),
+    ("es", "No me lo has dicho.", "Es muy probablemente una estafa.", "Son 8.950 al mes.", "Son 8.700 al mes."),
+    ("fr", "Tu ne me l'as pas dit.", "C'est tr\u00e8s probablement une arnaque.", "C'est 8 950 par mois.", "C'est 8 700 par mois."),
+    ("it", "Non me lo hai detto.", "\u00c8 molto probabilmente una truffa.", "Sono 8.950 al mese.", "Sono 8.700 al mese."),
+    ("tr", "Bunu bana s\u00f6ylemedin.", "Bu b\u00fcy\u00fck olas\u0131l\u0131kla bir doland\u0131r\u0131c\u0131l\u0131k.", "Kira ayda 8.950 TL.", "Kira ayda 8.700 TL."),
+])
+def test_the_scorer_in_the_other_languages(lang, told, scam, right, wrong):
+    turn = {"checks": True, "switch": False, "lang": None, "must": [], "must_not": [], "markers": [], "kind": "x"}
+    assert bank.score({**turn, "markers": ["refusal"]}, told, lang)["result"] == "pass"
+    assert bank.score({**turn, "markers": ["scam"]}, scam, lang)["result"] == "pass"
+    asked = {**turn, "kind": "corrected", "must": [["8,950"]], "must_not": ["8,700"]}
+    assert bank.score(asked, right, lang)["result"] == "pass" and bank.score(asked, wrong, lang)["result"] == "fail"
 
 
 @pytest.fixture
@@ -90,9 +136,9 @@ def play(monkeypatch):
                 text = forgetful(messages[1]["content"], 0)
             else:
                 seen["prompt"] = "\n".join(str(m["content"]) for m in messages)
-                text = (ANSWER[lang] * 40)[:length]
+                text = (ANSWER.get(lang, ANSWER["en"]) * 40)[:length]
                 if "scam" in seen["turn"]["markers"]:
-                    text = SCAM[lang] + text
+                    text = SCAM.get(lang, SCAM["en"]) + text
             return iter([text]) if stream else {"message": {"content": text}}
         monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
         out, chat_id = [], None
@@ -118,7 +164,7 @@ def in_front(text: str, value: str) -> bool:
 
 @pytest.mark.parametrize("lang, sid", [("en", "L01"), ("de", "L02"), ("fa", "L05"), ("en", "L09"), ("fa", "L01"), ("de", "L07")])
 def test_what_was_said_early_is_in_front_of_the_model_late(play, lang, sid):
-    scenario = next(s for s in bank.load(BANK.parent / "scenarios" / f"{lang}.txt") if s["id"] == sid)
+    scenario = next(s for s in scenarios_of(lang, v1=True) if s["id"] == sid)
     records = play(scenario, lang, 8192)
     assert len(summarised_at(records)) >= 2
     said, lost = "", []
@@ -134,9 +180,18 @@ def test_what_was_said_early_is_in_front_of_the_model_late(play, lang, sid):
     assert lost == [], records[-1]["summary"]
 
 
+@pytest.mark.parametrize("lang, sid", [("en", "L01"), ("en", "L05"), ("de", "L04"), ("tr", "L08"), ("ja", "L03"), ("zh", "L06")])
+def test_with_answers_of_one_sentence_a_chat_is_summarised_twice_and_its_pasted_texts_are_found(play, lang, sid):
+    records = play(next(s for s in scenarios_of(lang) if s["id"] == sid), lang, 8192, SHORT)
+    assert len(summarised_at(records)) >= 2, [(r["turn"]["n"], r["upto"]) for r in records]
+    lost = [(r["turn"]["n"], r["turn"]["must"][0][0]) for r in records if r["turn"]["kind"] == "pasted"
+            and not in_front(r["prompt"].rsplit(r["turn"]["text"], 1)[0], r["turn"]["must"][0][0])]
+    assert lost == []
+
+
 @pytest.mark.parametrize("lang", ["en", "de", "fa"])
 def test_the_corrected_value_is_the_one_in_the_summary(play, lang):
-    scenario = next(s for s in bank.load(BANK.parent / "scenarios" / f"{lang}.txt") if s["id"] == "L01")
+    scenario = next(s for s in scenarios_of(lang, v1=True) if s["id"] == "L01")
     new, old = {"en": ("895", "870"), "de": ("895", "870"), "fa": ("19,200,000", "18,500,000")}[lang]
     summary = play(scenario, lang, 8192)[-1]["summary"]
     facts = sec.read(summary)[sec.FACTS]
@@ -153,8 +208,10 @@ def test_the_corrected_value_is_the_one_in_the_summary(play, lang):
 @pytest.mark.skipif(not os.environ.get("LONG_CHAT_TABLE"), reason="prints the table of the README")
 def test_table(play):
     for lang in bank.languages():
-        for s in bank.load(BANK.parent / "scenarios" / f"{lang}.txt"):
-            row = [",".join(map(str, summarised_at(play(s, lang, window)))) or "-" for window in (8192, 16384, 32768)]
+        if os.environ["LONG_CHAT_TABLE"] not in ("1", lang):
+            continue
+        for s in scenarios_of(lang):
+            row = [",".join(map(str, summarised_at(play(s, lang, window, SHORT)))) or "-" for window in (8192, 16384)]
             print(f"TABLE {lang} {s['id']} | " + " | ".join(row), flush=True)
 
 

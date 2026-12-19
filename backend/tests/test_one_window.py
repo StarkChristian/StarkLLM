@@ -7,7 +7,7 @@ import uuid
 import pytest
 
 from app.core import netguard
-from app.services import context_budget, llm_service as llm, model_window
+from app.services import context_budget, model_window
 
 MODEL = "m:latest"
 LETTER = "Please note that the delivery takes place on 4 May 2027 at 9:30 and that the meter readings are written down. " * 60

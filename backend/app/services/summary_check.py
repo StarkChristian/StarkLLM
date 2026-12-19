@@ -33,6 +33,7 @@ SENTENCE_CHARS = 240
 UNSURE = "(?)"
 OPEN = "OPEN QUESTIONS"
 EXCERPT_CHARS = 80
+FEW_WORDS = 5              # a sentence with so few words of its own may need the one in front of it
 
 # words that announce a correction, and words that stand between or around an old and a new value. Arabic and Persian escaped
 _CORRECTS = re.compile(
@@ -80,6 +81,7 @@ class Said(NamedTuple):
     scam: bool = False
     section: Optional[str] = None   # of the summary so far
     words: frozenset = frozenset()
+    before: str = ""    # the sentence in front of it in the same paragraph: "My old flat is on Mill Lane. I pay 790 there"
 
 
 def _said(text, values, *more) -> Said:
@@ -206,10 +208,16 @@ def _sources(old: dict, said_in: list) -> list:
             said.append(_said(line, [v for v in found if v not in unsure], USER, 0, section == sec.WARNINGS, section))
             said += [_said(line, unsure, OTHER, 0)] if unsure else []
     for i, t in enumerate(said_in, 1):
-        for piece in _pieces(t.text):
-            found = cv.values(piece)
-            if found and not addresses_ai(piece):
-                said.append(_said(piece, found, USER if t.user else OTHER, i, t.scam))
+        for line in t.text.splitlines():
+            before = ""
+            for piece in _pieces(line):
+                found = cv.values(piece)
+                if addresses_ai(piece):
+                    before = ""
+                    continue
+                if found:
+                    said.append(_said(piece, found, USER if t.user else OTHER, i, t.scam)._replace(before=before))
+                before = piece
     return said
 
 
@@ -357,6 +365,16 @@ def _apply_corrections(line: str, pairs: list) -> str:
 
 # ------------------------------------------------------------------------------------------------ bringing back
 
+def _with_what_it_is_about(s: Said, said: list) -> str:
+    """The sentence, with the one in front of it when it says little of its own: "I pay 790 there" without "My old flat is
+    on Mill Lane" would be taken for the rent of the new flat (Topol, qwen3:14b, L01)."""
+    values = cv.values(s.before)
+    if (not s.before or len(s.words) > FEW_WORDS or len(s.before) + len(s.text) >= SENTENCE_CHARS or _QUESTION.search(s.before)
+            or any(_given_up(v, _said(s.before, values, USER, s.order), said) for v in values)):
+        return s.text
+    return f"{s.before} {s.text}"
+
+
 def _bring_back(sections: dict, said: list, old: dict) -> int:
     """Lines for the values of the user (and of the summary so far) that are in no line any more."""
     per_message, back, late = {}, 0, []
@@ -369,7 +387,8 @@ def _bring_back(sections: dict, said: list, old: dict) -> int:
                     and (v.kind in ("iban", "code", "date") or (v.strong and v.kind == "num") if question else cv.worth_keeping(v))]
             if not lost or back >= MAX_BACK or per_message.get(s.order, 0) >= MAX_PER_MESSAGE and s.order:
                 continue
-            line = s.text if s.section else _clip(s.text, lost[0].start)
+            text = s.text if s.section else _with_what_it_is_about(s, said)
+            line = text if s.section else _clip(text, len(text) - len(s.text) + lost[0].start)
             late.append((s.order, s.section or sec.FACTS, line))
             have += cv.values(line)
             per_message[s.order] = per_message.get(s.order, 0) + 1

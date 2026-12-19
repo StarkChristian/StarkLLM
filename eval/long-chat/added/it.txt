@@ -1,0 +1,19 @@
+cash> Un'altra cosa nel frattempo: tengo i conti del nostro club di giardinaggio. Questo è il nostro libro cassa, devo controllarlo. C'è qualche voce strana?
+  Libro cassa del club di giardinaggio Lindenhain: data, per cosa, euro
+payees: semi e bulbi; benzina per il tosaerba; caffè per la riunione; sabbia e ghiaia; francobolli; vernice per il recinto; viti e chiodi; noleggio del rimorchio; terriccio in sacchi; annaffiatoi nuovi
+vet: veterinario per il riccio ferito
+tools> Torniamo un attimo al club. Queste sono le regole per prendere in prestito le macchine del club. C'è qualcosa di poco chiaro?
+  Regole per prendere in prestito le macchine del club di giardinaggio Lindenhain
+  1. Ogni socio del club può prendere in prestito le macchine. Una macchina si prenota almeno 10 giorni prima nel quaderno del capanno e si può tenere al massimo 4 giorni.
+  2. Il trituratore costa {a} € al giorno e la motozappa {b} € al giorno. Gli attrezzi piccoli sono gratuiti. I soldi si mettono nella cassa del capanno quando si ritira la macchina.
+  3. Le macchine si consegnano il sabato tra le 9 e le 12. Chi non può venire manda un altro socio, mai un bambino.
+  4. Chi riporta una macchina in ritardo paga {late} € per ogni giorno di ritardo. Questo vale anche se nessun altro la aspettava.
+  5. La macchina torna pulita e con il pieno. Se deve pulirla il club, costa {clean} €.
+  6. Chi perde la chiave del capanno paga {key} € per la serratura nuova e avvisa il direttivo lo stesso giorno.
+  7. I danni si segnalano subito e non si riparano mai da soli. Il socio paga il 35 per cento della riparazione, il club paga il resto.
+  8. Le macchine restano sul terreno del club. Non è permesso prestarle a vicini o amici.
+house> E ancora una lista del club, la serra in gradi. È abbastanza caldo per i pomodori?
+  Serra del club di giardinaggio Lindenhain: data, mattina, mezzogiorno, sera
+q-late> Nelle regole del club per le macchine: quanto si paga per ogni giorno di ritardo quando si riporta una macchina?
+q-vet> Quanto ha pagato il club al veterinario per il riccio, secondo il libro cassa?
+q-temp> Che temperatura c'era a mezzogiorno nella serra del club il {date}?

@@ -284,3 +284,17 @@ def test_what_stands_behind_an_answer_is_read_from_its_sources():
     assert sc._behind(row(ws=["[a.pdf]"], evidence=[{"label": "[a.pdf]", "passages": ["30 April"]}])) == (True, ("30 April",))
     assert sc._behind(row(web=[{"title": "x"}]))[0] is False and sc._behind(row(ws=["Summary of a.pdf"]))[0] is False
     assert sc._behind(row(mode="none")) == (True, ())
+
+
+def test_the_rent_of_the_old_flat_comes_back_and_stays_with_the_old_flat():
+    """Topol, qwen3:14b, L01: the first summary had the street and the end of the tenancy, and the 790 pounds were gone."""
+    talk = [u("The new flat is at 14 Larkspur Road, second floor. The rent is \u00a3870 a month. I move in on 3 April 2027."), a("Noted."),
+            u("My old flat is on Mill Lane. I pay \u00a3790 there and the tenancy ends on 30 April 2027. What should I do first?"), a("Give notice."),
+            u("I made a mistake earlier: the rent is not \u00a3870 but \u00a3895 a month."), a("Corrected.")]
+    written = (f"{sec.FACTS}:\n- The new flat is at 14 Larkspur Road; the rent is \u00a3895 a month; move-in on 3 April 2027\n"
+               "- The old flat is on Mill Lane, with a tenancy ending on 30 April 2027.")
+    got = check(written, talk, window=8192)[sec.FACTS]
+    with_it = [ln for ln in got if "790" in ln]
+    assert with_it and all("old flat" in ln.lower() or "Mill Lane" in ln for ln in with_it), got
+    assert not any("895" in ln or "Larkspur" in ln for ln in with_it) and any("895" in ln for ln in got), got
+    assert not any("870" in ln and "895" not in ln for ln in got), got

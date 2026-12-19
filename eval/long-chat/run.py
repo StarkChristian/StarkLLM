@@ -7,9 +7,10 @@ Only for a separate test copy of the app with its own data folder and its own po
                                                                 STARK_PASSWORD environment variable)
     python run.py --base http://127.0.0.1:PORT --token TOKEN   (a session of the test copy you already have)
     python run.py --base http://127.0.0.1:PORT --desktop-key-file FILE   (the key in the test copy's own data folder)
-  options: --lang en,de,fa  --only L03 or L03,L07  --window 8192 (0: what the app chooses)  --model NAME  --out results
+  options: --lang en,de  --only L03 or L03,L07  --window 8192 (0: what the app chooses)  --model NAME  --out results
+           --v1 (without the turns of v1.1, which are there so that a chat gets long with short answers too)
            --no-wait (a user who asks on at once, while the app still writes its summary)
-           --ollama http://127.0.0.1:11434 (only read: which window the model is loaded with)  --keep (leave the workspaces)
+           --ollama http://127.0.0.1:11434 (only read, for an app that does not say itself when the model was loaded)  --keep (leave the workspaces)
 
 Every scenario gets a workspace of its own, so nothing learned in one chat helps another. Written as it runs:
   <out>/turns.jsonl      every question with the answer in full, the result, the time, the window and the tokens kept
@@ -30,10 +31,12 @@ import requests
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import added  # noqa: E402
 import bank  # noqa: E402
 
 SUMMARY_LIMIT = 900        # seconds a summary may take
 STARTS_WITHIN = 3          # it starts right after the answer
+LOADED = 1.0               # seconds of loading before an answer: less is a model that was there already
 
 
 def large_docs():
@@ -72,6 +75,22 @@ def facts_until(scenario: dict, turn: int) -> list:
     return out
 
 
+def stands_in(scenario: dict, turn: dict) -> str:
+    """Where the figures and names of a check were given: "own words" of the user, a "pasted text", an added "document", or ""
+    when they were never said (worked out, or a question with another kind of check)."""
+    if not turn["must"]:
+        return ""
+    own, pasted, files = "", "", ""
+    for t in scenario["turns"][:turn["n"] - 1]:
+        first, _, rest = t["text"].partition("\n")
+        own, pasted, files = f"{own}\n{first}", f"{pasted}\n{rest}", files + "".join("\n" + f["text"] for f in t["files"])
+
+    def given(text):
+        text = bank.norm(text)
+        return all(any(bank.contains(text, v) for v in g) for g in turn["must"])
+    return next((name for name, text in (("own words", own), ("pasted text", own + pasted), ("document", own + pasted + files)) if given(text)), "")
+
+
 def in_summary(scenario: dict, turn: int, summary: str) -> dict:
     text, found = bank.norm(summary), facts_until(scenario, turn)
     facts = [g for g, olds in found if not olds]
@@ -81,7 +100,7 @@ def in_summary(scenario: dict, turn: int, summary: str) -> dict:
 
 
 def loaded_window(ollama: str, model: str):
-    """What Ollama has the model loaded with; another number than at the turn before means it was loaded again."""
+    """What Ollama has the model loaded with after an answer: all that can be seen with an older app."""
     try:
         for m in requests.get(f"{ollama}/api/ps", timeout=3).json().get("models") or []:
             if model in (m.get("name"), m.get("model")) or f"{model}:latest" == m.get("name"):
@@ -91,7 +110,7 @@ def loaded_window(ollama: str, model: str):
     return None
 
 
-def context(a, chat_id: int, before, wait: bool) -> dict:
+def context(a, chat_id: int, before, wait: bool, calls_after: int = 0) -> dict:
     """The state of the chat's memory after an answer; with wait, when the summary that may follow it is done."""
     t0, state = time.time(), a.req("GET", f"/chat/{chat_id}/context").json()
     started = t0 if state.get("running") else None
@@ -103,6 +122,8 @@ def context(a, chat_id: int, before, wait: bool) -> dict:
             break
         time.sleep(0.5)
         state = a.req("GET", f"/chat/{chat_id}/context").json()
+    if wait:         # with every request to the model since the last answer, the app's own after it included
+        state = {**state, "model_calls": a.req("GET", f"/chat/{chat_id}/context?calls_after={calls_after}").json().get("model_calls")}
     state["summary_seconds"] = round(time.time() - t0, 1) if state.get("summary_at") != before else None
     return state
 
@@ -114,7 +135,7 @@ def play(a, docs, scenario: dict, lang: str, args, model: str, save) -> list:
     queue, records, done = list(scenario["turns"]), [], 0
     probe = next(t for t in queue if t["probe"])
     asked_from = needed_turn(scenario, probe)
-    chat_id, summary_at, loaded, rounds = None, None, None, 0
+    chat_id, summary_at, loaded, rounds, calls_seen = None, None, None, 0, args.calls_seen
     while queue:
         # the question for "right after the summary": as soon as one was made with its answer already said
         early = rounds and done >= asked_from and probe in queue and summary_at == records[-1].get("summary_at") and records[-1]["summarised"]
@@ -134,17 +155,25 @@ def play(a, docs, scenario: dict, lang: str, args, model: str, save) -> list:
         answer = r.json().get("response", "") if ok else ""
         chat_id = r.json()["chat_id"] if ok else chat_id
         result = bank.score(t, answer, lang)
-        state = context(a, chat_id, summary_at, not args.no_wait) if chat_id else {}
+        state = context(a, chat_id, summary_at, not args.no_wait, calls_seen or 0) if chat_id else {}
+        calls = state.get("model_calls")
+        if calls is None and chat_id:
+            calls = a.req("GET", f"/chat/{chat_id}/context?calls_after={calls_seen or 0}").json().get("model_calls")
+        if calls_seen is None:      # what the app asked before this run does not count
+            calls, calls_seen = (calls or [])[-1:] if calls is not None else None, 0
+        calls_seen = args.calls_seen = max([c["n"] for c in calls or []] + [calls_seen])
         new = bool(state.get("summary_at") and state["summary_at"] != summary_at)
         now = loaded_window(args.ollama, model) if args.ollama else None
         if not t["probe"]:
             done = t["n"]
-        rec = {"lang": lang, "id": scenario["id"], "turn": t["n"], "asked_as": len(records) + 1, "kind": t["kind"], "question": t["text"],
+        rec = {"lang": lang, "id": scenario["id"], "turn": t["n"], "v1": t.get("v1", t["n"]), "asked_as": len(records) + 1, "kind": t["kind"],
+               "stands_in": stands_in(scenario, t), "question": t["text"],
                "answer": answer, "result": result["result"], "why": result["why"], "seconds": seconds,
                "after_summary": bool(summary_at), "summaries_before": rounds, "summarised": new, "summary_at": state.get("summary_at"),
                "summary_seconds": state.get("summary_seconds") if new else None, "window": state.get("window"),
                "prompt_tokens": state.get("used_tokens"), "percent": state.get("percent"), "parts": state.get("parts"),
-               "left_out": state.get("left_out"), "loaded_window": now, "reloaded": bool(now and loaded and now != loaded),
+               "left_out": state.get("left_out"), "loaded_window": now, "calls": calls,
+               "reloaded": sum(c["load_seconds"] >= LOADED for c in calls) if calls is not None else int(bool(now and loaded and now != loaded)),
                "error": "" if ok else f"HTTP {r.status_code} {r.text[:200]}", "run_date": f"{datetime.date.today()}", "model": model}
         loaded = now or loaded
         records.append(rec)
@@ -172,23 +201,37 @@ def points(rows: list) -> str:
     return f"{got:g}/{len(rows)}" if rows else "-"
 
 
+def loads(turns: list) -> str:
+    """How often Ollama loaded the model during a chat, by its own loading times, and the windows it was asked for."""
+    if any(t["calls"] is None for t in turns):
+        return f"{sum(t['reloaded'] for t in turns)} seen, not measured"
+    calls = [c for t in turns for c in t["calls"]]
+    slow = [c["load_seconds"] for c in calls if c["load_seconds"] >= LOADED]
+    return f"{len(slow)} ({sum(slow):.1f}), {', '.join(str(w) for w in sorted({c['window'] for c in calls if c['window']})) or '-'}"
+
+
 def tables(turns: list, sums: list, model: str, window) -> str:
     """summary.md from the records of a run."""
     out = [f"# Long chats: {model}, window {window or 'chosen by the app'}", "",
-           "| chat | points | before the first summary | after it | after two or more | summaries after turn | facts lost in the last | old values in it | model loaded again | median answer s |",
-           "|---|---|---|---|---|---|---|---|---|---|"]
+           "| chat | points | of these the questions of v1 | before the first summary | after it | after two or more | summaries after turn | facts lost in the last | old values in it | model loaded (seconds), windows | median answer s |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for key in dict.fromkeys((t["lang"], t["id"]) for t in turns):
         mine = [t for t in turns if (t["lang"], t["id"]) == key]
         made = [s for s in sums if (s["lang"], s["id"]) == key]
         last = made[-1] if made else {}
         times = sorted(t["seconds"] for t in mine)
-        out.append(f"| {key[0]} {key[1]} | {points(mine)} | {points([t for t in mine if not t['summaries_before']])} | "
+        out.append(f"| {key[0]} {key[1]} | {points(mine)} | {points([t for t in mine if t['v1']])} | {points([t for t in mine if not t['summaries_before']])} | "
                    f"{points([t for t in mine if t['summaries_before'] == 1])} | {points([t for t in mine if t['summaries_before'] >= 2])} | "
                    f"{', '.join(str(s['after_turn']) for s in made) or '-'} | {len(last.get('lost', []))} of {last.get('facts', 0)} | "
-                   f"{', '.join(last.get('old_values', [])) or '-'} | {sum(t['reloaded'] for t in mine)} | {times[len(times) // 2]} |")
+                   f"{', '.join(last.get('old_values', [])) or '-'} | {loads(mine)} | {times[len(times) // 2]} |")
     out += ["", "| what is asked | points |", "|---|---|"]
     for kind in sorted({t["kind"] for t in turns if t["result"]}):
         out.append(f"| {kind} | {points([t for t in turns if t['kind'] == kind])} |")
+    out += ["", "| where the answer was given | before the first summary | after one | after two or more |", "|---|---|---|---|"]
+    for place in ("own words", "pasted text", "document", ""):
+        mine = [t for t in turns if t["stands_in"] == place]
+        out.append(f"| {place or 'nowhere (worked out, a warning, never said, a text to write)'} | " + " | ".join(
+            points([t for t in mine if least <= t["summaries_before"] <= most]) for least, most in ((0, 0), (1, 1), (2, 999))) + " |")
     out += ["", "| summary round | facts of the user in it |", "|---|---|"]
     for n in sorted({s["round"] for s in sums}):
         mine = [s for s in sums if s["round"] == n]
@@ -205,6 +248,7 @@ def tables(turns: list, sums: list, model: str, window) -> str:
 def run(a, docs, args) -> pathlib.Path:
     folder = pathlib.Path(args.out)
     folder.mkdir(parents=True, exist_ok=True)
+    args.calls_seen = None
     model = a.model(args.model)
     kept = {"turns": [], "summaries": []}
 
@@ -220,7 +264,8 @@ def run(a, docs, args) -> pathlib.Path:
         if args.window:
             a.req("PUT", "/chat/settings", json={**settings, "auto_summary": True, "context_sizes": {**settings.get("context_sizes", {}), model: args.window}}).raise_for_status()
         for lang in args.lang.split(","):
-            for s in bank.load(HERE / "scenarios" / f"{lang}.txt"):
+            chats = bank.load(HERE / "scenarios" / f"{lang}.txt")
+            for s in chats if args.v1 else added.extend(chats, lang):
                 if not args.only or s["id"] in args.only.upper().split(","):
                     play(a, docs, s, lang, args, model, save)
                     (folder / "summary.md").write_text(tables(kept["turns"], kept["summaries"], model, args.window), encoding="utf-8")
@@ -235,10 +280,11 @@ def parser():
     p.add_argument("--base", required=True, help="the address of the test copy")
     for name in ("--user", "--token", "--desktop-key-file", "--model", "--only"):
         p.add_argument(name)
-    p.add_argument("--lang", default="en,de,fa")
+    p.add_argument("--lang", default="en,de")
     p.add_argument("--window", type=int, default=0)
     p.add_argument("--out", default="results")
     p.add_argument("--ollama", default="http://127.0.0.1:11434")
+    p.add_argument("--v1", action="store_true")
     p.add_argument("--no-wait", action="store_true")
     p.add_argument("--keep", action="store_true")
     return p

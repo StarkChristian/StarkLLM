@@ -66,3 +66,9 @@ def test_nothing_fits_nothing_is_added_and_the_room_is_kept():
     assert [m["role"] for m in out] == ["system", "user", "assistant", "system", "user"] and "The rent is 870." in out[3]["content"]
     ask[1]["content"] = "Hi. The rent\nis 870."      # still in the prompt: not a second time
     assert em.add(ask, [("The rent is 870.", "The rent is 870.")], 8192) == ask
+
+
+def test_a_line_of_a_list_is_found_by_its_date_and_comes_with_its_title():
+    chat = rows("Is it warm enough?\nGreenhouse: date, morning, noon, evening\n" + "\n".join(f"{d:02d}/02/2026  {d}.2  {d + 9}.1  {d}.7" for d in range(1, 29)))
+    (piece, line), = em.search(chat, "How warm was it at noon on 13/02/2026?")[-1:]
+    assert piece == "13/02/2026 13.2 22.1 13.7" and line == f"Greenhouse: date, morning, noon, evening | {piece}"

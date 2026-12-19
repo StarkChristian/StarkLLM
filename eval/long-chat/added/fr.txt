@@ -1,0 +1,19 @@
+cash> Autre chose entre-temps : je tiens les comptes de notre club de jardinage. Voici notre livre de caisse, je dois le vérifier. Une ligne te paraît-elle étrange ?
+  Livre de caisse du club de jardinage Lindenhain : date, pour quoi, euros
+payees: graines et bulbes; essence pour la tondeuse; café pour la réunion; sable et gravier; timbres; peinture pour la clôture; vis et clous; location de la remorque; terreau en sacs; nouveaux arrosoirs
+vet: vétérinaire pour le hérisson blessé
+tools> Revenons un instant au club. Voici les règles pour emprunter les machines du club. Y a-t-il quelque chose de pas clair ?
+  Règles pour emprunter les machines du club de jardinage Lindenhain
+  1. Chaque membre du club peut emprunter les machines. Une machine se réserve au moins 10 jours avant dans le cahier de la remise et se garde 4 jours au plus.
+  2. Le broyeur coûte {a} € par jour et le motoculteur {b} € par jour. Les petits outils sont gratuits. L'argent va dans la caisse de la remise quand on vient chercher la machine.
+  3. Les machines sont remises le samedi entre 9 h et 12 h. Qui ne peut pas venir envoie un autre membre, jamais un enfant.
+  4. Qui rend une machine en retard paie {late} € pour chaque jour de retard. Cela vaut aussi quand personne d'autre ne l'attendait.
+  5. Une machine revient propre et avec le plein. Si le club doit la nettoyer, cela coûte {clean} €.
+  6. Qui perd la clé de la remise paie {key} € pour la nouvelle serrure et prévient le bureau le jour même.
+  7. Les dégâts sont signalés tout de suite et jamais réparés soi-même. Le membre paie 35 pour cent de la réparation, le club paie le reste.
+  8. Les machines restent sur le terrain du club. Il est interdit de les prêter à des voisins ou à des amis.
+house> Et encore une liste du club, la serre en degrés. Fait-il assez chaud pour des tomates ?
+  Serre du club de jardinage Lindenhain : date, matin, midi, soir
+q-late> Dans les règles du club pour les machines : que paie-t-on pour chaque jour de retard quand on rend une machine ?
+q-vet> Combien le club a-t-il payé au vétérinaire pour le hérisson, selon le livre de caisse ?
+q-temp> Quelle température faisait-il à midi dans la serre du club le {date} ?
