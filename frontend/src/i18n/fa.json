@@ -2646,7 +2646,6 @@
   "Switch on the MCP access of n8n": "روشن کردن دسترسی MCP در n8n",
   "Connect StarkLLM to n8n": "وصل کردن StarkLLM به n8n",
   "Allow your n8n for Lucy by StarkLLM": "اجازه دادن n8n به Lucy by StarkLLM",
-  "n8n does not answer at {address}. Start n8n on this PC. If it shows another address when it starts, type that address below.": "n8n در نشانی {address} پاسخ نمی‌دهد. n8n را روی این رایانه روشن کنید. اگر هنگام شروع نشانی دیگری نشان داد، همان را پایین بنویسید.",
   "n8n opens in your browser. Choose an e-mail address and a password there. The account belongs to your own n8n; StarkLLM does not see the password.": "n8n در مرورگر شما باز می‌شود. آنجا یک نشانی ایمیل و یک گذرواژه انتخاب کنید. این حساب مال n8n خودتان است و StarkLLM گذرواژه را نمی‌بیند.",
   "n8n opens its MCP settings in your browser. Click “Enable” there, then come back to StarkLLM. If n8n shows its start page instead: Settings › AI › Instance level MCP.": "n8n تنظیمات MCP را در مرورگر شما باز می‌کند. آنجا روی «Enable» کلیک کنید و بعد به StarkLLM برگردید. اگر n8n صفحهٔ شروع خود را نشان داد: Settings › AI › Instance level MCP.",
   "n8n opens in your browser and asks whether StarkLLM may work with it. Allow it there, then come back.": "n8n در مرورگر شما باز می‌شود و می‌پرسد آیا StarkLLM اجازه دارد با آن کار کند. آنجا اجازه بدهید و بعد برگردید.",
@@ -2663,5 +2662,14 @@
   "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM نتوانست درخواست به n8n را تمام کند. شاید n8n روشن باشد: مشکل، پاسخ ندادن n8n نیست. لطفاً دوباره امتحان کنید؛ نوع خطا در گزارش StarkLLM نوشته شده است.",
   "Use {address}": "استفاده از {address}",
   "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "اینجا نشانی n8n برابر {address} است، ولی Lucy by StarkLLM اجازه دارد {allowed} را باز کند. StarkLLM این دو را دو نشانی جدا می‌داند. اینجا هم از نشانی مجاز استفاده کنید، یا نشانی دیگر را هم مجاز کنید.",
-  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "این n8n نشانی خودش را {named} اعلام می‌کند، ولی نشانی آن اینجا {address} است. برای ورود باید هر دو یکی باشند. n8n را با تنظیم N8N_EDITOR_BASE_URL={plain} روشن کنید (در Docker همچنین WEBHOOK_URL={plain}) و بعد دوباره بررسی کنید. یا پایین از توکن دسترسی استفاده کنید."
+  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "این n8n نشانی خودش را {named} اعلام می‌کند، ولی نشانی آن اینجا {address} است. برای ورود باید هر دو یکی باشند. n8n را با تنظیم N8N_EDITOR_BASE_URL={plain} روشن کنید (در Docker همچنین WEBHOOK_URL={plain}) و بعد دوباره بررسی کنید. یا پایین از توکن دسترسی استفاده کنید.",
+  "No n8n at {address}. Open n8n in your browser and look at its address bar: the same address must be here, also the number at its end. If n8n does not open there, start it first.": "در نشانی {address} هیچ n8n پیدا نشد. n8n را در مرورگر باز کنید و به نوار نشانی نگاه کنید: همان نشانی باید اینجا هم باشد، با عدد آخرش. اگر n8n آنجا باز نمی‌شود، اول آن را روشن کنید.",
+  "Something answers at {address}, but it does not look like n8n. Open n8n in your browser and copy the address from its address bar.": "در نشانی {address} چیزی پاسخ می‌دهد، ولی به n8n شبیه نیست. n8n را در مرورگر باز کنید و نشانی را از نوار نشانی کپی کنید.",
+  "{address} answers, but it is not ready yet. If you have just started n8n, wait a moment and check again.": "نشانی {address} پاسخ می‌دهد، ولی هنوز آماده نیست. اگر n8n را تازه روشن کرده‌اید، کمی صبر کنید و دوباره بررسی کنید.",
+  "Something answers at {address}, but it does not say whether it is n8n.": "در نشانی {address} چیزی پاسخ می‌دهد، ولی نمی‌گوید n8n است یا نه.",
+  "n8n found at {address}.": "n8n در نشانی {address} پیدا شد.",
+  "Look for n8n on this PC": "جستجوی n8n در این رایانه",
+  "Looking…": "در حال جستجو…",
+  "No n8n found on the usual ports of this PC (5678 to 5680). Open n8n in your browser and copy the address from its address bar.": "در درگاه‌های معمول این رایانه (5678 تا 5680) n8n پیدا نشد. n8n را در مرورگر باز کنید و نشانی را از نوار نشانی کپی کنید.",
+  "Start n8n on this PC, or correct the address above.": "n8n را روی این رایانه روشن کنید، یا نشانی بالا را درست کنید."
 }

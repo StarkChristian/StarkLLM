@@ -373,12 +373,20 @@ async function runOnceAsked(connector, created, a, policy) {
   }
 }
 
+// the address in the field of Settings; also the JSON n8n shows under "Connect a client", pasted there (pasted: true)
+function addressIn(i) {
+  const pasted = core.fromPasted(i.url);
+  if (pasted && pasted.error) return pasted;
+  const addr = core.checkAddress((pasted ? pasted.url : String(i.url || '').trim()) || core.DEFAULT_URL, { hosts: core.cleanHosts(i.hosts), ownPorts: ownPorts() });
+  return pasted && !addr.error ? { ...addr, pasted: true } : addr;
+}
+
 // ── the sign-in with OAuth (n8n-oauth.js) ──
 async function signIn(input) {
   const i = input && typeof input === 'object' ? input : {};
   if (pendingSignIn) return { ...view(), error: 'busy' };
   const hosts = core.cleanHosts(i.hosts);
-  const addr = core.checkAddress(String(i.url || '').trim() || core.DEFAULT_URL, { hosts, ownPorts: ownPorts() });
+  const addr = addressIn(i);
   if (addr.error) return { ...view(), error: addr.error };
   if (isOffline()) return { ...view(), error: 'offline' };
   const store = secrets();
@@ -441,7 +449,7 @@ async function openPage(code) {
 // can this address sign in with OAuth? (only n8n's public metadata is read; nothing is saved)
 async function discover(input) {
   const i = input && typeof input === 'object' ? input : {};
-  const addr = core.checkAddress(String(i.url || '').trim() || core.DEFAULT_URL, { hosts: core.cleanHosts(i.hosts), ownPorts: ownPorts() });
+  const addr = addressIn(i);
   if (addr.error) return { oauth: false, error: addr.error };
   if (isOffline()) return { oauth: false, error: 'offline' };
   try {
@@ -458,7 +466,7 @@ async function discover(input) {
 // network, another host). It is only read here: adding it stays in Settings > Privacy & network, with the app's question.
 async function setupState(input) {
   const i = input && typeof input === 'object' ? input : {};
-  const addr = core.checkAddress(String(i.url || '').trim() || core.DEFAULT_URL, { hosts: core.cleanHosts(i.hosts), ownPorts: ownPorts() });
+  const addr = addressIn(i);
   if (addr.error) return { error: addr.error };
   if (isOffline()) return { error: 'offline' };
   const origin = new URL(addr.base).origin;
@@ -477,13 +485,25 @@ async function setupState(input) {
     const same = await firstSteps.look({ base: there.base, endpoint: there.endpoint, fetchFn: netFetch(there) });
     if (same.running && same.account === seen.account && same.mcp === seen.mcp) allowedAs = there.base;
   }
-  return { origin, allowedAs, ...seen, ...(connected ? { account: true, mcp: true } : {}), connected, local };
+  return { origin, allowedAs, ...seen, ...(connected ? { account: true, mcp: true } : {}), connected, local, pasted: Boolean(addr.pasted) };
+}
+
+// "Look for n8n on this PC": the usual ports of this PC, once, on the user's click; only what says it is n8n is named
+async function findHere() {
+  if (isOffline()) return { error: 'offline' };
+  const seen = await Promise.all(firstSteps.USUAL.map(async (url) => {
+    const addr = core.checkAddress(url, { ownPorts: ownPorts() });
+    if (addr.error || addr.zone !== 'this_pc') return '';
+    const r = await firstSteps.look({ base: addr.base, endpoint: addr.endpoint, fetchFn: netFetch(addr), timeoutMs: 3000 });
+    return r.found === 'n8n' ? addr.base : '';
+  }));
+  return { found: seen.filter(Boolean) };
 }
 
 // the page of n8n for one step, in the user's browser (only the two pages n8n-setup.js names)
 async function setupOpen(step, input) {
   const i = input && typeof input === 'object' ? input : {};
-  const addr = core.checkAddress(String(i.url || '').trim() || core.DEFAULT_URL, { hosts: core.cleanHosts(i.hosts), ownPorts: ownPorts() });
+  const addr = addressIn(i);
   if (addr.error) return { error: addr.error };
   if (isOffline()) return { error: 'offline' };
   const page = firstSteps.pageFor(step, addr.base);
@@ -568,6 +588,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   ipcMain.handle('n8n:restore', allowed(async (_e, backupId) => restoreFromSettings(backupId)));
   ipcMain.handle('n8n:discover', allowed(async (_e, input) => discover(input)));
   ipcMain.handle('n8n:setup', allowed(async (_e, input) => setupState(input)));
+  ipcMain.handle('n8n:find', allowed(async () => findHere()));
   ipcMain.handle('n8n:setup-open', allowed(async (_e, step, input) => setupOpen(String(step || '').slice(0, 20), input)));
   ipcMain.handle('n8n:signin', allowed(async (_e, input) => signIn(input)));
   ipcMain.handle('n8n:signin-cancel', allowed(async () => { if (pendingSignIn) pendingSignIn(); return { ok: true }; }));

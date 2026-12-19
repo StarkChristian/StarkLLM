@@ -48,6 +48,8 @@ Um ein Programm auszusperren, löschen Sie seinen Schlüssel (**Schlüssel lösc
 
 Die Liste **Erste Schritte mit n8n** oben zeigt, was erledigt ist und was als Nächstes kommt: n8n läuft, Sie haben dort ein Konto, der MCP-Zugang ist an, StarkLLM ist verbunden, und Lucy by StarkLLM darf es öffnen. Der Knopf jedes Schritts öffnet die richtige Seite. StarkLLM sieht Ihr n8n-Passwort nie.
 
+Geben Sie zuerst die Adresse ein, genau so, wie die Adresszeile Ihres Browsers sie bei geöffnetem n8n zeigt. StarkLLM prüft von selbst, ob dort n8n ist; erst dann erscheint die Anmeldung. **n8n auf diesem PC suchen** probiert die üblichen Ports 5678 bis 5680 dieses PCs, sonst nichts.
+
 Ohne die Liste, mit einem Zugriffstoken:
 
 1. Öffnen Sie in n8n **Settings › AI › Instance level MCP** und klicken Sie auf **Enable**. Wählen Sie unter **Connect a client** das Zugriffstoken (API key), nicht OAuth, und kopieren Sie es. n8n zeigt es nur einmal.

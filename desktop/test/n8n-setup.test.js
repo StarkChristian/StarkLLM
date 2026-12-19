@@ -48,11 +48,11 @@ test('each step is seen as n8n has it: no account, MCP off, MCP on, connected, t
   const look = () => ipc('n8n:setup', { url: base });
   fake.faults.noAccount = true;
   fake.faults.mcpOff = true;
-  assert.deepStrictEqual(await look(), { origin: base, allowedAs: '', running: true, account: false, mcp: false, connected: false, local: 'no' });
+  assert.deepStrictEqual(await look(), { origin: base, allowedAs: '', found: 'n8n', pasted: false, running: true, account: false, mcp: false, connected: false, local: 'no' });
   fake.faults.noAccount = false;
-  assert.deepStrictEqual(await look(), { origin: base, allowedAs: '', running: true, account: true, mcp: false, connected: false, local: 'no' });
+  assert.deepStrictEqual(await look(), { origin: base, allowedAs: '', found: 'n8n', pasted: false, running: true, account: true, mcp: false, connected: false, local: 'no' });
   fake.faults.mcpOff = false;
-  assert.deepStrictEqual(await look(), { origin: base, allowedAs: '', running: true, account: true, mcp: true, connected: false, local: 'no' });
+  assert.deepStrictEqual(await look(), { origin: base, allowedAs: '', found: 'n8n', pasted: false, running: true, account: true, mcp: true, connected: false, local: 'no' });
   assert.strictEqual((await ipc('n8n:save', { url: base, token: 'static-SECRET' })).connected, true);
   assert.strictEqual((await look()).connected, true);
   assert.strictEqual((await look()).local, 'no');
@@ -78,12 +78,17 @@ test('an n8n that does not answer, is starting, or does not say: nothing is clai
   const url = await closed.listen();
   await closed.close();
   const r = await ipc('n8n:setup', { url });
-  assert.deepStrictEqual([r.running, r.account, r.mcp, r.connected], [false, null, null, false]);
+  assert.deepStrictEqual([r.found, r.running, r.account, r.mcp, r.connected], ['none', false, null, null, false]);
   const answers = (settings, head) => async (u, o) => { const a = o.method === 'HEAD' ? head : settings; return { status: a[0], ok: a[0] < 300, text: async () => a[1] || '' }; };
   const at = { base: 'http://127.0.0.1:1', endpoint: 'http://127.0.0.1:1/mcp-server/http' };
-  assert.deepStrictEqual(await steps.look({ ...at, fetchFn: answers([503], [503]) }), { running: false, account: null, mcp: null });
-  assert.deepStrictEqual(await steps.look({ ...at, fetchFn: answers([200, '<html>'], [405]) }), { running: true, account: null, mcp: null });
-  assert.deepStrictEqual(await steps.look({ ...at, fetchFn: answers([404], [401]) }), { running: true, account: null, mcp: true });
+  assert.deepStrictEqual(await steps.look({ ...at, fetchFn: answers([503], [503]) }), { found: 'starting', running: false, account: null, mcp: null });
+  assert.deepStrictEqual(await steps.look({ ...at, fetchFn: answers([200, '<html>'], [405]) }), { found: 'other', running: false, account: null, mcp: null }, 'a web page of something else');
+  assert.deepStrictEqual(await steps.look({ ...at, fetchFn: answers([404], [401]) }), { found: 'unknown', running: true, account: null, mcp: true });
+  const found = async (...a) => (await steps.look({ ...at, fetchFn: answers(...a) })).found;
+  assert.strictEqual(await found([401], [404]), 'unknown', 'a sign-in of its own in front');
+  assert.strictEqual(await found([200, '{"status":"ok"}'], [404]), 'unknown', 'only its health answers as n8n');
+  assert.strictEqual(await found([200, '{"data":{"settingsMode":"public"}}'], [404]), 'n8n');
+  assert.strictEqual(await found([200, 'null'], [404]), 'other');
 });
 
 test('only the two pages of this n8n open; a wrong or foreign address and fully offline open and ask nothing', async () => {
@@ -253,4 +258,39 @@ test('after the login: an answer in a stream that stays open connects at once; a
       }
     }
   } finally { server.close(); server.closeAllConnections(); }
+});
+
+test('"Look for n8n on this PC": only the usual ports of this PC, through the network layer, without a token; only n8n is named', async () => {
+  assert.deepStrictEqual(steps.USUAL, ['http://localhost:5678', 'http://localhost:5679', 'http://localhost:5680']);
+  const real = global.fetch;
+  const asked = [];
+  // 5678: something else, 5679: n8n (the owner's case), 5680: nothing
+  global.fetch = async (u, o) => {
+    asked.push([String(u), JSON.stringify(o.headers)]);
+    const x = new URL(String(u));
+    if (x.port === '5680') throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error(''), { code: 'ECONNREFUSED' }) });
+    if (x.port === '5679' && x.pathname === '/rest/settings') return new Response('{"data":{"userManagement":{"showSetupOnFirstLoad":false}}}');
+    return new Response('<html>', { status: 200 });
+  };
+  try {
+    const before = JSON.stringify(await ipc('n8n:get'));
+    assert.deepStrictEqual(await ipc('n8n:find', { url: 'http://192.168.0.5:5678', ports: [1] }), { found: ['http://localhost:5679'] });
+    assert.ok(asked.length > 3 && asked.every(([u]) => /^http:\/\/localhost:56(78|79|80)\//.test(u)), JSON.stringify(asked));
+    assert.ok(asked.every(([, head]) => !/authorization/i.test(head)));
+    assert.strictEqual(JSON.stringify(await ipc('n8n:get')), before, 'nothing is saved');
+    asked.length = 0;
+    offline = true;
+    assert.deepStrictEqual(await ipc('n8n:find'), { error: 'offline' });
+    assert.strictEqual(asked.length, 0);
+  } finally { offline = false; global.fetch = real; }
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'n8n.js'), 'utf8'), /async function findHere\(\) \{[\s\S]{0,500}fetchFn: netFetch\(addr\)/);
+});
+
+test('the JSON copied from n8n, pasted as the address, is checked at the address it names', async () => {
+  const json = JSON.stringify({ mcpServers: { n8n: { url: `${base}/mcp-server/http`, headers: { Authorization: 'Bearer static-SECRET' } } } });
+  const before = fake.auth.length;
+  const r = await ipc('n8n:setup', { url: json });
+  assert.deepStrictEqual([r.origin, r.found, r.pasted], [base, 'n8n', true]);
+  assert.ok(fake.auth.slice(before).every((a) => a === ''), 'looking sends no token');
+  assert.strictEqual((await ipc('n8n:setup', { url: '{"x":1}' })).error, 'bad-json');
 });

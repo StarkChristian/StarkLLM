@@ -48,6 +48,8 @@ To cut off a program, delete its key (**Delete key**) or turn **Allow other apps
 
 The checklist **First steps with n8n** at the top shows what is done and what comes next: n8n is running, you have an account in it, its MCP access is on, StarkLLM is connected, and Lucy by StarkLLM may open it. The button of each step opens the right page. StarkLLM never sees your n8n password.
 
+Enter the address first, exactly as the address bar of your browser shows it while n8n is open. StarkLLM checks by itself whether n8n is there; the sign-in appears only then. **Look for n8n on this PC** tries the usual ports 5678 to 5680 of this PC, nothing else.
+
 Without the checklist, with an access token:
 
 1. In n8n, open **Settings › AI › Instance level MCP** and click **Enable**. Under **Connect a client**, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.

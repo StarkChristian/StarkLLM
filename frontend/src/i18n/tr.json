@@ -2646,7 +2646,6 @@
   "Switch on the MCP access of n8n": "n8n'in MCP erişimini açın",
   "Connect StarkLLM to n8n": "StarkLLM'i n8n'e bağlayın",
   "Allow your n8n for Lucy by StarkLLM": "n8n'inize Lucy by StarkLLM için izin verin",
-  "n8n does not answer at {address}. Start n8n on this PC. If it shows another address when it starts, type that address below.": "n8n, {address} adresinde yanıt vermiyor. n8n'i bu bilgisayarda başlatın. Başlarken başka bir adres gösterirse onu aşağıya yazın.",
   "n8n opens in your browser. Choose an e-mail address and a password there. The account belongs to your own n8n; StarkLLM does not see the password.": "n8n tarayıcınızda açılır. Orada bir e-posta adresi ve parola seçin. Hesap kendi n8n'inize aittir; StarkLLM parolayı görmez.",
   "n8n opens its MCP settings in your browser. Click “Enable” there, then come back to StarkLLM. If n8n shows its start page instead: Settings › AI › Instance level MCP.": "n8n, MCP ayarlarını tarayıcınızda açar. Orada “Enable” düğmesine tıklayın, sonra StarkLLM'e dönün. n8n bunun yerine başlangıç sayfasını gösterirse: Settings › AI › Instance level MCP.",
   "n8n opens in your browser and asks whether StarkLLM may work with it. Allow it there, then come back.": "n8n tarayıcınızda açılır ve StarkLLM'in onunla çalışıp çalışamayacağını sorar. Orada izin verin, sonra geri dönün.",
@@ -2663,5 +2662,14 @@
   "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM n8n'e gönderilen isteği tamamlayamadı. n8n çalışıyor olabilir: bu, yanıt gelmemesi değildir. Lütfen yeniden deneyin; hatanın türü StarkLLM günlüğündedir.",
   "Use {address}": "{address} adresini kullan",
   "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "Burada n8n'in adresi {address}, ama Lucy by StarkLLM {allowed} adresini açabilir. StarkLLM bunları iki farklı adres sayar. Burada da izin verilen adresi kullanın veya diğerine de izin verin.",
-  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "Bu n8n kendi adresini {named} olarak bildiriyor, ama burada adresi {address}. Oturum açmak için ikisi aynı olmalı. n8n'i N8N_EDITOR_BASE_URL={plain} ayarıyla başlatın (Docker'da ayrıca WEBHOOK_URL={plain}), sonra yeniden kontrol edin. Veya aşağıda bir erişim belirteci kullanın."
+  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "Bu n8n kendi adresini {named} olarak bildiriyor, ama burada adresi {address}. Oturum açmak için ikisi aynı olmalı. n8n'i N8N_EDITOR_BASE_URL={plain} ayarıyla başlatın (Docker'da ayrıca WEBHOOK_URL={plain}), sonra yeniden kontrol edin. Veya aşağıda bir erişim belirteci kullanın.",
+  "No n8n at {address}. Open n8n in your browser and look at its address bar: the same address must be here, also the number at its end. If n8n does not open there, start it first.": "{address} adresinde n8n yok. n8n'i tarayıcınızda açın ve adres çubuğuna bakın: sondaki sayı dahil aynı adres burada da olmalı. n8n orada açılmıyorsa önce onu başlatın.",
+  "Something answers at {address}, but it does not look like n8n. Open n8n in your browser and copy the address from its address bar.": "{address} adresinde bir şey yanıt veriyor, ama n8n'e benzemiyor. n8n'i tarayıcınızda açın ve adresi adres çubuğundan kopyalayın.",
+  "{address} answers, but it is not ready yet. If you have just started n8n, wait a moment and check again.": "{address} yanıt veriyor, ama henüz hazır değil. n8n'i yeni başlattıysanız biraz bekleyin ve yeniden kontrol edin.",
+  "Something answers at {address}, but it does not say whether it is n8n.": "{address} adresinde bir şey yanıt veriyor, ama n8n olup olmadığını söylemiyor.",
+  "n8n found at {address}.": "n8n bulundu: {address}.",
+  "Look for n8n on this PC": "Bu bilgisayarda n8n'i ara",
+  "Looking…": "Aranıyor…",
+  "No n8n found on the usual ports of this PC (5678 to 5680). Open n8n in your browser and copy the address from its address bar.": "Bu bilgisayarın olağan bağlantı noktalarında (5678-5680) n8n bulunamadı. n8n'i tarayıcınızda açın ve adresi adres çubuğundan kopyalayın.",
+  "Start n8n on this PC, or correct the address above.": "n8n'i bu bilgisayarda başlatın veya yukarıdaki adresi düzeltin."
 }

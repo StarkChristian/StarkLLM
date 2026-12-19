@@ -48,6 +48,8 @@ Per escludere un programma, elimini la sua chiave (**Elimina chiave**) oppure di
 
 L'elenco **Primi passi con n8n** in alto mostra che cosa è fatto e che cosa viene dopo: n8n è in funzione, Lei vi ha un account, il suo accesso MCP è attivo, StarkLLM è collegato e Lucy by StarkLLM può aprirlo. Il pulsante di ogni passo apre la pagina giusta. StarkLLM non vede mai la Sua password di n8n.
 
+Inserisca prima l'indirizzo, esattamente come lo mostra la barra degli indirizzi del browser quando n8n è aperto. StarkLLM controlla da solo se n8n è lì; solo allora compare l'accesso. **Cerca n8n su questo PC** prova le porte abituali da 5678 a 5680 di questo PC, nient'altro.
+
 Senza l'elenco, con un token di accesso:
 
 1. In n8n apra **Settings › AI › Instance level MCP** e faccia clic su **Enable**. In **Connect a client** scelga il token di accesso (API key), non OAuth, e lo copi. n8n lo mostra una sola volta.

@@ -15,8 +15,18 @@ const titleOf = (id) => ({
 // plain: the setting is copied from here, so no invisible direction marks in it
 export const otherAddressText = (o) => t('This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.', { named: ltr(o.named), address: ltr(o.address), plain: o.address });
 
+// what the app found at the address in the field (desktop/n8n-setup.js look). 19 Dec 2026: "n8n does not answer" without
+// the address; the user's n8n was on another port, and nothing said so
+export const foundText = (found, address) => ({
+  none: t('No n8n at {address}. Open n8n in your browser and look at its address bar: the same address must be here, also the number at its end. If n8n does not open there, start it first.', { address: ltr(address) }),
+  other: t('Something answers at {address}, but it does not look like n8n. Open n8n in your browser and copy the address from its address bar.', { address: ltr(address) }),
+  starting: t('{address} answers, but it is not ready yet. If you have just started n8n, wait a moment and check again.', { address: ltr(address) }),
+  unknown: t('Something answers at {address}, but it does not say whether it is n8n.', { address: ltr(address) }),
+  n8n: t('n8n found at {address}.', { address: ltr(address) }),
+}[found] || '');
+
 const helpOf = (id, { origin, allowedAs }, tokenOnly, other) => ({
-  running: t('n8n does not answer at {address}. Start n8n on this PC. If it shows another address when it starts, type that address below.', { address: ltr(origin) }),
+  running: t('Start n8n on this PC, or correct the address above.'),
   account: t('n8n opens in your browser. Choose an e-mail address and a password there. The account belongs to your own n8n; StarkLLM does not see the password.'),
   mcp: t('n8n opens its MCP settings in your browser. Click “Enable” there, then come back to StarkLLM. If n8n shows its start page instead: Settings › AI › Instance level MCP.'),
   signin: other ? otherAddressText(other) : tokenOnly ? t('This n8n offers no sign-in for apps. Use an access token instead.') : t('n8n opens in your browser and asks whether StarkLLM may work with it. Allow it there, then come back.'),

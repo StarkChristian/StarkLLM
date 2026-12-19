@@ -2646,7 +2646,6 @@
   "Switch on the MCP access of n8n": "تفعيل وصول MCP في n8n",
   "Connect StarkLLM to n8n": "توصيل StarkLLM بـ n8n",
   "Allow your n8n for Lucy by StarkLLM": "السماح لـ Lucy by StarkLLM بفتح n8n",
-  "n8n does not answer at {address}. Start n8n on this PC. If it shows another address when it starts, type that address below.": "لا يستجيب n8n على العنوان {address}. شغّل n8n على هذا الكمبيوتر. إذا أظهر عنوانًا آخر عند بدء تشغيله، فاكتب ذلك العنوان في الأسفل.",
   "n8n opens in your browser. Choose an e-mail address and a password there. The account belongs to your own n8n; StarkLLM does not see the password.": "يُفتح n8n في متصفحك. اختر هناك عنوان بريد إلكتروني وكلمة مرور. الحساب يخص n8n لديك، ولا يرى StarkLLM كلمة المرور.",
   "n8n opens its MCP settings in your browser. Click “Enable” there, then come back to StarkLLM. If n8n shows its start page instead: Settings › AI › Instance level MCP.": "يفتح n8n إعدادات MCP في متصفحك. انقر هناك على «Enable» ثم عُد إلى StarkLLM. إذا أظهر n8n صفحته الرئيسية بدلًا من ذلك: Settings › AI › Instance level MCP.",
   "n8n opens in your browser and asks whether StarkLLM may work with it. Allow it there, then come back.": "يُفتح n8n في متصفحك ويسأل هل يُسمح لـ StarkLLM بالعمل معه. اسمح بذلك هناك ثم عُد.",
@@ -2663,5 +2662,14 @@
   "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "لم يتمكن StarkLLM من إكمال الطلب إلى n8n. ربما يكون n8n قيد التشغيل: المشكلة ليست غياب الرد. يُرجى المحاولة مرة أخرى؛ نوع الخطأ مسجّل في سجل StarkLLM.",
   "Use {address}": "استخدام {address}",
   "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "عنوان n8n هنا هو {address}، لكن المسموح لـ Lucy by StarkLLM بفتحه هو {allowed}. يعدّهما StarkLLM عنوانين مختلفين. استخدم العنوان المسموح به هنا أيضًا، أو اسمح بالعنوان الآخر كذلك.",
-  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "يعرّف n8n هذا نفسه بالعنوان {named}، لكن عنوانه هنا هو {address}. لتسجيل الدخول يجب أن يتطابق العنوانان. شغّل n8n بالإعداد N8N_EDITOR_BASE_URL={plain} (وفي Docker أيضًا WEBHOOK_URL={plain}) ثم تحقّق مرة أخرى. أو استخدم رمز وصول في الأسفل."
+  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "يعرّف n8n هذا نفسه بالعنوان {named}، لكن عنوانه هنا هو {address}. لتسجيل الدخول يجب أن يتطابق العنوانان. شغّل n8n بالإعداد N8N_EDITOR_BASE_URL={plain} (وفي Docker أيضًا WEBHOOK_URL={plain}) ثم تحقّق مرة أخرى. أو استخدم رمز وصول في الأسفل.",
+  "No n8n at {address}. Open n8n in your browser and look at its address bar: the same address must be here, also the number at its end. If n8n does not open there, start it first.": "لا يوجد n8n على العنوان {address}. افتح n8n في المتصفح وانظر إلى شريط العنوان: يجب أن يكون العنوان نفسه هنا، بما في ذلك الرقم في نهايته. إذا لم يُفتح n8n هناك، فشغّله أولًا.",
+  "Something answers at {address}, but it does not look like n8n. Open n8n in your browser and copy the address from its address bar.": "هناك شيء يستجيب على العنوان {address}، لكنه لا يبدو أنه n8n. افتح n8n في المتصفح وانسخ العنوان من شريط العنوان.",
+  "{address} answers, but it is not ready yet. If you have just started n8n, wait a moment and check again.": "العنوان {address} يستجيب، لكنه ليس جاهزًا بعد. إذا شغّلت n8n للتو، فانتظر لحظة ثم تحقّق مرة أخرى.",
+  "Something answers at {address}, but it does not say whether it is n8n.": "هناك شيء يستجيب على العنوان {address}، لكنه لا يوضح هل هو n8n.",
+  "n8n found at {address}.": "عُثر على n8n على العنوان {address}.",
+  "Look for n8n on this PC": "البحث عن n8n على هذا الكمبيوتر",
+  "Looking…": "جارٍ البحث…",
+  "No n8n found on the usual ports of this PC (5678 to 5680). Open n8n in your browser and copy the address from its address bar.": "لم يُعثر على n8n على المنافذ المعتادة لهذا الكمبيوتر (من 5678 إلى 5680). افتح n8n في المتصفح وانسخ العنوان من شريط العنوان.",
+  "Start n8n on this PC, or correct the address above.": "شغّل n8n على هذا الكمبيوتر، أو صحّح العنوان في الأعلى."
 }

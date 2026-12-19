@@ -201,6 +201,12 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   the user's browser, start the sign-in, or open Settings > Privacy & network with the address in the field; the list
   itself is still changed only by "Add" and the app's own question. When the same n8n is allowed under its other name
   (`localhost`, `127.0.0.1`, `[::1]`), the step offers to use that address here (the user's click). It looks again when the window gets the focus.
+- **The address first (`frontend/src/components/N8nAddress.jsx`):** the field is at the top and is checked by itself: while
+  typing only for an address of this PC, any other when the user leaves the field. `found` says what is there: `n8n`,
+  `none` (the text names the address and says what to compare), `other` (something else answers), `starting` (5xx) or
+  `unknown` (a sign-in of its own in front, or no word about it). The sign-in and the token field show only for `n8n`
+  and `unknown`, or when a connection is saved. "Look for n8n on this PC" (`n8n:find`) tries `localhost` at 5678, 5679
+  and 5680 on the click, through the network guard; it only fills in the field.
 - **Errors (`desktop/n8n-errors.js`):** `unreachable` only when nothing answers (refused, timeout, no such name);
   anything else that is no answer of n8n is `unexpected`, with the class of the error in the log, never its message. A
   pasted text that cannot be a token (spaces, line breaks, other characters) is refused before it is saved or sent.

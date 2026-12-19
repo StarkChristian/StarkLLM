@@ -48,6 +48,8 @@ Pour couper l'accès d'un programme, supprimez sa clé (**Supprimer la clé**) o
 
 La liste **Premiers pas avec n8n**, en haut, montre ce qui est fait et ce qui vient ensuite : n8n est en marche, vous y avez un compte, son accès MCP est activé, StarkLLM est connecté et Lucy by StarkLLM peut l'ouvrir. Le bouton de chaque étape ouvre la bonne page. StarkLLM ne voit jamais votre mot de passe n8n.
 
+Saisissez d'abord l'adresse, exactement comme la barre d'adresse de votre navigateur l'affiche quand n8n est ouvert. StarkLLM vérifie de lui-même si n8n s'y trouve ; la connexion n'apparaît qu'ensuite. **Chercher n8n sur ce PC** essaie les ports habituels 5678 à 5680 de ce PC, rien d'autre.
+
 Sans la liste, avec un jeton d'accès :
 
 1. Dans n8n, ouvrez **Settings › AI › Instance level MCP** et cliquez sur **Enable**. Sous **Connect a client**, choisissez le jeton d'accès (API key), pas OAuth, et copiez-le. n8n ne l'affiche qu'une fois.

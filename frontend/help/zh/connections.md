@@ -48,6 +48,8 @@ StarkLLM 可以与这台电脑上的其他程序协同工作。为此，**设置
 
 顶部的 **n8n 入门步骤** 列表显示已完成的步骤和下一步：n8n 正在运行、您在其中有账户、其 MCP 访问已开启、StarkLLM 已连接、Lucy by StarkLLM 可以打开它。每一步的按钮都会打开正确的页面。StarkLLM 从不会看到您的 n8n 密码。
 
+请先输入地址，与打开 n8n 时浏览器地址栏显示的完全一致。StarkLLM 会自动检查那里是否有 n8n，找到后才会显示登录。**在这台电脑上查找 n8n** 只会尝试这台电脑的常用端口 5678 到 5680，不做其他事情。
+
 不使用列表，而用访问令牌：
 
 1. 在 n8n 中打开 **Settings › AI › Instance level MCP** 并点击 **Enable**。在 **Connect a client** 下选择访问令牌（API key），而不是 OAuth，然后复制它。n8n 只显示一次。

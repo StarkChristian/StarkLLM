@@ -2646,7 +2646,6 @@
   "Switch on the MCP access of n8n": "n8n の MCP アクセスをオンにする",
   "Connect StarkLLM to n8n": "StarkLLM を n8n に接続する",
   "Allow your n8n for Lucy by StarkLLM": "Lucy by StarkLLM に n8n を開く許可を出す",
-  "n8n does not answer at {address}. Start n8n on this PC. If it shows another address when it starts, type that address below.": "n8n が {address} で応答しません。この PC で n8n を起動してください。起動時に別のアドレスが表示されたら、それを下に入力してください。",
   "n8n opens in your browser. Choose an e-mail address and a password there. The account belongs to your own n8n; StarkLLM does not see the password.": "n8n がブラウザーで開きます。そこでメールアドレスとパスワードを決めてください。アカウントはご自身の n8n のものです。StarkLLM はパスワードを見ません。",
   "n8n opens its MCP settings in your browser. Click “Enable” there, then come back to StarkLLM. If n8n shows its start page instead: Settings › AI › Instance level MCP.": "n8n の MCP 設定がブラウザーで開きます。そこで「Enable」をクリックし、StarkLLM に戻ってください。n8n の最初のページが表示されたら: Settings › AI › Instance level MCP。",
   "n8n opens in your browser and asks whether StarkLLM may work with it. Allow it there, then come back.": "n8n がブラウザーで開き、StarkLLM に作業を許可するか尋ねます。そこで許可してから戻ってください。",
@@ -2663,5 +2662,14 @@
   "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM は n8n への要求を完了できませんでした。n8n は動いているかもしれません。応答がなかったわけではありません。もう一度お試しください。エラーの種類は StarkLLM のログにあります。",
   "Use {address}": "{address} を使う",
   "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "ここでは n8n のアドレスは {address} ですが、Lucy by StarkLLM が開けるのは {allowed} です。StarkLLM では別々のアドレスとして扱われます。ここでも許可済みのアドレスを使うか、もう一方も許可してください。",
-  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "この n8n は自分のアドレスを {named} としていますが、ここでのアドレスは {address} です。サインインには両方が同じである必要があります。設定 N8N_EDITOR_BASE_URL={plain} を付けて n8n を起動し（Docker では WEBHOOK_URL={plain} も）、もう一度確認してください。または下でアクセストークンを使ってください。"
+  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "この n8n は自分のアドレスを {named} としていますが、ここでのアドレスは {address} です。サインインには両方が同じである必要があります。設定 N8N_EDITOR_BASE_URL={plain} を付けて n8n を起動し（Docker では WEBHOOK_URL={plain} も）、もう一度確認してください。または下でアクセストークンを使ってください。",
+  "No n8n at {address}. Open n8n in your browser and look at its address bar: the same address must be here, also the number at its end. If n8n does not open there, start it first.": "{address} に n8n はありません。ブラウザーで n8n を開き、アドレスバーを見てください。末尾の数字も含めて、ここも同じアドレスにする必要があります。そこで n8n が開かない場合は、先に起動してください。",
+  "Something answers at {address}, but it does not look like n8n. Open n8n in your browser and copy the address from its address bar.": "{address} で何かが応答していますが、n8n ではないようです。ブラウザーで n8n を開き、アドレスバーからアドレスをコピーしてください。",
+  "{address} answers, but it is not ready yet. If you have just started n8n, wait a moment and check again.": "{address} は応答していますが、まだ準備ができていません。n8n を起動したばかりなら、少し待ってからもう一度確認してください。",
+  "Something answers at {address}, but it does not say whether it is n8n.": "{address} で何かが応答していますが、n8n かどうかはわかりません。",
+  "n8n found at {address}.": "{address} で n8n が見つかりました。",
+  "Look for n8n on this PC": "この PC で n8n を探す",
+  "Looking…": "探しています…",
+  "No n8n found on the usual ports of this PC (5678 to 5680). Open n8n in your browser and copy the address from its address bar.": "この PC の通常のポート（5678～5680）に n8n は見つかりませんでした。ブラウザーで n8n を開き、アドレスバーからアドレスをコピーしてください。",
+  "Start n8n on this PC, or correct the address above.": "この PC で n8n を起動するか、上のアドレスを直してください。"
 }

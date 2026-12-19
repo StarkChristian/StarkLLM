@@ -5,8 +5,9 @@ import { t, locale } from '../i18n';
 import HelpButton from './HelpButton';
 import ConfirmDialog from './ConfirmDialog';
 import { list } from '../utils/locale';
-import N8nSetupSteps, { otherAddressText } from './N8nSetupSteps';
-import { firstMode, askForLocalTool, otherAddress } from '../utils/n8nSetup';
+import N8nAddress from './N8nAddress';
+import N8nSetupSteps, { otherAddressText, foundText } from './N8nSetupSteps';
+import { canSignIn, firstMode, askForLocalTool, otherAddress } from '../utils/n8nSetup';
 
 // The user's own n8n (docs/connections.md, "n8n"; desktop/n8n.js): its address and a way to sign in. Recommended:
 // "Sign in with n8n" (OAuth, desktop/n8n-oauth.js): n8n's own page opens in the browser, and the sign-in survives a
@@ -17,7 +18,8 @@ import { firstMode, askForLocalTool, otherAddress } from '../utils/n8nSetup';
 // n8n refused is removed by the app ('token-cleared'); the backups are listed per workflow and one can be restored after
 // a yes here (a deleted workflow comes back as a new one, written from its backup). In the chat a restore is the undo
 // and runs without a question (owner, 12 Dec 2026).
-// 2.8.3: the first steps are a checklist in order (N8nSetupSteps.jsx); it looks again when the user comes back from n8n.
+// 2.8.3: the address comes first and is checked by itself (N8nAddress.jsx); the sign-in shows only when n8n is there.
+// The first steps are a checklist in order (N8nSetupSteps.jsx); it looks again when the user comes back from n8n.
 export const n8nBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.n8n) || null;
 
 export const n8nErrorText = (code) => ({
@@ -95,6 +97,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
     setOther(otherAddress(found));
     setSetup(seen);
     if (!chosen.current) setMode(firstMode({ configured, auth, oauth: ok, mcp: seen ? seen.mcp : true }));
+    if (!chosen.current && seen && seen.pasted) setMode('token'); // the JSON copied from n8n has its token in it
   }, [bridge]);
   const loadBackups = useCallback(async () => {
     if (!bridge || !bridge.backups) return;
@@ -157,6 +160,10 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
     }
     probe(address, hostList(), s && s.configured, s && s.auth);
   };
+  // another address in the field: what was found belongs to the old one, also an answer still on its way
+  const changeUrl = (v) => { lookNo.current++; setLooking(false); setSetup(null); setOther(null); setError(''); setUrl(v); };
+  // an n8n found on this PC: only the field changes and is checked; nothing is saved or sent there before the next click
+  const useFound = (address) => { changeUrl(address); probe(address, hostList(), state && state.configured, state && state.auth); };
   const reconnect = async () => {
     setChecking(true);
     setError('');
@@ -197,6 +204,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
   // "... not OAuth"): a sign-in with n8n shows its own steps unless the user chose the token way just now
   const oauthMode = mode === 'oauth' || Boolean(state && state.configured && state.auth === 'oauth' && !(chosen.current && mode === 'token'));
   const guided = Boolean(setup && !setup.error); // the checklist is shown
+  const ready = !bridge.setup || canSignIn(setup, state && state.configured);
   const signInLabel = error === 'signin-needed' ? t('Sign in to n8n again') : t('Sign in with n8n (recommended)');
 
   return (
@@ -211,9 +219,12 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}
       </p>
+      <N8nAddress url={url} hosts={hosts} setup={setup} checking={looking} errorText={n8nErrorText} onUrl={changeUrl} onHosts={setHosts} onCheck={lookAgain}
+        onUse={useFound} find={bridge.find ? () => bridge.find() : null} />
       <N8nSetupSteps setup={setup} checking={looking} signingIn={signingIn || busy} tokenOnly={!oauthMode && !oauthOk} other={other} onSignIn={signIn} onCheck={lookAgain}
         onUse={takeAllowed} onOpen={(step) => bridge.setupOpen(step, { url, hosts: hostList() })}
         onLocal={(origin) => { askForLocalTool(origin); if (onOpenPrivacy) onOpenPrivacy(); }} />
+      {ready && <>
       <ol style={{ fontSize: '0.86rem', listStyle: guided && oauthMode ? 'none' : undefined, paddingInlineStart: guided && oauthMode ? 0 : '1.2rem', margin: '0.4rem 0 0.8rem' }}>
         {oauthMode
           ? !guided && <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable.')}</li>
@@ -227,9 +238,6 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
       </ol>
 
       <div style={{ display: 'grid', gap: '0.5rem', maxWidth: 560 }}>
-        <label className={styles.label} htmlFor="n8n-url">{t('Address of n8n')}</label>
-        <input id="n8n-url" placeholder="http://127.0.0.1:5678" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} dir="ltr"
-          onBlur={lookAgain} />
         {!oauthMode && (
           <>
             <label className={styles.label} htmlFor="n8n-token">{t('Access token (MCP)')}</label>
@@ -237,11 +245,6 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
               placeholder={state && state.configured && state.auth !== 'oauth' ? t('Saved. Paste a new one to replace it.') : ''} />
           </>
         )}
-        <label className={styles.label} htmlFor="n8n-hosts">{t('Other hosts (optional)')}</label>
-        <textarea id="n8n-hosts" rows={2} spellCheck={false} dir="ltr" value={hosts} onChange={(e) => setHosts(e.target.value)} placeholder="n8n.example.org" />
-        <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-          {t('Only if your n8n runs outside this PC and your home network: one host name per line. Such a host must use https://.')}
-        </span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {oauthMode
             ? <button type="button" className="btn-primary" onClick={signIn} disabled={signingIn || busy}><LogIn size={14} /> {signInLabel}</button>
@@ -262,6 +265,7 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
         )}
         {signingIn && <span role="status" style={{ fontSize: '0.85rem' }}>{t('Waiting for your approval in n8n in the browser…')}</span>}
       </div>
+      </>}
 
       {state && state.connected && (
         <p style={{ color: 'var(--success, #10b981)', fontSize: '0.88rem', marginTop: '0.6rem' }} role="status">
@@ -286,9 +290,9 @@ export default function N8nPanel({ onOpenPrivacy = null }) {
             : t('What to do: check in n8n that this MCP access may create and change workflows, or update n8n; then press Reconnect. Until then the assistant can only read workflows and will say so.')}</div>
         </div>
       )}
-      {error && (
+      {error && !(error === 'unreachable' && setup && !setup.error && !setup.running) && (
         <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginTop: '0.6rem' }} role="alert">
-          <AlertTriangle size={14} /> {error === 'oauth-other-origin' && other ? otherAddressText(other) : n8nErrorText(error)}
+          <AlertTriangle size={14} /> {error === 'oauth-other-origin' && other ? otherAddressText(other) : error === 'unreachable' ? foundText('none', (setup && setup.origin) || url || 'http://127.0.0.1:5678') : n8nErrorText(error)}
           {error === 'signin-needed' && !oauthMode && (
             <>{' '}<button type="button" className="btn-secondary" onClick={signIn} disabled={signingIn}><LogIn size={14} /> {t('Sign in to n8n again')}</button></>
           )}

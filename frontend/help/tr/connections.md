@@ -48,6 +48,8 @@ Bir programın erişimini kesmek için anahtarını silin (**Anahtarı sil**) ve
 
 Üstteki **n8n ile ilk adımlar** listesi neyin yapıldığını ve sırada ne olduğunu gösterir: n8n çalışıyor, içinde bir hesabınız var, MCP erişimi açık, StarkLLM bağlı ve Lucy by StarkLLM onu açabilir. Her adımın düğmesi doğru sayfayı açar. StarkLLM n8n parolanızı hiçbir zaman görmez.
 
+Önce adresi girin: n8n açıkken tarayıcınızın adres çubuğunda nasıl görünüyorsa öyle. StarkLLM n8n'in orada olup olmadığını kendisi kontrol eder; oturum açma ancak o zaman görünür. **Bu bilgisayarda n8n'i ara** bu bilgisayarın yalnızca olağan 5678-5680 bağlantı noktalarını dener.
+
 Liste olmadan, erişim belirteciyle:
 
 1. n8n'de **Settings › AI › Instance level MCP** bölümünü açın ve **Enable**'a tıklayın. **Connect a client** altında OAuth'u değil erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir.

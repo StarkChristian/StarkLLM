@@ -32,6 +32,12 @@ export function setupSteps(setup) {
 export const otherAddress = (r) => (r && (r.reason === 'oauth-other-origin' || r.error === 'oauth-other-origin') && r.named && r.address ? { named: r.named, address: r.address } : null);
 export const ltr = (address) => `\u2066${address}\u2069`; // an address stays left to right in Persian and Arabic
 
+// the sign-in (or the token field) is shown only when n8n is there; a saved connection keeps its buttons
+export const canSignIn = (setup, configured) => Boolean(configured || (setup && !setup.error && setup.running));
+
+// while typing, only an address of this PC with its port is checked, or the JSON copied from n8n
+export const checkWhileTyping = (v) => /^\s*https?:\/\/(127\.\d{1,3}\.\d{1,3}\.\d{1,3}|\[::1\]|localhost):\d{2,5}\/?\s*$/i.test(String(v || '')) || /^\s*\{[\s\S]*\}\s*$/.test(String(v || ''));
+
 export const setupReady = (steps) => steps.every((s) => s.state === 'done');
 
 // the sign-in is offered first; the access token only when this n8n, with its MCP access on, has no sign-in for apps

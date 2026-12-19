@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { otherAddress, setupSteps, setupReady, firstMode, askForLocalTool, takeLocalToolFill } from '../src/utils/n8nSetup.js';
+import { canSignIn, checkWhileTyping, otherAddress, setupSteps, setupReady, firstMode, askForLocalTool, takeLocalToolFill } from '../src/utils/n8nSetup.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const states = (s) => setupSteps(s).map((x) => `${x.id}:${x.state}`).join(' ');
@@ -62,8 +62,27 @@ test('the setting to copy for n8n has the plain address, without invisible direc
   assert.match(src, /plain: o\.address \}/);
 });
 
+test('the address comes first; a sign-in or a token is asked for only when n8n is there', () => {
+  for (const found of ['none', 'other', 'starting']) assert.equal(canSignIn({ found, running: false }, false), false, found);
+  assert.equal(canSignIn(null, false), false, 'not checked yet');
+  assert.equal(canSignIn({ error: 'invalid' }, false), false);
+  assert.equal(canSignIn({ found: 'n8n', running: true }, false), true);
+  assert.equal(canSignIn({ found: 'none', running: false }, true), true, 'a saved connection keeps Reconnect and Disconnect');
+  const panel = read('../src/components/N8nPanel.jsx');
+  const at = (x) => { const i = panel.indexOf(x); assert.ok(i > 0, x); return i; };
+  assert.ok(at('<N8nAddress ') < at('<N8nSetupSteps ') && at('<N8nSetupSteps ') < at('{ready && <>') && at('{ready && <>') < at('id="n8n-token"'));
+  assert.match(panel, /error === 'unreachable' \? foundText\('none', \(setup && setup\.origin\) \|\| url/, 'the message names the address');
+  // a found address only fills the field: nothing is saved, so no token goes to a new address without the next click
+  assert.match(panel, /const useFound = \(address\) => \{ changeUrl\(address\); probe\(/);
+});
+
+test('while typing, only an address of this PC is checked; a half-typed one of the home network never', () => {
+  for (const v of ['http://localhost:5679', 'http://127.0.0.1:5678/', 'http://[::1]:5678', '{"mcpServers":{}}']) assert.ok(checkWhileTyping(v), v);
+  for (const v of ['', 'http://localhost', 'http://localhost:5', 'http://192.168.1.1', 'http://192.168.1.1:5678', 'https://n8n.example', 'http://localhost.evil:5678', '{"mcp']) assert.ok(!checkWhileTyping(v), v);
+});
+
 test('every text of the checklist is in all ten languages and keeps the words of n8n', () => {
-  const src = read('../src/components/N8nSetupSteps.jsx');
+  const src = read('../src/components/N8nSetupSteps.jsx') + read('../src/components/N8nAddress.jsx');
   const keys = [...src.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
   assert.ok(keys.length >= 20);
   // most of these texts begin with "n8n": a direction guessed from the first letter puts Persian and Arabic left to right

@@ -2646,7 +2646,6 @@
   "Switch on the MCP access of n8n": "Activar el acceso MCP de n8n",
   "Connect StarkLLM to n8n": "Conectar StarkLLM con n8n",
   "Allow your n8n for Lucy by StarkLLM": "Permitir su n8n a Lucy by StarkLLM",
-  "n8n does not answer at {address}. Start n8n on this PC. If it shows another address when it starts, type that address below.": "n8n no responde en {address}. Inicie n8n en este PC. Si al iniciarse muestra otra dirección, escríbala abajo.",
   "n8n opens in your browser. Choose an e-mail address and a password there. The account belongs to your own n8n; StarkLLM does not see the password.": "n8n se abre en su navegador. Elija allí una dirección de correo y una contraseña. La cuenta pertenece a su propio n8n; StarkLLM no ve la contraseña.",
   "n8n opens its MCP settings in your browser. Click “Enable” there, then come back to StarkLLM. If n8n shows its start page instead: Settings › AI › Instance level MCP.": "n8n abre sus ajustes de MCP en su navegador. Haga clic allí en «Enable» y vuelva a StarkLLM. Si n8n muestra su página de inicio: Settings › AI › Instance level MCP.",
   "n8n opens in your browser and asks whether StarkLLM may work with it. Allow it there, then come back.": "n8n se abre en su navegador y pregunta si StarkLLM puede trabajar con él. Permítalo allí y vuelva.",
@@ -2663,5 +2662,14 @@
   "StarkLLM could not finish the request to n8n. n8n may be running: this is not a missing answer. Please try again; the log of StarkLLM has the kind of error.": "StarkLLM no pudo terminar la solicitud a n8n. Puede que n8n esté en marcha: no es una falta de respuesta. Inténtelo de nuevo; el tipo de error está en el registro de StarkLLM.",
   "Use {address}": "Usar {address}",
   "Here n8n has the address {address}, but Lucy by StarkLLM may open {allowed}. StarkLLM counts them as two different addresses. Use the allowed one here too, or allow the other one as well.": "Aquí n8n tiene la dirección {address}, pero Lucy by StarkLLM puede abrir {allowed}. Para StarkLLM son dos direcciones distintas. Use aquí también la permitida o permita además la otra.",
-  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "Este n8n se llama a sí mismo {named}, pero aquí tiene la dirección {address}. Para iniciar sesión, ambas deben ser iguales. Inicie n8n con el ajuste N8N_EDITOR_BASE_URL={plain} (en Docker también WEBHOOK_URL={plain}) y compruebe de nuevo. O use un token de acceso abajo."
+  "This n8n calls itself {named}, but here it has the address {address}. For the sign-in both must be the same. Start n8n with the setting N8N_EDITOR_BASE_URL={plain} (in Docker also WEBHOOK_URL={plain}), then check again. Or use an access token below.": "Este n8n se llama a sí mismo {named}, pero aquí tiene la dirección {address}. Para iniciar sesión, ambas deben ser iguales. Inicie n8n con el ajuste N8N_EDITOR_BASE_URL={plain} (en Docker también WEBHOOK_URL={plain}) y compruebe de nuevo. O use un token de acceso abajo.",
+  "No n8n at {address}. Open n8n in your browser and look at its address bar: the same address must be here, also the number at its end. If n8n does not open there, start it first.": "No hay ningún n8n en {address}. Abra n8n en el navegador y mire la barra de direcciones: aquí debe estar la misma dirección, también el número del final. Si n8n no se abre allí, inícielo primero.",
+  "Something answers at {address}, but it does not look like n8n. Open n8n in your browser and copy the address from its address bar.": "Algo responde en {address}, pero no parece n8n. Abra n8n en el navegador y copie la dirección de la barra de direcciones.",
+  "{address} answers, but it is not ready yet. If you have just started n8n, wait a moment and check again.": "{address} responde, pero aún no está listo. Si acaba de iniciar n8n, espere un momento y compruebe de nuevo.",
+  "Something answers at {address}, but it does not say whether it is n8n.": "Algo responde en {address}, pero no indica si es n8n.",
+  "n8n found at {address}.": "n8n encontrado en {address}.",
+  "Look for n8n on this PC": "Buscar n8n en este PC",
+  "Looking…": "Buscando…",
+  "No n8n found on the usual ports of this PC (5678 to 5680). Open n8n in your browser and copy the address from its address bar.": "No se encontró n8n en los puertos habituales de este PC (5678 a 5680). Abra n8n en el navegador y copie la dirección de la barra de direcciones.",
+  "Start n8n on this PC, or correct the address above.": "Inicie n8n en este PC o corrija la dirección de arriba."
 }
