@@ -5,7 +5,7 @@ import asyncio
 import logging
 import time
 import urllib.parse
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
@@ -1236,7 +1236,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     ct.tool_rule = tool_scope.TOOL_RULE if ct.ext_tools else ""
     # only with such dates in the passages: without them the prompt stays what it was
     ct.solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ct.ws_context}\n{ct.kb_context}") else ""
-    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
+    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, ct._tool_question or req.message, ct._tool_question and req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
     ct.web_answers = bool(getattr(req, "use_web_search", False) and ct.web_context)
     if ct.web_answers:
         # web search on and results found: the web results are a valid source next to the documents
@@ -1509,7 +1509,7 @@ LANGUAGE & WRITING QUALITY
 {prompt_cache.TURN_PART}═══════════════════════════════════════
 TODAY
 ═══════════════════════════════════════
-- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}). Use this date for everything relative to now: "today",
+- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 {ct.calendar_rule}{ct.mcp_section}
 {memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
@@ -1665,7 +1665,7 @@ async def _call_prepare(ct):
 
     def _answer_stream(again=False):
         return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)), ct._tool_guard(), ct._answer_code, ct._top_source)
+                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1879,7 +1879,7 @@ async def _call_json(ct):
         )
         def _clean(resp):
             text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 

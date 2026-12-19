@@ -163,6 +163,11 @@ def apart(message: str, one: str, other: str) -> Tuple[float, float]:
     return sum(max(0, x - y) for x, y in zip(a, b)), sum(max(0, y - x) for x, y in zip(a, b))
 
 
+def words_apart(message: str, one: str, other: str) -> int:
+    """How many different common words of one language, none of the other, the message holds (no endings, no letters)."""
+    return len((_WORD_LISTS[one] - _WORD_LISTS.get(other, frozenset())).intersection(_tokens(_own_text(message))))
+
+
 def latin_language(message: str) -> Optional[str]:
     """The Latin-script language of the message by its common words: the one ahead of all others (LEAD, LEAD_FACTOR),
     None when no language is. No language is better than a wrong one: then the chat's or the app's language counts."""

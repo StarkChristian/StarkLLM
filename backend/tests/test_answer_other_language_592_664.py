@@ -153,9 +153,11 @@ def env(monkeypatch):
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
 
-    def ask(message, stream):
+    def ask(message, stream, chat_id=None):
         r = client.post("/api/v1/chat/", headers=headers,
-                        json={"workspace_id": ws_id, "message": message, "stream": stream, "model": "m", "language": "en"})
+                        json={"workspace_id": ws_id, "message": message, "stream": stream, "model": "m", "language": "en",
+                              **({"chat_id": chat_id} if chat_id else {})})
+        ask.chat_id = int(r.headers["X-Chat-ID"])
         assert r.status_code == 200, r.text
         shown = r.text if stream else r.json()["response"]
         saved = client.get(f"/api/v1/chat/session/{r.headers['X-Chat-ID']}", headers=headers).json()["messages"][-1]
@@ -173,6 +175,19 @@ def test_the_model_is_asked_once_more_and_only_the_right_answer_is_shown(env, la
     assert len(seen) == 2
     nudge = seen[1][-1]
     assert nudge["role"] == "system" and "in English" in nudge["content"] and f"all of it in {language}" in nudge["content"]
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_the_old_answer_is_not_repeated_after_a_change_of_the_language(env, stream):
+    """MSI, 2.8.3: a Spanish question, then the French one in the same chat, and the Spanish answer once more"""
+    ask, seen, replies = env
+    old, new = "Las hojas cambian de color.", "Les feuilles changent de couleur en automne."
+    replies[:] = [old]
+    assert ask("\u00bfPor qu\u00e9 cambian de color las hojas en oto\u00f1o?", stream) == old
+    seen.clear()
+    replies[:] = [old, new]
+    assert ask("Pourquoi les feuilles changent-elles de couleur en automne ?", stream, ask.chat_id) == new
+    assert len(seen) == 2 and "all of it in French" in seen[1][-1]["content"]
 
 
 @pytest.mark.parametrize("stream", [False, True])

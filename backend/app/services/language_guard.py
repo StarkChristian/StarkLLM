@@ -9,6 +9,7 @@ did not follow it. A prompt alone cannot rule that out, so the answer itself is 
   model once more with nudge(). The second answer is given out as it comes: there is never a third one.
 - is_other() says "another language" only with clear evidence: a short answer, a name, a list of amounts or a mix stays
   as it is. Quotations, code, file names and sentences that stand in the documents word for word do not count.
+- repeated() says so for an answer that repeats, word for word, one given before the user changed the language.
 - expected() is None, so nothing is checked, when another language may be what the user wants: the message (or the
   user's own instructions) names another language or asks for a translation, or an earlier message asked for answers in
   one. A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
@@ -17,10 +18,10 @@ Rules only; the ten languages of the app. Text from documents never decides anyt
 """
 import logging
 import re
-from typing import Iterable, List, Optional
+from typing import Iterable, List, Optional, Tuple
 
 from app.services import answer_reminders
-from app.services.language_detect import _ARABIC, _LANGUAGE_HINTS, _PERSIAN, hint_scores, script_language, script_weights
+from app.services.language_detect import _ARABIC, _PERSIAN, apart, hint_scores, language_of, script_language, script_weights, words_apart
 from app.services.language_wish import _NAMES, asked_languages
 from app.services.refused_calls import TOOL_CALL
 
@@ -33,6 +34,7 @@ MIN_HINTS = 5         # common words (and letters, counted twice) of the other l
 MIN_HINTS_WHOLE = 4   # ... for a whole short answer, when not one word is of the expected language
 LEAD = 3.0            # ... and this many times those of the expected language
 CLEAR_HINTS = 2       # this many of the expected language, and no other one ahead: the answer may be shown
+REPEATED_FROM = 40    # letters of an answer still being written that repeat an earlier one, before it is called a repetition
 HOLD_MAX = 700        # characters held back at most
 
 _CODE = re.compile(r"```[\s\S]*?(?:```|$)|<tool_call>[\s\S]*?(?:</tool_call>|$)|`[^`\n]*`")
@@ -95,15 +97,6 @@ def prose(text: str, passages: str = "") -> str:
     return " ".join(s for s in _SENTENCE.findall(text) if len(_norm(s)) < 12 or _norm(s) not in passages)
 
 
-def _scores(text: str, language: str) -> dict:
-    """hint_scores, where the letters German and Turkish share are no sign of `language`: "\u00f6zetinde" is not German."""
-    scores = hint_scores(text)
-    if language in ("German", "Turkish") and language in scores:
-        shared = len(re.findall("[\u00f6\u00fc]", re.sub(r"\S*\d\S*", " ", text.lower())))
-        scores[language] = max(0, scores[language] - 2 * shared)
-    return scores
-
-
 def _only_letters_of(language: str, text: str) -> bool:
     """Arabic or Persian text with hardly a letter that only the other one uses (a Persian answer may hold Arabic yeh
     and kaf: some models and keyboards write them)."""
@@ -132,15 +125,13 @@ def other_language(text: str, language: str, whole: bool = False) -> Optional[st
             kana, han = weights.get("Kana", 0), weights.get("Han", 0)
             return by_script if (kana >= 0.25 * (kana + han) if by_script == "Japanese" else han >= 40) else None
         return by_script if total >= 30 else None
-    scores = _scores(text, language)
-    own = scores.pop(language, 0)
-    ranked = sorted(((n, s) for s, n in scores.items() if s in LATIN), reverse=True)
-    if not ranked:
-        return None
-    best, name = ranked[0]
-    if (best >= MIN_HINTS and best >= LEAD * own) or (whole and not own and best >= MIN_HINTS_WHOLE):
-        return name
-    return None
+    found = []
+    for name in LATIN:
+        if name != language:
+            its, own = apart(text, name, language)  # what both languages have says nothing
+            if (its >= MIN_HINTS and its >= LEAD * own) or (whole and not own and its >= MIN_HINTS_WHOLE):
+                found.append((its - own, name))
+    return max(found)[1] if found else None
 
 
 def right_language(text: str, language: str) -> bool:
@@ -148,32 +139,54 @@ def right_language(text: str, language: str) -> bool:
     if language not in LATIN:
         weights = script_weights(text)
         return script_language(text) == language and sum(v for k, v in weights.items() if k != "Latin") >= 8
-    scores = _scores(text, language)
-    own = scores.pop(language, 0)
-    return own >= CLEAR_HINTS and own >= max([n for s, n in scores.items() if s in LATIN] or [0])
+    if hint_scores(text).get(language, 0) < CLEAR_HINTS:
+        return False
+    for name in LATIN:
+        own, its = apart(text, language, name) if name != language else (1, 0)
+        if own <= its:
+            return False
+    return True
 
 
-def mixed_in(message: str, found: str) -> bool:
+def mixed_in(message: str, found: str, language: str) -> bool:
     """The user's own message is partly in the language the answer came in."""
     if found in LATIN:
-        return len(re.findall(_LANGUAGE_HINTS[found][0], (message or "").lower())) >= 2  # words, not letters
+        return words_apart(message or "", found, language) >= 2
     return found == script_language(message or "")
 
 
 class Check:
     """The language check of one turn; language None: nothing is checked."""
 
-    def __init__(self, language: Optional[str], message: str = "", passages: str = "", tools: bool = False):
+    def __init__(self, language: Optional[str], message: str = "", passages: str = "", tools: bool = False,
+                 before: Iterable[Tuple[str, str]] = ()):
         self.language, self.message = language, message
         self.tools = tools   # the model may call a tool after a few words in any language: the call must not be lost
         self.passages = _norm(passages) if language else ""
+        # the chat's answers to questions in another language: (that language, the answer, normalised)
+        self.before = [(lang, _norm(answer)) for lang, answer in before if lang != language] if language else []
+
+    def repeated(self, text: str, whole: bool) -> Optional[str]:
+        """The language of an earlier answer this one repeats word for word, after the user changed the language
+        (MSI, 2.8.3: a Spanish question, then a French one, and the Spanish answer once more). Also for an answer too
+        short for other_language(); never for one that is the same in both languages (an amount, a list of names)."""
+        said = _norm(text)
+        for lang, answer in self.before:
+            if said and (said == answer if whole else len(said) >= REPEATED_FROM and answer.startswith(said)):
+                if script_language(text) == lang or (lang in LATIN and self._speaks_for(text, lang)):
+                    return lang
+        return None
+
+    def _speaks_for(self, text: str, lang: str) -> bool:
+        its, own = apart(text, lang, self.language)
+        return its > own
 
     def found_other(self, text: str, whole: bool = True) -> Optional[str]:
         """The other language an answer (or its start) is in, or None; never for an answer that calls a tool."""
         if not self.language or TOOL_CALL.search(text or ""):
             return None
-        found = other_language(prose(text, self.passages), self.language, whole)
-        if found and mixed_in(self.message, found):
+        found = self.repeated(text, whole) or other_language(prose(text, self.passages), self.language, whole)
+        if found and mixed_in(self.message, found, self.language):
             return None
         return found
 
@@ -242,6 +255,20 @@ def wrong(stream) -> Optional[str]:
 UNCHECKED = Check(None)   # for the second answer: it is given out as it comes
 
 
+def answers_before(messages: List[dict]) -> List[Tuple[str, str]]:
+    """(language of the question, the answer) for the answers of the chat whose question tells its language."""
+    out, asked = [], None
+    for m in messages:
+        text = m.get("content")
+        if not isinstance(text, str):
+            continue
+        if m.get("role") == "user":
+            asked = language_of(text) or asked
+        elif m.get("role") == "assistant" and asked:
+            out.append((asked, text))
+    return out
+
+
 def for_turn(ct) -> Check:
     """The check of a chat turn (api/chat.py), from what its prompt says about the language."""
     earlier: List[str] = [m["content"] for m in ct.messages[:-1] if m.get("role") == "user" and isinstance(m.get("content"), str)]
@@ -249,4 +276,4 @@ def for_turn(ct) -> Check:
     earlier = [t for t in earlier if not t.startswith(question)]  # the question itself, with the reminders behind it
     language = expected(ct._lang, question, ct._wished,
                         (ct.ws.system_prompt, ct.custom_instructions_section, ct.memory_context), earlier)
-    return Check(language, question, ct._passages, bool(ct.active_tools))
+    return Check(language, question, ct._passages, bool(ct.active_tools), answers_before(ct.messages[:-1]) if language else ())

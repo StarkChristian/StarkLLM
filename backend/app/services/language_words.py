@@ -152,7 +152,7 @@ WORDS = {
         conexión respuesta espacio búsqueda datos ajustes contraseña pregunta cuenta dirección clave local
         sesión ventana teléfono red usar vez así elija totalmente mensaje servidor descarga correo necesita
         vuelva haga acceso imagen sitio permitir aplicación volver pulse paso número ejemplo momento modo
-        intente color otoño vecino distancia ejecuta clic memoria parte usa separados""",
+        intente color otoño vecino distancia alquiler taller mujer ejecuta clic memoria parte usa separados""",
     "Italian": """
         io tu lui lei noi voi loro mi ti si ci vi me te se ne lo la li le gli il i l' un uno una un' mio mia miei mie tuo
         tua tuoi tue suo sua suoi sue nostro nostra vostro questo questa questi queste quest' quello quella quelli quelle
