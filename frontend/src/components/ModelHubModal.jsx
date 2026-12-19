@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import styles from './ModelHubModal.module.css';
 import { 
   Cpu, 
@@ -8,7 +8,6 @@ import {
   X, 
   HardDrive, 
   Sparkles, 
-  Layers, 
   AlertCircle,
   CheckCircle2,
   WifiOff
@@ -35,7 +34,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const [installedModels, setInstalledModels] = useState([]);
   // how each installed model suits web tasks (desktop app only): { name: 'good' | 'limited' | 'unsuitable' | '' }
   const [webTaskFits, setWebTaskFits] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All');
   const [customModelName, setCustomModelName] = useState('');
   // the model picker: this PC's hardware and the chat and image model recommended for it (engine: /models/hardware)
@@ -54,6 +53,13 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     percent: 0,
     secondsLeft: null
   });
+
+  // a download goes on while the window is closed: the window covers the top bar, and the privacy switch there is what
+  // ends a download. So closing is always possible, and the window shows the download again when it is opened.
+  const openRef = useRef(isOpen);
+  useEffect(() => { openRef.current = isOpen; }, [isOpen]);
+  const offlineRef = useRef(offline);
+  useEffect(() => { offlineRef.current = offline; }, [offline]);
 
   const getHeaders = () => ({
     'Content-Type': 'application/json',
@@ -108,7 +114,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !pullingModel) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
@@ -116,7 +122,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [isOpen, pullingModel, onClose]);
+  }, [isOpen, onClose]);
 
   const handlePullModel = async (modelName) => {
     const target = modelName.trim();
@@ -155,7 +161,8 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
       });
 
       toast.success(t('Model {model} is installed.', { model: target }));
-      if (onModelSelect) {
+      // with the window closed the user may be in the middle of a chat: its model stays (the first model is always chosen)
+      if (onModelSelect && (openRef.current || !currentModel)) {
         onModelSelect(target);
       }
       setCustomModelName('');
@@ -163,7 +170,12 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     } catch (err) {
       console.error('Pull failed:', err);
       const reason = err.code === PULL_UNFINISHED ? t('the connection ended before the model was complete') : err.message;
-      toast.error(t('Download failed: {error}', { error: reason }));
+      // ended by the privacy switch: the sentence of the window in the user's language, not the engine's English one
+      if (offlineRef.current || /^Fully offline mode is on:/.test(err.message || '')) {
+        toast.error(t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.'));
+      } else {
+        toast.error(t('Download failed: {error}', { error: reason }));
+      }
     } finally {
       setPullingModel(null);
     }
@@ -236,7 +248,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     : catalog.filter(m => m.category === activeCategory);
 
   return (
-    <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && !pullingModel && onClose()}>
+    <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <DialogBox className={styles.modal} onClose={onClose} closeOnEscape={false} labelledBy="dlg-models-title">
         {/* Header */}
         <div className={styles.header}>
@@ -253,7 +265,6 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           <button 
             className={styles.closeBtn} 
             onClick={onClose} 
-            disabled={!!pullingModel}
             title={t('Close')}
           >
             <X size={18} />
