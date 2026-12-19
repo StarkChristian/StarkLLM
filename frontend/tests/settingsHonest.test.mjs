@@ -41,7 +41,7 @@ test('a text that names a settings page names one that exists', () => {
   for (const f of readdirSync(new URL('backend/app/', ROOT), { recursive: true }).map((x) => String(x).replaceAll('\\', '/')).filter((x) => x.endsWith('.py'))) sources[`backend/${f}`] = readFileSync(new URL(`backend/app/${f}`, ROOT), 'utf8').replace(/"""[\s\S]*?"""/g, '');
   const wrong = [];
   for (const [f, source] of Object.entries(sources)) {
-    for (const line of source.split('\n')) {
+    for (const line of source.split(/\r?\n/)) {
       if (/^\s*(\/\/|#|\*|\{?\/\*)/.test(line)) continue;
       const text = line.replace(/\s(\/\/|#)\s.*$/, '');
       for (const m of text.matchAll(/Settings [\u203a>] ([^"'`]+)/g)) {
