@@ -46,6 +46,12 @@ Para cortar el acceso a un programa, elimine su clave (**Eliminar clave**) o des
 
 **Ajustes** > **Aplicaciones y conexiones** > **Herramientas locales** > **Su propio n8n** conecta StarkLLM con su propio n8n a través del acceso MCP de n8n. El asistente trabaja entonces en n8n por usted, sin hacer clic en la página de n8n.
 
+La lista **Primeros pasos con n8n**, arriba, muestra qué está hecho y qué viene después: n8n está en marcha, tiene una cuenta en él, su acceso MCP está activado, StarkLLM está conectado y Lucy by StarkLLM puede abrirlo. El botón de cada paso abre la página correcta. StarkLLM nunca ve su contraseña de n8n.
+
+Escriba primero la dirección, tal como la muestra la barra de direcciones del navegador con n8n abierto. StarkLLM comprueba por sí mismo si n8n está ahí; solo entonces aparece el inicio de sesión. **Buscar n8n en este PC** prueba los puertos habituales 5678 a 5680 de este PC, nada más.
+
+Sin la lista, con un token de acceso:
+
 1. En n8n, abra **Settings › AI › Instance level MCP** y haga clic en **Enable**. En **Connect a client**, elija el token de acceso (API key), no OAuth, y cópielo. n8n lo muestra solo una vez.
 2. En cada flujo de trabajo que el asistente pueda ver, active **Available in MCP** en los ajustes del flujo de trabajo. Los flujos de trabajo nuevos que crea el asistente lo tienen. Si el asistente no encuentra flujos de trabajo, aún no hay ninguno disponible en MCP; no hay nada roto.
 3. En StarkLLM, escriba la dirección de n8n (normalmente http://127.0.0.1:5678) y el token, y haga clic en **Conectar**. También puede pegar en el campo de dirección todo el JSON que n8n muestra en **Connect a client**; StarkLLM toma de él la dirección y el token.

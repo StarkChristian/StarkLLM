@@ -137,6 +137,37 @@ class StdioConnection {
 }
 
 // ── streamable HTTP: a server that runs on this PC ──
+// The answer with this id among the "data:" events of a stream; null when the stream ends without it. It is taken as
+// soon as it is there: a server may keep the stream open after it (keep-alive lines), and waiting for the end would
+// turn a good answer into a timeout, "the server does not answer" (19 Dec 2026).
+async function answerOf(res, id) {
+  let rest = '';
+  // the finished events of the text so far; end: the last one needs no empty line
+  const find = (end) => {
+    const blocks = rest.split(/\r?\n\r?\n/);
+    rest = end ? '' : blocks.pop();
+    for (const block of blocks) {
+      const data = block.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
+      if (!data) continue;
+      try {
+        const msg = JSON.parse(data);
+        if (msg && msg.id === id) return msg;
+      } catch { /* not JSON */ }
+    }
+    return null;
+  };
+  if (!res.body || typeof res.body.getReader !== 'function') { rest = await res.text(); return find(true); }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { done, value } = await reader.read();
+    rest += done ? decoder.decode() : decoder.decode(value, { stream: true });
+    const msg = find(done);
+    if (msg) { if (!done) reader.cancel().catch(() => {}); return msg; }
+    if (done) return null;
+  }
+}
+
 class HttpConnection {
   // allowLan: only for catalog connections that say so (Home Assistant on the home network; docs/connections.md);
   // headers: extra headers (Authorization from Windows Credential Manager), never stored with the connection
@@ -158,25 +189,16 @@ class HttpConnection {
     try {
       const headers = { ...this.extraHeaders, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': PROTOCOL };
       if (this.session) headers['Mcp-Session-Id'] = this.session;
+      // a header the network layer refuses is refused here first: its own error message would repeat the secret
+      for (const [name, value] of Object.entries(headers)) if (/[^\t\x20-\x7e\x80-\xff]/.test(String(value))) throw new TypeError(`the header ${name} has a character that is not allowed`);
       const res = await this.fetch(this.url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctrl.signal, redirect: 'error' });
       const sid = res.headers.get('mcp-session-id');
       if (sid) this.session = sid;
       if (res.status === 202) return null;
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
       const type = res.headers.get('content-type') || '';
-      if (type.includes('text/event-stream')) {
-        // the answer is one of the "data:" events
-        for (const block of text.split(/\r?\n\r?\n/)) {
-          const data = block.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
-          if (!data) continue;
-          try {
-            const msg = JSON.parse(data);
-            if (msg.id === body.id) return msg;
-          } catch { /* not JSON */ }
-        }
-        return null;
-      }
+      if (type.includes('text/event-stream')) return await answerOf(res, body.id);
+      const text = await res.text();
       return text ? JSON.parse(text) : null;
     } finally {
       clearTimeout(timer);
@@ -187,7 +209,7 @@ class HttpConnection {
     const id = this.nextId++;
     const msg = await this.post({ jsonrpc: '2.0', id, method, params }, seconds);
     if (!msg) throw new Error('no answer');
-    if (msg.error) throw new Error(cleanText(msg.error.message || 'error', 300));
+    if (msg.error) throw Object.assign(new Error(cleanText(msg.error.message || 'error', 300)), { answered: true }); // the server answered: no connection problem
     return msg.result;
   }
 

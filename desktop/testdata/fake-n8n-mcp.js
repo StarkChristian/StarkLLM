@@ -372,6 +372,10 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {
     req.on('end', () => {
       auth.push(req.headers.authorization || '');
       if (oauthRoute(req, res, body)) return;
+      // n8n's public settings (faults.noAccount: nobody has set it up yet) and the MCP address without a token (faults.mcpOff)
+      if (req.url === '/rest/settings' && req.method === 'GET') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ data: { settingsMode: 'public', userManagement: { authenticationMethod: 'email', showSetupOnFirstLoad: Boolean(faults.noAccount) } } })); return; }
+      if (req.url === '/mcp-server/http' && faults.mcpOff) { res.writeHead(404, { 'Content-Type': 'application/json' }); res.end('{"message":"MCP access is disabled"}'); return; }
+      if (req.url === '/mcp-server/http' && req.method === 'HEAD') { res.writeHead(401, { 'WWW-Authenticate': 'Bearer realm="n8n MCP Server"' }); res.end(); return; }
       if (req.url !== '/mcp-server/http' || req.method !== 'POST') { res.writeHead(404); res.end('Not found'); return; }
       if (!bearerOk(req.headers.authorization)) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end('{"message":"Unauthorized"}'); return; }
       let msg;

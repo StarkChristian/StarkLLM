@@ -13,6 +13,7 @@
 //  * the refresh token and the client id live in the secret store; the access token only in memory. No token is ever
 //    put into a log, a file, an audit line, a result or an error text (errors carry only a code).
 const crypto = require('crypto');
+const { isConnectionError } = require('./n8n-errors');
 const http = require('http');
 
 const CLIENT_KEY = 'n8n/oauth-client'; // secret-store.js takes only "<id>/<field>"
@@ -57,7 +58,7 @@ const WRITE_SCOPES = ['workflow:write', 'workflow:create', 'workflow:update', 'w
 
 // an error with only a code (n8n.js and the Settings page put it in words)
 class OAuthError extends Error {
-  constructor(code) { super(code); this.code = code; }
+  constructor(code, named = '') { super(code); this.code = code; this.named = named; } // named: the other origin n8n gave for itself
 }
 
 // supported: n8n's scopes_supported (or null): per tool n8n's name when listed, else an older name n8n lists
@@ -100,7 +101,9 @@ function onBase(address, base) {
   let u;
   try { u = new URL(String(address)); } catch { throw new OAuthError('oauth-unavailable'); }
   const b = new URL(base);
-  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || !sameOrigin(u, b)) throw new OAuthError('oauth-other-origin');
+  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || !sameOrigin(u, b)) {
+    throw new OAuthError('oauth-other-origin', /^https?:$/.test(u.protocol) ? u.origin.slice(0, 200) : '');
+  }
   return `${b.origin}${u.pathname}${u.search}`;
 }
 
@@ -119,8 +122,8 @@ async function postForm(fetchFn, url, fields, contentType = 'form') {
       headers: { 'Content-Type': contentType === 'json' ? 'application/json' : 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: contentType === 'json' ? JSON.stringify(fields) : new URLSearchParams(fields).toString(),
     });
-  } catch {
-    throw new OAuthError('unreachable');
+  } catch (e) {
+    throw new OAuthError(isConnectionError(e) ? 'unreachable' : 'unexpected');
   }
   let json = null;
   try { json = JSON.parse(await res.text()); } catch { /* not JSON */ }
@@ -135,13 +138,14 @@ async function discover(base, fetchFn) {
   if (p) candidates.push(`${b.origin}/.well-known/oauth-authorization-server${p}`);
   let meta = null;
   let reached = false;
+  let odd = false; // an error that is not a missing answer
   for (const url of candidates) {
     let r;
-    try { r = await getJson(fetchFn, url); } catch { continue; }
+    try { r = await getJson(fetchFn, url); } catch (e) { if (!isConnectionError(e)) odd = true; continue; }
     reached = true;
     if (r.json && r.json.authorization_endpoint && r.json.token_endpoint) { meta = r.json; break; }
   }
-  if (!meta) throw new OAuthError(reached ? 'oauth-unavailable' : 'unreachable');
+  if (!meta) throw new OAuthError(reached ? 'oauth-unavailable' : odd ? 'unexpected' : 'unreachable');
   if (meta.issuer) onBase(meta.issuer, base);
   const methods = meta.code_challenge_methods_supported;
   if (Array.isArray(methods) && !methods.includes('S256')) throw new OAuthError('oauth-unavailable');
@@ -234,7 +238,7 @@ async function registerClient(fetchFn, url, redirectUri, scopes) {
 }
 
 const accessOf = (json, now) => ({ token: json.access_token, expiresAt: now() + Math.max(60, Number(json.expires_in) || 3600) * 1000 });
-const goodToken = (s) => typeof s === 'string' && s.length > 0 && s.length <= 8000 && !/[\s\u0000-\u001f]/.test(s);
+const goodToken = (s) => typeof s === 'string' && s.length > 0 && s.length <= 8000 && /^[\x21-\x7e]+$/.test(s); // what a header can carry
 
 // -> { clientId, refreshToken, access: { token, expiresAt }, endpoints, scopes, missingScopes }
 async function signIn({ base, fetchFn, openUrl, tools, timeoutMs = SIGNIN_MS, onPending = () => {}, now = Date.now }) {

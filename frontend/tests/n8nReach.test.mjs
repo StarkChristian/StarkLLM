@@ -14,6 +14,11 @@ test('the codes of an unreachable n8n, and only those, open a page', () => {
   assert.deepEqual(guessPage('no-mcp'), { page: 'mcp', why: 'no-mcp' });
   assert.deepEqual(guessPage('signin-needed'), { page: 'signin' });
   assert.deepEqual(guessPage('unreachable'), { page: 'n8n' });
+  // an error that is no missing answer opens no page and does not say that n8n is off
+  assert.equal(reachCode({ error: 'failed', code: 'unexpected' }), 'unexpected');
+  assert.deepEqual(guessPage('unexpected'), { page: '', why: 'unexpected' });
+  assert.match(reachText((k) => k, guessPage('unexpected')), /could not finish/);
+  assert.match(reachText((k) => k, { page: 'mcp', why: 'bad-token' }), /cannot be an access token/);
 });
 
 test('one sentence per page, in all ten languages; never asks for a password in StarkLLM', () => {

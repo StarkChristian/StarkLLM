@@ -72,3 +72,6 @@ over the sign-in.
 - Version: copy the data file, check every mark with a real run of that version, set `checkedWith`.
 
 Tests: `desktop/test/n8n-tutor.test.js`, `frontend/tests/n8nTutor.test.mjs`.
+
+First-time setup (n8n's account, its MCP access, the sign-in, the address for StarkLLM's browser) is led by the checklist
+"First steps with n8n" in Settings ([connections.md](connections.md#n8n-the-users-own-instance)).

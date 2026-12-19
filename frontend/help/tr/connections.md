@@ -46,6 +46,12 @@ Bir programın erişimini kesmek için anahtarını silin (**Anahtarı sil**) ve
 
 **Ayarlar** > **Uygulamalar ve bağlantılar** > **Yerel Araçlar** > **Kendi n8n'iniz**, StarkLLM'i n8n'in MCP erişimi üzerinden kendi n8n'inize bağlar. Asistan böylece n8n'in sayfasında tıklamadan sizin için n8n'de çalışır.
 
+Üstteki **n8n ile ilk adımlar** listesi neyin yapıldığını ve sırada ne olduğunu gösterir: n8n çalışıyor, içinde bir hesabınız var, MCP erişimi açık, StarkLLM bağlı ve Lucy by StarkLLM onu açabilir. Her adımın düğmesi doğru sayfayı açar. StarkLLM n8n parolanızı hiçbir zaman görmez.
+
+Önce adresi girin: n8n açıkken tarayıcınızın adres çubuğunda nasıl görünüyorsa öyle. StarkLLM n8n'in orada olup olmadığını kendisi kontrol eder; oturum açma ancak o zaman görünür. **Bu bilgisayarda n8n'i ara** bu bilgisayarın yalnızca olağan 5678-5680 bağlantı noktalarını dener.
+
+Liste olmadan, erişim belirteciyle:
+
 1. n8n'de **Settings › AI › Instance level MCP** bölümünü açın ve **Enable**'a tıklayın. **Connect a client** altında OAuth'u değil erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir.
 2. Asistanın görebileceği her iş akışında, iş akışı ayarlarında **Available in MCP** seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır. Asistan hiç iş akışı bulamazsa, henüz hiçbiri MCP'de kullanılabilir değildir; bozuk bir şey yoktur.
 3. StarkLLM'de n8n'in adresini (genellikle http://127.0.0.1:5678) ve belirteci girin, ardından **Bağlan**'a tıklayın. n8n'in **Connect a client** altında gösterdiği JSON'un tamamını da adres alanına yapıştırabilirsiniz; StarkLLM adresi ve belirteci oradan alır.

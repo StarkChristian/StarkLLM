@@ -60,6 +60,10 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     signIn: (c) => ipcRenderer.invoke('n8n:signin', {
       url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
     }),
+    // the checklist of the first steps: what is done (read only), and the page of n8n for a step (desktop/n8n-setup.js)
+    setup: (c) => ipcRenderer.invoke('n8n:setup', { url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : [] }),
+    setupOpen: (step, c) => ipcRenderer.invoke('n8n:setup-open', String(step || ''), { url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : [] }),
+    find: () => ipcRenderer.invoke('n8n:find'), // n8n on the usual ports of this PC, on the user's click
     cancelSignIn: () => ipcRenderer.invoke('n8n:signin-cancel'),
     connect: () => ipcRenderer.invoke('n8n:connect'),
     disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
