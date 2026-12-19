@@ -76,7 +76,6 @@ struct ChatView: View {
             }
             AskOptions(pc: pc)
         }
-        .toolbar(.hidden, for: .tabBar)
         .task { await model.appear() }
         .onAppear { pc.shownChat = model }
         .onDisappear {
