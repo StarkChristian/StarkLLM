@@ -108,7 +108,8 @@ test('the app checks the model before a task starts, also for scheduled tasks, a
   // before anything of the task begins
   assert.ok(start.indexOf('modelCheck(model, { smallOk: opts.smallOk === true, folder: Boolean(opts.folder) })') > 0);
   assert.ok(start.indexOf('modelCheck(model') < start.indexOf("send({ type: 'started'"));
-  assert.ok(start.indexOf('modelCheck(model') < start.indexOf('runTask('));
+  // runTask, or the n8n tutor without a model (n8n-tutor.js)
+  assert.ok(start.indexOf('modelCheck(model') < start.indexOf('runTask)({'));
   const check = main.slice(main.indexOf('async function modelCheck'), main.indexOf('// ── Scheduled web tasks'));
   // without tools: only a task in a project folder does not start (a web task runs with JSON actions)
   assert.match(check, /'no-tools' && folder\) return \{ error: 'model-no-tools'/);

@@ -2632,5 +2632,12 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "der Klick ist nicht auf der Seite angekommen, es wurde nichts gedrückt; das Browserfenster ist minimiert oder ausgeblendet",
   "Run as a web task": "Als Web-Aufgabe ausführen",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Das geht mit einer Web-Aufgabe: StarkLLM öffnet die Seite selbst, macht die Schritte, denen du zusehen kannst, und fragt dich, bevor etwas gesendet wird.",
-  "The AI model asked the same question again and again, so it was stopped.": "Das KI-Modell hat immer wieder dieselbe Frage gestellt und wurde deshalb gestoppt."
+  "The AI model asked the same question again and again, so it was stopped.": "Das KI-Modell hat immer wieder dieselbe Frage gestellt und wurde deshalb gestoppt.",
+  "Build it in front of me in the n8n editor: every day at {time}, the headlines of {feed} ({address})": "Bau es vor meinen Augen im n8n-Editor: jeden Tag um {time} die Schlagzeilen von {feed} ({address})",
+  "Built in the n8n editor in front of you. The steps are below.": "Vor Ihren Augen im n8n-Editor gebaut. Die Schritte stehen unten.",
+  "StarkLLM builds it in the n8n editor now: watch the Lucy by StarkLLM window and the steps below.": "StarkLLM baut es jetzt im n8n-Editor: Sehen Sie im Fenster von Lucy by StarkLLM zu und lesen Sie die Schritte unten.",
+  "It was not finished in the n8n editor. You can create it in the background instead.": "Im n8n-Editor wurde es nicht fertig. Sie können es stattdessen im Hintergrund erstellen.",
+  "StarkLLM can build this workflow in front of you in the n8n editor, click by click, explain every step here in the chat, and run it once so you see the result. It does not switch it on. Or it creates it in the background, as before.": "StarkLLM kann diesen Workflow vor Ihren Augen im n8n-Editor bauen, Klick für Klick, jeden Schritt hier im Chat erklären und ihn einmal ausführen, damit Sie das Ergebnis sehen. Eingeschaltet wird er nicht. Oder es erstellt ihn wie bisher im Hintergrund.",
+  "Create it in the background": "Im Hintergrund erstellen",
+  "Show me in the n8n editor": "Im n8n-Editor zeigen"
 }
