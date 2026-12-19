@@ -31,8 +31,8 @@ example check flights."
 
 ## The browser for the user (2.6.0)
 
-StarkLLM's browser window has an address bar of its own: back, forward, reload or stop, a start page (DuckDuckGo) and
-a field for a web address or a search ("aachen.de" opens https://aachen.de, anything else is searched with DuckDuckGo).
+StarkLLM's browser window has an address bar of its own: back, forward, reload or stop, a start page of
+its own (after 2.8.3; it makes no request) and a field for a web address or a search ("aachen.de" opens https://aachen.de, anything else is searched with DuckDuckGo).
 "Open the browser" next to "Web task" in the chat opens the window without a task, for the user's own use. The bar is a
 local page without network access and without Node (webtask-bar.html, webtask-bar-preload.js: three calls); the web
 page is a view of its own below it, with the same separate storage and the same rules as before (network layer, no
@@ -42,14 +42,17 @@ task waits as with "Take over"; the bar shows "StarkLLM is working here" or "You
 ### The frame while the AI works
 
 While a task works in the tab the user sees, a violet frame around the page breathes slowly and a strip under the bar
-says "The AI is working in this window", with *Take over* (also Esc) and *Stop*. When the task waits for the user (a
+says "Lucy is working in this window", the step she is at and how long the task runs, with *Take over* (also Esc) and
+*Stop*. The arrow in it opens her last five steps (`desktop/webtask-line.js`). When the task waits for the user (a
 question, a sign-in, a CAPTCHA, a yes before a risky click, *Take over*) the frame is dashed, green and still and the
 strip says "Your turn". At the end, at a stop, an error or a crash it goes at once. Other tabs have no frame. The
 decisions are in `desktop/webtask-frame.js` (tested in `desktop/test/webtask-frame.test.js`);
 `desktop/tools/webtask-frame-try.js` checks them in a real window.
 
 - The bar paints frame and strip beside the page view, nothing is put into the web page: a page can neither see, hide
-  nor change them. The page keeps its place and size for the whole task.
+  nor change them. The page keeps its size for the whole task, and its place unless the user opens the list of steps:
+  that moves the page down without another size, so nothing in it moves under the AI. In "Your turn" it fits again.
+- The strip has no yes and no: what Lucy asks is answered in the chat.
 - While the AI works, a transparent view above the page (`webtask-overlay.html`) takes the user's clicks and scrolling,
   and keys in the page are held back; the strip then asks "Do you want to take over?". Tab and F6 reach its buttons, the
   shortcuts of the window go on working. The task's own input goes straight to the page. The

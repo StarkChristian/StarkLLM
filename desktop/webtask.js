@@ -27,7 +27,12 @@ const { taskLanguage } = require('./task-language');
 const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
+const start = require('./browser-start');
+const { words } = require('./webtask-bar-words');
 const frame = require('./webtask-frame');
+const titleBar = require('./webtask-titlebar');
+const { createLine } = require('./webtask-line');
+const { createIcons } = require('./webtask-icons');
 const { withoutPasskeys } = require('./webtask-passkey');
 const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no passkeys in a task's pages (zh W13)
 const chatPlace = require('./webtask-place').createChatPlace(() => screen, browser.chatBesideTask);
@@ -55,7 +60,6 @@ const READER_WORLD = 1077;
 // arrived, MSI real app 17 Dec, 13 of 34 tasks), added to any features already off
 if (app && app.commandLine) app.commandLine.appendSwitch('dns-prefetch-disable');
 if (app && app.commandLine) app.commandLine.appendSwitch('disable-features', [app.commandLine.getSwitchValue('disable-features'), 'CalculateNativeWinOcclusion'].filter(Boolean).join(','));
-const START_PAGE = 'https://duckduckgo.com/';
 // the interface languages; a task is answered in its own language when that can be told (task-language.js, §53)
 const LANGUAGE_NAMES = { en: 'English', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', tr: 'Turkish', ar: 'Arabic', fa: 'Persian', zh: 'Chinese', ja: 'Japanese' };
 
@@ -76,6 +80,7 @@ const sessionsReady = new Map(); // partition -> its session
 const hold = createHold(); // requests that wait for the user's yes
 const notSent = new Set(); // addresses of refused requests: no "could not be opened" page for them
 const foundLocal = new Set(); // hosts whose address turned out to be this PC or the home network (netguard.js)
+const icons = createIcons({ blocked: (host) => isLocalTarget(host) || foundLocal.has(host), changed: () => { if (win && !win.isDestroyed()) win.webContents.send('webbar:icons', icons.sites()); } });
 let leftSite = ''; // a site the rules do not allow, that the task was about to load
 let lastTaskPrivate = false; // the last task read files of the user or pages of a signed-in site
 const cloudAllowed = new Set(); // cloud models the user allowed for web tasks, since StarkLLM started
@@ -126,6 +131,7 @@ function setAccount(user) {
   if (next === account && profile) return;
   saveProfile();
   if (next !== account && win && !win.isDestroyed()) win.close();
+  if (next !== account) icons.clear();
   account = next;
   profile = null;
   localCache = null;
@@ -370,7 +376,7 @@ function addressOf(text) {
 // ── Tabs: one page view per tab under the bar (webtask-bar.html); only the active one is shown ──
 const tabs = browser.createTabs();
 const views = new Map(); // tab id -> { view, failedUrl }
-const ui = { panel: '', find: false, findText: '', findTab: null, found: null };
+const ui = { panel: '', find: false, findText: '', findTab: null, found: null, steps: false };
 
 function viewOf(id) { const v = views.get(id); return v && !v.view.webContents.isDestroyed() ? v.view.webContents : null; }
 
@@ -382,18 +388,28 @@ function activePage() { return tabs.active == null ? null : viewOf(tabs.active);
 // a task works in this tab now (not paused by the user)
 function taskWorksIn(tabId) { return Boolean(current && !current.scheduled && current.tabId === tabId && !current.signal.paused); }
 
+// the tab shows the start page of the window itself (browser-start.js): its own page stays hidden
+function onStart(id = tabs.active) {
+  const wc = viewOf(id);
+  return Boolean(wc) && start.showsStart({ url: wc.getURL(), failed: views.get(id).failedUrl, local: localOfTab(id), loading: wc.isLoading(), id, kind: (tabs.get(id) || {}).kind, task: current });
+}
+
 function showsFavouritesBar() {
   const p = getProfile();
   return p.showBar && p.favourites().length > 0;
 }
+
+// the width of the open panel beside the page; 0: none, or it covers the page (a narrow window)
+const panelSide = () => (ui.panel && win && !win.isDestroyed() ? frame.panelWidth(win.getContentSize()[0]) : 0);
+const pageCovered = () => Boolean(ui.panel) && !panelSide();
 
 function layout() {
   if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
   const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find, local: Boolean(localOfTab(tabs.active)) });
   for (const [id, v] of views) {
-    const shown = id === tabs.active && !ui.panel;
-    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space }));
+    const shown = id === tabs.active && !pageCovered() && !onStart(id);
+    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space, side: panelSide(), rtl: ['ar', 'fa'].includes(language()), steps: ui.steps, working: frameOf(id).mode === 'working' }));
     v.view.setVisible(shown);
   }
   placeShield();
@@ -413,10 +429,10 @@ function frameOf(tabId) {
   return frame.frameOf({ task: current, tabId, crashed: Boolean(v && v.crashed), waiting: Boolean(current && frame.waitsForUser(current.id, pending.keys())) });
 }
 
-// what the window shows now (no frame in another tab or over a panel)
-function frameNow() { return tabs.active == null || ui.panel || barGone ? frame.OFF : frameOf(tabs.active); }
+// what the window shows now (no frame in another tab or while a panel covers the page)
+function frameNow() { return tabs.active == null || pageCovered() || barGone ? frame.OFF : frameOf(tabs.active); }
 
-const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space}`;
+const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space} ${onStart()} ${ui.steps}`;
 
 function placeShield() {
   placedKey = frameKey();
@@ -551,7 +567,7 @@ function handBack() {
 
 function titleOfTab(id) {
   const wc = viewOf(id);
-  if (!wc) return '';
+  if (!wc || onStart(id)) return wc ? t('Start page') : ''; // Electron calls the empty page "about:blank"
   const url = wc.getURL();
   const v = views.get(id);
   return wc.getTitle() && !String(url).startsWith('data:') ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || t('New tab');
@@ -564,32 +580,6 @@ function urlOfTab(id) {
   const v = views.get(id);
   if (isWeb(now) && v) v.failedUrl = '';
   return now.startsWith('data:') && v && v.failedUrl ? v.failedUrl : now;
-}
-
-function words() {
-  return {
-    back: t('Back'), forward: t('Forward'), reload: t('Reload'), stop: t('Stop loading'), home: t('Start page'),
-    placeholder: t('Search or enter a web address'), working: t('StarkLLM is working here'), paused: t('You have taken over'),
-    newTab: t('New tab'), closeTab: t('Close tab'), taskTab: t('Web task'),
-    addFavourite: t('Add to favourites'), removeFavourite: t('Remove from favourites'),
-    favourites: t('Favourites'), history: t('History'), downloads: t('Downloads'), menu: t('Menu'),
-    external: t('Open in your browser'), zoomReset: t('Reset zoom'), zoomIn: t('Zoom in'), zoomOut: t('Zoom out'),
-    find: t('Find in page'), findNext: t('Next'), findPrev: t('Previous'), findOf: t('{n} of {total}'), noMatches: t('No matches'),
-    close: t('Close'), showBar: t('Show the favourites bar'), hideBar: t('Hide the favourites bar'),
-    manageFavourites: t('Manage favourites'), noFavourites: t('No favourites yet. The star in the address bar adds the page you see.'),
-    name: t('Name'), address: t('Address'), save: t('Save'), cancel: t('Cancel'), remove: t('Remove'), edit: t('Edit'),
-    searchHistory: t('Search the history'), clearHistory: t('Clear history'), clearHistoryAsk: t('Clear the whole history of this browser window? Favourites stay.'),
-    noHistory: t('No pages in the history.'), today: t('Today'), yesterday: t('Yesterday'),
-    noDownloads: t('No downloads. Files are only downloaded when you start a download and choose the place.'),
-    showInFolder: t('Show in folder'), clearList: t('Clear the list'), downloading: t('Downloading'), done: t('Done'),
-    cancelled: t('Cancelled'), failed: t('Failed'), privateNote: t('Kept on this PC only, for your StarkLLM account, encrypted.'),
-    notKept: t('Windows encryption is not available: these lists are kept until StarkLLM closes.'),
-    invalidAddress: t('Only web addresses (http or https) can be saved.'),
-    aiWorking: t('The AI is working in this window'), aiWorkingHint: t('Please do not click or type here. If you want to do something yourself, choose “Take over”.'),
-    aiNudge: t('Do you want to take over?'), aiNudgeHint: t('The AI is still working. Your click or key did not reach the page.'),
-    yourTurn: t('Your turn'), pausedHint: t('The AI is waiting. Hand the window back when you are done.'), questionHint: t('The AI is waiting for you. What it needs is in the chat.'),
-    takeOver: t('Take over'), stopTask: t('Stop'), handBack: t('Hand back to StarkLLM'), toChat: t('Go to the chat'),
-  };
 }
 
 function barState() {
@@ -622,10 +612,13 @@ function barState() {
     find: ui.find,
     found: ui.found,
     heights: browser.HEIGHTS,
-    frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP },
+    frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP, steps: frameNow().space && ui.steps ? frame.STEPS : 0 },
+    line: frameNow().space && current && current.line ? current.line.data() : null, // what Lucy does, her last steps (webtask-line.js)
     // a tab of a local tool says so, for as long as it is shown
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
       hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
+    side: panelSide(),
+    start: onStart() && !pageCovered() ? start.startData({ history: p.history('', Infinity), settings: p.start, offline: getShared().isOffline(), allowed: (u) => !isLocalTarget(hostOf(u)) || Boolean(localFor(u)) }) : null,
     lang: language(),
     dateLocale: dateLocale(),
     words: words(),
@@ -636,7 +629,7 @@ function sendBar() {
   const s = barState();
   if (s && placedKey !== frameKey()) layout(); // the frame comes, changes or goes
   if (s && !win.webContents.isDestroyed()) win.webContents.send('webbar:state', s);
-  if (s && tabs.active != null) win.setTitle(`${titleOfTab(tabs.active)} · ${t('StarkLLM web task')}`);
+  if (s && tabs.active != null) win.setTitle(`${titleOfTab(tabs.active)} · StarkLLM`);
 }
 
 // the user uses the window while a task runs: the task waits (like "Take over"); a step it is doing now finishes first
@@ -664,8 +657,8 @@ async function userLeavesTask() { if (current && !current.scheduled && tabs.acti
 function messagePage(title, text, url) {
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title>`
-    + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#1c2230;background:#f3f4f8">'
-    + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5b6478;word-break:break-all">${esc(url)}</p>`;
+    + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#29251f;background:#fffdf9">'
+    + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5f574a;word-break:break-all">${esc(url)}</p>`;
 }
 
 const localWords = () => t('Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).');
@@ -715,8 +708,9 @@ function setupPage(view, id) {
     wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => {});
   });
   // the history of this window: the pages the user and the tasks opened in it (not the hidden scheduled runs)
-  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '')) touched(); });
-  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle())) touched(); });
+  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id))) touched(); });
+  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id))) touched(); });
+  icons.watch(wc, () => !localOfTab(id) && !taskWorksIn(id));
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
   const tool = localOfTab(id);
@@ -872,7 +866,7 @@ async function command(action, arg) {
     case 'reload': if (wc) { await userUses(id); wc.reload(); } break;
     case 'back': if (wc && wc.navigationHistory.canGoBack()) { await userUses(id); wc.navigationHistory.goBack(); } break;
     case 'forward': if (wc && wc.navigationHistory.canGoForward()) { await userUses(id); wc.navigationHistory.goForward(); } break;
-    case 'home': if (wc) { await userUses(id); wc.loadURL(localOfTab(id) ? `${localOfTab(id)}/` : START_PAGE).catch(() => {}); } break;
+    case 'home': if (wc) { await userUses(id); wc.loadURL(localOfTab(id) ? `${localOfTab(id)}/` : 'about:blank').catch(() => {}); } break;
     case 'zoom-in': zoomPage(wc, 1); break;
     case 'zoom-out': zoomPage(wc, -1); break;
     case 'zoom-reset': zoomPage(wc, 0); break;
@@ -921,7 +915,7 @@ function registerBar() {
   const fromBar = (event) => win && !win.isDestroyed() && event.sender === win.webContents;
   barIpc.on('webbar:go', async (event, what) => {
     if (!fromBar(event)) return;
-    if (what === 'refresh') return sendBar();
+    if (what === 'refresh') { event.sender.send('webbar:icons', icons.sites()); return sendBar(); }
     const wc = activePage();
     if (what === 'stop') { if (wc) wc.stop(); return sendBar(); }
     if (['back', 'forward', 'reload', 'home'].includes(what)) await command(what);
@@ -955,6 +949,7 @@ function registerBar() {
       // the buttons of the strip while a task works
       case 'task-take-over': takeOver(); break;
       case 'task-hand-back': if (current && !current.scheduled && current.signal.paused) handBack(); break;
+      case 'task-steps': ui.steps = !ui.steps; sendBar(); break;
       case 'task-stop': if (current && !current.scheduled) await stopTask(); break;
       case 'task-chat': { const w = chatToFront(); if (w) w.focus(); break; } // "Zum Chat": the chat in front, the card in view
       case 'external': if (tabs.active != null) openExternal(urlOfTab(tabs.active)); break;
@@ -962,7 +957,8 @@ function registerBar() {
       case 'fav-remove': p.removeFavourite(String(a.fav || '')); touched(); layout(); break;
       case 'fav-move': p.moveFavourite(String(a.fav || ''), String(a.before || '')); touched(); break;
       case 'history-remove': p.removeHistory(String(a.entry || '')); touched(); break;
-      case 'history-clear': p.clearHistory(); touched(); break;
+      case 'history-clear': p.clearHistory(); icons.clear(); touched(); break;
+      case 'start-hide': case 'start-forget': case 'start-lists': start.act(p, what, a); touched(); break;
       case 'download-show': {
         const d = p.download(String(a.download || ''));
         if (d && d.path && fs.existsSync(d.path)) shell.showItemInFolder(d.path);
@@ -992,8 +988,8 @@ function registerBar() {
 function openBrowserForUser() {
   if (!featureOn('webTasks')) return { error: 'not-on-mac' };
   const w = openWindow();
-  if (!tabs.count) newTab('user', START_PAGE);
-  w.show();
+  if (!tabs.count) newTab('user');
+  if (w.isMinimized()) w.restore(); else w.show();
   w.focus();
   return { ok: true };
 }
@@ -1028,9 +1024,10 @@ function openWindow() {
   win = new BrowserWindow({
     width: 1180,
     height: 860 + browser.topHeight({}),
+    minWidth: 420,
+    minHeight: 360,
     show: false, // shown by the caller: the user's own browser with the focus, a task without it (presentTask)
-    title: t('StarkLLM web task'),
-    autoHideMenuBar: true,
+    title: 'StarkLLM', autoHideMenuBar: true, ...titleBar.options(browser.HEIGHTS.tabs),
     webPreferences: { preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   win.webContents.loadFile(path.join(__dirname, 'webtask-bar.html')).catch(() => {});
@@ -1044,10 +1041,11 @@ function openWindow() {
     const s = browser.shortcutOf(input);
     if (s) { event.preventDefault(); command(s.action, s.n).catch(() => {}); }
   });
-  win.on('resize', layout);
+  win.on('resize', () => { layout(); if (ui.panel) sendBar(); }); // a panel beside the page or over it
   win.on('minimize', () => { if (current && !current.scheduled) userHid = true; });
   win.on('focus', () => { userShown = true; });
   win.on('page-title-updated', (event) => event.preventDefault());
+  titleBar.follow(win, browser.HEIGHTS.tabs);
   const own = win;
   win.on('closed', () => {
     for (const v of views.values()) if (!v.view.webContents.isDestroyed()) v.view.webContents.close();
@@ -1790,13 +1788,14 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // A task works in a local tool only when the user's own words name its listed address: then in that tool only, with
     // a model of this PC, without a project folder. Decided here, once, for the whole task.
     const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
-    current = { id, signal, sender, local };
+    const line = createLine({ changed: () => { if (current && current.line === line) sendBar(); } });
+    current = { id, signal, sender, local, line };
     userHid = false; // a new task: the window comes forward again
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
       // the loop is waiting at its pause point (nothing of the task acts on the page now)
       if (current && current.id === id && (e.type === 'paused' || e.type === 'resumed')) current.atPause = e.type === 'paused';
-      if (['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
+      if (line.event(e) || ['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
     };
     let q = 0;
     const ask = (question) => new Promise((resolve) => {
@@ -1825,7 +1824,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id, local });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
-    runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
+    runTask({ task, language, browser: line.watch(electronBrowser(null, signal)), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline, localTool: local, model: profile, contextWindow: () => contextSizer().maxContext(model),
@@ -2095,6 +2094,7 @@ function stopForOffline() {
 
 // the switch is off again: the pages can be loaded again
 function setOffline(on) {
+  setImmediate(sendBar); // the start page says it
   if (on) return stopForOffline();
   for (const ses of sessionsReady.values()) { try { if (ses.disableNetworkEmulation) ses.disableNetworkEmulation(); } catch { /* as it is */ } }
   return undefined;
