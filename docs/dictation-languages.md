@@ -100,7 +100,35 @@ every recording: Persian spoken on a German iPhone is written as German words.
 8. Tests (FakePC): the request has `languages` and `ui_language` and no `language`; an answer with only `text`
    decodes; `again` and `done` go to their paths; the offer is shown only for `uncertain` or `outside`.
 
-## What was measured
+## Which speech model (2026-12-19)
+
+`python -m tools.measure_speech_models`, run by hand with `.github/workflows/speech-models.yml`. All models are MIT. The
+distil models write only English and were left out.
+
+Words written wrongly, in percent (Chinese and Japanese: characters), and seconds of work per second of speech. Real
+people reading one sentence each (FLEURS), 12 per language, 8 for medium, on GitHub's Linux machine, processor only:
+
+| model | MB | memory MB | en | zh | es | ar | fr | tr | de | ja | fa | it | all | s per s before | s per s now |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 148 | 230 | 10 | 39 | 9 | 48 | 33 | 30 | 17 | 24 | 90 | 22 | 30.7 | 0.19 | 0.12 |
+| small | 486 | 672 | 8 | 16 | 5 | 28 | 20 | 22 | 9 | 15 | 58 | 8 | 17.7 | 0.55 | 0.34 |
+| medium | 1531 | 2027 | 4 | 10 | 11 | 12 | 15 | 17 | 3 | 7 | 38 | 2 | 11.1 | 1.05 | 0.66 |
+
+Windows, base, 5 sentences each in en, de, fa: 10, 18 and 84 percent; 0.19 before, 0.12 now.
+
+Names such as StarkLLM and Lindenallee, spoken by the two built-in voices: without the hint base brought 7 of 15 words
+back, small 6; with the hint both 14.
+
+Not finished: large-v3-turbo, and everything on a Mac.
+
+- `base` is not usable for Persian and weak for Arabic, Chinese, French and Turkish. `small` roughly halves the mistakes
+  in most languages, and Persian still has more wrong words than right ones.
+- `medium` makes the fewest mistakes but needs 2 GB of memory and two thirds of the speaking time. It is not offered.
+- The language of a short recording is often not found: of the first two seconds, base found 9 of 12 or more only in
+  English (12), Arabic (10) and Chinese (9), and none in Japanese and Persian. So the language of the app is the default.
+- The same time is needed for every short recording, because the model always looks at 30 seconds.
+
+## What was measured for the choice of the language
 
 `python -m tools.measure_dictation` on the build server (2026-12-01): Whisper "base" (int8, CPU), 12 invented
 sentences per language spoken by the built-in voices (German thorsten, English mike), each whole (about 3 s) and cut
@@ -125,7 +153,5 @@ laptop microphone gets.
   Before, the English sentence was missing from the text altogether.
 - Finding the language takes about 0.6 s per recording on two CPU cores, on top of writing the text.
 
-**Not measured:** Persian, Arabic, Spanish, French, Italian, Turkish, Chinese, Japanese (no freely usable speech in
-these languages on the server and nothing was downloaded), real voices, real microphones, the larger model, and the
-case the change is made for: a short Persian sentence that the model takes for Arabic. That has to be tried by a
-person on the real app.
+**Not measured:** a real microphone in a room, and a short Persian sentence that the model takes for Arabic. That has to be
+tried by a person on the real app.
