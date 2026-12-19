@@ -1636,6 +1636,7 @@
   "Cloud": "クラウド",
   "Required": "必須",
   "Please choose a full folder path.": "フォルダーのフルパスを選んでください。",
+  "Please choose a folder on this PC whose path has no comma or semicolon.": "この PC 上の、パスにコンマもセミコロンも含まないフォルダーを選んでください。",
   "Please enter a number from 1 to 65535.": "1〜65535 の数字を入力してください。",
   "Only addresses on this PC are allowed here.": "ここで使えるのは、この PC 上のアドレスだけです。",
   "Refused: this would listen on every network interface (0.0.0.0).": "拒否しました: すべてのネットワークインターフェース (0.0.0.0) で待ち受けることになります。",
