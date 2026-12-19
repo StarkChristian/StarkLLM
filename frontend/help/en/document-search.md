@@ -8,19 +8,19 @@ Before StarkLLM answers a question about your documents, it searches them for th
 
 ## Search settings {#rag}
 
-Open **Settings** > **Documents and letters** > **Document search**. All switches are on until you change them:
+Open **Settings** > **Documents and letters** > **Document search**. Open the part **For experts**. All switches are on until you change them:
 
-- **Hybrid Search (Vector + TF-IDF)**: combines a search by meaning with a search for your exact words. This helps with names, numbers and rare words.
-- **Query Rewriting**: the AI model writes a few other versions of your question, so passages worded differently are found as well. This takes a little extra time. It is not used while web search is on.
-- **Context Compression**: removes sentences that appear more than once in the passages found, before they go to the AI model.
+- **Search by words and by meaning**: combines a search by meaning with a search for your exact words. This helps with names, numbers and rare words.
+- **Put the question into other words**: the AI model writes a few other versions of your question, so passages worded differently are found as well. This takes a little extra time. It is not used while web search is on.
+- **Leave out repeated sentences**: removes sentences that appear more than once in the passages found, before they go to the AI model.
 
-Choose **Save** after a change. These settings are stored on this PC and apply to your next questions.
+A change applies at once. These settings are stored on this PC and apply to your next questions.
 
-If answers come slowly on an older PC, try turning off **Query Rewriting**. If answers miss facts that are in your documents, check that **Hybrid Search** is on.
+If answers come slowly on an older PC, try turning off **Put the question into other words**. If answers miss facts that are in your documents, check that **Search by words and by meaning** is on.
 
 ## The reranker {#reranker}
 
-Further down the page is **Better search with a reranker (optional)**. A reranker is a second search step on this PC: a small model that understands many languages reads the best passages together with your question and puts the most fitting ones first.
+At the top of the page is **Better search with a reranker (optional)**. A reranker is a second search step on this PC: a small model that understands many languages reads the best passages together with your question and puts the most fitting ones first.
 
 1. Choose **Download** (the button shows the size). This is needed once and only works while the [privacy switch](help:privacy#levels) is on Connected.
 2. When it is ready, the page says **Installed and in use** and shows how long the last search took.

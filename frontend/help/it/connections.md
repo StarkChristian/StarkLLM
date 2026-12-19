@@ -25,7 +25,7 @@ Può anche installare una connessione in pacchetto (un file .mcpb) con **Scegli 
 
 **Impostazioni** > **App e strumenti** > **Strumenti locali** serve per i server di strumenti (MCP) che aggiunge Lei.
 
-- **Attiva l'host MCP locale** permette all'IA di richiedere gli strumenti di sola lettura di StarkLLM, per esempio elencare i file di un'area di lavoro o cercare nella base di conoscenza. Ogni chiamata richiede la Sua conferma.
+- **L'IA può chiedere strumenti** permette all'IA di richiedere gli strumenti di sola lettura di StarkLLM, per esempio elencare i file di un'area di lavoro o cercare nella base di conoscenza. Ogni chiamata richiede la Sua conferma.
 - In **Server di strumenti (MCP) su questo PC**, clicchi su **Aggiungi un server di strumenti**. Gli dia un **Nome** e scelga **Un programma che StarkLLM avvia** oppure **Un server già in esecuzione su questo PC (indirizzo)**. Clicchi su **Aggiungi e avvia**.
 
 Un server di strumenti è un programma a sé: funziona con i Suoi diritti e può usare Internet. Aggiunga solo server di cui si fida. Ogni server può essere fermato con **Ferma**, avviato con **Avvia** ed eliminato con **Rimuovi**. Se gli strumenti di un server cambiano, vengono disattivati finché non clicca su **Ho controllato le modifiche**.

@@ -25,7 +25,7 @@ Paketlenmiş bir bağlantıyı (.mcpb dosyası) **.mcpb dosyası seç…** ile v
 
 **Ayarlar** > **Uygulamalar ve araçlar** > **Yerel Araçlar**, kendi eklediğiniz araç sunucuları (MCP) içindir.
 
-- **Yerel MCP Ana Bilgisayarını Etkinleştir**, yapay zekânın StarkLLM'in kendi salt okunur araçlarını, örneğin bir çalışma alanının dosyalarını listelemeyi veya bilgi tabanında aramayı istemesine olanak tanır. Her çağrı onayınızı gerektirir.
+- **Yapay zekâ araç isteyebilir**, yapay zekânın StarkLLM'in kendi salt okunur araçlarını, örneğin bir çalışma alanının dosyalarını listelemeyi veya bilgi tabanında aramayı istemesine olanak tanır. Her çağrı onayınızı gerektirir.
 - **Bu bilgisayardaki araç sunucuları (MCP)** bölümünde **Araç sunucusu ekle** düğmesine tıklayın. Ona bir **Ad** verin ve **StarkLLM’in başlattığı bir program** ya da **Bu bilgisayarda zaten çalışan bir sunucu (adres)** seçeneğini seçin. **Ekle ve başlat** düğmesine tıklayın.
 
 Araç sunucusu kendi başına bir programdır: sizin yetkilerinizle çalışır ve interneti kullanabilir. Yalnızca güvendiğiniz sunucuları ekleyin. Her sunucu **Durdur** ile durdurulabilir, **Başlat** ile başlatılabilir ve **Kaldır** ile silinebilir. Bir sunucunun araçları değişirse, siz **Değişiklikleri inceledim** düğmesine tıklayana kadar kapalı kalır.

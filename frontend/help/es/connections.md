@@ -25,7 +25,7 @@ También puede instalar una conexión empaquetada (un archivo .mcpb) con **Elegi
 
 **Ajustes** > **Aplicaciones y herramientas** > **Herramientas locales** sirve para los servidores de herramientas (MCP) que añada usted mismo.
 
-- **Activar el host MCP local** permite a la IA solicitar las herramientas propias de StarkLLM, que solo leen, como listar los archivos de un espacio de trabajo o buscar en la base de conocimiento. Cada llamada necesita su confirmación.
+- **La IA puede pedir herramientas** permite a la IA solicitar las herramientas propias de StarkLLM, que solo leen, como listar los archivos de un espacio de trabajo o buscar en la base de conocimiento. Cada llamada necesita su confirmación.
 - En **Servidores de herramientas (MCP) en este PC**, haga clic en **Añadir un servidor de herramientas**. Póngale un **Nombre** y elija **Un programa que StarkLLM inicia** o **Un servidor que ya funciona en este PC (dirección)**. Haga clic en **Añadir e iniciar**.
 
 Un servidor de herramientas es un programa independiente: funciona con sus permisos y puede usar internet. Añada solo servidores de confianza. Cada servidor se puede detener con **Detener**, iniciar con **Iniciar** y eliminar con **Quitar**. Si cambian las herramientas de un servidor, quedan desactivadas hasta que haga clic en **He revisado los cambios**.

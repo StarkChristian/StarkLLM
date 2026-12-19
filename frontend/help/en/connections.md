@@ -25,7 +25,7 @@ You can also install a packaged connection (a .mcpb file) with **Choose a .mcpb 
 
 **Settings** > **Apps and tools** > **Local Tools** is for tool servers (MCP) that you add yourself.
 
-- **Enable Local MCP Host** lets the AI request StarkLLM's own read-only tools, such as listing the files of a workspace or searching the knowledge base. Each call needs your confirmation.
+- **The AI may ask for tools** lets the AI request StarkLLM's own read-only tools, such as listing the files of a workspace or searching the knowledge base. Each call needs your confirmation.
 - Under **Tool servers (MCP) on this PC**, click **Add a tool server**. Give it a **Name** and choose either **A program StarkLLM starts** or **A server that already runs on this PC (address)**. Click **Add and start**.
 
 A tool server is a program of its own: it runs with your rights and may use the internet. Add only servers you trust. Each server can be stopped with **Stop**, started with **Start** and deleted with **Remove**. If a server's tools change, they are switched off until you click **I have reviewed the changes**.
