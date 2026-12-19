@@ -37,6 +37,36 @@ test('the offer comes from the desktop app; without it, or when it is broken, th
   delete globalThis.window;
 });
 
+test('a malformed create gets the same offer first; it is created only on the click, or when there is no offer', async () => {
+  const { offerOrCreate } = await load();
+  const run = async (offer, ok = true) => {
+    const seen = [];
+    globalThis.window = { starkllmDesktop: { n8n: { tutorOffer: async (args, asked) => { seen.push(['asked', args, asked]); return { offer }; } } } };
+    const bridge = { check: async (name) => { seen.push(['check', name]); return { ok }; } };
+    const end = await offerOrCreate({ bridge, chatId: 1, content: false, asked: 'news at 7', show: (o) => seen.push(['show', o]), create: async () => { seen.push(['create']); } });
+    return [end, seen];
+  };
+  const check = ['check', 'ext__n8n__create_workflow_simple'];
+  assert.deepEqual(await run(OFFER), ['offered', [check, ['asked', {}, 'news at 7'], ['show', OFFER]]], 'nothing is created');
+  assert.deepEqual(await run(null), ['created', [check, ['asked', {}, 'news at 7'], ['create']]]);
+  // the tool is off or n8n is not connected: no offer; the desktop app refuses the call itself
+  assert.deepEqual(await run(OFFER, false), ['created', [check, ['create']]]);
+  delete globalThis.window;
+});
+
+test('no path of the card creates past the offer: malformed calls, and cards shown while the answer is being written', () => {
+  const card = read('frontend/src/components/ToolCallCard.jsx');
+  // the one place that creates for a malformed call is handed to offerOrCreate
+  assert.equal(card.split("bridge.call('ext__n8n__create_workflow_simple'").length, 2);
+  assert.match(card, /const create = \(\) => bridge\.call\('ext__n8n__create_workflow_simple'/);
+  assert.match(card, /offerOrCreate\(\{ bridge, chatId, content, asked, create, show:/);
+  assert.match(card, /if \(isBrokenJson && tutor\) \{[\s\S]{0,260}<N8nTutorChoice/);
+  // onTutor is null while the answer is being written (App.jsx busy): it must not decide about the offer
+  assert.doesNotMatch(card, /if \(onTutor && isLatest/);
+  assert.match(card, /if \(n8nAction === 'create_workflow_simple' && !tutorAsked\.current\) return;/);
+  assert.match(read('frontend/src/components/N8nTutorChoice.jsx'), /onClick=\{onEditor\} disabled=\{!onEditor\}/);
+});
+
 test('the tool card asks before it runs a create by itself, and the editor choice starts the tutor', () => {
   const card = read('frontend/src/components/ToolCallCard.jsx');
   assert.match(card, /tutorOfferFor\(/);

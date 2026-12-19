@@ -11,7 +11,7 @@ import { parseToolCallJson, brokenCallText, brokenCallName } from '../utils/tool
 import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 import N8nTutorChoice from './N8nTutorChoice';
-import { tutorOfferFor } from '../utils/n8nTutor';
+import { tutorOfferFor, offerOrCreate } from '../utils/n8nTutor';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
@@ -108,6 +108,13 @@ export default function ToolCallCard({
   const [restore, setRestore] = useState(null); // { status: 'running' | 'done' | 'error', text }
   // the n8n tutor can build this create in the n8n editor: { offer, state } (N8nTutorChoice); the card then does not run by itself
   const [tutor, setTutor] = useState(null);
+  const tutorAsked = useRef(false); // the desktop app was asked for that offer: before it, a create never runs by itself
+  // onTutor is null while the answer is still being written: the button waits, the offer does not
+  const tutorInEditor = !onTutor ? null : async () => {
+    setTutor((x) => ({ ...x, state: 'running' }));
+    const end = await onTutor(tutor.offer, lang);
+    setTutor((x) => (x ? { ...x, state: end === 'done' ? 'done' : 'unfinished' } : x));
+  };
 
   // a bare n8n name goes to n8n (which steers a hidden one); a name that is no tool gets no card to confirm (toolRoute.js)
   const route = routeTool(parsedCall?.name || '', Boolean(mcpBridge()));
@@ -174,25 +181,26 @@ export default function ToolCallCard({
         setFilledNote(filled);
       }
       // a create the tutor can show: the user chooses first (the editor, or the background as before)
-      if (onTutor && isLatest && fresh && isN8nTool(toolName) && externalToolLabel(toolName) === 'create_workflow_simple') {
-        tutorOfferFor((parsedCall && parsedCall.arguments) || {}, asked).then((offer) => { if (offer) setTutor({ offer, state: 'offer' }); setPolicy(r); });
+      if (isLatest && fresh && isN8nTool(toolName) && externalToolLabel(toolName) === 'create_workflow_simple') {
+        tutorOfferFor((parsedCall && parsedCall.arguments) || {}, asked).then((offer) => { tutorAsked.current = true; if (offer) setTutor({ offer, state: 'offer' }); setPolicy(r); });
         return;
       }
       setPolicy(r);
     }).catch(() => {});
   }, [external, isBrokenJson, toolName, chatId, recheck]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const n8n = isN8nTool(toolName);
+  const n8nAction = n8n ? externalToolLabel(toolName) : '';
   const runRef = useRef(null);
   useEffect(() => {
     if (!policy || tutor || !policy.sessionAllowed || !isLatest || !fresh || toolRuns >= MAX_AUTO_RUNS || status !== 'pending') return;
+    if (n8nAction === 'create_workflow_simple' && !tutorAsked.current) return; // the user's click, or the offer first
     const key = autoKey(chatId, rawCallText);
     if (alreadyRan(key)) return;
     markRan(key);
     setAutoRun(true);
     if (runRef.current) runRef.current(true);
   }, [policy, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
-  const n8n = isN8nTool(toolName);
-  const n8nAction = n8n ? externalToolLabel(toolName) : '';
   const steer = Boolean(policy && policy.n8n && policy.n8n.steer); // hidden in this n8n: nothing runs there (n8n.js steer)
   const toolDesc = steer ? t('Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.', { tool: n8nAction })
     : n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
@@ -266,17 +274,27 @@ export default function ToolCallCard({
     };
     const broken = brokenCallText(read.error || 'not a tool call with a name');
     // a malformed create of an n8n workflow (Topol film v3, 17 Dec 2026): when the user's message names one known
-    // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js); it runs like
-    // the call would have (switched off, no question; after content of other sources it needs the tick and is skipped)
+    // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js), with the same
+    // offer of the tutor first as a good call (offerOrCreate); without an offer it runs like the call would have
+    // (switched off, no question; after content of other sources it needs the tick and is skipped)
     const bridge = mcpBridge();
     if (brokenCallName(rawCallText) === 'create_workflow_simple' && asked && bridge && bridge.call) {
-      bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
+      const create = () => bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
         .then((r) => tellModel(r && r.ok && r.n8n && r.n8n.verified && r.n8n.filled ? r.result : broken))
         .catch(() => tellModel(broken));
+      offerOrCreate({ bridge, chatId, content, asked, create, show: (offer) => setTutor({ offer, state: 'offer', create }) }).catch(() => tellModel(broken));
       return;
     }
     tellModel(broken);
   }, [isBrokenJson, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (isBrokenJson && tutor) {
+    return (
+      <div className={styles.toolCard} lang={lang || undefined} dir={lang ? directionOf(lang) : undefined}>
+        <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); tutor.create(); }} onEditor={tutorInEditor} />
+      </div>
+    );
+  }
 
   if (isBrokenJson) {
     return (
@@ -528,8 +546,7 @@ export default function ToolCallCard({
           )}
 
           {tutor && (
-            <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); handleConfirmRun(true); }}
-              onEditor={async () => { setTutor((x) => ({ ...x, state: 'running' })); const end = await onTutor(tutor.offer, lang); setTutor((x) => (x ? { ...x, state: end === 'done' ? 'done' : 'unfinished' } : x)); }} />
+            <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); handleConfirmRun(true); }} onEditor={tutorInEditor} />
           )}
           {!tutor && <div className={styles.btnRow}>
             <button className={styles.cancelBtn} onClick={handleCancel}>
