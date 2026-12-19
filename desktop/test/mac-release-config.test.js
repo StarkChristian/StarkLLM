@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const config = require('../build/mac/release-config');
+const notarizeDmgs = require('../build/mac/notarize-dmg');
 const pkg = require('../package.json');
 
 const ALL = {
@@ -53,4 +54,15 @@ test('the API key must be a file, and the Team ID ten letters and digits', () =>
 test('electron-builder gets a function, so loading the file needs no secrets', () => {
   assert.equal(typeof config, 'function');
   assert.throws(() => config(), /a Mac release needs these secrets/);
+});
+
+test('the dmg is notarized and stapled too, the zip is not; a refusal by Apple ends the build', () => {
+  const calls = [];
+  const apple = (status) => (file, args) => { calls.push([file, ...args]); return args[0] === 'notarytool' ? JSON.stringify({ id: 'x1', status }) : ''; };
+  assert.deepEqual(notarizeDmgs(['/d/a.zip', '/d/a.dmg'], ALL, apple('Accepted')), ['/d/a.dmg']);
+  assert.deepEqual(calls.map((c) => c.slice(1, 4)), [['notarytool', 'submit', '/d/a.dmg'], ['stapler', 'staple', '/d/a.dmg']]);
+  calls.length = 0;
+  assert.throws(() => notarizeDmgs(['/d/a.dmg'], ALL, apple('Invalid')), /Invalid \(submission x1\)/);
+  assert.equal(calls.length, 1, 'stapled in spite of the refusal');
+  assert.equal(typeof config.releaseConfig(ALL, there).afterAllArtifactBuild, 'function');
 });
