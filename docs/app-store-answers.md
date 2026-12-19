@@ -73,12 +73,14 @@ This is not legal advice; the owner gives the answer.
 
 Only the owner can do these:
 
-1. The Apple Developer Program membership and the agreements in App Store Connect: their state is not known here.
+1. The agreements in App Store Connect: the owner accepted its Terms of Service on 19 Dec 2026; whether others wait is
+   not known here.
 2. The encryption answer (above); then `ITSAppUsesNonExemptEncryption` = `NO` goes into the Info.plist. Without it App
    Store Connect asks for every build.
 3. The App Privacy answer, with the question about the relay's logs (above).
 4. A distribution certificate and the App IDs of the release: `com.starkllm.app`, `.widget`, `.share`, the app group
-   `group.com.starkllm.app` and the shared keychain group. This Mac has only an "Apple Development" certificate.
+   `group.com.starkllm.app` and the shared keychain group. This Mac has an "Apple Development" and, for the
+   Mac app only, a "Developer ID Application" certificate.
 5. The app's record in App Store Connect (name, language, category, age rating, support and privacy addresses).
 6. The OK for the upload itself, and the testers.
 
@@ -92,3 +94,20 @@ What we prepare:
     tr, ar, fa, zh-Hans and ja, and three of the four permission texts.
 11. Tests on the real iPhone that need the owner's hands (docs/mobile-scenarios.md: M05, M09, M15), and the direct
     connection away from home on real mobile networks.
+
+## Accessibility audit (19 Dec 2026)
+
+Xcode's audit (`AuditTests`, main at `af8ecbed`, demo, dark) ran over every screen in en, de, zh-Hans, ar and fa: on an
+iPhone and an iPad simulator, and on the iPhone also with the largest text. All 15 runs went through every screen. The
+test lists findings, it does not fail because of them.
+
+- "Contrast failed" (about 640 findings): false alarms where measured. From pictures of the iPhone in English, the
+  ratios of text to background are 7.0 to 14.1 to 1: card subtitle 7.0, deadline notes 7.0 to 9.0, pairing hint 8.1, Copy
+  8.1, quote warning 9.0, "Choose a picture" 9.5, "About" in Settings 14.1. 4.5 is needed, and `ThemeTests` checks that
+  for the colours of every theme. The other languages and the iPad use the same colours; they were not measured.
+- "Hit area is too small" and "Label not human-readable" (2 each per run): source names that are no buttons, and file
+  names.
+- "Dynamic Type partially unsupported": the demo bar keeps its size on purpose. Other texts are named too (the PC's
+  name, "About", the notes of Deadlines and Calendar): not examined.
+- "Text clipped" (54): the pairing hint, the note of Deadlines, the question field's hint, some answers; most findings
+  name no element. Not examined; to be looked at with the new screens.
