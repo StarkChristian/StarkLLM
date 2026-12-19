@@ -121,8 +121,8 @@ back, small 6; with the hint both 14.
 
 Not finished: large-v3-turbo, and everything on a Mac.
 
-- `base` is not usable for Persian and weak for Arabic, Chinese, French and Turkish. `small` roughly halves the mistakes
-  in most languages, and Persian still has more wrong words than right ones.
+- `base` is not usable for Persian and weak for Arabic, Chinese, French and Turkish. `small` makes about
+  40 percent fewer mistakes over all languages; in Persian more than half of the words are still wrong.
 - `medium` makes the fewest mistakes but needs 2 GB of memory and two thirds of the speaking time. It is not offered.
 - The language of a short recording is often not found: of the first two seconds, base found 9 of 12 or more only in
   English (12), Arabic (10) and Chinese (9), and none in Japanese and Persian. So the language of the app is the default.
