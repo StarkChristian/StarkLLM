@@ -41,6 +41,8 @@ ALLOWED = {
     # a list of module names the user's code is not allowed to import
     ("system.py", "other network client"): "list of forbidden modules for the code runner",
     ("system.py", "raw socket"): "list of forbidden modules for the code runner",
+    # part of the network layer: takes hold of a connection that is open already, to end it
+    ("transfers.py", "raw socket"): "socket.socket(fileno=...): closing the privacy switch ends what runs",
 }
 
 
