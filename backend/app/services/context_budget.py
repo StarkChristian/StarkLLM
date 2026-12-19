@@ -288,6 +288,36 @@ def smallest_chat_window(model: str, top: int) -> int:
     return min(SMALLEST_CHAT if not _no_room.get(model) else MIN_CONTEXT, int(top))
 
 
+_start: dict = {}          # model -> the window a chat starts with (start_window), when the PC's figures are known
+
+
+def start_window(hw: dict, model_bytes, kv_per_token, top: int) -> int:
+    """The window a chat gets from its first question on, so that web search, documents or a side question later do not
+    need a larger one (Ollama loads the model again for it: 4.9 s on a Mac, 2.8.1). The largest the chat may ever use,
+    when memory allows; SMALLEST_CHAT when a figure is unknown, or when the model fits on the graphics card only
+    with the small one: every answer would be slower then, for something most chats never need."""
+    from app.services import model_fit
+    if not (hw or {}).get("ram_total") or not model_bytes or not kv_per_token:
+        return min(SMALLEST_CHAT, int(top))
+    card = model_fit.graphics_card(hw)
+
+    def on_card(window):
+        return bool(card) and card["vram_total"] * GPU_USABLE >= float(model_bytes) + WORK_BUFFERS + kv_per_token * CACHE_SLACK * window
+    if on_card(top):
+        return int(top)
+    large = min(DEFAULT_CONTEXT, int(top))
+    if on_card(SMALLEST_CHAT) or not fits_in_memory(hw, model_bytes, kv_per_token, large):
+        return min(SMALLEST_CHAT, int(top))
+    return large
+
+
+def first_chat_window(model: str, top: int) -> int:
+    """start_window() of this model on this PC, never below what a chat needs."""
+    if _no_room.get(model):
+        return smallest_chat_window(model, top)
+    return min(max(_start.get(model) or 0, smallest_chat_window(model, top)), int(top))
+
+
 _cache: dict = {}
 CACHE_SECONDS = 600
 FAILED_CACHE_SECONDS = 60
@@ -344,6 +374,8 @@ def max_context(model: str, now: float = None) -> int:
             cap = memory_cap(hw, size_on_disk, kv)
             _no_room[model] = not fits_in_memory(hw, size_on_disk, kv, SMALLEST_CHAT)
         size = choose_context(limit, cap, configured_max())
+        if kv:
+            _start[model] = start_window(hw, size_on_disk, kv, size)
         logger.info(f"Context size for {model}: {size} tokens (model {limit}, memory {cap}, setting {configured_max()})")
         _cache[model] = (size, now, CACHE_SECONDS)
     except Exception as e:

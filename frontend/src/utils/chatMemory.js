@@ -92,3 +92,11 @@ export function modelSettings(storage) {
   const get = (k) => { try { return storage.getItem(k) || undefined; } catch { return undefined; } };
   return { model: get('default_model'), provider: get('llm_provider') || 'ollama', base_url: get('llm_base_url'), api_key: get('llm_api_key') };
 }
+
+// calls tell() now and every 4 minutes until the returned function is called (the engine keeps the model for 6)
+export const STILL_OPEN_MS = 4 * 60 * 1000;
+export function everyFewMinutes(tell, clock = globalThis) {
+  tell();
+  const timer = clock.setInterval(tell, STILL_OPEN_MS);
+  return () => clock.clearInterval(timer);
+}

@@ -21,19 +21,26 @@ ANSWER_TOKENS = context_budget.ANSWER_TOKENS
 
 _context_used: dict = {}
 _chosen: dict = {}            # model -> the size the user chose for it in Settings > Chat, as the last chat used it
-_smallest: dict = {}         # model -> the smallest window a chat with it gets (context_budget.smallest_chat_window)
+_smallest: dict = {}         # model -> the smallest window a chat with it gets (context_budget.first_chat_window)
 _loaded: dict = {}            # model -> (the size it is loaded with, when it was read)
 LOADED_SECONDS = 20
 _calls: deque = deque(maxlen=100)      # the last requests to a model on this PC: what the size cost (calls_since)
 _counted = [0]
+_last_chat: dict = {}         # the last request to a model the chats use: {"model", "window", "at"} (model_stay.py)
 
 
 def note_call(payload: dict, data: dict) -> None:
     """Ollama's own time for loading the model before this answer. Only sizes and times, never a text; for the test
     programs (eval/long-chat), which count how often the model was loaded again."""
     _counted[0] += 1
+    if _name(payload.get("model")) in _smallest:
+        _last_chat.update(model=payload["model"], window=(payload.get("options") or {}).get("num_ctx"), at=time.time())
     _calls.append({"n": _counted[0], "model": payload.get("model"), "window": (payload.get("options") or {}).get("num_ctx"),
                    "load_seconds": round((data.get("load_duration") or 0) / 1e9, 2), "prompt_tokens": data.get("prompt_eval_count")})
+
+
+def last_chat_call() -> dict:
+    return dict(_last_chat)
 
 
 def calls_since(n: int) -> list:

@@ -74,7 +74,7 @@ def account(monkeypatch):
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))
     monkeypatch.setattr(image_question, "prepare_image", lambda data: ("aGk=", {}))
     monkeypatch.setattr(image_question, "choose_model", lambda *a, **k: MODEL)
-    stores = (model_window._context_used, model_window._chosen, model_window._loaded, model_window._smallest, context_budget._no_room)
+    stores = (model_window._context_used, model_window._chosen, model_window._loaded, model_window._smallest, context_budget._no_room, model_window._last_chat)
     [s.clear() for s in stores]
     name = f"window_{uuid.uuid4().hex[:8]}"
     db = SessionLocal()
@@ -170,3 +170,32 @@ def test_a_figure_that_left_the_prompt_and_the_summary_stands_next_to_the_questi
         chat_id = client.post("/api/v1/chat/", json={"workspace_id": ws_id, "chat_id": chat_id, "message": text, "stream": False, "model": MODEL}).json()["chat_id"]
     last = [m for m in prompts if any(x["role"] == "user" and str(x["content"]).startswith("What is the supplement") for x in m)][-1]
     assert [m["role"] for m in last if "supplement of 25 per cent" in str(m["content"])] == ["system"], last
+
+
+def test_web_search_and_documents_later_in_a_chat_do_not_change_its_window(account, monkeypatch):
+    from app.api import chat as chat_api
+    from app.services.rag_service import rag_service
+    client, ws_id, asked = account
+    monkeypatch.setitem(context_budget._start, MODEL, 16384)         # this PC has the memory
+    monkeypatch.setattr(context_budget, "max_context", lambda model, now=None: 16384)
+
+    def ask(text, **k):
+        r = client.post("/api/v1/chat/", json={"workspace_id": ws_id, "chat_id": chat_id, "message": text, "stream": False, "model": MODEL, **k})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()["chat_id"]
+    chat_id = None
+    chat_id = ask("Hello, how are you?")
+    found = [{"id": f"p{n}", "content": LETTER[:3000], "metadata": {"source": f"{n}.pdf", "file_path": f"{n}.pdf"}, "score": 0.9} for n in range(8)]
+    monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: (found, []))
+    monkeypatch.setattr(chat_api, "_search_web_sync", lambda *a, **k: ([{"title": "t", "href": "https://example.com", "body": LETTER}] * 5), raising=False)
+    ask("What do my documents say about the delivery?")
+    ask("What is the weather in Berlin today?", use_web_search=True)
+    _side_question(client, ws_id, chat_id)
+    assert {w for _, w in asked} == {16384}, asked
+
+
+def test_the_open_chat_is_the_users_own(account):
+    client, ws_id, _ = account
+    assert client.post("/api/v1/chat/99999999/open").status_code == 404
+    chat_id = client.post("/api/v1/chat/", json={"workspace_id": ws_id, "message": "Hello", "stream": False, "model": MODEL}).json()["chat_id"]
+    assert client.post(f"/api/v1/chat/{chat_id}/open").json() == {"kept": False}        # the stand-in has no loaded model

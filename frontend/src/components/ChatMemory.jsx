@@ -11,7 +11,7 @@ import DialogBox from './DialogBox';
 import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
-import { formatTokens, isPinned, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
+import { everyFewMinutes, formatTokens, isPinned, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
 export const headings = () => [t('How you want answers'), t('Warnings'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
@@ -43,6 +43,9 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, 
     window.addEventListener(OPEN_EVENT, show);
     return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
+  // while this chat is open, its model is not unloaded after 5 minutes (backend: services/model_stay.py)
+  useEffect(() => (chatId && token ? everyFewMinutes(() => fetch(`/api/v1/chat/${chatId}/open`, { method: 'POST', headers: headers() }).catch(() => {})) : undefined),
+    [chatId, token, headers]);
   // another chat, or an answer that just ended (a summary may have been made after it)
   useEffect(() => { setCtx(null); reload(); }, [chatId, reload]);
   useEffect(() => {

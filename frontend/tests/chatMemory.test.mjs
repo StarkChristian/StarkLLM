@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLevel, canSummariseAt, modelSettings, formatTokens, meterView, withContextSize, isPinned, unpinnedDocuments } from '../src/utils/chatMemory.js';
+import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLevel, canSummariseAt, modelSettings, formatTokens, meterView, withContextSize, isPinned, unpinnedDocuments, everyFewMinutes, STILL_OPEN_MS } from '../src/utils/chatMemory.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
@@ -145,4 +145,16 @@ test('pins: which message is pinned, which documents can still be pinned, and ev
   // the pin sits under each message of the chat, and the dialog lists the pins
   assert.match(read('components', 'ChatArea.jsx'), /pinButton=\{msg\.id && !isGenerating \? <PinButton/);
   assert.match(comp, /<PinnedSection memory=\{memory\} \/>/);
+});
+
+test('an open chat says so in time for the engine to keep its model, and stops when it is left', () => {
+  let told = 0, run = null, stopped = null;
+  const clock = { setInterval: (f, ms) => { run = f; assert.equal(ms, STILL_OPEN_MS); return 7; }, clearInterval: (id) => { stopped = id; } };
+  const leave = everyFewMinutes(() => { told += 1; }, clock);
+  run();
+  assert.equal(told, 2);
+  assert.ok(STILL_OPEN_MS < 5 * 60 * 1000, 'Ollama unloads a model after 5 minutes');
+  leave();
+  assert.equal(stopped, 7);
+  assert.match(read('components', 'ChatMemory.jsx'), /everyFewMinutes\(\(\) => fetch\(`\/api\/v1\/chat\/\$\{chatId\}\/open`/);
 });

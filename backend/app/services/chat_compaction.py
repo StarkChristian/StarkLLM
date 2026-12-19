@@ -166,7 +166,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
             if chat_settings.context_size(prefs, model):   # the size the user chose for this model (Settings > Chat)
                 window = options["num_ctx"] = chat_settings.window(prefs, model, window)
             # the summary, a side question and every other request with this model use the same window
-            model_window.choose_window(model, options.get("num_ctx"), context_budget.smallest_chat_window(model, window))
+            model_window.choose_window(model, options.get("num_ctx"), context_budget.first_chat_window(model, window))
         keep = chat_pins.kept_positions(chat, len(context_budget.split_prompt(messages)[1])) if chat is not None else set()
         # the window in estimated tokens: the engine's own counts of this model correct the estimate (#561)
         window = int(int(window) / context_budget.correction(model, messages))

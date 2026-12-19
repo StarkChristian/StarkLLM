@@ -80,7 +80,7 @@ def use_window(prefs: dict, model: str, provider: str = "ollama", base_url: str 
     try:
         top = context_budget.window_for(model, provider, base_url)
         model_window.choose_window(model, window(prefs, model, top) if context_size(prefs, model) else None,
-                                   context_budget.smallest_chat_window(model, top))
+                                   context_budget.first_chat_window(model, top))
     except Exception as e:
         logger.warning(f"chat window not applied: {e}")
 
