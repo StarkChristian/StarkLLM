@@ -181,7 +181,7 @@ test('the web task\'s page script numbers an element that the tutor found, for t
 
 test('the app starts the tutor in place of the AI loop, in the task\'s own tab, without a model', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
-  assert.match(src, /\(opts\.tutor \? require\('\.\/n8n-tutor'\)\.run : runTask\)\(\{ task, language, browser: electronBrowser\(null, signal\), tutor: opts\.tutor, look: \(code\) => inPage\(taskPage\(\), code\)/);
+  assert.match(src, /\(opts\.tutor \? require\('\.\/n8n-tutor'\)\.run : runTask\)\(\{ task, language, browser: line\.watch\(electronBrowser\(null, signal\)\), tutor: opts\.tutor, look: \(code\) => inPage\(taskPage\(\), code\)/);
   assert.match(src, /if \(!model && !opts\.tutor\) return \{ error: 'no-model' \}/);
   const tutor = fs.readFileSync(path.join(__dirname, '..', 'n8n-tutor.js'), 'utf8');
   assert.match(tutor, /localFor\(`\$\{base\}\/`\)/, 'an offer only for the n8n address the user allowed');
