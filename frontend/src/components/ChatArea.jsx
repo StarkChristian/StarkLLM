@@ -7,6 +7,8 @@ import {
   Edit2, Download, FileText, AlertTriangle,
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
 } from 'lucide-react';
+import { useChatFollow } from '../hooks/useChatFollow';
+import NewestButton from './NewestButton';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
@@ -668,8 +670,8 @@ export default function ChatArea({
     wasGenerating.current = isGenerating;
     if (said) setAnnouncement(said);
   }, [isGenerating, messages]);
-  const scrollContainerRef = useRef(null);
-  const messagesEndRef = useRef(null);
+  // the end stays in view while an answer grows, until the reader scrolls up; follow.goTo(key) goes to one message
+  const follow = useChatFollow({ messages, chatId });
   
   const [playingIndex, setPlayingIndex] = useState(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
@@ -841,17 +843,6 @@ export default function ChatArea({
   };
 
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      container.scrollTop = container.scrollHeight;
-      const timer = setTimeout(() => {
-        container.scrollTop = container.scrollHeight;
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [messages]);
-
-  useEffect(() => {
     return () => {
       if (currentAudioRef.current) {
         currentAudioRef.current.pause();
@@ -994,7 +985,8 @@ export default function ChatArea({
           <h1 className="sr-only">{t('Chat')}</h1>
           <div
             className={styles.messages}
-            ref={scrollContainerRef}
+            ref={follow.boxRef}
+            onScroll={follow.onScroll}
             role="log"
             aria-live="off"
             aria-busy={isGenerating}
@@ -1002,7 +994,7 @@ export default function ChatArea({
             tabIndex={0}
           >
           {messages.map((msg, i) => (
-            <React.Fragment key={messageKey(msg, i)}>
+            <div key={messageKey(msg, i)} className={styles.messageAnchor} data-message-key={messageKey(msg, i)}>
             <ChatMessageRenderer
               msg={msg}
               i={i}
@@ -1040,10 +1032,10 @@ export default function ChatArea({
               pinButton={msg.id && !isGenerating ? <PinButton memory={memory} id={msg.id} className={styles.actionBtn} /> : null}
             />
             {i === dividerAt && <SummaryDivider memory={memory} />}
-            </React.Fragment>
+            </div>
           ))}
-          <div ref={messagesEndRef} />
         </div>
+        {follow.away && <NewestButton onClick={follow.toNewest} />}
         </>
       )}
 
