@@ -48,6 +48,22 @@ final class ScenarioTests: XCTestCase {
         XCTAssert(took <= 2.5, "Stop took \(took) s")
     }
 
+    /// M10, the PC has not given its first sign yet: the app says that Stop was noted, and the answer ends afterwards
+    func testM10StopIsNoted() throws {
+        try XCTSkipIf(real, "the demo's PC answers late on purpose")
+        app.launchArguments += ["-StarkDemoSlowAnswer", "12"]
+        app.launch()
+        ask("Explain every letter I have in detail, one paragraph each.")
+        let stop = app.buttons["stop.fill"]
+        XCTAssert(stop.waitForExistence(timeout: 10), "no Stop button while answering")
+        XCTAssertFalse(app.staticTexts["Stopping…"].exists)
+        stop.tap()
+        XCTAssert(app.staticTexts["Stopping…"].waitForExistence(timeout: 2), "nothing says that Stop was noted")
+        shot("M10-stopping")
+        XCTAssert(stop.waitForNonExistence(timeout: 15), "the answer did not end")
+        XCTAssertFalse(app.staticTexts["Stopping…"].exists)
+    }
+
     /// M11: a chat deleted from the workspace's list is gone after the confirmation
     func testM11DeleteChat() {
         app.launch()
@@ -112,6 +128,45 @@ final class ScenarioTests: XCTestCase {
         note("workspaces: \(names.count), Recent shows chats of number: \(seen.sorted())")
         try XCTSkipIf(names.count <= 8, "the PC has \(names.count) workspaces: the old limit did not matter")
         XCTAssert(seen.contains { $0 > 8 }, "no chat of a workspace beyond the first eight")
+    }
+
+    /// #645 on a device: after a start and after a return from the background the line under the PC's name ends at
+    /// "Connected" only once the PC answered. Also notes the StarkLLM version of the PC that answers.
+    func testConnectionAfterBackground() throws {
+        try XCTSkipUnless(real, "a real PC only")
+        app.launch()
+        XCTAssert(lines(for: 30).last == "Connected", "not connected after the start")
+        XCUIDevice.shared.press(.home)
+        sleep(20)
+        app.activate()
+        XCTAssert(lines(for: 30).last == "Connected", "not connected after the return")
+        tab(2)
+        let version = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'on the PC'")).firstMatch
+        if version.waitForExistence(timeout: 10) {
+            note("PC: \(version.label.replacingOccurrences(of: "\n", with: " "))")
+        }
+    }
+
+    /// what the line under the PC's name says, in order, until it says "Connected"
+    private func lines(for seconds: TimeInterval) -> [String] {
+        let words = ["Connecting…", "Not connected", "Connected"]
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH 'onnecting…' OR label ENDSWITH 'onnected'")).firstMatch
+        var seen: [String] = []
+        let start = Date()
+        while Date().timeIntervalSince(start) < seconds {
+            if row.exists, let word = words.first(where: { row.label.hasSuffix($0) }), seen.last != word {
+                seen.append(word)
+                note("\(String(format: "%.1f", Date().timeIntervalSince(start))) s: \(word)")
+            }
+            if seen.last == "Connected" { break }
+            usleep(150_000)
+        }
+        return seen
+    }
+
+    private func tab(_ index: Int) {
+        let bar = app.tabBars.buttons
+        if bar.count > index { bar.element(boundBy: index).tap() }
     }
 
     /// M08 (demo only): the PC cannot be reached; the question waits visibly and is not lost

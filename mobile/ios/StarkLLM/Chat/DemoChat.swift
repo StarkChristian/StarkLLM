@@ -187,7 +187,8 @@ struct DemoChatService: ChatService {
     func stopAnswer(chatID: Int) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
-        try await Task.sleep(for: .seconds(2))
+        // `-StarkDemoSlowAnswer <seconds>`: the PC takes long until its first sign
+        try await Task.sleep(for: .seconds(max(2, UserDefaults.standard.double(forKey: "StarkDemoSlowAnswer"))))
         // `-StarkDemoOffline YES`: the PC cannot be reached
         if Self.coldStart || UserDefaults.standard.bool(forKey: "StarkDemoOffline") { throw APIError(.unreachable) }
         onChat(42)
