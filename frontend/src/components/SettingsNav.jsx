@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { SlidersHorizontal, BrainCircuit, FileText, ShieldCheck, Plug, Info, Search, ChevronRight, ArrowLeft } from 'lucide-react';
 import styles from './SettingsNav.module.css';
 import { t } from '../i18n';
-import { searchSections } from '../utils/settingsGroups';
+import { searchSettings } from '../utils/settingsSearch';
 
 const GROUP_TEXT = {
   general: { label: t('General'), desc: t('Look, language and keyboard'), icon: SlidersHorizontal },
@@ -38,15 +38,15 @@ function SettingsSearch({ value, onChange, onFirst, listId }) {
   );
 }
 
-function Results({ hits, query, onOpen, listId, showGroup = true }) {
+function Results({ hits, query, onOpen, listId }) {
   if (!hits.length) return <p id={listId} className={styles.noHit} role="status">{t('No setting matches "{query}".', { query })}</p>;
   return (
     <div id={listId} className={styles.list}>
-      {hits.map(({ group, section }) => (
-        <button key={section.id} className={styles.row} data-hit onClick={() => onOpen(section.id)}
-          onKeyDown={(e) => moveInList(e)}>
-          <span className={styles.rowLabel}>{section.label}</span>
-          {showGroup && <span className={styles.rowGroup}>{groupLabel(group)}</span>}
+      <p className={styles.srOnly} role="status">{t('{count} settings found', { count: hits.length })}</p>
+      {hits.map((hit) => (
+        <button key={hit.id} className={styles.row} data-hit={hit.id} onClick={() => onOpen(hit)} onKeyDown={moveInList}>
+          <span className={styles.rowLabel}>{hit.label}</span>
+          <span className={styles.rowGroup}>{hit.place}{hit.expert && <> · {t('For experts')}</>}</span>
         </button>
       ))}
     </div>
@@ -64,21 +64,16 @@ function moveInList(e) {
   if (next) { e.preventDefault(); next.focus(); }
 }
 
-function useSearch(groups) {
-  const [query, setQuery] = useState('');
-  const hits = searchSections(groups, groupLabel, query);
-  return { query, setQuery, hits };
-}
-
 function firstHit(boxRef, hits, onOpen, how) {
   if (!hits || !hits.length) return;
-  if (how === 'open') onOpen(hits[0].section.id);
+  if (how === 'open') onOpen(hits[0]);
   else boxRef.current?.querySelector('button[data-hit]')?.focus();
 }
 
 /* ── the overview: the groups as cards; a card opens its group ── */
-export function SettingsOverview({ groups, onOpenGroup, onOpen, focusGroup }) {
-  const { query, setQuery, hits } = useSearch(groups);
+export function SettingsOverview({ groups, items, onOpenGroup, onOpen, onOpenHit, focusGroup }) {
+  const [query, setQuery] = useState('');
+  const hits = searchSettings(items, query);
   const box = useRef(null);
   useEffect(() => {
     if (focusGroup) document.getElementById(`sg-card-${focusGroup}`)?.focus();
@@ -86,10 +81,10 @@ export function SettingsOverview({ groups, onOpenGroup, onOpen, focusGroup }) {
   return (
     <div className={styles.overview} ref={box} data-navlist>
       <div className={styles.overviewSearch}>
-        <SettingsSearch value={query} onChange={setQuery} listId="settings-hits" onFirst={(how) => firstHit(box, hits, onOpen, how)} />
+        <SettingsSearch value={query} onChange={setQuery} listId="settings-hits" onFirst={(how) => firstHit(box, hits, onOpenHit, how)} />
       </div>
       {hits ? (
-        <div className={styles.overviewHits}><Results hits={hits} query={query.trim()} onOpen={onOpen} listId="settings-hits" /></div>
+        <div className={styles.overviewHits}><Results hits={hits} query={query.trim()} onOpen={onOpenHit} listId="settings-hits" /></div>
       ) : (
         <div className={styles.cards}>
           {groups.map((g) => {
