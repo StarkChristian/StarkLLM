@@ -1,7 +1,7 @@
 ---
 title: Paramètres de recherche dans les documents
 summary: Réglez la façon dont StarkLLM trouve les bons passages dans vos documents, et ajoutez le reranker facultatif pour de meilleurs résultats.
-keywords: recherche de documents, paramètres de recherche, récupération, RAG, recherche hybride, recherche par mots-clés, réécriture de la requête, compression du contexte, découpage sémantique, reranker, passages, meilleures réponses
+keywords: recherche de documents, paramètres de recherche, récupération, RAG, recherche hybride, recherche par mots-clés, réécriture de la requête, compression du contexte, reranker, passages, meilleures réponses
 ---
 
 Avant de répondre à une question sur vos documents, StarkLLM y cherche les passages les plus pertinents et les transmet au modèle d'IA. Cette page vous permet de régler cette recherche. Les réglages standard conviennent à la plupart des gens.
@@ -10,7 +10,6 @@ Avant de répondre à une question sur vos documents, StarkLLM y cherche les pas
 
 Ouvrez **Paramètres** > **Documents et lettres** > **Recherche de documents**. Tous les interrupteurs sont activés tant que vous ne les modifiez pas :
 
-- **Découpage sémantique** : découpe les documents aux limites de sens plutôt qu'après un nombre fixe de caractères.
 - **Recherche hybride (vecteurs + TF-IDF)** : combine une recherche par le sens et une recherche de vos mots exacts. Cela aide pour les noms, les nombres et les mots rares.
 - **Réécriture de la requête** : le modèle d'IA rédige quelques autres versions de votre question, afin de trouver aussi des passages formulés différemment. Cela prend un peu plus de temps. Elle n'est pas utilisée lorsque la recherche web est activée.
 - **Compression du contexte** : supprime les phrases qui apparaissent plusieurs fois dans les passages trouvés, avant qu'ils ne soient transmis au modèle d'IA.
