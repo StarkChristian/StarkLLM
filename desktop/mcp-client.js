@@ -11,7 +11,7 @@
 //    user set for that server; it ends with StarkLLM and with the offline switch.
 
 const { spawn } = require('child_process');
-const { system32 } = require('./programs');
+const { system32, APP_CONTROL } = require('./programs');
 
 const PROTOCOL = '2025-06-18';
 const CALL_SECONDS = 60;
@@ -48,7 +48,7 @@ function localUrl(u) {
     const url = new URL(String(u || ''));
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     return ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(url.hostname) ? url.href : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -79,7 +79,9 @@ class StdioConnection {
       for (const { reject } of this.pending.values()) reject(new Error(why));
       this.pending.clear();
     };
+    // (Windows refuses a program by its rules with an error Node does not know: "spawn UNKNOWN")
     this.child.on('error', (e) => fail(`the program could not start: ${e.message}`));
+    this.ended = new Promise((resolve) => { this.child.once('exit', resolve); this.child.once('error', resolve); });
     this.child.on('exit', (code) => fail(`the program ended (exit code ${code})${this.stderr ? ': ' + this.stderr.trim().slice(-300) : ''}`));
   }
 
@@ -92,7 +94,7 @@ class StdioConnection {
       this.buffer = this.buffer.slice(k + 1);
       if (!line) continue;
       let msg;
-      try { msg = JSON.parse(line); } catch (e) { continue; } // a program that prints other text on stdout
+      try { msg = JSON.parse(line); } catch { continue; } // a program that prints other text on stdout
       if (msg.id != null && this.pending.has(msg.id)) {
         const { resolve, reject } = this.pending.get(msg.id);
         this.pending.delete(msg.id);
@@ -113,7 +115,7 @@ class StdioConnection {
     if (this.closed) return Promise.reject(new Error('the server is not running'));
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`no answer within ${seconds} s`)); }, seconds * 1000);
+      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`no answer within ${seconds} s${this.stderr && this.stderr.trim() ? ': ' + this.stderr.trim().slice(-300) : ''}`)); }, seconds * 1000);
       this.pending.set(id, { resolve: (v) => { clearTimeout(timer); resolve(v); }, reject: (e) => { clearTimeout(timer); reject(e); } });
       this.send({ jsonrpc: '2.0', id, method, params });
     });
@@ -129,7 +131,7 @@ class StdioConnection {
       // the server with every program it started (a .cmd launcher starts node, which starts the server)
       require('child_process').execFile(system32('taskkill'), ['/pid', String(this.child.pid), '/T', '/F'], { windowsHide: true }, () => {});
     } else {
-      try { this.child.kill(); } catch (e) { /* gone */ }
+      try { this.child.kill(); } catch { /* gone */ }
     }
   }
 }
@@ -171,7 +173,7 @@ class HttpConnection {
           try {
             const msg = JSON.parse(data);
             if (msg.id === body.id) return msg;
-          } catch (e) { /* not JSON */ }
+          } catch { /* not JSON */ }
         }
         return null;
       }
@@ -197,12 +199,14 @@ class HttpConnection {
 }
 
 // Connect: the handshake, then the list of tools
+// 90 s for the first answer: right after an installation Windows checks every new file (Smart App Control and the virus
+// scanner), and "Windows control" took 25 to more than 30 s for its first start (MSI, 19 Dec 2026)
 async function connect(conn) {
   const init = await conn.request('initialize', {
     protocolVersion: PROTOCOL,
     capabilities: {},
     clientInfo: { name: 'StarkLLM', version: '1' },
-  }, 30);
+  }, 90);
   conn.notify('notifications/initialized', {});
   const tools = [];
   const raw = []; // as the server sent them (name, description, inputSchema): pinned at installation (connections-core.js)
@@ -235,4 +239,7 @@ function parseExternalName(name) {
   return m ? { serverId: m[1], tool: m[2] } : null;
 }
 
-module.exports = { StdioConnection, HttpConnection, connect, callTool, cleanTool, cleanText, resultText, localUrl, externalName, parseExternalName, PROTOCOL };
+// Smart App Control or another application control rule
+const blockedByWindows = (text) => process.platform === 'win32' && (/spawn UNKNOWN/.test(text) || APP_CONTROL.test(text));
+
+module.exports = { blockedByWindows, StdioConnection, HttpConnection, connect, callTool, cleanTool, cleanText, resultText, localUrl, externalName, parseExternalName, PROTOCOL };
