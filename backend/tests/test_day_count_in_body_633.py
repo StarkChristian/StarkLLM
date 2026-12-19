@@ -57,6 +57,15 @@ def test_as_it_streams(code):
     "It is collected on 8 January 2027, 14 days after the letter.",            # a usual period
     "It is collected on 8 January 2027. Your contract began 400 days ago.",    # far off: another count
     "Either 8 January 2027 or 9 January 2027, in 25 days.",                    # two dates ahead
+    "It is collected on 8 January 2027. The letter arrived 25 days ago.",      # days that are over
+    "Der Betrag wird am 8. Januar 2027 abgebucht. Der Brief kam vor 25 Tagen.",
+    "Se cobra el 8 de enero de 2027. La carta llegó hace 25 días.",
+    "Le prélèvement aura lieu le 8 janvier 2027. La lettre est arrivée il y a 25 jours.",
+    "L'addebito avviene l'8 gennaio 2027. La lettera è arrivata 25 giorni fa.",
+    "Tutar 8 Ocak 2027 tarihinde çekilecek. Mektup 25 gün önce geldi.",
+    "款项将在2027年1月8日扣款。信是25天前收到的。",
+    "2027年1月8日に引き落とされます。手紙は25日前に届きました。",
+    "\u064a\u062a\u0645 \u0627\u0644\u062e\u0635\u0645 \u0641\u064a 8 \u064a\u0646\u0627\u064a\u0631 2027. \u0648\u0635\u0644\u062a \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0642\u0628\u0644 25 \u064a\u0648\u0645\u0627.",
     "It is collected in 25 days.",                                             # no date
 ])
 def test_other_numbers_stay(answer):

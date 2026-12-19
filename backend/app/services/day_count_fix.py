@@ -6,8 +6,8 @@ made this rarer; which count a date has is the calendar's matter, so a miscount 
 (weekday_fix.py, which calls fix() for every sentence before it is given out).
 
 Narrow: only for a question how many days are left (answer_facts.DAYS_UNTIL), only when the text so far names one date
-ahead, only a number off by at most MAX_OFF, and never a usual period (7, 14, 30 ...), a count of working days, or a
-sentence that counts today or the last day in. Arabic and Persian script as escapes (docs/RULES.md, R2).
+ahead, only a number off by at most MAX_OFF, and never a usual period (7, 14, 30 ...), a count of working days, one
+before or after something else ("arrived 25 days ago"), or a sentence that counts today or the last day in. Arabic and Persian script as escapes (docs/RULES.md, R2).
 """
 import re
 from datetime import date
@@ -24,6 +24,13 @@ _OTHER_COUNT = re.compile(
     r"includ|inclus|counting|business|working|werktag|arbeitstag|einschlie|mitgez|mitgerechnet|ouvr|compris|h[a\u00e1]bil|"
     r"contando|lavorativ|compres|contand|dahil|i[s\u015f] g\u00fcn|\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5|\u5305\u62ec|\u542b|"
     "\u0639\u0645\u0644|\u0634\u0627\u0645\u0644|\u06a9\u0627\u0631\u06cc|\u0628\u0627 \u0627\u062d\u062a\u0633\u0627\u0628", re.IGNORECASE)
+
+# another count than the days left: "arrived 25 days ago", "vor 25 Tagen", "25 days before the end", "il y a 25 jours"
+_ELSEWHEN_BEFORE = re.compile(
+    r"(?:\bvor|\bseit|\bsince|\b(?:last|past)|\bhace|\bdesde hace|\bil y a|\bdepuis|\bda|\u0642\u0628\u0644|\u0645\u0646\u0630)\s*(?:\*\*|__)?$", re.IGNORECASE)
+_ELSEWHEN_AFTER = re.compile(
+    r"^(?:\*\*|__|\s)*(?:ago\b|earlier\b|before\b|after\b|later\b|vor\b|nach\b|sp[a\u00e4]ter\b|antes\b|despu[e\u00e9]s\b|avant\b|apr[e\u00e8]s\b|prima\b|dopo\b|fa\b|"
+    r"[o\u00f6]nce|\u4ee5?\u524d|\u4e4b\u524d|\u067e\u06cc\u0634|\u0642\u0628\u0644)", re.IGNORECASE)
 
 
 def _like(written: str, number: int) -> str:
@@ -51,6 +58,8 @@ def fix(text: str, today: date, question: str, start: int = 0) -> str:
         for m in reversed(list(_COUNT.finditer(plain))):
             n = int(m.group(1))
             if m.start() < start or n == right or n in PERIODS or abs(n - right) > MAX_OFF:
+                continue
+            if _ELSEWHEN_BEFORE.search(plain[:m.start()]) or _ELSEWHEN_AFTER.search(plain[m.end():]):
                 continue
             around = plain[max(plain.rfind("\n", 0, m.start()), m.start() - 80, 0):m.end() + 80]
             if not _OTHER_COUNT.search(around):
