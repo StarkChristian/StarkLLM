@@ -77,7 +77,8 @@ def test_the_packages_leave_out_folders_that_piper_has():
     assert removed == re.findall(r'"([^"]+)"', listed), "the Windows and the macOS package leave out the same folders"
     package, folder = next(name.split("/") for name in removed if name.startswith("piper"))
     spec = importlib.util.find_spec(package)
-    assert spec is not None and (Path(spec.origin).parent / folder).is_dir(), f"piper-tts has no {package}/{folder}"
+    # the module that uses the folder: it stays in a package, where the folder itself is already gone
+    assert spec is not None and (Path(spec.origin).parent / f"phonemize_{folder}.py").is_file(), f"piper-tts has no {package}/{folder}"
 
 
 def test_python_cache_goes_to_the_users_folder():
