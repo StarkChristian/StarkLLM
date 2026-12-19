@@ -26,6 +26,20 @@ struct DeadlineTests {
         #expect(try d("a", "2026-01-01", "overdue", done: true).urgency == .done)
     }
 
+    /// kept from an earlier day: the same rules as the PC's `_state`
+    @Test func aKeptDeadlineIsCountedAgain() throws {
+        let today = DateComponents(year: 2026, month: 12, day: 16)
+        func on(_ date: String, _ state: String = "today") throws -> Deadline { try d("a", date, state).onDay(today) }
+        #expect(try on("2026-12-15").state == "overdue" && on("2026-12-15").days == -1)
+        #expect(try on("2026-12-16", "soon").state == "today")
+        #expect(try on("2026-12-23", "upcoming").state == "soon" && on("2026-12-24", "soon").state == "upcoming")
+        #expect(try on("2027-01-01", "upcoming").days == 16, "over the end of the year")
+        #expect(try on("bald", "soon").state == "soon", "a date that cannot be read keeps the PC's state")
+        let late = Date(timeIntervalSince1970: 1_781_566_200)
+        let utc = try #require(TimeZone(identifier: "UTC")), berlin = try #require(TimeZone(identifier: "Europe/Berlin"))
+        #expect(dayHere(late, timeZone: utc).day != dayHere(late, timeZone: berlin).day, "23:30 UTC is the next day in Berlin")
+    }
+
     @Test func theCalendarEvent() throws {
         let full = try d("a", "2026-12-15", "soon", more: #","sender":"Stadtwerke","amount":"52,40 EUR","text":" Zahlen. ","filename":"a.pdf""#)
         #expect(full.eventTitle == "Stadtwerke · 52,40 EUR" && full.eventNotes == "Zahlen.\n\na.pdf" && Bidi.plain(full.what) == full.eventTitle)

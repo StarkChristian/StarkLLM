@@ -9,6 +9,7 @@ struct RootView: View {
     @State private var tab = Tab.home
     @State private var pairing = false
     @State private var queue: QuestionQueue
+    @State private var kept: KeptData
     @State private var lock: AppLock
     @State private var widget: WidgetFeed
     @Environment(\.scenePhase) private var scenePhase
@@ -18,12 +19,14 @@ struct RootView: View {
     @State private var demo = false
 
     init(store: LinkStore, reminders: Reminders, queue: @autoclosure () -> QuestionQueue = .live(),
+         kept: @autoclosure () -> KeptData = .live(),
          lock: @autoclosure () -> AppLock = .live(), widget: @autoclosure () -> WidgetFeed = WidgetFeed()) {
         self.store = store
         self.reminders = reminders
         _lock = State(initialValue: lock())
         _widget = State(initialValue: widget())
         _queue = State(initialValue: queue())
+        _kept = State(initialValue: kept())
     }
 
     var body: some View {
@@ -171,13 +174,14 @@ struct RootView: View {
         if DemoChatService.isOn {
             pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard,
                          queue: QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent("demo-queue"),
-                                              keys: MemoryQueueKey()))
+                                              keys: MemoryQueueKey()),
+                         kept: DemoChatService.kept)
             feedWidget()
             return
         }
         guard let current = store.current else { pc = nil; return }
         let token = store.token(for: current)
-        pc = PCModel.live(current, store: store, queue: queue) {
+        pc = PCModel.live(current, store: store, queue: queue, kept: kept) {
             // only the PC in use: a late answer of one that was used before does not unpair this one
             guard let pc, pc.pc.id == current.id else { return }
             // paired again while this was asked with the earlier token: the new pairing stays
@@ -218,7 +222,10 @@ struct RootView: View {
         widget.clear()
         reminders.forget()
         try? store.remove(old.pc.id)
-        if store.all.isEmpty { queue.destroy() }
+        if store.all.isEmpty {
+            queue.destroy()
+            kept.destroy()
+        }
         connect()
     }
 }
@@ -329,7 +336,8 @@ private struct Placeholder: View {
 #Preview {
     RootView(store: LinkStore(directory: FileManager.default.temporaryDirectory, vault: MemoryVault()),
              reminders: Reminders(read: { nil }),
-             queue: QuestionQueue(directory: FileManager.default.temporaryDirectory, keys: MemoryQueueKey()))
+             queue: QuestionQueue(directory: FileManager.default.temporaryDirectory, keys: MemoryQueueKey()),
+             kept: KeptData(directory: FileManager.default.temporaryDirectory, keys: MemoryQueueKey()))
 }
 
 /// The bar of the demo: on every screen, so a screenshot or a reviewer always sees that the data are samples
