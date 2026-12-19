@@ -1,12 +1,11 @@
 import { forgetSession, keyForRequest, moveOldKey } from './utils/cloudKey';
 import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
-import BrandMark from './components/BrandMark';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
-import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
+import { freeWorkspaceName } from './utils/workspaceNames';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -19,7 +18,8 @@ import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
 import Settings from './components/Settings';
 import ErrorBoundary from './components/ErrorBoundary';
-import DialogBox from './components/DialogBox';
+import WorkspaceNameModal from './components/WorkspaceNameModal';
+import { Connecting, ConnectionFailed, FirstWorkspace } from './components/StartScreens';
 import DocumentManager from './components/DocumentManager';
 import MemoryManager from './components/MemoryManager';
 import { parseMemoryHeader, memorySources } from './utils/memory';
@@ -46,14 +46,12 @@ import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
 import { useChatSummary } from './hooks/useChatSummary';
-import { exportChat } from './utils/chatExport';
+import { chatExportActions } from './utils/chatExportActions';
 import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
-import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
-import { readableSource } from './utils/sources';
 import { webSourcesOf } from './utils/citedSources';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
-import { UI_LOCALE, list } from './utils/locale';
+import { list } from './utils/locale';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
 import { currentCloudHost } from './utils/cloud';
@@ -68,7 +66,6 @@ import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
 import { tutorTaskText } from './utils/n8nTutor';
 import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled, asksForWebTask } from './utils/webTask';
-import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
 
@@ -1511,42 +1508,7 @@ export default function App() {
     await handleSendMessage(newText);
   };
 
-  // Word and PDF (docs/roadmap-2026-12.md, R1): a whole chat, or one question with its answer
-  const exportAsDocument = async (format, title, msgs) => {
-    const items = exportItems(msgs, UI_LOCALE, serverDate, readableSource); // engine times are UTC: shown in local time like the chat
-    if (!items.length) return;
-    const args = {
-      title: exportTitle(title), items, headers: getHeaders(), lang: language(), dir: document.documentElement.dir || 'ltr',
-      words: { user: t('You'), assistant: 'StarkLLM', sources: t('Sources'), exported: t('Exported from StarkLLM'), ai_note: t('Created with AI assistance (StarkLLM)') },
-      dateText: new Date().toLocaleDateString(UI_LOCALE),
-    };
-    try {
-      const ok = format === 'docx' ? await saveAsWord(args) : await saveAsPdf(args);
-      if (ok === false) toast.error(t('The export did not work.'));
-    } catch (e) {
-      console.error('Export failed:', e);
-      toast.error(t('The export did not work.'));
-    }
-  };
-
-  const handleExportChat = (format = 'md') => {
-    if (format === 'docx' || format === 'pdf') {
-      const found = chats.find(c => c.id === activeChatId)?.title;
-      // a chat whose title is not written yet is named after its first question
-      const firstQuestion = (messages.find(m => m.role === 'user')?.content || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-      const title = (!found || found === 'New Chat') ? (firstQuestion || (found ? t('New Chat') : 'StarkLLM')) : found;
-      return exportAsDocument(format, title, messages);
-    }
-    exportChat(messages, chats, activeChatId, format, { locale: UI_LOCALE, aiNote: t('Created with AI assistance (StarkLLM)') });
-  };
-
-  const handleExportAnswer = (index, format) => {
-    const answer = messages[index];
-    if (!answer) return;
-    const question = index > 0 && messages[index - 1].role === 'user' ? messages[index - 1] : null;
-    const title = String((question ? question.content : answer.content) || 'StarkLLM').replace(/\s+/g, ' ').trim().slice(0, 60);
-    return exportAsDocument(format, title, question ? [question, answer] : [answer]);
-  };
+  const { handleExportChat, handleExportAnswer } = chatExportActions({ messages, chats, activeChatId, getHeaders, toast });
 
   const handleFileUpload = async (file) => {
     if (!activeWorkspace) { toast.warning(t('Please create or select a workspace before uploading files.')); return; }
@@ -1767,89 +1729,11 @@ export default function App() {
     }} />;
   }
 
-  // ── Connection Loading state ──
-  if (token && (loadingWorkspaces || !hasFetchedWorkspaces) && !workspacesError && workspaces.length === 0) {
-    return (
-      <div style={{
-        display: 'flex', width: '100vw', height: '100vh',
-        alignItems: 'center', justifyContent: 'center',
-        flexDirection: 'column', gap: '1.5rem',
-        background: 'var(--bg-primary)'
-      }}>
-        <KnotSpinner size={112} />
-        <h3 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connecting to StarkLLM backend...')}</h3>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', fontWeight: 500 }}>{t('Please wait a moment while components load.')}</p>
-      </div>
-    );
-  }
-
-  // ── Connection Error state ──
-  if (token && workspacesError && workspaces.length === 0) {
-    return (
-      <div style={{
-        display: 'flex', width: '100vw', height: '100vh',
-        alignItems: 'center', justifyContent: 'center',
-        flexDirection: 'column', gap: '1.5rem',
-        background: 'var(--bg-primary)'
-      }}>
-        <BrandMark label="StarkLLM" style={{ width: 112, marginBottom: 12 }} />
-        <h3 style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connection Failed')}</h3>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', textAlign: 'center', maxWidth: 400, lineHeight: 1.6, padding: '0 1rem' }}>
-          {workspacesError}
-        </p>
-        <div style={{ display: 'flex', gap: '12px', marginTop: 12 }}>
-          <button onClick={() => fetchWorkspaces(0)} className="btn-primary" style={{ padding: '12px 24px', fontSize: '0.95rem', fontWeight: 600 }}>
-            {t('Retry Connection')}
-          </button>
-          <button onClick={handleLogout} className="btn-secondary" style={{ padding: '12px 24px', fontSize: '0.95rem', fontWeight: 600 }}>
-            {t('Logout')}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ── No workspace (new user) ──
-  // A new user gets a workspace "My documents" right away (see the effect above); this page only shows while it is
-  // created, or with the reason when that failed.
+  // ── Before there is a workspace (components/StartScreens.jsx) ──
+  if (token && (loadingWorkspaces || !hasFetchedWorkspaces) && !workspacesError && workspaces.length === 0) return <Connecting />;
+  if (token && workspacesError && workspaces.length === 0) return <ConnectionFailed error={workspacesError} onRetry={() => fetchWorkspaces(0)} onLogout={handleLogout} />;
   if (hasFetchedWorkspaces && !activeWorkspace && token && workspaces.length === 0 && activeView !== 'settings') {
-    return (
-      <div style={{
-        display: 'flex', width: '100vw', height: '100vh',
-        alignItems: 'center', justifyContent: 'center',
-        flexDirection: 'column', gap: '1.25rem',
-        background: 'var(--bg-primary)'
-      }}>
-        <BrandMark label="StarkLLM" style={{ width: 112, marginBottom: 12 }} />
-        <h2 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.75rem' }}>{t('Welcome to StarkLLM!')}</h2>
-        {/* EU AI Act, Article 50(1): the user knows from the start that this is an AI */}
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: 520, textAlign: 'center', margin: 0 }}>
-          {t('StarkLLM is an AI assistant. Its answers are generated by an AI model and can contain mistakes. Please check important information.')}
-        </p>
-        {!wsError ? (
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1rem' }}>{t('Getting your documents ready…')}</p>
-        ) : (
-          <>
-            <p style={{ color: 'var(--danger)', background: 'rgba(239,68,68,0.1)', padding: '0.75rem 1.25rem', borderRadius: 8, fontSize: '0.95rem', fontWeight: 500, maxWidth: 520, textAlign: 'center' }}>
-              {t('StarkLLM could not prepare your documents space: {error}', { error: wsError })}
-            </p>
-            <button
-              onClick={() => handleNewWorkspace(t('My documents'))}
-              disabled={wsLoading}
-              className="btn-primary"
-              style={{ fontSize: '0.95rem', padding: '12px 24px', fontWeight: 600 }}
-            >
-              {wsLoading ? t('Creating…') : t('Try again')}
-            </button>
-          </>
-        )}
-        {username !== 'local' && (
-          <button onClick={handleLogout} className="btn-secondary" style={{ fontSize: '0.9rem', padding: '10px 20px', fontWeight: 600 }}>
-            {t('Logout')}
-          </button>
-        )}
-      </div>
-    );
+    return <FirstWorkspace error={wsError} creating={wsLoading} canLogOut={username !== 'local'} onCreate={() => handleNewWorkspace(t('My documents'))} onLogout={handleLogout} />;
   }
 
   // ── Main app layout ──
@@ -2189,86 +2073,6 @@ export default function App() {
       {helpTopic !== null && (
         <HelpCentre topic={helpTopic} token={token} level={privacyLevel} onClose={() => setHelpTopic(null)} onStartTour={() => { setHelpTopic(null); setTourOpen(true); }} />
       )}
-    </div>
-  );
-}
-
-// ── Workspace Name Modal ──────────────────────────────────────────────
-function WorkspaceNameModal({ workspaces, value, onChange, onConfirm, onCancel, inputRef }) {
-  const same = workspaceNamed(value, workspaces);
-  const handleKey = (e) => {
-    if (e.key === 'Enter') onConfirm();
-    if (e.key === 'Escape') onCancel();
-  };
-
-  return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 9999,
-      background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center'
-    }}>
-      <DialogBox onClose={onCancel} labelledBy="dlg-newws-title" style={{
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-color)',
-        borderRadius: 14,
-        padding: '2rem',
-        width: 380,
-        maxWidth: 'calc(100vw - 24px)',
-        boxSizing: 'border-box',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1rem',
-        boxShadow: '0 24px 80px rgba(0,0,0,0.5)'
-      }}>
-        <h2 id="dlg-newws-title" style={{ margin: 0, color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.17rem' }}>{t('New Workspace')}</h2>
-        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-          {t('Give your workspace a name to get started.')}
-        </p>
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder={t('e.g. Research, Work, Personal…')}
-          aria-label={t('Workspace name')}
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          onKeyDown={handleKey}
-          style={{
-            padding: '0.65rem 1rem',
-            background: 'var(--bg-primary)',
-            border: '1px solid var(--border-color)',
-            borderRadius: 8,
-            color: 'var(--text-primary)',
-            fontSize: '0.9rem',
-            outline: 'none',
-          }}
-        />
-        <p role="status" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.825rem', lineHeight: 1.5 }} hidden={!same}>
-          {same ? t('There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.', { name: isolate(same.name) }) : ''}
-        </p>
-        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-          <button
-            onClick={onCancel}
-            style={{
-              padding: '0.5rem 1.1rem',
-              background: 'transparent',
-              border: '1px solid var(--border-color)',
-              borderRadius: 8,
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-              fontSize: '0.875rem'
-            }}
-          >
-            {t('Cancel')}
-          </button>
-          <button
-            onClick={onConfirm}
-            className="btn-primary"
-            style={{ padding: '0.5rem 1.3rem', fontSize: '0.875rem' }}
-          >
-            {t('Create')}
-          </button>
-        </div>
-      </DialogBox>
     </div>
   );
 }
