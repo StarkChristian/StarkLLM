@@ -16,14 +16,13 @@ from sqlalchemy.exc import IntegrityError
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import func
 
 from app.core import app_auth, netguard
 from app.core.names import may_be_new, name_key, stored_form
 from app.core.app_auth import require_app
 from app.core.config import settings
 from app.db.session import get_db
-from app.db.models import Chat, Document, EndedSession, User, Workspace
+from app.db.models import EndedSession, User, Workspace
 
 router = APIRouter()
 
