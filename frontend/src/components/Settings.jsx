@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, Archive, FileText, Info, Terminal, BrainCircuit, Globe, Keyboard } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
@@ -118,32 +118,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   const [pwLoading, setPwLoading] = useState(false);
 
   // Developer API
-  const [copiedSnippet, setCopiedSnippet] = useState(null);
-
-  const pythonSnippet = `from openai import OpenAI
-
-client = OpenAI(
-    base_url="http://localhost:8000/v1",
-    api_key="stark-local"
-)
-
-response = client.chat.completions.create(
-    model="starkllm-default",
-    messages=[{"role": "user", "content": "Hello StarkLLM!"}]
-)
-print(response.choices[0].message.content)`;
-
-  const curlSnippet = `curl http://localhost:8000/v1/chat/completions \\
-  -H "Content-Type: application/json" \\
-  -d '{"model": "starkllm-default", "messages": [{"role": "user", "content": "Hello!"}]}'`;
-
-  const handleCopySnippet = (text, key) => {
-    navigator.clipboard.writeText(text);
-    setCopiedSnippet(key);
-    setTimeout(() => setCopiedSnippet(null), 2000);
-  };
-
-
   // Custom Instructions
   const [profileContext, setProfileContext] = useState('');
   const [customInstructions, setCustomInstructions] = useState('');
@@ -301,8 +275,6 @@ print(response.choices[0].message.content)`;
     fetch_cited_chunk: true
   });
   const [mcpServers, setMcpServers] = useState([]);
-  const [mcpLoading, setMcpLoading] = useState(false);
-  const [mcpSaved, setMcpSaved] = useState(false);
 
   useEffect(() => {
     fetch('/api/v1/mcp/config', { headers: { Authorization: `Bearer ${token}` } })
@@ -318,26 +290,20 @@ print(response.choices[0].message.content)`;
   }, [token]);
 
   const saveMcpSettings = async (override) => {
-    setMcpLoading(true);
     const payload = {
       enabled: override && override.enabled !== undefined ? override.enabled : mcpEnabled,
       tools: override && override.tools !== undefined ? override.tools : mcpTools,
       servers: mcpServers
     };
     try {
-      const res = await fetch('/api/v1/mcp/config', {
+      await fetch('/api/v1/mcp/config', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        setMcpSaved(true);
-        setTimeout(() => setMcpSaved(false), 2000);
-      }
     } catch (err) {
       console.error('Failed to save MCP config:', err);
     }
-    setMcpLoading(false);
   };
 
   // UI
@@ -401,7 +367,7 @@ print(response.choices[0].message.content)`;
       const wanted = sessionStorage.getItem('starkllm_settings_section');
       sessionStorage.removeItem('starkllm_settings_section');
       if (!section && wanted) { openedFromElsewhere.current = true; return wanted; }
-    } catch (_) { /* private mode */ }
+    } catch { /* private mode */ }
     // the overview is shown first; behind it, the first page of the first group
     return section || groupSections(sections)[0].sections[0].id;
   });
@@ -439,13 +405,13 @@ print(response.choices[0].message.content)`;
     window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
-      if (pushed.current) { pushed.current = false; try { window.history.back(); } catch (_) { /* no history */ } }
+      if (pushed.current) { pushed.current = false; try { window.history.back(); } catch { /* no history */ } }
     };
   }, []);
   const openSection = (id) => {
     if (overview) {
       focusRow.current = true;
-      try { window.history.pushState({ starkllmSettings: 'group' }, ''); pushed.current = true; } catch (_) { /* no history */ }
+      try { window.history.pushState({ starkllmSettings: 'group' }, ''); pushed.current = true; } catch { /* no history */ }
     }
     setActiveSection(id);
     setOverview(false);
