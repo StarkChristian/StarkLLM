@@ -1,7 +1,7 @@
 # Dictation: the languages a user speaks
 
 How the record button finds the language, what is remembered, what the apps send, and what was measured.
-Code: `backend/app/services/dictation.py`, `backend/app/api/voice.py`, `frontend/src/utils/dictation.js`,
+Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.py`, `backend/app/api/voice.py`, `frontend/src/utils/dictation.js`,
 `frontend/src/components/DictationLanguages.jsx`. What is stored: [privacy-network.md](privacy-network.md).
 
 ## The rules
@@ -22,8 +22,24 @@ Code: `backend/app/services/dictation.py`, `backend/app/api/voice.py`, `frontend
 6. **A change of language in one recording** is followed passage by passage: a passage ends at a pause of 0.7 s and
    needs three seconds of speech and a clear language of its own. **Limit:** a change in the middle of a sentence, or
    a short insert in another language, is not found; it is written in the main language of its passage.
-7. **The larger model** (Whisper large-v3-turbo, the one for recordings) can be chosen for dictation when it is on
-   the PC already ("More exact, slower"). Dictation never downloads it.
+7. **The speech model** ("Speech model for dictation" in the same settings): "Automatic" takes the best of `base` and
+   `small` that is on this PC and that the PC is quick enough for. A better one is offered with its size, once, and fetched
+   only after a yes. `large` (Whisper large-v3-turbo, the model for recordings) is never taken or offered by itself:
+   without a graphics card it takes many seconds. The user can choose it.
+8. **Names.** The speech model gets a short hint (160 characters at most): StarkLLM, the open workspace and the names of its
+   newest documents. It is made on this PC for each dictation. The own name is also put right afterwards: "stark l l m
+   punkt com" and "starken Kom" become StarkLLM.com (`dictation_names.py`). Other words are never changed.
+
+## Where the time went, and what happens now
+
+- **The first dictation downloaded the speech model** (about 150 MB) and said nothing. Now the size and the progress are
+  shown. When the pointer is on the microphone and no model is here, it can be fetched before.
+- **The model was loaded after the recording.** Now loading starts when the microphone is pressed (`prepare`), while the user
+  speaks. It stays in memory for 15 minutes after its last use.
+- **The same sound was worked through twice**, to find the language and to write the text. The result of the first step is
+  kept for the second. With one language and less than three seconds of speech the language is not looked for.
+- **The processor only.** ctranslate2 needs libraries from NVIDIA that StarkLLM does not bring, and has no support for the
+  graphics of a Mac.
 
 ## What the apps send
 
@@ -35,16 +51,21 @@ Code: `backend/app/services/dictation.py`, `backend/app/api/voice.py`, `frontend
 | `languages` | `auto`: the user's languages as stored on the PC. Or codes, `de,fa`. |
 | `ui_language` | the language of the app: the user's only language until a choice was made on the PC |
 | `language` | only apps from before send this: that language is used as given, as before |
-| `model` | optional `base` or `large` for this recording (else the user's choice) |
+| `model` | optional `auto`, `base`, `small` or `large` for this recording (else the user's choice) |
+| `workspace_id` | the open workspace, for the hint with its names (only one the account may see) |
 
 Answer: `text` as before, and `language`, `uncertain`, `outside`, `alternatives`, `id`, `hold_seconds`, `empty`,
-`reason` (`no_speech`, `unclear`), `parts` (when the language changed), `model`. Errors: `413 too_large`,
+`reason` (`no_speech`, `unclear`), `parts` (when the language changed), `model`, `offer` (`{model, size_mb}`: a better speech model for
+this PC, or null). Errors: `413 too_large`,
 `422 unreadable`, `503 no_model`, `500 failed` in `detail`.
 
 - `POST /api/v1/voice/again` `{id, language}`: the same recording in another of the user's languages; `410 gone`
   after two minutes or once the text was sent.
 - `POST /api/v1/voice/done` `{id, kept}`: the text was sent (or thrown away). The recording leaves memory; a kept
   text counts for the user's languages. Answers `{propose}`: a language to offer for the list, or null.
+- `POST /api/v1/voice/prepare`: the microphone was pressed; `{model, state, here, size_mb}`. `GET /api/v1/voice/progress`:
+  `{dictation: {stage, done, seconds}, download: {model, state, received_mb, size_mb}}`. `POST
+  /api/v1/voice/model/download` `{model}`: after the user's yes; `409 offline`. Only for the app on the PC.
 - `GET`, `PUT`, `DELETE /api/v1/voice/languages`, `POST /api/v1/voice/languages/proposal`: the list itself. A paired
   phone may call `transcribe`, `again` and `done`; the list is changed on the PC.
 

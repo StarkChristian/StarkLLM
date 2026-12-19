@@ -4,7 +4,7 @@ import styles from './InputBar.module.css';
 import { t, language } from '../i18n';
 import { languageLabel, offersOtherLanguage, workingText } from '../utils/dictation';
 
-// Beside the message box, after a dictation (utils/useDictation.js): the same recording in another language, a
+// Beside the message box, after a dictation (hooks/useDictation.js): the same recording in another language, a
 // language to add, a better speech model with its size, and the one-time fetch of the speech model.
 export default function DictationNotes({ dictation, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, progress, isTranscribing }) {
   const fetching = !isTranscribing && progress?.download?.state === 'running';

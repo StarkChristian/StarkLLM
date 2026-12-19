@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t, language } from '../i18n';
 import { useToast } from '../components/Toast';
-import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, addDictated, replaceDictated, keptIn, offersOtherLanguage, offerDeclined, declineOffer } from './dictation';
+import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, addDictated, replaceDictated, keptIn, offersOtherLanguage, offerDeclined, declineOffer } from '../utils/dictation';
 
 // Dictation in the message box (InputBar.jsx). The steps of the record button are in utils/dictation.js (nextStep); the
 // engine chooses the language among the user's languages (Settings, Language) and keeps the recording in memory for

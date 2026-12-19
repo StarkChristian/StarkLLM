@@ -7,7 +7,7 @@ import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outc
   replaceDictated, keptIn, offersOtherLanguage, workingText, offerDeclined, declineOffer } from '../src/utils/dictation.js';
 
 const INPUT = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8')
-  + fs.readFileSync(new URL('../src/utils/useDictation.js', import.meta.url), 'utf8');
+  + fs.readFileSync(new URL('../src/hooks/useDictation.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/DictationLanguages.jsx', import.meta.url), 'utf8');
 
 test('a double click starts one recording, and a click while the text is written does nothing', () => {

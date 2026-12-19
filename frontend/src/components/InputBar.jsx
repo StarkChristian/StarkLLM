@@ -15,7 +15,7 @@ import { sendButtonAction } from '../utils/sendButton';
 import { webToggle, terminalToggle } from '../utils/privacyToggles';
 import { terminalEnabled } from '../utils/terminalSetting';
 import { workingText } from '../utils/dictation';
-import useDictation from '../utils/useDictation';
+import useDictation from '../hooks/useDictation';
 
 export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
   const toast = useToast();
