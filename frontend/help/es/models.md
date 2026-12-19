@@ -32,7 +32,7 @@ Abra **Ajustes** > **IA y respuestas** > **Ajustes del modelo**.
 En **Proveedor de inferencia de IA**, elija:
 
 - **Ollama local**: el modelo funciona en este PC. Elíjalo en **Modelo local de Ollama**; la lista muestra si cada modelo cabe bien en este PC.
-- **API personalizada / en la nube**: un servicio en línea u otro programa que hable el mismo lenguaje. Escriba la **URL base**, la **Clave de API** y el **ID del modelo**, o parta de uno de los **Preajustes rápidos**. Si la dirección no está en este PC, StarkLLM le advierte de que sus preguntas y los fragmentos de documentos encontrados para ellas se envían a ese servicio, y la conversación lo indica mientras esté activo. Los servicios en línea no funcionan mientras el [interruptor de privacidad](help:privacy#levels) está en Sin conexión o Confidencial.
+- **API personalizada / en la nube**: un servicio en línea u otro programa que hable el mismo lenguaje. Escriba la **URL base**, la **Clave de API** y el **ID del modelo**, o parta de uno de los **Preajustes rápidos**. Si la dirección no está en este PC, StarkLLM le advierte de que sus preguntas y los fragmentos de documentos encontrados para ellas se envían a ese servicio, y la conversación lo indica mientras esté activo. Los servicios en línea no funcionan mientras el [interruptor de privacidad](help:privacy#levels) está en Sin conexión o Confidencial. La aplicación de escritorio guarda la clave en el almacén de claves protegido de este equipo y no la vuelve a mostrar; no forma parte de una copia de seguridad.
 
 Debajo puede afinar las respuestas:
 

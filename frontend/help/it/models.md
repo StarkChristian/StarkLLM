@@ -32,7 +32,7 @@ Apra **Impostazioni** > **IA e risposte** > **Impostazioni del modello**.
 In **Provider di inferenza IA** scelga:
 
 - **Ollama locale**: il modello funziona su questo PC. Lo scelga in **Modello Ollama locale**; l'elenco mostra quanto ogni modello è adatto a questo PC.
-- **API personalizzata / cloud**: un servizio online o un altro programma che parla la stessa lingua. Inserisca l'**URL di base**, la **Chiave API** e l'**ID modello**, oppure parta da una delle **Preimpostazioni rapide**. Se l'indirizzo non è su questo PC, StarkLLM avvisa che le Sue domande e i passaggi dei documenti trovati per esse vengono inviati a quel servizio, e la chat lo indica finché è attivo. I servizi online non funzionano mentre l'[interruttore della privacy](help:privacy#levels) è su Offline o Riservato.
+- **API personalizzata / cloud**: un servizio online o un altro programma che parla la stessa lingua. Inserisca l'**URL di base**, la **Chiave API** e l'**ID modello**, oppure parta da una delle **Preimpostazioni rapide**. Se l'indirizzo non è su questo PC, StarkLLM avvisa che le Sue domande e i passaggi dei documenti trovati per esse vengono inviati a quel servizio, e la chat lo indica finché è attivo. I servizi online non funzionano mentre l'[interruttore della privacy](help:privacy#levels) è su Offline o Riservato. L'app desktop conserva la chiave nell'archivio chiavi protetto di questo computer e non la mostra più; non fa parte di un backup.
 
 Più in basso può regolare con precisione le risposte:
 

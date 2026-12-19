@@ -1,3 +1,4 @@
+import { forgetSession, keyForRequest, moveOldKey } from './utils/cloudKey';
 import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import BrandMark from './components/BrandMark';
@@ -247,13 +248,16 @@ export default function App() {
     if (activeWorkspace) savePlace({ workspaceId: activeWorkspace.id, chatId: activeChatId });
   }, [activeWorkspace, activeChatId]);
 
+  // the key of an online AI service that an earlier version kept in this window goes to the key store (utils/cloudKey.js)
+  useEffect(() => { moveOldKey(token); }, [token]);
+
   const handleLogout = () => {
     savePlace(null);
     placeRef.current = {};
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     let old = null;
     try { old = localStorage.getItem('token'); } catch { /* no storage */ }
-    if (old) endSession(old, window.starkllmDesktop?.phoneLink);
+    if (old) { forgetSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
     unsentRef.current.clear();
     answers.all().forEach((a) => answers.stop(a));
     leaveChat();
@@ -1236,7 +1240,7 @@ export default function App() {
         resetTimeout();
         const savedProvider = localStorage.getItem('llm_provider') || 'ollama';
         const savedBaseUrl = localStorage.getItem('llm_base_url') || undefined;
-        const savedApiKey = localStorage.getItem('llm_api_key') || undefined;
+        const savedApiKey = await keyForRequest(token); // undefined in the desktop app: the engine has it from there
         const savedCustomModel = localStorage.getItem('llm_custom_model') || undefined;
 
         const effectiveModel = savedProvider === 'openai_compatible'

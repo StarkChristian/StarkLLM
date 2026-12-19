@@ -14,6 +14,8 @@ const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, loc
 const { createUnlockFlow } = require('./unlock-flow');
 const { recoverWith } = require('./key-recovery');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
+const { CloudKeys, createCloudKey, once, register: registerCloudKey } = require('./cloud-key'); // the key of an online AI service
+const { createAccountOf } = require('./account-of');
 const { pathToFileURL } = require('url');
 const { BackupScheduler } = require('./backup-schedule');
 const { createUpdater } = require('./updates');
@@ -272,6 +274,7 @@ function initApp() {
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
   registerMailHandlers();
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine });
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -493,17 +496,8 @@ const localSession = () => localPasswordSession || localToken;
 // paired while an account was signed in here uses that account (Settings > Phone; several accounts on one PC).
 const phoneSessions = new Map();
 
-async function accountOf(token) {
-  if (!token || !(await trust.current(apiUrl()))) return '';
-  try {
-    const res = await guard.wrapFetch(localFetch, 'local_engine', 'Which account is signed in, for the phone link')(`${apiUrl()}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return '';
-    const me = await res.json();
-    return typeof me.username === 'string' ? me.username : '';
-  } catch {
-    return '';
-  }
-}
+const whoIs = (token, purpose) => createAccountOf({ trust, guard, apiUrl })(token, purpose);
+const accountOf = async (token) => ((await whoIs(token, 'Which account is signed in, for the phone link')) || { name: '' }).name;
 
 async function keepPhoneSession(token) {
   const user = await accountOf(String(token || ''));
@@ -666,6 +660,9 @@ function mailSecrets() {
   return mailStore;
 }
 
+const cloudKey = once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine,
+  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) }) }));
+
 function engineFetch(purpose) {
   return guard.wrapFetch(localFetch, 'local_engine', purpose);
 }
@@ -712,12 +709,13 @@ let quitLocked = false;
 function lockEngineOnQuit() {
   app.on('before-quit', (event) => {
     const lock = keyManager().status().passphrase;
-    if (quitLocked || (!lock && !mailDelivered)) return;
-    event.preventDefault();                       // wait (briefly) until the engine has forgotten the key and the mail passwords
+    if (quitLocked || (!lock && !mailDelivered && !cloudKey().pending())) return;
+    event.preventDefault();                       // wait (briefly) until the engine has forgotten the keys and the mail passwords
     quitLocked = true;
     Promise.allSettled([
       lock ? lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }) : null,
-      mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null
+      mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null,
+      cloudKey().end()
     ]).finally(() => app.quit());
   });
 }
@@ -910,6 +908,7 @@ async function showApp() {
   }
   await fetchLocalSession();
   deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
+  cloudKey().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);
   if (rest > 0) await wait(rest);
   if (!mainWindow || mainWindow.isDestroyed()) return;

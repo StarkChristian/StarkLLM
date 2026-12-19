@@ -32,6 +32,8 @@ import { t, language, setLanguage, calendar, setCalendar, calendarExample } from
 import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
+import { saveKey } from '../utils/cloudKey';
+import CloudKeyField from './CloudKeyField';
 import { shownSection } from '../utils/settingsNav';
 import { SettingsOverview, GroupNav } from './SettingsNav';
 import { groupSections, groupOf } from '../utils/settingsGroups';
@@ -180,7 +182,8 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   // Multi-Provider & Cloud API
   const [provider, setProvider] = useState(localStorage.getItem('llm_provider') || 'ollama');
   const [baseUrl, setBaseUrl] = useState(localStorage.getItem('llm_base_url') || '');
-  const [apiKey, setApiKey] = useState(localStorage.getItem('llm_api_key') || '');
+  const [apiKey, setApiKey] = useState(''); // a new key only: a saved one is never shown
+  const [keyFailed, setKeyFailed] = useState(false);
   const [customModel, setCustomModel] = useState(localStorage.getItem('llm_custom_model') || '');
 
   useEffect(() => {
@@ -222,7 +225,9 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     try {
       localStorage.setItem('llm_provider', provider);
       localStorage.setItem('llm_base_url', baseUrl);
-      localStorage.setItem('llm_api_key', apiKey);
+      const kept = provider !== 'openai_compatible' || !apiKey.trim() || await saveKey(token, apiKey, baseUrl);
+      setKeyFailed(!kept);
+      if (kept) setApiKey('');
       localStorage.setItem('llm_custom_model', customModel);
 
       const res = await fetch('/api/v1/auth/generation-settings', {
@@ -235,7 +240,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           max_tokens: maxTokens ? parseInt(maxTokens, 10) : null
         })
       });
-      if (res.ok) {
+      if (res.ok && kept) {
         setModelSaved(true);
         setTimeout(() => setModelSaved(false), 2000);
       }
@@ -845,16 +850,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                     )}
                   </div>
 
-                  <div className={styles.formGroup} style={{ marginBottom: 0 }}>
-                    <label className={styles.label} htmlFor="set-field-7">{t('API Key')}</label>
-                    <input id="set-field-7" 
-                      type="password" 
-                      className="input-field" 
-                      placeholder={t('sk-...')}
-                      value={apiKey}
-                      onChange={e => setApiKey(e.target.value)}
-                    />
-                  </div>
+                  <CloudKeyField token={token} address={baseUrl} value={apiKey} onChange={setApiKey} reload={modelLoading} failed={keyFailed} />
 
                   <div className={styles.formGroup} style={{ marginBottom: 0 }}>
                     <label className={styles.label} htmlFor="set-field-8">{t('Model ID')}</label>
