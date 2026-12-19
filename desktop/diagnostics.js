@@ -52,7 +52,7 @@ async function diagnose(engine = {}) {
   let models = [];
   try {
     models = (JSON.parse(ollama.body).models || []).map((m) => m.name);
-  } catch (e) {
+  } catch {
     // Ollama not reachable or not JSON: handled via ollama.ok below
   }
   // The same two models the engine start downloads (DEFAULT_TEXT_MODEL / DEFAULT_EMBEDDING_MODEL).

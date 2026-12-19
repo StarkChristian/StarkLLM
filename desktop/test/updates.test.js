@@ -542,7 +542,7 @@ test('a failed check from the tray menu offers "Try again" and the download page
 test('Windows refuses the installer: the page hears it, and "Try again" starts it once more', async () => {
   const au = fakeUpdater();
   let starts = 0;
-  const spawn = (file, args) => {
+  const spawn = (file) => {
     if (/powershell\.exe$/i.test(file)) { const h = new EventEmitter(); h.unref = () => {}; process.nextTick(() => h.emit('spawn')); return h; }
     starts++;
     const p = new EventEmitter();
@@ -639,7 +639,7 @@ test('GitHubProvider: a 2.8.0-rc4 build found "No published versions" with allow
   let ok = true;
   try {
     require.resolve('electron-updater/out/providers/GitHubProvider');
-  } catch (e) {
+  } catch {
     ok = false;
   }
   if (!ok) return; // node_modules not installed
