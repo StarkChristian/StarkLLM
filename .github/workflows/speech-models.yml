@@ -5,9 +5,6 @@ name: Speech models (measurement)
 # recordings are FLEURS (Google, CC BY 4.0); the models and recordings are only on GitHub's machine and go with it.
 
 on:
-  push:
-    branches: [feat/better-dictation]
-    paths: ['backend/tools/measure_speech_models.py', '.github/workflows/speech-models.yml']
   workflow_dispatch:
 
 permissions:
