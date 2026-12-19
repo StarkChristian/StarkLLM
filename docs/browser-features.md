@@ -72,6 +72,10 @@ The plan follows StarkLLM's privacy rules ([RULES.md](RULES.md), [privacy-networ
   opened in at least two different hours) and *Pick up where you left off* (the last four pages). Both lists are
   counted from the history below; pages a task opened do not count. A site or page can be taken out, a switch hides
   both lists, "Clear history" empties them. The search engine is asked only after Enter.
+- **The look** (after 2.8.3, #696): tabs on top, the address below with the whole host emphasised (a host that is too long is
+  cut at its start; `http://` and an open lock name a page without encryption; other scripts show as `xn--`), history,
+  downloads and favourites beside the page, in a window under 900 px over it. Pages a task opened are marked
+  "Opened by Lucy" in the history. Violet is kept for "Lucy works", teal for "Your turn".
 - **Downloads** are new requests of pages the user already opened; they go through the same network layer
   (`web_task`), are refused while fully offline, and only start after the user's click and the save dialog.
 - **Stored on this PC only, per account, encrypted**: favourites, history, downloads list and the choices
