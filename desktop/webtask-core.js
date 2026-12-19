@@ -33,6 +33,7 @@ const { LANGUAGE_CODES, CLICK_LOST_END, CLICK_LOST_PLAIN, TOO_MANY_TABS, SEND_NO
 const { createSources } = require('./webtask-sources');
 const { createWhen } = require('./webtask-when');
 const suggest = require('./webtask-suggest');
+const { createTrail } = require('./webtask-trail');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -202,6 +203,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const evidence = createEvidence(task);
   const sendTask = evidence.sendTask && !lookOnly && !terminal;
   let evidenceAsked = false;
+  const trail = createTrail({ on: browserOn && !terminal && !localTool, task, before: (previous && previous.task) || '', sendTask, maxSteps, findings: () => (injected ? [] : ctx.findings()) }); // dead ends, shops, claims (W17, W09)
   // today, for the prompt and for the dates the task asks for (webtask-dates.js); the user's answers can name more
   const today = dates.todayLine(language, now(), timeZone, task);
   const todayDay = dates.dayIn(now(), timeZone);
@@ -475,7 +477,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       emit({ type: 'resumed' });
       userWasThere = true;
       flow.userWasAt(address());
-      guard.reset();
+      guard.reset(); trail.reset();
       history.push('the user paused the task and may have worked in the window');
       keptYes = '';
       note = 'The user paused the task and may have changed the page. Look at the current page again before you go on.';
@@ -551,7 +553,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (focus && (!snap || snap.url !== focusUrl)) focus = 0;
     if (snap) flow.page(snap, { kind: siteKind(hostOf(snap.url)), userWasThere });
     if (snap && snap.elements.some((e) => e.kind === 'payment')) sawCard = true;
-    replies.sawPage(snap, visited, seenUrls);
+    replies.sawPage(snap, visited, seenUrls); note = trail.look(snap, effect, note, n);
     // Google's consent page ("Bevor Sie zu Google weitergehen") is a cookie banner as a whole page (MSI test, second round),
     // and so is every consent.* page (MSI round 13, de/zh W17)
     if (snap && isConsentHost(hostOf(snap.url))) for (const e of snap.elements) if (e.role === 'button') e.consent = true;
@@ -589,7 +591,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       }
     }
     let reply;
-    const allTools = knownTool ? [...tools, localTools.pasteTool(knownTool)] : tools;
+    const allTools = trail.tools(knownTool ? [...tools, localTools.pasteTool(knownTool)] : tools);
     // a small model: the small vocabulary, as JSON actions or as tools of the same names
     const vocabulary = compactMode ? small.compactActions(allTools) : null;
     const stepTools = compactMode && !jsonMode ? small.compactTools(allTools) : allTools;
@@ -647,6 +649,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     // a terminal step is a new step after a change (running the tests again after a fix is not a repeat)
     const isTerminal = Boolean(terminal && terminal.has(call.name));
     lastWasBrowser = BROWSER_TOOL_NAMES.has(call.name);
+    const halt = trail.before(call, snap); // a dead end, or the form is set to another kind of trip
+    if (halt) { if (halt.end) return finishWith('error', halt.end); history.push(halt.step); note = halt.note; lastAction = keptYes = ''; continue; }
     // The loop guard: the same step (action, element, address) on the same page (its hash). The second time it is not
     // done again and the model is told; the third time the task ends and says what was done, where it stopped and why.
     // A terminal step, a question and the answer have their own rules.
@@ -1135,7 +1139,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         case 'read_page':
           extraText = await browser.read({ strict: userWasThere });
           if (snap) flow.more(snap.url, extraText);
-          checks.numbersIn(extraText, seenNumbers, todayDay);
+          checks.numbersIn(extraText, seenNumbers, todayDay); trail.read(extraText);
           focus = 0;
           step(n, 'read', short(snap && snap.title, 60));
           planStepDone();
@@ -1157,7 +1161,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             step(n, 'read', short(snap && snap.title, 60));
           }
           if (snap) flow.more(snap.url, extraText);
-          checks.numbersIn(extraText, seenNumbers, todayDay);
+          checks.numbersIn(extraText, seenNumbers, todayDay); trail.read(extraText);
           planStepDone();
           break;
         }
@@ -1218,7 +1222,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           if (!forUser && res && res.ok) {
-            guard.reset(); counts.clear(); // after an answer the same step is no loop: the form filled again (W04)
+            guard.reset(); counts.clear(); trail.reset(res.text); // after an answer the same step is no loop: the form filled again (W04)
             flow.answer(res.text, snap && snap.url);
             checks.numbersIn(res.text, seenNumbers, todayDay);
             userSaid += ` ${res.text || ''}`;
@@ -1276,8 +1280,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           const lost = n < maxSteps && !incomplete ? dayGuard.lost(answer, evidence.sends > 0) : '';
           if (lost) { note = lost; lastAction = ''; break; }
           // no page read, or a site named that was never opened: one more try (MSI real-app run: an invented price table)
-          const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked, language, seenNumbers }) : null;
-          if (told) { answerAsked.add(told.kind); note = told.note; lastAction = ''; break; }
+          const told = browserOn && !terminal && !incomplete && n < maxSteps ? replies.judge(answer, { visited, asked: answerAsked, language, seenNumbers }) || trail.judge(answer, n, gaveUp) : null;
+          if (told) { answerAsked.add(told.kind); note = told.note; lastAction = ''; counts.delete(key); break; }
           // "the cheapest is 459" while the page's own tab "Cheapest" says 442: sent back once (MSI beta.3, ar W17)
           const cheaper = browserOn && !incomplete && n < maxSteps && !answerAsked.has('cheaper') ? suggest.cheaperShown(answer, snap) : '';
           if (cheaper) { answerAsked.add('cheaper'); note = cheaper; lastAction = ''; break; }
@@ -1322,7 +1326,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // York with a stop, a "time seen" of another year); the app adds when the pages were read, by its own clock
           // still so: an answer without any page read is replaced; links and sites no page showed are taken out and listed
           const fixed = browserOn && !terminal ? replies.fix(verdict.answer || answer, { visited, urls: seenUrls, seenNumbers, language, today: todayDay }) : null;
-          if (fixed) verdict.answer = fixed.answer;
+          verdict.answer = trail.honest(fixed ? fixed.answer : verdict.answer, language);
           const unverified = browserOn && !terminal ? [...new Set([...(fixed ? fixed.unverified : []), ...checks.unseenNumbers(verdict.answer || answer, seenNumbers)])].slice(0, 10) : [];
           if (unverified.length) verdict.facts.unverified = unverified;
           // a time of day in the answer, or a value no page showed: the app says when the pages were read
