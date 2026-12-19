@@ -39,6 +39,7 @@ En un Mac, use `Cmd` en lugar de `Ctrl`.
 En cualquier parte de la aplicación:
 
 - `Ctrl+K`: abrir o cerrar **Buscar en todo…**
+- `Ctrl+F`: buscar palabras en la conversación abierta
 - `Esc`: cerrar una ventana, un cuadro de diálogo o un menú
 - `F1`: **Centro de ayuda**
 

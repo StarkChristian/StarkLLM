@@ -124,6 +124,7 @@ const EXTRA = [
   // chat page F (#575): a mode chosen in the + menu is a chip in the box (here the picker of the second model), the
   // knowledge base switch on with its gear
   ['chat/mode-chip', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('switch', { name: 'Knowledge Base' }).click(); await page.getByRole('button', { name: 'Add to your message, or choose a mode' }).click(); await page.getByRole('menuitemcheckbox', { name: 'Compare models' }).click(); await page.getByRole('combobox', { name: 'Second model' }).waitFor(); }],
+  ['chat/find', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.keyboard.press('Control+f'); await page.getByRole('search', { name: 'Find in this chat' }).getByRole('textbox').fill('letter'); await page.getByText(/^1 of \d+$/).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...HELP_VIEWS,
   ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),
