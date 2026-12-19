@@ -198,12 +198,14 @@ class HttpConnection {
 }
 
 // Connect: the handshake, then the list of tools
+// 90 s for the first answer: right after an installation Windows checks every new file (Smart App Control and the virus
+// scanner), and "Windows control" took 25 to more than 30 s for its first start (MSI, 19 Dec 2026)
 async function connect(conn) {
   const init = await conn.request('initialize', {
     protocolVersion: PROTOCOL,
     capabilities: {},
     clientInfo: { name: 'StarkLLM', version: '1' },
-  }, 30);
+  }, 90);
   conn.notify('notifications/initialized', {});
   const tools = [];
   const raw = []; // as the server sent them (name, description, inputSchema): pinned at installation (connections-core.js)
