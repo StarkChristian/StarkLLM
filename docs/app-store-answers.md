@@ -109,5 +109,10 @@ test lists findings, it does not fail because of them.
   names.
 - "Dynamic Type partially unsupported": the demo bar keeps its size on purpose. Other texts are named too (the PC's
   name, "About", the notes of Deadlines and Calendar): not examined.
-- "Text clipped" (54): the pairing hint, the note of Deadlines, the question field's hint, some answers; most findings
-  name no element. Not examined; to be looked at with the new screens.
+- "Text clipped" (54): looked at in the pictures of the iPhone, in German and Persian also with the largest text, and the
+  pairing screen drawn apart with the largest text. One finding was real: the hint of the question field was cut
+  ("Fragen S…"); it now takes two lines (`FieldHintTests`). While looking, limits of lines were found that the audit does
+  not name: the note and the file name of a deadline, the title of a new document and a waiting question ended after one
+  to three lines. They have no limit with the accessibility sizes now (`TextLinesTests`). The pairing hint, the note of
+  Deadlines, the greeting and the answers wrap and scroll to their end: false alarms. About half of the findings name no
+  element, so they cannot be matched one by one.
