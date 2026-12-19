@@ -55,6 +55,7 @@ import { streamAnswer } from './utils/streamStatus';
 import { UI_LOCALE, list } from './utils/locale';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
+import OpenWith from './components/OpenWith';
 import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
@@ -2138,6 +2139,10 @@ export default function App() {
           }}
         />
       )}
+
+      {/* a file opened with StarkLLM in Explorer; the pause: changing the workspace ends a running poll first */}
+      <OpenWith token={token} workspaces={workspaces} activeWorkspace={activeWorkspace} model={currentModel} headers={getHeaders} toast={toast}
+        onAdded={(ws) => { handleSelectWorkspace(ws); setTimeout(() => startDocPolling(ws.id), 500); }} />
 
       {/* Chat Summary Modal */}
       {showSummaryModal && (
