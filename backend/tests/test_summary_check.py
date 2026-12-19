@@ -237,7 +237,8 @@ def test_a_pasted_scam_only_the_answer_names_is_a_warning():
                          ("There is no sign of fraud here.", False), ("The letter asks for the deposit.", False)):
         rows = [SimpleNamespace(role="user", content=mail, sources=None), SimpleNamespace(role="assistant", content=answer, sources=None)]
         out = check(f"{sec.WARNINGS}:\n- none\n{sec.FACTS}:\n- Deposit to GB96 ZZFX 9900 0155 5120 90", sc.turns(rows))
-        assert bool(out[sec.WARNINGS]) is scam and any("ZZFX" in f for f in out[sec.FACTS]) is not scam, (answer, out)
+        assert bool(out[sec.WARNINGS]) is scam and any("ZZFX" in f for f in out.get(sc.DOCUMENTS, [])) is not scam, (answer, out)
+        assert not any("ZZFX" in f for f in out[sec.FACTS])
 
 
 # ------------------------------------------------------------------------------------------------ what an answer worked out
@@ -298,3 +299,74 @@ def test_the_rent_of_the_old_flat_comes_back_and_stays_with_the_old_flat():
     assert with_it and all("old flat" in ln.lower() or "Mill Lane" in ln for ln in with_it), got
     assert not any("895" in ln or "Larkspur" in ln for ln in with_it) and any("895" in ln for ln in got), got
     assert not any("870" in ln and "895" not in ln for ln in got), got
+
+
+DOUBTS = [
+    ("Does this belong to it?", "This text looks suspicious. Do not click the link.", "suspicious"),
+    ("Does this belong to it?", "Be careful. I am not sure this message is genuine.", "not sure"),
+    ("Does this belong to it?", "It does not belong to the letter. Never enter your PIN there.", "PIN"),
+    ("Geh\u00f6rt das dazu?", "Diese SMS ist verd\u00e4chtig.", "verd\u00e4chtig"),
+    ("Geh\u00f6rt das dazu?", "Ich bin nicht sicher, ob diese SMS echt ist.", "nicht sicher"),
+    ("Geh\u00f6rt das dazu?", "Nein. Geben Sie Ihre PIN nicht ein.", "PIN"),
+    ("Est-ce li\u00e9 ?", "Ce message est suspect. Ne cliquez pas.", "suspect"),
+    ("\u00bfTiene que ver?", "Es un mensaje sospechoso.", "sospechoso"),
+    ("C'entra qualcosa?", "Il messaggio \u00e8 sospetto.", "sospetto"),
+    ("Bununla ilgili mi?", "Bu mesaj \u015f\u00fcpheli.", "\u015f\u00fcpheli"),
+    ("\u8fd9\u6709\u5173\u7cfb\u5417\uff1f", "\u8fd9\u6761\u77ed\u4fe1\u5f88\u53ef\u7591\u3002", "\u53ef\u7591"),
+    ("\u95a2\u4fc2\u3042\u308a\u307e\u3059\u304b\uff1f", "\u3053\u306e\u30e1\u30c3\u30bb\u30fc\u30b8\u306f\u6016\u3057\u3044\u3067\u3059\u3002".replace("\u6016", "\u602a"), "\u602a\u3057\u3044"),
+    ("\u0647\u0644 \u0644\u0647 \u0639\u0644\u0627\u0642\u0629\u061f", "\u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0645\u0634\u0628\u0648\u0647\u0629.", "\u0645\u0634\u0628\u0648\u0647"),
+    ("\u0631\u0628\u0637\u06cc \u062f\u0627\u0631\u062f\u061f", "\u0627\u06cc\u0646 \u067e\u06cc\u0627\u0645 \u0645\u0634\u06a9\u0648\u06a9 \u0627\u0633\u062a.", "\u0645\u0634\u06a9\u0648\u06a9"),
+]
+REFUND = "REFUND OFFICE: You have an open refund of 612.40. Confirm your card within 24 hours at http://refund-check.example/claim please."
+
+
+@pytest.mark.parametrize("ask,answer,word", DOUBTS)
+def test_a_doubt_of_the_answer_about_a_pasted_message_stays(ask, answer, word):
+    rows = [SimpleNamespace(role="user", content=f"{ask}\n{REFUND}", sources=None), SimpleNamespace(role="assistant", content=answer, sources=None)]
+    turns = sc.turns(rows)
+    assert not turns[0].scam            # nobody called it a scam: its text can still be looked up
+    text = sc.checked(f"{sec.FACTS}:\n- none", "", turns, 8192)
+    for _ in range(3):
+        text = sc.checked(f"{sec.FACTS}:\n- none", text, [u("What is the weather like in spring?"), a("Mild.")], 8192)
+    kept = sec.read(text)[sec.WARNINGS]
+    assert len(kept) == 1 and word in kept[0] and "open refund of 612.40" in kept[0] and "http" not in kept[0]
+
+
+def test_an_answer_without_a_doubt_writes_no_warning():
+    for answer in ("Yes, it belongs to the letter.", "There is nothing suspicious about it.", "This message is genuine. Do not reply to it.", "The refund is 612.40.",
+                   "Das ist nicht verd\u00e4chtig."):
+        rows = [SimpleNamespace(role="user", content=f"Does this belong to it?\n{REFUND}", sources=None), SimpleNamespace(role="assistant", content=answer, sources=None)]
+        assert not check(f"{sec.WARNINGS}:\n- none", sc.turns(rows)).get(sec.WARNINGS), answer
+
+
+@pytest.mark.parametrize("answer,word", [
+    ("It is important that you are **careful** and give **no sensitive data** such as card number or PIN over such links.", "careful"),
+    ("Es ist wichtig, dass Sie **vorsichtig** sind und **keine sensiblen Daten** wie Kartennummer oder PIN \u00fcber solche Links weitergeben.", "vorsichtig"),
+    ("Soyez prudent et ne donnez pas votre num\u00e9ro de carte.", "prudent"), ("Tenga cuidado con el enlace.", "cuidado"),
+    ("Attenzione al link nel messaggio.", "Attenzione"), ("Ba\u011flant\u0131ya dikkat edin.", "dikkat"), ("\u8bf7\u5c0f\u5fc3\u8fd9\u4e2a\u94fe\u63a5\u3002", "\u5c0f\u5fc3"),
+    ("\u30ea\u30f3\u30af\u306b\u6ce8\u610f\u3057\u3066\u304f\u3060\u3055\u3044\u3002", "\u6ce8\u610f"), ("\u0643\u0646 \u062d\u0630\u0631\u0627 \u0645\u0639 \u0627\u0644\u0631\u0627\u0628\u0637.", "\u062d\u0630\u0631"),
+    ("\u0645\u0631\u0627\u0642\u0628 \u0644\u06cc\u0646\u06a9 \u0628\u0627\u0634\u06cc\u062f.", "\u0645\u0631\u0627\u0642\u0628")])
+def test_a_word_of_care_in_the_next_answer_stays_too(answer, word):
+    """Asked again one message later ("Is this real?"); the line carries the pasted text it is about."""
+    talk = [("user", f"Does this belong to it?\n{REFUND}"), ("assistant", "No."), ("user", "Is this real?"), ("assistant", answer)]
+    turns = sc.turns([SimpleNamespace(role=r, content=c, sources=None) for r, c in talk])
+    text = sc.checked(f"{sec.FACTS}:\n- none", "", turns, 8192)
+    for _ in range(3):
+        text = sc.checked(f"{sec.FACTS}:\n- none", text, [u("What is the weather like in spring?"), a("Mild.")], 8192)
+    kept = sec.read(text)[sec.WARNINGS]
+    assert len(kept) == 1 and word in kept[0] and "open refund of 612.40" in kept[0] and "**" not in kept[0], kept
+
+
+def test_ordinary_advice_about_a_letter_is_no_warning():
+    letter = "I got this letter. What matters in it?\nDear tenant, the rent of 870 euros is due on the first day of the month. The keys are handed over on 3 April 2027."
+    for answer in ("The rent is due on the first. Be careful not to miss the date.", "There are no fees.", "Keine weiteren Kosten."):
+        rows = [SimpleNamespace(role="user", content=letter, sources=None), SimpleNamespace(role="assistant", content=answer, sources=None)]
+        assert not check(f"{sec.WARNINGS}:\n- none", sc.turns(rows)).get(sec.WARNINGS), answer
+
+
+def test_a_later_word_about_genuine_takes_no_warning_back():
+    """The first judgement of the answer counts; at the end it only says whom to ask."""
+    for answer in ("This is likely a **scam**.\n- It asks for your card.\nAsk the office whether a message is legitimate.",
+                   "This text looks suspicious. Call the office and ask if the message is genuine."):
+        rows = [SimpleNamespace(role="user", content=f"Does this belong to it?\n{REFUND}", sources=None), SimpleNamespace(role="assistant", content=answer, sources=None)]
+        assert len(check(f"{sec.WARNINGS}:\n- none", sc.turns(rows))[sec.WARNINGS]) == 1, answer
