@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, Archive, FileText, Info, Terminal, BrainCircuit, ShieldCheck, Lock, Smartphone, Plug, LayoutGrid, ArrowLeft } from 'lucide-react';
+import { User, Shield, Database, Palette, Save, Archive, FileText, Info, BrainCircuit, ShieldCheck, Lock, Smartphone, Plug, LayoutGrid, ArrowLeft } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
-import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
 import ProtectionSettings from './ProtectionSettings';
@@ -13,14 +12,16 @@ import AutomaticBackupSettings from './AutomaticBackupSettings';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
 import PrivacyPanel from './PrivacyPanel';
-import McpServers from './McpServers';
-import N8nPanel from './N8nPanel';
 import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
 import { engineText } from '../utils/engineTexts';
 import { useUpdateCheck, UpdateLines } from './UpdateCheck';
 import SettingsLook from './SettingsLook';
+import SettingsTopics from './SettingsTopics';
+import SettingsDocumentSearch from './SettingsDocumentSearch';
+import SettingsLocalTools from './SettingsLocalTools';
+import { Experts } from './SettingsParts';
 import SettingsShortcuts from './SettingsShortcuts';
 import SettingsAnswers from './SettingsAnswers';
 import { InstructionsPanel, WorkspaceInstructionsPanel } from './SettingsInstructions';
@@ -73,26 +74,6 @@ const SECTIONS = [
 const DRAWN = ['look', 'answers'];
 const NAMES = Object.fromEntries([...SECTIONS, ...PAGES].map((x) => [x.id, x.label]));
 
-function Toggle({ checked, onChange, label, hint }) {
-  return (
-    <div className={styles.toggleRow}>
-      <div className={styles.toggleText}>
-        <span className={styles.toggleLabel}>{label}</span>
-        {hint && <span className={styles.toggleHint}>{hint}</span>}
-      </div>
-      <button
-        className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`}
-        onClick={() => onChange(!checked)}
-        role="switch"
-        aria-checked={checked}
-        aria-label={typeof label === 'string' ? label : undefined}
-      >
-        <span className={styles.toggleThumb} />
-      </button>
-    </div>
-  );
-}
-
 export default function Settings({ token, onSession, username, activeWorkspace, currentModel, onModel, section, onShown, onLeave, onNavigate }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
@@ -128,57 +109,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
       })
       .catch(err => { setIsAdmin(true); console.error('Failed to load user profile', err); });
   }, [token]);
-
-  // RAG
-  const [hybridSearch, setHybridSearch] = useState(
-    localStorage.getItem('rag_hybrid_search') !== 'false'
-  );
-  const [queryRewriting, setQueryRewriting] = useState(
-    localStorage.getItem('rag_query_rewriting') !== 'false'
-  );
-  const [contextCompression, setContextCompression] = useState(
-    localStorage.getItem('rag_context_compression') !== 'false'
-  );
-  const [ragSaved, setRagSaved] = useState(false);
-
-  // MCP Host
-  const [mcpEnabled, setMcpEnabled] = useState(true);
-  const [mcpTools, setMcpTools] = useState({
-    list_workspace_files: true,
-    search_local_kb: true,
-    fetch_cited_chunk: true
-  });
-  const [mcpServers, setMcpServers] = useState([]);
-
-  useEffect(() => {
-    fetch('/api/v1/mcp/config', { headers: { Authorization: `Bearer ${token}` } })
-      .then(res => res.json())
-      .then(data => {
-        if (data.config) {
-          if (typeof data.config.enabled === 'boolean') setMcpEnabled(data.config.enabled);
-          if (data.config.tools) setMcpTools(data.config.tools);
-          if (data.config.servers) setMcpServers(data.config.servers);
-        }
-      })
-      .catch(err => console.error('Failed to load MCP config:', err));
-  }, [token]);
-
-  const saveMcpSettings = async (override) => {
-    const payload = {
-      enabled: override && override.enabled !== undefined ? override.enabled : mcpEnabled,
-      tools: override && override.tools !== undefined ? override.tools : mcpTools,
-      servers: mcpServers
-    };
-    try {
-      await fetch('/api/v1/mcp/config', {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify(payload)
-      });
-    } catch (err) {
-      console.error('Failed to save MCP config:', err);
-    }
-  };
 
   // The local user of the desktop app has no account to manage (no password, nothing to sign out of)
   const isLocal = username === 'local';
@@ -314,14 +244,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     setPwLoading(false);
   };
 
-  const saveRag = () => {
-    localStorage.setItem('rag_hybrid_search', hybridSearch);
-    localStorage.setItem('rag_query_rewriting', queryRewriting);
-    localStorage.setItem('rag_context_compression', contextCompression);
-    setRagSaved(true);
-    setTimeout(() => setRagSaved(false), 2000);
-  };
-
   return (
     <div className={styles.page} onKeyDown={onPageKey} ref={scroller}>
       <SettingsList pages={listed} current={hits ? '' : place.page} onOpen={open} onLeave={onLeave} search={search} />
@@ -342,7 +264,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           <Rows>{listed.slice(1).map((p) => <Row key={p.id} id={`page-${p.id}`} label={p.label} hint={p.desc} icon={p.icon} onOpen={() => open(p.id, 'row')} />)}</Rows>
         )}
         {!hits && !shown && place.page !== 'overview' && !DRAWN.includes(place.page) && (
-          <Rows>{panelsOf(place.page).map((s) => <Row key={s.id} id={`panel-${s.id}`} label={s.label} hint={s.desc} onOpen={() => open(s.id, 'row')} />)}</Rows>
+          <SettingsTopics token={token} topics={panelsOf(place.page)} onOpen={(id) => open(id, 'row')} />
         )}
 
         {/* ── the panels (hidden, not closed, while the search shows its results: what was typed there stays) ── */}
@@ -428,49 +350,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
             </div>
           )}
 
-          {/* ───── RAG ───── */}
-          {shown === 'rag' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <Cpu size={18} />
-                <h2>{t('Document search')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {t('Configure how StarkLLM processes and retrieves documents. These settings affect retrieval quality and performance.')}
-              </p>
-
-              <div className={styles.toggleGroup}>
-                <Toggle
-                  checked={hybridSearch}
-                  onChange={setHybridSearch}
-                  label={t('Hybrid Search (Vector + TF-IDF)')}
-                  hint={t('Combines vector similarity and keyword relevance using Reciprocal Rank Fusion.')}
-                />
-                <Toggle
-                  checked={queryRewriting}
-                  onChange={setQueryRewriting}
-                  label={t('Query Rewriting')}
-                  hint={t('Generates expanded query variants using the LLM to improve recall.')}
-                />
-                <Toggle
-                  checked={contextCompression}
-                  onChange={setContextCompression}
-                  label={t('Context Compression')}
-                  hint={t('Removes duplicate sentences across retrieved chunks before sending to the LLM.')}
-                />
-              </div>
-
-              <button className="btn-primary" onClick={saveRag}>
-                {ragSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save')}</>}
-              </button>
-
-              <div className={styles.infoBox}>
-                <strong>{t('Note:')}</strong> {t('These settings are stored on this PC.')}
-              </div>
-
-              <RerankerSettings token={token} />
-            </div>
-          )}
+          {shown === 'rag' && <SettingsDocumentSearch token={token} />}
 
           {/* ───── KB ───── */}
           {shown === 'kb' && (
@@ -498,87 +378,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {/* ───── Connections (desktop app only; docs/connections.md) ───── */}
           {shown === 'connections' && <ConnectionsPanel />}
 
-          {/* ───── MCP Host ───── */}
-          {shown === 'mcp' && (
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <Terminal size={18} />
-                <h2>{t('Local MCP Host (Model Context Protocol)')}</h2>
-              </div>
-              <p className={styles.panelDesc}>
-                {t('StarkLLM acts as a local, read-only MCP host for the model. All tool calls require explicit manual confirmation in the UI before execution, with arguments visible and editable.')}
-              </p>
-
-              <div className={styles.toggleGroup}>
-                <Toggle
-                  checked={mcpEnabled}
-                  onChange={(val) => {
-                    setMcpEnabled(val);
-                    saveMcpSettings({ enabled: val });
-                  }}
-                  label={t('Enable Local MCP Host')}
-                  hint={t('Allow the model to request local read-only tool calls (Workspace file listing, KB search, chunk inspection).')}
-                />
-              </div>
-
-              <div className={styles.divider} />
-
-              <h3 className={styles.h3} style={{ marginTop: '1.2rem', marginBottom: '0.6rem' }}>{t('Active Read-Only Tools')}</h3>
-              <div className={styles.toggleGroup}>
-                <Toggle
-                  checked={mcpTools.list_workspace_files !== false}
-                  onChange={(val) => {
-                    const updated = { ...mcpTools, list_workspace_files: val };
-                    setMcpTools(updated);
-                    saveMcpSettings({ tools: updated });
-                  }}
-                  label={t('list_workspace_files')}
-                  hint={t('Lists files and document metadata in the user\'s active workspace.')}
-                />
-                <Toggle
-                  checked={mcpTools.search_local_kb !== false}
-                  onChange={(val) => {
-                    const updated = { ...mcpTools, search_local_kb: val };
-                    setMcpTools(updated);
-                    saveMcpSettings({ tools: updated });
-                  }}
-                  label={t('search_local_kb')}
-                  hint={t('Performs hybrid retrieval against the local Knowledge Base and returns passage locators.')}
-                />
-                <Toggle
-                  checked={mcpTools.fetch_cited_chunk !== false}
-                  onChange={(val) => {
-                    const updated = { ...mcpTools, fetch_cited_chunk: val };
-                    setMcpTools(updated);
-                    saveMcpSettings({ tools: updated });
-                  }}
-                  label={t('fetch_cited_chunk')}
-                  hint={t('Fetches the exact text chunk for a cited document locator.')}
-                />
-              </div>
-
-              <div className={styles.divider} />
-
-              <div className={styles.formGroup}>
-                <label className={styles.label}>{t('Configured Servers (Local Only)')}</label>
-                <div className={styles.serverBox}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong>{t('StarkLLM Builtin (In-Process)')}</strong>
-                    <span className="badge badge-success" style={{ fontSize: '0.75rem' }}>{t('CONNECTED (READ-ONLY)')}</span>
-                  </div>
-                  <p style={{ color: 'var(--text-secondary)', margin: '0.4rem 0 0', fontSize: '0.82rem' }}>
-                    {t('Type: in-process • Zero network egress • Localhost only')}
-                  </p>
-                </div>
-              </div>
-
-              <div className={styles.infoBox} style={{ marginTop: '1.2rem' }}>
-                <strong>{t('Zero-Cloud Guarantee:')}</strong> {t('Tool execution runs 100% on your local machine. No external MCP registry is contacted, and every tool call requires manual user confirmation before running.')}
-              </div>
-              <McpServers />
-              <N8nPanel />
-            </div>
-          )}
+          {shown === 'mcp' && <SettingsLocalTools token={token} />}
 
           {/* ───── Local API Server (OpenAI-Compatible) ───── */}
           {shown === 'dev-api' && <OtherAppsPanel token={token} />}
@@ -618,7 +418,9 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
             <>
               <EncryptedBackupSettings token={token} />
               <AutomaticBackupSettings />
-              <BackupRestoreSettings token={token} />
+              <Experts what={t('A backup in the format of earlier versions, not locked')}>
+                <BackupRestoreSettings token={token} />
+              </Experts>
             </>
           )}
 

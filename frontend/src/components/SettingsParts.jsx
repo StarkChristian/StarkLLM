@@ -10,7 +10,7 @@ export const nameOf = (id) => SETTING_TEXT[id][0];
 
 /** One setting. id: the one of utils/settingsRegister.js; it gives the name and the technical word, and the search goes
  *  to it. below: something wide under the row. note: what useSaved says about it. htmlFor: the control the name is for. */
-export function SettingRow({ id, name, hint, icon: Icon, htmlFor, note, below, children }) {
+export function SettingRow({ id, name, technical = TECHNICAL[id], hint, icon: Icon, htmlFor, note, below, children }) {
   const label = name || nameOf(id);
   return (
     <div className={styles.setting} data-setting={id}>
@@ -18,7 +18,7 @@ export function SettingRow({ id, name, hint, icon: Icon, htmlFor, note, below, c
         {Icon && <Icon size={20} className={styles.icon} aria-hidden="true" />}
         <div className={styles.text}>
           {htmlFor ? <label className={styles.name} htmlFor={htmlFor}>{label}</label> : <span className={styles.name} id={`name-${id}`}>{label}</span>}
-          {TECHNICAL[id] && <span className={styles.technical} dir="ltr">{TECHNICAL[id]}</span>}
+          {technical && <span className={styles.technical} dir="ltr">{technical}</span>}
           {hint && <span className={styles.hint}>{hint}</span>}
         </div>
         {children && <div className={styles.control}>{children}</div>}
@@ -74,10 +74,13 @@ export function ReloadSelect({ id, value, onApply, children }) {
 }
 
 /** What only experts need: closed, at the end of its page. what: one line that says what is in it. alert: a line that
- *  shows while it is closed too, when a value in it sends something off this PC or is not the usual one. */
-export function Experts({ what, alert, children }) {
+ *  shows while it is closed too, when a value in it sends something off this PC or is not the usual one. open: something in
+ *  it needs the user now (it opens then, and can be closed). */
+export function Experts({ what, alert, open = false, children }) {
+  const box = useRef(null);
+  useEffect(() => { if (open && box.current) box.current.open = true; }, [open]);
   return (
-    <details className={styles.experts}>
+    <details className={styles.experts} ref={box}>
       <summary>
         <SlidersHorizontal size={20} className={styles.icon} aria-hidden="true" />
         <span className={styles.text}>

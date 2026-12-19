@@ -8,19 +8,19 @@ Bevor StarkLLM eine Frage zu Ihren Dokumenten beantwortet, durchsucht es sie nac
 
 ## Sucheinstellungen {#rag}
 
-Öffnen Sie **Einstellungen** > **Dokumente und Briefe** > **Dokumentensuche**. Alle Schalter sind eingeschaltet, bis Sie sie ändern:
+Öffnen Sie **Einstellungen** > **Dokumente und Briefe** > **Dokumentensuche**. Klappen Sie den Teil **Für Fachleute** auf. Alle Schalter sind eingeschaltet, bis Sie sie ändern:
 
-- **Hybride Suche (Vektor + TF-IDF)**: verbindet eine Suche nach Bedeutung mit einer Suche nach Ihren genauen Worten. Das hilft bei Namen, Zahlen und seltenen Wörtern.
-- **Suchanfrage umformulieren**: Das KI-Modell schreibt einige andere Fassungen Ihrer Frage, damit auch anders formulierte Textstellen gefunden werden. Das kostet etwas zusätzliche Zeit. Solange die Websuche eingeschaltet ist, wird es nicht verwendet.
-- **Kontext verdichten**: entfernt Sätze, die in den gefundenen Textstellen mehrfach vorkommen, bevor diese an das KI-Modell gehen.
+- **Nach Wörtern und nach Bedeutung suchen**: verbindet eine Suche nach Bedeutung mit einer Suche nach Ihren genauen Worten. Das hilft bei Namen, Zahlen und seltenen Wörtern.
+- **Die Frage umformulieren**: Das KI-Modell schreibt einige andere Fassungen Ihrer Frage, damit auch anders formulierte Textstellen gefunden werden. Das kostet etwas zusätzliche Zeit. Solange die Websuche eingeschaltet ist, wird es nicht verwendet.
+- **Wiederholte Sätze weglassen**: entfernt Sätze, die in den gefundenen Textstellen mehrfach vorkommen, bevor diese an das KI-Modell gehen.
 
-Wählen Sie nach einer Änderung **Speichern**. Diese Einstellungen werden auf diesem PC gespeichert und gelten für Ihre nächsten Fragen.
+Eine Änderung gilt sofort. Diese Einstellungen werden auf diesem PC gespeichert und gelten für Ihre nächsten Fragen.
 
-Kommen die Antworten auf einem älteren PC langsam, schalten Sie **Suchanfrage umformulieren** probeweise aus. Fehlen in den Antworten Fakten, die in Ihren Dokumenten stehen, prüfen Sie, ob die **Hybride Suche** eingeschaltet ist.
+Kommen die Antworten auf einem älteren PC langsam, schalten Sie **Die Frage umformulieren** probeweise aus. Fehlen in den Antworten Fakten, die in Ihren Dokumenten stehen, prüfen Sie, ob **Nach Wörtern und nach Bedeutung suchen** eingeschaltet ist.
 
 ## Der Reranker {#reranker}
 
-Weiter unten auf der Seite steht **Bessere Suche mit einem Reranker (optional)**. Ein Reranker ist ein zweiter Suchschritt auf diesem PC: Ein kleines Modell, das viele Sprachen versteht, liest die besten Textstellen zusammen mit Ihrer Frage und stellt die passendsten nach vorn.
+Oben auf der Seite steht **Bessere Suche mit einem Reranker (optional)**. Ein Reranker ist ein zweiter Suchschritt auf diesem PC: Ein kleines Modell, das viele Sprachen versteht, liest die besten Textstellen zusammen mit Ihrer Frage und stellt die passendsten nach vorn.
 
 1. Wählen Sie **Herunterladen** (die Schaltfläche zeigt die Größe). Das ist nur einmal nötig und funktioniert nur, solange der [Datenschutz-Schalter](help:privacy#levels) auf Verbunden steht.
 2. Ist er bereit, zeigt die Seite **Installiert und in Verwendung.** und wie lange die letzte Suche gedauert hat.

@@ -8,19 +8,19 @@ StarkLLM, belgelerinizle ilgili bir soruyu yanıtlamadan önce belgelerde en uyg
 
 ## Arama ayarları {#rag}
 
-**Ayarlar** > **Belgeler ve mektuplar** > **Belge araması** bölümünü açın. Siz değiştirene kadar tüm anahtarlar açıktır:
+**Ayarlar** > **Belgeler ve mektuplar** > **Belge araması** bölümünü açın. **Uzmanlar için** bölümünü açın. Siz değiştirene kadar tüm anahtarlar açıktır:
 
-- **Karma Arama (Vektör + TF-IDF)**: anlama göre aramayı, tam olarak yazdığınız sözcüklerle yapılan aramayla birleştirir. Bu, adlar, sayılar ve nadir sözcükler için yararlıdır.
-- **Sorgu Yeniden Yazımı**: yapay zekâ modeli sorunuzun birkaç farklı biçimini yazar; böylece farklı ifade edilmiş bölümler de bulunur. Bu biraz ek zaman alır. Web araması açıkken kullanılmaz.
-- **Bağlam Sıkıştırma**: bulunan bölümlerde birden fazla geçen cümleleri, yapay zekâ modeline gitmeden önce çıkarır.
+- **Sözcüklere ve anlama göre arama**: anlama göre aramayı, tam olarak yazdığınız sözcüklerle yapılan aramayla birleştirir. Bu, adlar, sayılar ve nadir sözcükler için yararlıdır.
+- **Soruyu başka sözcüklerle ifade etme**: yapay zekâ modeli sorunuzun birkaç farklı biçimini yazar; böylece farklı ifade edilmiş bölümler de bulunur. Bu biraz ek zaman alır. Web araması açıkken kullanılmaz.
+- **Yinelenen cümleleri çıkarma**: bulunan bölümlerde birden fazla geçen cümleleri, yapay zekâ modeline gitmeden önce çıkarır.
 
-Bir değişiklikten sonra **Kaydet** düğmesini seçin. Bu ayarlar bu bilgisayarda saklanır ve sonraki sorularınız için geçerli olur.
+Değişiklik hemen geçerli olur. Bu ayarlar bu bilgisayarda saklanır ve sonraki sorularınız için geçerli olur.
 
-Eski bir bilgisayarda yanıtlar yavaş geliyorsa **Sorgu Yeniden Yazımı** seçeneğini kapatmayı deneyin. Yanıtlarda belgelerinizde bulunan bilgiler eksik kalıyorsa **Karma Arama** seçeneğinin açık olduğunu kontrol edin.
+Eski bir bilgisayarda yanıtlar yavaş geliyorsa **Soruyu başka sözcüklerle ifade etme** seçeneğini kapatmayı deneyin. Yanıtlarda belgelerinizde bulunan bilgiler eksik kalıyorsa **Sözcüklere ve anlama göre arama** seçeneğinin açık olduğunu kontrol edin.
 
 ## Yeniden sıralayıcı {#reranker}
 
-Sayfanın aşağısında **Yeniden sıralayıcı ile daha iyi arama (isteğe bağlı)** bölümü yer alır. Yeniden sıralayıcı, bu bilgisayarda çalışan ikinci bir arama adımıdır: birçok dili anlayan küçük bir model, en iyi bölümleri sorunuzla birlikte okur ve en uygun olanları başa koyar.
+Sayfanın üst kısmında **Yeniden sıralayıcı ile daha iyi arama (isteğe bağlı)** bölümü yer alır. Yeniden sıralayıcı, bu bilgisayarda çalışan ikinci bir arama adımıdır: birçok dili anlayan küçük bir model, en iyi bölümleri sorunuzla birlikte okur ve en uygun olanları başa koyar.
 
 1. **İndir** düğmesini seçin (düğme boyutu gösterir). Bu yalnızca bir kez gerekir ve yalnızca [gizlilik anahtarı](help:privacy#levels) Bağlı konumdayken çalışır.
 2. Hazır olduğunda sayfada **Yüklü ve kullanılıyor.** yazar ve son aramanın ne kadar sürdüğü gösterilir.

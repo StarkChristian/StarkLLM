@@ -25,7 +25,7 @@ Vous pouvez aussi installer une connexion sous forme de paquet (un fichier .mcpb
 
 **Paramètres** > **Applications et outils** > **Outils locaux** sert aux serveurs d'outils (MCP) que vous ajoutez vous-même.
 
-- **Activer l'hôte MCP local** permet à l'IA de demander les outils propres à StarkLLM, en lecture seule, comme lister les fichiers d'un espace de travail ou chercher dans la base de connaissances. Chaque appel nécessite votre confirmation.
+- **L'IA peut demander des outils** permet à l'IA de demander les outils propres à StarkLLM, en lecture seule, comme lister les fichiers d'un espace de travail ou chercher dans la base de connaissances. Chaque appel nécessite votre confirmation.
 - Sous **Serveurs d’outils (MCP) sur ce PC**, cliquez sur **Ajouter un serveur d’outils**. Donnez-lui un **Nom** et choisissez **Un programme que StarkLLM lance** ou **Un serveur qui fonctionne déjà sur ce PC (adresse)**. Cliquez sur **Ajouter et démarrer**.
 
 Un serveur d'outils est un programme à part entière : il s'exécute avec vos droits et peut utiliser Internet. N'ajoutez que des serveurs de confiance. Chaque serveur peut être arrêté avec **Arrêter**, démarré avec **Démarrer** et supprimé avec **Retirer**. Si les outils d'un serveur changent, ils sont désactivés jusqu'à ce que vous cliquiez sur **J'ai vérifié les modifications**.

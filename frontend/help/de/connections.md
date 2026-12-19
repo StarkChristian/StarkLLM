@@ -25,7 +25,7 @@ Sie können auch eine verpackte Verbindung (eine .mcpb-Datei) mit **.mcpb-Datei 
 
 **Einstellungen** > **Apps und Werkzeuge** > **Lokale Werkzeuge** ist für Werkzeug-Server (MCP), die Sie selbst hinzufügen.
 
-- **Lokale Werkzeuge erlauben** lässt die KI die eigenen Nur-Lese-Werkzeuge von StarkLLM anfordern, etwa um die Dateien eines Arbeitsbereichs aufzulisten oder die Wissensdatenbank zu durchsuchen. Jeder Aufruf braucht Ihre Bestätigung.
+- **Die KI darf um Werkzeuge bitten** lässt die KI die eigenen Nur-Lese-Werkzeuge von StarkLLM anfordern, etwa um die Dateien eines Arbeitsbereichs aufzulisten oder die Wissensdatenbank zu durchsuchen. Jeder Aufruf braucht Ihre Bestätigung.
 - Klicken Sie unter **Werkzeug-Server (MCP) auf diesem PC** auf **Werkzeug-Server hinzufügen**. Tragen Sie unter **Name** einen Namen ein und wählen Sie entweder **Ein Programm, das StarkLLM startet** oder **Ein Server, der schon auf diesem PC läuft (Adresse)**. Klicken Sie auf **Hinzufügen und starten**.
 
 Ein Werkzeug-Server ist ein eigenständiges Programm: Er läuft mit Ihren Rechten und darf das Internet nutzen. Fügen Sie nur Server hinzu, denen Sie vertrauen. Jeder Server lässt sich mit **Stoppen** anhalten, mit **Starten** starten und mit **Entfernen** löschen. Ändern sich die Werkzeuge eines Servers, werden sie ausgeschaltet, bis Sie auf **Ich habe die Änderungen geprüft** klicken.

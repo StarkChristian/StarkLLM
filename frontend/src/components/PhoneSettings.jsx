@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Smartphone, AlertTriangle, CheckCircle, Loader, Trash2, QrCode, WifiOff, Copy, Check } from 'lucide-react';
 import styles from './Settings.module.css';
+import { SettingRow, Switch, Experts, nameOf } from './SettingsParts';
 import { t, locale } from '../i18n';
 import { copyPairLink, minutesLeft } from '../utils/pairLink';
 
@@ -170,6 +171,7 @@ export default function PhoneSettings() {
   const on = Boolean(status && status.enabled);
 
   return (
+    <>
     <div className={styles.panel}>
       <div className={styles.panelHeader}>
         <Smartphone size={18} />
@@ -213,30 +215,6 @@ export default function PhoneSettings() {
               {busy === 'away' ? <Loader size={16} className="spinner" /> : null} {status.away ? t('Turn off') : t('Turn on')}
             </button>
           </div>
-          {status.away && direct && direct.available && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input type="checkbox" checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={(e) => setDirect(e.target.checked)} />
-                {t('Try a direct connection first (faster; the relay stays the fallback)')}
-              </label>
-              <div className={styles.hint}>{t("The phone and this PC connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port on the router. Once a phone has asked for the UDP way, this PC keeps one UDP port open until the setting is turned off; it answers only packets with a paired phone's key. For UDP, this PC and the phone each ask Cloudflare's public STUN server for their public address; Cloudflare sees that address, nothing else.")}</div>
-              {direct.enabled && direct.active && (
-                <div className={styles.hint}>{direct.ipv6
-                  ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
-                  : t('This PC has no IPv6 address: a direct connection goes over UDP through the routers or the port on the router, otherwise the relay is used.')}</div>
-              )}
-              {direct.enabled && direct.portMap && direct.portMap.available && (
-                <>
-                  <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <input type="checkbox" checked={Boolean(direct.portMap.enabled)} disabled={busy === 'portmap'} onChange={(e) => setPortMap(e.target.checked)} />
-                    {t('Open a port on the router for direct connections (UPnP / NAT-PMP)')}
-                  </label>
-                  <div className={styles.hint}>{t('Off unless you turn it on. StarkLLM then asks the router of your home network to forward one port to this PC, and removes it again when you turn this off or quit StarkLLM.')}</div>
-                  {direct.portMap.enabled && portMapText(direct.portMap.state) && <div className={styles.hint}>{portMapText(direct.portMap.state)}</div>}
-                </>
-              )}
-            </div>
-          )}
         </div>
       )}
 
@@ -287,15 +265,15 @@ export default function PhoneSettings() {
         <div style={card}>
           <h4 style={{ margin: 0 }}>{t('Paired phones')}</h4>
           {status.devices.map((d) => (
-            <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div key={d.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
               <Smartphone size={18} style={{ flexShrink: 0 }} />
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <div>{d.name}{d.user && d.user !== 'local' ? <span className={styles.hint}> · {t('account {name}', { name: d.user })}</span> : null}</div>
                 <div className={styles.hint}>{t('Paired {time}', { time: when(d.created) })}{d.lastSeen ? ` · ${t('last seen {time}', { time: when(d.lastSeen) })}` : ''}</div>
-                <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                <label className={styles.hint} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 }}>
                   {t('This phone may:')}
                   <select value={d.level || 'work'} disabled={busy === `level-${d.id}`} onChange={(e) => setLevel(d, e.target.value)}
-                          style={{ background: 'transparent', color: 'inherit', colorScheme: 'light dark', border: '1px solid currentColor', borderRadius: 6, padding: '2px 6px' }}>
+                          style={{ maxWidth: '100%', background: 'transparent', color: 'inherit', colorScheme: 'light dark', border: '1px solid currentColor', borderRadius: 6, padding: '2px 6px' }}>
                     {LEVELS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
@@ -315,5 +293,24 @@ export default function PhoneSettings() {
         </div>
       )}
     </div>
+    {on && status.relay && status.relay.available && status.away && direct && direct.available && (
+      <Experts what={t('How a phone away from home reaches this PC')} alert={direct.enabled && direct.portMap && direct.portMap.enabled ? t('A port on the router is allowed.') : ''}>
+        <SettingRow id="phone-direct" name={t('Try a direct connection first (faster; the relay stays the fallback)')}
+          hint={t("The phone and this PC connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port on the router. Once a phone has asked for the UDP way, this PC keeps one UDP port open until the setting is turned off; it answers only packets with a paired phone's key. For UDP, this PC and the phone each ask Cloudflare's public STUN server for their public address; Cloudflare sees that address, nothing else.")}
+          below={direct.enabled && direct.active ? <p className={styles.hint}>{direct.ipv6
+            ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
+            : t('This PC has no IPv6 address: a direct connection goes over UDP through the routers or the port on the router, otherwise the relay is used.')}</p> : null}>
+          <Switch checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={setDirect} label={nameOf('phone-direct')} />
+        </SettingRow>
+        {direct.enabled && direct.portMap && direct.portMap.available && (
+          <SettingRow id="router-port" name={t('Open a port on the router for direct connections (UPnP / NAT-PMP)')}
+            hint={t('Off unless you turn it on. StarkLLM then asks the router of your home network to forward one port to this PC, and removes it again when you turn this off or quit StarkLLM.')}
+            below={direct.portMap.enabled && portMapText(direct.portMap.state) ? <p className={styles.hint}>{portMapText(direct.portMap.state)}</p> : null}>
+            <Switch checked={Boolean(direct.portMap.enabled)} disabled={busy === 'portmap'} onChange={setPortMap} label={nameOf('router-port')} />
+          </SettingRow>
+        )}
+      </Experts>
+    )}
+    </>
   );
 }

@@ -19,7 +19,21 @@ test('what only experts need is in the closed part of the page, the rest is not'
     assert.ok((s.expert ? experts : before).includes(row), s.id);
     assert.equal((s.expert ? before : experts).includes(row), false, s.id);
   }
-  assert.match(parts, /<details className=\{styles\.experts\}>/);   // closed: no open attribute
+  assert.match(parts, /<details className=\{styles\.experts\} ref=\{box\}>/);   // closed: no open attribute
+});
+
+test('in the topics of the other pages, what only experts need is in their closed part', () => {
+  const closed = (f) => { const s = read(`components/${f}.jsx`); return s.slice(s.indexOf('<Experts'), s.indexOf('</Experts>')); };
+  assert.match(closed('ConnectionsPanel'), /data-setting="mcpb-file"[\s\S]*data-setting="call-log"/);
+  assert.match(closed('OtherAppsPanel'), /data-setting="app-addresses"/);
+  assert.match(closed('SettingsLocalTools'), /id="tool-host"[\s\S]*id="builtin-tools"[\s\S]*data-setting="tool-servers"/);
+  assert.match(closed('SettingsDocumentSearch'), /SWITCHES\.map/);
+  assert.match(closed('PhoneSettings'), /id="phone-direct"[\s\S]*id="router-port"/);
+  assert.match(closed('ProtectionSettings'), /id="locked-index"/);
+  assert.match(closed('Settings'), /<BackupRestoreSettings/);
+  // what waits for an answer there opens it: a .mcpb file that was opened with StarkLLM, the set-up after a new key
+  assert.match(closed('ConnectionsPanel'), /open=\{Boolean\(bundle \|\| bundleError\)\}/);
+  assert.match(closed('OtherAppsPanel'), /open=\{Boolean\(newKey\)\}/);
 });
 
 test('choosing an online AI changes nothing until its form is saved; back to this PC applies at once', () => {
