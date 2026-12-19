@@ -347,5 +347,6 @@
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "از خلاصهٔ یک نتیجهٔ جستجو: خود صفحه باز نشد، پس لطفاً پیش از اتکا به این جزئیات، آن‌ها را در سایت بررسی کنید.",
   "number removed: no page showed it": "شماره حذف شد: هیچ صفحه‌ای آن را نشان نداد",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "یک کلیک دو بار به صفحه نرسید، بنابراین چیزی فشرده نشد و کار پایان یافت. لطفاً کار را دوباره شروع کنید.",
-  "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد."
+  "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد.",
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows یکی از فایل‌های برنامهٔ این اتصال را مسدود کرد. Smart App Control یا قانون دیگری روی این رایانه آن را مجاز نمی‌داند. اتصال را حذف کنید و دوباره اضافه کنید؛ اگر کمکی نکرد، لطفاً آن را در صفحهٔ StarkLLM در GitHub گزارش دهید."
 }
