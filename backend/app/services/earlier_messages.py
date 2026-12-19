@@ -26,7 +26,10 @@ TOKENS, WINDOW_SHARE = 400, 0.05
 PIECE_CHARS = 420          # a paragraph, or some sentences of a long one
 MAX_PIECES = 5
 ROW_WORDS, TITLE_CHARS = 8, 160
+RARE = 2                   # a word of the question in so few places brings all of them: two lines may speak of "the bike"
 _WORD = re.compile(r"[^\W\d_]+")
+_ASKS = re.compile(r"[?\uff1f\u061f]")
+_AFTER_NUMBER = re.compile(r"(?<=\d\.)\s+(?=[^\W\d_]{2})")
 MAX_MESSAGES = 600
 MIN_SHARE = 0.25           # of the weight of the question's words
 _ARTICLE = re.compile("(?<!\\w)[\u0648\u0641\u0628\u0643]?(?:\u0627\u0644|\u0644\u0644)(?=\\w{2})")   # the Arabic article, written together with its word
@@ -39,6 +42,9 @@ def _words(text: str) -> set:
 def _pieces(text: str) -> list:
     """(a paragraph or some sentences, the title of the list it is a line of or "")"""
     out, title = [], ""
+    lines = [" ".join(x.split()) for x in str(text or "").splitlines() if x.strip()]
+    if 1 < len(lines) <= 3 and sum(map(len, lines)) < PIECE_CHARS:
+        return [(" ".join(lines), "")]       # a short pasted message and the words it came with: "I got this text message"
     for line in str(text or "").splitlines():
         line, now = " ".join(line.split()), ""
         if len(line) <= PIECE_CHARS:
@@ -53,6 +59,19 @@ def _pieces(text: str) -> list:
                 now = ""
             now = f"{now} {sentence}".strip()[:2 * PIECE_CHARS]
         out += [(now, "")] if now else []
+    return out
+
+
+def _sentences(text: str) -> list:
+    """The sentences, also behind a number ("7x50. Can I ..."), but not inside a date ("on 17. Februar")."""
+    out = []
+    for s in sc._pieces(text):
+        dates, start = cv.values(s), 0
+        for m in _AFTER_NUMBER.finditer(s):
+            if not any(v.start < m.start() and m.end() < v.end for v in dates):
+                out.append(s[start:m.start()])
+                start = m.end()
+        out.append(s[start:])
     return out
 
 
@@ -73,8 +92,11 @@ def search(rows: list, question: str, tokens: int = TOKENS) -> list:
     turns, pieces, titles = sc.turns(rows), [], {}
     for i, t in enumerate(turns, 1):
         for p, title in _pieces(t.text) if t.user and not t.scam else ():
-            if sc._QUESTION.search(p) or addresses_ai(p):
+            # "It is from my grandfather Anton. Can I do something with it?": the question is left out, not what was said with it
+            told = " ".join(s for s in _sentences(p) if not sc._QUESTION.search(s)) if _ASKS.search(p) else p
+            if not told or addresses_ai(p):
                 continue
+            p = told
             here = cv.values(p) if figures else []
             words = _words(p) | {f"#{k}" for k, v in enumerate(figures) if cv.find(v, here)}
             pieces.append((i, p, words | _words(title) if words & asked else words))     # "greenhouse" stands in the title only
@@ -84,12 +106,16 @@ def search(rows: list, question: str, tokens: int = TOKENS) -> list:
         return []
     weight = {w: math.log(1 + len(pieces) / n) for w, n in often.items()}
     least = MIN_SHARE * sum(weight.values())
-    scored = sorted(((sum(weight[w] for w in words & asked), i, p, at) for at, (i, p, words) in enumerate(pieces) if words & asked),
-                    key=lambda s: (-s[0], -s[1]))
-    said, out, used = None, [], 0
-    for score, i, piece, at in scored:
-        if score < least or len(out) >= MAX_PIECES:
-            break
+    scored = [(sum(weight[w] for w in words & asked), i, p, at, words & asked) for at, (i, p, words) in enumerate(pieces) if words & asked]
+    said, out, used, open_ = None, [], 0, set(often)
+    while scored and len(out) < MAX_PIECES:
+        # what says something about a word of the question no line has yet comes first: "what do I pay for the bike, and what is
+        # the order number?" needs two lines
+        best = max(scored, key=lambda s: (sum(weight[w] for w in s[4] & open_) + s[0] / 10, s[1]))
+        scored.remove(best)
+        score, i, piece, at, words = best
+        if score < least and not any(often[w] <= RARE and len(w) != 3 for w in words):
+            continue
         if any(piece == p for _, p, _ in out):
             continue
         said = sc._sources({}, turns) if said is None else said
@@ -98,6 +124,7 @@ def search(rows: list, question: str, tokens: int = TOKENS) -> list:
         size = context_budget.estimate_tokens(line or "")
         if line and used + size <= tokens:
             used += size
+            open_ -= words
             out.append((at, piece, line))
     return [(piece, line) for _, piece, line in sorted(out, key=lambda o: o[0])]
 
