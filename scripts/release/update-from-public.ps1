@@ -11,10 +11,11 @@ public static class Win {
   delegate bool Cb(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(Cb c, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
-  public static IntPtr Find(string title) { IntPtr r = IntPtr.Zero; EnumWindows((h, l) => { var s = new StringBuilder(300); GetWindowText(h, s, 300);
-    if (IsWindowVisible(h) && s.ToString() == title) { r = h; return false; } return true; }, IntPtr.Zero); return r; }
+  public static IntPtr Find(string title) { IntPtr r = IntPtr.Zero; EnumWindows((h, l) => { var s = new StringBuilder(300); GetWindowText(h, s, 300); var c = new StringBuilder(100); GetClassName(h, c, 100);
+    if (IsWindowVisible(h) && s.ToString() == title && c.ToString() == "#32770") { r = h; return false; } return true; }, IntPtr.Zero); return r; }
 }
 '@
 function Shot($name) {
@@ -51,8 +52,9 @@ if ($WithoutRuntime) {
 '{"updateCheck":true}' | Set-Content "$data\settings.json"
 # The app offers a release by itself one day after it came out: put the clock two days ahead.
 Set-Date (Get-Date).AddDays(2) | Out-Null
-$env:STARKLLM_ASK_OFFLINE = '0'
-$app = Start-Process $exe -PassThru
+Start-Process $exe
+# the question of the very first start ("stay online"), answered like a user: the updated app must not ask it again
+Answer 'StarkLLM' '0-first-start' 3
 $h = WaitHealth $(if ($WithoutRuntime) { 3 } else { 10 })
 if ($WithoutRuntime) { if ($h) { '::warning::the old engine started although the runtime is hidden' } else { 'the old engine does not start, as on a fresh Windows' } }
 elseif (-not $h) { Shot 'old-engine'; Get-Content "$data\engine.log" -Tail 60; throw 'the old engine did not start' }
@@ -70,7 +72,8 @@ while ((Get-Date) -lt $end) { try { if ((Version) -eq $To) { break } } catch {};
 if ((Get-AuthenticodeSignature $exe).Status -ne 'Valid') { throw 'the new program has no valid signature' }
 $end = (Get-Date).AddMinutes(10); $v = $null
 while ((Get-Date) -lt $end) { if (Health) { try { $v = Invoke-RestMethod "$api/api/v1/version" } catch {}; if ("$($v.version)" -eq $To) { break } }; Start-Sleep 5 }
-Shot '4-after'; "engine: $($v | ConvertTo-Json -Compress)"
+Shot '4-after'; if ([Win]::Find('StarkLLM') -ne [IntPtr]::Zero) { '::warning::a question of the app is open after the update' }
+"engine: $($v | ConvertTo-Json -Compress)"
 if ("$($v.version)" -ne $To) { Get-Content "$data\engine.log" -Tail 60; Get-Content "$data\engine-native.log" -Tail 30 -ErrorAction SilentlyContinue; throw 'the new engine does not answer (StarkLLM did not come back by itself)' }
 if ($h) {
   $names = (Invoke-RestMethod "$api/api/v1/workspaces/" -Headers (Session)).name
