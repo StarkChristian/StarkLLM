@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <title>StarkLLM</title>
+<link rel="stylesheet" href="webtask-start.css">
 <style>
   :root { color-scheme: light dark; --bg:#f3f4f8; --strip:#e4e6ee; --field:#fff; --ink:#1c2230; --muted:#5b6478; --line:#d6d9e6; --accent:#4f46e5; --busy:#0ea5a4; --hover:rgba(127,127,160,.18); --danger:#c2410c; --ai:#8c14fc; --ai-glow:#b04dff; --ai-ink:#4a0a86; --ai-bg:#f1e6ff; --ai-hot:#e0c8ff; --ai-text:#6d0fc9; --turn:#0f766e; --turn-ink:#0b3f3b; --turn-bg:#dff3f0; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14161f; --strip:#0d0f16; --field:#1f2230; --ink:#e7e9f3; --muted:#9aa1b5; --line:#2e3244; --danger:#fb923c; --ai:#a35bff; --ai-glow:#c79bff; --ai-ink:#f0e6ff; --ai-bg:#2a1547; --ai-hot:#43206f; --ai-text:#c8a6ff; --turn:#2dd4bf; --turn-ink:#d6f7f2; --turn-bg:#0f2f2c; } }
@@ -180,7 +181,9 @@
 </section>
 <div class="ai-frame hide" id="aiFrame" aria-hidden="true"></div>
 <div class="sr" id="aiLive" role="status" aria-live="polite"></div>
+<main class="start hide" id="start"></main>
 <div class="panel hide" id="panel"><div class="inner" id="panelInner"></div></div>
+<script src="webtask-start.js"></script>
 <script src="webtask-bar.js"></script>
 </body>
 </html>
