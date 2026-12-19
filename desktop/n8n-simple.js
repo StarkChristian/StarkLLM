@@ -12,6 +12,7 @@
 
 const { cronSchedule } = require('./n8n-schedule');
 const feeds = require('./n8n-news');
+const values = require('./n8n-values');
 const { placeholderIn, placeholderError } = require('./n8n-madeup');
 
 const MAX_STEPS = 20;
@@ -22,7 +23,7 @@ const MAX_FIELDS = 20;
 // the steps a model may use: n8n's node type, its version (as in n8n's SDK reference), the parameters allowed
 const STEP_TYPES = {
   manual_trigger: { type: 'n8n-nodes-base.manualTrigger', version: 1, trigger: true, label: 'Start', params: [] },
-  schedule_trigger: { type: 'n8n-nodes-base.scheduleTrigger', version: 1.3, trigger: true, label: 'Schedule', params: ['every', 'at', 'minutes', 'minute', 'hours'] },
+  schedule_trigger: { type: 'n8n-nodes-base.scheduleTrigger', version: 1.3, trigger: true, label: 'Schedule', params: ['every', 'at', 'minutes', 'minute', 'hours', 'days'] },
   webhook_trigger: { type: 'n8n-nodes-base.webhook', version: 2.1, trigger: true, label: 'Webhook', params: ['path', 'method'] },
   set_fields: { type: 'n8n-nodes-base.set', version: 3.4, label: 'Set fields', params: ['fields'] },
   http_request: { type: 'n8n-nodes-base.httpRequest', version: 4.3, label: 'HTTP Request', params: ['url', 'method', 'body'] },
@@ -141,20 +142,20 @@ const STEP_KEY_ALIASES = { parameters: 'params', config: 'params', args: 'params
 // per step type: another name for a param -> the param
 const PARAM_ALIASES = {
   schedule_trigger: { time: 'at', interval: 'minutes' },
-  webhook_trigger: { webhook_path: 'path', http_method: 'method' },
+  webhook_trigger: { webhook_path: 'path', http_method: 'method', httpMethod: 'method', endpoint: 'path', route: 'path' },
   set_fields: { values: 'fields', data: 'fields' },
   http_request: { link: 'url', endpoint: 'url', address: 'url', http_method: 'method', json: 'body', payload: 'body', data: 'body' },
   if: { condition_field: 'field', key: 'field', operator: 'op', operation: 'op', condition: 'op', expected: 'value', compare: 'value' },
   wait: { duration: 'amount', units: 'unit' },
   send_email: { recipient: 'to', to_email: 'to', email: 'to', sender: 'from', from_email: 'from', title: 'subject', body: 'text', message: 'text', content: 'text' },
-  respond_to_webhook: { body: 'text', message: 'text', response: 'text' },
+  respond_to_webhook: { body: 'text', message: 'text', response: 'text', responseBody: 'text', response_body: 'text', responseText: 'text' },
   code: { code: 'js', javascript: 'js', jsCode: 'js' },
   rss_read: { feed: 'url', feed_url: 'url', link: 'url', source: 'url' },
   combine_items: { field: 'fields', fields_to_combine: 'fields' },
   write_file: { file: 'path', filename: 'path', file_name: 'path', file_path: 'path', content: 'text', data: 'text' },
 };
 // the fields of a template under another name -> the field
-const FIELD_ALIASES = { source: 'url', news_source: 'url', feed_name: 'url', site: 'url', at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method', recipient: 'to', email: 'to', to_email: 'to', file: 'path', filename: 'path', file_name: 'path', file_path: 'path' };
+const FIELD_ALIASES = { schedule: 'time', run_at: 'time', daily_at: 'time', trigger_time: 'time', start_time: 'time', time_of_day: 'time', source: 'url', news_source: 'url', feed_name: 'url', site: 'url', at: 'time', link: 'url', feed: 'url', feed_url: 'url', rss: 'url', rss_url: 'url', endpoint: 'url', address: 'url', interval: 'minutes', every_minutes: 'minutes', webhook_path: 'path', condition_field: 'field', operator: 'op', http_method: 'method', recipient: 'to', email: 'to', to_email: 'to', file: 'path', filename: 'path', file_name: 'path', file_path: 'path' };
 const OP_ALIASES = { '==': 'equals', '=': 'equals', eq: 'equals', equal: 'equals', is: 'equals', '!=': 'not_equals', ne: 'not_equals', not_equal: 'not_equals', includes: 'contains', '>': 'greater', gt: 'greater', greater_than: 'greater', '<': 'less', lt: 'less', less_than: 'less', exists: 'is_not_empty', not_empty: 'is_not_empty', empty: 'is_empty' };
 const EVERY_ALIASES = { daily: 'day', every_day: 'day', hourly: 'hour', every_hour: 'hour', every_hours: 'hours', hour_s: 'hours', minutely: 'minute', every_minute: 'minute', min: 'minute', mins: 'minutes' };
 // services that need the user's own account: never a step here, and never swapped for another service
@@ -171,14 +172,7 @@ const stepKey = (t) => {
   return own(STEP_TYPES, k) ? k : own(STEP_ALIASES, k) || k;
 };
 // "8", "8.00", "8 Uhr", "08:00:00" -> "8:00" etc.; anything else stays as it was (and is refused later)
-function normTime(v) {
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 24) return `${v}:00`;
-  if (typeof v !== 'string') return v;
-  let s = v.trim().replace(/\s*(uhr|h|o'?clock)$/i, '');
-  if (/^\d{1,2}$/.test(s)) s = `${s}:00`;
-  s = s.replace(/^(\d{1,2})\.(\d{2})$/, '$1:$2').replace(/^(\d{1,2}:\d{2}):\d{2}$/, '$1');
-  return s;
-}
+const normTime = values.normTime; // "7:00 AM", "at 7", "every morning at 7" too (n8n-values.js)
 const toNum = (v) => (typeof v === 'string' && NUM_RE.test(v) ? Number(v) : v);
 const rename = (obj, aliases, allowed) => {
   const out = { ...obj };
@@ -207,6 +201,7 @@ function normStep(s) {
   }
   p = rename(p, PARAM_ALIASES[st.type] || {}, def.params);
   if (st.type === 'schedule_trigger') {
+    p = values.normDays(p); // S03 (18 Dec 2026): a "days" field on a daily schedule
     // a cron expression instead of every/at (S04: "0 */6 * * *"): read when it is a plain schedule
     for (const k of ['cron', 'expression', 'cronExpression', 'every', 'at']) {
       const c = cronSchedule(p[k]);
@@ -235,7 +230,7 @@ function normStep(s) {
   if (st.type === 'combine_items' && typeof p.fields === 'string') p.fields = p.fields.split(',').map((x) => x.trim()).filter(Boolean);
   if (st.type === 'write_file' && typeof p.append === 'string' && /^(true|false)$/i.test(p.append.trim())) p.append = p.append.trim().toLowerCase() === 'true';
   if (st.type === 'http_request') p.body = parseMaybe(p.body);
-  if ((st.type === 'rss_read' || st.type === 'http_request') && typeof p.url === 'string' && feeds.feedFor(p.url)) p.url = feeds.feedFor(p.url);
+  if ((st.type === 'rss_read' || st.type === 'http_request') && typeof p.url === 'string') p.url = feeds.feedFor(p.url) || values.normUrl(p.url);
   if (p.body === undefined) delete p.body;
   return { ...st, params: p };
 }
@@ -261,7 +256,7 @@ function normalize(input) {
     if (t && isObj(a.fields)) {
       let f = rename(a.fields, FIELD_ALIASES, t.fields);
       if ('time' in f) f = { ...f, time: normTime(f.time) };
-      if (typeof f.url === 'string' && feeds.feedFor(f.url)) f = { ...f, url: feeds.feedFor(f.url) }; // "Tagesschau" -> its feed
+      if (typeof f.url === 'string') f = { ...f, url: feeds.feedFor(f.url) || values.normUrl(f.url) }; // "Tagesschau" -> its feed; "httpbin.org/get" -> https://
       if ('minutes' in f) f = { ...f, minutes: toNum(f.minutes) };
       if (typeof f.op === 'string') { const o = f.op.trim().toLowerCase(); f = { ...f, op: own(OP_ALIASES, o) || typeKey(o) }; }
       if ('fields' in f) f = { ...f, fields: parseMaybe(f.fields) };
@@ -359,7 +354,9 @@ function paramsOf(key, p, where, ctx) {
       if (every === 'day') {
         const m = TIME_RE.exec(String(p.at || '09:00'));
         if (!m) return e('at must be a time like "08:30" (or a plain cron like "30 8 * * *")');
-        return { parameters: { rule: { interval: [{ field: 'days', daysInterval: 1, triggerAtHour: Number(m[1]), triggerAtMinute: Number(m[2]) }] } } };
+        const days = p.days === undefined ? 1 : p.days;
+        if (!Number.isInteger(days) || days < 1 || days > 31) return e('days is the number of days between runs (1 to 31); the simple schedule has no weekdays: leave days out for every day');
+        return { parameters: { rule: { interval: [{ field: 'days', daysInterval: days, triggerAtHour: Number(m[1]), triggerAtMinute: Number(m[2]) }] } } };
       }
       if (every === 'hours' || (every === 'hour' && p.hours !== undefined)) {
         const n = Number(p.hours === undefined ? 1 : p.hours);
@@ -414,7 +411,7 @@ function paramsOf(key, p, where, ctx) {
     case 'http_request': {
       const bad = checkUrl(p.url, where);
       if (bad) return { error: bad };
-      const sender = messagingHost(p.url);
+      const sender = messagingHost(p.url) || (!values.userWrote(p.url, asking) && feeds.asksMail(asking) ? values.mailishUrl(p.url) : '');
       if (sender) return e(sendingText(sender));
       const method = String(p.method || 'GET').toUpperCase();
       if (!METHODS.includes(method)) return e(`method must be one of ${METHODS.join(', ')}`);
@@ -567,6 +564,10 @@ function planTemplate(id, fields, name, asked = '') {
 
 // { name, template?, fields?, steps? } -> { name, nodes: [{ key, type, version, trigger, name, parameters }], warnings, notes } or { error }
 function plan(input) {
+  asking = isObj(input) && typeof input._asked === 'string' ? input._asked : '';
+  try { return planWith(input); } finally { asking = ''; }
+}
+function planWith(input) {
   const a = isObj(input) ? normalize(input) : {};
   // said: the model's description and the user's own message (_asked, n8n-fill.js): the words that choose mail, file or text
   const said = [a.description, a._asked].filter((x) => typeof x === 'string' && x).join(' ');
@@ -599,12 +600,25 @@ function plan(input) {
     const r = planTemplate('schedule_rss_text', { time: trig || '07:00', url: isObj(rss.params) ? rss.params.url : undefined }, a.name);
     return r.error ? r : withNote(r, `The request asks to show the news as text, so schedule_rss_text was built (no ${types.includes('write_file') ? 'file' : 'mail'}): run_workflow shows the headlines.`);
   }
-  return planSteps(a.steps, a.name);
+  const rs = planSteps(a.steps, a.name);
+  // steps of a webhook that cannot be built (S17, 18 Dec 2026): the webhook template with the same path and fields
+  if (rs.error && types[0] === 'webhook_trigger') {
+    const st = (k) => (a.steps.find((x) => isObj(x) && x.type === k) || {}).params || {};
+    const fields = isObj(st('set_fields').fields) ? st('set_fields').fields : undefined;
+    const rt = planTemplate('webhook_set_respond', { path: st('webhook_trigger').path, ...(fields ? { fields } : {}) }, a.name);
+    if (!rt.error) return withNote(rt, `Your steps could not be built (${rs.error.slice(0, 200)}), so the template webhook_set_respond was built with the same path${fields ? ' and fields' : ''}. Tell the user what it does.`);
+  }
+  return rs;
 }
 const withNote = (r, note) => ({ ...r, notes: [...(r.notes || []), note] });
 
+// the user's own message while plan() runs (synchronous): an address the user wrote is theirs (example.com too)
+let asking = '';
+// a webhook's extras a model adds (S17, 18 Dec 2026: response, storeData): left out with a note, not refused
+const LOOSE_STEPS = ['webhook_trigger', 'respond_to_webhook'];
 function planSteps(steps, name) {
   if (steps.length > MAX_STEPS) return { error: `at most ${MAX_STEPS} steps` };
+  steps = steps.map(normStep); // a template's values too (S05: "every hour" as 60 minutes)
   name = typeof name === 'string' ? name.trim() : '';
   if (!name) name = 'New workflow';
   if (name.length > 128 || CONTROL.test(name)) return { error: 'name must be one line of at most 128 characters' };
@@ -630,9 +644,14 @@ function planSteps(steps, name) {
     if (i === 0 && !def.trigger) return { error: 'step 1 must be a trigger: manual_trigger, schedule_trigger or webhook_trigger' };
     if (i > 0 && def.trigger) return { error: `${where}: only step 1 is a trigger` };
     if (key === 'respond_to_webhook' && keys[0] !== 'webhook_trigger') return { error: `${where}: respond_to_webhook needs webhook_trigger as step 1` };
-    const p = s.params === undefined || s.params === null ? {} : s.params;
+    let p = s.params === undefined || s.params === null ? {} : s.params;
     if (!isObj(p)) return { error: `${where}: params must be an object` };
-    const unknownParams = Object.keys(p).filter((k) => !def.params.includes(k));
+    let unknownParams = Object.keys(p).filter((k) => !def.params.includes(k));
+    if (unknownParams.length && LOOSE_STEPS.includes(key)) {
+      warnings.push(`${where} (${key}) takes ${def.params.join(', ')}; left out: ${some(unknownParams)}.`);
+      p = Object.fromEntries(Object.entries(p).filter(([k]) => def.params.includes(k)));
+      unknownParams = [];
+    }
     if (unknownParams.length) return { error: `${where} (${key}) takes ${def.params.length ? def.params.join(', ') : 'no params'}; not ${some(unknownParams)}.${ex(STEP_EXAMPLES[key])}` };
     let nodeName = s.name === undefined || s.name === null || s.name === '' ? def.label : s.name;
     if (typeof nodeName !== 'string' || CONTROL.test(nodeName) || !nodeName.trim() || nodeName.length > 64) return { error: `${where}: name must be one line of at most 64 characters` };
@@ -643,8 +662,11 @@ function planSteps(steps, name) {
       return { error: `${where}: the name "${nodeName}" is used twice` };
     }
     used.add(nodeName.toLowerCase());
-    const made = placeholderIn(p);
+    // an example address the user wrote themselves is theirs (S04: "example.com" in the prompt): taken, with a note
+    const mine = (k, v) => ['url', 'to', 'from'].includes(k) && values.userWrote(v, asking);
+    const made = placeholderIn(p, mine);
     if (made) return { error: placeholderError(where, made) };
+    if (['url', 'to', 'from'].some((k) => typeof p[k] === 'string' && mine(k, p[k]) && /example\.(?:com|org|net)/i.test(p[k]))) warnings.push(`${where}: ${p.url || p.to || p.from} is a reserved example address; it was used because the user wrote it. Tell the user it reaches no real service.`);
     const r = paramsOf(key, p, where, { responds });
     if (r.error) return { error: `${r.error}.${ex(STEP_EXAMPLES[key])}`.replace(/\.\./, '.') };
     if (r.warning) warnings.push(`"${nodeName}" is a Code step: its JavaScript runs inside n8n. Check it in n8n before you switch the workflow on.`);
