@@ -44,7 +44,7 @@
 ; SHCTX is HKEY_CURRENT_USER or, for an installation for all users, HKEY_LOCAL_MACHINE.
 ; Keep the types equal to EXTENSIONS in desktop/open-with.js.
 !define STARKLLM_OPEN_ID "StarkLLM.OpenFile"
-!define STARKLLM_OPEN_NAME "Lucy by StarkLLM"
+!define STARKLLM_OPEN_NAME "StarkLLM"
 
 !macro starkllmEachOpenType MACRO
   !insertmacro ${MACRO} "pdf"

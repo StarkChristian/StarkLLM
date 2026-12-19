@@ -14,6 +14,7 @@ You can add files in several ways:
 - In the chat, press **+** and then **Add a file**.
 - Drop files anywhere on the StarkLLM window.
 - In **Manage Documents**, press **Upload files**.
+- Right-click a file in Windows, choose **Open with** and then **StarkLLM**. StarkLLM asks whether to add the file or only answer questions about it.
 
 The files go into the open workspace.
 

@@ -110,6 +110,7 @@ test('the installer lists StarkLLM under "Open with" and changes no default prog
     } else assert.match(line, /WriteRegStr SHCTX "Software\\Classes\\\$\{STARKLLM_OPEN_ID\}\\/);
   }
   assert.ok(!/UserChoice|FileExts/i.test(nsh));
+  assert.match(nsh, /^!define STARKLLM_OPEN_NAME "StarkLLM"$/m); // the name in the list, exactly so
   assert.match(nsh, /'"\$INSTDIR\\\$\{APP_EXECUTABLE_FILENAME\}" "%1"'/); // the path in quotes
 });
 

@@ -14,6 +14,7 @@ Può aggiungere file in diversi modi:
 - Nella chat, prema **+** e poi **Aggiungi un file**.
 - Trascini i file in un punto qualsiasi della finestra di StarkLLM.
 - In **Gestisci documenti**, prema **Carica file**.
+- In Windows faccia clic con il pulsante destro su un file, scelga **Apri con** e poi **StarkLLM**. StarkLLM chiede se aggiungere il file o solo rispondere a domande su di esso.
 
 I file vengono aggiunti all'area di lavoro aperta.
 
