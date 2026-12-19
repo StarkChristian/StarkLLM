@@ -1032,7 +1032,7 @@ export default function ChatArea({
               onInspectSources={(source, labels) => setInspectingSource({ msg: source, labels })}
               webTaskActions={webTaskActions}
               siteActions={siteActions}
-              isGenerating={isGenerating}
+              isGenerating={isGenerating && Boolean(msg.siteOffer || msg.webProblem)}
               onExportAnswer={onExportAnswer}
               onKeepCompared={onKeepCompared}
               onRemember={workspaceId && token ? setRemembering : null}

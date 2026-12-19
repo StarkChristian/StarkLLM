@@ -1,7 +1,7 @@
 /* the buttons for a web page in the chat; every colour comes from the theme (Paper, Doodle Night, ...) */
 .box { margin-top: 10px; }
 .note { margin: 0 0 8px; color: var(--text-primary, inherit); }
-.address { margin: 0 0 8px; font-size: 0.85em; color: var(--text-secondary, inherit); overflow-wrap: anywhere; text-align: start; }
+.address { margin: 0 0 8px; font-size: 0.85em; color: var(--text-secondary, inherit); overflow-wrap: anywhere; }
 .small { margin: 6px 0 0; font-size: 0.8em; color: var(--text-secondary, inherit); }
 .problem { margin: 8px 0 0; color: var(--text-primary, inherit); border-inline-start: 3px solid var(--accent, #8c14fc); padding-inline-start: 8px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }

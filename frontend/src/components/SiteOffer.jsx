@@ -33,7 +33,7 @@ export default function SiteOffer({ offer, search, actions, disabled }) {
   return (
     <div className={styles.box} role="group" aria-label={offer ? t('Open {site}', { site: shown }) : t('Search in the browser')}>
       {search && <p className={styles.note}>{t('You can try again later, or search in the browser yourself. If the search service asks whether you are a human, you answer that there; StarkLLM does not do it for you.')}</p>}
-      {offer && offer.url.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/$/, '') !== offer.host && <p className={styles.address} dir="ltr">{offer.url}</p>}
+      {offer && offer.url.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/$/, '') !== offer.host && <p className={styles.address}><bdi dir="ltr">{offer.url}</bdi></p>}
       {usable && <p className={styles.note}>{t('The page is open. When it shows what you want to know, StarkLLM can answer from it.')}</p>}
       <div className={styles.buttons}>
         {usable && (

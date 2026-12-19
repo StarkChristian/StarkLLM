@@ -1,6 +1,7 @@
 // Opening and reading web pages from the chat (docs/open-website-from-chat.md): the messages with the buttons, and what
 // the buttons do. The recogniser is utils/openSite.js, the buttons are components/SiteOffer.jsx. Nothing is opened, read
 // or sent before the click on a button.
+import { useEffect, useRef, useState } from 'react';
 import { openAddress, searchAddress, siteWish } from '../utils/openSite';
 import { webTaskBridge } from '../utils/webTask';
 import { t } from '../i18n';
@@ -85,5 +86,9 @@ export function useSiteOffers({ offline, privacyLevel, workspaceId, chatId, getH
       return { ok: true };
     },
   };
-  return { offer, actions };
+  // the same object for every render, so the messages of the chat are not drawn again for it
+  const latest = useRef(actions);
+  useEffect(() => { latest.current = actions; });
+  const [steady] = useState(() => Object.fromEntries(Object.keys(actions).map((name) => [name, (...args) => latest.current[name](...args)])));
+  return { offer, actions: steady };
 }
