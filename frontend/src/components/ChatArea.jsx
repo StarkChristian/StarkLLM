@@ -8,13 +8,14 @@ import {
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers, Search
 } from 'lucide-react';
 import { useChatFollow } from '../hooks/useChatFollow';
+import { useSteady } from '../hooks/useSteady';
 import NewestButton from './NewestButton';
 import RenderedText from './RenderedText';
 import ChatDots from './ChatDots';
 import ChatFind from './ChatFind';
 import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
-import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
+import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
@@ -181,6 +182,17 @@ function parseContentWithToolCalls(content) {
   return segments;
 }
 
+// message i as a tool result, or null; the same object as long as the message and the one before it are the same
+const toolResults = new WeakMap();
+function toolResultAt(messages, i) {
+  const before = messages[i - 1];
+  const known = toolResults.get(messages[i]);
+  if (known && known.before === before) return known.result;
+  const result = toolResultOf(messages[i], before, TOOL_RESULT_HEADINGS);
+  toolResults.set(messages[i], { before, result });
+  return result;
+}
+
 // written in the last minutes, not an old answer that was opened again
 function isFresh(msg) {
   const at = msg.timestamp instanceof Date ? msg.timestamp : serverDate(msg.created_at || msg.timestamp);
@@ -193,7 +205,7 @@ function toolRunsOf(messages) {
   let n = 0;
   for (let k = messages.length - 1; k >= 0; k--) {
     if (messages[k].role !== 'user') continue;
-    if (!toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) break;
+    if (!toolResultAt(messages, k)) break;
     n++;
   }
   return n;
@@ -202,7 +214,7 @@ function toolRunsOf(messages) {
 // the user's latest own question (not a tool result): an n8n create fills what the call left out from it
 function lastAskedOf(messages) {
   for (let k = messages.length - 1; k >= 0; k--) {
-    if (messages[k].role !== 'user' || toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) continue;
+    if (messages[k].role !== 'user' || toolResultAt(messages, k)) continue;
     return String(messages[k].content || '').slice(0, 2000);
   }
   return '';
@@ -211,21 +223,22 @@ function lastAskedOf(messages) {
 // documents, mails or web pages were read for an answer of this chat
 const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && m.sources && (Array.isArray(m.sources) ? m.sources.length > 0 : Object.keys(m.sources).length > 0));
 
+// One message. It is drawn again only when one of its props changed, so hand on nothing that is new with every drawing of
+// the chat: no object or function made on the spot (useSteady), no state of another message.
 const ChatMessageRenderer = React.memo(({
   msg,
   i,
-  isRTL,
-  editingIndex,
+  editing,
   editText,
   setEditText,
   handleCancelEdit,
   handleSaveEdit,
-  copiedIndex,
+  copied,
   handleCopy,
   handleStartEdit,
   onEdit,
   onRegenerate,
-  playingIndex,
+  playing,
   playAudio,
   onRetryMessage,
   workspaceId,
@@ -239,7 +252,8 @@ const ChatMessageRenderer = React.memo(({
   onRemember,
   onOpenMemory,
   onSummariseUpTo,
-  pinButton,
+  pinned,
+  onPin,
   chatId,
   isLatest,
   toolResult,
@@ -299,7 +313,7 @@ const ChatMessageRenderer = React.memo(({
       >
         {msg.role !== 'system' && <span className="sr-only">{msg.role === 'user' ? t('You wrote:') : t('StarkLLM answered:')}</span>}
         {msg.isError ? null : msg.role !== 'system' ? (
-          editingIndex === i ? (
+          editing ? (
             <div className={styles.editContainer}>
               <textarea 
                 className={styles.editInput} 
@@ -512,11 +526,11 @@ const ChatMessageRenderer = React.memo(({
         {msg.role !== 'system' && !msg.isError && msg.content.length > 0 && (
           <div className={styles.messageActions}>
               <button 
-                className={`${styles.actionBtn} ${copiedIndex === i ? styles.success : ''}`}
+                className={`${styles.actionBtn} ${copied ? styles.success : ''}`}
                 onClick={() => handleCopy(msg.content, i)}
                 title={t('Copy to clipboard')}
               >
-                {copiedIndex === i ? <Check size={14} /> : <Copy size={14} />}
+                {copied ? <Check size={14} /> : <Copy size={14} />}
               </button>
               
               {onRemember && !msg.greeting && (
@@ -529,7 +543,7 @@ const ChatMessageRenderer = React.memo(({
                 </button>
               )}
 
-              {msg.role === 'user' && editingIndex !== i && onEdit && (
+              {msg.role === 'user' && !editing && onEdit && (
                 <button 
                   className={styles.actionBtn} 
                   onClick={() => handleStartEdit(i, msg.content)}
@@ -544,7 +558,7 @@ const ChatMessageRenderer = React.memo(({
                   <Layers size={14} />
                 </button>
               )}
-              {pinButton}
+              {onPin && <PinButton pinned={pinned} onPin={onPin} id={msg.id} className={styles.actionBtn} />}
 
               {msg.role === 'assistant' && onRegenerate && (
                 <button 
@@ -599,11 +613,11 @@ const ChatMessageRenderer = React.memo(({
 
               {msg.role === 'assistant' && !isRTL(msg.content) && (
                 <button 
-                  className={`${styles.actionBtn} ${playingIndex === i ? styles.playing : ''}`} 
+                  className={`${styles.actionBtn} ${playing ? styles.playing : ''}`} 
                   onClick={() => playAudio(msg.content, i)}
-                  title={playingIndex === i ? t('Stop audio') : t('Play audio')}
+                  title={playing ? t('Stop audio') : t('Play audio')}
                 >
-                  {playingIndex === i ? <Square size={14} fill="currentColor" /> : <Volume2 size={14} />}
+                  {playing ? <Square size={14} fill="currentColor" /> : <Volume2 size={14} />}
                 </button>
               )}
             </div>
@@ -920,6 +934,13 @@ export default function ChatArea({
     }
   };
 
+  // what the messages can do, as functions that stay the same: a new word draws the growing answer, not the whole chat
+  const steady = useSteady({
+    onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
+    summariseUpTo: memory.summariseUpTo, setPin: memory.setPin, inspect: (source, labels) => setInspectingSource({ msg: source, labels }),
+  });
+  const taskActions = useSteady(webTaskActions);
+
   // The start page stays until the first question: upload notes ("… is ready") are shown on it, above the
   // suggestions, so "What does this letter want from me?" is one click away after adding a letter.
   const isWelcomeState = messages.every((m) => m.role === 'system');
@@ -1010,38 +1031,38 @@ export default function ChatArea({
             <ChatMessageRenderer
               msg={msg}
               i={i}
-              isRTL={isRTL}
-              editingIndex={editingIndex}
-              editText={editText}
+              editing={editingIndex === i}
+              editText={editingIndex === i ? editText : ''}
               setEditText={setEditText}
-              handleCancelEdit={handleCancelEdit}
-              handleSaveEdit={handleSaveEdit}
-              copiedIndex={copiedIndex}
-              handleCopy={handleCopy}
-              handleStartEdit={handleStartEdit}
-              onEdit={onEdit}
-              onRegenerate={onRegenerate}
-              playingIndex={playingIndex}
-              playAudio={playAudio}
-              onRetryMessage={onRetryMessage}
+              handleCancelEdit={steady.handleCancelEdit}
+              handleSaveEdit={steady.handleSaveEdit}
+              copied={copiedIndex === i}
+              handleCopy={steady.handleCopy}
+              handleStartEdit={steady.handleStartEdit}
+              onEdit={steady.onEdit}
+              onRegenerate={steady.onRegenerate}
+              playing={playingIndex === i}
+              playAudio={steady.playAudio}
+              onRetryMessage={steady.onRetryMessage}
               workspaceId={workspaceId}
               token={token}
-              onSendToolResult={onRetryMessage}
+              onSendToolResult={steady.onRetryMessage}
               onFeedback={null}
-              onInspectSources={(source, labels) => setInspectingSource({ msg: source, labels })}
-              webTaskActions={webTaskActions}
-              onExportAnswer={onExportAnswer}
-              onKeepCompared={onKeepCompared}
+              onInspectSources={steady.inspect}
+              webTaskActions={taskActions}
+              onExportAnswer={steady.onExportAnswer}
+              onKeepCompared={steady.onKeepCompared}
               onRemember={workspaceId && token ? setRemembering : null}
-              onOpenMemory={onOpenMemory}
+              onOpenMemory={steady.onOpenMemory}
               chatId={chatId}
               isLatest={i === messages.length - 1}
               chatContent={chatContent}
               toolRuns={i === messages.length - 1 ? toolRuns : 0}
               asked={i === messages.length - 1 ? asked : ''}
-              toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
-              onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? memory.summariseUpTo : null}
-              pinButton={msg.id && !isGenerating ? <PinButton memory={memory} id={msg.id} className={styles.actionBtn} /> : null}
+              toolResult={toolResultAt(messages, i)}
+              onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? steady.summariseUpTo : null}
+              pinned={Boolean(msg.id) && isPinned(memory.ctx, msg.id)}
+              onPin={msg.id && !isGenerating ? steady.setPin : null}
             />
             {i === dividerAt && <SummaryDivider memory={memory} />}
             </div>

@@ -11,7 +11,7 @@ import DialogBox from './DialogBox';
 import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
-import { formatTokens, isPinned, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
+import { formatTokens, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
 export const headings = () => [t('How you want answers'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
@@ -113,11 +113,10 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, 
   return { ctx, open, setOpen, busy, reload, summariseUpTo, save, undo, newChat, setPin, documents };
 }
 
-export function PinButton({ memory, id, className }) {
-  const pinned = isPinned(memory.ctx, id);
+export function PinButton({ pinned, onPin, id, className }) {
   const label = pinned ? t('Unpin this message') : t('Pin: the AI keeps this message whole');
   return (
-    <button type="button" className={className} onClick={() => memory.setPin({ message_id: id }, !pinned)} title={label}
+    <button type="button" className={className} onClick={() => onPin({ message_id: id }, !pinned)} title={label}
       aria-label={label} aria-pressed={pinned}>
       {pinned ? <PinOff size={14} /> : <Pin size={14} />}
     </button>
