@@ -2,7 +2,7 @@ name: In-app update from the public version (Windows)
 
 # The way a user updates: installs a published version, lets the app offer the newer one, answers the app's own
 # questions ("Download and install", "Restart now"), and checks that the new version runs with the data kept.
-# Run it before AND right after every release (docs/RELEASE-CHECKLIST.md). "without-vcredist" hides Microsoft's C++
+# Run it before AND right after every release (RELEASE_CHECKLIST.md). "without-vcredist" hides Microsoft's C++
 # runtime first, like a fresh Windows: engines before 2.8.2 do not start there, and the app must still offer the update.
 
 on:

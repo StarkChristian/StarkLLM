@@ -33,8 +33,9 @@ An item may be skipped only with the owner's explicit OK, written into the relea
 - [ ] Fresh install and in-app update from the previous public version on a real Windows PC: data, settings, chats,
       backup, signature and the first engine start.
 - [ ] **No publishing while this is open:** the update ran *inside the app* from the previous public version (offer,
-      download, "Restart now", new engine answers, data kept, copy of the database), with and without Microsoft's C++
-      runtime (`scripts/release/update-from-public.ps1`). Running the installer by hand does not count.
+      download, install, data kept), on a PC with and one without Microsoft's C++ runtime. Workflow "In-app update from
+      the public version" with `before-publishing` on: it takes the signed files of the draft release. Running the
+      installer by hand does not count.
 - [ ] Answer quality run on a second PC (main languages): no empty answers, no leaked reasoning, no regression.
 - [ ] Each changed feature checked on a real setup (for example n8n, phone pairing, tablet).
 - [ ] A short check of the interface in all ten languages; screenshots per language when the interface changed.
