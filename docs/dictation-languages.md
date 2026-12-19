@@ -113,17 +113,20 @@ people reading one sentence each (FLEURS), 12 per language, 8 for medium, on Git
 | base | 148 | 230 | 10 | 39 | 9 | 48 | 33 | 30 | 17 | 24 | 90 | 22 | 30.7 | 0.19 | 0.12 |
 | small | 486 | 672 | 8 | 16 | 5 | 28 | 20 | 22 | 9 | 15 | 58 | 8 | 17.7 | 0.55 | 0.34 |
 | medium | 1531 | 2027 | 4 | 10 | 11 | 12 | 15 | 17 | 3 | 7 | 38 | 2 | 11.1 | 1.05 | 0.66 |
+| large-v3-turbo | 1622 | 2027 | 4 | 8 | 2 | 7 | 13 | 9 | 4 | 4 | 26 | 2 | 7.6 | 0.97 | 0.51 |
 
 Windows, base, 5 sentences each in en, de, fa: 10, 18 and 84 percent; 0.19 before, 0.12 now.
 
 Names such as StarkLLM and Lindenallee, spoken by the two built-in voices: without the hint base brought 7 of 15 words
 back, small 6; with the hint both 14.
 
-Not finished: large-v3-turbo, and everything on a Mac.
+Not finished: small and large-v3-turbo on Windows, and everything on a Mac.
 
 - `base` is not usable for Persian and weak for Arabic, Chinese, French and Turkish. `small` makes about
   40 percent fewer mistakes over all languages; in Persian more than half of the words are still wrong.
-- `medium` makes the fewest mistakes but needs 2 GB of memory and two thirds of the speaking time. It is not offered.
+- `large-v3-turbo` makes the fewest mistakes (Persian 26 percent, Arabic 7) and is quicker than `medium`, but needs 2 GB of
+  memory beside the language model and half the speaking time, more for short recordings. The user can choose it.
+  `medium` has no advantage over it and is not in the app.
 - The language of a short recording is often not found: of the first two seconds, base found 9 of 12 or more only in
   English (12), Arabic (10) and Chinese (9), and none in Japanese and Persian. So the language of the app is the default.
 - The same time is needed for every short recording, because the model always looks at 30 seconds.
