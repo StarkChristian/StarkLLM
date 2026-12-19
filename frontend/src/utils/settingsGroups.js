@@ -34,17 +34,20 @@ export function groupOf(groups, sectionId) {
   return groups.find((g) => g.sections.some((s) => s.id === sectionId)) || groups[0];
 }
 
-/** Pages whose name (or group name) contains the words searched for, in the order of the list. */
-export function searchSections(groups, groupLabel, query) {
-  const q = (query || '').trim().toLocaleLowerCase();
-  if (!q) return null;
-  const words = q.split(/\s+/);
-  const hits = [];
+/** What the search looks through: every single setting (utils/settingsRegister.js) and the pages themselves.
+ *  texts: { id: [name, words, technical words] }. Each item has page (the one to open) and setting (the row to show). */
+export function searchItems(groups, groupLabel, settings, texts) {
+  const items = [];
   for (const g of groups) {
     for (const s of g.sections) {
-      const hay = `${s.label} ${groupLabel(g.id)}`.toLocaleLowerCase();
-      if (words.every((w) => hay.includes(w))) hits.push({ group: g.id, section: s });
+      const own = settings.filter((x) => x.old === s.id);
+      const names = own.map((x) => texts[x.id][0]);
+      if (!names.includes(s.label)) items.push({ id: `page-${s.id}`, page: s.id, label: s.label, place: groupLabel(g.id), words: '' });
+      for (const x of own) {
+        const [label, words, technical = ''] = texts[x.id];
+        items.push({ id: x.id, page: s.id, setting: x.id, label, place: s.label === label ? groupLabel(g.id) : s.label, words: `${words} ${technical} ${groupLabel(g.id)}`, expert: Boolean(x.expert) });
+      }
     }
   }
-  return hits;
+  return items;
 }

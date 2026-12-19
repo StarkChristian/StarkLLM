@@ -268,7 +268,7 @@ export default function PrivacyPanel({ token }) {
               ))}
             </fieldset>
           )}
-          <p className={styles.summary}>
+          <p className={styles.summary} data-setting="site-rules">
             {t('Banks, payment, health and government sites: StarkLLM asks before it works there. Adult sites are blocked. Your answers "always" and "never" are listed here.')}
           </p>
           {Object.keys(siteRules).length === 0 ? (
@@ -326,7 +326,7 @@ export default function PrivacyPanel({ token }) {
         </>
       )}
 
-      <h3 className={styles.sub}>{t('Connections')}</h3>
+      <h3 className={styles.sub} data-setting="connection-log">{t('Connections')}</h3>
       <p className={styles.summary}>
         {t('{left} left this PC, {blocked} were blocked. {local} requests stayed on this PC (they are only counted).', { left, blocked, local: data.localRequests })}
       </p>

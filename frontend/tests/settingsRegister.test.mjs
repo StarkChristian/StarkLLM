@@ -151,3 +151,17 @@ test('letters are compared however they are typed', () => {
   assert.equal(fold('\u0643\u064a'), fold('\u06a9\u06cc'));
   assert.equal(fold('\u067e\u0633\u200c\u0632\u0645\u06cc\u0646\u0647'), fold('\u067e\u0633\u0632\u0645\u06cc\u0646\u0647'));
 });
+
+test('a name that a page does not show word for word is marked there, so the search can go to it', () => {
+  const panels = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
+  const names = Object.fromEntries([...read('utils/settingsTexts.js').matchAll(/^ {2}'?([\w-]+)'?: \[t\('([^']+)'\)/gm)].map((m) => [m[1], m[2]]));
+  const lost = SETTINGS.filter((s) => !panels.includes(`t('${names[s.id]}')`) && !new RegExp(`data-setting="[^"]*\\b${s.id}\\b`).test(panels));
+  assert.deepEqual(lost.map((s) => s.id), []);
+});
+
+test('the same setting can be chosen in the search a second time', () => {
+  // the effect that goes to it runs on a new value only: an object made at each choice, not the id
+  const page = read('components/Settings.jsx');
+  assert.match(page, /if \(hit\.setting\) \{[^}]*setTarget\(\{ id: hit\.setting \}\)/);
+  assert.match(page, /jumpToSetting\(\(\) => content\.current, target\.id, /);
+});

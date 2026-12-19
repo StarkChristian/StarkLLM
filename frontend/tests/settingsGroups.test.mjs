@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SETTINGS_GROUPS, groupSections, groupOf, searchSections } from "../src/utils/settingsGroups.js";
+import { SETTINGS_GROUPS, groupSections, groupOf, searchItems } from "../src/utils/settingsGroups.js";
+import { searchSettings } from "../src/utils/settingsSearch.js";
+import { SETTINGS } from "../src/utils/settingsRegister.js";
 
 // the ids of the SECTIONS list of Settings.jsx
 const src = readFileSync(new URL("../src/components/Settings.jsx", import.meta.url), "utf8");
@@ -27,10 +29,21 @@ test("a page without a group still shows (in the first group)", () => {
   assert.deepEqual(groups[0].sections.map((s) => s.id), ["ui", "new-page"]);
 });
 
-test("the search finds pages by their name or their group name", () => {
+const TEXTS = Object.fromEntries(SETTINGS.map((x) => [x.id, [x.id === "drive-encryption" ? "Windows drive encryption" : `the ${x.id}`, "", x.id === "drive-encryption" ? "BitLocker" : ""]]));
+
+test("the search finds single settings and pages, and knows which page to open", () => {
   const groups = groupSections(IDS.map((id) => ({ id, label: id === "ocr" ? "Reading photos and scans" : id })));
   const label = (g) => ({ safety: "Privacy and safety" })[g] || g;
-  assert.deepEqual(searchSections(groups, label, "scans").map((h) => h.section.id), ["ocr"]);
-  assert.deepEqual(searchSections(groups, label, "safety").map((h) => h.section.id), ["privacy", "protection", "system"]);
-  assert.equal(searchSections(groups, label, "  "), null);
+  const items = searchItems(groups, label, SETTINGS, TEXTS);
+  assert.deepEqual(searchSettings(items, "bitlocker").map((h) => [h.page, h.setting]), [["protection", "drive-encryption"]]);
+  assert.deepEqual(searchSettings(items, "photos").map((h) => [h.page, h.setting]), [["ocr", undefined], ["ocr", "reading-languages"]]);
+  assert.ok(searchSettings(items, "privacy and safety").length > 10);
+  // every page and every setting can be found
+  assert.deepEqual(new Set(items.map((i) => i.page)), new Set(IDS));
+  assert.deepEqual(items.filter((i) => i.setting).map((i) => i.setting).sort(), SETTINGS.map((x) => x.id).sort());
+});
+
+test("a setting whose page is not there on this machine is not found", () => {
+  const items = searchItems(groupSections([{ id: "ui", label: "Appearance" }]), (g) => g, SETTINGS, TEXTS);
+  assert.deepEqual(items.filter((i) => i.setting).map((i) => i.setting), ["theme", "font-size", "lucy"]);
 });

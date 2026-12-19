@@ -33,8 +33,12 @@ import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
 import { shownSection } from '../utils/settingsNav';
-import { SettingsOverview, GroupNav } from './SettingsNav';
-import { groupSections, groupOf } from '../utils/settingsGroups';
+import { SettingsOverview, GroupNav, groupLabel } from './SettingsNav';
+import { groupSections, groupOf, searchItems } from '../utils/settingsGroups';
+import { settingsHere } from '../utils/settingsRegister';
+import { SETTING_TEXT } from '../utils/settingsTexts';
+import { jumpToSetting } from '../utils/settingsJump';
+import { webTaskBridge } from '../utils/webTask';
 import { installedChoice } from '../utils/modelChoice';
 import { isolate } from '../utils/bidi';
 
@@ -409,6 +413,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     };
   }, []);
   const openSection = (id) => {
+    setTarget(null);
     if (overview) {
       focusRow.current = true;
       try { window.history.pushState({ starkllmSettings: 'group' }, ''); pushed.current = true; } catch { /* no history */ }
@@ -416,6 +421,14 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     setActiveSection(id);
     setOverview(false);
   };
+  // the search of the overview: single settings and pages; a setting opens its page and is shown there
+  const items = searchItems(groups, groupLabel, settingsHere({
+    desktop: Boolean(desktop), web: Boolean(webTaskBridge()), connections: hasConnections(), phone: hasPhoneLink(), admin: isAdmin !== false,
+  }), SETTING_TEXT);
+  const content = useRef(null);
+  const [target, setTarget] = useState(null);   // { id } is new each time: the same setting can be chosen twice
+  useEffect(() => (target ? jumpToSetting(() => content.current, target.id, SETTING_TEXT[target.id][0]) : undefined), [target]);
+  const openHit = (hit) => { openSection(hit.page); if (hit.setting) { focusRow.current = false; setTarget({ id: hit.setting }); } };
   const openGroup = (gid) => { const g = groups.find((x) => x.id === gid); if (g) openSection(g.sections[0].id); };
   const backToOverview = () => {
     if (pushed.current) { window.history.back(); return; } // popstate shows the overview
@@ -501,12 +514,12 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
         <p className={styles.pageSubtitle}>{t('Manage your account and application preferences.')}</p>
       </div>
 
-      {overview && <SettingsOverview groups={groups} onOpenGroup={openGroup} onOpen={openSection} focusGroup={cameFrom} />}
+      {overview && <SettingsOverview groups={groups} onOpenGroup={openGroup} onOpen={openSection} items={items} onOpenHit={openHit} focusGroup={cameFrom} />}
       <div className={styles.layout} style={overview ? { display: 'none' } : undefined}>
         <GroupNav group={shownGroup} shown={shown} onOpen={openSection} onBack={backToOverview} />
 
         {/* ── Content panels ── */}
-        <div className={styles.content}>
+        <div className={styles.content} ref={content}>
 
           {/* ───── Account ───── */}
           {shown === 'account' && (
@@ -888,7 +901,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
 
               <div className={styles.divider} />
 
-              <div className={styles.formGroup}>
+              <div className={styles.formGroup} data-setting="temperature">
                 <label className={styles.label} htmlFor="set-field-10">
                   {t('Temperature ({value})', { value: temperature })}
                 </label>
@@ -904,7 +917,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                 <p className={styles.hint}>{t('Higher values make output more creative. Lower values make it more deterministic.')}</p>
               </div>
 
-              <div className={styles.formGroup}>
+              <div className={styles.formGroup} data-setting="top-p">
                 <label className={styles.label} htmlFor="set-field-11">
                   {t('Top P ({value})', { value: topP })}
                 </label>
@@ -1219,7 +1232,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                 {t('Without a choice here, StarkLLM uses the language of Windows. The page reloads when you change it.')}
               </p>
 
-              <div className={styles.languageGrid}>
+              <div className={styles.languageGrid} data-setting="language">
                 {SUPPORTED_LANGUAGES.map(lang => {
                   const isActive = lang.code === language();
                   const nameHere = languageName(lang.code, language());
@@ -1413,7 +1426,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
               </div>
               
               <div className={styles.aboutCard}>
-                <div className={styles.aboutHeader}>
+                <div className={styles.aboutHeader} data-setting="version">
                   <h4>StarkLLM</h4>
                   <span className={styles.aboutVersion}>{appVersion ? t('Version {version}', { version: appVersion }) : t('Version unknown')}</span>
                   {desktop && (
@@ -1440,7 +1453,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                     <span className={styles.aboutLabel}>{t('Created by')}</span>
                     <span className={styles.aboutValue}>{t('Christian Stark')}</span>
                   </div>
-                  <div className={styles.aboutGridItem}>
+                  <div className={styles.aboutGridItem} data-setting="contact">
                     <span className={styles.aboutLabel}>{t('Contact Email')}</span>
                     <span className={styles.aboutValue}>
                       <a href="mailto:info@starkllm.com">{t('info@starkllm.com')}</a>

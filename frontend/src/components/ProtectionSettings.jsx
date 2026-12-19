@@ -91,7 +91,7 @@ export default function ProtectionSettings({ token }) {
         setStep('idle');
         if (m.state === 'done' && m.direction === 'disable') {
           // protection is off for good: the safety copy (locked with the key) and the key are no longer needed
-          try { await call('/finalize', { method: 'POST' }); if (bridge()) await bridge().forgetKey(); } catch (e) { /* the page shows the state */ }
+          try { await call('/finalize', { method: 'POST' }); if (bridge()) await bridge().forgetKey(); } catch { /* the page shows the state */ }
           await refresh();
         }
         if (m.state === 'failed' || m.state === 'rolled_back') {
@@ -235,7 +235,7 @@ export default function ProtectionSettings({ token }) {
 
       {showsUnlock({ locked, needRecovery }) && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Unlock')}</h4>
+          <h4 data-setting="recovery-key" style={{ margin: 0 }}>{t('Unlock')}</h4>
           {needRecovery && !locked ? null : keyInfo && keyInfo.passphrase ? (
             <>
               <input type="password" autoComplete="off" value={passCurrent} onChange={(e) => setPassCurrent(e.target.value)} placeholder={t('Passphrase')} />
@@ -282,7 +282,7 @@ export default function ProtectionSettings({ token }) {
       {/* Turn on */}
       {status && !on && step === 'idle' && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Turn on protection')}</h4>
+          <h4 data-setting="recovery-key" style={{ margin: 0 }}>{t('Turn on protection')}</h4>
           <div className={styles.hint}>
             {t('You get a recovery key once. Write it down and keep it away from this PC: it is the only way back in if you reinstall Windows or move to a new PC. Turning on takes a few minutes for a big archive; keep StarkLLM open.')}
           </div>
@@ -294,7 +294,7 @@ export default function ProtectionSettings({ token }) {
 
       {step === 'key' && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Your recovery key')}</h4>
+          <h4 data-setting="recovery-key" style={{ margin: 0 }}>{t('Your recovery key')}</h4>
           <div style={{ fontFamily: 'monospace', fontSize: '1.05rem', letterSpacing: 1, wordBreak: 'break-all', padding: 12, background: 'var(--bg-primary)', borderRadius: 8 }}>
             {recoveryKey}
           </div>
@@ -355,7 +355,7 @@ export default function ProtectionSettings({ token }) {
 
       {on && !working && !locked && bridge() && keyInfo && keyInfo.hasKey && (
         <div style={card}>
-          <h4 style={{ margin: 0 }}>{t('Start-up passphrase')}</h4>
+          <h4 data-setting="passphrase recovery-key" style={{ margin: 0 }}>{t('Start-up passphrase')}</h4>
           {keyInfo.passphrase ? (
             <>
               <div className={styles.hint}>{t('StarkLLM asks for your passphrase every time it starts. The passphrase is never saved; if you forget it, your recovery key opens StarkLLM.')}</div>
