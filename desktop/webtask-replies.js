@@ -236,4 +236,4 @@ function stepOf(c, page) {
 
 // host and path of an address, without query and fragment: what a declined link leads to (ar W15)
 const targetOf = (url) => { try { const u = new URL(url); return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/+$/, '')}`; } catch { return String(url || ''); } };
-module.exports = { URL_RE, withoutEmptyBrackets, targetOf, short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf };
+module.exports = { URL_RE, withoutEmptyBrackets, targetOf, short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf, keyOf, SEARCH_HOST };
