@@ -10,7 +10,7 @@ from app.services import pasted_scam, scam_contacts
 from app.services import picture_text
 from app.services import source_quality, whole_question, judged_letter, cjk_question
 from app.services import named_files
-from app.services import scam_alert, scam_premise
+from app.services import meant_letter, scam_alert, scam_premise
 from app.services.without_documents import asked_without_documents
 from typing import Optional
 from app.services.chat_pipeline.citations import (
@@ -470,8 +470,10 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         heads[p["file"]] = p["text"]  # a flagged letter is given whole (its own text over what a model wrote of it)
     others = list(heads.items())
 
+    meant_scams = _meant_scams(message, {f: t for f, t in heads.items() if f in retrieved}, found)
+
     def about(file):
-        return _is_about(message, file, heads.get(file, ""), others)
+        return file in meant_scams or _is_about(message, file, heads.get(file, ""), others)
 
     # A summary of all the documents is about every one of them. MSI, 2.8.1-beta.3 (13 Dec 2026, es Q1 "Resume
     # brevemente los tres documentos."): the parcel SMS was summed up as a fee of 1,50 EUR, never called suspicious,
@@ -553,6 +555,18 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     if unasked is not None:  # retrieved scams that are no warning of this question: they wait for the answer
         unasked += _unasked_scams(found, out, retrieved)
     return out
+
+
+def _meant_scams(message: str, heads: dict, found: list) -> list:
+    """The scam letter that "Is the email about my failed payment genuine?" or "... that's my bill, right?" means,
+    whatever the search ranked first (meant_letter.py, #667), as a list of one; its finding is marked "meant"."""
+    if not (scam_premise.asks_genuine(message) or scam_premise.leading(message)):
+        return []
+    files = meant_letter.among(message, heads, [f["file"] for f in found if f.get("kind") == "scam_signs"])
+    for f in found:
+        if f.get("kind") == "scam_signs" and f.get("file") in files:
+            f["meant"] = True
+    return files
 
 
 def _unasked_scams(found: list, out: list, retrieved: set) -> list:
