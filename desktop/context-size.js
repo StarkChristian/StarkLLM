@@ -139,7 +139,7 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
     try {
       const full = await json(`${ollamaUrl}/api/show`, { model, verbose: true });
       if (Array.isArray((full.model_info || {})[key])) info[key] = full.model_info[key];
-    } catch (e) { /* counted as if all layers were alike */ }
+    } catch { /* counted as if all layers were alike */ }
   }
   async function maxContext(model) {
     const hit = cache.get(model);
@@ -157,11 +157,11 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
           const tags = await json(`${ollamaUrl}/api/tags`);
           const m = ((tags && tags.models) || []).find((x) => x && x.name === model);
           modelBytes = m ? positiveInt(m.size) : null;
-        } catch (e) { /* no size: no larger window */ }
+        } catch { /* no size: no larger window */ }
         cap = memoryCap(readHardware(), modelBytes, kv);
       }
       size = chooseContext(modelContextLength(show), cap, configuredMax(env));
-    } catch (e) {
+    } catch {
       size = Math.min(DEFAULT_CONTEXT, configuredMax(env));
       ttl = FAILED_CACHE_MS;
     }
@@ -174,7 +174,7 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
       const ps = await json(`${ollamaUrl}/api/ps`);
       const m = ((ps && ps.models) || []).find((x) => x && (x.name === model || x.model === model || x.name === `${model}:latest`));
       return (m && positiveInt(m.context_length)) || 0;
-    } catch (e) { return 0; }
+    } catch { return 0; }
   }
   async function numCtx(model, messages, tools, numPredict) {
     const max = await maxContext(model);

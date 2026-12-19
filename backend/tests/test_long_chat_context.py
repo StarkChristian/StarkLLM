@@ -302,7 +302,7 @@ def test_chat_settings_are_read_saved_and_used(env, monkeypatch):
     assert r.status_code == 200 and r.json()["keep_turns"] == 5
     # the size of a model: what the engine allows, and what the user chose
     size = client.get("/api/v1/chat/settings/context-size", headers=headers, params={"model": "m"}).json()
-    assert size["max"] == WINDOW and size["chosen"] == 8192 and size["min"] == context_budget.MIN_CONTEXT
+    assert size["max"] == WINDOW and size["chosen"] == 8192 and size["min"] == context_budget.SMALLEST_CHAT
     # the chosen size is the window of the next question (and reaches the model as num_ctx)
     seen = {}
     from app.api import chat as chat_module
