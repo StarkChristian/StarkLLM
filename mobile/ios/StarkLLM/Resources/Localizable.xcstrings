@@ -1177,6 +1177,72 @@
         }
       }
     },
+    "answer_stopping": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏جارٍ الإيقاف…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird angehalten…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopping…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deteniendo…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏در حال توقف…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêt en cours…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Interruzione…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "停止しています…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Durduruluyor…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在停止…"
+          }
+        }
+      }
+    },
     "answer_writing": {
       "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
@@ -3982,6 +4048,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "电脑上的 StarkLLM 按固定规则从您的信件中读取这些日期，不由 AI 模型猜测。在依赖某个日期之前，请核对信件。"
+          }
+        }
+      }
+    },
+    "deadlines_kept_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏محفوظ على هذا الجهاز. قد لا يكون محدَّثًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät gespeichert. Kann veraltet sein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved on this device. May be out of date."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardado en este dispositivo. Puede estar desactualizado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏ذخیره‌شده در این دستگاه. ممکن است به‌روز نباشد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistré sur cet appareil. Peut ne plus être à jour."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Salvato su questo dispositivo. Potrebbe non essere aggiornato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスに保存された内容です。最新でない可能性があります。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihazda kayıtlı. Güncel olmayabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存在此设备上，可能不是最新的。"
           }
         }
       }

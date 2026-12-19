@@ -28,9 +28,13 @@ Local Tools: every tool starts switched off, every call asks the user first.
    Home Assistant only, on the home network), never `0.0.0.0`.
 3. It runs the pinned package through the bundled runtime, every step announced to netguard as `connection_install`
    (refused while "Fully offline" is on):
-   * Python servers: `uv python install <3.x>` then `uv tool install --force --python <3.x> <package>==<version>`, all in
-     `<profile>/connections/uv/` (`UV_NO_CONFIG=1`, `UV_PYTHON_PREFERENCE=only-managed`: the user's own uv or Python are
-     not used or changed);
+   * Python servers: `uv tool install --force --python <python.exe> <package>==<version>`, each in
+     a folder of its own, `<profile>/connections/uv/t/<id>` (Excel and Word are one package: in a shared folder the second
+     installation deleted the files under the running first one; `UV_NO_CONFIG=1`: the user's own uv or Python are not used
+     or changed). On Windows the
+     Python is the signed one of the Python Software Foundation in `resources/runtime/python3.x`, and the server starts
+     with that `python.exe` instead of the unsigned launcher uv writes, because Smart App Control blocks unsigned files.
+     Elsewhere uv downloads its own Python first (`uv python install <3.x>`);
    * Node servers: the bundled `node.exe` with npm: `npm install --prefix <profile>/connections/npm/<id> --ignore-scripts
      <package>@<version>`;
    * StarkLLM's own connectors (OBS) need no download: Electron runs them as Node.

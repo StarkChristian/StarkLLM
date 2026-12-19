@@ -1632,6 +1632,7 @@
   "Cloud": "Cloud",
   "Required": "Obligatoire",
   "Please choose a full folder path.": "Veuillez choisir le chemin complet d'un dossier.",
+  "Please choose a folder on this PC whose path has no comma or semicolon.": "Veuillez choisir un dossier de ce PC dont le chemin ne contient ni virgule ni point-virgule.",
   "Please enter a number from 1 to 65535.": "Veuillez saisir un nombre de 1 à 65535.",
   "Only addresses on this PC are allowed here.": "Seules les adresses de ce PC sont autorisées ici.",
   "Refused: this would listen on every network interface (0.0.0.0).": "Refusé : cela écouterait sur toutes les interfaces réseau (0.0.0.0).",

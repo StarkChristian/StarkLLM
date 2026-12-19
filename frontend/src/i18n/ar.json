@@ -1632,6 +1632,7 @@
   "Cloud": "سحابي",
   "Required": "مطلوب",
   "Please choose a full folder path.": "يرجى اختيار مسار مجلد كامل.",
+  "Please choose a folder on this PC whose path has no comma or semicolon.": "يرجى اختيار مجلد على هذا الحاسوب لا يحتوي مساره على فاصلة أو فاصلة منقوطة.",
   "Please enter a number from 1 to 65535.": "يرجى إدخال رقم من 1 إلى 65535.",
   "Only addresses on this PC are allowed here.": "لا يُسمح هنا إلا بالعناوين الموجودة على هذا الكمبيوتر.",
   "Refused: this would listen on every network interface (0.0.0.0).": "مرفوض: سيؤدي هذا إلى الاستماع على كل واجهات الشبكة (0.0.0.0).",
