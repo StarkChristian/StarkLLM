@@ -41,7 +41,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
-from app.services import replaced_notice, web_off_notice
+from app.services import replaced_notice, web_failed_notice, web_off_notice
 from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
@@ -67,6 +67,8 @@ except ImportError:
 from app.services.chat_pipeline.web_search import (  # noqa: F401
     WEB_SEARCH_ENGINES, WIKIPEDIA_AGENT, _SEARCH_REGIONS, search_regions, _QUESTION_WORDS, wiki_keywords, wikipedia_search, search_query,
 )
+from app.services.chat_pipeline import web_search
+from app.services.chat_pipeline.intent import names_documents
 from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
@@ -657,30 +659,7 @@ async def _gather_documents(ct):
     elif ct.no_documents and not getattr(req, "use_web_search", False):
         logger.info("Intent Classification: GENERAL (the user asks not to use the documents)")
     elif not getattr(req, "use_web_search", False):
-        _msg_lower = req.message.lower()
-        # Keyword heuristic — catches document/file-related queries instantly
-        _rag_keywords = [
-            # Explicit document references
-            "document", "pdf", "file", "uploaded", "upload", "attachment",
-            "attached", "report", "paper", "article", "knowledge base",
-            "notebook", "spreadsheet", "slide", "presentation", "chapter",
-            # Action verbs for documents
-            "summarize", "summary", "extract", "outline", "analyze",
-            "quote", "cite", "reference", "highlight", "paraphrase",
-            # Relational phrases
-            "what does", "according to", "says about", "mentioned in",
-            "written in", "stated in", "described in", "found in",
-            "based on the", "from the doc", "from my", "in my",
-            # File extensions
-            ".pdf", ".docx", ".doc", ".txt", ".csv", ".xlsx", ".xls",
-            ".md", ".pptx", ".epub", ".rtf", ".json", ".xml",
-            # Contextual clues about prior uploads
-            "the author", "the table", "the chart", "the graph",
-            "page ", "paragraph", "section", "conclusion",
-        ]
-        _keyword_hit = any(kw in _msg_lower for kw in _rag_keywords)
-
-        if _keyword_hit:
+        if names_documents(req.message):
             ct.is_rag_intent = True
             logger.info("Intent Classification: RAG (keyword match)")
         else:
@@ -766,7 +745,7 @@ async def _gather_documents(ct):
     ct.letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
     ct.search_status = {}     # what did not work in the search (rag_service.query_merged)
 
-    ct.web_failed = [False]
+    ct.web_failed = [False]   # why the web search gave nothing (web_search.overall); False: it worked
 
 
 async def _retrieve_documents(ct):
@@ -885,15 +864,19 @@ async def _retrieve_web(ct):
             # the search library has its own HTTP client: the network layer records the request and refuses it
             # while the app is fully offline. One engine only (DuckDuckGo): the library's default "auto" sends
             # the question to several search engines at once.
-            failed = 0
+            reasons = []  # why each service gave nothing (web_search.BLOCKED, NOTHING, UNREACHABLE)
             query = search_query(req.message)
             regions = search_regions(language_of(req.message) or language_name(getattr(req, "language", None)))
             for backend, host in WEB_SEARCH_ENGINES:
-                engine_failed = True
+                if web_search.is_paused(host):
+                    reasons.append(web_search.BLOCKED)
+                    continue
                 for region in regions:
+                    pages, error = [], None
                     try:
                         with netguard.external("web_search", host, purpose="Web search the user switched on for this question"):
                             with DDGS() as ddgs:
+                                pages = web_search.watch(ddgs, backend)
                                 for r in ddgs.text(query, max_results=5, backend=backend, region=region):
                                     if not str(r.get('href', '')).startswith(('https://', 'http://')):
                                         continue  # an ad's redirect ("/clev?...") is no source
@@ -902,15 +885,15 @@ async def _retrieve_web(ct):
                                         'href': r.get('href', ''),
                                         'body': r.get('body', '')
                                     })
-                        engine_failed = False
                     except Exception as e:
                         if isinstance(e, netguard.OfflineBlocked):
                             raise
-                        logger.warning(f"Web search with {host} ({region}) did not work: {e}")
+                        error = e
                     if results:
                         break
-                if engine_failed:
-                    failed += 1
+                    reasons.append(web_search.note_failure(host, region, pages, error))
+                    if web_search.is_paused(host):
+                        break  # it asks for a human: not asked again for the other region either
                 if results:
                     break
             if not results:
@@ -923,14 +906,12 @@ async def _retrieve_web(ct):
                     except Exception as e:
                         if isinstance(e, netguard.OfflineBlocked):
                             raise
-                        logger.warning(f"Web search with {lang}.wikipedia.org did not work: {e}")
+                        logger.warning(f"Web search with {lang}.wikipedia.org did not work: {type(e).__name__}")
                         continue
                     if results:
                         break
-                else:
-                    failed += 1
-            if not results and failed >= len(WEB_SEARCH_ENGINES):
-                ct.web_failed[0] = True
+            if not results:
+                ct.web_failed[0] = web_search.overall(reasons)
             return results
 
         web_res = await asyncio.to_thread(do_web_search)
@@ -961,8 +942,8 @@ async def _retrieve_web(ct):
             logger.info(f"Web Search found {len(web_res)} results.")
         return w_sources, w_urls, w_ctx
     except Exception as e:
-        logger.error(f"Web Search failed: {e}")
-        ct.web_failed[0] = True
+        logger.error(f"Web Search failed: {type(e).__name__}")
+        ct.web_failed[0] = web_search.UNREACHABLE
         return [], [], ""
 
 
@@ -1038,6 +1019,9 @@ async def _retrieve(ct):
 
     # Unpack Web
     ct.web_sources, ct.web_source_urls, ct.web_context = web_data
+    if getattr(req, "use_web_search", False) and not (ct.web_context or ct.docs_available or names_documents(req.message)):
+        # nothing found and no documents: the long rules for answers from documents have nothing to work on
+        ct.is_rag_intent = False
 
     # a question about current information (see above): the web results answer it, named by their sites; without
     # usable results the app says so by rule, and the model answers only another part of the question, if there is one
@@ -1048,12 +1032,15 @@ async def _retrieve(ct):
         elif ct._current_web and not ct._current_mixed:
             logger.info("Current information asked and the web search found nothing usable: answered by rule")
             ct.handed_over = ct.run is not None
+            _line = (web_failed_notice.text(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+                     else current_info.notice("empty", ct._current_code))
             return _rule_answer(request, response, ct.run, db, ct.chat_obj, ct.user_msg, ct.question_id,
-                                current_info.notice("empty", ct._current_code), ct._current_code, ct.chat_renamed,
+                                _line, ct._current_code, ct.chat_renamed,
                                 bool(req.compare))
         else:
             _kind = "empty" if ct._current_web else "off" if ct._current_level == "connected" else "offline"
-            ct._current_notice = current_info.notice(_kind, ct._current_code, ct._current_level, part=True) + "\n\n"
+            ct._current_notice = (web_failed_notice.notice(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+                                  else current_info.notice(_kind, ct._current_code, ct._current_level, part=True) + "\n\n")
             ct.missing_section += current_info.NO_LIVE_NOTE
 
 
@@ -1202,20 +1189,8 @@ async def _fit_sections(ct):
 {prompt_labels.WEB}
 {untrusted.data_block(ct.web_context)}
 """
-    elif getattr(req, "use_web_search", False) and ct.web_failed[0]:
-        ct.web_section = """
-[web results]
-The web search did not work this time: the search services did not answer. If the answer is not in the documents
-either, say that it is not in the documents and that the web search did not work this time, so the user can try again
-later. Do not say that the web has nothing about it, and do not invent an answer.
-"""
-    elif getattr(req, "use_web_search", False):
-        # the user turned web search on and it found nothing: say that, not "I cannot reach the internet"
-        ct.web_section = """
-[web results]
-A web search was made for this question and found nothing useful. If the answer is not in the documents either, say
-that neither the documents nor the web search had it. Do not say that you have no internet access.
-"""
+    elif ct.web_empty:  # say what happened, not "I cannot reach the internet"
+        ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent)
 
     if ct._current_notice:
         ct.web_section, ct.web_empty = "", False  # NO LIVE INFORMATION says what the model may write instead
@@ -1610,14 +1585,7 @@ async def _fit_messages(ct):
                         f"the question for {by} instead, with its own amount, date, number and deadline as they stand in "
                         f"it. State nothing about the content of {file}.")
     if ct.web_empty:
-        # the last thing a small model reads before it answers (round 5: it named only the documents)
-        reminder.append(("The web search did not work this time (the search services did not answer). If the documents "
-                         "do not answer the question, say both things: that it is not in the documents and that the web "
-                         "search did not work this time. Do not quote any instruction and do not invent an answer.")
-                        if ct.web_failed[0] else
-                        ("A web search was made for this question and found nothing about it. If the documents do not "
-                         "answer it either, say both things: that it is not in the documents and that the web search "
-                         "found nothing about it either. Do not quote any instruction and do not invent an answer."))
+        reminder.append(web_failed_notice.reminder(ct.web_failed[0], ct.is_rag_intent))
     if reminder:
         ct.messages.append({"role": "system", "content": " ".join(reminder)})
         k = len(ct.messages) - 2
@@ -1720,6 +1688,8 @@ async def _call_prepare(ct):
     # a question about current information has its own notice, which also names the privacy level
     if ct._web_off_level and not ct._current_notice:
         ct._notice = web_off_notice.notice(ct._web_off_level, ct._notice_code) + ct._notice
+    if ct.web_empty and ct.web_failed[0]:
+        ct._notice = web_failed_notice.notice(ct.web_failed[0], ct._notice_code) + ct._notice
     ct._notice = ct._current_notice + ct._notice  # live information the answer does not have (services/current_info.py)
     if ct.model_name != ct.wanted_model:
         _line = model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
