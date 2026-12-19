@@ -68,7 +68,7 @@ The plan follows StarkLLM's privacy rules ([RULES.md](RULES.md), [privacy-networ
 
 - **No new host.** Tabs, favourites, history, find, zoom and the downloads list make no connection of their own.
   Favicons are not loaded (they would be extra requests); a tab shows the first letter of its site instead.
-- **The start page** (2.8.3) is drawn by the window itself and loads nothing: search, favourites, *Often used* (sites
+- **The start page** (after 2.8.3) is drawn by the window itself and loads nothing: search, favourites, *Often used* (sites
   opened in at least two different hours) and *Pick up where you left off* (the last four pages). Both lists are
   counted from the history below; pages a task opened do not count. A site or page can be taken out, a switch hides
   both lists, "Clear history" empties them. The search engine is asked only after Enter.
