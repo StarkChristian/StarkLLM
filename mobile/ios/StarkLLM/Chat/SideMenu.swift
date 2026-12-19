@@ -8,7 +8,7 @@ struct SideMenu: View {
     let pcs: [PairedPC]
     /// the top of the stack: its row is marked
     let current: AppRoute?
-    /// nil: Home
+    /// nil: Today
     let go: (AppRoute?) -> Void
     let select: (PairedPC) -> Void
     let add: () -> Void
@@ -26,7 +26,7 @@ struct SideMenu: View {
                 .padding(.horizontal, 8).padding(.vertical, 10)
                 if let pc { paired(pc) }
                 Divider().padding(.vertical, 8)
-                place("nav_home", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
+                place("home_title", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
                 if let pc {
                     place("nav_deadlines", id: "deadlines", on: current == .deadlines, count: pc.deadlines.map { openDeadlines($0).count },
                           route: .deadlines) { Image(systemName: "calendar") }
@@ -46,7 +46,7 @@ struct SideMenu: View {
                 guard let pc, let ws = pc.workspace else { return }
                 Task {
                     await pc.delete(chat, in: ws)
-                    // the open chat is gone: Home, not an empty page
+                    // the open chat is gone: Today, not an empty page
                     if pc.chats[ws.id]?.contains(where: { $0.id == chat.id }) == false, openChat == chat.id { go(nil) }
                 }
             }

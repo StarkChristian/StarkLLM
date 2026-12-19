@@ -227,7 +227,7 @@ final class ScenarioTests: XCTestCase {
     // MARK: helpers
 
     private func ask(_ text: String) {
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         XCTAssert(field.waitForExistence(timeout: 20), "no question field")
         field.tap()
         field.typeText(text)

@@ -7,7 +7,7 @@ struct NewDocumentsSection: View {
     let pc: PCModel
 
     var body: some View {
-        let recent = Array((pc.home?.recent ?? []).prefix(3))
+        let recent = Array((pc.home?.recent ?? []).prefix(2))
         if !recent.isEmpty || pc.inboxCount != nil {
             Section {
                 ForEach(recent) { doc in
