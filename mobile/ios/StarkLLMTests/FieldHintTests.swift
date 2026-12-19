@@ -21,11 +21,12 @@ import Vision
         window.rootViewController = host
         window.isHidden = false
         defer { window.isHidden = true }
-        // on a busy Mac the first pictures can still be empty
+        // on a busy Mac the first pictures can still be empty; and the reader finds nothing in some pictures with a clear
+        // text (Spanish on iOS 27.3), but does when they are cropped a little differently
         var words = ""
-        for _ in 0..<20 {
+        for attempt in 0..<20 {
             try await Task.sleep(for: .milliseconds(500))
-            let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
+            let picture = UIGraphicsImageRenderer(bounds: window.bounds.insetBy(dx: 0, dy: CGFloat(attempt * 12))).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
             let read = VNRecognizeTextRequest()
             read.recognitionLanguages = [language.0 == "en" ? "en-US" : "\(language.0)-\(language.0.uppercased())"]
             read.usesLanguageCorrection = false
