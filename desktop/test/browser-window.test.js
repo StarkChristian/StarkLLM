@@ -28,19 +28,36 @@ test('an address or a search from it opens in the same tab; the house button com
   assert.deepEqual(state().start.recent.map((p) => p.url), ['https://garden.example/'], 'the blank page is not in the history');
 });
 
-test('a new tab shows it too, a panel lies in its place, and the buttons of the page work', async () => {
+test('a new tab shows it too, a panel opens beside it, and the buttons of the page work', async () => {
   act('new-tab');
   await until(() => state().tabs.length === 2 && state().start, 'second tab');
   act('panel', { name: 'history' });
   await until(() => state().panel === 'history', 'panel');
-  assert.equal(state().start, null);
+  assert.ok(state().start, 'the start page stays in view');
   act('panel', { name: '' });
-  await until(() => state().start, 'back');
+  await until(() => !state().panel, 'closed');
   act('start-forget', { url: 'https://garden.example/' });
   await until(() => !state().start.recent.length, 'taken out');
   act('start-lists', { on: false });
   await until(() => state().start.on === false, 'off');
   act('start-lists', { on: true });
   await until(() => state().start.on, 'on');
+  win().close();
+});
+
+test('a panel opens beside the page and leaves it in view; in a narrow window it covers it', async () => {
+  assert.equal((await call('webtask:open-browser')).ok, true);
+  open('garden.example');
+  await until(() => shown(), 'the page');
+  act('panel', { name: 'history' });
+  await until(() => state().panel === 'history', 'panel');
+  assert.deepEqual([shown().bounds.x, shown().bounds.width, state().side], [0, 796, 384]);
+  win().size = [800, 900];
+  win().emit('resize');
+  await until(() => state().side === 0, 'narrow');
+  assert.equal(shown(), undefined);
+  act('panel', { name: '' });
+  await until(() => shown(), 'the page again');
+  assert.equal(shown().bounds.width, 800);
   win().close();
 });

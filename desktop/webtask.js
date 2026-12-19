@@ -394,13 +394,17 @@ function showsFavouritesBar() {
   return p.showBar && p.favourites().length > 0;
 }
 
+// the width of the open panel beside the page; 0: none, or it covers the page (a narrow window)
+const panelSide = () => (ui.panel && win && !win.isDestroyed() ? frame.panelWidth(win.getContentSize()[0]) : 0);
+const pageCovered = () => Boolean(ui.panel) && !panelSide();
+
 function layout() {
   if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
   const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find, local: Boolean(localOfTab(tabs.active)) });
   for (const [id, v] of views) {
-    const shown = id === tabs.active && !ui.panel && !onStart(id);
-    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space }));
+    const shown = id === tabs.active && !pageCovered() && !onStart(id);
+    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space, side: panelSide(), rtl: ['ar', 'fa'].includes(language()) }));
     v.view.setVisible(shown);
   }
   placeShield();
@@ -420,8 +424,8 @@ function frameOf(tabId) {
   return frame.frameOf({ task: current, tabId, crashed: Boolean(v && v.crashed), waiting: Boolean(current && frame.waitsForUser(current.id, pending.keys())) });
 }
 
-// what the window shows now (no frame in another tab or over a panel)
-function frameNow() { return tabs.active == null || ui.panel || barGone ? frame.OFF : frameOf(tabs.active); }
+// what the window shows now (no frame in another tab or while a panel covers the page)
+function frameNow() { return tabs.active == null || pageCovered() || barGone ? frame.OFF : frameOf(tabs.active); }
 
 const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space} ${onStart()}`;
 
@@ -607,7 +611,8 @@ function barState() {
     // a tab of a local tool says so, for as long as it is shown
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
       hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
-    start: onStart() && !ui.panel ? start.startData({ history: p.history('', Infinity), settings: p.start, offline: getShared().isOffline(), allowed: (u) => !isLocalTarget(hostOf(u)) || Boolean(localFor(u)) }) : null,
+    side: panelSide(),
+    start: onStart() && !pageCovered() ? start.startData({ history: p.history('', Infinity), settings: p.start, offline: getShared().isOffline(), allowed: (u) => !isLocalTarget(hostOf(u)) || Boolean(localFor(u)) }) : null,
     lang: language(),
     dateLocale: dateLocale(),
     words: words(),
@@ -1011,6 +1016,8 @@ function openWindow() {
   win = new BrowserWindow({
     width: 1180,
     height: 860 + browser.topHeight({}),
+    minWidth: 420,
+    minHeight: 360,
     show: false, // shown by the caller: the user's own browser with the focus, a task without it (presentTask)
     title: t('StarkLLM web task'),
     autoHideMenuBar: true,
@@ -1027,7 +1034,7 @@ function openWindow() {
     const s = browser.shortcutOf(input);
     if (s) { event.preventDefault(); command(s.action, s.n).catch(() => {}); }
   });
-  win.on('resize', layout);
+  win.on('resize', () => { layout(); if (ui.panel) sendBar(); }); // a panel beside the page or over it
   win.on('minimize', () => { if (current && !current.scheduled) userHid = true; });
   win.on('focus', () => { userShown = true; });
   win.on('page-title-updated', (event) => event.preventDefault());

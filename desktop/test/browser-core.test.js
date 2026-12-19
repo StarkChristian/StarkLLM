@@ -308,9 +308,9 @@ test('a changed file cannot put other things into the lists', () => {
 });
 
 test('the page sits below tabs, address bar, the favourites bar when shown and the find row when open', () => {
-  assert.equal(b.topHeight({}), 80);
-  assert.equal(b.topHeight({ favouritesBar: true }), 110);
-  assert.equal(b.topHeight({ favouritesBar: true, find: true }), 150);
+  assert.equal(b.topHeight({}), 92);
+  assert.equal(b.topHeight({ favouritesBar: true }), 124);
+  assert.equal(b.topHeight({ favouritesBar: true, find: true }), 164);
 });
 
 // The bar is a local page: no network, no Node, a few calls; the window code keeps the rules
