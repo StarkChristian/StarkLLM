@@ -1,5 +1,5 @@
 // A stand-in for Electron for tests of the browser window (webtask.js): windows, page views and the bar's messages.
-// Load it before webtask.js. Not a test itself.
+// Load it before webtask.js. Not in test/: node --test runs every file there, and this one never ends by itself.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
