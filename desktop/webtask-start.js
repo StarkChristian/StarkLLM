@@ -11,7 +11,16 @@ function tintOf(host) {
   for (const c of host) n = (n * 31 + c.codePointAt(0)) % 8;
   return `c${n}`;
 }
-function siteMark(url, title) { return el('span', { class: `site ${tintOf(hostOf(url))}`, 'aria-hidden': 'true' }, letterOf(url, title)); }
+// the icon of the site, taken from its own page when it was open in this run (webtask-icons.js), else its first letter
+let siteIcons = {};
+function siteMark(url, title) {
+  let data = '';
+  try { data = siteIcons[new URL(url).host] || ''; } catch { /* no address: the letter */ }
+  return data.startsWith('data:image/png;base64,')
+    ? el('span', { class: 'site pic', 'aria-hidden': 'true' }, el('img', { src: data, alt: '', draggable: 'false' }))
+    : el('span', { class: `site ${tintOf(hostOf(url))}`, 'aria-hidden': 'true' }, letterOf(url, title));
+}
+window.setSiteIcons = (icons) => { siteIcons = icons; startShown = ''; };
 
 // a link of the window, not of a page: the desktop app opens it (Ctrl or the middle button: in a new tab)
 function siteLink(page, ...extra) {
@@ -38,7 +47,7 @@ function showStart(s) {
   if (key === startShown) return;
   const old = box.querySelector('input.q');
   const sameTab = startShown && JSON.parse(startShown)[0] === s.active;
-  const typed = sameTab && old ? old.value : '';
+  const typed = old && (sameTab || !startShown) ? old.value : '';
   startShown = key;
   const { often, recent, on, offline } = s.start;
   const field = el('input', { class: 'q', placeholder: words.placeholder, 'aria-label': words.placeholder, 'aria-describedby': 'startHint', spellcheck: 'false', autocomplete: 'off' });

@@ -321,8 +321,8 @@ test('the bar has no network and only its own calls; the window uses the rules a
   assert.doesNotMatch(html, /https?:\/\//);
   const preload = fs.readFileSync(path.join(dir, 'webtask-bar-preload.js'), 'utf8');
   const calls = [...preload.matchAll(/ipcRenderer\.(?:send|invoke|on)\('([^']+)'/g)].map((m) => m[1]).sort();
-  assert.deepEqual(calls, ['webbar:act', 'webbar:focus', 'webbar:go', 'webbar:history', 'webbar:open', 'webbar:state']);
-  const barJs = fs.readFileSync(path.join(dir, 'webtask-bar.js'), 'utf8');
+  assert.deepEqual(calls, ['webbar:act', 'webbar:focus', 'webbar:go', 'webbar:history', 'webbar:icons', 'webbar:open', 'webbar:state']);
+  const barJs = ['webtask-bar.js', 'webtask-look.js', 'webtask-start.js', 'webtask-steps.js'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   assert.doesNotMatch(barJs, /innerHTML|fetch\(|XMLHttpRequest|WebSocket/, 'titles of pages are shown as text, the bar connects nowhere');
   const src = fs.readFileSync(path.join(dir, 'webtask.js'), 'utf8');
   assert.match(src, /browser\.downloadRule\(/);
