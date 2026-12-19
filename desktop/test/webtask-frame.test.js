@@ -281,11 +281,18 @@ test('the bar crashes: no shield without its buttons', () => run(async () => {
   assert.equal(shield(), null);
 }));
 
-test('another tab and a panel have no frame', () => run(async () => {
+test('a panel beside the page keeps the frame ("Your turn"), one that covers the page and another tab have none', () => run(async () => {
   act('panel', { name: 'history' });
   steps.push({ name: 'read_page', arguments: {} });
-  await until(() => state().panel === 'history' && state().frame.mode === 'off', 'panel');
+  await until(() => state().panel === 'history' && is('user'), 'panel');
   assert.equal(shield(), null);
+  const w = win();
+  w.getContentSize = () => [800, 940];
+  w.emit('resize');
+  await until(() => state().frame.mode === 'off', 'the panel covers the page');
+  assert.equal(shown(), undefined);
+  delete w.getContentSize;
+  w.emit('resize');
   act('panel', { name: '' });
   await until(() => is('user'), 'your turn after the panel');
   act('new-tab');

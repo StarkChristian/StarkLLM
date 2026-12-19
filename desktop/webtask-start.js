@@ -1,9 +1,10 @@
 // The start page of the browser window: search, favourites, often used, the last pages. Drawn in the window's own page
 // (webtask-bar.html) in the place of a web page, while the tab has none (browser-start.js decides and counts). It makes
 // no request: nothing is sent while typing; Enter opens the address or the search through the desktop app, like the
-// address bar. Uses el, icon, letterOf, hostOf, fill, openUrl and words of webtask-bar.js, built with textContent.
-/* global el, icon, letterOf, hostOf, fill, openUrl, words, $, bar */
+// address bar. Uses el, icon, hostOf, fill, openUrl and words of webtask-bar.js, built with textContent.
+/* global el, icon, hostOf, fill, openUrl, words, $, bar, barsEnd */
 
+const letterOf = (url, title) => (hostOf(url) || title || '·').slice(0, 1);
 // the same site has the same colour everywhere in the window
 function tintOf(host) {
   let n = 0;
@@ -18,7 +19,7 @@ function siteLink(page, ...extra) {
     href: '#', draggable: 'false', title: `${page.title}\n${page.url}`,
     onclick: (e) => { e.preventDefault(); openUrl(page.url, e); },
     onauxclick: (e) => { e.preventDefault(); if (e.button === 1) openUrl(page.url, e); },
-  }, siteMark(page.url, page.title), el('span', { class: 'names' }, el('b', {}, page.title), page.host ? el('bdi', { dir: 'ltr' }, page.host) : null)), ...extra);
+  }, siteMark(page.url, page.title), el('span', { class: 'names' }, el('b', { dir: 'auto' }, page.title), page.host ? el('bdi', { dir: 'ltr' }, page.host) : null)), ...extra);
 }
 const gone = (label, act) => el('button', { type: 'button', title: label, 'aria-label': label, onclick: act }, icon('close'));
 
@@ -29,7 +30,8 @@ function showStart(s) {
   const box = $('start');
   box.classList.toggle('hide', !s.start);
   if (!s.start) { startShown = ''; box.replaceChildren(); return; }
-  box.style.top = `${$('toolbar').offsetTop + $('toolbar').offsetHeight + $('favs').offsetHeight + $('find').offsetHeight}px`;
+  box.style.top = `${barsEnd()}px`;
+  box.style.insetInlineEnd = `${s.side || 0}px`;
   const favourites = s.favourites.slice(0, 8);
   // drawn again only when something of it changed: what the user types in the field stays
   const key = JSON.stringify([s.active, s.start, favourites, s.lang, greeting(new Date().getHours())]);
@@ -59,3 +61,4 @@ function showStart(s) {
   if (document.activeElement === document.body || sameTab) field.focus({ preventScroll: true });
 }
 window.showStart = showStart; // webtask-bar.js calls it with every state
+window.siteMark = siteMark;

@@ -24,12 +24,16 @@ function waitsForUser(taskId, questionIds) {
   return false;
 }
 
-// where the page is: below the bar, with the frame's space when a task works in it
-function pageBounds({ width, height, top, space }) {
+// where the page is: below the bar, with the frame's space when a task works in it; side: the width of the panel beside
+// it (right of the page; left of it in a right-to-left interface)
+function pageBounds({ width, height, top, space, side = 0, rtl = false }) {
   const y = top + (space ? STRIP + EDGE : 0);
   const x = space ? EDGE : 0;
-  return { x, y, width: Math.max(0, width - 2 * x), height: Math.max(0, height - y - x) };
+  return { x: x + (rtl ? side : 0), y, width: Math.max(0, width - 2 * x - side), height: Math.max(0, height - y - x) };
 }
+
+// History, downloads and favourites open beside the page; in a narrow window in its place (0)
+function panelWidth(width) { return width >= 900 ? 384 : 0; }
 
 // A key the user presses in the page while the AI works (the shortcuts of the window are handled before):
 //   'take-over' Esc · 'strip' Tab or F6: to the buttons of the strip · 'pass' a modifier alone · 'block' anything else
@@ -77,4 +81,4 @@ function seeThrough(bitmap) {
   return true;
 }
 
-module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView, typingPlan, typeInParts };
+module.exports = { panelWidth, EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView, typingPlan, typeInParts };

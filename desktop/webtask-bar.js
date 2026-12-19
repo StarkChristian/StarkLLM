@@ -2,7 +2,7 @@
 // the favourite star, what the running task does, the favourites bar, find in page, and the panels for favourites,
 // history and downloads. It only asks the desktop app (webtask-bar-preload.js); it has no network and no Node.
 // Everything is built with textContent (page titles are not trusted).
-/* global showStart */
+/* global showStart, siteMark, addressParts, LOCKS */
 const $ = (id) => document.getElementById(id);
 const bar = window.starkllmBar;
 let editing = false;
@@ -39,7 +39,6 @@ function icon(name) {
 }
 
 const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
-const letterOf = (url, title) => (hostOf(url) || title || '·').slice(0, 1);
 const fill = (text, values) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
 
 // a click with Ctrl or the middle button opens in a new tab
@@ -47,20 +46,39 @@ function openUrl(url, e) {
   bar.act('open-url', { url, newTab: Boolean(e && (e.ctrlKey || e.metaKey || e.button === 1)), background: Boolean(e && e.button === 1) });
 }
 
+let tabsShown = '';
 function showTabs(s) {
-  const strip = $('tabs');
-  for (const old of strip.querySelectorAll('.tab')) old.remove();
-  for (const tab of s.tabs) {
-    const letter = el('span', { class: `letter${tab.loading ? ' loading' : ''}${tab.task ? ` task${tab.task === 'paused' ? ' paused' : ''}` : ''}` }, letterOf(tab.url, tab.title));
-    const close = el('button', { title: words.closeTab, onclick: (e) => { e.stopPropagation(); bar.act('close', { id: tab.id }); } }, icon('close'));
-    const node = el('div', {
-      class: `tab${tab.id === s.active ? ' on' : ''}`, tabindex: '0', role: 'tab', 'aria-selected': String(tab.id === s.active),
+  const list = $('tabList');
+  // drawn again only when something of it changed: the keyboard stays on the tab it is on
+  const key = JSON.stringify([s.tabs, s.active, s.lang]);
+  if (key === tabsShown) return;
+  tabsShown = key;
+  const held = document.activeElement && document.activeElement.closest && document.activeElement.closest('.tab');
+  const focused = held ? Number(held.dataset.id) : 0;
+  const step = (id, by) => { const k = s.tabs.findIndex((x) => x.id === id) + by; return s.tabs[(k + s.tabs.length) % s.tabs.length].id; };
+  list.setAttribute('aria-label', words.openTabs || '');
+  list.replaceChildren(...s.tabs.map((tab) => {
+    const mark = siteMark(tab.url, tab.title);
+    if (tab.task) mark.className = `site task${tab.task === 'paused' ? ' paused' : ''}`;
+    else if (tab.loading) mark.className = 'site loading';
+    else if (!tab.url || tab.url === 'about:blank') { mark.className = 'site own'; mark.replaceChildren(icon('search')); }
+    return el('div', {
+      class: `tab${tab.id === s.active ? ' on' : ''}`, 'data-id': tab.id, tabindex: tab.id === s.active ? '0' : '-1', role: 'tab', 'aria-selected': String(tab.id === s.active),
       title: tab.task ? `${tab.title} · ${words.taskTab}` : tab.title,
-      onmousedown: (e) => { if (e.button === 1) { e.preventDefault(); bar.act('close', { id: tab.id }); } else if (e.button === 0) bar.act('activate', { id: tab.id }); },
-      onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') bar.act('activate', { id: tab.id }); },
-    }, letter, el('span', { class: 'title' }, tab.title || words.newTab), close);
-    strip.insertBefore(node, $('newTab'));
-  }
+      onmousedown: (e) => { if (e.target.closest('button')) return; if (e.button === 1) { e.preventDefault(); bar.act('close', { id: tab.id }); } else if (e.button === 0) bar.act('activate', { id: tab.id }); },
+      onkeydown: (e) => {
+        const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key] * (document.documentElement.dir === 'rtl' ? -1 : 1);
+        const to = by ? step(tab.id, by) : e.key === 'Home' ? s.tabs[0].id : e.key === 'End' ? s.tabs.at(-1).id : 0;
+        if (e.key === 'Enter' || e.key === ' ') bar.act('activate', { id: tab.id });
+        else if (e.key === 'Delete') { const next = s.tabs.length > 1 ? step(tab.id, tab.id === s.tabs.at(-1).id ? -1 : 1) : 0; if (next) list.querySelector(`[data-id="${next}"]`).focus(); bar.act('close', { id: tab.id }); } else if (to) list.querySelector(`[data-id="${to}"]`).focus();
+        else return;
+        e.preventDefault();
+      },
+    }, mark, el('span', { class: 'title', dir: 'auto' }, tab.title || words.newTab),
+    el('button', { title: words.closeTab, tabindex: '-1', onclick: (e) => { e.stopPropagation(); bar.act('close', { id: tab.id }); } }, icon('close')));
+  }));
+  const again = focused && list.querySelector(`[data-id="${focused}"]`);
+  if (again) again.focus();
   $('newTab').title = words.newTab;
 }
 
@@ -74,7 +92,7 @@ function showFavouritesBar(s) {
       class: 'fav', title: `${f.title}\n${f.url}`,
       onclick: (e) => openUrl(f.url, e),
       onauxclick: (e) => { if (e.button === 1) openUrl(f.url, e); },
-    }, el('span', { class: 'letter' }, letterOf(f.url, f.title)), el('span', {}, f.title)));
+    }, siteMark(f.url, f.title), el('span', { class: 'title', dir: 'auto' }, f.title)));
   }
   favs.append(el('button', { class: 'more', title: words.manageFavourites, onclick: () => bar.act('panel', { name: 'favourites' }) }, icon('folder')));
 }
@@ -94,12 +112,16 @@ function panelHead(title, ...actions) {
   return el('div', { class: 'head' }, el('h2', {}, title), ...actions, el('button', { title: words.close, onclick: () => bar.act('panel', { name: '' }) }, icon('close')));
 }
 
-function keptNote(s) {
-  return el('div', { class: 'note' }, s.kept ? words.privateNote : words.notKept);
+function panelFoot(s, ...actions) {
+  return el('div', { class: 'foot' }, el('div', { class: 'note' }, s.kept ? words.privateNote : words.notKept), ...actions);
+}
+// the part of a row that opens the page: also with the keyboard
+function opens(url, ...parts) {
+  return el('div', { class: 'main', role: 'link', tabindex: '0', onclick: (e) => openUrl(url, e), onauxclick: (e) => { if (e.button === 1) openUrl(url, e); }, onkeydown: (e) => { if (e.key === 'Enter') openUrl(url, e); } }, ...parts);
 }
 
 function favouritesPanel(s) {
-  const list = el('div', {});
+  const list = el('div', { class: 'list' });
   let dragged = '';
   for (const f of s.favourites) {
     if (editFav === f.id) {
@@ -127,8 +149,7 @@ function favouritesPanel(s) {
       ondragover: (e) => { if (dragged && dragged !== f.id) e.preventDefault(); },
       ondrop: (e) => { e.preventDefault(); if (dragged && dragged !== f.id) bar.act('fav-move', { fav: dragged, before: f.id }); dragged = ''; },
     },
-    el('div', { class: 'main', onclick: (e) => openUrl(f.url, e), onauxclick: (e) => { if (e.button === 1) openUrl(f.url, e); } },
-      el('div', { class: 't' }, f.title), el('div', { class: 'u' }, f.url)),
+    siteMark(f.url, f.title), opens(f.url, el('div', { class: 't', dir: 'auto' }, f.title), el('div', { class: 'u' }, f.url)),
     el('button', { title: words.edit, onclick: () => { editFav = f.id; favError = ''; render(); } }, icon('edit')),
     el('button', { title: words.remove, onclick: () => bar.act('fav-remove', { fav: f.id }) }, icon('close')));
     list.append(row);
@@ -138,7 +159,7 @@ function favouritesPanel(s) {
     panelHead(words.favourites),
     el('label', { class: 'check' }, toggle, words.showBar),
     s.favourites.length ? list : el('div', { class: 'empty' }, words.noFavourites),
-    keptNote(s),
+    panelFoot(s),
   ];
 }
 
@@ -165,19 +186,19 @@ function historyPanel(s) {
     ? [el('span', {}, words.clearHistoryAsk), el('button', { class: 'text danger', onclick: () => { askClear = false; bar.act('history-clear'); setTimeout(loadHistory, 100); } }, words.clearHistory),
       el('button', { class: 'text', onclick: () => { askClear = false; render(); } }, words.cancel)]
     : [el('button', { class: 'text danger', disabled: !historyList.length && !historyQuery, onclick: () => { askClear = true; render(); } }, words.clearHistory)];
-  const list = el('div', {});
+  const list = el('div', { class: 'list' });
   let day = '';
   for (const h of historyList) {
     const d = dayOf(h.at);
     if (d !== day) { day = d; list.append(el('div', { class: 'day' }, d)); }
     list.append(el('div', { class: 'row' },
+      siteMark(h.url, h.title),
+      opens(h.url, el('div', { class: 't', dir: 'auto' }, h.title), el('div', { class: 'u two' }, el('bdi', { dir: 'ltr' }, hostOf(h.url)), h.task ? el('span', { class: 'by' }, words.byLucy) : null)),
       el('span', { class: 'time' }, new Date(h.at).toLocaleTimeString(s.lang || undefined, { hour: '2-digit', minute: '2-digit' })),
-      el('div', { class: 'main', onclick: (e) => openUrl(h.url, e), onauxclick: (e) => { if (e.button === 1) openUrl(h.url, e); } },
-        el('div', { class: 't' }, h.title), el('div', { class: 'u' }, hostOf(h.url))),
       el('button', { title: words.remove, onclick: () => { bar.act('history-remove', { entry: h.id }); historyList = historyList.filter((x) => x.id !== h.id); render(); } }, icon('close'))));
   }
   setTimeout(() => { if (document.activeElement === document.body) search.focus(); }, 0);
-  return [panelHead(words.history, ...clear), search, historyList.length ? list : el('div', { class: 'empty' }, words.noHistory), keptNote(s)];
+  return [panelHead(words.history), search, historyList.length ? list : el('div', { class: 'empty' }, words.noHistory), panelFoot(s, ...clear)];
 }
 
 function size(n) {
@@ -190,7 +211,7 @@ function size(n) {
 }
 
 function downloadsPanel(s) {
-  const list = el('div', {});
+  const list = el('div', { class: 'list' });
   for (const d of s.downloads) {
     const status = d.state === 'progressing'
       ? `${words.downloading} · ${size(d.received)}${d.total ? ` / ${size(d.total)}` : ''}`
@@ -204,27 +225,34 @@ function downloadsPanel(s) {
   return [
     panelHead(words.downloads, el('button', { class: 'text', disabled: !s.downloads.length, onclick: () => bar.act('downloads-clear') }, words.clearList)),
     s.downloads.length ? list : el('div', { class: 'empty' }, words.noDownloads),
-    keptNote(s),
+    panelFoot(s),
   ];
 }
+
+// where the bars and strips above the page end
+function barsEnd() { return Math.max(...['toolbar', 'favs', 'find', 'localStrip', 'aiStrip'].map((id) => $(id).offsetTop + $(id).offsetHeight)); }
 
 function showPanel(s) {
   const panel = $('panel');
   panel.classList.toggle('hide', !s.panel);
   if (!s.panel) return;
-  const h = s.heights;
-  panel.style.top = `${h.tabs + h.toolbar + (s.favouritesBar ? h.favourites : 0) + (s.find ? h.find : 0)}px`; // a panel is never shown over a local tool's strip: the strip is hidden with the page
+  panel.classList.toggle('side', s.side > 0);
+  panel.style.width = s.side ? `${s.side}px` : '';
+  panel.style.top = `${barsEnd()}px`;
   // a field the user types in keeps its text while the state changes
   if (panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && s.panel === panel.dataset.name && s.panel !== 'history') return;
   panel.dataset.name = s.panel;
   const parts = s.panel === 'favourites' ? favouritesPanel(s) : s.panel === 'history' ? historyPanel(s) : downloadsPanel(s);
+  const at = $('panelInner').querySelector('.list');
+  const scrolled = at ? at.scrollTop : 0;
   $('panelInner').replaceChildren(...parts.filter(Boolean));
+  if ($('panelInner').querySelector('.list')) $('panelInner').querySelector('.list').scrollTop = scrolled;
 }
 
 // A tab of a local tool the user allowed: a strip that names its address, for as long as the tab is shown. The address
 // is set as text and kept in its own direction, so that it reads the same in every language.
 function showLocal(s) {
-  const on = Boolean(s.local && s.local.origin) && !s.panel;
+  const on = Boolean(s.local && s.local.origin) && !(s.panel && !s.side);
   const strip = $('localStrip');
   strip.classList.toggle('hide', !on);
   strip.style.height = `${s.heights.local}px`;
@@ -268,7 +296,15 @@ function showFrame(s) {
   if (had && on && !strip.querySelector('button:not(.hide):focus')) strip.querySelector('button:not(.hide)').focus();
   const say = on ? `${title}. ${hint}` : '';
   if (say !== saidFrame) { saidFrame = say; $('aiLive').textContent = say; }
-  if (on) $('aiFrame').style.top = `${strip.offsetTop + strip.offsetHeight}px`;
+  if (on) { $('aiFrame').style.top = `${strip.offsetTop + strip.offsetHeight}px`; $('aiFrame').style.insetInlineEnd = `${s.side}px`; }
+}
+
+// the address: the scheme (only when it is not https), the host, the rest
+function showAddress(url) {
+  const a = addressParts(url);
+  $('line').classList.toggle('told', Boolean(a));
+  $('shown').replaceChildren(...(a ? [a.scheme, el('b', {}, el('span', {}, a.host)), el('i', {}, a.rest)] : []));
+  $('lock').firstElementChild.setAttribute('d', LOCKS[!a ? 'search' : a.scheme ? 'open' : 'closed']);
 }
 
 let lastPanel = '';
@@ -276,6 +312,8 @@ function render() {
   const s = state;
   if (!s) return;
   words = s.words || words;
+  document.documentElement.lang = s.lang || 'en';
+  document.documentElement.dir = ['ar', 'fa', 'he', 'ur'].includes(s.lang) ? 'rtl' : 'ltr';
   showTabs(s);
   $('back').disabled = !s.canBack;
   $('forward').disabled = !s.canForward;
@@ -289,7 +327,7 @@ function render() {
   $('progress').classList.toggle('on', Boolean(s.loading));
   $('address').placeholder = words.placeholder || '';
   if (!editing) $('address').value = s.url && s.url !== 'about:blank' ? s.url : '';
-  $('lock').classList.toggle('secure', /^https:/i.test(s.url || ''));
+  showAddress(s.url);
   const web = /^https?:\/\//i.test(s.url || '');
   $('star').classList.toggle('on', Boolean(s.starred));
   $('star').classList.toggle('hide', !web);
@@ -303,6 +341,7 @@ function render() {
   $('history').title = words.history || '';
   $('downloads').title = words.downloads || '';
   $('menu').title = words.menu || '';
+  for (const name of ['favourites', 'history', 'downloads']) { $(name).classList.toggle('lit', s.panel === name); $(name).setAttribute('aria-expanded', String(s.panel === name)); }
   $('dlBadge').classList.toggle('hide', !s.downloads.some((d) => d.state === 'progressing'));
   const task = $('task');
   // the strip says the same, with more room
@@ -318,8 +357,6 @@ function render() {
   lastPanel = s.panel;
   showPanel(s);
   showStart(s);
-  document.documentElement.lang = s.lang || 'en';
-  document.documentElement.dir = ['ar', 'fa', 'he', 'ur'].includes(s.lang) ? 'rtl' : 'ltr';
 }
 
 $('newTab').onclick = () => bar.act('new-tab');
