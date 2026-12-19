@@ -60,7 +60,7 @@ const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 function normDays(p) {
   if (!('days' in p)) return p;
   const d = p.days;
-  const { days, ...rest } = p;
+  const { days: _days, ...rest } = p;
   const all = Array.isArray(d) && WEEK.every((w) => d.some((x) => String(x).toLowerCase().startsWith(w)));
   if (d === 1 || d === '1' || d === true || all || d === null || d === '' || (typeof d === 'string' && /^(?:daily|every ?day|all|\*|each day|day)$/i.test(d.trim()))) return rest;
   if (typeof d === 'string' && /^\d{1,2}$/.test(d.trim())) return { ...rest, days: Number(d) };
