@@ -14,6 +14,7 @@ Puede añadir archivos de varias formas:
 - En la conversación, pulse **+** y luego **Añadir un archivo**.
 - Suelte archivos en cualquier parte de la ventana de StarkLLM.
 - En **Gestionar documentos**, pulse **Subir archivos**.
+- En Windows, haga clic con el botón derecho en un archivo y elija **Abrir con** y luego **StarkLLM**. StarkLLM pregunta si debe añadir el archivo o solo responder preguntas sobre él.
 
 Los archivos se añaden al espacio de trabajo abierto.
 
@@ -36,9 +37,21 @@ Con el documento seleccionado puede:
 - **Abrir**: verlo página a página, buscar en él o pulsar **Descargar archivo original**.
 - **Estado del documento**: ver qué ha podido leer StarkLLM y qué puede faltar.
 - **Reindexar**: volver a leer el archivo y actualizar la búsqueda.
-- **Eliminar**: púlselo y luego pulse **¿Confirmar eliminación?** para quitar el documento.
+- **Mover a la papelera** o **Eliminar para siempre**: vea [Papelera](help:documents#trash).
 
 También puede añadir **+ URL web**, **+ Video de YouTube**, **+ Repositorio de GitHub** y **+ Nueva nota**. Los tres primeros necesitan internet, así que solo funcionan cuando el interruptor de privacidad está en **Conectado**.
+
+## Papelera {#trash}
+
+Los chats y documentos que elimina van primero a la papelera. Puede eliminar un documento en **Gestionar documentos**, en su fila de la bandeja de entrada o en su vista previa, y un chat en la barra lateral. Si fue un error, pulse enseguida **Deshacer**.
+
+El botón **Papelera**, abajo en la barra lateral, muestra lo que hay y desde cuándo. Lo que está en la papelera sigue en este PC, pero StarkLLM no lo usa: ni en listas, búsquedas o respuestas, ni para los plazos, ni en su teléfono.
+
+- **Restaurar** devuelve un chat o documento con todo lo que usted decidió sobre él.
+- **Eliminar para siempre** y **Vaciar la papelera** lo quitan de este PC. StarkLLM pregunta antes; no se puede deshacer. Las copias de seguridad anteriores aún pueden contenerlo.
+- Nada se elimina de la papelera por sí solo: solo usted la vacía.
+
+Si guardó datos de una conversación en la memoria a largo plazo, StarkLLM pregunta antes de eliminarla para siempre: **Conservarlos en la memoria** u **Olvidarlos también**. Cada cuenta ve solo su propia papelera. Un chat que elimina en el teléfono va a la papelera del PC.
 
 ## Grabar una reunión {#meeting}
 

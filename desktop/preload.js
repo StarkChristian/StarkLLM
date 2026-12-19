@@ -95,6 +95,18 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       return () => ipcRenderer.removeListener('connections:open-mcpb', handler);
     },
   },
+  // files opened with StarkLLM in Explorer (open-with.js): the page sees a name and a token, never a path; the content
+  // only after the user chose what to do with the file
+  openWith: {
+    files: () => ipcRenderer.invoke('open-with:files'),
+    read: (token) => ipcRenderer.invoke('open-with:read', String(token || '')),
+    dismiss: (token) => ipcRenderer.invoke('open-with:dismiss', String(token || '')),
+    onFile: (cb) => {
+      const handler = () => cb();
+      ipcRenderer.on('open-with:file', handler);
+      return () => ipcRenderer.removeListener('open-with:file', handler);
+    },
+  },
   openKnowledgeFolder: () => ipcRenderer.invoke('kb:open-folder'),
   // Settings > Letters from a folder: the folder dialog; the page gets the chosen path ({ folder } or { canceled })
   chooseFolder: () => ipcRenderer.invoke('watch:choose-folder'),
@@ -136,6 +148,15 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     setPassword: (id, password) => ipcRenderer.invoke('mail:set-password', Number(id) || 0, String(password || '')),
     forgetPassword: (id) => ipcRenderer.invoke('mail:forget-password', Number(id) || 0),
     deliver: () => ipcRenderer.invoke('mail:deliver'),
+  },
+  // Settings > Model, an online AI service: its key goes to the key store of the computer (cloud-key.js) and from there to
+  // the engine's memory; the page learns that one is saved and for which address, never the key
+  cloudKey: {
+    status: (session) => ipcRenderer.invoke('cloud-key:status', String(session || '')),
+    save: (session, key, address) => ipcRenderer.invoke('cloud-key:save', String(session || ''), String(key || ''), String(address || '')),
+    remove: (session) => ipcRenderer.invoke('cloud-key:remove', String(session || '')),
+    deliver: (session) => ipcRenderer.invoke('cloud-key:deliver', String(session || '')),
+    signedOut: (session) => ipcRenderer.invoke('cloud-key:signed-out', String(session || '')),
   },
   // Settings > Backup: automatic weekly backup into a folder the user chooses (backup-schedule.js)
   backup: {

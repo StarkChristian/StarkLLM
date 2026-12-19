@@ -39,7 +39,7 @@ test('the icon buttons of the chat and of the sidebar footer explain themselves,
     if (n === 4) assert.equal((part.match(/ text=\{t\('/g) || []).length, 4, 'each of the round buttons has its sentence');
   }
   const footer = read('components/Sidebar.jsx').split('<div className={styles.footerActions}')[1];
-  assert.equal(footer.split('<HintButton').length - 1, 3);
+  assert.equal(footer.split('<HintButton').length - 1, 4);
   assert.doesNotMatch(footer, /\btitle=/);
   assert.match(read('components/ChatMemory.jsx'), /<HintButton beside className=\{`\$\{styles\.meter\}/);
   assert.match(read('components/ChatDots.jsx'), /<HintButton beside data-question-list/);

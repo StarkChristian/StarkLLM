@@ -12,6 +12,7 @@ import HintButton from './HoverHint';
 import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
+import { keyForRequest } from '../utils/cloudKey';
 import { formatTokens, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
@@ -72,10 +73,10 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, 
 
   const summariseUpTo = useCallback(async (messageId) => {
     if (toast) toast.info(t('Summarizing… This takes about as long as an answer.'));
-    const data = await call('POST', 'summary', { upto_message_id: messageId, ...modelSettings(window.localStorage) },
+    const data = await call('POST', 'summary', { upto_message_id: messageId, ...modelSettings(window.localStorage), api_key: await keyForRequest(token) },
       t('Everything up to here is summarized for the AI. The messages stay here for you.'));
     if (data) setCtx(data);
-  }, [call]);
+  }, [call, token]);
   const save = useCallback(async (text) => {
     const data = await call('PUT', 'summary', { summary: toModelHeadings(text, headings()) }, t('The summary was saved. The AI reads it from the next question on.'));
     if (data) setCtx(data);

@@ -5,8 +5,8 @@ import styles from './Sidebar.module.css';
 import {
   LayoutDashboard, MessageSquare, Database, Settings,
   Plus, LogOut, Monitor, ChevronRight, Trash2, Check, X,
-  MessageCircle, ChevronDown, FileText, FolderOpen, BrainCircuit,
-  Pencil, Search, Pin, PinOff, AlignLeft, SearchCheck,
+  MessageCircle, ChevronDown, FolderOpen, BrainCircuit,
+  Pencil, Search, Pin, PinOff, AlignLeft,
   FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users, CircleHelp
 } from 'lucide-react';
 import { SidebarStatusDot } from './SystemStatusWidget';
@@ -18,6 +18,7 @@ import { UI_LOCALE, count } from '../utils/locale';
 import HintButton from './HoverHint';
 import { t } from '../i18n';
 import { openHelp } from '../utils/help';
+import { openTrash } from '../utils/trash';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
 import { fitWords, textMeasure } from '../utils/fitTitle';
 
@@ -80,7 +81,6 @@ export default function Sidebar({
   setChatSearchQuery,
   // Workspace documents props
   workspaceDocs = [],
-  onDeleteDocument,
   onManageDocuments,
   onManageMemories,
   // Global search
@@ -100,8 +100,6 @@ export default function Sidebar({
   // The single local user of the desktop app has no account: nothing to sign out of.
   const isLocal = username === 'local';
   const isChat = activeView === 'chat';
-  const [deletingChatId, setDeletingChatId] = useState(null);
-  const [deletingDocId, setDeletingDocId] = useState(null);
   const [deletingFolderId, setDeletingFolderId] = useState(null);
   const [wsDropdownOpen, setWsDropdownOpen] = useState(false);
   const [docsCollapsed, setDocsCollapsed] = useState(false);
@@ -174,7 +172,6 @@ export default function Sidebar({
     e.stopPropagation();
     setEditingChatId(chat.id);
     setEditTitle(chat.title || '');
-    setDeletingChatId(null); // cancel any pending delete
   };
 
   const submitRename = (e) => {
@@ -221,38 +218,6 @@ export default function Sidebar({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const handleDeleteChat = (e, chatId) => {
-    e.stopPropagation();
-    setDeletingChatId(chatId);
-  };
-
-  const confirmDeleteChat = (e, chatId) => {
-    e.stopPropagation();
-    onDeleteChat(chatId);
-    setDeletingChatId(null);
-  };
-
-  const cancelDeleteChat = (e) => {
-    e.stopPropagation();
-    setDeletingChatId(null);
-  };
-
-  const handleDeleteDoc = (e, docId) => {
-    e.stopPropagation();
-    setDeletingDocId(docId);
-  };
-
-  const confirmDeleteDoc = (e, docId) => {
-    e.stopPropagation();
-    onDeleteDocument(docId);
-    setDeletingDocId(null);
-  };
-
-  const cancelDeleteDoc = (e) => {
-    e.stopPropagation();
-    setDeletingDocId(null);
-  };
-
   const startRenameFolder = (e, folder) => {
     e.stopPropagation();
     setEditingFolderId(folder.id);
@@ -291,18 +256,7 @@ export default function Sidebar({
         key={chat.id}
         className={`${styles.chatItem} ${activeChatId === chat.id ? styles.chatActive : ''}`}
       >
-        {deletingChatId === chat.id ? (
-          /* ── Delete confirmation row ── */
-          <div className={styles.deleteConfirm}>
-            <span className={styles.deletePrompt}>{t('Delete?')}</span>
-            <button className={styles.confirmBtn} onClick={(e) => confirmDeleteChat(e, chat.id)} title={t('Confirm')}>
-              <Check size={11} />
-            </button>
-            <button className={styles.cancelBtn} onClick={cancelDeleteChat} title={t('Cancel')}>
-              <X size={11} />
-            </button>
-          </div>
-        ) : editingChatId === chat.id ? (
+        {editingChatId === chat.id ? (
           /* ── Inline rename row ── */
           <div className={styles.renameRow}>
             <input
@@ -395,8 +349,8 @@ export default function Sidebar({
               </button>
               <button
                 className={styles.chatActionBtn + ' ' + styles.chatActionDanger}
-                onClick={(e) => handleDeleteChat(e, chat.id)}
-                title={t('Delete chat')}
+                onClick={(e) => { e.stopPropagation(); onDeleteChat(chat); }}
+                title={t('Move to the trash')}
               >
                 <Trash2 size={11} />
               </button>
@@ -765,6 +719,9 @@ export default function Sidebar({
             data-help-open
           >
             <CircleHelp size={16} aria-hidden="true" />
+          </HintButton>
+          <HintButton className={styles.themeToggleBtn} onClick={openTrash} name={t('Trash')} text={t('Deleted chats and documents wait here. You can bring them back.')}>
+            <Trash2 size={16} aria-hidden="true" />
           </HintButton>
           <HintButton
             className={styles.themeToggleBtn}

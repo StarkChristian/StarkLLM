@@ -58,5 +58,5 @@ test('the app tells it, marks failed answers, and a click opens the chat also in
   assert.match(app, /useAnswerNotice\(\{ workspaces, activeChatId, show: setActiveView, go: handleNavigateFromSearch \}\);/);
   // the workspace opens the chat that was asked for, not its newest one
   assert.match(app, /placeRef\.current = \{ workspaceId: ws\.id, chatId: item\.id \};\n\s*handleSelectWorkspace\(ws\);/);
-  assert.match(read('components/ChatSettings.jsx'), /<AnswerNotice \/>/);
+  assert.match(read('components/SettingsAnswers.jsx'), /\{noticeBridge\(\) && \(\s*<Card>\s*<SettingRow id="answer-notice"/);
 });

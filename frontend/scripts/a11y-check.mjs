@@ -100,7 +100,19 @@ const MAIN = [
   ['knowledge-base', nav('Knowledge Base')],
   ['settings', nav('Settings')],
 ];
-const SETTINGS = ['Custom Instructions', 'Instructions for this workspace', 'Model Settings', 'Document search', 'Knowledge Base', 'Local Tools', 'Other apps', 'Privacy & network', 'Appearance', 'Language & Locale', 'Reading photos and scans', 'Keyboard Shortcuts', 'Protection', 'Backup & Restore', 'About StarkLLM'];
+// Settings: [page of the list, panel opened from it] (utils/settingsPages.js)
+const SETTINGS = [
+  ['Look and language'], ['Look and language', 'Keyboard Shortcuts'],
+  ['Answers and AI model'], ['Answers and AI model', 'About you and how to answer'], ['Answers and AI model', 'Instructions for this workspace'],
+  ['Documents and letters'], ['Documents and letters', 'Reading photos and scans'], ['Documents and letters', 'Knowledge Base'], ['Documents and letters', 'Document search'],
+  ['Privacy and permissions'], ['Protection and backup'], ['Protection and backup', 'Protection'], ['Protection and backup', 'Backup & Restore'],
+  ['Apps and tools'], ['Apps and tools', 'Local Tools'], ['Apps and tools', 'Other apps'], ['Updates and about'],
+];
+const openSettings = async (page, name, panel) => {
+  await nav('Settings')(page); await page.waitForTimeout(400);
+  await page.locator('nav.settings-list').getByRole('button', { name, exact: true }).click();
+  if (panel) await page.locator('main button[data-row]').filter({ hasText: panel }).first().click();
+};
 // the help centre and the guided tour (2.8.1): checked in every theme, below
 const openHelp = async (page) => { await page.keyboard.press('F1'); await page.getByRole('dialog', { name: 'Help centre' }).waitFor(); };
 const HELP_VIEWS = [
@@ -128,7 +140,10 @@ const EXTRA = [
   ['chat/find', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.keyboard.press('Control+f'); await page.getByRole('search', { name: 'Find in this chat' }).getByRole('textbox').fill('letter'); await page.getByText(/^1 of \d+$/).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...HELP_VIEWS,
-  ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),
+  ['settings/search', async (page) => { await nav('Settings')(page); await page.getByRole('searchbox', { name: 'Search settings' }).first().fill('backup'); await page.locator('[data-results] button').first().waitFor(); }],
+  // the closed part for experts, with the form of an online AI
+  ['settings/Answers and AI model › For experts', async (page) => { await openSettings(page, 'Answers and AI model'); await page.locator('summary', { hasText: 'For experts' }).click(); await page.getByRole('button', { name: 'Online or other' }).click(); }],
+  ...SETTINGS.map(([s, panel]) => [`settings/${s}${panel ? ` › ${panel}` : ''}`, (page) => openSettings(page, s, panel)]),
 ];
 
 const results = [];
@@ -235,7 +250,10 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
       expect(h.mains === 1 && h.nav >= 1, `${view}: one main landmark and a named navigation`);
     }
     // dialogs: the focus moves in, Tab stays inside, Escape closes and the focus goes back to the opener
-    await MAIN[0][1](page); await page.waitForTimeout(400);
+    // the list of Settings stands in the place of the side bar; its first button brings the side bar back
+    expect(!(await page.locator('#app-nav > aside').isVisible()), 'settings: the side bar steps aside for the list');
+    await page.getByRole('button', { name: 'Back to StarkLLM' }).click(); await page.waitForTimeout(400);
+    expect(await page.locator('#app-nav > aside').isVisible(), 'settings: "Back to StarkLLM" brings the side bar back');
     const dialogs = [
       ['search (Ctrl+K)', async () => { await page.locator('[title="Global Search (Ctrl+K)"]').focus(); await page.keyboard.press('Control+k'); }],
       ['model hub', async () => { await page.locator('[title="Open StarkLLM Model Hub"]').focus(); await page.keyboard.press('Enter'); }],

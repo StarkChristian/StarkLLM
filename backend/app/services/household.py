@@ -45,7 +45,7 @@ ACTIVE, INVITED = "active", "invited"
 
 # actions in the activity trail (the interface translates them)
 ACTIONS = ("created", "invited", "joined", "declined", "left", "removed", "invitation_withdrawn", "document_added",
-           "document_deleted", "marked_done", "marked_new", "edited", "deadline_done", "deadline_open", "date_read",
+           "document_deleted", "document_restored", "marked_done", "marked_new", "edited", "deadline_done", "deadline_open", "date_read",
            "key_created", "key_replaced")
 
 
@@ -330,8 +330,11 @@ def decline(db, workspace_id: int, user_id: int):
 def _forget_member_data(db, ws: models.Workspace, user_id: int):
     """What a member kept privately in the shared workspace goes when they leave: their chats and messages, chat
     folders, memories and reminders. The shared letters and decisions stay with the workspace."""
-    chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id,
-                                                             models.Chat.user_id == user_id)]
+    chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id, models.Chat.user_id == user_id)
+                .execution_options(**models.WITH_TRASH)]
+    # letters of the workspace in the member's trash go to the owner's: they belong to the household
+    db.query(models.Document).filter(models.Document.workspace_id == ws.id, models.Document.trashed_by == user_id) \
+        .update({"trashed_by": ws.user_id}, synchronize_session=False)
     if chat_ids:
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.SideQuestion).filter(models.SideQuestion.chat_id.in_(chat_ids)).delete(synchronize_session=False)
@@ -574,7 +577,8 @@ def rekey_files(workspace_id: int) -> dict:
                 return {"done": 0, "left": 0}
             target = crypto.derive_key(wdk, "files")
             done = left = 0
-            for (path,) in db.query(models.Document.filepath).filter(models.Document.workspace_id == ws.id):
+            for (path,) in (db.query(models.Document.filepath).filter(models.Document.workspace_id == ws.id)
+                            .execution_options(**models.WITH_TRASH)):
                 if not path or not os.path.exists(path) or not vault.is_protected(path):
                     continue
                 try:
@@ -622,7 +626,8 @@ _REKEYING = set()
 
 
 def _needs_rekey(db, workspace_id: int, kid: str) -> bool:
-    for (path,) in db.query(models.Document.filepath).filter(models.Document.workspace_id == workspace_id):
+    for (path,) in (db.query(models.Document.filepath).filter(models.Document.workspace_id == workspace_id)
+                    .execution_options(**models.WITH_TRASH)):
         other = crypto.file_key_id(path) if path else ""
         if other and other != kid:
             return True
