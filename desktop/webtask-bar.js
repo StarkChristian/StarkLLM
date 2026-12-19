@@ -2,7 +2,7 @@
 // the favourite star, what the running task does, the favourites bar, find in page, and the panels for favourites,
 // history and downloads. It only asks the desktop app (webtask-bar-preload.js); it has no network and no Node.
 // Everything is built with textContent (page titles are not trusted).
-/* global showStart, siteMark, addressParts, LOCKS */
+/* global showStart, showSteps, siteMark, addressParts, LOCKS */
 const $ = (id) => document.getElementById(id);
 const bar = window.starkllmBar;
 let editing = false;
@@ -230,7 +230,7 @@ function downloadsPanel(s) {
 }
 
 // where the bars and strips above the page end
-function barsEnd() { return Math.max(...['toolbar', 'favs', 'find', 'localStrip', 'aiStrip'].map((id) => $(id).offsetTop + $(id).offsetHeight)); }
+function barsEnd() { return Math.max(...['toolbar', 'favs', 'find', 'localStrip', 'aiStrip', 'aiSteps'].map((id) => $(id).offsetTop + $(id).offsetHeight)); }
 
 function showPanel(s) {
   const panel = $('panel');
@@ -280,9 +280,10 @@ function showFrame(s) {
   strip.classList.toggle('nudge', Boolean(f.nudge));
   const title = user ? words.yourTurn : f.nudge ? words.aiNudge : words.aiWorking;
   const hint = user ? (f.why === 'question' ? words.questionHint : words.pausedHint) : f.nudge ? words.aiNudgeHint : words.aiWorkingHint;
+  // what she does now changes often: it is shown, a screen reader hears the sentence above instead, once
   const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
   set('aiTitle', on ? title : '');
-  set('aiHint', on ? hint : '');
+  set('aiHint', !on ? '' : !user && !f.nudge && s.line ? `${s.line.step} \u00b7 ${s.line.doing}` : hint);
   strip.title = on ? `${title}\n${hint}` : '';
   set('aiTake', words.takeOver);
   $('aiTake').title = `${words.takeOver} (Esc)`;
@@ -293,10 +294,11 @@ function showFrame(s) {
   $('aiBack').classList.toggle('hide', !(user && f.why === 'paused'));
   $('aiChat').classList.toggle('hide', !(user && f.why === 'question'));
   // a button that went away hands the focus to the one in its place
-  if (had && on && !strip.querySelector('button:not(.hide):focus')) strip.querySelector('button:not(.hide)').focus();
+  if (had && on && !strip.querySelector('button:not(.hide):focus')) strip.querySelector('button.solid:not(.hide)').focus();
   const say = on ? `${title}. ${hint}` : '';
   if (say !== saidFrame) { saidFrame = say; $('aiLive').textContent = say; }
-  if (on) { $('aiFrame').style.top = `${strip.offsetTop + strip.offsetHeight}px`; $('aiFrame').style.insetInlineEnd = `${s.side}px`; }
+  showSteps(s);
+  if (on) { $('aiFrame').style.top = `${strip.offsetTop + strip.offsetHeight + f.steps}px`; $('aiFrame').style.insetInlineEnd = `${s.side}px`; }
 }
 
 // the address: the scheme (only when it is not https), the host, the rest
@@ -412,7 +414,7 @@ document.addEventListener('keydown', (e) => {
 bar.onState((s) => { state = s; render(); });
 bar.onFocus((what) => {
   if (what === 'address') { $('address').focus(); $('address').select(); }
-  if (what === 'strip') { const b = $('aiStrip').querySelector('button:not(.hide)'); if (b) b.focus(); }
+  if (what === 'strip') { const b = $('aiStrip').querySelector('button.solid:not(.hide)'); if (b) b.focus(); }
   if (what === 'find') setTimeout(() => { $('findText').focus(); $('findText').select(); }, 30);
 });
 bar.go('refresh');
