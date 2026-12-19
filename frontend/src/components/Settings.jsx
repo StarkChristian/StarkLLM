@@ -1372,7 +1372,6 @@ print(response.choices[0].message.content)`;
                   category: t('Navigation & Search'),
                   shortcuts: [
                     { keys: [keyName('Ctrl'), 'K'], desc: t('Open Global Search / Command Palette') },
-                    { keys: [keyName('Ctrl'), 'F'], desc: t('Find in this chat') },
                     { keys: ['Esc'], desc: t('Close modal, dialog, or dropdown') },
                     { keys: ['F1'], desc: t('Help centre') },
                   ]

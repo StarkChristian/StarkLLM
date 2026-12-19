@@ -66,5 +66,4 @@ test('the chat has the bar and its button; moving goes through the shared scroll
   assert.match(read('ChatArea.jsx'), /<ChatFind follow=\{follow\}/);
   assert.match(read('ChatArea.jsx'), /onClick=\{openFind\}/);
   assert.match(read('ChatFind.jsx'), /scrollToElement\(box, range, \{ center: true \}\)/);
-  assert.match(read('Settings.jsx'), /'F'\], desc: t\('Find in this chat'\)/);
 });
