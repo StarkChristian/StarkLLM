@@ -1914,6 +1914,7 @@
   "StarkLLM is writing the answer…": "StarkLLM が回答を作成中…",
   "The model is loading…": "モデルを読み込んでいます…",
   "Answer: {answer}": "回答: {answer}",
+  "To the newest": "最新へ移動",
   "Conversation": "会話",
   "Previous page": "前のページ",
   "Next page": "次のページ",
