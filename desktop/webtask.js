@@ -27,6 +27,8 @@ const { taskLanguage } = require('./task-language');
 const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
+const start = require('./browser-start');
+const { words } = require('./webtask-bar-words');
 const frame = require('./webtask-frame');
 const { withoutPasskeys } = require('./webtask-passkey');
 const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no passkeys in a task's pages (zh W13)
@@ -55,7 +57,6 @@ const READER_WORLD = 1077;
 // arrived, MSI real app 17 Dec, 13 of 34 tasks), added to any features already off
 if (app && app.commandLine) app.commandLine.appendSwitch('dns-prefetch-disable');
 if (app && app.commandLine) app.commandLine.appendSwitch('disable-features', [app.commandLine.getSwitchValue('disable-features'), 'CalculateNativeWinOcclusion'].filter(Boolean).join(','));
-const START_PAGE = 'https://duckduckgo.com/';
 // the interface languages; a task is answered in its own language when that can be told (task-language.js, §53)
 const LANGUAGE_NAMES = { en: 'English', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', tr: 'Turkish', ar: 'Arabic', fa: 'Persian', zh: 'Chinese', ja: 'Japanese' };
 
@@ -382,6 +383,12 @@ function activePage() { return tabs.active == null ? null : viewOf(tabs.active);
 // a task works in this tab now (not paused by the user)
 function taskWorksIn(tabId) { return Boolean(current && !current.scheduled && current.tabId === tabId && !current.signal.paused); }
 
+// the tab shows the start page of the window itself (browser-start.js): its own page stays hidden
+function onStart(id = tabs.active) {
+  const wc = viewOf(id);
+  return Boolean(wc) && start.showsStart({ url: wc.getURL(), failed: views.get(id).failedUrl, local: localOfTab(id), loading: wc.isLoading(), id, kind: (tabs.get(id) || {}).kind, task: current });
+}
+
 function showsFavouritesBar() {
   const p = getProfile();
   return p.showBar && p.favourites().length > 0;
@@ -392,7 +399,7 @@ function layout() {
   const [w, h] = win.getContentSize();
   const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find, local: Boolean(localOfTab(tabs.active)) });
   for (const [id, v] of views) {
-    const shown = id === tabs.active && !ui.panel;
+    const shown = id === tabs.active && !ui.panel && !onStart(id);
     v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space }));
     v.view.setVisible(shown);
   }
@@ -416,7 +423,7 @@ function frameOf(tabId) {
 // what the window shows now (no frame in another tab or over a panel)
 function frameNow() { return tabs.active == null || ui.panel || barGone ? frame.OFF : frameOf(tabs.active); }
 
-const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space}`;
+const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space} ${onStart()}`;
 
 function placeShield() {
   placedKey = frameKey();
@@ -554,7 +561,7 @@ function titleOfTab(id) {
   if (!wc) return '';
   const url = wc.getURL();
   const v = views.get(id);
-  return wc.getTitle() && !String(url).startsWith('data:') ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || t('New tab');
+  return wc.getTitle() && !String(url).startsWith('data:') ? wc.getTitle() : hostOf(v && v.failedUrl ? v.failedUrl : url) || (onStart(id) ? t('Start page') : t('New tab'));
 }
 
 function urlOfTab(id) {
@@ -564,32 +571,6 @@ function urlOfTab(id) {
   const v = views.get(id);
   if (isWeb(now) && v) v.failedUrl = '';
   return now.startsWith('data:') && v && v.failedUrl ? v.failedUrl : now;
-}
-
-function words() {
-  return {
-    back: t('Back'), forward: t('Forward'), reload: t('Reload'), stop: t('Stop loading'), home: t('Start page'),
-    placeholder: t('Search or enter a web address'), working: t('StarkLLM is working here'), paused: t('You have taken over'),
-    newTab: t('New tab'), closeTab: t('Close tab'), taskTab: t('Web task'),
-    addFavourite: t('Add to favourites'), removeFavourite: t('Remove from favourites'),
-    favourites: t('Favourites'), history: t('History'), downloads: t('Downloads'), menu: t('Menu'),
-    external: t('Open in your browser'), zoomReset: t('Reset zoom'), zoomIn: t('Zoom in'), zoomOut: t('Zoom out'),
-    find: t('Find in page'), findNext: t('Next'), findPrev: t('Previous'), findOf: t('{n} of {total}'), noMatches: t('No matches'),
-    close: t('Close'), showBar: t('Show the favourites bar'), hideBar: t('Hide the favourites bar'),
-    manageFavourites: t('Manage favourites'), noFavourites: t('No favourites yet. The star in the address bar adds the page you see.'),
-    name: t('Name'), address: t('Address'), save: t('Save'), cancel: t('Cancel'), remove: t('Remove'), edit: t('Edit'),
-    searchHistory: t('Search the history'), clearHistory: t('Clear history'), clearHistoryAsk: t('Clear the whole history of this browser window? Favourites stay.'),
-    noHistory: t('No pages in the history.'), today: t('Today'), yesterday: t('Yesterday'),
-    noDownloads: t('No downloads. Files are only downloaded when you start a download and choose the place.'),
-    showInFolder: t('Show in folder'), clearList: t('Clear the list'), downloading: t('Downloading'), done: t('Done'),
-    cancelled: t('Cancelled'), failed: t('Failed'), privateNote: t('Kept on this PC only, for your StarkLLM account, encrypted.'),
-    notKept: t('Windows encryption is not available: these lists are kept until StarkLLM closes.'),
-    invalidAddress: t('Only web addresses (http or https) can be saved.'),
-    aiWorking: t('The AI is working in this window'), aiWorkingHint: t('Please do not click or type here. If you want to do something yourself, choose “Take over”.'),
-    aiNudge: t('Do you want to take over?'), aiNudgeHint: t('The AI is still working. Your click or key did not reach the page.'),
-    yourTurn: t('Your turn'), pausedHint: t('The AI is waiting. Hand the window back when you are done.'), questionHint: t('The AI is waiting for you. What it needs is in the chat.'),
-    takeOver: t('Take over'), stopTask: t('Stop'), handBack: t('Hand back to StarkLLM'), toChat: t('Go to the chat'),
-  };
 }
 
 function barState() {
@@ -626,6 +607,7 @@ function barState() {
     // a tab of a local tool says so, for as long as it is shown
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
       hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
+    start: onStart() && !ui.panel ? start.startData({ history: p.history('', Infinity), settings: p.start, offline: getShared().isOffline(), allowed: (u) => !isLocalTarget(hostOf(u)) || Boolean(localFor(u)) }) : null,
     lang: language(),
     dateLocale: dateLocale(),
     words: words(),
@@ -715,8 +697,8 @@ function setupPage(view, id) {
     wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => {});
   });
   // the history of this window: the pages the user and the tasks opened in it (not the hidden scheduled runs)
-  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '')) touched(); });
-  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle())) touched(); });
+  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id))) touched(); });
+  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id))) touched(); });
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
   const tool = localOfTab(id);
@@ -872,7 +854,7 @@ async function command(action, arg) {
     case 'reload': if (wc) { await userUses(id); wc.reload(); } break;
     case 'back': if (wc && wc.navigationHistory.canGoBack()) { await userUses(id); wc.navigationHistory.goBack(); } break;
     case 'forward': if (wc && wc.navigationHistory.canGoForward()) { await userUses(id); wc.navigationHistory.goForward(); } break;
-    case 'home': if (wc) { await userUses(id); wc.loadURL(localOfTab(id) ? `${localOfTab(id)}/` : START_PAGE).catch(() => {}); } break;
+    case 'home': if (wc) { await userUses(id); wc.loadURL(localOfTab(id) ? `${localOfTab(id)}/` : 'about:blank').catch(() => {}); } break;
     case 'zoom-in': zoomPage(wc, 1); break;
     case 'zoom-out': zoomPage(wc, -1); break;
     case 'zoom-reset': zoomPage(wc, 0); break;
@@ -963,6 +945,7 @@ function registerBar() {
       case 'fav-move': p.moveFavourite(String(a.fav || ''), String(a.before || '')); touched(); break;
       case 'history-remove': p.removeHistory(String(a.entry || '')); touched(); break;
       case 'history-clear': p.clearHistory(); touched(); break;
+      case 'start-hide': case 'start-forget': case 'start-lists': start.act(p, what, a); touched(); break;
       case 'download-show': {
         const d = p.download(String(a.download || ''));
         if (d && d.path && fs.existsSync(d.path)) shell.showItemInFolder(d.path);
@@ -992,7 +975,7 @@ function registerBar() {
 function openBrowserForUser() {
   if (!featureOn('webTasks')) return { error: 'not-on-mac' };
   const w = openWindow();
-  if (!tabs.count) newTab('user', START_PAGE);
+  if (!tabs.count) newTab('user');
   if (w.isMinimized()) w.restore(); else w.show();
   w.focus();
   return { ok: true };
@@ -2095,6 +2078,7 @@ function stopForOffline() {
 
 // the switch is off again: the pages can be loaded again
 function setOffline(on) {
+  setImmediate(sendBar); // the start page says it
   if (on) return stopForOffline();
   for (const ses of sessionsReady.values()) { try { if (ses.disableNetworkEmulation) ses.disableNetworkEmulation(); } catch { /* as it is */ } }
   return undefined;

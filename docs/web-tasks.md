@@ -31,8 +31,8 @@ example check flights."
 
 ## The browser for the user (2.6.0)
 
-StarkLLM's browser window has an address bar of its own: back, forward, reload or stop, a start page (DuckDuckGo) and
-a field for a web address or a search ("aachen.de" opens https://aachen.de, anything else is searched with DuckDuckGo).
+StarkLLM's browser window has an address bar of its own: back, forward, reload or stop, a start page of
+its own (after 2.8.3; it makes no request) and a field for a web address or a search ("aachen.de" opens https://aachen.de, anything else is searched with DuckDuckGo).
 "Open the browser" next to "Web task" in the chat opens the window without a task, for the user's own use. The bar is a
 local page without network access and without Node (webtask-bar.html, webtask-bar-preload.js: three calls); the web
 page is a view of its own below it, with the same separate storage and the same rules as before (network layer, no
