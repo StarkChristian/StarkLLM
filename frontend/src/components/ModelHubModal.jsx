@@ -8,7 +8,6 @@ import {
   X, 
   HardDrive, 
   Sparkles, 
-  Layers, 
   AlertCircle,
   CheckCircle2,
   WifiOff
@@ -35,7 +34,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const [installedModels, setInstalledModels] = useState([]);
   // how each installed model suits web tasks (desktop app only): { name: 'good' | 'limited' | 'unsuitable' | '' }
   const [webTaskFits, setWebTaskFits] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All');
   const [customModelName, setCustomModelName] = useState('');
   // the model picker: this PC's hardware and the chat and image model recommended for it (engine: /models/hardware)
