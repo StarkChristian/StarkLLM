@@ -41,7 +41,7 @@ function findProgram(name, { env = process.env, platform = process.platform, exi
 function withoutFolderInPath(env, folder, platform = process.platform) {
   const p = platform === 'win32' ? win : path.posix;
   const low = (s) => (platform === 'win32' ? s.toLowerCase() : s);
-  const real = (d) => { try { return fs.realpathSync(d); } catch (e) { return d; } };
+  const real = (d) => { try { return fs.realpathSync(d); } catch { return d; } };
   const roots = [...new Set([p.resolve(folder), real(folder)])].map(low);
   const inside = (d) => roots.some((root) => {
     const r = p.relative(root, low(d));
@@ -52,4 +52,7 @@ function withoutFolderInPath(env, folder, platform = process.platform) {
   return { ...env, [key]: dirs.join(platform === 'win32' ? ';' : ':') };
 }
 
-module.exports = { system32, systemRoot, findProgram, pathFolders, withoutFolderInPath };
+// Windows (Smart App Control, application control) or macOS refused a program file: what their messages say
+const APP_CONTROL = /Anwendungssteuerungsrichtlinie|Application Control policy|application control|WinError 4551|code signature (invalid|in <|not valid)|library load (denied|disallowed) by system policy/i;
+
+module.exports = { APP_CONTROL, system32, systemRoot, findProgram, pathFolders, withoutFolderInPath };

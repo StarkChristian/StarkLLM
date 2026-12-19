@@ -8,7 +8,9 @@ const { TUTOR_SCRIPT } = require('./n8n-tutor-page');
 
 // browser: electronBrowser of webtask.js (open, click, type); look(code): a script in the task's page, in the reader's
 // isolated world, after the web task's page script (webtask.js inPage)
-function pageOf({ browser, look }) {
+// signal: "Take over" and "Stop" also count while the pointer is on its way, before the click or the typing
+function pageOf({ browser, look, signal = {} }) {
+  const acts = { stop: () => Boolean(signal.stopped || signal.paused) };
   const call = (expr) => look(`${TUTOR_SCRIPT}\n${expr};`);
   const json = (x) => JSON.stringify(x === undefined ? null : x);
   return {
@@ -18,8 +20,8 @@ function pageOf({ browser, look }) {
     find: (target, text) => call(`window.__starkllmTutor.find(${json(target)}, ${json(text)})`),
     count: async (target, text) => Number(await call(`window.__starkllmTutor.count(${json(target)}, ${json(text)})`)) || 0,
     text: async (target, text) => String((await call(`window.__starkllmTutor.text(${json(target)}, ${json(text)})`)) || ''),
-    click: (n) => browser.click(n),
-    type: (n, value, enter) => browser.type(n, value, enter),
+    click: (n) => browser.click(n, acts),
+    type: (n, value, enter) => browser.type(n, value, enter, acts),
   };
 }
 

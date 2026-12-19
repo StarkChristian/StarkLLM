@@ -28,9 +28,13 @@ Local Tools: every tool starts switched off, every call asks the user first.
    Home Assistant only, on the home network), never `0.0.0.0`.
 3. It runs the pinned package through the bundled runtime, every step announced to netguard as `connection_install`
    (refused while "Fully offline" is on):
-   * Python servers: `uv python install <3.x>` then `uv tool install --force --python <3.x> <package>==<version>`, all in
-     `<profile>/connections/uv/` (`UV_NO_CONFIG=1`, `UV_PYTHON_PREFERENCE=only-managed`: the user's own uv or Python are
-     not used or changed);
+   * Python servers: `uv tool install --force --python <python.exe> <package>==<version>`, each in
+     a folder of its own, `<profile>/connections/uv/t/<id>` (Excel and Word are one package: in a shared folder the second
+     installation deleted the files under the running first one; `UV_NO_CONFIG=1`: the user's own uv or Python are not used
+     or changed). On Windows the
+     Python is the signed one of the Python Software Foundation in `resources/runtime/python3.x`, and the server starts
+     with that `python.exe` instead of the unsigned launcher uv writes, because Smart App Control blocks unsigned files.
+     Elsewhere uv downloads its own Python first (`uv python install <3.x>`);
    * Node servers: the bundled `node.exe` with npm: `npm install --prefix <profile>/connections/npm/<id> --ignore-scripts
      <package>@<version>`;
    * StarkLLM's own connectors (OBS) need no download: Electron runs them as Node.
@@ -193,7 +197,7 @@ the user's own n8n through n8n's built-in MCP server (`<address>/mcp-server/http
 Settings › AI › Instance level MCP; "Connect a client" → access token, or paste the mcpServers JSON n8n shows). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
 user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
 
-- **First steps (2.8.3; `desktop/n8n-setup.js`, `frontend/src/components/N8nSetupSteps.jsx`):** a checklist in order, with
+- **First steps (`desktop/n8n-setup.js`, `frontend/src/components/N8nSetupSteps.jsx`):** a checklist in order, with
   the state of each step and one button for the step that is open: n8n runs (`GET /rest/settings` answers), it has an
   account (`showSetupOnFirstLoad` there), its MCP access is on (`HEAD /mcp-server/http` without a token: 404 off, 401 on),
   StarkLLM is connected, and n8n's address is in the list of local tools (only for an n8n on this PC). What n8n does not

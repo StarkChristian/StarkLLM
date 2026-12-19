@@ -101,10 +101,45 @@ test('two elements that both fit are not a choice: the tutor stops', async () =>
 
 test('a run that fails in n8n is said as it is; the workflow stays saved and off', async () => {
   const ed = createEditor({ feedWorks: false });
-  const { r } = await run(ed);
+  const { r, events } = await run(ed);
   assert.equal(r.status, 'error');
   assert.match(r.text, /run did not work/);
+  assert.equal(events.at(-1).built, true, 'the workflow is in n8n: the card does not offer to create it again');
   assert.equal(ed.state.published, false);
+});
+
+test('after the run only the result panel looks different: the workflow is done, nothing is offered a second time', async () => {
+  const ed = createEditor();
+  const page = { ...ed.page, find: async (target, text) => (target.id === 'logs-overview-header' ? { missing: true } : ed.page.find(target, text)) };
+  const { r, events } = await run({ ...ed, page });
+  assert.equal(r.status, 'done');
+  assert.match(events.at(-1).text, /under “Logs”/);
+  const before = await run(createEditor({ hourId: 'x' }));
+  assert.ok(!before.events.at(-1).built, 'a stop before it is built still offers the background');
+});
+
+test('the result panel fills a moment after it opens: the tutor waits for the headlines', async () => {
+  const ed = createEditor();
+  let looks = 0;
+  const page = { ...ed.page, text: async (target, text) => (target.id === 'log-details-output' && looks++ < 2 ? '' : ed.page.text(target, text)) };
+  const { events } = await run({ ...ed, page });
+  assert.match(events.at(-1).text, /- First headline/);
+});
+
+test('an element that n8n drew anew under the click is looked for once more; "Take over" counts until the click', async () => {
+  const ed = createEditor();
+  let lost = 0;
+  const page = { ...ed.page, click: async (n) => { if (!lost++) throw new Error('the element is no longer on the page'); return ed.page.click(n); } };
+  assert.equal((await run({ ...ed, page })).r.status, 'done');
+  const { pageOf } = require('../n8n-tutor');
+  const signal = { stopped: false, paused: false };
+  const seen = [];
+  const p = pageOf({ look: async () => null, signal, browser: { click: async (n, acts) => seen.push(acts.stop()), type: async (n, v, enter, acts) => seen.push(acts.stop()) } });
+  await p.click(1);
+  signal.paused = true;
+  await p.click(1);
+  await p.type(1, 'x');
+  assert.deepEqual(seen, [false, true, true]);
 });
 
 test('Stop ends the tutor at the next step; "Take over" waits for "Hand back"', async () => {

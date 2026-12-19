@@ -1,5 +1,8 @@
 // Puts the runtimes for Settings › Connections into the installer (docs/connections.md): uv for Python servers and
-// Node.js (with npm) for Node servers, so that the user installs nothing. Pinned versions; each download is checked
+// Node.js (with npm) for Node servers, so that the user installs nothing. On Windows also the Python of those servers:
+// the one of the Python Software Foundation (its NuGet package), whose program files are signed. The Python uv downloads
+// is not, and Smart App Control blocked it (_ssl.pyd ...): Git, Excel, Word and Blender did not start (2.8.2, 19 Dec 2026).
+// Pinned versions; each download is checked
 // against the SHA-256 written here before it is unpacked. Run by "npm run dist" (predist) on the build PC, not on the
 // user's PC. Output: build/runtime/uv/uv.exe and build/runtime/node/{node.exe, node_modules/npm} (package.json
 // extraResources -> resources/runtime).
@@ -38,6 +41,22 @@ const RUNTIMES = [
     keep: ['node.exe', 'LICENSE', 'node_modules/npm/'], // node and npm; not corepack, npx.cmd and the other launchers
     check: 'node.exe',
   },
+  ...[
+    ['3.12', '3.12.10', '0eb85c2dfccccf1b17352de4c397f69194035b7d37149eacc16f1147d93de3b8'],
+    ['3.14', '3.14.11', '8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae'],
+  ].map(([minor, version, sha256]) => ({
+    name: `python${minor}`,
+    version,
+    url: `https://api.nuget.org/v3-flatcontainer/python/${version}/python.${version}.nupkg`,
+    sha256,
+    dir: `python${minor}`,
+    strip: 'tools',
+    keep: ['python.exe', 'pythonw.exe', 'python3.dll', `python${minor.replace('.', '')}.dll`, 'vcruntime140.dll', 'vcruntime140_1.dll', 'LICENSE.txt', 'DLLs/', 'Lib/'],
+    // pip and setuptools (uv installs the packages; their launchers are not signed), the window toolkit and the tests;
+    // ensurepip stays: the setup of DaVinci Resolve's helper makes a virtual environment with it
+    drop: ['Lib/site-packages/', 'Lib/idlelib/', 'Lib/turtledemo/', 'Lib/tkinter/', 'Lib/test/', 'DLLs/_tkinter.pyd', 'DLLs/tcl86t.dll', 'DLLs/tk86t.dll'],
+    check: 'python.exe',
+  })),
 ];
 
 // the same versions for Apple Silicon
@@ -85,7 +104,7 @@ function upToDate(rt) {
   try {
     const s = JSON.parse(fs.readFileSync(stampOf(rt), 'utf8'));
     return s.version === rt.version && s.sha256 === rt.sha256 && fs.existsSync(path.join(OUT, rt.dir, rt.check));
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -132,7 +151,8 @@ function unpackZip(zip, unpack, rt) {
     const rel = safeRelative(e.name);
     if (!rel) throw new Error(`${rt.name}: a file of the archive points outside it: ${e.name}`);
     const inner = rel.startsWith(prefix) ? rel.slice(prefix.length) : rel;
-    if (!rt.keep.some((k) => (k.endsWith('/') ? inner.startsWith(k) : inner === k))) continue;
+    const listed = (names) => names.some((k) => (k.endsWith('/') ? inner.startsWith(k) : inner === k));
+    if (!listed(rt.keep) || listed(rt.drop || [])) continue;
     const target = path.join(unpack, rel);
     if (rel.endsWith('/')) { fs.mkdirSync(target, { recursive: true }); continue; }
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -144,7 +164,7 @@ function unpackZip(zip, unpack, rt) {
 function missingInApp(resourcesPath, platform = process.platform === 'darwin' ? 'darwin' : 'win32') {
   const { runtimePaths } = require('../runtimes');
   const p = runtimePaths({ resourcesPath, userData: os.tmpdir(), platform });
-  return [p.uv, p.node, p.npmCli].filter((f) => !fs.existsSync(f)).map((f) => path.relative(resourcesPath, f));
+  return [p.uv, p.node, p.npmCli, ...Object.values(p.python)].filter((f) => !fs.existsSync(f)).map((f) => path.relative(resourcesPath, f));
 }
 
 async function main() {

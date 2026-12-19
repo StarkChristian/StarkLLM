@@ -55,16 +55,16 @@ test('a malformed create gets the same offer first; it is created only on the cl
 });
 
 test('a malformed create is known by its name, also after the name of a step', async () => {
-  const { isBrokenCreate } = await load();
-  for (const raw of ['{"name": "create_workflow_simple", "arg', '{"name":"ext__n8n__create_workflow_simple"', '{"steps":[{"name":"Set"}], "name": "create_workflow_simple"']) assert.ok(isBrokenCreate(raw), raw);
-  for (const raw of ['{"name": "run_workflow"', '', null]) assert.ok(!isBrokenCreate(raw));
+  const { isCreateCall } = await import('../src/utils/toolCallJson.js');
+  for (const raw of ['{"name": "create_workflow_simple", "arg', '{"name":"ext__n8n__create_workflow_simple"', '{"steps":[{"name":"Set"}], "name": "create_workflow_simple"']) assert.ok(isCreateCall(raw), raw);
+  for (const raw of ['{"name": "run_workflow"', '', null]) assert.ok(!isCreateCall(raw));
 });
 
 test('no path of the card creates past the offer: malformed calls, and cards shown while the answer is being written', () => {
   const card = read('frontend/src/components/ToolCallCard.jsx');
   // the one place that creates for a malformed call comes after the offer, in the same effect
   assert.equal(card.split("bridge.call('ext__n8n__create_workflow_simple'").length, 2);
-  assert.match(card, /if \(!brokenGo && asked && isBrokenCreate\(rawCallText\)\) \{[\s\S]{0,120}tutorAsked\.current = true;\s+offerOrCreate\([\s\S]{0,160}create: \(\) => setBrokenGo\(true\) \}\);\s+return;\s+\}\s+sentRef\.current = true;[\s\S]+bridge\.call\('ext__n8n__create_workflow_simple'/);
+  assert.match(card, /if \(!brokenGo && asked && isCreateCall\(rawCallText\)\) \{[\s\S]{0,120}tutorAsked\.current = true;\s+offerOrCreate\([\s\S]{0,160}create: \(\) => setBrokenGo\(true\) \}\);\s+return;\s+\}\s+sentRef\.current = true;[\s\S]+bridge\.call\('ext__n8n__create_workflow_simple'/);
   assert.match(card, /if \(isBrokenJson && tutor\) \{[\s\S]{0,260}<N8nTutorChoice/);
   // onTutor is null while the answer is being written (App.jsx busy): it must not decide about the offer
   assert.doesNotMatch(card, /if \(onTutor && isLatest/);
@@ -75,8 +75,12 @@ test('no path of the card creates past the offer: malformed calls, and cards sho
 test('the tool card asks before it runs a create by itself, and the editor choice starts the tutor', () => {
   const card = read('frontend/src/components/ToolCallCard.jsx');
   assert.match(card, /tutorOfferFor\(/);
+  // what the user changed in the card, and the tick after foreign content, count for the editor as for the background
+  assert.match(card, /await tutorOfferFor\(JSON\.parse\(editedArgs\), asked\);\s+if \(!offer\) \{ setTutor\(null\); return; \}/);
+  assert.match(card, /onEditor=\{jsonError \|\| blockedByCheck \? null : tutorInEditor\}/);
   assert.match(card, /!policy \|\| tutor \|\| !policy\.sessionAllowed/);
   const app = read('frontend/src/App.jsx');
   assert.match(app, /onTutor: busy \|\| offline \? null : \(offer, lang\) => handleWebTask\(tutorTaskText\(offer\), \{ tutor: \{ \.\.\.offer, lang \} \}\)/);
+  assert.match(app, /return state\.built \? 'done' : state\.status;/);
   assert.match(app, /retry && retry\.tutor \? \{ tutor: retry\.tutor \} : \{\}/);
 });

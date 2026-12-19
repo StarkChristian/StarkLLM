@@ -7,11 +7,11 @@ import { directionOf } from '../i18n/locales.js';
 import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { routeTool, unknownToolText } from '../utils/toolRoute';
-import { parseToolCallJson, brokenCallText, brokenCallName } from '../utils/toolCallJson';
+import { parseToolCallJson, brokenCallText, brokenCallName, brokenStopText, isCreateCall, MALFORMED_CAP } from '../utils/toolCallJson';
 import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 import N8nTutorChoice from './N8nTutorChoice';
-import { tutorOfferFor, offerOrCreate, isBrokenCreate } from '../utils/n8nTutor';
+import { tutorOfferFor, offerOrCreate } from '../utils/n8nTutor';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
@@ -69,6 +69,7 @@ export default function ToolCallCard({
   content = false, // documents, mails or web pages are in this chat
   fresh = true, // the answer was written just now, not loaded with an old chat
   toolRuns = 0, // results of tools since the user's last question
+  malformed = 0, // malformed calls answered since the user's last question (ChatArea)
   asked = '', // the user's latest question (an n8n create fills what the call left out from it; desktop/n8n-fill.js)
   onTutor = null, // the n8n tutor: build the workflow in front of the user in the n8n editor (utils/n8nTutor.js); -> how it ended
   lang = '' // the language of the answer (ChatArea answerLanguage): the card speaks it, not the interface's (owner, 16 Dec 2026)
@@ -112,8 +113,11 @@ export default function ToolCallCard({
   const tutorAsked = useRef(false); // the desktop app was asked for that offer: before it, a create never runs by itself
   // onTutor is null while the answer is still being written: the button waits, the offer does not
   const tutorInEditor = !onTutor ? null : async () => {
+    // the values the user changed in the card count here too; without designed steps for them the card runs as before
+    const offer = isBrokenJson ? tutor.offer : await tutorOfferFor(JSON.parse(editedArgs), asked);
+    if (!offer) { setTutor(null); return; }
     setTutor((x) => ({ ...x, state: 'running' }));
-    const end = await onTutor(tutor.offer, lang);
+    const end = await onTutor(offer, lang);
     setTutor((x) => (x ? { ...x, state: end === 'done' ? 'done' : 'unfinished' } : x));
   };
 
@@ -264,7 +268,7 @@ export default function ToolCallCard({
   useEffect(() => {
     if (!isBrokenJson || !isLatest || !fresh || !onSendToolResult || sentRef.current || toolRuns >= MAX_AUTO_RUNS) return;
     // a malformed create the app may build itself (below): the offer of the tutor first, as for a good call
-    if (!brokenGo && asked && isBrokenCreate(rawCallText)) {
+    if (!brokenGo && asked && isCreateCall(rawCallText)) {
       if (tutorAsked.current) return;
       tutorAsked.current = true;
       offerOrCreate({ bridge: mcpBridge(), chatId, content, asked, show: (offer) => setTutor({ offer, state: 'offer' }), create: () => setBrokenGo(true) });
@@ -280,12 +284,14 @@ export default function ToolCallCard({
         sentRef.current = false;
       }
     };
-    const broken = brokenCallText(read.error || 'not a tool call with a name');
+    const broken = malformed >= MALFORMED_CAP ? brokenStopText(read.error || 'not a tool call with a name') : brokenCallText(read.error || 'not a tool call with a name');
     // a malformed create of an n8n workflow (Topol film v3, 17 Dec 2026): when the user's message names one known
     // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js); it runs like
     // the call would have (switched off, no question; after content of other sources it needs the tick and is skipped)
+    // (18 Dec 2026: also a web address with one time or "every N minutes", and a call whose first "name" is a step's;
+    // after MALFORMED_CAP malformed calls the model is told to stop and ask once)
     const bridge = mcpBridge();
-    if (brokenCallName(rawCallText) === 'create_workflow_simple' && asked && bridge && bridge.call) {
+    if ((brokenCallName(rawCallText) === 'create_workflow_simple' || isCreateCall(rawCallText)) && asked && bridge && bridge.call) {
       bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
         .then((r) => tellModel(r && r.ok && r.n8n && r.n8n.verified && r.n8n.filled ? r.result : broken))
         .catch(() => tellModel(broken));
@@ -552,7 +558,7 @@ export default function ToolCallCard({
           )}
 
           {tutor && (
-            <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); handleConfirmRun(true); }} onEditor={tutorInEditor} />
+            <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); handleConfirmRun(true); }} onEditor={jsonError || blockedByCheck ? null : tutorInEditor} />
           )}
           {!tutor && <div className={styles.btnRow}>
             <button className={styles.cancelBtn} onClick={handleCancel}>
