@@ -138,7 +138,7 @@ public struct ChatSummary: Decodable, Equatable, Identifiable, Sendable {
     }
 }
 
-public struct Deadline: Decodable, Equatable, Sendable {
+public struct Deadline: Codable, Equatable, Sendable {
     public var key: String
     public var date: String
     public var kind: String
@@ -148,7 +148,7 @@ public struct Deadline: Decodable, Equatable, Sendable {
     public var filename: String?
     public var text: String
     public var days: Int
-    /// overdue, today, soon, upcoming: the PC's state; the phone never counts days itself
+    /// overdue, today, soon, upcoming: the PC's state; the phone counts days only for what it kept (`onDay`)
     public var state: String
     public var done: Bool
     public var workspaceID: Int?

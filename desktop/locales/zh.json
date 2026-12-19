@@ -372,5 +372,6 @@
   "StarkLLM stopped at step {step} of {total}: the n8n editor does not look as expected there, so it clicked nothing. It can create the workflow in the background instead: choose “Create it in the background” on the card above.": "StarkLLM 在第 {step} 步（共 {total} 步）停下了：n8n 编辑器在那里与预期不同，所以它没有点击任何内容。它可以改为在后台创建工作流：请在上方卡片中选择“在后台创建”。",
   "n8n says that the run did not work. You see which step failed in n8n: it is marked red on the canvas. The workflow is saved and not switched on.": "n8n 表示这次运行没有成功。您可以在 n8n 中看到哪一步失败了：它在画布上标为红色。工作流已保存，没有开启。",
   "The run did not end within a minute. The workflow is saved and not switched on; you see the run in n8n under “Executions”.": "运行在一分钟内没有结束。工作流已保存，没有开启；您可以在 n8n 的“Executions”下查看这次运行。",
-  "StarkLLM cannot show this workflow in the n8n editor. It can create it in the background instead: choose “Create it in the background” on the card above.": "StarkLLM 无法在 n8n 编辑器中演示这个工作流。它可以改为在后台创建：请在上方卡片中选择“在后台创建”。"
+  "StarkLLM cannot show this workflow in the n8n editor. It can create it in the background instead: choose “Create it in the background” on the card above.": "StarkLLM 无法在 n8n 编辑器中演示这个工作流。它可以改为在后台创建：请在上方卡片中选择“在后台创建”。",
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows 阻止了此连接的一个程序文件。此电脑上的 Smart App Control 或其他规则不允许它运行。请移除该连接后重新添加；如果仍然无效，请在 GitHub 的 StarkLLM 页面上报告。"
 }
