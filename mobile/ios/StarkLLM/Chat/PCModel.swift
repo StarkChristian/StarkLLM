@@ -20,9 +20,22 @@ final class PCModel {
     /// the PC said it is fully offline (its privacy switch is not on "Connected"): until it answers again
     private(set) var pcOffline = false
     private(set) var workspaces: [Workspace]?
+    /// the PC sent its workspaces since the app started; before that they are the kept ones (#668)
+    private(set) var workspacesRead = false
+    /// the PC is being asked whether it answers: "Connecting…", not an older "Connected" (#645)
+    private(set) var checking = false
     private(set) var recent: [RecentChat] = []
     private(set) var chats: [Int: [ChatSummary]] = [:]
-    private(set) var deadlines: [Deadline]? { didSet { if let deadlines { onDeadlines?(deadlines) } } }
+    private(set) var deadlines: [Deadline]? {
+        didSet {
+            guard let deadlines else { return }
+            deadlinesKept = false
+            kept?.update(pc.id) { $0.deadlines = deadlines }
+            onDeadlines?(deadlines)
+        }
+    }
+    /// the deadlines shown are the ones kept on this device, not the PC's answer
+    private(set) var deadlinesKept = false
     /// the deadlines were read or changed (the widget)
     var onDeadlines: (([Deadline]) -> Void)?
     /// the newest documents, and how many the user has not seen on the PC
@@ -62,6 +75,11 @@ final class PCModel {
     private let prefs: UserDefaults
     private let onUnpaired: () -> Void
     private let queue: QuestionQueue?
+    private let kept: KeptData?
+    /// how long the PC may take to say hello, over all ways together
+    private let helloLimit: Duration
+    /// the day the PC was last read
+    private var readOn: DateComponents?
     private let retryEvery: Duration
     /// how often an answer the PC goes on writing is read, and when that is given up (docs/phone-answer-api.md, 4)
     let pollEvery: Duration
@@ -74,10 +92,12 @@ final class PCModel {
     var networkWatch: NetworkWatch?
 
     init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil,
-         retryEvery: Duration = .seconds(30), pollEvery: Duration = .seconds(2), pollLimit: Duration = .seconds(120),
+         kept: KeptData? = nil, helloLimit: Duration = .seconds(20), retryEvery: Duration = .seconds(30), pollEvery: Duration = .seconds(2), pollLimit: Duration = .seconds(120),
          onUnpaired: @escaping () -> Void = {}) {
         self.pc = pc
         self.queue = queue
+        self.kept = kept
+        self.helloLimit = helloLimit
         self.retryEvery = retryEvery
         self.pollEvery = pollEvery
         self.pollLimit = pollLimit
@@ -88,15 +108,17 @@ final class PCModel {
         model = prefs.string(forKey: "ask.model.\(pc.id)")
         useKnowledgeBase = prefs.bool(forKey: "ask.kb.\(pc.id)")
         waiting = queue?.forPC(pc.id) ?? []
+        showKept()
         waitForPC()
     }
 
     /// the model of a paired PC with its real connection
-    static func live(_ pc: PairedPC, store: LinkStore, queue: QuestionQueue, onUnpaired: @escaping () -> Void) -> PCModel? {
+    static func live(_ pc: PairedPC, store: LinkStore, queue: QuestionQueue, kept: KeptData,
+                     onUnpaired: @escaping () -> Void) -> PCModel? {
         let box = WeakModel()
         guard let link = store.link(to: pc, onRoute: { route in Task { @MainActor in box.model?.routeChanged(route) } })
         else { return nil }
-        let model = PCModel(pc: pc, service: link, queue: queue, onUnpaired: onUnpaired)
+        let model = PCModel(pc: pc, service: link, queue: queue, kept: kept, onUnpaired: onUnpaired)
         box.model = model
         model.networkWatch = NetworkWatch(link)
         return model
@@ -113,9 +135,24 @@ final class PCModel {
 
     var canManage: Bool { hello?.level == "manage" }
 
+    /// the PC answered the last time it was asked, and is not being asked again just now
+    var reachable: Bool { hello != nil && !checking && !silent }
+
+    /// What was kept of this PC, until it answers. Not for what it said already in this run.
+    private func showKept() {
+        guard !workspacesRead, workspaces == nil || deadlines == nil, let old = kept?.read(pc.id) else { return }
+        if workspaces == nil, let list = old.workspaces, !list.isEmpty { workspaces = list }
+        if deadlines == nil, let list = old.deadlines {
+            let today = dayHere()
+            deadlines = list.map { $0.onDay(today) }
+            deadlinesKept = true
+        }
+    }
+
     /// the PC answers: how it is reached, for the line under its name
     var connectionText: String {
         if pcOffline { return String(localized: "connection_pc_offline_ios") }
+        if checking { return String(localized: "pairing_progress") }
         if silent { return String(localized: "connection_busy") }
         guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
         switch hello.route {
@@ -143,6 +180,7 @@ final class PCModel {
         gone = true
         retry?.cancel()
         queue?.removePC(pc.id)
+        kept?.remove(pc.id)
         answering?.abandon()
         upload?.cancel()
         for name in ["workspace", "model", "kb"] { prefs.removeObject(forKey: key(name)) }
@@ -185,21 +223,45 @@ final class PCModel {
 
     func refresh() async {
         await request(again: { [weak self] in await self?.refresh() }) {
-            let h = try await service.hello()
-            hello = h
-            silent = false
+            let h = try await askHello()
             guard h.signedIn else {
                 notice = PairingModel.text(for: .notSignedIn)
                 return
             }
             let list = try await service.workspaces()
             workspaces = list
+            workspacesRead = true
+            readOn = dayHere()
+            kept?.update(pc.id) { $0.workspaces = list }
             if let m = try await optional(service.models) { models = m }
             if let h = try await optional(service.home) { home = h }
             if let n = try await optional(service.inboxCount) { inboxCount = n }
             if let d = try await optional(service.deadlines) { deadlines = d.deadlines }
             await loadRecent()
             Task { await sendWaiting() }
+        }
+    }
+
+    /// Asks the PC whether it answers, for at most `helloLimit` over all ways together; meanwhile it is "Connecting…"
+    private func askHello() async throws -> Hello {
+        checking = true
+        defer { checking = false }
+        let h = try await limited(helloLimit) { [service] in try await service.hello() }
+        hello = h
+        silent = false
+        return h
+    }
+
+    /// The app is open again: "Connected" from before may not be true any more (#645). A PC that answers is only asked for
+    /// its hello; everything is read when it was away before, or on another day (the PC counts the deadlines).
+    func checkConnection() async {
+        guard !gone, !checking, !busy else { return }
+        guard hello != nil, workspacesRead, readOn == dayHere() else { return await refresh() }
+        do { _ = try await askHello() } catch {
+            let shown = notice
+            failed(error, again: { [weak self] in await self?.refresh() })
+            // nobody asked for this check: the line under the PC's name says it, no card comes up
+            if !gone, !silent { notice = shown }
         }
     }
 
@@ -217,7 +279,7 @@ final class PCModel {
     /// the newest chats of the workspaces of `recentSources`
     func loadRecent() async {
         silent = false      // read after the PC answered something
-        guard let workspaces else { return }
+        guard workspacesRead, let workspaces else { return }
         let service = self.service
         let sources = Self.recentSources(workspaces, chosen: workspace?.id)
         let found = await withTaskGroup(of: [RecentChat].self) { group in
@@ -234,7 +296,7 @@ final class PCModel {
 
     /// a workspace was chosen: if Recent did not read its chats yet, it reads them now
     func chosenWorkspaceChanged() async {
-        guard let id = workspace?.id, workspaces != nil, !recentRead.contains(id) else { return }
+        guard let id = workspace?.id, workspacesRead, !recentRead.contains(id) else { return }
         await loadRecent()
     }
 
@@ -297,7 +359,8 @@ final class PCModel {
         queue?.recoverInterrupted(except: queueSending)
         readWaiting()
         waitForPC()
-        if waiting.contains(where: { !$0.failed }) { Task { await tryWaiting() } }
+        showKept()      // the device was locked when the app started
+        if waiting.contains(where: { !$0.failed }), hello == nil { Task { await tryWaiting() } } else { Task { await checkConnection(); await sendWaiting() } }
     }
 
     /// While questions wait and the app is open: asks the PC every half minute whether it can be reached again (only the
@@ -320,7 +383,7 @@ final class PCModel {
         if hello?.signedIn == true {
             await sendWaiting()
             // the PC was still starting when its workspaces were asked for
-            if workspaces == nil, waiting.isEmpty, hello != nil, !gone { await refresh() }
+            if !workspacesRead, waiting.isEmpty, hello != nil, !gone { await refresh() }
             return
         }
         // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
@@ -497,4 +560,18 @@ final class PCModel {
 
     /// the language of the app: the PC answers in the language of the question, else in this one
     nonisolated static var language: String? { L.language }
+}
+
+/// `work`, given up after `limit`: the PC is then silent
+private func limited<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+    try await withThrowingTaskGroup(of: T.self) { group in
+        group.addTask { try await work() }
+        group.addTask {
+            try await Task.sleep(for: limit)
+            throw APIError(.noAnswer)
+        }
+        defer { group.cancelAll() }
+        guard let first = try await group.next() else { throw APIError(.noAnswer) }
+        return first
+    }
 }
