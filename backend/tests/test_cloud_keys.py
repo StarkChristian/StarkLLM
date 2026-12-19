@@ -179,6 +179,7 @@ def test_a_backup_holds_no_key(env, world, tmp_path, protected):  # noqa: F811
     dest = tmp_path / "unpacked"
     dest.mkdir()
     manifest = backup_service.extract_backup(make(world), PASS, str(dest))
+    backup_service._forget_key(str(dest))     # the data key of the unpacked copy, kept in memory for a restore
     names = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()]
     assert "db/starkllm.db" in names and len(names) >= 3, "the backup was unpacked"
     assert not [n for n in names + list(manifest["files"]) if "cloud-key" in n]
