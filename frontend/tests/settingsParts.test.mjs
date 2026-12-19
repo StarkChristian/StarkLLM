@@ -23,10 +23,19 @@ test('what only experts need is in the closed part of the page, the rest is not'
 });
 
 test('choosing an online AI changes nothing until its form is saved; back to this PC applies at once', () => {
-  const choose = answers.slice(answers.indexOf('const choose = '), answers.indexOf('const field = '));
+  const choose = answers.slice(answers.indexOf('const choose = '), answers.indexOf('const submit = '));
   assert.match(choose, /value === 'pc' && isOnline\) saved\.save\('provider', gen\.useLocal\)/);
   assert.equal(choose.includes('useOnline'), false);
-  assert.match(answers, /onSubmit=\{\(e\) => \{ e\.preventDefault\(\); saved\.save\('provider', \(\) => gen\.useOnline\(form\)\); \}\}/);
+  assert.match(answers, /onSubmit=\{\(e\) => \{ e\.preventDefault\(\); saved\.save\('provider', submit\); \}\}/);
+});
+
+// docs/cloud-key.md: the key goes to the key store of the computer, this page never shows or stores it
+test('the key of an online AI goes through the key store, and a key that is not kept changes nothing', () => {
+  assert.match(answers, /<CloudKeyField token=\{token\} address=\{form\.baseUrl\} value=\{newKey\} onChange=\{setNewKey\}/);
+  const use = generation.slice(generation.indexOf('const useOnline = '), generation.indexOf('return {\n    me'));
+  assert.ok(use.indexOf("await saveKey(token, newKey, form.baseUrl)) return 'key'") < use.indexOf('keepOnline('), use);
+  assert.ok(use.includes('saveKey('));
+  assert.doesNotMatch(answers + generation, /llm_api_key|apiKey/);
 });
 
 test('one value that is saved does not set the others back', () => {

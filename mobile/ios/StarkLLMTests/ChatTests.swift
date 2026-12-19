@@ -249,6 +249,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     var done: [String] { lock.withLock { _done } }
     var mode = Mode.answer
     var helloFails: Problem?
+    /// takes the connection and says nothing, as a PC that went to sleep
+    var helloHangs = false
     var signedIn = true
     var askFails: Problem?
     var deleteFails = false
@@ -257,6 +259,7 @@ class FakeChat: ChatService, @unchecked Sendable {
 
     func hello() async throws -> Hello {
         try call("hello")
+        if helloHangs { try await Task.sleep(for: .seconds(60)) }
         if let helloFails { throw APIError(helloFails) }
         return Hello(pcName: "PC", version: "2.7.0", signedIn: signedIn, level: level, via: "home")
     }

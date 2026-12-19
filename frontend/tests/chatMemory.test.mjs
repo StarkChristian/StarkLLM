@@ -70,7 +70,7 @@ test('"summarize up to here" is offered under older answers that are saved, not 
 test('a summary made by hand uses the model of the chat', () => {
   const store = { default_model: 'qwen3:8b', llm_provider: 'ollama' };
   const storage = { getItem: (k) => store[k] ?? null };
-  assert.deepEqual(modelSettings(storage), { model: 'qwen3:8b', provider: 'ollama', base_url: undefined, api_key: undefined });
+  assert.deepEqual(modelSettings(storage), { model: 'qwen3:8b', provider: 'ollama', base_url: undefined });
   assert.equal(modelSettings({ getItem: () => { throw new Error('private'); } }).provider, 'ollama');
 });
 

@@ -1,14 +1,15 @@
 // The AI model and how it answers, for Settings: what the account has saved (/auth/generation-settings), the installed
-// models and whether they fit this PC, and the online AI provider (kept in this window's storage, as before).
+// models and whether they fit this PC, and the online AI provider. Its key is not here: utils/cloudKey.js keeps it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { installedChoice } from '../utils/modelChoice';
+import { saveKey } from '../utils/cloudKey';
 
 // Embedding models only turn text into numbers for the search; they cannot answer, so the list leaves them out
 // (image models like llava stay: they can chat).
 const isEmbeddingModel = (m) => /embed/i.test(m);
 export const USUAL = { temperature: 0.7, top_p: 0.9, max_tokens: null };
 const stored = (key) => localStorage.getItem(key) || '';
-const storedProvider = () => ({ provider: stored('llm_provider') || 'ollama', baseUrl: stored('llm_base_url'), apiKey: stored('llm_api_key'), model: stored('llm_custom_model') });
+const storedProvider = () => ({ provider: stored('llm_provider') || 'ollama', baseUrl: stored('llm_base_url'), model: stored('llm_custom_model') });
 
 /** onModel: tells the app which model the chat uses from now on. */
 export function useGeneration(token, currentModel, onModel) {
@@ -53,14 +54,18 @@ export function useGeneration(token, currentModel, onModel) {
   const keepOnline = (next) => {
     localStorage.setItem('llm_provider', next.provider);
     localStorage.setItem('llm_base_url', next.baseUrl);
-    localStorage.setItem('llm_api_key', next.apiKey);
     localStorage.setItem('llm_custom_model', next.model);
     setOnline(next);
   };
   /** Back to the AI on this PC. */
   const useLocal = () => { keepOnline({ ...online, provider: 'ollama' }); return put({ default_model: wanted || null }); };
-  /** An online AI, only after its form was saved. */
-  const useOnline = (form) => { keepOnline({ ...form, provider: 'openai_compatible' }); return put({ default_model: form.model || wanted || null }); };
+  /** An online AI, only after its form was saved. newKey: '' keeps the saved one. Gives 'key' when the key could not be
+   *  saved; then nothing else changes either. */
+  const useOnline = async (form, newKey) => {
+    if (newKey.trim() && !await saveKey(token, newKey, form.baseUrl)) return 'key';
+    keepOnline({ ...form, provider: 'openai_compatible' });
+    return put({ default_model: form.model || wanted || null });
+  };
 
   return {
     me, put, show, online, useLocal, useOnline, chooseModel, pc, fits, best,

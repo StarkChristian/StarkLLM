@@ -10,6 +10,7 @@ import { SettingRow, Switch, Segments, Slider, Card, Experts, useSaved, nameOf }
 import { Row } from './SettingsNav';
 import ModelFitBadge from './ModelFitBadge';
 import HelpButton from './HelpButton';
+import CloudKeyField from './CloudKeyField';
 import { useGeneration, USUAL } from '../hooks/useGeneration';
 import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import { modelSettings, withContextSize } from '../utils/chatMemory';
@@ -58,15 +59,26 @@ const PRESETS = [
   ['LM Studio', 'http://localhost:1234/v1', 'local-model'],
 ];
 
-function ProviderRow({ gen, saved }) {
+function ProviderRow({ token, gen, saved }) {
   const isOnline = gen.online.provider !== 'ollama';
   const [open, setOpen] = useState(isOnline);
   const [form, setForm] = useState(gen.online);
+  // a new key only: a saved one is never shown (CloudKeyField.jsx); tries: the field asks again what is saved
+  const [newKey, setNewKey] = useState('');
+  const [keyFailed, setKeyFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const host = cloudHostFor('openai_compatible', form.baseUrl);
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const choose = (value) => {
     setOpen(value === 'other');
     if (value === 'pc' && isOnline) saved.save('provider', gen.useLocal);
+  };
+  const submit = async () => {
+    const done = await gen.useOnline(form, newKey);
+    setKeyFailed(done === 'key');
+    if (done !== 'key') setNewKey('');
+    setTries((n) => n + 1);
+    return done === true;
   };
   const field = (key, label, technical, props) => (
     <label className={styles.field}><span><b>{label}</b> <span className={styles.technical} dir="ltr">{technical}</span></span>
@@ -74,12 +86,12 @@ function ProviderRow({ gen, saved }) {
   );
   return (
     <SettingRow id="provider" note={saved.note('provider')} hint={t('Normally the AI runs on this PC. With an online AI, your questions and the passages found for them leave this PC.')} below={open ? (
-      <form className={styles.form} onSubmit={(e) => { e.preventDefault(); saved.save('provider', () => gen.useOnline(form)); }}>
+      <form className={styles.form} onSubmit={(e) => { e.preventDefault(); saved.save('provider', submit); }}>
         <div className={styles.buttons} role="group" aria-label={t('Quick Presets')}>
           {PRESETS.map(([name, baseUrl, model]) => <button key={name} type="button" className={styles.button} onClick={() => setForm({ ...form, baseUrl, model })}>{name}</button>)}
         </div>
         {field('baseUrl', t('Address'), 'Base URL', { type: 'text', required: true, placeholder: 'https://api.deepseek.com/v1' })}
-        {field('apiKey', t('Key'), 'API Key', { type: 'password', placeholder: 'sk-...' })}
+        <CloudKeyField token={token} address={form.baseUrl} value={newKey} onChange={setNewKey} reload={tries} failed={keyFailed} />
         {field('model', t('Model'), 'Model ID', { type: 'text', required: true, placeholder: 'deepseek-chat' })}
         {host && <p className={styles.warning}>{t('Not local: your questions and the document passages found for them are sent to {host}. The chat shows this while it is active.', { host })}</p>}
         <div className={styles.buttons}>
@@ -170,7 +182,7 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
       )}
       {me && (
         <Experts what={t('Online AI, length and style of the answers, memory')} alert={alert}>
-          <ProviderRow gen={gen} saved={saved} />
+          <ProviderRow token={token} gen={gen} saved={saved} />
           <SettingRow id="temperature" htmlFor="set-temperature" note={note('temperature')} hint={t('Low: exact and always much the same. High: freer, with more surprises.')}>
             <Slider id="set-temperature" min={0} max={1.5} step={0.1} value={me.temperature} text={count(me.temperature)} onChange={(v) => value('temperature', 'temperature', v)} />
           </SettingRow>
