@@ -27,7 +27,7 @@ function collectKeys() {
   return [...keys];
 }
 
-SOURCES.push('page-menu.js');
+SOURCES.push('page-menu.js', 'answer-notice.js');
 
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 const CODES = i18n.LANGUAGES.filter((c) => c !== 'en');

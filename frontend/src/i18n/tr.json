@@ -2574,6 +2574,8 @@
   "Saved. It applies from the next question on.": "Kaydedildi. Bir sonraki sorudan itibaren geçerlidir.",
   "The chat settings could not be saved. Please try again in a moment.": "Sohbet ayarları kaydedilemedi. Lütfen birazdan tekrar deneyin.",
   "How StarkLLM keeps a long chat within what the AI can read at once. Your messages always stay in the chat.": "StarkLLM uzun bir sohbeti yapay zekânın bir seferde okuyabileceği sınırda nasıl tutar. Mesajlarınız her zaman sohbette kalır.",
+  "Tell me when an answer is ready": "Bir yanıt hazır olduğunda bana haber ver",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "Bir yanıt {seconds} saniyeden uzun sürdüğünde ve StarkLLM ön planda olmadığında bilgisayarınızın kısa bir bildirimi. Sorunuzu veya yanıtı asla göstermez.",
   "Summarize long chats automatically": "Uzun sohbetleri otomatik özetle",
   "When the conversation memory gets full, StarkLLM writes a summary of the older part for the AI.": "Sohbet belleği dolduğunda StarkLLM, yapay zekâ için eski kısmın bir özetini yazar.",
   "Summarize when the memory is {percent} % full": "Bellek %{percent} dolduğunda özetle",
