@@ -2674,5 +2674,6 @@
   "Standard: small and fast": "معمولی: کوچک و سریع",
   "Medium: fewer mistakes, a little slower": "متوسط: اشتباه کمتر، کمی کندتر",
   "Large: the fewest mistakes, slow on most PCs": "بزرگ: کمترین اشتباه، روی بیشتر رایانه‌ها کند",
-  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM اجازهٔ استفاده از میکروفون را ندارد. لطفاً آن را در تنظیمات سیستم مک (Privacy & Security > Microphone) مجاز کنید."
+  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM اجازهٔ استفاده از میکروفون را ندارد. لطفاً آن را در تنظیمات سیستم مک (Privacy & Security > Microphone) مجاز کنید.",
+  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "برای نوشتن حرف‌های شما، StarkLLM به یک مدل گفتار نیاز دارد. یک بار دانلود می‌شود ({size} مگابایت) و پس از آن بدون اینترنت کار می‌کند."
 }

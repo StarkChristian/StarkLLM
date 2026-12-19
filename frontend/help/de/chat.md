@@ -19,6 +19,14 @@ Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein f
 
 Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
 
+## Diktieren {#dictation}
+
+Beim ersten Mal lädt StarkLLM einmalig eine Spracherkennung (etwa 150 MB) und zeigt, wie weit sie ist. Danach bleiben Ihre Worte auf diesem PC, und es ist kein Internet nötig. Die Spracherkennung startet, während Sie noch sprechen.
+
+- StarkLLM erwartet die Sprache der App. Sprechen Sie noch andere, fügen Sie diese unter **Einstellungen** > **Sprache** bei **Sprachen, die ich spreche** hinzu. Ist StarkLLM unsicher, bietet eine Schaltfläche dieselbe Aufnahme in der anderen Sprache an.
+- Die Namen Ihres geöffneten Arbeitsbereichs und seiner Dokumente helfen, Namen richtig zu schreiben. Sie bleiben auf diesem PC.
+- Auf einem schnellen PC kann StarkLLM eine größere Spracherkennung anbieten, die weniger Fehler macht. Sie wird nur geladen, wenn Sie zustimmen; die Größe wird genannt. In denselben Einstellungen können Sie auch selbst wählen.
+
 ## Optionen für Ihre Frage {#options}
 
 Die Schaltfläche **+** im Eingabefeld bietet **Datei hinzufügen**, **Bild hinzufügen** und **Vorlage hinzufügen**. Sie können auch Dateien ins Fenster ziehen oder einen Screenshot ins Feld einfügen. Ein Bild geht an ein Bildmodell auf diesem PC.

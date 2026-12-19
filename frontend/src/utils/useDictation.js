@@ -204,6 +204,18 @@ export default function useDictation({ token, workspaceId, text, setText, textar
     timer = setTimeout(ask, 400);
     return () => { over = true; clearTimeout(timer); };
   }, [isTranscribing, following]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The microphone is about to be used for the first time (the pointer or the keyboard is on it): is the speech model
+  // here? If not, it can be fetched now, with its size, instead of while the first dictation waits.
+  const lookedRef = useRef(false);
+  const lookForModel = async () => {
+    if (lookedRef.current || offerDeclined('base')) return;
+    lookedRef.current = true;
+    try {
+      const r = await fetch('/api/v1/voice/languages', { headers: auth });
+      const base = r.ok ? (await r.json()).models?.choices?.find(c => c.model === 'base') : null;
+      if (base && !base.here && stepRef.current === 'idle') setOffer({ model: 'base', size_mb: base.size_mb });
+    } catch (_) { /* the first dictation fetches it */ }
+  };
   const answerOffer = async (accept) => {
     const wanted = offer;
     setOffer(null);
@@ -220,6 +232,8 @@ export default function useDictation({ token, workspaceId, text, setText, textar
 
   const toggleRecording = async () => {
     const action = dictationEvent('click');
+    lookedRef.current = true;
+    setOffer(o => (o && o.model === 'base' ? null : o)); // pressed: the model is fetched for this dictation
     if (action === 'stop') {
       if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
       recorderRef.current?.stop(); // onstop sends the recording
@@ -279,6 +293,6 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   };
 
   const keepText = () => setDictation(d => (d ? { ...d, uncertain: false, outside: false } : d));
-  return { isRecording, isTranscribing, duration, toggleRecording, cancelRecording, dictationSent,
+  return { isRecording, isTranscribing, duration, toggleRecording, cancelRecording, dictationSent, lookForModel,
     notes: { dictation, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, progress, isTranscribing } };
 }

@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 GB = 1024 ** 3
 KEEP_SECONDS = 15 * 60     # a model stays in memory this long after its last use
-PREFERENCE = ("large", "small", "base")   # the most exact first
+AUTOMATIC = ("small", "base")   # the most exact first; "large" only by the user's choice: on a processor it takes many seconds
 # size: the download in MB; memory and cores: what the PC needs so that it is quick and the chat model still fits
 CATALOG: Dict[str, Dict] = {
     "base": {"whisper": "base", "size_mb": 148, "memory_gb": 0, "cores": 0},
@@ -98,14 +98,14 @@ def pick(choice: str) -> str:
     if choice in CATALOG and choice != "base" and here(choice):
         return choice
     if choice == "auto":
-        return next((n for n in PREFERENCE if n != "base" and quick_enough(n) and here(n)), "base")
+        return next((n for n in AUTOMATIC if n != "base" and quick_enough(n) and here(n)), "base")
     return "base"
 
 
 def offer() -> Optional[Dict]:
-    """The model worth fetching on this PC, with its size: the most exact one it is quick enough for, when it is not
-    here yet. None when there is nothing better, or a better one than it is here already."""
-    for name in PREFERENCE:
+    """The model worth fetching on this PC, with its size: the most exact one of AUTOMATIC it is quick enough for, when
+    it is not here yet. None when there is nothing better, or it is here already."""
+    for name in AUTOMATIC:
         if name == "base" or not whisper_name(name) or not quick_enough(name):
             continue
         return None if here(name) else {"model": name, "size_mb": CATALOG[name]["size_mb"]}

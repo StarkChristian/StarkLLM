@@ -127,6 +127,14 @@ test('the microphone button: the speech model is loaded at once, the workspace i
   assert.match(INPUT, /\/api\/v1\/voice\/progress/);
 });
 
+test('the standard speech model can be fetched before the first dictation, after a click', () => {
+  const box = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
+  assert.match(box, /onPointerEnter=\{lookForModel\} onFocus=\{lookForModel\} onClick=\{toggleRecording\}/);
+  const look = INPUT.slice(INPUT.indexOf('const lookForModel'), INPUT.indexOf('const answerOffer'));
+  assert.match(look, /!base\.here/);
+  assert.doesNotMatch(look, /POST|download/);
+});
+
 test('what is shown while the engine works says what it really does', () => {
   const download = { model: 'base', state: 'running', received_mb: 60, size_mb: 148 };
   assert.deepEqual(workingText({ download, dictation: { stage: 'loading', done: 0, seconds: 5 } }),

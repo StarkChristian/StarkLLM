@@ -19,6 +19,14 @@ Le date e i giorni della settimana in una risposta vengono controllati: se il mo
 
 Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
 
+## Dettare {#dictation}
+
+La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB), e mostra l'avanzamento. Dopo, le Sue parole restano su questo PC e internet non serve più. Il modello si avvia mentre Lei sta ancora parlando.
+
+- StarkLLM si aspetta la lingua dell'app. Se ne parla altre, le aggiunga in **Impostazioni** > **Lingua e formati**, alla voce **Lingue che parlo**. Se StarkLLM non è sicuro, un pulsante propone la stessa registrazione nell'altra lingua.
+- I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo PC.
+- Su un PC abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
+
 ## Opzioni per la Sua domanda {#options}
 
 Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiungi un’immagine** e **Aggiungi un modello di prompt**. Può anche trascinare file sulla finestra o incollare uno screenshot nella casella. Un'immagine viene passata a un modello visivo su questo PC.

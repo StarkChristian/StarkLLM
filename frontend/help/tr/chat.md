@@ -19,6 +19,14 @@ Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yan
 
 Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
 
+## Dikte etme {#dictation}
+
+İlk seferde StarkLLM bir kez bir konuşma modeli indirir (yaklaşık 150 MB) ve ne kadarının indiğini gösterir. Sonrasında söyledikleriniz bu bilgisayarda kalır ve internet gerekmez. Model, siz hâlâ konuşurken başlar.
+
+- StarkLLM uygulamanın dilini bekler. Başka diller de konuşuyorsanız bunları **Ayarlar** > **Dil ve Bölge** bölümünde **Konuştuğum diller** altına ekleyin. StarkLLM emin değilse bir düğme aynı kaydı öteki dilde sunar.
+- Açık çalışma alanınızın ve belgelerinin adları, adların doğru yazılmasına yardımcı olur. Bunlar bu bilgisayarda kalır.
+- Yeterince hızlı bir bilgisayarda StarkLLM daha az hata yapan daha büyük bir konuşma modeli önerebilir. Yalnızca siz kabul ederseniz indirilir; boyutu gösterilir. Modeli aynı ayarlardan kendiniz de seçebilirsiniz.
+
 ## Sorunuz için seçenekler {#options}
 
 Mesaj kutusundaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İstem şablonu ekleyin** seçeneklerini sunar. Dosyaları pencereye de bırakabilir veya kutuya bir ekran görüntüsü yapıştırabilirsiniz. Bir görsel, bu bilgisayardaki bir görme modeline gider.

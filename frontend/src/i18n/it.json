@@ -2674,5 +2674,6 @@
   "Standard: small and fast": "Standard: piccolo e veloce",
   "Medium: fewer mistakes, a little slower": "Medio: meno errori, un po' più lento",
   "Large: the fewest mistakes, slow on most PCs": "Grande: il minor numero di errori, lento sulla maggior parte dei PC",
-  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM non può usare il microfono. Lo consenta nelle Impostazioni di Sistema del Mac (Privacy e sicurezza > Microfono)."
+  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM non può usare il microfono. Lo consenta nelle Impostazioni di Sistema del Mac (Privacy e sicurezza > Microfono).",
+  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "Per scrivere ciò che dice, StarkLLM ha bisogno di un modello vocale. Viene scaricato una sola volta ({size} MB) e poi funziona senza internet."
 }

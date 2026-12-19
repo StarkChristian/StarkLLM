@@ -19,6 +19,14 @@ Dates and weekdays in an answer are checked: if the AI model names a wrong deadl
 
 Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. To rename, pin, move or delete a chat, point at it in the sidebar.
 
+## Dictate {#dictation}
+
+The first time, StarkLLM fetches a speech model once (about 150 MB) and shows how far it is. After that your words stay on this PC and no internet is needed. The model starts while you are still speaking.
+
+- StarkLLM expects the language of the app. If you speak others, add them in **Settings** > **Language & Locale** under **Languages I speak**. If StarkLLM is not sure, a button offers the same recording in the other language.
+- The names of your open workspace and its documents help it to write names correctly. They stay on this PC.
+- On a fast enough PC, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
+
 ## Options for your question {#options}
 
 The **+** button in the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this PC.

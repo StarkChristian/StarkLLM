@@ -2674,5 +2674,6 @@
   "Standard: small and fast": "標準：小さくて速い",
   "Medium: fewer mistakes, a little slower": "中：間違いが少なく、少し遅い",
   "Large: the fewest mistakes, slow on most PCs": "大：間違いが最も少ないが、多くの PC では遅い",
-  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM はマイクを使用できません。Mac のシステム設定（プライバシーとセキュリティ > マイク）で許可してください。"
+  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM はマイクを使用できません。Mac のシステム設定（プライバシーとセキュリティ > マイク）で許可してください。",
+  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "話した内容を文字にするには、StarkLLM に音声モデルが必要です。ダウンロードは一度だけ（{size} MB）で、その後はインターネットなしで動きます。"
 }

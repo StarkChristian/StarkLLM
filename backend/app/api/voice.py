@@ -115,12 +115,15 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
     else:
         sent = [] if (languages or "").strip().lower() in ("", "auto") else dictation.codes_of(languages)
         mine = sent or dictation.languages_of(profile, ui_language or language)
-    name = speech_models.pick(model if model in dictation.MODELS else profile["model"])
+    choice = model if model in dictation.MODELS else profile["model"]
+    name = speech_models.pick(choice)
     names = dictation_names.hint(dictation_names.workspace_names(db, current_user.id, workspace_id))
     result = _listen(current_user.id, data, mine, profile["used"], fixed=fixed, name=name, names=names)
     if not result["empty"]:
         result["id"] = dictation.hold(current_user.id, data, result, mine, name, names=names)
         result["hold_seconds"] = dictation.HOLD_SECONDS
+        # a better speech model for this PC, with its size: the app asks, nothing is fetched by itself
+        result["offer"] = speech_models.offer() if choice == "auto" else None
     return result
 
 

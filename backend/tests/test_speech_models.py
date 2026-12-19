@@ -72,6 +72,9 @@ def test_an_ordinary_pc_is_offered_a_better_model_with_its_size_and_uses_it_once
     assert S.pick("auto") == "base" and S.offer() == {"model": "small", "size_mb": S.CATALOG["small"]["size_mb"]}
     _pc(monkeypatch, 8, 15.8, here=("base", "small"))
     assert S.pick("auto") == "small" and S.offer() is None
+    # the large one is often here for recordings: on a processor it is too slow to be taken or offered by itself
+    _pc(monkeypatch, 24, 64, here=("base", "large"))
+    assert S.pick("auto") == "base" and S.offer()["model"] == "small"
 
 
 def test_the_choice_of_the_user_counts_and_a_model_that_is_gone_is_replaced(monkeypatch):

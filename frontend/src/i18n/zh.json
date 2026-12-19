@@ -2674,5 +2674,6 @@
   "Standard: small and fast": "标准：小而快",
   "Medium: fewer mistakes, a little slower": "中等：错误更少，稍慢",
   "Large: the fewest mistakes, slow on most PCs": "大型：错误最少，在多数电脑上较慢",
-  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM 无法使用麦克风。请在 Mac 的“系统设置”中允许（隐私与安全性 > 麦克风）。"
+  "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM 无法使用麦克风。请在 Mac 的“系统设置”中允许（隐私与安全性 > 麦克风）。",
+  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "要把您说的话写成文字，StarkLLM 需要一个语音模型。只需下载一次（{size} MB），之后无需联网即可使用。"
 }

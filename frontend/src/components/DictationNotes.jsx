@@ -41,7 +41,8 @@ export default function DictationNotes({ dictation, rewriting, writeAgain, keepT
       {offer && !proposal && !offersOtherLanguage(dictation) && (
         <div className={styles.imageChip} role="status">
           <Mic size={14} aria-hidden="true" />
-          <span>{t('A larger speech model makes fewer mistakes on this PC. It is fetched once ({size} MB) and works without the internet.', { size: offer.size_mb })}</span>
+          <span>{offer.model === 'base' ? t('To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.', { size: offer.size_mb })
+            : t('A larger speech model makes fewer mistakes on this PC. It is fetched once ({size} MB) and works without the internet.', { size: offer.size_mb })}</span>
           <button type="button" className={styles.dictationChoice} onClick={() => answerOffer(true)}>{t('Fetch it')}</button>
           <button type="button" className={styles.dictationChoice} onClick={() => answerOffer(false)}>{t('No, thanks')}</button>
         </div>

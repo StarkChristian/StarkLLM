@@ -19,6 +19,14 @@ Les dates et les jours de la semaine d'une réponse sont vérifiés : si le mod�
 
 Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
 
+## Dicter {#dictation}
+
+La première fois, StarkLLM télécharge un modèle vocal, une seule fois (environ 150 Mo), et affiche la progression. Ensuite, vos paroles restent sur ce PC et Internet n'est plus nécessaire. Le modèle démarre pendant que vous parlez encore.
+
+- StarkLLM attend la langue de l'application. Si vous en parlez d'autres, ajoutez-les dans **Paramètres** > **Langue et région**, sous **Langues que je parle**. Si StarkLLM n'est pas sûr, un bouton propose le même enregistrement dans l'autre langue.
+- Les noms de l'espace de travail ouvert et de ses documents aident à bien écrire les noms. Ils restent sur ce PC.
+- Sur un PC assez rapide, StarkLLM peut proposer un modèle vocal plus grand qui fait moins d'erreurs. Il n'est téléchargé que si vous acceptez ; sa taille est indiquée. Vous pouvez aussi choisir le modèle dans ces mêmes paramètres.
+
 ## Options pour votre question {#options}
 
 Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter une image** et **Ajouter un modèle de prompt**. Vous pouvez aussi déposer des fichiers sur la fenêtre ou coller une capture d'écran dans la zone. Une image est transmise à un modèle de vision sur ce PC.

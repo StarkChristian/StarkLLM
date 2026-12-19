@@ -42,7 +42,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   // an image for the next question (docs/roadmap-2026-12.md, R2): pasted, or chosen with the image button
   const [pendingImage, setPendingImage] = useState(null); // { file, url }
   const textareaRef = useRef(null);
-  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, notes: dictationNotes } =
+  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, notes: dictationNotes } =
     useDictation({ token, workspaceId: activeWorkspace?.id, text, setText, textareaRef });
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
@@ -381,7 +381,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             <button
               type="button"
               className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
-              onClick={toggleRecording}
+              onPointerEnter={lookForModel} onFocus={lookForModel} onClick={toggleRecording}
               disabled={isTranscribing}
               title={isRecording ? t('Stop recording') : t('Record voice message')}
               aria-label={isRecording ? t('Stop recording') : t('Record voice message')}
