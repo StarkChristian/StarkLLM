@@ -1906,6 +1906,7 @@ export default function App() {
         onOpenModelHub={() => setShowModelHub(true)}
         onOpenStudio={() => setShowStudio(true)}
         writingChatIds={answers.all().map((a) => a.chatId).filter(Boolean)}
+        offline={offline} webTask={webTaskBusy}
       />
       </div>
 
