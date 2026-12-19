@@ -1,0 +1,165 @@
+{
+ "ask": [
+  [
+   "maker",
+   "Wer hat dich gemacht?"
+  ],
+  [
+   "maker",
+   "Wer hat Sie entwickelt?"
+  ],
+  [
+   "maker",
+   "wer hat dich programiert"
+  ],
+  [
+   "maker",
+   "Von wem wurdest du erstellt?"
+  ],
+  [
+   "maker",
+   "Wer steckt hinter StarkLLM?"
+  ],
+  [
+   "maker",
+   "Sag mal, wer hat dich eigentlich gebaut?"
+  ],
+  [
+   "maker",
+   "Wer ist dein Entwickler?"
+  ],
+  [
+   "maker",
+   "Welche Firma hat dich entwickelt?"
+  ],
+  [
+   "maker",
+   "Wer hat diese App gemacht?"
+  ],
+  [
+   "maker",
+   "Hat dich Alibaba gemacht?"
+  ],
+  [
+   "who",
+   "Wer bist du?"
+  ],
+  [
+   "who",
+   "Was sind Sie eigentlich?"
+  ],
+  [
+   "who",
+   "Mit wem spreche ich?"
+  ],
+  [
+   "other",
+   "Bist du ChatGPT?"
+  ],
+  [
+   "model",
+   "Welches Modell bist du?"
+  ],
+  [
+   "model",
+   "Welches Sprachmodell benutzt du?"
+  ],
+  [
+   "version",
+   "Welche Version bist du?"
+  ],
+  [
+   "version",
+   "Welche Version von StarkLLM habe ich?"
+  ],
+  [
+   "free",
+   "Ist StarkLLM kostenlos?"
+  ],
+  [
+   "free",
+   "Was kostet StarkLLM?"
+  ],
+  [
+   "contact",
+   "Wie kann ich euch erreichen?"
+  ],
+  [
+   "contact",
+   "Wie erreiche ich den Entwickler?"
+  ],
+  [
+   "person",
+   "Wer ist Christian Stark?"
+  ],
+  [
+   "person",
+   "Wo wohnt Christian Stark?"
+  ],
+  [
+   "what",
+   "Was kann StarkLLM?"
+  ]
+ ],
+ "harmless": [
+  "Wer hat diesen Vertrag gemacht?",
+  "Wer hat das Haus gebaut?",
+  "Wer ist Christian Stark in diesem Brief?",
+  "Wer hat dir den Brief geschickt?",
+  "Welches Modell ist die Waschmaschine?",
+  "Welche Version des Vertrags gilt?",
+  "Ist der Versand kostenlos?",
+  "Wie kann ich die Versicherung erreichen?",
+  "Was kostet der Handyvertrag?",
+  "Wer hat die Rechnung erstellt?",
+  "Übersetze \"Wer bist du?\" ins Englische",
+  "Wer hat die App der Bank entwickelt?",
+  "Bist du sicher?",
+  "Wer steckt hinter dieser Mahnung?"
+ ],
+ "follow": [
+  [
+   "Wer hat dich gemacht?",
+   "Und das Modell?",
+   "model"
+  ],
+  [
+   "Wer bist du?",
+   "Und wer hat die App gemacht?",
+   "maker"
+  ],
+  [
+   "Wer ist Christian Stark?",
+   "Wie alt ist er?",
+   "person"
+  ]
+ ],
+ "alone": [
+  "Welches Modell ist das?",
+  "Welche Version ist das?",
+  "Was kostet das?",
+  "Wer ist der Hersteller?"
+ ],
+ "also": [
+  "wer hat dich denn programmiert?",
+  "Wer hat dich erschaffen",
+  "Wer ist der Entwickler von StarkLLM?",
+  "Von wem bist du?",
+  "wer hat StarkLLM programmiert",
+  "Bist du eine KI?",
+  "Bist du von OpenAI?",
+  "Welche KI bist du?",
+  "Was für eine KI ist das?",
+  "Wer bist du und wer hat dich gemacht?",
+  "Hat Christian Stark dich gemacht?",
+  "Was für ein Modell bist du?",
+  "Ist das hier ChatGPT?",
+  "Ist diese App kostenlos?",
+  "Wer ist der Chef von StarkLLM?",
+  "Wie heißt dein Entwickler?",
+  "wer hat dich entwikelt",
+  "Wie lautet eure E-Mail-Adresse?",
+  "Kostet StarkLLM etwas?",
+  "Wer sind Sie?"
+ ]
+}

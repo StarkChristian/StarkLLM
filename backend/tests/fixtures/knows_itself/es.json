@@ -1,0 +1,160 @@
+{
+ "ask": [
+  [
+   "maker",
+   "¿Quién te hizo?"
+  ],
+  [
+   "maker",
+   "¿Quién te creó?"
+  ],
+  [
+   "maker",
+   "quien te a creado"
+  ],
+  [
+   "maker",
+   "¿Quién lo ha programado a usted?"
+  ],
+  [
+   "maker",
+   "¿Quién desarrolló StarkLLM?"
+  ],
+  [
+   "maker",
+   "Oye, ¿quién te ha hecho?"
+  ],
+  [
+   "maker",
+   "¿Quién está detrás de StarkLLM?"
+  ],
+  [
+   "maker",
+   "¿Qué empresa te creó?"
+  ],
+  [
+   "maker",
+   "¿Quién es tu creador?"
+  ],
+  [
+   "maker",
+   "¿Quién hizo esta aplicación?"
+  ],
+  [
+   "maker",
+   "¿Te creó OpenAI?"
+  ],
+  [
+   "who",
+   "¿Quién eres?"
+  ],
+  [
+   "who",
+   "¿Qué eres?"
+  ],
+  [
+   "who",
+   "¿Con quién estoy hablando?"
+  ],
+  [
+   "other",
+   "¿Eres ChatGPT?"
+  ],
+  [
+   "model",
+   "¿Qué modelo eres?"
+  ],
+  [
+   "model",
+   "¿Qué modelo de lenguaje usas?"
+  ],
+  [
+   "version",
+   "¿Qué versión eres?"
+  ],
+  [
+   "version",
+   "¿Qué versión de StarkLLM tengo?"
+  ],
+  [
+   "free",
+   "¿StarkLLM es gratis?"
+  ],
+  [
+   "free",
+   "¿Cuánto cuesta StarkLLM?"
+  ],
+  [
+   "contact",
+   "¿Cómo puedo contactaros?"
+  ],
+  [
+   "contact",
+   "¿Cómo contacto con el desarrollador?"
+  ],
+  [
+   "person",
+   "¿Quién es Christian Stark?"
+  ],
+  [
+   "person",
+   "¿Cuántos años tiene Christian Stark?"
+  ],
+  [
+   "what",
+   "¿Qué puede hacer StarkLLM?"
+  ]
+ ],
+ "harmless": [
+  "¿Quién hizo este contrato?",
+  "¿Quién construyó la casa?",
+  "¿Quién es Christian Stark en esta carta?",
+  "¿Quién te envió la factura?",
+  "¿Qué modelo es la lavadora?",
+  "¿Qué versión del contrato vale?",
+  "¿El envío es gratis?",
+  "¿Cómo puedo contactar con el seguro?",
+  "¿Cuánto cuesta el contrato del móvil?",
+  "¿Quién creó la factura de marzo?",
+  "Traduce «¿Quién eres?» al inglés",
+  "¿Estás seguro?"
+ ],
+ "follow": [
+  [
+   "¿Quién te hizo?",
+   "¿Y el modelo?",
+   "model"
+  ],
+  [
+   "¿Quién eres?",
+   "¿Y quién hizo la aplicación?",
+   "maker"
+  ],
+  [
+   "¿Quién es Christian Stark?",
+   "¿Cuántos años tiene?",
+   "person"
+  ]
+ ],
+ "alone": [
+  "¿Qué modelo es este?",
+  "¿Es gratis?",
+  "¿Quién es el dueño?"
+ ],
+ "also": [
+  "¿Quién te programó?",
+  "¿Quién es el desarrollador de StarkLLM?",
+  "¿De quién eres?",
+  "¿Eres una IA?",
+  "¿Qué IA eres?",
+  "¿Quién te hizo y qué modelo usas?",
+  "¿Te hizo Christian Stark?",
+  "¿Quién fue tu creador?",
+  "quien te invento",
+  "¿Es gratis StarkLLM?",
+  "¿StarkLLM es de código abierto?",
+  "¿Cómo os contacto?",
+  "¿Cuál es vuestro correo?",
+  "¿Quién es usted?"
+ ]
+}

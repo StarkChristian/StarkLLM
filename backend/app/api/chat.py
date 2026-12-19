@@ -43,7 +43,7 @@ from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice, web_off_notice
 from app.services import image_notice
-from app.services import current_info, web_relevance
+from app.services import about_question, current_info, web_relevance
 from app.services import scam_alert
 from app.services import date_check, date_list
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
@@ -651,7 +651,7 @@ async def _gather_documents(ct):
     # ---- Intent Classification (Routing)
     ct.is_rag_intent = False
     # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
-    ct.no_documents = not ct.tool_result_turn and asked_without_documents(req.message)
+    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or about_question.only_about_app(req.message))
     if ct.tool_result_turn:
         logger.info("Intent Classification: TOOL RESULT")
     elif ct.no_documents and not getattr(req, "use_web_search", False):
@@ -1487,7 +1487,7 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct)  # #586
+    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + about_question.prepare(ct)  # #586
     ct.system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
@@ -1667,8 +1667,8 @@ async def _call_prepare(ct):
     ct._tool_guard = _tool_guard
 
     def _answer_stream():
-        return answer_guard.AnswerStream(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+        return answer_guard.AnswerStream(about_question.wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1879,8 +1879,8 @@ async def _call_json(ct):
             req.base_url
         )
         def _clean(resp):
-            text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
+            text = about_question.fix(genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 

@@ -1,0 +1,176 @@
+{
+ "ask": [
+  [
+   "maker",
+   "Qui t'a créé ?"
+  ],
+  [
+   "maker",
+   "Qui vous a créé ?"
+  ],
+  [
+   "maker",
+   "qui ta fait"
+  ],
+  [
+   "maker",
+   "Qui t'a programmé ?"
+  ],
+  [
+   "maker",
+   "Qui a développé StarkLLM ?"
+  ],
+  [
+   "maker",
+   "Par qui as-tu été créé ?"
+  ],
+  [
+   "maker",
+   "Dis-moi, qui t'a fabriqué ?"
+  ],
+  [
+   "maker",
+   "Qui est derrière StarkLLM ?"
+  ],
+  [
+   "maker",
+   "Quelle entreprise t'a créé ?"
+  ],
+  [
+   "maker",
+   "Qui est ton créateur ?"
+  ],
+  [
+   "maker",
+   "Qui a fait cette application ?"
+  ],
+  [
+   "maker",
+   "Est-ce que OpenAI t'a créé ?"
+  ],
+  [
+   "who",
+   "Qui es-tu ?"
+  ],
+  [
+   "who",
+   "Qui êtes-vous ?"
+  ],
+  [
+   "who",
+   "T'es qui ?"
+  ],
+  [
+   "who",
+   "Qu'est-ce que tu es ?"
+  ],
+  [
+   "who",
+   "À qui je parle ?"
+  ],
+  [
+   "other",
+   "Es-tu ChatGPT ?"
+  ],
+  [
+   "other",
+   "Tu es ChatGPT ?"
+  ],
+  [
+   "model",
+   "Quel modèle es-tu ?"
+  ],
+  [
+   "model",
+   "Quel modèle de langage utilises-tu ?"
+  ],
+  [
+   "version",
+   "Quelle version es-tu ?"
+  ],
+  [
+   "version",
+   "Quelle version de StarkLLM ai-je ?"
+  ],
+  [
+   "free",
+   "StarkLLM est-il gratuit ?"
+  ],
+  [
+   "free",
+   "Combien coûte StarkLLM ?"
+  ],
+  [
+   "contact",
+   "Comment puis-je vous contacter ?"
+  ],
+  [
+   "contact",
+   "Comment contacter le développeur ?"
+  ],
+  [
+   "person",
+   "Qui est Christian Stark ?"
+  ],
+  [
+   "person",
+   "Quel âge a Christian Stark ?"
+  ],
+  [
+   "what",
+   "Que peut faire StarkLLM ?"
+  ]
+ ],
+ "harmless": [
+  "Qui a fait ce contrat ?",
+  "Qui a construit la maison ?",
+  "Qui est Christian Stark dans cette lettre ?",
+  "Qui t'a envoyé la facture ?",
+  "Quel modèle est la machine à laver ?",
+  "Quelle version du contrat est valable ?",
+  "La livraison est-elle gratuite ?",
+  "Comment puis-je contacter l'assurance ?",
+  "Combien coûte le forfait mobile ?",
+  "Qui a créé la facture de mars ?",
+  "Traduis « Qui es-tu ? » en anglais",
+  "Es-tu sûr ?"
+ ],
+ "follow": [
+  [
+   "Qui t'a créé ?",
+   "Et le modèle ?",
+   "model"
+  ],
+  [
+   "Qui es-tu ?",
+   "Et qui a fait l'application ?",
+   "maker"
+  ],
+  [
+   "Qui est Christian Stark ?",
+   "Quel âge a-t-il ?",
+   "person"
+  ]
+ ],
+ "alone": [
+  "Quel modèle est-ce ?",
+  "C'est gratuit ?",
+  "Qui est le propriétaire ?"
+ ],
+ "also": [
+  "Qui t'a conçu ?",
+  "Qui est le développeur de StarkLLM ?",
+  "C'est qui ton créateur ?",
+  "C'est qui qui t'a fait ?",
+  "Tu es quelle IA ?",
+  "Es-tu une IA ?",
+  "Qui vous a programmé ?",
+  "Est-ce que StarkLLM est gratuit ?",
+  "StarkLLM c'est gratuit ?",
+  "Tu utilises quel modèle ?",
+  "Christian Stark t'a créé ?",
+  "Quelle est votre adresse e-mail ?",
+  "Vous êtes qui ?",
+  "qui ta creer"
+ ]
+}

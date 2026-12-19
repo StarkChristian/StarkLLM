@@ -26,6 +26,8 @@ export function isNoAnswer(text) {
  */
 export function answerState(find, modelText = '') {
   const passages = find?.passages || [];
+  // "Who made you?": the help has no section for it, the engine answers from the facts of the app
+  if (find && !find.found && !passages.length && !isNoAnswer(modelText)) return { kind: 'answer', text: String(modelText).trim(), passages };
   if (!find?.found || !passages.length) return { kind: 'none', text: '', passages };
   if (isNoAnswer(modelText)) return { kind: 'passages', text: '', passages };
   return { kind: 'answer', text: String(modelText).trim(), passages };

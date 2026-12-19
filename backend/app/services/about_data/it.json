@@ -1,0 +1,112 @@
+{
+ "aliases": {},
+ "words": {
+  "you": "(?:ti|la|vi|lo)",
+  "app": "(?:starkllm|quest[aoe] ?(?:app|applicazione|software|programma|assistente|chat ?bot|bot|ia|strumento))",
+  "made": "(?:creat|fatt|svilupp?at|programmat|costruit|progettat|inventat|realizzat|scritt|addestrat|prodott|ideat)[aoie]",
+  "who": "(?:chi(?: e che)?|(?:quale|che) (?:azienda|societa|ditta|persona|sviluppatore|team))",
+  "maker": "(?:creator|sviluppator|programmator|inventor|autor|produttor|proprietari|cap|padr|ideator)[eio]",
+  "model": "(?:modello|llm|ia)(?: (?:linguistico|di linguaggio|ai|ia|di ia))?"
+ },
+ "patterns": {
+  "maker": [
+   "<who> <you> ?(?:ha|a|hanno|abbia) <made>",
+   "<who> (?:ha|hanno|a) <made> <app>",
+   "da (?:chi|quale azienda) (?:sei|e|siete|eri|e stata|e stato)(?: <app>)?(?: stat[oaie])? <made>(?: <app>)?",
+   "chi (?:ce|c e|sta|si nasconde|e) dietro (?:a |di )?(?:te|lei|voi|<app>)",
+   "(?:chi (?:e|sono) |come si chiama )?il (?:tuo|suo|vostro) <maker>",
+   "(?:chi (?:e|sono) |come si chiama )?(?:il|lo) <maker> di <app>",
+   "<you> (?:ha|a) <made> <co>",
+   "<co> <you> (?:ha|a) <made>",
+   "sei stat[oa] <made> da <co>",
+   "da dove (?:vieni|viene)"
+  ],
+  "who": [
+   "lei chi e",
+   "sei una? ?intelligenza artificiale",
+   "sei unintelligenza artificiale",
+   "(?:chi|cosa|che cosa|tu chi) (?:sei|e lei|siete)(?: tu)?",
+   "con chi (?:sto )?(?:parlando|parlo|chattando|sto parlando)",
+   "presentati",
+   "come ti chiami",
+   "qual e il tuo nome",
+   "(?:cose|cosa e|che cose|che cosa e) <app>",
+   "sei (?:un[oa]? )?(?:ver[oa] )?(?:ia|bot|robot|umano|persona|macchina)(?: (?:o|un[oa]?|ver[oa]|ia|bot|robot|umano|persona|macchina))*",
+   "(?:parlami|dimmi qualcosa) (?:di|su) (?:te|<app>)"
+  ],
+  "other": [
+   "(?:sei|e|questo e|lei e)(?: forse| davvero| per caso)? <bot>",
+   "(?:tu|<app>) (?:sei|e) <bot>"
+  ],
+  "model": [
+   "qual e il tuo <model>",
+   "(?:che|quale) <model> (?:sei|e <app>|usi|usa|utilizzi|utilizza|stai usando|ce dietro|gira qui|scrive le risposte)(?: (?:sei|e|usi|usa|utilizzi|utilizza|stai usando|ce|dietro|<app>|qui|gira|scrive|le risposte))*",
+   "su (?:che|quale) <model> (?:ti basi|si basa|giri|funzioni)(?: <app>)?",
+   "chi ha <made> il (?:modello linguistico|llm|modello di linguaggio)"
+  ],
+  "version": [
+   "qual e la tua versione",
+   "(?:che|quale|qual e la)(?: e)? ?versione (?:sei|di <app>|e <app>)(?: (?:e|ho|uso|sto usando|installata|questa))*",
+   "(?:la tua|<app>) versione"
+  ],
+  "free": [
+   "<app>(?: e)?(?: davvero| completamente)? (?:gratis|gratuit[oa]|open source|a pagamento|liber[oa])(?: (?:e|o|a|pagamento|open source))*",
+   "e (?:gratis|gratuit[oa]) <app>",
+   "sei (?:gratis|gratuit[oa]|open source)",
+   "quanto (?:costa|viene) <app>",
+   "quanto costi",
+   "devo pagare (?:per )?<app>",
+   "(?:che|quale|sotto quale|con quale) licenza (?:ha|e|usa)(?: <app>)?"
+  ],
+  "contact": [
+   "come (?:posso |possiamo |si puo |faccio a )?(?:contattarvi|contattarti|contattarla|contattare|contatto|scrivervi|scriverti|raggiungervi|mettermi in contatto)(?: (?:con|lo|il|la|voi|te|tuo|<maker>|team|supporto|assistenza|di|<app>))*",
+   "qual e (?:la tua|la vostra|il vostro|il tuo|il|la) (?:e ?mail|indirizzo e ?mail|sito|sito web)(?: di <app>)?"
+  ],
+  "person": [
+   "chi (?:e|era)(?: questo| il)? christian stark",
+   "quanti anni ha christian stark",
+   "(?:dove|quando|di dove) (?:vive|abita|e|lavora)(?: nato)? christian stark",
+   "christian stark (?:e sposato|ha figli|ha una famiglia)",
+   "(?:parlami|dimmi (?:qualcosa|di piu)) (?:di|su) christian stark",
+   "cosa sai (?:di|su) christian stark"
+  ],
+  "what": [
+   "(?:cosa|che cosa) (?:puo|puoi|sa|sai|fa|fai)(?: fare)?(?: <app>)?(?: fare)?(?: per me)?",
+   "a cosa serv[ei](?: <app>)?"
+  ]
+ },
+ "follow": {
+  "glue": "(?:chi|che|quale|qual|quanto|e|ce|sono|il|lo|la|i|un|una|tuo|suo|questa|questo|ha|fatto|creato|sviluppato|di|del|sotto|azienda|come|con|stesso|stessa|dietro)",
+  "model": "(?:modello|modello linguistico|llm)",
+  "maker": "(?:app|lapp|applicazione|lapplicazione|programma|software|creatore|sviluppatore|starkllm)",
+  "version": "versione",
+  "free": "(?:gratis|gratuit[oa]|costa|licenza|prezzo|open source)",
+  "contact": "(?:contatto|contattarl[oa]|contattarvi|e ?mail|sito|sito web)",
+  "person": "(?:quanti anni ha|dove (?:vive|abita|lavora)|quando e nato|chi e|e sposato|ha figli|ha una famiglia|che lavoro fa)(?: (?:lui|lei|questa persona))?"
+ },
+ "lead": "(?:ciao|ehi|hey|ok|allora|e|ma|beh|per favore|dimmi|mi dica|puoi dirmi|puo dirmi|mi puoi dire|sai|vorrei sapere|voglio sapere|in realta|a proposito|adesso|ora|lucy|una domanda|domanda|buongiorno|buonasera|scusa|scusi|quindi|senti|anche)",
+ "tail": "(?:in realta|davvero|esattamente|per favore|adesso|ora|qui|allora|grazie|originariamente|tu|o cosa|oggi|di preciso|anche)",
+ "check": {
+  "model": "\\b(?:modello|llm)\\b",
+  "app": "\\b(?:app|lapp|applicazione|lapplicazione|programma|software)\\b",
+  "me": "\\b(?:sono|mi (?:ha|hanno) (?:creat|svilupp?at|fatt|addestrat)\\w|il mio (?:creatore|sviluppatore))\\b",
+  "uses": "\\b(?:basat[oa]|mi baso|uso|utilizzo|funziono|funziona|non)\\b",
+  "yes": "^(?:si|esatto|corretto|certo)\\b"
+ },
+ "texts": {
+  "model_known": "Qui le risposte le scrive un modello linguistico (LLM): {model}, creato da {maker}.",
+  "model_based": "Qui le risposte le scrive un modello linguistico (LLM): {model}, creato da {maker} sulla base di {base}.",
+  "model_unknown": "Qui le risposte le scrive un modello linguistico (LLM) di nome {model}; l'app non sa chi lo ha creato.",
+  "model_online": "Qui le risposte le scrive il modello online {model} di {provider}, il fornitore scelto nelle impostazioni.",
+  "app": "StarkLLM, l'app che lo contiene, è stata creata da Christian Stark.",
+  "more": "StarkLLM è gratuito e open source e funziona sul Suo PC.",
+  "who": "Questo è StarkLLM, un assistente privato per le Sue lettere e i Suoi documenti.",
+  "not_that": "No, questo non è {name}.",
+  "what": "StarkLLM è un assistente privato per le Sue lettere e i Suoi documenti: legge PDF, file Word, foto e scansioni, risponde alle domande ed elenca scadenze e importi.",
+  "version": "Sta usando StarkLLM versione {version}. Può verificare gli aggiornamenti in Impostazioni > Informazioni.",
+  "free": "Sì, StarkLLM è gratuito e open source, con licenza Apache License 2.0. Il codice è su GitHub.",
+  "contact": "Può scrivere a StarkLLM all'indirizzo info@starkllm.com. Il sito è https://starkllm.com, e l'indirizzo postale è nell'app, in Impostazioni > Informazioni.",
+  "person": "Christian Stark ha creato StarkLLM, l'app che Lei sta usando. L'app non sa altro su questa persona; può inviare domande a info@starkllm.com.",
+  "person_docs": "Christian Stark è il nome di chi ha creato StarkLLM, l'app che Lei sta usando."
+ }
+}

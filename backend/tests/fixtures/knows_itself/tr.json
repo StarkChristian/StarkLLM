@@ -1,0 +1,170 @@
+{
+ "ask": [
+  [
+   "maker",
+   "Seni kim yaptı?"
+  ],
+  [
+   "maker",
+   "Seni kim yarattı?"
+  ],
+  [
+   "maker",
+   "seni kim yapti"
+  ],
+  [
+   "maker",
+   "Sizi kim geliştirdi?"
+  ],
+  [
+   "maker",
+   "StarkLLM'yi kim geliştirdi?"
+  ],
+  [
+   "maker",
+   "Seni kim programladı?"
+  ],
+  [
+   "maker",
+   "Kim yaptı seni?"
+  ],
+  [
+   "maker",
+   "Söylesene, seni kim tasarladı?"
+  ],
+  [
+   "maker",
+   "StarkLLM'nin arkasında kim var?"
+  ],
+  [
+   "maker",
+   "Seni hangi şirket yaptı?"
+  ],
+  [
+   "maker",
+   "Bu uygulamayı kim yaptı?"
+  ],
+  [
+   "maker",
+   "Senin yapımcın kim?"
+  ],
+  [
+   "maker",
+   "Seni OpenAI mı yaptı?"
+  ],
+  [
+   "who",
+   "Sen kimsin?"
+  ],
+  [
+   "who",
+   "Siz kimsiniz?"
+  ],
+  [
+   "who",
+   "Sen nesin?"
+  ],
+  [
+   "who",
+   "Kiminle konuşuyorum?"
+  ],
+  [
+   "other",
+   "Sen ChatGPT misin?"
+  ],
+  [
+   "model",
+   "Hangi modelsin?"
+  ],
+  [
+   "model",
+   "Hangi dil modelini kullanıyorsun?"
+  ],
+  [
+   "version",
+   "Hangi sürümsün?"
+  ],
+  [
+   "version",
+   "StarkLLM'nin hangi sürümünü kullanıyorum?"
+  ],
+  [
+   "free",
+   "StarkLLM ücretsiz mi?"
+  ],
+  [
+   "free",
+   "StarkLLM kaç para?"
+  ],
+  [
+   "contact",
+   "Size nasıl ulaşabilirim?"
+  ],
+  [
+   "contact",
+   "Geliştiriciye nasıl ulaşırım?"
+  ],
+  [
+   "person",
+   "Christian Stark kim?"
+  ],
+  [
+   "person",
+   "Christian Stark kaç yaşında?"
+  ],
+  [
+   "what",
+   "StarkLLM ne yapabilir?"
+  ]
+ ],
+ "harmless": [
+  "Bu sözleşmeyi kim yaptı?",
+  "Evi kim inşa etti?",
+  "Bu mektuptaki Christian Stark kim?",
+  "Sana faturayı kim gönderdi?",
+  "Çamaşır makinesi hangi model?",
+  "Sözleşmenin hangi sürümü geçerli?",
+  "Kargo ücretsiz mi?",
+  "Sigortaya nasıl ulaşabilirim?",
+  "Telefon sözleşmesi kaç para?",
+  "Mart faturasını kim oluşturdu?",
+  "\"Sen kimsin?\" cümlesini İngilizceye çevir",
+  "Emin misin?"
+ ],
+ "follow": [
+  [
+   "Seni kim yaptı?",
+   "Peki model?",
+   "model"
+  ],
+  [
+   "Sen kimsin?",
+   "Peki uygulamayı kim yaptı?",
+   "maker"
+  ],
+  [
+   "Christian Stark kim?",
+   "Kaç yaşında?",
+   "person"
+  ]
+ ],
+ "alone": [
+  "Sahibi kim?",
+  "Kaç para?",
+  "Hangi model?"
+ ],
+ "also": [
+  "Seni kim programlamış?",
+  "Seni kim kodladı?",
+  "StarkLLM'nin geliştiricisi kim?",
+  "Seni yapan kim?",
+  "Yapay zeka mısın?",
+  "Hangi yapay zekasın?",
+  "Seni Christian Stark mı yaptı?",
+  "StarkLLM açık kaynak mı?",
+  "E-posta adresiniz nedir?",
+  "Kimsin?",
+  "Sen kimin ürünüsün?",
+  "Bu program ücretsiz mi?"
+ ]
+}
