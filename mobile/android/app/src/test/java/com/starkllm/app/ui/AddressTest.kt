@@ -17,7 +17,8 @@ class AddressTest {
     @Test
     fun everyTextUsesThePoliteForm() {
         for ((dir, words) in informal) {
-            val found = Regex("(?iu)$words")
+            // U: word limits of every alphabet, else "tes" is found in "\u00eates"
+            val found = Regex("(?iU)$words")
             for (folder in listOf(dir, "$dir-sw600dp")) {
                 val lines = File("src/main/res/values$folder/strings.xml").readLines()
                 assertTrue("$folder: texts", lines.size > 25)
