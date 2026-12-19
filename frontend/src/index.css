@@ -1092,15 +1092,3 @@ bdi { unicode-bidi: isolate; }
   border: 1px solid transparent; background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit;
 }
 .help-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
-
-/* the cross that empties a search field: the browser draws it dark blue, hard to see in a dark theme */
-input[type="search"]::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 11px;
-  height: 11px;
-  margin-inline-start: 6px;
-  background: var(--text-secondary);
-  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
-  cursor: pointer;
-}
