@@ -15,6 +15,7 @@ const { getShared } = require('./netguard');
 const { featureOn } = require('./platform-features');
 const n8n = require('./n8n');
 const toolArgs = require('./tool-args');
+const fileSearch = require('./file-search-core'); // StarkLLM's own reading tool of a Files connection
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
@@ -88,6 +89,7 @@ function cleanServer(input, id) {
 // catalog entries carry the catalog's rules. Other servers (added by hand, a .mcpb bundle) have none: every tool is "exec"
 // (each call is asked in a dialog of the main process). Their own output counts as untrusted.
 function toolTier(entry, tool) {
+  if (fileSearch.isSearch(entry, tool)) return 'read';
   return entry.rules ? core.tierOf(entry.rules, tool) : core.guessTier(tool);
 }
 function toolLocked(entry, tool) {
@@ -188,7 +190,7 @@ async function start(entry) {
         current = updateServer(entry.id, (s) => ({ ...s, changedTools: [...new Set([...(s.changedTools || []), ...changed])], enabledTools: (s.enabledTools || []).filter((t) => !changed.includes(t)) })) || current;
       }
     }
-    connections.set(entry.id, { conn, tools: r.tools, raw: r.raw, server: r.server, error: '' });
+    connections.set(entry.id, { conn, tools: fileSearch.withSearch(entry, r.tools), raw: r.raw, server: r.server, error: '' });
     return r;
   } catch (e) {
     conn.close();
@@ -208,7 +210,7 @@ function view() {
     const tools = ((c && c.tools) || []).map((t) => ({ ...t, tier: toolTier(s, t.name), locked: toolLocked(s, t.name) }));
     return {
       id: s.id, name: s.name, transport: s.transport, kind: s.kind || 'manual', catalogId: s.catalogId || '', command: s.command || '', args: s.args || [], url: s.url || '',
-      envNames: Object.keys(s.env || {}), enabledTools: s.enabledTools || [], readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan),
+      envNames: Object.keys(s.env || {}), enabledTools: fileSearch.enabledNames(s), readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan),
       changedTools: s.changedTools || [], secretNames: Object.keys(s.secretRefs || {}),
       running: Boolean(c && c.conn), error: (c && c.error) || '', tools, server: (c && c.server) || null,
     };
@@ -221,9 +223,12 @@ function enabledTools(opts = {}) {
   for (const s of readServers()) {
     const c = connections.get(s.id);
     if (!c || !c.conn) continue;
+    const on = fileSearch.enabledNames(s);
     for (const t of c.tools) {
-      if ((s.enabledTools || []).includes(t.name) && !toolLocked(s, t.name)) {
-        out.push({ name: client.externalName(s.id, t.name), description: `${t.description} (tool of "${s.name}")`.slice(0, 700), parameters: t.parameters, roots: core.rootsOf(s) });
+      if (on.includes(t.name) && !toolLocked(s, t.name)) {
+        const names = fileSearch.hasSearch(s) && t.name === 'search_files' ? `${fileSearch.NAMES_ONLY} ${on.includes(fileSearch.NAME) ? `For a word inside files use ${client.externalName(s.id, fileSearch.NAME)}.` : 'For a word inside files read the files.'} ` : '';
+        // tier: the engine tells a tool that only reads from one that can change something (services/change_claims.py)
+        out.push({ name: client.externalName(s.id, t.name), description: `${names}${t.description} (tool of "${s.name}")`.slice(0, 700), parameters: t.parameters, roots: core.rootsOf(s), tier: toolTier(s, t.name) });
       }
     }
   }
@@ -294,7 +299,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     updateServer(entry.id, (s) => {
       const set = new Set(s.enabledTools || []);
       if (on) set.add(String(tool)); else set.delete(String(tool));
-      return { ...s, enabledTools: [...set].slice(0, 100) };
+      return { ...s, enabledTools: [...set].slice(0, 100), ...(fileSearch.isSearch(s, String(tool)) ? { searchChosen: true } : {}) };
     });
     return { ok: true, servers: view() };
   }));
@@ -342,7 +347,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const l = lookup(name);
     if (l.error) return l;
     const { p, s, c, tier } = l;
-    if (!(s.enabledTools || []).includes(p.tool) || toolLocked(s, p.tool)) return { error: 'tool-off' };
+    if (!fileSearch.enabledNames(s).includes(p.tool) || toolLocked(s, p.tool)) return { error: 'tool-off' };
     if (isOffline()) return { error: 'offline' };
     const a = approval && typeof approval === 'object' ? approval : {};
     if (a.content === true) policy.noteResult({ chatId: a.chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
@@ -367,7 +372,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
         const again = lookup(name);
         if (again.error) return again;
         if (again.c.conn !== c.conn || again.tier !== tier) return { error: 'not-running' };
-        if (!(again.s.enabledTools || []).includes(p.tool) || toolLocked(again.s, p.tool)) return { error: 'tool-off' };
+        if (!fileSearch.enabledNames(again.s).includes(p.tool) || toolLocked(again.s, p.tool)) return { error: 'tool-off' };
         if (isOffline()) return { error: 'offline' };
         // untrusted content came into the chat while the question was open: ask again with the warning
         if (!c0.needsCheck && policy.check({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId }).needsCheck) given.checked = false;
@@ -392,10 +397,11 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     log(`MCP call: ${s.name} / ${p.tool} (${tier})`);
     const t0 = Date.now();
     try {
-      const text = await client.callTool(c.conn, p.tool, args);
-      policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto });
+      const own = (c.tools.find((x) => x.name === p.tool) || {}).own;
+      const { text, isError } = own ? client.ownResult(await fileSearch.search(roots, args)) : await client.callTool(c.conn, p.tool, args);
+      policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto, ...(isError ? { outcome: 'error', error: text.slice(client.TOOL_ERROR.length).trim() } : {}) });
       policy.noteResult({ chatId: a.chatId, untrusted: untrustedOutput(s, p.tool), server: s.name, serverId: s.id, tool: p.tool });
-      return { ok: true, result: text, tier, filled: fill.filled };
+      return { ok: true, result: text, tier, filled: fill.filled, ...(isError ? { toolError: true } : {}) };
     } catch (e) {
       policy.audit({ ...base, outcome: 'error', error: e.message, ms: Date.now() - t0 });
       throw e;

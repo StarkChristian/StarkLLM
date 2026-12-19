@@ -13,6 +13,10 @@ MSI, 10 December 2026:
   gone before the answer begins. Such a request is asked once more with thinking off and ANSWER_NOW at the end; the
   thinking itself is never passed on.
 
+MSI, 19 December 2026 (2.8.3, qwen3.8:27b): 2 of 150 requests with a tool ended with "returned an empty answer": the
+model ended at once, without a word and without thinking. The same request is asked once more (once_more); only a
+second empty answer is the error.
+
 beta.4 eval, 13 Dec 2026: a Persian answer stopped mid-sentence: the window (num_ctx 16384) was full and Ollama ended
 with done_reason "length", which was not read, so the cut answer was saved as complete. Such an answer is now logged
 and marked ("cut": True in the stream stats, see llm_service.take_stream_stats) when the request set no num_predict
@@ -23,6 +27,7 @@ import json
 import logging
 import threading
 import time
+from typing import Optional
 
 import requests
 
@@ -49,6 +54,27 @@ def without_thinking(payload: dict) -> dict:
     """The same request once more: thinking off, and ANSWER_NOW as the last message."""
     again = dict(payload, think=False)
     again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
+    return again
+
+
+def once_more(payload: dict) -> Optional[dict]:
+    """The same request for a model that ended without a word, or None when it is not asked again: a picture without
+    text is described with an empty answer (vision_service). At a temperature near 0 the same request gives the same
+    answer, so it is raised a little."""
+    if any(m.get("images") for m in payload.get("messages") or []):
+        return None
+    options = dict(payload.get("options") or {})
+    if options.get("temperature") is not None and options["temperature"] < 0.3:
+        options["temperature"] = 0.3
+    return dict(payload, options=options)
+
+
+def ask_again(payload: dict, thought: bool) -> Optional[dict]:
+    """The second request after an answer without a word of text, or None."""
+    again = without_thinking(payload) if thought else once_more(payload)
+    if again:
+        logger.warning(f"Model '{payload.get('model')}' " + ("wrote only thinking and no answer; asked once more without thinking"
+                                                             if thought else "ended without a word; asked once more"))
     return again
 
 
@@ -90,7 +116,7 @@ def stream(url: str, payload: dict, on_status=None):
     was shown."""
     from app.services import llm_service as L
     model = payload.get("model")
-    waited_again, thought_again = False, False
+    waited_again, asked_again = False, False
     try:
         while True:
             try:
@@ -104,10 +130,9 @@ def stream(url: str, payload: dict, on_status=None):
                 continue
             if wrote:
                 return
-            if thought and not thought_again:
-                thought_again = True
-                logger.warning(f"Model '{model}' wrote only thinking and no answer; asked once more without thinking")
-                payload = without_thinking(payload)
+            again = None if asked_again else ask_again(payload, thought)
+            if again:
+                asked_again, payload = True, again
                 continue
             raise L.empty_answer_error(model, thought)
     except L.LLMBackendError as e:
