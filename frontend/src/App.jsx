@@ -27,6 +27,7 @@ import GlobalSearch from './components/GlobalSearch';
 import SummaryModal from './components/SummaryModal';
 import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
+import Trash from './components/Trash';
 import HealthBanner from './components/HealthBanner';
 import OfflineBanner from './components/OfflineBanner';
 import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
@@ -63,7 +64,7 @@ import { pagesLeftOut } from './utils/pagesLeftOut';
 import { t, tIn, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
-import { deleteProblem } from './utils/deleteAnswer';
+import { moveToTrash, useTrashChanged } from './utils/trash';
 import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat, terminalEnabled, asksForWebTask } from './utils/webTask';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -592,13 +593,15 @@ export default function App() {
     }
   };
 
+  const docsOf = useRef(null); // the workspace whose documents are shown
+  docsOf.current = activeWorkspace?.id;
   const fetchWorkspaceDocs = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
       if (res.status === 401) { handleLogout(); return; }
       if (!res.ok) return;
       const data = await res.json();
-      setWorkspaceDocs(data);
+      if (docsOf.current === workspaceId) setWorkspaceDocs(data); // not the answer for the workspace before
     } catch (err) {
       console.error('Error fetching workspace documents:', err);
     }
@@ -616,6 +619,7 @@ export default function App() {
         const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
         if (!res.ok) return;
         const data = await res.json();
+        if (docsOf.current !== workspaceId) return;
         setWorkspaceDocs(data);
 
         // Stop polling when all docs are in a terminal state
@@ -655,6 +659,15 @@ export default function App() {
       if (docPollingRef.current) clearInterval(docPollingRef.current);
     };
   }, [activeWorkspace?.id]);
+
+  // Letters also arrive without this window: from the phone, a watched folder, an e-mail. The list was read only when the
+  // workspace changed, so Manage Documents did not show a letter that the inbox already had.
+  useEffect(() => {
+    if (!activeWorkspace || !token) return undefined;
+    if (showDocManager) fetchWorkspaceDocs(activeWorkspace.id);
+    const timer = setInterval(() => fetchWorkspaceDocs(activeWorkspace.id), 20000); // like the inbox
+    return () => clearInterval(timer);
+  }, [activeWorkspace?.id, token, showDocManager]);
 
   const {
     chatFolders,
@@ -703,30 +716,25 @@ export default function App() {
     }
   };
 
-  const handleDeleteChat = async (chatId) => {
-    try {
-      await fetch(`/api/v1/chat/session/${chatId}`, {
-        method: 'DELETE',
-        headers: getHeaders()
-      });
-      setChats(prev => {
-        const remaining = prev.filter(c => c.id !== chatId);
-        return remaining;
-      });
-      if (activeChatId === chatId) {
-        // Switch to next available chat
-        const remaining = chats.filter(c => c.id !== chatId);
-        if (remaining.length > 0) {
-          await loadChat(remaining[0].id);
-        } else {
-          setActiveChatId(null);
-          setMessages([]);
-        }
-      }
-    } catch (err) {
-      console.error('Error deleting chat:', err);
+  // a chat or a document went into the trash, was deleted for good, or came back (components/Trash.jsx)
+  const openBeforeTrash = useRef(null);
+  useTrashChanged(({ kind, id, workspaceId, gone }) => {
+    if (!activeWorkspace || (workspaceId && workspaceId !== activeWorkspace.id)) return;
+    if (kind === 'document') {
+      if (gone) setWorkspaceDocs(prev => prev.filter(d => d.id !== id));
+      else { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }
+    } else if (kind === 'chat' && !gone) {
+      refreshChatList(activeWorkspace.id);
+      if (openBeforeTrash.current === id) loadChat(id);
+    } else if (kind === 'chat') {
+      const remaining = chats.filter(c => c.id !== id);
+      setChats(prev => prev.filter(c => c.id !== id));
+      openBeforeTrash.current = activeChatId === id ? id : null;
+      if (activeChatId !== id) return;
+      if (remaining.length > 0) loadChat(remaining[0].id);
+      else { setActiveChatId(null); setMessages([]); }
     }
-  };
+  });
 
   const handleRenameChat = async (chatId, newTitle) => {
     try {
@@ -1617,25 +1625,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleDeleteDocument = async (documentId) => {
-    if (!activeWorkspace) return;
-    try {
-      const res = await fetch(`/api/v1/documents/${activeWorkspace.id}/documents/${documentId}`, {
-        method: 'DELETE',
-        headers: getHeaders()
-      });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        toast.error(deleteProblem(res.status, body.detail, t('Delete failed.')));
-        return;
-      }
-      setWorkspaceDocs(prev => prev.filter(d => d.id !== documentId));
-    } catch (err) {
-      console.error('Error deleting document:', err);
-    }
-  };
-
   // ── Workspace creation with name prompt ──
   const openNewWorkspaceModal = () => {
     setNewWsName('');
@@ -1774,13 +1763,12 @@ export default function App() {
         activeChatId={activeChatId}
         onSelectChat={(chat) => { setNavOpen(false); return handleSelectChat(chat); }}
         onNewChat={handleNewChat}
-        onDeleteChat={handleDeleteChat}
+        onDeleteChat={(chat) => moveToTrash({ kind: 'chat', id: chat.id, name: chat.title, workspaceId: activeWorkspace?.id })}
         onRenameChat={handleRenameChat}
         onPinChat={handlePinChat}
         chatSearchQuery={chatSearchQuery}
         setChatSearchQuery={setChatSearchQuery}
         workspaceDocs={workspaceDocs}
-        onDeleteDocument={handleDeleteDocument}
         onManageDocuments={() => setShowDocManager(true)}
         onManageMemories={() => setShowMemoryManager(true)}
         onGlobalSearch={() => setShowGlobalSearch(true)}
@@ -1807,10 +1795,7 @@ export default function App() {
           <Dashboard
             token={token}
             username={username}
-            workspaces={workspaces}
-            onNewWorkspace={openNewWorkspaceModal}
             onViewChange={setActiveView}
-            onSelectWorkspace={handleSelectWorkspace}
             chats={chats}
             onSelectChat={handleSelectChat}
             onUpload={activeWorkspace ? handleFileUpload : null}
@@ -1952,6 +1937,8 @@ export default function App() {
         />
       )}
 
+      <Trash token={token} onSignedOut={handleLogout} />
+
       {/* Document Manager Modal */}
       {showDocManager && activeWorkspace && (
         <DocumentManager
@@ -1959,7 +1946,6 @@ export default function App() {
           onClose={() => setShowDocManager(false)}
           workspaceId={activeWorkspace.id}
           documents={workspaceDocs}
-          onDeleteDocument={handleDeleteDocument}
           onUpload={handleFileUpload}
           onDocumentsChanged={() => { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }}
           onOpenSettings={() => { setShowDocManager(false); setActiveView('settings'); }}

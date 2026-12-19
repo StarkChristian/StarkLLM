@@ -36,9 +36,21 @@ For the selected document you can:
 - **Open**: view it page by page, search in it, or press **Download original file**.
 - **Document health**: see what StarkLLM could read and what may be missing.
 - **Re-index**: read the file again and update the search.
-- **Delete**: press it, then press **Confirm Delete?** to remove the document.
+- **Move to the trash** or **Delete for good**: see [Trash](help:documents#trash).
 
 You can also add **+ Web URL**, **+ YouTube Video**, **+ GitHub Repo** and **+ New Note**. The first three need the internet, so they work only when the privacy switch is set to **Connected**.
+
+## Trash {#trash}
+
+Chats and documents you delete go to the trash first. You can delete a document in **Manage Documents**, in its row in the inbox or in its preview, and a chat in the sidebar. Press **Undo** right away if it was a mistake.
+
+The button **Trash** at the bottom of the sidebar shows what is there and since when. What is in the trash is still on this PC, but StarkLLM does not use it: not in lists, search or answers, not for deadlines, and not on your phone.
+
+- **Restore** brings a chat or document back with everything you decided about it.
+- **Delete for good** and **Empty the trash** remove it from this PC. StarkLLM asks first; this cannot be undone. Backups you made before may still contain it.
+- Nothing is deleted from the trash by itself: only you empty it.
+
+If you saved facts from a chat to the long-term memory, StarkLLM asks before it deletes the chat for good: **Keep them in the memory** or **Forget them too**. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the PC.
 
 ## Record a meeting {#meeting}
 

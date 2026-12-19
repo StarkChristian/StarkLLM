@@ -40,7 +40,7 @@
     <string name="new_chat">Nuevo chat</string>
     <string name="no_chats">Aún no hay chats en este espacio de trabajo.</string>
     <string name="delete_chat">Eliminar chat</string>
-    <string name="delete_chat_confirm">¿Eliminar «%1$s» también en el PC? No se puede deshacer.</string>
+    <string name="delete_chat_confirm">¿Eliminar «%1$s» también en el PC? Si StarkLLM en el PC tiene papelera, va primero allí. Con una versión anterior no se puede deshacer.</string>
     <string name="delete">Eliminar</string>
     <string name="empty_chat_hint">Pregunte lo que quiera sobre los documentos de este espacio de trabajo.</string>
     <string name="message_hint">Pregunte sobre sus documentos…</string>

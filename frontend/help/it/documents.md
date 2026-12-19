@@ -36,9 +36,21 @@ Per il documento selezionato può:
 - **Apri**: visualizzarlo pagina per pagina, cercare al suo interno o premere **Scarica il file originale**.
 - **Stato del documento**: vedere che cosa StarkLLM ha potuto leggere e che cosa potrebbe mancare.
 - **Reindicizza**: leggere di nuovo il file e aggiornare la ricerca.
-- **Elimina**: lo prema, poi prema **Confermare l'eliminazione?** per rimuovere il documento.
+- **Sposta nel cestino** o **Elimina per sempre**: vedere [Cestino](help:documents#trash).
 
 Può anche aggiungere **+ URL web**, **+ Video YouTube**, **+ Repository GitHub** e **+ Nuova nota**. I primi tre richiedono Internet, quindi funzionano solo quando l'interruttore della privacy è su **Connesso**.
+
+## Cestino {#trash}
+
+Le chat e i documenti che elimina vanno prima nel cestino. Può eliminare un documento in **Gestisci documenti**, nella sua riga della posta in arrivo o nella sua anteprima, e una chat nella barra laterale. Se è stato un errore, prema subito **Annulla**.
+
+Il pulsante **Cestino**, in basso nella barra laterale, mostra che cosa c'è e da quando. Ciò che è nel cestino si trova ancora su questo PC, ma StarkLLM non lo usa: né in elenchi, ricerca o risposte, né per le scadenze, né sul telefono.
+
+- **Ripristina** riporta una chat o un documento con tutto ciò che ha deciso al riguardo.
+- **Elimina per sempre** e **Svuota il cestino** lo tolgono da questo PC. StarkLLM chiede prima; non si può annullare. I backup fatti prima potrebbero contenerlo ancora.
+- Nulla viene eliminato da solo dal cestino: solo Lei lo svuota.
+
+Se da una chat ha salvato informazioni nella memoria a lungo termine, StarkLLM chiede prima di eliminarla per sempre: **Tenerle nella memoria** o **Dimenticare anche queste**. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del PC.
 
 ## Registrare una riunione {#meeting}
 

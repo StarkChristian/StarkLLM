@@ -40,7 +40,7 @@
     <string name="new_chat">Nouveau chat</string>
     <string name="no_chats">Aucun chat dans cet espace de travail pour l\'instant.</string>
     <string name="delete_chat">Supprimer le chat</string>
-    <string name="delete_chat_confirm">Supprimer « %1$s » aussi sur le PC ? Cette action est définitive.</string>
+    <string name="delete_chat_confirm">Supprimer « %1$s » aussi sur le PC ? Si StarkLLM sur le PC a une corbeille, il y va d’abord. Avec une version plus ancienne, cette action est définitive.</string>
     <string name="delete">Supprimer</string>
     <string name="empty_chat_hint">Posez une question sur les documents de cet espace de travail.</string>
     <string name="message_hint">Interrogez vos documents…</string>

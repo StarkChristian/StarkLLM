@@ -24,6 +24,7 @@
     { "id": "settings.chat", "help": "chat-memory#settings" },
     { "id": "add-documents", "help": "documents#add" },
     { "id": "document-manager", "help": "documents#manage" },
+    { "id": "trash", "help": "documents#trash" },
     { "id": "meeting-recorder", "help": "documents#meeting" },
     { "id": "workspaces", "help": "workspaces#create" },
     { "id": "chat-folders", "help": "workspaces#folders" },

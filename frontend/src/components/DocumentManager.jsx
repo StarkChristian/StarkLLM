@@ -3,7 +3,7 @@ import styles from './DocumentManager.module.css';
 import { 
   X, FileText, Trash2, Eye, Calendar, HardDrive, File, 
   CheckCircle2, AlertTriangle, RefreshCw, Loader, XCircle,
-  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff
+  Globe, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff
 } from 'lucide-react';
 import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
@@ -23,6 +23,7 @@ import { indexingError, missingLanguages } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
 import { inputDirection } from '../utils/bidi';
+import { deleteForGood, moveToTrash, useTrashChanged } from '../utils/trash';
 
 /* --- Formatting Helpers --- */
 
@@ -112,7 +113,6 @@ export default function DocumentManager({
   onClose, 
   workspaceId, 
   documents, 
-  onDeleteDocument,
   onUpload,
   onDocumentsChanged,
   onOpenSettings = null,
@@ -129,7 +129,6 @@ export default function DocumentManager({
   const [picture, setPicture] = useState(null); // { id, read_by_model, reading_hint } of the selected document
   
   // State for actions
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [reindexingIds, setReindexingIds] = useState(new Set());
   const [reindexSuccessIds, setReindexSuccessIds] = useState(new Set());
 
@@ -152,7 +151,7 @@ export default function DocumentManager({
     try {
       const res = await fetch(`/api/v1/meetings?workspace_id=${workspaceId}`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setMeetingsByDoc(Object.fromEntries(((await res.json()).meetings || []).map((m) => [m.document_id, m])));
-    } catch (_) { /* no meeting buttons */ }
+    } catch { /* no meeting buttons */ }
   };
   useEffect(() => { if (isOpen) loadMeetings(); }, [isOpen, workspaceId, documents]);
   const deleteAudio = async (meeting) => {
@@ -294,7 +293,6 @@ export default function DocumentManager({
     if (!isOpen) {
       setSelectedDoc(null);
       setPreviewText("");
-      setDeleteConfirmId(null);
       setActiveConnector(null);
       setWebUrl('');
       setYoutubeUrl('');
@@ -304,9 +302,11 @@ export default function DocumentManager({
     }
   }, [isOpen]);
 
+  const itemOf = (doc) => ({ kind: 'document', id: doc.id, name: doc.filename, workspaceId });
+  useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document') setSelectedDoc((doc) => (doc?.id === id ? null : doc)); });
+
   // When selected doc changes, fetch preview and reset action states
   useEffect(() => {
-    setDeleteConfirmId(null);
     if (selectedDoc) {
       // Only fetch preview if doc is fully indexed
       if (selectedDoc.status === 'indexed') {
@@ -343,7 +343,7 @@ export default function DocumentManager({
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) setPicture(await res.json());
-    } catch (_) { /* the preview says what is wrong */ }
+    } catch { /* the preview says what is wrong */ }
   };
 
   const fetchPreview = async (docId) => {
@@ -357,22 +357,10 @@ export default function DocumentManager({
       if (!res.ok) throw new Error('Failed to load preview');
       const data = await res.json();
       setPreviewText(data.preview || t('No text preview available.'));
-    } catch (err) {
+    } catch {
       setPreviewText(t('Error loading preview.'));
     } finally {
       setLoadingPreview(false);
-    }
-  };
-
-  const handleDeleteClick = async (docId) => {
-    if (deleteConfirmId === docId) {
-      await onDeleteDocument(docId);
-      setDeleteConfirmId(null);
-    } else {
-      setDeleteConfirmId(docId);
-      setTimeout(() => {
-        setDeleteConfirmId(curr => curr === docId ? null : curr);
-      }, 3000);
     }
   };
 
@@ -450,7 +438,7 @@ export default function DocumentManager({
                     const files = [...(e.target.files || [])];
                     e.target.value = '';
                     for (const f of files) {
-                      try { await onUpload(f); } catch (_) { /* the chat shows the error */ }
+                      try { await onUpload(f); } catch { /* the chat shows the error */ }
                     }
                   }}
                 />
@@ -910,12 +898,12 @@ export default function DocumentManager({
                       </button>
                     )}
 
-                    <button 
-                      className={`${styles.actionBtnDanger} ${deleteConfirmId === selectedDoc.id ? styles.confirmDanger : ''}`}
-                      onClick={() => handleDeleteClick(selectedDoc.id)}
-                    >
-                      <Trash2 size={14} /> 
-                      {deleteConfirmId === selectedDoc.id ? t('Confirm Delete?') : t('Delete')}
+                    <button className={styles.actionBtnSecondary} onClick={() => moveToTrash(itemOf(selectedDoc))}>
+                      <Trash2 size={14} />
+                      {t('Move to the trash')}
+                    </button>
+                    <button className={styles.actionBtnDanger} onClick={() => deleteForGood(itemOf(selectedDoc))}>
+                      {t('Delete for good')}
                     </button>
                   </div>
                 </div>

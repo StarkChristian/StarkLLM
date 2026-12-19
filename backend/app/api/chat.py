@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import summaries
+from app.services import summaries, trash
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -2261,6 +2261,8 @@ def delete_folder(
     if not folder:
         raise HTTPException(status_code=404, detail="Folder not found")
         
+    # every chat leaves it, also one in the trash: a new folder may get this number
+    db.query(models.Chat).filter(models.Chat.folder_id == folder.id).update({"folder_id": None}, synchronize_session=False)
     db.delete(folder)
     db.commit()
     return {"status": "success"}
@@ -2352,28 +2354,23 @@ def create_chat(
 @router.delete("/session/{chat_id}")
 def delete_chat(
     chat_id: int,
+    forever: bool = False,
+    forget_memories: bool = False,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    """Delete a chat session and all its messages (ownership enforced)."""
-    chat_obj = (
-        db.query(models.Chat)
-        .join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
-        .filter(
-            models.Chat.id == chat_id,
-            household.chat_visible(current_user.id),
-        )
-        .first()
-    )
-    if not chat_obj:
-        raise HTTPException(status_code=404, detail="Chat not found")
-
-    answer_runs.discard(chat_id)
-    db.query(models.Message).filter(models.Message.chat_id == chat_id).delete()
-    db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat_id).delete()
-    db.delete(chat_obj)
-    db.commit()
-    return {"status": "deleted"}
+    """Put a chat into the trash; with forever=true delete it and all its messages for good (not from a phone);
+    forget_memories: with what the user saved to the memory from it."""
+    chat_obj = get_chat_or_404(db, chat_id, current_user.id)
+    for_good = forever and not netguard.is_phone_request()
+    if for_good:
+        try:
+            trash.delete_chat_for_good(db, chat_obj.workspace, chat_obj, forget_memories)
+        except trash.TrashProblem as e:
+            raise HTTPException(status_code=e.status, detail=e.detail)
+    else:
+        trash.move_chat(db, chat_obj)
+    return {"status": "deleted", "in_trash": not for_good}
 
 
 @router.patch("/session/{chat_id}")
