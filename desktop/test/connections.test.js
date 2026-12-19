@@ -735,6 +735,19 @@ test('Windows: a Python server starts with the signed python.exe, not with the l
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('"confirm" is added only to a catalog tool the user is asked about in a dialog', () => {
+  const schema = { properties: { path: { type: 'string' }, confirm: { type: 'boolean', default: false } } };
+  const rules = { tiers: {} };
+  assert.deepEqual(core.confirmArg(schema, { path: 'a' }, { tier: 'exec', rules }), { path: 'a', confirm: true });
+  assert.deepEqual(core.confirmArg(schema, { path: 'a', confirm: false }, { tier: 'exec', rules }), { path: 'a', confirm: false });
+  assert.deepEqual(core.confirmArg(schema, { path: 'a' }, { tier: 'write', rules }), { path: 'a' });
+  assert.deepEqual(core.confirmArg(schema, { path: 'a' }, { tier: 'read', rules }), { path: 'a' });
+  assert.deepEqual(core.confirmArg(schema, { path: 'a' }, { tier: 'exec' }), { path: 'a' });
+  assert.deepEqual(core.confirmArg({ properties: { confirm: { type: 'string' } } }, {}, { tier: 'exec', rules }), {});
+  for (const tool of ['create_workbook', 'write_cell']) assert.equal(core.tierOf(entry('excel'), tool), 'exec');
+  assert.equal(core.tierOf(entry('word'), 'create_document'), 'exec');
+});
+
 test('Excel and Word get the chosen folder: without it they refuse every file', () => {
   for (const [id, name] of [['excel', 'EXCEL'], ['word', 'WORD']]) {
     assert.equal(core.applyForm(entry(id), {}).ok, false);

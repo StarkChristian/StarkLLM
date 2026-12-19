@@ -334,7 +334,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (l.error) return l;
     if (content === true) policy.noteResult({ chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(l.s);
-    const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), args, roots) : null;
+    const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier: l.tier, rules: l.s.rules }), roots) : null;
     const c = policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId });
     // a tool that can run programs, send or delete: the main process asks (mcp:call), with the second tick when it is needed
     if (l.tier === 'exec') Object.assign(c, { native: true, needsCheck: false, canAllowSession: false });
@@ -359,7 +359,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const a = approval && typeof approval === 'object' ? approval : {};
     if (a.content === true) policy.noteResult({ chatId: a.chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(s);
-    const fill = core.fillToolArgs(toolSchema(l), args, roots);
+    const fill = core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier, rules: s.rules }), roots);
     args = fill.args;
     const base = { server: s.name, serverId: s.id, tool: p.tool, tier, args };
     // the page's yes is enough for reading and writing; a tool that can run programs, send or delete runs only after the

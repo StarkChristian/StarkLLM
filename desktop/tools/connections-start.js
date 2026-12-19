@@ -57,7 +57,7 @@ async function refused(what, file) {
 }
 
 // calls a tool with the names its own schema uses
-function caller(conn, tools) {
+function caller(entry, conn, tools) {
   return async (name, given) => {
     const tool = tools.find((t) => (name instanceof RegExp ? name.test(t.name) : t.name === name));
     if (!tool) throw new Error(`no tool ${name}; there are: ${tools.map((t) => t.name).join(' ')}`);
@@ -67,7 +67,8 @@ function caller(conn, tools) {
       const key = /path|file|workbook$|document$/i.test(k) ? 'path' : /sheet/i.test(k) ? 'sheet' : k;
       if (given[key] !== undefined) args[k] = given[key];
     }
-    const result = await conn.request('tools/call', { name: tool.name, arguments: args }, 60);
+    const sent = core.confirmArg(tool.inputSchema, args, { tier: core.tierOf(entry, tool.name), rules: entry.tiers });
+    const result = await conn.request('tools/call', { name: tool.name, arguments: sent }, 60);
     const text = client.resultText(result);
     if (result.isError || /"(error|ok)": ?("|false)/.test(text)) throw new Error(`${tool.name} ${JSON.stringify(args)}: ${text.slice(0, 500)}; schema ${JSON.stringify(props).slice(0, 700)}`);
     return text;
@@ -102,7 +103,7 @@ async function one(entry) {
   try {
     const r = await client.connect(conn);
     const round = ROUNDS[entry.id];
-    if (round) await round(caller(conn, r.raw));
+    if (round) await round(caller(entry, conn, r.raw));
     const signed = execFileSync('powershell.exe', ['-NoProfile', '-Command', `(Get-AuthenticodeSignature '${launch.command}').Status`], { encoding: 'utf8' }).trim();
     const bad = setup.startsWith('FAILED') && !entry.package.setupOptional;
     open.push({ id: entry.id, conn, tools: r.tools.length });
