@@ -225,6 +225,8 @@
   "Paste": "Incolla",
   "Select all": "Seleziona tutto",
   "No suggestions": "Nessun suggerimento",
+  "Your answer is ready": "La Sua risposta è pronta",
+  "Click here to open the chat.": "Faccia clic qui per aprire la chat.",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS ha bloccato un file di programma del motore di StarkLLM ({file}). Segnalalo nella pagina di StarkLLM su GitHub. I dettagli sono in {log}.",
   "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "StarkLLM per Mac richiede un Mac con chip Apple (M1 o successivo).",
   "Another program on this PC answers at port {port}, and it is not the engine of this StarkLLM. Nothing was sent to it. Close that program or restart the PC, then press Retry.": "Un altro programma su questo PC risponde alla porta {port} e non è il motore di questo StarkLLM. Non gli è stato inviato nulla. Chiuda quel programma o riavvii il PC, poi prema Riprova.",

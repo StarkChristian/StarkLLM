@@ -2559,6 +2559,8 @@
   "Saved. It applies from the next question on.": "已保存。从下一个问题起生效。",
   "The chat settings could not be saved. Please try again in a moment.": "无法保存聊天设置。请稍后再试。",
   "How StarkLLM keeps a long chat within what the AI can read at once. Your messages always stay in the chat.": "StarkLLM 如何让长聊天保持在 AI 一次能读取的范围内。您的消息始终保留在聊天中。",
+  "Tell me when an answer is ready": "回答准备好时通知我",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "当回答用时超过 {seconds} 秒且 StarkLLM 不在最前面时，您的电脑会显示一条简短通知。通知中绝不会显示您的问题或回答。",
   "Summarize long chats automatically": "自动总结长聊天",
   "When the conversation memory gets full, StarkLLM writes a summary of the older part for the AI.": "当对话记忆快满时，StarkLLM 会为 AI 写一份较早部分的摘要。",
   "Summarize when the memory is {percent} % full": "记忆达到 {percent} % 时进行总结",

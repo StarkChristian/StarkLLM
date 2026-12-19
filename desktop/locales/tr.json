@@ -225,6 +225,8 @@
   "Paste": "Yapıştır",
   "Select all": "Tümünü seç",
   "No suggestions": "Öneri yok",
+  "Your answer is ready": "Yanıtınız hazır",
+  "Click here to open the chat.": "Sohbeti açmak için buraya tıklayın.",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS, StarkLLM motorunun bir program dosyasını engelledi ({file}). Lütfen bunu GitHub'daki StarkLLM sayfasında bildirin. Ayrıntılar {log} dosyasında.",
   "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac için StarkLLM, Apple çipli bir Mac (M1 veya daha yeni) gerektirir.",
   "Another program on this PC answers at port {port}, and it is not the engine of this StarkLLM. Nothing was sent to it. Close that program or restart the PC, then press Retry.": "Bu bilgisayardaki başka bir program {port} numaralı bağlantı noktasında yanıt veriyor ve bu StarkLLM'in motoru değil. Ona hiçbir şey gönderilmedi. O programı kapatın veya bilgisayarı yeniden başlatın, ardından Yeniden dene'ye basın.",

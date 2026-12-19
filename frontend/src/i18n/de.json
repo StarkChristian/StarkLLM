@@ -2559,6 +2559,8 @@
   "Saved. It applies from the next question on.": "Gespeichert. Gilt ab der nächsten Frage.",
   "The chat settings could not be saved. Please try again in a moment.": "Die Chat-Einstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es gleich noch einmal.",
   "How StarkLLM keeps a long chat within what the AI can read at once. Your messages always stay in the chat.": "Wie StarkLLM einen langen Chat innerhalb dessen hält, was die KI auf einmal lesen kann. Ihre Nachrichten bleiben immer im Chat.",
+  "Tell me when an answer is ready": "Melden, wenn eine Antwort fertig ist",
+  "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "Eine kurze Meldung Ihres Computers, wenn eine Antwort länger als {seconds} Sekunden gedauert hat und StarkLLM nicht im Vordergrund ist. Sie zeigt nie Ihre Frage oder die Antwort.",
   "Summarize long chats automatically": "Lange Chats automatisch zusammenfassen",
   "When the conversation memory gets full, StarkLLM writes a summary of the older part for the AI.": "Wenn das Gesprächsgedächtnis voll wird, schreibt StarkLLM für die KI eine Zusammenfassung des älteren Teils.",
   "Summarize when the memory is {percent} % full": "Zusammenfassen, wenn das Gedächtnis zu {percent} % voll ist",
