@@ -1,6 +1,6 @@
 # The key of an online AI service
 
-Settings > Model > "Custom / Cloud API" can use an online AI service. Its key is kept like the passwords of
+Settings > Answers and AI model > For experts ("Online or other") can use an online AI service. Its key is kept like the passwords of
 [Letters from e-mail](mail-import.md).
 
 ## Where the key is
