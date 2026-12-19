@@ -735,6 +735,16 @@ test('Windows: a Python server starts with the signed python.exe, not with the l
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('Excel and Word get the chosen folder: without it they refuse every file', () => {
+  for (const [id, name] of [['excel', 'EXCEL'], ['word', 'WORD']]) {
+    assert.equal(core.applyForm(entry(id), {}).ok, false);
+    const f = core.applyForm(entry(id), { folder: 'C:\\Users\\x\\Meine Tabellen' }, { chosen: () => true });
+    assert.ok(f.ok, JSON.stringify(f.errors));
+    assert.equal(f.env[`${name}_ALLOWLIST_ROOTS`], 'C:\\Users\\x\\Meine Tabellen');
+    assert.equal(f.env[`${name}_ENABLE_WRITE`], 'false');
+  }
+});
+
 test('Excel and Word are one package: each has a folder of its own, and removing one leaves the other', () => {
   const dir = tmp();
   const p = runtimes.runtimePaths({ resourcesPath: path.join(dir, 'r'), userData: path.join(dir, 'u'), platform: 'win32' });
