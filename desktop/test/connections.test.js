@@ -454,10 +454,9 @@ test('install commands use the bundled runtimes, pinned versions, StarkLLM\'s ow
   assert.deepEqual(d.map((s) => s.capture || ''), ['python', '']);
   assert.deepEqual(runtimes.setupSteps(entry('blender'), p).map((s) => s.args.slice(-1)), [['install-addon']]);
   assert.equal(runtimes.setupSteps(entry('davinci-resolve'), p)[0].host, runtimes.HOSTS.pypi);
-  assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.uvBin, 'mcp-server-git.exe'));
+  assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.base, 'uv', 'b', 'git', 'mcp-server-git.exe'));
   const b = runtimes.launchCommand(entry('obs'), p, { electronPath: 'C:\\StarkLLM\\StarkLLM.exe', connectorsDir: 'C:\\StarkLLM\\resources\\app.asar\\connectors' });
   assert.deepEqual(b, { command: 'C:\\StarkLLM\\StarkLLM.exe', args: [path.join('C:\\StarkLLM\\resources\\app.asar\\connectors', 'obs-mcp.js').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1')], env: { ELECTRON_RUN_AS_NODE: '1' } });
-  assert.deepEqual(runtimes.uninstallSteps(entry('excel'), p)[0].args, ['tool', 'uninstall', 'mcp-office']);
   // a package whose "bin" points outside its folder is refused
   const dir = tmp();
   const pkgDir = path.join(dir, 'node_modules', 'evil');
@@ -719,7 +718,7 @@ test('closing the privacy switch ends the program of an installation, and only w
 test('Windows: a Python server starts with the signed python.exe, not with the launcher uv wrote', () => {
   const dir = tmp();
   const p = runtimes.runtimePaths({ resourcesPath: path.join(dir, 'r'), userData: path.join(dir, 'u'), platform: 'win32' });
-  const env = path.join(p.uvTools, 'mcp-office');
+  const env = path.join(runtimes.ownTools(p, 'word').uvTools, 'mcp-office');
   const info = path.join(env, 'Lib', 'site-packages', 'mcp_office-0.7.0.dist-info');
   fs.mkdirSync(info, { recursive: true });
   fs.mkdirSync(path.join(env, 'Scripts'), { recursive: true });
@@ -730,9 +729,33 @@ test('Windows: a Python server starts with the signed python.exe, not with the l
   assert.deepEqual(w.args, ['-P', '-c', "import sys; sys.argv[0] = 'wordmcp'; from wordmcp.server import app; sys.exit(app.run())"]);
   assert.equal(w.env.PYTHONUTF8, '1');
   // the setup of an entry runs the same way
-  assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.uvBin, 'mcp-server-git.exe')); // not installed: the launcher
+  assert.equal(runtimes.launchCommand(entry('git'), p).command, path.join(p.base, 'uv', 'b', 'git', 'mcp-server-git.exe')); // not installed: the launcher
   fs.writeFileSync(path.join(info, 'entry_points.txt'), "[console_scripts]\nwordmcp = os;evil:main\n");
-  assert.equal(runtimes.launchCommand(entry('word'), p).command, path.join(p.uvBin, 'wordmcp.exe'));
+  assert.equal(runtimes.launchCommand(entry('word'), p).command, path.join(p.base, 'uv', 'b', 'word', 'wordmcp.exe'));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('Excel and Word are one package: each has a folder of its own, and removing one leaves the other', () => {
+  const dir = tmp();
+  const p = runtimes.runtimePaths({ resourcesPath: path.join(dir, 'r'), userData: path.join(dir, 'u'), platform: 'win32' });
+  const folder = (id) => runtimes.installSteps(entry(id), p).find((s) => s.args[1] === 'install').env;
+  assert.notEqual(folder('excel').UV_TOOL_DIR, folder('word').UV_TOOL_DIR);
+  assert.notEqual(folder('excel').UV_TOOL_BIN_DIR, folder('word').UV_TOOL_BIN_DIR);
+  const ids = catalog.entries.filter((e) => e.package && e.package.runtime === 'uv').map((e) => folder(e.id).UV_TOOL_DIR);
+  assert.equal(new Set(ids).size, ids.length);
+  const gone = runtimes.installedFolders(entry('word'), p, [entry('excel')]);
+  assert.ok(gone.includes(folder('word').UV_TOOL_DIR) && !gone.includes(folder('excel').UV_TOOL_DIR));
+  // installed by an earlier version, in the shared folder: still started from there, and kept while Excel needs it
+  const shared = path.join(p.uvTools, 'mcp-office');
+  fs.mkdirSync(shared, { recursive: true });
+  assert.equal(runtimes.launchCommand(entry('excel'), p).command, path.join(p.uvBin, 'excelmcp.exe'));
+  assert.ok(!runtimes.installedFolders(entry('word'), p, [entry('excel')]).includes(shared));
+  assert.ok(runtimes.installedFolders(entry('word'), p, []).includes(shared));
+  // Excel installed again: its own folder counts, and the shared one may go
+  fs.mkdirSync(path.join(folder('excel').UV_TOOL_DIR, 'mcp-office'), { recursive: true });
+  assert.equal(runtimes.launchCommand(entry('excel'), p).command, path.join(p.base, 'uv', 'b', 'excel', 'excelmcp.exe'));
+  assert.ok(runtimes.installedFolders(entry('word'), p, [entry('excel')]).includes(shared));
+  for (const d of runtimes.installedFolders(entry('word'), p, [])) assert.ok(d.startsWith(p.base + path.sep));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

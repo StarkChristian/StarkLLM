@@ -28,6 +28,8 @@ const run = (s) => {
   return r.stdout;
 };
 
+const open = []; // every connection keeps running while the next ones are installed, as in the app
+
 async function one(entry) {
   const t = Date.now();
   const env = entry.package.dataDirEnv ? { [entry.package.dataDirEnv]: path.join(paths.base, 'data', entry.id) } : {};
@@ -51,11 +53,11 @@ async function one(entry) {
     const r = await client.connect(conn);
     const signed = execFileSync('powershell.exe', ['-NoProfile', '-Command', `(Get-AuthenticodeSignature '${launch.command}').Status`], { encoding: 'utf8' }).trim();
     const bad = setup.startsWith('FAILED') && !entry.package.setupOptional;
+    open.push({ id: entry.id, conn, tools: r.tools.length });
     return { id: entry.id, ok: signed === 'Valid' && !bad, program: path.basename(launch.command), signed, tools: r.tools.length, setup, seconds: Math.round((Date.now() - t) / 1000) };
   } catch (e) {
-    throw new Error(`${e.message} (setup: ${setup})`, { cause: e });
-  } finally {
     conn.close();
+    throw new Error(`${e.message} (setup: ${setup})`, { cause: e });
   }
 }
 
@@ -67,6 +69,14 @@ async function one(entry) {
     try { r = await one(entry); } catch (e) { r = { id: entry.id, ok: false, error: String(e.message).slice(0, 1600) }; }
     if (!r.ok) failed += 1;
     console.log(`${r.ok ? 'PASS' : 'FAIL'} ${JSON.stringify(r)}`);
+  }
+  for (const o of open) {
+    let after = 0;
+    try { after = (await o.conn.request('tools/list', {}, 30)).tools.length; } catch (e) { console.log(String(e.message).slice(0, 300)); }
+    const whole = fs.existsSync(path.join(runtimes.ownTools(paths, o.id).uvTools)) ? fs.readdirSync(runtimes.ownTools(paths, o.id).uvTools).some((d) => fs.existsSync(path.join(runtimes.ownTools(paths, o.id).uvTools, d, 'Lib', 'site-packages'))) : true;
+    if (!after || !whole) failed += 1;
+    console.log(`${after && whole ? 'PASS' : 'FAIL'} ${o.id} still answers after the other installations (${after} tools, files ${whole ? 'complete' : 'MISSING'})`);
+    o.conn.close();
   }
   const made = path.join(resourcesPath, 'runtime', 'python3.12', 'Lib', '__pycache__');
   if (fs.existsSync(made)) { failed += 1; console.log('FAIL: compiled files were written into the program folder'); }

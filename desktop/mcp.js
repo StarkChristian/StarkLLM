@@ -103,7 +103,19 @@ function stop(id) {
   const c = connections.get(id);
   if (c && c.conn) c.conn.close();
   connections.delete(id);
+  return c && c.conn;
 }
+
+// stops the server and waits (at most 10 s) until its program is gone: its files can be replaced or removed then
+async function stopAndWait(id) {
+  const conn = stop(id);
+  if (!conn || !conn.ended) return;
+  let timer;
+  await Promise.race([conn.ended, new Promise((resolve) => { timer = setTimeout(resolve, 10000); })]);
+  clearTimeout(timer);
+}
+
+const isRunning = (id) => Boolean((connections.get(id) || {}).conn);
 
 function stopAll() {
   for (const id of Array.from(connections.keys())) stop(id); // a copy: stop() deletes from the map
@@ -421,6 +433,6 @@ function configure({ secrets, launch }) {
 }
 
 module.exports = {
-  register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, view, toolTier, toolLocked,
+  register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, stopAndWait, isRunning, view, toolTier, toolLocked,
   stopEverything: stopForLevel, startAgain, MAX_SERVERS, secrets,
 };
