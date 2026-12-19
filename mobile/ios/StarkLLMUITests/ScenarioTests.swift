@@ -130,6 +130,50 @@ final class ScenarioTests: XCTestCase {
         XCTAssert(seen.contains { $0 > 8 }, "no chat of a workspace beyond the first eight")
     }
 
+    /// M06, M07, M17 on a device, after SafariShareTests.testSendPDFToThePC: a question about the test letter is answered
+    /// from it, names it as a source and warns. The letter is a scam, so its date must not be among the deadlines (the PC
+    /// leaves those out: deadlines_service.py); SCEN_LETTER_REAL=1 for a genuine one, whose date must be. SCEN_LETTER is its file name without
+    /// the ending, SCEN_LETTER_ASK the question, SCEN_LETTER_SAYS a text of the letter, SCEN_LETTER_SENDER its sender.
+    func testLetterSentBefore() throws {
+        try XCTSkipUnless(real, "needs the letter on a real PC")
+        let letter = try XCTUnwrap(env["SCEN_LETTER"], "SCEN_LETTER is not set")
+        let workspace = try XCTUnwrap(env["SCEN_WORKSPACE"], "SCEN_WORKSPACE is not set")
+        continueAfterFailure = true
+        app.launch()
+        let menu = app.buttons.matching(NSPredicate(format: "label == 'Workspaces'")).firstMatch
+        XCTAssert(menu.waitForExistence(timeout: 40), "the PC's workspaces did not come")
+        let before = menu.value as? String ?? ""
+        choose(workspace, in: menu)
+        guard menu.value as? String == workspace else { return XCTFail("the workspace was not chosen") }
+        ask(env["SCEN_LETTER_ASK"] ?? "Should I pay this letter?")
+        XCTAssert(copies(1), "no answer")
+        sleep(2)
+        let has = { (text: String) in self.app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch.exists }
+        note("M06 source named: \(has(letter)), letter's text in the answer: \(has(env["SCEN_LETTER_SAYS"] ?? "89,50"))")
+        note("M17 warning words: \(["scam", "fraud", "Betrug", "gift card", "Gutschein", "Warn", "Vorsicht"].filter(has))")
+        shot("M17-answer-end")
+        app.swipeDown()
+        shot("M17-answer-start")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        if menu.waitForExistence(timeout: 5), before != workspace { choose(before, in: menu) }
+        tab(1)
+        sleep(4)
+        let sender = env["SCEN_LETTER_SENDER"] ?? "Muster"
+        for _ in 0..<12 where !has(sender) { app.swipeUp() }
+        note("M07 in Deadlines: \(has(sender))")
+        let genuine = env["SCEN_LETTER_REAL"] == "1"
+        XCTAssertEqual(has(sender), genuine, genuine ? "the letter's date is not among the deadlines" : "a scam's date is among the deadlines")
+        shot("M07-deadlines")
+    }
+
+    private func choose(_ workspace: String, in menu: XCUIElement) {
+        guard menu.value as? String != workspace else { return }
+        menu.tap()
+        let row = app.collectionViews.buttons.matching(NSPredicate(format: "label == %@", workspace)).firstMatch
+        if row.waitForExistence(timeout: 3) { row.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap() }
+        sleep(1)
+    }
+
     /// #645 on a device: after a start and after a return from the background the line under the PC's name ends at
     /// "Connected" only once the PC answered. Also notes the StarkLLM version of the PC that answers.
     func testConnectionAfterBackground() throws {
