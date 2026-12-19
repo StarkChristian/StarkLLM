@@ -18,15 +18,19 @@ const repo = path.join(base, 'repository');
 fs.mkdirSync(repo);
 execFileSync('git', ['init', '-q', repo]);
 
+// what Blender and GIMP leave behind after their first start: their setup looks for it
+fs.mkdirSync(path.join(process.env.APPDATA, 'Blender Foundation', 'Blender', '4.5', 'scripts', 'addons'), { recursive: true });
+fs.mkdirSync(path.join(process.env.APPDATA, 'GIMP', '3.0', 'plug-ins'), { recursive: true });
+
 const run = (s) => {
   const r = spawnSync(s.command, s.args, { env: { ...process.env, ...s.env }, encoding: 'utf8', timeout: 8 * 60 * 1000 });
-  if (r.status !== 0) throw new Error(`${path.basename(s.command)} ${s.args.slice(0, 3).join(' ')}: ${r.status} ${String(r.stderr || r.stdout || r.error).trim().slice(-500)}`);
+  if (r.status !== 0) throw new Error(`${path.basename(s.command)} ${s.args.slice(0, 3).join(' ')}: ${r.status} ${String(r.stderr || r.stdout || r.error).trim().slice(-900)}`);
   return r.stdout;
 };
 
 async function one(entry) {
   const t = Date.now();
-  const env = {};
+  const env = entry.package.dataDirEnv ? { [entry.package.dataDirEnv]: path.join(paths.base, 'data', entry.id) } : {};
   for (const s of runtimes.installSteps(entry, paths)) {
     const out = run(s);
     if (s.capture) env[entry.package.pythonEnv] = out.trim().split(/\r?\n/).pop();
@@ -48,6 +52,8 @@ async function one(entry) {
     const signed = execFileSync('powershell.exe', ['-NoProfile', '-Command', `(Get-AuthenticodeSignature '${launch.command}').Status`], { encoding: 'utf8' }).trim();
     const bad = setup.startsWith('FAILED') && !entry.package.setupOptional;
     return { id: entry.id, ok: signed === 'Valid' && !bad, program: path.basename(launch.command), signed, tools: r.tools.length, setup, seconds: Math.round((Date.now() - t) / 1000) };
+  } catch (e) {
+    throw new Error(`${e.message} (setup: ${setup})`, { cause: e });
   } finally {
     conn.close();
   }
@@ -58,7 +64,7 @@ async function one(entry) {
   let failed = 0;
   for (const entry of catalog.entries.filter((e) => e.package && e.package.python && (!wanted.length || wanted.includes(e.id)))) {
     let r;
-    try { r = await one(entry); } catch (e) { r = { id: entry.id, ok: false, error: String(e.message).slice(0, 600) }; }
+    try { r = await one(entry); } catch (e) { r = { id: entry.id, ok: false, error: String(e.message).slice(0, 1600) }; }
     if (!r.ok) failed += 1;
     console.log(`${r.ok ? 'PASS' : 'FAIL'} ${JSON.stringify(r)}`);
   }

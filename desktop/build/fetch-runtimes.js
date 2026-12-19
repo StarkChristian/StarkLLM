@@ -52,8 +52,9 @@ const RUNTIMES = [
     dir: `python${minor}`,
     strip: 'tools',
     keep: ['python.exe', 'pythonw.exe', 'python3.dll', `python${minor.replace('.', '')}.dll`, 'vcruntime140.dll', 'vcruntime140_1.dll', 'LICENSE.txt', 'DLLs/', 'Lib/'],
-    // pip and setuptools (uv installs the packages; their launchers are not signed), the window toolkit and the tests
-    drop: ['Lib/site-packages/', 'Lib/ensurepip/', 'Lib/idlelib/', 'Lib/turtledemo/', 'Lib/tkinter/', 'Lib/test/', 'DLLs/_tkinter.pyd', 'DLLs/tcl86t.dll', 'DLLs/tk86t.dll'],
+    // pip and setuptools (uv installs the packages; their launchers are not signed), the window toolkit and the tests;
+    // ensurepip stays: the setup of DaVinci Resolve's helper makes a virtual environment with it
+    drop: ['Lib/site-packages/', 'Lib/idlelib/', 'Lib/turtledemo/', 'Lib/tkinter/', 'Lib/test/', 'DLLs/_tkinter.pyd', 'DLLs/tcl86t.dll', 'DLLs/tk86t.dll'],
     check: 'python.exe',
   })),
 ];
