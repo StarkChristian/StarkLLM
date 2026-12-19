@@ -170,10 +170,10 @@ test('every place that shows the mark goes through BrandMark', () => {
     .flatMap((e) => (e.isDirectory() ? files(`${dir}${e.name}/`) : [`${dir}${e.name}`]));
   const jsx = files('../src/').filter((f) => f.endsWith('.jsx') && !f.endsWith('/BrandMark.jsx'));
   for (const f of jsx) assert.doesNotMatch(read(f), /logo-(f|gold)[\w-]*\.svg|BrandLogo/, f);
-  const uses = { 'App.jsx': 2, 'components/Sidebar.jsx': 1, 'components/Dashboard.jsx': 1, 'components/StartPage.jsx': 1, 'components/LoginSignup.jsx': 1 };
+  const uses = { 'App.jsx': 2, 'components/Sidebar.jsx': 1, 'components/Dashboard.jsx': 1, 'components/StartPage.jsx': 1, 'components/LoginSignup.jsx': 1, 'components/SettingsNav.jsx': 1 };
   for (const [f, n] of Object.entries(uses)) assert.equal((read(`../src/${f}`).match(/<BrandMark\b/g) || []).length, n, f);
   const all = jsx.reduce((n, f) => n + (read(f).match(/<BrandMark\b/g) || []).length, 0);
-  assert.equal(all, 6, 'six places show the mark');
+  assert.equal(all, 7, 'seven places show the mark');
 });
 
 // the table of the pull request: node --test tests/brandMark.test.mjs with BRAND_TABLE=1
