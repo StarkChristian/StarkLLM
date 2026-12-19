@@ -411,7 +411,6 @@
   padding-bottom: 4px;
 }
 
-
 .chatItem {
   display: flex;
   align-items: center;
@@ -906,6 +905,7 @@
    text is shortened at a word in Sidebar.jsx (ChatTitle), the CSS ellipsis is left only for a first word longer than
    the row */
 .chatTitleText {
+  position: relative;   /* the whole title for a screen reader is in it, cut off with it: outside it made the list scroll sideways */
   flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
