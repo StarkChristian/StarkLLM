@@ -38,6 +38,23 @@ def test_the_two_wrong_sums_of_the_msi():
     assert total("How much are these five together?", COSTS[0]) == "£1,120 + £84 + £96 + £39.90 + £52 = £1,391.90"
 
 
+KOSTEN = ("Unsere festen Kosten: Miete 1.120 Euro, Strom 84 Euro, Gas 96 Euro, Internet 39,90 Euro, Autoversicherung 52 Euro.",
+          "Wir zahlen auch einen Kredit ab: 215 Euro im Monat bis November 2028.",
+          "Korrektur: Das Gas kostet nicht 96, sondern 118 Euro im Monat. Es ist teurer geworden.")
+
+
+@pytest.mark.parametrize("language,question,texts,wrong,want", [
+    ("en", "How much are these five together?", COSTS[:1], "£1,491.90", "£1,120 + £84 + £96 + £39.90 + £52 = £1,391.90"),
+    ("en", "What do the five fixed costs add up to now?", COSTS, "£1,728.90", "£1,120 + £84 + £118 + £39.90 + £52 = £1,413.90"),
+    ("de", "Wie viel sind diese fünf zusammen?", KOSTEN[:1], "1.401,90 Euro", "1.391,90 Euro"),
+    ("de", "Auf wie viel kommen die fünf festen Kosten jetzt?", KOSTEN, "1.401,90 Euro", "1.413,90 Euro")])
+def test_the_four_wrong_sums_of_the_baseline(language, question, texts, wrong, want):
+    """Version 2.8.3 with qwen3:14b, L05: the calculation stands under the wrong number."""
+    found = sum_facts.total_of(question, said(*texts), "", language)
+    assert found.calculation.endswith(want)
+    assert want in sum_facts.line(found, f"Together that is **{wrong}**.", language)
+
+
 def chat_before(lang, sid, n):
     chat = next(s for s in scenarios_of(lang, v1=True) if s["id"] == sid)
     turns = []
