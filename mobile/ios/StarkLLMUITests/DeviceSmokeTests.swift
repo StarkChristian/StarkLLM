@@ -261,8 +261,7 @@ final class DeviceSmokeTests: XCTestCase {
     }
 
     private func tab(_ i: Int) {
-        let bar = app.tabBars.buttons
-        if bar.count > i { bar.element(boundBy: i).tap(); sleep(1) }
+        app.go(to: [.home, .deadlines, .pc, .settings][i])
     }
 
     private func shot(_ name: String) {

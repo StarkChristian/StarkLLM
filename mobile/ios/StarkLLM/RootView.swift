@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The app shell: the four main places of the Android app's drawer as tabs. The screens come in later pull requests;
-/// until a PC is paired, Home shows how to pair.
+/// The app: its screens in one stack with the side menu (`AppShell`), and what goes with the paired PC. Until a PC is
+/// paired, Home shows how to pair.
 struct RootView: View {
     let store: LinkStore
     let reminders: Reminders
     @State private var pc: PCModel?
-    @State private var tab = Tab.home
+    /// what lies over Home
+    @State private var path: [AppRoute] = []
+    @State private var menu = false
     @State private var pairing = false
     @State private var queue: QuestionQueue
     @State private var kept: KeptData
@@ -32,7 +34,7 @@ struct RootView: View {
     var body: some View {
         shell
         // a tap on the widget
-        .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { tab = .deadlines } }
+        .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { go(.deadlines) } }
         .onChange(of: scenePhase) { _, phase in
             // started in the background while the device was locked: the PC's token can be read only now
             if phase == .active { store.migrate() }
@@ -44,7 +46,7 @@ struct RootView: View {
             PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: switched)
         }
         // a tap on a reminder
-        .onChange(of: ReminderTaps.shared.count) { if pc != nil { tab = .deadlines } }
+        .onChange(of: ReminderTaps.shared.count) { if pc != nil { go(.deadlines) } }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
             Button("close") {}
         }
@@ -52,9 +54,9 @@ struct RootView: View {
 
     // The body in parts: as one expression it took the compiler of the CI runner too long
 
-    /// the tabs with the lock and what VoiceOver is told
+    /// the screens with the lock and what VoiceOver is told
     private var shell: some View {
-        tabs
+        screens
         // the first frame, before the lock's own window is there
         .overlay { if lock.locked { AppTheme.current.bg.ignoresSafeArea() } }
         .background(LockWindow(lock: lock))
@@ -73,78 +75,65 @@ struct RootView: View {
         .onChange(of: pc?.upload?.announcement) { _, text in Self.announce(text) }
     }
 
-    private var tabs: some View {
-        TabView(selection: $tab) {
-            marked(homeTab)
-                .tabItem { Label("nav_home", systemImage: "house") }
-                .tag(Tab.home)
-            marked(deadlinesTab)
-                .tabItem { Label("nav_deadlines", systemImage: "calendar") }
-                .tag(Tab.deadlines)
-            marked(pcTab)
-                .tabItem { Label { Text("nav_this_pc") } icon: { Brand.lucy } }
-                .tag(Tab.pc)
-            marked(settingsTab)
-                .tabItem { Label("nav_settings", systemImage: "gearshape") }
-                .tag(Tab.settings)
+    private var screens: some View {
+        AppShell(open: $menu, atHome: path.isEmpty) {
+            SideMenu(pc: pc, pcs: pc.map(pcs) ?? [], current: path.last, go: go, select: { menu = false; select($0) },
+                     add: { menu = false; pairing = true })
+                .id(pc.map(ObjectIdentifier.init))
+        } content: {
+            VStack(spacing: 0) {
+                // the demo says on every screen that it is one, and ends there: above the screen, not over it (as an
+                // inset it lay over the navigation bar, its title and buttons)
+                if demo { DemoBar(end: endDemo) }
+                stack
+            }
         }
     }
 
-    /// the demo says on every screen that it is one, and ends there: inside each tab, so that the iPad's tab bar at the
-    /// top stays above it
-    /// above the screen, not over it: as an inset it lay over the navigation bar (its title and buttons)
-    private func marked(_ screen: some View) -> some View {
-        VStack(spacing: 0) {
-            if demo { DemoBar(end: endDemo) }
-            screen
+    private var stack: some View {
+        NavigationStack(path: $path) {
+            home.menuButton().navigationDestination(for: AppRoute.self) { screen($0).themedScreen() }
         }
     }
 
-    @ViewBuilder private var homeTab: some View {
+    @ViewBuilder private var home: some View {
         if let pc {
-            HomeView(pc: pc, onDeadlines: { tab = .deadlines }).id(ObjectIdentifier(pc))
+            HomeView(pc: pc, path: $path).id(ObjectIdentifier(pc))
         } else {
-            NavigationStack { PairIntroView(store: store, onPaired: connect, onDemo: startDemo).themedScreen() }
+            PairIntroView(store: store, onPaired: connect, onDemo: startDemo).themedScreen()
         }
     }
 
-    private var deadlinesTab: some View {
-        NavigationStack {
-            Group {
-                if let pc { DeadlinesView(pc: pc) } else { Placeholder(title: "nav_deadlines") }
-            }
-            .themedScreen()
-        }
-    }
-
-    private var pcTab: some View {
-        NavigationStack {
-            Group {
-                if let pc {
-                    ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) })
-                        .id(ObjectIdentifier(pc))
-                } else {
-                    Placeholder(title: "nav_this_pc")
-                }
-            }
-            .themedScreen()
-        }
-    }
-
-    private var settingsTab: some View {
-        NavigationStack {
+    @ViewBuilder private func screen(_ route: AppRoute) -> some View {
+        if case .settings = route {
             SettingsView(lock: lock, reminders: reminders, onCalendar: {
                 if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
             })
-            .themedScreen()
+            .menuButton()
+        } else if let pc {
+            switch route {
+            case .chat(let chat):
+                // the new chat takes the place of the open one: Back leads where it led before
+                ChatView(model: chat, pc: pc) { path = path.dropLast() + [.chat(pc.newChat(in: $0))] }.id(ObjectIdentifier(chat))
+            case .workspace(let workspace):
+                ChatsView(pc: pc, workspace: workspace) { path.append(.chat($0)) }
+            case .deadlines:
+                DeadlinesView(pc: pc).menuButton()
+            case .pc, .settings:
+                ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) }).menuButton()
+            }
         }
+    }
+
+    /// from the side menu; nil: Home
+    private func go(_ route: AppRoute?) {
+        menu = false
+        if path.last != route { path = route.map { [$0] } ?? [] }
     }
 
     private static func announce(_ text: String?) {
         if let text { AccessibilityNotification.Announcement(text).post() }
     }
-
-    private enum Tab { case home, deadlines, pc, settings }
 
     private func pcs(_ pc: PCModel) -> [PairedPC] {
         let all = store.all
@@ -168,6 +157,8 @@ struct RootView: View {
     }
 
     private func connect() {
+        // what is open belongs to the PC that was shown before; Settings belongs to none
+        if path != [.settings] { path = [] }
         // the share extension shows the same demo
         AppGroup.defaults?.set(DemoChatService.isOn, forKey: DemoChatService.key)
         demo = DemoChatService.isOn
@@ -201,7 +192,6 @@ struct RootView: View {
 
     private func startDemo() {
         DemoChatService.start()
-        tab = .home
         connect()
     }
 
@@ -210,7 +200,7 @@ struct RootView: View {
         pc?.retire()
         widget.clear()
         reminders.forget()
-        tab = .home
+        path = []
         connect()
     }
 
@@ -295,6 +285,9 @@ struct PairIntroView: View {
 enum Layout {
     /// the widest a column of text gets (about 70 characters at the body size), on iPad and in landscape
     static let readableWidth: CGFloat = 640
+    /// from this width on the side menu stands beside the screens (design/mobile-chat: "expanded")
+    static let menuBeside: CGFloat = 840
+    static let menuWidth: CGFloat = 330
 }
 
 private struct Step: View {
@@ -315,21 +308,6 @@ private struct Step: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct Placeholder: View {
-    let title: LocalizedStringKey
-
-    var body: some View {
-        Brand.logo
-            .resizable()
-            .scaledToFit()
-            .frame(width: 64, height: 64)
-            .opacity(0.4)
-            .accessibilityHidden(true)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle(title)
     }
 }
 

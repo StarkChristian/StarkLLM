@@ -5,8 +5,8 @@ import SwiftUI
 /// documents come with their screens)
 struct HomeView: View {
     @Bindable var pc: PCModel
-    var onDeadlines: () -> Void = {}
-    @State private var path = NavigationPath()
+    /// what lies over Home
+    @Binding var path: [AppRoute]
     @State private var input = Self.startInput
     /// asked before the PC's workspaces were loaded: sent as soon as they are there
     @State private var held: String?
@@ -19,95 +19,82 @@ struct HomeView: View {
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                Group {
-                    Section {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(greeting).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                            Text("home_subtitle").foregroundStyle(Brand.quiet)
-                        }
-                        Label {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: pc.pc.pcName)
-                                Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
-                            }
-                        } icon: {
-                            Brand.lucyIcon(reachable: pc.reachable)
-                        }
-                        .accessibilityElement(children: .combine)
+        List {
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(greeting).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                        Text("home_subtitle").foregroundStyle(Brand.quiet)
                     }
-                    WaitingSection(pc: pc) { path.append($0) }
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        Section { PhotographLetter(pc: pc) }
+                    Label {
+                        VStack(alignment: .leading) {
+                            Text(verbatim: pc.pc.pcName)
+                            Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                        }
+                    } icon: {
+                        Brand.lucyIcon(reachable: pc.reachable)
                     }
-                    if let deadlines = pc.deadlines {
-                        Section(quiet: "nav_deadlines") {
-                            let next = openDeadlines(deadlines).prefix(3)
-                            if next.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
-                            if pc.deadlinesKept { QuietText("deadlines_kept_ios") }
-                            ForEach(next) { d in
-                                Button(action: onDeadlines) {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        DeadlineWhen(deadline: d)
-                                        Text(verbatim: L.line(d.shownTitle)).font(.footnote)
-                                    }
-                                    .foregroundStyle(Color.primary)
+                    .accessibilityElement(children: .combine)
+                }
+                WaitingSection(pc: pc) { path.append(.chat($0)) }
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Section { PhotographLetter(pc: pc) }
+                }
+                if let deadlines = pc.deadlines {
+                    Section(quiet: "nav_deadlines") {
+                        let next = openDeadlines(deadlines).prefix(3)
+                        if next.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
+                        if pc.deadlinesKept { QuietText("deadlines_kept_ios") }
+                        ForEach(next) { d in
+                            Button { path.append(.deadlines) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    DeadlineWhen(deadline: d)
+                                    Text(verbatim: L.line(d.shownTitle)).font(.footnote)
                                 }
-                            }
-                        }
-                    }
-                    NewDocumentsSection(pc: pc)
-                    if pc.recent.isEmpty, pc.workspace != nil {
-                        Section { Suggestions(ask: ask).listRowSeparator(.hidden) }
-                    }
-                    if !pc.recent.isEmpty {
-                        Section(quiet: "recent") {
-                            ForEach(pc.recent) { r in
-                                row(r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title, detail: r.workspace.name,
-                                    image: "bubble.left") { path.append(pc.open(r.chat, in: r.workspace)) }
-                            }
-                        }
-                    }
-                    if let workspaces = pc.workspaces {
-                        Section(quiet: "workspaces") {
-                            if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
-                            ForEach(workspaces) { ws in
-                                NavigationLink(value: ws) { Label(ws.name, systemImage: "folder") }
+                                .foregroundStyle(Color.primary)
                             }
                         }
                     }
                 }
-                .themedRows()
-            }
-            .labelStyle(RowLabelStyle())
-            .themedScreen()
-            .refreshable { await pc.refresh() }
-            .navigationTitle(Text("nav_home"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("new_chat", systemImage: "square.and.pencil") {
-                        if let ws = pc.workspace { path.append(pc.newChat(in: ws)) }
+                NewDocumentsSection(pc: pc)
+                if pc.recent.isEmpty, pc.workspace != nil {
+                    Section { Suggestions(ask: ask).listRowSeparator(.hidden) }
+                }
+                if !pc.recent.isEmpty {
+                    Section(quiet: "recent") {
+                        ForEach(pc.recent) { r in
+                            row(r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title, detail: r.workspace.name,
+                                image: "bubble.left") { path.append(.chat(pc.open(r.chat, in: r.workspace))) }
+                        }
                     }
-                    .disabled(pc.workspace == nil)
-                    .accessibilityIdentifier("new_chat_button")
                 }
-                AskOptions(pc: pc, withWorkspace: height == .compact)
-            }
-            .safeAreaInset(edge: .bottom) { askBar }
-            .navigationDestination(for: Workspace.self) { ws in
-                ChatsView(pc: pc, workspace: ws) { path.append($0) }.themedScreen()
-            }
-            .navigationDestination(for: ChatModel.self) { chat in
-                ChatView(model: chat, pc: pc) { ws in
-                    // the new chat takes the place of the open one: Back leads where it led before
-                    if !path.isEmpty { path.removeLast() }
-                    path.append(pc.newChat(in: ws))
+                if let workspaces = pc.workspaces {
+                    Section(quiet: "workspaces") {
+                        if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
+                        ForEach(workspaces) { ws in
+                            NavigationLink(value: AppRoute.workspace(ws)) { Label(ws.name, systemImage: "folder") }
+                        }
+                    }
                 }
-                .themedScreen()
             }
+            .themedRows()
         }
+        .labelStyle(RowLabelStyle())
+        .themedScreen()
+        .refreshable { await pc.refresh() }
+        .navigationTitle(Text("nav_home"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("new_chat", systemImage: "square.and.pencil") {
+                    if let ws = pc.workspace { path.append(.chat(pc.newChat(in: ws))) }
+                }
+                .disabled(pc.workspace == nil)
+                .accessibilityIdentifier("new_chat_button")
+            }
+            AskOptions(pc: pc, withWorkspace: height == .compact)
+        }
+        .safeAreaInset(edge: .bottom) { askBar }
         .task { if !pc.workspacesRead { await pc.refresh() } }
         .onChange(of: pc.workspace?.id) { _, id in
             Task { await pc.chosenWorkspaceChanged() }
@@ -170,7 +157,7 @@ struct HomeView: View {
         input = ""
         // else the keyboard comes back over the field when the chat closes again
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        path.append(chat)
+        path.append(.chat(chat))
     }
 
     private var greeting: LocalizedStringKey { Self.greeting(hour: Calendar.current.component(.hour, from: Date())) }
