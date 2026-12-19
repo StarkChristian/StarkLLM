@@ -70,6 +70,19 @@ def test_the_pages_are_seen_through_the_real_library(monkeypatch):
         assert pages and web_search.why_nothing(host, pages, error.value) == BLOCKED, backend
 
 
+def test_the_library_still_has_what_watch_uses():
+    """watch() reads a private method of ddgs. Without it the search works on, but every check page is "no_results" again,
+    and nobody would notice: so this test never skips. When it fails after an update of ddgs, adapt watch()."""
+    from ddgs import DDGS
+    assert callable(getattr(DDGS, "_get_engines", None)), "ddgs has no _get_engines any more: adapt web_search.watch()"
+    with DDGS() as library:
+        for backend, _ in web_search.WEB_SEARCH_ENGINES:
+            engines = library._get_engines("text", backend)
+            assert [e.name for e in engines] == [backend]
+            assert callable(engines[0].http_client.request)
+            assert library._get_engines("text", backend)[0] is engines[0], "text() would use another engine than watch()"
+
+
 def test_a_service_that_asks_for_a_human_is_left_alone_for_a_quarter_of_an_hour(monkeypatch):
     now = [1000.0]
     monkeypatch.setattr(web_search.time, "monotonic", lambda: now[0])
