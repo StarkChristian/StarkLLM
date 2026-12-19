@@ -256,3 +256,46 @@ def test_external_tool_entries_are_checked():
 def test_the_language_of_short_folder_questions(question, language):
     from app.services.language_detect import language_of
     assert language_of(question) == language
+
+
+# ---------------------------------------------------------------- 2.8.3: a file in a connected folder, MSI 19 Dec 2026
+
+@pytest.mark.parametrize("question", [
+    "Read the file einkauf.txt in my folder and tell me what is in it.",
+    "Lies die Datei einkauf.txt und sage mir, was darin steht.",
+])
+def test_without_passages_the_connected_tools_come_before_the_document_rules(env, monkeypatch, question):
+    """On 2.8.2 "file" or ".txt" chose the strict document mode, also with nothing of the documents in the prompt: the
+    model said "I can answer only from the passages" and did not call the tool (en 1 of 15 right)."""
+    from app.services.rag_service import rag_service
+    ask, model, _ = env
+    monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))
+    ask(question)
+    prompt = model.prompts[-1]
+    assert "CONNECTED TOOLS" in prompt and "`ext__c1ab2cd__list_directory`" in prompt
+    assert "STRICT DOCUMENT RAG MODE" not in prompt and "you MUST refuse to answer" not in prompt
+    assert "LOCAL TOOLS reaches" in model.messages[-1][-1]["content"]  # the last line the model reads
+
+
+def test_with_passages_the_refusal_lets_the_tool_come_first(env):
+    ask, model, _ = env
+    ask("Read the file einkauf.txt in my folder.")
+    prompt = model.prompts[-1]
+    assert "Rechnung Nr. 4711" in prompt
+    assert "you MUST refuse to answer" not in prompt
+    assert "write the tool call block" in prompt
+
+
+def test_without_connected_tools_the_strict_refusal_stays(env):
+    ask, model, _ = env
+    ask("What does the file say?", tools=())
+    assert "you MUST refuse to answer" in model.prompts[-1]
+    assert "LOCAL TOOLS reaches" not in model.messages[-1][-1]["content"]
+
+
+def test_the_chats_language_counts_only_for_a_short_message():
+    from app.services.chat_pipeline.answer_text import message_language
+    long_one = "Pourquoi les feuilles changent-elles de couleur en automne ? R\u00e9ponds en deux phrases."
+    assert message_language(long_one, "Spanish") in (None, "French")
+    assert message_language("7:30 please", "English") == "English"
+    assert message_language("TEST-en-3", "German") == "German"
