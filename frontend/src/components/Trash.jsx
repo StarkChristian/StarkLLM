@@ -105,8 +105,9 @@ export default function Trash({ token, onSignedOut }) {
           onCancel={() => setQuestion(null)}
         >
           {learned > 0 && (
-            <fieldset className={styles.learned}>
+            <fieldset className={styles.learned} aria-describedby="trash-learned-help">
               <legend>{t('Lucy learned facts from this that you saved to the memory: {count}. What should happen to them?', { count: count(learned) })}</legend>
+              <p id="trash-learned-help" className={styles.note}>{t('If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted from the memory and cannot be brought back.')}</p>
               <label><input type="radio" name="trash-learned" checked={!forget} onChange={() => setForget(false)} /> {t('Keep them in the memory')}</label>
               <label><input type="radio" name="trash-learned" checked={forget} onChange={() => setForget(true)} /> {t('Forget them too')}</label>
             </fieldset>

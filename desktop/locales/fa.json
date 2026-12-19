@@ -340,7 +340,7 @@
   "It was NOT sent, booked or ordered: StarkLLM did not press the button that sends it.": "ارسال، رزرو یا سفارش انجام نشد: StarkLLM دکمهٔ ارسال را نزد.",
   "It was sent with a value that you did not give and that no page showed: {values}. Please check it with the site.": "با مقداری ارسال شد که شما نداده‌اید و در هیچ صفحه‌ای نبود: {values}. لطفاً آن را در سایت بررسی کنید.",
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "شما «{label}» را علامت نزدید و این کار فقط با خود شماست، پس کار متوقف شد.",
-  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "چیزی جست‌وجو نشد: در این کار هیچ صفحه‌ای باز نشد، پس اعدادی که مدل هوش مصنوعی نوشته از هیچ سایتی نیستند.",
+  "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "چیزی جستجو نشد: در این کار هیچ صفحه‌ای باز نشد، پس اعدادی که مدل هوش مصنوعی نوشته از هیچ سایتی نیستند.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "تعداد زبانه‌های باز در مرورگر StarkLLM بیش از حد است – لطفاً چند زبانه را ببندید و کار را دوباره شروع کنید.",
   "The same step failed three times ({step}): {error}": "همان مرحله سه بار ناموفق بود ({step}): {error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "از خلاصهٔ یک نتیجهٔ جستجو: خود صفحه باز نشد، پس لطفاً پیش از اتکا به این جزئیات، آن‌ها را در سایت بررسی کنید.",

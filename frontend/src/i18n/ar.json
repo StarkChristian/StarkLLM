@@ -2734,6 +2734,7 @@
   "Delete {name} for good": "حذف {name} نهائيًا",
   "Empty the trash": "إفراغ سلة المهملات",
   "Lucy learned facts from this that you saved to the memory: {count}. What should happen to them?": "تعلّمت Lucy من هذا معلومات حفظتها أنت في الذاكرة: {count}. ماذا تريد أن يحدث لها؟",
+  "If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted from the memory and cannot be brought back.": "إذا احتفظت بها، يمكن لـ Lucy استخدامها في الإجابات اللاحقة؛ وإذا نسيتها، تُحذف من الذاكرة ولا يمكن استرجاعها.",
   "Keep them in the memory": "الاحتفاظ بها في الذاكرة",
   "Forget them too": "نسيانها أيضًا",
   "Nothing is deleted from the trash by itself; only you empty it. If you saved facts to the memory from a chat, StarkLLM asks whether Lucy keeps or forgets them.": "لا يُحذف شيء من سلة المهملات تلقائيًا؛ أنت وحدك تفرغها. وإذا كنت قد حفظت معلومات من محادثة في الذاكرة، يسألك StarkLLM هل تحتفظ بها Lucy أم تنساها.",

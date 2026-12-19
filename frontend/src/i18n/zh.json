@@ -2734,6 +2734,7 @@
   "Delete {name} for good": "永久删除 {name}",
   "Empty the trash": "清空回收站",
   "Lucy learned facts from this that you saved to the memory: {count}. What should happen to them?": "Lucy 从这里学到了您保存到记忆中的内容：{count} 条。要如何处理？",
+  "If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted from the memory and cannot be brought back.": "保留：Lucy 以后回答时仍可使用这些内容；忘记：它们会从记忆中删除，无法恢复。",
   "Keep them in the memory": "保留在记忆中",
   "Forget them too": "也一并忘记",
   "Nothing is deleted from the trash by itself; only you empty it. If you saved facts to the memory from a chat, StarkLLM asks whether Lucy keeps or forgets them.": "回收站中的内容不会自动删除，只有您自己能清空它。如果您从聊天中把内容保存到了记忆，StarkLLM 会询问 Lucy 是保留还是忘记它们。",

@@ -2734,6 +2734,7 @@
   "Delete {name} for good": "{name} を完全に削除",
   "Empty the trash": "ごみ箱を空にする",
   "Lucy learned facts from this that you saved to the memory: {count}. What should happen to them?": "Lucy がここから学び、あなたが記憶に保存した内容があります: {count} 件。どうしますか?",
+  "If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted from the memory and cannot be brought back.": "残すと、Lucy は今後の回答でもその内容を使えます。忘れると、記憶から削除され、元に戻せません。",
   "Keep them in the memory": "記憶に残す",
   "Forget them too": "これも忘れる",
   "Nothing is deleted from the trash by itself; only you empty it. If you saved facts to the memory from a chat, StarkLLM asks whether Lucy keeps or forgets them.": "ごみ箱の中身が自動で削除されることはありません。空にするのはあなただけです。チャットから記憶に保存した内容があるときは、Lucy がそれを残すか忘れるかを StarkLLM が確認します。",

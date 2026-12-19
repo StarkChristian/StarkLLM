@@ -2734,6 +2734,7 @@
   "Delete {name} for good": "Supprimer {name} définitivement",
   "Empty the trash": "Vider la corbeille",
   "Lucy learned facts from this that you saved to the memory: {count}. What should happen to them?": "Lucy a appris ici des informations que vous avez enregistrées dans la mémoire : {count}. Que faut-il en faire ?",
+  "If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted from the memory and cannot be brought back.": "Si vous les gardez, Lucy pourra encore les utiliser dans ses prochaines réponses ; si elle les oublie, elles sont supprimées de la mémoire et ne peuvent pas être récupérées.",
   "Keep them in the memory": "Les garder dans la mémoire",
   "Forget them too": "Les oublier aussi",
   "Nothing is deleted from the trash by itself; only you empty it. If you saved facts to the memory from a chat, StarkLLM asks whether Lucy keeps or forgets them.": "Rien n'est supprimé tout seul de la corbeille ; vous seul la videz. Si vous avez enregistré dans la mémoire des informations d'une conversation, StarkLLM demande si Lucy les garde ou les oublie.",

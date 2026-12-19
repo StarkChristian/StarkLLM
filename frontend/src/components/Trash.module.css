@@ -64,12 +64,31 @@
   line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
+.learned .note {
+  margin: 4px 0 8px;
+}
+
 .learned label {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 32px;
   cursor: pointer;
+}
+
+/* drawn here: the one of the browser looks filled in dark themes */
+.learned input {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--text-secondary);
+  border-radius: 50%;
+}
+
+.learned input:checked {
+  border: 6px solid var(--accent-bright);
 }
 
 .body {

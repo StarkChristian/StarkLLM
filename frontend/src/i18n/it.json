@@ -2734,6 +2734,7 @@
   "Delete {name} for good": "Elimina {name} per sempre",
   "Empty the trash": "Svuota il cestino",
   "Lucy learned facts from this that you saved to the memory: {count}. What should happen to them?": "Da qui Lucy ha imparato informazioni che Lei ha salvato nella memoria: {count}. Che cosa ne facciamo?",
+  "If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted from the memory and cannot be brought back.": "Se le tiene, Lucy potrà usarle ancora nelle risposte successive; se le dimentica, vengono eliminate dalla memoria e non si possono recuperare.",
   "Keep them in the memory": "Tenerle nella memoria",
   "Forget them too": "Dimenticare anche queste",
   "Nothing is deleted from the trash by itself; only you empty it. If you saved facts to the memory from a chat, StarkLLM asks whether Lucy keeps or forgets them.": "Nulla viene eliminato da solo dal cestino; solo Lei lo svuota. Se da una chat ha salvato informazioni nella memoria, StarkLLM chiede se Lucy le tiene o le dimentica.",

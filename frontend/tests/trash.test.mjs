@@ -48,6 +48,7 @@ test('the texts say that the trash is still on this PC and that only the user em
 test('before a chat is deleted for good, the user says what happens to what Lucy learned from it', () => {
   const src = component('Trash');
   assert.match(src, /\{learned > 0 && \([\s\S]{0,900}t\('Keep them in the memory'\)[\s\S]{0,200}t\('Forget them too'\)/);
+  assert.match(src, /If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted/, 'what both answers mean');
   assert.match(src, /const ask = \(next\) => \{ setForget\(false\);/, 'nothing is forgotten without a choice');
   assert.equal((src.match(/setQuestion\((?!null)/g) || []).length, 1, 'every question starts with "keep"');
   assert.match(src, /const query = learned && forget \? '\?forget_memories=true' : ''/);

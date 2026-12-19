@@ -2734,6 +2734,7 @@
   "Delete {name} for good": "{name} öğesini kalıcı olarak sil",
   "Empty the trash": "Çöp kutusunu boşalt",
   "Lucy learned facts from this that you saved to the memory: {count}. What should happen to them?": "Lucy buradan, sizin belleğe kaydettiğiniz bilgiler öğrendi: {count}. Bunlara ne olsun?",
+  "If you keep them, Lucy can still use them in later answers; if she forgets them, they are deleted from the memory and cannot be brought back.": "Bellekte kalırlarsa Lucy sonraki yanıtlarda onları kullanabilir; unutulurlarsa bellekten silinirler ve geri getirilemezler.",
   "Keep them in the memory": "Bellekte kalsınlar",
   "Forget them too": "Onlar da unutulsun",
   "Nothing is deleted from the trash by itself; only you empty it. If you saved facts to the memory from a chat, StarkLLM asks whether Lucy keeps or forgets them.": "Çöp kutusundan hiçbir şey kendiliğinden silinmez; onu yalnızca siz boşaltırsınız. Bir sohbetten belleğe bilgi kaydettiyseniz StarkLLM, Lucy bunları tutsun mu unutsun mu diye sorar.",
