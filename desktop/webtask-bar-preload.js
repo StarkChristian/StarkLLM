@@ -19,5 +19,6 @@ contextBridge.exposeInMainWorld('starkllmBar', {
   act: (what, arg) => ipcRenderer.send('webbar:act', String(what || '').slice(0, 40), plain(arg)),
   history: (query) => ipcRenderer.invoke('webbar:history', String(query || '').slice(0, 200)),
   onState: (cb) => ipcRenderer.on('webbar:state', (_e, s) => cb(s)),
+  onIcons: (cb) => ipcRenderer.on('webbar:icons', (_e, icons) => cb(icons || {})),
   onFocus: (cb) => ipcRenderer.on('webbar:focus', (_e, what) => cb(String(what || ''))),
 });
