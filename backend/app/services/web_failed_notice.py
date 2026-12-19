@@ -7,6 +7,7 @@ The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in esca
 import re
 from typing import Optional
 
+from app.services import prompt_labels
 from app.services.chat_pipeline.web_search import BLOCKED, UNREACHABLE
 
 TEXTS = {
@@ -102,7 +103,7 @@ _GENERAL = ("Answer from general knowledge what does not change with time. What 
 
 def section(reason, documents: bool) -> str:
     """The web part of the prompt without results; reason: False when the search worked and found nothing."""
-    return f"\n[web results]\n{_FAILED if reason else _NOTHING}{_DOCUMENTS if documents else _GENERAL}\n"
+    return f"\n{prompt_labels.WEB}\n{_FAILED if reason else _NOTHING}{_DOCUMENTS if documents else _GENERAL}\n"
 
 
 def reminder(reason, documents: bool) -> str:
