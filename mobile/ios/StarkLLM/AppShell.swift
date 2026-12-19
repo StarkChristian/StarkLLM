@@ -36,6 +36,7 @@ struct AppShell<Side: View, Content: View>: View {
                         .environment(\.openMenu, opener(beside: beside))
                         .frame(maxWidth: .infinity)
                         .accessibilityHidden(open && !beside)
+                        .background(StackHidden(hidden: open && !beside))
                 }
                 if !beside {
                     if atHome, !open {
@@ -85,6 +86,28 @@ struct AppShell<Side: View, Content: View>: View {
     /// how far a finger went towards the end side
     private func along(_ drag: DragGesture.Value) -> CGFloat {
         direction == .rightToLeft ? -drag.translation.width : drag.translation.width
+    }
+}
+
+/// Takes the screens behind the open menu from VoiceOver: the stack is UIKit's navigation controller, and SwiftUI's
+/// `accessibilityHidden` around it does not reach its screens
+private struct StackHidden: UIViewRepresentable {
+    let hidden: Bool
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        guard let root = view.window?.rootViewController else { return }
+        Self.stack(in: root)?.view.accessibilityElementsHidden = hidden
+    }
+
+    private static func stack(in controller: UIViewController) -> UINavigationController? {
+        if let found = controller as? UINavigationController { return found }
+        return controller.children.lazy.compactMap { stack(in: $0) }.first
     }
 }
 
