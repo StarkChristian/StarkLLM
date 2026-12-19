@@ -67,7 +67,11 @@ The plan follows StarkLLM's privacy rules ([RULES.md](RULES.md), [privacy-networ
 ## What this change adds to the rules
 
 - **No new host.** Tabs, favourites, history, find, zoom and the downloads list make no connection of their own.
-  Favicons are not loaded (they would be extra requests); a tab shows the first letter of its site instead.
+  The icon of a site comes from the visited page itself (2.8.3, `desktop/webtask-icons.js`): one request to the server
+  of the open page, with the storage of that tab and without cookies, through the network layer. No other host, no
+  service for icons, never for a local tool or the home network, never while a task works in the tab, no SVG, at most
+  256 KB; the page's own process makes a 32 px picture of it. Icons stay in memory until StarkLLM closes; sites that
+  were not open in this run show their first letter. "Clear history" forgets the icons too.
 - **The start page** (2.8.3) is drawn by the window itself and loads nothing: search, favourites, *Often used* (sites
   opened in at least two different hours) and *Pick up where you left off* (the last four pages). Both lists are
   counted from the history below; pages a task opened do not count. A site or page can be taken out, a switch hides

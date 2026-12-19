@@ -2,7 +2,7 @@
 // the favourite star, what the running task does, the favourites bar, find in page, and the panels for favourites,
 // history and downloads. It only asks the desktop app (webtask-bar-preload.js); it has no network and no Node.
 // Everything is built with textContent (page titles are not trusted).
-/* global showStart, showSteps, siteMark, addressParts, LOCKS */
+/* global setSiteIcons, showStart, showSteps, siteMark, addressParts, LOCKS */
 const $ = (id) => document.getElementById(id);
 const bar = window.starkllmBar;
 let editing = false;
@@ -411,6 +411,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' && state && state.frame && state.frame.mode === 'working' && e.target.tagName !== 'INPUT') bar.act('task-take-over');
 });
 
+bar.onIcons((icons) => { setSiteIcons(icons); tabsShown = ''; render(); });
 bar.onState((s) => { state = s; render(); });
 bar.onFocus((what) => {
   if (what === 'address') { $('address').focus(); $('address').select(); }

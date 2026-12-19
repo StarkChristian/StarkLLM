@@ -46,6 +46,8 @@
 /* a site: its first letter on a colour made from its name, white on it at least 4.5:1 */
 .site { width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; color:#fff; background:#6b6254; font-size:14px; font-weight:700; line-height:1; text-transform:uppercase; }
 .often .site { width:40px; height:40px; border-radius:11px; font-size:20px; }
+.site.pic { background:#fff; box-shadow:inset 0 0 0 1px var(--line); }
+.site.pic img { width:78%; height:78%; object-fit:contain; }
 .site.c0 { background:#0f6f8c; } .site.c1 { background:#0b7a53; } .site.c2 { background:#1f3f7a; } .site.c3 { background:#a02c20; }
 .site.c4 { background:#b34700; } .site.c5 { background:#4a7a0c; } .site.c6 { background:#1d63ad; } .site.c7 { background:#b3124a; }
 
