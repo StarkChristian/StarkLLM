@@ -1,5 +1,6 @@
 package com.starkllm.app.screens
 
+import androidx.compose.ui.test.onNodeWithTag
 import android.content.Context
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
@@ -100,8 +101,8 @@ class QualityScreenTest : ScreenTest() {
     fun sidewaysTheHomeScreenHasRoomForItsContent() {
         show(device = landscape) { a, vm -> HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
         screenshot("landscape-home")
-        // everything above the field: the bar (64 dp) and the content
-        assertTrue("field starts at ${heightAboveField()} dp of 339", heightAboveField() - 64 > 339 * 0.5)
+        // sideways there is no room for the big New chat bar: the pencil in the top bar, the workspace beside it
+        compose.onNodeWithTag("new-chat").assertExists()
         assertTrue("the workspace is still chosen", nodesWithText(Demo.workspace.name).isNotEmpty())
     }
 

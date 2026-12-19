@@ -91,6 +91,8 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         if (vm.state.value.appLock && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 30_000) locked = true
+        // back from the background: whether the PC can still be reached is asked again, not taken from before (#645)
+        if (stoppedAt > 0) vm.checkConnection()
     }
 
     private fun handle(intent: Intent?) {
@@ -107,8 +109,9 @@ class MainActivity : FragmentActivity() {
                 }
             }
             intent.getStringExtra(EXTRA_OPEN) == OPEN_DEADLINES -> if (vm.state.value.link != null) vm.go(Screen.Deadlines)
+            // the "Ask" shortcut and tile: a new chat with the keyboard up (Today has no question field since chat page F)
             intent.getStringExtra(EXTRA_OPEN) == OPEN_ASK -> if (vm.state.value.link != null) {
-                vm.go(Screen.Home)
+                vm.startNewChat()
                 focusAsk++
             }
             // Debug builds only (src/debug/AndroidManifest.xml): a starkllm://pair link opened with adb. The app asks first.

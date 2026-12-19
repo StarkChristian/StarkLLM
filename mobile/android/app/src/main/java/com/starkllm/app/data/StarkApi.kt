@@ -468,6 +468,30 @@ class StarkApi(
 
     suspend fun hello(): Hello = get("/phone/v1/hello", Hello.serializer())
 
+    /**
+     * The hello, given up after [withinMs] over all the ways together (#645): a PC whose port does not answer is "not
+     * reachable" after that, instead of the top bar waiting for minutes with an older state. Its calls are cancelled,
+     * which closes their sockets (also one still connecting or in the TLS handshake).
+     */
+    suspend fun hello(withinMs: Long): Hello = withContext(Dispatchers.IO) {
+        val calls = java.util.concurrent.CopyOnWriteArrayList<Call>()
+        val late = java.util.concurrent.atomic.AtomicBoolean(false)
+        val watch = launch {
+            kotlinx.coroutines.delay(withinMs)
+            late.set(true)
+            calls.forEach { it.cancel() }
+        }
+        try {
+            val text = check(execute("GET", "/phone/v1/hello", register = { c -> calls += c; if (late.get()) c.cancel() })).use { it.body.string() }
+            json.decodeFromString(Hello.serializer(), text)
+        } catch (e: IOException) {
+            if (late.get()) throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, "no hello within $withinMs ms")
+            throw e
+        } finally {
+            watch.cancel()
+        }
+    }
+
     suspend fun workspaces(): List<Workspace> = get("/api/v1/workspaces/", ListSerializer(Workspace.serializer()))
 
     suspend fun chats(workspaceId: Int): List<ChatSummary> = get("/api/v1/chat/sessions/$workspaceId", ListSerializer(ChatSummary.serializer()))

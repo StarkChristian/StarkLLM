@@ -90,6 +90,19 @@
     <string name="model_default">پیش‌فرض رایانه</string>
     <string name="use_kb">پایگاه دانش</string>
     <string name="use_kb_hint">جستجو در پوشه‌های پایگاه دانش هم انجام شود</string>
+    <string name="switch_kb_short">اسناد</string>
+    <string name="web_search">جستجوی وب</string>
+    <string name="switch_web_short">وب</string>
+    <string name="search_chats">جستجو در گفتگوها</string>
+    <string name="chats_pinned">سنجاق‌شده</string>
+    <string name="chats_today">امروز</string>
+    <string name="chats_yesterday">دیروز</string>
+    <string name="chats_earlier">قبل‌تر</string>
+    <string name="manage_workspaces">مدیریت فضاهای کاری</string>
+    <string name="home_title">امروز</string>
+    <string name="new_chat_hint">دربارهٔ یک نامه یا هر چیز دیگری بپرسید</string>
+    <string name="asks_in">پرسش در</string>
+    <string name="recent_chats">گفتگوهای اخیر</string>
     <string name="uploaded">به «%1$s» ارسال شد. رایانه اکنون در حال خواندن آن است.</string>
     <string name="dictation_empty">چیزی فهمیده نشد. هنگام صحبت دکمه را نگه دارید.</string>
     <string name="action_backup_done">پشتیبان‌گیری روی رایانه انجام و آزمایش شد.</string>
@@ -169,6 +182,8 @@
     <string name="theme_rose">غروب گلگون</string>
     <string name="theme_mist">مه</string>
     <string name="theme_doodle_plus">خط‌خطی</string>
+    <string name="theme_warm_light">کاغذ گرم</string>
+    <string name="theme_warm_dark">قهوه‌ای گرم</string>
     <string name="theme_system">خودکار</string>
     <string name="calendar">تقویم</string>
     <string name="calendar_auto">خودکار، بر اساس زبان</string>
@@ -294,4 +309,7 @@
     <string name="documents_none">سند تازه‌ای نیست.</string>
     <string name="language">زبان</string>
     <string name="language_system">زبان گوشی</string>
+    <string name="pc_checking">در حال اتصال…</string>
+    <string name="pc_unreachable">در دسترس نیست</string>
+    <string name="deadlines_kept">ذخیره‌شده در این گوشی. ممکن است به‌روز نباشد.</string>
 </resources>

@@ -91,6 +91,19 @@
     <string name="model_default">The PC\'s default</string>
     <string name="use_kb">Knowledge base</string>
     <string name="use_kb_hint">Also search the knowledge base folders</string>
+    <string name="switch_kb_short">Docs</string>
+    <string name="web_search">Web search</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Search chats</string>
+    <string name="chats_pinned">Pinned</string>
+    <string name="chats_today">Today</string>
+    <string name="chats_yesterday">Yesterday</string>
+    <string name="chats_earlier">Earlier</string>
+    <string name="manage_workspaces">Manage workspaces</string>
+    <string name="home_title">Today</string>
+    <string name="new_chat_hint">Ask about a letter or anything else</string>
+    <string name="asks_in">Asks in</string>
+    <string name="recent_chats">Recent chats</string>
     <string name="uploaded">Sent to \"%1$s\". The PC is reading it now.</string>
     <string name="dictation_empty">Nothing was understood. Hold the button while you speak.</string>
     <string name="action_backup_done">The backup on the PC is done and tested.</string>
@@ -170,6 +183,8 @@
     <string name="theme_rose">Rose Dusk</string>
     <string name="theme_mist">Mist</string>
     <string name="theme_doodle_plus">Doodle</string>
+    <string name="theme_warm_light">Warm paper</string>
+    <string name="theme_warm_dark">Warm brown</string>
     <string name="theme_system">Automatic</string>
     <string name="calendar">Calendar</string>
     <string name="calendar_auto">Automatic, by language</string>
@@ -295,4 +310,7 @@
     <string name="documents_none">No new documents.</string>
     <string name="language">Language</string>
     <string name="language_system">Phone language</string>
+    <string name="pc_checking">Connecting…</string>
+    <string name="pc_unreachable">Not reachable</string>
+    <string name="deadlines_kept">Saved on this phone. May be out of date.</string>
 </resources>

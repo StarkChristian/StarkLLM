@@ -39,4 +39,5 @@
     <string name="mode_offline_hint">يرفض StarkLLM على الكمبيوتر كل اتصال، ومنه اتصال هذا الجهاز اللوحي.</string>
     <string name="privacy_switch_note">لا يستطيع الجهاز اللوحي إلا أن يجعله أكثر خصوصية. للرجوع، غيّره على الكمبيوتر.</string>
     <string name="language_system">لغة الجهاز اللوحي</string>
+    <string name="deadlines_kept">محفوظ على هذا الجهاز. قد لا يكون محدَّثًا.</string>
 </resources>

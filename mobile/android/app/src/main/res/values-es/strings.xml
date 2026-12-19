@@ -90,6 +90,19 @@
     <string name="model_default">El predeterminado del PC</string>
     <string name="use_kb">Base de conocimiento</string>
     <string name="use_kb_hint">Buscar también en las carpetas de la base de conocimiento</string>
+    <string name="switch_kb_short">Docs</string>
+    <string name="web_search">Búsqueda web</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Buscar chats</string>
+    <string name="chats_pinned">Fijados</string>
+    <string name="chats_today">Hoy</string>
+    <string name="chats_yesterday">Ayer</string>
+    <string name="chats_earlier">Anteriores</string>
+    <string name="manage_workspaces">Gestionar espacios de trabajo</string>
+    <string name="home_title">Hoy</string>
+    <string name="new_chat_hint">Pregunte por una carta o por cualquier otra cosa</string>
+    <string name="asks_in">Pregunta en</string>
+    <string name="recent_chats">Chats recientes</string>
     <string name="uploaded">Enviado a «%1$s». El PC lo está leyendo.</string>
     <string name="dictation_empty">No se entendió nada. Mantenga pulsado el botón mientras habla.</string>
     <string name="action_backup_done">La copia de seguridad en el PC está hecha y comprobada.</string>
@@ -169,6 +182,8 @@
     <string name="theme_rose">Crepúsculo rosa</string>
     <string name="theme_mist">Niebla</string>
     <string name="theme_doodle_plus">Garabatos</string>
+    <string name="theme_warm_light">Papel cálido</string>
+    <string name="theme_warm_dark">Marrón cálido</string>
     <string name="theme_system">Automático</string>
     <string name="calendar">Calendario</string>
     <string name="calendar_auto">Automático, según el idioma</string>
@@ -295,4 +310,7 @@
     <string name="documents_none">No hay documentos nuevos.</string>
     <string name="language">Idioma</string>
     <string name="language_system">Idioma del teléfono</string>
+    <string name="pc_checking">Conectando…</string>
+    <string name="pc_unreachable">No disponible</string>
+    <string name="deadlines_kept">Guardado en este teléfono. Puede estar desactualizado.</string>
 </resources>
