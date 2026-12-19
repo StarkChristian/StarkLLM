@@ -17,6 +17,7 @@
     { "id": "dashboard", "help": "dashboard#overview" },
     { "id": "chat", "help": "chat#ask" },
     { "id": "chat-options", "help": "chat#options" },
+    { "id": "open-web-page", "help": "chat#open-page" },
     { "id": "side-question", "help": "chat#side-question" },
     { "id": "chat-memory-meter", "help": "chat-memory#meter" },
     { "id": "chat-summary", "help": "chat-memory#summary" },

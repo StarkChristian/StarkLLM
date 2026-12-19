@@ -35,6 +35,18 @@ Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode a
 
 Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.
 
+## Ouvrir ou lire une page web {#open-page}
+
+Écrivez par exemple « Ouvre starkllm.com » ou « Que dit starkllm.com ? », aussi à la voix (« stark l l m point com »).
+
+1. Le chat affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
+2. Rien n'est ouvert, lu ou envoyé avant votre clic. Sous Windows, la page s'ouvre dans la fenêtre de navigateur de StarkLLM ; sur un Mac, dans votre navigateur habituel.
+3. Quand la page est ouverte dans la fenêtre de StarkLLM, **Utiliser cette page pour la réponse** répond à votre question à partir de ce que montre la fenêtre.
+
+Si une recherche web ne donne rien, **Rechercher dans le navigateur** ouvre la recherche avec votre question. Si le service de recherche demande si vous êtes un humain, répondez-y dans cette fenêtre.
+
+StarkLLM ne propose pas une adresse qui figure dans une lettre ressemblant à une arnaque. En mode **Hors ligne** et **Confidentiel**, aucune page n'est ouverte.
+
 ## Questions en marge {#side-question}
 
 Une question en marge vous permet de poser une question sur un passage sans modifier la conversation.

@@ -41,7 +41,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
-from app.services import replaced_notice, web_off_notice
+from app.services import replaced_notice, web_off_notice, web_page
 from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
@@ -143,7 +143,7 @@ def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> l
     return out
 
 
-class ChatRequest(BaseModel):
+class ChatRequest(web_page.WithPage):
     workspace_id: int
     chat_id: Optional[int] = None
     message: str = Field(..., max_length=100_000)
@@ -651,7 +651,7 @@ async def _gather_documents(ct):
     # ---- Intent Classification (Routing)
     ct.is_rag_intent = False
     # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
-    ct.no_documents = not ct.tool_result_turn and asked_without_documents(req.message)
+    ct.no_documents = not ct.tool_result_turn and (req.page is not None or asked_without_documents(req.message))
     if ct.tool_result_turn:
         logger.info("Intent Classification: TOOL RESULT")
     elif ct.no_documents and not getattr(req, "use_web_search", False):
@@ -873,8 +873,8 @@ async def _retrieve_web(ct):
     """Retrieve: the web search of the answer, when it is on and allowed.
     Returns (web_sources, web_source_urls, web_context)."""
     req = ct.req
-    if not getattr(req, "use_web_search", False):
-        return [], [], ""
+    if req.page is not None or not getattr(req, "use_web_search", False):
+        return web_page.for_answer(req)  # the page the user let StarkLLM read, or nothing; no search
     logger.info(f"Web Search enabled for a query of {len(req.message)} characters")
     try:
         def do_web_search():
@@ -1487,7 +1487,7 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct)  # #586
+    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + web_page.prompt_fact(req, answer_language_code(req.message, req.language))  # #586
     ct.system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
@@ -1858,7 +1858,7 @@ async def _call_streamed(ct):
             "X-Doc-Warnings": urllib.parse.quote(json.dumps(ct.warnings)),
             "X-Sources-Mode": ct.sources_mode,
             "X-Memory-Sources": urllib.parse.quote(json.dumps(ct.memory_sources)),
-            "X-Answer-Language": ct._notice_code,
+            "X-Answer-Language": ct._notice_code, "X-Web-Failed": web_page.failure(ct),
             "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language",
         },
     )
@@ -1943,7 +1943,7 @@ async def _post_json(ct):
     response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(json.loads(saved_sources).get("warnings") or []))
     response.headers["X-Sources-Mode"] = ct.sources_mode
     response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(ct.memory_sources))
-    response.headers["X-Answer-Language"] = ct._notice_code
+    response.headers.update({"X-Answer-Language": ct._notice_code, "X-Web-Failed": web_page.failure(ct)})
     response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language"
     return {"response": ct.content, "chat_id": ct.chat_obj.id}
 

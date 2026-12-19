@@ -2011,7 +2011,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
   }));
 
   // the user's own use of StarkLLM's browser (the web task chip in the chat)
-  ipcMain.handle('webtask:open-browser', allowed(async () => (getShared().isOffline() ? { error: 'offline' } : openBrowserForUser())));
+  ipcMain.handle('webtask:open-browser', allowed(async (_event, url) => (getShared().isOffline() ? { error: 'offline' } : require('./user-page').show(url, { isWeb, hasTabs: () => tabs.count > 0, openWindow: openBrowserForUser, openPage: openForUser }))));
 
   // "Save the page to the workspace": the text the window shows now (also after a sign-in or a search), for the
   // engine to keep as a document. Only the page of StarkLLM's own window, only when no task runs.

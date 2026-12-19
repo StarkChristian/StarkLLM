@@ -35,6 +35,18 @@ Under **Modes**, the **+** menu also offers ways of working. A mode that is on s
 
 If a cloud provider is chosen in Settings, a notice says which service receives your question.
 
+## Open or read a web page {#open-page}
+
+Write for example "Open starkllm.com" or "What does starkllm.com say?", also by voice ("stark l l m dot com").
+
+1. The chat shows the address and the button **Open starkllm.com**. For a question about the page there is also **Read starkllm.com and answer**.
+2. Nothing is opened, read or sent before you click. On Windows the page opens in StarkLLM's own browser window, on a Mac in your usual browser.
+3. When the page is open in StarkLLM's own window, **Use this page for the answer** answers your question from what the window shows.
+
+If a web search brings nothing, **Search in the browser** opens the search with your question. If the search service asks whether you are a human, you answer that there.
+
+StarkLLM does not offer an address that is in a letter that looks like a scam. In **Offline** and **Confidential** mode no page is opened.
+
 ## Side questions {#side-question}
 
 A side question lets you ask about one passage without changing the chat.
