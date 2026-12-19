@@ -33,7 +33,7 @@ struct HomeView: View {
                                 Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                             }
                         } icon: {
-                            Brand.lucyIcon(reachable: pc.hello != nil)
+                            Brand.lucyIcon(reachable: pc.reachable)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -45,6 +45,7 @@ struct HomeView: View {
                         Section(quiet: "nav_deadlines") {
                             let next = openDeadlines(deadlines).prefix(3)
                             if next.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
+                            if pc.deadlinesKept { QuietText("deadlines_kept_ios") }
                             ForEach(next) { d in
                                 Button(action: onDeadlines) {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -107,7 +108,7 @@ struct HomeView: View {
                 .themedScreen()
             }
         }
-        .task { if pc.workspaces == nil { await pc.refresh() } }
+        .task { if !pc.workspacesRead { await pc.refresh() } }
         .onChange(of: pc.workspace?.id) { _, id in
             Task { await pc.chosenWorkspaceChanged() }
             guard id != nil, let text = held else { return }
