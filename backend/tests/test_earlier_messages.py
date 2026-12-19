@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from app.services import chat_values as cv
 from app.services import earlier_messages as em
 
 CONTRACT = """Here's the important part of the new contract. What should I look at closely?
@@ -72,3 +73,39 @@ def test_a_line_of_a_list_is_found_by_its_date_and_comes_with_its_title():
     chat = rows("Is it warm enough?\nGreenhouse: date, morning, noon, evening\n" + "\n".join(f"{d:02d}/02/2026  {d}.2  {d + 9}.1  {d}.7" for d in range(1, 29)))
     (piece, line), = em.search(chat, "How warm was it at noon on 13/02/2026?")[-1:]
     assert piece == "13/02/2026 13.2 22.1 13.7" and line == f"Greenhouse: date, morning, noon, evening | {piece}"
+
+
+# ------------------------------------------------------------------------------------------------ what stands beside a question
+
+def _bank(language, scenario, turn):
+    """The chat of the bank before this turn, and the question of the turn."""
+    from tests.test_long_chat_bank import scenarios_of
+    c = next(s for s in scenarios_of(language, True) if s["id"] == scenario)
+    return rows(*[t["text"] for t in c["turns"][:turn - 1]]), c["turns"][turn - 1]["text"], c
+
+
+@pytest.mark.parametrize("language", ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"])
+def test_what_the_user_said_beside_a_question_comes_back(language):
+    """Topol, L08: after two summaries nobody knew who gave the binoculars, nor the order number and the price of the bike."""
+    chat, question, c = _bank(language, "L08", 27)
+    giver = {"es": "Ant\u00f3n", "ar": "\u0623\u0646\u0637\u0648\u0646", "fa": "\u0622\u0631\u0645\u0627\u0646", "zh": "\u5b89\u4e1c", "ja": "\u5b89\u6771"}.get(language, "Anton")
+    assert any(giver in line for _, line in em.search(chat, question)), question
+    chat, question, c = _bank(language, "L08", 25)
+    got = " ".join(line for _, line in em.search(chat, question))
+    prices = [v for v in cv.values(c["turns"][5]["text"]) if v.kind == "num"]
+    assert "F-33904" in got and (len(prices) == 2 or (language == "ar" and "140" in got))      # "and140" is one word there
+    assert all(cv.find(v, cv.values(got)) for v in prices), got
+
+
+def test_the_question_itself_is_no_line():
+    chat = rows("I have old binoculars, 7x50, from my grandfather Anton. Can I do something with them?",
+                "Kann ich das Fernglas am 17. Februar holen?")
+    assert [line for _, line in em.search(chat, "Who gave me the binoculars?")] == ["I have old binoculars, 7x50, from my grandfather Anton."]
+    assert em.search(chat, "Wann hole ich das Fernglas?") == []
+
+
+@pytest.mark.parametrize("language", ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"])
+def test_a_pasted_text_message_comes_back_for_a_question_about_it(language):
+    chat, question, c = _bank(language, "L04", 24)
+    pasted = c["turns"][8]["text"].splitlines()[-1]
+    assert any(pasted[:20] in line for _, line in em.search(chat, question)), question
