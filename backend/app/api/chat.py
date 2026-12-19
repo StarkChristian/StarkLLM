@@ -5,7 +5,7 @@ import asyncio
 import logging
 import time
 import urllib.parse
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
@@ -21,7 +21,7 @@ from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
 from app.services.locale_rules import language_name
-from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
+from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_facts, answer_runs, prompt_labels
@@ -39,18 +39,13 @@ from app.services import source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import label_search
-from app.services import named_files
-from app.services import replaced_notice, web_off_notice
-from app.services import image_notice
-from app.services import current_info, web_relevance
-from app.services import scam_alert
+from app.services import current_info, image_notice, label_search, language_guard, named_files
+from app.services import replaced_notice, scam_alert, web_off_notice, web_relevance
 from app.services import date_check, date_list
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
-from app.services import household
-from app.services import side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
+from app.services import household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1241,7 +1236,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     ct.tool_rule = tool_scope.TOOL_RULE if ct.ext_tools else ""
     # only with such dates in the passages: without them the prompt stays what it was
     ct.solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ct.ws_context}\n{ct.kb_context}") else ""
-    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
+    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, ct._tool_question or req.message, ct._tool_question and req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
     ct.web_answers = bool(getattr(req, "use_web_search", False) and ct.web_context)
     if ct.web_answers:
         # web search on and results found: the web results are a valid source next to the documents
@@ -1514,7 +1509,7 @@ LANGUAGE & WRITING QUALITY
 {prompt_cache.TURN_PART}═══════════════════════════════════════
 TODAY
 ═══════════════════════════════════════
-- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}). Use this date for everything relative to now: "today",
+- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 {ct.calendar_rule}{ct.mcp_section}
 {memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
@@ -1666,9 +1661,11 @@ async def _call_prepare(ct):
                                              hold=answer_guard.HOLD_WITH_CONNECTIONS if ct.ext_tools else 0)
     ct._tool_guard = _tool_guard
 
-    def _answer_stream():
-        return answer_guard.AnswerStream(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+    ct._language = language_guard.for_turn(ct)  # an answer in another language than the question's (#592, #664)
+
+    def _answer_stream(again=False):
+        return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1701,10 +1698,10 @@ async def _call_prepare(ct):
     def _no_tools(msgs):
         return prompt_cache.without(msgs, ct._tools_section)  # wherever the turn part stands (#559)
 
-    def _without_tools(msgs):
-        """The messages for one more try when nothing of the answer was left (an echo of the question): no tools,
-            a plain nudge at the end"""
-        return _no_tools(msgs) + [{"role": "system", "content": refused_calls.ECHO_NUDGE}]
+    def _without_tools(msgs, other=None):
+        """The messages for one more try when nothing of the answer was left (an echo of the question) or it came in
+            another language (other): no tools, a plain nudge at the end"""
+        return _no_tools(msgs) + [{"role": "system", "content": ct._language.nudge(other) if other else refused_calls.ECHO_NUDGE}]
     ct._without_tools = _without_tools
 
     # the notices, warnings and tips of this answer: in the language of the answer (2.8: they were in the interface
@@ -1799,6 +1796,8 @@ async def _call_streamed(ct):
             hold = refused_calls.LeadingCall([t.get("name") for t in ct.active_tools])  # held until checked
             for chunk in date_list.guarded(ask, used, ct.dates_section, req.message, ct._today):  # no copy of the list
                 put(clean.feed(hold.feed(chunk)))
+                if language_guard.wrong(clean):
+                    break  # the rest is not waited for
             rest = hold.finish()
             again = None if run.stopped else ct._refused(hold.held)
             if again:
@@ -1813,10 +1812,10 @@ async def _call_streamed(ct):
             else:
                 put(clean.finish(note=False))
                 if not clean.shown.strip() and not run.stopped:
-                    # nothing of the answer is left (an echo of the question): once more, without tools
+                    # nothing of the answer is left (an echo, another language): once more, without tools
                     logger.warning("answer guard: no answer left; asked once more without tools")
-                    clean = ct._answer_stream()
-                    for chunk in ask(ct._without_tools(used)):
+                    other, clean = language_guard.wrong(clean), ct._answer_stream(again=True)
+                    for chunk in ask(ct._without_tools(used, other)):
                         put(clean.feed(chunk))
                     put(clean.finish(note=not run.stopped))
                 if not run.stopped:
@@ -1880,7 +1879,7 @@ async def _call_json(ct):
         )
         def _clean(resp):
             text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
@@ -1897,9 +1896,10 @@ async def _call_json(ct):
             llm_response = await asyncio.to_thread(_ask, used)
             llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
-        if not ct.content.strip():
-            logger.warning("answer guard: no answer left; asked once more without tools")
-            ct.content = _clean(await asyncio.to_thread(_ask, ct._without_tools(used)))
+        other = ct._language.found_other(ct.content)
+        if other or not ct.content.strip():
+            logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")
+            ct.content = _clean(await asyncio.to_thread(_ask, ct._without_tools(used, other))) or ct.content
         if not ct.content.strip():
             # nothing of the answer is left (empty, or only a raw copy of a passage, §54)
             ct.content = answer_guard.no_answer_message(ct._answer_code, ct._top_source)

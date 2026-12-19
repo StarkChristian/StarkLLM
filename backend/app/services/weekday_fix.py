@@ -15,7 +15,7 @@ import re
 from datetime import date
 from typing import Optional
 
-from app.services import date_check, date_facts
+from app.services import date_check, date_facts, day_count_fix, relative_weekday
 from app.services.locale_rules import normalize_digits
 
 HOLD = 1200  # characters without the end of a paragraph: let go up to the last sentence end
@@ -40,19 +40,24 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
     return (prefix.group(0) if prefix else "") + new
 
 
-def fix(text: str, today: date, language: Optional[str], question: str = "", start: int = 0) -> str:
-    """The text with every wrong weekday beside its date replaced by the right one; only from start on (the text
-    before it was given out already and is there to be read with it)."""
+def fix(text: str, today: date, language: Optional[str], question: str = "", start: int = 0,
+        passages: str = "") -> str:
+    """The text with every wrong weekday beside its date, or beside "tomorrow", replaced by the right one,
+    and a miscounted number of days left; only from start on (the text before it was given out already and is there to
+    be read with it)."""
     try:
         if not text or len(normalize_digits(text)) != len(text):
             return text
         day = date_facts.stated_today(question or "") or today
         out = text
-        for _, right, (s, e) in sorted(date_check.wrong_weekday_words(text, day, question), key=lambda w: -w[2][0]):
+        wrong = {place: right for _, right, place in date_check.wrong_weekday_words(text, day, question)}
+        for right, s, e in relative_weekday.wrong(text, day, language, question, passages):
+            wrong.setdefault((s, e), right)
+        for (s, e), right in sorted(wrong.items(), reverse=True):
             if s < start:
                 continue
             out = out[:s] + _right_word(out[s:e], right, language) + out[e:]
-        return out
+        return day_count_fix.fix(out, today, question, start)
     except Exception:  # a check of its own may never cost the answer
         return text
 
@@ -65,8 +70,9 @@ class Stream:
     Tuesday. ... 21 January 2027"), and the answer to a question which day of the week (the one weekday may stand far
     from its date), each until the paragraph ends or HOLD characters."""
 
-    def __init__(self, inner, today: date, language: Optional[str], question: str = ""):
+    def __init__(self, inner, today: date, language: Optional[str], question: str = "", passages: str = ""):
         self.inner, self.today, self.language, self.question = inner, today, language, question
+        self.passages = passages
         self.held, self.before = "", ""
         self.asked = bool(date_check.WEEKDAY_ASKED.search(question or ""))
 
@@ -75,7 +81,7 @@ class Stream:
 
     def _let_go(self, upto: int) -> str:
         part, self.held = self.held[:upto], self.held[upto:]
-        whole = fix(self.before + part, self.today, self.language, self.question, start=len(self.before))
+        whole = fix(self.before + part, self.today, self.language, self.question, len(self.before), self.passages)
         out = whole[len(self.before):]
         self.before = (self.before + out)[-CONTEXT:]
         return out
@@ -105,5 +111,5 @@ class Stream:
         return self._let_go(len(self.held))
 
 
-def wrap(sanitizer, today: date, language: Optional[str], question: str = ""):
-    return Stream(sanitizer, today, language, question)
+def wrap(sanitizer, today: date, language: Optional[str], question: str = "", passages: str = ""):
+    return Stream(sanitizer, today, language, question, passages)
