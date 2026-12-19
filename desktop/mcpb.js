@@ -75,7 +75,7 @@ function parseManifest(json) {
   let m;
   try {
     m = typeof json === 'string' ? JSON.parse(json) : json;
-  } catch (e) {
+  } catch {
     throw new Error('manifest.json is not valid JSON');
   }
   if (!m || typeof m !== 'object') throw new Error('manifest.json is empty');

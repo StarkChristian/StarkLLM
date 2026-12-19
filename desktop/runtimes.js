@@ -126,10 +126,10 @@ function uvLaunch(pkg, p) {
 // "name = module:function" of [console_scripts] in one of the installed packages: { module, attr } or null
 function entryPoint(sitePackages, bin) {
   let dirs = [];
-  try { dirs = fs.readdirSync(sitePackages).filter((d) => d.endsWith('.dist-info')); } catch (e) { return null; }
+  try { dirs = fs.readdirSync(sitePackages).filter((d) => d.endsWith('.dist-info')); } catch { return null; }
   for (const d of dirs) {
     let text = '';
-    try { text = fs.readFileSync(path.join(sitePackages, d, 'entry_points.txt'), 'utf8'); } catch (e) { continue; }
+    try { text = fs.readFileSync(path.join(sitePackages, d, 'entry_points.txt'), 'utf8'); } catch { continue; }
     const scripts = (text.split(/^\s*\[console_scripts\]\s*$/m)[1] || '').split(/^\s*\[/m)[0];
     for (const line of scripts.split(/\r?\n/)) {
       const m = line.match(/^\s*([\w.-]+)\s*=\s*([A-Za-z_][\w.]*)\s*:\s*([A-Za-z_][\w.]*)\s*(\[.*\])?\s*$/);
@@ -146,7 +146,7 @@ function npmBinPath(prefix, name, bin) {
   try {
     const pj = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
     rel = typeof pj.bin === 'string' ? pj.bin : (pj.bin && (pj.bin[bin] || Object.values(pj.bin)[0])) || '';
-  } catch (e) {
+  } catch {
     return path.join(dir, 'package.json.missing');
   }
   const full = path.resolve(dir, rel);
@@ -161,7 +161,7 @@ function setupSteps(entry, p, extraEnv = {}) {
   const pkg = entry.package || {};
   // a setup that downloads packages itself (DaVinci Resolve's helper builds its Python environment from PyPI)
   const host = pkg.setupDownloads === 'pypi' ? HOSTS.pypi : '';
-  return (pkg.setup || []).map((a) => ({ command: launch.command, args: [...launch.args, ...a], setupArgs: a, env: { ...(launch.env || {}), ...extraEnv }, host, purpose: `setup of ${entry.id}` }));
+  return (pkg.setup || []).map((a) => ({ command: launch.command, args: [...launch.args, ...a], setupArgs: a, env: { ...launch.env, ...extraEnv }, host, purpose: `setup of ${entry.id}` }));
 }
 
 function uninstallSteps(entry, p) {

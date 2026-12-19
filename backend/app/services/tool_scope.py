@@ -13,7 +13,7 @@ documents nothing changes, and the tools of every other connection (a "Files" fo
 folder?") are offered as before.
 """
 import re
-from typing import Iterable, List
+from typing import Iterable, List, Tuple
 
 from app.services import locale_rules
 
@@ -107,3 +107,31 @@ CONNECTED TOOLS
 
 REMINDER = ("If this message is about something one of the LOCAL TOOLS reaches, answer with the tool_call block only: no "
             "question for permission, no invented content.")
+
+TOOL_RULE = (
+    "- LOCAL TOOLS (see above) are turned on. If the question is about something such a tool reaches and the\n"
+    "  passages do not answer it (for example which files are in a folder on this PC), write the tool call\n"
+    "  block instead of saying that it is not in the documents.\n")
+
+STRICT_REFUSAL = (
+    "- If the passages do not contain the answer and one of the LOCAL TOOLS reaches it, write the tool call block.\n"
+    "- If neither the passages nor a LOCAL TOOL can answer, say briefly, in the language of the user's message, that the\n"
+    "  answer is not in the provided documents. Do NOT answer from your outside knowledge. Do NOT guess.")
+
+
+def own_tools_first(ct) -> Tuple[List[dict], bool]:
+    """(the user's own tools for this message, do they come first). First when nothing of the documents or the web is in
+    the prompt: then "answer only from the passages" would be wrong."""
+    tools = [] if (ct.tool_result_turn or ct.tool_cancelled) else own_tools(ct.ext_tools)
+    return tools, bool(tools) and not (ct.ws_context or ct.kb_context or ct.dates_section or ct.overview_section
+                                       or ct.web_context or ct.matched_filepaths)
+
+
+def tools_first_rules(ct) -> str:
+    from app.services import prompt_labels
+    files = f"\n{prompt_labels.FILES}\n{ct.ws_file_list}{ct.kb_file_list_section}\n" if ct.ws_doc_total or ct.kb_docs else ""
+    return TOOLS_FIRST + files
+
+
+def reminder(ct) -> List[str]:
+    return [REMINDER] if ct.own_tools else []

@@ -196,10 +196,9 @@ async function start(entry) {
     if (client.blockedByWindows(`${why}\n${conn.stderr || ''}`)) {
       log(`MCP server ${entry.name}: blocked by Windows: ${why}`);
       why = t('Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.');
-      e = new Error(why);
     }
     connections.set(entry.id, { conn: null, tools: [], raw: [], server: null, error: why.slice(0, 400) });
-    throw e;
+    throw why === String(e.message || e) ? e : new Error(why);
   }
 }
 

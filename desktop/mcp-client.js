@@ -48,7 +48,7 @@ function localUrl(u) {
     const url = new URL(String(u || ''));
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     return ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(url.hostname) ? url.href : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -93,7 +93,7 @@ class StdioConnection {
       this.buffer = this.buffer.slice(k + 1);
       if (!line) continue;
       let msg;
-      try { msg = JSON.parse(line); } catch (e) { continue; } // a program that prints other text on stdout
+      try { msg = JSON.parse(line); } catch { continue; } // a program that prints other text on stdout
       if (msg.id != null && this.pending.has(msg.id)) {
         const { resolve, reject } = this.pending.get(msg.id);
         this.pending.delete(msg.id);
@@ -130,7 +130,7 @@ class StdioConnection {
       // the server with every program it started (a .cmd launcher starts node, which starts the server)
       require('child_process').execFile(system32('taskkill'), ['/pid', String(this.child.pid), '/T', '/F'], { windowsHide: true }, () => {});
     } else {
-      try { this.child.kill(); } catch (e) { /* gone */ }
+      try { this.child.kill(); } catch { /* gone */ }
     }
   }
 }
@@ -172,7 +172,7 @@ class HttpConnection {
           try {
             const msg = JSON.parse(data);
             if (msg.id === body.id) return msg;
-          } catch (e) { /* not JSON */ }
+          } catch { /* not JSON */ }
         }
         return null;
       }

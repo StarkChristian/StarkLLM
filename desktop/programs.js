@@ -41,7 +41,7 @@ function findProgram(name, { env = process.env, platform = process.platform, exi
 function withoutFolderInPath(env, folder, platform = process.platform) {
   const p = platform === 'win32' ? win : path.posix;
   const low = (s) => (platform === 'win32' ? s.toLowerCase() : s);
-  const real = (d) => { try { return fs.realpathSync(d); } catch (e) { return d; } };
+  const real = (d) => { try { return fs.realpathSync(d); } catch { return d; } };
   const roots = [...new Set([p.resolve(folder), real(folder)])].map(low);
   const inside = (d) => roots.some((root) => {
     const r = p.relative(root, low(d));

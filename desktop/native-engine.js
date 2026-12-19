@@ -62,14 +62,14 @@ function readEngineChoice(settingsFile) {
   try {
     const v = JSON.parse(fs.readFileSync(settingsFile, 'utf8')).engine;
     return v === 'docker' || v === 'native' ? v : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
 
 function writeEngineChoice(settingsFile, choice) {
   let s = {};
-  try { s = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) || {}; } catch (e) { /* new file */ }
+  try { s = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) || {}; } catch { /* new file */ }
   s.engine = choice === 'docker' ? 'docker' : 'native';
   fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
   fs.writeFileSync(settingsFile, JSON.stringify(s, null, 2));
@@ -91,7 +91,7 @@ function sitePackages(dir, platform = process.platform) {
   let version = 'python3.11';
   try {
     version = fs.readdirSync(path.join(dir, 'runtime', 'lib')).find((n) => /^python3\.\d+$/.test(n)) || version;
-  } catch (e) { /* not there (yet) */ }
+  } catch { /* not there (yet) */ }
   return path.join(dir, 'runtime', 'lib', version, 'site-packages');
 }
 
@@ -110,7 +110,7 @@ function missingParts(dir, platform = process.platform) {
   try {
     const list = JSON.parse(fs.readFileSync(path.join(dir, 'engine-files.json'), 'utf8').replace(/^﻿/, ''));
     if (list && Array.isArray(list.required) && list.required.every((p) => typeof p === 'string')) wanted = list.required;
-  } catch (e) { /* an older package (or not copied yet): the core list below */ }
+  } catch { /* an older package (or not copied yet): the core list below */ }
   if (!wanted) {
     const sp = path.relative(dir, sitePackages(dir, platform)).split(path.sep).join('/');
     wanted = [...CORE_PACKAGES.map((p) => `${sp}/${p}`), 'backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini'];
@@ -172,7 +172,7 @@ function expectedPackage(resourcesPath, name) {
   try {
     const p = JSON.parse(fs.readFileSync(path.join(resourcesPath, 'engine-package.json'), 'utf8'));
     return p && p.name === name && /^[0-9a-f]{64}$/.test(p.sha256) ? p.sha256 : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -180,7 +180,7 @@ function expectedPackage(resourcesPath, name) {
 function packageVersion(dir) {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, 'engine.json'), 'utf8')).version || null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -252,7 +252,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     const onHop = (next) => {
       try {
         guard.begin('engine_download', next, purpose + ' (redirect)').finish({});
-      } catch (e) {
+      } catch {
         // the switch was turned on during the download: the next start refuses; this callback must not throw
       }
     };
@@ -310,7 +310,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
 // and unfinished downloads are removed; the folder also holds the Python cache (pycache), which stays.
 function removeDownloadedPackages(baseDir, log = () => {}) {
   let entries = [];
-  try { entries = fs.readdirSync(baseDir, { withFileTypes: true }); } catch (e) { return; }
+  try { entries = fs.readdirSync(baseDir, { withFileTypes: true }); } catch { return; }
   for (const e of entries) {
     const p = path.join(baseDir, e.name);
     const isVersion = e.isDirectory() && /^\d+\.\d+\.\d+/.test(e.name);
@@ -393,7 +393,7 @@ function pythonArgs(platform = process.platform) {
 // Starts serve_native.py from the package; the engine's output goes to engine-native.log in the user folder.
 function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, platform = process.platform }) {
   const out = fs.openSync(logFile, 'a');
-  try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch (e) { /* log not writable */ }
+  try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch { /* log not writable */ }
   // Windows has no signal that asks a program to end: the engine ends when this file appears (serve_native.py)
   engineStopFile = platform === 'win32' ? path.join(path.dirname(logFile), 'engine-stop') : null;
   const child = spawnImpl(pythonPath(dir, platform), [...pythonArgs(platform), path.join(dir, 'backend', 'serve_native.py'), '--port', String(port)], {
@@ -406,7 +406,7 @@ function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, plat
   engineProcess = child;
   child.on('exit', () => {
     if (engineProcess === child) engineProcess = null;
-    try { fs.closeSync(out); } catch (e) { /* already closed */ }
+    try { fs.closeSync(out); } catch { /* already closed */ }
   });
   return child;
 }
@@ -422,7 +422,7 @@ function stopNative() {
     askToStop(child.pid, engineStopFile);
     try {
       execFileSync(system32('taskkill'), ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 15000, stdio: 'ignore' });
-    } catch (e) {
+    } catch {
       // already gone, or taskkill timed out: nothing more to do here
     }
   } else if (process.platform === 'darwin') stopGroup(child.pid);
@@ -433,10 +433,10 @@ function stopNative() {
 // middle of saving the search index, which can damage it. What is left after that (OCR, read-aloud) is ended by force.
 function askToStop(pid, file, { alive = isAlive, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 50 } = {}) {
   if (!file) return false;
-  try { fs.writeFileSync(file, ''); } catch (e) { return false; }
+  try { fs.writeFileSync(file, ''); } catch { return false; }
   let left = tries;
   while (left > 0 && alive(pid)) { pause(100); left--; }
-  try { fs.rmSync(file, { force: true }); } catch (e) { /* the next engine removes it */ }
+  try { fs.rmSync(file, { force: true }); } catch { /* the next engine removes it */ }
   return left > 0;
 }
 
@@ -447,7 +447,7 @@ function isAlive(pid) {
 // macOS: ends the engine and the programs it started (OCR, read-aloud), and waits for it like taskkill on Windows: an
 // engine that still answers while the app starts again would be taken for the running one. Asked first, forced after 3 s.
 function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 20 } = {}) {
-  const send = (signal) => { try { kill(-pid, signal); return true; } catch (e) { return false; } };
+  const send = (signal) => { try { kill(-pid, signal); return true; } catch { return false; } };
   if (!send('SIGTERM')) return;
   for (let i = 0; i < tries; i++) {
     const s = state(pid);
@@ -461,7 +461,7 @@ function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms
 function processState(pid) {
   try {
     return String(execFileSync('/bin/ps', ['-o', 'stat=', '-p', String(pid)], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] })).trim();
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -480,7 +480,7 @@ async function leftEngine(port, engineDirs, { ps = powershell } = {}) {
   let out = '';
   try {
     out = String(await ps(LISTENER_SCRIPT, { STARKLLM_PORT: String(Number(port)) })).trim();
-  } catch (e) {
+  } catch {
     return null;
   }
   const m = /^(\d+)\|(.+)$/.exec(out);
@@ -503,7 +503,7 @@ function leftEngineMac(port, engineDirs, { exec = execFileSync, uid = process.ge
     const file = path.posix.resolve(m[2]);
     const ours = engineDirs.filter(Boolean).map((d) => path.posix.resolve(d) + '/').some((d) => file.startsWith(d) && /^([^/]+\/)?runtime\//.test(file.slice(d.length)));
     return ours ? { pid, file } : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }

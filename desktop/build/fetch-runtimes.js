@@ -103,7 +103,7 @@ function upToDate(rt) {
   try {
     const s = JSON.parse(fs.readFileSync(stampOf(rt), 'utf8'));
     return s.version === rt.version && s.sha256 === rt.sha256 && fs.existsSync(path.join(OUT, rt.dir, rt.check));
-  } catch (e) {
+  } catch {
     return false;
   }
 }
