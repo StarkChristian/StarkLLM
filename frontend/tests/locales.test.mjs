@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, directionOf, applyLanguage, SOURCE_LANGUAGE, gregorianDay, gregorianLocale, ownCalendar, CALENDARS, calendarLocale } from '../src/i18n/locales.js';
 
 const flat = (s) => s.replace(/[  ]/g, ' ');
-const I18N = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'i18n');
+const I18N = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'i18n');
 const FILES = fs.readdirSync(I18N).filter((f) => /^[a-z]{2,3}(-[A-Za-z]+)?\.json$/.test(f)).map((f) => f.replace('.json', ''));
 
 test('English is first (most speakers) and the other languages are named by the browser, in English and in themselves', () => {
@@ -192,7 +193,7 @@ test('a deadline from a letter shows the letter\'s Gregorian date next to the So
 
 test('dates of the UI go through the locale of the UI language, so the Persian calendar reaches every date', () => {
   // the components format dates with UI_LOCALE (utils/locale.js): deadlines, inbox, dashboard, chat, tax preview
-  const src = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'components');
+  const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'components');
   for (const name of ['Deadlines.jsx', 'Inbox.jsx', 'Dashboard.jsx', 'TaxPackDialog.jsx', 'ChatArea.jsx', 'Sidebar.jsx']) {
     const code = fs.readFileSync(path.join(src, name), 'utf8');
     assert.match(code, /UI_LOCALE/, name);
