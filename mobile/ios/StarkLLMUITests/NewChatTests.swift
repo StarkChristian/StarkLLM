@@ -22,10 +22,10 @@ final class NewChatTests: XCTestCase {
         shot("1-home")
         new.tap()
         // an empty chat: its own new-chat button waits until something was asked
+        let again = app.buttons["new_chat_in_chat"]
+        XCTAssert(again.waitForExistence(timeout: 10), "no new-chat button in the chat")
         let field = app.questionField()
         XCTAssert(field.waitForExistence(timeout: 5), "no question field in the new chat")
-        let again = app.buttons["new_chat_in_chat"]
-        XCTAssert(again.waitForExistence(timeout: 5), "no new-chat button in the chat")
         XCTAssertFalse(again.isEnabled, "an empty chat offers another empty one")
         XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 5), "the new chat does not open with the keyboard")
         field.tap()
