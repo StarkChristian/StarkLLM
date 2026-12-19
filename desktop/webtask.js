@@ -31,6 +31,7 @@ const start = require('./browser-start');
 const { words } = require('./webtask-bar-words');
 const frame = require('./webtask-frame');
 const { createLine } = require('./webtask-line');
+const { createIcons } = require('./webtask-icons');
 const { withoutPasskeys } = require('./webtask-passkey');
 const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no passkeys in a task's pages (zh W13)
 const chatPlace = require('./webtask-place').createChatPlace(() => screen, browser.chatBesideTask);
@@ -78,6 +79,7 @@ const sessionsReady = new Map(); // partition -> its session
 const hold = createHold(); // requests that wait for the user's yes
 const notSent = new Set(); // addresses of refused requests: no "could not be opened" page for them
 const foundLocal = new Set(); // hosts whose address turned out to be this PC or the home network (netguard.js)
+const icons = createIcons({ blocked: (host) => isLocalTarget(host) || foundLocal.has(host), changed: () => { if (win && !win.isDestroyed()) win.webContents.send('webbar:icons', icons.sites()); } });
 let leftSite = ''; // a site the rules do not allow, that the task was about to load
 let lastTaskPrivate = false; // the last task read files of the user or pages of a signed-in site
 const cloudAllowed = new Set(); // cloud models the user allowed for web tasks, since StarkLLM started
@@ -128,6 +130,7 @@ function setAccount(user) {
   if (next === account && profile) return;
   saveProfile();
   if (next !== account && win && !win.isDestroyed()) win.close();
+  if (next !== account) icons.clear();
   account = next;
   profile = null;
   localCache = null;
@@ -706,6 +709,7 @@ function setupPage(view, id) {
   // the history of this window: the pages the user and the tasks opened in it (not the hidden scheduled runs)
   wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id))) touched(); });
   wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id))) touched(); });
+  icons.watch(wc, () => !localOfTab(id) && !taskWorksIn(id));
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
   const tool = localOfTab(id);
@@ -910,7 +914,7 @@ function registerBar() {
   const fromBar = (event) => win && !win.isDestroyed() && event.sender === win.webContents;
   barIpc.on('webbar:go', async (event, what) => {
     if (!fromBar(event)) return;
-    if (what === 'refresh') return sendBar();
+    if (what === 'refresh') { event.sender.send('webbar:icons', icons.sites()); return sendBar(); }
     const wc = activePage();
     if (what === 'stop') { if (wc) wc.stop(); return sendBar(); }
     if (['back', 'forward', 'reload', 'home'].includes(what)) await command(what);
@@ -952,7 +956,7 @@ function registerBar() {
       case 'fav-remove': p.removeFavourite(String(a.fav || '')); touched(); layout(); break;
       case 'fav-move': p.moveFavourite(String(a.fav || ''), String(a.before || '')); touched(); break;
       case 'history-remove': p.removeHistory(String(a.entry || '')); touched(); break;
-      case 'history-clear': p.clearHistory(); touched(); break;
+      case 'history-clear': p.clearHistory(); icons.clear(); touched(); break;
       case 'start-hide': case 'start-forget': case 'start-lists': start.act(p, what, a); touched(); break;
       case 'download-show': {
         const d = p.download(String(a.download || ''));
