@@ -8,7 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-search-')));
+const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-search-'))); // native: a short Windows name (RUNNER~1) becomes the long one, as in the search
 const userData = path.join(base, 'profile');
 const root = path.join(base, 'folder');
 const outside = path.join(base, 'outside');
