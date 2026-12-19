@@ -316,4 +316,5 @@
     <string name="workspaces_unread">Le vostre aree di lavoro compariranno qui quando il PC risponderà. Allora potrete iniziare una chat.</string>
     <string name="documents_unread">I nuovi documenti compariranno qui quando il PC risponderà.</string>
     <string name="chats_unread">Le vostre chat compariranno qui quando il PC risponderà.</string>
+    <string name="deadlines_unread">Le vostre scadenze compariranno qui quando il PC risponderà.</string>
 </resources>

@@ -328,7 +328,7 @@ private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (open.isEmpty()) {
-                Text(stringResource(if (state.deadlines == null) R.string.loading else R.string.no_deadlines), style = MaterialTheme.typography.bodyMedium,
+                Text(stringResource(if (state.deadlines == null) unreadText(state, R.string.deadlines_unread) else R.string.no_deadlines), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
             open.forEach { d -> DeadlineRow(d, state.calendar) }

@@ -323,4 +323,5 @@
     <string name="workspaces_unread">ستظهر مساحات العمل هنا عندما يستجيب الكمبيوتر. عندها يمكنك بدء محادثة.</string>
     <string name="documents_unread">ستظهر المستندات الجديدة هنا عندما يستجيب الكمبيوتر.</string>
     <string name="chats_unread">ستظهر محادثاتك هنا عندما يستجيب الكمبيوتر.</string>
+    <string name="deadlines_unread">ستظهر مواعيدك النهائية هنا عندما يستجيب الكمبيوتر.</string>
 </resources>

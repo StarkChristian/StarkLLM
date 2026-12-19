@@ -313,4 +313,5 @@
     <string name="workspaces_unread">电脑响应后，您的工作区会显示在这里。然后您就可以开始对话。</string>
     <string name="documents_unread">电脑响应后，新文档会显示在这里。</string>
     <string name="chats_unread">电脑响应后，您的对话会显示在这里。</string>
+    <string name="deadlines_unread">电脑响应后，您的截止日期会显示在这里。</string>
 </resources>

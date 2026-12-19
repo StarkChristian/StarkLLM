@@ -107,7 +107,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth()) else Spacer(Modifier.height(4.dp))
             NoticeCard(state, vm)
             if (state.deadlinesKept) KeptNote(Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
-            if (state.deadlines != null && groups.isEmpty()) EmptyHint(stringResource(R.string.no_deadlines))
+            if (groups.isEmpty()) EmptyHint(stringResource(if (state.deadlines != null) R.string.no_deadlines else unreadText(state, R.string.deadlines_unread)))
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 groups.forEach { (label, list) ->
                     item(key = "h$label") { SectionLabel(stringResource(label)) }

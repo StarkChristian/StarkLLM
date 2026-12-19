@@ -78,6 +78,17 @@ class OfflineScreenTest : ScreenTest() {
     }
 
     @Test
+    fun deadlinesThatWereNeverReadAreNotLoadingForever() {
+        show { a, vm -> HomeScreen(nothingKept, vm, a, openDrawer = {}, focusAsk = 0) }
+        assertTrue("Today", nodesWithText(activity.getString(R.string.deadlines_unread)).isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.loading)).isEmpty())
+        close()
+        show { _, vm -> DeadlinesScreen(nothingKept.copy(screen = Screen.Deadlines), vm, openDrawer = {}) }
+        assertTrue("Deadlines", nodesWithText(activity.getString(R.string.deadlines_unread)).isNotEmpty())
+        assertTrue("it is not known that there are none", nodesWithText(activity.getString(R.string.no_deadlines)).isEmpty())
+    }
+
+    @Test
     fun everyPlaceSaysThePcsState() {
         val unreachable = { "${Demo.link.pcName} \u00b7 ${activity.getString(R.string.pc_unreachable)}" }
         show { _, vm -> DocumentsScreen(offline.copy(screen = Screen.Documents), vm, openDrawer = {}) }
