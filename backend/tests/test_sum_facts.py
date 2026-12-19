@@ -40,7 +40,7 @@ def test_the_two_wrong_sums_of_the_msi():
 
 KOSTEN = ("Unsere festen Kosten: Miete 1.120 Euro, Strom 84 Euro, Gas 96 Euro, Internet 39,90 Euro, Autoversicherung 52 Euro.",
           "Wir zahlen auch einen Kredit ab: 215 Euro im Monat bis November 2028.",
-          "Korrektur: Das Gas kostet nicht 96, sondern 118 Euro im Monat. Es ist teurer geworden.")
+          "Korrektur: Das Gas kostet nicht 96 Euro, sondern 118 Euro im Monat. Es ist teurer geworden.")
 
 
 @pytest.mark.parametrize("language,question,texts,wrong,want", [
