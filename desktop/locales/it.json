@@ -349,5 +349,6 @@
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "Dall’anteprima di un risultato di ricerca: la pagina stessa non è stata aperta, quindi verifica questi dati sul sito prima di fidarti.",
   "number removed: no page showed it": "numero rimosso: nessuna pagina lo mostrava",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "Un clic non è arrivato alla pagina per due volte, quindi non è stato premuto nulla e l’attività è stata terminata. Avvia di nuovo l’attività.",
-  "The AI model asked the same question again and again, so it was stopped.": "Il modello di IA ha fatto la stessa domanda più e più volte, quindi è stato fermato."
+  "The AI model asked the same question again and again, so it was stopped.": "Il modello di IA ha fatto la stessa domanda più e più volte, quindi è stato fermato.",
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows ha bloccato un file di programma di questa connessione. Smart App Control o un'altra regola di questo PC non lo consente. Rimuova la connessione e la aggiunga di nuovo; se non basta, lo segnali nella pagina di StarkLLM su GitHub."
 }

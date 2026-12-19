@@ -10,6 +10,7 @@ struct DeadlinesView: View {
         List {
             Group {
                 if let all = pc.deadlines {
+                    if pc.deadlinesKept { QuietText("deadlines_kept_ios") }
                     let groups = groupedDeadlines(all)
                     if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
                     ForEach(groups, id: \.state) { group in
