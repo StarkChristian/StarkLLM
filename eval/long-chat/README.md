@@ -20,18 +20,26 @@ The score is a first filter (pass 1, half 0.5). Read the answers listed at the e
 
 ## On a test PC (Windows)
 
-The app is installed, running and signed in, the model is the default model of the account, nothing else uses the app.
-In PowerShell, in this folder:
+**Only against a separate test copy of the app, with its own data folder and its own port. Never against the app a person
+uses on this PC:** the runner makes workspaces, asks hundreds of questions and changes a chat setting for a while. It
+refuses a key file from `%APPDATA%\StarkLLM` or `%LOCALAPPDATA%\StarkLLM`.
+
+The test copy is running, has a test account of its own, the model is that account's default model, and nothing else uses
+the graphics card. In PowerShell, in this folder:
 
 ```
-$py = "$env:LOCALAPPDATA\Programs\StarkLLM\resources\engine-native\runtime\python.exe"
-$key = "$env:APPDATA\StarkLLM\secret.key"
-& $py bank.py                                                                              # must end without complaints
-& $py run.py --desktop-key-file $key --lang en --only L01 --window 8192 --out trial        # one chat
-& $py run.py --desktop-key-file $key --lang en,de,fa --window 8192  --out w8
-& $py run.py --desktop-key-file $key --lang en,de,fa --window 16384 --out w16
-& $py run.py --desktop-key-file $key --lang en --only L01,L05,L08 --window 8192 --no-wait --out nowait
+$py   = "<folder of the test copy>\resources\engine-native\runtime\python.exe"
+$base = "http://127.0.0.1:<port of the test copy>"
+$user = "<test account of the test copy>"
+$env:STARK_PASSWORD = "<password of that test account>"
+& $py bank.py                                                                                  # must end without complaints
+& $py run.py --base $base --user $user --lang en --only L01 --window 8192 --out trial          # one chat
+& $py run.py --base $base --user $user --lang en,de,fa --window 8192  --out w8
+& $py run.py --base $base --user $user --lang en,de,fa --window 16384 --out w16
+& $py run.py --base $base --user $user --lang en --only L01,L05,L08 --window 8192 --no-wait --out nowait
 ```
+
+A session the test copy already has works too: `--token TOKEN` in place of `--user`.
 
 A 27B model on a PC with much graphics memory also runs `--window 32768 --out w32`. `--model NAME` picks a model.
 

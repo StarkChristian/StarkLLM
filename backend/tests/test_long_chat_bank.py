@@ -173,6 +173,16 @@ def test_the_runner_of_the_bank(monkeypatch, tmp_path):
     runner = importlib.util.module_from_spec(runner_spec)
     runner_spec.loader.exec_module(runner)
     monkeypatch.setattr(runner, "STARTS_WITHIN", 0)
+    # never the profile of the app a person uses
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    for own in (tmp_path / "Roaming" / "StarkLLM" / "secret.key", tmp_path / "Local" / "StarkLLM" / "x" / "secret.key",
+                tmp_path / "test" / ".." / "Roaming" / "StarkLLM" / "secret.key"):
+        assert runner.personal_key(str(own))
+        monkeypatch.setattr(sys, "argv", ["run.py", "--base", "http://127.0.0.1:1", "--desktop-key-file", str(own)])
+        with pytest.raises(SystemExit, match="separate test copy"):
+            runner.main()
+    assert not runner.personal_key(str(tmp_path / "StarkLLM-test" / "secret.key"))
     monkeypatch.setattr(context_budget, "window_for", lambda *a, **k: 8192)
     name = f"runner_{uuid.uuid4().hex[:8]}"
     db = SessionLocal()
@@ -193,7 +203,7 @@ def test_the_runner_of_the_bank(monkeypatch, tmp_path):
             return iter([forgetful(messages[1]["content"], 0)])
         return {"message": {"content": "The rent is \u00a3895. " + ANSWER["en"] * 9}}
     monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
-    args = runner.parser().parse_args(["--lang", "en", "--only", "L01", "--window", "8192", "--model", "m", "--ollama", "", "--out", str(tmp_path)])
+    args = runner.parser().parse_args(["--base", "http://127.0.0.1:1", "--lang", "en", "--only", "L01", "--window", "8192", "--model", "m", "--ollama", "", "--out", str(tmp_path)])
     before = client.get("/api/v1/chat/settings").json()
     report = runner.run(Here(), None, args).read_text(encoding="utf-8")
     assert client.get("/api/v1/chat/settings").json() == before

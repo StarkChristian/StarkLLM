@@ -1,10 +1,14 @@
 """Long-chat evaluation: plays the scenarios of scenarios/<lang>.txt in a running StarkLLM, one connected chat each, scores
 the answers and records what the app does when a chat gets long (README.md has the start commands for the test PCs).
 
-    python run.py --desktop-key-file %APPDATA%\\StarkLLM\\secret.key     (the local user of the desktop app on this PC)
-    python run.py --user NAME            (password from the STARK_PASSWORD environment variable), or --token TOKEN
+Only for a separate test copy of the app with its own data folder and its own port, never for the app a person uses:
+
+    python run.py --base http://127.0.0.1:PORT --user NAME     (the test copy's own test account; its password from the
+                                                                STARK_PASSWORD environment variable)
+    python run.py --base http://127.0.0.1:PORT --token TOKEN   (a session of the test copy you already have)
+    python run.py --base http://127.0.0.1:PORT --desktop-key-file FILE   (the key in the test copy's own data folder)
   options: --lang en,de,fa  --only L03 or L03,L07  --window 8192 (0: what the app chooses)  --model NAME  --out results
-           --no-wait (a user who asks on at once, while the app still writes its summary)  --base http://127.0.0.1:5173
+           --no-wait (a user who asks on at once, while the app still writes its summary)
            --ollama http://127.0.0.1:11434 (only read: which window the model is loaded with)  --keep (leave the workspaces)
 
 Every scenario gets a workspace of its own, so nothing learned in one chat helps another. Written as it runs:
@@ -18,6 +22,7 @@ import argparse
 import datetime
 import importlib.util
 import json
+import os
 import pathlib
 import sys
 import time
@@ -226,9 +231,17 @@ def run(a, docs, args) -> pathlib.Path:
     return folder / "summary.md"
 
 
+def personal_key(path: str) -> bool:
+    """The key file lies in the profile of the app a person uses on this PC (also through .. or a link)."""
+    def plain(p):
+        return pathlib.Path(os.path.normcase(os.path.realpath(p)))
+    file = plain(path)
+    return any(plain(pathlib.Path(os.environ[v]) / "StarkLLM") in file.parents for v in ("APPDATA", "LOCALAPPDATA") if os.environ.get(v))
+
+
 def parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--base", default="http://127.0.0.1:5173")
+    p.add_argument("--base", required=True, help="the address of the test copy")
     for name in ("--user", "--token", "--desktop-key-file", "--model", "--only"):
         p.add_argument(name)
     p.add_argument("--lang", default="en,de,fa")
@@ -245,6 +258,9 @@ def main() -> int:
     args = parser().parse_args()
     if not (args.user or args.token or args.desktop_key_file):
         sys.exit("How to sign in: --desktop-key-file, --user or --token (see --help).")
+    if args.desktop_key_file and personal_key(args.desktop_key_file):
+        sys.exit("This key belongs to the StarkLLM a person uses on this PC. The runner only works with a separate test "
+                 "copy that has its own data folder and port: use --user with the test account of that copy.")
     docs = large_docs()
     a = docs.Api(args.base)
     a.s.headers["Authorization"] = f"Bearer {docs.sign_in(a, args)}"
