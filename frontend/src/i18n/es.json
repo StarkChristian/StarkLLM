@@ -1641,6 +1641,7 @@
   "Cloud": "Nube",
   "Required": "Obligatorio",
   "Please choose a full folder path.": "Elija una ruta de carpeta completa.",
+  "Please choose a folder on this PC whose path has no comma or semicolon.": "Elija una carpeta de este PC cuya ruta no tenga comas ni puntos y coma.",
   "Please enter a number from 1 to 65535.": "Introduzca un número de 1 a 65535.",
   "Only addresses on this PC are allowed here.": "Aquí solo se permiten direcciones de este PC.",
   "Refused: this would listen on every network interface (0.0.0.0).": "Rechazado: esto escucharía en todas las interfaces de red (0.0.0.0).",
