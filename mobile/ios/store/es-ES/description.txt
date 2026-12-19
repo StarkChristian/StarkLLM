@@ -7,7 +7,7 @@ StarkLLM es un asistente de IA que funciona en su propio PC. Esta app es su comp
 – Si una carta muestra señales de estafa, la app se lo indica: compruebe antes de pagar.
 – Diga su pregunta en voz alta. Su PC la escribe.
 
-Para vincular, escanee el código QR que muestra su PC. En casa, la app se conecta por la red de su hogar. Fuera de casa pasa por el relé de StarkLLM, dentro de una conexión cifrada vinculada al certificado de su propio PC, de modo que el relé no puede leerla.
+Para vincular, escanee el código QR que muestra su PC. En casa, la app se conecta por la red de su hogar. Fuera de casa se conecta directamente cuando las redes lo permiten y, si no, a través del relé de StarkLLM. La conexión siempre está cifrada y vinculada al certificado de su propio PC, de modo que el relé no puede leerla.
 
 Sus documentos se quedan en su PC. Sin cuenta con nosotros, sin seguimiento, sin publicidad, sin analíticas. Puede bloquear la app con Face ID.
 

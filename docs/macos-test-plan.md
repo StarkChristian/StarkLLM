@@ -14,6 +14,23 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 [R4](https://github.com/StarkChristian/StarkLLM/actions/runs/46555374847) the scenarios daily, safety, privacy and endurance (1 Dec 2026, PR 276; privacy and endurance are red there),
 [R5](https://github.com/StarkChristian/StarkLLM/actions/runs/46555380622) daily, safety and privacy (1 Dec 2026, PR 275; safety and privacy are red there, safety for a script error).
 
+R6: [R6](https://github.com/StarkChristian/StarkLLM/actions/runs/50417308119) daily, safety and privacy (19 Dec 2026, version 2.8.1 with a change to a connection): all three passed.
+
+## State on 19 Dec 2026
+
+- **What runs:** the packed test app (ad-hoc signature, Apple silicon, macOS 15 or newer) with its own engine, no Docker:
+  letters with OCR, questions with sources, inbox and deadlines, Word and PDF export, backup, protection at rest, fully
+  offline (R4, R6), an hour of use on the owner's M5 MacBook (8 Dec).
+- **Switched off on macOS:** terminal, web tasks, connections that start a program (`desktop/platform-features.js`).
+- **Missing for a signed build:** nothing in the code that we know of. `desktop-release-mac.yml` signs, notarizes and makes
+  the dmg once the six secrets of [mac-release-secrets.md](mac-release-secrets.md) exist; on 19 Dec none of them does, and
+  the workflow has never run. The owner creates them: a Developer ID Application certificate (this Mac has only an "Apple
+  Development" one) and an App Store Connect API key.
+- **Only testable with that signature:** Gatekeeper and the first start of a downloaded dmg, library validation, the
+  Keychain prompt after an update, updates themselves.
+- **Still to try on a real Mac by hand:** microphone, menu bar and Dock, notifications, sleep and wake, Ollama.app, Metal
+  speed and the model tiers.
+
 ## Package and start
 
 | Feature | What proves it | Where | State |
@@ -83,8 +100,8 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
 | Engine fully offline: no connection attempt | its own network log | CI | partly R1: the engine's own record, no check from outside |
-| App and engine fully offline, checked from outside | mac-privacy.mjs: packets, sockets | CI | not yet passing; result to be added |
-| Nothing written outside Application Support, Caches and the Keychain | mac-privacy.mjs: fs_usage, find | CI | partly R4: no file outside the data folder holds words of the letter. Files opened for writing: red, the tool cuts long paths and a path cut at the bytecode folder looks like the bundle. A comparison of the bundle itself is added, not seen yet |
+| App and engine fully offline, checked from outside | mac-privacy.mjs: packets, sockets | CI | proven R6: 563 packets captured while fully offline, none of our programs, no socket to another machine; online control: 1497 packets for one OCR language |
+| Nothing written outside Application Support, Caches and the Keychain | mac-privacy.mjs: fs_usage, find | CI | proven R6: none opened for writing outside the known places (173604 file accesses recorded), none with words of the letter, the bundle unchanged (14229 entries) |
 | Logs hold no letter contents | mac-privacy.mjs | CI | proven R4 (5 logs) |
 | Phone link opens only after the user turns it on | mac-privacy.mjs | CI | proven R4: port 47615 only while it is on |
 
@@ -129,9 +146,9 @@ a fix is tracked). Not measured: a large store, the encrypted store of protectio
 | Frontend | proven R2 and R3 on macos-15; macos-26 got no runner |
 | Desktop | proven R1 (393 passed, 5 skipped), R2 and R3 on macos-15; macos-26 got no runner |
 
-## Open reds (1 Dec 2026)
+## Open reds (1 Dec 2026, privacy on 19 Dec)
 
-- Privacy: not yet passing; result to be added.
+- Privacy: passing in R6 (19 Dec 2026).
 - Endurance: passing since #449 (8 Dec). Before it, once between turn 63 and 68 in R4 and 75 and 79 in run
   46542716139, the engine's memory rose by 95 MB without new files; not seen in the M5 run of 8 Dec.
 - Deleted workspace: one open item, tracked separately.
