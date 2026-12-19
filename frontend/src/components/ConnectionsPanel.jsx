@@ -17,6 +17,7 @@ const networkText = (n) => ({ offline: t('Works offline'), lan: t('Home network'
 const fieldErrorText = (code) => ({
   required: t('Required'),
   folder: t('Please choose a full folder path.'),
+  'folder-plain': t('Please choose a folder on this PC whose path has no comma or semicolon.'),
   number: t('Please enter a number from 1 to 65535.'),
   'not-local': t('Only addresses on this PC are allowed here.'),
   'lan-not-allowed': t('Only addresses on this PC are allowed here.'),

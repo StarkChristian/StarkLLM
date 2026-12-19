@@ -13,8 +13,10 @@ final class SafariShareTests: XCTestCase {
         continueAfterFailure = false
         // the app once, so its share extension is installed and known
         let app = XCUIApplication()
-        app.launchArguments = ["-StarkDemo", "YES"]
+        // SAFARI_SEND_TO: the file really goes to the paired PC, so the demo is off
+        app.launchArguments = ["-StarkDemo", env["SAFARI_SEND_TO"] == nil ? "YES" : "NO"]
         app.launch()
+        if env["SAFARI_SEND_TO"] != nil { sleep(4) }
         app.terminate()
     }
 
@@ -39,6 +41,39 @@ final class SafariShareTests: XCTestCase {
         shareSheet()
         XCTAssert(offersStarkLLM(), "StarkLLM is not offered for a PDF shared from Safari")
         shot("pdf-offered")
+    }
+
+    /// On a phone (M06): the PDF goes once to the paired PC, into the workspace SAFARI_SEND_TO, which must exist there.
+    /// Nothing is sent when that workspace cannot be chosen.
+    func testSendPDFToThePC() throws {
+        let url = try XCTUnwrap(env["SAFARI_PDF_URL"], "SAFARI_PDF_URL is not set")
+        let workspace = try XCTUnwrap(env["SAFARI_SEND_TO"], "SAFARI_SEND_TO is not set")
+        open(url)
+        shareSheet()
+        XCTAssert(offersStarkLLM(), "StarkLLM is not offered")
+        safari.descendants(matching: .any).matching(NSPredicate(format: "label == 'StarkLLM'")).firstMatch.tap()
+        // the sheet is in the phone's language (English and German here)
+        let send = safari.buttons.matching(NSPredicate(format: "label IN {'Send', 'Senden'}")).firstMatch
+        XCTAssert(send.waitForExistence(timeout: 40), "the sheet offers no Send")
+        let row = safari.descendants(matching: .any).matching(NSPredicate(format: "label == %@", workspace)).firstMatch
+        let origin = safari.coordinate(withNormalizedOffset: .zero), size = safari.frame.size
+        for _ in 0..<8 where !(row.exists && row.isHittable) {
+            origin.withOffset(CGVector(dx: size.width / 2, dy: size.height * 0.8))
+                .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: size.width / 2, dy: size.height * 0.5)))
+            sleep(1)
+        }
+        XCTAssert(row.exists && row.isHittable, "the PC has no such workspace")
+        row.tap()
+        sleep(1)
+        let chosen = safari.buttons.matching(NSPredicate(format: "label == %@ AND selected == true", workspace)).firstMatch
+        XCTAssert(chosen.exists, "the workspace was not chosen")
+        shot("send-ready")
+        send.tap()
+        let close = safari.buttons.matching(NSPredicate(format: "label IN {'Close', 'Schließen'}")).firstMatch
+        XCTAssert(close.waitForExistence(timeout: 60), "not sent after 60 s")
+        shot("send-done")
+        XCTAssert(safari.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", workspace)).firstMatch.exists, "no word that it was sent")
+        close.tap()
     }
 
     func testWebPageDoesNotOfferStarkLLM() throws {
