@@ -40,7 +40,7 @@
     <string name="new_chat">Yeni sohbet</string>
     <string name="no_chats">Bu çalışma alanında henüz sohbet yok.</string>
     <string name="delete_chat">Sohbeti sil</string>
-    <string name="delete_chat_confirm">\"%1$s\" bilgisayarda da silinsin mi? Bu geri alınamaz.</string>
+    <string name="delete_chat_confirm">\"%1$s\" bilgisayarda da silinsin mi? Bilgisayarda StarkLLM 2.8.3 veya daha yenisi varsa önce oradaki çöp kutusuna gider. Daha eski bir sürümde bu geri alınamaz.</string>
     <string name="delete">Sil</string>
     <string name="empty_chat_hint">Bu çalışma alanındaki belgeler hakkında her şeyi sorun.</string>
     <string name="message_hint">Belgelerinize soru sorun…</string>

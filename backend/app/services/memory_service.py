@@ -24,6 +24,7 @@ from typing import Iterable, List, Optional, Tuple
 from app.core.chroma_store import open_chroma
 from app.core.collection_names import NAMES_LOCK
 from app.core.config import settings
+from app.services import trash
 from app.services.llm_service import llm_service
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
 from app.services.protected_collection import wrap as protect_collection
@@ -209,6 +210,11 @@ class MemoryService:
             except Exception as e:  # the list still shows them; the next read tries again
                 logger.warning(f"Could not upgrade {len(old_ids)} older memories: {e}")
         rows = [_entry(id_, docs[i], metas[i]) for i, id_ in enumerate(ids)]
+        # a suggestion goes with its chat into the trash and back; what the user saved stays until they delete it
+        waiting = {r["chat_id"] for r in rows if r["status"] == STATUS_SUGGESTED and r["chat_id"]}
+        in_trash = trash.chats_in_trash(waiting)
+        if in_trash:
+            rows = [r for r in rows if r["status"] != STATUS_SUGGESTED or r["chat_id"] not in in_trash]
         # pinned first, then the newest first
         pinned = [r for r in rows if r["pinned"]]
         rest = sorted([r for r in rows if not r["pinned"]], key=lambda r: r["created_at"] or "", reverse=True)
@@ -304,6 +310,14 @@ class MemoryService:
         # ChromaDB does not allow `ids` + `where` together — delete by ID only (ownership checked above)
         self.memory_collection.delete(ids=[memory_id])
         return True
+
+    def forget_suggestions_of_chat(self, workspace_id, chat_id: int):
+        """The chat is deleted for good: what was only suggested from it goes too."""
+        coll = self.memory_collection
+        found = coll.get(where={"$and": [{"workspace_id": workspace_id}, {"chat_id": int(chat_id)},
+                                         {"status": STATUS_SUGGESTED}]}, include=[]).get("ids")
+        if found:
+            coll.delete(ids=found)
 
     def clear_memories(self, workspace_id: int):
         """Delete every memory and suggestion of a workspace."""

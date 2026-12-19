@@ -384,7 +384,7 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         items.append({"scope": "ws", "id": doc.id, "workspace_id": ws.id, "workspace": ws.name, "filename": doc.filename,
                       "file_type": doc.file_type, "added": doc.created_at.isoformat() if doc.created_at else None,
                       "day": day_of(doc.created_at),
-                      "shared": bool(ws.shared), "added_by_id": doc.added_by,
+                      "shared": bool(ws.shared), "added_by_id": doc.added_by, "can_delete": household.may_delete_document(db, ws, doc, user_id),
                       "_where": ("ws", ws.id, {"source": doc.filepath})})
     for doc in kb_docs:
         added = doc.indexed_at or doc.created_at

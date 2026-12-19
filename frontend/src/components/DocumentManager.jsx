@@ -23,6 +23,7 @@ import { indexingError, missingLanguages } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
 import { inputDirection } from '../utils/bidi';
+import { deleteForGood, moveToTrash, useTrashChanged } from '../utils/trash';
 
 /* --- Formatting Helpers --- */
 
@@ -112,7 +113,6 @@ export default function DocumentManager({
   onClose, 
   workspaceId, 
   documents, 
-  onDeleteDocument,
   onUpload,
   onDocumentsChanged,
   onOpenSettings = null,
@@ -129,7 +129,6 @@ export default function DocumentManager({
   const [picture, setPicture] = useState(null); // { id, read_by_model, reading_hint } of the selected document
   
   // State for actions
-  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [reindexingIds, setReindexingIds] = useState(new Set());
   const [reindexSuccessIds, setReindexSuccessIds] = useState(new Set());
 
@@ -294,7 +293,6 @@ export default function DocumentManager({
     if (!isOpen) {
       setSelectedDoc(null);
       setPreviewText("");
-      setDeleteConfirmId(null);
       setActiveConnector(null);
       setWebUrl('');
       setYoutubeUrl('');
@@ -304,9 +302,11 @@ export default function DocumentManager({
     }
   }, [isOpen]);
 
+  const itemOf = (doc) => ({ kind: 'document', id: doc.id, name: doc.filename, workspaceId });
+  useTrashChanged(({ kind, id, gone }) => { if (gone && kind === 'document') setSelectedDoc((doc) => (doc?.id === id ? null : doc)); });
+
   // When selected doc changes, fetch preview and reset action states
   useEffect(() => {
-    setDeleteConfirmId(null);
     if (selectedDoc) {
       // Only fetch preview if doc is fully indexed
       if (selectedDoc.status === 'indexed') {
@@ -361,18 +361,6 @@ export default function DocumentManager({
       setPreviewText(t('Error loading preview.'));
     } finally {
       setLoadingPreview(false);
-    }
-  };
-
-  const handleDeleteClick = async (docId) => {
-    if (deleteConfirmId === docId) {
-      await onDeleteDocument(docId);
-      setDeleteConfirmId(null);
-    } else {
-      setDeleteConfirmId(docId);
-      setTimeout(() => {
-        setDeleteConfirmId(curr => curr === docId ? null : curr);
-      }, 3000);
     }
   };
 
@@ -910,12 +898,12 @@ export default function DocumentManager({
                       </button>
                     )}
 
-                    <button 
-                      className={`${styles.actionBtnDanger} ${deleteConfirmId === selectedDoc.id ? styles.confirmDanger : ''}`}
-                      onClick={() => handleDeleteClick(selectedDoc.id)}
-                    >
-                      <Trash2 size={14} /> 
-                      {deleteConfirmId === selectedDoc.id ? t('Confirm Delete?') : t('Delete')}
+                    <button className={styles.actionBtnSecondary} onClick={() => moveToTrash(itemOf(selectedDoc))}>
+                      <Trash2 size={14} />
+                      {t('Move to the trash')}
+                    </button>
+                    <button className={styles.actionBtnDanger} onClick={() => deleteForGood(itemOf(selectedDoc))}>
+                      {t('Delete for good')}
                     </button>
                   </div>
                 </div>

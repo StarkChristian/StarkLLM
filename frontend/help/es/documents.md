@@ -36,9 +36,21 @@ Con el documento seleccionado puede:
 - **Abrir**: verlo página a página, buscar en él o pulsar **Descargar archivo original**.
 - **Estado del documento**: ver qué ha podido leer StarkLLM y qué puede faltar.
 - **Reindexar**: volver a leer el archivo y actualizar la búsqueda.
-- **Eliminar**: púlselo y luego pulse **¿Confirmar eliminación?** para quitar el documento.
+- **Mover a la papelera** o **Eliminar para siempre**: vea [Papelera](help:documents#trash).
 
 También puede añadir **+ URL web**, **+ Video de YouTube**, **+ Repositorio de GitHub** y **+ Nueva nota**. Los tres primeros necesitan internet, así que solo funcionan cuando el interruptor de privacidad está en **Conectado**.
+
+## Papelera {#trash}
+
+Los chats y documentos que elimina van primero a la papelera. Puede eliminar un documento en **Gestionar documentos**, en su fila de la bandeja de entrada o en su vista previa, y un chat en la barra lateral. Si fue un error, pulse enseguida **Deshacer**.
+
+El botón **Papelera**, abajo en la barra lateral, muestra lo que hay y desde cuándo. Lo que está en la papelera sigue en este PC, pero StarkLLM no lo usa: ni en listas, búsquedas o respuestas, ni para los plazos, ni en su teléfono.
+
+- **Restaurar** devuelve un chat o documento con todo lo que usted decidió sobre él.
+- **Eliminar para siempre** y **Vaciar la papelera** lo quitan de este PC. StarkLLM pregunta antes; no se puede deshacer. Las copias de seguridad anteriores aún pueden contenerlo.
+- **Eliminar para siempre de forma automática después de 30 días** está activado al principio. Desactívelo si quiere vaciar la papelera solo usted.
+
+Lo que guardó de un chat en la memoria a largo plazo se queda allí hasta que lo elimine en la memoria. Cada cuenta ve solo su propia papelera. Un chat que elimina en el teléfono va a la papelera del PC.
 
 ## Grabar una reunión {#meeting}
 

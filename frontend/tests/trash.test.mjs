@@ -1,0 +1,46 @@
+// The trash (utils/trash.js, components/Trash.jsx): a list or preview only says what is to go, with its name and its
+// own workspace; nothing is deleted for good without a question that shows the name.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const { deleteUrl, namesShown } = await import('data:text/javascript,' + encodeURIComponent(
+  read('../src/utils/trash.js').replace("import { useEffect, useRef } from 'react';", 'const useEffect = () => {}, useRef = () => ({});')));
+const component = (n) => read(`../src/components/${n}.jsx`);
+
+test('an item is deleted in its own workspace, and without the trash only when asked to', () => {
+  const doc = { kind: 'document', id: 7, name: 'a.pdf', workspaceId: 3 };
+  assert.equal(deleteUrl(doc), '/api/v1/documents/3/documents/7');
+  assert.equal(deleteUrl(doc, true), '/api/v1/documents/3/documents/7?forever=true');
+  assert.equal(deleteUrl({ kind: 'chat', id: 5 }), '/api/v1/chat/session/5');
+  assert.equal(deleteUrl({ kind: 'chat', id: 5 }, true), '/api/v1/chat/session/5?forever=true');
+});
+
+test('the question about the whole trash names the first items and counts the rest', () => {
+  const items = Array.from({ length: 7 }, (_, i) => ({ name: `n${i}` }));
+  assert.deepEqual(namesShown(items), { names: ['n0', 'n1', 'n2', 'n3', 'n4'], more: 2 });
+  assert.deepEqual(namesShown(items.slice(0, 2)), { names: ['n0', 'n1'], more: 0 });
+});
+
+test('a letter can be deleted where it is seen: the inbox row and the preview, if the engine allows it', () => {
+  assert.match(component('Inbox'), /doc\.can_delete && \([\s\S]{0,120}moveToTrash\(\{ kind: 'document', id: doc\.id, name: doc\.filename, workspaceId: doc\.workspace_id \}\)/);
+  assert.match(component('DocumentViewerModal'), /docData\?\.can_delete && \([\s\S]{0,200}moveToTrash\(\{ kind: 'document', id: docData\.id, name: docData\.filename, workspaceId \}\)/);
+});
+
+test('every way to delete for good goes through the question with the name', () => {
+  const src = component('Trash');
+  assert.match(src, /message=\{t\('This is deleted from this PC: \{name\}\. It cannot be undone\.[^']*', \{ name: what \}\)\}/);
+  assert.equal((src.match(/deleteNow\(/g) || []).length, 1, 'only the question starts it');
+  assert.match(src, /onConfirm=\{\(\) => deleteNow\(question\)\}/);
+  for (const f of ['App.jsx', 'components/DocumentManager.jsx', 'components/Sidebar.jsx', 'components/Inbox.jsx', 'components/DocumentViewerModal.jsx']) {
+    assert.doesNotMatch(read(`../src/${f}`), /forever=true|\/api\/v1\/trash/, f);
+  }
+});
+
+test('the texts say that the trash is still on this PC and when it is emptied', () => {
+  const src = component('Trash');
+  for (const part of ['It is still on this PC.', 'is still on this PC, but StarkLLM does not use it', 'by itself after 30 days', 'Deleted for good on {date}', 'Backups you made before may still contain it']) {
+    assert.ok(src.includes(part), part);
+  }
+});

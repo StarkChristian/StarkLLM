@@ -36,9 +36,21 @@ Pour le document sélectionné, vous pouvez :
 - **Ouvrir** : l'afficher page par page, y faire une recherche, ou appuyer sur **Télécharger le fichier d'origine**.
 - **État du document** : voir ce que StarkLLM a pu lire et ce qui manque peut-être.
 - **Réindexer** : relire le fichier et mettre à jour la recherche.
-- **Supprimer** : appuyez dessus, puis sur **Confirmer la suppression ?** pour retirer le document.
+- **Mettre à la corbeille** ou **Supprimer définitivement** : voir [Corbeille](help:documents#trash).
 
 Vous pouvez aussi ajouter **+ URL web**, **+ Vidéo YouTube**, **+ Dépôt GitHub** et **+ Nouvelle note**. Les trois premiers nécessitent Internet : ils ne fonctionnent donc que si le sélecteur de confidentialité est sur **Connecté**.
+
+## Corbeille {#trash}
+
+Les chats et documents que vous supprimez vont d'abord dans la corbeille. Vous supprimez un document dans **Gérer les documents**, sur sa ligne dans la boîte de réception ou dans son aperçu, et un chat dans la barre latérale. En cas d'erreur, appuyez tout de suite sur **Annuler**.
+
+Le bouton **Corbeille**, en bas de la barre latérale, montre ce qui s'y trouve et depuis quand. Ce qui est dans la corbeille est encore sur ce PC, mais StarkLLM ne l'utilise pas : ni dans les listes, la recherche ou les réponses, ni pour les échéances, ni sur votre téléphone.
+
+- **Restaurer** ramène un chat ou un document avec tout ce que vous avez décidé à son sujet.
+- **Supprimer définitivement** et **Vider la corbeille** le retirent de ce PC. StarkLLM demande d'abord ; cette action est définitive. Vos sauvegardes précédentes peuvent encore le contenir.
+- **Supprimer définitivement et automatiquement après 30 jours** est activé au départ. Désactivez-le si vous voulez vider la corbeille uniquement vous-même.
+
+Ce que vous avez enregistré d'un chat dans la mémoire à long terme y reste jusqu'à ce que vous le supprimiez dans la mémoire. Chaque compte ne voit que sa propre corbeille. Un chat supprimé sur le téléphone va dans la corbeille du PC.
 
 ## Enregistrer une réunion {#meeting}
 

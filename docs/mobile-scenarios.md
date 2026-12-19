@@ -30,7 +30,7 @@ Each scenario has steps and a PASS rule. A scenario passes only if every device 
 | M08 | Offline queue | Wi-Fi and data off, ask a question, then on again | The question waits visibly, is sent once when the PC is back, and is never asked twice |
 | M09 | PC asleep | Put the PC to sleep during an answer, wake it | The phone says the PC is not reachable, then shows the finished answer without asking again |
 | M10 | Stop an answer | Ask a long question, press Stop | The answer stops on the phone and on the PC within 2 s |
-| M11 | Delete a chat | Delete a chat from the list | It is gone on the phone and on the PC after confirmation |
+| M11 | Delete a chat | Delete a chat from the list | After confirmation it is gone on the phone and from the lists of the PC; on a PC with 2.8.3 or newer it is in the trash there |
 | M12 | 10 languages and RTL | Switch the app language through en, zh, es, ar, fr, de, ja, tr, fa, it | No cut text, no English left over, fa/ar right to left with numbers and dates correct |
 | M13 | Large text | Run M03, M04 and M07 with the device's text at its largest | Nothing important cut off; buttons reachable |
 | M14 | Themes | Light, dark and two picture themes | Text readable on every screen (contrast), theme covers the whole screen |

@@ -147,7 +147,7 @@ def _busy_documents(targets: Targets) -> int:
     try:
         with targets.engine.connect() as conn:
             return conn.execute(text("SELECT COUNT(*) FROM documents WHERE status IN "
-                                     "('uploading','extracting','chunking','embedding')")).scalar() or 0
+                                     "('uploading','extracting','chunking','embedding') AND trashed_at IS NULL")).scalar() or 0
     except Exception:
         return 0
 

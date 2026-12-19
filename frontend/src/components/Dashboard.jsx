@@ -17,6 +17,7 @@ import { isolate } from '../utils/bidi';
 import { serverDate } from '../utils/time';
 import IndexProblem from './IndexProblem';
 import { indexUnreadable } from '../utils/indexState';
+import { useTrashChanged } from '../utils/trash';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 const KIND_STYLE = { deadline: 'kindDeadline', payment: 'kindPayment', appointment: 'kindAppointment', change: 'kindChange' };
@@ -141,6 +142,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
     const timer = setInterval(loadHome, 15000);  // new uploads and folder files show up without a reload
     return () => clearInterval(timer);
   }, [token]);
+  useTrashChanged(loadHome); // a letter went into the trash or came back
 
   const fmtDate = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString(UI_LOCALE, opts);
   const daysFrom = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(`${home.today}T12:00:00`)) / 86400000);

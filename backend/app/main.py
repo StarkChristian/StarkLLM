@@ -386,8 +386,13 @@ def on_startup():
         from app.services import mail_import
         mail_import.start()
 
+    from app.services import trash
+    trash.start()   # what is left of an interrupted deletion, and what lies there longer than the user wants
+
 @app.on_event("shutdown")
 def on_shutdown():
+    from app.services import trash
+    trash.stop()
     kb_service.stop_background_watcher()
     from app.services.watch_service import watcher as _folder_watcher
     _folder_watcher.stop()

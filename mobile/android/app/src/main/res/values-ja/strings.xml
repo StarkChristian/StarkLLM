@@ -40,7 +40,7 @@
     <string name="new_chat">新しいチャット</string>
     <string name="no_chats">このワークスペースにはまだチャットがありません。</string>
     <string name="delete_chat">チャットを削除</string>
-    <string name="delete_chat_confirm">PC 上の「%1$s」も削除しますか? 元に戻すことはできません。</string>
+    <string name="delete_chat_confirm">PC 上の「%1$s」も削除しますか? PC の StarkLLM が 2.8.3 以降なら、まず PC のごみ箱に入ります。古いバージョンでは元に戻せません。</string>
     <string name="delete">削除</string>
     <string name="empty_chat_hint">このワークスペースのドキュメントについて、何でも質問してください。</string>
     <string name="message_hint">ドキュメントについて質問…</string>

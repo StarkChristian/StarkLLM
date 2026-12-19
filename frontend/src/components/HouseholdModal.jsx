@@ -22,6 +22,7 @@ const ACTION_TEXT = {
   invitation_withdrawn: (a) => t('{name} withdrew the invitation of {member}', { name: a.actor, member: a.target }),
   document_added: (a) => t('{name} added {file}', { name: a.actor, file: a.document }),
   document_deleted: (a) => t('{name} deleted {file}', { name: a.actor, file: a.document }),
+  document_restored: (a) => t('{name} restored {file}', { name: a.actor, file: a.document }),
   marked_done: (a) => t('{name} marked {file} as done', { name: a.actor, file: a.document }),
   marked_new: (a) => t('{name} marked {file} as new', { name: a.actor, file: a.document }),
   edited: (a) => t('{name} changed the title or case of {file}', { name: a.actor, file: a.document }),

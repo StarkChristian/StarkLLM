@@ -40,7 +40,7 @@
     <string name="new_chat">新对话</string>
     <string name="no_chats">此工作区中还没有对话。</string>
     <string name="delete_chat">删除对话</string>
-    <string name="delete_chat_confirm">同时在电脑上删除“%1$s”吗？此操作无法撤消。</string>
+    <string name="delete_chat_confirm">同时在电脑上删除“%1$s”吗？如果电脑上是 StarkLLM 2.8.3 或更新版本，它会先进入回收站。在旧版本上，此操作无法撤消。</string>
     <string name="delete">删除</string>
     <string name="empty_chat_hint">您可以询问有关此工作区中文档的任何问题。</string>
     <string name="message_hint">询问有关您文档的问题…</string>
