@@ -103,7 +103,19 @@ function stop(id) {
   const c = connections.get(id);
   if (c && c.conn) c.conn.close();
   connections.delete(id);
+  return c && c.conn;
 }
+
+// stops the server and waits (at most 10 s) until its program is gone: its files can be replaced or removed then
+async function stopAndWait(id) {
+  const conn = stop(id);
+  if (!conn || !conn.ended) return;
+  let timer;
+  await Promise.race([conn.ended, new Promise((resolve) => { timer = setTimeout(resolve, 10000); })]);
+  clearTimeout(timer);
+}
+
+const isRunning = (id) => Boolean((connections.get(id) || {}).conn);
 
 function stopAll() {
   for (const id of Array.from(connections.keys())) stop(id); // a copy: stop() deletes from the map
@@ -322,7 +334,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (l.error) return l;
     if (content === true) policy.noteResult({ chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(l.s);
-    const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), args, roots) : null;
+    const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier: l.tier, rules: l.s.rules }), roots) : null;
     const c = policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId });
     // a tool that can run programs, send or delete: the main process asks (mcp:call), with the second tick when it is needed
     if (l.tier === 'exec') Object.assign(c, { native: true, needsCheck: false, canAllowSession: false });
@@ -347,7 +359,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const a = approval && typeof approval === 'object' ? approval : {};
     if (a.content === true) policy.noteResult({ chatId: a.chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(s);
-    const fill = core.fillToolArgs(toolSchema(l), args, roots);
+    const fill = core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier, rules: s.rules }), roots);
     args = fill.args;
     const base = { server: s.name, serverId: s.id, tool: p.tool, tier, args };
     // the page's yes is enough for reading and writing; a tool that can run programs, send or delete runs only after the
@@ -421,6 +433,6 @@ function configure({ secrets, launch }) {
 }
 
 module.exports = {
-  register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, view, toolTier, toolLocked,
+  register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, stopAndWait, isRunning, view, toolTier, toolLocked,
   stopEverything: stopForLevel, startAgain, MAX_SERVERS, secrets,
 };

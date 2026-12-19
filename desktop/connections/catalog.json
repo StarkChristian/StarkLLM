@@ -470,13 +470,14 @@
       "package": { "runtime": "uv", "name": "mcp-office[com]", "version": "0.7.0", "bin": "excelmcp", "python": "3.12" },
       "transport": "stdio",
       "args": [],
-      "env": { "EXCEL_ENABLE_COM": "true", "EXCEL_ENABLE_MACROS": "false" },
+      "env": { "EXCEL_ENABLE_COM": "true", "EXCEL_ENABLE_MACROS": "false", "EXCEL_EXPORT_ROOTS": "{folder}", "EXCEL_CSV_EXPORT_ROOTS": "{folder}" },
       "fields": [
+        { "id": "folder", "kind": "folder", "label": "@folder", "required": true, "env": "EXCEL_ALLOWLIST_ROOTS", "plain": true },
         { "id": "allowWrite", "kind": "checkbox", "label": "@allowWrite", "hint": "@allowWriteHint", "default": false, "unlocks": "write", "env": "EXCEL_ENABLE_WRITE" }
       ],
       "readOnlyByDefault": true,
       "tiers": {
-        "read": ["read_*", "get_*", "list_*", "workbook_metadata", "diff_workbooks", "snapshot_workbook", "evaluate_formula", "validate_formula_syntax", "capabilities", "export_range_as_csv", "review_workbook_render"],
+        "read": ["read_*", "get_*", "list_*", "diff_workbooks", "evaluate_formula", "validate_formula_syntax", "capabilities", "review_workbook_render"],
         "write": [],
         "exec": ["*macro*", "delete_*", "protect"]
       },
@@ -485,6 +486,7 @@
       "untrustedOutput": ["*"],
       "needsApp": { "en": "Microsoft Excel (desktop) for open workbooks; files can also be read without it.", "de": "Microsoft Excel (Desktop) für geöffnete Arbeitsmappen; Dateien lassen sich auch ohne Excel lesen.", "es": "Microsoft Excel (escritorio) para los libros abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Excel (bureau) pour les classeurs ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Excel (desktop) per le cartelle aperte; i file si possono leggere anche senza.", "tr": "Açık çalışma kitapları için Microsoft Excel (masaüstü); dosyalar onsuz da okunabilir.", "ar": "Microsoft Excel (لسطح المكتب) للمصنفات المفتوحة؛ ويمكن قراءة الملفات من دونه أيضًا.", "fa": "Microsoft Excel (نسخهٔ دسکتاپ) برای کارپوشه‌های باز؛ فایل‌ها بدون آن هم خوانده می‌شوند.", "zh": "打开的工作簿需要 Microsoft Excel（桌面版）；没有它也能读取文件。", "ja": "開いているブックには Microsoft Excel (デスクトップ版) が必要です。ファイルは Excel がなくても読めます。" },
       "steps": [
+        { "en": "Choose a folder. The assistant sees only this folder and the folders inside it.", "de": "Wählen Sie einen Ordner. Der Assistent sieht nur diesen Ordner und die Ordner darin.", "es": "Elija una carpeta. El asistente solo ve esta carpeta y las carpetas que contiene.", "fr": "Choisissez un dossier. L'assistant ne voit que ce dossier et ses sous-dossiers.", "it": "Scelga una cartella. L'assistente vede solo questa cartella e le cartelle al suo interno.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasörü ve içindeki klasörleri görür.", "ar": "اختر مجلدًا. لا يرى المساعد إلا هذا المجلد والمجلدات التي بداخله.", "fa": "یک پوشه انتخاب کنید. دستیار فقط همین پوشه و پوشه‌های درون آن را می‌بیند.", "zh": "请选择一个文件夹。助手只能看到这个文件夹及其中的子文件夹。", "ja": "フォルダーを選んでください。アシスタントが見られるのは、このフォルダーとその中のフォルダーだけです。" },
         { "en": "Macros are blocked: StarkLLM never turns on macro execution.", "de": "Makros sind gesperrt: StarkLLM schaltet die Ausführung von Makros nie ein.", "es": "Las macros están bloqueadas: StarkLLM nunca activa la ejecución de macros.", "fr": "Les macros sont bloquées : StarkLLM n'active jamais leur exécution.", "it": "Le macro sono bloccate: StarkLLM non attiva mai l'esecuzione delle macro.", "tr": "Makrolar engellidir: StarkLLM makro çalıştırmayı asla açmaz.", "ar": "وحدات الماكرو محظورة: لا يفعّل StarkLLM تشغيل الماكرو أبدًا.", "fa": "ماکروها مسدودند: StarkLLM هرگز اجرای ماکرو را روشن نمی‌کند.", "zh": "宏已被阻止：StarkLLM 绝不会开启宏的执行。", "ja": "マクロはブロックされています: StarkLLM がマクロの実行をオンにすることはありません。" }
       ]
     },
@@ -516,6 +518,7 @@
       "args": [],
       "env": { "WORD_ENABLE_COM": "true" },
       "fields": [
+        { "id": "folder", "kind": "folder", "label": "@folder", "required": true, "env": "WORD_ALLOWLIST_ROOTS", "plain": true },
         { "id": "allowWrite", "kind": "checkbox", "label": "@allowWrite", "hint": "@allowWriteHint", "default": false, "unlocks": "write", "env": "WORD_ENABLE_WRITE" }
       ],
       "readOnlyByDefault": true,
@@ -528,7 +531,9 @@
       "blockedTools": ["run_macro"],
       "untrustedOutput": ["*"],
       "needsApp": { "en": "Microsoft Word (desktop) for open documents; files can also be read without it.", "de": "Microsoft Word (Desktop) für geöffnete Dokumente; Dateien lassen sich auch ohne Word lesen.", "es": "Microsoft Word (escritorio) para los documentos abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Word (bureau) pour les documents ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Word (desktop) per i documenti aperti; i file si possono leggere anche senza.", "tr": "Açık belgeler için Microsoft Word (masaüstü); dosyalar onsuz da okunabilir.", "ar": "Microsoft Word (لسطح المكتب) للمستندات المفتوحة؛ ويمكن قراءة الملفات من دونه أيضًا.", "fa": "Microsoft Word (نسخهٔ دسکتاپ) برای سندهای باز؛ فایل‌ها بدون آن هم خوانده می‌شوند.", "zh": "打开的文档需要 Microsoft Word（桌面版）；没有它也能读取文件。", "ja": "開いている文書には Microsoft Word (デスクトップ版) が必要です。ファイルは Word がなくても読めます。" },
-      "steps": []
+      "steps": [
+        { "en": "Choose a folder. The assistant sees only this folder and the folders inside it.", "de": "Wählen Sie einen Ordner. Der Assistent sieht nur diesen Ordner und die Ordner darin.", "es": "Elija una carpeta. El asistente solo ve esta carpeta y las carpetas que contiene.", "fr": "Choisissez un dossier. L'assistant ne voit que ce dossier et ses sous-dossiers.", "it": "Scelga una cartella. L'assistente vede solo questa cartella e le cartelle al suo interno.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasörü ve içindeki klasörleri görür.", "ar": "اختر مجلدًا. لا يرى المساعد إلا هذا المجلد والمجلدات التي بداخله.", "fa": "یک پوشه انتخاب کنید. دستیار فقط همین پوشه و پوشه‌های درون آن را می‌بیند.", "zh": "请选择一个文件夹。助手只能看到这个文件夹及其中的子文件夹。", "ja": "フォルダーを選んでください。アシスタントが見られるのは、このフォルダーとその中のフォルダーだけです。" }
+      ]
     },
     {
       "id": "windows",
