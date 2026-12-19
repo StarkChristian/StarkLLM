@@ -24,7 +24,6 @@ import com.starkllm.app.data.Problem
 import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.Route
-import com.starkllm.app.data.RecentChat
 import com.starkllm.app.data.Session
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
@@ -323,8 +322,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** the newest chats: of the chosen workspace always, and of the newest others (UiTypes.kt, recentSources; #672) */
     private suspend fun loadRecent(a: StarkApi, workspaces: List<Workspace>) {
         val chosen = _state.value.workspace?.id
-        val lists = coroutineScope { recentSources(workspaces, chosen).map { ws -> async { optional { a.chats(ws.id).map { RecentChat(ws, it) } }.orEmpty() } }.awaitAll() }
-        _state.update { it.copy(recent = newestChats(lists.flatten(), chosen)) }
+        val lists = coroutineScope { recentSources(workspaces, chosen).map { ws -> async { ws to optional { a.chats(ws.id) } } }.awaitAll() }
+        _state.update { it.withChats(lists, chosen) }
     }
 
     // ---- navigation

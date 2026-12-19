@@ -516,6 +516,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth()) else Spacer(Modifier.height(4.dp))
             NoticeCard(state, vm)
             val list = state.workspaces
+            if (list == null) EmptyHint(stringResource(unreadText(state, R.string.workspaces_unread)))
             if (list != null && list.isEmpty()) {
                 Lucy(Modifier.width(120.dp).align(Alignment.CenterHorizontally).padding(top = 24.dp), description = stringResource(R.string.lucy))
                 EmptyHint(stringResource(R.string.no_workspaces))
@@ -535,7 +536,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(screen.workspace.name, subtitle = state.link?.pcName, onBack = { vm.back() }) },
+        topBar = { Bar(screen.workspace.name, subtitle = pcSubtitle(state), onBack = { vm.back() }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },
@@ -550,6 +551,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
             NoticeCard(state, vm)
             SectionLabel(stringResource(R.string.chats))
             val list = state.chats
+            if (list == null) EmptyHint(stringResource(unreadText(state, R.string.chats_unread)))
             if (list != null && list.isEmpty()) EmptyHint(stringResource(R.string.no_chats))
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list.orEmpty(), key = { it.id }) { chat ->

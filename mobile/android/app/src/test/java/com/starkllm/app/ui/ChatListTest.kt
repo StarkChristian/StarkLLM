@@ -1,8 +1,11 @@
 package com.starkllm.app.ui
 
+import com.starkllm.app.R
+import com.starkllm.app.UiState
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.newestChats
 import com.starkllm.app.recentSources
+import com.starkllm.app.withChats
 import com.starkllm.app.data.RecentChat
 import com.starkllm.app.data.Workspace
 import org.junit.Assert.assertEquals
@@ -74,5 +77,20 @@ class ChatListTest {
         assertEquals(listOf(105, 104, 103, 1, 2), kept.map { it.chat.id })
         assertEquals(listOf(1, 2), chatGroups(kept, 1, "", today, berlin).flatMap { g -> g.second.map { it.chat.id } })
         assertEquals(listOf(105, 104, 103), newestChats(mine + busy, chosenId = 9, max = 3).map { it.chat.id })
+    }
+
+    // the tablet test of #673: offline the drawer said "no chats in this workspace" although it had never read them
+    @Test
+    fun noChatsIsSaidOnlyOfAWorkspaceWhoseChatsWereRead() {
+        val start = UiState(workspaces = listOf(letters, other), workspaceId = 1)
+        assertEquals(R.string.chats_unread, noChatsText(start))
+        assertEquals(R.string.loading, noChatsText(start.copy(checking = true)))
+        assertEquals("no workspaces known either", R.string.chats_unread, noChatsText(UiState()))
+        val read = start.withChats(listOf(letters to emptyList(), other to null), chosenId = 1)
+        assertEquals(R.string.no_chats, noChatsText(read))
+        assertEquals("the PC did not give the chats of this one", R.string.chats_unread, noChatsText(read.copy(workspaceId = 2)))
+        val some = start.withChats(listOf(letters to listOf(ChatSummary(4, "Hallo", createdAt = "2026-12-15T08:00:00")), other to emptyList()), chosenId = 2)
+        assertEquals(listOf(4), some.recent.map { it.chat.id })
+        assertEquals(setOf(1, 2), some.chatsRead)
     }
 }

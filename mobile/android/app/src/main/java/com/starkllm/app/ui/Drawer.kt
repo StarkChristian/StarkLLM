@@ -139,8 +139,8 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                     WorkspaceChip(state, vm, Modifier, onManage = { close(); vm.go(Screen.Workspaces) })
                 }
             }
-            if (groups.isEmpty() && state.workspaces != null) {
-                item { EmptyHint(stringResource(R.string.no_chats)) }
+            if (groups.isEmpty()) {
+                item { EmptyHint(stringResource(noChatsText(state))) }
             }
             groups.forEach { (day, chats) ->
                 item(key = "day-$day") { SectionLabel(stringResource(dayName(day))) }

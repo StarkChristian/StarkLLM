@@ -3,8 +3,12 @@ package com.starkllm.app.screens
 import androidx.compose.ui.test.onAllNodesWithTag
 import com.starkllm.app.R
 import com.starkllm.app.Screen
+import com.starkllm.app.ui.ChatsScreen
 import com.starkllm.app.ui.DeadlinesScreen
+import com.starkllm.app.ui.DocumentsScreen
+import com.starkllm.app.ui.Drawer
 import com.starkllm.app.ui.HomeScreen
+import com.starkllm.app.ui.PrivacyScreen
 import com.starkllm.app.ui.WorkspacesScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -43,5 +47,59 @@ class OfflineScreenTest : ScreenTest() {
         close()
         show { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces), vm, openDrawer = {}) }
         assertTrue(nodesWithText("$name · ${activity.getString(R.string.connected)}").isNotEmpty())
+    }
+
+    /** nothing was kept yet: the first start after an update, with the PC off (phone test of #673) */
+    private val nothingKept = Demo.state(online = false).copy(workspaces = null, home = null, deadlines = null)
+
+    @Test
+    fun newChatWithoutKnownWorkspacesExplainsThePage() {
+        show { _, vm -> WorkspacesScreen(nothingKept.copy(screen = Screen.Workspaces), vm, openDrawer = {}) }
+        screenshot("offline-workspaces-unread")
+        assertTrue(nodesWithText(activity.getString(R.string.workspaces_unread)).isNotEmpty())
+        assertTrue("it is not known that there are none", nodesWithText(activity.getString(R.string.no_workspaces)).isEmpty())
+        close()
+        show { _, vm -> WorkspacesScreen(nothingKept.copy(screen = Screen.Workspaces, checking = true), vm, openDrawer = {}) }
+        assertTrue("the PC is being asked", nodesWithText(activity.getString(R.string.loading)).isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.workspaces_unread)).isEmpty())
+    }
+
+    @Test
+    fun documentsHaveNoHeadingWithNothingUnderIt() {
+        show { _, vm -> DocumentsScreen(nothingKept.copy(screen = Screen.Documents), vm, openDrawer = {}) }
+        screenshot("offline-documents-unread")
+        assertTrue(nodesWithText(activity.getString(R.string.documents_unread)).isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.workspaces_unread)).isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.documents_none)).isEmpty())
+        close()
+        show { _, vm -> DocumentsScreen(offline.copy(screen = Screen.Documents, home = null), vm, openDrawer = {}) }
+        assertTrue("the kept workspaces stay", nodesWithText("Versicherungen").isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.workspaces_unread)).isEmpty())
+    }
+
+    @Test
+    fun everyPlaceSaysThePcsState() {
+        val unreachable = { "${Demo.link.pcName} \u00b7 ${activity.getString(R.string.pc_unreachable)}" }
+        show { _, vm -> DocumentsScreen(offline.copy(screen = Screen.Documents), vm, openDrawer = {}) }
+        assertTrue("Documents", nodesWithText(unreachable()).isNotEmpty())
+        close()
+        show { a, vm -> PrivacyScreen(offline.copy(screen = Screen.Privacy), vm, a, openDrawer = {}) }
+        assertTrue("Privacy", nodesWithText(unreachable()).isNotEmpty())
+        close()
+        val chats = Screen.Chats(Demo.workspace)
+        show { _, vm -> ChatsScreen(offline.copy(screen = chats), vm, chats) }
+        assertTrue("the chats of a workspace", nodesWithText(unreachable()).isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.chats_unread)).isNotEmpty())
+    }
+
+    @Test
+    fun theDrawerDoesNotSayNoChatsBeforeThePcWasAsked() {
+        show(fontScale = 1.0f) { _, vm -> Drawer(offline, vm) {} }
+        screenshot("offline-drawer-unread")
+        assertTrue(nodesWithText(activity.getString(R.string.chats_unread)).isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.no_chats)).isEmpty())
+        close()
+        show(fontScale = 1.0f) { _, vm -> Drawer(Demo.state().copy(chatsRead = setOf(1)), vm) {} }
+        assertTrue(nodesWithText(activity.getString(R.string.no_chats)).isNotEmpty())
     }
 }

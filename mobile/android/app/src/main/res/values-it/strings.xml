@@ -299,7 +299,7 @@
     <string name="nav_documents">Documenti</string>
     <string name="nav_privacy">Privacy</string>
     <string name="privacy_open_hint">Quanto è privato StarkLLM sul PC</string>
-    <string name="privacy_intro">Quanto è privato ora StarkLLM sul tuo PC. I tuoi documenti e il modello di IA non lasciano mai il PC.</string>
+    <string name="privacy_intro">Quanto è privato ora StarkLLM sul vostro PC. I vostri documenti e il modello di IA non lasciano mai il PC.</string>
     <string name="mode_connected_hint">Il PC risponde a questo telefono a casa e, se l\'avete consentito, fuori casa.</string>
     <string name="mode_offline">Completamente offline</string>
     <string name="mode_offline_hint">StarkLLM sul PC rifiuta ogni connessione, anche quella di questo telefono.</string>
@@ -313,4 +313,7 @@
     <string name="pc_checking">Connessione…</string>
     <string name="pc_unreachable">Non raggiungibile</string>
     <string name="deadlines_kept">Salvato su questo telefono. Potrebbe non essere aggiornato.</string>
+    <string name="workspaces_unread">Le vostre aree di lavoro compariranno qui quando il PC risponderà. Allora potrete iniziare una chat.</string>
+    <string name="documents_unread">I nuovi documenti compariranno qui quando il PC risponderà.</string>
+    <string name="chats_unread">Le vostre chat compariranno qui quando il PC risponderà.</string>
 </resources>
