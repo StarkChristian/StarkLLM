@@ -64,7 +64,7 @@ export default function ChatSettings({ token, currentModel }) {
         </span>
       </label>
 
-      <label className={styles.field}>
+      <label className={styles.field} data-setting="summary-at">
         <strong>{t('Summarize when the memory is {percent} % full', { percent: prefs.trigger_percent })}</strong>
         <input type="range" min={low} max={high} step={5} value={prefs.trigger_percent} disabled={!prefs.auto_summary}
           onChange={(e) => set('trigger_percent', Number(e.target.value))} />
@@ -78,7 +78,7 @@ export default function ChatSettings({ token, currentModel }) {
       </label>
 
       {currentModel && limit && (
-        <label className={styles.field}>
+        <label className={styles.field} data-setting="context-size">
           <strong>{t('Context size for {model}', { model: currentModel })}</strong>
           <input type="number" min={limit.min} max={limit.max} step={1024} value={size} placeholder={t('Automatic')}
             onChange={(e) => setSize(e.target.value)} />

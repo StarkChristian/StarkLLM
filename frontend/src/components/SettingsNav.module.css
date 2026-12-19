@@ -56,6 +56,12 @@
 .rowLabel { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .rowGroup { font-size: var(--text-xs); color: var(--text-muted, var(--text-secondary)); white-space: nowrap; }
 
+/* only for screen readers */
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* a setting the search went to */
+:global([data-found]) { outline: 2px solid var(--accent-bright); outline-offset: 6px; border-radius: var(--radius-sm, 6px); }
+
 .list { display: flex; flex-direction: column; gap: 1px; }
 .noHit { font-size: var(--text-sm); color: var(--text-secondary); padding: 8px 12px; margin: 0; }
 
