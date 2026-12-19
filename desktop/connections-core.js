@@ -208,6 +208,8 @@ function applyForm(entry, values = {}, { chosen = () => false } = {}) {
     if (f.kind === 'folder') {
       // the command shell expands %VAR% and !VAR!; a folder with them is refused (mcp-client.js says why)
       if (!ABSOLUTE.test(s) || /[%!"<>|]/.test(s) || !chosen(s)) { errors.push({ field: f.id, error: 'folder' }); continue; }
+      // handed over as a list: a comma or semicolon would split the path; network folders are refused by the server itself
+      if (f.plain && (/[,;]/.test(s) || /^[\\/]{2}/.test(s))) { errors.push({ field: f.id, error: 'folder-plain' }); continue; }
     }
     if (f.kind === 'number') {
       const n = Number(s);

@@ -470,14 +470,14 @@
       "package": { "runtime": "uv", "name": "mcp-office[com]", "version": "0.7.0", "bin": "excelmcp", "python": "3.12" },
       "transport": "stdio",
       "args": [],
-      "env": { "EXCEL_ENABLE_COM": "true", "EXCEL_ENABLE_MACROS": "false" },
+      "env": { "EXCEL_ENABLE_COM": "true", "EXCEL_ENABLE_MACROS": "false", "EXCEL_EXPORT_ROOTS": "{folder}", "EXCEL_CSV_EXPORT_ROOTS": "{folder}" },
       "fields": [
-        { "id": "folder", "kind": "folder", "label": "@folder", "required": true, "env": "EXCEL_ALLOWLIST_ROOTS" },
+        { "id": "folder", "kind": "folder", "label": "@folder", "required": true, "env": "EXCEL_ALLOWLIST_ROOTS", "plain": true },
         { "id": "allowWrite", "kind": "checkbox", "label": "@allowWrite", "hint": "@allowWriteHint", "default": false, "unlocks": "write", "env": "EXCEL_ENABLE_WRITE" }
       ],
       "readOnlyByDefault": true,
       "tiers": {
-        "read": ["read_*", "get_*", "list_*", "workbook_metadata", "diff_workbooks", "snapshot_workbook", "evaluate_formula", "validate_formula_syntax", "capabilities", "export_range_as_csv", "review_workbook_render"],
+        "read": ["read_*", "get_*", "list_*", "diff_workbooks", "evaluate_formula", "validate_formula_syntax", "capabilities", "review_workbook_render"],
         "write": [],
         "exec": ["*macro*", "delete_*", "protect"]
       },
@@ -518,7 +518,7 @@
       "args": [],
       "env": { "WORD_ENABLE_COM": "true" },
       "fields": [
-        { "id": "folder", "kind": "folder", "label": "@folder", "required": true, "env": "WORD_ALLOWLIST_ROOTS" },
+        { "id": "folder", "kind": "folder", "label": "@folder", "required": true, "env": "WORD_ALLOWLIST_ROOTS", "plain": true },
         { "id": "allowWrite", "kind": "checkbox", "label": "@allowWrite", "hint": "@allowWriteHint", "default": false, "unlocks": "write", "env": "WORD_ENABLE_WRITE" }
       ],
       "readOnlyByDefault": true,

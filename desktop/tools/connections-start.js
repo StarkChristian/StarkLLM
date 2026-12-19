@@ -37,8 +37,13 @@ const ROUNDS = {
   excel: async (call) => {
     const file = path.join(repo, 'round.xlsx');
     await call('create_workbook', { path: file });
-    await call(/^(write_cell|set_cell|write_range|cell_write|update_cell)/, { path: file, sheet: 'Sheet', cell: 'A1', range: 'A1', value: 'Wert 283', values: [['Wert 283']] });
-    if (!/Wert 283/.test(await call(/^(read_cell|read_range|get_cell|read_sheet)/, { path: file, sheet: 'Sheet', cell: 'A1', range: 'A1' }))) throw new Error('the value was not read back');
+    await call('create_workbook', { path: path.join(repo, 'second.xlsx'), sheets: ['Daten'] });
+    const sheet = 'Daten';
+    const second = path.join(repo, 'second.xlsx');
+    await call('append_rows', { path: second, sheet, rows: [['Wert 283', 5]] });
+    if (!/Wert 283/.test(await call('read_sheet_all', { path: second, sheet }))) throw new Error('the value was not read back');
+    await call('export_range_as_csv', { path: second, sheet, address: 'A1:B1', output_path: path.join(repo, 'out.csv') });
+    if (!fs.existsSync(path.join(repo, 'out.csv'))) throw new Error('no CSV file was written');
     await refused(() => call('create_workbook', { path: path.join(outside, 'no.xlsx') }), path.join(outside, 'no.xlsx'));
   },
   word: async (call) => {
@@ -64,7 +69,7 @@ function caller(entry, conn, tools) {
     const props = (tool.inputSchema || {}).properties || {};
     const args = {};
     for (const k of Object.keys(props)) {
-      const key = /path|file|workbook$|document$/i.test(k) ? 'path' : /sheet/i.test(k) ? 'sheet' : k;
+      const key = given[k] === undefined && k === 'repo_path' ? 'path' : k;
       if (given[key] !== undefined) args[k] = given[key];
     }
     const sent = core.confirmArg(tool.inputSchema, args, { tier: core.tierOf(entry, tool.name), rules: entry.tiers });

@@ -651,7 +651,7 @@ test('the desktop app fills the path before the call and names the folders to th
   assert.match(call, /if \(fill\.missing\.length\)[\s\S]*missingArgsText[\s\S]*client\.callTool/);
   assert.match(src, /parameters: t\.parameters, roots: core\.rootsOf\(s\)/);
   const check = src.slice(src.indexOf("ipcMain.handle('mcp:check'"), src.indexOf("ipcMain.handle('mcp:allow-session'"));
-  assert.match(check, /fillToolArgs\(toolSchema\(l\), args, roots\)/);
+  assert.match(check, /fillToolArgs\(toolSchema\(l\), core\.confirmArg\(toolSchema\(l\), args,/);
   const install = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
   assert.match(install, /roots: \(entry\.fields \|\| \[\]\)\.filter\(\(f\) => f\.kind === 'folder'/);
 });
@@ -744,8 +744,10 @@ test('"confirm" is added only to a catalog tool the user is asked about in a dia
   assert.deepEqual(core.confirmArg(schema, { path: 'a' }, { tier: 'read', rules }), { path: 'a' });
   assert.deepEqual(core.confirmArg(schema, { path: 'a' }, { tier: 'exec' }), { path: 'a' });
   assert.deepEqual(core.confirmArg({ properties: { confirm: { type: 'string' } } }, {}, { tier: 'exec', rules }), {});
-  for (const tool of ['create_workbook', 'write_cell']) assert.equal(core.tierOf(entry('excel'), tool), 'exec');
+  for (const tool of ['create_workbook', 'cell', 'range_io']) assert.equal(core.tierOf(entry('excel'), tool), 'exec');
   assert.equal(core.tierOf(entry('word'), 'create_document'), 'exec');
+  // they write a file or the workbook although their names sound like reading
+  for (const tool of ['workbook_metadata', 'snapshot_workbook', 'export_range_as_csv']) assert.equal(core.tierOf(entry('excel'), tool), 'exec');
 });
 
 test('Excel and Word get the chosen folder: without it they refuse every file', () => {
@@ -755,6 +757,9 @@ test('Excel and Word get the chosen folder: without it they refuse every file', 
     assert.ok(f.ok, JSON.stringify(f.errors));
     assert.equal(f.env[`${name}_ALLOWLIST_ROOTS`], 'C:\\Users\\x\\Meine Tabellen');
     assert.equal(f.env[`${name}_ENABLE_WRITE`], 'false');
+    for (const bad of ['C:\\a, b', 'C:\\a;b', '\\\\server\\share']) {
+      assert.deepEqual(core.applyForm(entry(id), { folder: bad }, { chosen: () => true }).errors, [{ field: 'folder', error: 'folder-plain' }], bad);
+    }
   }
 });
 
