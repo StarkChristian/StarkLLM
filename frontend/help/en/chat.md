@@ -19,6 +19,8 @@ Dates and weekdays in an answer are checked: if the AI model names a wrong deadl
 
 Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. To rename, pin, move or delete a chat, point at it in the sidebar.
 
+From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
+
 ## Options for your question {#options}
 
 The **+** button in the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this PC.

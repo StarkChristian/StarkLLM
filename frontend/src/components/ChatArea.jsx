@@ -10,6 +10,7 @@ import {
 import { useChatFollow } from '../hooks/useChatFollow';
 import NewestButton from './NewestButton';
 import RenderedText from './RenderedText';
+import ChatDots from './ChatDots';
 import ChatFind from './ChatFind';
 import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
@@ -679,6 +680,7 @@ export default function ChatArea({
   const openFind = useCallback(() => setFinding(true), []);
   const closeFind = useCallback(() => setFinding(false), []);
   
+  const [buttons, setButtons] = useState(null); // the column of the chat buttons: the dots fold into it (ChatDots.jsx)
   const [playingIndex, setPlayingIndex] = useState(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -932,7 +934,7 @@ export default function ChatArea({
       ) : (
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
-            <div className={styles.exportFloating}>
+            <div className={styles.exportFloating} ref={setButtons}>
               <ChatMemoryMeter memory={memory} />
               <button className={styles.exportBtn} onClick={openFind} title={shortcutText(t('Find in this chat (Ctrl+F)'))} aria-label={t('Find in this chat')}>
                 <Search size={18} />
@@ -1045,6 +1047,8 @@ export default function ChatArea({
             </div>
           ))}
         </div>
+        <ChatDots key={chatId ?? 'new'} messages={messages} headings={TOOL_RESULT_HEADINGS} pinned={memory.ctx && memory.ctx.pins} box={follow.box} goTo={follow.goTo}
+          isGenerating={isGenerating} buttons={buttons} />
         <ChatFind follow={follow} messages={messages} chatId={chatId} open={finding} onOpen={openFind} onClose={closeFind} />
         {follow.away && <NewestButton onClick={follow.toNewest} />}
         </>

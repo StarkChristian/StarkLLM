@@ -19,6 +19,8 @@ Las fechas y los días de la semana de una respuesta se comprueban: si el modelo
 
 Encima de la conversación encontrará **Preguntas al margen**, **Resumir esta conversación** y **Exportar conversación**. Para renombrar, fijar, mover o eliminar una conversación, sitúe el puntero sobre ella en la barra lateral.
 
+A partir de tres preguntas aparecen pequeños puntos al lado de la conversación, uno por pregunta. Señale un punto para ver la pregunta y el principio de la respuesta, y haga clic en él para ir allí. El botón encima de los puntos, **Preguntas de este chat**, abre una lista de todas las preguntas con un buscador. En una ventana estrecha solo se muestra este botón.
+
 ## Opciones para su pregunta {#options}
 
 El botón **+** del cuadro de mensaje ofrece **Añadir un archivo**, **Añadir una imagen** y **Añadir una plantilla de prompt**. También puede soltar archivos en la ventana o pegar una captura de pantalla en el cuadro. Una imagen se envía a un modelo de visión en este PC.
