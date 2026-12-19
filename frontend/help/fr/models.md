@@ -32,7 +32,7 @@ Ouvrez **Paramètres** > **Réponses et modèle d'IA** > **Paramètres du modèl
 Sous **Fournisseur d'inférence IA**, choisissez :
 
 - **Ollama local** : le modèle fonctionne sur ce PC. Choisissez-le sous **Modèle Ollama local** ; la liste indique dans quelle mesure chaque modèle convient à ce PC.
-- **API personnalisée / cloud** : un service en ligne ou un autre programme qui parle le même langage. Saisissez l'**URL de base**, la **Clé API** et l'**ID du modèle**, ou partez de l'un des **Préréglages rapides**. Si l'adresse n'est pas sur ce PC, StarkLLM vous avertit que vos questions et les passages de documents trouvés pour y répondre sont envoyés à ce service, et la conversation l'indique tant qu'il est actif. Les services en ligne ne fonctionnent pas tant que le [sélecteur de confidentialité](help:privacy#levels) est sur Hors ligne ou Confidentiel.
+- **API personnalisée / cloud** : un service en ligne ou un autre programme qui parle le même langage. Saisissez l'**URL de base**, la **Clé API** et l'**ID du modèle**, ou partez de l'un des **Préréglages rapides**. Si l'adresse n'est pas sur ce PC, StarkLLM vous avertit que vos questions et les passages de documents trouvés pour y répondre sont envoyés à ce service, et la conversation l'indique tant qu'il est actif. Les services en ligne ne fonctionnent pas tant que le [sélecteur de confidentialité](help:privacy#levels) est sur Hors ligne ou Confidentiel. L'application de bureau garde la clé dans le magasin de clés protégé de cet ordinateur et ne l'affiche plus ; elle ne fait pas partie d'une sauvegarde.
 
 En dessous, vous pouvez affiner les réponses :
 

@@ -35,7 +35,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import solar_hijri, weekday_calendar, weekday_fix
 from app.services import injected_names, untrusted
-from app.services import source_quality, retrieval_plan, judged_letter
+from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
@@ -180,7 +180,7 @@ class ChatRequest(BaseModel):
         if not v.strip():
             raise ValueError("Message must not be empty")
         return v
-    api_key: Optional[str] = None
+    api_key: Optional[str] = Field(None, repr=False)
     base_url: Optional[str] = None
 
 
@@ -1959,7 +1959,7 @@ async def chat(
 ):
     """POST /chat/: one answer, in stages (issue #564): gather, retrieve, fit, call, post-process. Each stage
     reads and writes the turn (ct); a stage that answers already (an answer by rule) returns the response."""
-    ct = ChatTurn(req=req, request=request, response=response, background_tasks=background_tasks, db=db,
+    ct = ChatTurn(req=cloud_keys.attach(req, current_user.id), request=request, response=response, background_tasks=background_tasks, db=db,
                   current_user=current_user)
     ct.run = None  # the answer of this request, from the moment its question is saved
     ct.handed_over = False  # its worker ends it

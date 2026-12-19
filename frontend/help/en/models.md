@@ -32,7 +32,7 @@ Open **Settings** > **Answers and AI model** > **Model Settings**.
 Under **AI Inference Provider** choose:
 
 - **Local Ollama**: the model runs on this PC. Pick it under **Local Ollama Model**; the list shows how well each model fits this PC.
-- **Custom / Cloud API**: an online service or another program that speaks the same language. Enter the **Base URL**, the **API Key** and the **Model ID**, or start from one of the **Quick Presets**. If the address is not on this PC, StarkLLM warns that your questions and the document passages found for them are sent to that service, and the chat shows this while it is active. Online services do not work while the [privacy switch](help:privacy#levels) is on Offline or Confidential.
+- **Custom / Cloud API**: an online service or another program that speaks the same language. Enter the **Base URL**, the **API Key** and the **Model ID**, or start from one of the **Quick Presets**. If the address is not on this PC, StarkLLM warns that your questions and the document passages found for them are sent to that service, and the chat shows this while it is active. Online services do not work while the [privacy switch](help:privacy#levels) is on Offline or Confidential. The desktop app keeps the key in the protected key store of this computer and never shows it again; it is not part of a backup.
 
 Below that you can fine-tune the answers:
 
