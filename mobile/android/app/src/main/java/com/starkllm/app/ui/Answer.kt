@@ -217,7 +217,7 @@ internal fun Answer(line: ChatLine) {
                             border = androidx.compose.foundation.BorderStroke(1.dp, brand().copy(alpha = 0.22f))) {
                             Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(StarkIcons.Document, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.primary)
-                                Text(readableSource(name), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                Text(readableSource(name), style = MaterialTheme.typography.labelMedium, maxLines = 4, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(start = 5.dp).widthIn(max = 220.dp))
                             }
                         }

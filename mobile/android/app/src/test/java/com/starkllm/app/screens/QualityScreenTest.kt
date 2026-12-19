@@ -194,6 +194,26 @@ class QualityScreenTest : ScreenTest() {
         }
     }
 
+    /** "brief.pdf · Seite 2, aus dem Bild …" at the owner's font size (phone test of #708) */
+    @Test
+    fun aSourceChipIsNotCut() {
+        val sources = com.starkllm.app.data.AnswerSources(listOf("brief.pdf (Page 2 (OCR))", "foto.jpg (Image (Vision))"), emptyList())
+        for (language in listOf("de", "fa")) {
+            val state = Demo.state().copy(screen = Demo.chat, lines = listOf(ChatLine("user", "Wann?"), ChatLine("assistant", "Morgen.", sources = sources)))
+            show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.3f) { a, vm -> ChatScreen(state, vm, Demo.chat, a) }
+            assertTrue(language, nodesWithText(activity.getString(R.string.src_vision)).isNotEmpty())
+            assertTrue("$language: ${cutTexts()}", cutTexts().none { "brief.pdf" in it || "foto.jpg" in it })
+            close()
+        }
+    }
+
+    /** one word for the phone and one for the offline state in German (phone test of #708: "Handy" beside "Telefon") */
+    @Test
+    fun germanTextsUseOneWordForThePhone() {
+        val texts = java.io.File("src/main/res/values-de/strings.xml").readText()
+        for (word in listOf("Handy", "Komplett offline")) assertTrue(word, word !in texts)
+    }
+
     @Test
     fun theNamesThePcGivesAChatByItselfAreInTheLanguageOfTheApp() {
         for (language in listOf("de", "zh", "fa")) {
