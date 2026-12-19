@@ -156,8 +156,18 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
     if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env }))) return { error: 'cancelled' };
   }
-  const steps = runtimes.installSteps(entry, paths);
-  const captured = await runSteps(steps, { onProgress });
+  // the same entry once more (a second folder or repository) while the first one runs: its program is there already, and
+  // replacing it would delete the files under the running one. Another version: the running ones stop for the installation.
+  const running = mcp.readServers().filter((s) => s.kind === 'catalog' && s.catalogId === entry.id && mcp.isRunning(s.id));
+  const inPlace = running.some((s) => s.version === entry.package.version);
+  const steps = runtimes.installSteps(entry, paths).filter((s) => !inPlace || s.capture);
+  let captured;
+  try {
+    if (!inPlace) for (const s of running) await mcp.stopAndWait(s.id);
+    captured = await runSteps(steps, { onProgress });
+  } finally {
+    if (!inPlace) for (const s of running) mcp.start(s).catch((e) => log(`MCP server ${s.name} did not start again: ${e.message}`));
+  }
   const env = { ...form.env };
   if (entry.package.pythonEnv && captured.python) env[entry.package.pythonEnv] = captured.python;
   // a program that keeps its own files (DaVinci Resolve's helper): inside StarkLLM's folder, not in the user's profile
@@ -211,7 +221,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
 async function uninstall(serverId) {
   const server = mcp.readServers().find((s) => s.id === String(serverId));
   if (!server) return { error: 'unknown' };
-  mcp.stop(server.id);
+  await mcp.stopAndWait(server.id);
   mcp.writeServers(mcp.readServers().filter((s) => s.id !== server.id));
   await removeSecrets(server);
   try {
@@ -219,11 +229,9 @@ async function uninstall(serverId) {
       fs.rmSync(server.bundleDir, { recursive: true, force: true });
     } else if (server.kind === 'catalog') {
       const entry = findEntry(server.catalogId);
-      const others = mcp.readServers().filter((s) => s.kind === 'catalog' && s.catalogId && findEntry(s.catalogId) && entry && findEntry(s.catalogId).package.name === entry.package.name);
-      if (entry && !others.length) {
-        if (entry.package.runtime === 'npm') fs.rmSync(runtimes.npmDir(paths, entry.id), { recursive: true, force: true });
-        fs.rmSync(path.join(paths.base, 'data', entry.id), { recursive: true, force: true });
-        for (const step of runtimes.uninstallSteps(entry, paths)) if (fs.existsSync(step.command)) await runStep(step).catch(() => {});
+      const others = mcp.readServers().filter((s) => s.kind === 'catalog').map((s) => findEntry(s.catalogId)).filter(Boolean);
+      if (entry && !others.some((e) => e.id === entry.id)) {
+        for (const dir of runtimes.installedFolders(entry, paths, others)) await fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
       }
     }
   } catch (e) {
