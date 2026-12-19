@@ -38,6 +38,17 @@ function runtimePaths({ resourcesPath, userData, platform = process.platform }) 
   };
 }
 
+// Every Python connection has an environment of its own (uv/t/<entry>): Excel and Word are one package, and installing the
+// second one in a shared folder deleted the files under the running first one. One that an earlier version installed
+// (uv/tools/<package>) stays in use until it is installed again.
+const toolName = (pkg) => pkg.name.replace(/\[.*\]$/, '');
+const ownTools = (p, entryId) => ({ ...p, uvTools: path.join(p.base, 'uv', 't', entryId), uvBin: path.join(p.base, 'uv', 'b', entryId) });
+function toolsOf(entry, p) {
+  const own = ownTools(p, entry.id);
+  const name = toolName(entry.package);
+  return !fs.existsSync(path.join(own.uvTools, name)) && fs.existsSync(path.join(p.uvTools, name)) ? p : own;
+}
+
 // uv works only inside StarkLLM's folder: its own tools, Python and cache; the user's uv settings are not read
 function uvEnv(p) {
   return {
@@ -83,7 +94,7 @@ function installSteps(entry, p) {
   if (pkg.runtime === 'uv') {
     const spec = `${pkg.name}==${pkg.version}`;
     steps.push(...pythonSteps(p, pkg.python, entry.id));
-    steps.push({ command: p.uv, args: ['tool', 'install', '--force', '--python', pythonFor(p, pkg.python), spec], env: uvEnv(p), host: HOSTS.pypi, purpose: spec });
+    steps.push({ command: p.uv, args: ['tool', 'install', '--force', '--python', pythonFor(p, pkg.python), spec], env: uvEnv(ownTools(p, entry.id)), host: HOSTS.pypi, purpose: spec });
   } else if (pkg.runtime === 'npm') {
     const spec = `${pkg.name}@${pkg.version}`;
     if (pkg.python) {
@@ -99,7 +110,7 @@ function installSteps(entry, p) {
 // the program a stdio entry starts (after installation): { command, args } before the entry's own arguments
 function launchCommand(entry, p, { electronPath = process.execPath, connectorsDir = path.join(__dirname, 'connectors') } = {}) {
   const pkg = entry.package || {};
-  if (pkg.runtime === 'uv') return uvLaunch(pkg, p);
+  if (pkg.runtime === 'uv') return uvLaunch(pkg, toolsOf(entry, p));
   if (pkg.runtime === 'npm') return { command: p.node, args: [npmBinPath(npmDir(p, entry.id), pkg.name, pkg.bin)], ...(pkg.python ? { env: pyEnv(p) } : {}) };
   if (pkg.runtime === 'builtin') {
     // Electron as Node (ELECTRON_RUN_AS_NODE): the connector is unpacked next to app.asar (package.json asarUnpack)
@@ -115,7 +126,7 @@ function launchCommand(entry, p, { electronPath = process.execPath, connectorsDi
 function uvLaunch(pkg, p) {
   const launcher = { command: path.join(p.uvBin, `${pkg.bin}${p.exe}`), args: [], env: pyEnv(p) };
   if (p.platform !== 'win32') return launcher;
-  const env = path.join(p.uvTools, pkg.name.replace(/\[.*\]$/, ''));
+  const env = path.join(p.uvTools, toolName(pkg));
   const python = path.join(env, 'Scripts', 'python.exe');
   const point = fs.existsSync(python) ? entryPoint(path.join(env, 'Lib', 'site-packages'), pkg.bin) : null;
   if (!point) return launcher;
@@ -164,10 +175,20 @@ function setupSteps(entry, p, extraEnv = {}) {
   return (pkg.setup || []).map((a) => ({ command: launch.command, args: [...launch.args, ...a], setupArgs: a, env: { ...launch.env, ...extraEnv }, host, purpose: `setup of ${entry.id}` }));
 }
 
-function uninstallSteps(entry, p) {
+// the folders of an entry that go with its last connection. others: the entries that are still connected; the shared folder
+// of an earlier version stays while one of them runs from it
+function installedFolders(entry, p, others = []) {
   const pkg = entry.package || {};
-  if (pkg.runtime === 'uv') return [{ command: p.uv, args: ['tool', 'uninstall', pkg.name.replace(/\[.*\]$/, '')], env: uvEnv(p) }];
-  return [];
+  const dirs = [path.join(p.base, 'data', entry.id)];
+  if (pkg.runtime === 'npm') dirs.push(npmDir(p, entry.id));
+  if (pkg.runtime === 'uv') {
+    const own = ownTools(p, entry.id);
+    dirs.push(own.uvTools, own.uvBin);
+    const shared = path.join(p.uvTools, toolName(pkg));
+    const used = others.some((e) => e.package && e.package.runtime === 'uv' && toolName(e.package) === toolName(pkg) && toolsOf(e, p) === p);
+    if (!used) dirs.push(shared);
+  }
+  return dirs;
 }
 
-module.exports = { pyEnv, pythonChoice, pythonFor, pythonSteps, entryPoint, HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, npmBinPath, setupSteps, uninstallSteps, npmDir };
+module.exports = { pyEnv, pythonChoice, pythonFor, pythonSteps, entryPoint, HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, npmBinPath, setupSteps, installedFolders, ownTools, npmDir };
