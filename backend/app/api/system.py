@@ -70,7 +70,7 @@ def backup_system(current_user: models.User = Depends(require_admin)):
     """
     if protection.enabled:
         raise HTTPException(status_code=409, detail="Protection is on: a plain .zip backup would not contain the key and "
-                            "could not be restored. Use the encrypted backup (Settings > Backup).")
+                            "could not be restored. Use the encrypted backup (Settings > Backup & Restore).")
     if not os.path.exists(DATA_DIR):
         raise HTTPException(status_code=404, detail="Data directory not found.")
         

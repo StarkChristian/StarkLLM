@@ -42,7 +42,7 @@ You can also [ask Lucy](help:support#ask-lucy) a "How do I…?" question, or [se
 
 Lucy is the small blue robot of StarkLLM. When the guided tour ends for the first time, she greets you once on the **Dashboard** with a short tip: questions like "How do I…?" are answered in the help, with the **?** button or `F1`. Press **Got it** to close her message; it does not come back. After that she only appears on empty pages, for example when you have no documents yet, with a short tip about what to do there.
 
-Lucy never covers buttons and never appears in error messages. To hide her, press **Hide Lucy** in her speech bubble. To bring her back, go to **Settings** > **General** > **Appearance** and switch on **Show Lucy, the helper robot**.
+Lucy never covers buttons and never appears in error messages. To hide her, press **Hide Lucy** in her speech bubble. To bring her back, go to **Settings** > **Look and language** > **Appearance** and switch on **Show Lucy, the helper robot**.
 
 > **Note:** StarkLLM is an AI assistant. Its answers can contain mistakes, so check important information in the original document.
 

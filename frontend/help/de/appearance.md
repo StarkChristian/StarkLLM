@@ -8,7 +8,7 @@ Sie können ändern, wie StarkLLM aussieht und welche Sprache es spricht. Ihre E
 
 ## Farbschemas und Schriftgröße {#themes}
 
-Öffnen Sie **Einstellungen** > **Allgemein** > **Darstellung**.
+Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Darstellung**.
 
 - **Farbschema**: eine Liste dunkler und heller Farbschemas. Jede Karte zeigt die Farben, einen Namen und eine kurze Beschreibung. Klicken Sie auf eine Karte, und das Farbschema wird sofort verwendet. Farbschemas mit dem Abzeichen **Muster** haben kleine Zeichnungen im Hintergrund. **Hoher Kontrast dunkel** und **Hoher Kontrast hell** nutzen starke Kontraste und dicke Fokusrahmen; das hilft, wenn Text schwer zu lesen ist.
 - **Schriftgröße**: **Klein**, **Mittel** oder **Groß**. Wählen Sie **Übernehmen**, um sie zu verwenden.
@@ -20,7 +20,7 @@ Eine neue Installation beginnt mit dem Farbschema **Kritzel-Nacht**.
 
 ## Sprache und Kalender {#language}
 
-Öffnen Sie **Einstellungen** > **Allgemein** > **Sprache**.
+Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Sprache**.
 
 Wählen Sie Ihre Sprache aus der Liste. Die Sprachen sind danach geordnet, wie viele Menschen sie sprechen, die größte zuerst. Jede Karte zeigt den eigenen Namen der Sprache und ihren Namen in Ihrer aktuellen Sprache. Wenn Sie die Sprache ändern, wird die Seite neu geladen.
 

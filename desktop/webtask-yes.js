@@ -95,7 +95,7 @@ function ownChoice(el, wanted = '') {
 }
 
 // Cookie banners: the user's own choice decides which button is pressed, not the model. The first time a task meets a
-// banner the user is asked once, and the answer is stored for all sites (Settings > Privacy & network shows it and can
+// banner the user is asked once, and the answer is stored for all sites (Settings > Privacy and permissions shows it and can
 // change it): 'accept' or 'necessary'; '' is not decided yet. A banner without a fitting button is handed to the user.
 const COOKIE_CHOICES = ['accept', 'necessary'];
 const cookieSetting = (v) => (COOKIE_CHOICES.includes(v) ? v : '');

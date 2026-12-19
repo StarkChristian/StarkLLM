@@ -395,7 +395,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (failures.size > 2048) failures.delete(failures.keys().next().value);
   };
 
-  // A device without a pairing (or with a removed one) is listed in Settings > Privacy & network as refused, at most
+  // A device without a pairing (or with a removed one) is listed in Settings > Privacy and permissions as refused, at most
   // once per 10 minutes and address, so someone trying the port on the home network is visible.
   function probed(address) {
     const t = now();

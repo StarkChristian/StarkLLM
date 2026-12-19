@@ -8,7 +8,7 @@ Puede cambiar el aspecto de StarkLLM y el idioma en que le habla. Sus preferenci
 
 ## Temas y tamaño del texto {#themes}
 
-Abra **Ajustes** > **General** > **Apariencia**.
+Abra **Ajustes** > **Apariencia e idioma** > **Apariencia**.
 
 - **Tema y paleta de colores**: una lista de temas oscuros y claros. Cada tarjeta muestra los colores, un nombre y una breve descripción. Haga clic en una tarjeta y el tema se aplica al instante. Los temas con la etiqueta **Patrón** tienen pequeños dibujos de fondo. **Alto contraste oscuro** y **Alto contraste claro** usan un contraste fuerte y marcos de foco gruesos, lo que ayuda si le cuesta leer el texto.
 - **Tamaño de fuente**: **Pequeño**, **Mediano** o **Grande**. Elija **Aplicar ajustes** para usarlo.
@@ -20,7 +20,7 @@ Una instalación nueva empieza con el tema **Noche de garabatos**.
 
 ## Idioma y calendario {#language}
 
-Abra **Ajustes** > **General** > **Idioma y región**.
+Abra **Ajustes** > **Apariencia e idioma** > **Idioma y región**.
 
 Elija su idioma en la lista. Los idiomas están ordenados según cuántas personas los hablan, de más a menos. Cada tarjeta muestra el nombre del idioma en ese mismo idioma y su nombre en el idioma actual. La página se vuelve a cargar al cambiarlo.
 

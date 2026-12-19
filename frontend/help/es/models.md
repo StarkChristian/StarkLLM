@@ -27,7 +27,7 @@ En la aplicación de escritorio, los modelos instalados también muestran si son
 
 ## Ajustes del modelo {#settings}
 
-Abra **Ajustes** > **IA y respuestas** > **Ajustes del modelo**.
+Abra **Ajustes** > **Respuestas y modelo de IA** > **Ajustes del modelo**.
 
 En **Proveedor de inferencia de IA**, elija:
 

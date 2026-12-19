@@ -3,7 +3,7 @@
 // attached to every release) holds its own Python, the backend and the built web UI. The installer carries it unpacked
 // (resources\engine-native). Builds without it download the package of their version once, check its SHA-256, unpack
 // it with tar.exe (part of Windows) and start the engine from it. The download is announced to the network layer (netguard.js, feature
-// engine_download) like the Docker image pull: listed in Settings > Privacy, and refused while "fully offline" is on. The engine serves the web UI and the API on one port and keeps its data in
+// engine_download) like the Docker image pull: listed in Settings > Privacy and permissions, and refused while "fully offline" is on. The engine serves the web UI and the API on one port and keeps its data in
 // %APPDATA%\StarkLLM\data, the same folder the Docker engine uses, so chats and documents are the same in both.
 // No Electron here, so the tests can use it directly.
 const fs = require('fs');

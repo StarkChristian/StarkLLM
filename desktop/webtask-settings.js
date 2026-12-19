@@ -1,4 +1,4 @@
-// The user's settings for web tasks (Settings > Privacy & network), kept in the profile folder as webtask-settings.json.
+// The user's settings for web tasks (Settings > Privacy and permissions), kept in the profile folder as webtask-settings.json.
 // cookies: the user's choice for cookie banners (webtask-core.js): 'accept', 'necessary', or '' while not decided (the
 // first banner of a task asks, and the answer is stored here for all sites).
 // No Electron here: the file and fs are passed in, so the tests run without the app.

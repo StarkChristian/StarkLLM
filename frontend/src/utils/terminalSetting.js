@@ -1,4 +1,4 @@
-// "Show the terminal in the + menu" (Settings › Privacy & network, chat page F, issue #575). Off by default: the
+// "Show the terminal in the + menu" (Settings › Privacy and permissions, chat page F, issue #575). Off by default: the
 // terminal changes files on this PC, so it appears in the message box only after the user turned it on. Off also
 // turns a terminal that is on in the chat off (App.jsx).
 export const TERMINAL_SETTING_KEY = 'starkllm_terminal_enabled';

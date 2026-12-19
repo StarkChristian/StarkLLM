@@ -12,7 +12,7 @@ import { webTaskBridge } from '../utils/webTask';
 import { terminalEnabled, setTerminalEnabled } from '../utils/terminalSetting';
 import ScheduledWebTasks from './ScheduledWebTasks';
 
-// Settings > Privacy & network (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
+// Settings > Privacy and permissions (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
 // fully offline, Confidential) with the table of what each level blocks, and the list of every
 // outgoing connection of the app and the engine, kept on this PC. The list holds hosts, purposes and sizes, never a
 // path, a search term or a file name.

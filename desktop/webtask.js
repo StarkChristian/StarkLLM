@@ -131,7 +131,7 @@ function setAccount(user) {
   localCache = null;
 }
 
-// ── Local tools the user allowed (Settings > Privacy & network; the rules are in local-allow.js) ──
+// ── Local tools the user allowed (Settings > Privacy and permissions; the rules are in local-allow.js) ──
 // Per StarkLLM account, empty at first. Only 'webtask:local-origin-add' adds to it, after the user's yes in a dialog of
 // the main process; no page, no task and no AI model can.
 let localCache = null;
@@ -1373,7 +1373,7 @@ function electronBrowser(getWindow = null, signal = null) {
 // The user's settings for web tasks (webtask-settings.js): what is chosen on a cookie banner
 const settingsFile = () => path.join(app.getPath('userData'), 'webtask-settings.json');
 
-// The user's site rules (Settings > Privacy & network): { "host": "allow" | "block" }, kept in the profile folder.
+// The user's site rules (Settings > Privacy and permissions): { "host": "allow" | "block" }, kept in the profile folder.
 function rulesFile() { return path.join(app.getPath('userData'), 'webtask-sites.json'); }
 
 function readRules() {

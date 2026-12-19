@@ -4,13 +4,13 @@ summary: Associez l'application StarkLLM pour Android à ce PC pour poser des qu
 keywords: téléphone, smartphone, android, mobile, application, associer, code QR, réseau domestique, wifi, hors de chez vous, en déplacement, relais, photo, appareil photo, compagnon
 ---
 
-Avec l'application StarkLLM pour Android, vous pouvez poser des questions sur vos documents et envoyer des photos de courriers depuis votre téléphone. Vos documents et le modèle d'IA restent sur ce PC : le téléphone s'y connecte, de façon chiffrée, et seulement après l'avoir associé. La liaison avec le téléphone se configure dans l'application de bureau, sous **Paramètres** > **Applications et connexions** > **Téléphone**.
+Avec l'application StarkLLM pour Android, vous pouvez poser des questions sur vos documents et envoyer des photos de courriers depuis votre téléphone. Vos documents et le modèle d'IA restent sur ce PC : le téléphone s'y connecte, de façon chiffrée, et seulement après l'avoir associé. La liaison avec le téléphone se configure dans l'application de bureau, sous **Paramètres** > **Téléphone**.
 
 ## Associer votre téléphone {#phone}
 
 1. Installez l'application StarkLLM sur votre téléphone Android. L'application est pour l'instant en test fermé sur Google Play ; la page **Téléphone** explique comment y participer.
 2. Connectez le téléphone au même réseau Wi-Fi que ce PC.
-3. Sur le PC, ouvrez **Paramètres** > **Applications et connexions** > **Téléphone**. À côté de **Autoriser un téléphone sur le réseau domestique**, cliquez sur **Activer**. Si Windows demande si StarkLLM peut être joint sur les réseaux, autorisez-le uniquement pour les réseaux privés (votre domicile).
+3. Sur le PC, ouvrez **Paramètres** > **Téléphone**. À côté de **Autoriser un téléphone sur le réseau domestique**, cliquez sur **Activer**. Si Windows demande si StarkLLM peut être joint sur les réseaux, autorisez-le uniquement pour les réseaux privés (votre domicile).
 4. Sous **Associer un téléphone**, cliquez sur **Afficher le code QR** et scannez-le avec l'application StarkLLM. Le code ne fonctionne qu'une fois et pendant peu de temps ; s'il a expiré, affichez-en un nouveau.
 
 Ne montrez le code QR qu'à votre propre téléphone : quiconque le scanne peut utiliser StarkLLM depuis votre réseau domestique. Vous pouvez associer jusqu'à dix téléphones.

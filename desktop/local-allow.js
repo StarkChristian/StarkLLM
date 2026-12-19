@@ -1,4 +1,4 @@
-// Local tools the user allowed for StarkLLM's browser (Settings > Privacy & network): a list of exact addresses on this
+// Local tools the user allowed for StarkLLM's browser (Settings > Privacy and permissions): a list of exact addresses on this
 // PC, each one scheme + host + port, typed by the user. Pure rules, no Electron (tested in test/local-allow.test.js);
 // webtask.js keeps the list, opens such a tool in a tab with a storage of its own, and netguard.js asks mayRequest()
 // for every request of that tab. The storage of ordinary web pages never asks this list: pages of the internet do not

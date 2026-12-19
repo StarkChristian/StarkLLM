@@ -78,7 +78,7 @@ test('the question is in every language of the interface (all ten), else English
     i18n.setLanguage('en');
   }
   // the question promises what the switch does: new connections are refused, and other programs are not covered
-  assert.match(en.detail, /Privacy & network/);
+  assert.match(en.detail, /Privacy and permissions/);
   assert.match(en.detail, /refuses new connections/);
   assert.match(en.detail, /Other programs and the operating system are not controlled/);
   assert.doesNotMatch(en.detail, /no connection to the internet at all|nothing leaves/i);

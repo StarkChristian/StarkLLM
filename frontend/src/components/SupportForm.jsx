@@ -5,7 +5,7 @@
 // - nothing can be sent in the Offline and Confidential modes (the engine refuses it as well, utils/support.js);
 // - the answer comes by e-mail, to the address the user types.
 // It goes to the website (www.starkllm.com), which forwards it to the support mailbox; the engine records the
-// connection in Settings > Privacy & network.
+// connection in Settings > Privacy and permissions.
 import React, { useEffect, useMemo, useState } from 'react';
 import { X, Send, ShieldOff, CheckCircle2 } from 'lucide-react';
 import DialogBox from './DialogBox';

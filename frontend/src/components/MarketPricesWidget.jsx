@@ -152,7 +152,7 @@ export default function MarketPricesWidget({ token }) {
   // Batch-fetch CoinGecko for all selected crypto
   const fetchCoingeckoBatch = async (ids) => {
     const joined = ids.join(',');
-    // through the engine, like the Yahoo prices: the request is recorded in Settings > Privacy & network and is refused
+    // through the engine, like the Yahoo prices: the request is recorded in Settings > Privacy and permissions and is refused
     // while StarkLLM is fully offline (the browser used to ask CoinGecko directly)
     const res = await fetch(`/api/v1/dashboard/crypto-prices?consent=1&ids=${encodeURIComponent(joined)}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
