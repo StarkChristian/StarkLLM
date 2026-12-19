@@ -1238,6 +1238,10 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     ct.no_passages = "(none: no passage of the user's documents is about this question)"
     # with documents the mode rules say "answer only from the passages": the user's own tools come first for what
     # they reach (2.7.0 rc2: "the provided document context does not contain information about the local file system")
+    ct.own_tools = [] if (ct.tool_result_turn or ct.tool_cancelled) else tool_scope.own_tools(ct.ext_tools)
+    # nothing of the documents is in the prompt: the user's tools come first, not "answer only from the passages"
+    ct.tools_first = bool(ct.own_tools) and not (ct.ws_context or ct.kb_context or ct.dates_section or ct.overview_section
+                                                 or ct.web_context or ct.matched_filepaths)
     ct.tool_rule = ("- LOCAL TOOLS (see above) are turned on. If the question is about something such a tool reaches and the\n"
                  "  passages do not answer it (for example which files are in a folder on this PC), write the tool call\n"
                  "  block instead of saying that it is not in the documents.\n") if ct.ext_tools else ""
@@ -1254,12 +1258,21 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     else:
         ct.strict_refusal = (
             "- IF the provided context DOES NOT contain the exact information needed to answer the question, you MUST refuse to answer: say briefly, in the language of the user's message (see LANGUAGE below), that the answer is not in the provided documents. Do NOT attempt to answer from your outside knowledge. Do NOT guess.")
+        if ct.own_tools:
+            ct.strict_refusal = (
+                "- If the passages do not contain the answer and one of the LOCAL TOOLS reaches it, write the tool call block.\n"
+                "- If neither the passages nor a LOCAL TOOL can answer, say briefly, in the language of the user's message, that the\n"
+                "  answer is not in the provided documents. Do NOT answer from your outside knowledge. Do NOT guess.")
 
 
 async def _fit_mode(ct):
     """Fit: the instructions of the mode (documents, documents maybe, general)."""
     _sk = prompt_skills.document_skills(f"{ct.ws_context}\n{ct.kb_context}")  # rules only for what the passages hold (#562)
-    if ct.is_rag_intent or ct.matched_filepaths:
+    if ct.tools_first:
+        _files = (f"\n{prompt_labels.FILES}\n{ct.ws_file_list}{ct.kb_file_list_section}\n"
+                  if ct.ws_doc_total or ct.kb_docs else "")
+        ct.mode_instructions = f"""{tool_scope.TOOLS_FIRST}{_files}"""
+    elif ct.is_rag_intent or ct.matched_filepaths:
         ct.mode_instructions = f"""
 ═══════════════════════════════════════
 STRICT DOCUMENT RAG MODE
@@ -1596,6 +1609,8 @@ async def _fit_messages(ct):
         _native = {**answer_reminders.SHORT_REMINDERS, **NATIVE_REMINDERS}.get(ct._lang)
         if _native:
             reminder.append(_native)
+    if ct.own_tools:
+        reminder = [tool_scope.REMINDER] + reminder
     ct._reminders = " ".join(reminder := reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
     reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message)] if n]  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
