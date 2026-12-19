@@ -14,7 +14,7 @@ Anahtar her sayfada üst çubuğun sonundadır. Üç konumu vardır:
 - **Çevrimdışı**: internete hiçbir şey gitmez. Web araması, web görevleri, güncellemeler, indirmeler, çevrimiçi yapay zekâ sağlayıcıları, araç sunucuları ve telefon bağlantısı kapalıdır. Bu bilgisayardaki her şey çalışmaya devam eder: sohbet, belgeler, arama ve yapay zekâ modeli.
 - **Gizli**: Çevrimdışı gibidir; ayrıca StarkLLM bir proje klasöründe hiçbir görev çalıştırmaz ve kopyalama düğmeleri panoya hiçbir şey koymaz. Belgeleriniz bu bilgisayardan asla çıkmaz.
 
-Neye izin verdiğini okumak için işaretçiyi bir konumun üzerinde tutun. Daha gizli bir mod hemen uygulanır. Daha az gizli bir mod önce sorar: onaylamak için **“Bağlı” moduna geç** (veya **“Çevrimdışı” moduna geç**) seçeneğini, mevcut modu korumak için **Gizli kal** seçeneğini seçin.
+Neye izin verdiğini okumak için işaretçiyi bir konumun üzerinde tutun. Daha gizli bir mod hemen uygulanır. Daha az gizli bir mod önce sorar: onaylamak için **“Bağlı” moduna geç** (veya **“Çevrimdışı” moduna geç**) seçeneğini, mevcut modu korumak için **Gizli kal** seçeneğini seçin. Çevrimdışı ve Gizli modları o anda sürmekte olanı da durdurur: indirmeler ve çevrimiçi yanıtlar hemen kesilir. İki istisna vardır: başlamış bir web araması birkaç saniye daha sürebilir; Docker kullanılıyorsa motorun kendisinin başlamış indirmesi sonuna kadar devam eder.
 
 Mod yeniden başlatmadan sonra da korunur ve yalnızca sayfa tarafından değil, uygulama ve motoru tarafından uygulanır. Çevrimdışı veya Gizli moddayken sohbetteki **Web Araması** anahtarı ve **Web görevi** modu kapalı gösterilir; açtığınız özellikler Bağlı moda döndüğünüzde geri gelir.
 

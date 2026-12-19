@@ -29,7 +29,7 @@ final class NewChatTests: XCTestCase {
         XCTAssertFalse(again.isEnabled, "an empty chat offers another empty one")
         field.tap()
         field.typeText("Which documents do I have?")
-        app.buttons["arrow.up"].tap()
+        app.buttons["arrow.up"].tapWhenStill(in: app)
         XCTAssert(app.buttons.matching(NSPredicate(format: "label ==[c] 'Copy' OR identifier == 'doc.on.doc'")).firstMatch
             .waitForExistence(timeout: 20) || language != "en", "no answer")
         shot("2-chat")
@@ -64,7 +64,7 @@ final class NewChatTests: XCTestCase {
         XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "the new chat did not open")
         field.tap()
         field.typeText("Is my rent paid?")
-        app.buttons["arrow.up"].tap()
+        app.buttons["arrow.up"].tapWhenStill(in: app)
         // the chat shows that it waits for the PC while it tries; then it closes and Home lists the question
         XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15), "not back on Home")
         let waiting = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Waiting' OR label CONTAINS[c] 'stays on this device'")).firstMatch
