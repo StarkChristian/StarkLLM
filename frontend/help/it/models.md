@@ -27,17 +27,19 @@ Nell'app desktop, i modelli installati mostrano anche quanto sono adatti alle at
 
 ## Impostazioni del modello {#settings}
 
-Apra **Impostazioni** > **Risposte e modello di IA** > **Impostazioni del modello**.
+Apra **Impostazioni** > **Risposte e modello di IA**.
 
-In **Provider di inferenza IA** scelga:
+Il modello si sceglie in **Modello di IA**; l'elenco mostra quanto ogni modello è adatto a questo PC.
 
-- **Ollama locale**: il modello funziona su questo PC. Lo scelga in **Modello Ollama locale**; l'elenco mostra quanto ogni modello è adatto a questo PC.
-- **API personalizzata / cloud**: un servizio online o un altro programma che parla la stessa lingua. Inserisca l'**URL di base**, la **Chiave API** e l'**ID modello**, oppure parta da una delle **Preimpostazioni rapide**. Se l'indirizzo non è su questo PC, StarkLLM avvisa che le Sue domande e i passaggi dei documenti trovati per esse vengono inviati a quel servizio, e la chat lo indica finché è attivo. I servizi online non funzionano mentre l'[interruttore della privacy](help:privacy#levels) è su Offline o Riservato. L'app desktop conserva la chiave nell'archivio chiavi protetto di questo computer e non la mostra più; non fa parte di un backup.
+Il resto si trova nella parte **Per esperti**, all'inizio chiusa. In **Dove funziona l'IA** scelga:
+
+- **Su questo PC**: il modello funziona su questo PC.
+- **Online o altro**: un servizio online o un altro programma che parla la stessa lingua. Inserisca l'**Indirizzo**, la **Chiave** e il **Modello**, oppure parta da una delle **Preimpostazioni rapide**. Se l'indirizzo non è su questo PC, StarkLLM avvisa che le Sue domande e i passaggi dei documenti trovati per esse vengono inviati a quel servizio, e la chat lo indica finché è attivo. I servizi online non funzionano mentre l'[interruttore della privacy](help:privacy#levels) è su Offline o Riservato. L'app desktop conserva la chiave nell'archivio chiavi protetto di questo computer e non la mostra più; non fa parte di un backup. Nulla cambia prima che Lei scelga **Salva e usa questa IA**.
 
 Più in basso può regolare con precisione le risposte:
 
-- **Temperatura**: valori più alti rendono le risposte più creative, valori più bassi più prevedibili.
-- **Top P**: controlla quanto è varia la scelta delle parole.
-- **Token massimi**: la lunghezza massima consentita di una risposta. Lasci il campo vuoto per usare il limite del modello.
+- **Creatività**: valori più alti rendono le risposte più creative, valori più bassi più prevedibili.
+- **Varietà di parole**: controlla quanto è varia la scelta delle parole.
+- **Risposta più lunga**: la lunghezza massima consentita di una risposta. Lasci il campo vuoto per usare il limite del modello.
 
-Scelga **Salva impostazioni** per conservare le modifiche oppure **Ripristina impostazioni predefinite** per tornare ai valori standard.
+Una modifica di questi valori viene salvata subito. **Ripristina** riporta i valori abituali.

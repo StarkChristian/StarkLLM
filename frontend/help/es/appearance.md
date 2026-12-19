@@ -8,10 +8,10 @@ Puede cambiar el aspecto de StarkLLM y el idioma en que le habla. Sus preferenci
 
 ## Temas y tamaño del texto {#themes}
 
-Abra **Ajustes** > **Apariencia e idioma** > **Apariencia**.
+Abra **Ajustes** > **Apariencia e idioma**.
 
-- **Tema y paleta de colores**: una lista de temas oscuros y claros. Cada tarjeta muestra los colores, un nombre y una breve descripción. Haga clic en una tarjeta y el tema se aplica al instante. Los temas con la etiqueta **Patrón** tienen pequeños dibujos de fondo. **Alto contraste oscuro** y **Alto contraste claro** usan un contraste fuerte y marcos de foco gruesos, lo que ayuda si le cuesta leer el texto.
-- **Tamaño de fuente**: **Pequeño**, **Mediano** o **Grande**. Elija **Aplicar ajustes** para usarlo.
+- **Tema de color**: temas oscuros y claros como imágenes pequeñas; el botón junto al nombre enseña los demás. Haga clic en uno y se aplica enseguida. Algunos temas tienen pequeños dibujos en el fondo. **Alto contraste oscuro** y **Alto contraste claro** usan un contraste fuerte y marcos de foco gruesos, lo que ayuda si le cuesta leer el texto.
+- **Tamaño de fuente**: **Pequeño**, **Mediano** o **Grande**. Se aplica enseguida.
 - **Mostrar a Lucy, la robot ayudante**: Lucy explica los primeros pasos y aparece en las páginas vacías. Desactive el interruptor para ocultarla.
 
 También puede cambiar el tema sin abrir Ajustes: elija **Tema de color** en la parte inferior de la barra lateral y escoja un tema de la lista.
@@ -20,15 +20,15 @@ Una instalación nueva empieza con el tema **Noche de garabatos**.
 
 ## Idioma y calendario {#language}
 
-Abra **Ajustes** > **Apariencia e idioma** > **Idioma y región**.
+Abra **Ajustes** > **Apariencia e idioma**.
 
-Elija su idioma en la lista. Los idiomas están ordenados según cuántas personas los hablan, de más a menos. Cada tarjeta muestra el nombre del idioma en ese mismo idioma y su nombre en el idioma actual. La página se vuelve a cargar al cambiarlo.
+Elija su idioma en la lista. Los idiomas están ordenados según cuántas personas los hablan, de más a menos. Cada entrada muestra el nombre del idioma en ese mismo idioma y su nombre en el idioma actual. La página se vuelve a cargar al cambiarlo.
 
 Si nunca elige un idioma, StarkLLM usa el idioma de Windows cuando tiene traducción para él y, si no, el inglés. El árabe y el persa se muestran de derecha a izquierda.
 
 > **Nota:** El idioma de las respuestas de la IA no depende de este ajuste. La IA responde en el idioma de su pregunta.
 
-En **Calendario** elige el calendario de las fechas que escribe StarkLLM, por ejemplo en los plazos, la bandeja de entrada y la hora de las conversaciones. Cada opción muestra la fecha de hoy como ejemplo:
+En **Calendario** elige el calendario de las fechas que escribe StarkLLM, por ejemplo en los plazos, la bandeja de entrada y la hora de las conversaciones. Debajo del nombre ve la fecha de hoy en ese calendario:
 
 - **Automático, según el idioma**: el calendario adecuado para su idioma. Para el persa es el calendario de la hégira solar; para todos los demás idiomas, incluido el árabe, es el calendario gregoriano.
 - **Gregoriano**: el calendario que se usa en la mayor parte del mundo.

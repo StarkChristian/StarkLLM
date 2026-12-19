@@ -8,10 +8,10 @@ Sie können ändern, wie StarkLLM aussieht und welche Sprache es spricht. Ihre E
 
 ## Farbschemas und Schriftgröße {#themes}
 
-Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Darstellung**.
+Öffnen Sie **Einstellungen** > **Aussehen und Sprache**.
 
-- **Farbschema**: eine Liste dunkler und heller Farbschemas. Jede Karte zeigt die Farben, einen Namen und eine kurze Beschreibung. Klicken Sie auf eine Karte, und das Farbschema wird sofort verwendet. Farbschemas mit dem Abzeichen **Muster** haben kleine Zeichnungen im Hintergrund. **Hoher Kontrast dunkel** und **Hoher Kontrast hell** nutzen starke Kontraste und dicke Fokusrahmen; das hilft, wenn Text schwer zu lesen ist.
-- **Schriftgröße**: **Klein**, **Mittel** oder **Groß**. Wählen Sie **Übernehmen**, um sie zu verwenden.
+- **Farbschema**: dunkle und helle Themen als kleine Bilder; die Schaltfläche neben dem Namen zeigt die übrigen. Ein Klick, und das Thema gilt sofort. Manche Themen haben kleine Zeichnungen im Hintergrund. **Hoher Kontrast dunkel** und **Hoher Kontrast hell** nutzen starke Kontraste und dicke Fokusrahmen; das hilft, wenn Text schwer zu lesen ist.
+- **Schriftgröße**: **Klein**, **Mittel** oder **Groß**. Die Größe gilt sofort.
 - **Lucy, den Hilfsroboter, anzeigen**: Lucy erklärt die ersten Schritte und erscheint auf leeren Seiten. Schalten Sie den Schalter aus, um sie auszublenden.
 
 Sie können das Farbschema auch wechseln, ohne die Einstellungen zu öffnen: Wählen Sie unten in der Seitenleiste **Farbschema** und dann ein Farbschema aus der Liste.
@@ -20,15 +20,15 @@ Eine neue Installation beginnt mit dem Farbschema **Kritzel-Nacht**.
 
 ## Sprache und Kalender {#language}
 
-Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Sprache**.
+Öffnen Sie **Einstellungen** > **Aussehen und Sprache**.
 
-Wählen Sie Ihre Sprache aus der Liste. Die Sprachen sind danach geordnet, wie viele Menschen sie sprechen, die größte zuerst. Jede Karte zeigt den eigenen Namen der Sprache und ihren Namen in Ihrer aktuellen Sprache. Wenn Sie die Sprache ändern, wird die Seite neu geladen.
+Wählen Sie Ihre Sprache aus der Liste. Die Sprachen sind danach geordnet, wie viele Menschen sie sprechen, die größte zuerst. Jeder Eintrag zeigt den eigenen Namen der Sprache und ihren Namen in Ihrer aktuellen Sprache. Wenn Sie die Sprache ändern, wird die Seite neu geladen.
 
 Wählen Sie nie eine Sprache, verwendet StarkLLM die Sprache von Windows, sofern es dafür eine Übersetzung gibt, und sonst Englisch. Arabisch und Persisch werden von rechts nach links angezeigt.
 
 > **Hinweis:** Die Sprache der KI-Antworten hängt nicht von dieser Einstellung ab. Die KI antwortet in der Sprache Ihrer Frage.
 
-Unter **Kalender** wählen Sie den Kalender für die Datumsangaben, die StarkLLM schreibt, etwa bei Fristen, im Posteingang und bei den Chat-Zeiten. Jede Auswahl zeigt das heutige Datum als Beispiel:
+Unter **Kalender** wählen Sie den Kalender für die Datumsangaben, die StarkLLM schreibt, etwa bei Fristen, im Posteingang und bei den Chat-Zeiten. Unter dem Namen steht das heutige Datum in diesem Kalender:
 
 - **Automatisch, nach Sprache**: der Kalender, der zu Ihrer Sprache passt. Für Persisch ist das der Sonnen-Hidschri-Kalender, für alle anderen Sprachen, auch Arabisch, der gregorianische Kalender.
 - **Gregorianisch**: der Kalender, der in den meisten Ländern der Welt gilt.

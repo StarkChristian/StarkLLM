@@ -27,17 +27,19 @@ En la aplicación de escritorio, los modelos instalados también muestran si son
 
 ## Ajustes del modelo {#settings}
 
-Abra **Ajustes** > **Respuestas y modelo de IA** > **Ajustes del modelo**.
+Abra **Ajustes** > **Respuestas y modelo de IA**.
 
-En **Proveedor de inferencia de IA**, elija:
+El modelo se elige en **Modelo de IA**; la lista muestra si cada modelo cabe bien en este PC.
 
-- **Ollama local**: el modelo funciona en este PC. Elíjalo en **Modelo local de Ollama**; la lista muestra si cada modelo cabe bien en este PC.
-- **API personalizada / en la nube**: un servicio en línea u otro programa que hable el mismo lenguaje. Escriba la **URL base**, la **Clave de API** y el **ID del modelo**, o parta de uno de los **Preajustes rápidos**. Si la dirección no está en este PC, StarkLLM le advierte de que sus preguntas y los fragmentos de documentos encontrados para ellas se envían a ese servicio, y la conversación lo indica mientras esté activo. Los servicios en línea no funcionan mientras el [interruptor de privacidad](help:privacy#levels) está en Sin conexión o Confidencial. La aplicación de escritorio guarda la clave en el almacén de claves protegido de este equipo y no la vuelve a mostrar; no forma parte de una copia de seguridad.
+Lo demás está en la parte **Para expertos**, que al principio está cerrada. En **Dónde funciona la IA** elija:
+
+- **En este PC**: el modelo funciona en este PC.
+- **En línea u otra**: un servicio en línea u otro programa que hable el mismo lenguaje. Escriba la **Dirección**, la **Clave** y el **Modelo**, o parta de uno de los **Preajustes rápidos**. Si la dirección no está en este PC, StarkLLM le advierte de que sus preguntas y los fragmentos de documentos encontrados para ellas se envían a ese servicio, y la conversación lo indica mientras esté activo. Los servicios en línea no funcionan mientras el [interruptor de privacidad](help:privacy#levels) está en Sin conexión o Confidencial. La aplicación de escritorio guarda la clave en el almacén de claves protegido de este equipo y no la vuelve a mostrar; no forma parte de una copia de seguridad. Nada cambia hasta que elija **Guardar y usar esta IA**.
 
 Debajo puede afinar las respuestas:
 
-- **Temperatura**: los valores altos dan respuestas más creativas; los bajos, más previsibles.
-- **Top P**: controla lo variada que es la elección de palabras.
-- **Tokens máx.**: la respuesta más larga permitida. Déjelo vacío para usar el límite del propio modelo.
+- **Creatividad**: los valores altos dan respuestas más creativas; los bajos, más previsibles.
+- **Variedad de palabras**: controla lo variada que es la elección de palabras.
+- **Respuesta más larga**: la respuesta más larga permitida. Déjelo vacío para usar el límite del propio modelo.
 
-Elija **Guardar ajustes** para conservar los cambios, o **Restablecer valores predeterminados** para volver a los valores estándar.
+Los cambios de estos valores se guardan enseguida. **Restablecer** vuelve a los valores habituales.

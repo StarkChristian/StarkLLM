@@ -8,10 +8,10 @@ Talimatlar, her mesajda kendinizi tekrarlamadan StarkLLM'in nasıl yanıt verdi�
 
 ## Özel talimatlar {#instructions}
 
-**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** > **Özel Talimatlar** bölümünü açın. İki alan vardır:
+**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** > **Hakkınızda ve nasıl yanıtlanacağı** bölümünü açın. İki alan vardır:
 
-- **Profil Bağlamı**: StarkLLM'in sizin hakkınızda bilmesi gerekenler; örneğin mesleğiniz veya yaşadığınız şehir.
-- **Özel Talimatlar**: StarkLLM'in nasıl yanıt vermesi gerektiği; örneğin "Her zaman kısa ve öz ol", "Madde işaretleri kullan" veya "Resmî bir dil kullan".
+- **Hakkınızda**: StarkLLM'in sizin hakkınızda bilmesi gerekenler; örneğin mesleğiniz veya yaşadığınız şehir.
+- **StarkLLM nasıl yanıt vermeli**: örneğin "Her zaman kısa ve öz ol", "Madde işaretleri kullan" veya "Resmî bir dil kullan".
 
 **Talimatları Kaydet** düğmesini seçin. Talimatlar, hesabınızın tüm çalışma alanlarındaki yanıtlarında kullanılır.
 

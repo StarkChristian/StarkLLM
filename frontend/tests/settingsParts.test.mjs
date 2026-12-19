@@ -47,3 +47,13 @@ test('a change of a slider is saved even when the page is left right after it', 
   const leave = parts.slice(parts.indexOf('const map = waiting.current;'));
   assert.match(leave, /clearTimeout\(timer\); Promise\.resolve\(\)\.then\(work\)/);
 });
+
+test('a slider that is saved a moment later saves the newest values, not those of its time', () => {
+  // "Reset" or a switch right after a slider was set back by the value that waited
+  assert.match(answers, /later\(id, \(\) => gen\.put\(\)\)/);
+  assert.match(answers, /\(now \? save : later\)\(id, chat\.put\)/);
+  assert.match(answers, /const put = async \(\) => \{[^}]*body: JSON\.stringify\(latest\.current\)/);
+  assert.match(answers, /const show = \(change\) => \{ latest\.current = \{ \.\.\.latest\.current, \.\.\.change \}/);
+  const show = generation.slice(generation.indexOf('const show = '), generation.indexOf('// The model the chat uses'));
+  assert.match(show, /values\.current = \{ \.\.\.values\.current, \.\.\.change \}/);
+});

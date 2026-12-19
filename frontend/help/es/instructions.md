@@ -8,10 +8,10 @@ Las instrucciones cambian cómo responde StarkLLM sin que tenga que repetirse en
 
 ## Instrucciones personalizadas {#instructions}
 
-Abra **Ajustes** > **Respuestas y modelo de IA** > **Instrucciones personalizadas**. Hay dos campos:
+Abra **Ajustes** > **Respuestas y modelo de IA** > **Sobre usted y cómo responder**. Hay dos campos:
 
-- **Contexto del perfil**: lo que StarkLLM debe saber de usted, por ejemplo su profesión o la ciudad donde vive.
-- **Instrucciones personalizadas**: cómo debe responder StarkLLM, por ejemplo «Sé siempre conciso», «Usa viñetas» o «Usa un tono formal».
+- **Sobre usted**: lo que StarkLLM debe saber de usted, por ejemplo su profesión o la ciudad donde vive.
+- **Cómo debe responder StarkLLM**: por ejemplo «Sé siempre conciso», «Usa viñetas» o «Usa un tono formal».
 
 Elija **Guardar instrucciones**. Se usan en las respuestas de su cuenta en todos los espacios de trabajo.
 

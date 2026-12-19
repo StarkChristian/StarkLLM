@@ -37,14 +37,18 @@ export function useGeneration(token, currentModel, onModel) {
     get('/api/v1/chat/models/hardware').then((d) => { if (d) setPc(d); });
   }, [headers]);
 
-  /** Saves some of default_model, temperature, top_p, max_tokens; the others stay as they are. */
+  /** Saves some of default_model, temperature, top_p, max_tokens; the others stay as they are on screen. */
   const put = async (change) => {
     if (!values.current) return false;
     values.current = { ...values.current, ...change };
     const r = await fetch('/api/v1/auth/generation-settings', { method: 'PUT', headers: headers(), body: JSON.stringify(values.current) });
     return r.ok;
   };
-  const show = (change) => setMe((m) => ({ ...m, ...change }));
+  // a slider is shown at once and saved a moment later; what is saved then is the newest value, not the one of its time
+  const show = (change) => {
+    if (values.current) values.current = { ...values.current, ...change };
+    setMe((m) => ({ ...m, ...change }));
+  };
 
   // The model the chat uses. One that is not installed (any more) shows as the best installed one, with a note.
   const wanted = currentModel || me?.default_model || '';

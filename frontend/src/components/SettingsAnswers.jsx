@@ -3,7 +3,7 @@
 // button, so nothing is sent anywhere before the user saves it.
 // Long chats (engine: services/chat_settings.py): automatic summary, the fill level that starts it, how many of the
 // newest turns stay word for word, and the context size of each model.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import styles from './SettingsParts.module.css';
 import { SettingRow, Switch, Segments, Slider, Card, Experts, useSaved, nameOf } from './SettingsParts';
@@ -109,9 +109,10 @@ function ProviderRow({ token, gen, saved }) {
 function useChatSettings(token, model) {
   const [prefs, setPrefs] = useState(null);
   const [limit, setLimit] = useState(null);
+  const latest = useRef(null);   // what is on screen: a slider is saved a moment later, with the newest values of the others
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
   useEffect(() => {
-    fetch('/api/v1/chat/settings', { headers }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setPrefs(d)).catch(() => {});
+    fetch('/api/v1/chat/settings', { headers }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) { latest.current = d; setPrefs(d); } }).catch(() => {});
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!model) { setLimit(null); return; }
@@ -119,11 +120,12 @@ function useChatSettings(token, model) {
     const q = new URLSearchParams({ model, provider: provider || 'ollama', ...(baseUrl ? { base_url: baseUrl } : {}) });
     fetch(`/api/v1/chat/settings/context-size?${q}`, { headers }).then((r) => (r.ok ? r.json() : null)).then(setLimit).catch(() => setLimit(null));
   }, [token, model]); // eslint-disable-line react-hooks/exhaustive-deps
-  const put = async (next) => {
-    const r = await fetch('/api/v1/chat/settings', { method: 'PUT', headers, body: JSON.stringify(next) });
+  const show = (change) => { latest.current = { ...latest.current, ...change }; setPrefs(latest.current); };
+  const put = async () => {
+    const r = await fetch('/api/v1/chat/settings', { method: 'PUT', headers, body: JSON.stringify(latest.current) });
     return r.ok;
   };
-  return { prefs, setPrefs, limit, put };
+  return { prefs, show, limit, put };
 }
 
 export default function SettingsAnswers({ token, currentModel, onModel, activeWorkspace, onOpen }) {
@@ -142,17 +144,15 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
   const { prefs, limit } = chat;
   const size = prefs?.context_sizes?.[gen.model] ?? '';
   const others = Object.entries(prefs?.context_sizes || {}).filter(([m]) => m !== gen.model);
-  const value = (id, key, next) => { gen.show({ [key]: next }); later(id, () => gen.put({ [key]: next })); };
+  const value = (id, key, next) => { gen.show({ [key]: next }); later(id, () => gen.put()); };
   const chatValue = (id, change, now) => {
-    const next = { ...prefs, ...change };
-    chat.setPrefs(next);
-    (now ? save : later)(id, () => chat.put(next));
+    chat.show(change);
+    (now ? save : later)(id, chat.put);
   };
   const reset = () => save('reset-model', async () => {
-    const next = { ...prefs, ...USUAL_CHAT, context_sizes: withContextSize(prefs?.context_sizes, gen.model, null) };
     gen.show(USUAL);
-    if (prefs) chat.setPrefs(next);
-    const done = await Promise.all([gen.put(USUAL), prefs ? chat.put(next) : true]);
+    if (prefs) chat.show({ ...USUAL_CHAT, context_sizes: withContextSize(prefs.context_sizes, gen.model, null) });
+    const done = await Promise.all([gen.put(), prefs ? chat.put() : true]);
     return done.every(Boolean);
   });
 
