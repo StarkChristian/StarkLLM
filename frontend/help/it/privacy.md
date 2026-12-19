@@ -14,7 +14,7 @@ L'interruttore si trova alla fine della barra superiore, in ogni pagina. Ha tre 
 - **Offline**: non va nulla su Internet. Ricerca web, attività web, aggiornamenti, download, fornitori di IA online, server di strumenti e collegamento con il telefono sono disattivati. Tutto ciò che è su questo PC continua a funzionare: chat, documenti, ricerca e modello di IA.
 - **Riservato**: come Offline, e inoltre StarkLLM non esegue attività in una cartella di progetto e i suoi pulsanti di copia non mettono nulla negli appunti. I Suoi documenti non lasciano mai questo PC.
 
-Tenga il puntatore su una posizione per leggere che cosa consente. Una modalità più riservata viene impostata subito. Una modalità meno riservata chiede prima conferma: scelga **Passa a «Connesso»** (o **Passa a «Offline»**) per confermare, oppure **Resta privato** per mantenere la modalità attuale.
+Tenga il puntatore su una posizione per leggere che cosa consente. Una modalità più riservata viene impostata subito. Una modalità meno riservata chiede prima conferma: scelga **Passa a «Connesso»** (o **Passa a «Offline»**) per confermare, oppure **Resta privato** per mantenere la modalità attuale. Offline e Riservato fermano anche ciò che è in corso in quel momento: i download e le risposte online si interrompono subito. Una ricerca web già avviata può durare ancora qualche secondo.
 
 La modalità viene mantenuta dopo un riavvio ed è applicata dall'app e dal suo motore, non solo dalla pagina. Mentre è in Offline o Riservato, l'interruttore **Ricerca web** e la modalità **Attività web** nella chat appaiono disattivati; ciò che aveva attivato torna quando ritorna a Connesso.
 

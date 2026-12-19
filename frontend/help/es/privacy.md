@@ -14,7 +14,7 @@ El interruptor está al final de la barra superior, en todas las páginas. Tiene
 - **Sin conexión**: no sale nada a internet. La búsqueda web, las tareas web, las actualizaciones, las descargas, los proveedores de IA en línea, los servidores de herramientas y la conexión con el teléfono están desactivados. Todo lo que hay en este PC sigue funcionando: la conversación, los documentos, la búsqueda y el modelo de IA.
 - **Confidencial**: como Sin conexión, y además StarkLLM no ejecuta tareas en una carpeta de proyecto y sus botones de copiar no ponen nada en el portapapeles. Sus documentos nunca salen de este PC.
 
-Sitúe el puntero sobre una posición para leer qué permite. Un modo más privado se aplica al instante. Un modo menos privado pregunta antes: elija **Cambiar a «Conectado»** (o **Cambiar a «Sin conexión»**) para confirmarlo, o **Seguir en privado** para mantener el modo actual.
+Sitúe el puntero sobre una posición para leer qué permite. Un modo más privado se aplica al instante. Un modo menos privado pregunta antes: elija **Cambiar a «Conectado»** (o **Cambiar a «Sin conexión»**) para confirmarlo, o **Seguir en privado** para mantener el modo actual. Sin conexión y Confidencial también detienen lo que está en curso en ese momento: las descargas y las respuestas en línea se paran al instante. Una búsqueda web ya iniciada puede tardar unos segundos más.
 
 El modo se mantiene después de reiniciar y lo aplican la aplicación y su motor, no solo la página. Mientras está en Sin conexión o Confidencial, el interruptor **Búsqueda web** y el modo **Tarea web** de la conversación aparecen desactivados; lo que tenía activado vuelve cuando regresa a Conectado.
 
