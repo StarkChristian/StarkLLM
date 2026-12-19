@@ -51,7 +51,7 @@ test('the card only opens the settings page; the section stands above the connec
   assert.ok(!/webTaskBridge|localTools/.test(open), 'it opens a page of the settings and calls nothing of the browser');
   const panel = read('components/PrivacyPanel.jsx');
   const at = (s) => { const i = panel.indexOf(s); assert.ok(i > 0, s); return i; };
-  const log = at("<h3 className={styles.sub}>{t('Connections')}</h3>");
+  const log = at("{t('Connections')}</h3>");
   assert.ok(at("{isolateLatinNames(t('Lucy by StarkLLM (browser for web tasks)'))}") < log);
   assert.ok(at("ref={showIfAsked}>{t('Local tools on this PC')}") < log);
   assert.ok(at('<ScheduledWebTasks />') < log);
