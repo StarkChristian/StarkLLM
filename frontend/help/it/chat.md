@@ -9,7 +9,7 @@ Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartien
 ## Fare una domanda {#ask}
 
 1. Clicchi su **Chat** nella barra laterale. Una nuova chat mostra suggerimenti come **Cosa mi chiede questa lettera?**. Ne clicchi uno oppure scriva la Sua domanda.
-2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` va a capo.
+2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` o `Ctrl+Enter` va a capo.
 3. Per parlare invece di scrivere, prema il microfono (**Registra messaggio vocale**), parli e poi prema **Ferma**. Le Sue parole vengono trascritte nella casella su questo PC.
 4. Mentre una risposta viene scritta, prema **Interrompi generazione** per fermarla.
 

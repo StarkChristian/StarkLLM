@@ -45,7 +45,7 @@ Auf einem Mac verwenden Sie `Cmd` statt `Ctrl`.
 Im Eingabefeld:
 
 - `Enter`: die Nachricht senden
-- `Shift+Enter`: eine neue Zeile beginnen
+- `Shift+Enter` oder `Ctrl+Enter`: eine neue Zeile beginnen
 - `Ctrl+Z`: Eingabe rückgängig machen
 
 In **Überall suchen…**:

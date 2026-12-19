@@ -9,7 +9,7 @@ Interrogez StarkLLM sur vos documents avec vos propres mots. Chaque conversation
 ## Poser une question {#ask}
 
 1. Cliquez sur **Conversation** dans la barre latérale. Une nouvelle conversation propose des suggestions comme **Que veut cette lettre de moi ?**. Cliquez sur l'une d'elles ou tapez votre propre question.
-2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` crée une nouvelle ligne.
+2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` ou `Ctrl+Enter` crée une nouvelle ligne.
 3. Pour parler plutôt qu'écrire, appuyez sur le microphone (**Enregistrer un message vocal**), parlez, puis appuyez sur **Arrêter**. Vos paroles sont transcrites dans la zone, sur ce PC.
 4. Pendant la rédaction d'une réponse, appuyez sur **Arrêter la génération** pour l'interrompre.
 

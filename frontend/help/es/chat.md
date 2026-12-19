@@ -9,7 +9,7 @@ Pregunte a StarkLLM sobre sus documentos con sus propias palabras. Cada conversa
 ## Hacer una pregunta {#ask}
 
 1. Haga clic en **Conversación** en la barra lateral. Una conversación nueva muestra sugerencias como **¿Qué quiere esta carta de mí?**. Haga clic en una o escriba su propia pregunta.
-2. Escriba en el cuadro **Escriba a StarkLLM o suelte un archivo aquí...** y pulse `Enter` para enviar. `Shift+Enter` empieza una línea nueva.
+2. Escriba en el cuadro **Escriba a StarkLLM o suelte un archivo aquí...** y pulse `Enter` para enviar. `Shift+Enter` o `Ctrl+Enter` empieza una línea nueva.
 3. Para hablar en lugar de escribir, pulse el micrófono (**Grabar mensaje de voz**), hable y luego pulse **Detener**. Sus palabras se escriben en el cuadro, aquí en este PC.
 4. Mientras se escribe una respuesta, pulse **Detener la generación** para terminarla.
 
