@@ -151,7 +151,7 @@ app.whenReady().then(async () => {
   const events = [];
   let ended;
   const done = new Promise((resolve) => { ended = resolve; });
-  const sender = { isDestroyed: () => false, send: (_ch, e) => { events.push(e); if (e.type === 'ask') setTimeout(() => handlers['webtask:reply']({ sender }, e.qid, { ok: false }), 20); if (e.type === 'ended') ended(); } };
+  const sender = { isDestroyed: () => false, getOwnerBrowserWindow: () => null, send: (_ch, e) => { events.push(e); if (e.type === 'ask') setTimeout(() => handlers['webtask:reply']({ sender }, e.qid, { ok: false }), 20); if (e.type === 'ended') ended(); } };
   const s = await handlers['webtask:start']({ sender }, { task: 'Open example.org and follow its link', model: 'fake', language: 'en' });
   check('task starts', s && s.ok, JSON.stringify(s));
   await Promise.race([done, sleep(90000)]);

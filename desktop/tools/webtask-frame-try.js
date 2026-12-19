@@ -51,6 +51,7 @@ function model() {
       let body = '';
       req.on('data', (c) => { body += c; });
       req.on('end', async () => {
+        if (!/\/chat$/.test(req.url)) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end('{}'); } // what the model is, asked before the task
         const messages = JSON.parse(body || '{}').messages || [];
         const prompt = String((messages[messages.length - 1] || {}).content || '');
         while (!next.length) await sleep(50);
@@ -80,7 +81,7 @@ app.whenReady().then(async () => {
   session.fromPartition(webtask.PARTITION).protocol.handle('https', () => new Response(PAGE, { headers: { 'Content-Type': 'text/html' } }));
 
   const events = [];
-  const sender = { isDestroyed: () => false, send: (_ch, e) => events.push(e) };
+  const sender = { isDestroyed: () => false, getOwnerBrowserWindow: () => null, send: (_ch, e) => events.push(e) };
   const call = (name, ...args) => handlers[name]({ sender }, ...args);
   const win = () => BrowserWindow.getAllWindows().find((w) => !w.isDestroyed());
   const kids = () => win().contentView.children;
