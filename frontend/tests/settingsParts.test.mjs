@@ -19,7 +19,7 @@ test('what only experts need is in the closed part of the page, the rest is not'
     assert.ok((s.expert ? experts : before).includes(row), s.id);
     assert.equal((s.expert ? before : experts).includes(row), false, s.id);
   }
-  assert.match(parts, /<details className=\{styles\.experts\}>/);   // closed: no open attribute
+  assert.match(parts, /<details className=\{styles\.experts\} ref=\{box\}>/);   // closed: no open attribute
 });
 
 test('in the topics of the other pages, what only experts need is in their closed part', () => {

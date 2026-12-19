@@ -265,15 +265,15 @@ export default function PhoneSettings() {
         <div style={card}>
           <h4 style={{ margin: 0 }}>{t('Paired phones')}</h4>
           {status.devices.map((d) => (
-            <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div key={d.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
               <Smartphone size={18} style={{ flexShrink: 0 }} />
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <div>{d.name}{d.user && d.user !== 'local' ? <span className={styles.hint}> · {t('account {name}', { name: d.user })}</span> : null}</div>
                 <div className={styles.hint}>{t('Paired {time}', { time: when(d.created) })}{d.lastSeen ? ` · ${t('last seen {time}', { time: when(d.lastSeen) })}` : ''}</div>
-                <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                <label className={styles.hint} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 }}>
                   {t('This phone may:')}
                   <select value={d.level || 'work'} disabled={busy === `level-${d.id}`} onChange={(e) => setLevel(d, e.target.value)}
-                          style={{ background: 'transparent', color: 'inherit', colorScheme: 'light dark', border: '1px solid currentColor', borderRadius: 6, padding: '2px 6px' }}>
+                          style={{ maxWidth: '100%', background: 'transparent', color: 'inherit', colorScheme: 'light dark', border: '1px solid currentColor', borderRadius: 6, padding: '2px 6px' }}>
                     {LEVELS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
