@@ -5,6 +5,8 @@ import { t, locale } from '../i18n';
 import HelpButton from './HelpButton';
 import ConfirmDialog from './ConfirmDialog';
 import { list } from '../utils/locale';
+import N8nSetupSteps from './N8nSetupSteps';
+import { firstMode, askForLocalTool } from '../utils/n8nSetup';
 
 // The user's own n8n (docs/connections.md, "n8n"; desktop/n8n.js): its address and a way to sign in. Recommended:
 // "Sign in with n8n" (OAuth, desktop/n8n-oauth.js): n8n's own page opens in the browser, and the sign-in survives a
@@ -15,6 +17,7 @@ import { list } from '../utils/locale';
 // n8n refused is removed by the app ('token-cleared'); the backups are listed per workflow and one can be restored after
 // a yes here (a deleted workflow comes back as a new one, written from its backup). In the chat a restore is the undo
 // and runs without a question (owner, 12 Dec 2026).
+// 2.8.3: the first steps are a checklist in order (N8nSetupSteps.jsx); it looks again when the user comes back from n8n.
 export const n8nBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.n8n) || null;
 
 export const n8nErrorText = (code) => ({
@@ -48,7 +51,7 @@ export const n8nErrorText = (code) => ({
   busy: t('A sign-in is already waiting in the browser.'),
 }[code] || (code ? t('Something went wrong. Please try again.') : ''));
 
-export default function N8nPanel() {
+export default function N8nPanel({ onOpenPrivacy = null }) {
   const bridge = n8nBridge();
   const [state, setState] = useState(null);
   const [url, setUrl] = useState('');
@@ -67,6 +70,9 @@ export default function N8nPanel() {
   const [asking, setAsking] = useState(null); // { backup, workflow }: the restore waiting for the yes
   const [restored, setRestored] = useState(null); // { id, ok, workflowId }
   const [restoring, setRestoring] = useState('');
+  const [setup, setSetup] = useState(null); // the checklist: what is done (bridge.setup)
+  const [looking, setLooking] = useState(false);
+  const lookNo = useRef(0); // only the newest answer counts
   const take = useCallback((r, fill = false) => {
     if (!r) return;
     setState(r);
@@ -74,10 +80,18 @@ export default function N8nPanel() {
     if (fill) { setUrl(r.url || ''); setHosts((r.hosts || []).join('\n')); }
   }, []);
   const probe = useCallback(async (address, hostList, configured, auth) => {
-    let ok = false;
-    try { ok = Boolean(bridge && bridge.discover && (await bridge.discover({ url: address, hosts: hostList })).oauth); } catch { ok = false; }
+    const no = ++lookNo.current;
+    setLooking(true);
+    const [found, seen] = await Promise.all([
+      bridge && bridge.discover ? bridge.discover({ url: address, hosts: hostList }).catch(() => null) : null,
+      bridge && bridge.setup ? bridge.setup({ url: address, hosts: hostList }).catch(() => null) : null,
+    ]);
+    if (no !== lookNo.current) return;
+    const ok = Boolean(found && found.oauth);
+    setLooking(false);
     setOauthOk(ok);
-    if (!chosen.current) setMode(configured ? auth || 'token' : ok ? 'oauth' : 'token');
+    setSetup(seen);
+    if (!chosen.current) setMode(firstMode({ configured, auth, oauth: ok, mcp: seen ? seen.mcp : true }));
   }, [bridge]);
   const loadBackups = useCallback(async () => {
     if (!bridge || !bridge.backups) return;
@@ -85,13 +99,26 @@ export default function N8nPanel() {
   }, [bridge]);
   useEffect(() => {
     if (!bridge) return;
-    bridge.get().then((r) => { take(r, true); return probe(r.url, r.hosts || [], r.configured, r.auth); }).catch(() => {});
+    bridge.get().then((r) => take(r, true)).catch(() => {});
     // is n8n still there? (one cheap request; a lost connection is tried again)
     if (bridge.health) {
       setChecking(true);
       bridge.health().then((r) => take(r)).catch(() => {}).finally(() => { setChecking(false); loadBackups(); });
     } else loadBackups();
-  }, [bridge, take, probe, loadBackups]);
+  }, [bridge, take, loadBackups]);
+  const lookAgain = () => probe(url, hosts.split(/\s+/).filter(Boolean), state && state.configured, state && state.auth);
+  const again = useRef(lookAgain);
+  useEffect(() => { again.current = lookAgain; });
+  // the connection changed (signed in, connected, disconnected), or the user comes back from n8n's page: look again
+  const connected = Boolean(state && state.connected);
+  const loaded = Boolean(state);
+  useEffect(() => { if (loaded) again.current(); }, [connected, loaded]);
+  useEffect(() => {
+    if (!bridge || !bridge.setup) return undefined;
+    const back = () => { if (loaded) again.current(); };
+    window.addEventListener('focus', back);
+    return () => window.removeEventListener('focus', back);
+  }, [bridge, loaded]);
   if (!bridge) return null;
 
   const hostList = () => hosts.split(/\s+/).filter(Boolean);
@@ -155,6 +182,7 @@ export default function N8nPanel() {
   // how the connection was made counts (real n8n, 16 Dec 2026: signed in with OAuth, the panel showed the token help
   // "... not OAuth"): a sign-in with n8n shows its own steps unless the user chose the token way just now
   const oauthMode = mode === 'oauth' || Boolean(state && state.configured && state.auth === 'oauth' && !(chosen.current && mode === 'token'));
+  const guided = Boolean(setup && !setup.error); // the checklist is shown
   const signInLabel = error === 'signin-needed' ? t('Sign in to n8n again') : t('Sign in with n8n (recommended)');
 
   return (
@@ -169,22 +197,25 @@ export default function N8nPanel() {
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}
       </p>
-      <ol style={{ fontSize: '0.86rem', paddingInlineStart: '1.2rem', margin: '0.4rem 0 0.8rem' }}>
+      <N8nSetupSteps setup={setup} checking={looking} signingIn={signingIn || busy} tokenOnly={!oauthMode && !oauthOk} onSignIn={signIn} onCheck={lookAgain}
+        onOpen={(step) => bridge.setupOpen(step, { url, hosts: hostList() })}
+        onLocal={(origin) => { askForLocalTool(origin); if (onOpenPrivacy) onOpenPrivacy(); }} />
+      <ol style={{ fontSize: '0.86rem', listStyle: guided && oauthMode ? 'none' : undefined, paddingInlineStart: guided && oauthMode ? 0 : '1.2rem', margin: '0.4rem 0 0.8rem' }}>
         {oauthMode
-          ? <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable.')}</li>
+          ? !guided && <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable.')}</li>
           : oauthOk
             ? <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key) and copy it. n8n shows it only once.')}</li>
             : <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.')}</li>}
         <li>{t('In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.')}</li>
         {oauthMode
-          ? <li>{t('Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.')}</li>
+          ? !guided && <li>{t('Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.')}</li>
           : <li>{t('Paste the address and the token here and click Connect. You can also paste the whole JSON that n8n shows under “Connect a client” into the address field.')}</li>}
       </ol>
 
       <div style={{ display: 'grid', gap: '0.5rem', maxWidth: 560 }}>
         <label className={styles.label} htmlFor="n8n-url">{t('Address of n8n')}</label>
         <input id="n8n-url" placeholder="http://127.0.0.1:5678" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} dir="ltr"
-          onBlur={() => probe(url, hostList(), state && state.configured, state && state.auth)} />
+          onBlur={lookAgain} />
         {!oauthMode && (
           <>
             <label className={styles.label} htmlFor="n8n-token">{t('Access token (MCP)')}</label>

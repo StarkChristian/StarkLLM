@@ -193,6 +193,13 @@ the user's own n8n through n8n's built-in MCP server (`<address>/mcp-server/http
 Settings › AI › Instance level MCP; "Connect a client" → access token, or paste the mcpServers JSON n8n shows). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
 user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
 
+- **First steps (2.8.3; `desktop/n8n-setup.js`, `frontend/src/components/N8nSetupSteps.jsx`):** a checklist in order, with
+  the state of each step and one button for the step that is open: n8n runs (`GET /rest/settings` answers), it has an
+  account (`showSetupOnFirstLoad` there), its MCP access is on (`HEAD /mcp-server/http` without a token: 404 off, 401 on),
+  StarkLLM is connected, and n8n's address is in the list of local tools (only for an n8n on this PC). What n8n does not
+  say is shown as "Please check in n8n", never as done. The buttons open `<address>/setup` or `<address>/settings/mcp` in
+  the user's browser, start the sign-in, or open Settings > Privacy & network with the address in the field; the list
+  itself is still changed only by "Add" and the app's own question. It looks again when the window gets the focus.
 - **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and one of two
   ways to sign in. `n8n.json` keeps only the address, the added hosts and which way (`auth`: `oauth` or `token`).
   - **Sign in with n8n (recommended, 2.8.2; `desktop/n8n-oauth.js`).** Why: n8n's static instance-MCP token becomes

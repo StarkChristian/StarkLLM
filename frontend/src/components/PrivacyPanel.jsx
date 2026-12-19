@@ -10,6 +10,7 @@ import { LEVELS, BLOCKS } from '../utils/privacyLevel';
 import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacySwitch';
 import { webTaskBridge } from '../utils/webTask';
 import { terminalEnabled, setTerminalEnabled } from '../utils/terminalSetting';
+import { takeLocalToolFill } from '../utils/n8nSetup';
 import ScheduledWebTasks from './ScheduledWebTasks';
 
 // Settings > Privacy & network (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
@@ -152,6 +153,8 @@ export default function PrivacyPanel({ token }) {
   // local tools on this PC that StarkLLM's browser may open: typed here by the user; the app itself asks once more
   const [localTools, setLocalTools] = useState([]);
   const [localText, setLocalText] = useState('');
+  // from the first steps with n8n: its address is in the field; the user clicks "Add" and answers the app's question
+  useEffect(() => { const v = takeLocalToolFill(); if (v) setLocalText(v); }, []);
   const [localError, setLocalError] = useState('');
   useEffect(() => {
     const bridge = webTaskBridge();

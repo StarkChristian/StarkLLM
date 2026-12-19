@@ -14,6 +14,7 @@ const fill = require('./n8n-fill');
 const words = require('./n8n-words');
 const { sizeOf } = require('./webtask-model');
 const oauth = require('./n8n-oauth');
+const firstSteps = require('./n8n-setup');
 const toolArgs = require('./tool-args');
 const { getShared } = require('./netguard');
 
@@ -444,6 +445,35 @@ async function discover(input) {
   }
 }
 
+// the checklist of the first steps (n8n-setup.js), for the address in the field: what is done, what is missing
+// local: is n8n's address in the list of local tools ('yes' | 'no'), '' where the browser cannot open it anyway (home
+// network, another host). It is only read here: adding it stays in Settings > Privacy & network, with the app's question.
+async function setupState(input) {
+  const i = input && typeof input === 'object' ? input : {};
+  const addr = core.checkAddress(String(i.url || '').trim() || core.DEFAULT_URL, { hosts: core.cleanHosts(i.hosts), ownPorts: ownPorts() });
+  if (addr.error) return { error: addr.error };
+  if (isOffline()) return { error: 'offline' };
+  const origin = new URL(addr.base).origin;
+  const local = addr.zone !== 'this_pc' || !require('./platform-features').featureOn('webTasks') ? '' : require('./webtask').localFor(`${origin}/`) ? 'yes' : 'no';
+  const seen = await firstSteps.look({ base: addr.base, endpoint: addr.endpoint, fetchFn: netFetch(addr) });
+  const connected = seen.running && Boolean(state.connector) && state.base === addr.base;
+  // a working connection proves the two steps before it
+  return { origin, ...seen, ...(connected ? { account: true, mcp: true } : {}), connected, local };
+}
+
+// the page of n8n for one step, in the user's browser (only the two pages n8n-setup.js names)
+async function setupOpen(step, input) {
+  const i = input && typeof input === 'object' ? input : {};
+  const addr = core.checkAddress(String(i.url || '').trim() || core.DEFAULT_URL, { hosts: core.cleanHosts(i.hosts), ownPorts: ownPorts() });
+  if (addr.error) return { error: addr.error };
+  if (isOffline()) return { error: 'offline' };
+  const page = firstSteps.pageFor(step, addr.base);
+  if (!page) return { error: 'invalid' };
+  await shell.openExternal(page);
+  log(`n8n: its page for the step "${step}" opened for the user (from Settings)`);
+  return { ok: true };
+}
+
 // forget everything; a refresh token is revoked at n8n first (best effort)
 async function forget() {
   stop();
@@ -518,6 +548,8 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   // restore one backup after the yes in the panel's dialog (the panel asks, like Disconnect does); in the call log
   ipcMain.handle('n8n:restore', allowed(async (_e, backupId) => restoreFromSettings(backupId)));
   ipcMain.handle('n8n:discover', allowed(async (_e, input) => discover(input)));
+  ipcMain.handle('n8n:setup', allowed(async (_e, input) => setupState(input)));
+  ipcMain.handle('n8n:setup-open', allowed(async (_e, step, input) => setupOpen(String(step || '').slice(0, 20), input)));
   ipcMain.handle('n8n:signin', allowed(async (_e, input) => signIn(input)));
   ipcMain.handle('n8n:signin-cancel', allowed(async () => { if (pendingSignIn) pendingSignIn(); return { ok: true }; }));
   // forget the address, the token and the sign-in; the backups stay
