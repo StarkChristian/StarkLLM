@@ -115,6 +115,12 @@ test('error pages in ten languages; a page that works, an article and a form tha
   assert.strictEqual(failsAs(one('LH 400, 412 EUR', [link(1, 'Book', A)]), false), '');
 });
 
+test('a product that is out of stock is no error page: the shop is not left', () => {
+  const page = (text) => ({ url: 'https://shop.example/p/1', title: 'Kettle', text, elements: [{ i: 1, role: 'link', label: 'Home' }] });
+  for (const text of ['Kettle 1.7 l. Currently unavailable.', 'Kettle. This item is temporarily unavailable.', 'Wasserkocher, derzeit nicht verf\u00fcgbar']) assert.strictEqual(failsAs(page(text), false), '', text);
+  for (const text of ['503 Service Unavailable', 'Service Temporarily Unavailable', 'This site is currently unavailable.']) assert.notStrictEqual(failsAs(page(text), false), '', text);
+});
+
 test('a link to another site and going back are ways out of a failing page; the user\'s turn clears the list', () => {
   const t = createTrail({ task: 'Find the opening hours' });
   const snap = { url: A, title: '', text: 'Access denied', elements: [{ i: 1, role: 'button', label: 'OK' }, link(2, 'Partner', B)] };

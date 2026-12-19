@@ -528,7 +528,7 @@ prompt grew to about 15,800 tokens for a model with an 8,192-token window. `desk
 
 The prompt itself is built in `desktop/webtask-prompt.js` (moved out of `webtask-core.js`).
 
-## A task that gets nowhere (2.8.3, 19 December 2026)
+## A task that gets nowhere (19 December 2026)
 
 Found on the MSI test laptop with a local model (flight search W17, prices in three shops W09). `desktop/webtask-trail.js`
 only holds steps back; it never presses, sends or allows anything.
