@@ -87,7 +87,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | passlib | 1.7.4 | BSD-3-Clause | https://passlib.readthedocs.io | yes |
 | pathvalidate | 3.3.1 | MIT License | https://github.com/thombashi/pathvalidate |  |
 | pillow | 13.0.0 | MIT-CMU | https://github.com/python-pillow/Pillow | yes |
-| piper-tts | 1.8.0 | GPL-3.0-or-later | http://github.com/OHF-voice/piper1-gpl | yes |
+| piper-tts | 1.9.1 | GPL-3.0-or-later | http://github.com/OHF-voice/piper1-gpl | yes |
 | primp | 2.0.1 | MIT License | https://github.com/deedy5/primp |  |
 | propcache | 0.5.4 | Apache-2.0 | https://github.com/aio-libs/propcache |  |
 | protobuf | 7.36.2 | BSD-3-Clause | https://developers.google.com/protocol-buffers/ |  |
@@ -181,8 +181,8 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | Component | Version | Licence | Link | Where |
 | --- | --- | --- | --- | --- |
 | espeak-ng |  | GPL-3.0-or-later | https://github.com/espeak-ng/espeak-ng | piper-tts (espeakbridge, espeak-ng-data) |
-| libtashkeel (model) |  | MIT | https://github.com/mush42/libtashkeel | piper-tts (piper/tashkeel) |
-| Nakdimon (model) |  | MIT | https://github.com/elazarg/nakdimon | piper-tts (piper/hebrew; not in the Windows and macOS packages) |
+| libtashkeel (model) |  | MIT | https://github.com/mush42/libtashkeel | piper-tts (piper_tts/tashkeel) |
+| Nakdimon (model) |  | MIT | https://github.com/elazarg/nakdimon | piper-tts (piper_tts/hebrew; not in the Windows and macOS packages) |
 | g2pW |  | Apache-2.0 | https://github.com/GitYCC/g2pW | piper-tts |
 | FFmpeg libraries | 8 | LGPL-3.0-or-later | https://ffmpeg.org/ | av (av.libs) |
 | x264 |  | GPL-2.0-or-later | https://www.videolan.org/developers/x264.html | av (av.libs) |

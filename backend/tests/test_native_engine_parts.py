@@ -1,9 +1,12 @@
 """The engine without Docker (serve_native.py, Windows engine package) finds what the Docker image has built in."""
+import importlib.util
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import serve_native
 from app.services import voice_service as V
 
@@ -56,7 +59,25 @@ def test_every_built_in_voice_brings_its_model_card():
 def test_piper_runs_through_the_engine_python():
     # no `piper` program on PATH in the Windows package: the module of the same Python is used
     command = V.piper_command()
-    assert command[0] == sys.executable and command[-1] == "piper"
+    assert command[0] == sys.executable and command[-1] == "piper_tts"
+    done = subprocess.run(command + ["--help"], capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0 and "--output" in done.stdout, done.stderr
+
+
+def test_the_packages_leave_out_folders_that_piper_has():
+    """Both engine packages take the part for Hebrew voices out and stop when its folder is missing: piper-tts 1.9 moved
+    it from piper/ to piper_tts/."""
+    root = BACKEND_DIR.parent
+    windows, mac = root / ".github/workflows/native-engine-package.yml", root / "packaging/macos/slim_runtime.py"
+    if not (windows.is_file() and mac.is_file()):
+        pytest.skip("only in the repository (a copy of the backend alone has no packaging)")
+    listed = re.search(r"foreach \(\$d in ([^)]+)\)", windows.read_text(encoding="utf-8")).group(1)
+    removed = [name.replace("\\", "/") for name in re.findall(r"'([^']+)'", listed)]
+    listed = re.search(r"^PACKAGES = \(([^)]+)\)", mac.read_text(encoding="utf-8"), re.M).group(1)
+    assert removed == re.findall(r'"([^"]+)"', listed), "the Windows and the macOS package leave out the same folders"
+    package, folder = next(name.split("/") for name in removed if name.startswith("piper"))
+    spec = importlib.util.find_spec(package)
+    assert spec is not None and (Path(spec.origin).parent / folder).is_dir(), f"piper-tts has no {package}/{folder}"
 
 
 def test_python_cache_goes_to_the_users_folder():
