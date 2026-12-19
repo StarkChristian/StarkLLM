@@ -1,7 +1,7 @@
-// The browser window the user opens (webtask.js), with a stand-in for Electron (fake-browser.js).
+// The browser window the user opens (webtask.js), with a stand-in for Electron (testdata/fake-browser.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { webtask, views, shown, state, act, go, open, call, until, win } = require('./fake-browser');
+const { webtask, views, shown, state, act, go, open, call, until, win } = require('../testdata/fake-browser');
 
 test.after(() => { if (win()) win().close(); webtask.shutdown(); });
 
