@@ -189,7 +189,8 @@ internal fun InputBar(
                         Text(stringResource(if (recording) R.string.recording else R.string.message_hint), style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (recording) MaterialTheme.colorScheme.error else Color.Unspecified)
                     },
-                    textStyle = MaterialTheme.typography.bodyLarge,
+                    // a question in another script reads in its own direction: "... bills?" keeps its "?" at the end in Persian
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                     maxLines = if (isCompactHeight()) 2 else 6,
                     modifier = Modifier.fillMaxWidth().let { m -> if (focus != null) m.focusRequester(focus) else m },
                     colors = TextFieldDefaults.colors(

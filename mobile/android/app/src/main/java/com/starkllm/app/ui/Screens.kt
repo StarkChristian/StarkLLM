@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,6 +120,13 @@ internal fun CappedWidth(content: @Composable () -> Unit) {
     }
 }
 
+/** The drawer opened from a chat: the chat's field is left, so the keyboard does not cover the lower half of the drawer */
+@Composable
+internal fun LeaveFieldWhen(open: Boolean) {
+    val focus = LocalFocusManager.current
+    LaunchedEffect(open) { if (open) focus.clearFocus() }
+}
+
 @Composable
 fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSharedDone: () -> Unit, focusAsk: Int, onExit: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -127,7 +135,9 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
     BackHandler {
         if (drawer.isOpen) scope.launch { drawer.close() } else if (!vm.back()) onExit()
     }
-    val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
+    val focus = LocalFocusManager.current
+    val openDrawer: () -> Unit = { focus.clearFocus(); scope.launch { drawer.open() } }
+    LeaveFieldWhen(drawer.isOpen)   // opened with a swipe
     val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide,
         Screen.Documents, Screen.Privacy)
     if (!state.introSeen && state.link == null) {
@@ -264,7 +274,7 @@ internal fun problemText(problem: Problem?): String = stringResource(
 )
 
 @Composable
-internal fun NoticeCard(state: UiState, vm: AppViewModel) {
+internal fun NoticeCard(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
     val notice = state.notice ?: return
     val text = when {
         notice.notACode -> stringResource(R.string.not_a_starkllm_code)
@@ -281,7 +291,7 @@ internal fun NoticeCard(state: UiState, vm: AppViewModel) {
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
         shape = GlassShape,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().then(modifier),
     ) {
         Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -362,8 +372,9 @@ internal fun ListCard(icon: ImageVector, title: String, subtitle: String? = null
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // a workspace name or a hint may be long and the phone's text large: it wraps, it is not cut after a line or two
+                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             end()
         }

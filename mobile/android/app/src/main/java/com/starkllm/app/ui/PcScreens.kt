@@ -79,8 +79,10 @@ import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.BuildConfig
 import com.starkllm.app.R
+import com.starkllm.app.Reach
 import com.starkllm.app.UiState
 import com.starkllm.app.online
+import com.starkllm.app.reach
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.RadioButton
 import com.starkllm.app.data.CalendarChoice
@@ -142,8 +144,9 @@ private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boole
                 val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount))
                 if (what.isNotEmpty()) Text(what, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("deadline-what"))
+                // the whole sentence (the PC sends at most 200 characters): the date and the amount are often at its end
                 Text(d.text, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("deadline-quote"))
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("deadline-quote"))
                 d.filename?.let {
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(StarkIcons.Document, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
@@ -188,7 +191,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
     }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            NoticeCard(state, vm)
+            NoticeCard(state, vm, Modifier)
             if (link != null) {
                 Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -203,8 +206,9 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     }
                 }
             }
-            InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model),
-                state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") } ?: stringResource(R.string.loading))
+            // a PC that cannot be reached is not "Loading": what it did not tell (model, what this phone may do) is left out
+            val model = state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") }
+            if (model != null || state.reach != Reach.UNREACHABLE) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
             val locale = LocalConfiguration.current.locales[0]
             pc?.backup?.let { b ->
                 val text = if (!b.enabled) stringResource(R.string.backup_off) else listOfNotNull(
@@ -217,13 +221,13 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
             pc?.protection?.let { p ->
                 InfoRow(StarkIcons.Shield, stringResource(R.string.protection), stringResource(if (p.enabled) R.string.protection_on else R.string.protection_off))
             }
-            InfoRow(Icons.Filled.Lock, stringResource(R.string.this_phone_may), stringResource(levelText(state.level)))
+            if (state.hello != null) InfoRow(Icons.Filled.Lock, stringResource(R.string.this_phone_may), stringResource(levelText(state.level)))
             ListCard(StarkIcons.Shield, stringResource(R.string.nav_privacy), stringResource(R.string.privacy_open_hint), onClick = { vm.go(com.starkllm.app.Screen.Privacy) },
                 modifier = Modifier) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            SectionLabel(stringResource(R.string.actions), start = 4.dp)
+            if (state.hello != null) SectionLabel(stringResource(R.string.actions), start = 4.dp)
             if (state.canManage) {
                 Button(
                     onClick = { confirmPerson(activity, confirmTitle, activity.getString(R.string.action_backup)) { vm.runAction("backup-now") } },
@@ -244,14 +248,14 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     Icon(StarkIcons.CloudOff, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_offline), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
                 }
-            } else {
+            } else if (state.hello != null) {
                 Text(stringResource(R.string.actions_not_allowed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp))
             }
 
             SectionLabel(stringResource(R.string.paired_pcs), start = 4.dp)
             state.links.forEach { l ->
-                ListCard(StarkIcons.Computer, bidi(l.pcName), subtitle = l.addresses.firstOrNull(), onClick = { vm.switchPc(l.id) }) {
+                ListCard(StarkIcons.Computer, bidi(l.pcName), subtitle = l.addresses.firstOrNull(), onClick = { vm.switchPc(l.id) }, modifier = Modifier) {
                     if (l.id == link?.id) Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }

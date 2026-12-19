@@ -134,7 +134,7 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
     StarkScaffold(topBar = { Bar(stringResource(R.string.nav_privacy), subtitle = pcSubtitle(state), onMenu = openDrawer) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            NoticeCard(state, vm)
+            NoticeCard(state, vm, Modifier)
             Text(stringResource(R.string.privacy_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp))
             GlassCard(Modifier.fillMaxWidth().testTag("privacy-track")) {
@@ -165,7 +165,7 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
                     Icon(StarkIcons.CloudOff, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_offline), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
                 }
-            } else {
+            } else if (state.hello != null) {   // before the PC answered it is not known what this phone may do
                 Text(stringResource(R.string.actions_not_allowed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp))
             }

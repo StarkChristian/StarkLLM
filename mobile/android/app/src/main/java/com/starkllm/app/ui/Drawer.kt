@@ -169,7 +169,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
             }
             item {
                 HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
-                DrawerItem(Icons.Filled.Home, stringResource(R.string.nav_home), state.screen == Screen.Home) { close(); vm.go(Screen.Home) }
+                DrawerItem(Icons.Filled.Home, stringResource(R.string.home_title), state.screen == Screen.Home) { close(); vm.go(Screen.Home) }
                 DrawerItem(StarkIcons.Document, stringResource(R.string.nav_documents), state.screen == Screen.Documents) { close(); vm.go(Screen.Documents) }
                 DrawerItem(Icons.Filled.DateRange, stringResource(R.string.nav_deadlines), state.screen == Screen.Deadlines) { close(); vm.go(Screen.Deadlines) }
                 DrawerItem(StarkIcons.Computer, stringResource(R.string.nav_this_pc), state.screen == Screen.ThisPc) { close(); vm.go(Screen.ThisPc) }
