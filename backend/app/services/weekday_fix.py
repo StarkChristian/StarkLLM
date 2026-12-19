@@ -15,7 +15,7 @@ import re
 from datetime import date
 from typing import Optional
 
-from app.services import date_check, date_facts, relative_weekday
+from app.services import date_check, date_facts, day_count_fix, relative_weekday
 from app.services.locale_rules import normalize_digits
 
 HOLD = 1200  # characters without the end of a paragraph: let go up to the last sentence end
@@ -42,8 +42,9 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
 
 def fix(text: str, today: date, language: Optional[str], question: str = "", start: int = 0,
         passages: str = "") -> str:
-    """The text with every wrong weekday beside its date, or beside "tomorrow", replaced by the right one; only from start on (the text
-    before it was given out already and is there to be read with it)."""
+    """The text with every wrong weekday beside its date, or beside "tomorrow", replaced by the right one,
+    and a miscounted number of days left; only from start on (the text before it was given out already and is there to
+    be read with it)."""
     try:
         if not text or len(normalize_digits(text)) != len(text):
             return text
@@ -56,7 +57,7 @@ def fix(text: str, today: date, language: Optional[str], question: str = "", sta
             if s < start:
                 continue
             out = out[:s] + _right_word(out[s:e], right, language) + out[e:]
-        return out
+        return day_count_fix.fix(out, today, question, start)
     except Exception:  # a check of its own may never cost the answer
         return text
 
