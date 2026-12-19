@@ -121,11 +121,12 @@ struct TodayView: View {
 }
 
 /// The one clear way to start (owner, 14 December 2026): a big New chat button, and under it the workspace it asks in
-private struct NewChatBar: View {
+struct NewChatBar: View {
     @Bindable var pc: PCModel
     let open: (ChatModel) -> Void
     @Environment(\.appTheme) private var theme
     @Environment(\.verticalSizeClass) private var height
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         Button(action: start) {
@@ -133,7 +134,8 @@ private struct NewChatBar: View {
                 Image(systemName: "square.and.pencil").font(.title3).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("new_chat").font(.headline)
-                    if height != .compact { Text("new_chat_hint").font(.footnote).lineLimit(2) }
+                    // very large text: cut after a few words, and it would take the room of the list above; VoiceOver still says it
+                    if height != .compact, !size.isAccessibilitySize { Text("new_chat_hint").font(.footnote).lineLimit(2) }
                 }
                 .multilineTextAlignment(.leading)
             }
@@ -155,8 +157,11 @@ private struct NewChatBar: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Text("asks_in").foregroundStyle(Brand.quiet)
-                    Label(current.name, systemImage: "folder").lineLimit(1)
+                    // very large text: the whole width for the name
+                    if !size.isAccessibilitySize { Text("asks_in").foregroundStyle(Brand.quiet) }
+                    // no Label: inside a menu's button it got too little room and cut even a short name ("Bri…")
+                    Image(systemName: "folder").accessibilityHidden(true)
+                    Text(verbatim: current.name).lineLimit(size.isAccessibilitySize ? 2 : 1).layoutPriority(1)
                     Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
                 }
                 .font(.footnote)
