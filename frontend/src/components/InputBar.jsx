@@ -13,11 +13,14 @@ import { boxDirection, isolate, pageDirection, withLineMarks, withoutLineMarks, 
 import { sendButtonAction } from '../utils/sendButton';
 import { webToggle, terminalToggle } from '../utils/privacyToggles';
 import { terminalEnabled } from '../utils/terminalSetting';
+import { useDraft } from '../hooks/useDraft';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
   const toast = useToast();
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
-  const [text, setText] = useState('');
+  // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
+  // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
+  const { text, setText, image: pendingImage, setImage: setPendingImage } = useDraft(activeWorkspace?.id, chatId);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -33,14 +36,12 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       const j = await res.json();
       // chat models only: no embedding models
       setInstalledModels((j.models || []).filter(m => !/embed|bge-|nomic|clip/i.test(m)));
-    } catch (e) {
+    } catch {
       setInstalledModels([]);
     }
   };
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
-  // an image for the next question (docs/roadmap-2026-12.md, R2): pasted, or chosen with the image button
-  const [pendingImage, setPendingImage] = useState(null); // { file, url }
   const textareaRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -111,11 +112,11 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const takeImage = (file) => {
     if (!file || !/^image\//.test(file.type)) return false;
     if (file.size > 20 * 1024 * 1024) { toast.error(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return true; }
-    setPendingImage(prev => { if (prev) URL.revokeObjectURL(prev.url); return { file, url: URL.createObjectURL(file) }; });
+    setPendingImage({ file, url: URL.createObjectURL(file) });
     return true;
   };
 
-  const clearImage = () => setPendingImage(prev => { if (prev) URL.revokeObjectURL(prev.url); return null; });
+  const clearImage = () => setPendingImage(null);
 
   const handleSend = () => {
     if (isGenerating) return;
