@@ -59,7 +59,7 @@
 .saved, .failed { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: var(--text-xs); font-weight: 600; }
 .saved { color: var(--text-primary); }
 .saved svg { color: var(--success); }
-.failed { color: var(--danger); }
+.failed { color: var(--danger-text); }
 
 /* ── for experts ── */
 .experts { margin: 18px 0 26px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-card); overflow: hidden; }

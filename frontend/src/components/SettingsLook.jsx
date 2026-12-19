@@ -6,6 +6,7 @@ import { SettingRow, Switch, Segments, ReloadSelect, Card, nameOf } from './Sett
 import { Row } from './SettingsNav';
 import { useLucyVisible } from './Lucy';
 import { setHidden as setLucyHidden } from '../utils/lucy';
+import { DEFAULT_DARK, DEFAULT_LIGHT } from '../utils/themeIds';
 import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { t, language, setLanguage, calendar, setCalendar, calendarExample } from '../i18n';
@@ -26,8 +27,8 @@ export function ThemeRow({ icon }) {
   const [theme, setTheme] = useState(getCurrentTheme);
   const [all, setAll] = useState(false);
   const [first] = useState(() => {
-    const ids = AVAILABLE_THEMES.slice(0, FIRST).map((th) => th.id);
-    return ids.includes(theme) ? ids : [theme, ...ids.slice(0, FIRST - 1)];
+    const ids = [...new Set([DEFAULT_LIGHT, DEFAULT_DARK, ...AVAILABLE_THEMES.map((th) => th.id)])];   // the two defaults first
+    return ids.indexOf(theme) < FIRST ? ids.slice(0, FIRST) : [...ids.slice(0, FIRST - 1), theme];
   });
   const shown = all ? AVAILABLE_THEMES : first.map((id) => AVAILABLE_THEMES.find((th) => th.id === id)).filter(Boolean);
   const pick = (newTheme) => { setTheme(newTheme); applyTheme(newTheme); };
