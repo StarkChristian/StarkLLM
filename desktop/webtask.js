@@ -993,7 +993,7 @@ function openBrowserForUser() {
   if (!featureOn('webTasks')) return { error: 'not-on-mac' };
   const w = openWindow();
   if (!tabs.count) newTab('user', START_PAGE);
-  w.show();
+  if (w.isMinimized()) w.restore(); else w.show();
   w.focus();
   return { ok: true };
 }
