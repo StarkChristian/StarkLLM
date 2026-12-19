@@ -59,7 +59,7 @@ def voice_for_language(language: Optional[str]) -> str:
 def piper_command() -> list:
     """Piper through the Python that runs the engine. The `piper` program of the Docker image is the same module, but
     the engine without Docker has no Scripts folder and its Python is not on PATH."""
-    return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper"]
+    return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper_tts"]
 
 
 MAX_DICTATION_HOURS = 2
