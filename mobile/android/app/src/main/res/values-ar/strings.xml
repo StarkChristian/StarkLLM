@@ -90,6 +90,15 @@
     <string name="model_default">الافتراضي في الكمبيوتر</string>
     <string name="use_kb">قاعدة المعرفة</string>
     <string name="use_kb_hint">البحث أيضًا في مجلدات قاعدة المعرفة</string>
+    <string name="switch_kb_short">مستندات</string>
+    <string name="web_search">البحث على الويب</string>
+    <string name="switch_web_short">الويب</string>
+    <string name="search_chats">البحث في المحادثات</string>
+    <string name="chats_pinned">المثبّتة</string>
+    <string name="chats_today">اليوم</string>
+    <string name="chats_yesterday">أمس</string>
+    <string name="chats_earlier">سابقًا</string>
+    <string name="manage_workspaces">إدارة مساحات العمل</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
     <string name="dictation_empty">لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث.</string>
     <string name="action_backup_done">اكتمل النسخ الاحتياطي على الكمبيوتر وتم اختباره.</string>
@@ -169,6 +178,8 @@
     <string name="theme_rose">غسق وردي</string>
     <string name="theme_mist">ضباب</string>
     <string name="theme_doodle_plus">خربشة</string>
+    <string name="theme_warm_light">ورق دافئ</string>
+    <string name="theme_warm_dark">بني دافئ</string>
     <string name="theme_system">تلقائي</string>
     <string name="calendar">التقويم</string>
     <string name="calendar_auto">تلقائي حسب اللغة</string>

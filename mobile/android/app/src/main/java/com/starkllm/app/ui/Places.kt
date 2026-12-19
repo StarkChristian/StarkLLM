@@ -64,7 +64,7 @@ import com.starkllm.app.data.letterWarning
 @Composable
 internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    StarkScaffold(nav = NavTab.DOCUMENTS, topBar = {
+    StarkScaffold(topBar = {
         Bar(stringResource(R.string.nav_documents), subtitle = state.link?.pcName, onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }

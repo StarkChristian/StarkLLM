@@ -72,35 +72,6 @@ sealed interface Screen {
     data object Privacy : Screen
 }
 
-/**
- * A problem to show; notACode is the phone's own (the camera saw another QR code), text (with its one argument) one that
- * is no Problem. again: what "Try again" does (a read the PC was too busy for).
- */
-data class Notice(
-    val problem: Problem?, val notACode: Boolean = false, @StringRes val text: Int? = null, val arg: String = "",
-    val again: (() -> Unit)? = null,
-)
-
-/** A waiting question the PC has answered meanwhile: the home screen offers to open its chat */
-data class Answered(
-    val id: String, val workspace: Workspace, val chatId: Int, val question: String,
-    /** null: the answer is whole; else how it ended ("stopped", "error", "incomplete") or "generating" */
-    val status: String? = null,
-)
-
-/**
- * What the app says after an action on the PC. The PC answers "go offline" before it does it (its link to the phone
- * closes with it), so the phone knows only that the PC accepted it, never that it is offline.
- */
-@StringRes
-internal fun actionText(name: String, ok: Boolean): Int = when (name) {
-    "go-offline" -> if (ok) R.string.action_offline_started else R.string.action_offline_failed
-    else -> if (ok) R.string.action_backup_done else R.string.action_backup_failed
-}
-
-/** A short confirmation (not an error): the text and its one argument */
-data class Info(@StringRes val text: Int, val arg: String = "")
-
 data class UiState(
     val screen: Screen = Screen.Pair,
     val links: List<Link> = emptyList(),
@@ -125,6 +96,8 @@ data class UiState(
     val model: String? = null,
     val workspaceId: Int = 0,
     val useKnowledgeBase: Boolean = false,
+    /** the PC also searches the web for the answer (only while it is online; chat.py) */
+    val useWebSearch: Boolean = false,
     val pc: PcStatus? = null,
     val engine: EngineStatus? = null,
     val actionRunning: String? = null,
@@ -196,7 +169,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(appLock = prefs.appLock, reminders = prefs.reminders, model = prefs.model, workspaceId = prefs.workspaceId,
                 theme = prefs.theme, calendar = prefs.calendar, introSeen = prefs.introSeen,
-                useKnowledgeBase = prefs.useKnowledgeBase)
+                useKnowledgeBase = prefs.useKnowledgeBase, useWebSearch = prefs.useWebSearch)
         }
         store.current()?.let { link ->
             connect(link)
@@ -322,7 +295,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         connect(link)
         _state.update {
             UiState(link = link, links = store.all(), screen = Screen.Home, appLock = it.appLock, reminders = it.reminders, theme = it.theme,
-                calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, queue = questions.forPc(link.id))
+                calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, useWebSearch = it.useWebSearch, queue = questions.forPc(link.id))
         }
         prefs.model = null
         prefs.workspaceId = 0
@@ -360,7 +333,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             switchTo(next)
         } else {
             api = null
-            _state.update { UiState(notice = it.notice, appLock = it.appLock, reminders = it.reminders, theme = it.theme, calendar = it.calendar, useKnowledgeBase = it.useKnowledgeBase) }
+            _state.update { UiState(notice = it.notice, appLock = it.appLock, reminders = it.reminders, theme = it.theme, calendar = it.calendar, useKnowledgeBase = it.useKnowledgeBase, useWebSearch = it.useWebSearch) }
         }
     }
 
@@ -399,7 +372,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val lists = coroutineScope {
             workspaces.take(8).map { ws -> async { optional { a.chats(ws.id).map { RecentChat(ws, it) } }.orEmpty() } }.awaitAll()
         }
-        val recent = lists.flatten().sortedByDescending { it.chat.createdAt }.take(8)
+        val recent = lists.flatten().sortedByDescending { it.chat.createdAt }.take(RECENT_CHATS)
         _state.update { it.copy(recent = recent) }
     }
 
@@ -477,6 +450,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(useKnowledgeBase = on) }
     }
 
+    fun setWebSearch(on: Boolean) {
+        prefs.useWebSearch = on
+        _state.update { it.copy(useWebSearch = on) }
+    }
+
     // ---- asking
 
     /**
@@ -519,7 +497,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // the chat of this question (a new chat gets its number from the PC with the first answer)
         var askedIn: Int? = screen.chatId
         val request = ChatRequest(screen.workspace.id, screen.chatId, question, language = Locale.getDefault().language,
-            model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase)
+            model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase, useWebSearch = s0.useWebSearch)
         answer = launchForPc {
             try {
                 val chatId = a.ask(request, onChat = { id ->
@@ -601,7 +579,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val link = _state.value.link ?: return QuestionQueue.Added.NOT_WRITTEN
         val q = QueuedQuestion(
             id = UUID.randomUUID().toString(), pcId = link.id, workspaceId = request.workspaceId, workspaceName = screen.workspace.name,
-            chatId = sentIn ?: request.chatId, text = request.message, model = request.model, useKnowledgeBase = request.useKnowledgeBase,
+            chatId = sentIn ?: request.chatId, text = request.message, model = request.model, useKnowledgeBase = request.useKnowledgeBase, useWebSearch = request.useWebSearch,
             language = request.language, askedAt = System.currentTimeMillis(), sent = sent,
         )
         val added = questions.add(q)
@@ -677,7 +655,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 var starting = false
                 try {
                     val request = ChatRequest(q.workspaceId, q.chatId, q.text, language = q.language, model = q.model,
-                        useKnowledgeBase = q.useKnowledgeBase)
+                        useKnowledgeBase = q.useKnowledgeBase, useWebSearch = q.useWebSearch)
                     // stored as "sending" first: a question that went out is never sent again on its own
                     val outcome = questions.send(q) {
                         try {

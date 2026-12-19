@@ -97,7 +97,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
         R.string.state_upcoming to all.filter { !it.done && it.state == "upcoming" },
         R.string.state_done to all.filter { it.done },
     ).filter { it.second.isNotEmpty() }
-    StarkScaffold(nav = NavTab.DEADLINES, topBar = {
+    StarkScaffold(topBar = {
         Bar(stringResource(R.string.nav_deadlines), subtitle = state.link?.pcName, onMenu = openDrawer) {
             IconButton(onClick = { vm.go(com.starkllm.app.Screen.Deadlines) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
@@ -340,7 +340,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
     }
     if (notifyDenied) PermissionDialog(stringResource(R.string.permission_notifications)) { notifyDenied = false }
     val lockTitle = stringResource(R.string.app_lock)
-    StarkScaffold(nav = NavTab.SETTINGS, topBar = { Bar(stringResource(R.string.nav_settings), onMenu = openDrawer) }) { pad ->
+    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_settings), onMenu = openDrawer) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.appearance), start = 4.dp)
             ThemePicker(state.theme, vm::setTheme)
@@ -455,6 +455,7 @@ private fun CalendarPicker(selected: CalendarChoice, onSelect: (CalendarChoice) 
 // ---- the look (themes of the PC, ui/Themes.kt)
 
 private val THEME_NAMES = mapOf(
+    "warm-light" to R.string.theme_warm_light, "warm-dark" to R.string.theme_warm_dark,
     "dark" to R.string.theme_dark, "pink" to R.string.theme_pink, "black" to R.string.theme_black,
     "emerald" to R.string.theme_emerald, "amber" to R.string.theme_amber, "nord" to R.string.theme_nord, "light" to R.string.theme_light,
     "doodle" to R.string.theme_doodle, "doodle-night" to R.string.theme_doodle_night, "flowers" to R.string.theme_flowers,

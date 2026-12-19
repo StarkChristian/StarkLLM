@@ -90,6 +90,15 @@
     <string name="model_default">Standard des PCs</string>
     <string name="use_kb">Wissensdatenbank</string>
     <string name="use_kb_hint">Auch die Ordner der Wissensdatenbank durchsuchen</string>
+    <string name="switch_kb_short">Doks</string>
+    <string name="web_search">Websuche</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Chats durchsuchen</string>
+    <string name="chats_pinned">Angeheftet</string>
+    <string name="chats_today">Heute</string>
+    <string name="chats_yesterday">Gestern</string>
+    <string name="chats_earlier">Früher</string>
+    <string name="manage_workspaces">Arbeitsbereiche verwalten</string>
     <string name="uploaded">An „%1$s“ gesendet. Der PC liest es jetzt.</string>
     <string name="dictation_empty">Es wurde nichts verstanden. Halten Sie die Taste, während Sie sprechen.</string>
     <string name="action_backup_done">Die Sicherung auf dem PC ist fertig und geprüft.</string>
@@ -169,6 +178,8 @@
     <string name="theme_rose">Rosendämmerung</string>
     <string name="theme_mist">Nebel</string>
     <string name="theme_doodle_plus">Kritzelei</string>
+    <string name="theme_warm_light">Warmes Papier</string>
+    <string name="theme_warm_dark">Warmes Braun</string>
     <string name="theme_system">Automatisch</string>
     <string name="calendar">Kalender</string>
     <string name="calendar_auto">Automatisch, nach Sprache</string>

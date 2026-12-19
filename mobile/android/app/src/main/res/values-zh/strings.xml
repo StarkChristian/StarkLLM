@@ -90,6 +90,15 @@
     <string name="model_default">电脑的默认模型</string>
     <string name="use_kb">知识库</string>
     <string name="use_kb_hint">同时搜索知识库文件夹</string>
+    <string name="switch_kb_short">文档</string>
+    <string name="web_search">网页搜索</string>
+    <string name="switch_web_short">网页</string>
+    <string name="search_chats">搜索聊天</string>
+    <string name="chats_pinned">已置顶</string>
+    <string name="chats_today">今天</string>
+    <string name="chats_yesterday">昨天</string>
+    <string name="chats_earlier">更早</string>
+    <string name="manage_workspaces">管理工作区</string>
     <string name="uploaded">已发送到“%1$s”。电脑正在读取。</string>
     <string name="dictation_empty">没有听清。请在说话时按住按钮。</string>
     <string name="action_backup_done">电脑上的备份已完成并通过测试。</string>
@@ -169,6 +178,8 @@
     <string name="theme_rose">玫瑰暮色</string>
     <string name="theme_mist">薄雾</string>
     <string name="theme_doodle_plus">涂鸦</string>
+    <string name="theme_warm_light">暖色纸张</string>
+    <string name="theme_warm_dark">暖棕色</string>
     <string name="theme_system">自动</string>
     <string name="calendar">日历</string>
     <string name="calendar_auto">自动（按语言）</string>
