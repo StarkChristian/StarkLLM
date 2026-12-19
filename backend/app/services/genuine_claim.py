@@ -140,7 +140,7 @@ def files_for(warnings: Iterable[dict], message: str, top: Optional[str] = None)
     about (scam_premise.asked_files: the ones it names, else the best match of the search, top); else none. In other
     answers ("Summarise all my documents"), and about a genuine letter the search ranked first (#624, de Q23: the tax
     notice beside the phishing mail), a sentence that calls a real letter genuine stays as it is."""
-    return scam_premise.asked_files(scam_premise.files(warnings), message, top)
+    return scam_premise.asked_files(scam_premise.files(warnings), message, top, scam_premise.meant(warnings))
 
 
 def wrap(sanitizer, files: Iterable[str], code: Optional[str] = None):
