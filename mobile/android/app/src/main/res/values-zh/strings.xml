@@ -296,7 +296,7 @@
     <string name="nav_documents">文档</string>
     <string name="nav_privacy">隐私</string>
     <string name="privacy_open_hint">电脑上 StarkLLM 的隐私程度</string>
-    <string name="privacy_intro">你电脑上的 StarkLLM 现在的隐私程度。你的文档和 AI 模型从不离开电脑。</string>
+    <string name="privacy_intro">您电脑上的 StarkLLM 现在的隐私程度。您的文档和 AI 模型从不离开电脑。</string>
     <string name="mode_connected_hint">电脑在家中回应这部手机；如果您允许，在外也会回应。</string>
     <string name="mode_offline">完全离线</string>
     <string name="mode_offline_hint">电脑上的 StarkLLM 拒绝所有连接，包括这部手机的连接。</string>
@@ -310,4 +310,8 @@
     <string name="pc_checking">正在连接…</string>
     <string name="pc_unreachable">无法连接</string>
     <string name="deadlines_kept">保存在此手机上，可能不是最新的。</string>
+    <string name="workspaces_unread">电脑响应后，您的工作区会显示在这里。然后您就可以开始对话。</string>
+    <string name="documents_unread">电脑响应后，新文档会显示在这里。</string>
+    <string name="chats_unread">电脑响应后，您的对话会显示在这里。</string>
+    <string name="deadlines_unread">电脑响应后，您的截止日期会显示在这里。</string>
 </resources>

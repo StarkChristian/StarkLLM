@@ -310,4 +310,8 @@
     <string name="pc_checking">接続中…</string>
     <string name="pc_unreachable">接続できません</string>
     <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
+    <string name="workspaces_unread">PC が応答すると、ワークスペースがここに表示されます。その後、チャットを始められます。</string>
+    <string name="documents_unread">PC が応答すると、新しいドキュメントがここに表示されます。</string>
+    <string name="chats_unread">PC が応答すると、チャットがここに表示されます。</string>
+    <string name="deadlines_unread">PC が応答すると、期限がここに表示されます。</string>
 </resources>

@@ -44,6 +44,17 @@ internal fun newestChats(all: List<RecentChat>, chosenId: Int?, max: Int = RECEN
     return newest.filter { it in kept || it.workspace.id == chosenId }
 }
 
+/** The chats just read of some workspaces; null: the PC did not give them, so what was read of that workspace before stays */
+internal fun UiState.withChats(read: List<Pair<Workspace, List<ChatSummary>?>>, chosenId: Int?): UiState {
+    val (given, missing) = read.partition { it.second != null }
+    val missingIds = missing.map { it.first.id }.toSet()
+    val fresh = given.flatMap { (ws, chats) -> chats.orEmpty().map { RecentChat(ws, it) } }
+    return copy(
+        recent = newestChats(recent.filter { it.workspace.id in missingIds } + fresh, chosenId),
+        chatsRead = given.map { it.first.id }.toSet() + chatsRead.intersect(missingIds),
+    )
+}
+
 /**
  * A problem to show; notACode is the phone's own (the camera saw another QR code), text (with its one argument) one that
  * is no Problem. again: what "Try again" does (a read the PC was too busy for).
@@ -106,6 +117,8 @@ data class UiState(
     val workspacesKept: Boolean = false,
     val chats: List<ChatSummary>? = null,
     val recent: List<RecentChat> = emptyList(),
+    /** the workspaces whose chats were read for [recent]: only of these the drawer can say that they have no chats */
+    val chatsRead: Set<Int> = emptySet(),
     val lines: List<ChatLine> = emptyList(),
     /** the chat (Screen.Chat.nonce) whose answer is coming in; it goes on when the user leaves that chat */
     val answeringFor: Long? = null,

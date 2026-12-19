@@ -312,4 +312,8 @@
     <string name="pc_checking">در حال اتصال…</string>
     <string name="pc_unreachable">در دسترس نیست</string>
     <string name="deadlines_kept">ذخیره‌شده در این گوشی. ممکن است به‌روز نباشد.</string>
+    <string name="workspaces_unread">فضاهای کاری شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند. آن وقت می‌توانید گفتگو را شروع کنید.</string>
+    <string name="documents_unread">اسناد تازه وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
+    <string name="chats_unread">گفتگوهای شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
+    <string name="deadlines_unread">مهلت‌های شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
 </resources>

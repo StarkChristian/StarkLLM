@@ -328,7 +328,7 @@ private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (open.isEmpty()) {
-                Text(stringResource(if (state.deadlines == null) R.string.loading else R.string.no_deadlines), style = MaterialTheme.typography.bodyMedium,
+                Text(stringResource(if (state.deadlines == null) unreadText(state, R.string.deadlines_unread) else R.string.no_deadlines), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
             open.forEach { d -> DeadlineRow(d, state.calendar) }
@@ -516,6 +516,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth()) else Spacer(Modifier.height(4.dp))
             NoticeCard(state, vm)
             val list = state.workspaces
+            if (list == null) EmptyHint(stringResource(unreadText(state, R.string.workspaces_unread)))
             if (list != null && list.isEmpty()) {
                 Lucy(Modifier.width(120.dp).align(Alignment.CenterHorizontally).padding(top = 24.dp), description = stringResource(R.string.lucy))
                 EmptyHint(stringResource(R.string.no_workspaces))
@@ -535,7 +536,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(screen.workspace.name, subtitle = state.link?.pcName, onBack = { vm.back() }) },
+        topBar = { Bar(screen.workspace.name, subtitle = pcSubtitle(state), onBack = { vm.back() }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },
@@ -550,6 +551,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
             NoticeCard(state, vm)
             SectionLabel(stringResource(R.string.chats))
             val list = state.chats
+            if (list == null) EmptyHint(stringResource(unreadText(state, R.string.chats_unread)))
             if (list != null && list.isEmpty()) EmptyHint(stringResource(R.string.no_chats))
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list.orEmpty(), key = { it.id }) { chat ->

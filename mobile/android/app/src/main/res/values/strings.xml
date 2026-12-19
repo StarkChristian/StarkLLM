@@ -313,4 +313,8 @@
     <string name="pc_checking">Connecting…</string>
     <string name="pc_unreachable">Not reachable</string>
     <string name="deadlines_kept">Saved on this phone. May be out of date.</string>
+    <string name="workspaces_unread">Your workspaces show here when the PC answers. Then you can start a chat.</string>
+    <string name="documents_unread">New documents show here when the PC answers.</string>
+    <string name="chats_unread">Your chats show here when the PC answers.</string>
+    <string name="deadlines_unread">Your deadlines show here when the PC answers.</string>
 </resources>
