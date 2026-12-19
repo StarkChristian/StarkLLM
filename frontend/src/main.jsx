@@ -1,12 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { followTheme } from './utils/browserTheme'
 import './index.css'
 import './a11y.css'
 import './themes-extra.css'
 import './chatLayout.css'
 import { savedTheme, schemeOf } from './utils/themeIds'
 import { savedChatLayout, applyChatLayout } from './utils/chatLayout'
-import { followTheme } from './utils/browserTheme'
 import App from './App.jsx'
 
 // Apply saved theme before first render to avoid flash
@@ -14,9 +14,9 @@ import App from './App.jsx'
 const startTheme = savedTheme(localStorage);
 document.documentElement.setAttribute('data-theme', startTheme);
 document.documentElement.setAttribute('data-scheme', schemeOf(startTheme));
+followTheme(); // the browser window of the desktop app wears the same colours
 // the layout of the chat page (utils/chatLayout.js), apart from the colours: also before the first render
 applyChatLayout(document.documentElement, savedChatLayout(localStorage));
-followTheme(); // the browser window of the desktop app wears the same colours
 
 import { ToastProvider } from './components/Toast';
 
