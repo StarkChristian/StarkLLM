@@ -99,20 +99,14 @@ final class ScenarioTests: XCTestCase {
     func testRecentOfNewerWorkspaces() throws {
         try XCTSkipUnless(real, "the demo has two workspaces")
         app.launch()
-        let menu = app.buttons.matching(NSPredicate(format: "label == 'Workspaces'")).firstMatch
+        let menu = app.buttons["asks_in"].firstMatch
         XCTAssert(menu.waitForExistence(timeout: 40), "the PC's workspaces did not come")
         sleep(8)
         menu.tap()
         sleep(1)
         let names = app.collectionViews.buttons.allElementsBoundByIndex.map(\.label)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
-        var seen: Set<Int> = []
-        for _ in 0..<4 {
-            for label in app.cells.buttons.allElementsBoundByIndex.map(\.label) {
-                if let i = names.lastIndex(where: { label.hasSuffix(", " + $0) }) { seen.insert(i + 1) }
-            }
-            app.swipeUp()
-        }
+        let seen = recentChats(of: names)
         note("workspaces: \(names.count), Recent shows chats of number: \(seen.sorted())")
         try XCTSkipIf(names.count <= 8, "the PC has \(names.count) workspaces: the old limit did not matter")
         XCTAssert(seen.contains { $0 > 8 }, "no chat of a workspace beyond the first eight")
@@ -128,7 +122,7 @@ final class ScenarioTests: XCTestCase {
         let workspace = try XCTUnwrap(env["SCEN_WORKSPACE"], "SCEN_WORKSPACE is not set")
         continueAfterFailure = true
         app.launch()
-        let menu = app.buttons.matching(NSPredicate(format: "label == 'Workspaces'")).firstMatch
+        let menu = app.buttons["asks_in"].firstMatch
         XCTAssert(menu.waitForExistence(timeout: 40), "the PC's workspaces did not come")
         let before = menu.value as? String ?? ""
         choose(workspace, in: menu)
@@ -152,6 +146,38 @@ final class ScenarioTests: XCTestCase {
         let genuine = env["SCEN_LETTER_REAL"] == "1"
         XCTAssertEqual(has(sender), genuine, genuine ? "the letter's date is not among the deadlines" : "a scam's date is among the deadlines")
         shot("M07-deadlines")
+    }
+
+    /// demo: the steps the two tests above need on the start screen, which otherwise run only with a real PC
+    func testWorkspaceOfNewChat() throws {
+        try XCTSkipIf(real, "demo only")
+        app.launch()
+        let menu = app.buttons["asks_in"].firstMatch
+        XCTAssert(menu.waitForExistence(timeout: 20), "no workspace under the New chat button")
+        let first = try XCTUnwrap(menu.value as? String)
+        menu.tap()
+        sleep(1)
+        let names = app.collectionViews.buttons.allElementsBoundByIndex.map(\.label)
+        let other = try XCTUnwrap(names.first { $0 != first }, "only one workspace: \(names)")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        sleep(1)
+        choose(other, in: menu)
+        XCTAssertEqual(menu.value as? String, other)
+        choose(first, in: menu)
+        XCTAssertEqual(menu.value as? String, first)
+        XCTAssertFalse(recentChats(of: names).isEmpty, "no recent chat names its workspace: \(names)")
+    }
+
+    /// the numbers (from 1) of the workspaces whose chats the start screen shows
+    private func recentChats(of names: [String]) -> Set<Int> {
+        var seen: Set<Int> = []
+        for _ in 0..<4 {
+            for label in app.cells.buttons.allElementsBoundByIndex.map(\.label) {
+                if let i = names.lastIndex(where: { label.hasSuffix(", " + $0) }) { seen.insert(i + 1) }
+            }
+            app.swipeUp()
+        }
+        return seen
     }
 
     private func choose(_ workspace: String, in menu: XCUIElement) {
