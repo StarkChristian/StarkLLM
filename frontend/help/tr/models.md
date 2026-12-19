@@ -32,7 +32,7 @@ Masaüstü uygulamasında kurulu modeller, web görevlerine ne kadar uygun olduk
 **Yapay Zeka Çıkarım Sağlayıcısı** altında şunlardan birini seçin:
 
 - **Yerel Ollama**: model bu bilgisayarda çalışır. Modeli **Yerel Ollama Modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
-- **Özel / Bulut API**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Temel URL**, **API Anahtarı** ve **Model Kimliği** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz.
+- **Özel / Bulut API**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Temel URL**, **API Anahtarı** ve **Model Kimliği** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz. Masaüstü uygulaması anahtarı bu bilgisayarın korumalı anahtar deposunda saklar ve bir daha göstermez; anahtar yedeklere dahil değildir.
 
 Bunun altında yanıtlara ince ayar yapabilirsiniz:
 

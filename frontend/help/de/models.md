@@ -32,7 +32,7 @@ In der Desktop-App zeigen installierte Modelle außerdem, wie gut sie sich für 
 Unter **Wo die KI rechnet** wählen Sie:
 
 - **Lokal mit Ollama**: Das Modell läuft auf diesem PC. Wählen Sie es unter **Lokales Ollama-Modell** aus; die Liste zeigt, wie gut jedes Modell zu diesem PC passt.
-- **Eigene oder Cloud-API**: ein Onlinedienst oder ein anderes Programm, das dieselbe Schnittstelle spricht. Geben Sie **Basis-URL**, **API-Schlüssel** und **Modell-ID** ein, oder beginnen Sie mit einer der **Vorgaben**. Liegt die Adresse nicht auf diesem PC, warnt StarkLLM, dass Ihre Fragen und die dafür gefundenen Textstellen aus Ihren Dokumenten an diesen Dienst gesendet werden, und der Chat zeigt das an, solange er aktiv ist. Onlinedienste funktionieren nicht, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht.
+- **Eigene oder Cloud-API**: ein Onlinedienst oder ein anderes Programm, das dieselbe Schnittstelle spricht. Geben Sie **Basis-URL**, **API-Schlüssel** und **Modell-ID** ein, oder beginnen Sie mit einer der **Vorgaben**. Liegt die Adresse nicht auf diesem PC, warnt StarkLLM, dass Ihre Fragen und die dafür gefundenen Textstellen aus Ihren Dokumenten an diesen Dienst gesendet werden, und der Chat zeigt das an, solange er aktiv ist. Onlinedienste funktionieren nicht, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht. Die Desktop-App bewahrt den Schlüssel im geschützten Schlüsselspeicher dieses Computers auf und zeigt ihn nie wieder an; er ist nicht Teil einer Sicherung.
 
 Darunter können Sie die Antworten feiner einstellen:
 
