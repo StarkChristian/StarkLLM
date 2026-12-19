@@ -1,20 +1,18 @@
 /* The start page of the browser window (webtask-start.js): drawn in the window's own page, where a web page would be.
-   Warm paper of draft B (#696). */
-:root { --sheet:#fffdf9; --card:#fff; --tile:#f7f3eb; --edge:#d5ccbb; --text:#29251f; --soft:#5f574a; --warm:#8a4b08; }
-@media (prefers-color-scheme: dark) { :root { --sheet:#24211d; --card:#2d2924; --tile:#2b2722; --edge:#4a443b; --text:#f4efe6; --soft:#b8ae9d; --warm:#f0b35a; } }
+   The colours are those of webtask-bar.html. */
 
-.start { position:absolute; left:0; right:0; bottom:0; overflow:auto; background:var(--sheet); color:var(--text); font-size:14px; line-height:1.4; container-type:inline-size; }
+.start { position:absolute; inset-inline:0; bottom:0; overflow:auto; background:var(--bg); color:var(--ink); font-size:14px; line-height:1.4; container-type:inline-size; }
 .start .in { box-sizing:border-box; min-height:100%; max-width:1162px; margin:0 auto; padding:64px 64px 24px; display:flex; flex-direction:column; }
 .start h1 { margin:0; font:600 38px/1.2 'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; }
 .start h2 { margin:0 0 12px; font-size:17px; font-weight:650; }
-.start .lead { margin:4px 0 22px; font-size:17px; color:var(--soft); }
-.start form { flex:none; height:58px; max-width:760px; margin:0; padding:0 18px; gap:14px; box-sizing:border-box; border:1.5px solid var(--warm); border-radius:16px; background:var(--card); }
-.start form:focus-within { border-color:var(--warm); box-shadow:0 0 0 3px color-mix(in srgb, var(--warm) 30%, transparent); }
-.start form svg { width:22px; height:22px; color:var(--warm); flex:none; }
-.start form input { font-size:17px; color:var(--text); }
-.start form input::placeholder { color:var(--soft); opacity:1; }
-.start .hint { margin:10px 4px 0; font-size:13px; color:var(--soft); }
-.start .off { margin:0 0 18px; padding:11px 14px; max-width:760px; box-sizing:border-box; border:1px solid var(--warm); border-radius:12px; background:var(--tile); font-weight:600; }
+.start .lead { margin:4px 0 22px; font-size:17px; color:var(--muted); }
+.start form { flex:none; height:58px; max-width:760px; margin:0; padding:0 18px; gap:14px; box-sizing:border-box; border:1.5px solid var(--accent); border-radius:16px; background:var(--card); }
+.start form:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.start form svg { width:22px; height:22px; color:var(--accent); flex:none; }
+.start form input { font-size:17px; color:var(--ink); }
+.start form input::placeholder { color:var(--muted); opacity:1; }
+.start .hint { margin:10px 4px 0; font-size:13px; color:var(--muted); }
+.start .off { margin:0 0 18px; padding:11px 14px; max-width:760px; box-sizing:border-box; border:1px solid var(--accent); border-radius:12px; background:var(--tile); font-weight:600; }
 .start ul { list-style:none; margin:0; padding:0; }
 .start section { min-width:0; }
 .start .favourites { margin-top:30px; }
@@ -25,25 +23,25 @@
 .start .often ul { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
 .start li { position:relative; min-width:0; }
 .start a { display:flex; align-items:center; gap:13px; box-sizing:border-box; color:inherit; text-decoration:none; cursor:pointer; border-radius:12px; min-width:0; }
-.start .favourites a { height:42px; padding:0 14px 0 8px; border:1px solid var(--edge); background:var(--tile); }
-.start .often a { height:100%; flex-direction:column; align-items:stretch; padding:15px; border:1px solid var(--edge); border-radius:16px; background:var(--tile); }
+.start .favourites a { height:42px; padding:0 14px 0 8px; border:1px solid var(--line); background:var(--tile); }
+.start .often a { height:100%; flex-direction:column; align-items:stretch; padding:15px; border:1px solid var(--line); border-radius:16px; background:var(--tile); }
 .start .recent a { padding:10px 36px 10px 4px; border-radius:8px; }
 [dir=rtl] .start .recent a { padding:10px 4px 10px 36px; }
-.start .recent li + li { border-top:1px solid var(--edge); }
-.start a:hover { background:color-mix(in srgb, var(--warm) 10%, var(--tile)); }
-.start a:focus-visible { outline:2px solid var(--warm); outline-offset:2px; }
+.start .recent li + li { border-top:1px solid var(--line); }
+.start a:hover { background:color-mix(in srgb, var(--accent) 10%, var(--tile)); }
+.start a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .start .names { min-width:0; }
 .start .names b, .start .names bdi { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .start .names b { font-weight:600; }
-.start .names bdi { font-size:12px; color:var(--soft); }
-[dir=rtl] .start .names bdi { text-align:right; }
-.start li > button { position:absolute; inset-inline-end:6px; top:6px; width:28px; height:28px; color:var(--soft); opacity:0; }
+.start .names bdi { font-size:12px; color:var(--muted); }
+[dir=rtl] .names bdi, [dir=rtl] .names b { text-align:right; }
+.start li > button { position:absolute; inset-inline-end:6px; top:6px; width:28px; height:28px; color:var(--muted); opacity:0; }
 .start .recent li > button { top:50%; margin-top:-14px; inset-inline-end:2px; }
 .start li:hover > button, .start li:focus-within > button { opacity:1; }
 .start li > button svg { width:14px; height:14px; }
-.start .kept { display:flex; flex-wrap:wrap; align-items:center; gap:8px 26px; margin-top:auto; padding-top:28px; color:var(--soft); font-size:13px; }
+.start .kept { display:flex; flex-wrap:wrap; align-items:center; gap:8px 26px; margin-top:auto; padding-top:28px; color:var(--muted); font-size:13px; }
 .start .kept label { display:flex; align-items:center; gap:8px; cursor:pointer; }
-.start .kept input { flex:none; accent-color:var(--warm); }
+.start .kept input { flex:none; accent-color:var(--accent); }
 
 /* a site: its first letter on a colour made from its name, white on it at least 4.5:1 */
 .site { width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; color:#fff; background:#6b6254; font-size:14px; font-weight:700; line-height:1; text-transform:uppercase; }

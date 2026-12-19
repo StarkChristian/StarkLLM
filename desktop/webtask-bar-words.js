@@ -24,6 +24,7 @@ function words() {
     aiNudge: t('Do you want to take over?'), aiNudgeHint: t('The AI is still working. Your click or key did not reach the page.'),
     yourTurn: t('Your turn'), pausedHint: t('The AI is waiting. Hand the window back when you are done.'), questionHint: t('The AI is waiting for you. What it needs is in the chat.'),
     takeOver: t('Take over'), stopTask: t('Stop'), handBack: t('Hand back to StarkLLM'), toChat: t('Go to the chat'),
+    openTabs: t('Open tabs'), byLucy: t('Opened by Lucy'),
     // the start page (webtask-start.js)
     morning: t('Good morning'), day: t('Good afternoon'), evening: t('Good evening'), looking: t('What are you looking for today?'),
     searchNote: t('Enter searches with DuckDuckGo. Nothing is sent while you type.'), often: t('Often used'), recent: t('Pick up where you left off'),

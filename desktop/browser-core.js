@@ -430,7 +430,7 @@ function accountAfter({ account = '', session = '' }, { user = '', token = '' })
 
 // The height of the bar above the page: tabs, address bar, the favourites bar when shown, the find row when open.
 // local: the strip of a tab that shows a local tool the user allowed ("Local tool allowed: …")
-const HEIGHTS = { tabs: 36, toolbar: 44, favourites: 30, find: 40, local: 28 };
+const HEIGHTS = { tabs: 42, toolbar: 50, favourites: 32, find: 40, local: 28 };
 // Where the task window goes when a task starts (owner, live demo 17 Dec: he did not see the browser at all): the right
 // part of the work area of the display the chat is on, at least 760 px wide, the whole height; the chat keeps the left
 function taskWindowBounds(area) {
