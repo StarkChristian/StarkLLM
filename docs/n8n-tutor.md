@@ -12,6 +12,9 @@ The AI model decides only *which* workflow and *which values* (time, feed addres
 background creation (`n8n-simple.js`, `n8n-fill.js`). The clicks are not decided by a model: every template has a
 designed, tested step plan.
 
+The offer comes first on every path: also for a malformed call of a small model that the app can build from the user's
+message (`offerOrCreate`), and while the answer is still being written (the editor button then waits until it is done).
+
 ## Files
 
 | File | What it does |

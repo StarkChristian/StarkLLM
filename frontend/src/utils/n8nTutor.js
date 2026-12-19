@@ -19,6 +19,18 @@ export async function tutorOfferFor(args, asked) {
   }
 }
 
+// a malformed create_workflow_simple the app can build from the user's message: the same offer first, as for a good call
+// (19 Dec 2026: it was created in the background without the choice). bridge: utils/mcpBridge.js; show: the card shows
+// the choice; create: the background creation, which then runs only on the user's click. -> 'offered' | 'created'
+export async function offerOrCreate({ bridge, chatId, content, asked, show, create }) {
+  const name = 'ext__n8n__create_workflow_simple';
+  const r = bridge && bridge.check ? await bridge.check(name, chatId, {}, content).catch(() => null) : null;
+  const offer = r && r.ok ? await tutorOfferFor({}, asked) : null;
+  if (offer) { show(offer); return 'offered'; }
+  await create();
+  return 'created';
+}
+
 // the task as the chat shows it; it names n8n's address, so the task may work there (desktop/local-allow.js taskOrigin)
 export function tutorTaskText(offer, t = tUi) {
   const v = (offer && offer.values) || {};
