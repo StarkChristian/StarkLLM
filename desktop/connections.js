@@ -4,7 +4,7 @@
 // Package downloads go through the network layer (netguard, feature "connection_install") and are refused while fully
 // offline.
 const { app, dialog, BrowserWindow, safeStorage } = require('electron');
-const { spawn } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +14,7 @@ const mcpb = require('./mcpb');
 const mcp = require('./mcp');
 const { createSecretStore } = require('./secret-store');
 const { getShared } = require('./netguard');
+const { system32 } = require('./programs');
 const { featureOn } = require('./platform-features');
 
 const STEP_MINUTES = 15;
@@ -32,6 +33,15 @@ const cat = () => {
   return catalog;
 };
 const findEntry = (id) => cat().entries.find((e) => e.id === id);
+
+// ends a program together with everything it started
+function endProgram(child) {
+  if (process.platform === 'win32' && child.pid) {
+    execFile(system32('taskkill'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
+  } else {
+    try { child.kill(); } catch { /* gone */ }
+  }
+}
 
 // one command of an installation; host: announced to netguard first (refused while fully offline)
 function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
@@ -54,13 +64,22 @@ function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
     }
     let out = '';
     let err = '';
-    const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    const timer = setTimeout(() => { try { child.kill(); } catch { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    // the privacy switch closed: the program ends with everything it started; nothing it left counts as installed
+    const closed = handle && handle.signal;
+    const end = () => endProgram(child);
+    if (closed) closed.addEventListener('abort', end, { once: true });
+    // over: its number may belong to another program by the time the switch closes
+    const over = () => { clearTimeout(timer); if (closed) closed.removeEventListener('abort', end); };
     child.stdout.on('data', (b) => { out = (out + b.toString('utf8')).slice(-20000); });
     child.stderr.on('data', (b) => { err = (err + b.toString('utf8')).slice(-20000); });
-    child.on('error', (e) => { clearTimeout(timer); if (handle) handle.fail(e); reject(new Error(`could not start ${path.basename(step.command)}: ${e.message}`)); });
+    child.on('error', (e) => { over(); if (handle) handle.fail(e); reject(new Error(`could not start ${path.basename(step.command)}: ${e.message}`)); });
     child.on('close', (code) => {
-      clearTimeout(timer);
-      if (code === 0) {
+      over();
+      if (closed && closed.aborted) {
+        handle.fail(closed.reason);
+        reject(closed.reason);
+      } else if (code === 0) {
         if (handle) handle.finish({ status: 0 });
         resolve({ stdout: out, stderr: err });
       } else {
@@ -144,7 +163,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   if (entry.package.dataDirEnv) env[entry.package.dataDirEnv] = path.join(paths.base, 'data', entry.id);
   // the setup of the entry (the Blender add-on, the GIMP plug-in ...), with the program that was just installed
   const launch = launchFor({ kind: 'catalog', catalogId: entry.id });
-  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...(launch.env || {}) } }));
+  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
   // DaVinci Resolve's setup ends with a check that needs Resolve itself: without it the helper is still in place, and the
   // server says what is missing when it is used
   let setupWarning = '';
@@ -152,7 +171,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     try {
       await runSteps(setup, { onProgress });
     } catch (e) {
-      if (!entry.package.setupOptional) throw e;
+      if (!entry.package.setupOptional || e.code === 'STARKLLM_OFFLINE') throw e;
       setupWarning = String(e.message || e).slice(0, 300);
       log(`Connection ${entry.id}: setup incomplete: ${setupWarning}`);
     }
@@ -310,7 +329,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
       return { error: e && e.code === 'STARKLLM_OFFLINE' ? 'offline' : e && e.code === 'STARKLLM_BUSY' ? 'busy' : 'failed', message: String((e && e.message) || e).slice(0, 300) };
     }
   };
-  const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch (e) { /* window closed */ } };
+  const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch { /* window closed */ } };
   ipcMain.handle('connections:catalog', allowed(async (_e, lang) => {
     const installed = mcp.readServers().filter((s) => s.kind === 'catalog');
     const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en').map((e) => {
@@ -326,7 +345,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     chosenFolders.add(r.filePaths[0]);
     return { path: r.filePaths[0] };
   }));
-  ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...(opts || {}), onProgress: progressTo(event, id) })));
+  ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...opts, onProgress: progressTo(event, id) })));
   ipcMain.handle('connections:uninstall', allowed(async (_e, serverId) => uninstall(serverId)));
   ipcMain.handle('connections:choose-bundle', allowed(async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
