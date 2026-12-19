@@ -1,7 +1,7 @@
 # Long chats: longchat-v1
 
 Does StarkLLM still answer right when a chat gets long, and is the older part summarised correctly? Nine everyday chats of
-27 to 33 turns, the same in every language: moving flat, a new job, a trip, a tax letter (uploaded), a family budget, caring
+27 to 32 turns, the same in every language: moving flat, a new job, a trip, a tax letter (uploaded), a family budget, caring
 for a parent, a small workshop, learning with changes of topic, writing a speech. Everything in them is invented.
 
 Each chat has facts told early and asked late, at least one fact the user corrects (the newest counts), things that were
