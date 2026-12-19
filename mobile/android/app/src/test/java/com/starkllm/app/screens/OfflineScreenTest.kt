@@ -9,6 +9,7 @@ import com.starkllm.app.ui.DocumentsScreen
 import com.starkllm.app.ui.Drawer
 import com.starkllm.app.ui.HomeScreen
 import com.starkllm.app.ui.PrivacyScreen
+import com.starkllm.app.ui.ThisPcScreen
 import com.starkllm.app.ui.WorkspacesScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,6 +102,24 @@ class OfflineScreenTest : ScreenTest() {
         show { _, vm -> ChatsScreen(offline.copy(screen = chats), vm, chats) }
         assertTrue("the chats of a workspace", nodesWithText(unreachable()).isNotEmpty())
         assertTrue(nodesWithText(activity.getString(R.string.chats_unread)).isNotEmpty())
+    }
+
+    /** Flip5, 19 Dec: "Loading" for ever, and "allow it on the PC" although this phone may manage it */
+    @Test
+    fun thisPcAndPrivacySayNothingThatOnlyThePcKnows() {
+        show { a, vm -> ThisPcScreen(offline.copy(screen = Screen.ThisPc), vm, a, openDrawer = {}) }
+        screenshot("offline-pc")
+        for (id in listOf(R.string.loading, R.string.this_phone_may, R.string.actions_not_allowed)) {
+            assertTrue(activity.getString(id), nodesWithText(activity.getString(id)).isEmpty())
+        }
+        assertTrue("the paired PCs stay", nodesWithText(activity.getString(R.string.unpair)).isNotEmpty())
+        close()
+        show { a, vm -> PrivacyScreen(offline.copy(screen = Screen.Privacy), vm, a, openDrawer = {}) }
+        assertTrue(nodesWithText(activity.getString(R.string.actions_not_allowed)).isEmpty())
+        close()
+        show { a, vm -> ThisPcScreen(Demo.state().copy(screen = Screen.ThisPc), vm, a, openDrawer = {}) }
+        assertTrue("the PC answered: it is said", nodesWithText(activity.getString(R.string.actions_not_allowed)).isNotEmpty())
+        assertTrue(nodesWithText(activity.getString(R.string.this_phone_may)).isNotEmpty())
     }
 
     @Test

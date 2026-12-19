@@ -254,6 +254,10 @@
     <string name="src_photo">عکس</string>
     <string name="src_part">بخش %1$s</string>
     <string name="src_at">در %1$s</string>
+    <string name="src_slide">اسلاید %1$s</string>
+    <string name="src_sheet">برگهٔ «%1$s»</string>
+    <string name="src_section">بخش «%1$s»</string>
+    <string name="src_chapter">فصل «%1$s»</string>
     <string name="src_ocr">خوانده‌شده از تصویر</string>
     <string name="src_vision">توصیف‌شده توسط مدل تصویر</string>
     <string name="home_photo">عکس گرفتن از نامه</string>

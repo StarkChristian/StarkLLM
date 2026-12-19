@@ -56,6 +56,20 @@ internal fun UiState.withChats(read: List<Pair<Workspace, List<ChatSummary>?>>, 
 }
 
 /**
+ * Where New chat opens: the chosen workspace. Before the workspaces were ever read (the first start after an update, with
+ * the PC off) the one the user chose earlier is known by its number only; a question can wait for it like any other. null:
+ * none was chosen, and the app does not guess one, because the question would go to documents the user did not pick.
+ */
+internal val UiState.newChatPlace: Workspace?
+    get() = workspace ?: Workspace(workspaceId).takeIf { workspaces == null && workspaceId > 0 }
+
+/** The workspaces the PC sent; an open chat of a workspace known by its number only gets its name */
+internal fun UiState.withWorkspaces(list: List<Workspace>): UiState = copy(
+    workspaces = list, workspacesKept = false,
+    screen = if (screen is Screen.Chat && screen.workspace.name.isEmpty()) screen.copy(workspace = list.firstOrNull { it.id == screen.workspace.id } ?: screen.workspace) else screen,
+)
+
+/**
  * A problem to show; notACode is the phone's own (the camera saw another QR code), text (with its one argument) one that
  * is no Problem. again: what "Try again" does (a read the PC was too busy for).
  */

@@ -1,5 +1,9 @@
 package com.starkllm.app.data
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -66,5 +70,21 @@ class HelloWithinTest {
         } catch (e: ApiException) {
             assertEquals(Problem.UNREACHABLE, e.problem)
         }
+    }
+
+    @Test
+    fun aCheckNobodyWaitsForEndsAtOnce() = runBlocking {
+        // the app goes into the background during a quiet check: the connection must not stay open for its whole time
+        val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).also { mute = it }
+        val held = java.util.concurrent.CopyOnWriteArrayList<java.net.Socket>()
+        thread(isDaemon = true) { runCatching { while (true) held += socket.accept() } }
+        val api = StarkApi(listOf("127.0.0.1"), socket.localPort, pin, "TOKEN", silenceMs = 60_000)
+        val check = launch(Dispatchers.IO) { runCatching { api.hello(30_000) } }
+        while (held.isEmpty()) delay(10)
+        val began = System.nanoTime()
+        check.cancelAndJoin()
+        val ms = (System.nanoTime() - began) / 1_000_000
+        assertTrue("ended at once, not after its 30 s ($ms ms)", ms < 5_000)
+        held.forEach { runCatching { it.close() } }
     }
 }

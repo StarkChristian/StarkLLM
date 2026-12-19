@@ -1,20 +1,35 @@
 package com.starkllm.app.screens
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import com.starkllm.app.R
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.RecentChat
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.ui.ChatScreen
 import com.starkllm.app.ui.Drawer
+import com.starkllm.app.ui.LeaveFieldWhen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -98,6 +113,38 @@ class ChatFTest : ScreenTest() {
         assertTrue(vm.state.value.useWebSearch)
         val role = compose.onNodeWithTag("web-switch", useUnmergedTree = true).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Role)
         assertEquals(androidx.compose.ui.semantics.Role.Switch, role)
+    }
+
+    /** Flip5, 19 Dec: in Persian "... bills?" had its question mark in front of the last line */
+    @Test
+    fun anEnglishQuestionBeingWrittenInPersianKeepsItsQuestionMarkAtItsEnd() {
+        show(device = FLIP5.replaceFirst("de-", "fa-"), fontScale = 1.0f) { a, vm -> ChatScreen(chatState, vm, Demo.chat, a, openDrawer = {}) }
+        val field = compose.onNode(hasSetTextAction())
+        field.performTextInput("Which bills are open?")
+        compose.waitForIdle()
+        val results = mutableListOf<TextLayoutResult>()
+        field.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        assertEquals(ResolvedTextDirection.Ltr, results.single().getParagraphDirection(0))
+    }
+
+    /** Flip5, 19 Dec: the keyboard stayed and covered the lower half of the drawer */
+    @Test
+    fun openingTheDrawerLeavesTheField() {
+        var open by mutableStateOf(false)
+        show { _, _ ->
+            LeaveFieldWhen(open)
+            BasicTextField(value = "", onValueChange = {}, modifier = Modifier.fillMaxWidth().testTag("field"))
+        }
+        compose.onNodeWithTag("field").performClick().assertIsFocused()
+        open = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("field").assertIsNotFocused()
+    }
+
+    @Test
+    fun theDrawerCallsTheFirstPlaceAsItsPageIsCalled() {
+        show(fontScale = 1.0f) { _, vm -> Drawer(Demo.state(), vm) {} }
+        assertTrue(nodesWithText(activity.getString(R.string.home_title)).isNotEmpty())
     }
 
     @Test

@@ -254,6 +254,10 @@
     <string name="src_photo">Foto</string>
     <string name="src_part">Teil %1$s</string>
     <string name="src_at">bei %1$s</string>
+    <string name="src_slide">Folie %1$s</string>
+    <string name="src_sheet">Tabellenblatt „%1$s“</string>
+    <string name="src_section">Abschnitt „%1$s“</string>
+    <string name="src_chapter">Kapitel „%1$s“</string>
     <string name="src_ocr">aus dem Bild gelesen</string>
     <string name="src_vision">vom Bildmodell beschrieben</string>
     <string name="home_photo">Brief fotografieren</string>

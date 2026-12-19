@@ -188,6 +188,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** A quiet check while the app is open (watchConnection, #645): no "Connecting...", no notice; a PC that is back is read again */
+    internal suspend fun recheck() {
+        val a = api?.takeIf { _state.value.mayRecheck } ?: return
+        val answer = runCatching { a.hello(HELLO_WITHIN_MS) }
+        currentCoroutineContext().ensureActive()
+        if (a !== api || !_state.value.mayRecheck) return        // something newer asks the PC, or another PC is used
+        val hello = answer.getOrElse { e -> return noHello(e as? Exception ?: throw e) }
+        val back = hello.signedIn && (_state.value.hello == null || !_state.value.workspacesRead)
+        _state.update { it.copy(hello = hello, silent = false) }
+        if (back) refreshAll()
+    }
+
     /** Runs a request; a removed pairing sends the user back to the pairing screen. again: what "Try again" does. */
     private fun request(again: (() -> Unit)? = null, block: suspend (StarkApi) -> Unit) {
         val a = api ?: return
@@ -296,7 +308,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return@request
         }
         val list = a.workspaces()
-        _state.update { it.copy(workspaces = list, workspacesKept = false) }
+        _state.update { it.withWorkspaces(list) }
         _state.value.link?.let { prefs.keepWorkspaces(it.id, list) }
         sendWaiting()
         coroutineScope {
@@ -356,8 +368,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun readChat(chatId: Int): Unit = request(again = { readChat(chatId) }) { a -> loadChat(a, chatId) }
 
     fun newChat(ws: Workspace) = _state.update { it.copy(screen = Screen.Chat(ws, null, "", it.screen.let { s -> if (s is Screen.Chat) s.from else s }), lines = emptyList()) }
-    /** a new chat in the chosen workspace (top bar and drawer); no workspace yet: the list of workspaces */
-    fun startNewChat() = _state.value.workspace?.let(::newChat) ?: go(Screen.Workspaces)
+    /** a new chat in the chosen workspace (top bar and drawer); none known yet: the list of workspaces */
+    fun startNewChat() = _state.value.newChatPlace?.let(::newChat) ?: go(Screen.Workspaces)
 
     fun deleteChat(ws: Workspace, chat: ChatSummary) = request { a ->
         a.deleteChat(chat.id)
@@ -402,17 +414,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- asking
-
-    /**
-     * From the home screen: a new chat in the chosen workspace. false: the question was not sent (another answer is
-     * still coming in, no PC, no workspace); the screen stays and the field keeps the text.
-     */
-    fun askNew(text: String): Boolean {
-        val ws = _state.value.workspace ?: return false
-        if (!mayAsk(text)) return false
-        _state.update { it.copy(screen = Screen.Chat(ws, null, "", Screen.Home), lines = emptyList()) }
-        return ask(text)
-    }
 
     private fun mayAsk(text: String): Boolean {
         if (text.isBlank() || api == null) return false

@@ -91,7 +91,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
                             Text(documentSummary(doc, letterKindText(doc.letterKind), deadlines, locale), style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp).testTag("document-row"))
                             doc.workspace?.takeIf { it.isNotBlank() }?.let {
-                                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                                Text(bidi(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                                     overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -102,7 +102,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
             val workspaces = state.workspaces.orEmpty()
             if (workspaces.isEmpty()) item { EmptyHint(stringResource(if (state.workspaces != null) R.string.no_workspaces else unreadText(state, R.string.workspaces_unread))) }
             items(workspaces, key = { "ws-${it.id}" }) { ws ->
-                ListCard(StarkIcons.Folder, ws.name, onClick = { vm.openWorkspace(ws) }) {
+                ListCard(StarkIcons.Folder, bidi(ws.name), onClick = { vm.openWorkspace(ws) }) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -134,7 +134,7 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
     StarkScaffold(topBar = { Bar(stringResource(R.string.nav_privacy), subtitle = pcSubtitle(state), onMenu = openDrawer) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            NoticeCard(state, vm)
+            NoticeCard(state, vm, Modifier)
             Text(stringResource(R.string.privacy_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp))
             GlassCard(Modifier.fillMaxWidth().testTag("privacy-track")) {
@@ -165,7 +165,7 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
                     Icon(StarkIcons.CloudOff, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_offline), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
                 }
-            } else {
+            } else if (state.hello != null) {   // before the PC answered it is not known what this phone may do
                 Text(stringResource(R.string.actions_not_allowed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp))
             }

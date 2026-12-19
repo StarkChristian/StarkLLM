@@ -252,6 +252,10 @@
     <string name="src_photo">写真</string>
     <string name="src_part">パート %1$s</string>
     <string name="src_at">%1$s</string>
+    <string name="src_slide">スライド %1$s</string>
+    <string name="src_sheet">シート「%1$s」</string>
+    <string name="src_section">セクション「%1$s」</string>
+    <string name="src_chapter">章「%1$s」</string>
     <string name="src_ocr">画像から読み取り</string>
     <string name="src_vision">画像モデルによる説明</string>
     <string name="home_photo">手紙を撮影</string>

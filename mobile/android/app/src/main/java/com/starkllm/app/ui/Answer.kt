@@ -147,7 +147,7 @@ internal fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, in
         Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(StarkIcons.Schedule, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(bidi(text), style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(when { sending -> R.string.queue_sending; interrupted -> R.string.queue_interrupted; failed -> R.string.queue_failed; else -> R.string.queue_waiting }),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -284,6 +284,9 @@ private val HOW = Regex("""^(.*?)\s*\((OCR|Vision)\)$""")
 private val PAGE = Regex("""^Page (\d+)$""")
 private val CHUNK = Regex("""^Chunk (\d+)$""")
 private val TIME = Regex("""^Time (\d{2}:\d{2}:\d{2})$""")
+private val SLIDE = Regex("""^Slide (\d+)$""")
+// the heading of the document, then the number of the piece, which says nothing to a person
+private val NAMED = Regex("""^(Sheet|Section|Chapter):? '(.*)'(?: \(chunk \d+\)|,? Chunk \d+)?$""")
 
 @Composable
 internal fun readableSource(label: String): String {
@@ -300,6 +303,14 @@ internal fun readableSource(label: String): String {
         ?: (if (rest == "Image") stringResource(R.string.src_photo) else null)
         ?: CHUNK.matchEntire(rest)?.let { stringResource(R.string.src_part, Words.number(it.groupValues[1], locale)) }
         ?: TIME.matchEntire(rest)?.let { stringResource(R.string.src_at, Words.digits(it.groupValues[1], locale)) }
+        ?: SLIDE.matchEntire(rest)?.let { stringResource(R.string.src_slide, Words.number(it.groupValues[1], locale)) }
+        ?: NAMED.matchEntire(rest)?.let {
+            stringResource(when (it.groupValues[1]) {
+                "Sheet" -> R.string.src_sheet
+                "Section" -> R.string.src_section
+                else -> R.string.src_chapter
+            }, bidi(it.groupValues[2]))
+        }
         ?: rest
     // in Persian and Arabic the line is right to left and the file name ("Brief.pdf") one isolated piece in it, so its
     // full stop stays where it belongs

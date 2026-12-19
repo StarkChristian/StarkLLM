@@ -174,6 +174,40 @@ class QualityScreenTest : ScreenTest() {
         }
     }
 
+    /** the places the PC names in English (backend rag_service.py, citations.py) are said in the app's language */
+    @Test
+    fun everyPlaceOfASourceIsInTheLanguageOfTheApp() {
+        val places = mapOf("Slide 3" to R.string.src_slide, "Section: 'ABC' (chunk 2)" to R.string.src_section, "Section: 'ABC' Chunk 2" to R.string.src_section,
+            "Chapter: 'ABC' (chunk 4)" to R.string.src_chapter, "Chapter: 'ABC'" to R.string.src_chapter, "Sheet 'ABC' (chunk 1)" to R.string.src_sheet)
+        for (language in listOf("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa")) {
+            show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f) { _, _ ->
+                androidx.compose.foundation.layout.Column { places.keys.forEach { Text(readableSource("plan.pptx ($it)")) } }
+            }
+            assertTrue("$language: chunk", nodesWithText("hunk").isEmpty())
+            for ((place, text) in places) {
+                val words = activity.getString(text, "|").substringBefore("|").trim()
+                assertTrue("$language: $place", nodesWithText(words).isNotEmpty())
+                if (language != "en") assertTrue("$language: $place is not English", words != activity.createConfigurationContext(
+                    android.content.res.Configuration(activity.resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) }).getString(text, "|").substringBefore("|").trim() || language == "fr")
+            }
+            close()
+        }
+    }
+
+    @Test
+    fun theNamesThePcGivesAChatByItselfAreInTheLanguageOfTheApp() {
+        for (language in listOf("de", "zh", "fa")) {
+            show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f) { _, _ ->
+                androidx.compose.foundation.layout.Column { listOf("New Chat", "Untitled Chat", "Image", "Rent 2026").forEach { Text(com.starkllm.app.ui.chatTitle(it)) } }
+            }
+            assertEquals(language, 2, nodesWithText(activity.getString(R.string.new_chat)).size)
+            assertEquals(language, 1, nodesWithText(activity.getString(R.string.src_photo)).size)
+            assertTrue("what a person wrote stays", nodesWithText("Rent 2026").isNotEmpty())
+            for (english in listOf("New Chat", "Untitled Chat", "Image")) assertTrue("$language: $english", nodesWithText(english).isEmpty())
+            close()
+        }
+    }
+
     @Test
     fun aGermanAnswerInThePersianInterfaceIsLeftToRight() {
         val german = "Die Frist ist der 29.11.2026."

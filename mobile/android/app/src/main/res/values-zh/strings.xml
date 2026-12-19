@@ -252,6 +252,10 @@
     <string name="src_photo">照片</string>
     <string name="src_part">第 %1$s 部分</string>
     <string name="src_at">位于 %1$s</string>
+    <string name="src_slide">第 %1$s 张幻灯片</string>
+    <string name="src_sheet">工作表“%1$s”</string>
+    <string name="src_section">章节“%1$s”</string>
+    <string name="src_chapter">章“%1$s”</string>
     <string name="src_ocr">从图片中读取</string>
     <string name="src_vision">由图像模型描述</string>
     <string name="home_photo">拍摄信件</string>

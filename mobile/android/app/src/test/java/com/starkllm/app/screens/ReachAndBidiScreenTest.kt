@@ -68,4 +68,30 @@ class ReachAndBidiScreenTest : ScreenTest() {
         show(device = FLIP5.replaceFirst("de-", "fa-"), fontScale = 1.0f) { _, vm -> Drawer(state, vm) {} }
         assertTrue(nodesWithText("\u2068$title\u2069").isNotEmpty())
     }
+
+    @Test
+    fun namesOfThePcAreIsolatedOnEveryPage() {
+        val fa = FLIP5.replaceFirst("de-", "fa-")
+        val letters = com.starkllm.app.data.Workspace(1, "Letters 2026 (old)")
+        fun isolated(what: String, text: String) = assertTrue(what, nodesWithText("\u2068$text\u2069").isNotEmpty())
+        val state = Demo.state(queue = Demo.queue.take(1).map { it.copy(workspaceName = letters.name, text = "Is it paid?") }).copy(
+            workspaces = listOf(letters), recent = listOf(RecentChat(letters, ChatSummary(7, "Which deadlines are open?"))), deadlines = emptyList())
+        show(device = fa, fontScale = 1.0f) { _, vm -> androidx.compose.foundation.layout.Column { com.starkllm.app.ui.RecentChatsCard(state, vm) } }
+        isolated("Today: the chat", "Which deadlines are open?")
+        isolated("Today: its workspace", letters.name)
+        close()
+        show(device = fa, fontScale = 1.0f) { a, vm -> HomeScreen(state, vm, a, openDrawer = {}, focusAsk = 0) }
+        isolated("a waiting question", "Is it paid?")
+        isolated("its workspace", letters.name)
+        close()
+        show(device = fa, fontScale = 1.0f) { _, vm -> com.starkllm.app.ui.WorkspacesScreen(state, vm, openDrawer = {}) }
+        isolated("Workspaces", letters.name)
+        close()
+        val chats = com.starkllm.app.Screen.Chats(letters)
+        show(device = fa, fontScale = 1.0f) { _, vm -> com.starkllm.app.ui.ChatsScreen(state.copy(screen = chats), vm, chats) }
+        isolated("the chats of a workspace", letters.name)
+        close()
+        show(device = fa, fontScale = 1.0f) { _, vm -> com.starkllm.app.ui.DocumentsScreen(state.copy(home = null), vm, openDrawer = {}) }
+        isolated("Documents", letters.name)
+    }
 }

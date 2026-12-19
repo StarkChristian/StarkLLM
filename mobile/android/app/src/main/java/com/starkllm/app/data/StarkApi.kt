@@ -476,10 +476,17 @@ class StarkApi(
     suspend fun hello(withinMs: Long): Hello = withContext(Dispatchers.IO) {
         val calls = java.util.concurrent.CopyOnWriteArrayList<Call>()
         val late = java.util.concurrent.atomic.AtomicBoolean(false)
+        val done = java.util.concurrent.atomic.AtomicBoolean(false)
+        // too late, or nobody waits for it any more (the app went into the background): the calls end
         val watch = launch {
-            kotlinx.coroutines.delay(withinMs)
-            late.set(true)
-            calls.forEach { it.cancel() }
+            try {
+                kotlinx.coroutines.delay(withinMs)
+            } finally {
+                if (!done.get()) {
+                    late.set(true)
+                    calls.forEach { it.cancel() }
+                }
+            }
         }
         try {
             val text = check(execute("GET", "/phone/v1/hello", register = { c -> calls += c; if (late.get()) c.cancel() })).use { it.body.string() }
@@ -488,6 +495,7 @@ class StarkApi(
             if (late.get()) throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, "no hello within $withinMs ms")
             throw e
         } finally {
+            done.set(true)
             watch.cancel()
         }
     }
