@@ -54,12 +54,17 @@ test('a malformed create gets the same offer first; it is created only on the cl
   delete globalThis.window;
 });
 
+test('a malformed create is known by its name, also after the name of a step', async () => {
+  const { isBrokenCreate } = await load();
+  for (const raw of ['{"name": "create_workflow_simple", "arg', '{"name":"ext__n8n__create_workflow_simple"', '{"steps":[{"name":"Set"}], "name": "create_workflow_simple"']) assert.ok(isBrokenCreate(raw), raw);
+  for (const raw of ['{"name": "run_workflow"', '', null]) assert.ok(!isBrokenCreate(raw));
+});
+
 test('no path of the card creates past the offer: malformed calls, and cards shown while the answer is being written', () => {
   const card = read('frontend/src/components/ToolCallCard.jsx');
-  // the one place that creates for a malformed call is handed to offerOrCreate
+  // the one place that creates for a malformed call comes after the offer, in the same effect
   assert.equal(card.split("bridge.call('ext__n8n__create_workflow_simple'").length, 2);
-  assert.match(card, /const create = \(\) => bridge\.call\('ext__n8n__create_workflow_simple'/);
-  assert.match(card, /offerOrCreate\(\{ bridge, chatId, content, asked, create, show:/);
+  assert.match(card, /if \(!brokenGo && asked && isBrokenCreate\(rawCallText\)\) \{[\s\S]{0,120}tutorAsked\.current = true;\s+offerOrCreate\([\s\S]{0,160}create: \(\) => setBrokenGo\(true\) \}\);\s+return;\s+\}\s+sentRef\.current = true;[\s\S]+bridge\.call\('ext__n8n__create_workflow_simple'/);
   assert.match(card, /if \(isBrokenJson && tutor\) \{[\s\S]{0,260}<N8nTutorChoice/);
   // onTutor is null while the answer is being written (App.jsx busy): it must not decide about the offer
   assert.doesNotMatch(card, /if \(onTutor && isLatest/);

@@ -11,7 +11,7 @@ import { parseToolCallJson, brokenCallText, brokenCallName } from '../utils/tool
 import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 import N8nTutorChoice from './N8nTutorChoice';
-import { tutorOfferFor, offerOrCreate } from '../utils/n8nTutor';
+import { tutorOfferFor, offerOrCreate, isBrokenCreate } from '../utils/n8nTutor';
 
 // the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
@@ -108,6 +108,7 @@ export default function ToolCallCard({
   const [restore, setRestore] = useState(null); // { status: 'running' | 'done' | 'error', text }
   // the n8n tutor can build this create in the n8n editor: { offer, state } (N8nTutorChoice); the card then does not run by itself
   const [tutor, setTutor] = useState(null);
+  const [brokenGo, setBrokenGo] = useState(false); // a malformed create: no offer, or the user chose the background
   const tutorAsked = useRef(false); // the desktop app was asked for that offer: before it, a create never runs by itself
   // onTutor is null while the answer is still being written: the button waits, the offer does not
   const tutorInEditor = !onTutor ? null : async () => {
@@ -262,6 +263,13 @@ export default function ToolCallCard({
   // only, so it can send it again (S04/S05, 16 Dec 2026: the card said "Malformed" and the chat stopped there)
   useEffect(() => {
     if (!isBrokenJson || !isLatest || !fresh || !onSendToolResult || sentRef.current || toolRuns >= MAX_AUTO_RUNS) return;
+    // a malformed create the app may build itself (below): the offer of the tutor first, as for a good call
+    if (!brokenGo && asked && isBrokenCreate(rawCallText)) {
+      if (tutorAsked.current) return;
+      tutorAsked.current = true;
+      offerOrCreate({ bridge: mcpBridge(), chatId, content, asked, show: (offer) => setTutor({ offer, state: 'offer' }), create: () => setBrokenGo(true) });
+      return;
+    }
     sentRef.current = true;
     const read = parseToolCallJson(rawCallText || '');
     const tellModel = (result) => {
@@ -274,24 +282,22 @@ export default function ToolCallCard({
     };
     const broken = brokenCallText(read.error || 'not a tool call with a name');
     // a malformed create of an n8n workflow (Topol film v3, 17 Dec 2026): when the user's message names one known
-    // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js), with the same
-    // offer of the tutor first as a good call (offerOrCreate); without an offer it runs like the call would have
-    // (switched off, no question; after content of other sources it needs the tick and is skipped)
+    // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js); it runs like
+    // the call would have (switched off, no question; after content of other sources it needs the tick and is skipped)
     const bridge = mcpBridge();
     if (brokenCallName(rawCallText) === 'create_workflow_simple' && asked && bridge && bridge.call) {
-      const create = () => bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
+      bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
         .then((r) => tellModel(r && r.ok && r.n8n && r.n8n.verified && r.n8n.filled ? r.result : broken))
         .catch(() => tellModel(broken));
-      offerOrCreate({ bridge, chatId, content, asked, create, show: (offer) => setTutor({ offer, state: 'offer', create }) }).catch(() => tellModel(broken));
       return;
     }
     tellModel(broken);
-  }, [isBrokenJson, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isBrokenJson, isLatest, brokenGo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isBrokenJson && tutor) {
     return (
       <div className={styles.toolCard} lang={lang || undefined} dir={lang ? directionOf(lang) : undefined}>
-        <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); tutor.create(); }} onEditor={tutorInEditor} />
+        <N8nTutorChoice state={tutor.state} lang={lang} onBackground={() => { setTutor(null); setBrokenGo(true); }} onEditor={tutorInEditor} />
       </div>
     );
   }
