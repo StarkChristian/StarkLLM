@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const runtimes = require('../runtimes');
 const client = require('../mcp-client');
+const core = require('../connections-core');
 
 if (!process.env.GITHUB_ACTIONS) throw new Error('only for a throw-away GitHub machine: it installs add-ons into programs');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'connections', 'catalog.json'), 'utf8'));
@@ -28,6 +29,59 @@ const run = (s) => {
   return r.stdout;
 };
 
+// Starting is not working: Excel and Word started, listed their tools and refused every file (MSI, 19 Dec 2026). One real
+// round each, with the form filled in as in the app, in the chosen folder; and a file outside that folder must be refused.
+const outside = path.join(base, 'outside');
+fs.mkdirSync(outside);
+const ROUNDS = {
+  excel: async (call) => {
+    const file = path.join(repo, 'round.xlsx');
+    await call('create_workbook', { path: file });
+    await call('create_workbook', { path: path.join(repo, 'second.xlsx'), sheets: ['Daten'] });
+    const sheet = 'Daten';
+    const second = path.join(repo, 'second.xlsx');
+    await call('append_rows', { path: second, sheet, rows: [['Wert 283', 5]] });
+    if (!/Wert 283/.test(await call('read_sheet_all', { path: second, sheet }))) throw new Error('the value was not read back');
+    await call('export_range_as_csv', { path: second, sheet, address: 'A1:B1', output_path: path.join(repo, 'out.csv') });
+    if (!fs.existsSync(path.join(repo, 'out.csv'))) throw new Error('no CSV file was written');
+    await refused(() => call('create_workbook', { path: path.join(outside, 'no.xlsx') }), path.join(outside, 'no.xlsx'));
+  },
+  word: async (call) => {
+    const file = path.join(repo, 'round.docx');
+    await call('create_document', { path: file });
+    await call('add_paragraph', { path: file, text: 'Absatz 283' });
+    if (!/paragraph/.test(await call('read_document', { path: file }))) throw new Error('the document was not read back');
+    await refused(() => call('create_document', { path: path.join(outside, 'no.docx') }), path.join(outside, 'no.docx'));
+  },
+  git: async (call) => { await call('git_status', { path: repo }); },
+};
+async function refused(what, file) {
+  let went = true;
+  try { await what(); } catch { went = false; }
+  if (went || fs.existsSync(file)) throw new Error('a file outside the chosen folder was not refused');
+}
+
+// calls a tool with the names its own schema uses
+function caller(entry, conn, tools) {
+  return async (name, given) => {
+    const tool = tools.find((t) => (name instanceof RegExp ? name.test(t.name) : t.name === name));
+    if (!tool) throw new Error(`no tool ${name}; there are: ${tools.map((t) => t.name).join(' ')}`);
+    const props = (tool.inputSchema || {}).properties || {};
+    const args = {};
+    for (const k of Object.keys(props)) {
+      const key = given[k] === undefined && k === 'repo_path' ? 'path' : k;
+      if (given[key] !== undefined) args[k] = given[key];
+    }
+    const sent = core.confirmArg(tool.inputSchema, args, { tier: core.tierOf(entry, tool.name), rules: entry.tiers });
+    const result = await conn.request('tools/call', { name: tool.name, arguments: sent }, 60);
+    const text = client.resultText(result);
+    if (result.isError || /"(error|ok)": ?("|false)/.test(text)) throw new Error(`${tool.name} ${JSON.stringify(args)}: ${text.slice(0, 500)}; schema ${JSON.stringify(props).slice(0, 700)}`);
+    return text;
+  };
+}
+
+const open = []; // every connection keeps running while the next ones are installed, as in the app
+
 async function one(entry) {
   const t = Date.now();
   const env = entry.package.dataDirEnv ? { [entry.package.dataDirEnv]: path.join(paths.base, 'data', entry.id) } : {};
@@ -45,17 +99,23 @@ async function one(entry) {
       setup = `FAILED ${e.message}`;
     }
   }
-  const args = (entry.args || []).map((a) => a.replace('{repository}', repo));
+  const values = Object.fromEntries((entry.fields || []).map((f) => [f.id, f.kind === 'folder' ? repo : f.kind === 'checkbox' ? true : f.default]));
+  const form = core.applyForm(entry, values, { chosen: () => true });
+  if (!form.ok) throw new Error(`form: ${JSON.stringify(form.errors)}`);
+  const args = form.args;
+  Object.assign(env, form.env);
   const conn = new client.StdioConnection({ command: launch.command, args: [...launch.args, ...args], env: { ...process.env, ...env, ...launch.env } });
   try {
     const r = await client.connect(conn);
+    const round = ROUNDS[entry.id];
+    if (round) await round(caller(entry, conn, r.raw));
     const signed = execFileSync('powershell.exe', ['-NoProfile', '-Command', `(Get-AuthenticodeSignature '${launch.command}').Status`], { encoding: 'utf8' }).trim();
     const bad = setup.startsWith('FAILED') && !entry.package.setupOptional;
-    return { id: entry.id, ok: signed === 'Valid' && !bad, program: path.basename(launch.command), signed, tools: r.tools.length, setup, seconds: Math.round((Date.now() - t) / 1000) };
+    open.push({ id: entry.id, conn, tools: r.tools.length });
+    return { id: entry.id, ok: signed === 'Valid' && !bad, program: path.basename(launch.command), signed, tools: r.tools.length, round: round ? 'ok' : 'none', setup, seconds: Math.round((Date.now() - t) / 1000) };
   } catch (e) {
-    throw new Error(`${e.message} (setup: ${setup})`, { cause: e });
-  } finally {
     conn.close();
+    throw new Error(`${e.message} (setup: ${setup})`, { cause: e });
   }
 }
 
@@ -67,6 +127,14 @@ async function one(entry) {
     try { r = await one(entry); } catch (e) { r = { id: entry.id, ok: false, error: String(e.message).slice(0, 1600) }; }
     if (!r.ok) failed += 1;
     console.log(`${r.ok ? 'PASS' : 'FAIL'} ${JSON.stringify(r)}`);
+  }
+  for (const o of open) {
+    let after = 0;
+    try { after = (await o.conn.request('tools/list', {}, 30)).tools.length; } catch (e) { console.log(String(e.message).slice(0, 300)); }
+    const whole = fs.existsSync(path.join(runtimes.ownTools(paths, o.id).uvTools)) ? fs.readdirSync(runtimes.ownTools(paths, o.id).uvTools).some((d) => fs.existsSync(path.join(runtimes.ownTools(paths, o.id).uvTools, d, 'Lib', 'site-packages'))) : true;
+    if (!after || !whole) failed += 1;
+    console.log(`${after && whole ? 'PASS' : 'FAIL'} ${o.id} still answers after the other installations (${after} tools, files ${whole ? 'complete' : 'MISSING'})`);
+    o.conn.close();
   }
   const made = path.join(resourcesPath, 'runtime', 'python3.12', 'Lib', '__pycache__');
   if (fs.existsSync(made)) { failed += 1; console.log('FAIL: compiled files were written into the program folder'); }
