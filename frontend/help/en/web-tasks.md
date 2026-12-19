@@ -21,7 +21,7 @@ StarkLLM asks before it acts:
 - Before it works on a bank, payment, health or government site, it asks: **Allow for this task**, **Always allow this site**, **Not now** or **Never on this site**. Adult sites are blocked.
 - At the first cookie banner, it asks once whether you **Accept** cookies or want **Only necessary**, and remembers your answer for all websites.
 
-When the task is done, the answer stays in the chat. You can **Save this page to the workspace** and ask about it later. **Open Lucy by StarkLLM** opens the browser for your own use. Web tasks work much better with a larger local model (14B or more).
+When the task is done, the answer stays in the chat. You can **Save this page to the workspace** and ask about it later. **Open Lucy by StarkLLM** opens the browser for your own use. Web tasks work much better with a larger local model (14B or more). The large **Open the browser** button above the menu opens it at any time, and says when Lucy needs you.
 
 ## Scheduled web tasks {#scheduled}
 

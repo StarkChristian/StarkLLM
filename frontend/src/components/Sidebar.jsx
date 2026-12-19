@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import { SidebarTokenMeter } from './ChatMemory';
 import BrandMark from './BrandMark';
+import BrowserButton from './BrowserButton';
 import styles from './Sidebar.module.css';
 import {
   LayoutDashboard, MessageSquare, Database, Settings,
@@ -94,7 +95,7 @@ export default function Sidebar({
   currentModel,
   onOpenModelHub,
   onOpenStudio,
-  writingChatIds = [],
+  writingChatIds = [], offline = false, webTask = null,
 }) {
   // The single local user of the desktop app has no account: nothing to sign out of.
   const isLocal = username === 'local';
@@ -429,6 +430,7 @@ export default function Sidebar({
         <kbd className={styles.globalSearchKbd} aria-hidden="true">{keyName('Ctrl')} K</kbd>
       </button>
 
+      <BrowserButton offline={offline} task={webTask} />
       {/* ── Top navigation ── */}
       <nav className={styles.nav} aria-label={t('Main navigation')}>
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
