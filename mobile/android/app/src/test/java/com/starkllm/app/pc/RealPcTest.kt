@@ -6,9 +6,12 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.Notice
+import com.starkllm.app.Reach
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.reach
+import com.starkllm.app.watchConnection
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.Link
@@ -19,6 +22,7 @@ import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.StarkApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
@@ -696,5 +700,66 @@ class RealPcTest {
         pass(31); pass(31)
         until("sent") { pc.questions == listOf("Ohne PC gefragt") && vm.state.value.queue.isEmpty() }
         assertFalse("read from the PC again", vm.state.value.workspacesKept || vm.state.value.deadlinesKept)
+    }
+
+    @Test
+    fun s35_anOpenAppNoticesByItselfThatThePcIsGoneAndBack() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        val scope = kotlinx.coroutines.MainScope()
+        val watch = scope.launch { vm.watchConnection() }
+        idle()
+        pc.tell("offline/on")
+        pass(31)
+        until("not reachable without a touch") { vm.state.value.reach == Reach.UNREACHABLE }
+        assertNull("a check nobody asked for shows no notice", vm.state.value.notice)
+        pc.tell("offline/off")
+        pass(31)
+        until("connected again without a touch") { vm.state.value.reach == Reach.CONNECTED && !vm.state.value.busy }
+        // in the background the watch is cancelled: nothing is asked
+        watch.cancel()
+        pc.tell("offline/on")
+        pass(700)
+        assertEquals(Reach.CONNECTED, vm.state.value.reach)
+    }
+
+    @Test
+    fun s36_nothingKeptButAWorkspaceChosenEarlierTheQuestionWaitsForIt() {
+        val pc = pc()
+        val link = paired(pc)
+        val first = startApp()
+        home(first)
+        val chosen = first.state.value.workspaces!!.last()
+        first.setWorkspace(chosen.id)
+        end(first)
+        // as after an update from a version that kept no workspaces (2.8.1)
+        AppPrefs(app).forgetWorkspaces(link.id)
+        pc.tell("offline/on")
+        val vm = startApp()
+        until("not reachable") { vm.state.value.notice?.problem == Problem.UNREACHABLE && !vm.state.value.busy }
+        assertNull(vm.state.value.workspaces)
+        vm.startNewChat()
+        assertEquals(chosen.id, (vm.state.value.screen as Screen.Chat).workspace.id)
+        vm.ask("Vor dem ersten Lesen gefragt")
+        until("waits") { vm.state.value.queue.size == 1 && vm.state.value.info?.text == R.string.queue_saved }
+        assertEquals(0, pc.questions.size)
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("sent once") { pc.questions == listOf("Vor dem ersten Lesen gefragt") && vm.state.value.queue.isEmpty() }
+        assertEquals("in the workspace chosen earlier", "${chosen.id}", pc.asked.single().getValue("workspace").jsonPrimitive.content)
+        assertEquals("the chat has its name now", chosen.name, (vm.state.value.screen as Screen.Chat).workspace.name)
+    }
+
+    @Test
+    fun s37_nothingKeptAndNothingChosenTheAppDoesNotGuessAWorkspace() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("offline/on")
+        val vm = startApp()
+        until("not reachable") { vm.state.value.notice?.problem == Problem.UNREACHABLE && !vm.state.value.busy }
+        vm.startNewChat()
+        assertEquals(Screen.Workspaces, vm.state.value.screen)
     }
 }

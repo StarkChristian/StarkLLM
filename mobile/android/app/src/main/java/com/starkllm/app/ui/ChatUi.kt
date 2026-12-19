@@ -125,6 +125,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.newChatPlace
 import com.starkllm.app.online
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
@@ -148,7 +149,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     // Today (chat page F on the phone, owner 14 Dec 2026): no question field here. Text shared from another app opens a
     // new chat with the text in its field (ChatScreen takes a draft meant for no chat in particular)
     // (once the workspaces are known: before that it would open the list of workspaces)
-    LaunchedEffect(state.draft, state.workspace) { if (state.draft != null && state.draftFor == null && state.workspace != null) vm.startNewChat() }
+    LaunchedEffect(state.draft, state.newChatPlace) { if (state.draft != null && state.draftFor == null && state.newChatPlace != null) vm.startNewChat() }
     // the phone's clock in its own time zone, as the deadlines' states (#668)
     val now = phoneNow()
     val greeting = stringResource(greetingFor(now.hour))
@@ -266,7 +267,7 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Surface(onClick = { vm.openAnswered(a) }, color = Color.Transparent, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(vertical = 4.dp)) {
-                            Text(a.question, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(bidi(a.question), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             val how = stringResource(when (a.status) {
                                 "stopped" -> R.string.answer_stopped
                                 "error" -> R.string.answer_failed
@@ -284,7 +285,7 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
             state.queue.forEach { q ->
                 Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(q.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(bidi(q.text), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val status = when {
                             state.queueSending == q.id -> stringResource(R.string.queue_sending)
                             q.sent -> stringResource(R.string.answer_sent_waiting)
@@ -292,7 +293,7 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                             q.failed -> stringResource(R.string.queue_failed)
                             else -> stringResource(R.string.queue_waiting)
                         }
-                        Text(listOf(q.workspaceName, status).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                        Text(listOf(bidi(q.workspaceName.ifBlank { state.workspaces?.firstOrNull { it.id == q.workspaceId }?.name.orEmpty() }), status).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
                             color = if (q.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                         // never sent again on its own: only by the user's hand
                         if (q.failed && state.queueSending != q.id) {
@@ -523,7 +524,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
             }
             LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
                 items(list.orEmpty(), key = { it.id }) { ws ->
-                    ListCard(StarkIcons.Folder, ws.name, onClick = { vm.openWorkspace(ws) }) {
+                    ListCard(StarkIcons.Folder, bidi(ws.name), onClick = { vm.openWorkspace(ws) }) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -536,7 +537,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(screen.workspace.name, subtitle = pcSubtitle(state), onBack = { vm.back() }) },
+        topBar = { Bar(bidi(screen.workspace.name), subtitle = pcSubtitle(state), onBack = { vm.back() }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },
@@ -605,7 +606,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
     }
     StarkScaffold(topBar = {
         // chat page F: the menu opens the drawer (the chats, the places); the system's Back returns to where the chat was opened
-        Bar(bidi(screen.title).ifBlank { stringResource(R.string.new_chat) }, subtitle = bidi(screen.workspace.name),
+        Bar(bidi(screen.title).ifBlank { stringResource(R.string.new_chat) }, subtitle = bidi(screen.workspace.name).ifEmpty { null },
             onBack = if (openDrawer == null) ({ vm.back(); Unit }) else null, onMenu = openDrawer) {
             if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
         }

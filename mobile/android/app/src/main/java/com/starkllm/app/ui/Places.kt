@@ -91,7 +91,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
                             Text(documentSummary(doc, letterKindText(doc.letterKind), deadlines, locale), style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp).testTag("document-row"))
                             doc.workspace?.takeIf { it.isNotBlank() }?.let {
-                                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                                Text(bidi(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                                     overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -102,7 +102,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
             val workspaces = state.workspaces.orEmpty()
             if (workspaces.isEmpty()) item { EmptyHint(stringResource(if (state.workspaces != null) R.string.no_workspaces else unreadText(state, R.string.workspaces_unread))) }
             items(workspaces, key = { "ws-${it.id}" }) { ws ->
-                ListCard(StarkIcons.Folder, ws.name, onClick = { vm.openWorkspace(ws) }) {
+                ListCard(StarkIcons.Folder, bidi(ws.name), onClick = { vm.openWorkspace(ws) }) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

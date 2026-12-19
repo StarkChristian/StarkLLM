@@ -147,7 +147,7 @@ internal fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, in
         Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(StarkIcons.Schedule, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(bidi(text), style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(when { sending -> R.string.queue_sending; interrupted -> R.string.queue_interrupted; failed -> R.string.queue_failed; else -> R.string.queue_waiting }),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)

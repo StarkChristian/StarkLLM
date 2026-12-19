@@ -48,4 +48,21 @@ class ReachTest {
         assertEquals(R.string.connection_busy, reachText(Reach.BUSY, hello))
         assertEquals(R.string.pc_unreachable, reachText(Reach.UNREACHABLE, null))
     }
+
+    @Test
+    fun theQuietChecksGrowRarerAndBeginAgainAfterAChange() {
+        val pauses = generateSequence(RECHECK_FIRST_MS) { nextPause(it, changed = false) }.take(6).map { it / 1000 }.toList()
+        assertEquals(listOf(30L, 60L, 120L, 240L, 300L, 300L), pauses)
+        assertEquals(RECHECK_FIRST_MS, nextPause(RECHECK_MAX_MS, changed = true))
+    }
+
+    @Test
+    fun noQuietCheckWhileSomethingElseAsksThePc() {
+        val link = com.starkllm.app.data.Link("PC", listOf("192.168.0.10"), 1, "f", "d", "t")
+        val idle = UiState(link = link)
+        assertEquals(true, idle.mayRecheck)
+        val waiting = com.starkllm.app.data.QueuedQuestion("q", link.id, 1, text = "Frage")
+        for (s in listOf(UiState(), idle.copy(busy = true), idle.copy(checking = true), idle.copy(answeringFor = 1), idle.copy(uploading = true),
+            idle.copy(queueSending = "q"), idle.copy(transcribing = true), idle.copy(queue = listOf(waiting)))) assertEquals(false, s.mayRecheck)
+    }
 }

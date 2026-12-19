@@ -147,7 +147,7 @@ private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boole
                 d.filename?.let {
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(StarkIcons.Document, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                        Text(bidi(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp))
                     }
                 }
@@ -251,7 +251,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
 
             SectionLabel(stringResource(R.string.paired_pcs), start = 4.dp)
             state.links.forEach { l ->
-                ListCard(StarkIcons.Computer, l.pcName, subtitle = l.addresses.firstOrNull(), onClick = { vm.switchPc(l.id) }) {
+                ListCard(StarkIcons.Computer, bidi(l.pcName), subtitle = l.addresses.firstOrNull(), onClick = { vm.switchPc(l.id) }) {
                     if (l.id == link?.id) Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }

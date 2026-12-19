@@ -95,9 +95,9 @@ internal fun RecentChatsCard(state: UiState, vm: AppViewModel) {
                 ) {
                     Icon(StarkIcons.Chat, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                        Text(r.chat.title.ifBlank { stringResource(R.string.new_chat) }, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                        Text(bidi(r.chat.title).ifBlank { stringResource(R.string.new_chat) }, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(r.workspace.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(bidi(r.workspace.name), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                 }
             }
