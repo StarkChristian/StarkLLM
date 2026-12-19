@@ -346,5 +346,6 @@
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "来自搜索结果摘要：并未打开该网页本身，因此在依赖这些信息之前，请先在该网站上核实。",
   "number removed: no page showed it": "号码已删除：没有任何页面显示过该号码",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "点击两次都没有到达页面，因此没有按下任何内容，任务已结束。请重新开始任务。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。",
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows 阻止了此连接的一个程序文件。此电脑上的 Smart App Control 或其他规则不允许它运行。请移除该连接后重新添加；如果仍然无效，请在 GitHub 的 StarkLLM 页面上报告。"
 }
