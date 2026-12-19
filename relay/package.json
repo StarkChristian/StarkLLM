@@ -10,6 +10,6 @@
     "test": "node --test e2e.test.js limits.test.js direct.test.js relay-direct.test.js"
   },
   "dependencies": {
-    "ws": "8.22.1"
+    "ws": "8.23.3"
   }
 }
