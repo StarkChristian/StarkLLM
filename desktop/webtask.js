@@ -30,6 +30,7 @@ const browser = require('./browser-core');
 const start = require('./browser-start');
 const { words } = require('./webtask-bar-words');
 const frame = require('./webtask-frame');
+const { createLine } = require('./webtask-line');
 const { withoutPasskeys } = require('./webtask-passkey');
 const PAGE_PRELOAD = path.join(__dirname, 'webtask-page-preload.js'); // no passkeys in a task's pages (zh W13)
 const chatPlace = require('./webtask-place').createChatPlace(() => screen, browser.chatBesideTask);
@@ -371,7 +372,7 @@ function addressOf(text) {
 // ── Tabs: one page view per tab under the bar (webtask-bar.html); only the active one is shown ──
 const tabs = browser.createTabs();
 const views = new Map(); // tab id -> { view, failedUrl }
-const ui = { panel: '', find: false, findText: '', findTab: null, found: null };
+const ui = { panel: '', find: false, findText: '', findTab: null, found: null, steps: false };
 
 function viewOf(id) { const v = views.get(id); return v && !v.view.webContents.isDestroyed() ? v.view.webContents : null; }
 
@@ -404,7 +405,7 @@ function layout() {
   const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find, local: Boolean(localOfTab(tabs.active)) });
   for (const [id, v] of views) {
     const shown = id === tabs.active && !pageCovered() && !onStart(id);
-    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space, side: panelSide(), rtl: ['ar', 'fa'].includes(language()) }));
+    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space, side: panelSide(), rtl: ['ar', 'fa'].includes(language()), steps: ui.steps, working: frameOf(id).mode === 'working' }));
     v.view.setVisible(shown);
   }
   placeShield();
@@ -427,7 +428,7 @@ function frameOf(tabId) {
 // what the window shows now (no frame in another tab or while a panel covers the page)
 function frameNow() { return tabs.active == null || pageCovered() || barGone ? frame.OFF : frameOf(tabs.active); }
 
-const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space} ${onStart()}`;
+const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space} ${onStart()} ${ui.steps}`;
 
 function placeShield() {
   placedKey = frameKey();
@@ -607,7 +608,8 @@ function barState() {
     find: ui.find,
     found: ui.found,
     heights: browser.HEIGHTS,
-    frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP },
+    frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP, steps: frameNow().space && ui.steps ? frame.STEPS : 0 },
+    line: frameNow().space && current && current.line ? current.line.data() : null, // what Lucy does, her last steps (webtask-line.js)
     // a tab of a local tool says so, for as long as it is shown
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
       hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
@@ -651,8 +653,8 @@ async function userLeavesTask() { if (current && !current.scheduled && tabs.acti
 function messagePage(title, text, url) {
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title>`
-    + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#1c2230;background:#f3f4f8">'
-    + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5b6478;word-break:break-all">${esc(url)}</p>`;
+    + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#29251f;background:#fffdf9">'
+    + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5f574a;word-break:break-all">${esc(url)}</p>`;
 }
 
 const localWords = () => t('Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).');
@@ -942,6 +944,7 @@ function registerBar() {
       // the buttons of the strip while a task works
       case 'task-take-over': takeOver(); break;
       case 'task-hand-back': if (current && !current.scheduled && current.signal.paused) handBack(); break;
+      case 'task-steps': ui.steps = !ui.steps; sendBar(); break;
       case 'task-stop': if (current && !current.scheduled) await stopTask(); break;
       case 'task-chat': { const w = chatToFront(); if (w) w.focus(); break; } // "Zum Chat": the chat in front, the card in view
       case 'external': if (tabs.active != null) openExternal(urlOfTab(tabs.active)); break;
@@ -1780,13 +1783,14 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // A task works in a local tool only when the user's own words name its listed address: then in that tool only, with
     // a model of this PC, without a project folder. Decided here, once, for the whole task.
     const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
-    current = { id, signal, sender, local };
+    const line = createLine({ changed: () => { if (current && current.line === line) sendBar(); } });
+    current = { id, signal, sender, local, line };
     userHid = false; // a new task: the window comes forward again
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
       // the loop is waiting at its pause point (nothing of the task acts on the page now)
       if (current && current.id === id && (e.type === 'paused' || e.type === 'resumed')) current.atPause = e.type === 'paused';
-      if (['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
+      if (line.event(e) || ['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
     };
     let q = 0;
     const ask = (question) => new Promise((resolve) => {
@@ -1815,7 +1819,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id, local });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
-    (opts.tutor ? require('./n8n-tutor').run : runTask)({ task, language, browser: electronBrowser(null, signal), tutor: opts.tutor, look: (code) => inPage(taskPage(), code), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
+    (opts.tutor ? require('./n8n-tutor').run : runTask)({ task, language, browser: line.watch(electronBrowser(null, signal)), tutor: opts.tutor, look: (code) => inPage(taskPage(), code), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline, localTool: local, model: profile, contextWindow: () => contextSizer().maxContext(model),
