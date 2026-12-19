@@ -18,7 +18,7 @@ import { canSignIn, firstMode, askForLocalTool, otherAddress } from '../utils/n8
 // n8n refused is removed by the app ('token-cleared'); the backups are listed per workflow and one can be restored after
 // a yes here (a deleted workflow comes back as a new one, written from its backup). In the chat a restore is the undo
 // and runs without a question (owner, 12 Dec 2026).
-// 2.8.3: the address comes first and is checked by itself (N8nAddress.jsx); the sign-in shows only when n8n is there.
+// The address comes first and is checked by itself (N8nAddress.jsx); the sign-in shows only when n8n is there.
 // The first steps are a checklist in order (N8nSetupSteps.jsx); it looks again when the user comes back from n8n.
 export const n8nBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.n8n) || null;
 
