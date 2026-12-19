@@ -681,3 +681,33 @@ test('macOS: secrets are sealed (the key is in the Keychain), never plain, and r
   assert.equal(none.kind, 'none');
   await assert.rejects(none.set('c1/apiKey', 'x'), /no protected place/);
 });
+
+test('closing the privacy switch ends the program of an installation, and only while it runs', async (t) => {
+  if (process.platform === 'darwin') {
+    const real = Object.getOwnPropertyDescriptor(process, 'platform');
+    Object.defineProperty(process, 'platform', { ...real, value: 'linux' });
+    t.after(() => Object.defineProperty(process, 'platform', real));
+  }
+  const { createGuard } = require('../netguard');
+  const { runStep } = require('../connections');
+  for (const level of ['offline', 'confidential']) {
+    const g = createGuard();
+    const started = Date.now();
+    let child = null;
+    const spawnFn = (...a) => { child = require('child_process').spawn(...a); return child; };
+    const running = runStep({ command: process.execPath, args: ['-e', 'setTimeout(() => {}, 20000)'], env: {}, host: 'https://pypi.org/simple/', purpose: 'test' }, { guard: g, spawnFn });
+    setTimeout(() => g.setLevel(level), 300);
+    await assert.rejects(running, (e) => e.code === 'STARKLLM_OFFLINE');
+    assert.ok(Date.now() - started < 10000, 'the program went on');
+    assert.ok(child.exitCode !== null || child.signalCode !== null);
+    assert.equal(g.list()[0].outcome, 'cut');
+    assert.deepEqual(g.lastStopped(), ['connection_install']);
+  }
+  // a program that is over is not looked for again: its number may belong to another one by then
+  const g = createGuard();
+  let signal = null;
+  const begin = g.begin;
+  g.begin = (...a) => { const h = begin(...a); signal = h.signal; return h; };
+  await runStep({ command: process.execPath, args: ['-e', ''], env: {}, host: 'https://pypi.org/simple/', purpose: 'test' }, { guard: g });
+  assert.equal(require('events').getEventListeners(signal, 'abort').length, 0);
+});
