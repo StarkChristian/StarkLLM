@@ -4,7 +4,7 @@
 const { nativeTheme } = require('electron');
 
 // the colours of the tab row (--strip and --ink of webtask-bar.html; test/webtask-titlebar.test.js compares them)
-const COLOURS = { light: { color: '#e6dfd2', symbolColor: '#29251f' }, dark: { color: '#191714', symbolColor: '#f4efe6' } };
+const COLOURS = { light: { color: '#e6dfd2', symbolColor: '#29251f' }, dark: { color: '#0b141a', symbolColor: '#e9edef' } };
 
 const overlay = (height) => ({ ...COLOURS[nativeTheme.shouldUseDarkColors ? 'dark' : 'light'], height });
 
