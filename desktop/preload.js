@@ -212,6 +212,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     pageText: () => ipcRenderer.invoke('webtask:page'),
     showWindow: () => ipcRenderer.invoke('webtask:show'),
     openBrowser: () => ipcRenderer.invoke('webtask:open-browser'),
+    // the colours of the chosen theme for the browser window (checked in webtask-titlebar.js)
+    theme: (colours) => ipcRenderer.invoke('webtask:theme', colours && typeof colours === 'object' ? { ...colours } : null),
     // scheduled web tasks (docs/roadmap-2026-12.md, R5): looking only, run by the desktop app
     schedules: {
       list: () => ipcRenderer.invoke('webtask:schedules'),

@@ -81,6 +81,9 @@ The plan follows StarkLLM's privacy rules ([RULES.md](RULES.md), [privacy-networ
   cut at its start; `http://` and an open lock name a page without encryption; other scripts show as `xn--`), history,
   downloads and favourites beside the page, in a window under 900 px over it. Pages a task opened are marked
   "Opened by Lucy" in the history. Violet is kept for "Lucy works", teal for "Your turn".
+- **The colours**: the window wears the theme chosen in StarkLLM, also when it changes while the window is open
+  (`frontend/src/utils/browserTheme.js` reads the colours, `desktop/webtask-titlebar.js` checks them). Websites keep their
+  own look and only learn "light" or "dark". Until the page has told its theme: Paper or Doodle Night, as Windows is set.
 - **Downloads** are new requests of pages the user already opened; they go through the same network layer
   (`web_task`), are refused while fully offline, and only start after the user's click and the save dialog.
 - **Stored on this PC only, per account, encrypted**: favourites, history, downloads list and the choices

@@ -1031,8 +1031,7 @@ function openWindow() {
     webPreferences: { preload: path.join(__dirname, 'webtask-bar-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   win.webContents.loadFile(path.join(__dirname, 'webtask-bar.html')).catch(() => {});
-  // the bar never navigates anywhere
-  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.on('will-navigate', (event) => event.preventDefault()); // the bar never navigates anywhere
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   barGone = false;
   win.webContents.on('render-process-gone', () => { barGone = true; layout(); });
@@ -2052,6 +2051,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     return { ok: true };
   }));
 
+  ipcMain.handle('webtask:theme', allowed(async (_e, theme) => titleBar.setTheme(theme)));
   ipcMain.handle('webtask:show', allowed(async () => {
     if (win && !win.isDestroyed()) { win.show(); win.focus(); return { ok: true }; }
     return { ok: false };

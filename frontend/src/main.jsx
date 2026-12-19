@@ -6,6 +6,7 @@ import './themes-extra.css'
 import './chatLayout.css'
 import { savedTheme, schemeOf } from './utils/themeIds'
 import { savedChatLayout, applyChatLayout } from './utils/chatLayout'
+import { followTheme } from './utils/browserTheme'
 import App from './App.jsx'
 
 // Apply saved theme before first render to avoid flash
@@ -15,6 +16,7 @@ document.documentElement.setAttribute('data-theme', startTheme);
 document.documentElement.setAttribute('data-scheme', schemeOf(startTheme));
 // the layout of the chat page (utils/chatLayout.js), apart from the colours: also before the first render
 applyChatLayout(document.documentElement, savedChatLayout(localStorage));
+followTheme(); // the browser window of the desktop app wears the same colours
 
 import { ToastProvider } from './components/Toast';
 

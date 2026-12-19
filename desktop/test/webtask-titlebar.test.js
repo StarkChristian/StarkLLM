@@ -46,3 +46,29 @@ test('the window has the colours of the default themes of the app: Paper and Doo
   assert.equal(of(light, 'bg'), of(paper, 'bg-card')); assert.equal(of(light, 'accent'), of(paper, 'accent'));
   assert.equal(of(dark, 'bg'), of(night, 'bg-card')); assert.equal(of(dark, 'strip'), of(night, 'bg-primary')); assert.equal(of(dark, 'accent'), of(night, 'accent-bright'));
 });
+
+const MINT = { scheme: 'dark', strip: '#001100', bg: '#002200', tile: '#003300', field: '#001100', ink: '#ffffff', muted: '#cccccc', line: '#446644', accent: '#00ff99' };
+
+test('the window wears the theme chosen in the app, also when it changes while the window is open', () => {
+  const w = new BrowserWindow({});
+  const sent = [];
+  w.webContents.send = (name, value) => sent.push([name, value]);
+  titleBar.follow(w, 42, 'win32');
+  assert.equal(titleBar.setTheme(MINT), true);
+  assert.equal(nativeTheme.themeSource, 'dark', 'websites hear light or dark');
+  assert.deepEqual(w.overlay, { color: '#001100', symbolColor: '#ffffff', height: 42 });
+  assert.deepEqual(sent, [['webbar:theme', MINT]]);
+  w.webContents.emit('did-finish-load');
+  assert.equal(sent.length, 2, 'a page that loads later gets it too');
+  assert.equal(titleBar.options(42, 'win32').titleBarOverlay.color, '#001100', 'the next window starts with it');
+  w.close();
+  titleBar.setTheme({ ...MINT, scheme: 'light' });
+  assert.equal(sent.length, 2, 'a closed window hears nothing');
+});
+
+test('only plain colours reach the window; anything else keeps what is there', () => {
+  for (const bad of [null, 'dark', {}, { ...MINT, scheme: 'blue' }, { ...MINT, bg: 'url(https://x.example)' }, { ...MINT, ink: undefined }, { ...MINT, line: 'red; --x:1' }]) assert.equal(titleBar.setTheme(bad), false);
+  assert.deepEqual(Object.keys(titleBar.checked({ ...MINT, extra: '#ffffff' })).sort(), ['scheme', ...titleBar.NAMES].sort());
+  assert.match(html, /\.near \.tab\.on \{[^}]*var\(--accent\)/, 'the open tab can be seen where its colour is nearly that of the row');
+  for (const n of [...titleBar.NAMES, 'card', 'hover']) assert.ok(html.includes(`--${n}:`), n);
+});

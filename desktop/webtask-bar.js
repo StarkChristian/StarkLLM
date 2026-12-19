@@ -416,6 +416,19 @@ document.addEventListener('keydown', (e) => {
 });
 
 bar.onIcons((icons) => { setSiteIcons(icons); tabsShown = ''; render(); });
+// how light a colour is, 0 to 1 (WCAG)
+const light = (colour) => [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255)
+  .reduce((sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), 0);
+// the theme chosen in StarkLLM (webtask-titlebar.js); --card and --hover come from its colours
+bar.onTheme(({ scheme, ...colours }) => {
+  const { style } = document.documentElement;
+  for (const [name, colour] of Object.entries({ ...colours, card: colours.bg })) style.setProperty(`--${name}`, colour);
+  style.setProperty('--hover', `color-mix(in srgb, ${colours.accent} 14%, transparent)`);
+  style.colorScheme = scheme;
+  // the open tab and its row look nearly the same (the high contrast themes): a line marks the tab
+  const [a, b] = [light(colours.bg), light(colours.strip)].sort((x, y) => y - x);
+  document.documentElement.classList.toggle('near', (a + 0.05) / (b + 0.05) < 1.15);
+});
 bar.onState((s) => { state = s; render(); });
 bar.onFocus((what) => {
   if (what === 'address') { $('address').focus(); $('address').select(); }
