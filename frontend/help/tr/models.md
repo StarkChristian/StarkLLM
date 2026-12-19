@@ -27,7 +27,7 @@ Masaüstü uygulamasında kurulu modeller, web görevlerine ne kadar uygun olduk
 
 ## Model Ayarları {#settings}
 
-**Ayarlar** > **Yapay zekâ ve yanıtlar** > **Model Ayarları** bölümünü açın.
+**Ayarlar** > **Yanıtlar ve yapay zekâ modeli** > **Model Ayarları** bölümünü açın.
 
 **Yapay Zeka Çıkarım Sağlayıcısı** altında şunlardan birini seçin:
 

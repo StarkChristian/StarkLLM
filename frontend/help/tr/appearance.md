@@ -8,7 +8,7 @@ StarkLLM'in nasıl göründüğünü ve hangi dili konuştuğunu değiştirebili
 
 ## Temalar ve yazı boyutu {#themes}
 
-**Ayarlar** > **Genel** > **Görünüm** bölümünü açın.
+**Ayarlar** > **Görünüm ve dil** > **Görünüm** bölümünü açın.
 
 - **Renk Teması ve Paleti**: koyu ve açık temalardan oluşan bir liste. Her kart renkleri, bir adı ve kısa bir açıklamayı gösterir. Bir karta tıkladığınızda tema hemen uygulanır. **Desen** etiketli temaların arka planında küçük çizimler vardır. **Yüksek Karşıtlık Koyu** ve **Yüksek Karşıtlık Açık** güçlü karşıtlık ve kalın odak çerçeveleri kullanır; metni okumakta zorlanıyorsanız işinize yarar.
 - **Yazı Tipi Boyutu**: **Küçük**, **Orta** veya **Büyük**. Uygulamak için **Ayarları Uygula** düğmesini seçin.
@@ -20,7 +20,7 @@ Yeni bir kurulum **Karalama Gece** temasıyla başlar.
 
 ## Dil ve takvim {#language}
 
-**Ayarlar** > **Genel** > **Dil ve Bölge** bölümünü açın.
+**Ayarlar** > **Görünüm ve dil** > **Dil ve Bölge** bölümünü açın.
 
 Listeden dilinizi seçin. Diller, konuşan kişi sayısına göre en çoktan en aza doğru sıralanmıştır. Her kart dilin kendi adını ve geçerli dilinizdeki adını gösterir. Dili değiştirdiğinizde sayfa yeniden yüklenir.
 

@@ -4,7 +4,7 @@ summary: Wählen Sie Verbunden, Offline oder Vertraulich, sehen Sie, was jeder M
 keywords: Datenschutz, Privatsphäre, offline, vollständig offline, vertraulich, verbunden, Internet, Netzwerk, Verbindungen, Telemetrie, Cookies, Website-Regeln, lokale Werkzeuge, Netzwerkprotokoll, Export
 ---
 
-StarkLLM stellt keine Verbindung zum Internet her, solange Sie keine Funktion einschalten, die eine braucht. Mit dem Datenschutz-Schalter in der oberen Leiste trennen Sie alle Verbindungen auf einmal, und **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk** zeigt jede Verbindung, die die App hergestellt hat.
+StarkLLM stellt keine Verbindung zum Internet her, solange Sie keine Funktion einschalten, die eine braucht. Mit dem Datenschutz-Schalter in der oberen Leiste trennen Sie alle Verbindungen auf einmal, und **Einstellungen** > **Datenschutz und Erlaubnisse** zeigt jede Verbindung, die die App hergestellt hat.
 
 ## Die drei Datenschutz-Modi {#levels}
 
@@ -14,7 +14,7 @@ Der Schalter sitzt auf jeder Seite am Ende der oberen Leiste. Er hat drei Stellu
 - **Offline**: Nichts geht ins Internet. Websuche, Web-Aufgaben, Updates, Downloads, Online-KI-Anbieter, Werkzeug-Server und die Telefonverbindung sind aus. Alles auf diesem PC funktioniert weiter: Chat, Dokumente, Suche und das KI-Modell.
 - **Vertraulich**: wie Offline; zusätzlich führt StarkLLM keine Aufgaben in einem Projektordner aus, und seine Kopier-Schaltflächen legen nichts in die Zwischenablage. Ihre Dokumente verlassen diesen PC nie.
 
-Halten Sie den Mauszeiger über eine Stellung, um zu lesen, was sie erlaubt. Ein privaterer Modus wird sofort eingestellt. Ein weniger privater Modus fragt zuerst: Wählen Sie **Zu „Verbunden“ wechseln** (oder **Zu „Offline“ wechseln**), um zu bestätigen, oder **Privat bleiben**, um den aktuellen Modus zu behalten.
+Halten Sie den Mauszeiger über eine Stellung, um zu lesen, was sie erlaubt. Ein privaterer Modus wird sofort eingestellt. Ein weniger privater Modus fragt zuerst: Wählen Sie **Zu „Verbunden“ wechseln** (oder **Zu „Offline“ wechseln**), um zu bestätigen, oder **Privat bleiben**, um den aktuellen Modus zu behalten. Offline und Vertraulich beenden auch, was in diesem Moment läuft: Downloads und Online-Antworten stoppen sofort. Zwei Ausnahmen: Eine Websuche, die schon läuft, kann noch einige Sekunden dauern, und mit Docker läuft ein schon begonnener Download der Engine selbst bis zum Ende.
 
 Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Engine durchgesetzt, nicht nur von der Seite. Solange Sie Offline oder Vertraulich sind, werden der Schalter **Websuche** und der Modus **Web-Aufgabe** im Chat als ausgeschaltet angezeigt; was Sie eingeschaltet hatten, kehrt zurück, wenn Sie wieder zu Verbunden wechseln.
 
@@ -22,9 +22,9 @@ Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Eng
 
 In der Desktop-App zeigt auch das Menü im Infobereich der Taskleiste den aktuellen Modus.
 
-## Die Seite Datenschutz & Netzwerk {#settings}
+## Die Seite Datenschutz und Erlaubnisse {#settings}
 
-Öffnen Sie **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk**. Dort finden Sie:
+Öffnen Sie **Einstellungen** > **Datenschutz und Erlaubnisse**. Dort finden Sie:
 
 - **Datenschutz-Modus**: denselben Schalter wie in der oberen Leiste, mit einer kurzen Erklärung.
 - **Was jeder Modus blockiert**: eine Tabelle, die Funktion für Funktion zeigt, was in jedem Modus **Erlaubt** und was **Ausgeschaltet** ist.

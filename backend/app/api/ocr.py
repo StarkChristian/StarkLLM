@@ -74,10 +74,13 @@ def install_language(code: str, current_user: models.User = Depends(require_admi
         raise HTTPException(status_code=409, detail="Text recognition (Tesseract) is not available on this installation.")
     if code in set(ocr_service.status().get("installed", [])):
         return _overview()  # it came with StarkLLM (or is here already): nothing to download
+    offline = HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy and permissions to download the language.")
     if netguard.is_offline():
-        raise HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy & network to download the language.")
+        raise offline
     try:
         ocr_languages.install(code)
+    except netguard.OfflineBlocked:   # the switch closed during the download: nothing of it was kept
+        raise offline
     except Exception as e:
         logger.warning(f"OCR: language pack {code} could not be downloaded: {e}")
         raise HTTPException(status_code=502, detail=f"The language pack could not be downloaded ({e}). Check the internet connection and try again.")

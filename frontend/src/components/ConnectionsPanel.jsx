@@ -17,6 +17,7 @@ const networkText = (n) => ({ offline: t('Works offline'), lan: t('Home network'
 const fieldErrorText = (code) => ({
   required: t('Required'),
   folder: t('Please choose a full folder path.'),
+  'folder-plain': t('Please choose a folder on this PC whose path has no comma or semicolon.'),
   number: t('Please enter a number from 1 to 65535.'),
   'not-local': t('Only addresses on this PC are allowed here.'),
   'lan-not-allowed': t('Only addresses on this PC are allowed here.'),
@@ -116,7 +117,7 @@ function InstallForm({ entry, onDone, onCancel }) {
       {entry.readOnlyByDefault && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('Read-only until you allow changes.')}</p>}
       {entry.network === 'lan' && (
         <div className={styles.infoBox} style={{ marginBottom: '0.6rem' }}>
-          <AlertTriangle size={14} /> {t('This connection leaves this PC: it talks to a device on your home network. It is listed in Settings › Privacy & network.')}
+          <AlertTriangle size={14} /> {t('This connection leaves this PC: it talks to a device on your home network. It is listed in Settings › Privacy and permissions.')}
         </div>
       )}
       {entry.fields.map((f) => (

@@ -18,7 +18,7 @@ Aynı ada sahip bir çalışma alanı zaten varsa StarkLLM size bunu söyler; ç
 
 Geçiş yapmak için kenar çubuğunda **Çalışma Alanı** altındaki çalışma alanı listesini açın ve bir ada tıklayın. Ayrıca `Ctrl+K` tuşlarına basıp **Çalışma Alanını Değiştir** altında bir çalışma alanı seçebilirsiniz. Bkz. [Arama](help:search#search).
 
-Her çalışma alanının asistan için kendi talimatları olabilir: **Ayarlar** > **Yapay zekâ ve yanıtlar** > **Bu çalışma alanı için talimatlar**. Bkz. [Talimatlar](help:instructions#workspace).
+Her çalışma alanının asistan için kendi talimatları olabilir: **Ayarlar** > **Yanıtlar ve yapay zekâ modeli** > **Bu çalışma alanı için talimatlar**. Bkz. [Talimatlar](help:instructions#workspace).
 
 ## Klasörler {#folders}
 

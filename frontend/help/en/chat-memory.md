@@ -23,7 +23,7 @@ Some things must reach the AI word for word, such as a contract clause or an exa
 
 ## Settings for chats {#settings}
 
-Under **Settings › AI and answers › Chat** you choose:
+Under **Settings › Answers and AI model › Chat** you choose:
 
 - whether long chats are summarized automatically;
 - at which fill level of the memory (75 % by default);
