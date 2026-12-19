@@ -23,7 +23,7 @@ Alcune cose devono arrivare all’IA parola per parola, come una clausola di un 
 
 ## Impostazioni delle chat {#settings}
 
-In **Impostazioni › IA e risposte › Chat** scegli:
+In **Impostazioni › Risposte e modello di IA › Chat** scegli:
 
 - se le chat lunghe vengono riassunte automaticamente;
 - a quale livello di riempimento della memoria (75 % di norma);

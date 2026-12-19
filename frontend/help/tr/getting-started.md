@@ -42,7 +42,7 @@ Ayrıca [Lucy'ye "Nasıl yaparım…?" diye sorabilir](help:support#ask-lucy) ve
 
 Lucy, StarkLLM'in küçük mavi robotudur. Rehberli tur ilk kez bittiğinde sizi **Gösterge Paneli**'nde bir kez kısa bir ipucuyla karşılar: "Nasıl yaparım…?" gibi soruların yanıtı yardımdadır; **?** düğmesiyle ya da `F1` ile açılır. Mesajını kapatmak için **Anladım** düğmesine basın; bir daha görünmez. Bundan sonra yalnızca boş sayfalarda, örneğin henüz hiç belgeniz yokken, orada ne yapabileceğinize dair kısa bir ipucuyla görünür.
 
-Lucy düğmelerin üstünü asla kapatmaz ve hata mesajlarında asla görünmez. Onu gizlemek için konuşma balonundaki **Lucy'yi gizle** düğmesine basın. Geri getirmek için **Ayarlar** > **Genel** > **Görünüm** bölümüne gidin ve **Yardımcı robot Lucy'yi göster** seçeneğini açın.
+Lucy düğmelerin üstünü asla kapatmaz ve hata mesajlarında asla görünmez. Onu gizlemek için konuşma balonundaki **Lucy'yi gizle** düğmesine basın. Geri getirmek için **Ayarlar** > **Görünüm ve dil** > **Görünüm** bölümüne gidin ve **Yardımcı robot Lucy'yi göster** seçeneğini açın.
 
 > **Not:** StarkLLM bir yapay zekâ asistanıdır. Yanıtları hata içerebilir; bu yüzden önemli bilgileri özgün belgeden kontrol edin.
 

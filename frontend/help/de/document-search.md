@@ -1,7 +1,7 @@
 ---
 title: Einstellungen der Dokumentensuche
 summary: Stellen Sie ein, wie StarkLLM die passenden Stellen in Ihren Dokumenten findet, und fügen Sie den optionalen Reranker für bessere Suchergebnisse hinzu.
-keywords: Dokumentensuche, Sucheinstellungen, Suche, Retrieval, RAG, hybride Suche, Stichwortsuche, Suchanfrage umformulieren, Kontext verdichten, semantische Abschnitte, Reranker, Textstellen, bessere Antworten
+keywords: Dokumentensuche, Sucheinstellungen, Suche, Retrieval, RAG, hybride Suche, Stichwortsuche, Suchanfrage umformulieren, Kontext verdichten, Reranker, Textstellen, bessere Antworten
 ---
 
 Bevor StarkLLM eine Frage zu Ihren Dokumenten beantwortet, durchsucht es sie nach den passendsten Textstellen und gibt diese an das KI-Modell weiter. Auf dieser Seite stellen Sie diese Suche ein. Die Standardeinstellungen passen für die meisten Menschen.
@@ -10,7 +10,6 @@ Bevor StarkLLM eine Frage zu Ihren Dokumenten beantwortet, durchsucht es sie nac
 
 Öffnen Sie **Einstellungen** > **Dokumente und Briefe** > **Dokumentensuche**. Alle Schalter sind eingeschaltet, bis Sie sie ändern:
 
-- **Semantische Abschnitte**: teilt Dokumente an Bedeutungsgrenzen statt nach einer festen Zahl von Zeichen.
 - **Hybride Suche (Vektor + TF-IDF)**: verbindet eine Suche nach Bedeutung mit einer Suche nach Ihren genauen Worten. Das hilft bei Namen, Zahlen und seltenen Wörtern.
 - **Suchanfrage umformulieren**: Das KI-Modell schreibt einige andere Fassungen Ihrer Frage, damit auch anders formulierte Textstellen gefunden werden. Das kostet etwas zusätzliche Zeit. Solange die Websuche eingeschaltet ist, wird es nicht verwendet.
 - **Kontext verdichten**: entfernt Sätze, die in den gefundenen Textstellen mehrfach vorkommen, bevor diese an das KI-Modell gehen.

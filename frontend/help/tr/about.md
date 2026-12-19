@@ -8,7 +8,7 @@ keywords: hakkında, sürüm, güncelleme, güncellemeleri denetle, yeni sürüm
 
 ## Sürüm ve güncellemeler {#about}
 
-**Ayarlar** > **Hakkında** > **StarkLLM Hakkında** bölümünü açın. En üstte StarkLLM'in sürüm numarasını görürsünüz.
+**Ayarlar** > **Güncellemeler ve hakkında** bölümünü açın. En üstte StarkLLM'in sürüm numarasını görürsünüz.
 
 ### Güncellemeleri denetleme
 
@@ -29,7 +29,7 @@ Windows, yeni bir yükleyiciyi yayımlandıktan sonra bir süre engelleyebilir (
 
 ### Lisans
 
-StarkLLM, Apache License 2.0 kapsamında ücretsiz ve açık kaynaklıdır. Önce yerel çalışacak şekilde tasarlanmıştır: verileriniz bilgisayarınızda kalır. Kod açık olduğu için uygulamanın ağ üzerinden ne gönderdiğini kontrol edebilirsiniz. Uygulama internete yalnızca sizin açtığınız veya istediğiniz şeyler için bağlanır. **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** her bağlantıyı listeler.
+StarkLLM, Apache License 2.0 kapsamında ücretsiz ve açık kaynaklıdır. Önce yerel çalışacak şekilde tasarlanmıştır: verileriniz bilgisayarınızda kalır. Kod açık olduğu için uygulamanın ağ üzerinden ne gönderdiğini kontrol edebilirsiniz. Uygulama internete yalnızca sizin açtığınız veya istediğiniz şeyler için bağlanır. **Ayarlar** > **Gizlilik ve izinler** her bağlantıyı listeler.
 
 Yazılım "olduğu gibi", hiçbir garanti olmaksızın sunulur.
 

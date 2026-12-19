@@ -8,7 +8,7 @@ Les instructions changent la façon dont StarkLLM répond, sans que vous ayez à
 
 ## Instructions personnalisées {#instructions}
 
-Ouvrez **Paramètres** > **IA et réponses** > **Instructions personnalisées**. Il y a deux champs :
+Ouvrez **Paramètres** > **Réponses et modèle d'IA** > **Instructions personnalisées**. Il y a deux champs :
 
 - **Contexte du profil** : ce que StarkLLM doit savoir de vous, par exemple votre métier ou la ville où vous habitez.
 - **Instructions personnalisées** : comment StarkLLM doit répondre, par exemple « Sois toujours concis », « Utilise des listes à puces » ou « Adopte un ton formel ».
@@ -20,7 +20,7 @@ Choisissez **Enregistrer les instructions**. Elles s'appliquent aux réponses de
 Un espace de travail peut avoir son propre rôle, par exemple assistant de programmation, analyste juridique ou professeur de langue.
 
 1. Passez dans l'espace de travail que vous voulez modifier. La page agit toujours sur l'espace de travail actif et affiche son nom.
-2. Ouvrez **Paramètres** > **IA et réponses** > **Instructions pour cet espace de travail**.
+2. Ouvrez **Paramètres** > **Réponses et modèle d'IA** > **Instructions pour cet espace de travail**.
 3. Rédigez les instructions dans **Prompt système de l'espace de travail**.
 4. Choisissez **Enregistrer les instructions**.
 

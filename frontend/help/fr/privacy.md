@@ -4,7 +4,7 @@ summary: Choisissez Connecté, Hors ligne ou Confidentiel, voyez ce que bloque c
 keywords: confidentialité, vie privée, hors ligne, entièrement hors ligne, confidentiel, connecté, internet, réseau, connexions, télémétrie, cookies, règles des sites, outils locaux, journal réseau, exporter
 ---
 
-StarkLLM n'établit aucune connexion à Internet, sauf si vous activez une fonction qui en a besoin. Le sélecteur de confidentialité de la barre supérieure vous permet de couper toutes les connexions d'un coup, et **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau** affiche chaque connexion établie par l'application.
+StarkLLM n'établit aucune connexion à Internet, sauf si vous activez une fonction qui en a besoin. Le sélecteur de confidentialité de la barre supérieure vous permet de couper toutes les connexions d'un coup, et **Paramètres** > **Confidentialité et autorisations** affiche chaque connexion établie par l'application.
 
 ## Les trois modes de confidentialité {#levels}
 
@@ -22,9 +22,9 @@ Le mode est conservé après un redémarrage et il est appliqué par l'applicati
 
 Dans l'application de bureau, le menu de la zone de notification affiche aussi le mode actuel.
 
-## La page Confidentialité et réseau {#settings}
+## La page Confidentialité et autorisations {#settings}
 
-Ouvrez **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau**. Vous y trouverez :
+Ouvrez **Paramètres** > **Confidentialité et autorisations**. Vous y trouverez :
 
 - **Mode de confidentialité** : le même sélecteur que dans la barre supérieure, avec une courte explication.
 - **Ce que chaque mode bloque** : un tableau qui montre, fonction par fonction, ce qui est **Autorisé** et ce qui est **Désactivé** dans chaque mode.

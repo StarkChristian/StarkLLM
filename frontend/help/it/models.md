@@ -27,7 +27,7 @@ Nell'app desktop, i modelli installati mostrano anche quanto sono adatti alle at
 
 ## Impostazioni del modello {#settings}
 
-Apra **Impostazioni** > **IA e risposte** > **Impostazioni del modello**.
+Apra **Impostazioni** > **Risposte e modello di IA** > **Impostazioni del modello**.
 
 In **Provider di inferenza IA** scelga:
 

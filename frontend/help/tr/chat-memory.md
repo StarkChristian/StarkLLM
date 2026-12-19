@@ -23,7 +23,7 @@ Bazı şeylerin yapay zekâya kelimesi kelimesine ulaşması gerekir; örneğin 
 
 ## Sohbet ayarları {#settings}
 
-**Ayarlar › Yapay zekâ ve yanıtlar › Sohbet** altında şunları seçersiniz:
+**Ayarlar › Yanıtlar ve yapay zekâ modeli › Sohbet** altında şunları seçersiniz:
 
 - uzun sohbetlerin otomatik olarak özetlenip özetlenmeyeceği;
 - belleğin hangi doluluk düzeyinde (varsayılan %75);

@@ -18,7 +18,7 @@ Gibt es bereits einen Arbeitsbereich mit demselben Namen, weist StarkLLM Sie dar
 
 Zum Wechseln öffnen Sie in der Seitenleiste unter **Arbeitsbereich** die Liste der Arbeitsbereiche und klicken auf einen Namen. Sie können auch `Ctrl+K` drücken und unter **Arbeitsbereich wechseln** einen Arbeitsbereich auswählen. Siehe [Suche](help:search#search).
 
-Jeder Arbeitsbereich kann eigene Anweisungen für den Assistenten haben: **Einstellungen** > **KI und Antworten** > **Anweisungen für diesen Arbeitsbereich**. Siehe [Anweisungen](help:instructions#workspace).
+Jeder Arbeitsbereich kann eigene Anweisungen für den Assistenten haben: **Einstellungen** > **Antworten und KI-Modell** > **Anweisungen für diesen Arbeitsbereich**. Siehe [Anweisungen](help:instructions#workspace).
 
 ## Ordner {#folders}
 

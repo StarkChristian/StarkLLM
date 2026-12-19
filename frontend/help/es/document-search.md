@@ -1,7 +1,7 @@
 ---
 title: Ajustes de búsqueda de documentos
 summary: Ajuste cómo encuentra StarkLLM los fragmentos adecuados en sus documentos y añada el reranker opcional para obtener mejores resultados de búsqueda.
-keywords: búsqueda de documentos, ajustes de búsqueda, recuperación, RAG, búsqueda híbrida, búsqueda por palabras clave, reescritura de la consulta, compresión del contexto, fragmentación semántica, reranker, reordenación, fragmentos, mejores respuestas
+keywords: búsqueda de documentos, ajustes de búsqueda, recuperación, RAG, búsqueda híbrida, búsqueda por palabras clave, reescritura de la consulta, compresión del contexto, reranker, reordenación, fragmentos, mejores respuestas
 ---
 
 Antes de responder a una pregunta sobre sus documentos, StarkLLM busca en ellos los fragmentos que mejor encajan y se los entrega al modelo de IA. En esta página puede ajustar esa búsqueda. La configuración estándar sirve para la mayoría de las personas.
@@ -10,7 +10,6 @@ Antes de responder a una pregunta sobre sus documentos, StarkLLM busca en ellos 
 
 Abra **Ajustes** > **Documentos y cartas** > **Búsqueda de documentos**. Todos los interruptores están activados hasta que usted los cambie:
 
-- **Fragmentación semántica**: divide los documentos donde cambia el sentido, en lugar de hacerlo cada cierto número fijo de caracteres.
 - **Búsqueda híbrida (vectores + TF-IDF)**: combina una búsqueda por significado con una búsqueda de sus palabras exactas. Ayuda con nombres, números y palabras poco frecuentes.
 - **Reescritura de la consulta**: el modelo de IA escribe algunas versiones distintas de su pregunta, para encontrar también fragmentos redactados de otra manera. Esto tarda un poco más. No se usa mientras la búsqueda web está activada.
 - **Compresión del contexto**: elimina las frases que aparecen más de una vez en los fragmentos encontrados, antes de que lleguen al modelo de IA.

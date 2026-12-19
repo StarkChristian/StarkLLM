@@ -27,7 +27,7 @@ In the desktop app, installed models also show how well they suit web tasks.
 
 ## Model Settings {#settings}
 
-Open **Settings** > **AI and answers** > **Model Settings**.
+Open **Settings** > **Answers and AI model** > **Model Settings**.
 
 Under **AI Inference Provider** choose:
 

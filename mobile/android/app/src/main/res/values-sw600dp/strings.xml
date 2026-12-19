@@ -15,7 +15,7 @@
     <string name="error_not_allowed">The PC does not allow this for this device. You can change it on the PC under Settings &gt; Phone.</string>
     <string name="share_not_paired">Pair this device with your PC first.</string>
     <string name="this_phone_may">This device may</string>
-    <string name="action_offline_confirm">StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
+    <string name="action_offline_confirm">StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings &gt; Privacy and permissions).</string>
     <string name="actions_not_allowed">To start a backup or switch StarkLLM offline from this device, allow \"manage\" for it on the PC under Settings &gt; Phone.</string>
     <string name="app_lock_unavailable">Set up a screen lock on the device first</string>
     <string name="reminders_hint">When the device is at home, it checks the PC every few hours. No cloud service.</string>
@@ -27,7 +27,7 @@
     <string name="help_pcs_title">PCs and what a device may do</string>
     <string name="help_pcs">• On the PC, Settings &gt; Phone sets for each device: ask only, ask and send documents, or also manage the PC.\n• \"This PC\" shows the model, backup and protection, and at \"manage\" offers Back up now and Switch fully offline, each after your fingerprint.\n• Several PCs: switch in the menu.</string>
     <string name="help_privacy">• Documents and the AI model never leave your PC; the device only shows answers.\n• The connection is encrypted, and the device trusts only the PC whose QR code it scanned.\n• The device\'s key is locked in the Android Keystore; the app has no cloud backup, no ads and no tracking.\n• Settings &gt; App lock asks for your fingerprint when the app opens.</string>
-    <string name="help_trouble">• \"PC cannot be reached\": is the PC on, is StarkLLM running, is the device on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings &gt; Phone.\n• \"Fully offline\": switch it back on the PC under Settings &gt; Privacy &amp; network.</string>
+    <string name="help_trouble">• \"PC cannot be reached\": is the PC on, is StarkLLM running, is the device on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings &gt; Phone.\n• \"Fully offline\": switch it back on the PC under Settings &gt; Privacy and permissions.</string>
     <string name="camera_unavailable">The camera cannot be used right now (this device has none, or another app is using it). Close other camera apps and try again.</string>
     <string name="error_away_off">This device may only reach the PC in your home network. To use it away from home, allow it on the PC under Settings &gt; Phone.</string>
     <string name="error_pair_at_home">Pair the device in your home network, in the same Wi-Fi as the PC.</string>

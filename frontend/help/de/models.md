@@ -27,7 +27,7 @@ In der Desktop-App zeigen installierte Modelle außerdem, wie gut sie sich für 
 
 ## Modelleinstellungen {#settings}
 
-Öffnen Sie **Einstellungen** > **KI und Antworten** > **Modell**.
+Öffnen Sie **Einstellungen** > **Antworten und KI-Modell** > **Modell**.
 
 Unter **Wo die KI rechnet** wählen Sie:
 
