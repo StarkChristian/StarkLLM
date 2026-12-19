@@ -1,5 +1,24 @@
 # StarkLLM Release Notes
 
+## Version 2.8.2 — Safer web tasks, deadlines counted right, a tidier chat page
+
+- **Web tasks that keep to your words.** StarkLLM checks the day and time against your words before it books, and does not type a number or a name you did not give. When something is missing, it asks once and then says plainly what it could not do. A phone number that no page showed is taken out of the answer.
+- **Cookies and sign-in.** Your choice for cookie banners applies to every web task. A page that asks for a passkey no longer opens the Windows dialog during a task.
+- **The privacy switch also ends what is running.** Offline and Confidential now stop running downloads and online answers at once. Two exceptions: a web search that is already running can take a few more seconds, and with Docker, a download of the engine itself that has already started runs to its end.
+- **Deadlines from your letters.** Periods that run from the date of the letter, a purchase or a contract are counted from that day, in all ten languages. The last day to object, the last day to send something back and the earliest end of a contract are named more reliably.
+- **Payslips and amounts.** Net pay is read from the payslip itself, and the difference between two months is worked out by the program instead of the AI model.
+- **Scam signs.** A letter with signs of a scam is no longer called genuine, and a fake reminder no longer replaces the real bill. Ordinary telephone contract terms in Arabic and Turkish are no longer flagged. These warnings help but cannot catch every scam.
+- **A tidier chat page.** The switches of the message box are in the "+" menu.
+- **n8n.** Sign in once and stay connected, also after n8n restarts. Create a workflow from simple steps or a template, and restore a deleted one.
+- **When the engine does not start,** the app offers a newer version at once, if you allow update checks. The engine now also starts on a PC without Microsoft's Visual C++ runtime.
+- Many smaller fixes. A copy of your data is made before each update.
+
+Still difficult: web tasks on sites that ask for a CAPTCHA or block automatic visitors, for example some flight searches. StarkLLM then says that it did not finish.
+
+Your documents, chats and search index stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.8.1 — Help on board, long chats that remember, clearer answers from your documents
 
 - **Help on board.** A short guided tour at the first start and a help centre in the app. Lucy answers questions about StarkLLM from the help on this PC. A form for support requests and suggestions; your messages are kept for 90 days.
