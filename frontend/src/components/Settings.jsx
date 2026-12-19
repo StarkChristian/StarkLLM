@@ -295,8 +295,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     fetch_cited_chunk: true
   });
   const [mcpServers, setMcpServers] = useState([]);
-  const [mcpLoading, setMcpLoading] = useState(false);
-  const [mcpSaved, setMcpSaved] = useState(false);
 
   useEffect(() => {
     fetch('/api/v1/mcp/config', { headers: { Authorization: `Bearer ${token}` } })
@@ -312,26 +310,20 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   }, [token]);
 
   const saveMcpSettings = async (override) => {
-    setMcpLoading(true);
     const payload = {
       enabled: override && override.enabled !== undefined ? override.enabled : mcpEnabled,
       tools: override && override.tools !== undefined ? override.tools : mcpTools,
       servers: mcpServers
     };
     try {
-      const res = await fetch('/api/v1/mcp/config', {
+      await fetch('/api/v1/mcp/config', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(payload)
       });
-      if (res.ok) {
-        setMcpSaved(true);
-        setTimeout(() => setMcpSaved(false), 2000);
-      }
     } catch (err) {
       console.error('Failed to save MCP config:', err);
     }
-    setMcpLoading(false);
   };
 
   // UI
@@ -440,7 +432,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   }, [focus]);
 
   const [query, setQuery] = useState('');
-  const [target, setTarget] = useState(null);   // the setting to show on the page that opens
+  const [target, setTarget] = useState(null);   // the setting to show on the page that opens; { id } is new each time: the same one can be chosen twice
   const open = (id, how) => {
     const to = placeOf(pages, id);
     if (!pushed.current && to.page !== 'overview') push();
@@ -454,9 +446,9 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     desktop: Boolean(desktop), web: Boolean(webTaskBridge()), connections: hasConnections(), phone: hasPhoneLink(), admin: isAdmin !== false,
   }), SETTING_TEXT);
   const hits = searchSettings(items, query);
-  const openHit = (hit) => { open(hit.open, 'row'); if (hit.setting) { setFocus(null); setTarget(hit.setting); } };
+  const openHit = (hit) => { open(hit.open, 'row'); if (hit.setting) { setFocus(null); setTarget({ id: hit.setting }); } };
   const search = { value: query, onChange: setQuery, onEnter: () => hits && hits[0] && openHit(hits[0]) };
-  useEffect(() => (target ? jumpToSetting(() => content.current, target, SETTING_TEXT[target][0]) : undefined), [target]);
+  useEffect(() => (target ? jumpToSetting(() => content.current, target.id, SETTING_TEXT[target.id][0]) : undefined), [target]);
   // a page starts at its top
   const scroller = useRef(null);
   useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [place.page, place.panel]);
