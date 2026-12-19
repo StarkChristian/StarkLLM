@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Chat dots: A, B, C side by side</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:26px 30px;background:#eef0f4;color:#14181f;font-family:'Segoe UI',system-ui,Tahoma,sans-serif;width:2160px}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+header{display:flex;align-items:center;gap:20px;height:118px}
+header b{font-size:92px;line-height:1;width:100px;height:100px;border-radius:24px;background:#14181f;color:#fff;display:grid;place-items:center;flex:none}
+h2{margin:0;font-size:36px;line-height:1.25}
+p{margin:0;font-size:25px;line-height:1.35;color:#3d4653}
+iframe{width:100%;height:960px;border:0;border-radius:20px;box-shadow:0 6px 26px rgba(0,0,0,.22);display:block;margin-top:12px}
+html[dir=rtl] h2{font-size:38px}html[dir=rtl] p{font-size:23px;white-space:nowrap}
+</style>
+</head>
+<body>
+<main></main>
+<script>
+// ?lang=fa for Persian (right to left), ?theme=paper for the light theme
+const q = new URLSearchParams(location.search), lang = q.get('lang') || 'en', theme = q.get('theme') || 'doodle-night';
+const text = {
+  en: [['Wave', 'Plain dots, they swell like a wave under the pointer'], ['Days on a line', 'The line fills up to where you are, older days fold'], ['Groups and list', 'One dot for several questions, with a list to search']],
+  fa: [
+    ['\u0645\u0648\u062c', '\u0646\u0642\u0637\u0647\u200c\u0647\u0627\u06cc \u0633\u0627\u062f\u0647 \u06a9\u0647 \u0632\u06cc\u0631 \u0645\u0627\u0648\u0633 \u0645\u062b\u0644 \u0645\u0648\u062c \u0628\u0632\u0631\u06af \u0645\u06cc\u200c\u0634\u0648\u0646\u062f'],
+    ['\u0631\u0648\u0632\u0647\u0627 \u0631\u0648\u06cc \u06cc\u06a9 \u062e\u0637', '\u062e\u0637 \u062a\u0627 \u062c\u0627\u06cc \u0641\u0639\u0644\u06cc \u0634\u0645\u0627 \u067e\u0631 \u0645\u06cc\u200c\u0634\u0648\u062f\u060c \u0631\u0648\u0632\u0647\u0627\u06cc \u062f\u06cc\u06af\u0631 \u062c\u0645\u0639 \u0645\u06cc\u200c\u0634\u0648\u0646\u062f'],
+    ['\u06af\u0631\u0648\u0647\u200c\u0647\u0627 \u0648 \u0641\u0647\u0631\u0633\u062a', '\u0647\u0631 \u0646\u0642\u0637\u0647 \u0686\u0646\u062f \u067e\u0631\u0633\u0634 \u0627\u0633\u062a\u060c \u0647\u0645\u0631\u0627\u0647 \u0628\u0627 \u0641\u0647\u0631\u0633\u062a \u0648 \u062c\u0633\u062a\u062c\u0648'],
+  ],
+}[lang];
+document.documentElement.lang = lang; document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+document.querySelector('main').innerHTML = ['a', 'b', 'c'].map((v, i) => `<section><header><b>${v.toUpperCase()}</b><div><h2>${text[i][0]}</h2><p>${text[i][1]}</p></div></header>
+<iframe title="${v}" src="${v}.html?embed=1&side=0&col=${i === 1 ? 440 : 500}&grown=1&lang=${lang}&theme=${theme}"></iframe></section>`).join('');
+</script>
+</body>
+</html>

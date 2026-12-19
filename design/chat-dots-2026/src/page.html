@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat dots, sample %V%</title>
+<style>%CSS%</style>
+</head>
+<body>
+<div class="demo"><b>Chat dots</b><span><a href="a.html" %CA%>A Wave</a> <a href="b.html" %CB%>B Days on a line</a> <a href="c.html" %CC%>C Groups and list</a></span>
+<label>Chat <select name="chat"><option value="long">long, 64 questions</option><option value="short">short, 4 questions</option><option value="two">2 questions (no dots)</option></select></label>
+<label>Theme <select name="theme"><option value="doodle-night">dark</option><option value="paper">light</option></select></label>
+<label>Language <select name="lang"><option value="en">English</option><option value="fa">Persian</option></select></label>
+<label>Window <select name="width"><option value="full">wide</option><option value="narrow">narrow</option><option value="phone">phone</option></select></label>
+<label><input type="checkbox" name="grown"> show a grown dot</label>
+<label><input type="checkbox" name="touch"> touch</label>
+<label><input type="checkbox" name="rm"> less motion</label></div>
+<div class="app"><aside class="side" aria-hidden="true"></aside><div class="tb"></div>
+<main class="main"><div class="chat"><nav class="dots"></nav><div class="pv" hidden></div><div class="msgs" role="log" aria-live="off" tabindex="0"></div><div class="tools"></div><div class="panel" role="dialog" hidden></div></div><div class="box" aria-hidden="true"></div></main></div>
+<script>const V='%V%';const TEXTS=%TEXTS%;
+%JS%</script>
+</body>
+</html>
