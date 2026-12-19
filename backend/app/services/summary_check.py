@@ -1,0 +1,438 @@
+"""A chat's running summary checked against the messages it was made from (chat_compaction.py), by the program and not by
+a model: a summary stands in for what the user said, so one wrong figure in it becomes "what the user said".
+
+checked() goes over the text the model wrote:
+1. every account number, date, time, code, amount and number in it must stand in the messages or in the summary before.
+   One that does not is put right when one value of the messages is clearly meant; else an account number or a code is
+   taken out and anything else is marked "(?)";
+2. a correction of the user in plain words ("not 850 but 870") is carried into a line that still has the old value;
+3. a value the user gave that the summary lost comes back with the user's own sentence, unless the user replaced it later;
+4. warnings stay: the lines of the WARNINGS section so far, and one line for every scam the app warned about (or the
+   answer named) in the folded messages. An account number that stands only in such a message is no fact of the user and moves to the warnings;
+5. what the user asked never to be done ("never tell her about the cat") stands in the standing instructions;
+6. the text is brought to the room a summary has (summary_sections.shorten).
+"""
+import json
+import logging
+import re
+from typing import List, NamedTuple, Optional
+
+from app.services import chat_values as cv
+from app.services import relative_days
+from app.services import summary_sections as sec
+
+logger = logging.getLogger(__name__)
+
+DOCUMENTS = "DOCUMENTS AND FILES"
+USER, OTHER = 2, 1          # how much a place counts: what the user said (or the summary so far), any other message
+MAX_PER_MESSAGE = 8         # sentences brought back from one message (a pasted letter has many figures)
+MAX_BACK = 24               # and from all the messages of one fold
+SENTENCE_CHARS = 240
+EXCERPT_CHARS = 80
+
+# words that announce a correction, and words that stand between or around an old and a new value. Arabic and Persian escaped
+_CORRECTS = re.compile(
+    r"\b(?:correction|correct(?:ed|ing)?|actually|sorry|wrong|mistake|instead|changed|no longer"
+    r"|korrektur|korrigier\w*|eigentlich|doch|entschuldigung|falsch|stattdessen|ge\u00e4ndert|vertan"
+    r"|en fait|d\u00e9sol\u00e9e?|erreur|tromp\u00e9e?|plut\u00f4t|chang\u00e9"
+    r"|correcci\u00f3n|en realidad|perd\u00f3n|equivoqu\u00e9|error|cambiado"
+    r"|correzione|in realt\u00e0|scusa|sbagliat[oa]|errore|cambiat[oa]"
+    r"|d\u00fczeltme|asl\u0131nda|pardon|yanl\u0131\u015f|de\u011fi\u015fti)\b"
+    r"|\u66f4\u6b63|\u5176\u5b9e|\u641e\u9519|\u8bf4\u9519|\u6539\u6210|\u6539\u4e3a|\u8a02\u6b63|\u5b9f\u306f|\u9593\u9055|\u5909\u66f4|\u5909\u308f"
+    r"|\u062a\u0635\u062d\u064a\u062d|\u0641\u064a \u0627\u0644\u0648\u0627\u0642\u0639|\u0622\u0633\u0641|\u062e\u0637\u0623|\u062a\u063a\u064a\u0631"
+    r"|\u0627\u0635\u0644\u0627\u062d|\u062f\u0631 \u0648\u0627\u0642\u0639|\u0628\u0628\u062e\u0634\u06cc\u062f|\u0627\u0634\u062a\u0628\u0627\u0647|\u0639\u0648\u0636",
+    re.IGNORECASE)
+_NOT_BEFORE = re.compile(  # right in front of the old value: "not 850", "statt 850", "\u0628\u0647 \u062c\u0627\u06cc"
+    r"(?:\b(?:not|instead of|rather than|nicht(?: mehr)?|statt|anstatt|pas|au lieu d[eu]|non(?: pi\u00f9)?|no|en vez de|en lugar de|invece di|anzich\u00e9)"
+    r"|\u4e0d\u662f|\u800c\u4e0d\u662f|\u4e0d\u518d\u662f|\u0644\u064a\u0633|\u0628\u062f\u0644 \u0645\u0646|\u0628\u062f\u0644\u0627 \u0645\u0646|\u0646\u0647|\u0628\u0647 \u062c\u0627\u06cc)[^\d.;\n]{0,14}$", re.IGNORECASE)
+_NOT_AFTER = re.compile(  # right behind it: "850 de\u011fil", "850\u3067\u306f\u306a\u304f"
+    r"^[^\d.;\n]{0,10}(?:de\u011fil|yerine|\u3067\u306f\u306a\u304f|\u3058\u3083\u306a\u304f|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f)", re.IGNORECASE)
+# "please never ...", the user's own order; Persian and Arabic escaped
+_NEVER = re.compile(
+    r"\b(?:never(?! (?:been|had|seen|heard|knew|was|were|did))|niemals|unter keinen umst\u00e4nden|auf keinen fall|jamais|nunca|jam\u00e1s|non \w+ mai|mai pi\u00f9|asla)\b"
+    r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b"
+    r"|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632|\u0644\u0627 [^.\n]{0,40}\u0623\u0628\u062f\u0627", re.IGNORECASE)
+_ORDER = re.compile(   # spoken to the assistant: "please", or the sentence (or what follows a colon) starts with the order
+    r"\b(?:please|bitte|s'il te pla\u00eet|s'il vous pla\u00eet|stp|por favor|per favore|l\u00fctfen)\b|\u8bf7|\u304f\u3060\u3055\u3044"
+    r"|\u0644\u0637\u0641\u0627|\u0645\u0646 \u0641\u0636\u0644\u0643|(?:^|[:\uff1a] ?)(?:(?!(?:ich|wir|er|sie|es)\b)\w+ (?:\w+ ){0,4}niemals|never|ne \w+ jamais|jamais|nunca|non \w+ mai|asla|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632"
+    r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b|\u0644\u0627 )|\bnever mention it\b", re.IGNORECASE)
+MAX_WISH_MESSAGE = 400     # a wish stands in a message the user typed, never in a pasted letter
+_SENTENCE = re.compile(r"(?<=[^\d\s][.!?])\s+|(?<=\d{4}[.!?])\s+|(?<=\d[!?])\s+|(?<=[\u3002\uff01\uff1f\u061f])\s*|\n+")
+_ABBREVIATION = re.compile(r"(?:^|\W)\w{1,3}\.$")
+_QUESTION = re.compile(r"[?\uff1f\u061f]\s*$")
+_WORD = re.compile(r"[^\W\d_]+")
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
+_FILLER = set("the and for with that this from have has was are our you your will not but der die das und ist mit von den dem ein "
+              "eine ich wir sie ihr nicht les des une est pour avec que qui pas los las una por para con del che per non il la le "
+              "el al di da de du im am an zu bir bir ve bu i\u00e7in ile my is it to of in on at we me so now new today neu neue neuer jetzt nouveau nouvelle "
+              "maintenant nuevo nueva ahora nuovo nuova adesso yeni simdi".split())
+
+
+class Said(NamedTuple):
+    text: str           # one sentence, or a line of the summary so far
+    values: list
+    weight: int
+    order: int
+    scam: bool = False
+    section: Optional[str] = None   # of the summary so far
+    words: frozenset = frozenset()
+
+
+def _said(text, values, *more) -> Said:
+    return Said(text, values, *more)._replace(words=frozenset(_about(text, values)))
+
+
+def _pieces(text: str) -> List[str]:
+    out = []
+    for piece in _SENTENCE.split(str(text or "")):
+        piece = (piece or "").strip()
+        if not piece:
+            continue
+        if out and _ABBREVIATION.search(out[-1]) and len(out[-1]) < SENTENCE_CHARS:
+            out[-1] = f"{out[-1]} {piece}"
+        else:
+            out.append(piece)
+    return out
+
+
+def _words(text: str) -> set:
+    """The words that say what a sentence is about, shortened so that endings do not matter; pairs of characters in
+    Chinese and Japanese."""
+    out = set()
+    for w in _WORD.findall(str(text or "").lower()):
+        if _CJK.search(w):
+            out |= {w[i:i + 2] for i in range(len(w) - 1)}
+        elif len(w) > 2 and w not in _FILLER:
+            out.add(w[:4])
+    return out
+
+
+def _about(text: str, values: list) -> set:
+    """_words without the values themselves: "850 euros" and "60 euros" are not about the same thing."""
+    for v in sorted(values, key=lambda v: -v.start):
+        text = text[:v.start] + " " + text[v.end:]
+    return _words(text)
+
+
+def _clip(piece: str, at: int = 0) -> str:
+    """At most SENTENCE_CHARS of a long sentence, around the place `at`."""
+    piece = " ".join(piece.split())
+    if len(piece) <= SENTENCE_CHARS:
+        return piece
+    start = max(0, min(at - SENTENCE_CHARS // 2, len(piece) - SENTENCE_CHARS))
+    return ("\u2026 " if start else "") + piece[start:start + SENTENCE_CHARS].strip() + " \u2026"
+
+
+# ------------------------------------------------------------------------------------------------ what was said
+
+def app_warnings(row) -> list:
+    """The scam warnings the app put above an answer (the red box), from the answer's saved sources."""
+    try:
+        found = (json.loads(getattr(row, "sources", None) or "{}") or {}).get("warnings") or []
+        return [w for w in found if isinstance(w, dict) and w.get("kind") == "scam_signs"]
+    except (TypeError, ValueError, AttributeError):
+        return []
+
+
+class Turn(NamedTuple):
+    """A message of the fold, or one part of a very long one."""
+    text: str
+    user: bool               # written by the user (not a tool result, not an answer)
+    scam: bool = False       # the app called this pasted message a scam
+    warnings: tuple = ()     # the scam warnings above this answer
+    asked: str = ""          # the question of this answer
+
+
+# "it is not a scam", "no sign of fraud": the denial in a sentence. Arabic, Persian, Chinese and Japanese escaped
+_DENIES = re.compile(r"\b(?:not?|isn't|without|nicht|kein\w*|ohne|pas|aucun\w*|sans|sin|ning\u00fan\w*|non|nessun\w*|senza|de\u011fil\w*|yok)\b"
+                     r"|\u4e0d\u662f|\u6ca1\u6709|\u5e76\u975e|\u306a\u3044|\u3042\u308a\u307e\u305b\u3093|\u0644\u064a\u0633|\u0644\u0627 \u062a\u0648\u062c\u062f|\u0646\u06cc\u0633\u062a|\u0646\u062f\u0627\u0631\u062f", re.IGNORECASE)
+
+
+def _called_scam(question: str, answer: str) -> bool:
+    """The answer calls the message the user pasted a scam, where the app's own check was not sure (no red box)."""
+    from app.services import genuine_claim, pasted_scam
+    if not pasted_scam.pasted(question) or genuine_claim.CLAIM.search(answer):
+        return False
+    said = [p for p in _pieces(answer) if pasted_scam.SCAM_QUESTION.search(p)]
+    return bool(said) and not _DENIES.search(said[0])
+
+
+def turns(rows: list) -> list:
+    """The messages (rows of the database, questions and answers) as Turns: what the app warned about stands at the
+    answer, so question and answer are read together here, before they are divided over several calls."""
+    from app.services.memory_service import is_tool_result
+    out, asked = [], ""
+    for i, r in enumerate(rows):
+        text = str(r.content or "")
+        user = r.role == "user" and not is_tool_result(text)
+        warned = tuple(app_warnings(r)) if r.role == "assistant" else ()
+        if r.role == "assistant" and not warned and i and _called_scam(str(rows[i - 1].content or "") if rows[i - 1].role == "user" else "", text):
+            warned = ({"kind": "scam_signs", "pasted": True},)
+            out[-1] = out[-1]._replace(scam=out[-1].user)
+        asked = text if user else asked
+        follows = rows[i + 1] if user and i + 1 < len(rows) else None
+        scam = follows is not None and follows.role != "user" and any(w.get("pasted") for w in app_warnings(follows))
+        out.append(Turn(text, user, scam, warned, asked))
+    return out
+
+
+def _sources(old: dict, said_in: list) -> list:
+    """Everything the new summary may take a value from: the summary so far, then the messages in their order."""
+    from app.services.memory_service import addresses_ai
+    said = [_said(line, cv.values(line), USER, 0, section == sec.WARNINGS, section)
+            for section, lines in old.items() for line in lines]
+    for i, t in enumerate(said_in, 1):
+        for piece in _pieces(t.text):
+            found = cv.values(piece)
+            if found and not addresses_ai(piece):
+                said.append(_said(piece, found, USER if t.user else OTHER, i, t.scam))
+    return said
+
+
+def _replaced_pairs(said: list) -> list:
+    """(old value, new value, words) of the corrections the user wrote out: "not 850 but 870", "870 instead of 850"."""
+    pairs = []
+    for s in said:
+        if s.weight != USER or s.section or s.scam or len(s.values) < 2:
+            continue
+        old = [v for v in s.values if _NOT_BEFORE.search(s.text[:v.start]) or _NOT_AFTER.search(s.text[v.end:])]
+        for o in old:
+            new = [v for v in s.values if v.kind == o.kind and v not in old and not cv.same(v, o)]
+            if len(new) == 1 and any(cv.find(o, e.values) for e in said if e.order < s.order):
+                pairs.append((o, new[0], s.words))
+    return pairs
+
+
+def _given_up(value, s: Said, said: list) -> bool:
+    """The user gave another value for the same thing later: the old one is not brought back."""
+    words = s.words
+    for later in said:
+        if later.weight != USER or later.order <= s.order or later.scam:
+            continue
+        others = [v for v in later.values if v.kind == value.kind]
+        if not others or cv.find(value, [v for v in others if not _negated(v, later)]):
+            continue
+        shared = words & later.words
+        half = 0.5 * min(len(words), len(later.words))
+        if cv.find(value, others) or (shared and (len(shared) > half or (len(shared) >= half and _CORRECTS.search(later.text)))):
+            return True
+    return False
+
+
+def _negated(v, s: Said) -> bool:
+    return bool(_NOT_BEFORE.search(s.text[:v.start]) or _NOT_AFTER.search(s.text[v.end:]))
+
+
+# ------------------------------------------------------------------------------------------------ putting values right
+
+def _meant(value, line: str, said: list, taken: list):
+    """The value of the messages a wrong one of the summary stands for, or None when that is not clear."""
+    words, scored = _about(line, cv.values(line)), []
+    for s in said:
+        if s.scam:
+            continue
+        shared = len(words & s.words)
+        for v in s.values:
+            if v.kind != value.kind or (v.strong != value.strong and v.kind == "num"):
+                continue
+            alike = cv.likeness(value, v)
+            if alike < 0.5 and not (shared >= 2 and alike > 0):
+                continue
+            if not shared and alike < (0.6 if v.kind == "date" else 0.75):
+                continue
+            score = shared + 3 * alike + (0.5 if s.weight == USER else 0) + (0 if cv.find(v, taken) else 0.5)
+            known = next((k for k in scored if cv.same(k[1], v)), None)
+            if known is None:
+                scored.append([score, v])
+            elif score >= known[0]:
+                known[0], known[1] = score, v
+    scored.sort(key=lambda k: -k[0])
+    if not scored or (len(scored) > 1 and scored[0][0] - scored[1][0] < 0.4):
+        return None
+    return scored[0][1]
+
+
+def _misheard(value, line: str, said: list, taken: list):
+    """A value that stands only in an answer of the AI while the user gave a very similar one for the same thing that
+    the summary does not have: the user's one, else None."""
+    words, hits = _about(line, cv.values(line)), []
+    for s in said:
+        if s.weight == USER and not s.scam and words & s.words:
+            hits += [v for v in s.values if v.kind == value.kind and v.strong == value.strong and not cv.find(v, taken)
+                     and cv.likeness(value, v) >= 0.6 and not _given_up(v, s, said)]
+    first = hits[0] if hits else None
+    return first if first and all(cv.same(first, v) for v in hits) else None
+
+
+def _right_line(line: str, said: list, everything: list, users: list, taken: list, fact: bool) -> tuple:
+    """The line with its wrong values put right; (line, number of changes)."""
+    changes = 0
+    for v in reversed(cv.values(line)):
+        new = None
+        if cv.find(v, everything):
+            if not fact or cv.find(v, users):
+                continue
+            good = _misheard(v, line, said, taken)
+            if good is None:
+                continue
+            new = good.text
+        else:
+            good = _meant(v, line, said, taken)
+            if good is not None:
+                new = good.text
+            elif v.kind in ("iban", "code"):
+                new = "(?)"
+            elif v.strong:
+                new = v.text + " (?)"
+            else:
+                continue   # a small number the model counted or wrote as a figure ("two rooms")
+        line = line[:v.start] + new + line[v.end:]
+        changes += 1
+    return line, changes
+
+
+def _apply_corrections(line: str, pairs: list) -> str:
+    for old, new, words in pairs:
+        here = cv.values(line)
+        stale = cv.find(old, here)
+        if stale and not cv.find(new, here) and words & _about(line, here):
+            v = next(x for x in here if cv.same(old, x))
+            line = line[:v.start] + new.text + line[v.end:]
+    return line
+
+
+# ------------------------------------------------------------------------------------------------ bringing back
+
+def _bring_back(sections: dict, said: list, old: dict) -> int:
+    """Lines for the values of the user (and of the summary so far) that are in no line any more."""
+    per_message, back, late = {}, 0, []
+    have = [v for lines in sections.values() for ln in lines for v in cv.values(ln)]
+    for question in (False, True):   # statements first
+        for s in said:
+            if s.weight != USER or s.scam or bool(_QUESTION.search(s.text)) != question:
+                continue
+            lost = [v for v in s.values if not cv.find(v, have) and not _negated(v, s) and not relative_days.only_today(s.text, v.start) and not _given_up(v, s, said)
+                    and (v.kind in ("iban", "code", "date") or (v.strong and v.kind == "num") if question else cv.worth_keeping(v))]
+            if not lost or back >= MAX_BACK or per_message.get(s.order, 0) >= MAX_PER_MESSAGE and s.order:
+                continue
+            line = s.text if s.section else _clip(s.text, lost[0].start)
+            late.append((s.order, s.section or sec.FACTS, line))
+            have += cv.values(line)
+            per_message[s.order] = per_message.get(s.order, 0) + 1
+            back += 1
+    for _, section, line in sorted(late, key=lambda x: x[0]):
+        sections.setdefault(section, []).append(line)
+    # a summary that stopped in the middle has no heading for the rest: those sections stay as they were
+    for section, lines in old.items():
+        # nor does a model that writes "none" where the user's wishes stood make them void
+        if lines and (section not in sections or (section == sec.STANDING and not sections[section])):
+            sections[section] = list(lines)
+    for name in old.get(DOCUMENTS, []):
+        if not any(name in ln for ln in sections.setdefault(DOCUMENTS, [])):
+            sections[DOCUMENTS].append(name)
+    return back
+
+
+# ------------------------------------------------------------------------------------------------ warnings
+
+def _without_contacts(text: str) -> str:
+    from app.services import document_checks
+    return document_checks.LINK.sub("[link]", text)
+
+
+def warning_lines(said_in: list) -> list:
+    """One line for every scam the app warned about in these Turns, in the language of the chat."""
+    from app.services import document_checks, scam_alert
+    from app.services.chat_pipeline.answer_text import answer_language_code
+    out = []
+    for t in said_in:
+        for w in t.warnings:
+            line = scam_alert.line(answer_language_code(t.asked), [w.get("file") or ""] if not w.get("pasted") else [])
+            line = " ".join(line.replace("**", "").split())
+            if w.get("pasted"):
+                # the pasted message itself: its longest part, the question around it is short
+                body = max((p.strip() for p in t.asked.split("\n") if p.strip()), key=len, default="")
+                quote = _without_contacts(" ".join(body.split()))
+                quote = quote[:EXCERPT_CHARS] + ("\u2026" if len(quote) > EXCERPT_CHARS else "")
+                accounts = document_checks.ibans(t.asked, checksum=False)
+                line += f" \"{quote}\"" + (f" ({', '.join(accounts)})" if accounts else "")
+            if line not in out:
+                out.append(line)
+    return out
+
+
+def _keep_warnings(sections: dict, old: dict, said_in: list) -> None:
+    now = sections.setdefault(sec.WARNINGS, [])
+    for line in old.get(sec.WARNINGS, []) + warning_lines(said_in):
+        words, figures = _words(line), cv.values(line)
+        kept = any(len(words & _words(n)) >= 0.6 * len(words) and all(cv.find(v, cv.values(n)) for v in figures) for n in now)
+        if not kept and line not in now:
+            now.append(line)
+
+
+def _move_scam_accounts(sections: dict, said: list) -> None:
+    scam = [v for s in said if s.scam for v in s.values if v.kind == "iban"]
+    own = [v for s in said if not s.scam and s.weight == USER for v in s.values if v.kind == "iban"]
+    for section, lines in list(sections.items()):
+        if section == sec.WARNINGS:
+            continue
+        for line in list(lines):
+            accounts = [v for v in cv.values(line) if v.kind == "iban"]
+            if accounts and all(cv.find(v, scam) and not cv.find(v, own) for v in accounts):
+                lines.remove(line)
+                sections.setdefault(sec.WARNINGS, []).append(line)
+
+
+def _keep_wishes(sections: dict, said_in: list) -> None:
+    """What the user asked never to be done, in the user's words, when the model left it out."""
+    from app.services.memory_service import addresses_ai
+    now = sections.setdefault(sec.STANDING, [])
+    for t in said_in:
+        text = t.text.strip()
+        if not t.user or t.scam or "\n" in text or len(text) > MAX_WISH_MESSAGE:
+            continue
+        pieces = _pieces(text)
+        for i, piece in enumerate(pieces):
+            if not _NEVER.search(piece) or not _ORDER.search(piece) or _QUESTION.search(piece):
+                continue
+            # "She hates talk about her divorce. Never mention it": the sentence before says what
+            line = piece if i == 0 or len(_words(piece)) > 4 else f"{pieces[i - 1]} {piece}"
+            words = _words(line)
+            if not addresses_ai(line) and not any(len(words & _words(n)) >= 0.6 * len(words) for n in now):
+                now.append(line)
+
+
+# ------------------------------------------------------------------------------------------------ all of it
+
+def checked(summary: str, old_summary: str, said_in: list, window: int = None, max_chars: int = 6000) -> str:
+    """The summary the model wrote, put right by the messages (turns()) it was made from and the summary before it."""
+    old, sections = sec.read(old_summary), sec.read(summary)
+    if not sections:   # a model that wrote no heading: its lines are facts, nothing is thrown away
+        sections = {sec.FACTS: [ln.strip().lstrip("-*\u2022 ").strip() for ln in str(summary or "").splitlines() if ln.strip(" -*\u2022")]}
+    said = _sources(old, said_in)
+    everything = [v for s in said for v in s.values]
+    users = [v for s in said if s.weight == USER for v in s.values]
+    taken = [v for lines in sections.values() for ln in lines for v in cv.values(ln)]
+    pairs, fixed = _replaced_pairs(said), 0
+    for section, lines in sections.items():
+        out = []
+        for line in lines:
+            line, n = _right_line(line, said, everything, users, taken, section == sec.FACTS)
+            line = _apply_corrections(line, pairs) if section != sec.WARNINGS else line
+            about = _words(line)
+            line = relative_days.fill_in(line, [s.text for s in said if s.weight == USER and len(about & _words(s.text)) >= 2])
+            fixed += n
+            if line not in out:
+                out.append(line)
+        sections[section] = out
+    _move_scam_accounts(sections, said)
+    back = _bring_back(sections, said, old)
+    for section, lines in sections.items():     # a line that came back may have more than the lost value, and one of them corrected
+        if section != sec.WARNINGS:
+            sections[section] = list(dict.fromkeys(_apply_corrections(ln, pairs) for ln in lines))
+    _keep_warnings(sections, old, said_in)
+    _keep_wishes(sections, said_in)
+    gone = sec.shorten(sections, sec.room(window), max_chars)
+    if fixed or back or gone:
+        logger.info(f"Chat summary checked: {fixed} value(s) put right, {back} line(s) brought back, {gone} left out for room")
+    return sec.write(sections)

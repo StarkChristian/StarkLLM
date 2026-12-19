@@ -218,7 +218,16 @@ def kv_bytes_per_token(show: dict):
     """Memory of the context cache per token (16-bit cache), from the model's shape; None when unknown."""
     layers = _positive_int(model_info_value(show, "block_count"))
     heads = _positive_int(model_info_value(show, "attention.head_count"))
-    kv_heads = _positive_int(model_info_value(show, "attention.head_count_kv")) or heads
+    per_layer = model_info_value(show, "attention.head_count_kv")
+    kv_heads = _positive_int(per_layer) or heads
+    # models that mix two kinds of layers (Qwen3.5, Qwen3-Next): only every n-th layer has a cache that grows with the
+    # window. Ollama names the layers one by one (0 heads: no such cache) or only says n.
+    every = _positive_int(model_info_value(show, "full_attention_interval"))
+    cached = None
+    if isinstance(per_layer, list) and len(per_layer) == layers and kv_heads:
+        cached = sum(h for h in per_layer if isinstance(h, (int, float)) and h > 0)      # heads of all layers together
+    elif layers and kv_heads:
+        cached = (max(1, layers // every) if every and every > 1 else layers) * kv_heads
     key_len = _positive_int(model_info_value(show, "attention.key_length"))
     value_len = _positive_int(model_info_value(show, "attention.value_length"))
     if not (key_len and value_len):
@@ -226,9 +235,7 @@ def kv_bytes_per_token(show: dict):
         if not (embed and heads):
             return None
         key_len = value_len = embed // heads
-    if not (layers and kv_heads):
-        return None
-    return layers * kv_heads * (key_len + value_len) * 2
+    return int(cached * (key_len + value_len) * 2) if cached else None
 
 
 GIB = 1024 ** 3
@@ -259,6 +266,28 @@ def choose_context(model_limit, mem_cap: int, config_max: int) -> int:
     return max(MIN_CONTEXT, min(int(limit), int(mem_cap), int(config_max)))
 
 
+SMALLEST_CHAT = 8192       # less leaves a chat with documents no room: the system prompt alone may take 3000 tokens
+_no_room: dict = {}        # model -> True when SMALLEST_CHAT does not fit in the memory of this PC
+
+
+def fits_in_memory(hw: dict, model_bytes, kv_per_token, window: int) -> bool:
+    """The model with this window fits in the memory (RAM and graphics card together). True when a figure is unknown:
+    every PC got DEFAULT_CONTEXT before."""
+    from app.services import model_fit
+    ram = (hw or {}).get("ram_total")
+    if not ram or not model_bytes or not kv_per_token:
+        return True
+    card = model_fit.graphics_card(hw)
+    have = model_fit.ram_budget(ram) + (card["vram_total"] * GPU_USABLE if card else 0)
+    return have >= float(model_bytes) + WORK_BUFFERS + kv_per_token * CACHE_SLACK * window
+
+
+def smallest_chat_window(model: str, top: int) -> int:
+    """The smallest window a chat with this model gets: SMALLEST_CHAT, unless the model cannot read that much (top) or
+    the memory of this PC does not allow it."""
+    return min(SMALLEST_CHAT if not _no_room.get(model) else MIN_CONTEXT, int(top))
+
+
 _cache: dict = {}
 CACHE_SECONDS = 600
 FAILED_CACHE_SECONDS = 60
@@ -267,10 +296,23 @@ FAILED_CACHE_SECONDS = 60
 def _show(model: str) -> dict:
     from app.core import netguard
     from app.services.llm_service import llm_service
-    r = netguard.post(f"{llm_service.base_url}/api/show", feature="ollama", json={"model": model}, timeout=5)
-    r.raise_for_status()
-    data = r.json()
-    return data if isinstance(data, dict) else {}
+
+    def ask(body, timeout):
+        r = netguard.post(f"{llm_service.base_url}/api/show", feature="ollama", json=body, timeout=timeout)
+        r.raise_for_status()
+        data = r.json()
+        return data if isinstance(data, dict) else {}
+    show = ask({"model": model}, 5)
+    info = show.get("model_info") if isinstance(show.get("model_info"), dict) else {}
+    # Ollama leaves a list out of the short answer (null or []): only the long one has the heads of every layer
+    empty = [k for k in info if str(k).endswith(".attention.head_count_kv") and not info[k]]
+    if empty:
+        try:
+            full = (ask({"model": model, "verbose": True}, 20).get("model_info") or {}).get(empty[0])
+            show = dict(show, model_info=dict(info, **({empty[0]: full} if isinstance(full, list) else {})))
+        except Exception as e:
+            logger.info(f"layers of {model} not read ({type(e).__name__}); counted as if all were alike")
+    return show
 
 
 def _model_bytes(model: str):
@@ -296,7 +338,11 @@ def max_context(model: str, now: float = None) -> int:
         show = _show(model)
         limit = model_context_length(show)
         kv = kv_bytes_per_token(show)
-        cap = memory_cap(_hardware(), _model_bytes(model), kv) if kv else DEFAULT_CONTEXT
+        cap = DEFAULT_CONTEXT
+        if kv:
+            hw, size_on_disk = _hardware(), _model_bytes(model)
+            cap = memory_cap(hw, size_on_disk, kv)
+            _no_room[model] = not fits_in_memory(hw, size_on_disk, kv, SMALLEST_CHAT)
         size = choose_context(limit, cap, configured_max())
         logger.info(f"Context size for {model}: {size} tokens (model {limit}, memory {cap}, setting {configured_max()})")
         _cache[model] = (size, now, CACHE_SECONDS)

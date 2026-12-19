@@ -1,0 +1,95 @@
+"""The context window (num_ctx) of a request to a model on this PC: one per model, for everything the app asks it.
+
+Ollama loads a model again when the next request asks for another size, which takes seconds and throws its cache away. The
+chat, the summary of a long chat, a side question and a title therefore use the same size; how large it may get is worked
+out in context_budget.py."""
+import logging
+import time
+
+from app.services import context_budget
+
+logger = logging.getLogger(__name__)
+
+# Ollama's default context window is small (2048 or 4096 tokens, depending on version and memory). A longer prompt is
+# cut from the front without an error: the system prompt with the retrieved document passages is lost and the model
+# answers "not found" (seen in scenario tests: "truncating input prompt limit=2050 prompt=4263"). Every request asks
+# for a window that holds its prompt and the answer.
+CONTEXT_MIN, CONTEXT_MAX = 4096, context_budget.DEFAULT_CONTEXT
+ANSWER_TOKENS = context_budget.ANSWER_TOKENS
+
+
+_context_used: dict = {}
+_chosen: dict = {}            # model -> the size the user chose for it in Settings > Chat, as the last chat used it
+_smallest: dict = {}         # model -> the smallest window a chat with it gets (context_budget.smallest_chat_window)
+_loaded: dict = {}            # model -> (the size it is loaded with, when it was read)
+LOADED_SECONDS = 20
+
+
+def choose_window(model: str, size, smallest: int = CONTEXT_MIN) -> None:
+    """The window the chat uses for this model because the user chose it (None: automatic); every other request with the
+    model then uses the same. smallest: what the chat needs at least, so that it does not start in a small
+    window and load the model again a few questions later."""
+    _smallest[model] = int(smallest)
+    if size:
+        _chosen[model] = int(size)
+    else:
+        _chosen.pop(model, None)
+
+
+def chosen_window(model: str):
+    return _chosen.get(model)
+
+
+def loaded_window(model: str, now: float = None) -> int:
+    """The window the model is loaded with in Ollama now (/api/ps), also when a web task or another program loaded it;
+    0 when it is not loaded or Ollama does not say."""
+    now = time.time() if now is None else now
+    hit = _loaded.get(model)
+    if hit and now - hit[1] < LOADED_SECONDS:
+        return hit[0]
+    size = 0
+    try:
+        from app.core import netguard
+        from app.services.llm_service import llm_service
+        r = netguard.get(f"{llm_service.base_url}/api/ps", feature="ollama", timeout=2)
+        r.raise_for_status()
+        for m in (r.json() or {}).get("models") or []:
+            if model in (m.get("name"), m.get("model")) or f"{model}:latest" == m.get("name"):
+                size = context_budget._positive_int(m.get("context_length")) or 0
+    except Exception as e:
+        logger.debug(f"loaded window of {model} unknown: {type(e).__name__}")
+    _loaded[model] = (size, now)
+    return size
+
+
+def note_loaded(model: str, size: int) -> None:
+    _loaded[model] = (int(size), time.time())
+
+
+def context_window(messages: list, num_predict=None, max_size: int = CONTEXT_MAX, model=None) -> int:
+    """The smallest of 4096, 8192, 16384, ... that holds the prompt and the answer (context_budget's estimate), at
+    most max_size: the model's window from context_budget.max_context, or 16384 when the prompt fits in that."""
+    need = context_budget.needed_window(messages, num_predict, model=model)
+    size = CONTEXT_MIN
+    while size < need and size < max_size:
+        size *= 2
+    return max(1, min(size, max_size))
+
+
+def request_window(model: str, messages: list, num_predict=None) -> int:
+    """The window (num_ctx) of a request that brings none of its own. One per model: another size makes Ollama load the
+    model again. The size the user chose for the chat, else the one that grew with the prompts so far, else the size the
+    model is already loaded with (a web task); only a prompt that would not fit gets more, so that none of it is lost."""
+    need = context_budget.needed_window(messages, num_predict, model=model)
+    chosen = chosen_window(model)
+    if chosen and need <= chosen:
+        size = chosen
+    else:
+        # more than 16384 only when the prompt needs it and the model and the PC allow it (context_budget)
+        limit = context_budget.max_context(model) if need > CONTEXT_MAX else CONTEXT_MAX
+        size = max(context_window(messages, num_predict, limit, model), chosen or _context_used.get(model, 0), _smallest.get(model, 0))
+        if not chosen:
+            _context_used[model] = size
+            size = max(size, loaded_window(model))
+    note_loaded(model, size)
+    return size

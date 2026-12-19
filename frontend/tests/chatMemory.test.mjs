@@ -10,7 +10,7 @@ import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLe
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
 const de = JSON.parse(read('i18n', 'de.json'));
-const SHOWN = ['How you want answers', 'Facts you gave', 'Goals', 'Decisions and agreements', 'Documents and files', 'Open questions'];
+const SHOWN = ['How you want answers', 'Warnings', 'Facts you gave', 'Goals', 'Decisions and agreements', 'Documents and files', 'Open questions'];
 const deShown = SHOWN.map((s) => de[s]);
 
 const SUMMARY = 'STANDING INSTRUCTIONS:\n- Sie-Form\n**FACTS THE USER GAVE:**\n- Kennzeichen K-SL 4711\nOPEN QUESTIONS:\n- none';

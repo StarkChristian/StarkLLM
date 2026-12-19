@@ -86,11 +86,14 @@ def engine_limit(model: str, provider: str = "ollama", base_url: str = None) -> 
     except Exception as e:
         logger.warning(f"context size of {model} unknown: {e}")
         top = context_budget.DEFAULT_CONTEXT
-    return {"model": model, "max": int(top), "min": context_budget.MIN_CONTEXT,
+    return {"model": model, "max": int(top), "min": context_budget.smallest_chat_window(model, top),
             "default": int(top)}
 
 
 def window(settings: dict, model: str, engine_window: int) -> int:
-    """The window a chat uses: the user's choice for the model, never above what the engine allows."""
+    """The window a chat uses: the user's choice for the model, never above what the engine allows and
+    never below what a chat needs (context_budget.smallest_chat_window)."""
     chosen = context_size(settings, model)
-    return int(min(chosen, engine_window)) if chosen else int(engine_window)
+    if not chosen:
+        return int(engine_window)
+    return int(min(max(chosen, context_budget.smallest_chat_window(model, engine_window)), engine_window))
