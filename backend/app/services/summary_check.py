@@ -20,7 +20,7 @@ import re
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import relative_days
+from app.services import pasted_texts, relative_days
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -33,6 +33,7 @@ SENTENCE_CHARS = 240
 UNSURE = "(?)"
 OPEN = "OPEN QUESTIONS"
 EXCERPT_CHARS = 80
+ASKED_AGAIN = 1            # messages after a pasted text that are still about it
 FEW_WORDS = 5              # a sentence with so few words of its own may need the one in front of it
 
 # words that announce a correction, and words that stand between or around an old and a new value. Arabic and Persian escaped
@@ -65,6 +66,7 @@ MAX_WISH_MESSAGE = 400     # a wish stands in a message the user typed, never in
 _SENTENCE = re.compile(r"(?<=[^\d\s][.!?])\s+|(?<=\d{4}[.!?])\s+|(?<=\d[!?])\s+|(?<=[\u3002\uff01\uff1f\u061f])\s*|\n+")
 _ABBREVIATION = re.compile(r"(?:^|\W)\w{1,3}\.$")
 _QUESTION = re.compile(r"[?\uff1f\u061f]\s*$")
+_ASKS = re.compile(r"[?\uff1f\u061f]")
 _WORD = re.compile(r"[^\W\d_]+")
 _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
 _FILLER = set("the and for with that this from have has was are our you your will not but der die das und ist mit von den dem ein "
@@ -81,6 +83,7 @@ class Said(NamedTuple):
     scam: bool = False
     section: Optional[str] = None   # of the summary so far
     words: frozenset = frozenset()
+    pasted: str = ""    # the label of a sentence that stands in a text the user pasted, with the language of the chat
     before: str = ""    # the sentence in front of it in the same paragraph: "My old flat is on Mill Lane. I pay 790 there"
 
 
@@ -149,6 +152,7 @@ class Turn(NamedTuple):
     asked: str = ""          # the question of this answer
     alone: bool = False      # an answer with no tool result or web page behind it: its figures are the user's, a passage's or its own
     passages: tuple = ()     # the passages of documents the answer was given
+    pasted: tuple = ()       # the lines of the message that were pasted (pasted_texts.py)
 
 
 # "it is not a scam", "no sign of fraud": the denial in a sentence. Arabic, Persian, Chinese and Japanese escaped
@@ -158,11 +162,63 @@ _DENIES = re.compile(r"\b(?:not?|isn't|without|nicht|kein\w*|ohne|pas|aucun\w*|s
 
 def _called_scam(question: str, answer: str) -> bool:
     """The answer calls the message the user pasted a scam, where the app's own check was not sure (no red box)."""
-    from app.services import genuine_claim, pasted_scam
-    if not pasted_scam.pasted(question) or genuine_claim.CLAIM.search(answer):
+    from app.services import pasted_scam
+    if not pasted_scam.pasted(question):
         return False
     said = [p for p in _pieces(answer) if pasted_scam.SCAM_QUESTION.search(p)]
-    return bool(said) and not _DENIES.search(said[0])
+    return bool(said) and not _claimed(answer, said[0]) and not _DENIES.search(said[0])
+
+
+def _claimed(answer: str, sentence: str) -> bool:
+    """The answer says "it is genuine" up to this sentence; a later "ask the office whether it is legitimate" takes nothing back."""
+    from app.services import genuine_claim
+    said = genuine_claim.CLAIM.search(_DOUBTS.sub(lambda m: " " * len(m[0]), answer))       # "not sure this is genuine" is no claim
+    return bool(said) and said.start() < answer.find(sentence) + len(sentence)
+
+
+# an answer that only doubts a pasted message: "looks suspicious", "I am not sure it is genuine", "do not click the link"
+_DOUBTS = re.compile(
+    r"\b(?:suspicious|phishing|dubious|not (?:sure|certain)[^.!?]{0,60}(?:genuine|real|legitimate)|verdächtig\w*|unseriös\w*|dubios\w*|"
+    r"nicht (?:sicher|klar)[^.!?]{0,60}\becht|suspect\w*|hameçonnage|douteu\w*|pas (?:sûre?|certaine?)[^.!?]{0,60}(?:authentique|vrai)|"
+    r"sospechos\w*|dudos\w*|no (?:estoy segur[oa]|es seguro)[^.!?]{0,60}(?:auténtic|real)\w*|sospett\w*|non (?:sono sicur[oa]|è certo)[^.!?]{0,60}(?:autentic|ver)\w*|"
+    r"şüpheli\w*|oltalama\w*)|可疑|钓鱼|不确定[^。]{0,20}真|怪しい|不審|フィッシング|本物かどうか|\u0645\u0634\u0628\u0648\u0647|\u0645\u0631\u064a\u0628|\u062a\u0635\u064a\u062f|\u0645\u0634\u06a9\u0648\u06a9|\u0641\u06cc\u0634\u06cc\u0646\u06af", re.IGNORECASE)
+_HANDS_OFF = re.compile(
+    r"\b(?:do not|don't|never) (?:click|open|tap|enter|give|reply|pay|confirm|send)|\b(?:klick|öffne|gib|geben sie|klicken sie|antworte|zahle|bestätige)\w*[^.!?]{0,60}\b(?:nicht|nie|niemals|keine?)\b|"
+    r"\bne (?:clique|cliquez|donne|donnez|réponds|répondez|paie|payez|saisis|saisissez)\w*[^.!?]{0,20}(?:pas|jamais)|\bno (?:hagas? clic|pulses?|des|dé|respondas?|pagues?|introduzcas?)\b|"
+    r"\bnon (?:cliccare|clicchi|aprire|dare|inserire|rispondere|pagare|paghi|inserisca)\b|\b(?:tıkla|gir|öde|ver|yanıtla|paylaş)(?:ma|me)(?:yın|yin)\b|"
+    r"(?:不要|别|切勿)(?:点击|点|打开|输入|提供|回复|付款)|(?:クリック|入力|開か|返信|支払)\w{0,3}ないで|\u0644\u0627 (?:\u062a\u0636\u063a\u0637|\u062a\u0646\u0642\u0631|\u062a\u0641\u062a\u062d|\u062a\u062f\u062e\u0644|\u062a\u0639\u0637|\u062a\u0631\u062f|\u062a\u062f\u0641\u0639)|"
+    r"(?:\u06a9\u0644\u06cc\u06a9|\u0628\u0627\u0632|\u0648\u0627\u0631\u062f|\u067e\u0631\u062f\u0627\u062e\u062a) \u0646(?:\u06a9\u0646|\u06a9\u0646\u06cc\u062f|\u06a9\u200c\u0646\u06cc\u062f)", re.IGNORECASE)
+
+
+_NOTHING = re.compile(r"\b(?:nothing|nichts|rien|nada|niente|nulla|hiçbir)\b", re.IGNORECASE)
+
+
+# "be careful and give no card number over such links": care, and what it is about, in one sentence
+_CAREFUL = re.compile(
+    r"\b(?:careful|caution|cautious|no sensitive|vorsicht\w*|keine\w*|prudent\w*|prudence|méfie\w*|aucune?|cuidado|precaución|prudente|ning[uú]n\w*|attenzione|cautela|nessun\w*|dikkat\w*|hiçbir)\b"
+    r"|小心|谨慎|警惕|注意|慎重|\u062d\u0630\u0631|\u0627\u062d\u0630\u0631|\u0644\u0627 |\u0645\u0631\u0627\u0642\u0628|\u0627\u062d\u062a\u06cc\u0627\u0637|\u0647\u06cc\u0686", re.IGNORECASE)
+_PRIVATE = re.compile(
+    r"\b(?:links?|pin|passwor\w*|card (?:number|details)|personal (?:data|details|information)|sensitive|kartennummer|passwort|sensible\w* daten|persönliche\w* daten|"
+    r"liens?|mot de passe|numéro de carte|données|enlaces?|contraseña|número de (?:la |su )?tarjeta|datos|password|numero (?:della |di )?carta|dati|"
+    r"bağlantı\w*|şifre\w*|kart numara\w*|bilgiler\w*)\b|链接|密码|卡号|リンク|暗証番号|カード番号|\u0631\u0627\u0628\u0637|\u0627\u0644\u0631\u0627\u0628\u0637|\u0631\u0642\u0645 \u0627\u0644\u0628\u0637\u0627\u0642\u0629|\u0628\u064a\u0627\u0646\u0627\u062a|\u0644\u06cc\u0646\u06a9|\u0631\u0645\u0632|\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a|\u0627\u0637\u0644\u0627\u0639\u0627\u062a", re.IGNORECASE)
+
+
+_OPEN_OR_PAY = re.compile("click|klick|cliqu|clic|tıkla|点|クリック|pay|zahl|paie|pagu|pagh|pagar|öde|付款|支払|\u062a\u0636\u063a\u0637|\u062a\u0646\u0642\u0631|\u062a\u062f\u0641\u0639|\u06a9\u0644\u06cc\u06a9|\u067e\u0631\u062f\u0627\u062e\u062a", re.IGNORECASE)
+
+
+def _doubted(question: str, answer: str) -> str:
+    """The sentence of the answer that doubts the message the user pasted, or ""."""
+    from app.services import pasted_scam
+    if not pasted_scam.pasted(question):
+        return ""
+    for p in _pieces(answer):
+        doubt = _DOUBTS.search(p)
+        off = _HANDS_OFF.search(p)
+        if (off and (_PRIVATE.search(p) or _OPEN_OR_PAY.search(off[0]))) or (_CAREFUL.search(p) and _PRIVATE.search(p)) or (doubt and not _DENIES.search(p[:doubt.start()]) and not _NOTHING.search(p[:doubt.start()])):
+            if _claimed(answer, p):
+                return ""
+            return _clip(p.replace("**", ""), doubt.start() if doubt else 0)
+    return ""
 
 
 def _behind(row) -> tuple:
@@ -181,7 +237,7 @@ def turns(rows: list) -> list:
     """The messages (rows of the database, questions and answers) as Turns: what the app warned about stands at the
     answer, so question and answer are read together here, before they are divided over several calls."""
     from app.services.memory_service import is_tool_result
-    out, asked = [], ""
+    out, asked, pasted, since = [], "", "", 0
     for i, r in enumerate(rows):
         text = str(r.content or "")
         user = r.role == "user" and not is_tool_result(text)
@@ -189,34 +245,42 @@ def turns(rows: list) -> list:
         if r.role == "assistant" and not warned and i and _called_scam(str(rows[i - 1].content or "") if rows[i - 1].role == "user" else "", text):
             warned = ({"kind": "scam_signs", "pasted": True},)
             out[-1] = out[-1]._replace(scam=out[-1].user)
+        elif r.role == "assistant" and not warned and since <= ASKED_AGAIN and (doubt := _doubted(pasted, text)):
+            warned = ({"kind": "scam_signs", "pasted": True, "doubt": doubt, "of": pasted},)    # kept as it was said; the message itself is not judged
         asked = text if user else asked
+        if user:    # "Is this real?" in the next message is about the text pasted before it
+            pasted, since = (text, 0) if pasted_texts.lines(text) else (pasted, since + 1)
         follows = rows[i + 1] if user and i + 1 < len(rows) else None
         scam = follows is not None and follows.role != "user" and any(w.get("pasted") for w in app_warnings(follows))
         alone, passages = _behind(r) if r.role == "assistant" else (False, ())
-        out.append(Turn(text, user, scam, warned, asked, alone, passages))
+        out.append(Turn(text, user, scam, warned, asked, alone, passages, pasted_texts.lines(text) if user else ()))
     return out
 
 
 def _sources(old: dict, said_in: list) -> list:
     """Everything the new summary may take a value from: the summary so far, then the messages in their order."""
+    from app.services.chat_pipeline.answer_text import answer_language_code
     from app.services.memory_service import addresses_ai
     said = []
     for section, lines in old.items():
         for line in lines:
             found = cv.values(line)
             unsure = [v for v in found if _unsure(line, v)]   # worked out by an answer: never becomes a fact by being copied
-            said.append(_said(line, [v for v in found if v not in unsure], USER, 0, section == sec.WARNINGS, section))
+            said.append(_said(line, [v for v in found if v not in unsure], USER, 0, section == sec.WARNINGS, section)
+                        ._replace(pasted=line if pasted_texts.without_label(line) else ""))
             said += [_said(line, unsure, OTHER, 0)] if unsure else []
     for i, t in enumerate(said_in, 1):
+        language = answer_language_code(t.text) if t.pasted else ""
         for line in t.text.splitlines():
-            before = ""
+            before, bare = "", " ".join(line.split())
+            pasted = language if bare and any(bare in p for p in t.pasted) else ""
             for piece in _pieces(line):
                 found = cv.values(piece)
                 if addresses_ai(piece):
                     before = ""
                     continue
                 if found:
-                    said.append(_said(piece, found, USER if t.user else OTHER, i, t.scam)._replace(before=before))
+                    said.append(_said(piece, found, USER if t.user else OTHER, i, t.scam)._replace(before=before, pasted=pasted))
                 before = piece
     return said
 
@@ -255,7 +319,7 @@ def _replaced_pairs(said: list) -> list:
     """(old value, new value, words) of the corrections the user wrote out: "not 850 but 870", "870 instead of 850"."""
     pairs = []
     for s in said:
-        if s.weight != USER or s.section or s.scam or len(s.values) < 2:
+        if s.weight != USER or s.section or s.scam or s.pasted or len(s.values) < 2:
             continue
         old = [v for v in s.values if _NOT_BEFORE.search(s.text[:v.start]) or _NOT_AFTER.search(s.text[v.end:])]
         for o in old:
@@ -269,7 +333,7 @@ def _given_up(value, s: Said, said: list) -> bool:
     """The user gave another value for the same thing later: the old one is not brought back."""
     words = s.words
     for later in said:
-        if later.weight != USER or later.order <= s.order or later.scam:
+        if later.weight != USER or later.order <= s.order or later.scam or (later.pasted and not s.pasted):
             continue
         others = [v for v in later.values if v.kind == value.kind]
         if not others or cv.find(value, [v for v in others if not _negated(v, later)]):
@@ -363,6 +427,42 @@ def _apply_corrections(line: str, pairs: list) -> str:
     return line
 
 
+# ------------------------------------------------------------------------------------------------ what a pasted text says
+
+def _keep_pasted_apart(sections: dict, said: list, said_in: list, told: list) -> None:
+    """A line of the facts (or of the wishes) that stands only in a text the user pasted moves to the documents, with its
+    label: the figures stay, as what the letter says."""
+    from app.services.chat_pipeline.answer_text import answer_language_code
+    texts = [(p, answer_language_code(t.text)) for t in said_in for p in t.pasted] + [(s.pasted, "") for s in said if s.pasted and s.section]
+    if not texts:
+        return
+    pasted = [(_words(p), cv.values(p), p, language) for p, language in texts]
+    mine = [" ".join(ln.split()) for t in said_in if t.user for ln in t.text.splitlines() if ln.strip() and " ".join(ln.split()) not in t.pasted]
+    for t in told:
+        body = pasted_texts.lines(t)
+        mine += [x for x in (" ".join(ln.split()) for ln in t.splitlines()) if x and x not in body]
+    mine += [ln for s in said if s.section and s.section != sec.WARNINGS and not s.pasted for ln in [s.text]]
+    mine += [p for t in said_in for p in t.passages]
+    own, own_words = [v for ln in mine for v in cv.values(ln)], [_words(ln) for ln in mine]
+    for section in (sec.FACTS, sec.STANDING):
+        for line in list(sections.get(section, [])):
+            values, words = [v for v in cv.values(line) if cv.worth_keeping(v)], _words(line)
+            if pasted_texts.without_label(line):
+                fits = [(line, "")]
+            elif values:
+                fits = [] if any(cv.find(v, own) for v in values) else [(p, c) for _, have, p, c in pasted if any(cv.find(v, have) for v in values)]
+            else:
+                near = max((len(words & w) for w in own_words), default=0)
+                fits = [(p, c) for w, _, p, c in pasted if words and len(words & w) >= max(2, 0.7 * len(words)) and len(words & w) > near]
+            if fits:
+                sections[section].remove(line)
+                language = fits[0][1]
+                old = next((k for k, v in pasted_texts.LABELS.items() if fits[0][0].startswith(v)), "en")
+                moved = line if pasted_texts.without_label(line) else pasted_texts.label(line, language or old)
+                if moved not in sections.setdefault(DOCUMENTS, []):
+                    sections[DOCUMENTS].append(moved)
+
+
 # ------------------------------------------------------------------------------------------------ bringing back
 
 def _with_what_it_is_about(s: Said, said: list) -> str:
@@ -389,7 +489,9 @@ def _bring_back(sections: dict, said: list, old: dict) -> int:
                 continue
             text = s.text if s.section else _with_what_it_is_about(s, said)
             line = text if s.section else _clip(text, len(text) - len(s.text) + lost[0].start)
-            late.append((s.order, s.section or sec.FACTS, line))
+            if s.pasted and not s.section:
+                line = pasted_texts.label(line, s.pasted)
+            late.append((s.order, s.section or (DOCUMENTS if s.pasted else sec.FACTS), line))
             have += cv.values(line)
             per_message[s.order] = per_message.get(s.order, 0) + 1
             back += 1
@@ -401,6 +503,8 @@ def _bring_back(sections: dict, said: list, old: dict) -> int:
         if lines and (section not in sections or (section == sec.STANDING and not sections[section])):
             sections[section] = list(lines)
     for name in old.get(DOCUMENTS, []):
+        bare = pasted_texts.without_label(name)      # the next model copied what a letter says without its label
+        sections[DOCUMENTS] = [ln for ln in sections.get(DOCUMENTS, []) if not bare or ln not in bare]
         if not any(name in ln for ln in sections.setdefault(DOCUMENTS, [])):
             sections[DOCUMENTS].append(name)
     return back
@@ -421,13 +525,14 @@ def warning_lines(said_in: list) -> list:
     for t in said_in:
         for w in t.warnings:
             line = scam_alert.line(answer_language_code(t.asked), [w.get("file") or ""] if not w.get("pasted") else [])
-            line = " ".join(line.replace("**", "").split())
+            line = w.get("doubt") or " ".join(line.replace("**", "").split())
             if w.get("pasted"):
                 # the pasted message itself: its longest part, the question around it is short
-                body = max((p.strip() for p in t.asked.split("\n") if p.strip()), key=len, default="")
+                of = w.get("of") or t.asked
+                body = max((p.strip() for p in of.split("\n") if p.strip()), key=len, default="")
                 quote = _without_contacts(" ".join(body.split()))
                 quote = quote[:EXCERPT_CHARS] + ("\u2026" if len(quote) > EXCERPT_CHARS else "")
-                accounts = document_checks.ibans(t.asked, checksum=False)
+                accounts = document_checks.ibans(of, checksum=False)
                 line += f" \"{quote}\"" + (f" ({', '.join(accounts)})" if accounts else "")
             if line not in out:
                 out.append(line)
@@ -502,6 +607,7 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
         sections[section] = out
     _mark_worked_out(sections, _worked_out(said_in, said, told))
     _move_scam_accounts(sections, said)
+    _keep_pasted_apart(sections, said, said_in, told)
     back = _bring_back(sections, said, old)
     for section, lines in sections.items():     # a line that came back may have more than the lost value, and one of them corrected
         if section != sec.WARNINGS:

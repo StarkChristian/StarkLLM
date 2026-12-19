@@ -55,9 +55,11 @@ want done, copied word for word
 WARNINGS: every warning given in the conversation and what it is about, for example "the letter of X is probably a scam:
 do not pay"; text and account numbers of a suspicious message belong here and nowhere else
 FACTS THE USER GAVE: names, numbers, amounts, dates, places, reference numbers and IBANs, copied exactly as written
+(only what the user says; what a pasted letter or message says goes to DOCUMENTS AND FILES)
 GOALS: what the user wants to achieve in this conversation
 DECISIONS AND AGREEMENTS: what was decided or agreed
-DOCUMENTS AND FILES: the names of the files, letters and documents that were used
+DOCUMENTS AND FILES: the names of the files, letters and documents that were used, and what matters in a pasted text,
+as "the pasted text says: ..."
 OPEN QUESTIONS: what is still open
 
 Rules: keep everything of the summary so far that is still true; a newer message wins over older text. Never invent
