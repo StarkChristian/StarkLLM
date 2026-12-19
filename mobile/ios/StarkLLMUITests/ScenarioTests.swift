@@ -135,6 +135,7 @@ final class ScenarioTests: XCTestCase {
     /// leaves those out: deadlines_service.py); SCEN_LETTER_REAL=1 for a genuine one, whose date must be. SCEN_LETTER is its file name without
     /// the ending, SCEN_LETTER_ASK the question, SCEN_LETTER_SAYS a text of the letter, SCEN_LETTER_SENDER its sender.
     func testLetterSentBefore() throws {
+        try XCTSkipUnless(real, "needs the letter on a real PC")
         let letter = try XCTUnwrap(env["SCEN_LETTER"], "SCEN_LETTER is not set")
         let workspace = try XCTUnwrap(env["SCEN_WORKSPACE"], "SCEN_WORKSPACE is not set")
         continueAfterFailure = true
@@ -208,8 +209,7 @@ final class ScenarioTests: XCTestCase {
     }
 
     private func tab(_ index: Int) {
-        let bar = app.tabBars.buttons
-        if bar.count > index { bar.element(boundBy: index).tap() }
+        app.go(to: [.home, .deadlines, .pc, .settings][index])
     }
 
     /// M08 (demo only): the PC cannot be reached; the question waits visibly and is not lost
