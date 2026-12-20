@@ -135,7 +135,7 @@ def _summary_message(summary: str) -> dict:
 
 def _style_reminder(summary: str) -> list:
     style = standing_instructions(summary)
-    return [f"Earlier in this chat the user asked: \"{style}\" Keep to it."] if style else []
+    return [f"Earlier in this chat the user asked: \"{style}\" Keep to it, except where the newest message asks for something else."] if style else []
 
 
 def _user_texts(db, chat_id: int) -> list:

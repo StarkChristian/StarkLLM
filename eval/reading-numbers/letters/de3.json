@@ -1,0 +1,77 @@
+{
+ "id": "de3",
+ "lang": "de",
+ "font": "verdana",
+ "rtl": false,
+ "kind": "second set",
+ "sender": "Wohnbau Erlengrund eG",
+ "iban": "DE47 6043 0060 0817 3649 52",
+ "blocks": [
+  [
+   "sender",
+   "Wohnbau Erlengrund eG"
+  ],
+  [
+   "small",
+   "Verwaltung \u00b7 Am Ring 19 \u00b7 71034 Beispielstadt"
+  ],
+  [
+   "addr",
+   "Herrn\nPaul Mustermeier\nGartenstra\u00dfe 27\n71034 Beispielstadt"
+  ],
+  [
+   "date",
+   "Beispielstadt, 03.06.2027"
+  ],
+  [
+   "subject",
+   "Betriebskostenabrechnung 2026"
+  ],
+  [
+   "kv",
+   "Wohnungsnummer: 1186-04-37"
+  ],
+  [
+   "p",
+   "Guten Tag Herr Mustermeier,"
+  ],
+  [
+   "p",
+   "die Abrechnung der Betriebskosten f\u00fcr Ihre Wohnung (68,50 m\u00b2) liegt bei. Die Vorauszahlungen von 2.340,00 EUR sind schon abgezogen."
+  ],
+  [
+   "kv",
+   "Nachzahlung: 967,38 EUR"
+  ],
+  [
+   "kv",
+   "Zahlbar bis sp\u00e4testens 30.06.2027"
+  ],
+  [
+   "p",
+   "Das Geld \u00fcberweisen Sie bitte auf das folgende Konto der Genossenschaft."
+  ],
+  [
+   "kv",
+   "IBAN DE47 6043 0060 0817 3649 52"
+  ],
+  [
+   "p",
+   "R\u00fcckfragen: Telefon 07031 8846-273 (Frau Sander)."
+  ],
+  [
+   "p",
+   "Freundliche Gr\u00fc\u00dfe"
+  ],
+  [
+   "p",
+   "Wohnbau Erlengrund eG"
+  ]
+ ],
+ "others": [],
+ "questions": [],
+ "amount": "967,38 EUR",
+ "date": "03.06.2027",
+ "deadline": "30.06.2027",
+ "phone": "07031 8846-273"
+}

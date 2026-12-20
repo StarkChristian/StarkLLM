@@ -405,3 +405,73 @@ test('a copy with the wrong passphrase or that is no backup is still removed rig
     assert.deepStrictEqual([fs.readdirSync(folder), notes.length], [[], 1]);
   }
 });
+
+// --- the notifications are in the language of the app --------------------------------------------------------------------
+
+test('every notification text of the automatic backup is translated in all languages, and is not the English one', async () => {
+  const i18n = require('../i18n');
+  const { MESSAGES } = require('../backup-schedule');
+  const english = {};
+  for (const k of Object.keys(MESSAGES)) english[k] = MESSAGES[k];
+  const titles = (code) => [i18n.tIn(code, 'StarkLLM backup'), i18n.tIn(code, 'StarkLLM backup failed')];
+  try {
+    for (const code of i18n.LANGUAGES.filter((c) => c !== 'en')) {
+      i18n.setLanguage(code);
+      for (const k of Object.keys(english)) assert.notStrictEqual(MESSAGES[k], english[k], `${code}: ${k} is English`);
+      assert.deepStrictEqual(titles(code).filter((x) => x.startsWith('StarkLLM backup')), [], `${code}: title is English`);
+      const { s, folder, notes } = setup({ engine: fakeEngine({ leftOut: true }) });
+      s.configure({ folder, passphrase: PASS });
+      await s.runNow();
+      assert.strictEqual(notes[0][1], MESSAGES.index_left_out);
+      assert.notStrictEqual(notes[0][0], 'StarkLLM backup', `${code}: notification title is English`);
+    }
+  } finally {
+    i18n.setLanguage('en');
+  }
+});
+
+// a backup made by hand (until 2.8.4 the page tried to write it and left a file of 0 bytes)
+function handEngine(answer) {
+  const calls = [];
+  return { calls, fetchImpl: async (url, opts = {}) => {
+    calls.push([opts.method || 'GET', url.replace(/^.*backup/, ''), opts.headers.Authorization]);
+    return opts.method === 'DELETE' ? new Response('{}', { status: 200 }) : answer();
+  } };
+}
+const ID = 'b'.repeat(32);
+
+test('a backup made by hand is written whole, and only then the engine forgets its copy', async () => {
+  const bytes = Buffer.concat([Buffer.from('SLLMBKP'), Buffer.alloc(300000, 7)]);
+  const engine = handEngine(() => new Response(bytes, { status: 200, headers: { 'Content-Length': String(bytes.length) } }));
+  const { s, folder } = setup({ engine });
+  const file = path.join(folder, 'mine.starkbackup');
+  fs.writeFileSync(file, 'older backup');
+  assert.deepStrictEqual(await s.saveByHand(ID, file, 'page'), { ok: true, name: 'mine.starkbackup', size: bytes.length });
+  assert.ok(fs.readFileSync(file).equals(bytes));
+  assert.deepStrictEqual(fs.readdirSync(folder), ['mine.starkbackup']);
+  assert.deepStrictEqual(engine.calls, [['GET', `/download/${ID}?keep=true`, 'Bearer page'], ['DELETE', `/download/${ID}`, 'Bearer page']]);
+});
+
+test('a backup that cannot be saved whole leaves no empty file, keeps the older one and can be tried again', async () => {
+  const cases = {
+    empty: () => new Response('', { status: 200 }),
+    cut: () => new Response('SLLMBKP12', { status: 200, headers: { 'Content-Length': '900' } }),
+    'something else': () => new Response('<html>', { status: 200 }),
+    gone: () => new Response(JSON.stringify({ detail: 'x' }), { status: 404 }),
+  };
+  for (const [what, answer] of Object.entries(cases)) {
+    const engine = handEngine(answer);
+    const { s, folder } = setup({ engine });
+    const file = path.join(folder, 'mine.starkbackup');
+    fs.writeFileSync(file, 'older backup');
+    fs.writeFileSync(`${file}.part`, 'a file of the user');
+    await assert.rejects(s.saveByHand(ID, file, 'page'), (e) => e.code === (what === 'gone' ? 'gone' : 'failed'), what);
+    assert.deepStrictEqual(fs.readdirSync(folder).sort(), ['mine.starkbackup', 'mine.starkbackup.part'], what);
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), 'older backup', what);
+    assert.ok(!engine.calls.some((c) => c[0] === 'DELETE'), what);
+  }
+  const { s, folder } = setup({ engine: handEngine(() => new Response('SLLMBKP', { status: 200 })) });
+  await assert.rejects(s.saveByHand(ID, path.join(folder, 'no such folder', 'x.starkbackup'), 'page'), (e) => e.code === 'folder-not-writable');
+  await assert.rejects(s.saveByHand('../../etc', path.join(folder, 'x.starkbackup'), 'page'));
+  assert.deepStrictEqual(fs.readdirSync(folder), []);
+});

@@ -11,16 +11,19 @@
 // "-no-index" in the name: made without the damaged search index, so without the saved memories. While there are only such
 // copies among the newest, the newest complete one stays as well, beyond "keep" (see prune()).
 // The backup passphrase is kept wrapped by the Windows key store (the same KeyStore as the data key), never in plain text.
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream/promises');
 const { Readable } = require('stream');
 const { cloudSync } = require('./cloud-folder');
+const { t } = require('./i18n');
 
 const MIN_PASSPHRASE = 12;
 const BACKUP_NAME = /^starkllm-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d+)?(-no-index)?\.starkbackup$/;
 const NO_INDEX = '-no-index';            // the engine gives a backup saved by hand the same mark (backend/app/api/backup.py)
 const MAGIC = 'SLLMBKP';                 // the first bytes of every encrypted backup
+const CANNOT_WRITE = ['EACCES', 'EPERM', 'EROFS', 'EBUSY', 'ENOENT', 'ENOTDIR', 'EIO'];
 const HOUR = 3600 * 1000;
 const RETRY_AFTER_FAILURE_MS = 6 * HOUR;
 const DEFAULTS = { enabled: false, folder: '', keep: 4, intervalDays: 7 };
@@ -37,22 +40,23 @@ class BackupError extends Error {
 // is old, the disk of the test is full) says nothing about the copy.
 const BAD_COPY = ['damaged', 'mismatch', 'wrong_passphrase', 'not_a_backup'];
 
+// Getters: the text is looked up in the language of the app each time it is read (desktop/locales/<code>.json).
 const MESSAGES = {
-  'no-folder': 'Choose a folder for the backups first.',
-  'folder-missing': 'The backup folder cannot be found. Is the USB drive or network folder connected?',
-  'folder-not-writable': 'StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.',
-  'disk-full': 'There is not enough free space in the backup folder.',
-  'weak-passphrase': 'Use a passphrase of at least 12 characters.',
-  'no-passphrase': 'The backup passphrase is not available on this PC. Enter it again in Settings.',
-  'engine-not-ready': 'StarkLLM is not ready yet. The backup will be tried again later.',
-  busy: 'Documents are still being processed. The backup will be tried again later.',
-  index_busy: 'The search index is in use right now. The backup will be tried again later.',
-  index_not_whole: 'The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.',
-  index_left_out: 'The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.',
-  locked: 'StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.',
-  'copy-failed': 'The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.',
-  'copy-not-tested': 'The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.',
-  failed: 'The backup could not be made.'
+  get 'no-folder'() { return t('Choose a folder for the backups first.'); },
+  get 'folder-missing'() { return t('The backup folder cannot be found. Is the USB drive or network folder connected?'); },
+  get 'folder-not-writable'() { return t('StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.'); },
+  get 'disk-full'() { return t('There is not enough free space in the backup folder.'); },
+  get 'weak-passphrase'() { return t('Use a passphrase of at least 12 characters.'); },
+  get 'no-passphrase'() { return t('The backup passphrase is not available on this PC. Enter it again in Settings.'); },
+  get 'engine-not-ready'() { return t('StarkLLM is not ready yet. The backup will be tried again later.'); },
+  get busy() { return t('Documents are still being processed. The backup will be tried again later.'); },
+  get index_busy() { return t('The search index is in use right now. The backup will be tried again later.'); },
+  get index_not_whole() { return t('The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.'); },
+  get index_left_out() { return t('The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.'); },
+  get locked() { return t('StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.'); },
+  get 'copy-failed'() { return t('The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.'); },
+  get 'copy-not-tested'() { return t('The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.'); },
+  get failed() { return t('The backup could not be made.'); }
 };
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -180,7 +184,7 @@ class BackupScheduler {
       const result = tested || await this.backup(c);
       this.record({ lastSuccess: attempt, lastAttempt: attempt, lastError: null, nextTry: 0, lastFile: result.file, lastReport: result.report });
       this.log(`backup: ${result.file} saved and tested`);
-      if (result.report && result.report.index_left_out) this.notify('StarkLLM backup', MESSAGES.index_left_out);
+      if (result.report && result.report.index_left_out) this.notify(t('StarkLLM backup'), MESSAGES.index_left_out);
       return { ok: true, ...result };
     } catch (e) {
       const code = e.code || 'failed';
@@ -189,7 +193,7 @@ class BackupScheduler {
       else this.record({ lastAttempt: attempt, lastError: { code, message, at: attempt }, nextTry: attempt + (['folder-missing', 'copy-not-tested'].includes(code) ? HOUR : RETRY_AFTER_FAILURE_MS) });
       this.log(`backup failed (${code}): ${message}`);
       // a missing drive is normal for a while; a real failure is shown to the user
-      if (settings === this.settingsChanged && !['busy', 'index_busy', 'engine-not-ready', 'folder-missing', 'copy-not-tested'].includes(code)) this.notify('StarkLLM backup failed', message);
+      if (settings === this.settingsChanged && !['busy', 'index_busy', 'engine-not-ready', 'folder-missing', 'copy-not-tested'].includes(code)) this.notify(t('StarkLLM backup failed'), message);
       return { ok: false, code, message };
     } finally {
       this.running = false;
@@ -229,7 +233,9 @@ class BackupScheduler {
         // no body
       }
       const code = detail && detail.code;
-      throw new BackupError(MESSAGES[code] ? code : 'failed', (code && MESSAGES[code]) || (detail && detail.message) || `${MESSAGES.failed} (${res.status})`, code || null);
+      const error = new BackupError(MESSAGES[code] ? code : 'failed', (code && MESSAGES[code]) || (detail && detail.message) || `${MESSAGES.failed} (${res.status})`, code || null);
+      error.status = res.status;
+      throw error;
     }
     return res;
   }
@@ -270,6 +276,31 @@ class BackupScheduler {
     }
     await this.prune(cfg.folder, this.keepIn(cfg), name);
     return { file: name, report };
+  }
+
+  // A backup the user made by hand, saved where the Windows dialog said. The page cannot write it: the app allows its page
+  // no files, and the attempt left an empty file (until 2.8.4). The file gets its name only when all of it was written,
+  // so an older backup under this name stays when saving fails, and the engine keeps its copy for another try.
+  async saveByHand(id, file, token) {
+    if (!/^[0-9a-f]{32}$/.test(String(id))) throw new BackupError('failed', MESSAGES.failed);
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};   // the account that made it
+    const part = `${file}.${crypto.randomBytes(4).toString('hex')}.part`;   // never a file of the user
+    try {
+      const res = await this.engine(`/api/v1/system/backup/download/${id}?keep=true`, { headers });
+      await pipeline(Readable.fromWeb(res.body), this.fs.createWriteStream(part, { flags: 'wx' }));
+      const { size } = await this.fs.promises.stat(part);
+      const expected = Number(res.headers.get('content-length'));
+      if (!size || (expected && size !== expected) || !(await this.hasMagic(part))) throw new BackupError('failed', MESSAGES.failed);
+      await this.fs.promises.rename(part, file);
+      await this.engine(`/api/v1/system/backup/download/${id}`, { method: 'DELETE', headers }).catch(() => {});
+      return { ok: true, name: path.basename(file), size };
+    } catch (e) {
+      await this.fs.promises.rm(part, { force: true }).catch(() => {});
+      if (e.status === 404) e.code = 'gone';                  // the page says that a new one is needed
+      if (e instanceof BackupError) throw e;
+      const code = e.code === 'ENOSPC' ? 'disk-full' : CANNOT_WRITE.includes(e.code) ? 'folder-not-writable' : 'failed';
+      throw new BackupError(code, MESSAGES[code]);
+    }
   }
 
   // The number of copies to keep, as it is set now (the user may have raised it during the run).
@@ -324,9 +355,13 @@ class BackupScheduler {
   async isComplete(folder, name) {
     const { untested } = this.load();
     if (name.includes(NO_INDEX) || (untested && untested.folder === folder && untested.file === name)) return false;
+    return this.hasMagic(path.join(folder, name));
+  }
+
+  async hasMagic(full) {
     let file;
     try {
-      file = await this.fs.promises.open(path.join(folder, name), 'r');
+      file = await this.fs.promises.open(full, 'r');
       const { buffer, bytesRead } = await file.read(Buffer.alloc(MAGIC.length), 0, MAGIC.length, 0);
       return buffer.toString('latin1', 0, bytesRead) === MAGIC;
     } catch {

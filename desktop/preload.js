@@ -141,6 +141,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   getNetworkLog: (limit) => ipcRenderer.invoke('privacy:log', limit),
   clearNetworkLog: () => ipcRenderer.invoke('privacy:clear-log'),
   localToken,
+  // after a restored backup: a new session of the account "local" for the one the engine refused ({ token } or { error })
+  renewSession: (refused) => ipcRenderer.invoke('desktop:renew-session', String(refused || '')),
   // Settings > Protection: the key is created, wrapped and handed to the engine by the desktop app; the page only
   // gets the recovery key (once, to show it) and answers.
   // Settings > Letters from e-mail: the password goes to the Windows key store of the desktop app (mail-secrets.js) and
@@ -174,6 +176,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     chooseFolder: () => ipcRenderer.invoke('backup:choose-folder'),
     configure: (settings) => ipcRenderer.invoke('backup:configure', settings),
     runNow: () => ipcRenderer.invoke('backup:run-now'),
+    // a backup made by hand: the app asks where and writes it ({ ok, name } or { canceled } or { error, message })
+    save: ({ id, filename, token } = {}) => ipcRenderer.invoke('backup:save', { id: String(id || ''), filename: String(filename || ''), token: String(token || '') }),
     disable: () => ipcRenderer.invoke('backup:disable'),
   },
   // Settings > Phone: the phone link (phonelink.js). The page gets the QR code as squares to draw; the device tokens

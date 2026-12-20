@@ -431,6 +431,12 @@ def test_with_tesseract_a_persian_bill_is_read_with_its_digits(folder, monkeypat
 LABEL = "\u0634\u0645\u0627\u0631\u0647"     # "number"
 
 
+def _read(words):
+    """[(word, left edge)] in reading order."""
+    from app.services.ocr_numbers import Word, in_reading_order
+    return " ".join(w.text for w in in_reading_order([Word(text, 95.0, left, 0, 80, 30) for text, left in words]))
+
+
 @pytest.mark.parametrize("seen, read", [
     # as Tesseract gives a right-to-left line: from the right edge to the left one
     ([LABEL, "3", "8900", "4567", "0010", "0000", "0170", "IR58"], "IR58 0170 0000 0010 4567 8900 3"),
@@ -442,17 +448,14 @@ LABEL = "\u0634\u0645\u0627\u0631\u0647"     # "number"
     ([LABEL, "service@baran-power.example"], "service@baran-power.example"),
 ])
 def test_latin_words_in_a_right_to_left_line_are_read_from_left_to_right(seen, read):
-    from app.services.ocr_service import in_reading_order
-    words = [(w, 1000 - 90 * i) for i, w in enumerate(seen)]
-    assert " ".join(in_reading_order(words)) == LABEL + " " + read
+    assert _read((w, 1000 - 90 * i) for i, w in enumerate(seen)) == LABEL + " " + read
     already = [(LABEL, 900), ("IR58", 100), ("0170", 190), ("0000", 280)]           # given from the left: the same
-    assert in_reading_order(already) == [w for w, _ in already]
+    assert _read(already) == " ".join(w for w, _ in already)
 
 
 def test_a_latin_line_keeps_the_order_tesseract_gives():
-    from app.services.ocr_service import in_reading_order
-    assert in_reading_order([("IBAN", 400), ("DE02", 300), ("1234", 200)]) == ["IBAN", "DE02", "1234"]
-    assert in_reading_order([(LABEL, None), ("3", None), ("IR58", None)]) == [LABEL, "3", "IR58"]
+    assert _read([("IBAN", 400), ("DE02", 300), ("1234", 200)]) == "IBAN DE02 1234"
+    assert _read([(LABEL, None), ("3", None), ("IR58", None)]) == LABEL + " 3 IR58"
 
 
 @needs_tesseract

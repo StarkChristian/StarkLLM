@@ -57,7 +57,8 @@ def test_wrong_figures_are_marked_and_the_right_ones_come_back():
                 [u(f"My rent is 850 euros. I move on 14 March 2027. The landlord's IBAN is {IBAN}."), a("Noted.")])
     assert "850 euros" in out and "14 March 2027" in out and IBAN in out
     # an amount or a date may be worked out: it is never replaced, only marked; an account number is put right
-    assert "580 euros (?)" in out and "14 May 2027 (?)" in out and "0131" not in out
+    assert "580 euros (?)" in out and "0131" not in out
+    assert "14 May 2027" not in out        # the right day for the same thing is there: the doubtful line goes
 
 
 def test_an_invented_account_number_or_code_is_taken_out_and_an_invented_date_is_marked():

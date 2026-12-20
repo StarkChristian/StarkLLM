@@ -1,0 +1,26 @@
+/* the small mark next to an uncensored model. It has a light surface of its own with dark text (contrast about 13:1), so
+   it is readable on the dark Model Hub and on the side bar of every light and dark theme. */
+.mark {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border: 1px solid #b45309;
+  border-radius: 999px;
+  color: #451a03;
+  background: #fef3c7;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: help;
+}
+.mark:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

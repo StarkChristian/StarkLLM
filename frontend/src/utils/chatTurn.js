@@ -35,6 +35,10 @@ export function withQuestionId(messages, turnId, id) {
   next[k] = { ...next[k], id };
   return next;
 }
+// The messages without this turn: its question never came to the engine and is in the message box again.
+export function withoutTurn(messages, turnId) {
+  return messages.filter((m) => m.turnId !== turnId && m.turnId !== questionTurn(turnId));
+}
 
 // Which messages the engine has: not the greeting, the lines of uploads, the notes of the page, a question that was
 // never sent. Regenerate and "Save & Submit" counted those too, deleted too little, and the question was stored twice,

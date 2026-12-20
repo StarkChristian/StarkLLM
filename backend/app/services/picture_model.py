@@ -56,13 +56,14 @@ def _standing(m: dict, hw: dict) -> Tuple[int, int]:
 def best(models: List[dict], hw: dict, sees: Callable[[str], bool], language: Optional[str] = None,
          last_resort: bool = False) -> Optional[str]:
     """The installed model that reads pictures best on this computer, or None. models: as in Ollama's /api/tags.
-    last_resort: also one that is too large here or a modified copy, when there is no other (a picture in a question)."""
+    last_resort: also one that is too large here, when there is no other (a picture in a question). A model whose refusals
+    were removed is never taken by itself, only when the user chose it."""
     ranked = []
     for m in models or []:
         if not isinstance(m, dict) or not m.get("name") or netguard.is_cloud_model(m["name"]) or netguard._remote_of(m):
             continue
         standing, card = _standing(m, hw)
-        if standing <= TOO_LARGE and not last_resort:
+        if standing == MODIFIED or standing <= TOO_LARGE and not last_resort:
             continue
         key = f"{m['name']} {model_choice.details(m).get('family') or ''}".lower()
         score = next((s for pattern, s in _RANK if pattern.search(key)), 10)

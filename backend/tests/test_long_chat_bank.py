@@ -340,7 +340,7 @@ def test_the_runner_of_the_bank(monkeypatch, tmp_path):
     def model(model_name, messages, stream=False, options=None, *a, **k):
         if "running summary" in str(messages[0]["content"]).lower()[:200]:
             return iter([forgetful(messages[1]["content"], 0)])
-        return {"message": {"content": "The rent is \u00a3895. " + ANSWER["en"] * 9}}
+        return {"message": {"content": "The rent is \u00a3895. " + ANSWER["en"] * 11}}
     monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
     args = runner.parser().parse_args(["--base", "http://127.0.0.1:1", "--lang", "en", "--only", "L01", "--window", "8192", "--model", "m", "--ollama", "", "--out", str(tmp_path)])
     before = client.get("/api/v1/chat/settings").json()

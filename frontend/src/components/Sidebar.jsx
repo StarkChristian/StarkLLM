@@ -23,6 +23,8 @@ import { openHelp } from '../utils/help';
 import { openTrash } from '../utils/trash';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
 import { fitWords, textMeasure } from '../utils/fitTitle';
+import { isUncensoredName } from '../utils/uncensored';
+import UncensoredMark from './UncensoredMark';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -684,6 +686,8 @@ export default function Sidebar({
           </div>
           <Sparkles size={14} className={styles.modelSparkle} />
         </button>
+        {/* a model whose refusals were removed by others: the mark and its explanation (outside the button, so that it can be reached by keyboard) */}
+        {currentModel && isUncensoredName(currentModel) && <div style={{ padding: '2px 12px 0' }}><UncensoredMark model={currentModel} /></div>}
         <SidebarTokenMeter token={token} chatId={activeChatId} model={currentModel} writing={(writingChatIds || []).includes(activeChatId)} />
       </div>
 
