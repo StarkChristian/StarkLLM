@@ -90,6 +90,15 @@ def test_a_model_on_the_graphics_card_waits_there_and_a_mac_with_room_keeps_it_t
     assert model_stay.keep()
 
 
+@pytest.mark.parametrize("ram,kept", [(16, False), (32, True)])
+def test_a_mac_goes_by_the_file_when_ollama_names_a_far_too_small_size(engine, monkeypatch, ram, kept):
+    """gemma4:12b: /api/ps said 903 MB, the model took 8.7 GB."""
+    asked_a_question()
+    monkeypatch.setattr(llm_service, "get_detailed_models", lambda: [{"name": "m:latest", "size": 8 * GIB}])
+    engine.update(hw=pc(ram), free=None, loaded=[{"name": "m:latest", "size": 903 * 1024 ** 2, "size_vram": 903 * 1024 ** 2}])
+    assert model_stay.keep() is kept
+
+
 def test_not_for_ever_and_not_without_a_question(engine):
     assert not model_stay.keep()
     asked_a_question()

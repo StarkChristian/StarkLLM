@@ -49,7 +49,12 @@ def keep(now: float = None) -> bool:
             return False
         running = netguard.get(f"{llm_service.base_url}/api/ps", feature="ollama", timeout=2).json().get("models") or []
         mine = next((m for m in running if model_window._name(m.get("name") or m.get("model")) == model_window._name(model)), None)
-        if not mine or memory_is_short(context_budget._hardware(), model_fit._memory()[1], mine):
+        if not mine:
+            return False
+        free = model_fit._memory()[1]
+        if free is None:     # then the size decides, and for gemma4 Ollama names a tenth of it: not less than the file
+            mine = {**mine, "size": max(mine.get("size") or 0, context_budget._model_bytes(mine.get("name")) or 0)}
+        if memory_is_short(context_budget._hardware(), free, mine):
             return False
         window = mine.get("context_length") or last["window"]
         netguard.post(f"{llm_service.base_url}/api/generate", feature="ollama", timeout=10,
