@@ -14,6 +14,7 @@
     {"family": "gemma3", "sizes": ["4b"], "latest": true, "tools": false, "grades": {"fa": "usable"}},
     {"family": "gemma3", "sizes": ["12b"], "tools": false, "grades": {"fa": "usable"}},
     {"family": "gemma4", "sizes": ["12b"], "grades": {"en": "good", "de": "good", "tr": "usable", "fa": "usable"}},
+    {"family": "gemma4", "sizes": ["26b-a4b"], "grades": {"en": "good", "de": "good", "tr": "good", "fa": "usable"}},
     {"family": "gemma4", "sizes": ["e4b"], "grades": {"fa": "usable"}},
     {"family": "qwen2.5vl", "sizes": ["7b"], "latest": true, "tools": false, "grades": {}},
     {"family": "llama3.2", "sizes": ["3b"], "latest": true, "tools": true, "grades": {}},
