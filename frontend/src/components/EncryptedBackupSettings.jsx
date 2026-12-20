@@ -166,7 +166,7 @@ export default function EncryptedBackupSettings({ token }) {
             <button className="btn-primary" disabled={busy === 'save'} onClick={save} style={{ width: 'fit-content' }}>{t('Save the backup file…')}</button>
           </>
         )}
-        {saved && <div style={note(true)} role="status"><CheckCircle size={18} style={{ flexShrink: 0 }} /><span>{t('Saved')}: <bdi dir="ltr">{saved}</bdi></span></div>}
+        {saved && <div style={note(true)} role="status"><CheckCircle size={18} style={{ flexShrink: 0 }} /><span>{t('Saved')}: <bdi dir="auto">{saved}</bdi></span></div>}
       </div>
 
       <div style={card}>

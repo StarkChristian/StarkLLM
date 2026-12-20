@@ -3,7 +3,8 @@
 import { BookOpen, CalendarClock, FileText, Upload } from 'lucide-react';
 import { t } from '../i18n';
 
-export const STARTER_PROMPTS = [
+// a function, not a list made once: t() is read when the page is drawn, so a change of language shows at once
+export const starterPrompts = () => [
   {
     icon: Upload,
     title: t('Add a letter or document'),
