@@ -9,6 +9,7 @@ struct SourceSheet: View {
     let first: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.layoutDirection) private var appDirection
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         NavigationStack {
@@ -36,7 +37,8 @@ struct SourceSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("close") { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        // with very large text the half sheet has room for the hint only
+        .presentationDetents(size.isAccessibilitySize ? [.large] : [.medium, .large])
     }
 
     /// in the direction of its own text: a German letter reads from the left in a Persian app

@@ -36,9 +36,12 @@ final class RTLLatinTests: XCTestCase {
         shot("2-chat")
         // a tap on the document shows what the answer was written from
         app.buttons.matching(identifier: "source").firstMatch.tap()
-        XCTAssert(app.descendants(matching: .any).matching(identifier: "passage").firstMatch.waitForExistence(timeout: 5), "no passage in the sheet")
         sleep(1)
         shot("3-sources")
+        let passage = app.descendants(matching: .any).matching(identifier: "passage").firstMatch
+        for _ in 0..<8 where !passage.waitForExistence(timeout: 1) { app.swipeUp(velocity: .slow) }
+        XCTAssert(passage.exists, "no passage in the sheet")
+        shot("4-passage")
     }
 
     /// the label without the direction marks and isolates the app puts in
