@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: ['v2.8.3', 'a4e7bb174ad4209c4e71c1cb3fd926ef9925b33c']
+        engine: ['v2.8.3', '322018f94a9ad1cf3d3882c1e97161df7945e2e9']
         chat: ['de L03 22', 'fa L03 22', 'fa L04 24']
     env:
       MODEL: qwen3:8b
@@ -45,6 +45,7 @@ jobs:
           for m in "$MODEL" nomic-embed-text; do ollama pull "$m" > /dev/null 2>&1; done
           ollama list; nproc; free -g
       - name: The chat
+        timeout-minutes: 185
         working-directory: engine/backend
         env:
           OLLAMA_BASE_URL: http://127.0.0.1:11434

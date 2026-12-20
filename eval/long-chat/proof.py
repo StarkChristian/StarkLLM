@@ -18,14 +18,15 @@ SERVE = """import uvicorn
 from app.services import llm_service
 llm_service.REQUEST_TIMEOUT_SECONDS = 3600
 uvicorn.run('app.main:app', host='127.0.0.1', port=8123, log_level='warning')"""
-USER = """import app.db.models as m
+USER = """from datetime import timedelta
+import app.db.models as m
 from app.api.auth import create_access_token, get_password_hash
 from app.db.session import Base, SessionLocal, engine
 Base.metadata.create_all(bind=engine)
 db = SessionLocal()
 db.add(m.User(username='measure', hashed_password=get_password_hash('x' * 16)))
 db.commit()
-print('TOKEN ' + create_access_token({'sub': 'measure'}))"""
+print('TOKEN ' + create_access_token({'sub': 'measure'}, timedelta(hours=12)))"""
 
 
 def main():
@@ -65,6 +66,14 @@ def main():
         docs = run.large_docs()
         a = docs.Api(args.base)
         a.s.headers["Authorization"] = f"Bearer {token}"
+        asks = a.req
+
+        def ask(method, path, **kw):
+            r = asks(method, path, **kw)
+            if r.status_code == 401:
+                sys.exit("The test user is signed out: the rest would say nothing about the chat.")
+            return r
+        a.req = ask
         print(run.run(a, docs, args).read_text(encoding="utf-8"))
     finally:
         engine.terminate()
