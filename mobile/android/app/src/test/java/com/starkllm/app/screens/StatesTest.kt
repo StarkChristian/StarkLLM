@@ -289,5 +289,23 @@ class StatesTest : ScreenTest() {
     }
 
     @Test
-    fun t22_anEmptyWidgetSaysSo() = assertEquals(listOf("Keine offenen Fristen."), widget("de", 1f))
+    fun t22_anEmptyWidgetSaysSo() {
+        assertEquals("never read", listOf("Öffnen Sie StarkLLM, um Ihre Fristen zu sehen."), widget("de", 1f))
+        AppPrefs(app).cachedDeadlines = emptyList()
+        assertEquals(listOf("Keine offenen Fristen."), widget("de", 1f))
+    }
+
+    @Test
+    fun t23_aWidgetThatCannotReadTheDeadlinesNeverSaysThereAreNone() {
+        AppPrefs(app).cachedDeadlines = listOf(Deadline("a", "2026-12-03", sender = "Finanzamt", amount = "12,00 EUR", state = "soon"))
+        FakeAndroidKeyStore.KEYS.clear()
+        for (lock in listOf(false, true)) {
+            AppPrefs(app).appLock = lock
+            for (l in languages) for (scale in listOf(1f, 2f)) {
+                val rows = widget(l, scale)
+                assertEquals("$l $scale $rows", 1, rows.size)
+                assertTrue("$l: $rows", "StarkLLM" in rows.single())
+            }
+        }
+    }
 }

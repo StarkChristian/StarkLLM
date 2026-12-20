@@ -16,8 +16,11 @@
     <string name="suggestion_3">Wie viel muss ich bis wann bezahlen?</string>
     <string name="copy">Kopieren</string>
     <string name="copied">Kopiert</string>
-    <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Das Telefon verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Telefon bis zum PC, und es zeigt nur die Antworten.</string>
+    <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Das Telefon verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Telefon bis zum PC. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.</string>
     <string name="scan_button">QR-Code scannen</string>
+    <string name="choose_qr_picture">Bild des Codes auswählen</string>
+    <string name="paste_pairing_link">Oder fügen Sie den Link ein, den StarkLLM auf Ihrem PC kopiert hat:</string>
+    <string name="paste_link">Link einfügen</string>
     <string name="scan_hint">Richten Sie die Kamera auf den QR-Code auf dem Bildschirm Ihres PCs.</string>
     <string name="camera_permission_needed">StarkLLM nutzt die Kamera nur, wenn Sie tippen: um den QR-Code Ihres PCs zu lesen oder einen Brief für Ihren PC zu fotografieren. Im Hintergrund wird nichts aufgenommen.</string>
     <string name="not_a_starkllm_code">Das ist kein Kopplungscode von StarkLLM.</string>
@@ -76,6 +79,7 @@
     <string name="home_subtitle">Was möchten Sie über Ihre Dokumente wissen?</string>
     <string name="loading">Wird geladen…</string>
     <string name="no_deadlines">Keine offenen Fristen.</string>
+    <string name="widget_unread">Öffnen Sie StarkLLM, um Ihre Fristen zu sehen.</string>
     <string name="recent_documents">Neue Dokumente</string>
     <string name="inbox_new">Neu: %1$d</string>
     <string name="attach">Hinzufügen</string>
@@ -107,6 +111,11 @@
     <string name="recent_chats">Letzte Chats</string>
     <string name="uploaded">An „%1$s“ gesendet. Der PC liest es jetzt.</string>
     <string name="dictation_empty">Es wurde nichts verstanden. Halten Sie die Taste, während Sie sprechen.</string>
+    <string name="dictation_written_as">Aufgeschrieben als %1$s.</string>
+    <string name="dictation_change_to">Ändern zu: %1$s</string>
+    <string name="dictation_keep">Behalten</string>
+    <string name="dictation_unclear">Die Aufnahme war nicht zu verstehen. Bitte versuchen Sie es noch einmal.</string>
+    <string name="dictation_gone">Der PC hat die Aufnahme nicht mehr. Bitte diktieren Sie noch einmal.</string>
     <string name="action_backup_done">Die Sicherung auf dem PC ist fertig und geprüft.</string>
     <string name="action_backup_failed">Die Sicherung auf dem PC hat nicht geklappt. Siehe Einstellungen &gt; Sicherung auf dem PC.</string>
     <string name="action_offline_started">Der PC schaltet StarkLLM vollständig offline. Bitte prüfen Sie es auf dem PC.</string>
@@ -220,13 +229,13 @@
     <string name="help_add_title">Briefe und Dateien senden</string>
     <string name="help_add">• „+“ &gt; Kamera: einen Brief fotografieren; der PC liest den Text (Texterkennung).\n• „+“ &gt; Fotos oder Dateien: PDF, EPUB, Word, PowerPoint, Text, Bilder.\n• Aus anderen Apps: Teilen &gt; StarkLLM, dann den Arbeitsbereich wählen.\n• Der PC nimmt es auf; nach einem Moment können Sie danach fragen.</string>
     <string name="help_dictate_title">Diktieren</string>
-    <string name="help_dictate">• Halten Sie die Mikrofon-Taste, während Sie sprechen, und lassen Sie dann los.\n• Die Aufnahme geht an Ihren PC; sein Sprachmodell schreibt den Text ins Fragefeld. Kein Online-Dienst.\n• Beim ersten Mal lädt der PC sein Sprachmodell einmal herunter.</string>
+    <string name="help_dictate">• Halten Sie die Mikrofon-Taste, während Sie sprechen, und lassen Sie dann los.\n• Die Aufnahme geht an Ihren PC; sein Sprachmodell schreibt den Text ins Fragefeld. Kein Online-Dienst.\n• Beim ersten Mal lädt der PC sein Sprachmodell einmal herunter.\n• Die Liste der auf Ihrem Telefon eingestellten Sprachen geht mit der Aufnahme an Ihren PC, damit er Ihre Sprache erkennt. Ihr PC speichert die Liste nicht.</string>
     <string name="help_deadlines_title">Fristen und Erinnerungen</string>
     <string name="help_deadlines">• Der PC liest Fälligkeiten und Beträge nach festen Regeln aus Ihren Briefen (kein Raten durch KI).\n• „Erledigt“ markiert eine Frist als bezahlt oder erledigt, auch auf dem PC.\n• Einstellungen &gt; Erinnerungen an Fristen: Zu Hause fragt das Telefon alle paar Stunden den PC.\n• Widget „StarkLLM-Fristen“: Startbildschirm lange drücken &gt; Widgets.</string>
     <string name="help_pcs_title">PCs und was ein Telefon darf</string>
     <string name="help_pcs">• Auf dem PC legt Einstellungen &gt; Telefon für jedes Telefon fest: nur fragen, fragen und Dokumente senden oder auch den PC verwalten.\n• „Dieser PC“ zeigt Modell, Sicherung und Schutz und bietet bei „verwalten“ Jetzt sichern und Vollständig offline schalten, jeweils nach Ihrem Fingerabdruck.\n• Mehrere PCs: im Menü wechseln.</string>
     <string name="help_privacy_title">Datenschutz und Sicherheit</string>
-    <string name="help_privacy">• Dokumente und KI-Modell verlassen nie Ihren PC; das Telefon zeigt nur Antworten.\n• Die Verbindung ist verschlüsselt, und das Telefon vertraut nur dem PC, dessen QR-Code es gescannt hat.\n• Der Schlüssel des Telefons liegt verschlossen im Android-Keystore; die App hat kein Cloud-Backup, keine Werbung und kein Tracking.\n• Einstellungen &gt; App-Sperre fragt beim Öffnen nach dem Fingerabdruck.</string>
+    <string name="help_privacy">• Dokumente und KI-Modell verlassen nie Ihren PC. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.\n• Die Verbindung ist verschlüsselt, und das Telefon vertraut nur dem PC, dessen QR-Code es gescannt hat.\n• Der Schlüssel des Telefons liegt verschlossen im Android-Keystore; die App hat kein Cloud-Backup, keine Werbung und kein Tracking.\n• Einstellungen &gt; App-Sperre fragt beim Öffnen nach dem Fingerabdruck.\n• Die Liste der auf Ihrem Telefon eingestellten Sprachen geht mit der Aufnahme an Ihren PC, damit er Ihre Sprache erkennt. Ihr PC speichert die Liste nicht.</string>
     <string name="help_trouble_title">Wenn etwas nicht klappt</string>
     <string name="help_trouble">• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist das Telefon im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen &gt; Telefon ändern.\n• „Vollständig offline“: auf dem PC unter Einstellungen &gt; Datenschutz und Erlaubnisse zurückschalten.</string>
     <string name="camera_unavailable">Die Kamera lässt sich gerade nicht nutzen (das Telefon hat keine, oder eine andere App verwendet sie). Schließen Sie andere Kamera-Apps und versuchen Sie es erneut.</string>
@@ -308,8 +317,6 @@
     <string name="mode_connected_hint">Der PC antwortet diesem Telefon zu Hause und, wenn Sie es erlaubt haben, unterwegs.</string>
     <string name="mode_offline">Vollständig offline</string>
     <string name="mode_offline_hint">StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Telefons.</string>
-    <string name="mode_confidential">Vertraulich</string>
-    <string name="mode_confidential_hint">Der strengste Modus. Er wird nur am PC eingestellt.</string>
     <string name="privacy_switch_note">Das Telefon kann es nur privater machen. Zurück geht es am PC.</string>
     <string name="mode_now">jetzt</string>
     <string name="documents_none">Keine neuen Dokumente.</string>

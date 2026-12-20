@@ -8,7 +8,7 @@ import { SETTINGS, settingsHere } from '../src/utils/settingsRegister.js';
 
 const url = (f) => new URL(`../src/${f}`, import.meta.url);
 const read = (f) => readFileSync(url(f), 'utf8');
-const parts = read('utils/languageParts.js');
+const parts = read('components/languageParts.js');
 const page = read('components/SettingsLanguages.jsx');
 const COMPONENTS = { speech: 'DictationLanguages', voices: 'VoicePackages' };
 const SETTINGS_OF = { speech: ['spoken-languages', 'speech-model'], voices: ['voices'] };
@@ -17,8 +17,8 @@ test('each part is the component of its feature, or null as long as the feature 
   assert.deepEqual([...parts.matchAll(/^ {2}(\w+): \w+,$/gm)].map((m) => m[1]), Object.keys(COMPONENTS));
   for (const [id, name] of Object.entries(COMPONENTS)) {
     const there = existsSync(url(`components/${name}.jsx`));
-    assert.match(parts, new RegExp(`^ {2}${id}: ${there ? name : 'null'},$`, 'm'), `${name}.jsx ${there ? 'belongs' : 'is not there, so null stands'} in utils/languageParts.js`);
-    assert.equal(parts.includes(`import ${name} from '../components/${name}';`), there, name);
+    assert.match(parts, new RegExp(`^ {2}${id}: ${there ? name : 'null'},$`, 'm'), `${name}.jsx ${there ? 'belongs' : 'is not there, so null stands'} in components/languageParts.js`);
+    assert.equal(parts.includes(`import ${name} from './${name}';`), there, name);
   }
 });
 

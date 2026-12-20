@@ -1,6 +1,5 @@
 """Reading files and web pages: what is read, and one rule for hidden text (2.7.1)."""
 import datetime
-import http.server
 import inspect
 import time
 import zipfile
@@ -8,7 +7,6 @@ import zipfile
 from PIL import Image
 
 from app.api import documents
-from app.core import netguard
 from app.services import book_formats as bf
 from app.services.ocr_service import OcrService
 from app.services.rag_service import rag_service
@@ -47,7 +45,8 @@ def test_scratch_files_are_in_starkllms_own_folder(tmp_path, monkeypatch):
     assert os.path.dirname(seen[0]) == vault.temp_dir() and not os.path.exists(seen[0])
     from app.api import voice
     src = inspect.getsource(voice)
-    assert "mktemp(" not in src and src.count("dir=vault.temp_dir()") == 2
+    made = src.count("tempfile.mkstemp(") + src.count("NamedTemporaryFile(")
+    assert "mktemp(" not in src and made >= 1 and src.count("dir=vault.temp_dir()") == made
 
 
 def test_the_imports_do_not_hold_the_event_loop():

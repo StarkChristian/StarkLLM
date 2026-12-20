@@ -9,7 +9,7 @@ import { searchSettings, fold } from '../src/utils/settingsSearch.js';
 const SRC = new URL('../src/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, SRC), 'utf8');
 // the parts of the page Languages: is the feature in this version? (read as text: the file imports components)
-const PARTS = Object.fromEntries([...read('utils/languageParts.js').matchAll(/^ {2}(\w+): (\w+),$/gm)].map((m) => [m[1], m[2] !== 'null']));
+const PARTS = Object.fromEntries([...read('components/languageParts.js').matchAll(/^ {2}(\w+): (\w+),$/gm)].map((m) => [m[1], m[2] !== 'null']));
 const PAGES = ['look', 'answers', 'documents', 'privacy', 'safety', 'apps', 'phone', 'account', 'about'];
 
 // [old page, the text the page showed, where it went, new page, expert]. Entries of 2.8.2; this list only grows.
@@ -123,7 +123,7 @@ const RENAMED = {
 // what the pages show: their own texts, and the name of each setting drawn with <SettingRow id> or nameOf (settingsTexts.js)
 const PANELS = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
 const SETTING_NAMES = Object.fromEntries([...read('utils/settingsTexts.js').matchAll(/^ {2}'?([\w-]+)'?: \[t\('([^']+)'\)/gm)].map((m) => [m[1], m[2]]));
-// a setting whose part is not in this version (utils/languageParts.js) is not shown, and the search leaves it out
+// a setting whose part is not in this version (components/languageParts.js) is not shown, and the search leaves it out
 const missing = (id) => settingById(id).needs in PARTS && !PARTS[settingById(id).needs];
 const drawn = (id) => PANELS.includes(`<SettingRow id="${id}"`) || PANELS.includes(`['${id}', 'rag_`);   // the list in SettingsDocumentSearch.jsx
 
