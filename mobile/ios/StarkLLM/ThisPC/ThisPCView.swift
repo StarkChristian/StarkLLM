@@ -75,12 +75,7 @@ struct ThisPCView: View {
         .modifier(TitleSize())
         .modifier(NoticeAtBottom(pc: pc, shown: noticeShown))
         .onAppear { Task { await pc.refreshPC() } }
-        .alert("action_offline", isPresented: $confirmOffline) {
-            Button("action_offline_go", role: .destructive) { confirmed("go-offline") }
-            Button("cancel", role: .cancel) {}
-        } message: {
-            Text("action_offline_confirm_ios")
-        }
+        .modifier(OfflineQuestion(shown: $confirmOffline) { confirmed("go-offline") })
         .confirmationDialog(Text("unpair_ios"), isPresented: $confirmUnpair, titleVisibility: .visible) {
             Button("unpair_ios", role: .destructive, action: unpair)
         } message: {

@@ -14,6 +14,7 @@ final class RTLLatinTests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoLatin", "YES",
                                "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        if let size = ProcessInfo.processInfo.environment["RTL_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
     }
 
     func testEnglishChatInARightToLeftApp() {
@@ -33,6 +34,14 @@ final class RTLLatinTests: XCTestCase {
         XCTAssert(app.navigationBars.staticTexts[title].exists || app.navigationBars[title].exists
                   || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'deadlines'")).firstMatch.exists, "no title")
         shot("2-chat")
+        // a tap on the document shows what the answer was written from
+        app.buttons.matching(identifier: "source").firstMatch.tap()
+        sleep(1)
+        shot("3-sources")
+        let passage = app.descendants(matching: .any).matching(identifier: "passage").firstMatch
+        for _ in 0..<8 where !passage.waitForExistence(timeout: 1) { app.swipeUp(velocity: .slow) }
+        XCTAssert(passage.exists, "no passage in the sheet")
+        shot("4-passage")
     }
 
     /// the label without the direction marks and isolates the app puts in

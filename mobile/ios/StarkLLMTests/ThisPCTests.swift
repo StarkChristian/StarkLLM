@@ -85,6 +85,24 @@ struct ThisPCTests {
         #expect(pc.notice != "action_offline_failed_ios")
     }
 
+    /// the Privacy page: nothing is claimed before the PC answered, and a PC that cannot be reached is not "offline"
+    @Test func thePrivacyPageMarksOnlyWhatIsKnown() async {
+        let service = FakeChat()
+        let pc = model(service)
+        #expect(PrivacyView.mode(pc) == nil)
+        await pc.refresh()
+        #expect(PrivacyView.mode(pc) == .connected)
+        service.statusFails = .unreachable
+        await pc.refreshPC()
+        #expect(PrivacyView.mode(pc) == nil)
+        service.statusFails = .pcOffline
+        await pc.refreshPC()
+        #expect(PrivacyView.mode(pc) == .offline)
+        service.statusFails = nil
+        await pc.refresh()
+        #expect(PrivacyView.mode(pc) == .connected)
+    }
+
     @Test func withoutAPasscodeNoAction() async {
         let service = FakeChat(), check = FakeCheck()
         service.level = "manage"
