@@ -1,21 +1,20 @@
 import StarkCore
 import SwiftUI
 
-/// What lies over Home: one chat, the chats of a workspace, or one of the places in the side menu
+/// What lies over Today: one chat, or one of the places in the side menu
 enum AppRoute: Hashable {
     case chat(ChatModel)
-    case workspace(Workspace)
     case deadlines, pc, settings
 }
 
 /// The one way around the app (chat page F, owner's decision of 14 December 2026; the tab bar is gone): the screens in
-/// one stack with Home at its root, and the side menu. On a phone and a narrow window the menu slides in from the start
+/// one stack with Today at its root, and the side menu. On a phone and a narrow window the menu slides in from the start
 /// side (from the right in Arabic and Persian); from 840 points on it stands beside the screens. The stack keeps its
 /// place in the view tree in both, so turning the device or resizing the window loses nothing.
 struct AppShell<Side: View, Content: View>: View {
     /// the menu is open; without meaning while it stands beside the screens
     @Binding var open: Bool
-    /// a swipe from the edge opens the menu only on Home: elsewhere it is the way back
+    /// a swipe from the edge opens the menu only on Today: elsewhere it is the way back
     let atHome: Bool
     @ViewBuilder let menu: Side
     @ViewBuilder let content: Content

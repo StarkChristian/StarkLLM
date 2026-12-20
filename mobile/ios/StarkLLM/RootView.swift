@@ -98,7 +98,7 @@ struct RootView: View {
 
     @ViewBuilder private var home: some View {
         if let pc {
-            HomeView(pc: pc, path: $path).id(ObjectIdentifier(pc))
+            TodayView(pc: pc, path: $path).id(ObjectIdentifier(pc))
         } else {
             PairIntroView(store: store, onPaired: connect, onDemo: startDemo).themedScreen()
         }
@@ -115,8 +115,6 @@ struct RootView: View {
             case .chat(let chat):
                 // the new chat takes the place of the open one: Back leads where it led before
                 ChatView(model: chat, pc: pc) { path = path.dropLast() + [.chat(pc.newChat(in: $0))] }.id(ObjectIdentifier(chat))
-            case .workspace(let workspace):
-                ChatsView(pc: pc, workspace: workspace) { path.append(.chat($0)) }
             case .deadlines:
                 DeadlinesView(pc: pc).menuButton()
             case .pc, .settings:
@@ -125,7 +123,7 @@ struct RootView: View {
         }
     }
 
-    /// from the side menu; nil: Home
+    /// from the side menu; nil: Today
     private func go(_ route: AppRoute?) {
         menu = false
         if path.last != route { path = route.map { [$0] } ?? [] }

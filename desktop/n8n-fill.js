@@ -6,6 +6,7 @@
 // No n8n here; n8n-core.js calls complete() before building.
 const news = require('./n8n-news');
 const { parseTime } = require('./n8n-schedule');
+const values = require('./n8n-values');
 
 // German written without umlauts ("fuehre ihn aus", "fuhre", "ausfuehren", "taeglich", "Strasse"; Topol, 17 Dec 2026:
 // "fuehre ihn einmal aus" did not run it): every parser reads the text as written, with ae/oe/ue/ss as umlauts and
@@ -24,11 +25,12 @@ const MORNING_RE = /\b(?:morgens?|früh|morning|matin|mattina|mañana|sabah\w*)\
 // "7:30", "7.30 Uhr", "7 Uhr", "7h", "7 am", "7点", "7時", "\u0633\u0627\u0639\u062a \u06f7", "um 7"
 const CLOCK_RE = /(?<![\d.:/])(\d{1,2})[:.](\d{2})(?![\d:]|\.\d)\s*([ap]\.?\s?m\.?)?/gi;
 const UNIT_RE = /(?<![\d.:/])(\d{1,2})\s*(uhr|h\b|heures?\b|o'?clock|[ap]\.?\s?m\.?(?![a-z])|点|時|\u0635\u0628\u062d|\u0639\u0635\u0631|\u0634\u0628)/gi;
-const AT_RE = /(?:\b(?:um|at|à|a las|alle|saat)|\u0633\u0627\u0639\u062a|\u0627\u0644\u0633\u0627\u0639\u0629)\s+(\d{1,2})(?![\d:.])/gi;
+const AT_RE = /(?:\b(?:um|at|à|a las|alle|saat)|\u0633\u0627\u0639\u062a|\u0627\u0644\u0633\u0627\u0639\u0629)\s+(\d{1,2})(?![\d:.]|\s*(?:min|dakika|stund|std\b|tage|sek|wochen|\u062f\u0642))/gi; // not 'alle 15 Minuten'
 
 // the one time of day in a message ("HH:MM"), or null (none, or two different ones)
 function timeIn(text) {
-  const s = digits(text);
+  // "7点15分", "7時15分" is 7:15, not 7 o'clock
+  const s = digits(text).replace(/(\d{1,2})\s*[点點时時]\s*(\d{1,2})\s*分/g, (_, h, m) => `${h}:${two(m)} `);
   const any = (re) => spellings(s).some((v) => re.test(v) || new RegExp(ascii(re.source), 'i').test(ascii(v)));
   const evening = any(EVENING_RE) && !any(MORNING_RE);
   const found = new Set();
@@ -42,6 +44,20 @@ function timeIn(text) {
   for (const m of s.matchAll(UNIT_RE)) add(m[1], '00', /^[ap]/i.test(m[2]) ? m[2] : '');
   for (const m of s.matchAll(AT_RE)) add(m[1], '00', '');
   // "7 Uhr" and "um 7" are the same time; "7:30" and "7 Uhr" are not
+  return found.size === 1 ? [...found][0] : null;
+}
+
+// "every 15 minutes", "alle 15 Minuten", "toutes les 15 minutes", "cada 15 minutos", "ogni 15 minuti", "15 dakikada bir",
+// "每15分钟", "15分ごと", "\u0647\u0631 \u06f1\u06f5 \u062f\u0642\u06cc\u0642\u0647", "\u0643\u0644 15 \u062f\u0642\u064a\u0642\u0629" -> 15; only one such number. The word for "every" has to be
+// there: "wait 15 minutes" and "7時15分" (7:15) are no interval
+const EVERY_MIN_RE = /\b(?:every|each|alle|jede|toutes les|cada|ogni|her)\s+(\d{1,3})\s*(?:min\b|mins\b|minut\w*|dakika\w*)|(?<!\d)(\d{1,3})\s*dakikada\s+bir|每隔?\s*(\d{1,3})\s*分|(?<!\d)(\d{1,3})\s*分(?:間)?(?:ごと|毎|おき)|(?:\u0647\u0631|\u0643\u0644|\u06a9\u0644)\s+(\d{1,3})\s*\u062f\u0642(?:\u06cc|\u064a|\u0627)/gi;
+const HOURLY_RE = /\b(?:every hour|each hour|hourly|stündlich|jede stunde|toutes les heures|chaque heure|cada hora|ogni ora|her saat|saatte bir)\b|每(?:个|個)?小[时時]|毎時|1時間(?:ごと|毎)|\u0647\u0631 \u0633\u0627\u0639\u062a(?!\s*\d)|\u0643\u0644 \u0633\u0627\u0639\u0629/i;
+function minutesIn(text) {
+  const s = digits(text);
+  const found = new Set();
+  for (const m of s.matchAll(EVERY_MIN_RE)) found.add(Number(m.slice(1).find(Boolean)));
+  // "every hour" is 60 minutes (the schedule makes it hourly)
+  if (spellings(s).some((v) => HOURLY_RE.test(v))) found.add(60);
   return found.size === 1 ? [...found][0] : null;
 }
 
@@ -103,22 +119,43 @@ function complete(templates, input, asked) {
   let built = false;
   if (!hasT && !hasS) {
     // nothing to build from (a malformed or empty call): the news template, only when the message names one known
-    // source and one time and asks for no mail and no file
+    // source and one time and asks for no mail and no file; or a web address called at one time of day, or every N
+    // minutes / every hour (S07-en, 18 Dec 2026: three malformed calls in a row)
     const time = timeIn(text);
-    const url = sourceIn(text);
-    if (time && url && !news.asksMail(text) && !/\b(?:file|datei|fichier|archivo|dosya)\b|文件|ファイル/i.test(text)) {
-      a = { ...a, template: 'schedule_rss_text', fields: { time, url } };
-      filled.push(`template "schedule_rss_text"`, `time "${time}"`, `url ${url}`);
+    const feed = sourceIn(text);
+    const plainAsk = !news.asksMail(text) && !/\b(?:file|datei|fichier|archivo|dosya)\b|文件|ファイル/i.test(text);
+    const url = feed ? null : values.urlIn(text);
+    const minutes = minutesIn(text);
+    const use = (template, fields) => {
+      a = { ...a, template, fields };
+      filled.push(`template "${template}"`, ...Object.entries(fields).map(([k, v]) => (k === 'url' ? `url ${v}` : `${k} "${v}"`)));
       built = true;
-    }
+    };
+    if (plainAsk && time && feed) use('schedule_rss_text', { time, url: feed });
+    else if (plainAsk && url && minutes && !time) use('every_minutes_call_url', { minutes, url });
+    else if (plainAsk && url && time && !minutes) use('daily_call_url', { time, url });
   } else if (hasT && Object.prototype.hasOwnProperty.call(templates, a.template)) {
+    // the call of a web address on a schedule the message does not say (S02-en, 18 Dec 2026: "every morning at 7:00"
+    // got every_minutes_call_url and a question for the minutes): the one the message says
+    const swap = { every_minutes_call_url: 'daily_call_url', daily_call_url: 'every_minutes_call_url' }[a.template];
+    const sayTime = timeIn(text);
+    const sayMinutes = minutesIn(text);
+    if (swap && templates[swap] && (swap === 'daily_call_url' ? sayTime && !sayMinutes : sayMinutes && !sayTime)) {
+      const rest = Object.fromEntries(Object.entries(isObj(a.fields) ? a.fields : {}).filter(([k]) => k !== 'minutes' && k !== 'time'));
+      a = { ...a, template: swap, fields: rest };
+      filled.push(`template "${swap}"`);
+    }
     const t = templates[a.template];
     const f = isObj(a.fields) ? { ...a.fields } : {};
+    // a time the steps cannot read ("morning", "7 in the morning") -> the one the message says
+    if (typeof f.time === 'string' && !/^\d{1,2}:\d{2}$/.test(values.normTime(f.time)) && sayTime) { f.time = sayTime; filled.push(`time "${sayTime}"`); }
     const empty = (k) => f[k] === undefined || f[k] === null || f[k] === '';
     for (const k of t.required.filter(empty)) {
       let v = null;
       if (k === 'time') v = timeIn(text);
-      else if (k === 'url' && RSS_TEMPLATES.includes(a.template)) v = sourceIn(text);
+      // a known source for news; else the one address the message gives (S16-en: "httpbin.org/get" was asked again)
+      else if (k === 'url') v = (RSS_TEMPLATES.includes(a.template) && sourceIn(text)) || values.urlIn(text);
+      else if (k === 'minutes') v = minutesIn(text);
       else if (k === 'to') { const all = [...new Set(text.match(EMAIL_RE) || [])]; v = all.length === 1 ? all[0] : null; }
       if (v) { f[k] = v; filled.push(`${k} ${k === 'url' ? v : `"${v}"`}`); }
     }
@@ -160,4 +197,4 @@ const runIntent = (text) => spellings(text).some((v) => RUN_NOW_RE.test(v) || RU
 
 const filledLine = (filled) => (filled.length ? `\nStarkLLM filled in from the user's message (the call left them out): ${filled.join(', ')}.` : '');
 
-module.exports = { runIntent, complete, timeIn, sourceIn, nameIn, filledLine, QUESTIONS };
+module.exports = { runIntent, minutesIn, complete, timeIn, sourceIn, nameIn, filledLine, QUESTIONS };

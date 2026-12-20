@@ -67,7 +67,9 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    backup files, protection keys, knowledge base, tools (MCP), the OpenAI compatible API, imports from the web, and
    everything of the system. A phone question stays on the PC: a chat request loses `provider`, `api_key`,
    `base_url` and `use_web_search`, a request for one of Ollama's cloud models is refused, and `chat/models` lists no
-   cloud models.
+   cloud models. The phone app therefore shows no Web switch. A PC whose phone link lets a phone's question search the
+   web says so in its hello: `"features": ["web_search"]`; the switch then appears without a new phone app. No PC up to
+   2.8.3 sends `features`.
    Limits: request bodies up to 1 MB (documents 110 MB, dictation 25 MB); 20 wrong pairing codes or 5 wrong passwords
    block the address for 10 minutes; wrong codes do not close the pairing of the person at the PC. A device without a
    pairing that tries the port is listed as refused in Settings > Privacy and permissions (once per 10 minutes).

@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.core import netguard
 from app.services import context_budget
 from app.services import ollama_first_token
-from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, status_marker, without_thinking  # noqa: F401
+from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker  # noqa: F401
 
 
 def uses_openai_compatible(provider: str, base_url: str = None) -> bool:
@@ -581,11 +581,11 @@ class LLMService:
                         message["content"] = strip_role_marker(message["content"])
                     if (message.get("content") or "").strip():
                         return data
-                    if last or not message.get("thinking"):
+                    # only thinking (ANSWER_NOW) or not a word: once more
+                    again = None if last else ask_again(payload, bool(message.get("thinking")))
+                    if again is None:
                         raise empty_answer_error(model, bool(message.get("thinking")))
-                    # only thinking, no answer: once more without thinking (ANSWER_NOW)
-                    logger.warning(f"Model '{model}' wrote only thinking and no answer; asked once more without thinking")
-                    payload = without_thinking(payload)
+                    payload = again
             except LLMBackendError as e:
                 logger.error(f"LLM API Error ({e.kind}): {e}")
                 raise

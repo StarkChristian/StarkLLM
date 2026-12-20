@@ -48,7 +48,7 @@ final class DeviceSmokeTests: XCTestCase {
         XCTAssert(app.buttons.firstMatch.waitForExistence(timeout: 20))
         sleep(3)
         shot("1-home")
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         XCTAssert(field.waitForExistence(timeout: 10), "no question field")
         field.tap()
         field.typeText(env["SMOKE_QUESTION"] ?? "Which documents do I have? Answer in one sentence.")

@@ -8,11 +8,12 @@ struct SideMenu: View {
     let pcs: [PairedPC]
     /// the top of the stack: its row is marked
     let current: AppRoute?
-    /// nil: Home
+    /// nil: Today
     let go: (AppRoute?) -> Void
     let select: (PairedPC) -> Void
     let add: () -> Void
     @Environment(\.appTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var size
     @State private var query = ""
     @State private var toDelete: ChatSummary?
 
@@ -21,12 +22,12 @@ struct SideMenu: View {
             LazyVStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 10) {
                     Brand.logo.resizable().scaledToFit().frame(width: 30, height: 30).accessibilityHidden(true)
-                    Text(verbatim: "StarkLLM").font(.title3.weight(.heavy)).accessibilityAddTraits(.isHeader)
+                    Text(verbatim: "StarkLLM").font(.title3.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 10)
                 if let pc { paired(pc) }
                 Divider().padding(.vertical, 8)
-                place("nav_home", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
+                place("home_title", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
                 if let pc {
                     place("nav_deadlines", id: "deadlines", on: current == .deadlines, count: pc.deadlines.map { openDeadlines($0).count },
                           route: .deadlines) { Image(systemName: "calendar") }
@@ -46,7 +47,7 @@ struct SideMenu: View {
                 guard let pc, let ws = pc.workspace else { return }
                 Task {
                     await pc.delete(chat, in: ws)
-                    // the open chat is gone: Home, not an empty page
+                    // the open chat is gone: Today, not an empty page
                     if pc.chats[ws.id]?.contains(where: { $0.id == chat.id }) == false, openChat == chat.id { go(nil) }
                 }
             }
@@ -108,7 +109,7 @@ struct SideMenu: View {
                     ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
                 }
             } label: {
-                Label(workspace.name, systemImage: "folder").font(.footnote).lineLimit(1)
+                Label(workspace.name, systemImage: "folder").font(.footnote).lineLimit(size.isAccessibilitySize ? 2 : 1)
                     .padding(.horizontal, 12).frame(minHeight: 44)
             }
             .accessibilityLabel(Text("workspaces"))
@@ -128,7 +129,7 @@ struct SideMenu: View {
                     .accessibilityAddTraits(.isHeader)
                 ForEach(group.chats) { chat in
                     row(on: openChat == chat.id) { go(.chat(pc.open(chat, in: workspace))) } label: {
-                        Text(verbatim: title(chat)).font(.subheadline).lineLimit(2).multilineTextAlignment(.leading)
+                        Text(verbatim: title(chat)).font(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2).multilineTextAlignment(.leading)
                     }
                     .contextMenu {
                         if pc.canSend { Button("delete_chat", systemImage: "trash", role: .destructive) { toDelete = chat } }
