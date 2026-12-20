@@ -97,6 +97,8 @@ struct ChatView: View {
             if model.title.isEmpty {
                 ToolbarItem(placement: .principal) {
                     Text("new_chat").font(.headline).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                        // the bar offers the height of one line only
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
             }
