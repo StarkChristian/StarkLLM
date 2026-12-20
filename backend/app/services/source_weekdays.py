@@ -1,17 +1,19 @@
-"""The weekdays of the web results, with their names in the language of the answer beside them: "closed on Mondays
-(<Monday in Persian>)".
+"""The weekdays of the web results in the language of the answer: "closed on <Monday in Persian>" in the prompt of a
+Persian answer, where the page says "closed on Mondays".
 
-qwen3:8b, 20 December 2026: "closed on Mondays" of a web page became Sunday, Saturday, Wednesday or Thursday in eleven of
-eleven Persian answers, while the price and the hours of the same line were right: the model read the right line and
-translated the day wrongly. A list of the names in the rules did not help. So the program writes the name where the day
-stands, and the model only copies it. Only for the languages of NAMED, and only full names or clear short forms.
+qwen3:8b, 20 December 2026: "closed on Mondays" became Sunday, Saturday, Wednesday or Thursday in Persian answers, while
+the price and the hours of the same line were right: the model read the right line and translated the day wrongly. What
+did not help: a list of the names in the rules, and the name in brackets behind or in front of the day (the model copied
+the brackets and wrote a wrong second day into them). The name instead of the day: 14 answers of 15 right, before 1 of 9.
+Only for NAMED: Arabic, Turkish and Japanese answers had the right day without it, nine times of nine each. Only full
+names and clear short forms; titles and addresses stay as they are, the answer names them.
 """
 import re
 from typing import Optional
 
 from app.services.date_check import weekday_name
 
-NAMED = ("fa", "ar", "tr", "ja", "zh")  # the languages of an answer that get the names
+NAMED = ("fa",)  # the languages of an answer that get the names
 
 _FULL = {
     "en": ["Mondays?", "Tuesdays?", "Wednesdays?", "Thursdays?", "Fridays?", "Saturdays?", "Sundays?"],
@@ -27,7 +29,7 @@ _SHORT = {
 }
 
 
-_PLAIN = [(re.compile(rf"(?<![\w/(])(?:{day})(?!\w| \()"), number) for days in _FULL.values() for number, day in enumerate(days)]
+_PLAIN = [(re.compile(rf"(?<![\w/])(?<!Black )(?<!Good )(?<!Cyber )(?:{day})(?!\w)"), number) for days in _FULL.values() for number, day in enumerate(days)]
 # a short form counts only in a range of days ("Mon-Fri", "Di - So") or in front of a time ("Sat 10:00", "Sa. 10 Uhr")
 _RANGES, _TIMED = [], []
 for _days in _SHORT.values():
@@ -38,24 +40,23 @@ _ADDRESS = re.compile(r"https?://\S+|^\[Source .*$", re.M)  # and the titles: th
 
 
 def _places(text: str) -> dict:
-    """Where a weekday ends in the text: its number (Monday 0)."""
-    found = {m.end(): number for pattern, number in _PLAIN for m in pattern.finditer(text)}
+    """Where a weekday stands in the text, (start, end): its number (Monday 0)."""
+    found = {m.span(): number for pattern, number in _PLAIN for m in pattern.finditer(text)}
     for pattern, days in _RANGES + _TIMED:
         for m in pattern.finditer(text):
             for group in range(1, pattern.groups + 1):
-                found[m.end(group)] = next(i for i, d in enumerate(days) if d.fullmatch(m.group(group)))
+                found[m.span(group)] = next(i for i, d in enumerate(days) if d.fullmatch(m.group(group)))
     addresses = [m.span() for m in _ADDRESS.finditer(text)]
-    return {end: number for end, number in found.items() if not any(a < end <= b for a, b in addresses)}
+    return {place: number for place, number in found.items() if not any(a < place[1] <= b for a, b in addresses)}
 
 
 def named(text: str, language: Optional[str]) -> str:
-    """The text with the name of every weekday in the language of the answer in brackets behind it; unchanged for the
-    other languages and for a text without weekdays."""
+    """The text with every weekday in the language of the answer; unchanged for the other languages."""
     if not text or language not in NAMED:
         return text
     try:
-        for end, number in sorted(_places(text).items(), reverse=True):
-            text = f"{text[:end]} ({weekday_name(number, language)}){text[end:]}"
+        for (start, end), number in sorted(_places(text).items(), reverse=True):
+            text = f"{text[:start]}{weekday_name(number, language)}{text[end:]}"
         return text
     except Exception:  # a help for the model may never cost the answer
         return text
