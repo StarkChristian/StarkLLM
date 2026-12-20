@@ -35,6 +35,7 @@ function message(i) {
 const old = Array.from({ length: 40 }, (_, i) => message(i));
 const answer = (content) => ({ role: 'assistant', content, turnId: 'x', timestamp: new Date() });
 const show = chatIn(page);
+test.after(() => show.close());
 const rowsWith = (text) => page.textContent.split(text).length - 1;
 
 test('the words of an answer draw no older message again', () => {
