@@ -61,9 +61,17 @@ def main():
     p.add_argument("--lang", default="fa,de,en")
     p.add_argument("--only", default="", help="names of questions, with commas")
     p.add_argument("--ways", default="chat,file")
+    p.add_argument("--dated", action="store_true", help="also a letter with a date of its own, and the key asked about as a file")
     p.add_argument("--fake", action="store_true", help="no model: to try this script")
     p.add_argument("--out", default="answers.jsonl")
     args = p.parse_args()
+    if args.dated:
+        L["schulamt.txt"] = ("Schulamt Arlefeld\nArlefeld, den 3. Mai 2027\n\nSehr geehrte Frau Beispiel,\n\nbitte geben Sie das Formular f\u00fcr die Anmeldung bis sp\u00e4testens Mittwoch, 12:00 Uhr, "
+                             "im Sekretariat ab.\n\nMit freundlichen Gr\u00fc\u00dfen\nIhr Schulamt\n")
+        FILE.update(key="hausverwaltung.txt", form="schulamt.txt")
+        Q["de"]["form"] = "Bis wann muss ich das Formular vom Schulamt abgeben?"
+        Q["en"]["form"] = "By when do I have to hand in the form of the Schulamt?"
+        Q["fa"]["form"] = "\u0641\u0631\u0645 Schulamt \u0631\u0627 \u062a\u0627 \u0686\u0647 \u0632\u0645\u0627\u0646\u06cc \u0628\u0627\u06cc\u062f \u062a\u062d\u0648\u06cc\u0644 \u0628\u062f\u0647\u0645\u061f"
     from fastapi.testclient import TestClient
     import app.db.models as models
     from app.api import chat as chat_module

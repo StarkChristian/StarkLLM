@@ -1,0 +1,293 @@
+diff --git a/backend/app/api/chat.py b/backend/app/api/chat.py
+index 8ed896df..440c6839 100644
+--- a/backend/app/api/chat.py
++++ b/backend/app/api/chat.py
+@@ -33,7 +33,7 @@ from app.services.language_wish import asked_languages
+ from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
+ from app.services.mcp_service import mcp_service
+ from app.core import netguard
+-from app.services import solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
++from app.services import solar_hijri, source_weekdays, undated_days, user_dates, weekday_calendar, weekday_fix, world_time
+ from app.services import injected_names, untrusted
+ from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
+ from app.services.follow_up import is_follow_up, prompt_note
+@@ -1176,7 +1176,7 @@ async def _fit_sections(ct):
+     if req.use_knowledge_base:
+         ct.kb_section = f"""
+ {prompt_labels.KB_PASSAGES}
+-{untrusted.data_block(ct.kb_context) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
++{untrusted.data_block(source_weekdays.named(ct.kb_context, answer_language_code(ct._tool_question or req.message, req.language))) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
+ """
+         if ct.kb_file_list:
+             ct.kb_file_list_section = f"""
+@@ -1211,7 +1211,11 @@ USER CUSTOM INSTRUCTIONS & PERSONA
+ {custom_content}
+ """
+     # the retrieved text is data between markers; the prompt says so (services/untrusted.py)
+-    ct.ws_block = untrusted.data_block(ct.ws_context) if ct.ws_context else ""
++    # only the model reads the weekdays in Persian: ct.ws_context, the sources and the checks keep the letter's own words
++    ct.ws_block = untrusted.data_block(source_weekdays.named(ct.ws_context, answer_language_code(ct._tool_question or req.message, req.language))) if ct.ws_context else ""
++    # a day without a date gets none from another letter (services/undated_days.py)
++    ct.ws_block += await asyncio.to_thread(undated_days.for_chat, ct.ws_results, ct.kb_results, req.workspace_id, current_user.id,
++                                           answer_language_code(ct._tool_question or req.message, req.language))
+     ct.no_passages = "(none: no passage of the user's documents is about this question)"
+     # the user's own tools come first for what they reach (2.7.0 rc2: "the context does not contain the local file system")
+     ct.own_tools, ct.tools_first = tool_scope.own_tools_first(ct)
+diff --git a/backend/app/api/file_questions.py b/backend/app/api/file_questions.py
+index 7f4cd34d..4fa26ae8 100644
+--- a/backend/app/api/file_questions.py
++++ b/backend/app/api/file_questions.py
+@@ -3,6 +3,7 @@ neither the file nor the question is kept."""
+ import json
+ import logging
+ import os
++from datetime import date
+ from types import SimpleNamespace
+ from typing import Optional
+ 
+@@ -10,9 +11,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+ from fastapi.responses import StreamingResponse
+ 
+ from app.api.auth import get_current_user
+-from app.api.chat import _chat_model
++from app.api.chat import _chat_model, answer_language_code
+ from app.db import models
+-from app.services import document_checks, file_question
++from app.services import document_checks, file_question, source_weekdays, undated_days, weekday_calendar
+ from app.services.answer_sanitizer import AnswerSanitizer
+ from app.services.language_detect import language_of
+ from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
+@@ -62,8 +63,13 @@ def ask_about_file(
+     # always the Ollama of this PC, as a side question: the file goes to no online provider
+     model_name = _chat_model(SimpleNamespace(model=model, provider="ollama"), current_user.default_model)
+     answer_language = language_of(question) or language_name(language)
++    code = answer_language_code(question, language)
++    # the weekdays of its dates, and the days it names without a date, as in the chat of a workspace
++    facts = weekday_calendar.solar_dates(date.today(), question, text) if weekday_calendar.dates_in(text) else ""
++    facts += undated_days.section([(name, text, "\n".join(passages))], code)
++    text = source_weekdays.named(text, code)  # for a Persian answer; the file stays
+     messages, rules = file_question.messages_for(text, whole, name, question, (previous_question, previous_answer),
+-                                                 answer_language)
++                                                 answer_language, facts)
+     options = {"temperature": 0.2}
+     if current_user.max_tokens is not None:
+         options["num_predict"] = current_user.max_tokens
+diff --git a/backend/app/services/chat_pipeline/citations.py b/backend/app/services/chat_pipeline/citations.py
+index 82b78555..6b6c1ab0 100644
+--- a/backend/app/services/chat_pipeline/citations.py
++++ b/backend/app/services/chat_pipeline/citations.py
+@@ -5,7 +5,7 @@ import re
+ import json
+ import logging
+ from app.services.rag_service import rag_service
+-from app.services import digit_notes, injected_names, picture_text, solar_hijri
++from app.services import digit_notes, injected_names, picture_text, solar_hijri, source_weekdays
+ from app.services import untrusted
+ from app.services import whole_question
+ from app.services import named_files
+@@ -96,9 +96,11 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
+             data["warnings"] = list(data.get("warnings") or []) + waiting
+         if passages is not None:
+             # a quotation may carry the Gregorian date written behind a Solar Hijri one, or the Latin digits written
+-            # behind Arabic-Indic ones, for the model
++            # behind Arabic-Indic ones, for the model; or the weekday the model read in Persian (source_weekdays.py)
++            passages = [p for p in passages if p]
++            passages += [source_weekdays.named(p, "fa") for p in passages] if solar_hijri.is_persian(answer) else []
+             data["unverified_quotes"] = quote_check.unverified(
+-                digit_notes.strip(solar_hijri.strip(answer)), [digit_notes.strip(solar_hijri.strip(p)) for p in passages if p], known)
++                digit_notes.strip(solar_hijri.strip(answer)), [digit_notes.strip(solar_hijri.strip(p)) for p in passages], known)
+         return json.dumps(data)
+     except Exception as e:  # the sources line must never cost the answer
+         logger.warning(f"sources of the answer not reduced: {e}")
+diff --git a/backend/app/services/file_question.py b/backend/app/services/file_question.py
+index cf9c042e..901b15f4 100644
+--- a/backend/app/services/file_question.py
++++ b/backend/app/services/file_question.py
+@@ -73,7 +73,7 @@ def choose(passages: List[str], question: str, limit: int = MAX_TEXT) -> Tuple[s
+ 
+ 
+ def messages_for(text: str, whole: bool, name: str, question: str, previous: Optional[Tuple[str, str]] = None,
+-                 answer_language: Optional[str] = None) -> Tuple[List[dict], str]:
++                 answer_language: Optional[str] = None, facts: str = "") -> Tuple[List[dict], str]:
+     """The messages of the call and its instruction text (what the answer must not repeat)."""
+     language = f"Answer in {answer_language}." if answer_language else "Answer in the language of the question."
+     part = "" if whole else (
+@@ -92,5 +92,7 @@ def messages_for(text: str, whole: bool, name: str, question: str, previous: Opt
+     if previous and previous[0].strip() and previous[1].strip():
+         body.append("The question before and its answer (for reference only):\n" + untrusted.data_block(
+             f"User: {clip(previous[0], MAX_QUESTION)}\nAssistant: {clip(previous[1], MAX_PREVIOUS)}"))
++    if facts:
++        body.append(facts)
+     body.append(f"The user's question: {clip(question, MAX_QUESTION, one_line=False)}")
+     return [{"role": "system", "content": rules}, {"role": "user", "content": "\n\n".join(body)}], rules
+diff --git a/backend/app/services/source_weekdays.py b/backend/app/services/source_weekdays.py
+index c449f2db..cf18f819 100644
+--- a/backend/app/services/source_weekdays.py
++++ b/backend/app/services/source_weekdays.py
+@@ -39,7 +39,24 @@ for _days in _SHORT.values():
+     _any = "|".join(_days)
+     _RANGES.append((re.compile(rf"(?<![\w/-])({_any})\.?\s?(?:-|\u2013|to|bis)\s?({_any})(?!\w)"), [re.compile(d) for d in _days]))
+     _TIMED.append((re.compile(rf"(?<![\w/])({_any})(?=\.?:?\s\d{{1,2}}(?::\d\d|\s?Uhr|\s?[ap]m))"), [re.compile(d) for d in _days]))
+-_ADDRESS = re.compile(r"https?://\S+|^\[Source .*$", re.M)  # and the titles: the answer names them as they are
++# addresses and the titles of the passages: the answer names them as they are
++_ADDRESS = re.compile(r"https?://\S+|[\w.+-]+@[\w.-]+|\bwww\.\S+|^\[Source .*$|^\[[^\]\n]{1,40}: [^\n]*\]$", re.M)
++# Freitag, Sonntag and Montag are family names and names of firms too ("Herr Freitag", "Sonntag GmbH"). Such a name stays;
++# and in a text that holds one, the same word is a day only where its place says so ("am Freitag", "Freitag, 8. Januar").
++_TITLED = re.compile(r"(?:\b(?:Herrn?|Frau|Familie|Eheleute|Firma|Mister|Miss|Notar(?:in)?|Rechtsanwalt|Rechtsanw\u00e4ltin)|\b(?:Hr|Fr|Fam|Fa|Dr|Prof|RA|Mrs?|Ms)\.?)"
++                     r"(?: (?:Dr|Prof)\.?)*(?: [A-Z\u00c4\u00d6\u00dc][\w-]+\.?| [A-Z]\.){0,2}[ \u00a0]$")
++_SIGNED = re.compile(r"(?:Gr\u00fc\u00dfen?|Gruss|Gru\u00df|[Hh]ochachtungsvoll|[Rr]egards|[Ss]incerely|[Ff]aithfully)[^\n]{0,40}\n\s*(?:[^\n]{0,40}\n\s*){0,2}[A-Z\u00c4\u00d6\u00dc][\w.-]+(?: [A-Z\u00c4\u00d6\u00dc][\w.-]+)? $")
++_FIRM = re.compile(r"(?: (?:& |und )?[A-Z\u00c4\u00d6\u00dc][\w-]+){0,3} (?:& Co|GmbH|mbH|gGmbH|AG|KG|OHG|UG|GbR|SE|e\.? ?K|Ltd|Inc|LLC)\b")
++_DATED = re.compile(r",? ?(?:den |the |dem )?\d")
++_DAY_PLACE = re.compile(r"\b(?:am|bis|bis sp\u00e4testens|jeden|jedem|ab|den|dem|zum|vom|von|sp\u00e4testens|n\u00e4chsten|kommenden|diesen|und|oder|on|by|until|till|every|next|this|from|to|and|or) $", re.I)
++
++
++def _name(text: str, start: int, end: int) -> bool:
++    """Is the word at this place a name of a person or a firm ("Herr Freitag", "Sonntag GmbH")?"""
++    before = text[max(0, start - 160):start]
++    if _FIRM.match(text, end):
++        return True
++    return bool((_TITLED.search(before) or _SIGNED.search(before)) and not _DATED.match(text, end))
+ 
+ 
+ def _places(text: str) -> dict:
+@@ -50,7 +67,11 @@ def _places(text: str) -> dict:
+             for group in range(1, pattern.groups + 1):
+                 found[m.span(group)] = next(i for i, d in enumerate(days) if d.fullmatch(m.group(group)))
+     addresses = [m.span() for m in _ADDRESS.finditer(text)]
+-    return {place: number for place, number in found.items() if not any(a < place[1] <= b for a, b in addresses)}
++    found = {place: number for place, number in found.items() if not any(a < place[1] <= b for a, b in addresses)}
++    names = {place for place in found if _name(text, *place)}
++    words = {text[a:b] for a, b in names}
++    return {(a, b): number for (a, b), number in found.items() if (a, b) not in names and (
++        text[a:b] not in words or _DATED.match(text, b) or _DAY_PLACE.search(text[max(0, a - 20):a]))}
+ 
+ 
+ def named(text: str, language: Optional[str]) -> str:
+diff --git a/backend/app/services/undated_days.py b/backend/app/services/undated_days.py
+new file mode 100644
+index 00000000..40c8ded5
+--- /dev/null
++++ b/backend/app/services/undated_days.py
+@@ -0,0 +1,122 @@
++"""A day a letter names without a date ("bis spätestens Mittwoch, 10:00 Uhr") gets no invented date in the answer.
++
++qwen3:8b, 20 December 2026 (invented letters, Persian questions): in 6 of 10 answers such a deadline got a date, "until
++Wednesday, 16 June 2027" or "until Wednesday (12 January 2027)". Both dates stood in other letters of the workspace, and in the
++list of the dates of all passages that the prompt holds for the calendar. A wrong deadline is worse than none.
++
++So the program says it for each such day: there is no date. Only when the letter itself is dated and the day is a
++deadline or an appointment, it works the date out, the first such day after the date of the letter, and the answer says
++that it is worked out. Never from today, never from another document; not for "next Wednesday" (the first or the second
++one?), not when the letter was written on that very weekday, not for opening hours or a day that comes back.
++"""
++import logging
++import re
++from datetime import date, timedelta
++from typing import Iterable, List, Optional, Tuple
++
++from app.services import date_facts, picture_text, source_weekdays, untrusted
++from app.services.date_check import weekday_name
++
++logger = logging.getLogger(__name__)
++MAX_LINES = 6
++_ENGLISH = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
++# a sentence ends at a line end too; not at "10.00", "z. B." or "Dr."
++_SENTENCE = re.compile(r"[^\n]*?(?:(?<!\d)[.!?](?=\s+[A-Z\u00c4\u00d6\u00dc\u00c9])|\n|\Z)")
++# a date in any writing the reader of dates may miss ("12.1.", "12. Januar", "May 3", "3 de mayo")
++_DATE = re.compile(
++    r"\d{1,2}\s?[./]\s?\d{1,2}(?:\s?[./]|\b(?!\s?(?:Uhr|h\b)))|\d{4}-\d\d|\b(?:\d{1,2}(?:\.|st|nd|rd|th|er)?|1\u00ba)\s*(?:de |of )?(?:jan|feb|m\u00e4r|mar|apr|mai|may|jun|jul|aug|sep|"
++    r"o[kc]t|nov|de[zc]|ene|abr|ago|dic|f\u00e9v|avr|juin|juil|ao\u00fb|d\u00e9c|gen|mag|giu|lug|set|ott)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b", re.I)
++# a day that comes back, or opening hours
++_AGAIN = re.compile(
++    r"\b(?:jede[nrms]?|immer|w\u00f6chentlich|t\u00e4glich|\u00d6ffnungszeiten|ge\u00f6ffnet|ge\u00f6ffnete?n?|offen|geschlossen|Ruhetag|every|each|weekly|always|open|opening|closed|chaque|tous les|"
++    r"ouvert\w*|ferm\u00e9\w*|horaires|cada|todos los|abierto|cerrado|horario|ogni|tutti|apert[oi]|chius[oi]|orari[o]?)\b", re.I)
++_BACK = re.compile(r"(?:montags|dienstags|mittwochs|donnerstags|freitags|samstags|sonnabends|sonntags|Mondays|Tuesdays|Wednesdays|Thursdays|Fridays|Saturdays|Sundays)\Z")
++_RANGE = re.compile(r"^\s?(?:[-\u2013]\s?|(?:to|bis|\u00e0|au|a|al)\s)", re.I)
++# in front of a deadline or an appointment
++_UNTIL = re.compile(r"\b(?:bis(?: zum| sp\u00e4testens| kommenden)?|sp\u00e4testens(?: am| bis)?|am|by|until|before|on|no later than|jusqu[\u2019']au|avant|au plus tard|"
++                    r"antes del?|hasta el|a m\u00e1s tardar el|entro|entro il|fino a)\s+$", re.I)
++_WHICH = re.compile(r"\b(?:n\u00e4chste[nrm]?|\u00fcbern\u00e4chste[nrm]?|folgende[nrm]?|next|following|prochain|pr\u00f3ximo|prossimo)\b", re.I)
++
++RULE = ("DAYS WITHOUT A DATE (checked by StarkLLM). The documents name the days below without a date. Give the day and the time as\n"
++        "written and add no date to them. A date of another document or of a list above never belongs to them. Only where a\n"
++        "line gives a date that was worked out, give it, and say that it is worked out from the date of the letter.\n")
++
++
++def _sentences(text: str):
++    at = 0
++    for m in _SENTENCE.finditer(text):
++        if m.end() > m.start() and m.start() >= at:
++            yield m.start(), m.end()
++            at = m.end()
++
++
++def found(text: str, written: Optional[date] = None) -> List[Tuple[int, str, Optional[date]]]:
++    """The days of a letter that stand in a sentence without a date: (weekday, the words around it, the date worked out
++    from the date of the letter or None). Days that come back every week are left out."""
++    places = source_weekdays._places(text)
++    out = []
++    for start, end in _sentences(text):
++        sentence = text[start:end]
++        if _AGAIN.search(sentence) or _DATE.search(sentence) or date_facts.dates_in(sentence):
++            continue
++        days = {p: n for p, n in places.items() if start <= p[0] < end}
++        # "Montag bis Mittwoch", "freitags": hours and days that come back, the whole sentence
++        if any(_BACK.search(text[a:b]) or _RANGE.match(text[b:b + 6]) and any(b < p[0] <= b + 6 for p in days) for a, b in days):
++            continue
++        for (a, b), number in sorted(days.items()):
++            before = text[start:a]
++            worked = None
++            if written and len(days) == 1 and _UNTIL.search(before) and not _WHICH.search(sentence) and written.weekday() != number:
++                worked = written + timedelta(days=(number - written.weekday()) % 7)
++            first, last = max(start, a - 40), min(end, b + 30)
++            first = text.find(" ", first, a) + 1 if first > start and " " in text[first:a] else first
++            last = max(text.rfind(" ", b, last), b) if last < end else last
++            words = " ".join(text[first:last].split())
++            out.append((number, words, worked))
++    return out
++
++
++def section(letters: Iterable[Tuple[str, str, str]], language: Optional[str]) -> str:
++    """The lines for the prompt. letters: (file name, the passages the model reads, the whole letter or what is known of it)."""
++    from app.services.dates_service import letter_date
++    lines = []
++    try:
++        for name, passages, whole in letters:
++            written = letter_date(whole or passages)
++            written = date.fromisoformat(written) if written else None
++            for number, words, worked in found(passages, written):
++                day = weekday_name(number, language) if language in source_weekdays.NAMED else _ENGLISH[number]
++                line = f'- {name}: "{source_weekdays.named(words, language)}" ({day}): '
++                if worked:
++                    line += (f"the letter names no date. Worked out: the letter is dated {date_facts.solar_hijri.say(written)}, and the first "
++                             f"{_ENGLISH[number]} after it is {date_facts.say(worked, 'solar') if language == 'fa' else date_facts.solar_hijri.say(worked)}.")
++                else:
++                    line += "the document names no date for this day."
++                if line not in lines:
++                    lines.append(line)
++    except Exception as e:  # noqa: BLE001 - a help for the model may never cost the answer
++        logger.warning(f"days without a date skipped: {e}")
++        return ""
++    # the words are the documents' own: data, like the passages
++    return RULE + untrusted.data_block("\n".join(lines[:MAX_LINES])) + "\n" if lines else ""
++
++
++def for_chat(ws_results, kb_results, workspace_id: int, user_id: int, language: Optional[str]) -> str:
++    """The section for the passages of a chat answer. The date of a letter is read from the whole letter."""
++    from app.services.chat_pipeline.citations import _citation_filename, _letter_texts, _source_of
++    from app.services.rag_service import rag_service
++    passages = {}
++    for results in (ws_results, kb_results):
++        for r in results or []:
++            if not picture_text.read_by_model(r.get("metadata"), r.get("id")):
++                passages.setdefault((_source_of(r), _citation_filename(r.get("metadata") or {})), []).append(r.get("content") or "")
++    letters = [(name, source, "\n".join(texts)) for (source, name), texts in passages.items()]
++    letters = [x for x in letters if found(x[2])]
++    if not letters:
++        return ""
++    whole = {}
++    try:
++        whole = _letter_texts(rag_service.get_or_create_collection(workspace_id, user_id), {source for _, source, _ in letters} - {""})
++    except Exception as e:  # noqa: BLE001
++        logger.warning(f"whole letters for the days without a date not read: {e}")
++    return section([(name, text, whole.get(source) or "") for name, source, text in letters], language)
