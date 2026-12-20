@@ -403,5 +403,6 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "この接続は古いバージョンの StarkLLM で作られたもので、まだフォルダーがありません。接続から見えるのは、今選ぶフォルダーとその中のフォルダーだけです。",
   "You allowed this connection to change things: it may also change files in this folder.": "この接続には変更が許可されています。このフォルダーのファイルも変更できます。",
   "Choose folder…": "フォルダーを選択…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "このフォルダーは使えません。パスにカンマやセミコロンを含まない、この PC 上のフォルダーを選んでください。"
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "このフォルダーは使えません。パスにカンマやセミコロンを含まない、この PC 上のフォルダーを選んでください。",
+  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM は {model} を選びました。この PC に合い、{other} よりも{language}を上手に書けます。"
 }

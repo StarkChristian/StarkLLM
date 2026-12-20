@@ -403,5 +403,6 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "این اتصال از نسخهٔ قدیمی‌تر StarkLLM است و هنوز پوشه‌ای ندارد. فقط پوشه‌ای را که اکنون انتخاب می‌کنید و پوشه‌های درون آن را می‌بیند.",
   "You allowed this connection to change things: it may also change files in this folder.": "شما به این اتصال اجازهٔ تغییر داده‌اید: می‌تواند فایل‌های این پوشه را هم تغییر دهد.",
   "Choose folder…": "انتخاب پوشه…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "از این پوشه نمی‌توان استفاده کرد. لطفاً پوشه‌ای روی این رایانه انتخاب کنید که در مسیر آن ویرگول یا نقطه‌ویرگول نباشد."
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "از این پوشه نمی‌توان استفاده کرد. لطفاً پوشه‌ای روی این رایانه انتخاب کنید که در مسیر آن ویرگول یا نقطه‌ویرگول نباشد.",
+  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM مدل {model} را انتخاب کرد: برای این رایانه مناسب است و به {language} بهتر از {other} می‌نویسد."
 }

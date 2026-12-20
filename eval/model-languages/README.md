@@ -1,0 +1,57 @@
+# How well do the local models speak the ten languages of the app?
+
+The numbers behind `backend/app/core/model_languages.json`: which model the app recommends and chooses for a language.
+
+## Run it
+
+Needs Python 3.9 or newer and Ollama on the same computer. No packages. From this folder:
+
+    python run.py --models qwen3:14b,qwen3.5:27b --mode app,bare,docs
+
+- A model that is not installed is skipped. `--pull` downloads it.
+- A stopped run goes on where it was. `--minutes 120` stops it after two hours.
+- Image models: add `--parts chat,picture`. Search models: `--parts search`.
+- The same letters several times, to compare two models: `--langs fa --only cancel,school --repeat 3`.
+- The answers are in `results/answers.jsonl`. Send that file back. It holds only the invented texts of `texts/` and the answers.
+- `python run.py --summary` shows the table, `python run.py --read --models qwen3:14b --langs fa` the answers.
+
+On GitHub: the workflow "Model languages (measurement)", started by hand, for models that fit 16 GB of memory:
+
+    gh workflow run model-languages.yml --ref <branch> -f models='[{"model":"qwen3:8b","args":"--mode app"}]'
+
+## What is measured
+
+Fifteen short everyday prompts per language: a greeting, capitals, an explanation, six letters to write, pasted letters to
+understand. An answer gets 1, 0.5 or 0 points: right language and script, no other language mixed in, no endless
+repeats, long enough, the facts it must hold. `app` sends the instructions of the app, `bare` only the question, `docs`
+the letters as documents. Options as in the app: no thinking, a window of 4096, a fixed seed.
+
+Two prompts are there to catch words that look right and are not: the capitals of six countries, and letters to a named
+person (one that opens with "Dear employee" gets 0).
+
+A program still does not see clumsy or invented words. So no model is "good" from its number alone: somebody reads its
+answers in that language (`reading.json`: how many, what was found, the grade). A grade can be lower than its number,
+never higher. High numbers that nobody read count as "usable".
+
+## From numbers to grades
+
+| Grade | Points (`app`) | What the app does |
+| --- | --- | --- |
+| good | 85 % or more, and read: understands, explains, and its letters can be sent as they are | nothing to say |
+| usable | 65 % or more: understands and explains, but its letters need checking | may be chosen by itself; the Model Hub says so |
+| poor | less, or the reader found it hard to understand | not recommended, not chosen by itself while something better fits |
+| unknown | not measured | treated as before: no warning, no praise |
+
+## Where it stands (20 Dec 2026)
+
+`reading.json` holds the numbers and what the reader found. Read so far: five models in Persian, `qwen3:14b` in all ten
+languages. Everything else is "unknown", and the app treats it as before.
+
+- PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian. It stays the usual choice because it has tools.
+  The app names `gemma3:4b` next to it: better Persian, no tools. Nothing is chosen or downloaded by itself.
+- `dolphin3:8b` is not in the Model Hub and has no grade. An installed one can still be chosen by itself, as before.
+- `gemma4` is not judged. It gets a line here when it is measured.
+
+Search models are not part of this choice. Stored vectors only match the model that made them, so another search model
+means reading all documents again. Earlier test of the app: `nomic-embed-text` found 74 of 93 passages (Persian 9 of 10),
+`bge-m3` 77, `qwen3-embedding:0.6b` 79. If it is changed, then only for a new workspace, or after a question.

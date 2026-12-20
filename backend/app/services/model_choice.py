@@ -4,7 +4,8 @@ The best installed model is taken, by the list of core/model_ranking.json and th
 as desktop/models.js chooseModels, which chooses at the start of the app (both are tested with
 tests/model_choice_cases.json). A chosen model that is installed is never replaced. Never chosen: search (embedding)
 models, models that only describe images, Ollama's cloud models, and community copies whose safety training was removed.
-A model too large for this computer comes last. Nothing is saved: the choice of the user counts again as soon as that
+A model too large for this computer comes last; one that is poor
+in the user's language (model_languages.py) comes after the others that fit. Nothing is saved: the choice of the user counts again as soon as that
 model is installed, and the user is told (the toast of the web UI, notice() in front of an answer).
 
 The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
@@ -15,9 +16,10 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 from app.core import netguard
-from app.services import model_fit
+from app.services import model_fit, model_languages
 
 GIB = 1024 ** 3
+POOR_IN_LANGUAGE = 2000  # more than the graphics card counts (1000); the same number in desktop/models.js
 TINY_B = 3  # models below 3 billion parameters answer too poorly from documents
 _RULES = json.loads((Path(__file__).resolve().parent.parent / "core" / "model_ranking.json").read_text(encoding="utf-8"))
 _RANK = [(re.compile(pattern), score) for pattern, score in _RULES["text_rank"]]
@@ -70,8 +72,9 @@ def _memory(hw: dict) -> Tuple[int, int]:
     return ram, int(card["vram_total"]) if card else 0
 
 
-def best_chat_model(installed: List[dict], hw: dict) -> Optional[str]:
-    """The best installed chat model for this computer, or None. installed: the models of Ollama's /api/tags."""
+def best_chat_model(installed: List[dict], hw: dict, language: Optional[str] = None) -> Optional[str]:
+    """The best installed chat model for this computer (and the user's language), or None. installed: the models of
+    Ollama's /api/tags."""
     ram, vram = _memory(hw)
     ranked = []
     for m in installed or []:
@@ -83,18 +86,19 @@ def best_chat_model(installed: List[dict], hw: dict) -> Optional[str]:
         key = f"{m['name']} {_details(m).get('family') or ''}".lower()
         params = _params_b(m)
         score = (next((s for pattern, s in _RANK if pattern.search(key)), 10) * 10 + min(params, 40) * 3
-                 + (1000 if on_card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0))
+                 + (1000 if on_card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0)
+                 - (POOR_IN_LANGUAGE if model_languages.grade(m["name"], language) == "poor" else 0))
         # too large for this computer: after all others, the smallest of them first
         ranked.append(((1, score) if fits else (0, -size), m["name"]))
     return max(ranked, key=lambda r: r[0])[1] if ranked else None
 
 
-def for_request(wanted: str, installed: List[dict], hw: Optional[dict] = None) -> str:
+def for_request(wanted: str, installed: List[dict], hw: Optional[dict] = None, language: Optional[str] = None) -> str:
     """The model that answers: the chosen one while it is installed (or the list is not known), else the best one."""
     names = [m["name"] for m in installed or [] if isinstance(m, dict) and m.get("name")]
     if not names or installed_name(wanted, names):
         return wanted
-    return best_chat_model(installed, model_fit.detect_hardware() if hw is None else hw) or wanted
+    return best_chat_model(installed, model_fit.detect_hardware() if hw is None else hw, language) or wanted
 
 
 # ------------------------------------------------------------------------------------------------ the notice

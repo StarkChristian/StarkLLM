@@ -2866,5 +2866,17 @@
   "Question {number}": "问题 {number}",
   "never allowed": "始终不允许",
   "Value for {name}": "{name} 的值",
-  "System Status: {status}": "系统状态：{status}"
+  "System Status: {status}": "系统状态：{status}",
+  "Makes many mistakes in {language}": "用{language}书写时错误较多",
+  "Understands {language}. Check its letters before you send them.": "能理解{language}。它写的信请先检查再发送。",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "适合这台电脑的 AI 模型中，没有一个能写好{language}。{model} 是其中最好的，但错误仍然较多。",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM 推荐 {model}：它适合这台电脑，{language}比 {other} 写得更好。",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "使用 AI 模型 {model} 时，StarkLLM 的{language}错误较多。",
+  "{model} writes it better and fits on this PC.": "{model} 写得更好，也适合这台电脑。",
+  "No AI model that fits on this PC writes it better.": "适合这台电脑的 AI 模型中，没有写得更好的。",
+  "Not recommended for {language} ({n})": "不推荐用于{language}（{n}）",
+  "These models make many mistakes in {language}. You can still install them.": "这些模型用{language}书写时错误较多。您仍然可以安装它们。",
+  "Look at {model} ({size})": "查看 {model}（{size}）",
+  "{model} writes {language} better than {other}.": "{model} 的{language}比 {other} 写得更好。",
+  "For web tasks, {model} is the better choice.": "网页任务更适合使用 {model}。"
 }

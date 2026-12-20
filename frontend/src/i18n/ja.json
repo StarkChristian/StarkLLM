@@ -2866,5 +2866,17 @@
   "Question {number}": "質問 {number}",
   "never allowed": "常に不許可",
   "Value for {name}": "{name} の値",
-  "System Status: {status}": "システム状態: {status}"
+  "System Status: {status}": "システム状態: {status}",
+  "Makes many mistakes in {language}": "{language}では間違いが多くなります",
+  "Understands {language}. Check its letters before you send them.": "{language}を理解できます。書いた手紙は送る前に確認してください。",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "この PC に合う AI モデルの中に、{language}を上手に書けるものはありません。{model} が最良ですが、間違いが多くなります。",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM のおすすめは {model} です。この PC に合い、{other} よりも{language}を上手に書けます。",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "AI モデル {model} では、StarkLLM の{language}に間違いが多くなります。",
+  "{model} writes it better and fits on this PC.": "{model} のほうが上手に書け、この PC にも合います。",
+  "No AI model that fits on this PC writes it better.": "この PC に合う AI モデルの中に、より上手に書けるものはありません。",
+  "Not recommended for {language} ({n})": "{language}にはおすすめしません（{n}）",
+  "These models make many mistakes in {language}. You can still install them.": "これらのモデルは{language}では間違いが多くなります。それでもインストールできます。",
+  "Look at {model} ({size})": "{model} を見る（{size}）",
+  "{model} writes {language} better than {other}.": "{model} は {other} よりも{language}を上手に書けます。",
+  "For web tasks, {model} is the better choice.": "Web タスクには {model} のほうが向いています。"
 }

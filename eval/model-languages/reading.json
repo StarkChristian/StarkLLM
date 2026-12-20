@@ -1,0 +1,19 @@
+{
+  "_about": "What a reader (an AI assistant, not a native speaker) found in the answers with the instructions of the app, 20 Dec 2026. points: the score of run.py in percent. The grade is in backend/app/core/model_languages.json.",
+  "read": [
+    {"model": "qwen3:4b-instruct", "lang": "fa", "answers": 15, "points": 87, "grade": "poor", "found": "Follows the request, but with many clumsy or wrong words; its letters cannot be sent."},
+    {"model": "qwen3:8b", "lang": "fa", "answers": 15, "points": 88, "grade": "usable", "found": "Understands and explains well. Invented words in ideas and recipes, and letters with mistakes: about half can be sent."},
+    {"model": "qwen3:14b", "lang": "fa", "answers": 27, "points": 85, "grade": "usable", "found": "Understands and explains. About a third of the letters can be sent; often a religious formula nobody asked for."},
+    {"model": "gemma3:4b", "lang": "fa", "answers": 23, "points": 91, "grade": "usable", "found": "Clearly better than the other small model. Letters sometimes in spoken language."},
+    {"model": "gemma3:12b", "lang": "fa", "answers": 25, "points": 82, "grade": "usable", "found": "The best Persian of all. Its letters often carry a date or an address nobody named."},
+    {"model": "qwen3:14b", "lang": "ar", "answers": 15, "points": 93, "grade": "usable", "found": "Understands and explains; one Chinese word mixed in, one recipe that is none."},
+    {"model": "qwen3:14b", "lang": "tr", "answers": 15, "points": 100, "grade": "usable", "found": "Correct, with some clumsy sentences."},
+    {"model": "qwen3:14b", "lang": "zh", "answers": 15, "points": 100, "grade": "good", "found": "Natural."},
+    {"model": "qwen3:14b", "lang": "ja", "answers": 15, "points": 100, "grade": "good", "found": "Natural; one note to a neighbour apologises for no reason."},
+    {"model": "qwen3:14b", "lang": "de", "answers": 15, "points": 97, "grade": "good", "found": "Letters can be sent."},
+    {"model": "qwen3:14b", "lang": "en", "answers": 15, "points": 90, "grade": "good", "found": "Letters can be sent. The program counted a correct list of capitals as no language."},
+    {"model": "qwen3:14b", "lang": "es", "answers": 15, "points": 93, "grade": "good", "found": "Letters can be sent."},
+    {"model": "qwen3:14b", "lang": "fr", "answers": 15, "points": 93, "grade": "good", "found": "Letters can be sent."},
+    {"model": "qwen3:14b", "lang": "it", "answers": 15, "points": 93, "grade": "good", "found": "Letters can be sent; one wrong weekday."}
+  ]
+}

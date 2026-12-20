@@ -2866,5 +2866,17 @@
   "Question {number}": "Pregunta {number}",
   "never allowed": "nunca permitido",
   "Value for {name}": "Valor para {name}",
-  "System Status: {status}": "Estado del sistema: {status}"
+  "System Status: {status}": "Estado del sistema: {status}",
+  "Makes many mistakes in {language}": "Comete muchos errores en {language}",
+  "Understands {language}. Check its letters before you send them.": "Entiende {language}. Revise sus cartas antes de enviarlas.",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "Ningún modelo de IA que quepa en este PC escribe bien en {language}. {model} es el mejor disponible, pero comete muchos errores.",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM recomienda {model}: cabe en este PC y escribe mejor en {language} que {other}.",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "Con el modelo de IA {model}, StarkLLM comete muchos errores en {language}.",
+  "{model} writes it better and fits on this PC.": "{model} lo escribe mejor y cabe en este PC.",
+  "No AI model that fits on this PC writes it better.": "Ningún modelo de IA que quepa en este PC lo escribe mejor.",
+  "Not recommended for {language} ({n})": "No recomendados para {language} ({n})",
+  "These models make many mistakes in {language}. You can still install them.": "Estos modelos cometen muchos errores en {language}. Aun así, puede instalarlos.",
+  "Look at {model} ({size})": "Ver {model} ({size})",
+  "{model} writes {language} better than {other}.": "{model} escribe mejor en {language} que {other}.",
+  "For web tasks, {model} is the better choice.": "Para las tareas web, {model} es la mejor opción."
 }

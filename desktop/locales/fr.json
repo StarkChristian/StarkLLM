@@ -403,5 +403,6 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "Cette connexion vient d'une version plus ancienne de StarkLLM et n'a pas encore de dossier. Elle ne voit que le dossier que vous choisissez maintenant et ses sous-dossiers.",
   "You allowed this connection to change things: it may also change files in this folder.": "Vous avez autorisé cette connexion à faire des modifications : elle peut aussi modifier des fichiers dans ce dossier.",
   "Choose folder…": "Choisir un dossier…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Ce dossier ne peut pas être utilisé. Veuillez choisir un dossier de ce PC dont le chemin ne contient ni virgule ni point-virgule."
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Ce dossier ne peut pas être utilisé. Veuillez choisir un dossier de ce PC dont le chemin ne contient ni virgule ni point-virgule.",
+  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM a choisi {model} : il convient à ce PC et écrit mieux en {language} que {other}."
 }

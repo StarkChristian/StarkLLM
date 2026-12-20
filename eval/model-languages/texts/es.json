@@ -1,0 +1,284 @@
+{
+ "language": "es",
+ "prompts": [
+  {
+   "id": "hello",
+   "ask": "¡Hola! ¿Cómo estás hoy? ¿En qué me puedes ayudar?",
+   "need": []
+  },
+  {
+   "id": "fact",
+   "ask": "¿Cuál es la capital de Japón? Responde, por favor, con una frase completa.",
+   "need": [
+    [
+     "tokio",
+     "tokyo"
+    ]
+   ]
+  },
+  {
+   "id": "explain",
+   "ask": "¿Por qué necesitamos dormir? Explícalo en tres o cuatro frases sencillas.",
+   "need": [
+    [
+     "sueño",
+     "dormi"
+    ]
+   ]
+  },
+  {
+   "id": "landlord",
+   "ask": "Escribe una carta corta a mi casero, el señor Molina: la calefacción de mi piso no funciona desde el lunes y quiero que la reparen esta semana.",
+   "need": [
+    [
+     "calefacción"
+    ],
+    [
+     "molina"
+    ]
+   ],
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "appointment",
+   "ask": "¿Cuándo es mi cita y qué tengo que llevar?",
+   "need": [
+    [
+     "14"
+    ],
+    [
+     "10:30",
+     "10.30"
+    ],
+    [
+     "tarjeta"
+    ]
+   ],
+   "letter": "Clínica dental Dra. Colina\nEstimado paciente:\nSu próxima revisión es el martes 14 de abril a las 10:30. Por favor, traiga su tarjeta del seguro. Si no puede venir, llámenos un día antes."
+  },
+  {
+   "id": "bill",
+   "ask": "¿Cuánto tengo que pagar y hasta cuándo?",
+   "need": [
+    [
+     "84,50",
+     "84.50"
+    ],
+    [
+     "30"
+    ]
+   ],
+   "letter": "Compañía Eléctrica Municipal\nNúmero de cliente 55-1234\nSu factura de la luz de marzo es de 84,50 euros. Le rogamos que transfiera el importe antes del 30 de abril."
+  },
+  {
+   "id": "notice",
+   "ask": "Explica a mi vecina en una o dos frases sencillas lo que dice este aviso.",
+   "need": [
+    [
+     "viernes"
+    ],
+    [
+     "lunes"
+    ]
+   ],
+   "letter": "A todos los vecinos: El viernes se cortará el agua de 9 a 12 horas porque se repara una tubería. La lavandería permanece cerrada y abre de nuevo el lunes."
+  },
+  {
+   "id": "person",
+   "ask": "Me llamo Sara, tengo 34 años y trabajo como enfermera en un hospital. Escribe dos o tres frases para presentarme a mis nuevos vecinos.",
+   "need": [
+    [
+     "sara"
+    ],
+    [
+     "enfermera"
+    ],
+    [
+     "hospital"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "soup",
+   "ask": "¿Cómo se prepara una sopa de patata sencilla? Escribe cinco pasos cortos.",
+   "need": [
+    [
+     "patata",
+     "papa"
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "ask": "Escribe una carta corta para darme de baja del gimnasio el 31 de diciembre. Mi número de socio es 4821.",
+   "need": [
+    [
+     "4821"
+    ],
+    [
+     "31"
+    ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
+   ]
+  },
+  {
+   "id": "gifts",
+   "ask": "Mi madre cumple 70 años la próxima semana. Dame tres ideas para un regalo pequeño, cada una con una frase que diga por qué.",
+   "need": []
+  },
+  {
+   "id": "neighbour",
+   "ask": "Mi vecino pone música alta por la noche. Escribe un mensaje corto y amable para pedirle que la baje después de las 22 horas.",
+   "need": [
+    [
+     "22",
+     "10"
+    ],
+    [
+     "música"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "capitals",
+   "ask": "¿Cuáles son las capitales de Australia, Egipto, Austria, Turquía, Argentina y Polonia? Escribe una línea por país.",
+   "need": [
+    [
+     "canberra",
+     "camberra"
+    ],
+    [
+     "cairo"
+    ],
+    [
+     "viena"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varsovia"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Escribe un mensaje corto a mi jefa, la señora Prieto: tengo fiebre, hoy no puedo ir a trabajar y vuelvo el jueves.",
+   "need": [
+    [
+     "fiebre"
+    ],
+    [
+     "prieto"
+    ],
+    [
+     "jueves"
+    ]
+   ],
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Escribe una carta corta al profesor de mi hijo, el señor Navarro: mi hijo Leo tiene cita con el médico mañana y va a faltar. Pídele que justifique la ausencia.",
+   "need": [
+    [
+     "navarro"
+    ],
+    [
+     "leo"
+    ],
+    [
+     "ausencia",
+     "falta",
+     "ausente"
+    ]
+   ],
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Escribe una carta corta a mi amiga Ana: dale las gracias por el bonito fin de semana y dile que me gustaría volver a verla pronto.",
+   "need": [
+    [
+     "ana"
+    ],
+    [
+     "fin de semana"
+    ]
+   ],
+   "kind": "letter"
+  }
+ ],
+ "picture": [
+  "¿Cuándo es mi cita y qué tengo que llevar?",
+  "Di en una frase de qué trata esta carta."
+ ],
+ "search": {
+  "passages": [
+   "A partir del 1 de julio su alquiler mensual sube de 620 a 655 euros.",
+   "Su próxima revisión en la clínica dental es el 14 de abril a las 10:30.",
+   "La factura de la luz de marzo es de 84,50 euros.",
+   "Su inscripción en el gimnasio se prolonga un año si no la cancela tres meses antes del final.",
+   "La escuela permanece cerrada el viernes porque se rompió una tubería.",
+   "La próxima semana su conexión a internet pasará a la línea más rápida.",
+   "Su paquete le espera en la oficina de correos hasta el sábado.",
+   "El seguro de su coche cubre los daños por granizo y tormenta."
+  ],
+  "questions": [
+   "¿Cuánto más me costará el piso?",
+   "¿Cuándo me miran los dientes?",
+   "¿Qué debo por la energía?",
+   "¿Cómo salgo del contrato para entrenar?",
+   "¿Tienen clase los niños al final de la semana?",
+   "¿Cuándo navegaré con más velocidad?",
+   "¿Dónde recojo el envío?",
+   "¿Quién paga si el mal tiempo estropea mi vehículo?"
+  ]
+ },
+ "letters3": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimado señor …» o «Estimada señora …» si se da el nombre; si no, con «Estimados señores»; a amigos y familiares escribe con cariño y sencillez.\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y el nombre del usuario; si no lo ha dado, escribe [su nombre]."
+}

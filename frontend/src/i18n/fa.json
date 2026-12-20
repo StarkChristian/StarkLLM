@@ -2866,5 +2866,17 @@
   "Question {number}": "پرسش {number}",
   "never allowed": "هرگز مجاز نیست",
   "Value for {name}": "مقدار {name}",
-  "System Status: {status}": "وضعیت سیستم: {status}"
+  "System Status: {status}": "وضعیت سیستم: {status}",
+  "Makes many mistakes in {language}": "به {language} اشتباه زیاد دارد",
+  "Understands {language}. Check its letters before you send them.": "{language} را می‌فهمد. نامه‌هایش را پیش از فرستادن بررسی کنید.",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "هیچ مدل هوش مصنوعی مناسب این رایانه به {language} خوب نمی‌نویسد. {model} بهترین مدل موجود است، اما اشتباه زیاد دارد.",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM مدل {model} را پیشنهاد می‌کند: برای این رایانه مناسب است و به {language} بهتر از {other} می‌نویسد.",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "با مدل هوش مصنوعی {model}، StarkLLM به {language} اشتباه زیاد دارد.",
+  "{model} writes it better and fits on this PC.": "{model} به این زبان بهتر می‌نویسد و برای این رایانه مناسب است.",
+  "No AI model that fits on this PC writes it better.": "هیچ مدل هوش مصنوعی مناسب این رایانه به این زبان بهتر نمی‌نویسد.",
+  "Not recommended for {language} ({n})": "برای {language} پیشنهاد نمی‌شود ({n})",
+  "These models make many mistakes in {language}. You can still install them.": "این مدل‌ها به {language} اشتباه زیاد دارند. با این حال می‌توانید آن‌ها را نصب کنید.",
+  "Look at {model} ({size})": "دیدن {model} ({size})",
+  "{model} writes {language} better than {other}.": "{model} به {language} بهتر از {other} می‌نویسد.",
+  "For web tasks, {model} is the better choice.": "برای کارهای وب، {model} انتخاب بهتری است."
 }

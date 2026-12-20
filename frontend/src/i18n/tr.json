@@ -2866,5 +2866,17 @@
   "Question {number}": "Soru {number}",
   "never allowed": "hiçbir zaman izinli değil",
   "Value for {name}": "{name} değeri",
-  "System Status: {status}": "Sistem Durumu: {status}"
+  "System Status: {status}": "Sistem Durumu: {status}",
+  "Makes many mistakes in {language}": "{language} dilinde çok hata yapar",
+  "Understands {language}. Check its letters before you send them.": "{language} dilini anlar. Yazdığı mektupları göndermeden önce kontrol edin.",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "Bu bilgisayara uygun hiçbir yapay zekâ modeli {language} dilinde iyi yazmıyor. Mevcut en iyisi {model}, ama çok hata yapıyor.",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM {model} modelini öneriyor: Bu bilgisayara uygun ve {language} dilinde {other} modelinden daha iyi yazıyor.",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "{model} yapay zekâ modeliyle StarkLLM {language} dilinde çok hata yapıyor.",
+  "{model} writes it better and fits on this PC.": "{model} bu dilde daha iyi yazar ve bu bilgisayara uygundur.",
+  "No AI model that fits on this PC writes it better.": "Bu bilgisayara uygun hiçbir yapay zekâ modeli bu dilde daha iyi yazmıyor.",
+  "Not recommended for {language} ({n})": "{language} için önerilmez ({n})",
+  "These models make many mistakes in {language}. You can still install them.": "Bu modeller {language} dilinde çok hata yapar. Yine de kurabilirsiniz.",
+  "Look at {model} ({size})": "{model} modeline bak ({size})",
+  "{model} writes {language} better than {other}.": "{model}, {language} dilinde {other} modelinden daha iyi yazıyor.",
+  "For web tasks, {model} is the better choice.": "Web görevleri için {model} daha iyi bir seçimdir."
 }
