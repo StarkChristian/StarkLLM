@@ -774,7 +774,7 @@ function phone() {
       engineReady: () => trust.current(apiUrl()),
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
-      refreshToken: () => local.fetch(),   // as at the start of the app
+      refreshToken: () => local.obtain(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
@@ -836,7 +836,7 @@ function registerPhoneLinkHandlers() {
     const user = await keepPhoneSession(token);
     if (user === 'local' && String(token) !== local.token) {
       local.withPassword = String(token);       // its newest session: a new password ends the one before
-      if (local.token) await local.fetch();  // still without a password, or not any more
+      if (local.token) await local.obtain();  // still without a password, or not any more
     }
     browserOwner = accountAfter(browserOwner, { user, token: String(token || '') });
     webtask.setAccount(browserOwner.account);
@@ -895,7 +895,7 @@ async function showApp() {
     }
     await unlockEngine();
   }
-  await local.fetch();
+  await local.obtain();
   deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
   for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);

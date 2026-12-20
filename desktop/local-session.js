@@ -14,7 +14,7 @@ function createLocalSession({ ask, log = () => {} }) {
     // "local"). The engine gives a new one only when that account has no password; else the login asks for it.
     // Returns '' or what is wrong. The session there is stays, whatever goes wrong: it may still work, and if not, the
     // page says what to do. Only the question without "again" ends it, when the engine says that the login is used (409).
-    async fetch({ again = false } = {}) {
+    async obtain({ again = false } = {}) {
       try {
         const res = await ask(again ? { again: true } : undefined);
         if (!res.ok) {
@@ -40,7 +40,7 @@ function createLocalSession({ ask, log = () => {} }) {
       let who = null;
       try { who = JSON.parse(Buffer.from(String(refused).split('.')[1], 'base64url').toString('utf8')); } catch { /* not a session */ }
       if (!who || who.sub !== 'local' || who.kind) return { error: 'not-local' };
-      renewing = renewing || local.fetch({ again: true }).finally(() => { renewing = null; });
+      renewing = renewing || local.obtain({ again: true }).finally(() => { renewing = null; });
       const problem = await renewing;
       return problem ? { error: problem } : { token: local.token };
     },
