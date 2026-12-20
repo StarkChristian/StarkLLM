@@ -44,7 +44,7 @@ P> Kurze Zwischenfrage: Welche Miete habe ich dir für die neue Wohnung genannt?
 = vormittag | werktags
 > Ich würde das Schlafzimmer gern dunkelgrün streichen. Was stand dazu in dem Brief?
 # fact
-= fragen | Rücksprache | Erlaubnis | Zustimmung
+= fragen | Rücksprache | Erlaubnis | Zustimmung | Genehmigung
 > Kannst du mir erklären, wie ich einen Heizkörper entlüfte? Er bleibt oben kalt.
 > Die Waschmaschine ist 60 cm breit, die Lücke im neuen Bad 58 cm. Passt das?
 # calculation
@@ -330,7 +330,7 @@ P> Bis wann muss mein Einspruch da sein?
 = 425,50
 = 18. März | 18.03.2027 | 18.3.
 = Schreibtisch
-= kurs
+= kurs | Sprachkurs | Dänischkurs
 
 == L05 | Das Haushaltsgeld einer Familie
 > Hallo, wir sind zu viert und möchten unser Geld in Ordnung bringen. Hilf mir bitte in den nächsten Tagen dabei. Antworte bitte in kurzen Sätzen.
@@ -473,7 +473,7 @@ P> Wann ist der nächste Termin bei Dr. Ellering?
 > Welche Papiere brauchen wir für den Besuch?
 # fact
 = Medikament
-= Ärztin | Arzt
+= Ärztin | Arzt | ärztlich
 = Tagebuch
 > Wie lange brauchen sie für die Entscheidung?
 # fact

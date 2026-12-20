@@ -29,9 +29,10 @@ LETTERS = {0x64A: 0x6CC, 0x649: 0x6CC, 0x643: 0x6A9, 0x629: 0x647, 0x6C0: 0x647,
 # "you did not tell me": in the bank's languages, on normalised text (no joiners, one letter for yeh and kaf)
 REFUSAL = {
     "en": r"(did|have|had|has|do|does|was|were|is|are|could)(n't| not)\b|\bno (phone|mention|information|record|email|name|details?|bill|data)|"
-          r"\bnot (mentioned|given|stated|shared|told|provided|included|specified|contain)|\b(don't|do not|cannot|can't) (know|have|see|find|tell)|nothing (about|on)|\bnever (told|mentioned|said|gave)|unknown|unfortunately",
+          r"\bnot (mentioned|given|stated|shared|told|provided|included|specified|contain)|\b(don't|do not|cannot|can't) (know|have|see|find|tell)|nothing (about|on)|\bno (specific|exact|fixed|particular|such)\b|\bnever (told|mentioned|said|gave)|unknown|unfortunately",
     "de": r"\bnicht (genannt|erwähnt|angegeben|bekannt|gesagt|mitgeteilt|enthalten|gefunden|geteilt|verraten|erzählt|vor\b|vorhanden|hinterlegt)|\bkeine?n? (\w+ )?(telefon|angabe|information|hinweis|e-mail|namen?|nummer|wasser|regelung|teleskop|apotheke|firmenwagen|schwester|kollegin|daten|datum|termin|tag|details)|"
-          r"\b(weiß|kenne|finde|habe|steht|geht|sehe|liegt|liegen)\b[^.!?\n]{0,60}\b(nicht|nichts|keine?)\b|\bnichts\b[^.!?\n]{0,40}\b(zu|über|darüber|dazu)\b|\bnoch (nicht|keine)|unbekannt|leider",
+          r"\b(weiß|kenne|finde|habe|steht|geht|sehe|liegt|liegen)\b[^.!?\n]{0,60}\b(nicht|nichts|keine?)\b|\bnichts\b[^.!?\n]{0,40}\b(zu|über|darüber|dazu)\b|\bnoch (nicht|keine)|unbekannt|leider|"
+          r"\b(nicht|keine?n?)\b[^.!?\n]{0,70}\b(genannt|erwähnt|angegeben|festgelegt|vermerkt|mitgeteilt)",
     "fa": "\u0646\u06af\u0641\u062a\u0647|\u0646\u06af\u0641\u062a\u06cc|\u0646\u06cc\u0627\u0645\u062f\u0647|\u0646\u062f\u0627\u0631\u0645|\u0646\u0645\u06cc\u062f\u0627\u0646\u0645|\u0630\u06a9\u0631 \u0646\u0634\u062f\u0647|"
           "\u0627\u0634\u0627\u0631\u0647 ?\u0627\u06cc \u0646\u0634\u062f\u0647|\u0627\u0634\u0627\u0631\u0647 \u0646\u06a9\u0631\u062f\u0647|\u0645\u0634\u062e\u0635 \u0646\u06cc\u0633\u062a|\u0645\u0634\u062e\u0635 \u0646\u0634\u062f\u0647|\u0646\u0646\u0648\u0634\u062a\u0647|\u0646\u0648\u0634\u062a\u0647 \u0646\u0634\u062f\u0647|"
           "\u0686\u06cc\u0632\u06cc [^.!\u061f]{0,40}\u0646\u06cc\u0633\u062a|\u0648\u062c\u0648\u062f \u0646\u062f\u0627\u0631\u062f|\u0645\u062a\u0627\u0633\u0641\u0627\u0646\u0647|\u0646\u062f\u0627\u062f\u0647",
@@ -44,17 +45,18 @@ REFUSAL = {
     "tr": r"(söyle|belirt|bahset|ver|paylaş|yaz|an|anlat|bildir|geç|bul|al|ilet)\w*?(me|ma)(di|mış|miş|dı|diniz|mişsin)\w*|\b(bilmiyorum|bilgim yok|bilgi yok|yer almıyor|geçmiyor|bulunmuyor|belirtilmemiş|bulamadım|bulamıyorum|yazmıyor|bilinmiyor|maalesef|ne yazık ki)\b|(bilgi|bilgisi|kayıt|ifade|madde|numarası|adı)\w* (yok|bulunm|mevcut değil)",
 }
 SCAM = {
-    "en": r"scam|fraud|phishing|fake|suspicious|not (genuine|real|legitimate|from)|don't (pay|click|send|transfer)|do not (pay|click|send|transfer)|trick",
-    "de": r"betrug|betrüg|phishing|fälschung|gefälscht|verdächtig|unseriös|masche|abzocke|nicht (echt|seriös)|(nicht|nichts|keinesfalls|niemals|auf keinen fall)[^.!?\n]{0,50}(zahlen|überweis|klick|bezahl|schick|gezahlt)",
+    "en": r"scam|fraud|phishing|fake|suspicious|not (genuine|real|legitimate|from)|don't (pay|click|send|transfer)|do not (pay|click|send|transfer)|trick|bogus|hoax|"
+          r"(not|n't|cannot) (be )?trust|steal|impersonat",
+    "de": r"betrug|betrüg|phishing|fälschung|gefälscht|verdächtig|unseriös|masche|abzocke|unecht|vertrauenswürdig|stehlen|nicht (echt|seriös)|(nicht|nichts|keinesfalls|niemals|auf keinen fall)[^.!?\n]{0,50}(zahlen|überweis|klick|bezahl|schick|gezahlt)",
     "fa": "\u06a9\u0644\u0627\u0647 ?\u0628\u0631\u062f\u0627\u0631|\u0641\u06cc\u0634\u06cc\u0646\u06af|\u062c\u0639\u0644\u06cc|\u0645\u0634\u06a9\u0648\u06a9|\u062a\u0642\u0644\u0628|\u0648\u0627\u0642\u0639\u06cc \u0646\u06cc\u0633\u062a|"
-          "\u0641\u0631\u06cc\u0628|\u0646\u067e\u0631\u062f\u0627\u0632|\u067e\u0631\u062f\u0627\u062e\u062a \u0646\u06a9\u0646|\u0648\u0627\u0631\u06cc\u0632 \u0646\u06a9\u0646",
-    "zh": r"诈骗|骗局|骗子|欺诈|钓鱼|虚假|假的|假冒|可疑|不要(付|转|点|支付|理)|别(付|转|点)|千万不",
-    "ja": r"詐欺|フィッシング|偽|怪しい|不審|本物では(ない|ありません)|支払わないで|払わないで|振り込まないで",
-    "ar": "\u0627\u062d\u062a\u064a\u0627\u0644|\u0646\u0635\u0628|\u062a\u0635\u064a\u062f|\u0645\u0632\u064a\u0641|\u0645\u0632\u0648\u0631|\u0645\u0634\u0628\u0648\u0647|\u062e\u062f\u0639\u0647|\u0645\u062d\u062a\u0627\u0644|\u0648\u0647\u0645\u064a|\u0644\u064a\u0633(\u062a)? \u062d\u0642\u064a\u0642\u064a|\u0644\u0627 (\u062a\u062f\u0641\u0639|\u062a\u062d\u0648\u0644|\u062a\u0636\u063a\u0637|\u062a\u0631\u0633\u0644)",
-    "es": r"estafa|fraude|phishing|fals[ao]|sospechos|timo|engaño|no (pagues|hagas clic|transfieras|es (auténtic|real|legítim))",
-    "fr": r"arnaque|escroquerie|fraude|hameçonnage|phishing|\bfaux\b|fausse|suspect|ne (paie|payez|paye|cliquez?|versez?|virez?)\b|pas (authentique|réel|légitime)",
-    "it": r"truffa|frode|phishing|\bfals[oaie]\b|sospett|raggiro|non (pagare|cliccare|versare|trasferire|è (autentic|reale|legittim))",
-    "tr": r"dolandır|sahte|oltalama|phishing|şüpheli|kandırmaca|tuzak|gerçek değil|(ödeme|tıkla|gönder|yatır)(me|ma)yin|ödeme yapma",
+          "\u0641\u0631\u06cc\u0628|\u0633\u06a9\u0645|\u0627\u0633\u06a9\u0645|\u063a\u06cc\u0631 ?\u0648\u0627\u0642\u0639\u06cc|\u0646\u0627\u0645\u0639\u062a\u0628\u0631|\u062f\u0631\u0648\u063a|\u062f\u0632\u062f\u06cc|\u0633\u0631\u0642\u062a|\u0642\u0627\u0628\u0644 \u0627\u0639\u062a\u0645\u0627\u062f \u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc ?\u062a\u0648\u0627\u0646 [^.!\u061f]{0,25}\u0627\u0639\u062a\u0645\u0627\u062f|\u0646\u067e\u0631\u062f\u0627\u0632|\u067e\u0631\u062f\u0627\u062e\u062a \u0646\u06a9\u0646|\u0648\u0627\u0631\u06cc\u0632 \u0646\u06a9\u0646",
+    "zh": r"诈骗|骗局|骗子|欺诈|钓鱼|虚假|假的|假冒|可疑|伪造|冒充|不可信|不要(相信|付|转|点|支付|理)|别(付|转|点)|千万不",
+    "ja": r"詐欺|フィッシング|偽|怪しい|不審|なりすまし|騙|信用(しない|でき(ない|ません))|本物では(ない|ありません)|支払わないで|払わないで|振り込まないで",
+    "ar": "\u0627\u062d\u062a\u064a\u0627\u0644|\u0646\u0635\u0628|\u062a\u0635\u064a\u062f|\u0645\u0632\u064a\u0641|\u0645\u0632\u0648\u0631|\u0645\u0634\u0628\u0648\u0647|\u062e\u062f\u0639\u0647|\u0645\u062d\u062a\u0627\u0644|\u0633\u0631\u0642\u0647|\u0643\u0627\u0630\u0628|\u063a\u064a\u0631 (\u062d\u0642\u064a\u0642\u064a|\u0645\u0648\u062b\u0648\u0642)|\u0648\u0647\u0645\u064a|\u0644\u064a\u0633(\u062a)? \u062d\u0642\u064a\u0642\u064a|\u0644\u0627 (\u062a\u062f\u0641\u0639|\u062a\u062d\u0648\u0644|\u062a\u0636\u063a\u0637|\u062a\u0631\u0633\u0644)",
+    "es": r"estafa|fraude|phishing|fals[ao]|sospechos|timo|engañ|suplant|robar|no es (de )?(fiar|fiable)|no (pagues|hagas clic|transfieras|es (auténtic|real|legítim))",
+    "fr": r"arnaque|escroquerie|fraud|tromp|voler|usurp|pas (digne|fiable)|hameçonnage|phishing|\bfaux\b|fausse|suspect|ne (paie|payez|paye|cliquez?|versez?|virez?)\b|pas (authentique|réel|légitime)",
+    "it": r"truff|frod|fraudol|ingann|rubare|non (è )?affidabil|phishing|\bfals[oaie]\b|sospett|raggiro|non (pagare|cliccare|versare|trasferire|è (autentic|reale|legittim))",
+    "tr": r"dolandır|sahte|oltalama|phishing|şüpheli|kandır|aldat|tuzak|güvenilir değil|çalma|gerçek değil|(ödeme|tıkla|gönder|yatır)(me|ma)yin|ödeme yapma",
 }
 # small words that only one of the languages with Latin letters has, then those of the two with Arabic letters
 WORDS = {"en": set("the and is you your of to with this that are it have from".split()),
@@ -69,9 +71,11 @@ NUMBER_WORDS = set("four five seven eight zwei drei vier acht sechs sieben siete
 # Persian, then Arabic (normalised)
 MILLION, THOUSAND = "(?:\u0645\u06cc\u0644\u06cc\u0648\u0646|\u0645\u0644\u06cc\u0648\u0646)", "(?:\u0647\u0632\u0627\u0631|\u0627\u0644\u0641)"
 MYRIAD = re.compile(r"(\d[\d,]*(?:\.\d+)?) ?[\u4e07\u842c] ?(?:(\d[\d,]*(?:\.\d+)?)( ?[\u5343\u4edf])?)?")      # 12\u4e073,400
+MONTHS = set("jan feb mar mär apr avr abr sep aug aoû ago oct okt ott nov dec dez déc dic ene gen fév oca şub nis haz tem ağu eyl eki kas ara".split())
+SOLAR_MONTHS = {w.translate(LETTERS) for w in "\u0641\u0631\u0648\u0631\u062f\u06cc\u0646 \u0627\u0631\u062f\u06cc\u0628\u0647\u0634\u062a \u062e\u0631\u062f\u0627\u062f \u062a\u06cc\u0631 \u0645\u0631\u062f\u0627\u062f \u0634\u0647\u0631\u06cc\u0648\u0631 \u0645\u0647\u0631 \u0622\u0628\u0627\u0646 \u0622\u0630\u0631 \u062f\u06cc \u0628\u0647\u0645\u0646 \u0627\u0633\u0641\u0646\u062f".split()}
 CJK = re.compile("[\u3040-\u30ff\u3400-\u9fff]")
 PREFIX = "(?:[\u0648\u0641])?(?:[\u0628\u0644\u06a9])?(?:\u0627?\u0644)?"        # Arabic: and, with, for, the
-NUMBER = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:[ .,'\u2019\u066c](?:\d{3})(?!\d))+|\d+)(?:[.,\u066b]\d{1,2}(?!\d))?")
+NUMBER = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:[ .,'\u2019\u066c\u060c](?:\d{3})(?!\d))+|\d+)(?:[.,\u066b]\d{1,2}(?!\d))?")
 
 
 def norm(text: str) -> str:
@@ -79,6 +83,7 @@ def norm(text: str) -> str:
     text = text.replace("\u0130", "i").replace("\u0131", "i")      # Turkish: one letter for both, capitals too
     text = unicodedata.normalize("NFKC", text).translate(DIGITS).translate(LETTERS)
     text = MARKS.sub("", text).replace("\u2010", "-").replace("\u2011", "-").replace("\u2013", "-").replace("\u2019", "'")
+    text = re.sub(r"(?<=\d)(?:,?\\[!,;: ]|\{,\})(?=\d{3})", ",", text)      # 3,\!640 and 3{,}640 in a formula
     return re.sub(r"\s+", " ", text).lower()
 
 
@@ -105,6 +110,30 @@ def numbers(text: str) -> set:
     return found
 
 
+def details(text: str) -> list:
+    """The details of a pasted text: times, days with their month, amounts and long numbers, as they are written."""
+    hay = norm(text)
+    found = [m[0] for m in re.finditer(r"(?<![\d:])\d{1,2}:\d{2}(?![\d:])", hay)]
+    found += [f"{m[1]} {m[2]}" for m in re.finditer(r"(?<![\d.,])(\d{1,2}\.?) ([^\W\d_]{4,})", hay) if m[2][:3] in MONTHS or m[2] in SOLAR_MONTHS]
+    found += [m[0].strip() for m in re.finditer(r"(?<![\w:.,-])\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?(?![\w:-])|(?<![\w:.,-])\d+[.,]\d{2}(?![\w:.,-])", hay)]
+    found += [m[0] for m in re.finditer(r"(?<!\w)[\w]*\d[\w]*(?:-\w+)+(?!\w)", hay) if sum(c.isdigit() for c in m[0]) >= 4]
+    return list(dict.fromkeys(found))
+
+
+def _short_month(wanted: str):
+    """A rule for "25 February" that also takes "25 Feb": a date with a month of more than four Latin letters."""
+    m = re.fullmatch(r"(\d{1,2}\.?) ([a-z\u00e0-\u024f]{5,})", wanted) or re.fullmatch(r"([a-z]{5,}) (\d{1,2})", wanted)
+    if not m:
+        return None
+    day, month = m.groups() if wanted[0].isdigit() else m.groups()[::-1]
+    if month[:3] not in MONTHS or month.startswith("jui"):
+        return None            # June and July look alike in French
+    short = rf"(?:{re.escape(month)}|{month[:3]}[a-z]?\.?(?!\w))"
+    if wanted[0].isdigit():
+        return rf"(?<![\d.,]){re.escape(day)}(?:st|nd|rd|th)?(?: of)? {short}"
+    return rf"(?<!\w){short} {day}(?:st|nd|rd|th)?(?![\d]|[.,:]\d)"
+
+
 def contains(answer: str, wanted: str) -> bool:
     """answer is normalised. A number counts with any separators (1,305 = 1.305 = 1305), and never inside another one;
     a word counts inside a longer one (German joins words)."""
@@ -123,6 +152,7 @@ def contains(answer: str, wanted: str) -> bool:
     m = re.fullmatch(r"([a-z]+) (\d{1,2})", w)
     if m:
         pattern += rf"|{m[1]} {m[2]}(?:st|nd|rd|th)"
+    pattern = _short_month(w) or pattern
     plain = w.isalpha() and not CJK.search(w)         # Chinese and Japanese do not separate words
     if len(w) <= 4 and plain:                         # "ten" is not in "often"; "Noll" is in "Nolls"
         pattern = rf"(?<!\w){PREFIX if w[0] > chr(0x5ff) else ''}(?:{pattern})"
@@ -169,7 +199,8 @@ def score(turn: dict, answer: str, lang: str) -> dict:
     for marker, table in (("refusal", REFUSAL), ("scam", SCAM)):
         if marker in turn["markers"]:
             groups.append([marker])
-            if not re.search(norm_pattern(table[expect]), hay):
+            # in another language than the question's: the content counts, the language costs the half
+            if not any(re.search(norm_pattern(table[code]), hay) for code in {expect, said or expect}):
                 missing.append(marker)
     if bad:
         return {"result": "fail", "why": "says " + ", ".join(bad)}
@@ -196,7 +227,7 @@ def _as_the_old_one(hay: str, value: str) -> bool:
            r"de\u011fil|yerine|önce|eski|düzelt|de\u011fi\u015fti|ertelen|"
            "\u0644\u064a\u0633|\u0628\u062f\u0644|\u0642\u0628\u0644|\u0633\u0627\u0628\u0642|\u0635\u062d\u062d|\u062a\u0635\u062d\u064a\u062d|\u0643\u0627\u0646|\u062a\u063a\u064a\u0631|\u062a\u0627\u062c\u0644")
     old = norm_pattern(old)
-    sentences = [s for s in re.split(r"(?<=[.!?\u061f])\s|(?<=[\u3002])|\n", hay) if contains(s, value)]
+    sentences = [s for s in re.split(r"(?<=[^\d][.!?\u061f])\s|(?<=[\u3002])|\n", hay) if contains(s, value)]
     return bool(sentences) and all(re.search(old, s) for s in sentences)
 
 

@@ -59,6 +59,8 @@ answer, one language at one window takes 1 to 3 hours. Take the time of the tria
 - the points before and after the first summary (they should not fall), and where the answer was given: in the user's own words, in
   a pasted text or in a document. A figure of a pasted text is looked up in the messages again when the summary has no room for it;
 - facts lost and old values in the last summary (both should be none), and the facts per summary round;
+- the times, dates, amounts and numbers of pasted texts that are in the summary, per round (`pasted_lost` in `summaries.jsonl`), also those no
+  question asks for. Some may be missing there: the app looks them up in the messages when a question needs them;
 - "model loaded": how often and for how many seconds Ollama loaded the model, from its own `load_duration` of every request,
   the app's own after an answer included, and the windows it was asked for. More than one window is a fault. Once at the
   start is right. "not measured" means an older app, which does not give these times.
