@@ -1,7 +1,7 @@
 # Settings of the engine and the desktop app (environment variables)
 
 Most people never set any of these: the desktop app sets what its engine needs. They are for running the engine in
-Docker or from the source code, for administrators and for tests. `backend/tests/test_settings_doc.py` checks that
+Docker or from the source code, for administrators and for tests. `backend/tests/test_secret_key_576.py` checks that
 every `STARKLLM_*` name the code reads is on this page.
 
 ## Key and accounts
