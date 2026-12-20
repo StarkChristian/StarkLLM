@@ -27,6 +27,7 @@ test('every old page id leads to its page', () => {
   // a page that shows its settings itself opens without a panel
   assert.deepEqual(placeOf(pages, 'model'), { page: 'answers', panel: null });
   assert.deepEqual(placeOf(pages, 'instructions'), { page: 'answers', panel: 'instructions' });
+  assert.deepEqual(placeOf(pages, 'language'), { page: 'look', panel: 'language' });
 });
 
 test('Settings.jsx names the same pages and panels, and draws every panel', () => {

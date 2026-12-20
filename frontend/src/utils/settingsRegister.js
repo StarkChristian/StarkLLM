@@ -6,7 +6,8 @@
 //   page    the page of the new Settings it belongs to
 //   old     the page of 2.8.2 it stood on (an id of SECTIONS); a link to such an id still works
 //   expert  true: only experts need it; it stands at the end of its page, under "For experts"
-//   needs   shown only where that part exists: 'desktop', 'web' (web tasks), 'connections', 'phone', 'admin'
+//   needs   shown only where that part exists: 'desktop', 'web' (web tasks), 'connections', 'phone', 'admin',
+//           'speech', 'voices' (the parts of the page Languages, languageParts.js)
 //
 // A new setting gets a line here, or tests/settingsRegister.test.mjs fails.
 export const SETTINGS = [
@@ -15,6 +16,9 @@ export const SETTINGS = [
   { id: 'lucy', page: 'look', old: 'ui' },
   { id: 'language', page: 'look', old: 'language' },
   { id: 'calendar', page: 'look', old: 'language' },
+  { id: 'spoken-languages', page: 'look', old: 'language', needs: 'speech' },
+  { id: 'speech-model', page: 'look', old: 'language', needs: 'speech' },
+  { id: 'voices', page: 'look', old: 'language', needs: 'voices' },
   { id: 'shortcuts', page: 'look', old: 'shortcuts' },
 
   { id: 'model', page: 'answers', old: 'model' },
@@ -92,5 +96,5 @@ export const SETTINGS = [
 
 export const settingById = (id) => SETTINGS.find((s) => s.id === id) || null;
 
-/** The settings that exist here. have: { desktop, web, connections, phone, admin } (missing = not there) */
+/** The settings that exist here. have: { desktop, web, connections, phone, admin, speech, voices } (missing = not there) */
 export const settingsHere = (have) => SETTINGS.filter((s) => (s.needs || '').split(' ').every((n) => !n || (have && have[n])));

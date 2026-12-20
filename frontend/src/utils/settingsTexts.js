@@ -18,8 +18,11 @@ export const SETTING_TEXT = {
   theme: [t('Colour theme'), t('dark, light, colours, night, background, design'), 'theme'],
   'font-size': [t('Font Size'), t('text size, letters, bigger, smaller, zoom'), 'font'],
   lucy: [t('Show Lucy, the helper robot'), t('robot, figure, mascot, help')],
-  language: [t('Language'), t('translation, interface, language of the answers'), 'language'],
+  language: [t('Language of the app'), t('translation, interface, language of the answers'), 'language'],
   calendar: [t('Calendar'), t('date, month, year, Gregorian, Hijri')],
+  'spoken-languages': [t('Languages I speak'), t('dictation, microphone, speaking')],
+  'speech-model': [t('Speech model for dictation'), t('dictation, better, faster, download'), 'Whisper'],
+  voices: [t('Reading aloud'), t('voice, listen, speak, download')],
   shortcuts: [t('Keyboard Shortcuts'), t('keys, hotkeys, keyboard'), 'Ctrl'],
 
   model: [t('AI model'), t('AI model, change the model, faster, better'), 'LLM Ollama qwen llama gemma mistral'],
