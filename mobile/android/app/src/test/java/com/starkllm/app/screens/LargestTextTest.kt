@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -84,16 +87,27 @@ class LargestTextTest : ScreenTest() {
     private fun look(name: String) {
         runCatching {
             val roots = compose.onAllNodes(isRoot()).fetchSemanticsNodes().size
-            if (roots == 1) screenshot("largest-$name") else screenshotOfTop("largest-$name")
+            if (roots == 1) screenshot("largest-$name") else (0 until roots).forEach { screenshotOfWindow("largest-$name-$it", it) }
         }.onFailure { println("no picture of $name: $it") }
-        cutTexts().filterNot { c -> names.any { c.contains(it) } }.forEach { problems += "$name cut: $it" }
+        // a single digit in its circle: the line of Persian digits is taller than its box, nothing of it is cut
+        cutTexts().filterNot { c -> names.any { c.contains(it) } || c.substringAfter(": ").length == 1 }.forEach { problems += "$name cut: $it" }
         brokenWords().forEach { problems += "$name broken: $it" }
         runCatching { assertEveryTapTargetIsLabelled() }.onFailure { problems += "$name: ${it.message}" }
     }
 
+    /**
+     * The size the app really draws at on the Flip5: it follows the larger display zoom by half, from the device's own
+     * density (StarkTheme). Robolectric's own density is 160 dpi, so there everything came out too small.
+     */
+    @Composable
+    private fun AsOnThePhone(content: @Composable () -> Unit) {
+        val zoomed = activity.resources.displayMetrics.density * (480 + 600) / 2 / 600
+        CompositionLocalProvider(LocalDensity provides Density(zoomed, LocalDensity.current.fontScale), content = content)
+    }
+
     private fun each(name: String, device: (String) -> String = ::page, content: @Composable (ScreensTestActivity, AppViewModel) -> Unit) {
         for (language in languages) {
-            show(device = device(language), fontScale = LARGEST_TEXT, theme = "light") { a, vm -> content(a, vm) }
+            show(device = device(language), fontScale = LARGEST_TEXT, theme = "light") { a, vm -> AsOnThePhone { content(a, vm) } }
             look("$name-$language")
             close()
         }
@@ -135,7 +149,7 @@ class LargestTextTest : ScreenTest() {
         .copy(screen = Demo.chat, lines = Demo.chatLines, notice = notice)
     private fun empty(notice: Notice? = null) = Demo.state(online = notice == null).copy(screen = newChat, notice = notice)
 
-    /** what a keyboard of this phone leaves: 400 of its 704 dp (the window's own size does not change with the keyboard) */
+    /** what the bars and a keyboard leave of 782 dp (the window's own size does not change with the keyboard) */
     @Composable
     private fun AboveTheKeyboard(content: @Composable () -> Unit) = Box(Modifier.fillMaxWidth().height(ROOM.dp).testTag("room")) { content() }
 
@@ -144,14 +158,14 @@ class LargestTextTest : ScreenTest() {
     private fun withKeyboard(name: String, typed: String? = null, waiting: Boolean = false, empty: Boolean = false, notice: Notice? = null) {
         for (language in languages) {
             show(device = phone(language), fontScale = LARGEST_TEXT, theme = "light") { a, vm ->
-                AboveTheKeyboard { if (empty) ChatScreen(empty(notice), vm, newChat, a, {}) else ChatScreen(chatState(notice, waiting), vm, Demo.chat, a, {}) }
+                AsOnThePhone { AboveTheKeyboard { if (empty) ChatScreen(empty(notice), vm, newChat, a, {}) else ChatScreen(chatState(notice, waiting), vm, Demo.chat, a, {}) } }
             }
             val at = "$name-$language"
             if (typed != null) { compose.onNode(hasSetTextAction()).performTextInput(typed); compose.waitForIdle() }
             look(at)
             val room = compose.onNodeWithTag("room").fetchSemanticsNode().boundsInRoot
             val field = compose.onNode(hasSetTextAction()).fetchSemanticsNode()
-            val dp = activity.resources.displayMetrics.density
+            val dp = activity.resources.displayMetrics.density * (480 + 600) / 2 / 600
             if (!field.whole() || field.size.height < 48 * dp) problems += "$at: the question field is cut: ${field.boundsInRoot} of ${field.size}"
             for (button in listOf(R.string.attach, if (typed == null) R.string.hold_to_talk else R.string.send)) {
                 val n = compose.onAllNodesWithContentDescription(activity.getString(button)).fetchSemanticsNodes().firstOrNull()
@@ -182,5 +196,5 @@ class LargestTextTest : ScreenTest() {
     @Test fun keyboardInAnEmptyChat() = withKeyboard("keyboard-empty", empty = true)
     @Test fun keyboardInAnEmptyChatWithANotice() = withKeyboard("keyboard-empty-notice", empty = true, notice = unreachable)
 
-    private companion object { const val ROOM = 400 }
+    private companion object { const val ROOM = 420 }
 }

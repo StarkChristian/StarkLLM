@@ -16,7 +16,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
@@ -90,10 +89,10 @@ abstract class ScreenTest {
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    /** with a dialog or a sheet open: a picture of that, the newest window */
-    fun screenshotOfTop(name: String) {
+    /** with a dialog or a sheet open there are several windows: a picture of one */
+    fun screenshotOfWindow(name: String, window: Int) {
         val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
-        val bitmap = compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
+        val bitmap = compose.onAllNodes(isRoot())[window].captureToImage().asAndroidBitmap()
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
