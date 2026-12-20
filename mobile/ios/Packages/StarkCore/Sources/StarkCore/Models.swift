@@ -75,22 +75,27 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var viaRelay: Bool
     /// the way this answer came: "home", "direct" or "relay" (2.7; older PCs send only via_relay)
     public var via: String
+    /// what this PC does for a phone beyond the basics; a PC that sends none offers none of it
+    public var features: [String]
+    /// the PC searches the web for a question of this phone; an older one drops `use_web_search` without a word
+    public var searchesWeb: Bool { features.contains("web_search") }
 
     enum CodingKeys: String, CodingKey {
-        case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via
+        case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
     }
 
     public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
-                level: String = "work", viaRelay: Bool = false, via: String = "") {
+                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = []) {
         (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
-        (self.level, self.viaRelay, self.via) = (level, viaRelay, via)
+        (self.level, self.viaRelay, self.via, self.features) = (level, viaRelay, via, features)
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(pcName: try c.value(.pcName, ""), version: try c.value(.version, ""),
                   deviceID: try c.value(.deviceID, ""), signedIn: try c.value(.signedIn, false),
-                  level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""))
+                  level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""),
+                  features: try c.value(.features, []))
     }
 
     /// the way this answer came, for the top bar ("Connected · away · direct")
@@ -386,16 +391,21 @@ public struct ChatRequest: Encodable, Equatable, Sendable {
     public var language: String?
     public var model: String?
     public var useKnowledgeBase: Bool
+    /// sent only when it is on: a PC that does not offer it never gets the field
+    public var useWebSearch: Bool
+    /// an id this app makes up for the question: Stop names it (docs/android-companion.md, "Stop")
+    public var requestID: String?
 
     enum CodingKeys: String, CodingKey {
         case workspaceID = "workspace_id", chatID = "chat_id", message, stream, language, model
-        case useKnowledgeBase = "use_knowledge_base"
+        case useKnowledgeBase = "use_knowledge_base", useWebSearch = "use_web_search", requestID = "request_id"
     }
 
     public init(workspaceID: Int, chatID: Int? = nil, message: String, stream: Bool = true, language: String? = nil,
-                model: String? = nil, useKnowledgeBase: Bool = false) {
+                model: String? = nil, useKnowledgeBase: Bool = false, useWebSearch: Bool = false, requestID: String? = nil) {
+        self.requestID = requestID
         (self.workspaceID, self.chatID, self.message, self.stream) = (workspaceID, chatID, message, stream)
-        (self.language, self.model, self.useKnowledgeBase) = (language, model, useKnowledgeBase)
+        (self.language, self.model, self.useKnowledgeBase, self.useWebSearch) = (language, model, useKnowledgeBase, useWebSearch)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -407,7 +417,16 @@ public struct ChatRequest: Encodable, Equatable, Sendable {
         try c.encodeIfPresent(language, forKey: .language)
         try c.encodeIfPresent(model, forKey: .model)
         try c.encode(useKnowledgeBase, forKey: .useKnowledgeBase)
+        if useWebSearch { try c.encode(true, forKey: .useWebSearch) }
+        try c.encodeIfPresent(requestID, forKey: .requestID)
     }
+}
+
+/// `POST /api/v1/chat/stop`
+public struct StopRequest: Encodable, Equatable, Sendable {
+    public var requestID: String
+    enum CodingKeys: String, CodingKey { case requestID = "request_id" }
+    public init(requestID: String) { self.requestID = requestID }
 }
 
 /// The models the phone offers: not embedding models (they cannot answer), and not Ollama's cloud models, which run on

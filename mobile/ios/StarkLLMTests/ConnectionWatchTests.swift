@@ -1,0 +1,95 @@
+import Foundation
+import StarkCore
+import Testing
+@testable import StarkLLM
+
+/// Whether the PC can still be reached, while the app is open and nobody touches it (Android's ConnectionWatch.kt)
+@MainActor
+struct ConnectionWatchTests {
+    @Test func eachPauseIsTwiceTheOneBefore() {
+        func next(_ s: Int, _ changed: Bool = false) -> Duration {
+            PCModel.nextPause(.seconds(s), changed: changed, first: .seconds(30), limit: .seconds(300))
+        }
+        #expect([next(30), next(60), next(120), next(240), next(300)] == [.seconds(60), .seconds(120), .seconds(240), .seconds(300), .seconds(300)])
+        #expect(next(240, true) == .seconds(30), "after a change it begins again")
+    }
+
+    @Test func aPcThatComesBackIsNoticedAndReadAgain() async {
+        let service = FakeChat()
+        service.helloFails = .unreachable
+        let pc = model(service)
+        await pc.refresh()
+        #expect(pc.hello == nil && pc.notice != nil)
+        let card = pc.notice
+        let asked = service.calls.count
+        await until { service.calls.count > asked + 1 }
+        #expect(pc.notice == card && pc.hello == nil, "a quiet check changes no card")
+        service.helloFails = nil
+        await until { pc.workspacesRead && !pc.busy }
+        #expect(pc.reachable && pc.connectionText == String(localized: "connected") && pc.workspaces?.count == 2 && pc.notice == nil)
+    }
+
+    @Test func aPcThatGoesAwayIsNoticedWithoutACard() async {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        let read = service.calls.filter { $0 == "workspaces" }.count
+        let asked = service.calls.count
+        await until { service.calls.count > asked }
+        #expect(service.calls.filter { $0 == "workspaces" }.count == read, "a PC that was there is asked only for its hello")
+        service.helloFails = .unreachable
+        await until { pc.hello == nil }
+        #expect(pc.connectionText == String(localized: "not_connected") && pc.notice == nil && pc.workspaces?.count == 2)
+    }
+
+    @Test func aBusyPcIsNotLost() async {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        service.silent = ["hello"]
+        await until { pc.silent }
+        #expect(pc.hello != nil && pc.connectionText == String(localized: "connection_busy") && pc.notice == nil)
+    }
+
+    @Test func nothingIsAskedWhileTheAppIsLeftOrThePcIsNotInUse() async {
+        for leave in [{ (pc: PCModel) in pc.setActive(false) }, { $0.retire() }, { $0.forgetChoices() }, { $0.transcribing = true }] {
+            let service = FakeChat(), pc = model(service)
+            await pc.refresh()
+            leave(pc)
+            let calls = service.calls.count
+            try? await Task.sleep(for: .milliseconds(150))
+            #expect(service.calls.count == calls)
+        }
+    }
+
+    @Test func notWhileAnAnswerComesIn() async {
+        let service = FakeChat()
+        service.mode = .hang
+        let pc = model(service)
+        await pc.refresh()
+        let chat = pc.newChat(in: Workspace(id: 1, name: "Letters"))
+        chat.input = "How much?"
+        chat.send()
+        let calls = service.calls.filter { $0 == "hello" }.count
+        try? await Task.sleep(for: .milliseconds(150))
+        #expect(service.calls.filter { $0 == "hello" }.count == calls)
+        chat.abandon()
+    }
+
+    @Test func aPairingThatEndedIsNoticed() async {
+        var ended = false
+        let service = FakeChat(), pc = model(service) { ended = true }
+        await pc.refresh()
+        service.helloFails = .unpaired
+        await until { ended }
+    }
+
+    private func model(_ service: FakeChat, onUnpaired: @escaping () -> Void = {}) -> PCModel {
+        PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: service,
+                prefs: UserDefaults(suiteName: UUID().uuidString)!, checkEvery: .milliseconds(20), checkLimit: .milliseconds(40),
+                onUnpaired: onUnpaired)
+    }
+
+    private func until(_ done: () -> Bool) async {
+        for _ in 0..<300 where !done() { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(done())
+    }
+}

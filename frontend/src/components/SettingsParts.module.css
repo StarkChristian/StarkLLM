@@ -1,6 +1,9 @@
 /* The parts of a settings page (SettingsParts.jsx): only theme tokens, only logical sides. */
 .section { margin-bottom: 26px; }
 .heading { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); margin: 0 2px 9px; }
+.intro { margin: 0 2px 14px; }
+.intro h2 { margin: 0; font-size: var(--text-lg); font-weight: 600; color: var(--text-primary); }
+.intro p { margin: 2px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; }
 .rows > :not(:first-child) { border-top: 1px solid var(--border-color); }
 

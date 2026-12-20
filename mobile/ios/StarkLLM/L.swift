@@ -30,6 +30,18 @@ enum L {
         return "\u{200F}" + list.map { "\u{2066}\($0)\u{2069}" }.joined(separator: "\u{060C} ")
     }
 
+    /// the title of a chat as it is shown: one the PC gave ("New Chat") in the language of the app
+    static func chatTitle(_ title: String) -> String {
+        if GivenNames.isGiven(title: title) { return String(localized: "new_chat") }
+        return GivenNames.isPicture(title: title) ? String(localized: "src_photo") : title
+    }
+
+    /// the name of a workspace as it is shown: one the PC gave ("Workspace 3", "My documents") in the language of the app
+    static func workspaceName(_ name: String) -> String {
+        if GivenNames.isMyDocuments(name) { return String(localized: "my_documents") }
+        return GivenNames.workspaceNumber(name).map { format("workspace_numbered", number($0)) } ?? name
+    }
+
     /// A file name to show: after an Arabic letter the numbers of a date would be laid out in reverse order
     /// ("01-12-2026" for "2026-12-01"), so a left-to-right mark goes in front of them. The file keeps its name.
     static func fileName(_ name: String) -> String {

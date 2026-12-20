@@ -19,6 +19,8 @@ struct RootView: View {
     @State private var unpairedNotice: String?
     /// the demo is shown (sample data, no PC)
     @State private var demo = false
+    /// the pages of the first start were read or skipped, or a PC was paired
+    @AppStorage(IntroView.key) private var introSeen = false
 
     init(store: LinkStore, reminders: Reminders, queue: @autoclosure () -> QuestionQueue = .live(),
          kept: @autoclosure () -> KeptData = .live(),
@@ -39,9 +41,14 @@ struct RootView: View {
             // started in the background while the device was locked: the PC's token can be read only now
             if phase == .active { store.migrate() }
             if phase == .active, pc == nil { connect() }
+            if phase == .active { openSharedText() }
             if phase == .background { reminders.plan() }
             pc?.setActive(phase == .active)
         }
+        // the app has just been started: the workspace to ask in is known a moment later
+        .onChange(of: pc?.workspace?.id) { openSharedText() }
+        // with the app lock on it waits, still stored, until the person has opened the app
+        .onChange(of: lock.hides) { openSharedText() }
         .sheet(isPresented: $pairing) {
             PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: switched)
         }
@@ -99,6 +106,8 @@ struct RootView: View {
     @ViewBuilder private var home: some View {
         if let pc {
             TodayView(pc: pc, path: $path).id(ObjectIdentifier(pc))
+        } else if !introSeen {
+            IntroView { introSeen = true }.themedScreen()
         } else {
             PairIntroView(store: store, onPaired: connect, onDemo: startDemo).themedScreen()
         }
@@ -110,14 +119,25 @@ struct RootView: View {
                 if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
             })
             .menuButton()
+        } else if case .help = route {
+            GuideView().menuButton()
         } else if let pc {
             switch route {
             case .chat(let chat):
                 // the new chat takes the place of the open one: Back leads where it led before
                 ChatView(model: chat, pc: pc) { path = path.dropLast() + [.chat(pc.newChat(in: $0))] }.id(ObjectIdentifier(chat))
+            case .documents:
+                DocumentsView(pc: pc) {
+                    // also the one the menu lists and later questions ask in, as after choosing it there
+                    pc.workspaceID = $0.id
+                    path.append(.chat(pc.newChat(in: $0)))
+                }
+                .menuButton()
             case .deadlines:
                 DeadlinesView(pc: pc).menuButton()
-            case .pc, .settings:
+            case .privacy:
+                PrivacyView(pc: pc).menuButton()
+            case .pc, .settings, .help:
                 ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) }).menuButton()
             }
         }
@@ -127,6 +147,15 @@ struct RootView: View {
     private func go(_ route: AppRoute?) {
         menu = false
         if path.last != route { path = route.map { [$0] } ?? [] }
+    }
+
+    /// A passage shared from another app: a new chat has it in its field, for a question about it. Nothing is sent.
+    private func openSharedText() {
+        guard scenePhase == .active, !lock.hides, let pc, let workspace = pc.workspace, let text = SharedText().take() else { return }
+        let chat = pc.newChat(in: workspace)
+        chat.input = text
+        pairing = false
+        go(.chat(chat))
     }
 
     private static func announce(_ text: String?) {
@@ -156,7 +185,7 @@ struct RootView: View {
 
     private func connect() {
         // what is open belongs to the PC that was shown before; Settings belongs to none
-        if path != [.settings] { path = [] }
+        if path != [.settings], path != [.help] { path = [] }
         // the share extension shows the same demo
         AppGroup.defaults?.set(DemoChatService.isOn, forKey: DemoChatService.key)
         demo = DemoChatService.isOn
@@ -169,6 +198,7 @@ struct RootView: View {
             return
         }
         guard let current = store.current else { pc = nil; return }
+        introSeen = true
         let token = store.token(for: current)
         pc = PCModel.live(current, store: store, queue: queue, kept: kept) {
             // only the PC in use: a late answer of one that was used before does not unpair this one
@@ -213,6 +243,7 @@ struct RootView: View {
         if store.all.isEmpty {
             queue.destroy()
             kept.destroy()
+            SharedText().remove()
         }
         connect()
     }

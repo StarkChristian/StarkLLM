@@ -361,6 +361,9 @@ def on_startup():
     # what could not be deleted from the search index when it was deleted in the app
     import threading as _threads
     _threads.Thread(target=_settle_index_deletions, name="index-deletions", daemon=True).start()
+    # the German and the English voice of the setup are copied to the data folder once, so that an update cannot lose them
+    from app.services import voice_packages
+    _threads.Timer(20.0, voice_packages.keep_the_voices_of_the_setup).start()
     try:  # after a repair in which text was missing: the documents are read again (as interrupted ones, below)
         from app.core import index_repair
         from app.db.session import SessionLocal
@@ -401,8 +404,9 @@ def on_shutdown():
     from app.services import mail_import
     mail_import.stop()
     mail_import.forget_password(None)
-    from app.services import cloud_keys
+    from app.services import cloud_keys, search_keys
     cloud_keys.forget()
+    search_keys.forget()
 
 
 # ---------------------------------------------------------------------------

@@ -5,32 +5,57 @@ import SwiftUI
 /// no mark says that it was checked.
 struct NewDocumentsSection: View {
     let pc: PCModel
+    /// the heading leads to all of them
+    let all: () -> Void
 
     var body: some View {
         let recent = Array((pc.home?.recent ?? []).prefix(2))
         if !recent.isEmpty || pc.inboxCount != nil {
             Section {
-                ForEach(recent) { doc in
-                    VStack(alignment: .leading, spacing: 6) {
-                        if let warning = doc.warning { WarningTag(warning: warning) }
-                        Label {
-                            Text(verbatim: L.line(L.fileName(doc.summary(kind: Self.kind(doc.letterKind), deadlines: pc.deadlines ?? [])))).lines(2)
-                        } icon: {
-                            Image(systemName: "doc.text").foregroundStyle(Brand.quiet)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
+                ForEach(recent) { DocumentRow(document: $0, deadlines: pc.deadlines ?? []) }
             } header: {
-                HStack {
-                    QuietText("recent_documents")
-                    if let n = pc.inboxCount, n > 0 {
+                Button(action: all) {
+                    HStack(spacing: 6) {
+                        Text("recent_documents")
                         Spacer()
-                        Text(L.format("inbox_new_ios", n)).font(.footnote).foregroundStyle(Brand.quiet)
+                        if let n = pc.inboxCount, n > 0 { Text(n, format: .number) }
+                        Image(systemName: "chevron.forward").font(.footnote).accessibilityHidden(true)
                     }
+                    .foregroundStyle(Brand.quiet)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("today_documents")
             }
         }
+    }
+}
+
+/// A document the PC read, in one sentence, with the PC's warning above it
+struct DocumentRow: View {
+    let document: RecentDocument
+    let deadlines: [Deadline]
+    /// on the page of all documents: where it lies, and the whole sentence
+    var full = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let warning = document.warning { WarningTag(warning: warning) }
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    let text = Text(verbatim: L.line(L.fileName(document.summary(kind: Self.kind(document.letterKind), deadlines: deadlines))))
+                    if full { text.fixedSize(horizontal: false, vertical: true) } else { text.lines(2) }
+                    if full, let place = document.workspace, !place.isEmpty {
+                        Text(verbatim: L.workspaceName(place)).font(.footnote).foregroundStyle(Brand.quiet)
+                    }
+                }
+            } icon: {
+                Image(systemName: "doc.text").foregroundStyle(Brand.quiet)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// the kind in the app's language; nil for a kind the app does not know

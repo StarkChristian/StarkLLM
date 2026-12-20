@@ -67,11 +67,27 @@ The plan follows StarkLLM's privacy rules ([RULES.md](RULES.md), [privacy-networ
 ## What this change adds to the rules
 
 - **No new host.** Tabs, favourites, history, find, zoom and the downloads list make no connection of their own.
-  Favicons are not loaded (they would be extra requests); a tab shows the first letter of its site instead.
+  The icon of a site comes from the visited page itself (after 2.8.3, `desktop/webtask-icons.js`): one request to the server
+  of the open page, with the storage of that tab and without cookies, through the network layer. No other host, no
+  service for icons, never for a local tool or the home network, never while a task works in the tab, no SVG, at most
+  256 KB; the page's own process makes a 32 px picture of it. Icons stay in memory until StarkLLM closes; sites that
+  were not open in this run show their first letter. "Clear history" forgets the icons too.
+- **The start page** (after 2.8.3) is drawn by the window itself and loads nothing: search, favourites, *Often used* (sites
+  opened in at least two different hours) and *Pick up where you left off* (the last four pages). Both lists are
+  counted from the history below; pages a task opened do not count. A site or page can be taken out, a switch hides
+  both lists, "Clear history" empties them. The search engine is asked only after Enter.
+- **The look** (after 2.8.3, #696): tabs on top, on Windows in the title bar of the window (`desktop/webtask-titlebar.js`),
+  the address below with the whole host emphasised (a host that is too long is
+  cut at its start; `http://` and an open lock name a page without encryption; other scripts show as `xn--`), history,
+  downloads and favourites beside the page, in a window under 900 px over it. Pages a task opened are marked
+  "Opened by Lucy" in the history. Violet is kept for "Lucy works", teal for "Your turn".
+- **The colours**: the window wears the theme chosen in StarkLLM, also when it changes while the window is open
+  (`frontend/src/utils/browserTheme.js` reads the colours, `desktop/webtask-titlebar.js` checks them). Websites keep their
+  own look and only learn "light" or "dark". Until the page has told its theme: Paper or Doodle Night, as Windows is set.
 - **Downloads** are new requests of pages the user already opened; they go through the same network layer
   (`web_task`), are refused while fully offline, and only start after the user's click and the save dialog.
-- **Stored on this PC only, per account, encrypted**: favourites, history, downloads list and the "favourites bar
-  shown" choice are kept in `browser/<hash of the account>.bin` in StarkLLM's profile folder, encrypted with Windows
+- **Stored on this PC only, per account, encrypted**: favourites, history, downloads list and the choices
+  for the favourites bar and the start page (with the sites taken out of it) are kept in `browser/<hash of the account>.bin` in StarkLLM's profile folder, encrypted with Windows
   (DPAPI, Electron `safeStorage`, like the sessions of paired phones). Where Windows encryption is not available,
   nothing is written; the lists then last until StarkLLM closes. Signing out or another account closes the window.
 - **Scheduled web tasks** (the hidden window) keep no history and cannot download.

@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import StarkCore
+import SwiftUI
 import Testing
 @testable import StarkLLM
 
@@ -134,6 +135,23 @@ struct DictationTests {
         dictation.sent(text, pc: pc)
         await until { service.dictationCalls.count == 2 }
         #expect(service.dictationCalls.last == "done r1 true" && dictation.last == nil)
+    }
+
+    /// with very large text the languages stand in the page: in the bar they would push the field behind the keyboard
+    @Test(arguments: [(DynamicTypeSize.large, true), (.accessibility5, false)])
+    func theLanguagesDoNotPushTheFieldAwayWithVeryLargeText(size: DynamicTypeSize, inBar: Bool) async {
+        let service = FakeChat(), pc = model(service), dictation = DictationModel(recorder: FakeRecorder())
+        func height() -> CGFloat {
+            UIHostingController(rootView: InputBar(pc: pc, workspace: nil, text: .constant("how much"), answering: false, send: {}, stop: {},
+                                                   dictation: dictation).environment(\.dynamicTypeSize, size))
+                .sizeThatFits(in: CGSize(width: 351, height: CGFloat.infinity)).height
+        }
+        let before = height()
+        service.heard = Transcription(text: "how much", language: "en", uncertain: true, alternatives: ["de", "fa"], id: "r1")
+        dictation.press()
+        dictation.release(pc: pc) { _ in }
+        await until { dictation.offer != nil && dictation.state == .idle }
+        #expect((height() > before + 20) == inBar)
     }
 
     @Test func aRecordingThePCNoLongerHasIsSaidAndTheOfferGoes() async {

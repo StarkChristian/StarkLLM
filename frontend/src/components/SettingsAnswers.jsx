@@ -11,8 +11,10 @@ import { Row } from './SettingsNav';
 import ModelFitBadge from './ModelFitBadge';
 import HelpButton from './HelpButton';
 import CloudKeyField from './CloudKeyField';
+import SearchKeyRow from './SearchKeyRow';
 import { useGeneration, USUAL } from '../hooks/useGeneration';
 import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
+import { LONG_MS, noticeBridge, noticeOn, setNoticeOn } from '../utils/answerReady';
 import { modelSettings, withContextSize } from '../utils/chatMemory';
 import { cloudHostFor } from '../utils/cloud';
 import { isolate } from '../utils/bidi';
@@ -131,6 +133,7 @@ function useChatSettings(token, model) {
 export default function SettingsAnswers({ token, currentModel, onModel, activeWorkspace, onOpen }) {
   const gen = useGeneration(token, currentModel, onModel);
   const chat = useChatSettings(token, gen.model);
+  const [notice, setNotice] = useState(() => noticeOn());
   const saved = useSaved();
   const { later, save, note } = saved;
   const [hasWsText, setHasWsText] = useState(null);
@@ -180,9 +183,17 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
           </SettingRow>
         </Card>
       )}
+      {noticeBridge() && (
+        <Card>
+          <SettingRow id="answer-notice" hint={t('A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.', { seconds: count(LONG_MS / 1000) })}>
+            <Switch checked={notice} onChange={(on) => { setNoticeOn(on); setNotice(on); }} label={nameOf('answer-notice')} />
+          </SettingRow>
+        </Card>
+      )}
       {me && (
-        <Experts what={t('Online AI, length and style of the answers, memory')} alert={alert}>
+        <Experts what={t('Online AI, web search with your own key, length and style of the answers, memory')} alert={alert}>
           <ProviderRow token={token} gen={gen} saved={saved} />
+          <SearchKeyRow token={token} saved={saved} />
           <SettingRow id="temperature" htmlFor="set-temperature" note={note('temperature')} hint={t('Low: exact and always much the same. High: freer, with more surprises.')}>
             <Slider id="set-temperature" min={0} max={1.5} step={0.1} value={me.temperature} text={count(me.temperature)} onChange={(v) => value('temperature', 'temperature', v)} />
           </SettingRow>

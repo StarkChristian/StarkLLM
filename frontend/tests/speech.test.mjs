@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { detectLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices } from '../src/utils/speech.js';
+import { detectLanguage, textLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices, speechParts, spokenText, systemVoicePlace, UNKNOWN } from '../src/utils/speech.js';
+import { partsOf, playParts, sameAnswer } from '../src/utils/playParts.js';
 
 const VOICES = [
   { id: 'en_US-mike-medium', language: 'en' },
@@ -27,7 +28,7 @@ test('a text that is not clearly in one language has none', () => {
   assert.equal(detectLanguage('ok'), null);
 });
 
-test('the voice is the installed one of the text language, else the default voice (null)', () => {
+test('the voice is the installed one of the text language, else none (null)', () => {
   assert.equal(pickVoice(VOICES, 'Bitte überweisen Sie den Betrag bis zum Fünfzehnten.'), 'de_DE-thorsten-medium');
   assert.equal(pickVoice(VOICES, 'Please pay the amount by the fifteenth of December.'), 'en_US-mike-medium');
   assert.equal(pickVoice(VOICES, 'Veuillez régler le montant avant le quinze décembre, merci.'), 'fr_FR-siwis-medium');
@@ -50,14 +51,16 @@ test('offline, the podcast is read by a voice of this PC only, never by one that
   const english = { name: 'Zira', lang: 'en_US', localService: true, default: true };
   assert.equal(localVoice([online, english, local], 'de-DE'), local);
   assert.equal(localVoice([online, english], 'en-GB'), english, 'the language counts, not the region');
-  assert.equal(localVoice([online, local, english], 'fr-FR'), english, 'no French voice here: the default voice of this PC');
+  assert.equal(localVoice([online, local, english], 'fr-FR'), null, 'no French voice here: not read by another one');
   assert.equal(localVoice([online], 'de-DE'), null, 'better silent than online');
   assert.equal(localVoice([{ name: 'unknown', lang: 'de-DE' }], 'de-DE'), null, 'a voice that does not say where it works is not used');
   assert.equal(localVoice(undefined, 'de-DE'), null);
-  // the privacy switch decides: Offline and Confidential use only this PC's voices, Connected keeps the browser's choice
+  // the privacy switch decides: Offline and Confidential use only this PC's voices, Connected also the browser's of that language
   assert.equal(pageVoice([online, local], 'de-DE', true), local);
   assert.equal(pageVoice([online], 'de-DE', true), null);
-  assert.equal(pageVoice([online], 'de-DE', false), undefined);
+  assert.equal(pageVoice([online], 'de-DE', false), online);
+  assert.equal(pageVoice([online, local], 'de-DE', false), local);
+  assert.equal(pageVoice([online, english], 'fa-IR', false), null, 'never a voice of another language');
 });
 
 test('a browser that lists its voices a moment later is waited for, but not for ever', async () => {
@@ -87,4 +90,150 @@ test('Studio gets the switch from App and asks for the voice at every turn', () 
     const dict = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(dict[msg] && dict[msg] !== msg, code);
   }
+});
+
+// the everyday paragraph of each language the voices are measured with (backend/tools/voice_samples)
+const sample = (code) => fs.readFileSync(new URL(`../../backend/tools/voice_samples/${code}.txt`, import.meta.url), 'utf8');
+const APP = ['en', 'zh', 'es', 'ar', 'fr', 'tr', 'de', 'ja', 'fa', 'it'];
+
+test('all ten languages of the app are recognised, as a paragraph and sentence by sentence', () => {
+  for (const code of APP) {
+    assert.equal(detectLanguage(sample(code)), code);
+    for (const ui of APP) assert.equal(textLanguage(sample(code), ui), code, `${code} in ${ui}`);
+    for (const sentence of sample(code).split(/(?<=[.\u3002])\s*/).filter((s) => s.length > 25)) {
+      assert.equal(textLanguage(sentence, code), code, sentence);
+    }
+  }
+});
+
+test('Persian and Arabic are told apart sentence by sentence, whatever the interface language', () => {
+  for (const code of ['fa', 'ar']) {
+    for (const sentence of sample(code).split(/(?<=\.)\s+/).filter((s) => s.length > 25)) {
+      assert.equal(textLanguage(sentence, 'de'), code, sentence);
+    }
+  }
+  // Persian typed with the Arabic kaf and yeh
+  const typed = sample('fa').replace(/\u06a9/g, '\u0643').replace(/\u06cc/g, '\u064a');
+  assert.equal(detectLanguage(typed), 'fa');
+  // one word both languages have: the interface language decides, else nobody reads it
+  const peace = '\u0633\u0644\u0627\u0645\u062a';
+  assert.equal(textLanguage(peace, 'fa'), 'fa');
+  assert.equal(textLanguage(peace, 'ar'), 'ar');
+  assert.equal(textLanguage(peace, 'de'), UNKNOWN);
+});
+
+test('names of files and programs in an answer do not change its language', () => {
+  assert.equal(textLanguage(`${sample('fa')} StarkLLM, Microsoft Word, rechnung.pdf`, 'en'), 'fa');
+  assert.equal(textLanguage(`${sample('zh')} StarkLLM, Microsoft Word, invoice.pdf`, 'en'), 'zh');
+  assert.equal(textLanguage('Das Wort \u0633\u0644\u0627\u0645 ist ein Gruß und steht in dem Brief.', 'fa'), 'de');
+  assert.equal(textLanguage('\u8acb\u6c42\u66f8', 'ja'), 'ja');
+  assert.equal(textLanguage('\u8acb\u6c42\u66f8', 'de'), 'zh');
+});
+
+test('on a Mac the natural voice is taken before the ones that sound like a machine', () => {
+  const mac = ['Eddy (French (France))', 'Thomas'].map((name) => ({ name, lang: 'fr-FR', localService: true }));
+  assert.equal(localVoice(mac, 'fr').name, 'Thomas');
+  assert.equal(localVoice(mac.slice(0, 1), 'fr').name, mac[0].name);
+});
+
+test('a German list of terms is still read in German', () => {
+  assert.equal(textLanguage('Kundennummer, Zählernummer, Verbrauchszeitraum, Fälligkeitsdatum, Gesamtbetrag, Abschlagszahlung, Stromlieferung, Grundpreis, Netzentgelt', 'de'), 'de');
+});
+
+test('a language without a voice is not read by the voice of another one', () => {
+  const russian = '\u0421\u0435\u0433\u043e\u0434\u043d\u044f \u0445\u043e\u0440\u043e\u0448\u0430\u044f \u043f\u043e\u0433\u043e\u0434\u0430.';
+  const texts = [russian, sample('fa'), sample('ar'), sample('zh'), sample('ja'), sample('tr'), sample('it'), sample('es'),
+    'Você não precisa pagar a fatura até o fim do mês, muito obrigado.',
+    'Je moet de rekening niet voor het einde van de week betalen.',
+    'Proszę nie zapomnieć o zapłaceniu rachunku za prąd przed końcem tygodnia.',
+    'Hyvää huomenta, tänään paistaa aurinko ja haluaisin mennä torille ostamaan kalaa. Muistathan maksaa sähkölaskun ennen viikonloppua, sillä vakuutusyhtiön kirje odottaa keittiön pöydällä.'];
+  for (const text of texts) {
+    for (const ui of ['en', 'de', 'fr']) assert.equal(pickVoice(VOICES, text, ui), null, `${ui}: ${text}`);
+  }
+});
+
+test('what is spoken has no marks of the formatting', () => {
+  assert.equal(spokenText('## Title\n\n- **Pay** the [bill](https://x.y) by *Friday*\n```js\nx()\n```'), 'Title\n\nPay the bill by Friday');
+  assert.equal(spokenText('| a | b |\n|---|---|\n| 1 | 2 |').includes('---'), false);
+  assert.equal(spokenText('2 * 3 = 6 and file_name_x'), '2 * 3 = 6 and file_name_x');
+});
+
+test('the button is there for every answer, also right-to-left, and a missing voice leads to the offer', () => {
+  const read = (p) => fs.readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  const chat = read('components/ChatArea.jsx');
+  assert.doesNotMatch(chat, /!isRTL\(/);
+  assert.match(chat, /<VoiceOffer offer=\{voiceOffer\}/);
+  const hook = read('hooks/useReadAloud.js');
+  assert.match(hook, /if \(!voice \|\| by === 'system'\)/);
+  assert.ok(hook.indexOf('setVoiceOffer({ index') < hook.indexOf('await speakParts('), 'nothing is spoken before a voice of the language is found');
+  assert.match(read('components/languageParts.js'), /voices: VoicePackages/);
+});
+
+test('the note about the voice of the computer fits the system: Windows has no Persian voice, the Mac has one', () => {
+  const [windows, mac, linux] = [{ platform: 'Win32' }, { platform: 'MacIntel' }, { platform: 'Linux x86_64' }];
+  assert.equal(systemVoicePlace('fa', windows), 'windows-none');
+  assert.equal(systemVoicePlace('fa', mac), 'mac');
+  assert.equal(systemVoicePlace('ja', windows), 'windows');
+  assert.equal(systemVoicePlace('ja', { userAgentData: { platform: 'macOS' } }), 'mac');
+  assert.equal(systemVoicePlace('fa', linux), '');
+});
+
+test('a long answer is cut where a sentence ends, the first part is short and nothing is lost', () => {
+  const text = `${'Das ist ein Satz mit genug Worten, z. B. f\u00fcr Dr. Meier am 3. Mai. '.repeat(20)}Ende!`;
+  const parts = speechParts(text);
+  assert.ok(parts.length > 3 && parts[0].length < 160 && parts.every((p) => p.length < 480));
+  assert.equal(parts.join(' '), text);
+  assert.ok(parts.slice(0, -1).every((p) => p.endsWith('Mai.')), 'not after "z. B.", "Dr." or "3."');
+  assert.equal(speechParts('\u4eca\u5929\u5929\u6c14\u5f88\u597d\u3002'.repeat(30)).length, 2);
+  assert.deepEqual(speechParts('***\n \n'), []);
+  assert.deepEqual(speechParts('Ja'), ['Ja']);
+});
+
+const list = (...parts) => async (n) => parts[n];
+
+test('the next part is made while one is heard, and a stop ends both at once', async () => {
+  const made = [], heard = [];
+  const make = async (p) => { made.push(p); return p; };
+  const stop = new AbortController();
+  assert.equal(await playParts(list('a', 'b', 'c'), make, async (p) => { await new Promise((r) => setTimeout(r, 2)); heard.push([p, made.length]); }, stop.signal), true);
+  assert.deepEqual(heard, [['a', 2], ['b', 3], ['c', 3]]);
+  made.length = 0;
+  const ended = playParts(list('a', 'b', 'c'), make, (p, signal) => new Promise((done) => signal.addEventListener('abort', done)), stop.signal);
+  await new Promise((r) => setTimeout(r, 5));
+  stop.abort();
+  assert.equal(await ended, false);
+  assert.deepEqual(made, ['a', 'b']);
+});
+
+test('an error is told, but not after a stop', async () => {
+  const fail = async () => { throw new Error('500'); };
+  await assert.rejects(playParts(list('a'), fail, async () => {}, new AbortController().signal), /500/);
+  const stop = new AbortController();
+  stop.abort();
+  assert.equal(await playParts(list('a'), fail, async () => {}, stop.signal), false);
+});
+
+test('an answer that is still being written is read along to its end', async () => {
+  const sentence = (n) => `Dies ist der Satz Nummer ${n} der Antwort, die gerade geschrieben wird. `;
+  let content = 'Dies', writing = true, n = 1;
+  const timer = setInterval(() => { if (n <= 12) content = [...Array(n++).keys()].map(sentence).join(''); else writing = false; }, 4);
+  const heard = [];
+  const signal = new AbortController().signal;
+  assert.equal(await playParts(partsOf(() => ({ content, writing }), signal, 1), async (p) => p, async (p) => { heard.push(p); }, signal), true);
+  clearInterval(timer);
+  assert.equal(heard.join(' '), content.trim());
+  assert.ok(heard.length > 2);
+});
+
+test('a reading belongs to its answer, also while that grows', () => {
+  assert.equal(sameAnswer('Guten Tag, hier ist', 'Guten'), true);
+  assert.equal(sameAnswer('Another answer', 'Guten Tag'), false);
+  assert.equal(sameAnswer(undefined, 'Guten Tag'), false);
+});
+
+test('reading aloud ends with another chat, a new version of the answer or a second click', () => {
+  const hook = fs.readFileSync(new URL('../src/hooks/useReadAloud.js', import.meta.url), 'utf8');
+  assert.match(hook, /useEffect\(\(\) => \{ stop\(\);.*\}, \[chatId\]\)/);
+  assert.match(hook, /!sameAnswer\(messages/);
+  assert.doesNotMatch(hook, /active\.current !== index/, 'a click is told by its own object: two clicks have the same index');
 });

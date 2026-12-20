@@ -8,6 +8,8 @@ import { searchSettings, fold } from '../src/utils/settingsSearch.js';
 
 const SRC = new URL('../src/', import.meta.url);
 const read = (f) => readFileSync(new URL(f, SRC), 'utf8');
+// the parts of the page Languages: is the feature in this version? (read as text: the file imports components)
+const PARTS = Object.fromEntries([...read('components/languageParts.js').matchAll(/^ {2}(\w+): (\w+),$/gm)].map((m) => [m[1], m[2] !== 'null']));
 const PAGES = ['look', 'answers', 'documents', 'privacy', 'safety', 'apps', 'phone', 'account', 'about'];
 
 // [old page, the text the page showed, where it went, new page, expert]. Entries of 2.8.2; this list only grows.
@@ -18,6 +20,9 @@ const OLD = [
   ['language', 'Language & Locale', 'language', 'look'],
   ['language', 'The AI answers in the language of your question, whatever the interface language.', 'language', 'look'],
   ['language', 'Calendar', 'calendar', 'look'],
+  ['language', 'Languages I speak', 'spoken-languages', 'look'],
+  ['language', 'Speech model for dictation', 'speech-model', 'look'],
+  ['language', 'Reading aloud', 'voices', 'look'],
   ['shortcuts', 'Keyboard Shortcuts', 'shortcuts', 'look'],
   ['account', 'Username', 'username', 'account'],
   ['account', 'Change Password', 'password', 'account'],
@@ -41,6 +46,7 @@ const OLD = [
   ['chat', 'Newest turns always kept word for word', 'keep-turns', 'answers', true],
   ['chat', 'Context size for {model}', 'context-size', 'answers', true],
   ['chat', 'Context sizes of other models', 'context-size', 'answers', true],
+  ['chat', 'Tell me when an answer is ready', 'answer-notice', 'answers'],
   ['rag', 'Hybrid Search (Vector + TF-IDF)', 'hybrid-search', 'documents', true],
   ['rag', 'Query Rewriting', 'query-rewriting', 'documents', true],
   ['rag', 'Context Compression', 'context-compression', 'documents', true],
@@ -104,7 +110,7 @@ const OLD = [
 
 // names that became plainer (the old text, the text of today)
 const RENAMED = {
-  'Color Theme & Palette': 'Colour theme', 'Language & Locale': 'Language', 'Profile Context': 'About you', 'Custom Instructions': 'How StarkLLM should answer',
+  'Color Theme & Palette': 'Colour theme', 'Language & Locale': 'Language of the app', 'Profile Context': 'About you', 'Custom Instructions': 'How StarkLLM should answer',
   'Local Ollama Model': 'AI model', 'AI Inference Provider': 'AI provider', 'Base URL': 'Address', 'API Key': 'Key', 'Model ID': 'Model',
   'Privacy Note:': 'Not local: your questions and the document passages found for them are sent to {host}. The chat shows this while it is active.',
   'Temperature ({value})': 'Creativity', 'Top P ({value})': 'Variety of words', 'Max Tokens': 'Longest answer', 'Reset to Defaults': 'Back to the usual values',
@@ -117,6 +123,8 @@ const RENAMED = {
 // what the pages show: their own texts, and the name of each setting drawn with <SettingRow id> or nameOf (settingsTexts.js)
 const PANELS = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
 const SETTING_NAMES = Object.fromEntries([...read('utils/settingsTexts.js').matchAll(/^ {2}'?([\w-]+)'?: \[t\('([^']+)'\)/gm)].map((m) => [m[1], m[2]]));
+// a setting whose part is not in this version (components/languageParts.js) is not shown, and the search leaves it out
+const missing = (id) => settingById(id).needs in PARTS && !PARTS[settingById(id).needs];
 const drawn = (id) => PANELS.includes(`<SettingRow id="${id}"`) || PANELS.includes(`['${id}', 'rag_`);   // the list in SettingsDocumentSearch.jsx
 
 test('no entry of the old Settings is lost: each has its place, and its text is still shown', () => {
@@ -125,10 +133,11 @@ test('no entry of the old Settings is lost: each has its place, and its text is 
     assert.ok(s, `${old} > ${text}: no setting ${id}`);
     assert.deepEqual([s.old, s.page, Boolean(s.expert)], [old, page, expert], `${old} > ${text}`);
     const now = RENAMED[text] || text;
-    assert.ok(PANELS.includes(`t('${now}'`) || (SETTING_NAMES[id] === now && drawn(id)), `"${now}" is not shown anywhere any more`);
+    assert.ok(missing(id) || PANELS.includes(`t('${now}'`) || (SETTING_NAMES[id] === now && drawn(id)), `"${now}" is not shown anywhere any more`);
   }
   const mapped = new Set(OLD.map((o) => o[2]));
-  assert.deepEqual(SETTINGS.filter((s) => !mapped.has(s.id)).map((s) => s.id), [], 'a setting without an entry in the list above');
+  const added = ['search-key'];   // settings that came after 2.8.2
+  assert.deepEqual(SETTINGS.filter((s) => !mapped.has(s.id) && !added.includes(s.id)).map((s) => s.id), [], 'a setting without an entry in the list above');
 });
 
 test('the register is sound: ids once, known pages, and a name with search words for each', () => {
@@ -170,7 +179,7 @@ test('letters are compared however they are typed', () => {
 });
 
 test('a name that a page does not show word for word is marked there, so the search can go to it', () => {
-  const lost = SETTINGS.filter((s) => !PANELS.includes(`t('${SETTING_NAMES[s.id]}')`) && !drawn(s.id) && !new RegExp(`data-setting="[^"]*\\b${s.id}\\b`).test(PANELS));
+  const lost = SETTINGS.filter((s) => !missing(s.id) && !PANELS.includes(`t('${SETTING_NAMES[s.id]}')`) && !drawn(s.id) && !new RegExp(`data-setting="[^"]*\\b${s.id}\\b`).test(PANELS));
   assert.deepEqual(lost.map((s) => s.id), []);
 });
 

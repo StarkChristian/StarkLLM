@@ -373,8 +373,9 @@ def logout(token: str = Depends(oauth2_scheme), current_user: User = Depends(get
     the desktop app signs it in again with the same session."""
     if current_user.username == LOCAL_USERNAME and password_state(current_user) == 0:
         return {"ok": True, "ended": False}
-    from app.services import cloud_keys
-    cloud_keys.forget(current_user.id)   # the desktop app hands it over again after the next sign-in
+    from app.services import cloud_keys, search_keys
+    cloud_keys.forget(current_user.id)   # the desktop app hands them over again after the next sign-in
+    search_keys.forget(current_user.id)
     now = int(datetime.utcnow().replace(tzinfo=timezone.utc).timestamp())
     ends = int(jwt.get_unverified_claims(token).get("exp") or now + 366 * 86400)
     db.query(EndedSession).filter(EndedSession.ends < now).delete()

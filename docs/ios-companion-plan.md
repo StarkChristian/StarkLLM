@@ -223,7 +223,7 @@ Test vector (from `DirectTest.kt`, the same as `desktop/test/phone-direct.test.j
 | Paired PCs: name, addresses, port, fingerprint, device id, relay | SharedPreferences | A JSON file in the App Group (§3.2) with `NSFileProtectionComplete`, excluded from backup. |
 | Device token per PC | AES-GCM with an Android Keystore key | Keychain, `kSecClassGenericPassword`, `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. It is not in backups and not in iCloud Keychain. |
 | Waiting questions | AES-GCM with a Keystore key | AES-GCM (CryptoKit) with a 256-bit key in the Keychain (`…ThisDeviceOnly`). The sealed file is in Application Support, excluded from backup. |
-| Last data for the widget | SharedPreferences | App Group container, with only what the widget shows. |
+| Last data: workspaces and deadlines (also for the widget) | SharedPreferences, AES-GCM with a Keystore key | App Group container, with only what the widget shows. |
 
 Removing the last PC deletes the keys, as `LinkStore.remove` does.
 

@@ -10,10 +10,12 @@ struct TodayView: View {
     @Binding var path: [AppRoute]
     /// nil: the menu stands beside the screen, and its New chat button is always there
     @Environment(\.openMenu) private var openMenu
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         List {
             Group {
+                NoticeRow(pc: pc)
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Dates.show(Date())).font(.footnote.weight(.semibold)).foregroundStyle(.tint)
@@ -34,7 +36,7 @@ struct TodayView: View {
                     Section { PhotographLetter(pc: pc) }
                 }
                 if let deadlines = pc.deadlines { next(openDeadlines(deadlines)) }
-                NewDocumentsSection(pc: pc)
+                NewDocumentsSection(pc: pc) { path.append(.documents) }
                 if !pc.recent.isEmpty {
                     Section(quiet: "recent_chats") {
                         ForEach(pc.recent.prefix(2)) { r in
@@ -51,6 +53,7 @@ struct TodayView: View {
         .navigationTitle(Text("home_title"))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { bottom }
+        .modifier(NoticeAtBottom(pc: pc, atBottom: false))
         .task { if !pc.workspacesRead { await pc.refresh() } }
         .onChange(of: pc.workspace?.id) { Task { await pc.chosenWorkspaceChanged() } }
     }
@@ -90,8 +93,8 @@ struct TodayView: View {
     private func chatRow(_ r: RecentChat) -> some View {
         Label {
             VStack(alignment: .leading) {
-                Text(verbatim: r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title).lineLimit(2).foregroundStyle(Color.primary)
-                Text(verbatim: r.workspace.name).font(.footnote).foregroundStyle(Brand.quiet)
+                Text(verbatim: L.chatTitle(r.chat.title)).lineLimit(2).foregroundStyle(Color.primary)
+                Text(verbatim: L.workspaceName(r.workspace.name)).font(.footnote).foregroundStyle(Brand.quiet)
             }
         } icon: {
             Image(systemName: "bubble.left")
@@ -100,7 +103,7 @@ struct TodayView: View {
 
     private var bottom: some View {
         VStack(alignment: .leading, spacing: 4) {
-            NoticeCard(pc: pc)
+            if !size.isAccessibilitySize { NoticeCard(pc: pc) }
             UploadCard(pc: pc)
             if openMenu != nil { NewChatBar(pc: pc) { path.append(.chat($0)) } }
         }
@@ -150,10 +153,11 @@ struct NewChatBar: View {
         .accessibilityLabel(Text("new_chat"))
         .accessibilityHint(Text("new_chat_hint"))
         .accessibilityIdentifier("new_chat_button")
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         if let workspaces = pc.workspaces, let current = pc.workspace {
             Menu {
                 Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
-                    ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                 }
             } label: {
                 HStack(spacing: 6) {
@@ -161,7 +165,7 @@ struct NewChatBar: View {
                     if !size.isAccessibilitySize { Text("asks_in").foregroundStyle(Brand.quiet) }
                     // no Label: inside a menu's button it got too little room and cut even a short name ("Bri…")
                     Image(systemName: "folder").accessibilityHidden(true)
-                    Text(verbatim: current.name).lineLimit(size.isAccessibilitySize ? 2 : 1).layoutPriority(1)
+                    Text(verbatim: L.workspaceName(current.name)).lineLimit(size.isAccessibilitySize ? 2 : 1).layoutPriority(1)
                     Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
                 }
                 .font(.footnote)
@@ -169,8 +173,10 @@ struct NewChatBar: View {
                 .frame(minHeight: 44)
             }
             .accessibilityLabel(Text("asks_in"))
-            .accessibilityValue(Text(verbatim: current.name))
+            .accessibilityValue(Text(verbatim: L.workspaceName(current.name)))
             .accessibilityIdentifier("asks_in")
+            // always in sight, so it must leave room for the page (as the notice does)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 

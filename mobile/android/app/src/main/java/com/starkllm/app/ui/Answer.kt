@@ -141,9 +141,9 @@ import java.util.Calendar
 
 /** A question of this chat that waits for the PC: shown as asked, with its state and Cancel */
 @Composable
-internal fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, interrupted: Boolean, onSendAgain: () -> Unit, onCancel: () -> Unit) {
+internal fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, interrupted: Boolean, modifier: Modifier, onSendAgain: () -> Unit, onCancel: () -> Unit) {
     Surface(shape = CardShape, color = glassFill(), border = glassBorder(),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("waiting-question")) {
+        modifier = modifier.fillMaxWidth().testTag("waiting-question")) {
         Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(StarkIcons.Schedule, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {

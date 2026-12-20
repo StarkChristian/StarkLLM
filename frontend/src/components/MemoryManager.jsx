@@ -7,6 +7,7 @@ import HelpButton from './HelpButton';
 import { useEscape } from '../utils/useEscape';
 import { UI_LOCALE } from '../utils/locale';
 import { downloadFile } from '../utils/download';
+import { savedFileName, shownChatTitle } from '../utils/givenNames';
 import { provenance, rejectionCode, sortMemories, createPendingDeletes, MEMORY_MAX_CHARS } from '../utils/memory';
 import DialogBox from './DialogBox';
 import ConfirmDialog from './ConfirmDialog';
@@ -29,7 +30,8 @@ function when(iso) {
 }
 
 function provenanceLine(entry) {
-  const { kind, chat } = provenance(entry);
+  const { kind, chat: title } = provenance(entry);
+  const chat = shownChatTitle(title, t);
   const date = when(entry.created_at);
   switch (kind) {
     case 'userMessage': return t('Saved by you from your message in “{chat}” · {date}', { chat, date });
@@ -189,7 +191,7 @@ export default function MemoryManager({ workspace, token, onClose }) {
 
   const handleExport = async () => {
     const day = new Date().toISOString().slice(0, 10);
-    const ok = await downloadFile(`${base}/export`, { Authorization: `Bearer ${token}` }, `starkllm-memory-${workspace.id}-${day}.json`)
+    const ok = await downloadFile(`${base}/export`, { Authorization: `Bearer ${token}` }, savedFileName(`${t('Memory')} ${workspace.id}`, 'json', day))
       .catch(() => false);
     if (!ok) toast.error(t('The memory could not be exported.'));
   };

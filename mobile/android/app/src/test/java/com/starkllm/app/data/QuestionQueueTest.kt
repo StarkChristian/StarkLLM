@@ -173,4 +173,31 @@ class QuestionQueueTest {
         assertEquals(QuestionQueue.Added.NOT_WRITTEN, QuestionQueue(read = { stored }, write = { stored = it; true }, box = broken).add(q("a")))
         assertNull(stored)
     }
+
+    @Test
+    fun theQuestionsOfOneNewChatGetItsFirstNumber() {
+        queue.add(q("a").copy(newChat = 5))
+        queue.add(q("b").copy(newChat = 5))
+        queue.add(q("other").copy(newChat = 6))
+        queue.add(q("old"))
+        queue.add(q("known", chat = 3).copy(newChat = 5))
+        queue.markFailed("b")
+        assertTrue(queue.named(5, 42))
+        assertFalse("the first number stays", queue.named(5, 43))
+        assertEquals(mapOf("a" to 42, "b" to 42, "other" to null, "old" to null, "known" to 3), queue.all().associate { it.id to it.chatId })
+        // one that comes into the queue only now, from the same open chat
+        queue.add(q("late").copy(newChat = 5))
+        assertEquals(42, queue.all().last().chatId)
+    }
+
+    @Test
+    fun aQuestionStoredByAnEarlierVersionIsStillRead() {
+        val old = """[{"id":"a","pcId":"pc1","workspaceId":1,"workspaceName":"Briefe","text":"Frage a","askedAt":5}]"""
+        val (sealed, iv) = box.seal(old)
+        stored = """{"c":"$sealed","iv":"$iv"}"""
+        val a = queue.toSend("pc1").single()
+        assertEquals("Frage a", a.text)
+        assertNull(a.newChat)
+        assertNull(a.chatId)
+    }
 }

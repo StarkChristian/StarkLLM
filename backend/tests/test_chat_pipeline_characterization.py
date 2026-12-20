@@ -250,7 +250,8 @@ def _clean(value, env, ids):
     if isinstance(value, str):
         for text, ph in _placeholders(env):
             value = value.replace(text, ph)
-        return value
+        # the facts of the app name its version (services/about_facts.py): not a change of the chat
+        return re.sub(r"StarkLLM version \d+\.\d+\.\d+", "StarkLLM version <VERSION>", value)
     return value
 
 

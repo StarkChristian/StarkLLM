@@ -1,5 +1,7 @@
 package com.starkllm.app.ui
 
+import com.starkllm.app.data.QueuedQuestion
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.withFrameNanos
@@ -243,7 +245,7 @@ internal fun PhotoLetterButton(state: UiState) {
                 Text(stringResource(R.string.home_photo), style = MaterialTheme.typography.titleMedium)
                 val hint = when {
                     !state.canSend -> problemText(com.starkllm.app.data.Problem.NOT_ALLOWED)
-                    target != null -> stringResource(R.string.home_photo_hint, bidi(target.name))
+                    target != null -> stringResource(R.string.home_photo_hint, workspaceName(target.name))
                     else -> null
                 }
                 if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f))
@@ -293,7 +295,7 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                             q.failed -> stringResource(R.string.queue_failed)
                             else -> stringResource(R.string.queue_waiting)
                         }
-                        Text(listOf(bidi(q.workspaceName.ifBlank { state.workspaces?.firstOrNull { it.id == q.workspaceId }?.name.orEmpty() }), status).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                        Text(listOf(workspaceName(q.workspaceName.ifBlank { state.workspaces?.firstOrNull { it.id == q.workspaceId }?.name.orEmpty() }), status).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
                             color = if (q.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                         // never sent again on its own: only by the user's hand
                         if (q.failed && state.queueSending != q.id) {
@@ -480,7 +482,7 @@ internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier,
         Surface(onClick = { open = true }, shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             Row(Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(StarkIcons.Folder, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                Text(bidi(state.workspace?.name.orEmpty()), style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                Text(workspaceName(state.workspace?.name.orEmpty()), style = MaterialTheme.typography.labelMedium, maxLines = 1,
                     modifier = Modifier.padding(start = 6.dp).widthIn(max = 220.dp), overflow = TextOverflow.Ellipsis)
                 Icon(StarkIcons.ExpandMore, null, Modifier.size(16.dp))
             }
@@ -488,7 +490,7 @@ internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier,
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             workspaces.forEach { ws ->
                 DropdownMenuItem(
-                    text = { Text(bidi(ws.name)) },
+                    text = { Text(workspaceName(ws.name)) },
                     leadingIcon = { if (ws.id == state.workspace?.id) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) },
                     onClick = { vm.setWorkspace(ws.id); open = false },
                 )
@@ -524,7 +526,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
             }
             LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
                 items(list.orEmpty(), key = { it.id }) { ws ->
-                    ListCard(StarkIcons.Folder, bidi(ws.name), onClick = { vm.openWorkspace(ws) }) {
+                    ListCard(StarkIcons.Folder, workspaceName(ws.name), onClick = { vm.openWorkspace(ws) }) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -537,11 +539,12 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(bidi(screen.workspace.name), subtitle = pcSubtitle(state), onBack = { vm.back() }) },
+        topBar = { Bar(workspaceName(screen.workspace.name), subtitle = pcSubtitle(state), onBack = { vm.back() }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },
-                icon = { Icon(Icons.Filled.Add, null) },
+                // the button hides its text from TalkBack: the icon says it
+                icon = { Icon(Icons.Filled.Add, stringResource(R.string.new_chat)) },
                 text = { Text(stringResource(R.string.new_chat), style = MaterialTheme.typography.labelLarge) },
                 shape = RoundedCornerShape(16.dp),
             )
@@ -601,24 +604,41 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
             vm.draftTaken()
         }
     }
-    LaunchedEffect(state.lines.size, state.lines.lastOrNull()?.text?.length) {
-        if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
+    // questions of this chat that wait for the PC (one that went out already is in the chat itself); in a new chat the
+    // ones asked in it (#572)
+    val waiting = state.queue.filter { !it.sent && (it.id in screen.kept || screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id) }
+    val waitingQuestion: @Composable (QueuedQuestion, Modifier) -> Unit = { q, modifier ->
+        WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed, interrupted = q.interrupted, modifier = modifier,
+            onSendAgain = { vm.sendAgain(q.id) }) { vm.cancelQueued(q.id) }
     }
     StarkScaffold(topBar = {
         // chat page F: the menu opens the drawer (the chats, the places); the system's Back returns to where the chat was opened
-        Bar(chatTitle(screen.title), subtitle = bidi(screen.workspace.name).ifEmpty { null },
+        Bar(chatTitle(screen.title), subtitle = workspaceName(screen.workspace.name).ifEmpty { null },
             onBack = if (openDrawer == null) ({ vm.back(); Unit }) else null, onMenu = openDrawer) {
             if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
         }
     }) { pad ->
         // the bar insets are in pad already: without consumeWindowInsets the keyboard height counted twice
+        BoxWithConstraints(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().imePadding()) {
+        val room = maxHeight
+        // little room for this text size (large text, or the keyboard is open): the notice and the waiting questions are
+        // part of the chat and scroll with it; above and below it they covered each other and pushed the field away
+        val tight = chatIsTight(room)
+        val notice = state.notice.takeIf { tight }
+        val rows = state.lines.size + if (tight) waiting.size + (if (notice != null) 1 else 0) else 0
+        LaunchedEffect(state.lines.size, state.lines.lastOrNull()?.text?.length, rows, notice) {
+            // a notice alone is read from its start; a waiting question stays in sight, the notice is above it
+            if (notice != null && waiting.isEmpty()) listState.scrollToItem(state.lines.size)
+            else if (rows > 0) listState.scrollToItem(rows - 1, Int.MAX_VALUE / 2)
+        }
+        SayNotice(state)   // once, wherever the notice is and also while it is scrolled away
         // half folded (flex mode): the answers above the fold, the question field below it
         FoldAware(
-            Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().imePadding(),
+            Modifier.fillMaxSize(),
             upper = {
-                NoticeCard(state, vm)
+                if (!tight) NoticeCard(state, vm, say = false)
                 if (state.busy && state.lines.isEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (state.lines.isEmpty() && !state.busy) {
+                if (rows == 0 && !state.busy) {
                     EmptyChat(Modifier.weight(1f)) { vm.ask(it) }
                 } else {
                     LazyColumn(
@@ -628,24 +648,23 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
                         itemsIndexed(state.lines) { _, line -> if (line.role == "user") Question(line) else Answer(line) }
+                        if (notice != null) item { NoticeCard(state, vm, Modifier, whole = true, say = false) }
+                        if (tight) items(waiting) { waitingQuestion(it, Modifier) }
                     }
                 }
             },
             lower = {
-                // questions of this chat that wait for the PC (one that went out already is in the chat itself); in a new
-                // chat the ones asked in it (#572)
-                state.queue.filter { !it.sent && (it.id in screen.kept || screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id) }.forEach { q ->
-                    WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed, interrupted = q.interrupted,
-                        onSendAgain = { vm.sendAgain(q.id) }) { vm.cancelQueued(q.id) }
-                }
+                if (!tight) waiting.forEach { waitingQuestion(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
                 InputBar(
                     state = state, vm = vm, activity = activity,
                     value = input, onChange = { input = it },
                     target = screen.workspace,
                     onSend = { if (vm.ask(input)) input = "" },
                     focus = focus,
+                    maxLines = fieldLines(room),
                 )
             },
         )
+        }
     }
 }

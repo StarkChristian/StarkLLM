@@ -51,8 +51,8 @@ final class NewChatTests: XCTestCase {
         add(picture)
     }
 
-    /// #572 "offline new chat returns to Home" is by design: a new chat opens with the PC out of reach, and when its only
-    /// question has to wait on this device, the chat closes and Home shows it under "Waiting questions" with the notice
+    /// #572: a new chat opens with the PC out of reach; a question that has to wait is shown in it, with the notice, and the
+    /// chat stays open. Home lists the question too.
     func testNewChatOffline() {
         app.launchArguments += ["-StarkDemoOffline", "YES"]
         app.launch()
@@ -67,9 +67,13 @@ final class NewChatTests: XCTestCase {
         field.tap()
         field.typeText("Is my rent paid?")
         app.buttons["arrow.up"].tapWhenStill(in: app)
-        // the chat shows that it waits for the PC while it tries; then it closes and Home lists the question
-        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15), "not back on Home")
-        let waiting = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Waiting' OR label CONTAINS[c] 'stays on this device'")).firstMatch
+        // the field is empty once the question waits; the chat is still there and shows it
+        XCTAssert(app.buttons["waiting_cancel"].firstMatch.waitForExistence(timeout: 15), "no waiting question in the chat")
+        XCTAssert(app.buttons["new_chat_in_chat"].isEnabled && !app.buttons["new_chat_button"].exists, "the chat closed")
+        shot("offline-waiting-in-chat")
+        app.go(to: .home)
+        // the question itself, so that the test holds in every language
+        let waiting = app.staticTexts["Is my rent paid?"].firstMatch
         XCTAssert(waiting.waitForExistence(timeout: 5), "the question does not wait visibly on Home")
         shot("offline-waiting-on-home")
     }

@@ -7,9 +7,9 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import context_budget
 from app.services import ollama_first_token
-from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker  # noqa: F401
+from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
+from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
 
 def uses_openai_compatible(provider: str, base_url: str = None) -> bool:
@@ -305,16 +305,6 @@ def strip_role_marker_stream(chunks):
         yield held  # the whole answer was "Assistant" (or less): an answer of its own, kept
 
 
-# Ollama's default context window is small (2048 or 4096 tokens, depending on version and memory). A longer prompt is
-# cut from the front without an error: the system prompt with the retrieved document passages is lost and the model
-# answers "not found" (seen in scenario tests: "truncating input prompt limit=2050 prompt=4263"). Every request asks
-# for a window that holds its prompt and the answer.
-CONTEXT_MIN, CONTEXT_MAX = 4096, context_budget.DEFAULT_CONTEXT
-ANSWER_TOKENS = context_budget.ANSWER_TOKENS
-
-
-_context_used: dict = {}
-
 # The model's own count and time of what it wrote in the last stream of this thread (Ollama: eval_count, eval_duration),
 # without loading the model and reading the prompt: the speed line under an answer (api/chat.py, take_stream_stats).
 _stream_stats = threading.local()
@@ -325,16 +315,6 @@ def take_stream_stats():
     got = getattr(_stream_stats, "value", None)
     _stream_stats.value = None
     return got
-
-
-def context_window(messages: list, num_predict=None, max_size: int = CONTEXT_MAX, model=None) -> int:
-    """The smallest of 4096, 8192, 16384, ... that holds the prompt and the answer (context_budget's estimate), at
-    most max_size: the model's window from context_budget.max_context, or 16384 when the prompt fits in that."""
-    need = context_budget.needed_window(messages, num_predict, model=model)
-    size = CONTEXT_MIN
-    while size < need and size < max_size:
-        size *= 2
-    return max(1, min(size, max_size))
 
 
 class LLMBackendError(requests.exceptions.RequestException):
@@ -554,47 +534,14 @@ class LLMService:
         }
         options = dict(options or {})
         if "num_ctx" not in options:
-            # a different window makes Ollama reload the model: per model it only grows, so it settles quickly
-            # more than 16384 only when the prompt needs it and the model and the PC allow it (context_budget)
-            limit = CONTEXT_MAX
-            if context_budget.needed_window(messages, options.get("num_predict"), model=model) > CONTEXT_MAX:
-                limit = context_budget.max_context(model)
-            size = max(context_window(messages, options.get("num_predict"), limit, model), _context_used.get(model, 0))
-            _context_used[model] = size
-            options["num_ctx"] = size
+            options["num_ctx"] = request_window(model, messages, options.get("num_predict"))
         payload["options"] = options
 
         if stream:
             return strip_role_marker_stream(self._stream_response(url, payload, on_status))
         else:
-            try:
-                for last in (False, True):
-                    response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
-                    if response.status_code == 404:
-                        raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                    if response.status_code >= 400:
-                        raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                    data = response.json()
-                    context_budget.note_engine_count(model, payload["messages"], data.get("prompt_eval_count"), options.get("num_ctx"))
-                    message = data.get("message") or {}
-                    if message.get("content"):
-                        message["content"] = strip_role_marker(message["content"])
-                    if (message.get("content") or "").strip():
-                        return data
-                    # only thinking (ANSWER_NOW) or not a word: once more
-                    again = None if last else ask_again(payload, bool(message.get("thinking")))
-                    if again is None:
-                        raise empty_answer_error(model, bool(message.get("thinking")))
-                    payload = again
-            except LLMBackendError as e:
-                logger.error(f"LLM API Error ({e.kind}): {e}")
-                raise
-            except requests.exceptions.RequestException as e:
-                logger.error(f"LLM API Error: {e}")
-                friendly = _transport_error(payload.get("model"), e)
-                if friendly:
-                    raise friendly from e
-                raise
+            # also streamed, and put together here: a limit on the whole answer would cut a long one (ollama_first_token)
+            return ollama_first_token.whole(url, dict(payload, stream=True))
 
     def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
         """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud
@@ -604,8 +551,7 @@ class LLMService:
         from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
         if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
             raise CloudRefused(f"'{model}' does not run on this PC.")
-        size = max(context_window(messages, ANSWER_TOKENS), _context_used.get(model, 0))
-        _context_used[model] = size
+        size = request_window(model, messages, ANSWER_TOKENS)
         payload = ollama_payload(model, messages, schema, size, stream=True)
         until = time.monotonic() + timeout
         out = []
@@ -628,6 +574,7 @@ class LLMService:
                         raise explain_ollama_error(model, str(data["error"])[:300])
                     out.append((data.get("message") or {}).get("content") or "")
                     if data.get("done"):
+                        note_call(payload, data)
                         break
         except requests.exceptions.Timeout as e:
             raise TimeoutError("the model took too long") from e

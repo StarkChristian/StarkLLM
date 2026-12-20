@@ -75,7 +75,8 @@ struct DemoChatService: ChatService {
         }
         return answered
     }
-    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home") }
+    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home",
+                                          features: UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : []) }
     func workspaces() async throws -> [Workspace] { sampleWorkspaces }
     var sampleWorkspaces: [Workspace] {
         [Workspace(id: 1, name: Self.mixed ? Self.letters : String(localized: "demo_ws_letters")),
@@ -97,8 +98,14 @@ struct DemoChatService: ChatService {
             SessionMessage(role: "user", content: question),
             SessionMessage(role: "assistant", content: full, sources: AnswerSources(
                 documents: Self.latin ? ["07_rechnung_de.txt", "electricity.pdf"] : ["electricity.pdf", "contract.pdf"],
-                unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [])),
+                unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [],
+                // the first document with a passage, the other as an older PC sends it: its name only
+                passages: [Self.latin ? "07_rechnung_de.txt" : "electricity.pdf": [Self.passage(of: answer)]])),
         ])
+    }
+    /// the sentence the sample answer quotes from the letter, or its last line
+    static func passage(of answer: String) -> String {
+        String(answer.split(separator: "\n").last ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "> "))
     }
     /// `-StarkDemoUnverified YES`: the answer has a quotation that the documents do not hold, to look at its warning.
     /// Off by default, so the demo that a reviewer or a store picture shows has none.
@@ -179,7 +186,7 @@ struct DemoChatService: ChatService {
     }
     func dictationDone(id: String, kept: Bool) async throws {}
     func setDeadlineDone(key: String, done: Bool) async throws {}
-    func stopAnswer(chatID: Int) async throws {}
+    func stopAnswer(requestID: String) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         // `-StarkDemoSlowAnswer <seconds>`: the PC takes long until its first sign

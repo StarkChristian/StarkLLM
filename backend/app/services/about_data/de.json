@@ -1,0 +1,187 @@
+{
+ "aliases": {},
+ "words": {
+  "you": "(?:dich|sie|euch|dir|ihnen)",
+  "youn": "(?:du|sie|ihr)",
+  "app": "(?:starkllm|diese[sn]? (?:app|anwendung|software|programm|assistent(?:en)?|chat ?bot|bot|ki|tool))",
+  "made": "(?:gegrundet|gemacht|gebaut|entwickelt|programmiert|erstellt|erschaffen|geschaffen|kreiert|erfunden|entworfen|hergestellt|produziert|geschrieben|trainiert|gecodet|konstruiert)",
+  "who": "(?:wer|(?:welche|was fur eine) (?:firma|unternehmen)|welches unternehmen|welcher (?:mensch|entwickler|hersteller|konzern)|was fur ein unternehmen)",
+  "maker": "(?:grunder|entwickler|erfinder|schopfer|macher|hersteller|programmierer|erschaffer|ersteller|autor|chef|besitzer|eigentumer|vater|anbieter)(?:in)?",
+  "model": "(?:ki ?|sprach ?|llm ?|ai ?)?(?:modell|model|llm|ki)"
+ },
+ "to_you": "\\b(?:du|dich|dir|dein\\w*|euch|euer|Sie)\\b",
+ "patterns": {
+  "maker": [
+   "<who> (?:hat|haben|hatte)(?: denn| eigentlich| so)? (?:<you>|<app>)(?: denn| eigentlich| ursprunglich| mal)* <made>",
+   "(?:von|durch) (?:wem|welcher firma|welchem unternehmen) (?:wurdest|wurden|wurde|bist|sind|ist|stammst|stammt)(?: <youn>| <app>)(?: denn| eigentlich)*(?: <made>)?(?: worden)?",
+   "(?:<youn>|<app>) (?:wurdest|wurden|wurde|bist|sind|ist) von wem <made>(?: worden)?",
+   "wer (?:steckt|steht|ist)(?: denn| eigentlich)? hinter (?:<you>|<app>)",
+   "(?:wer|wie heisst) ?(?:ist|sind)?(?: denn| eigentlich)? (?:dein|deine|ihr|ihre|euer) <maker>",
+   "(?:wer|wie heisst) ?(?:ist|sind)?(?: denn| eigentlich)? (?:der|die) <maker> (?:von|hinter) (?:<you>|<app>)",
+   "(?:hat|haben) (?:<co> (?:<you>|<app>)|(?:<you>|<app>) <co>) <made>",
+   "(?:wurdest|wurden|wurde|bist|sind|ist) (?:<youn>|<app>) von <co>(?: <made>)?(?: worden)?",
+   "woher (?:kommst|kommen|stammst|stammen|kommt) (?:<youn>|<app>)"
+  ],
+  "who": [
+   "(?:wer|was)(?: zum teufel)? (?:bist|sind|seid)(?: denn| eigentlich)? <youn>",
+   "wer <youn> (?:bist|sind|seid)",
+   "mit wem (?:spreche|rede|schreibe|chatte|unterhalte)(?: ich)?(?: mich)?(?: hier)?",
+   "stell dich(?: mal)?(?: kurz)? vor",
+   "stellen sie sich(?: bitte)?(?: kurz)? vor",
+   "wie (?:heisst|heissen|ist) (?:<youn>|dein name|ihr name)",
+   "was ist <app>",
+   "(?:bist|sind) <youn> (?:eine? )?(?:echter? )?(?:ki|bot|roboter|mensch|maschine|computer)(?: oder (?:eine? )?(?:echter? )?(?:ki|bot|roboter|mensch|maschine|computer))?",
+   "erzahl(?:e)? (?:mir )?(?:etwas |was )?uber (?:dich|<app>)"
+  ],
+  "other": [
+   "(?:bist|sind|ist) (?:<youn>|<app>|das)(?: hier| etwa| eigentlich| nicht)* <bot>",
+   "<youn> (?:bist|sind) <bot>(?: oder)?"
+  ],
+  "model": [
+   "(?:welche|was fur eine) (?:ki|kunstliche intelligenz) (?:ist das|bist <youn>|sind <youn>)(?: hier)?",
+   "(?:welches|was fur ein|welche|welcher) <model> (?:bist|sind|ist (?:<app>|dahinter)|nutzt|nutzen|benutzt|benutzen|verwendest|verwenden|verwendet|lauft|steckt|arbeitet|antwortet|schreibt)(?: (?:<youn>|<you>|<app>|hier|hinter|in|im|das|gerade|die antworten))*",
+   "mit welchem <model> (?:arbeitest|arbeiten|lauft|laufst|antwortest) (?:<youn>|<app>)",
+   "wer hat (?:das|dein|ihr|dieses) (?:sprachmodell|ki modell|llm) <made>",
+   "auf welchem <model> (?:basierst|basieren|basiert|laufst|lauft) (?:<youn>|<app>)"
+  ],
+  "version": [
+   "welche(?: starkllm version| version von <app>)(?: (?:ist|habe|nutze|benutze|verwende|lauft|ich|das|hier|installiert))*",
+   "(?:welche|was fur eine) version (?:bist|sind|hast|haben|ist|hat) (?:<youn>|<app>)",
+   "(?:deine|ihre|<app>) version(?:snummer)?",
+   "(?:was|wie) ist (?:deine|ihre|die) version(?:snummer)?(?: von <app>)?"
+  ],
+  "free": [
+   "(?:ist|bist|sind) (?:<youn>|<app>)(?: wirklich| ganz| komplett| eigentlich)* (?:kostenlos|gratis|umsonst|open source|quelloffen|kostenfrei|frei)(?: (?:und|oder|kostenpflichtig|open source|quelloffen))*",
+   "(?:was|wie ?viel) (?:kostet|kostest|kosten) (?:<youn>|<app>)(?: mich)?",
+   "(?:kostet|kostest) (?:<youn>|<app>) (?:etwas|was|geld)",
+   "muss ich fur (?:<you>|<app>) (?:etwas |was )?(?:be)?zahlen",
+   "(?:welche|unter welcher) lizenz (?:hat|ist|steht)(?: <app>)?"
+  ],
+  "contact": [
+   "wie (?:kann|konnen|konnte) (?:ich|wir|man) (?:<you>|<app>|(?:den|die|das|deinen|ihren) (?:<maker>|team|support|hersteller))(?: (?:von|<app>|direkt|per mail))* (?:erreichen|kontaktieren|anschreiben)",
+   "wie (?:erreiche|kontaktiere) ich (?:<you>|<app>|(?:den|die|das|deinen|ihren) (?:<maker>|team|support))(?: von <app>)?",
+   "(?:wie (?:ist|lautet) |was ist )?(?:deine|eure|ihre|die) (?:e ?mail(?: ?adresse)?|website|webseite|homepage|kontaktadresse)(?: von <app>)?",
+   "wie kann ich mit (?:euch|ihnen|<app>|dem <maker>)(?: in)? (?:kontakt aufnehmen|sprechen)"
+  ],
+  "person": [
+   "wer (?:ist|war)(?: denn| eigentlich)?(?: dieser| der)? christian stark",
+   "wer christian stark ist",
+   "wie alt ist christian stark",
+   "(?:wo|wann|woher) (?:wohnt|lebt|wurde|arbeitet|ist|kommt|kommst)(?: dieser)? christian stark(?: (?:geboren|her))?",
+   "(?:ist|hat) christian stark (?:verheiratet|kinder|eine familie|eine frau|familie)",
+   "(?:erzahl(?:e)?|sag) mir (?:etwas |was |mehr )?uber christian stark",
+   "was (?:weisst du|wissen sie) uber christian stark"
+  ],
+  "what": [
+   "was (?:kann|kannst|konnen|macht|machst|machen|tut) (?:<youn>|<app>)(?: (?:alles|denn|eigentlich|so|fur mich|tun|machen))*",
+   "wofur ist <app>(?: gut| da)?",
+   "wobei (?:kannst|konnen|kann) (?:<youn>|<app>) (?:mir )?helfen"
+  ],
+  "languages": [
+   "(?:in )?(?:welche[nr]?|wie ?viele|was fur) (?:andere[n]? )?sprachen? (?:sprichst|sprechen|kannst|konnen|verstehst|verstehen|beherrschst|beherrschen|unterstutzt|kennst|schreibst|antwortest|kann|spricht|versteht|hat)(?: (?:du|sie|ihr|<app>))(?: (?:denn|alles|alle|so))?(?: (?:sprechen|verstehen|schreiben|antworten))?",
+   "(?:sprichst|sprechen|kannst|konnen|verstehst|verstehen|beherrschst|beherrschen|spricht|versteht|kann|unterstutzt|sprecht) (?:du|sie|ihr|<app>) (?:auch |denn |eigentlich |wirklich |nur |kein |gut )*(?:auf |in )?<lang>(?:(?: oder| und)? <lang>)*(?: auch)?(?: (?:sprechen|verstehen|schreiben|reden|lesen))?",
+   "(?:konnen|kann|durfen|wollen|sollen|darf) (?:wir|ich) (?:uns |auch |mich |bitte |mit (?:dir|ihnen) |dir |ihnen )*(?:auf |in )?<lang>(?: mit (?:dir|ihnen))? (?:sprechen|reden|unterhalten|schreiben|weitermachen|weiterreden|chatten|kommunizieren|weitersprechen)",
+   "(?:sprichst|sprechen|kannst|konnen|verstehst) (?:du|sie) (?:auch |noch )*(?:andere|weitere|mehrere|fremde) sprachen",
+   "(?:bist du|sind sie|ist <app>) mehrsprachig",
+   "(?:warum|wieso|weshalb) (?:sprichst|sprechen|kannst|konnen|verstehst) (?:du|sie) (?:denn )?(?:kein|nicht) <lang>(?: sprechen)?",
+   "(?:geht|ginge) (?:das |es )?(?:auch )?(?:auf|in) <lang>(?: auch)?",
+   "(?:kannst|konnen|konntest|konnten|wurdest|wurden) (?:du|sie) (?:auch |bitte |denn )*(?:mit )?(?:mir|uns) (?:auch |bitte )*(?:auf |in )?<lang> (?:sprechen|reden|schreiben|chatten|kommunizieren|unterhalten|weiterreden|weiterschreiben)"
+  ]
+ },
+ "follow": {
+  "glue": "(?:wer|wie|was|welche[srmn]?|welches|ist|sind|hat|haben|es|das|die|der|den|dem|dein|deine|ihr|ihre|diese[srn]?|davon|dazu|dafur|gemacht|gebaut|entwickelt|programmiert|selbst|firma|unter|auch|steht|steckt|hinter|lauft|kann|ich|mit|von|denn|eigentlich|dahinter)",
+  "model": "(?:modell|sprachmodell|ki modell|model|llm)",
+  "maker": "(?:app|anwendung|programm|software|entwickler|hersteller|starkllm)",
+  "version": "version",
+  "free": "(?:kostenlos|kostet|lizenz|preis|gratis|open source)",
+  "contact": "(?:kontakt|erreiche ich (?:ihn|euch|sie)|e ?mail(?: ?adresse)?|website|webseite)",
+  "person": "(?:wie alt ist|wo (?:wohnt|lebt|arbeitet)|wann wurde|wer ist|ist|hat|woher kommt|was macht) (?:er|sie|diese person)(?: (?:geboren|verheiratet|kinder|familie|eine familie|beruflich|denn|eigentlich))*",
+  "languages": "(?:(?:in|auf|geht|ist|oder|und|kein|nicht|wie ist es mit|was ist mit|wie siehts mit|mit) )*<lang>(?:(?: oder| und)? <lang>)*(?: (?:auch|nicht|moglich|ok|geht|aus|etwa))*|(?:noch |keine |welche )*(?:andere|weitere|mehr)(?: sprachen)?|(?:nur|bloss) (?:diese|die|europaische)(?: sprachen)?"
+ },
+ "lead": "(?:hey|hi|hallo|ok|okay|also|und|aber|na|nun|bitte|sag mal|sag mir|sagen sie mir|sagen sie mal|kannst du mir sagen|konnen sie mir sagen|weisst du|wissen sie|ich mochte wissen|ich will wissen|ich wusste gern|mal|eigentlich|ehrlich|ubrigens|jetzt|lucy|kurze frage|frage|guten tag|guten morgen|guten abend|entschuldigung|moin|servus|dann|auch|mich interessiert)",
+ "tail": "(?:eigentlich|denn|genau|bitte|jetzt|hier|ursprunglich|nochmal|noch mal|danke|uberhaupt|gerade|heute|oder|oder was|so|auch|wirklich|mal)",
+ "check": {
+  "model": "(?:modell|\\bmodel\\b|\\bllm\\b)",
+  "app": "\\b(?:app|anwendung|programm|software)\\b",
+  "me": "\\bich (?:bin|wurde|heisse)\\b|\\b(?:bin|wurde) ich\\b|\\b(?:hat|haben) mich\\b|\\bmein(?:e)? (?:entwickler|hersteller|schopfer)\\b",
+  "uses": "\\b(?:basier\\w*|auf basis|nutze|nutzt|verwende\\w*|laufe|lauft|beruht|nicht|kein)\\b",
+  "yes": "^(?:ja|genau|richtig|stimmt|korrekt)\\b"
+ },
+ "texts": {
+  "model_known": "Die Antworten hier schreibt ein Sprachmodell (LLM): {model}, entwickelt von {maker}.",
+  "model_based": "Die Antworten hier schreibt ein Sprachmodell (LLM): {model}, entwickelt von {maker} auf der Grundlage von {base}.",
+  "model_unknown": "Die Antworten hier schreibt ein Sprachmodell (LLM) mit dem Namen {model}; wer es entwickelt hat, weiß die App nicht.",
+  "model_online": "Die Antworten hier schreibt das Online-Modell {model} von {provider}, dem Anbieter, der in den Einstellungen gewählt ist.",
+  "app": "StarkLLM, die App darum herum, hat Christian Stark entwickelt.",
+  "more": "StarkLLM ist kostenlos und quelloffen und läuft auf Ihrem eigenen PC.",
+  "who": "Hier antwortet StarkLLM, ein privater Assistent für Ihre Briefe und Dokumente.",
+  "not_that": "Nein, das hier ist nicht {name}.",
+  "what": "StarkLLM ist ein privater Assistent für Ihre Briefe und Dokumente: Es liest PDFs, Word-Dateien, Fotos und Scans, beantwortet Fragen dazu und listet Fristen und Beträge auf.",
+  "version": "Sie benutzen StarkLLM Version {version}. Nach Updates suchen können Sie unter Einstellungen > Updates und Info.",
+  "free": "Ja, StarkLLM ist kostenlos und quelloffen unter der Apache License 2.0. Der Code liegt auf GitHub.",
+  "contact": "Sie erreichen StarkLLM per E-Mail unter info@starkllm.com. Die Website ist https://starkllm.com, und die Postanschrift steht in der App unter Einstellungen > Updates und Info.",
+  "person": "Christian Stark hat StarkLLM entwickelt, die App, die Sie gerade benutzen. Mehr weiß die App über diese Person nicht; Fragen können Sie an info@starkllm.com schicken.",
+  "person_docs": "Christian Stark heißt der Entwickler von StarkLLM, der App, die Sie gerade benutzen.",
+  "languages": "Die App gibt es in zehn Sprachen: {langs}. Sie können mir in jeder davon schreiben, und ich antworte in der Sprache, in der Sie schreiben. Wie gut die Antworten sind, hängt vom Sprachmodell ab ({model}): Nicht jedes Modell schreibt jede Sprache gleich gut.",
+  "language_one": "Ja, Sie können mir auf {lang} schreiben, und ich antworte auf {lang}. Wie gut das gelingt, hängt vom Sprachmodell ab ({model}).",
+  "language_go_on": "Schreiben Sie Ihre nächste Nachricht einfach auf {lang}, dann machen wir so weiter.",
+  "language_other": "Die App selbst gibt es in zehn Sprachen: {langs}. Die Sprache, nach der Sie fragen, gehört nicht dazu. Sie können mir trotzdem in ihr schreiben: Wie gut die Antwort ist, hängt vom Sprachmodell ab ({model})."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "englisch\\w*",
+    "name": "Englisch"
+   },
+   "zh": {
+    "find": "chinesisch\\w*|mandarin",
+    "name": "Chinesisch"
+   },
+   "es": {
+    "find": "spanisch\\w*",
+    "name": "Spanisch"
+   },
+   "ar": {
+    "find": "arabisch\\w*",
+    "name": "Arabisch"
+   },
+   "fr": {
+    "find": "franzosisch\\w*",
+    "name": "Französisch"
+   },
+   "de": {
+    "find": "deutsch\\w*",
+    "name": "Deutsch"
+   },
+   "ja": {
+    "find": "japanisch\\w*",
+    "name": "Japanisch"
+   },
+   "tr": {
+    "find": "turkisch\\w*",
+    "name": "Türkisch"
+   },
+   "fa": {
+    "find": "persisch\\w*|farsi",
+    "name": "Persisch"
+   },
+   "it": {
+    "find": "italienisch\\w*",
+    "name": "Italienisch"
+   }
+  },
+  "others": "russisch|portugiesisch|hindi|niederlandisch|hollandisch|polnisch|ukrainisch|koreanisch|kurdisch|urdu|bengalisch|vietnamesisch|schwedisch|griechisch|rumanisch|tschechisch|ungarisch|hebraisch|indonesisch|serbisch|kroatisch|albanisch|danisch|norwegisch|finnisch|bulgarisch|thailandisch|paschtu|latein",
+  "lead": "(?:nein|ja|leider|tut mir leid|es tut mir leid|entschuldigung|aber|ich|dass|als (?:ki|sprachmodell|ki sprachmodell|ki assistent|assistent)|hallo|derzeit|aktuell|momentan|verzeihung)",
+  "deny": [
+   "(?:ich )?(?:spreche|verstehe|beherrsche|kann|schreibe|unterstutze)(?: ich)?(?: leider| derzeit| aktuell| momentan)* (?:kein|keine|nicht(?: auf| in)?) <lang>",
+   "(?:ich )?kann(?: ich)?(?: leider| derzeit| ihnen| dir| mich)* (?:auf |in )?<lang>(?: leider)? nicht (?:sprechen|schreiben|antworten|kommunizieren|unterhalten|verstehen)",
+   "(?:ich )?(?:kann|spreche|antworte|schreibe)(?: ich)?(?: leider| derzeit| ihnen| dir| mich)* nicht (?:direkt |wirklich )*(?:mit (?:ihnen|dir) )?(?:direkt )?(?:auf|in) <lang>",
+   "(?:auf |in )?<lang> (?:spreche|kann|verstehe|beherrsche|schreibe) ich(?: leider)? nicht",
+   "<lang> wird(?: leider| derzeit)? nicht unterstutzt",
+   "<lang> (?:gehort|ist)(?: leider)? nicht (?:zu|unter|bei) (?:den|meinen) \\w*sprachen"
+  ],
+  "stop": "sprechen|schreiben|chatten|antworten|verstehen|kommunizieren|unterhalten|mit|und|oder|aber|da|weil|denn|jedoch|als|noch|bisher|sondern|ich|leider|derzeit|gut|fliessend|doch|sprache",
+  "only": "ich (?:kann |spreche |verstehe |antworte |schreibe )(?:leider )?(?:nur|ausschliesslich)(?: auf| in)? <lang>.*",
+  "no": "\\b(?:kein\\w*|nicht)\\b"
+ }
+}

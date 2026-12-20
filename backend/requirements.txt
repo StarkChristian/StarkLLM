@@ -7,6 +7,9 @@ python-multipart==0.0.32
 chromadb==1.5.9
 faster-whisper==1.2.1
 piper-tts==1.9.1
+# reading Chinese aloud (app/services/speak_chinese.py): how a character is spoken, and numbers as words
+pypinyin==0.55.0
+unicode-rbnf==2.5.2
 pypdfium2==5.15.2
 requests==2.34.2
 pytesseract==0.3.13
@@ -17,6 +20,9 @@ flashrank==0.2.10
 onnxruntime==1.28.0
 # pandas: the chat's code runner offers it to the user's own snippets (app/api/system.py, tests/test_code_runner.py)
 pandas==3.1.0
+# the time zones for "what time is it in Tehran" (app/services/world_time.py): Windows has none of its own for Python, and
+# pandas brings this package there only
+tzdata==2026.6
 python-jose[cryptography]==3.5.0
 passlib[argon2]==1.7.4
 argon2-cffi==25.1.0

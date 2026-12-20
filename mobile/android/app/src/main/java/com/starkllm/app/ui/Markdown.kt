@@ -86,6 +86,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
                 is Block.Item -> Bidi.blockRtl(block.text, answerRtl)
                 is Block.Quote -> Bidi.blockRtl(block.text, answerRtl)
                 is Block.Code -> false          // code reads left to right
+                is Block.Table -> tableRtl(block, answerRtl)
                 Block.Rule -> answerRtl
             }
             val body = MaterialTheme.typography.bodyLarge.copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr)
@@ -120,6 +121,7 @@ private fun MarkdownBlock(block: Block, body: TextStyle, codeBg: Color) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outline))
             Text(inline(block.text, codeBg), style = body, fontStyle = FontStyle.Italic, modifier = Modifier.weight(1f).padding(start = 10.dp))
         }
+        is Block.Table -> AnswerTable(block, body, codeBg)
         Block.Rule -> HorizontalDivider(Modifier.padding(vertical = 4.dp))
     }
 }

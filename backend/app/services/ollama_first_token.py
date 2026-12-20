@@ -21,6 +21,13 @@ beta.4 eval, 13 Dec 2026: a Persian answer stopped mid-sentence: the window (num
 with done_reason "length", which was not read, so the cut answer was saved as complete. Such an answer is now logged
 and marked ("cut": True in the stream stats, see llm_service.take_stream_stats) when the request set no num_predict
 of its own (then "length" is the user's own limit, not a full window).
+
+Topol, 19 December 2026 (long chats, qwen3:14b): an answer that was not asked for as a stream ended after 150 s with
+"did not answer" and nothing of it was left. Without a stream Ollama is silent until the last word, so the limit held
+for the whole answer. The limits of an answer, all here: only silence is limited, never the length of an answer.
+- before the first word: first_word_limit(), twice; the page shows that the engine still waits;
+- between two pieces: stream_socket_timeout(); the page keeps and saves what was written (answer_runs);
+- an answer nobody reads while it is written (a summary, minutes, stream=false) is streamed too: whole().
 """
 import itertools
 import json
@@ -92,14 +99,27 @@ def window_full(data: dict, payload: dict) -> bool:
     return True
 
 
-def stream_socket_timeout() -> float:
+# A long prompt is read before the first word, and Ollama says nothing while it reads: a PC without a graphics card
+# reads some tens of tokens a second. What is longer than a usual prompt gets more time, up to LONGEST_FIRST_WORD.
+USUAL_PROMPT_TOKENS, READ_TOKENS_PER_SECOND, LONGEST_FIRST_WORD = 2000, 20, 600
+
+
+def first_word_limit(payload: dict) -> float:
+    """Seconds to wait for the first word: settings.FIRST_TOKEN_TIMEOUT_SECONDS, more for a long prompt."""
+    from app.services import context_budget
+    limit = max(0.01, float(settings.FIRST_TOKEN_TIMEOUT_SECONDS))
+    longer = context_budget.estimate_messages((payload or {}).get("messages")) - USUAL_PROMPT_TOKENS
+    return max(limit, min(limit + longer / READ_TOKENS_PER_SECOND, LONGEST_FIRST_WORD))
+
+
+def stream_socket_timeout(payload: dict = None) -> float:
     """The read timeout of a streamed answer: longer than the watch of the first word, so that the watch decides."""
     from app.services.llm_service import REQUEST_TIMEOUT_SECONDS
-    return max(REQUEST_TIMEOUT_SECONDS, float(settings.FIRST_TOKEN_TIMEOUT_SECONDS) + 10)
+    return max(REQUEST_TIMEOUT_SECONDS, first_word_limit(payload) + 10)
 
 
 class NoFirstWord(Exception):
-    """Ollama sent nothing at all within settings.FIRST_TOKEN_TIMEOUT_SECONDS."""
+    """Ollama sent nothing at all within first_word_limit()."""
 
 
 def no_first_word_error(model: str, seconds: float):
@@ -110,22 +130,34 @@ def no_first_word_error(model: str, seconds: float):
         f"or choose a smaller model.", "timeout", 504)
 
 
-def stream(url: str, payload: dict, on_status=None):
+def whole(url: str, payload: dict) -> dict:
+    """The answer in one piece, in the form Ollama gives without a stream: its last line with the whole text."""
+    from app.services import llm_service as L
+    before = getattr(L._stream_stats, "value", None)  # the speed of an answer on the page is not this one's
+    last: dict = {}
+    try:
+        text = L.strip_role_marker("".join(stream(url, payload, last=last)))
+    finally:
+        L._stream_stats.value = before
+    return dict(last, message=dict(last.get("message") or {"role": "assistant"}, content=text))
+
+
+def stream(url: str, payload: dict, on_status=None, last: dict = None):
     """The answer of Ollama, piece by piece (llm_service.LLMService._stream_response). A request that got no word
     within the hard limit and an answer that was only thinking are asked again once, before anything of the answer
-    was shown."""
+    was shown. last: gets Ollama's last line (its counts and done_reason)."""
     from app.services import llm_service as L
     model = payload.get("model")
     waited_again, asked_again = False, False
     try:
         while True:
             try:
-                wrote, thought = yield from _once(url, payload, on_status)
+                wrote, thought = yield from _once(url, payload, on_status, last)
             except NoFirstWord:
                 if waited_again:
-                    raise no_first_word_error(model, settings.FIRST_TOKEN_TIMEOUT_SECONDS)
+                    raise no_first_word_error(model, first_word_limit(payload))
                 waited_again = True
-                logger.warning(f"Model '{model}' wrote nothing within {settings.FIRST_TOKEN_TIMEOUT_SECONDS:g} s: "
+                logger.warning(f"Model '{model}' wrote nothing within {first_word_limit(payload):g} s: "
                                f"request given up, asked once more")
                 continue
             if wrote:
@@ -140,13 +172,13 @@ def stream(url: str, payload: dict, on_status=None):
         raise
     except requests.exceptions.RequestException as e:
         logger.error(f"LLM Streaming API Error: {e}")
-        friendly = L._transport_error(model, e, stream_socket_timeout())
+        friendly = L._transport_error(model, e, stream_socket_timeout(payload))
         if friendly:
             raise friendly from e
         raise
 
 
-def _once(url: str, payload: dict, on_status=None):
+def _once(url: str, payload: dict, on_status=None, last: dict = None):
     """One request to Ollama: yields the pieces of the answer, returns (wrote, thought). Raises NoFirstWord."""
     from app.services import llm_service as L
     response, lines, first = first_line(url, payload, on_status)
@@ -163,6 +195,11 @@ def _once(url: str, payload: dict, on_status=None):
                 if data.get("error"):
                     # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
                     raise L.explain_ollama_error(payload.get("model"), str(data["error"])[:300])
+                if data.get("done"):
+                    L.note_call(payload, data)
+                if data.get("done") and last is not None:
+                    last.clear()
+                    last.update(data)
                 if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
                     L._stream_stats.value = {"tokens": int(data["eval_count"]),
                                              "seconds": float(data["eval_duration"]) / 1e9}
@@ -188,7 +225,7 @@ def first_line(url: str, payload: dict, on_status=None):
     """(response, the iterator of its lines, its first line or None), watched until Ollama sends something. The
     connection is also given to whoever listened in this thread (answer_runs: Stop)."""
     notice = max(0.01, float(settings.MODEL_LOADING_NOTICE_SECONDS))
-    limit = max(0.01, float(settings.FIRST_TOKEN_TIMEOUT_SECONDS))
+    limit = first_word_limit(payload)
     outer = getattr(netguard._opened, "listener", None)
     sockets, got, ready = [], {}, threading.Event()
 
@@ -201,7 +238,7 @@ def first_line(url: str, payload: dict, on_status=None):
         try:
             with netguard.connections_to(opened):
                 got["response"] = netguard.post(url, feature="ollama", json=payload, stream=True,
-                                                timeout=stream_socket_timeout())
+                                                timeout=stream_socket_timeout(payload))
             if got["response"].status_code < 400:
                 got["lines"] = got["response"].iter_lines()
                 got["first"] = next(got["lines"], None)

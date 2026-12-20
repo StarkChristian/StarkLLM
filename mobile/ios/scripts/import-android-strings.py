@@ -35,10 +35,10 @@ KEYS = [
     "error_wrong_pc", "error_code_closed", "error_wrong_code",
     "error_server",
     "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
-    "greeting_evening", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
+    "greeting_evening", "workspaces", "no_workspaces", "workspace_numbered", "my_documents", "chats", "no_chats", "new_chat",
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
-    "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
-    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part",
+    "answer_failed", "answer_incomplete", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
+    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part", "src_slide", "src_sheet", "src_section", "src_chapter",
     "src_ocr", "src_vision", "no_deadlines", "state_overdue", "state_today", "state_soon", "state_upcoming", "state_done",
     "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
     "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
@@ -58,8 +58,13 @@ KEYS = [
     "reminders", "reminder_public_title", "reminder_public_text",
     "asks_in", "calendar", "calendar_auto", "calendar_gregory", "calendar_hint", "calendar_islamic",
     "calendar_persian", "chats_earlier", "chats_pinned", "chats_today", "chats_yesterday", "connection_busy",
-    "dictation_unavailable", "error_no_answer", "home_title", "menu", "new_chat_hint", "recent_chats",
+    "dictation_unavailable", "error_no_answer", "home_title", "language", "menu", "new_chat_hint", "recent_chats",
     "search_chats", "try_again", "upload_no_space",
+    "nav_privacy", "privacy_intro", "mode_offline", "mode_now",
+    "nav_guide", "help_hello", "intro1_title", "intro2_title", "intro2_body", "intro3_title", "intro_next", "intro_start",
+    "nav_documents", "documents_none", "documents_unread",
+    "intro_skip", "help_connect_title", "help_ask_title", "help_add_title", "help_dictate_title", "help_dictate",
+    "help_deadlines_title", "help_privacy_title", "help_trouble_title",
 ]
 
 # Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.

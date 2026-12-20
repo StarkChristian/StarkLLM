@@ -124,31 +124,37 @@ class AnswerRun:
 
     def read(self, ask: Callable[[], object]):
         """The pieces of ask() (the model's stream), until its end or a stop; its error is raised here."""
+        given_up = threading.Event()   # the caller went on without the rest (a closed generator)
+        mine = self._read = queue.SimpleQueue()   # of this request alone: a late piece never reaches the next one
+
         def reader():
             chunks = None
             try:
                 with netguard.connections_to(self.attach):
                     chunks = ask()
                     for chunk in chunks:
-                        if self.stopped:
+                        if self.stopped or given_up.is_set():
                             return
-                        self._read.put(("piece", chunk))
-                self._read.put(("end", None))
+                        mine.put(("piece", chunk))
+                mine.put(("end", None))
             except Exception as e:
-                self._read.put(("error", e))
+                mine.put(("error", e))
             finally:
                 if hasattr(chunks, "close"):
                     chunks.close()
         if self.stopped:
             return
         threading.Thread(target=reader, name=f"model-chat-{self.chat_id}", daemon=True).start()
-        while True:
-            kind, value = self._read.get()
-            if self.stopped or kind in ("end", "stop"):
-                return
-            if kind == "error":
-                raise value
-            yield value
+        try:
+            while True:
+                kind, value = mine.get()
+                if self.stopped or kind in ("end", "stop"):
+                    return
+                if kind == "error":
+                    raise value
+                yield value
+        finally:
+            given_up.set()
 
     def emit(self, piece: str, keep: bool = True) -> None:
         """A piece for the client; keep=False: shown, but not part of the answer (an error note)."""

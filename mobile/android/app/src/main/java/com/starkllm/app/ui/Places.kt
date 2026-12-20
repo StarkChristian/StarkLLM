@@ -102,7 +102,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
             val workspaces = state.workspaces.orEmpty()
             if (workspaces.isEmpty()) item { EmptyHint(stringResource(if (state.workspaces != null) R.string.no_workspaces else unreadText(state, R.string.workspaces_unread))) }
             items(workspaces, key = { "ws-${it.id}" }) { ws ->
-                ListCard(StarkIcons.Folder, bidi(ws.name), onClick = { vm.openWorkspace(ws) }) {
+                ListCard(StarkIcons.Folder, workspaceName(ws.name), onClick = { vm.openWorkspace(ws) }) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -110,19 +110,13 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
     }
 }
 
-// ---- privacy (design B: the switch of the PC's privacy, as a track of three)
+// ---- privacy (design B: the switch of the PC's privacy, as a track)
 
-internal enum class Mode { CONNECTED, OFFLINE, CONFIDENTIAL }
-
-/**
- * The stops of the track: Connected and Offline always; "Confidential" only while the PC is in it (owner, 8 Dec), never
- * as a label in Connected or Offline
- */
-internal fun shownModes(now: Mode?): List<Mode> =
-    if (now == Mode.CONFIDENTIAL) Mode.entries else listOf(Mode.CONNECTED, Mode.OFFLINE)
+/** The stops of the track. The PC's third mode, "Confidential", closes the phone link like Offline: no phone ever sees it. */
+internal enum class Mode { CONNECTED, OFFLINE }
 
 /**
- * How private StarkLLM on the PC is: connected (the phone talks to it), fully offline, confidential (set on the PC only).
+ * How private StarkLLM on the PC is: connected (the phone talks to it) or fully offline.
  * The phone can only make it more private: "Switch fully offline" (with the fingerprint, at the "manage" level); the way
  * back is on the PC.
  */
@@ -139,12 +133,11 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
                 modifier = Modifier.padding(horizontal = 4.dp))
             GlassCard(Modifier.fillMaxWidth().testTag("privacy-track")) {
                 Column(Modifier.padding(vertical = 8.dp)) {
-                    val modes = shownModes(now)
+                    val modes = Mode.entries
                     modes.forEachIndexed { i, mode ->
                         val (title, hint) = when (mode) {
                             Mode.CONNECTED -> R.string.connected to R.string.mode_connected_hint
                             Mode.OFFLINE -> R.string.mode_offline to R.string.mode_offline_hint
-                            Mode.CONFIDENTIAL -> R.string.mode_confidential to R.string.mode_confidential_hint
                         }
                         ModeRow(mode, stringResource(title), stringResource(hint), now, first = i == 0, last = i == modes.lastIndex)
                     }

@@ -9,6 +9,7 @@ import { useToast } from './Toast';
 import { deleteProblem } from '../utils/deleteAnswer';
 import { deleteUrl, namesShown, trashChanged, useTrashChanged, useTrashRequests } from '../utils/trash';
 import { isolate } from '../utils/bidi';
+import { shownChatTitle, shownWorkspaceName } from '../utils/givenNames';
 import { UI_LOCALE, count, list } from '../utils/locale';
 import { serverDate } from '../utils/time';
 import { t } from '../i18n';
@@ -16,7 +17,8 @@ import styles from './Trash.module.css';
 
 const UNDO_MS = 10000;
 const day = (iso) => serverDate(iso).toLocaleDateString(UI_LOCALE);
-const shown = (item) => isolate(item.name || t('Untitled Chat'));
+const nameOf = (item) => (item.kind === 'chat' ? shownChatTitle(item.name, t) : item.name); // a file keeps its name
+const shown = (item) => isolate(nameOf(item));
 
 export default function Trash({ token, onSignedOut }) {
   const toast = useToast();
@@ -77,7 +79,7 @@ export default function Trash({ token, onSignedOut }) {
     }
     const url = item.inTrash ? `/api/v1/trash/${item.kind}/${item.id}${query}` : deleteUrl(item, true);
     const { ok, body } = await call(url, { method: 'DELETE' }, t('Delete failed.'));
-    if (ok || body.detail?.code === 'file_in_use') trashChanged({ ...item, gone: true }); // in use: it waits in the trash
+    if (ok || body.detail?.code === 'file_in_use') trashChanged({ ...item, gone: true, forever: ok }); // in use: it waits in the trash
     if (!ok) return;
     toast.success(t('{name} is deleted for good.', { name: shown(item) }));
   };
@@ -150,9 +152,9 @@ function TrashDialog({ call, onClose, onRestore, onAsk }) {
                       <li key={`${item.kind}-${item.id}`} className={styles.item}>
                         <Icon size={18} className={styles.icon} aria-hidden="true" />
                         <div className={styles.what}>
-                          <bdi className={styles.name} title={item.name}>{item.name || t('Untitled Chat')}</bdi>
+                          <bdi className={styles.name} title={nameOf(item)}>{nameOf(item)}</bdi>
                           <span className={styles.meta}>
-                            <bdi>{item.workspace}</bdi> · {t('In the trash since {date}', { date: day(item.deleted_at) })}
+                            <bdi>{shownWorkspaceName(item.workspace, t)}</bdi> · {t('In the trash since {date}', { date: day(item.deleted_at) })}
                           </span>
                         </div>
                         <div className={styles.actions}>

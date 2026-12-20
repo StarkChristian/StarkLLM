@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import { SidebarTokenMeter } from './ChatMemory';
 import BrandMark from './BrandMark';
+import BrowserButton from './BrowserButton';
 import styles from './Sidebar.module.css';
 import {
   LayoutDashboard, MessageSquare, Database, Settings,
@@ -15,6 +16,8 @@ import EmptyState from './EmptyState';
 import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
+import HintButton from './HoverHint';
+import { isGivenTitle, shownChatTitle } from '../utils/givenNames';
 import { t } from '../i18n';
 import { openHelp } from '../utils/help';
 import { openTrash } from '../utils/trash';
@@ -94,7 +97,7 @@ export default function Sidebar({
   currentModel,
   onOpenModelHub,
   onOpenStudio,
-  writingChatIds = [],
+  writingChatIds = [], offline = false, webTask = null,
 }) {
   // The single local user of the desktop app has no account: nothing to sign out of.
   const isLocal = username === 'local';
@@ -170,12 +173,12 @@ export default function Sidebar({
   const startRename = (e, chat) => {
     e.stopPropagation();
     setEditingChatId(chat.id);
-    setEditTitle(chat.title || '');
+    setEditTitle(shownChatTitle(chat.title, t));
   };
 
   const submitRename = (e) => {
     e?.stopPropagation?.();
-    if (editTitle.trim() && editTitle.trim() !== (chats.find(c => c.id === editingChatId)?.title || '')) {
+    if (editTitle.trim() && editTitle.trim() !== shownChatTitle(chats.find(c => c.id === editingChatId)?.title, t)) {
       onRenameChat(editingChatId, editTitle.trim());
     }
     setEditingChatId(null);
@@ -289,9 +292,9 @@ export default function Sidebar({
                 : <MessageCircle size={13} className={styles.chatIcon} />}
               <div className={styles.chatInfo}>
                 {/* the title's direction: most of its words, like the message box and the bubbles (utils/bidi.js) */}
-                <span className={styles.chatName} dir={chat.title && chat.title !== 'New Chat' ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
+                <span className={styles.chatName} dir={!isGivenTitle(chat.title) ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
                   {chat.is_pinned && <Pin size={10} className={styles.pinnedIcon} aria-label={t('Pinned')} role="img" />}
-                  <ChatTitle text={!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title} />
+                  <ChatTitle text={shownChatTitle(chat.title, t)} />
                 </span>
                 <div className={styles.chatMeta}>
                   {chat.content_match && chatSearchQuery.trim() && (
@@ -383,6 +386,7 @@ export default function Sidebar({
         <kbd className={styles.globalSearchKbd} aria-hidden="true">{keyName('Ctrl')} K</kbd>
       </button>
 
+      <BrowserButton offline={offline} task={webTask} />
       {/* ── Top navigation ── */}
       <nav className={styles.nav} aria-label={t('Main navigation')}>
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
@@ -711,26 +715,26 @@ export default function Sidebar({
           <SidebarStatusDot token={token} />
         </div>
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>
-          <button
+          <HintButton
             className={styles.themeToggleBtn}
             onClick={() => openHelp()}
-            title={t('Open the help centre (F1)')}
+            name={t('Open the help centre (F1)')}
             data-help-open
           >
             <CircleHelp size={16} aria-hidden="true" />
-          </button>
-          <button className={styles.themeToggleBtn} onClick={openTrash} title={t('Trash')}>
+          </HintButton>
+          <HintButton className={styles.themeToggleBtn} onClick={openTrash} name={t('Trash')} text={t('Deleted chats and documents wait here. You can bring them back.')}>
             <Trash2 size={16} aria-hidden="true" />
-          </button>
-          <button
+          </HintButton>
+          <HintButton
             className={styles.themeToggleBtn}
             data-tour="theme"
             onClick={() => setShowThemeMenu(prev => !prev)}
-            title={t('Color Theme')}
+            name={t('Color Theme')} text={t('Choose how StarkLLM looks: light or dark, in many colors.')}
             aria-expanded={showThemeMenu}
           >
             <Palette size={16} />
-          </button>
+          </HintButton>
 
           {showThemeMenu && (
             <div className={styles.themePopover} role="group" aria-label={t('Color Theme')}>
@@ -756,9 +760,9 @@ export default function Sidebar({
           )}
 
           {!isLocal && (
-            <button className={styles.logoutBtn} onClick={onLogout} title={t('Log out')}>
+            <HintButton className={styles.logoutBtn} onClick={onLogout} name={t('Log out')}>
               <LogOut size={16} />
-            </button>
+            </HintButton>
           )}
         </div>
       </div>

@@ -181,7 +181,7 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"new_count":3}"#)
         case "/api/v1/dashboard/home":
             send(context, .ok, #"{"today":"t","recent":[{"id":7,"filename":"m.pdf","suspicious":true,"asked_amount":"148.90 GBP"}],"dates":[]}"#)
-        case "/api/v1/chat/session/42/stop":
+        case "/api/v1/chat/stop":
             send(context, .ok, #"{"stopped":true,"message_id":41,"generating":false,"answer_status":"stopped"}"#)
         case "/phone/v1/status":
             send(context, .ok, #"{"version":"2.7.0","level":"manage","actions":["backup-now"]}"#)
