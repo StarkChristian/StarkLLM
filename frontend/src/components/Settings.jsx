@@ -273,10 +273,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {/* ───── Account ───── */}
           {shown === 'account' && (
             <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <User size={18} />
-                <h2>{t('Account Settings')}</h2>
-              </div>
               {exampleKey && (
                 <div className={`${styles.msg} ${styles.msgError}`} role="alert">
                   {t('This StarkLLM runs with the published example key (SECRET_KEY). Set a key of your own before you keep personal documents in it.')}

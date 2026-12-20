@@ -217,7 +217,7 @@ export default function PrivacyPanel({ token }) {
       )}
 
       <h3 className={styles.sub}>{t('What each mode blocks')}</h3>
-      <div className={styles.tableWrap}>
+      <div className={styles.tableWrap} role="region" aria-label={t('What each mode blocks')} tabIndex={0}>
         <table className={`${styles.table} ${styles.modes}`}>
           <thead>
             <tr>
@@ -348,7 +348,7 @@ export default function PrivacyPanel({ token }) {
       {rows.length === 0 ? (
         <p className={styles.empty}><ShieldCheck size={14} /> {t('No connection to the internet so far.')}</p>
       ) : (
-        <div className={styles.tableWrap}>
+        <div className={styles.tableWrap} role="region" aria-label={t('Connections')} tabIndex={0}>
           <table className={styles.table}>
             <thead>
               <tr>
