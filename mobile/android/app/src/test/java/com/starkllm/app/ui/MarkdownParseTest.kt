@@ -84,6 +84,12 @@ class MarkdownParseTest {
         fun table(vararg cells: String) = Block.Table(cells.take(2), listOf(null, null), listOf(cells.drop(2)))
         assertEquals(true, tableRtl(table("\u0646\u0627\u0645\u0647", "\u0645\u0628\u0644\u063A", "Stadtwerke", "\u06F5\u06F2 \u06CC\u0648\u0631\u0648"), answerRtl = false))
         assertEquals(false, tableRtl(table("Brief", "Betrag", "\u0646\u0627\u0645\u0647", "52"), answerRtl = true))
+        // an Arabic table about German letters: more Latin cells than Arabic ones, the columns begin on the right all the same
+        val arabic = Block.Table(listOf("\u0627\u0644\u0645\u0631\u0633\u0644", "\u0627\u0644\u0645\u0628\u0644\u063A"), listOf(null, null),
+            listOf(listOf("Stadtwerke GmbH", "52,40 EUR"), listOf("Telekom", "81 EUR"), listOf("Finanzamt", "12 EUR")))
+        assertEquals(true, tableRtl(arabic, answerRtl = false))
+        assertEquals("a name first, then Arabic", true, cellRtl("Stadtwerke \u062A\u0637\u0644\u0628 \u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u0622\u0646", tableRtl = false))
+        assertEquals(false, cellRtl("52,40 EUR", tableRtl = true))
         assertEquals("numbers only: as the answer", true, tableRtl(table("1", "2", "3", "4"), answerRtl = true))
     }
 }

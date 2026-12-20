@@ -34,9 +34,22 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-/** A table's columns run in the direction of most of its cells (as on the PC and the iPhone); a tie: the answer's */
+private val SPACES = Regex("\\s+")
+
+/** A cell reads in the direction of most of its words ("Stadtwerke" in front of an Arabic sentence does not turn it) */
+internal fun cellRtl(cell: String, tableRtl: Boolean): Boolean {
+    val words = cell.split(SPACES).mapNotNull(Bidi::firstStrongRtl)
+    val rtl = words.count { it }
+    return if (rtl * 2 == words.size) words.firstOrNull() ?: tableRtl else rtl * 2 > words.size
+}
+
+/**
+ * Which side a table's columns begin on: where its headings and its sentences read (a tie: the answer's side). Short
+ * cells do not count: names, "52,40 EUR" and dates are Latin in an Arabic table too, and there are often more of them.
+ */
 internal fun tableRtl(table: Block.Table, answerRtl: Boolean): Boolean {
-    val votes = (table.header + table.rows.flatten()).mapNotNull(Bidi::firstStrongRtl)
+    val telling = table.header + table.rows.flatten().filter { it.split(SPACES).count { w -> w.any(Char::isLetter) } >= 3 }
+    val votes = telling.filter { it.any(Char::isLetter) }.map { cellRtl(it, answerRtl) }
     val rtl = votes.count { it }
     return if (rtl * 2 == votes.size) answerRtl else rtl * 2 > votes.size
 }
@@ -79,7 +92,7 @@ internal fun AnswerTable(table: Block.Table, body: TextStyle, codeBg: Color) {
                             inline(cell, codeBg),
                             style = small.copy(
                                 fontWeight = if (r == 0) FontWeight.SemiBold else small.fontWeight,
-                                textDirection = if (Bidi.blockRtl(cell, rtl)) TextDirection.Rtl else TextDirection.Ltr,
+                                textDirection = if (cellRtl(cell, rtl)) TextDirection.Rtl else TextDirection.Ltr,
                                 // all cells of a column stand at the same edge, whatever their own direction is
                                 textAlign = when (table.align.getOrNull(c)) {
                                     Block.Align.CENTER -> TextAlign.Center

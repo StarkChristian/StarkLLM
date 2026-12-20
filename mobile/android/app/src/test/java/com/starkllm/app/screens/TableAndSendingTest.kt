@@ -3,6 +3,9 @@ package com.starkllm.app.screens
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -31,8 +34,19 @@ class TableAndSendingTest : ScreenTest() {
         "| \u0634\u0631\u06A9\u062A \u0622\u0628 | \u06F5\u06F2\u066B\u06F4\u06F0 \u06CC\u0648\u0631\u0648 | \u062A\u0627 \u06F1\u06F5 \u062F\u0633\u0627\u0645\u0628\u0631 |\n" +
         "| Stadtwerke GmbH | \u06F8\u06F1 \u06CC\u0648\u0631\u0648 | \u062A\u0627 \u067E\u0627\u06CC\u0627\u0646 \u0645\u0627\u0647 \u0698\u0627\u0646\u0648\u06CC\u0647 |"
 
+    // an Arabic table with German senders, amounts and a mixed sentence:
+    // "sender | amount | date | note"; "Stadtwerke asks for payment before 15.12.2026 to IBAN DE00"
+    private val arabic = "\u0647\u0630\u0647 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631:\n\n" +
+        "| \u0627\u0644\u0645\u0631\u0633\u0644 | \u0627\u0644\u0645\u0628\u0644\u063A | \u0627\u0644\u0645\u0648\u0639\u062F | \u0645\u0644\u0627\u062D\u0638\u0629 |\n|---|---|---|---|\n" +
+        "| Stadtwerke GmbH | 52,40 EUR | 15.12.2026 | Stadtwerke \u062A\u0637\u0644\u0628 \u0627\u0644\u062F\u0641\u0639 \u0642\u0628\u0644 15.12.2026 |\n" +
+        "| Telekom | \u0668\u0661 \u064A\u0648\u0631\u0648 | 03.01.2027 | \u0627\u0644\u0639\u0642\u062F \u0631\u0642\u0645 AB-4711 |\n| Finanzamt | -12,00 EUR | - | ELSTER |"
+
     private fun answer(device: String, size: Float, text: String) =
-        show(device, size) { _, _ -> Column(Modifier.verticalScroll(rememberScrollState())) { Answer(ChatLine("assistant", text)) } }
+        show(device, size) { _, _ ->
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+                Column(Modifier.verticalScroll(rememberScrollState())) { Answer(ChatLine("assistant", text)) }
+            }
+        }
 
     private fun cell(row: Int, column: Int): SemanticsNode =
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.CollectionItemInfo), useUnmergedTree = true).fetchSemanticsNodes().single {
@@ -67,8 +81,19 @@ class TableAndSendingTest : ScreenTest() {
     }
 
     @Test
+    fun anArabicTableWithLatinNamesAndAmountsRunsFromTheRight() {
+        for ((device, size) in listOf(FLIP5.replaceFirst("de-", "ar-") to 1.0f, FLIP5 to 1.0f, FLIP5_LARGEST.replaceFirst("de-", "ar-") to LARGEST_TEXT)) {
+            answer(device, size, arabic)
+            screenshot("table-arabic-${device.take(2)}-${if (size > 1f) "largest" else "normal"}")
+            for (r in 0..3) for (c in 0..2) assertTrue("$device $r $c", cell(r, c).positionInRoot.x > cell(r, c + 1).positionInRoot.x)
+            assertEquals(device, emptyList<String>(), cutTexts().filter { it.startsWith("answer-table") })
+            close()
+        }
+    }
+
+    @Test
     fun atTheLargestTextNoCellIsCutAndTheTableMovesSideways() {
-        for ((name, text) in listOf("de" to german, "fa" to persian, "ar" to persian)) {
+        for ((name, text) in listOf("de" to german, "fa" to persian)) {
             answer(FLIP5_LARGEST.replaceFirst("de-", "$name-"), LARGEST_TEXT, text)
             screenshot("table-largest-$name")
             assertEquals(name, emptyList<String>(), cutTexts().filter { it.startsWith("answer-table") })
