@@ -18,6 +18,7 @@ from typing import List
 
 logger = logging.getLogger(__name__)
 MESSAGES = 200
+MAX_TOLD = 60000          # characters
 
 # the conversation named: what we decided, said, "earlier", "above", "this chat"
 _BACK = re.compile("|".join((
@@ -96,3 +97,13 @@ def unseen(ct, terms: List[str]) -> List[str]:
     except Exception as e:
         logger.warning(f"words of the chat not checked: {e}")
         return terms
+
+
+def told(ct) -> str:
+    """What the user wrote earlier in this chat, newest first, for the sources line: a figure or word of it is no sign that a
+    document was used (answer_sources.py). "" without a chat."""
+    try:
+        return "\n".join(t for r, t in _earlier(ct) if r == "user")[:MAX_TOLD]
+    except Exception as e:
+        logger.warning(f"what the user told not read: {e}")
+        return ""
