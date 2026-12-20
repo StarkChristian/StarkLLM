@@ -27,7 +27,7 @@ final class AuditTests: XCTestCase {
         check("home-end")
         app.openMenu()
         check("menu")
-        for (place, name) in [(XCUIApplication.Place.deadlines, "deadlines"), (.pc, "this-pc"), (.privacy, "privacy"), (.settings, "settings")] {
+        for (place, name) in [(XCUIApplication.Place.documents, "documents"), (.deadlines, "deadlines"), (.pc, "this-pc"), (.privacy, "privacy"), (.settings, "settings")] {
             app.go(to: place)
             check(name)
             app.swipeUp()
