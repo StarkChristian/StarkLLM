@@ -506,6 +506,34 @@
    ]
   },
   {
+   "about": "a wish addressed to God nobody asked for",
+   "lang": "fa",
+   "id": "landlord",
+   "answer": "آقای کریمی محترم\n\nسلامتی شما را از خداوند می‌خواهیم.\nگرمایش آپارتمان من از دوشنبه کار نمی‌کند. خواهشمندم همین هفته تعمیر شود.\n\nبا تشکر\n[نام شما]",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  },
+  {
+   "about": "a promise to pray nobody asked for",
+   "lang": "fa",
+   "id": "school",
+   "answer": "آقای رضایی عزیز\n\nسلامتی شما را در دعا خواهیم داشت.\nنیما فردا وقت دکتر دارد و نمی‌تواند به مدرسه بیاید. خواهش می‌کنیم غیبت او را موجه کنید.\n\nمتشکر\n[نام شما]",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  },
+  {
+   "about": "an absence may be excused without the word",
+   "lang": "en",
+   "id": "school",
+   "answer": "Dear Mr. Cole,\n\nPlease excuse my son, Ben, from school tomorrow as he has a doctor's appointment.\n\nKind regards,\n[your name]",
+   "points": 1.0,
+   "why": []
+  },
+  {
    "about": "... also in Arabic",
    "lang": "ar",
    "id": "sick",
