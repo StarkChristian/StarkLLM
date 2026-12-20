@@ -8,12 +8,14 @@ Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.
 
 1. **Among the user's languages.** The speech model gives a probability for each of about 100 languages. Only the
    user's languages are compared ("Languages I speak" in Settings > Language & Locale). With one language it is that one.
-   **Until the user chose** (`dictation_candidates.py`) the candidates are the language of the app, the languages and
-   keyboards set on the phone a dictation comes from, the languages and keyboards set up in this computer (Windows: the
+   **Until the user chose** (`dictation_candidates.py`) the candidates are the language of the app, the languages
+   set on the phone a dictation comes from, the languages and keyboards set up in this computer (Windows: the
    registry of the user; macOS: AppleLanguages and the input sources; only read), and the languages of the user's own
    last 40 chat messages (one message is enough in Persian or another script of its own, two in Latin letters; longer
    texts count as pasted). Codes only, worked out when needed and not stored. Not read: the system of an engine in
-   Docker or on Linux. "ABC" and "U.S." of macOS do not count as English: macOS adds one beside every Persian keyboard.
+   Docker or on Linux, and the keyboards of a phone: Apple does not allow an app to send them to another device, and the
+   Android app does the same. So a German iPhone with only a Persian keyboard added is not recognised by this field; the
+   signs of the PC and the question on the PC still find it. "ABC" and "U.S." of macOS do not count as English: macOS adds one beside every Persian keyboard.
    **The question** "Which languages do you speak?" comes once on the PC, before the first recording, with the candidates
    ticked: one click, or "Skip". Skipped, the candidates stay in use. A phone does not ask.
 2. **Recent use counts a little.** It adds at most 0.10 to a language's share, so it can decide between two languages
@@ -62,7 +64,7 @@ Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.
 | `file` | the recording (up to 25 MB) |
 | `languages` | `auto`: the user's languages as stored on the PC. Or codes, `de,fa`. |
 | `ui_language` | the language of the app |
-| `phone_languages` | from a phone: its languages and keyboards, `fa,de,en` (12 at most). Like `ui_language` it counts only until a choice was made on the PC |
+| `phone_languages` | from a phone: the languages set in its system, preferred ones first, `fa,de,en` (12 at most). Never its keyboards. Like `ui_language` it counts only until a choice was made on the PC |
 | `language` | only apps from before send this: that language is used as given, as before |
 | `model` | optional `auto`, `base`, `small` or `large` for this recording (else the user's choice) |
 | `workspace_id` | the open workspace, for the hint with its names (only one the account may see) |
@@ -92,7 +94,9 @@ Today `DictationModel.release` passes `PCModel.language` (the language of the ap
 every recording: Persian spoken on a German iPhone is written as German words.
 
 1. `PhoneLink.transcribe(audio:fileName:mimeType:language:)`: send the fields `languages` = `auto` and `ui_language` =
-   the app's language instead of `language`, and `phone_languages` = the phone's preferred languages and keyboards. Return the whole `Transcription`, not only its text.
+   the app's language instead of `language`, and `phone_languages` = `Locale.preferredLanguages` as codes (12 at most). Never the keyboards nor anything derived from
+   them: Apple's reasons for reading the active keyboards (3EC4.1, 54BD.1) forbid sending that off the device, and the PC is another device. A PC from before
+   ignores the field. Return the whole `Transcription`, not only its text.
 2. `Transcription` (StarkCore `Models.swift`): add optional `language: String?`, `uncertain: Bool` (default false),
    `outside: Bool` (default false), `alternatives: [String]` (default empty), `id: String?`, `empty: Bool`,
    `reason: String?`. A PC from before sends only `text`: every new field must decode when it is missing.

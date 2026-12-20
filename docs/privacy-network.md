@@ -106,7 +106,7 @@ the text (E7 is only its one-time download). What the engine keeps for it (`back
 - **In memory only:** the last recording of each account, for at most two minutes or until the text is sent, so that
   it can be written down again in another language. It is never written to disk.
 - Until the user chose, the engine reads which languages and keyboards are set up in this computer and which languages
-  the account's last chat messages are written in, and a phone names its own with a dictation. Only to choose among them,
+  the account's last chat messages are written in, and a phone sends the languages set in its system with a dictation (never its keyboards). Only to choose among them,
   on this PC; none of it is stored or sent (`backend/app/services/dictation_candidates.py`).
 - A language is added to the list only by the user: one that was heard clearly several times is proposed, not added.
 - Names of the open workspace and its newest documents (at most 160 characters) are given to the speech model on this

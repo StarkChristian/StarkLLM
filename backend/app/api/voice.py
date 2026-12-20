@@ -105,7 +105,7 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
     """Dictation (services/dictation.py). The recording is read in memory, never written to disk.
 
     languages: "auto" (the user's languages as stored here) or codes like "de,fa"; ui_language: the language of the
-    app; phone_languages: the languages and keyboards set on the phone, "fa,de,en" (both count until a choice was made,
+    app; phone_languages: the languages set on the phone, "fa,de,en" (both count until a choice was made,
     dictation_candidates.py). An app from before this change sends only `language`:
     that language is used as given, as before. workspace_id: the open workspace; its names help the speech model
     (dictation_names.py). The answer always has "text"; the other fields are new."""
