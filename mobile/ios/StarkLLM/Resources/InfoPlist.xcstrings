@@ -43,7 +43,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM usa la fotocamera solo quando toccate: per leggere il codice QR del vostro PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
+            "value": "StarkLLM usa la fotocamera solo quando Lei tocca: per leggere il codice QR del Suo PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
           }
         },
         "ja": {
@@ -109,7 +109,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM usa Face ID per sbloccare l'app quando attivate il blocco dell'app."
+            "value": "StarkLLM usa Face ID per sbloccare l'app quando Lei attiva il blocco dell'app."
           }
         },
         "ja": {
@@ -175,7 +175,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM si collega a StarkLLM sul vostro PC nella rete di casa. Raggiunge solo il PC che avete collegato."
+            "value": "StarkLLM si collega a StarkLLM sul Suo PC nella rete di casa. Raggiunge solo il PC che Lei ha collegato."
           }
         },
         "ja": {
@@ -241,7 +241,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM usa il microfono solo mentre registrate con il pulsante del microfono. La registrazione va al vostro PC, che scrive ciò che avete detto."
+            "value": "StarkLLM usa il microfono solo mentre Lei registra con il pulsante del microfono. La registrazione va al Suo PC, che scrive ciò che ha detto."
           }
         },
         "ja": {
