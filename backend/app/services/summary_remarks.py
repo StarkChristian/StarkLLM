@@ -148,11 +148,15 @@ def _labels(sections: dict, told: list) -> int:
     return changed
 
 
+def _digits(text: str) -> str:
+    return "".join(str(int(c)) for c in text if c.isdecimal())
+
+
 def _label(value, told: list) -> str:
     """What the user calls this number when it is the number of something, and never a phone number; "" else."""
     from app.services.summary_check import _pieces
-    label = ""
-    for text in told:
+    label, digits = "", _digits(value.text)
+    for text in (t for t in told if digits in _digits(t)):       # reading every value of a long chat takes seconds
         for piece in _pieces(text):
             for v in cv.values(piece):
                 if not cv.same(v, value):
