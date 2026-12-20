@@ -28,6 +28,9 @@ final class SideMenuTests: XCTestCase {
         shot("2-menu")
         let side = app.buttons["menu_home"].frame.midX < app.frame.midX
         XCTAssertEqual(side, !["ar", "fa"].contains(language), "the menu is on the wrong side")
+        app.go(to: .documents)
+        XCTAssert(app.descendants(matching: .any)["document"].firstMatch.waitForExistence(timeout: 5), "no documents")
+        shot("3-documents")
         app.go(to: .deadlines)
         shot("3-deadlines")
         app.openMenu()
@@ -52,6 +55,25 @@ final class SideMenuTests: XCTestCase {
         XCTAssertEqual(menuShown, beside)
         XCTAssertNotEqual(app.buttons["menu_button"].exists, beside)
         shot("7-home-landscape")
+    }
+
+    /// the heading on Today leads to all documents; a workspace there starts a chat in it
+    func testDocuments() {
+        let all = app.buttons["today_documents"]
+        for _ in 0..<10 where !(all.exists && all.isHittable) { app.swipeUp(velocity: .slow) }
+        shot("11-home-documents")
+        all.tap()
+        let workspace = app.buttons.matching(identifier: "workspace")
+        XCTAssert(app.descendants(matching: .any)["document"].firstMatch.waitForExistence(timeout: 5), "no documents")
+        for i in 0..<14 where !(workspace.firstMatch.exists && workspace.firstMatch.isHittable) { shot("12-documents-\(i)"); app.swipeUp(velocity: .slow) }
+        app.swipeUp()
+        shot("13-documents-end")
+        let last = workspace.element(boundBy: workspace.count - 1), name = last.label
+        last.tap()
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "no chat")
+        XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch.waitForExistence(timeout: 5),
+                  "the chat is in another workspace")
+        shot("14-chat")
     }
 
     func testChatsOfTheMenu() {

@@ -36,7 +36,7 @@ struct TodayView: View {
                     Section { PhotographLetter(pc: pc) }
                 }
                 if let deadlines = pc.deadlines { next(openDeadlines(deadlines)) }
-                NewDocumentsSection(pc: pc)
+                NewDocumentsSection(pc: pc) { path.append(.documents) }
                 if !pc.recent.isEmpty {
                     Section(quiet: "recent_chats") {
                         ForEach(pc.recent.prefix(2)) { r in
