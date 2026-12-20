@@ -46,14 +46,19 @@ struct ThisPCView: View {
                 }
                 Section {
                     Button(action: privacy) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("nav_privacy").foregroundStyle(Color.primary)
-                                Text("privacy_open_hint").font(.footnote).foregroundStyle(Brand.quiet)
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("nav_privacy").foregroundStyle(Color.primary)
+                                    Text("privacy_open_hint").font(.footnote).foregroundStyle(Brand.quiet)
+                                }
+                            } icon: {
+                                Image(systemName: "lock.shield")
                             }
-                        } icon: {
-                            Image(systemName: "checkmark.shield")
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
                         }
+                        .contentShape(.rect)
                     }
                     .accessibilityIdentifier("pc_privacy")
                 }
