@@ -265,6 +265,39 @@
     ]
    ],
    "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Escribe una carta corta a mi casero, el señor Molina: la calefacción de mi piso no funciona desde el lunes. Hace mucho frío y mi hija pequeña está enferma. Quiero que la reparen esta semana.",
+   "need": [
+    [
+     "calefacción"
+    ],
+    [
+     "molina"
+    ],
+    [
+     "frío"
+    ],
+    [
+     "hija"
+    ],
+    [
+     "enferma"
+    ]
+   ],
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
+   ],
+   "kind": "letter",
+   "extra": true
   }
  ],
  "picture": [
@@ -300,6 +333,16 @@
   "cancel": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con un saludo cortés al destinatario, por ejemplo «Estimados señores».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
   "neighbour": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con un saludo cortés al destinatario, por ejemplo «Estimados señores».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
   "sick": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimada señora Prieto».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
-  "school": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimado señor Navarro».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre]."
+  "school": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimado señor Navarro».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
+  "reason": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimado señor Molina».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre]."
+ },
+ "letters5": {
+  "landlord": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimado señor Molina».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado, y nombra los días como él. Cada dato y cada motivo que da se queda en la carta. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
+  "person": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con un saludo cortés al destinatario, por ejemplo «Estimados señores».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado, y nombra los días como él. Cada dato y cada motivo que da se queda en la carta. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y Sara.",
+  "cancel": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con un saludo cortés al destinatario, por ejemplo «Estimados señores».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado, y nombra los días como él. Cada dato y cada motivo que da se queda en la carta. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
+  "neighbour": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con un saludo cortés al destinatario, por ejemplo «Estimados señores».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado, y nombra los días como él. Cada dato y cada motivo que da se queda en la carta. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
+  "sick": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimada señora Prieto».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado, y nombra los días como él. Cada dato y cada motivo que da se queda en la carta. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
+  "school": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimado señor Navarro».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado, y nombra los días como él. Cada dato y cada motivo que da se queda en la carta. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre].",
+  "reason": "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.\nEmpieza con «Estimado señor Molina».\nNo escribas ninguna fecha, número o nombre que el usuario no haya dado, y nombra los días como él. Cada dato y cada motivo que da se queda en la carta. Pide exactamente lo que quiere el usuario.\nTermina con «Atentamente» y [su nombre]."
  }
 }
