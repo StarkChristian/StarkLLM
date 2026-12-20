@@ -201,12 +201,15 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
         # the window in estimated tokens: the engine's own counts of this model correct the estimate (#561)
         window = int(int(window) / context_budget.correction(model, messages))
 
-        def fitted(lines):
-            return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window) - whole_text.room(whole, window), options.get("num_predict"), numbers,
+        def fitted(lines, extra=0, into=numbers):
+            return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window) - extra, options.get("num_predict"), into,
                                                     getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE)
-        out = fitted(found if getattr(chat, "_has_summary", False) else [])
-        if found and not getattr(chat, "_has_summary", False) and numbers.get("dropped"):
-            out = fitted(found)
+        lines = found if getattr(chat, "_has_summary", False) else []
+        out = fitted(lines)
+        if found and not lines and numbers.get("dropped"):
+            lines, out = found, fitted(found)
+        if whole_text.missing(out, whole):      # only for this question: what it leaves out is no reason for a summary
+            out = fitted(lines, whole_text.room(whole, window), {})
         numbers.update(_parts(messages), window=window, fresh_messages=getattr(chat, "_fresh_messages", None) or 0, trigger_percent=prefs["trigger_percent"],
                        auto_summary=prefs["auto_summary"])
     except Exception as e:

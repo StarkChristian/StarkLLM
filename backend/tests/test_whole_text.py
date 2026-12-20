@@ -76,3 +76,13 @@ def test_the_prompt_has_the_text_when_the_turn_has_left_it():
                               N(provider="ollama", base_url=None), {"num_ctx": 8192}, None, chat)
     assert out[-1]["content"] == ASK and SECOND in out[-2]["content"]
     assert chat_compaction.context_budget.estimate_tokens("".join(m["content"] for m in out)) < 8192
+
+
+def test_a_text_that_still_stands_in_the_prompt_takes_no_room():
+    ask, report = {"role": "user", "content": ASK}, []
+    chats = [N(id=0, _whole_text=note, _earlier=[], _has_summary=True, _fresh_messages=4) for note in ("", whole_text.look_up(rows(*CHAT), ASK))]
+    talk = [m for q, a in CHAT for m in ({"role": "user", "content": q}, {"role": "assistant", "content": a})]
+    for chat in chats:
+        report.append(chat_compaction.fit([{"role": "system", "content": "You are StarkLLM."}, *talk, ask], "m", N(provider="ollama", base_url=None),
+                                          {"num_ctx": 8192}, None, chat))
+    assert report[0] == report[1]

@@ -167,10 +167,15 @@ def room(note: str, window: int) -> int:
     return context_budget.estimate_tokens(fits) + 120 if (fits := _fitting(note, window)) else 0
 
 
+def missing(messages: list, note: str) -> bool:
+    """The text of the note does not stand in the messages in full."""
+    version = note.partition(f"\n\n{SINCE}")[0]
+    return bool(note) and not any(version in str(m.get("content") or "") for m in messages)
+
+
 def add(messages: list, note: str, window: int) -> list:
     """messages with the note in front of the question."""
     ask, fits = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=None), _fitting(note, window)
-    version = fits.partition(f"\n\n{SINCE}")[0]
-    if not fits or ask is None or any(version in str(m.get("content") or "") for m in messages):      # it still stands there in full
+    if not fits or ask is None or not missing(messages, note):
         return messages
     return messages[:ask] + [{"role": "system", "content": f"{HEAD}\n{untrusted.data_block(fits)}"}] + messages[ask:]
