@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Download, Loader, Volume2, X } from 'lucide-react';
 import styles from './VoiceOffer.module.css';
+import SystemVoiceHint from './SystemVoiceHint';
 import { useVoicePackages } from '../hooks/useVoicePackages';
 import { UNKNOWN } from '../utils/speech';
 import { downloadPercent, megabytes } from '../utils/documentHealth';
@@ -32,7 +33,7 @@ export default function VoiceOffer({ offer, token, onClose, onReady }) {
         {offer.language !== UNKNOWN && pack && <p>{t('There is no voice for {language} on this PC yet.', name)}</p>}
         {offer.language !== UNKNOWN && !pack && (
           <p>{t('StarkLLM has no voice for {language} yet, so it does not read this aloud.', name)}{' '}
-            {t('If you add a voice for {language} in the settings of your computer, StarkLLM reads with it.', name)}</p>
+            <SystemVoiceHint language={offer.language} /></p>
         )}
         {percent != null && <p><Loader size={14} className="spinner" aria-hidden="true" /> {t('Downloading... {percent} % of {size}', { percent, size })}</p>}
         {pack && percent == null && <p>{t('The voice is fetched once and then reads aloud without the internet.')}</p>}

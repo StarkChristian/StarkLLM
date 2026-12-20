@@ -399,6 +399,13 @@
   },
   {
    "part": "Models, voices and fonts",
+   "name": "tr_TR-antalia-medium",
+   "licence": "voice and voice data CC BY 4.0 (Antalia, Patientdesk.ai), base voice LJ Speech, public domain (see MODEL_CARD)",
+   "link": "https://huggingface.co/ozgurguler/piper-tr-antalia-medium/blob/22b2a016887632416c2a5fb2de515c3957077e47/MODEL_CARD.md",
+   "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
    "name": "zh_CN-chaowen-medium",
    "licence": "voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT",
    "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/zh/zh_CN/chaowen/medium/MODEL_CARD",

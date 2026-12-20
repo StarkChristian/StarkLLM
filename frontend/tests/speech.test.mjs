@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { detectLanguage, textLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices, spokenText, UNKNOWN } from '../src/utils/speech.js';
+import { detectLanguage, textLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices, spokenText, systemVoicePlace, UNKNOWN } from '../src/utils/speech.js';
 
 const VOICES = [
   { id: 'en_US-mike-medium', language: 'en' },
@@ -166,4 +166,13 @@ test('the button is there for every answer, also right-to-left, and a missing vo
   assert.match(hook, /if \(!voice \|\| by === 'system'\)/);
   assert.ok(hook.indexOf('setVoiceOffer({ index') < hook.indexOf('/voice/synthesize'), 'nothing is spoken before a voice of the language is found');
   assert.match(read('components/Settings.jsx'), /shown === 'language' && <VoicePackages/);
+});
+
+test('the note about the voice of the computer fits the system: Windows has no Persian voice, the Mac has one', () => {
+  const [windows, mac, linux] = [{ platform: 'Win32' }, { platform: 'MacIntel' }, { platform: 'Linux x86_64' }];
+  assert.equal(systemVoicePlace('fa', windows), 'windows-none');
+  assert.equal(systemVoicePlace('fa', mac), 'mac');
+  assert.equal(systemVoicePlace('ja', windows), 'windows');
+  assert.equal(systemVoicePlace('ja', { userAgentData: { platform: 'macOS' } }), 'mac');
+  assert.equal(systemVoicePlace('fa', linux), '');
 });

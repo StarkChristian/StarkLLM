@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle, Download, Loader, Trash2, Volume2 } from 'lucide-react';
 import styles from './Settings.module.css';
+import SystemVoiceHint from './SystemVoiceHint';
 import { useVoicePackages } from '../hooks/useVoicePackages';
 import { listVoices, localVoice } from '../utils/speech';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
@@ -36,8 +37,8 @@ export default function VoicePackages({ token }) {
           )}
         </div>
         {!pack?.installed && localVoice(system, code) && <p className={styles.hint}>{t('Your computer has a voice for this language.')}</p>}
-        {!pack && !localVoice(system, code) && <p className={styles.hint}>{t('There is no good voice for this language yet that StarkLLM may use. If you add one in the settings of your computer, StarkLLM reads with it.')}</p>}
-        {pack && <p className={styles.hint}><bdi dir="ltr"><a href={pack.card} target="_blank" rel="noreferrer">{pack.credit}</a> · {pack.licence}</bdi></p>}
+        {!pack && !localVoice(system, code) && <p className={styles.hint}>{t('There is no good voice for this language yet that StarkLLM may use.')} <SystemVoiceHint language={code} /></p>}
+        {pack && <p className={styles.hint} style={{ margin: 0 }}><bdi dir="ltr"><a href={pack.card} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>{pack.credit}</a> · {pack.licence}</bdi></p>}
         {pack?.download.state === 'failed' && <p className={styles.hint} role="alert">{t('The download did not work: {error}', { error: pack.download.error })}</p>}
       </li>
     );

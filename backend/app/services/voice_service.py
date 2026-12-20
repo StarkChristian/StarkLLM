@@ -33,6 +33,10 @@ def packages_dir() -> str:
     return os.path.abspath(os.path.join("data", "models", "voices"))
 
 
+def came_with_the_setup(voice: str) -> bool:
+    return os.path.isfile(VOICE_MODELS.get(voice, ""))
+
+
 class NoVoice(LookupError):
     """There is no voice for the language of the text. A voice of another language would only spell out letters."""
 
@@ -192,12 +196,12 @@ def _self_test() -> int:
     Whisper. CI runs it from the engine package for Windows (no Docker), started in another folder than the code."""
     import tempfile
 
-    voices = [v["id"] for v in available_voices()]
-    print("voices:", ", ".join(voices))
-    missing = [v for v in VOICE_MODELS if v not in voices]
-    if missing:
-        print("missing:", ", ".join(missing))
-        return 1
+    from app.services import voice_packages
+    for language in ("de", "en"):      # a setup without voices (packaging/bundled_voices.py): fetched as by a user
+        if voice_for_language(language) is None:
+            print("fetching the voice for", language)
+            voice_packages.download(language)
+    print("voices:", ", ".join(v["id"] for v in available_voices()))
     failed = 0
     for language, sentence, expected in (
         ("de", "Guten Tag, hier spricht StarkLLM.", ("guten", "tag", "hier", "spricht")),

@@ -175,3 +175,16 @@ export function listVoices(synth, wait = 1500) {
     synth.addEventListener('voiceschanged', done);
   });
 }
+
+// The languages the system itself can speak, some after adding the voice in its settings. Windows: Microsoft's page
+// "Supported languages and voices"; macOS: Apple's list of voices to download (Persian: "Dariush").
+const WINDOWS_SPEAKS = 'ar bg ca cs da de el en es fi fr he hi hr hu id it ja ko ms nb nl no pl pt ro ru sk sl sv ta th tr vi zh'.split(' ');
+const MAC_SPEAKS = `${WINDOWS_SPEAKS.join(' ')} fa kk uk`.split(' ');
+
+/** Where the voice of the system for a language is to be had: 'mac', 'windows', 'windows-none' or '' (another system, or not known). */
+export function systemVoicePlace(language, nav = globalThis.navigator) {
+  const system = (nav && (nav.userAgentData?.platform || nav.platform)) || '';
+  if (/^mac/i.test(system)) return MAC_SPEAKS.includes(language) ? 'mac' : '';
+  if (/^win/i.test(system)) return WINDOWS_SPEAKS.includes(language) ? 'windows' : 'windows-none';
+  return '';
+}

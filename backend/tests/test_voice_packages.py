@@ -54,7 +54,7 @@ def test_every_package_is_pinned_and_has_a_licence_a_free_app_may_use():
         assert package["licence"].startswith(("CC0-1.0", "CC BY 4.0")) and package["credit"]
         assert [f["name"].split(".", 1)[1] for f in package["files"]] == ["onnx.json", "MODEL_CARD", "onnx"]
         assert all(len(f["sha256"]) == 64 and f["size"] > 0 for f in package["files"])
-    assert "{revision}" in P.URL and {"tr", "ja"}.isdisjoint(P.PACKAGES)
+    assert "{revision}" in P.PLACES[0] and "ja" not in P.PACKAGES and len(P.PLACES) == 2
     assert not P.PACKAGES["fa"]["offered"]
 
 
@@ -103,8 +103,8 @@ def test_the_voices_of_the_setup_are_here_and_cannot_be_removed(folder):
 
 
 def test_a_language_without_an_allowed_voice_is_not_offered(folder):
-    assert entry("fa") is None and entry("tr") is None and entry("ja") is None
-    for language in ("fa", "tr"):
+    assert entry("fa") is None and entry("ja") is None
+    for language in ("fa", "ja"):
         with pytest.raises(LookupError):
             P.start_download(language)
 
@@ -134,7 +134,7 @@ def test_the_api_says_why_it_does_not_fetch(folder, monkeypatch):
     assert e.value.status_code == 409
     monkeypatch.setattr(netguard, "is_offline", lambda: False)
     with pytest.raises(HTTPException) as e:
-        api.install("tr", current_user=None)
+        api.install("ja", current_user=None)
     assert e.value.status_code == 404
     started = []
     monkeypatch.setattr(P, "start_download", started.append)
@@ -194,3 +194,87 @@ def test_the_text_reaches_piper_as_utf8():
     code = "import sys; sys.stdin.reconfigure(encoding='utf-8'); print(ascii(sys.stdin.read()))"
     out = subprocess.run([sys.executable, "-c", code], input=PERSIAN.encode("utf-8"), capture_output=True, timeout=60)
     assert out.stdout.decode().strip() == ascii(PERSIAN)
+
+
+def setup_voices(folder, monkeypatch, tmp_path):
+    """A setup folder with the (small) files of the German and the English voice."""
+    app = tmp_path / "engine" / "app"
+    app.mkdir(parents=True)
+    for language in ("en", "de"):
+        for f in P.PACKAGES[language]["files"]:
+            (app / f["name"]).write_bytes(folder.content[f["name"]])
+    monkeypatch.setattr(V, "VOICE_MODELS", {name: str(app / (name + ".onnx")) for name in V.VOICE_MODELS})
+    return app
+
+
+def test_a_later_version_without_the_voices_in_the_setup_loses_nobody_a_voice(folder, monkeypatch, tmp_path):
+    app = setup_voices(folder, monkeypatch, tmp_path)
+    assert len(P.keep_the_voices_of_the_setup()) == 6 and P.keep_the_voices_of_the_setup() == []
+    assert not entry("de")["removable"], "it is still in the setup"
+    P.remove("de")
+    assert (folder.path / "de_DE-thorsten-medium.onnx").is_file()
+    # the update: the folder of the engine is a new one, without the voices
+    for f in app.iterdir():
+        f.unlink()
+    assert V.voice_for_language("de") == "de_DE-thorsten-medium" and V.voice_for_language("en") == V.DEFAULT_VOICE
+    assert V.voice_models()["de_DE-thorsten-medium"].startswith(str(folder.path))
+    assert entry("de")["installed"] and entry("de")["removable"]
+    P.remove("de")
+    assert P.keep_the_voices_of_the_setup() == [] and V.voice_for_language("de") is None, "removed stays removed"
+
+
+def test_a_voice_of_the_setup_that_is_damaged_is_not_copied(folder, monkeypatch, tmp_path):
+    app = setup_voices(folder, monkeypatch, tmp_path)
+    (app / "de_DE-thorsten-medium.onnx").write_bytes(b"something else")
+    P.keep_the_voices_of_the_setup()
+    assert not (folder.path / "de_DE-thorsten-medium.onnx").exists() and not list(folder.path.glob("*.part"))
+    assert (folder.path / "en_US-mike-medium.onnx").is_file()
+
+
+def test_the_start_of_the_engine_keeps_the_voices():
+    source = (Path(V.__file__).parents[1] / "main.py").read_text(encoding="utf-8")
+    assert "voice_packages.keep_the_voices_of_the_setup)" in source
+
+
+def test_the_second_place_is_tried_when_the_first_one_fails(folder):
+    urls = []
+    second = fetcher(folder.content)
+
+    def fetch(url, dest, expected, progress, feature, agent):
+        urls.append(url)
+        if url.startswith("https://huggingface.co/"):
+            progress(5)
+            raise RuntimeError("503 from the first place")
+        second(url, dest, expected, progress, feature, agent)
+    P.download("tr", fetch=fetch)
+    assert urls[0].startswith("https://huggingface.co/ozgurguler/piper-tr-antalia-medium/resolve/")
+    assert urls[1] == "https://github.com/StarkChristian/StarkLLM/releases/download/voices/tr_TR-antalia-medium.onnx.json"
+    state = entry("tr")
+    assert state["installed"] and state["download"]["done"] == state["size"], "what came from the first place is not counted"
+
+
+def test_when_no_place_has_the_file_the_error_of_the_first_one_is_shown(folder):
+    def fetch(url, *_):
+        raise RuntimeError("the first" if "huggingface" in url else "404")
+    with pytest.raises(RuntimeError, match="the first"):
+        P.download("it", fetch=fetch)
+
+
+def test_one_switch_decides_whether_the_setup_has_the_voices(tmp_path):
+    import importlib.util
+    root = Path(__file__).resolve().parents[2]
+    if not (root / "packaging" / "bundled_voices.py").is_file():
+        pytest.skip("only in the repository (a copy of the backend alone has no packaging)")
+    spec = importlib.util.spec_from_file_location("bundled_voices", root / "packaging" / "bundled_voices.py")
+    switch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(switch)
+    assert set(switch.VOICES) == set(V.VOICE_MODELS)
+    for voice in switch.VOICES:
+        for ending in switch.ENDINGS:
+            (tmp_path / (voice + ending)).write_text("x")
+    assert len(switch.apply(tmp_path, True)) == 6 and len(list(tmp_path.iterdir())) == 6
+    assert switch.apply(tmp_path, False) == [] and not list(tmp_path.iterdir())
+    with pytest.raises(SystemExit):
+        switch.apply(tmp_path, True)
+    for build in (".github/workflows/native-engine-package.yml", "packaging/macos/build-engine.sh"):
+        assert "packaging/bundled_voices.py" in (root / build).read_text(encoding="utf-8"), build
