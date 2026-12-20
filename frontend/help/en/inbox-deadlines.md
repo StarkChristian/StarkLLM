@@ -34,4 +34,6 @@ The **Deadlines** tab lists every deadline, payment date, notice date and appoin
 - **Done** marks a deadline as dealt with; the letter stays in the inbox. **Not done** takes it back. Tick **Show done** to see them again.
 - **Add to calendar** (the calendar icon) saves one deadline as a calendar file. Tick several and use **Add selected to calendar**, or use **Add all to calendar** for every deadline from today on. Open the file with Outlook, Google Calendar or your phone.
 
+You can also ask in the chat until when you can cancel a contract. When the contract states one clear end and one clear notice period, the answer shows the end, the period and the last day, so you can check them. When the contract leaves room for doubt, StarkLLM names no day and points to the clause in the contract. The list of deadlines does not show the end of a contract as the last day to give notice. The answer can be wrong, so check an important deadline against the contract.
+
 Reminders and calendar files stay on this PC until you open or share them yourself.

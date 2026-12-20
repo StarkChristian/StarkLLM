@@ -183,4 +183,5 @@ def test_a_backup_holds_no_key(env, world, tmp_path, protected):  # noqa: F811
     names = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()]
     assert "db/starkllm.db" in names and len(names) >= 3, "the backup was unpacked"
     assert not [n for n in names + list(manifest["files"]) if "cloud-key" in n]
-    assert all(KEY.encode() not in (dest / n).read_bytes() for n in names)
+    found = {n: at for n in names if (at := (dest / n).read_bytes().find(KEY.encode())) >= 0}
+    assert not found, f"the key is in these files of the backup (file: position): {found}"

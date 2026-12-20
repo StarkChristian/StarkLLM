@@ -27,7 +27,9 @@ from typing import Callable, Optional
 from sqlalchemy import text
 
 from app.core import crypto
+from app.core.chroma_pause import paused
 from app.core.chroma_store import wipe_index_leftovers
+from app.core.index_space import StoreBusy
 from app.core.collection_names import NAMES_LOCK, exchanging
 from app.core.config import settings
 from app.core.protection import ProtectedText, ProtectionState, protection as default_protection
@@ -379,8 +381,13 @@ def _scrub(targets: Targets) -> dict:
         result["database"] = _vacuum(url.database)
     chroma_path = getattr(getattr(targets.chroma_client, "get_settings", lambda: None)(), "persist_directory", None)
     if chroma_path:
-        cleaned = _vacuum(os.path.join(chroma_path, "chroma.sqlite3"))
-        result["vectors"] = wipe_index_leftovers(chroma_path) and cleaned
+        try:
+            with paused(chroma_path, reads=True):   # a document or a memory may arrive at this moment
+                cleaned = _vacuum(os.path.join(chroma_path, "chroma.sqlite3"))
+                result["vectors"] = wipe_index_leftovers(chroma_path) and cleaned
+        except StoreBusy:
+            logger.warning("The search index was not cleaned after the migration: it stayed in use")
+            result["vectors"] = False
     return result
 
 
