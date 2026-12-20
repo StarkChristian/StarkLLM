@@ -45,8 +45,8 @@ test('a text that names a settings page names one that exists', () => {
       if (/^\s*(\/\/|#|\*|\{?\/\*)/.test(line)) continue;
       const text = line.replace(/\s(\/\/|#)\s.*$/, '');
       for (const m of text.matchAll(/Settings [\u203a>] ([^"'`]+)/g)) {
-        // n8n and Windows have settings of their own; {page} and {section} are names of pages
-        if (/^(AI [\u203a>] (Instance level )?MCP|MCP access|Privacy & security|\{page\})/.test(m[1]) || real(m[1])) continue;
+        // n8n, Windows and macOS have settings of their own; {page} and {section} are names of pages
+        if (/^(AI [\u203a>] (Instance level )?MCP|MCP access|Privacy & security|Accessibility|Time & language|\{page\})/.test(m[1]) || real(m[1])) continue;
         wrong.push(`${f}: Settings > ${m[1].slice(0, 80)}`);
       }
     }
