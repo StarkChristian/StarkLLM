@@ -17,7 +17,7 @@ test('in the app the app saves it: no picker and no download of the page', async
 test('a closed window saves nothing, an error is said', async () => {
   const win = (answer) => ({ starkllmDesktop: { backup: { save: async () => answer } } });
   assert.equal(await saveBackup(made, 'tok', { win: win({ canceled: true }), request: never }), null);
-  await assert.rejects(saveBackup(made, 'tok', { win: win({ error: 'disk-full', message: 'full' }), request: never }), /full/);
+  await assert.rejects(saveBackup(made, 'tok', { win: win({ error: 'disk-full', message: 'English' }), request: never, t: (s) => `<${s}>` }), /<There is not enough free space/);
   await assert.rejects(saveBackup(made, 'tok', { win: win({ error: 'gone', message: 'x (404)' }), request: never }), /no longer here/);
   await assert.rejects(saveBackup(made, 'tok', { win: win(undefined), request: never }));
 });
