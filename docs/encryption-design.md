@@ -215,9 +215,11 @@ user presses "Delete the safety copy". Documents are not duplicated (that would 
   or a OneDrive folder. Each run asks the engine for a backup (`/system/backup/create`, which already tests it), saves it into the
   chosen folder as `.part` and renames it when complete, sends the saved copy back to the engine for a **second restore test**
   (a faulty drive or a half-synced cloud folder is caught), and only then removes the oldest copies.
-* **Safe deletion.** Only files named exactly `starkllm-YYYY-MM-DD_HH-MM[-n].starkbackup` are ever removed, never anything
+* **Safe deletion.** Only files named exactly `starkllm-YYYY-MM-DD_HH-MM[-n][-no-index].starkbackup` are ever removed, never anything
   else in the folder (tested with foreign files, look-alike names and folders). The newest N (2–52, default 4) are kept; a copy that
-  fails the second test is deleted and the older copies stay.
+  fails the second test is deleted and the older copies stay. `-no-index` marks a copy that was made without the search index
+  (and so without the saved memories). When none of the newest N is complete, the newest complete copy stays as well, until there is
+  a newer complete one; a copy that cannot be read is not counted as complete and is kept meanwhile.
 * **Passphrase.** Unattended backups need it, so it is kept wrapped by the Windows key store (the same `KeyStore` as the data key),
   never in plain text, forgotten when the automatic backup is switched off, and unreadable from another Windows account (the page then
   asks for it again). The user is told to write it down as well. Cloud-synced folders are recognised and the page says that this is fine

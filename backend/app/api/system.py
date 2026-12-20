@@ -12,6 +12,8 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from fastapi.background import BackgroundTasks
 from app.api.auth import get_current_user
+from app.core import chroma_pause, index_repair, index_space
+from app.core.config import settings
 from app.core.protection import protection
 from app.db import models
 from app.db.schema import SchemaFailed, ensure_schema, ensure_schema_of_file
@@ -63,6 +65,71 @@ def _validate_backup_db(path: str) -> None:
 # We use abspath to be safe.
 DATA_DIR = os.path.abspath("data")
 
+def _older_data(name: str) -> bool:
+    """A folder in the data folder that is not the data in use: a damaged search index that was replaced, the data before a
+    restore, a staged restore, half a repair. No restore needs them, they can hold text that was deleted since, and they
+    may be unreadable. While a restore is not finished, a part of the data can lie only there."""
+    store = os.path.basename(os.path.abspath(settings.CHROMA_PERSIST_DIRECTORY))
+    if name in ("restore-undo", "restore-staging"):
+        return not os.path.exists(os.path.join(DATA_DIR, "restore-staging", "READY"))
+    return name == store + ".rebuilding" or name.startswith(store + ".damaged-")
+
+
+def _about_this_pc(name: str) -> bool:
+    """The note for the check of the search index at the next start (index_repair): it is about the store on this PC, not
+    about one in a backup. Archives of earlier versions can hold one."""
+    note = os.path.basename(os.path.abspath(settings.CHROMA_PERSIST_DIRECTORY)) + index_repair.CHECK
+    return name in (note, note + ".tmp")
+
+
+def _unused_lengths_of(store: str) -> set:
+    """Only the store in use can refuse a copy (StoreBusy), and have itself checked at the next start."""
+    if os.path.realpath(store) == os.path.realpath(settings.CHROMA_PERSIST_DIRECTORY) or chroma_pause.is_open(store):
+        return index_space.lengths_for_a_copy(store)
+    return index_space.meaningless_lengths(store)
+
+
+def _plain_zip(out: str, scratch: str) -> str:
+    """The data folder as a .zip, without older data (_older_data). Every search index goes in as a copy without its unused
+    space (app.core.index_space)."""
+    from app.services.backup_service import _sqlite_snapshot
+    stores = {}                                               # folder of a store -> its indexes whose lengths mean nothing
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for base, dirs, files in os.walk(DATA_DIR):
+            if base == DATA_DIR:
+                dirs[:] = [d for d in dirs if not _older_data(d)]
+                files = [f for f in files if not _about_this_pc(f)]
+            dirs.sort()
+            rel = os.path.relpath(base, DATA_DIR)
+            if rel != os.curdir:
+                z.write(base, rel)
+            source, store = base, os.path.dirname(base)
+            if index_space.INDEX_HEADER in files:
+                if store not in stores:
+                    stores[store] = _unused_lengths_of(store)
+                if not index_space.copy_index_folder(base, scratch, os.path.basename(base) in stores[store]):
+                    continue
+                source = scratch
+            in_use = "chroma.sqlite3" in files and chroma_pause.is_open(base)
+            app_database = base == DATA_DIR and "starkllm.db" in files
+            for name in sorted(os.listdir(scratch) if source == scratch else files):
+                full = os.path.join(source, name)
+                if in_use and name == "chroma.sqlite3":
+                    full = index_space.snapshot(full, scratch + ".sqlite3")
+                elif in_use and name.startswith("chroma.sqlite3-"):
+                    continue                                  # the journal of a write: it does not belong to the copy
+                elif app_database and name == "starkllm.db":  # in use too: a snapshot, as in the encrypted backup
+                    full = scratch + ".db"
+                    _sqlite_snapshot(os.path.join(source, name), full)
+                elif app_database and name.startswith("starkllm.db-"):
+                    continue
+                if os.path.isfile(full):
+                    z.write(full, os.path.normpath(os.path.join(rel, name)))
+            if source == scratch:
+                shutil.rmtree(scratch)
+    return out
+
+
 @router.get("/backup")
 def backup_system(current_user: models.User = Depends(require_admin)):
     """
@@ -82,7 +149,7 @@ def backup_system(current_user: models.User = Depends(require_admin)):
         zip_path = os.path.join(temp_dir, zip_filename)
         
         # shutil.make_archive adds the .zip extension automatically
-        archive_path = shutil.make_archive(zip_path, 'zip', DATA_DIR)
+        archive_path = _plain_zip(zip_path + ".zip", os.path.join(temp_dir, "index"))
         
         # Return the file response, allowing the browser to download it
         # We attach a background task to clean up the temporary directory after the download
@@ -163,7 +230,9 @@ async def restore_system(
         # 2. Attempt to overwrite files
         try:
             # We copy files over individually to overwrite
-            shutil.copytree(extract_dir, DATA_DIR, dirs_exist_ok=True)
+            index_repair.ask_for_check(settings.CHROMA_PERSIST_DIRECTORY, "a backup was restored", restored=True)
+            shutil.copytree(extract_dir, DATA_DIR, dirs_exist_ok=True,
+                            ignore=lambda folder, names: [n for n in names if folder == extract_dir and _about_this_pc(n)])
             engine.dispose()
             ensure_schema(engine)
         except PermissionError:

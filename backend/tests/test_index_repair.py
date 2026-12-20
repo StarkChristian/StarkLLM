@@ -157,6 +157,20 @@ def test_old_files_beside_a_new_database(stores, tmp_path):
     assert read(p)["all"] == ref["all"]
 
 
+@pytest.mark.parametrize("new_files", [("data_level0.bin",), ("data_level0.bin", "length.bin")])
+def test_new_vectors_under_an_old_header(stores, tmp_path, new_files):
+    """The save ended early: header, links and pickle are the old ones and fit each other and the old database, but the
+    vectors already name neighbours that come after the last one."""
+    old, new, _ref = stores
+    p = _copy(old, tmp_path)
+    for f in new_files:
+        shutil.copy(os.path.join(new, segment(new), f), os.path.join(p, segment(p)))
+    assert "neighbour" in str(R.problems(p))
+    assert R.repair_at_start(p, say=lambda *a, **k: None, pause=0)["state"] == "repaired"
+    assert R.problems(p) == {}
+    assert len(read(p)["all"]["user_1_workspace_1"]) == 1200
+
+
 def test_a_link_list_of_terabytes_is_found_without_reading_it(stores, tmp_path):
     p = _copy(stores[1], tmp_path)
     with open(os.path.join(p, segment(p), "link_lists.bin"), "r+b") as f:
@@ -261,7 +275,7 @@ def test_a_database_that_is_in_use_or_unknown_is_not_damage(stores, tmp_path, mo
 def test_an_index_that_something_is_writing_now_is_left_alone(stores, tmp_path, monkeypatch):
     p = _copy(stores[1], tmp_path)
     found = [{"a": "Damaged: x"}, {"a": "Damaged: y"}]
-    monkeypatch.setattr(R, "problems", lambda d: found.pop(0))
+    monkeypatch.setattr(R, "problems", lambda d, quick=False: found.pop(0))
     assert R.repair_at_start(p, say=lambda *a, **k: None, pause=0)["state"] == "unknown"
 
 

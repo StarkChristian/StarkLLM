@@ -197,3 +197,17 @@ def test_scrub_soon_runs_once_for_a_batch_of_writes(tmp_path, monkeypatch):
     time.sleep(0.4)
     assert runs == [str(tmp_path)]
 
+
+
+def test_the_store_stays_the_same_one_when_the_working_folder_changes(tmp_path, monkeypatch):
+    """The engine is opened again later, to free what deleted collections left (release_now)."""
+    monkeypatch.chdir(tmp_path)
+    client = chroma_store.open_chroma(os.path.join("data", "chroma"), maintained=True)
+    for name in ("stays", "goes"):
+        client.create_collection(name).add(ids=["a"], embeddings=[[1.0, 2.0]], documents=["one"])
+    client.delete_collection("goes")
+    (tmp_path / "elsewhere").mkdir()
+    monkeypatch.chdir(tmp_path / "elsewhere")
+    report = chroma_store.release_now(str(tmp_path / "data" / "chroma"))
+    assert report and report["removed"] == 1
+    assert client.get_collection("stays").count() == 1 and os.listdir(tmp_path / "elsewhere") == []
