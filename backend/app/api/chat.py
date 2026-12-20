@@ -41,7 +41,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, whole_text
 from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
-from app.services import date_check, date_list, empty_answer, endless_answer
+from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
@@ -1226,7 +1226,8 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     ct.tool_rule = tool_scope.TOOL_RULE if ct.ext_tools else ""
     # only with such dates in the passages: without them the prompt stays what it was
     ct.solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ct.ws_context}\n{ct.kb_context}") else ""
-    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, ct._tool_question or req.message, ct._tool_question and req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
+    ct._day_meant = asked_weekday.of(ct, req.message)  # "which weekday is that?": the date stands further up
+    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, ct._tool_question or req.message, ct._tool_question and req.message, ct.ws_context, ct.kb_context, asked_weekday.text(ct._day_meant), workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
     ct.web_answers = bool(getattr(req, "use_web_search", False) and ct.web_context)
     if ct.web_answers:
         # web search on and results found: the web results are a valid source next to the documents
@@ -1647,7 +1648,7 @@ async def _call_prepare(ct):
 
     def _answer_stream(again=False):
         return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(about_question.wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)), ct._tool_guard(), ct._answer_code, ct._top_source)
+                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1782,7 +1783,7 @@ async def _call_streamed(ct):
         try:
             used = ct.messages = chat_compaction.in_time(ct, loading if req.stream_status else None)
             hold = refused_calls.LeadingCall([t.get("name") for t in ct.active_tools])  # held until checked
-            for chunk in date_list.guarded(ask, used, ct.dates_section, req.message, ct._today):  # no copy of the list
+            for chunk in date_list.guarded(odd_answer.streamed(ask, ct), used, ct.dates_section, req.message, ct._today):  # no copy of the list
                 put(clean.feed(hold.feed(chunk)))
                 if language_guard.wrong(clean):
                     break  # the rest is not waited for
@@ -1863,11 +1864,11 @@ async def _call_json(ct):
         return empty_answer.checked(llm_service.generate_chat(ct.model_name, msgs, False, ct.options, req.provider or "ollama",
                                                               req.api_key, req.base_url, **({"once": once} if once else {})), once, ct.model_name)
     try:
-        llm_response = await asyncio.to_thread(_ask, ct.messages)
+        llm_response = await asyncio.to_thread(odd_answer.whole(_ask, ct), ct.messages)  # one odd word: once more
 
         def _clean(resp):
             text = about_question.fix(genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
