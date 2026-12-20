@@ -59,7 +59,7 @@ class AddressTest {
         assertEquals("Recordatorio de pago", text("-es", "kind_reminder"))
         assertEquals("Rappel de paiement", text("-fr", "kind_reminder"))
         assertEquals("\u062A\u0630\u0643\u064A\u0631 \u0628\u0627\u0644\u062F\u0641\u0639", text("-ar", "kind_reminder"))
-        assertEquals("Rescisi\u00F3n", text("-es", "kind_termination"))
+        assertEquals("Rescisi\u00F3n del contrato", text("-es", "kind_termination"))
         assertEquals("Fesih bildirimi", text("-tr", "kind_termination"))
         for (dir in listOf("", "-de", "-es", "-fr", "-it", "-tr", "-zh", "-ja", "-ar", "-fa")) {
             assertTrue(dir, text(dir, "kind_termination") != text(dir, "cancel"))

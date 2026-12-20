@@ -54,6 +54,7 @@ final class SideMenuTests: XCTestCase {
         search.tap()
         search.typeText("zzz")
         XCTAssert(chat.waitForNonExistence(timeout: 3), "the search keeps chats without the text")
+        XCTAssert(app.staticTexts["No chat with this title in this workspace."].exists || language != "en", "the empty result does not name the workspace")
         search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
         XCTAssert(chat.waitForExistence(timeout: 3))
         chat.tap()
@@ -65,6 +66,50 @@ final class SideMenuTests: XCTestCase {
         XCTAssert(again.waitForExistence(timeout: 5), "no new chat from the menu")
         expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: again)
         waitForExpectations(timeout: 5)
+    }
+
+    /// step I3: a chat has the way back, the menu button, and the switch of the knowledge base in sight
+    func testMenuAndSwitchInAChat() {
+        app.buttons["new_chat_button"].tap()
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5))
+        let knowledge = app.descendants(matching: .any)["switch_kb"].firstMatch
+        XCTAssert(knowledge.waitForExistence(timeout: 5), "no switch at the question field")
+        XCTAssertFalse(app.descendants(matching: .any)["switch_web"].exists, "a web switch for a PC that does not offer it")
+        let before = knowledge.value as? String
+        knowledge.tap()
+        sleep(1)
+        XCTAssertNotEqual(knowledge.value as? String, before, "the switch does not turn")
+        shot("8-chat-switch")
+        knowledge.tap()
+        sleep(1)
+        XCTAssertEqual(knowledge.value as? String, before)
+        let bar = app.navigationBars.firstMatch
+        XCTAssert(bar.buttons["menu_button"].isHittable, "no menu button in the chat")
+        let back = bar.buttons.element(boundBy: 0)
+        XCTAssertNotEqual(back.identifier, "menu_button", "the way back is gone")
+        bar.buttons["menu_button"].tap()
+        XCTAssert(app.buttons["menu_home"].waitForExistence(timeout: 5), "the menu did not open over the chat")
+        XCTAssert(app.keyboards.firstMatch.waitForNonExistence(timeout: 3), "the keyboard lies over the menu")
+        shot("9-menu-over-chat")
+        app.buttons["menu_close"].coordinate(withNormalizedOffset: CGVector(dx: ["ar", "fa"].contains(language) ? 0.03 : 0.97, dy: 0.6)).tap()
+        XCTAssert(app.buttons["menu_home"].waitForNonExistence(timeout: 3))
+        back.tap()
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 5), "Back did not lead to Today")
+    }
+
+    /// a later PC, which says that it searches the web for a phone
+    func testWebSwitch() {
+        app.terminate()
+        app.launchArguments += ["-StarkDemoWebSearch", "YES"]
+        app.launch()
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15))
+        _ = app.questionField()
+        let web = app.descendants(matching: .any)["switch_web"].firstMatch
+        XCTAssert(web.waitForExistence(timeout: 5), "no web switch")
+        web.tap()
+        sleep(1)
+        shot("10-web-switch")
+        web.tap()
     }
 
     /// closed by a tap beside it and by a swipe; opened by a swipe from the edge of Home
