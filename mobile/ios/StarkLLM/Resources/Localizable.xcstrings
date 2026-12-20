@@ -12459,6 +12459,72 @@
         }
       }
     },
+    "privacy_kept_ios": {
+      "comment": "The Privacy page: what this device itself stores (KeptData, QuestionQueue, SharedText, WidgetData). Change it with them.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك المنتظرة، مشفّرةً. والنص الذي تشاركه من تطبيق آخر ينتظر عليه حتى تفتح StarkLLM. وتحتفظ الأداة بالمواعيد النهائية الثلاثة التالية، أو بعددها فقط عند تفعيل قفل التطبيق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät bewahrt auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen auf, verschlüsselt. Text, den Sie aus einer anderen App teilen, wartet darauf, bis Sie StarkLLM öffnen. Das Widget behält die nächsten drei Fristen, bei eingeschalteter App-Sperre nur ihre Anzahl."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device also keeps your workspaces, deadlines and waiting questions, encrypted. Text you share from another app waits on it until you open StarkLLM. The widget keeps the next three deadlines, or only their number while the app lock is on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este dispositivo también guarda, cifrados, sus espacios de trabajo, sus plazos y las preguntas en espera. El texto que comparte desde otra app espera en él hasta que abra StarkLLM. El widget conserva los tres próximos plazos, o solo su número mientras el bloqueo de la app está activado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏این دستگاه فضاهای کاری، مهلت‌ها و پرسش‌های در انتظار شما را هم رمزگذاری‌شده نگه می‌دارد. متنی که از برنامهٔ دیگری هم‌رسانی می‌کنید، تا وقتی StarkLLM را باز کنید روی آن منتظر می‌ماند. ابزارک سه مهلت بعدی را نگه می‌دارد، یا وقتی قفل برنامه روشن است فقط تعدادشان را."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet appareil conserve aussi, chiffrés, vos espaces de travail, vos échéances et les questions en attente. Un texte partagé depuis une autre app y attend que vous ouvriez StarkLLM. Le widget garde les trois prochaines échéances, ou seulement leur nombre quand le verrouillage de l’app est activé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo dispositivo conserva anche, cifrati, le Sue aree di lavoro, le scadenze e le domande in attesa. Il testo che condivide da un'altra app vi resta in attesa finché non apre StarkLLM. Il widget conserva le prossime tre scadenze, o solo il loro numero quando il blocco dell'app è attivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスは、ワークスペース、期限、待機中の質問も暗号化して保存します。他のアプリから共有したテキストは、StarkLLM を開くまでこのデバイスで待機します。ウィジェットは次の 3 件の期限を保存し、アプリのロックがオンのときは件数だけを保存します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihaz çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı da şifreli olarak saklar. Başka bir uygulamadan paylaştığınız metin, siz StarkLLM'i açana kadar burada bekler. Widget sıradaki üç son tarihi, uygulama kilidi açıkken ise yalnızca sayılarını saklar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "这台设备还会加密保存您的工作区、截止日期和等待中的问题。您从其他应用共享的文本会留在设备上，直到您打开 StarkLLM。小组件保存接下来的三个截止日期；开启应用锁时只保存数量。"
+          }
+        }
+      }
+    },
     "privacy_note_ios": {
       "comment": "The Privacy page; Android's text with this device in place of the phone. Translations other than en/de need review.",
       "extractionState": "manual",

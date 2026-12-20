@@ -41,6 +41,7 @@ struct PrivacyView: View {
                         // before the PC answered it is not known what this device may do
                         if pc.hello != nil, !pc.canManage { QuietText("actions_not_allowed_ios") }
                         QuietText("privacy_note_ios")
+                        QuietText("privacy_kept_ios")
                     }
                 }
             }
