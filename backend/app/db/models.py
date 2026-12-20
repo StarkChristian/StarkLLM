@@ -88,6 +88,7 @@ class Chat(Base):
     summary_prev_upto = Column(Integer, nullable=True)
     summary_auto = Column(Integer, nullable=True)   # 0: the user undid the summary, none is made by itself
     pins = Column(String, nullable=True)   # {"messages": [ids], "documents": [ids]} the user pinned (services/chat_pins.py)
+    trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
 
     workspace = relationship("Workspace", back_populates="chats")
     folder = relationship("ChatFolder", back_populates="chats")
@@ -151,6 +152,9 @@ class Document(Base):
     index_attempts = Column(Integer, nullable=True)   # how often a cut-off reading was started again (documents.py)
     summary_status = Column(String, nullable=True)
     added_by = Column(Integer, nullable=True)   # the account that added it ("Added by Anna" in a shared workspace)
+    trashed_at = Column(DateTime, nullable=True)   # in the trash since (services/trash.py); no query sees it then
+    trashed_by = Column(Integer, nullable=True)    # in whose trash
+    trashed_status = Column(String, nullable=True)   # its status before
     created_at = Column(DateTime, default=datetime.utcnow)
 
     workspace = relationship("Workspace", back_populates="documents")
@@ -500,7 +504,7 @@ class WorkspaceActivity(Base):
 # its case, and could have hidden its deadline. They are now deleted with the document, however it is deleted (one
 # document, a workspace, a knowledge-base folder), and rows left by older versions are removed at start-up.
 from sqlalchemy import delete as _delete, event as _event, select as _select, update as _update  # noqa: E402
-from sqlalchemy.orm import Session as _Session  # noqa: E402
+from sqlalchemy.orm import Session as _Session, with_loader_criteria  # noqa: E402
 
 DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, MeetingRecording, MeetingTask)
 
@@ -508,7 +512,8 @@ DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, M
 def _remove_meeting_audio(connection_or_session, condition) -> None:
     """A meeting's transcript goes: its audio file goes with it."""
     from app.services.meetings import remove_audio
-    for (path,) in connection_or_session.execute(_select(MeetingRecording.audio_path).where(condition)).all():
+    paths = _select(MeetingRecording.audio_path).where(condition).execution_options(with_trash=True)
+    for (path,) in connection_or_session.execute(paths).all():   # a document in the trash is still there (WITH_TRASH below)
         remove_audio(path)
 
 
@@ -581,6 +586,24 @@ def _forget_deleted_documents(session, _context):
         forget_documents(session.connection(), "ws", ws)
     if kb:
         forget_documents(session.connection(), "kb", kb)
+
+
+# ---------------------------------------------------------------------------
+# The trash (services/trash.py): a chat or document in it is in no list, search, answer, deadline or phone
+# ---------------------------------------------------------------------------
+# One rule for every query instead of one more condition in each of them: a new query cannot forget it. Only what manages
+# the trash, or the files of every document (keys, backup, deleting a workspace), asks for all rows with
+# .execution_options(**WITH_TRASH). UPDATE and DELETE always reach all rows.
+WITH_TRASH = {"with_trash": True}
+_NOT_IN_TRASH = tuple(with_loader_criteria(m, lambda cls: cls.trashed_at.is_(None), include_aliases=True)
+                      for m in (Chat, Document))
+
+
+@_event.listens_for(_Session, "do_orm_execute")
+def _leave_out_the_trash(state):
+    # not when SQLAlchemy reads an object it has again (after a commit): a row that was just moved would be "gone"
+    if state.is_select and not state.is_column_load and not state.execution_options.get("with_trash"):
+        state.statement = state.statement.options(*_NOT_IN_TRASH)
 
 
 def fill_missing_days(session) -> int:

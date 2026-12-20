@@ -68,7 +68,7 @@ A machine-readable contact for the website (RFC 9116) is in [docs/security.txt](
 - Other programs on the same PC can use StarkLLM only after the user turns this on and creates a key
   (Settings > Other apps); keys are stored as hashes.
 - No internet connection is made without the user's choice (model downloads, update check, web search).
-- Every connection the app and its engine make is listed in Settings > Privacy & network, and the "Fully offline"
+- Every connection the app and its engine make is listed in Settings > Privacy and permissions, and the "Fully offline"
   switch there refuses all of them (see [docs/privacy-network.md](docs/privacy-network.md); how to check it yourself:
   [docs/verify-privacy.md](docs/verify-privacy.md)).
 - Uploaded documents, chat messages and the text of the search index can be stored encrypted (Settings > Protection); the key

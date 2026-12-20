@@ -40,7 +40,7 @@
     <string name="new_chat">محادثة جديدة</string>
     <string name="no_chats">لا توجد محادثات في مساحة العمل هذه بعد.</string>
     <string name="delete_chat">حذف المحادثة</string>
-    <string name="delete_chat_confirm">هل تريد حذف «%1$s» من الكمبيوتر أيضًا؟ لا يمكن التراجع عن ذلك.</string>
+    <string name="delete_chat_confirm">هل تريد حذف «%1$s» من الكمبيوتر أيضًا؟ إذا كان لدى StarkLLM على الكمبيوتر سلة مهملات فستنتقل إليها أولًا. في إصدار أقدم لا يمكن التراجع عن ذلك.</string>
     <string name="delete">حذف</string>
     <string name="empty_chat_hint">اسأل عن أي شيء في مستندات مساحة العمل هذه.</string>
     <string name="message_hint">اسأل عن مستنداتك…</string>
@@ -100,7 +100,7 @@
     <string name="chats_earlier">سابقًا</string>
     <string name="manage_workspaces">إدارة مساحات العمل</string>
     <string name="home_title">اليوم</string>
-    <string name="new_chat_hint">اسأل عن رسالة أو عن أي شيء آخر</string>
+    <string name="new_chat_hint">اسأل عن خطاب أو عن أي شيء آخر</string>
     <string name="asks_in">يسأل في</string>
     <string name="recent_chats">المحادثات الأخيرة</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
@@ -108,7 +108,7 @@
     <string name="action_backup_done">اكتمل النسخ الاحتياطي على الكمبيوتر وتم اختباره.</string>
     <string name="action_backup_failed">لم ينجح النسخ الاحتياطي على الكمبيوتر. راجع الإعدادات ← النسخ الاحتياطي على الكمبيوتر.</string>
     <string name="action_offline_started">يحوّل الكمبيوتر StarkLLM إلى وضع دون اتصال بالكامل. يُرجى التحقق من ذلك على الكمبيوتر.</string>
-    <string name="action_offline_failed">لم يتحول StarkLLM على الكمبيوتر إلى وضع دون اتصال. راجع الإعدادات ← الخصوصية والشبكة على الكمبيوتر.</string>
+    <string name="action_offline_failed">لم يتحول StarkLLM على الكمبيوتر إلى وضع دون اتصال. راجع الإعدادات ← الخصوصية والأذونات على الكمبيوتر.</string>
     <string name="state_overdue">متأخر</string>
     <string name="state_today">اليوم</string>
     <string name="state_soon">هذا الأسبوع</string>
@@ -139,7 +139,7 @@
     <string name="actions">إجراءات على الكمبيوتر</string>
     <string name="action_backup">نسخ احتياطي الآن</string>
     <string name="action_offline">التحويل إلى وضع دون اتصال بالكامل</string>
-    <string name="action_offline_confirm">يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الهاتف. لاستخدام الهاتف مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات ← الخصوصية والشبكة).</string>
+    <string name="action_offline_confirm">يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الهاتف. لاستخدام الهاتف مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات ← الخصوصية والأذونات).</string>
     <string name="action_offline_go">التحويل إلى دون اتصال</string>
     <string name="actions_not_allowed">لبدء نسخ احتياطي أو تحويل StarkLLM إلى وضع دون اتصال من هذا الهاتف، اسمح له بـ «الإدارة» على الكمبيوتر من الإعدادات ← الهاتف.</string>
     <string name="paired_pcs">أجهزة الكمبيوتر المقترنة</string>
@@ -226,7 +226,7 @@
     <string name="help_privacy_title">الخصوصية والأمان</string>
     <string name="help_privacy">• لا تغادر المستندات ونموذج الذكاء الاصطناعي جهاز الكمبيوتر أبدًا؛ ولا يعرض الهاتف سوى الإجابات.\n• الاتصال مشفّر، ولا يثق الهاتف إلا بالكمبيوتر الذي مسح رمز QR الخاص به.\n• مفتاح الهاتف مقفل في Android Keystore؛ ولا يحتوي التطبيق على نسخ احتياطي سحابي ولا إعلانات ولا تتبع.\n• الإعدادات ← قفل التطبيق يطلب بصمة إصبعك عند فتح التطبيق.</string>
     <string name="help_trouble_title">إذا لم يعمل شيء ما</string>
-    <string name="help_trouble">• «تعذّر الوصول إلى الكمبيوتر»: هل الكمبيوتر قيد التشغيل، وهل StarkLLM يعمل، وهل الهاتف على شبكة Wi-Fi نفسها، وهل سمح Windows بالشبكات الخاصة؟\n• «ليس الكمبيوتر المقترن»: أُعيد تثبيت StarkLLM أو أن شهادته جديدة؛ أعد الإقران برمز QR جديد.\n• «لا يسمح الكمبيوتر بهذا»: غيّر المستوى على الكمبيوتر من الإعدادات ← الهاتف.\n• «دون اتصال بالكامل»: أعد تشغيل الاتصال على الكمبيوتر من الإعدادات ← الخصوصية والشبكة.</string>
+    <string name="help_trouble">• «تعذّر الوصول إلى الكمبيوتر»: هل الكمبيوتر قيد التشغيل، وهل StarkLLM يعمل، وهل الهاتف على شبكة Wi-Fi نفسها، وهل سمح Windows بالشبكات الخاصة؟\n• «ليس الكمبيوتر المقترن»: أُعيد تثبيت StarkLLM أو أن شهادته جديدة؛ أعد الإقران برمز QR جديد.\n• «لا يسمح الكمبيوتر بهذا»: غيّر المستوى على الكمبيوتر من الإعدادات ← الهاتف.\n• «دون اتصال بالكامل»: أعد تشغيل الاتصال على الكمبيوتر من الإعدادات ← الخصوصية والأذونات.</string>
     <string name="camera_unavailable">لا يمكن استخدام الكاميرا حاليًا (لا يحتوي هذا الهاتف على كاميرا، أو يستخدمها تطبيق آخر). أغلق تطبيقات الكاميرا الأخرى وحاول مرة أخرى.</string>
     <string name="permission_title">الإذن مطلوب</string>
     <string name="open_settings">فتح الإعدادات</string>
@@ -285,11 +285,11 @@
     <string name="queue_hint">تُحفظ الأسئلة مشفّرة على هذا الهاتف فقط، ولا تُرسَل إلا إلى جهاز الكمبيوتر الخاص بك.</string>
     <string name="widget_cover_name">مواعيد StarkLLM النهائية (الشاشة الخارجية)</string>
     <string name="kind_debt_collection">تحصيل ديون</string>
-    <string name="kind_reminder">تذكير</string>
+    <string name="kind_reminder">تذكير بالدفع</string>
     <string name="kind_fine">غرامة</string>
     <string name="kind_tax_notice">إشعار ضريبي</string>
     <string name="kind_payslip">قسيمة راتب</string>
-    <string name="kind_termination">إلغاء</string>
+    <string name="kind_termination">إنهاء العقد</string>
     <string name="kind_statement">كشف حساب</string>
     <string name="kind_invoice">فاتورة</string>
     <string name="kind_job_offer">عرض عمل</string>

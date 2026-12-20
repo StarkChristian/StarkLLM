@@ -39,6 +39,6 @@ Dokumente, die Sie einem Arbeitsbereich hinzugefügt haben, gehören ohnehin zu 
 
 ## Einstellungen der Wissensdatenbank {#settings}
 
-Öffnen Sie **Einstellungen** > **Dokumente und Briefe** > **Wissensdatenbank**. Unter **Unterstützte Dateitypen** nennt die Seite die Formate: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF und TIFF. Andere Formate werden nicht indexiert. Die Seite hat außerdem den Schalter **Beim Hinzufügen automatisch indexieren**; wählen Sie nach einer Änderung **Einstellungen speichern**.
+Öffnen Sie **Einstellungen** > **Dokumente und Briefe** > **Wissensdatenbank**. Unter **Unterstützte Dateitypen** nennt die Seite die Formate: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF und TIFF. Andere Formate werden nicht indexiert.
 
 Wie Dokumente durchsucht werden, stellen Sie auf einer eigenen Seite ein: siehe [Dokumentensuche](help:document-search#rag).

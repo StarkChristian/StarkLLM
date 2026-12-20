@@ -55,6 +55,6 @@ In **Cerca ovunque…**:
 
 Nel menu **+** accanto alla casella dei messaggi, `↑` e `↓` spostano tra le voci e `Esc` chiude il menu.
 
-Può vedere questo elenco in qualsiasi momento in **Impostazioni** > **Generale** > **Scorciatoie da tastiera**.
+Può vedere questo elenco in qualsiasi momento in **Impostazioni** > **Aspetto e lingua** > **Scorciatoie da tastiera**.
 
 > **Nota:** L'aiuto per la pagina aperta è sempre a un clic di distanza: prema il pulsante **?**. Veda [Primi passi](help:getting-started#help).
