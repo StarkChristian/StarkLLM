@@ -14638,7 +14638,7 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Preguntar sobre esto en un chat nuevo"
+            "value": "Preguntar sobre esto en una conversación nueva"
           }
         },
         "fa": {
@@ -14769,7 +14769,7 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Abra ahora StarkLLM: el texto está en el campo de pregunta de un chat nuevo. Todavía no se ha enviado nada."
+            "value": "Abra ahora StarkLLM: el texto está en el campo de pregunta de una conversación nueva. Todavía no se ha enviado nada."
           }
         },
         "fa": {

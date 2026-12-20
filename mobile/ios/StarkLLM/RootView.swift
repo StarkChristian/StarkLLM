@@ -45,6 +45,8 @@ struct RootView: View {
         }
         // the app has just been started: the workspace to ask in is known a moment later
         .onChange(of: pc?.workspace?.id) { openSharedText() }
+        // with the app lock on it waits, still stored, until the person has opened the app
+        .onChange(of: lock.hides) { openSharedText() }
         .sheet(isPresented: $pairing) {
             PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: switched)
         }
@@ -136,7 +138,7 @@ struct RootView: View {
 
     /// A passage shared from another app: a new chat has it in its field, for a question about it. Nothing is sent.
     private func openSharedText() {
-        guard scenePhase == .active, let pc, let workspace = pc.workspace, let text = SharedText().take() else { return }
+        guard scenePhase == .active, !lock.hides, let pc, let workspace = pc.workspace, let text = SharedText().take() else { return }
         let chat = pc.newChat(in: workspace)
         chat.input = text
         pairing = false

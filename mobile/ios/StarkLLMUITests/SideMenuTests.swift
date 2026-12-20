@@ -10,7 +10,7 @@ final class SideMenuTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoLevel", "manage", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
         // MENU_SIZE: a UIContentSizeCategory name
         if let size = ProcessInfo.processInfo.environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         XCUIDevice.shared.orientation = .portrait
@@ -33,6 +33,11 @@ final class SideMenuTests: XCTestCase {
         app.openMenu()
         XCTAssert(app.buttons["menu_deadlines"].isSelected)
         app.go(to: .pc)
+        app.go(to: .privacy)
+        XCTAssert(app.buttons["privacy_offline"].waitForExistence(timeout: 5), "the switch is missing")
+        shot("5-privacy")
+        app.swipeUp()
+        shot("6-privacy-end")
         app.go(to: .settings)
         shot("4-settings")
         app.go(to: .home)
