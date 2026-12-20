@@ -310,9 +310,9 @@ class FakeChat: ChatService, @unchecked Sendable {
             return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
         }
     }
-    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription {
         if let askFails { throw APIError(askFails) }
-        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(audio.count)") }
+        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(phoneLanguages) \(audio.count)") }
         return heard ?? Transcription(text: transcript)
     }
     /// what `transcribe` answers instead of `transcript`

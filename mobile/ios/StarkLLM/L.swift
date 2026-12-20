@@ -7,6 +7,16 @@ enum L {
     /// the language of the app, as a code the PC knows
     static var language: String? { Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" }) } }
 
+    /// The languages set on this phone (Settings > General > Language & Region), as codes: "fa,de,en". For dictation, until
+    /// the user chose their languages on the PC. Not the keyboards: Apple allows reading those only for stated reasons.
+    static func phoneLanguages(_ preferred: [String] = Locale.preferredLanguages) -> String {
+        var codes: [String] = []
+        for code in preferred.compactMap({ Locale.Language(identifier: $0).languageCode?.identifier }) where !codes.contains(code) {
+            codes.append(code)
+        }
+        return codes.prefix(12).joined(separator: ",")
+    }
+
     /// A line that may start with a Latin name ("letter.pdf · ..."): in Arabic and Persian it would be laid out left to
     /// right, so a right-to-left mark goes in front.
     static func line(_ text: String) -> String {

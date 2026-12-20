@@ -18,7 +18,7 @@ protocol ChatService: Sendable {
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult
-    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription
     func transcribeAgain(id: String, language: String) async throws -> Transcription
     func dictationDone(id: String, kept: Bool) async throws
     func home() async throws -> Home
