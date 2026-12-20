@@ -281,7 +281,7 @@
     <string name="kind_fine">Para cezası</string>
     <string name="kind_tax_notice">Vergi bildirimi</string>
     <string name="kind_payslip">Maaş bordrosu</string>
-    <string name="kind_termination">İptal bildirimi</string>
+    <string name="kind_termination">Fesih bildirimi</string>
     <string name="kind_statement">Hesap ekstresi</string>
     <string name="kind_invoice">Fatura</string>
     <string name="kind_job_offer">İş teklifi</string>
