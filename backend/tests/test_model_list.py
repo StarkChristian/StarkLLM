@@ -113,9 +113,35 @@ def test_the_class_of_the_graphics_card():
         "none", "none", "8", "8", "12", "12", "24"]
 
 
+@pytest.mark.parametrize("mib, expected", [(6141, "none"), (8151, "8"), (8188, "8"), (12227, "12"), (12282, "12"),
+                                           (16376, "12"), (20475, "12"), (24564, "24"), (24576, "24"), (32607, "24")])
+def test_real_cards_report_a_little_less_than_is_written_on_them(mib, expected):
+    assert model_list.gpu_class({"ram_total": 32 * GIB, "gpus": [{"kind": "discrete", "vram_total": mib * 1024 ** 2}]}) == expected
+
+
+def test_a_pc_without_8_gb_of_graphics_memory_is_offered_none(monkeypatch):
+    monkeypatch.setattr(ollama_version, "installed", lambda: "0.40.0")
+    monkeypatch.setattr(models_router.llm_service, "get_available_models", lambda: [])
+    started = []
+    monkeypatch.setattr(llm_service.llm_service, "pull_model_stream", lambda name: started.append(name) or iter([]))
+    for hw, offered in ((pc(8), False), (pc(32, 4), False), (pc(16, 8), True), (pc(64, 24), True)):
+        monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, hw=hw, **k: hw)
+        listed = {m["name"]: m for m in models_router.get_model_catalog()["catalog"]}
+        assert [listed[n]["offered"] for n in UNCENSORED] == [offered] * len(UNCENSORED)
+        assert all("offered" not in m for m in listed.values() if not m.get("uncensored"))
+        request = models_router.PullModelRequest(model_name=UNCENSORED[0], acknowledged_uncensored=True)
+        if offered:
+            assert models_router.pull_model(request).status_code == 200
+        else:
+            with pytest.raises(HTTPException) as e:
+                models_router.pull_model(request)
+            assert e.value.detail["code"] == "uncensored_needs_card" and not started
+
+
 # ------------------------------------------------------------------ the second question and Ollama's version
 
 def test_an_uncensored_model_is_not_installed_without_the_second_question(monkeypatch):
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: pc(64, 24))
     monkeypatch.setattr(llm_service.llm_service, "pull_model_stream", lambda name: iter(['{"status":"success"}\n']))
     monkeypatch.setattr(ollama_version, "installed", lambda: "0.40.0")
     with pytest.raises(HTTPException) as e:
@@ -129,6 +155,7 @@ def test_an_uncensored_model_is_not_installed_without_the_second_question(monkey
 
 
 def test_a_model_for_a_newer_ollama_is_not_downloaded(monkeypatch):
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: pc(64, 24))
     called = []
     monkeypatch.setattr(llm_service.llm_service, "pull_model_stream", lambda name: called.append(name) or iter([]))
     monkeypatch.setattr(ollama_version, "installed", lambda: "0.17.1")

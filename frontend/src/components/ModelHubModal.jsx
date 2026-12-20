@@ -24,7 +24,7 @@ import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
 import { readPull, PULL_UNFINISHED, OLLAMA_TOO_OLD } from '../utils/modelPull';
-import { isUncensoredName, uncensoredList, withoutUncensored } from '../utils/uncensored';
+import { isUncensoredName, noneOffered, uncensoredList, withoutUncensored } from '../utils/uncensored';
 import UncensoredSection, { HealthLine } from './UncensoredSection';
 import UncensoredPage from './UncensoredPage';
 import ConfirmDialog from './ConfirmDialog';
@@ -154,6 +154,11 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const requestInstall = (modelName) => {
     const target = (modelName || '').trim();
     if (!target || offline) return;
+    // a model of the closed section typed in by hand on a PC it is not offered to: the same reason as on the page
+    if (noneOffered(uncensored) && uncensored.some((m) => m.name.toLowerCase() === target.toLowerCase())) {
+      toast.error(t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.'));
+      return;
+    }
     if (isUncensoredName(target)) { setReadIt(false); setAskUncensored(target); return; }
     handlePullModel(target);
   };

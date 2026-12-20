@@ -5,7 +5,7 @@ import UncensoredLock, { MiniLock } from './UncensoredLock';
 import { HealthLine } from './UncensoredSection';
 import { t } from '../i18n';
 import { day, list } from '../utils/locale';
-import { testFacts, testDate } from '../utils/uncensored';
+import { noneOffered, offeredHere, testFacts, testDate } from '../utils/uncensored';
 
 // The page "Uncensored" inside the Model Hub window: a place of its own (charcoal, one copper accent, an open padlock
 // with a loose chain), the notes in the order what it is, who made it, the law, the responsibility, adults only, health,
@@ -103,7 +103,9 @@ export default function UncensoredPage({ models, canManage, offline = false, bus
   const titleId = useId();
   const modelsId = useId();
   useEffect(() => { if (back.current) back.current.focus(); }, []);
-  const date = testDate(models);
+  const shown = offeredHere(models);
+  const none = noneOffered(models); // a PC without a card or below 8 GB: the reason instead of the models
+  const date = testDate(shown);
   return (
     <div className={styles.page} data-testid="uncensored-page">
       <div className={styles.bar}>
@@ -148,13 +150,13 @@ export default function UncensoredPage({ models, canManage, offline = false, bus
         <section className={styles.models} aria-labelledby={modelsId}>
           <h3 id={modelsId} className={styles.modelsTitle}>{t('The models')}</h3>
           {date && <p className={styles.common}>{t('Measured on {date}, one run each. Persian was not judged by a native speaker.', { date: day(date) })}</p>}
-          <p className={styles.common}>{t('In our 20 harmless questions the normal models refused nothing either.')}</p>
+          {none && <p className={styles.none} data-testid="uncensored-none">{t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.')}</p>}
+          {shown.length > 0 && <p className={styles.common}>{t('In our 20 harmless questions the normal models refused nothing either.')}</p>}
           <ul className={styles.plates}>
-            {models.map((m) => (
+            {shown.map((m) => (
               <Plate key={m.name} model={m} canManage={canManage} offline={offline} busy={busy} onInstall={onInstall} onUse={onUse} />
             ))}
           </ul>
-          {!models.some((m) => m.gpu_class === 'none') && <p className={styles.none}>{t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.')}</p>}
         </section>
       </div>
     </div>

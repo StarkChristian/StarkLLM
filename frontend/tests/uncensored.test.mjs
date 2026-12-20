@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { isUncensoredName, isTextModel, uncensoredList, withoutUncensored, neededOllama, testFacts, testDate } from '../src/utils/uncensored.js';
+import { isUncensoredName, isTextModel, noneOffered, offeredHere, uncensoredList, withoutUncensored, neededOllama, testFacts, testDate } from '../src/utils/uncensored.js';
 
 const LIST = JSON.parse(fs.readFileSync(new URL('../../backend/app/core/model_list.json', import.meta.url), 'utf8')).models;
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -24,6 +24,18 @@ test('the normal list has none of them, the section has all of them, the one for
   assert.deepEqual(shown.slice(1).map((m) => m.gpu_class), ['8', '24']);
   assert.equal(shown.slice(1).some((m) => m.fits_this_pc), false);
   assert.equal(shown.some((m) => m.recommended), false);
+});
+
+test('a PC without enough graphics memory is offered none, an installed one stays', () => {
+  const weak = uncensoredList(LIST, 'none').map((m) => ({ ...m, offered: false }));
+  assert.equal(noneOffered(weak), true);
+  assert.deepEqual(offeredHere(weak), []);
+  weak[1].is_installed = true;
+  assert.deepEqual(offeredHere(weak).map((m) => m.name), [weak[1].name]);
+  const strong = uncensoredList(LIST, '12').map((m) => ({ ...m, offered: true }));
+  assert.equal(noneOffered(strong), false);
+  assert.equal(offeredHere(strong).length, strong.length);
+  assert.equal(noneOffered([]), false);
 });
 
 test('an Ollama that is too old: the model says which one it needs', () => {

@@ -25,6 +25,13 @@ export function uncensoredList(catalog, gpuClass) {
     .map((x) => ({ ...x.m, fits_this_pc: x.m.fits_this_pc ?? x.m.gpu_class === gpuClass }));
 }
 
+/** What the page shows: a PC without a card or with less than 8 GB of graphics memory is offered none of them (the engine
+ *  says it: offered), only one that is already installed stays in the list. */
+export const offeredHere = (models) => (models || []).filter((m) => m.offered !== false || m.is_installed);
+
+/** Nothing is offered to this PC: the page says why. */
+export const noneOffered = (models) => (models || []).length > 0 && models.every((m) => m.offered === false);
+
 /** The catalog without the uncensored models: what the normal list and its categories show. */
 export const withoutUncensored = (catalog) => (catalog || []).filter((m) => !(m && (m.uncensored || isUncensoredName(m.name))));
 

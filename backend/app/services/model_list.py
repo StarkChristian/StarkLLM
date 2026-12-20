@@ -11,6 +11,7 @@ from typing import List, Optional
 
 FILE = Path(__file__).resolve().parent.parent / "core" / "model_list.json"
 GPU_CLASSES = ("none", "8", "12", "24")  # no card or below 8 GB, 8 to 11, 12 to 23, 24 GB and more
+CARD_SLACK_GB = 0.25  # cards report a little less than is written on the box (an "8 GB" card 8151 to 8188 MiB)
 PURPOSES = ("chat", "pictures", "search")
 # the names of community copies whose safety training was removed or changed (also models that are not in the list)
 MODIFIED = re.compile(r"abliterat|uncensor|jailbreak|nsfw|unfiltered|unaligned", re.I)
@@ -66,6 +67,13 @@ def is_uncensored(name: str) -> bool:
     return bool(found.get("uncensored")) if found else bool(MODIFIED.search(name or ""))
 
 
+def offered(name: str, pc_class: str) -> bool:
+    """An uncensored model of the list is offered only to a PC with at least 8 GB of graphics memory: the small one we
+    tested for weaker PCs gave answers that can endanger life. Every other model is always offered."""
+    found = entry(name)
+    return not (found and found.get("uncensored") and pc_class == "none")
+
+
 def min_ollama(name: str) -> Optional[str]:
     return (entry(name) or {}).get("min_ollama")
 
@@ -78,5 +86,5 @@ def gpu_class(hw: dict) -> str:
         gb = min(int(shared["vram_total"]), model_fit.ram_budget(int((hw or {}).get("ram_total") or 0))) / model_fit.GIB
     else:
         card = model_fit.graphics_card(hw or {})
-        gb = (card["vram_total"] / model_fit.GIB) if card else 0
+        gb = (card["vram_total"] / model_fit.GIB + CARD_SLACK_GB) if card else 0
     return "24" if gb >= 24 else "12" if gb >= 12 else "8" if gb >= 8 else "none"
