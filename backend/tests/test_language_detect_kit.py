@@ -51,6 +51,16 @@ def test_single_messages(question, language):
     assert language_of(question) == language
 
 
+def test_ordinary_sentences_with_words_of_several_languages():
+    """per, die, la, no, para, come, in, son, me ... in short sentences of the ten languages: never another language. Of the
+    shortest ones about a third have none; then the chat's or the app's language counts."""
+    bank = json.loads((HERE / "fixtures" / "shared_words.json").read_text(encoding="utf-8"))
+    found = [(language, q, language_of(q)) for language, sentences in bank.items() for q in sentences]
+    assert len(bank) == 10 and len(found) >= 165
+    assert [f for f in found if f[2] not in (f[0], None)] == []
+    assert sum(f[2] is None for f in found) <= 60
+
+
 def test_shared_words_say_nothing_between_two_languages():
     assert apart("de la en", "Spanish", "French") == (0, 0)
     own, its = apart("Cambia la fecha", "Spanish", "Dutch")
