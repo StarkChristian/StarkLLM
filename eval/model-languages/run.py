@@ -69,6 +69,7 @@ EXAMPLE = "e\\.g\\.|example|z\\. ?b\\.|beispiel|ejemplo|p\\. ?ej|exemple|ex[ .]|
 THIS_YEAR = {"2026", "1405"}  # the instructions name today: the right year behind "31 December" is no invention
 VARIANTS = ("nodate", "noreminder", "short", "native", "letters", "next", "solar", "letters2", "letters3", "letters4", "letters5")  # the instructions of the app without one part, or shorter ones
 OPTIONS = {"num_ctx": 4096, "num_predict": 600, "seed": 11}
+READY_WINDOW = 8192  # for finished prompts with documents (--prompts), up to some 5,000 tokens
 
 # frequent little words: which of the Latin-script languages a text is in
 WORDS = {
@@ -360,8 +361,8 @@ def messages(lang, mode, prompt, image=None):
     return first + [message] + last
 
 
-def ask_model(model, msgs, again=0):
-    body = {"model": model, "messages": msgs, "stream": False, "think": False, "options": {**OPTIONS, "seed": OPTIONS["seed"] + again}}
+def ask_model(model, msgs, again=0, **options):
+    body = {"model": model, "messages": msgs, "stream": False, "think": False, "options": {**OPTIONS, "seed": OPTIONS["seed"] + again, **options}}
     try:
         return call("/api/chat", body)
     except urllib.error.HTTPError as e:
@@ -372,6 +373,10 @@ def ask_model(model, msgs, again=0):
 def jobs(args):
     """(key, what to do): every question of the run, the hard languages first."""
     out = []
+    if args.prompts:  # finished prompts of the app, all tries of one prompt behind each other (Ollama keeps what it has read)
+        ready = json.loads(args.prompts.read_text(encoding="utf-8"))
+        return [((full(model), p["lang"], p["mode"], p["id"] + (f"#{n + 1}" if n else "")), p) for model in args.models for lang in args.langs
+                for p in ready if p["lang"] == lang and (not args.only or p["id"] in args.only) for n in range(args.repeat)]
     for model in args.models:
         for lang in args.langs:
             texts = load(lang)
@@ -445,12 +450,17 @@ def run(args, out):
                     row["points"] = sum(r == 1 for r in row["ranks"]) / len(row["ranks"])
                 else:
                     image = base64.b64encode((HERE / "pictures" / f"{lang}.png").read_bytes()).decode() if mode == "picture" else None
-                    r = ask_model(model, messages(lang, "app" if mode == "picture" else mode, p, image), int(pid.partition("#")[2] or 1) - 1)
+                    again = int(pid.partition("#")[2] or 1) - 1
+                    r = (ask_model(model, p["messages"], again, num_ctx=READY_WINDOW) if "messages" in p else
+                         ask_model(model, messages(lang, "app" if mode == "picture" else mode, p, image), again))
                     row["answer"] = r["message"].get("content", "")
                     row["tokens"], row["prompt_tokens"] = r.get("eval_count"), r.get("prompt_eval_count")
                     row["tokens_per_s"] = round((r.get("eval_count") or 0) / max(1e-9, (r.get("eval_duration") or 1) / 1e9), 1)
                     row["cut"] = r.get("done_reason") == "length"
-                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"), load(lang).get("unasked"), p.get("kind") == "letter", p.get("age"), DAYS.get(pid.split("#")[0], ()))
+                    if "messages" in p:  # a letter: what stands in the documents may be in it
+                        row["points"], row["why"] = score_answer(lang, f"{p['ask']}\n{p['given']}", None, p["need"], row["answer"], row["cut"], (), load(lang).get("unasked"), True, None, [tuple(d) for d in p["days"]])
+                    else:
+                        row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"), load(lang).get("unasked"), p.get("kind") == "letter", p.get("age"), DAYS.get(pid.split("#")[0], ()))
             except Exception as e:  # a failed question is asked again at the next start
                 row["error"] = str(e)[:300]
             row["seconds"] = round(time.time() - began, 1)
@@ -463,7 +473,7 @@ def rescore(rows):
     texts = {c: {p["id"]: p for p in load(c)["prompts"]} for c in LANGS}
     unasked = {c: load(c).get("unasked") for c in LANGS}
     for (_, lang, mode, pid), r in rows.items():
-        if r.get("error") or mode == "search":
+        if r.get("error") or mode == "search" or mode.startswith("docs-"):
             continue
         p = texts[lang]["appointment" if mode == "picture" else pid.split("#")[0]]
         need = [] if pid == "picture2" else p["need"]
@@ -511,6 +521,7 @@ def main():
     a.add_argument("--mode", type=split, default=["app"], help="app, docs, bare, nodate, noreminder, short, native, letters, next, solar, letters2, letters3, letters4, letters5")
     a.add_argument("--parts", type=split, default=["chat"], help="chat, picture, search")
     a.add_argument("--only", type=split, default=[], help="only these prompts, e.g. cancel,school")
+    a.add_argument("--prompts", type=Path, help="finished prompts instead of texts/, e.g. letters-documents/prompts.json")
     a.add_argument("--repeat", type=int, default=1, help="ask each prompt so often, each time with another seed")
     a.add_argument("--out", type=Path, default=HERE / "results" / "answers.jsonl")
     a.add_argument("--minutes", type=float, default=0, help="stop after this time (the next start goes on)")
