@@ -1,5 +1,5 @@
 diff --git a/backend/app/api/chat.py b/backend/app/api/chat.py
-index 6ab1fbfc..223936b1 100644
+index 6ab1fbfc5..8575ec347 100644
 --- a/backend/app/api/chat.py
 +++ b/backend/app/api/chat.py
 @@ -1230,10 +1230,14 @@ USER CUSTOM INSTRUCTIONS & PERSONA
@@ -14,15 +14,15 @@ index 6ab1fbfc..223936b1 100644
          ct.mode_instructions = tool_scope.tools_first_rules(ct)
 +    elif ct.web_answers and not (names_documents(req.message) or ct.matched_filepaths or ct.ws_context or ct.kb_context
 +                                   or ct.dates_section or ct.overview_section):
-+        ct.mode_instructions = web_search.ANSWER_MODE + ct.tool_rule
++        ct.mode_instructions = web_search.answer_mode(ct.web_context, answer_language_code(req.message, req.language)) + ct.tool_rule
      elif ct.is_rag_intent or ct.matched_filepaths:
          ct.mode_instructions = f"""
  ═══════════════════════════════════════
 diff --git a/backend/app/services/chat_pipeline/web_search.py b/backend/app/services/chat_pipeline/web_search.py
-index f449c382..de258f23 100644
+index f449c382e..1b79bb3c7 100644
 --- a/backend/app/services/chat_pipeline/web_search.py
 +++ b/backend/app/services/chat_pipeline/web_search.py
-@@ -4,6 +4,16 @@ import re
+@@ -4,6 +4,35 @@ import re
  import logging
  import time
  from app.core import netguard
@@ -33,9 +33,28 @@ index f449c382..de258f23 100644
 +═══════════════════════════════════════
 +WEB ANSWER MODE
 +═══════════════════════════════════════
-+- The user asks a general question. Answer it from the web search results above and name the web site a fact comes from.
++- The user asks a general question. Answer it only from the web search results above. What is not in them, say so; guess nothing.
++- Every answer ends with the web site it comes from: its title and address as they stand in the results.
 +- Do not mention documents: the question is not about the user's files.
 +"""
++_WEEKDAY = re.compile(r"\b(?:(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?|(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)s?)\b", re.I)
++_DAYS = (("mon", "tues", "wednes", "thurs", "fri", "satur", "sun"),
++         ("montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"))
++
++
++def answer_mode(web_context: str, language: str) -> str:
++    """The rules for an answer from the web, with the weekdays of the results in the language of the answer (qwen3:8b,
++    20 Dec 2026: "closed on Mondays" became Wednesday, Saturday and Sunday in Persian, three times of three)."""
++    from app.services.date_check import weekday_name
++    own = {}
++    for en, de in _WEEKDAY.findall(web_context or ""):
++        day = _DAYS[0].index(en.lower()) if en else _DAYS[1].index(de.lower())
++        if language != ("en" if en else "de"):
++            own[f"{en}day".capitalize() if en else de.capitalize()] = weekday_name(day, language)
++    line = "- Weekdays of the results in the language of the answer: " + ", ".join(f"{a} = {b}" for a, b in own.items()) + ".\n"
++    return ANSWER_MODE + (line if own else "")
++
++
  try:
      from ddgs import DDGS
  except ImportError:
