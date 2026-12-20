@@ -18,7 +18,7 @@ from app .core .config import settings
 from app .core .protection import ProtectionLocked ,protection
 from app .services import file_kind
 from app .services .llm_service import llm_service 
-from app .services import vault 
+from app .services import embed_job ,vault 
 from app .services .protected_collection import wrap as protect_collection 
 from app .services import readable_text
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
@@ -28,7 +28,7 @@ from app .services import untrusted
 from app .services import named_files 
 from app .services import exact_codes 
 from app .services import search_words
-from app .services import ocr_words
+from app .services import ocr_numbers ,ocr_words
 from app .services import date_words
 from app .services import keyword_search
 from app .services .query_bridge import question_script as query_bridge_script
@@ -40,7 +40,7 @@ logger =logging .getLogger (__name__ )
 WRITE_BATCH =5000 # passages per write
 COPY_BATCH =1000 # passages copied at once when a collection is rebuilt without its deleted passages
 MOVE_BATCH =200 # passages embedded at once when a collection moves to another embedding model
-NEW_MODEL ,OLD_MODEL ="__newmodel","__oldmodel"
+NEW_MODEL ,OLD_MODEL ="__newmodel",collection_names .ASIDE
 
 
 class EmbeddingModelChanged (ValueError ):
@@ -258,13 +258,21 @@ class RAGService :
     def _open_or_create (self ,name :str ):
         client =self ._usable (name )
         with self ._names_lock :
-            return protect_collection (client .get_or_create_collection (name =name ))
+            found =collection_names .find (client ,name )
+            if found is None :
+                collection_names .put_back (client ,name ,name +OLD_MODEL )
+                found =client .get_or_create_collection (name =name )
+            return protect_collection (found )
 
     def _usable (self ,name :str ):
         """The index client; a collection that is noted for deletion is deleted before its name is used again."""
         client =self ._index_client ()
         index_deletions .before_use (settings .CHROMA_PERSIST_DIRECTORY ,name ,client )
         return client
+
+    def delete_collection (self ,name :str ):
+        """Delete a collection and what an exchange that was cut off left of it."""
+        collection_names .delete (self ._index_client (),name )
 
     def get_kb_collection_name (self ,user_id :int )->str :
         return f"user_{user_id }_knowledge_base"
@@ -696,7 +704,7 @@ class RAGService :
                 chunks .append (chunk .strip ())
                 metadatas .append ({**base ,"type":"ocr","ocr_confidence":picture .confidence ,
                 "ocr_languages":ocr_languages_used (),
-                "locator":f"{place } (OCR)","chunk":idx +1 })
+                "locator":f"{place } (OCR)","chunk":idx +1 ,**ocr_numbers .meta (getattr (picture ,"unsure",None ),chunk )})
                 ids .append (f"{id_base }_ocr_{idx }")
                 added +=1
         return added
@@ -783,12 +791,14 @@ class RAGService :
         The old one is exchanged only when the new one is complete, and
         deleted after that; a failure before leaves it as it is."""
         client ,name =self .vector_client (),collection .name
+        if not collection_names .put_back (client ,name ,name +OLD_MODEL ):
+            raise RuntimeError (f"What an earlier exchange of '{name }' left is still there; the search index stays as it is.")
         logger .warning (f"RAG: '{name }' is moved to the embedding model '{self .embedding_model }'")
         try :
             client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
         except Exception :
             pass
-        new =protect_collection (client .create_collection (name =name +NEW_MODEL ,metadata =collection .metadata ))
+        new =protect_collection (client .create_collection (name =name +NEW_MODEL ,metadata =collection_names .marked (collection .metadata )))
         try :
             ids =collection .get (include =[])["ids"]
             for i in range (0 ,len (ids ),MOVE_BATCH ):
@@ -801,28 +811,23 @@ class RAGService :
                 new .delete (ids =gone )
             if new .count ()!=len (ids )-len (gone ):
                 raise RuntimeError (f"The new search index of '{name }' is incomplete; the old one is still in use.")
+            collection_names .swap (collection ,new ,name ,name +OLD_MODEL )
         except Exception :
             try :
                 client .delete_collection (name +NEW_MODEL )
             except Exception as e :
                 logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
             raise
-        collection_names .swap (collection ,new ,name ,name +OLD_MODEL )
-        chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-        client .delete_collection (name +OLD_MODEL )
+        collection_names .drop (client ,name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
 
     def _finish_moves (self ,client ):
         """Once per start, before the first use: an exchange of two collections that was cut off. The old collection goes
-        only when the new one is in its place with at least as many passages; otherwise it gets its name back."""
+        when the new one is in its place; otherwise it gets its name back (collection_names.put_back)."""
         store =getattr (client ,"store",None )# the encrypted index: without decrypting every collection
         names =set (store .list_names ()if store else [getattr (c ,"name",c )for c in client .list_collections ()])
         for old in [n for n in names if n .endswith (OLD_MODEL )]:
-            name =old [:-len (OLD_MODEL )]
-            if name not in names :
-                client .get_collection (old ).modify (name =name )
-            elif client .get_collection (name ).count ()>=client .get_collection (old ).count ():
-                client .delete_collection (old )
+            collection_names .put_back (client ,old [:-len (OLD_MODEL )],old )
         for new in [n for n in names if n .endswith (NEW_MODEL )]:
             client .delete_collection (new )
 
@@ -840,16 +845,26 @@ class RAGService :
                     self ._moves_checked =client
         return client
 
-    def compact_collection (self ,name :str )->bool :
+    def compact_collection (self ,name :str ,of :Optional [str ]=None ,wait :Optional [float ]=None )->bool :
         """Rebuild a collection whose search index is mostly deleted passages (chroma_store measures that while the
         engine is released): ChromaDB never gives the place of a deleted passage to a new one, so the index files only
         grow. The passages are copied as they are stored (vectors and sealed text; nothing is embedded again) into a new
         collection, which takes the place of the old one the way a move to another embedding model does: the old one is
         deleted only when the new one is complete and has its name (_finish_moves completes an exchange that was cut
         off). Objects that still hold the old collection use the new one (chroma_store.current). Writes wait meanwhile;
-        searches go on. Returns whether it was rebuilt."""
-        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name ):
+        searches go on. of: the id of the collection that is meant; nothing is done when another one has the name by now.
+        wait: the most seconds to wait for another write (None: as long as it takes). Returns whether it was rebuilt."""
+        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name )and name not in collection_names .ALSO_REBUILT :
             return False
+        # one after the other: the lock of _compact_unless_protecting then only fails while protection changes
+        if not self ._index_lock .acquire (timeout =-1 if wait is None else wait ):
+            return False
+        try :
+            return self ._compact_unless_protecting (name ,of )
+        finally :
+            self ._index_lock .release ()
+
+    def _compact_unless_protecting (self ,name :str ,of :Optional [str ])->bool :
         # never while protection is turned on or off (it moves the collections); that run holds this lock throughout
         from app .services import protection_migration
         if not protection_migration ._RUN_LOCK .acquire (blocking =False ):
@@ -858,7 +873,7 @@ class RAGService :
             migration =(protection .state ()or {}).get ("migration")or {}
             if protection .vector_mode ()=="secure"or migration .get ("state")=="running"or migration .get ("vector_swaps"):
                 return False
-            done =self ._compact (name )
+            done =self ._compact (name ,of )
         finally :
             protection_migration ._RUN_LOCK .release ()
         if done and protection .enabled :
@@ -866,18 +881,22 @@ class RAGService :
             chroma_store .scrub_soon (settings .CHROMA_PERSIST_DIRECTORY )
         return done
 
-    def _compact (self ,name :str )->bool :
+    def _compact (self ,name :str ,of :Optional [str ]=None )->bool :
         client =self .chroma_client
         with self ._index_lock ,chroma_store .WRITE_LOCK :
             try :
                 old =client .get_collection (name )
             except Exception :
                 return False
+            if of is not None and str (old .id )!=of :
+                return False
+            if not collection_names .put_back (client ,name ,name +OLD_MODEL ):# of an exchange that was cut off
+                return False
             try :
                 client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
             except Exception :
                 pass
-            new =client .create_collection (name =name +NEW_MODEL ,metadata =old .metadata )
+            new =client .create_collection (name =name +NEW_MODEL ,metadata =collection_names .marked (old .metadata ))
             try :
                 ids =old .get (include =[])["ids"]
                 for i in range (0 ,len (ids ),COPY_BATCH ):
@@ -887,16 +906,15 @@ class RAGService :
                         metadatas =got ["metadatas"])
                 if new .count ()!=old .count ():
                     raise RuntimeError (f"The rebuilt search index of '{name }' is incomplete; the old one stays.")
+                collection_names .swap (old ,new ,name ,name +OLD_MODEL )
             except Exception :
                 try :
                     client .delete_collection (name +NEW_MODEL )
                 except Exception as e :
                     logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
                 raise
-            collection_names .swap (old ,new ,name ,name +OLD_MODEL )
             chroma_store .replaced (old ,new )
-            chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-            client .delete_collection (name +OLD_MODEL )
+            collection_names .drop (client ,name +OLD_MODEL )
         return True
 
             # ------------------------------------------------------------------
@@ -911,23 +929,25 @@ class RAGService :
         rebuild: the user asked for a new index; with another embedding model the whole workspace moves to it.
         on_read: called when the file was read, before its passages are embedded.
         """
-        collection =self .get_or_create_collection (workspace_id ,user_id )
-        logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
-        chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
-        if on_read :
-            on_read ()
-        if display_name :
-            for m in metadatas :
-                m ["file_name"]=display_name
-        more ={"rebuild":True }if rebuild else {}
-        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path ,**more )
+        with embed_job .reading ():# the embedding model stays loaded between the pages, and goes at the end
+            collection =self .get_or_create_collection (workspace_id ,user_id )
+            logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
+            chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+            if on_read :
+                on_read ()
+            if display_name :
+                for m in metadatas :
+                    m ["file_name"]=display_name
+            more ={"rebuild":True }if rebuild else {}
+            self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path ,**more )
 
     def add_kb_document (self ,user_id :int ,file_path :str ):
         """Index a file into the user's personal Knowledge Base collection."""
-        collection =self .get_or_create_kb_collection (user_id )
-        logger.info (f"RAG: Indexing '{file_path }' → KB collection '{collection .name }'")
-        chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
-        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
+        with embed_job .reading ():
+            collection =self .get_or_create_kb_collection (user_id )
+            logger.info (f"RAG: Indexing '{file_path }' → KB collection '{collection .name }'")
+            chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+            self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
 
         # ------------------------------------------------------------------
         # Internal query helpers

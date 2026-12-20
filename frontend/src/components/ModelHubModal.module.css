@@ -514,3 +514,32 @@
 
 .poorGroup { margin-top: 18px; }
 .poorGroup > summary { cursor: pointer; font-weight: 600; color: var(--text-muted); padding: 6px 0; }
+
+/* the check box of the second question before an uncensored model is installed (ConfirmDialog, theme tokens) */
+.readIt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.readIt input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* The Model Hub window is dark in every theme (its own surface above). In the light themes the theme's dark grey text
+   colours and the darker status colours were drawn for light surfaces and had 1.2:1 to 3:1 on it. Here the window gets the
+   colours of the dark default for the text and status tokens (4.5:1 and more on the window), nothing else changes. */
+:global([data-scheme='light']) .modal {
+  --text-primary: #ffffff;
+  --text-secondary: #b2c0d4;
+  --text-muted: #8d98a8;
+  --text-accent: #b78cff;
+  --accent-bright: #b78cff;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --danger-text: #f87171;
+  --info: #38bdf8;
+  --on-accent: #ffffff;
+}

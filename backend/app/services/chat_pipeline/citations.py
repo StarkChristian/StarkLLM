@@ -5,7 +5,7 @@ import re
 import json
 import logging
 from app.services.rag_service import rag_service
-from app.services import digit_notes, injected_names, picture_text, solar_hijri, source_weekdays
+from app.services import digit_notes, injected_names, ocr_numbers, picture_text, solar_hijri, source_weekdays
 from app.services import untrusted
 from app.services import whole_question
 from app.services import named_files
@@ -92,6 +92,7 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
         pictures = photo_check.of_documents(answer, evidence, (data.get("ws") or []) + (data.get("kb") or []))
         if pictures:
             data["photo_check"] = pictures
+            data["photo_unsure"] = photo_check.unsure(answer, [e for e in evidence if (e.get("ui") or e.get("label")) in used])
         # a warning about a letter that was only listed in the payment overview: shown when the answer used that letter
         # (it names it, or shares its numbers and words), not because the letter came along (kit 2.8.1, ja Q3)
         used_files = {e.get("file") for e in evidence if (e.get("ui") or e.get("label")) in used}
@@ -138,6 +139,9 @@ def _citation_evidence(results, scope: str, doc_ids: dict) -> list:
                 "passages": [],
                 **({"read_by_model": True} if picture_text.read_by_model(meta, r.get("id")) else {}),
             }
+        doubted = [n for n in ocr_numbers.of_meta(meta) if n not in entry.get("unsure", ())]
+        if doubted:  # numbers that were hard to read on the scan or photo
+            entry["unsure"] = entry.get("unsure", []) + doubted
         text = _strip_tool_fences(r.get("content") or "").strip()
         if text and len(entry["passages"]) < EVIDENCE_PER_SOURCE and text[:EVIDENCE_CHARS] not in entry["passages"]:
             entry["passages"].append(text[:EVIDENCE_CHARS])

@@ -43,7 +43,7 @@ def test_one_that_needs_card_and_memory_still_comes_before_llava():
 def test_never_by_itself_a_cloud_model_or_a_modified_copy():
     cloud, copy = {"name": "qwen4:480b-cloud", "size": 400}, {"name": "x/qwen3.8-abliterated:27b", "size": GIB}
     assert P.best([cloud, copy], PC, lambda n: True) is None
-    assert P.best([cloud, copy], PC, lambda n: True, last_resort=True) == copy["name"]  # a picture in a question, nothing else here
+    assert P.best([cloud, copy], PC, lambda n: True, last_resort=True) is None  # also when nothing else is here: only the user chooses it
     assert P.best([copy, entry("gemma3:4b")], PC, lambda n: True, last_resort=True) == "gemma3:4b"
 
 

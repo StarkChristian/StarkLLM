@@ -29,6 +29,7 @@ CJK = ("zh", "ja")
 _WORD = re.compile(r"[^\W\d_]+")
 _ASKS = re.compile(r"[?\uff1f\u061f]")
 _WIDE = re.compile("[\u3040-\u30ff\u4e00-\u9fff]")
+_MARKS = re.compile("[\u0640\u064b-\u0655\u0670]")      # the short vowel signs of Arabic and the stretched line: people write them or not
 _SHOW = {
     "en": ("show|give|send"),
     "de": ("zeig|zeige|zeigen|gib|geben|schick|schicke"),
@@ -129,7 +130,7 @@ _CHANGE = {
     "zh": (r"加上|加入|添加|加一|去掉|删|改|换成|缩短"),
     "ja": (r"追加|入れて|加えて|削除|消して|変えて|直して|短くして"),
     "ar": ("\u0623\u0636\u0641|\u0623\u0636\u064a\u0641\\w*|\u0636\u0639|\u0627\u062d\u0630\u0641|"
-           "\u0623\u0632\u0644|\u063a\u064a[\u0651]?\u0631\\w*|\u0627\u0633\u062a\u0628\u062f\u0644|"
+           "\u0623\u0632\u0644|\u063a\u064a\u0631\\w*|\u0627\u0633\u062a\u0628\u062f\u0644|"
            "\u0627\u062e\u062a\u0635\u0631|\u0627\u062c\u0639\u0644\\w*"),
     "fa": ("\u0627\u0636\u0627\u0641\u0647|\u0628\u06af\u0630\u0627\u0631|\u0628\u0630\u0627\u0631|"
            "\u062d\u0630\u0641|\u0628\u0631\u062f\u0627\u0631|\u0639\u0648\u0636\\w*|"
@@ -166,8 +167,13 @@ NOTE = {
 }
 
 
+def _bare(text) -> str:
+    """For comparing only: without the short vowel signs, which stand before or after the alif, or not at all."""
+    return _MARKS.sub("", str(text or ""))
+
+
 def _any(code: str, words: str):
-    words = "|".join(sorted(words.split("|"), key=len, reverse=True))
+    words = "|".join(sorted(_bare(words).split("|"), key=len, reverse=True))
     return re.compile(words if code in CJK else rf"(?<!\w)(?:{words})(?!\w)", re.IGNORECASE)
 
 
@@ -179,7 +185,7 @@ _WISHES = [_any(code, words) for code, words in _WISH.items()]
 
 def asked(question: str) -> tuple:
     """(language, kind of text) when the question is only the request to see the whole text as it is, else ()."""
-    q = " ".join(str(question or "").replace("\u2019", "'").split())
+    q = " ".join(_bare(question).replace("\u2019", "'").split())
     if not q or len(q) > MAX_ASKED:
         return ()
     for code, (show, whole, text, known) in _ASKED.items():
@@ -229,7 +235,7 @@ def _stem(kind: str) -> str:
 def newest(rows: list, kind: str):
     """(index of the newest full version, the indexes of all versions) of the one text of this kind, or None."""
     stem = _stem(kind)
-    chains = [c for c in _chains(rows) if any(stem in str(r.content or "").lower() for i, _, _ in c for r in rows[max(0, i - 1):i + 1])]
+    chains = [c for c in _chains(rows) if any(stem in _bare(r.content).lower() for i, _, _ in c for r in rows[max(0, i - 1):i + 1])]
     if len(chains) != 1:
         return None
     best = chains[0]
@@ -261,12 +267,13 @@ def _open_request(rows: list, i: int, stem: str) -> str:
     """The message of the user when it asks to change the text ("add a sentence about her dog"), None when it may be about
     something else, "" when it asks for no change."""
     said = " ".join(str(rows[i].content or "").split())
-    change = any(rx.search(said) for rx in _CHANGES)
-    names = stem in said.lower()
-    if not change and not (names and any(rx.search(said) for rx in _WISHES) and not _ASKS.search(said)):
+    bare = _bare(said)
+    change = any(rx.search(bare) for rx in _CHANGES)
+    names = stem in bare.lower()
+    if not change and not (names and any(rx.search(bare) for rx in _WISHES) and not _ASKS.search(said)):
         return ""
     reply = str(rows[i + 1].content or "") if i + 1 < len(rows) and rows[i + 1].role == "assistant" else ""
-    if len(said) > MAX_ASKED or _ASKS.search(said) or not (names or stem in reply.lower()):
+    if len(said) > MAX_ASKED or _ASKS.search(said) or not (names or stem in _bare(reply).lower()):
         return None
     return said.rstrip(".!\u3002\u06d4\uff01")
 

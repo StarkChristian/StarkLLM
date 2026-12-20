@@ -23,6 +23,17 @@ function loadTiers(file) {
   }
 }
 
+// The download size of a model as the table names it ("2.5 GB"), or null when it is not in the table.
+function sizeOf(file, name) {
+  try {
+    const sizes = JSON.parse(fs.readFileSync(file, 'utf8')).sizes || {};
+    const key = String(name || '').replace(/:latest$/, '');
+    return typeof sizes[key] === 'string' && key !== '_about' ? sizes[key] : null;
+  } catch {
+    return null;
+  }
+}
+
 function graphicsCard(hw) {
   const cards = (hw.gpus || []).filter((g) => g.kind !== 'integrated' && g.kind !== 'unified' && g.vram_total > 0);
   return cards.length ? cards.reduce((a, b) => (b.vram_total > a.vram_total ? b : a)) : null;
@@ -63,4 +74,4 @@ function forLanguage(tier, language, languages) {
   return { ...tier, text, vision: pick('vision'), ...(text !== tier.text ? { instead_of: tier.text } : {}) };
 }
 
-module.exports = { tiersFile, loadTiers, chooseTier, forLanguage, graphicsCard };
+module.exports = { tiersFile, loadTiers, sizeOf, chooseTier, forLanguage, graphicsCard };

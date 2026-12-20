@@ -410,7 +410,7 @@
   gap: 1px;
   padding-bottom: 4px;
 }
-
+.chatList > * { flex-shrink: 0; } /* more chats than fit: the list scrolls, its rows keep their height and never lie on each other */
 .chatItem {
   display: flex;
   align-items: center;

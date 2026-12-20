@@ -1,0 +1,77 @@
+{
+ "id": "tr4",
+ "lang": "tr",
+ "font": "georgia",
+ "rtl": false,
+ "kind": "second set",
+ "sender": "\u00c7aml\u0131k Sitesi Y\u00f6netimi",
+ "iban": "TR81 0001 5001 5800 7394 8261 73",
+ "blocks": [
+  [
+   "sender",
+   "\u00c7aml\u0131k Sitesi Y\u00f6netimi"
+  ],
+  [
+   "small",
+   "\u00c7aml\u0131k Caddesi 72 \u00b7 35538 \u00d6rnekkent"
+  ],
+  [
+   "addr",
+   "Say\u0131n\nBurak \u00d6rnek\nC Blok Daire 46\n35538 \u00d6rnekkent"
+  ],
+  [
+   "date",
+   "14.08.2027"
+  ],
+  [
+   "subject",
+   "Aidat borcu hat\u0131rlatmas\u0131"
+  ],
+  [
+   "kv",
+   "Daire kodu: C-46/2937"
+  ],
+  [
+   "p",
+   "Say\u0131n Burak \u00d6rnek,"
+  ],
+  [
+   "p",
+   "Haziran ve temmuz aylar\u0131na ait aidatlar\u0131n\u0131z hen\u00fcz \u00f6denmemi\u015ftir. Ayl\u0131k aidat 1.824,00 TL tutar\u0131ndad\u0131r."
+  ],
+  [
+   "kv",
+   "Toplam bor\u00e7: 3.648,00 TL"
+  ],
+  [
+   "kv",
+   "En ge\u00e7 31.08.2027 g\u00fcn\u00fcne kadar"
+  ],
+  [
+   "p",
+   "\u00d6demenizi a\u015fa\u011f\u0131daki hesaba yapabilirsiniz."
+  ],
+  [
+   "kv",
+   "IBAN TR81 0001 5001 5800 7394 8261 73"
+  ],
+  [
+   "p",
+   "Y\u00f6netici telefonu: 0532 967 48 13"
+  ],
+  [
+   "p",
+   "\u0130yi g\u00fcnler dileriz"
+  ],
+  [
+   "p",
+   "Site Y\u00f6netimi"
+  ]
+ ],
+ "others": [],
+ "questions": [],
+ "amount": "3.648,00 TL",
+ "date": "14.08.2027",
+ "deadline": "31.08.2027",
+ "phone": "0532 967 48 13"
+}
