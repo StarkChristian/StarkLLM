@@ -26,7 +26,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts, month_covered, notice_answer, notice_end, pay_amount, sum_facts, world_time
+from app.services import date_check, date_facts, month_covered, notice_end, notice_question, pay_amount, sum_facts, world_time
 
 MAX_DATES = 4
 
@@ -48,13 +48,13 @@ DAYS_UNTIL = re.compile("|".join([
 
 def last_day(prompt: str, question: str, cal: str) -> str:
     """The reminder with the last day the question asks for, or ""."""
-    if notice_end.writes(question):  # a day ordered here ended up in the letter (notice_end.py)
+    if notice_question.writes(question):  # a day ordered here ended up in the letter
         return ""
     found = date_check.letter_expected(prompt, question)
     if found:
         right, other = found
     else:
-        got = date_check.expected(prompt, question) if notice_end.asks_for_a_day(question) else None
+        got = date_check.expected(prompt, question) if notice_question.asks_for_a_day(question) else None
         right, other = (got[0], None) if got else (None, None)
     if not right:
         return ""
@@ -108,16 +108,15 @@ def return_window(question: str, passages: str, today: date, cal: str) -> str:
             "the item can still be returned, never another day.")
 
 
-def reminder(prompt: str, question: str, passages: str, today: Optional[date], skip: Iterable[str] = (),
-             language: str = "") -> List[str]:
+def reminder(prompt: str, question: str, passages: str, today: Optional[date], skip: Iterable[str] = ()) -> List[str]:
     """The reminders behind the question (at most five lines), [] when it asks for none of them; skip: the documents
     with signs of a scam."""
     if not today or not question:
         return []
     try:
         cal = date_facts.calendar_of(question, passages or "")
-        notice = notice_answer.order(question, passages or "", today, cal, language) if "\n- last day to give notice" in (prompt or "") else None
-        return [r for r in (last_day(prompt or "", question, cal) if notice is None else notice, days_until(question, passages or "", today, cal),
+        return [r for r in (last_day(prompt or "", question, cal) or notice_end.reminder(question, passages or "", today, cal, prompt or ""),
+                            days_until(question, passages or "", today, cal),
                             return_window(question, passages or "", today, cal),
                             pay_amount.reminder(question, passages or "", skip),
                             month_covered.reminder(question, passages or "", today, cal)) if r]
@@ -131,8 +130,6 @@ def for_chat(ct) -> List[str]:
     passages = "\n".join(t or "" for t in (getattr(ct, "ws_context", ""), getattr(ct, "kb_context", "")))
     found = [w for name in ("warnings", "waiting_warnings", "scam_removal") for w in getattr(ct, name, None) or []]
     scams = [w.get("file") for w in found if isinstance(w, dict) and w.get("kind") == "scam_signs"]
-    language = (getattr(ct, "_wished", None) or [getattr(ct, "_lang", "")])[0] or ""
     return [r for r in (sum_facts.reminder(sum_facts.for_chat(ct)),) if r] + reminder(
-        getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages, getattr(ct, "_today", None), skip=scams,
-        language=language
+        getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages, getattr(ct, "_today", None), skip=scams
     ) + ([world_time.REMINDER] if getattr(ct, "world_time", "") else [])

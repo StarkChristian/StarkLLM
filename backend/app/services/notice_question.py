@@ -1,85 +1,221 @@
-"""Is the question about this contract, and about the ordinary notice? (notice_answer.py)
+"""Does the question ask for nothing but the last day to cancel this contract? (notice_end.py)
 
-Review of 20 Dec 2026: "Can I still cancel my flight?" beside a gym contract was ordered to begin with "Yes, you still have
-time", and "Kann ich wegen der Preiserh\u00f6hung noch k\u00fcndigen?" with "Nein, daf\u00fcr ist es zu sp\u00e4t", though the contract gave a
-right of its own for that case.
+Reviews of 20 Dec 2026: "Can I still cancel in mid-March?", "Can my gym still cancel my membership?", "Can I still undo the
+cancellation?" and "Can I still cancel my flight?" got the day of the gym contract. So a question is read whole: every word of
+it has to be on the list (_PLAIN), name the cancelling once (_CANCEL) or name the contract by a word of its own. A word that is
+left over, a number or a month is another question. And writes(): a letter to write gets no day to name.
 
-Arabic, Persian, Chinese and Japanese as escapes (docs/RULES.md, R2).
+The patterns are compared with folded text (fold). Arabic, Persian, Chinese and Japanese as escapes.
 """
 import re
-from typing import Iterable
+import unicodedata
+from typing import List
 
-# things with a cancellation of their own that are no contract with a term
-_OTHER = re.compile(
-    r"\b(?:flights?|airline|dentist|doctor|appointments?|hotels?|bookings?|reservations?|tickets?|trips?|meetings?|restaurant|concert|my order|the order|parcel|delivery)\b|"
-    r"\b(?:\w*fl[\u00fcu]ge?|zahn\w*|\w*arzt\w*|friseur\w*|\w*hotel\w*|\w*buchung|reservierung|\w*ticket|\w*reise|\w*bestellung|\w*lieferung|treffen|besprechung)\b|"
-    r"\b(?:vols?|avion|dentiste|m[\u00e9e]decin|rendez-vous|h[\u00f4o]tel|r[\u00e9e]servation|billets?|voyage|commande|livraison|r[\u00e9e]union)\b|"
-    r"\b(?:vuelo|avi[\u00f3o]n|dentista|m[\u00e9e]dico|cita|reserva|billetes?|viaje|pedido|entrega|reuni[\u00f3o]n)\b|"
-    r"\b(?:volo|aereo|appuntamento|albergo|prenotazione|bigliett[oi]|viaggio|ordine|consegna|riunione)\b|"
-    r"\b(?:u[\u00e7c]u[\u015fs]\w*|u[\u00e7c]a[\u011fgk]\w*|di[\u015fs][\u00e7c]i\w*|di[\u015fs] hekim\w*|doktor\w*|randevu\w*|otel\w*|rezervasyon\w*|bilet\w*|seyahat\w*|sipari[\u015fs]\w*|toplant[\u0131i]\w*)|"
-    r"\u0631\u062d\u0644\u062a|\u0631\u062d\u0644\u0629|\u0637\u064a\u0631\u0627\u0646|\u0637\u0627\u0626\u0631\u0629|\u0637\u0628\u064a\u0628|\u0623\u0633\u0646\u0627\u0646|\u0641\u0646\u062f\u0642|\u062d\u062c\u0632|\u062a\u0630\u0643\u0631|\u0637\u0644\u0628\u064a|\u0627\u062c\u062a\u0645\u0627\u0639|\u067e\u0631\u0648\u0627\u0632|\u0647\u0648\u0627\u067e\u06cc\u0645\u0627|\u062f\u0646\u062f\u0627\u0646|\u062f\u06a9\u062a\u0631|\u067e\u0632\u0634\u06a9|\u0647\u062a\u0644|\u0631\u0632\u0631\u0648|\u0628\u0644\u06cc\u062a|\u0628\u0644\u06cc\u0637|\u0633\u0641\u0627\u0631\u0634|\u0633\u0641\u0631|\u062c\u0644\u0633\u0647|"
-    r"\u822a\u73ed|\u673a\u7968|\u6a5f\u7968|\u98de\u673a|\u98db\u6a5f|\u7259\u533b|\u7259\u91ab|\u533b\u751f|\u91ab\u751f|\u9884\u7ea6|\u9810\u7d04|\u9152\u5e97|\u5bbe\u9986|\u65c5\u9986|\u98ef\u5e97|\u9884\u8ba2|\u9810\u8a02|\u8ba2\u5355|\u8a02\u55ae|\u8f66\u7968|\u8eca\u7968|\u65c5\u884c|\u4f1a\u8bae|\u6703\u8b70|\u30d5\u30e9\u30a4\u30c8|\u822a\u7a7a\u5238|\u98db\u884c\u6a5f|\u6b6f\u533b\u8005|\u6b6f\u79d1|\u75c5\u9662|\u4e88\u7d04|\u30db\u30c6\u30eb|\u6ce8\u6587|\u5207\u7b26|\u30c1\u30b1\u30c3\u30c8|\u4f1a\u8b70", re.IGNORECASE)
-# a contract with a term
-_CONTRACT = re.compile(
-    r"\b(?:contracts?|agreements?|memberships?|subscriptions?|polic(?:y|ies))\b|vertr[a\u00e4]g|mitgliedschaft|\babo(?:s|nnements?)?\b|\bcontrats?\b|\badh[\u00e9e]sion|\bcontratos?\b|\bsuscripci|\bmembres[\u00edi]a|\bp[\u00f3o]liza|"
-    r"\bcontratt|\babbonament|\biscrizion|\bpolizz|\bs[\u00f6o]zle[\u015fs]me|\b[\u00fcu]yeli|\babonel|\u0639\u0642\u062f|\u0627\u0634\u062a\u0631\u0627\u0643|\u0639\u0636\u0648\u064a\u0629|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0639\u0636\u0648\u06cc\u062a|\u0627\u0634\u062a\u0631\u0627\u06a9|\u0622\u0628\u0648\u0646\u0645\u0627\u0646|\u5408\u540c|\u5408\u7ea6|\u5408\u7d04|\u4f1a\u5458|\u6703\u54e1|\u4f1a\u7c4d|\u8ba2\u9605|\u8a02\u95b1|\u89e3\u7ea6|\u89e3\u7d04|\u5951\u7d04|\u4f1a\u54e1|\u30b5\u30d6\u30b9\u30af", re.IGNORECASE)
-# kinds of contracts: a question about one of them needs a document about the same kind
-_KINDS = [re.compile(p, re.IGNORECASE) for p in (
-    r"\bgym\b|\bmembership|mitglied|\bmembres|\b[\u00fcu]yeli|\u0639\u0636\u0648\u064a\u0629|\u0639\u0636\u0648\u06cc\u062a|\u4f1a\u5458|\u6703\u54e1|\u4f1a\u54e1|\bfitness|\bstudio|\bsports?\b|\bsalle de|\bgimnasio|\bpalestra|\bspor\b|\u0627\u0644\u0646\u0627\u062f\u064a|\u0646\u0627\u062f\u064a|\u0628\u0627\u0634\u06af\u0627\u0647|\u5065\u8eab|\u4f53\u80b2|\u30b8\u30e0|\u30b9\u30dd\u30fc\u30c4|\u30d5\u30a3\u30c3\u30c8\u30cd\u30b9",
-    r"\blease|\brent\w*\b|\btenan\w*|\bflat\b|\bapartment|\w*miet(?!glied)|\bwohnung|\bbail\b|\bloyer|\blocation\b|\bappartement|\balquiler|\barrend|\bpiso\b|\baffitto|\blocazione|\bappartamento|\bkira|\bdaire|\u0625\u064a\u062c\u0627\u0631|\u0634\u0642\u0629|\u0627\u062c\u0627\u0631\u0647|\u0622\u067e\u0627\u0631\u062a\u0645\u0627\u0646|\u79df|\u623f|\u8cc3\u8cb8|\u5bb6\u8cc3|\u30a2\u30d1\u30fc\u30c8",
-    r"\bphone|\bmobile\b|\binternet|\bbroadband|\btelefon|\bhandy|\bmobilfunk|\bdsl\b|\bt[\u00e9e]l[\u00e9e]phon|\bbox\b|\btel[\u00e9e]fon|\bm[\u00f3o]vil|\bcellulare|\bcep\b|\bhatt|\u0647\u0627\u062a\u0641|\u0625\u0646\u062a\u0631\u0646\u062a|\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a|\u0645\u0648\u0628\u0627\u06cc\u0644|\u062a\u0644\u0641\u0646|\u0627\u06cc\u0646\u062a\u0631\u0646\u062a|\u624b\u673a|\u624b\u6a5f|\u5bbd\u5e26|\u5bec\u983b|\u7535\u8bdd|\u30b9\u30de\u30db|\u643a\u5e2f|\u30cd\u30c3\u30c8|\u96fb\u8a71|\u5149\u56de\u7dda",
-    r"\binsur|versicher|\bassuranc|\bseguro|\bassicuraz|\bsigorta|\u062a\u0623\u0645\u064a\u0646|\u0628\u06cc\u0645\u0647|\u4fdd\u9669|\u4fdd\u96aa|\u4fdd\u967a",
-    r"\bemploy|\bjob\b|\barbeits|\bemploi|\bcontrat de travail|\bempleo|\bcontrato de trabajo|\bcontratto di lavoro|\bi[\u015fs] s[\u00f6o]zle|\u0639\u0642\u062f \u0627\u0644\u0639\u0645\u0644|\u0648\u0638\u064a\u0641|\u0634\u063a\u0644|\u0642\u0631\u0627\u0631\u062f\u0627\u062f \u06a9\u0627\u0631|\u52b3\u52a8|\u52de\u52d5|\u5de5\u4f5c|\u96c7\u4f63|\u96c7\u7528|\u52b4\u50cd|\u4ed5\u4e8b",
-    r"\belectric|\benergy|\bgas\b|\bstrom|\benergie|\b[\u00e9e]lectricit|\belectricidad|\bluz\b|\belettric|\bluce\b|\belektrik|\bdo[\u011fg]al ?gaz|\u0643\u0647\u0631\u0628\u0627\u0621|\u0627\u0644\u063a\u0627\u0632|\u0628\u0631\u0642|\u06af\u0627\u0632|\u7535\u529b|\u4f9b\u7535|\u71c3\u6c14|\u96fb\u6c17|\u30ac\u30b9",
-    r"\bleasing|\bcar\b|\bparking|\bgarage|\bstellplatz|\bparkplatz|\bauto\b|\bvoiture|\bcoche\b|\bmacchina\b|\bara[\u00e7c]\b|\u0633\u064a\u0627\u0631\u0629|\u0645\u0648\u0642\u0641|\u062e\u0648\u062f\u0631\u0648|\u0645\u0627\u0634\u06cc\u0646|\u067e\u0627\u0631\u06a9\u06cc\u0646\u06af|\u6c7d\u8f66|\u8f66\u4f4d|\u505c\u8f66|\u99d0\u8eca|\u81ea\u52d5\u8eca",
-    r"\bnewspaper|\bmagazine|\bstreaming|\bnetflix|\bspotify|\bsoftware|\bcloud\b|\bzeitung|\bzeitschrift|\bjournal\b|\bperi[\u00f3o]dico|\brevista|\bgiornale|\brivista|\bgazete|\bdergi|\u0635\u062d\u064a\u0641\u0629|\u0645\u062c\u0644\u0629|\u0631\u0648\u0632\u0646\u0627\u0645\u0647|\u0645\u062c\u0644\u0647|\u62a5\u7eb8|\u6742\u5fd7|\u65b0\u805e|\u96d1\u8a8c")]
-# words that name nothing: with these alone "can I still cancel?" means the contract
-_PLAIN = re.compile(
-    r"can|could|may|am|is|it|do|to|or|in|be|for|of|my|the|have|got|left|already|missed|enough|possible|please|now|today|time|late|able|allowed|get|out|deadline|thing|"
-    r"kann|darf|ich|ist|es|zu|um|oder|habe|mich|schon|heute|jetzt|bitte|rechtzeitig|fristgerecht|moeglich|verpasst|versaeumt|genug|genuegend|ueberhaupt|eigentlich|frist|beenden|"
-    r"puis|peux|est|il|je|ou|ai|a|puedo|es|para|o|e|per|trop|deja|delai|maintenant|aujourd|hui|possible|demasiado|muy|hoy|ahora|tarde|plazo|baja|rescindir|estoy|"
-    r"troppo|sono|oggi|adesso|disdetta|dare|posso|cok|mu|mi|gec|su|simdi|bugun|fesh\w*|edebil\w*|eder\w*|icin|var|mi\w*|kal\w*|yet\w*", re.IGNORECASE)
-# a special right can stand behind the question: a price increase, a move, illness, a defect, a death, the withdrawal within 14 days
-REASON = re.compile(
-    r"\bbecause\b|\bdue to\b|\bon account of\b|\bpric\w+|\brent (?:increase|rise)|\bincreas\w*|\brais(?:e|ed|ing)\b|\bmore expensive|\bmov(?:e|ed|ing)\b|\brelocat\w*|\bill(?:ness)?\b|\bsick\w*|\binjur\w*|\bdisease|\bpregnan\w*|\bdefect\w*|\bbroken\b|\bfault\w*|"
-    r"\bd(?:eath|ied|ead|eceased)\b|\bpassed away|\bwithdraw\w*|\bcooling[- ]off|\brevoke\w*|\bspecial\b|\bextraordinary|\bexceptional|\bimmediate\w*|\blost my job|"
-    r"\bwegen\b|\baufgrund\b|\bweil\b|\w*erh[\u00f6o]hung\w*|\berh[\u00f6o]h\w*|\bteurer|\bumzug\w*|\bum(?:ziehe\w*|gezogen)|\bzieh\w*|\bwegz[iu]\w*|\w*krank\w*|\bverletz\w*|\bschwanger\w*|\bm[\u00e4a]ng\w*|\bmangel\w*|\bdefekt\w*|\bkaputt\w*|\bfunktioniert|"
-    r"\btod(?:es\w*)?\b|\bgestorben|\bverstorben\w*|\bverstarb|\bwiderruf\w*|\bwiderrufen|\bsonder\w*|\bau[\u00dfs]+erordentlich\w*|\bfristlos\w*|\barbeitslos\w*|"
-    r"\bparce qu|\b[\u00e0a] cause|\ben raison|\bsuite [\u00e0a]|\bhausse|\baugment\w*|\bd[\u00e9e]m[\u00e9e]nag\w*|\bmalad\w*|\bbless[\u00e9e]|\bd[\u00e9e]fau\w*|\bd[\u00e9e]fect\w*|\ben panne|\bd[\u00e9e]c[\u00e8\u00e9e]\w*|\bmort\b|\br[\u00e9e]tract\w*|\bexceptionnel\w*|"
-    r"\bporque\b|\bdebido|\ba causa|\bsubid\w*|\bsubi[\u00f3o]|\baument\w*|\bincremento|\bmud(?:o|ar\w*|anza)\b|\benferm\w*|\bdefect\w*|\baver[\u00edi]\w*|\bfalleci\w*|\bmuert\w*|\bmuri[\u00f3o]|\bdesist\w*|\bextraordinari\w*|"
-    r"\bperch[\u00e9e]|\bper via|\bper motivi|\brincar\w*|\btrasloc\w*|\btrasferi\w*|\bmalat\w*|\bdifett\w*|\bguast\w*|\bdecess\w*|\bdecedut\w*|\bmort[eo]\b|\bripensament\w*|\brecesso entro|"
-    r"\bnedeniyle|\by[\u00fcu]z[\u00fcu]nden|\bdolay[\u0131i]|\bsebebiyle|\bzam(?:m\w*|lar\w*|dan)?\b|\bfiyat\w*|\bart[\u0131i][\u015fsr]\w*|\bta[\u015fs][\u0131i]n\w*|\bhasta(?:l\w*|y\w*|(?= ol))|\bar[\u0131i]za\w*|\bbozu\w*|\bkusur\w*|\bay[\u0131i]pl[\u0131i]|\b[\u00f6o]l[\u00fcu]m\w*|\b[\u00f6o]ld[\u00fcu]\w*|\bvefat\w*|\bcayma\w*|\bola[\u011fg]an[\u00fcu]st[\u00fcu]|"
-    r"\u0628\u0633\u0628\u0628|\u0644\u0623\u0646|(?:\u0632\u064a\u0627\u062f\u0629|\u0627\u0631\u062a\u0641\u0627\u0639|\u0631\u0641\u0639) |\u0627\u0644\u0633\u0639\u0631|\u0627\u0644\u0623\u0633\u0639\u0627\u0631|\u0627\u0646\u062a\u0642\u0627\u0644|\u0627\u0644\u0627\u0646\u062a\u0642\u0627\u0644|\u0633\u0623\u0646\u062a\u0642\u0644|\u0645\u0631\u0636|\u0645\u0631\u064a\u0636|\u0639\u064a\u0628|\u0639\u0637\u0644|\u0645\u0639\u0637\u0644|\u0648\u0641\u0627\u0629|\u062a\u0648\u0641\u064a|(?<!\w)\u0645\u0648\u062a|\u0639\u062f\u0648\u0644|\u0627\u0644\u062a\u0631\u0627\u062c\u0639|\u0627\u0633\u062a\u062b\u0646\u0627\u0626\u064a|"
-    r"\u0628\u0647 \u062e\u0627\u0637\u0631|\u0628\u0647\u200c\u062e\u0627\u0637\u0631|\u0628\u0647 \u062f\u0644\u06cc\u0644|\u0628\u0647 \u0639\u0644\u062a|(?<!\w)\u0686\u0648\u0646(?!\w)|\u0627\u0641\u0632\u0627\u06cc\u0634|\u06af\u0631\u0627\u0646|\u0642\u06cc\u0645\u062a|\u0627\u0633\u0628\u0627\u0628|\u0646\u0642\u0644 \u0645\u06a9\u0627\u0646|\u062c\u0627\u0628\u0647|\u0628\u06cc\u0645\u0627\u0631|\u0645\u0631\u06cc\u0636|\u062e\u0631\u0627\u0628|\u0646\u0642\u0635|\u0645\u0639\u06cc\u0648\u0628|(?<!\w)\u0639\u06cc\u0628|\u0641\u0648\u062a|\u062f\u0631\u06af\u0630\u0634|\u0645\u0631\u06af|\u0627\u0646\u0635\u0631\u0627\u0641|\u0641\u0648\u0642 ?\u0627\u0644\u0639\u0627\u062f\u0647|"
-    r"\u56e0\u4e3a|\u56e0\u70ba|\u7531\u4e8e|\u7531\u65bc|\u6da8\u4ef7|\u6f32\u50f9|\u6da8\u79df|\u52a0\u4ef7|\u63d0\u4ef7|\u642c\u5bb6|\u642c\u5230|\u642c\u8d70|\u8fc1|\u751f\u75c5|\u75be\u75c5|\u60a3\u75c5|\u6545\u969c|\u7f3a\u9677|\u7455\u75b5|\u574f\u4e86|\u58de\u4e86|\u53bb\u4e16|\u6b7b\u4ea1|\u8fc7\u4e16|\u64a4\u56de|\u64a4\u9500|\u51b7\u9759\u671f|\u53cd\u6094|\u7279\u522b\u89e3\u9664|"
-    r"\u306e\u305f\u3081(?!\u306b)|\u306e\u3067|\u5024\u4e0a|\u5f15\u3063\u8d8a|\u5f15\u8d8a|\u8ee2\u5c45|\u8ee2\u52e4|\u75c5\u6c17|\u5165\u9662|\u602a\u6211|\u6545\u969c|\u4e0d\u5177\u5408|\u6b20\u9665|\u58ca\u308c|\u4ea1\u304f\u306a|\u6b7b\u4ea1|\u30af\u30fc\u30ea\u30f3\u30b0|\u64a4\u56de|\u7279\u5225|"
-    r"\b(?:14|fourteen|vierzehn|quatorze|catorce|quattordici|on ?d[\u00f6o]rt)[\s-]*(?:days?|tage?n?|jours|d[\u00edi]as|giorni|g[\u00fcu]n)|(?:14|\u0661\u0664|\u06f1\u06f4) ?(?:\u064a\u0648\u0645|\u0631\u0648\u0632|\u5929|\u65e5\u4ee5\u5185|\u65e5\u9593)", re.IGNORECASE)
+# each: the languages that write spaces, then Chinese and Japanese
+_CANCEL = (
+    r"cancel(?:ling|led)?|cancellation|terminate|termination|(?:give|giving) notice|kuendigen|kuendigung|gekuendigt|resilier|resiliation|denoncer|"
+    r"cancelar(?:lo|la)?|cancelacion|rescindir|dar(?:me)? de baja|(?:dare )?disdetta|disdire|recedere|iptal|fesh\w*|fesih(?: bildirimi)?|"
+    r"(?:\u0644|\u0627\u0644)?(?:\u0625\u0644\u063a\u0627\u0621|\u0625\u0646\u0647\u0627\u0621|\u0641\u0633\u062e)|\u0644\u063a\u0648", r"\u53d6\u6d88|\u89e3\u7ea6|\u7ec8\u6b62|\u9000\u8ba2|\u89e3\u7d04|\u30ad\u30e3\u30f3\u30bb\u30eb|\u9000\u4f1a")
+# the contract in general
+_CONTRACT = (r"contract|agreement|term|vertrag(?:e?s)?|vertragslaufzeit|laufzeit|contrat|contrato|contratto|soezlesme\w*|(?:\u0644\u0644|\u0627\u0644)?\u0639\u0642\u062f\u064a?|\u0642\u0631\u0627\u0631\u062f\u0627\u062f(?:\u0645|\u0645\u0627\u0646)?",
+             r"\u5408\u540c|\u5408\u7ea6|\u5951\u7d04")
+_PLAIN = (
+    r"until when|till when|by when|by (?:what|which) date|until (?:what|which) (?:date|day)|when (?:do i have to|must i)|how long|(?:can|may|could|must) i|"
+    r"am i able to|do i(?: still)? have(?: to)?|what(?: is|'s)|is it(?: still)?|too late|possible|in time|still|the|last|latest|day|date|deadline|time|left|enough|"
+    r"for|to|at|of|my|now|im|beim|bei|please|end|already|"
+    r"bis wann|bis zu welchem (?:datum|tag)|wann muss ich|wie lange|(?:kann|muss|darf|koennte|habe) ich|kann man|ist es|(?:was|welcher|welches) ist|der|die|das|"
+    r"den|dem|des|letzte[rn]?|tag|termin|datum|stichtag|frist|spaetestens|noch|schon|bereits|jetzt|zeit|genug|zu spaet|rechtzeitig|fristgerecht|ordentlich|"
+    r"moeglich|meine?[nmrs]?|unsere?[nmrs]?|zu|zum|um|ende|bitte|"
+    r"jusqu'a (?:quand|quelle date)|avant quand|quand dois je|(?:puis|dois|ai|suis) je|(?:est ce que )?je (?:peux|dois)|peut on|encore|quel(?:le)? est|dernier|"
+    r"jour|date limite|pour|de|du|la|le|l|d|mon|ma|notre|temps|a temps|au plus tard|est il|trop tard|fin|"
+    r"hasta (?:cuando|que (?:dia|fecha))|cuando (?:debo|tengo que)|puedo|podemos|debo|todavia|aun|estoy|a tiempo|es|demasiado tarde|muy tarde|cual|el|ultimo|dia|"
+    r"fecha|limite|para|mi|nuestro|tengo|tiempo|ya|a mas tardar|como maximo|final|del|"
+    r"(?:entro|fino a) (?:quando|che (?:data|giorno)|quale (?:data|giorno))|posso|possiamo|devo|ancora|sono|in tempo|per|il|lo|mio|mia|dell|della|e|troppo tardi|"
+    r"qual|giorno|al piu tardi|ho|tempo|di|fine|"
+    r"en gec|ne zaman(?:a)?(?: kadar)?|hangi (?:tarihe|guene) kadar|son|guen|guenue|hala|halen|edebilir (?:miyim|miyiz)|edebilirim|etmek|etmem|etmeliyim|gerekir|"
+    r"gerekiyor|icin|vaktim|zamanim|var(?: mi)?|cok(?: mu)?|gec(?: mi)?|artik|nedir|"
+    r"(?:\u062d\u062a\u0649|\u0625\u0644\u0649) (?:\u0645\u062a\u0649|\u0623\u064a (?:\u064a\u0648\u0645|\u062a\u0627\u0631\u064a\u062e))|\u0645\u0627(?: \u0647\u0648)? \u0622\u062e\u0631|\u0622\u062e\u0631|\u064a\u0648\u0645|\u0645\u0648\u0639\u062f|\u0647\u0644|\u0645\u0627 ?\u0632\u0627\u0644|\u0644\u0627 \u064a\u0632\u0627\u0644|\u0644\u0627 \u0632\u0627\u0644|\u0644\u062f\u064a|\u0648\u0642\u062a|\u0627\u0644\u0648\u0642\u062a|\u064a\u0645\u0643\u0646\u0646\u064a|\u0623\u0633\u062a\u0637\u064a\u0639|\u0641\u0627\u062a|\u0627\u0644\u0623\u0648\u0627\u0646|\u0623\u0648\u0627\u0646|"
+    r"\u062a\u0627 (?:\u06a9\u06cc|\u0686\u0647 (?:\u062a\u0627\u0631\u06cc\u062e\u06cc|\u0631\u0648\u0632\u06cc|\u0632\u0645\u0627\u0646\u06cc))|\u0622\u062e\u0631\u06cc\u0646|\u0631\u0648\u0632|\u0645\u0647\u0644\u062a|\u0632\u0645\u0627\u0646|\u0641\u0631\u0635\u062a|\u0645\u06cc ?\u062a\u0648\u0627\u0646\u0645|\u0628\u0627\u06cc\u062f|\u0647\u0646\u0648\u0632|\u062f\u0627\u0631\u0645|\u0622\u06cc\u0627|\u0631\u0627|\u06a9\u0646\u0645|\u06a9\u0631\u062f\u0646|\u0628\u0631\u0627\u06cc|\u062f\u06cc\u0631|\u0634\u062f\u0647|\u0627\u0633\u062a|\u0686\u0647|\u06a9\u06cc",
+    r"\u6211|\u6700\u665a|\u6700\u8fdf|\u4ec0\u4e48\u65f6\u5019|\u4f55\u65f6|\u53ef\u4ee5|\u8fd8\u80fd|\u8fd8|\u80fd|\u6765\u5f97\u53ca|\u5417|\u5462|\u7684|\u622a\u6b62|\u65e5\u671f|\u5230|\u662f|\u54ea\u4e00?\u5929|\u4e4b\u524d|\u524d|\u592a\u665a|\u4e86|\u73b0\u5728|\u5df2\u7ecf|\u6709|\u65f6\u95f4|\u6700\u540e|\u4e00\u5929|\u5728|"
+    r"\u3044\u3064\u307e\u3067\u306b|\u3044\u3064\u307e\u3067|\u3059\u308c\u3070|\u3044\u3044|\u3088\u3044|\u3067\u3059|\u307e\u3060|\u3067\u304d|\u307e\u3059|\u9593\u306b\u5408\u3044|\u3082\u3046|\u9045\u3044|\u6700\u7d42\u65e5|\u671f\u9650|\u3059\u308b|\u3057\u3066|\u79c1|\u304b|\u306b|\u306f|\u3092|\u304c|\u306e|\u3082|\u3057|\u3067")
+# a kind of contract: it has to stand in the document, wherever it stands there; any other word in its title, its name or its end
+_KIND = (r"memberships?|subscriptions?|lease|tenancy|policy|insurance|mitgliedschaft|\w*abo|abonnement|versicherung|adhesion|bail|assurance|suscripcion|"
+         r"membresia|poliza|seguro|abbonamento|iscrizione|polizza|ueyeli[kg]\w*|aboneli[kg]\w*|(?:\u0644\u0627|\u0644|\u0627\u0644|\u0644\u0644)?\u0627\u0634\u062a\u0631\u0627\u0643\w*|(?:\u0627\u0644)?\u0639\u0636\u0648\u064a\w*|\u0639\u0636\u0648\u06cc\u062a\w*|\u0627\u0634\u062a\u0631\u0627\u06a9\w*")
+# a month, a year, a week: never the name of a contract, though its sentences hold them
+_TIME = (r"years?|jahr\w*|an|annee|ano|anno|yil\w*|months?|monat\w*|mois|mes|mese|weeks?|wochen?|semaine|semana|settimana|hafta\w*|"
+         r"(?:jan|feb|fev|mar[sz]|maer|apr|avr|abr|mai|may|mag|jun|jui|jul|giu|lug|aug|aou|ago|sep|set|okt|oct|ott|nov|dez|dec|dic|ene|gen|ocak|subat|nisan|haz|"
+         r"tem|agu|eyl|eki|kas|aral)\w*")
 
 
-def about_something_else(question: str, texts: Iterable[str]) -> bool:
-    """The question names a flight, an appointment, an order ... and none of the contracts does."""
-    held = "\n".join(texts).lower()
-    found = [m.group(0).lower() for m in _OTHER.finditer(question or "")]
-    return bool(found) and not any(w in held for w in found)
+def fold(text: str) -> str:
+    """Lower case, no accents, "ae" for the umlaut, i for the Turkish letter without a dot, one kind of space and apostrophe."""
+    text = text.lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"), ("ı", "i"), ("\u2019", "'")):
+        text = text.replace(a, b)
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return re.sub("[\\s\u200c]+", " ", text)
 
 
-def means_the_contract(question: str, texts: Iterable[str]) -> bool:
-    """For a yes or no: the question has a contract word of the kind the documents are about, names a document by its words, or
-    is nothing but "can I still cancel?"."""
-    from app.services import notice_answer, rag_service, search_words
-    texts = list(texts)
-    held = "\n".join(texts)
-    if about_something_else(question, texts):
+def folded(pattern: str) -> str:
+    """The letters of a pattern folded as the text is, its escapes read first."""
+    pattern = re.sub(r"\\u([0-9a-f]{4})", lambda m: chr(int(m.group(1), 16)), pattern)
+    return re.sub(r"[^\x00-\x7f]+", lambda m: fold(m.group(0)), pattern)
+
+
+def rule(*parts: str) -> re.Pattern:
+    return re.compile("|".join(map(folded, parts)))
+
+
+def _longest_first(words: str) -> str:
+    """The alternatives of the outermost level, the longest in front."""
+    out, depth = [""], 0
+    for c in folded(words):
+        depth += (c == "(") - (c == ")")
+        if c == "|" and not depth:
+            out.append("")
+        else:
+            out[-1] += c
+    return "|".join(sorted(out, key=len, reverse=True))
+
+
+def _without(parts: tuple, text: str) -> str:
+    """The text without these words: whole words in the languages that write spaces, anywhere in Chinese and Japanese."""
+    return re.sub(rf"(?<!\w)(?:{_longest_first(parts[0])})(?!\w)|(?:{_longest_first(parts[1])})", " \ue002 ", text)
+
+
+def cancels(question: str) -> bool:
+    """The question is about cancelling a contract or the notice for it."""
+    return "\ue002" in _without(_CANCEL, fold(question or ""))
+
+
+# about ending the contract without the words of _CANCEL: every form of "to cancel", no renewal wanted, leaving
+_ENDING = rule(
+    r"\bcancel|\bterminat|(?<!you )\bnotice\b(?! (?:the|that|any|an?)\b)|\b(?:not?|avoid|stop|prevent)\b[^.?!]{0,30}\b(?:renew|extend|extension)|\bi(?:'m| am| want to) leav(?:e|ing)\b|\bout of (?:the|my|this) contract",
+    r"kuendig|\bnicht (?:\w+ ){0,3}verlaenger|verlaengerung (?:\w+ )?(?:verhinder|vermeid|stopp)|\baus (?:dem|meinem) vertrag",
+    r"\bresili|\bpreavis|\b(?:eviter|empecher|non|pas)\b[^.?!]{0,25}(?:reconduction|reconduit|renouvel)|\bpartir du contrat",
+    r"\bcancel|\brescin|\brescis|\bpreaviso|\b(?:no|evitar)\b[^.?!]{0,25}(?:renov|renuev|prorrog)|\bdar(?:me)? de baja",
+    r"\bdisd(?:ett|ir|ic)|\bpreavviso|\brecesso|\brecedere|\b(?:non|evitare)\b[^.?!]{0,25}(?:rinnov|prorog)",
+    r"\bfes(?:ih|h)|\biptal|\bihbar|\b(?:yenilenme(?:sin|mesi|den)|uzamasin|uzamamasi)\w*",
+    r"\u0625\u0644\u063a\u0627\u0621|\u0641\u0633\u062e|\u0625\u0646\u0647\u0627\u0621 \u0627\u0644\u0639\u0642\u062f|(?:\u0639\u062f\u0645|\u0645\u0646\u0639|\u062a\u062c\u0646\u0628) (?:\u0627\u0644)?\u062a\u062c\u062f\u064a\u062f",
+    r"\u0644\u063a\u0648|\u0641\u0633\u062e|\u0639\u062f\u0645 \u062a\u0645\u062f\u06cc\u062f|\u062a\u0645\u062f\u06cc\u062f \u0646|\u0627\u0632 \u0642\u0631\u0627\u0631\u062f\u0627\u062f (?:\u062e\u0627\u0631\u062c|\u0628\u06cc\u0631\u0648\u0646)",
+    r"\u53d6\u6d88|\u89e3\u7ea6|\u89e3\u7d04|\u7ec8\u6b62\u5408\u540c|\u9000\u8ba2|\u9000\u79df|\u9000\u4f1a|\u30ad\u30e3\u30f3\u30bb\u30eb|(?:\u4e0d|\u907f\u514d|\u9632\u6b62|\u505c\u6b62)(?:\u518d|\u81ea\u52a8)*\u7eed|\u66f4\u65b0\u3057(?:\u306a\u3044|\u305f\u304f\u306a\u3044)|\u66f4\u65b0\u3092(?:\u6b62|\u9632)")
+# the letter is sent, the other side is told; what it is about, when that is said, is another question
+_SENT = rule(
+    r"\b(?:send|post|mail)(?:ing)?\b[^.?!]{0,20}\bletter\b(?! (?:with|about|of|for|on the)\b)|\b(?:tell|notify|inform) (?:them|the (?:gym|landlord|provider|company))\b(?! (?:the|my|about|of)\b)",
+    r"\b(?:brief|schreiben)\b(?! (?:mit|wegen|ueber|zu[mr]?)\b)[^.?!]{0,20}(?:schick|send|einwerf)|\bbescheid (?:geben|sagen)\b",
+    r"\b(?:envo[iy]\w*|poste\w*)\b[^.?!]{0,15}\b(?:lettre|courrier)\b(?! (?:de|du|des|avec|sur|pour)\b)|\bprevenir\b(?! (?:de|du|des)\b)",
+    r"\b(?:envi\w*|mand\w*)\b[^.?!]{0,15}\bcarta\b(?! (?:de|del|con|sobre)\b)|\bavisar\b(?! (?:de|del|sobre)\b)",
+    r"\b(?:invi\w*|spedi\w*|mand\w*)\b[^.?!]{0,15}\blettera\b(?! (?:di|del|della|con|su|per)\b)|\bavvisare\b(?! (?:di|del|della)\b)",
+    r"\bmektubu?\b[^.?!]{0,20}(?:gonder|goender|yolla|postala)|\bson bildirim|\bhaber vermeli",
+    r"(?:\u0623\u0631\u0633\u0644|\u0625\u0631\u0633\u0627\u0644|\u0623\u0631\u0633\u0644\u062a) (?:\u0627\u0644)?(?:\u0631\u0633\u0627\u0644\u0629|\u062e\u0637\u0627\u0628)(?! (?:\u0639\u0646|\u0628\u0634\u0623\u0646|\u062d\u0648\u0644))|(?:\u0623\u0628\u0644\u063a\u0647\u0645|\u0625\u0628\u0644\u0627\u063a\u0647\u0645)",
+    r"\u0646\u0627\u0645\u0647(?: \u0631\u0627)? [^.?!\u061f]{0,25}(?:\u0628\u0641\u0631\u0633\u062a|\u0627\u0631\u0633\u0627\u0644|\u067e\u0633\u062a)|(?:\u0627\u0637\u0644\u0627\u0639|\u062e\u0628\u0631) (?:\u0628\u062f\u0647\u0645|\u062f\u0647\u0645)",
+    r"(?<!\u7684)\u4fe1[^\u3002\uff1f]{0,6}(?:\u5bc4|\u53d1)|(?:\u5bc4|\u53d1)[^\u3002\uff1f]{0,4}\u4fe1|(?<!\u306e)(?:\u624b\u7d19|\u66f8\u9762)\u3092?[^\u3002\uff1f]{0,8}(?:\u51fa|\u9001)")
+_IN_TIME = rule(
+    r"\btoo late\b|\bin time\b|\benough\b|\b(?:until|by) when\b|\blast (?:day|date)\b|\blatest\b|\bwhen (?:must|should|do) i\b|\bdeadline\b",
+    r"\bzu spaet\b|\brechtzeitig|\breicht\b|\bgenuegt\b|\bbis wann\b|\bletzte[rn]? tag\b|\bspaetestens\b|\bwann muss ich\b",
+    r"\btrop tard\b|\ba temps\b|\bsuffi|\bjusqu'a quand\b|\bavant quand\b|\bdernier jour\b|\bau plus tard\b",
+    r"\btarde\b|\ba tiempo\b|\bbasta\b|\bsuficiente\b|\bhasta cuando\b|\bultimo dia\b|\btardar\b",
+    r"\btroppo tardi\b|\bin tempo\b|\bbasta\b|\bsufficiente\b|\bentro quando\b|\bultimo giorno\b",
+    r"\bgec\b|\byeter\w*|\bson (?:guen|bildirim)|\bne zamana kadar\b|\bzamaninda\b",
+    r"\u0641\u0627\u062a \u0627\u0644\u0623\u0648\u0627\u0646|\u0645\u062a\u0623\u062e\u0631|\u064a\u0643\u0641\u064a|\u062d\u062a\u0649 \u0645\u062a\u0649|\u0622\u062e\u0631 (?:\u064a\u0648\u0645|\u0645\u0648\u0639\u062f)|\u0641\u064a \u0627\u0644\u0648\u0642\u062a",
+    r"\u062f\u06cc\u0631|\u06a9\u0627\u0641\u06cc|\u0628\u0647 \u0645\u0648\u0642\u0639|\u062a\u0627 \u06a9\u06cc|\u062a\u0627 \u0686\u0647|\u0622\u062e\u0631\u06cc\u0646 (?:\u0631\u0648\u0632|\u0645\u0647\u0644\u062a)",
+    r"\u6765\u5f97\u53ca|\u592a\u665a|\u592a\u8fdf|\u591f|\u53ef\u4ee5\u5417|\u6700\u665a|\u6700\u8fdf|\u4ec0\u4e48\u65f6\u5019\u4e4b\u524d|\u9593\u306b\u5408|\u9045|\u5341\u5206|\u3044\u3064\u307e\u3067|\u671f\u9650")
+# a letter about a bill, an objection, a meter reading, a claim
+_OTHER_LETTER = rule(
+    r"\bbill\b|invoice|\bpay|objection|\bappeal|\bmeter\b|\bclaim|rechnung|zahl|widerspruch|einspruch|zaehler|antrag|factur|\bpai|\bpay|opposition|\bcompteur|\bpag|reclam|recurso|"
+    r"contador|fattur|bolletta|ricorso|contatore|fatura|oedeme|itiraz|sayac|\u0641\u0627\u062a\u0648\u0631\u0629|\u062f\u0641\u0639|\u0627\u0639\u062a\u0631\u0627\u0636|\u0639\u062f\u0627\u062f|\u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628|\u067e\u0631\u062f\u0627\u062e\u062a|\u0627\u0639\u062a\u0631\u0627\u0636|\u06a9\u0646\u062a\u0648\u0631|\u0641\u0627\u06a9\u062a\u0648\u0631|\u8d26\u5355|\u4ed8\u6b3e|\u53d1\u7968|\u5f02\u8bae|\u7535\u8868|\u8acb\u6c42|\u652f\u6255|\u7570\u8b70|\u30e1\u30fc\u30bf\u30fc")
+
+
+def about_the_end(question: str) -> bool:
+    """The question can be about ending a contract, also without the word: "Is it enough if I post the letter on 28 January?"."""
+    text = fold(question or "")
+    return cancels(question) or bool(_ENDING.search(text)) or bool(_SENT.search(text) and _IN_TIME.search(text) and not _OTHER_LETTER.search(text))
+
+
+def only_the_last_day(question: str, title: str, document: str) -> bool:
+    """question, title (the file name, the first sentence and the sentence of the end) and document: folded."""
+    question = " ".join(s for s in re.split(r"(?<=[.!?]) ", question) if not _states_today(s))
+    question = re.sub(r"[^\w']+", " ", re.sub(r"(?<=\b[ld])'|(?<=dell)'", " ", question)).strip()
+    if re.search(r"\d", question):
         return False
-    kinds = [k for k in _KINDS if k.search(question or "")]
-    if kinds:
-        return any(k.search(held) for k in kinds)
-    if _CONTRACT.search(question or ""):
-        return True
-    words = [w for w in search_words.tokens(rag_service._fold(REASON.sub(" ", question or "")))
-             if len(w) > 1 and not w.isdigit() and w not in rag_service.KEYWORD_STOP_WORDS
-             and not notice_answer._ANY_CONTRACT.fullmatch(w) and not _PLAIN.fullmatch(w)]
-    if not words:
-        return True
-    folded = " " + " ".join(search_words.tokens(rag_service._fold(held)))
-    return any(len(w) > 3 and f" {w[:6]}" in folded for w in words)
+    rest = _without(_CANCEL, question)
+    if rest.count("\ue002") != 1:
+        return False
+    rest = _without(_PLAIN, _without(_CONTRACT, rest))
+    return all(_named(w, document if re.fullmatch(folded(_KIND), w) else title) for w in re.findall(r"\w+", rest))
+
+
+def _named(word: str, text: str) -> bool:
+    """The word, or one that begins as it does, stands in the text."""
+    if re.search("[\u3040-\u9fff]", word):
+        return word in text
+    if re.fullmatch(_TIME, word):
+        return False
+    if word.startswith("\u0639\u0636\u0648\u06cc\u062a") and re.search(r"(?<!\w)\u0639\u0636\u0648(?!\w)", text):
+        return True  # Persian "member" in the clause, "membership" in the question
+    bare = lambda w: re.sub(folded(r"^(?:\u0644\u0644|\u0644\u0627(?=\u0634)|\u0627\u0644)(?=\w{3})"), "", w)
+    return any(w == bare(word) or (len(w) > 3 and w[:5] == bare(word)[:5]) for w in map(bare, re.findall(r"[^\W_]+", text)))
+
+
+def _states_today(sentence: str) -> bool:
+    from app.services import date_facts
+    return date_facts.stated_today(sentence) is not None
+
+
+_EARLIEST = re.compile(r"earliest|fr[üu]e?hest|au plus t[ôo]t|m[áa]s temprana|primera fecha|al pi[ùu] presto|prima data|en erken|\u0623\u0642\u0631\u0628|\u0623\u0628\u0643\u0631|\u0632\u0648\u062f\u062a\u0631\u06cc\u0646|\u6700\u65e9|\u6700\u77ed",
+                       re.IGNORECASE)
+
+
+def from_today(question: str) -> bool:
+    """"If I cancel today, when is the earliest date it can end?": not the last day to give notice."""
+    from app.services import date_facts
+    return bool(_EARLIEST.search(question) or (date_facts._TODAY.search(question) and not date_facts.stated_today(question)))
+
+
+# a full stop behind a figure of one or two digits belongs to a date ("31. Dezember")
+_SENTENCE = re.compile(r"[^\n\u3002\uff1b\uff01\uff1f\u061f\u061b]*?(?:(?<!\b\d)(?<!\b\d\d)[.;!?](?=\s)|[\n\u3002\uff1b\uff01\uff1f\u061f\u061b]|\Z)")
+
+
+def sentences(text: str) -> List[str]:
+    return [m.group(0) for m in _SENTENCE.finditer(text) if m.group(0).strip()]
+
+
+# a letter or a text to write: no day is asked for, and a day ordered by the program ends up in the letter
+_WRITE = re.compile(
+    r"(?<!\bto )(?<!\bi )(?<!\bwe )\b(?:write|draft|compose|prepare)\b|\b(?:schreibe?|verfasse?|formuliere?|entwirf|erstelle?)\b|\b(?:[\u00e9e]cris|[\u00e9e]crivez|r[\u00e9e]dige[zr]?|pr[\u00e9e]pare[zr]?)\b|"
+    r"\b(?:escribe|escriba|esc[r]?[i\u00ed]beme|redacta|redacte|prepara)\b|\b(?:scrivi|scriva|scrivimi|redigi|prepara)\b|\b(?:yaz|yaz[\u0131i]n|yazar m[\u0131i]s[\u0131i]n\w*|haz[\u0131i]rla)\b|"
+    r"(?:\u0627\u0643\u062a\u0628|\u0623\u0643\u062a\u0628|\u0635\u063a|\u062d\u0631\u0631|\u062c\u0647\u0632)\w*|\u0628\u0646\u0648\u06cc\u0633|\u062a\u0646\u0638\u06cc\u0645 \u06a9\u0646|\u0622\u0645\u0627\u062f\u0647 \u06a9\u0646|(?:\u5199|\u5beb|\u8d77\u8349|\u64b0\u5199)(?![\u7740\u8457\u660e\u5728])|\u66f8\u3044\u3066|\u66f8\u3044\u3066\u304f\u3060\u3055\u3044|\u4f5c\u6210\u3057\u3066", re.IGNORECASE)
+# the same as a question ("K\u00f6nnen Sie einen Brief schreiben?"); "until when must I write the notice?" asks for a day
+_WRITE_ASKED = re.compile(
+    r"\b(?:write|draft|compose)\s+(?:an?|my|the|me|us)\b|\b(?:\w*brief|\w*schreiben|e-?mail|mail|\w*k[\u00fcu]ndigung)\b[^.?!]{0,80}\b(?:schreiben|verfassen|formulieren|entwerfen|aufsetzen)\b|"
+    r"\b(?:[\u00e9e]crire|r[\u00e9e]diger)\s+(?:une?|ma|la|le)\b|\b(?:escribir|redactar)(?:me)?\s+(?:una?|mi|la)\b|\b(?:scriver(?:e|mi)|rediger(?:e|mi))\s+(?:una?|la|il)\b", re.IGNORECASE)
+# a question for a day or a time
+_WHEN = re.compile(
+    r"\bwhen\b|\b(?:what|which) (?:is the |would be the )?(?:\w+ )?(?:date|day)\b|\blast (?:possible )?day\b|\blatest\b|\bdeadline\b|\bhow long\b|\bby what\b|\bearliest\b|"
+    r"\bwann\b|\bwelche[mnrs]?\b[^?.]{0,20}\b(?:tag|datum)|\bletzte[rn]? tag\b|\bsp[\u00e4a]testens\b|\bfr[\u00fcu]hestens\b|\bwie lange\b|\bstichtag\b|"
+    r"\bquand\b|\bquel(?:le)?\b[^?.]{0,20}\b(?:date|jour)\b|\bdernier (?:jour|d[\u00e9e]lai)\b|\bau plus t(?:ard|[\u00f4o]t)\b|\bcombien de temps\b|"
+    r"\bcu[\u00e1a]ndo\b|\bqu[\u00e9e] (?:d[\u00edi]a|fecha)\b|\bcu[\u00e1a]l\b[^?.]{0,30}\b(?:d[\u00edi]a|fecha|plazo)\b|\b[\u00fau]ltimo d[\u00edi]a\b|\ba m[\u00e1a]s tardar\b|\bcu[\u00e1a]nto tiempo\b|"
+    r"\bquando\b|\b(?:che|quale|qual) [^?.]{0,20}(?:giorno|data)\b|\bultimo giorno\b|\bal pi[\u00f9u] (?:tardi|presto)\b|\bquanto tempo\b|\b(?:entro|fino a) quando\b|"
+    r"\bne zaman\w*|\bhangi (?:g[\u00fcu]n|tarih)\w*|\bson g[\u00fcu]n\w*|\ben (?:ge[\u00e7c]|erken)\b|\bne kadar s[\u00fcu]re\w*|\bka[\u00e7c][\u0131i]na kadar|"
+    r"\u0645\u062a\u0649|\u0623\u064a (?:\u064a\u0648\u0645|\u062a\u0627\u0631\u064a\u062e)|\u0645\u0627 (?:\u0647\u0648 )?(?:\u0622\u062e\u0631|\u062a\u0627\u0631\u064a\u062e|\u0627\u0644\u064a\u0648\u0645)|\u0622\u062e\u0631 (?:\u064a\u0648\u0645|\u0645\u0648\u0639\u062f)|\u0645\u0648\u0639\u062f|\u0623\u0642\u0631\u0628 \u062a\u0627\u0631\u064a\u062e|\u0643\u0645 \u0645\u0646 \u0627\u0644\u0648\u0642\u062a|(?<!\w)\u06a9\u06cc(?!\w)|\u0686\u0647 (?:\u0632\u0645\u0627\u0646|\u0631\u0648\u0632|\u062a\u0627\u0631\u06cc\u062e|\u0645\u0648\u0642\u0639|\u0648\u0642\u062a)|\u06a9\u062f\u0627\u0645 (?:\u0631\u0648\u0632|\u062a\u0627\u0631\u06cc\u062e)|\u0622\u062e\u0631\u06cc\u0646 (?:\u0631\u0648\u0632|\u0645\u0647\u0644\u062a|\u0632\u0645\u0627\u0646)|\u0632\u0648\u062f\u062a\u0631\u06cc\u0646|\u062f\u06cc\u0631\u062a\u0631\u06cc\u0646|\u062d\u062f\u0627\u06a9\u062b\u0631 \u062a\u0627|\u0645\u0647\u0644\u062a|\u0686\u0642\u062f\u0631 (?:\u0648\u0642\u062a|\u0632\u0645\u0627\u0646|\u0641\u0631\u0635\u062a)|\u062a\u0627 \u06a9\u06cc|\u4ec0\u4e48\u65f6\u5019|\u4ec0\u9ebc\u6642\u5019|\u4f55\u65f6|\u54ea[\u4e00]?\u5929|\u54ea\u4e2a\u65e5\u671f|\u51e0\u53f7|\u51e0\u6708|\u6700[\u665a\u8fdf\u65e9\u540e]|\u591a\u4e45|\u622a\u6b62|"
+    r"\u3044\u3064|\u4f55\u65e5|\u4f55\u6708|\u671f\u9650|\u6700\u7d42\u65e5|\u6700\u77ed", re.IGNORECASE)
+
+
+def _asking(question: str) -> str:
+    """The question without its sentences that ask for a text to be written."""
+    return " ".join(s for s in sentences(question or "") if not _wants_text(s))
+
+
+def _wants_text(sentence: str) -> bool:
+    return bool(_WRITE.search(sentence) or (_WRITE_ASKED.search(sentence) and not _WHEN.search(sentence)))
+
+
+def writes(question: str) -> bool:
+    """Something is to be written, and no sentence beside that asks for a day."""
+    if not any(_wants_text(s) for s in sentences(question or "")):
+        return False
+    return not _WHEN.search(_asking(question))
+
+
+def asks_for_a_day(question: str) -> bool:
+    return not writes(question) and bool(_WHEN.search(question or ""))
