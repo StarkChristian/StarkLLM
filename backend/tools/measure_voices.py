@@ -23,10 +23,16 @@ import wave
 HERE = os.path.dirname(os.path.abspath(__file__))
 REVISION = "c6f97394e50f7b497d4c739188a49a0f1b532767"      # rhasspy/piper-voices
 PIPER = f"https://huggingface.co/rhasspy/piper-voices/resolve/{REVISION}/"
-MANA = "https://huggingface.co/MahtaFetrat/Mana-Persian-Piper/resolve/main/fa_IR-mana-medium"
+HUB = "https://huggingface.co/"
+ELSEWHERE = {      # Piper voices that are not in the collection of Piper: the address without .onnx / .onnx.json
+    "fa_IR-mana-medium": HUB + "MahtaFetrat/Mana-Persian-Piper/resolve/main/fa_IR-mana-medium",
+    "fa_IR-alifthi-medium": HUB + "alifthi/persian-TTS/resolve/6187d7638c4f22ec8b1ab79a07f7f369ffd94661/onnx/model",
+    "tr_TR-antalia-medium": HUB + "ozgurguler/piper-tr-antalia-medium/resolve/22b2a016887632416c2a5fb2de515c3957077e47/tr_TR-antalia-medium",
+}
 BY_LETTER = {"zh", "ja"}
 # voice, may it be used in a free app and commercially (the recordings and every voice it was trained from), extra arguments
 VOICES = [
+    ("fa_IR-alifthi-medium", "yes: CC BY 4.0, recordings CC0, CC BY 4.0 and MIT, base LibriTTS-R", ["--speaker", "2"]),
     ("fa_IR-reza_ibrahim-medium", "open: CC0 in the model card, no licence on the page of the recordings", []),
     ("fa_IR-mana-medium", "open: trained on from a voice of a podcast without proven consent", []),
     ("fa_IR-amir-medium", "no: podcast without proven consent", []),
@@ -39,6 +45,7 @@ VOICES = [
     ("es_ES-sharvard-medium", "yes", ["--speaker", "1"]),
     ("it_IT-paola-medium", "yes", []),
     ("it_IT-serena-medium", "yes", []),
+    ("tr_TR-antalia-medium", "yes: CC BY 4.0, speaker agreed in writing, base LJSpeech", []),
     ("tr_TR-dfki-medium", "no: recordings not for commercial use", []),
     ("de_DE-thorsten-medium", "yes", []),
     ("en_US-mike-medium", "yes", []),
@@ -70,7 +77,7 @@ def distance(a, b):
 
 def fetch(voice, folder):
     language, name, quality = voice.split("-")
-    base = MANA if name == "mana" else f"{PIPER}{language.split('_')[0]}/{language}/{name}/{quality}/{voice}"
+    base = ELSEWHERE.get(voice) or f"{PIPER}{language.split('_')[0]}/{language}/{name}/{quality}/{voice}"
     path = os.path.join(folder, voice + ".onnx")
     for end in (".onnx", ".onnx.json"):
         urllib.request.urlretrieve(base + end, os.path.join(folder, voice + end))
@@ -90,6 +97,7 @@ def speak(command, path, text, wav, more):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="voices")
+    parser.add_argument("--only", default="", help="languages, for example fa,tr")
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs("voice-files", exist_ok=True)
@@ -99,6 +107,8 @@ def main():
     rows = []
     for voice, allowed, more in VOICES:
         language = voice[:2]
+        if args.only and language not in args.only.split(","):
+            continue
         with open(os.path.join(HERE, "voice_samples", language + ".txt"), encoding="utf-8") as f:
             text = f.read().strip()
         ways = [(voice, plain)]
