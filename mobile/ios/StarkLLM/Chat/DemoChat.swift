@@ -175,7 +175,7 @@ struct DemoChatService: ChatService {
         return UploadResult(id: 7, status: "extracting")
     }
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult { UploadResult(id: 7, status: "indexed") }
-    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription {
         try await Task.sleep(for: .seconds(2))
         // unsure of the language: the line "Written down as English." with "Change to German" shows in the demo
         return Transcription(text: String(localized: "demo_dictation"), language: L.language ?? "en", id: "demo")

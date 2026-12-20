@@ -206,13 +206,14 @@ struct PhoneLinkTests {
         defer { Task { await pc.stop() } }
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
         let heard = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
-                                              uiLanguage: "fa")
+                                              uiLanguage: "fa", phoneLanguages: "fa,de")
         let request = try #require(pc.requests.first)
         #expect(request.uri == "/api/v1/voice/transcribe" && request.headers.first(name: "Content-Type")?.hasPrefix("multipart/form-data") == true)
         #expect(heard.text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
-        // the PC chooses among the user's languages; the app's language is only a hint, and no language is forced
+        // the PC chooses among the user's languages; the app's and the phone's are only hints, and no language is forced
         let form = try #require(pc.bodies["/api/v1/voice/transcribe"])
-        #expect(form.contains("name=\"languages\"\r\n\r\nauto\r\n") && form.contains("name=\"ui_language\"\r\n\r\nfa\r\n"))
+        #expect(form.contains("name=\"languages\"\r\n\r\nauto\r\n") && form.contains("name=\"ui_language\"\r\n\r\nfa\r\n")
+                && form.contains("name=\"phone_languages\"\r\n\r\nfa,de\r\n"))
         #expect(!form.contains("name=\"language\""))
         // a PC from before sends only the text
         #expect(heard.id == nil && heard.language == nil && !heard.uncertain && !heard.outside && heard.alternatives.isEmpty && !heard.offersChange)
