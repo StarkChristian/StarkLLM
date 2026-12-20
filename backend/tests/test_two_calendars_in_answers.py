@@ -38,15 +38,15 @@ def test_the_wrong_gregorian_day_beside_the_date_of_the_user_goes():
 
 
 def test_the_date_of_a_document_counts_too():
-    letter = "The receipt is dated 19 May 2025."
-    assert answer("The receipt of 19 May 2025 (= 20 Dey 1403) is enclosed.", "Write the objection.", letter, "en") == (
-        "The receipt of 19 May 2025 (= 29 \u0627\u0631\u062f\u06cc\u0628\u0647\u0634\u062a 1404) is enclosed.")
+    assert answer(f"The receipt of {DAY} ({WRONG}) is enclosed.", "Write the objection.", f"The receipt: {DAY}.", "en") == (
+        f"The receipt of {DAY} is enclosed.")
 
 
 @pytest.mark.parametrize("text, said", [
     (f"\u0631\u0633\u06cc\u062f {DAY} ({RIGHT}) \u0627\u0633\u062a.", SAID),                     # right
     (f"\u0631\u0633\u06cc\u062f {DAY} ({WRONG}) \u0627\u0633\u062a.", "\u0627\u0639\u062a\u0631\u0627\u0636 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633."),        # nothing says which half is right
     (f"\u0627\u0632 {DAY} \u062a\u0627 {WRONG} \u0628\u0627\u0632 \u0627\u0633\u062a.", SAID),                  # two days, not one
+    (f"\u0631\u0633\u06cc\u062f \u06f2\u06f0 \u062f\u06cc \u06f1\u06f4\u06f0\u06f5 ({RIGHT}) \u0627\u0633\u062a.", f"\u0627\u0645\u0631\u0648\u0632 {RIGHT} \u0627\u0633\u062a."),   # the Persian date is never rewritten
     ("\u0627\u0644\u0645\u0648\u0639\u062f 13 \u0631\u062c\u0628 1448 (21 \u062f\u064a\u0633\u0645\u0628\u0631 2026).", "\u0627\u0644\u0645\u0648\u0639\u062f 21 \u062f\u064a\u0633\u0645\u0628\u0631 2026."),
     ("13.07.1448 (21.12.2026)", "21.12.2026"),
 ])

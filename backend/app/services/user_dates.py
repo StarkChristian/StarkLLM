@@ -342,8 +342,8 @@ class UserDates:
         return text[f.start:s] + new + text[e:f.end]
 
     def _one_day(self, text: str) -> str:
-        """A day written in two calendars that are two days, "29 Ordibehesht 1404 (26 January 2025)": the half that the
-        user or a document wrote stays, the other one goes (date_pairs.py). Topol, 20 Dec 2026: 3 letters of 5."""
+        """A day written in two calendars that are two days, "29 Ordibehesht 1404 (26 January 2025)": when the user or a
+        document wrote the Persian date, the other one goes (date_pairs.py). Topol, 20 Dec 2026: 3 letters of 5."""
         from app.services import chat_values, date_pairs
         try:
             if not text or not date_pairs.pairs(text):
@@ -351,7 +351,7 @@ class UserDates:
             if self._days is None:
                 self._days = [v.key[1] for t in (*self.said, self.sources) for v in chat_values.values(t)
                               if v.kind == "date" and v.key[0] == "day"]
-            return "\n".join(date_pairs.mend(line, self._days, mark=False) for line in text.split("\n"))
+            return "\n".join(date_pairs.mend(line, self._days, answer=True) for line in text.split("\n"))
         except Exception:  # a check of its own may never cost the answer
             return text
 
