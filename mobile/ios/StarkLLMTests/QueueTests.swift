@@ -124,6 +124,54 @@ struct QueueTests {
         #expect(other.chatID == nil && other.lines.isEmpty)
     }
 
+    /// two questions asked in one new chat while the PC is off: one chat on the PC, and the second waits for its number
+    @Test func twoQuestionsOfOneNewChatBecomeOneChat() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue)
+        let chat = pc.newChat(in: letters), other = pc.newChat(in: letters)
+        for (c, text) in [(chat, "How much?"), (chat, "Until when?"), (other, "Who wrote?")] {
+            c.input = text
+            c.send()
+            await until { !c.isAnswering && pc.waiting.last?.text == text }
+        }
+        #expect(pc.waiting.allSatisfy { $0.chatID == nil })
+        let before = service.asked.count
+        service.mode = .answer
+        await until { pc.waiting.isEmpty }
+        let sent = service.asked.dropFirst(before)
+        #expect(sent.map(\.message) == ["How much?", "Until when?", "Who wrote?"])
+        #expect(sent.map(\.chatID) == [nil, 42, nil], "another new chat stays its own")
+    }
+
+    /// the first one cannot be sent: the second makes the chat, and "Send again" puts the first into it
+    @Test func aFailedFirstQuestionJoinsTheChatOfTheSecond() {
+        let queue = queue
+        var a = q("a"), b = q("b"), c = q("c")
+        (a.newChat, b.newChat, c.newChat) = ("one", "one", "two")
+        _ = [a, b, c].map(queue.add)
+        queue.markFailed("a")
+        queue.join("one", to: 7)
+        queue.join("one", to: 8)
+        #expect(queue.forPC("f").map(\.chatID) == [7, 7, nil], "the first number stays")
+    }
+
+    /// the PC is back and a question is asked in the new chat before the waiting one was sent
+    @Test func aWaitingQuestionGoesIntoTheChatThatWasMadeMeanwhile() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue, every: .seconds(60))
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && chat.waits }
+        service.mode = .answer
+        chat.input = "Until when?"
+        chat.send()
+        await until { !chat.isAnswering && chat.chatID == 42 }
+        #expect(pc.waiting.map(\.chatID) == [42] && chat.waits)
+    }
+
     @Test func aCancelledQuestionLeavesTheNewChatEmpty() async {
         let service = FakeChat()
         service.mode = .unreachable
