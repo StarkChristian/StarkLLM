@@ -85,7 +85,7 @@ final class SideMenuTests: XCTestCase {
     func testTurning() {
         app.buttons["new_chat_button"].tap()
         XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5))
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         field.tap()
         field.typeText("Is my rent paid?")
         for (name, turn) in [("landscape", UIDeviceOrientation.landscapeLeft), ("portrait", .portrait)] {
