@@ -33,7 +33,8 @@ function detect() {
 
 let current = detect();
 // the desktop app says that it runs on a Mac; everywhere else the texts stay as they are
-const worded = typeof window !== 'undefined' && window.starkllmDesktop?.onMac ? macWords : (text) => text;
+export const ON_MAC = Boolean(typeof window !== 'undefined' && window.starkllmDesktop?.onMac);
+const worded = ON_MAC ? macWords : (text) => text;
 
 export function language() {
   return current;

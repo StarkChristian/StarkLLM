@@ -10,3 +10,8 @@ const ENDINGS = { de: 'te', deki: 'teki', den: 'ten', ye: 'e', nizde: 'inizde', 
 export function macWords(text) {
   return text.replace(WORD, (all, many, ending) => `Mac${many}${ending ? `'${ENDINGS[ending]}` : ''}`);
 }
+
+/** A help article as a Mac shows it. A line that names Windows tells of a Windows PC and stays as it is. */
+export function macHelp(article) {
+  return article.split('\n').map((line) => (line.includes('Windows') ? line : macWords(line))).join('\n');
+}

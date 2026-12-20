@@ -58,6 +58,24 @@ test('the window of the app follows the same rule', async () => {
   }
 });
 
+test('the help pages say Mac, except where a line is about Windows', async () => {
+  const { macHelp } = await import(pathToFileURL(path.join(ROOT, 'frontend', 'src', 'i18n', 'thisComputer.js')).href);
+  const help = path.join(ROOT, 'frontend', 'help');
+  let pages = 0;
+  for (const lang of fs.readdirSync(help).filter((d) => !d.includes('.'))) {
+    for (const file of fs.readdirSync(path.join(help, lang)).filter((f) => f.endsWith('.md'))) {
+      const was = fs.readFileSync(path.join(help, lang, file), 'utf8').split('\n');
+      const now = macHelp(was.join('\n')).split('\n');
+      pages += 1;
+      was.forEach((line, i) => {
+        if (line.includes('Windows')) assert.strictEqual(now[i], line);
+        else assert.doesNotMatch(now[i], /(?<![A-Za-z])PCs?(?![A-Za-z])|Mac'd/, `${lang}/${file}: ${line}`);
+      });
+    }
+  }
+  assert.ok(pages > 200);
+});
+
 test('the unlock page: its own texts have no endings, so the plain word is enough', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'unlock.html'), 'utf8');
   assert.doesNotMatch(html, /PC'\w/);
