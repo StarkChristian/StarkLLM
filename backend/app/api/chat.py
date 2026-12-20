@@ -306,7 +306,7 @@ async def image_question(
 ):
     """A question about an image (docs/roadmap-2026-12.md, R2): the image goes to a vision model of the local Ollama,
     the answer streams back as text. The image is not stored; the history keeps the question with a note."""
-    from app.services import image_question as iq
+    from app.services import image_question as iq, photo_check
     ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, household.ws_visible(current_user.id)).first()
     if not ws:
         raise HTTPException(status_code=404, detail="Workspace not found")
@@ -353,15 +353,17 @@ async def image_question(
 
 
     def answer(run):
+        ready = about_question.beside_image(message, chosen)  # an answer of the app: nothing was read from the picture
         try:
-            for chunk in run.read(lambda: about_question.beside_image(message, chosen) or llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
+            for chunk in run.read(lambda: ready or llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
                 run.emit(chunk)
         except LLMBackendError as e:
             if not run.stopped:
                 run.failed = True
                 run.emit(f"\n\n⚠️ {e}")
         finally:
-            answer_runs.save(run, run.text.strip(), json.dumps({"language": answer_code}))
+            answer_runs.save(run, run.text.strip(), json.dumps({
+                "language": answer_code, "photo_check": [] if ready or run.failed else photo_check.of_image(run.text, image_b64, name)}))
 
     if run.stopped:
         answer_runs.save(run, "")

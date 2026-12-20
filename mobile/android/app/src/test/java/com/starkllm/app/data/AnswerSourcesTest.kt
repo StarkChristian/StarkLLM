@@ -57,6 +57,22 @@ class AnswerSourcesTest {
     }
 
     @Test
+    fun theLineAboutAPictureStandsAtItsFirstAnswer() {
+        fun answer(vararg pictures: String) = ChatLine("assistant", "x", read("""{"photo_check":[${pictures.joinToString(",") { "\"$it\"" }}]}"""))
+        val q = ChatLine("user", "?")
+        val lines = listOf(q, answer(), q, answer("ws:5"), q, answer("ws:5"), q, answer("ws:5", "image:ab"), q, answer("image:ab"), q, answer("ws:7", "ws:8"), q, answer("ws:8"))
+        assertEquals(setOf(3, 7, 11), AnswerSources.photoCheckRows(lines))
+        assertEquals(emptySet<Int>(), AnswerSources.photoCheckRows(emptyList()))
+        for (odd in listOf("{}", """{"photo_check":null}""", """{"photo_check":"ws:5"}""", """{"photo_check":[" ",{}]}""")) assertEquals(odd, emptyList<String>(), read(odd).photoCheck)
+    }
+
+    @Test
+    fun aSourceReadFromAPicture() {
+        for (label in listOf("bill.jpg (Image (OCR))", "scan.pdf (Page 2 (Vision))", "bill.jpg (OCR)")) assertTrue(label, read("""{"ws":["$label"]}""").fromPicture)
+        for (label in listOf("brief.pdf (Page 2)", "OCR.pdf", "notiz.txt", "plan.docx (Section: 'OCR' Chunk 1)")) assertFalse(label, read("""{"ws":["$label"]}""").fromPicture)
+    }
+
+    @Test
     fun whatIsNotAsExpectedDoesNoHarm() {
         for (odd in listOf("[]", "\"x\"", "{}", """{"ws":null,"evidence":7}""", """{"ws":[" "],"evidence":[null,3,{"label":{}}]}""")) {
             assertEquals(odd, emptyList<SourceDocument>(), read(odd).used)

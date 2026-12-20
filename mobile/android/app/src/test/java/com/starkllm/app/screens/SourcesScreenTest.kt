@@ -80,6 +80,42 @@ class SourcesScreenTest : ScreenTest() {
         assertEquals(0, there("sources-button"))
     }
 
+    /** figures read from a photo: one line under the first answer about it, and on its sources page, in ten languages */
+    @Test
+    fun aPictureIsToBeCheckedOnceAndOnItsSourcesPage() {
+        val bill = AnswerSources(listOf("ghabz.jpg (Image (OCR))"), emptyList(),
+            listOf(SourceDocument("ghabz.jpg", listOf(SourcePlace("Image (OCR)", listOf(BILL))))), listOf("ws:5"))
+        val lines = listOf(ChatLine("user", ASKED), ChatLine("assistant", TO_PAY, sources = bill), ChatLine("user", LATE), ChatLine("assistant", NOTHING, sources = bill))
+        for (language in languages) for (scale in listOf(1.0f, LARGEST_TEXT)) {
+            val where = "$language $scale"
+            show(device = device(language), fontScale = scale, theme = "warm-light") { a, vm ->
+                ChatScreen(Demo.state().copy(screen = Demo.chat, lines = if (scale == 1.0f) lines else lines.take(2)), vm, Demo.chat, a, openDrawer = {})
+            }
+            if (scale == 1.0f) {
+                assertEquals("$where: both answers are in sight", 2, there("answer"))
+                assertEquals("$where: once", 1, there("photo-check"))
+                assertEquals(where, 1, nodesWithText(activity.getString(R.string.photo_check)).size)
+            }
+            assertTrue("$where: ${cutTexts()}", cutTexts().isEmpty())
+            screenshot("photo-check-$language-${if (scale == 1.0f) "normal" else "largest"}")
+            close()
+            show(device = device(language), fontScale = scale, theme = "warm-light") { _, _ -> SourcesPage(bill, "Letters") {} }
+            assertEquals("$where: the sources page", 1, there("photo-check"))
+            assertTrue("$where: ${cutTexts()}", cutTexts().isEmpty())
+            screenshot("photo-check-sources-$language-${if (scale == 1.0f) "normal" else "largest"}")
+            close()
+        }
+    }
+
+    @Test
+    fun noLineWithoutAPicture() {
+        show(fontScale = 1.0f) { _, _ -> SourcesPage(AnswerSources(listOf("Miete.pdf (Page 2)"), emptyList()), "Miete") {} }
+        assertEquals(0, there("photo-check"))
+        close()
+        show(fontScale = 1.0f) { a, vm -> ChatScreen(chat(sources), vm, Demo.chat, a, openDrawer = {}) }       // a PC that sends no photo_check
+        assertEquals(0, there("photo-check"))
+    }
+
     @Test
     fun anOlderPcShowsTheNamesAndNoSentenceAboutPassages() {
         show(fontScale = 1.0f) { _, _ -> SourcesPage(AnswerSources(listOf("Miete.pdf (Page 2)", "Notiz.txt"), emptyList()), "Miete") {} }
@@ -128,5 +164,14 @@ class SourcesScreenTest : ScreenTest() {
             assertFalse("$language: word for word", passages.any { it.layoutInput.text.text.contains("\u2068") })
             close()
         }
+    }
+
+    private companion object {
+        // a Persian bill: what is asked, two answers, and the line of the bill
+        const val ASKED = "\u0686\u0647 \u0645\u0628\u0644\u063a\u06cc \u0631\u0627 \u062a\u0627 \u06a9\u06cc \u0628\u0627\u06cc\u062f \u0628\u067e\u0631\u062f\u0627\u0632\u0645\u061f"
+        const val TO_PAY = "\u0628\u0627\u06cc\u062f **\u06f1\u066c\u06f8\u06f4\u06f7\u066c\u06f5\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646** \u0631\u0627 \u062a\u0627 \u06f2\u06f5 \u062f\u06cc \u06f1\u06f4\u06f0\u06f5 \u0628\u067e\u0631\u062f\u0627\u0632\u06cc\u062f."
+        const val LATE = "\u0648 \u0627\u06af\u0631 \u062f\u06cc\u0631 \u0628\u067e\u0631\u062f\u0627\u0632\u0645\u061f"
+        const val NOTHING = "\u062f\u0631 \u0646\u0627\u0645\u0647 \u0686\u06cc\u0632\u06cc \u062f\u0631\u0628\u0627\u0631\u0647\u0654 \u0622\u0646 \u0646\u0648\u0634\u062a\u0647 \u0646\u0634\u062f\u0647 \u0627\u0633\u062a."
+        const val BILL = "\u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a: \u06f1\u066c\u06f8\u06f4\u06f7\u066c\u06f5\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646"
     }
 }

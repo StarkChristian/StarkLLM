@@ -1,0 +1,23 @@
+// The line "Read from a picture: please check …" (backend services/photo_check.py). The engine keeps with an answer the
+// pictures its figures may come from (photo_check); the line stands at the first answer of the chat about a picture, not
+// under every further one. The sources window says it for each answer that used a photo or scan.
+
+const PICTURE = /\((?:OCR|Vision)\)\)?$/;
+
+// the positions of the answers that show the line
+export function photoCheckRows(messages) {
+  const told = new Set();
+  const rows = new Set();
+  (messages || []).forEach((m, i) => {
+    const fresh = (m.role === 'assistant' && Array.isArray(m.photoCheck) ? m.photoCheck : []).filter((p) => !told.has(p));
+    if (!fresh.length) return;
+    fresh.forEach((p) => told.add(p));
+    rows.add(i);
+  });
+  return rows;
+}
+
+// one of these source labels was read from a picture ("bill.jpg (Image (OCR))")
+export function readFromPicture(labels) {
+  return (labels || []).some((l) => PICTURE.test(String(l || '').trim()));
+}

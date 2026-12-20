@@ -2945,5 +2945,6 @@
   "Writing down takes longer with it.": "تستغرق الكتابة به وقتًا أطول.",
   "It still makes many mistakes in {language}.": "وهو أيضًا ما زال يرتكب أخطاء كثيرة في اللغة {language}.",
   "Dictate anyway": "الإملاء على أي حال",
-  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "ينقص نموذج صغير يأتي مع StarkLLM، لذلك يعمل البحث من دون خطوة الترتيب الثانية. إعادة تثبيت StarkLLM تعيده."
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "ينقص نموذج صغير يأتي مع StarkLLM، لذلك يعمل البحث من دون خطوة الترتيب الثانية. إعادة تثبيت StarkLLM تعيده.",
+  "Read from a picture: please check amounts, dates and numbers against the original.": "مقروء من صورة: يُرجى مقارنة المبالغ والتواريخ والأرقام بالأصل."
 }

@@ -16,6 +16,7 @@
 //   /drop/<workspace>      that workspace is deleted on the PC
 //   /sources/<json>        what the engine saves about the sources of each answer (none: an answer without documents)
 //   /old                   the phone link of a PC up to 2.8.3: it knows no Stop
+//   /document/<status>     the state of every uploaded document: processing (at first), indexed, failed
 //   /log                   what the engine saw: questions, uploads, dictations, done
 // It stops when its standard input closes (the test ended).
 'use strict';
@@ -40,6 +41,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
   let workspaces = [{ id: 1, name: `${name} Briefe` }, { id: 2, name: `${name} Steuer` }];
   const chats = new Map();       // id -> { workspace, title, messages }
   const log = { questions: [], uploads: [], dictations: [], done: [], stops: [], headers: [] };
+  let documentStatus = 'processing';
   const running = new Map(), ended = new Map();   // request_id -> what stops that answer, or its saved message
   const open = new Set();
   const guard = createGuard({ dir: null });
@@ -118,6 +120,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
       log.uploads.push({ url, name: (/filename="([^"]*)"/.exec(head) || [])[1], star: (/filename\*=([^;\r\n]*)/.exec(head) || [])[1], size: body.length });
       return json(res, { id: 1, filename: 'x', status: 'processing' });
     }
+    if (/^\/api\/v1\/documents\/\d+\/documents\/1\/status$/.test(url)) return json(res, { id: 1, status: documentStatus, error_message: null });
     if (url === '/api/v1/voice/transcribe') return json(res, dictated(body.toString('utf8')));
     return json(res, { detail: 'Not found' }, 404);
   }
@@ -157,6 +160,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     if (verb === 'engine') { ready = a === 'on'; return done(); }
     if (verb === 'account') { signedIn = a === 'in'; return done(); }
     if (verb === 'offline') { guard.setOffline(a === 'on'); await link.start(); return done(link.status().port || ''); }
+    if (verb === 'document') { documentStatus = a; return done(); }   // what the PC made of the uploaded document
     if (verb === 'delay') { delay = Number(a); return done(); }
     if (verb === 'answer') { words = Number(a); pause = Number(b); return done(); }
     if (verb === 'cut') { link.stop(); await link.start(); return done(); }

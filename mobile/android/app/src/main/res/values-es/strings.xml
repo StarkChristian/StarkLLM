@@ -17,6 +17,7 @@
     <string name="copy">Copiar</string>
     <string name="sources_title">Fuentes de esta respuesta</string>
     <string name="sources_note">La respuesta se redactó a partir de estos pasajes. Compárelos con el original antes de fiarse de ella.</string>
+    <string name="photo_check">Leído de una imagen: compruebe los importes, las fechas y los números en el original.</string>
     <string name="copied">Copiado</string>
     <string name="privacy_note">Sus documentos y el modelo de IA se quedan en su PC. El teléfono se conecta por su red doméstica o, si lo permite en el PC, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado del teléfono al PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado.</string>
     <string name="scan_button">Escanear código QR</string>
@@ -333,4 +334,11 @@
     <string name="documents_unread">Los documentos nuevos aparecerán aquí cuando el PC responda.</string>
     <string name="chats_unread">Sus conversaciones aparecerán aquí cuando el PC responda.</string>
     <string name="deadlines_unread">Sus plazos aparecerán aquí cuando el PC responda.</string>
+    <string name="upload_ready">El PC lo ha leído. Ya puede preguntar sobre ello.</string>
+    <string name="upload_unreadable">El PC no puede leer este archivo.</string>
+    <string name="upload_too_large">Este archivo supera los 100 MB; el PC no lo acepta.</string>
+    <string name="no_chat_found">No hay ninguna conversación con este título en este espacio de trabajo.</string>
+    <string name="answer_stopping">Deteniendo…</string>
+    <string name="share_ask">Preguntar sobre esto en una conversación nueva</string>
+    <string name="share_as_document">Enviar al PC como documento</string>
 </resources>

@@ -18,6 +18,7 @@
     <string name="copy">Copy</string>
     <string name="sources_title">Sources of this answer</string>
     <string name="sources_note">The answer was written from these passages. Check them against the original before you rely on it.</string>
+    <string name="photo_check">Read from a picture: please check amounts, dates and numbers against the original.</string>
     <string name="copied">Copied</string>
     <string name="privacy_note">Your documents and the AI model stay on your PC. The phone connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from the phone to the PC either way. This device also keeps your workspaces, deadlines and waiting questions, encrypted.</string>
     <string name="scan_button">Scan QR code</string>
@@ -333,4 +334,11 @@
     <string name="documents_unread">New documents show here when the PC answers.</string>
     <string name="chats_unread">Your chats show here when the PC answers.</string>
     <string name="deadlines_unread">Your deadlines show here when the PC answers.</string>
+    <string name="upload_ready">The PC has read it. You can ask about it now.</string>
+    <string name="upload_unreadable">The PC cannot read this file.</string>
+    <string name="upload_too_large">This file is larger than 100 MB, so the PC does not take it.</string>
+    <string name="no_chat_found">No chat with this title in this workspace.</string>
+    <string name="answer_stopping">Stopping…</string>
+    <string name="share_ask">Ask about it in a new chat</string>
+    <string name="share_as_document">Send to the PC as a document</string>
 </resources>

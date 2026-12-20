@@ -140,7 +140,7 @@ internal fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                 }
             }
             if (groups.isEmpty()) {
-                item { EmptyHint(stringResource(noChatsText(state))) }
+                item { EmptyHint(stringResource(noChatsText(state, query))) }
             }
             groups.forEach { (day, chats) ->
                 item(key = "day-$day") { SectionLabel(stringResource(dayName(day))) }

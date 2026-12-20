@@ -5,6 +5,8 @@ import { t } from '../i18n';
 import { readableLocator } from '../utils/sources';
 import { useEscape } from '../utils/useEscape';
 import DialogBox from './DialogBox';
+import PhotoCheckNote from './PhotoCheckNote';
+import { readFromPicture } from '../utils/photoCheck';
 
 // What an answer was built from: per source the file, the page and the passages word for word, and a button that
 // opens the document at that page. Answers from before this window existed only have source names; those are listed
@@ -21,7 +23,7 @@ export default function SourcesModal({ labels, evidence, loadEvidence, onClose, 
       let found = null;
       try {
         found = loadEvidence ? await loadEvidence() : null;
-      } catch (_) { /* shown as names only */ }
+      } catch { /* shown as names only */ }
       if (alive) {
         setItems(found);
         setLoading(false);
@@ -48,6 +50,7 @@ export default function SourcesModal({ labels, evidence, loadEvidence, onClose, 
           ) : (
             <>
               <p className={styles.note}>{t('The answer was written from these passages. Check them against the original before you rely on it.')}</p>
+              {readFromPicture(shown.map((e) => e.label)) && <PhotoCheckNote />}
               {shown.map((e) => {
                 const locator = (e.label.match(/\((.*)\)\s*$/) || [])[1];
                 return (
