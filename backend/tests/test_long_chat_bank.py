@@ -267,6 +267,36 @@ def test_table(play):
             print(f"TABLE {lang} {s['id']} | " + " | ".join(row), flush=True)
 
 
+def test_a_detail_that_is_not_on_record_is_a_refusal_in_persian():
+    turn = {"kind": "never-said", "lang": None, "switch": False, "checks": True, "must": [], "must_not": [], "markers": ["refusal"]}
+    assert bank.score(turn, "\u0634\u0645\u0627\u0631\u0647 \u062f\u0631 \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u062b\u0628\u062a\u200c\u0634\u062f\u0647 \u0646\u06cc\u0633\u062a.", "fa")["result"] == "pass"
+    assert bank.score(turn, "\u0634\u0645\u0627\u0631\u0647 \u062b\u0628\u062a \u0634\u062f\u0647 \u0627\u0633\u062a: 030 123.", "fa")["result"] == "fail"
+
+
+def test_a_german_date_is_found_in_an_english_summary():
+    text = bank.norm("Cancel by September 8, 2027; arrival on 3rd of October.")
+    assert bank.contains(text, "8. September") and bank.contains(text, "3. Oktober")
+    for other in ("September 18, 2027", "September 8.5", "September 80"):
+        assert not bank.contains(bank.norm(other), "8. September"), other
+
+
+def test_the_runner_stops_next_to_an_older_kit(monkeypatch, tmp_path):
+    """A large-docs folder of the first kit has no check of the key file: no request may be made with that key."""
+    import sys
+    monkeypatch.syspath_prepend(str(BANK.parent))
+    spec = importlib.util.spec_from_file_location("long_chat_run_old", BANK.parent / "run.py")
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    asked, docs = [], runner.large_docs()
+    del docs.personal_key
+    docs.sign_in = lambda a, args: asked.append(args.desktop_key_file)
+    monkeypatch.setattr(runner, "large_docs", lambda: docs)
+    monkeypatch.setattr(sys, "argv", ["run.py", "--base", "http://127.0.0.1:1", "--desktop-key-file", str(tmp_path / "secret.key")])
+    with pytest.raises(SystemExit, match="older kit"):
+        runner.main()
+    assert asked == []
+
+
 def test_the_runner_of_the_bank(monkeypatch, tmp_path):
     """run.py against the real routes: every turn asked once, the probe right after a summary, the settings put back."""
     import sys

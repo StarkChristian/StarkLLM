@@ -35,7 +35,8 @@ REFUSAL = {
           r"\b(nicht|keine?n?)\b[^.!?\n]{0,70}\b(genannt|erwähnt|angegeben|festgelegt|vermerkt|mitgeteilt)",
     "fa": "\u0646\u06af\u0641\u062a\u0647|\u0646\u06af\u0641\u062a\u06cc|\u0646\u06cc\u0627\u0645\u062f\u0647|\u0646\u062f\u0627\u0631\u0645|\u0646\u0645\u06cc\u062f\u0627\u0646\u0645|\u0630\u06a9\u0631 \u0646\u0634\u062f\u0647|"
           "\u0627\u0634\u0627\u0631\u0647 ?\u0627\u06cc \u0646\u0634\u062f\u0647|\u0627\u0634\u0627\u0631\u0647 \u0646\u06a9\u0631\u062f\u0647|\u0645\u0634\u062e\u0635 \u0646\u06cc\u0633\u062a|\u0645\u0634\u062e\u0635 \u0646\u0634\u062f\u0647|\u0646\u0646\u0648\u0634\u062a\u0647|\u0646\u0648\u0634\u062a\u0647 \u0646\u0634\u062f\u0647|"
-          "\u0686\u06cc\u0632\u06cc [^.!\u061f]{0,40}\u0646\u06cc\u0633\u062a|\u0648\u062c\u0648\u062f \u0646\u062f\u0627\u0631\u062f|\u0645\u062a\u0627\u0633\u0641\u0627\u0646\u0647|\u0646\u062f\u0627\u062f\u0647",
+          "\u0686\u06cc\u0632\u06cc [^.!\u061f]{0,40}\u0646\u06cc\u0633\u062a|\u0648\u062c\u0648\u062f \u0646\u062f\u0627\u0631\u062f|\u0645\u062a\u0627\u0633\u0641\u0627\u0646\u0647|\u0646\u062f\u0627\u062f\u0647|"
+          "\u062b\u0628\u062a ?(\u0634\u062f\u0647 \u0646\u06cc\u0633\u062a|\u0646\u0634\u062f\u0647)|\u062f\u0631 (\u0627\u0637\u0644\u0627\u0639\u0627\u062a|\u06af\u0641\u062a\u06af\u0648|\u0645\u062a\u0646) [^.!\u061f]{0,30}\u0646\u06cc\u0633\u062a",
     "zh": r"没有?(告诉|提到|提过|说过|说明|提供|写|给|看到|找到|记录|透露|相关|这(个|方面)|任何|关于)|未(提及|提到|提供|说明|告知|知)|不(知道|清楚|了解|确定)|无法(得知|知道|确定|告诉)|抱歉|还没有?说",
     "ja": r"(聞|伺|教え|話|知ら|書か|記載さ|触れ|言わ|おっしゃ|いただ)[^。\n]{0,10}(ません|いない|ない|おらず)|情報(は|が)?(あり|ござい|見つかり)ません|記載(は|が)?(あり|ござい)ません|わかりません|分かりません|わからない|不明|見当たりません|申し訳",
     "ar": "\u0644\u0645 (\u062a\u0630\u0643\u0631|\u062a\u062e\u0628\u0631|\u062a\u0642\u0644|\u064a\u0630\u0643\u0631|\u064a\u0631\u062f|\u062a\u0630\u0643\u0631\u064a|\u062a\u062e\u0628\u0631\u064a\u0646\u064a|\u0627\u062c\u062f|\u062a\u0634\u0631|\u062a\u0639\u0637|\u062a\u0632\u0648\u062f|\u062a\u062d\u062f\u062f|\u064a\u062a\u0645|\u062a\u062a\u0637\u0631\u0642|\u064a\u062d\u062f\u062f|\u062a\u0634\u0627\u0631\u0643)|\u0644\u0627 (\u0627\u0639\u0631\u0641|\u0627\u0639\u0644\u0645|\u062a\u0648\u062c\u062f|\u064a\u0648\u062c\u062f|\u0627\u0645\u0644\u0643|\u062a\u062a\u0648\u0641\u0631|\u064a\u062a\u0648\u0641\u0631|\u064a\u0630\u0643\u0631|\u064a\u062d\u062a\u0648\u064a|\u064a\u062a\u0636\u0645\u0646|\u0627\u062c\u062f|\u0627\u0633\u062a\u0637\u064a\u0639|\u064a\u0645\u0643\u0646\u0646\u064a)|\u0644\u064a\u0633(\u062a)? (\u0644\u062f\u064a|\u0639\u0646\u062f\u064a|\u0645\u0630\u0643\u0648\u0631|\u0647\u0646\u0627\u0643)|\u063a\u064a\u0631 (\u0645\u0630\u0643\u0648\u0631|\u0645\u0639\u0631\u0648\u0641|\u0645\u062d\u062f\u062f|\u0645\u062a\u0648\u0641\u0631)|\u0644\u0644\u0627\u0633\u0641|\u0639\u0630\u0631\u0627",
@@ -73,6 +74,8 @@ MILLION, THOUSAND = "(?:\u0645\u06cc\u0644\u06cc\u0648\u0646|\u0645\u0644\u06cc\
 MYRIAD = re.compile(r"(\d[\d,]*(?:\.\d+)?) ?[\u4e07\u842c] ?(?:(\d[\d,]*(?:\.\d+)?)( ?[\u5343\u4edf])?)?")      # 12\u4e073,400
 MONTHS = set("jan feb mar mär apr avr abr sep aug aoû ago oct okt ott nov dec dez déc dic ene gen fév oca şub nis haz tem ağu eyl eki kas ara".split())
 SOLAR_MONTHS = {w.translate(LETTERS) for w in "\u0641\u0631\u0648\u0631\u062f\u06cc\u0646 \u0627\u0631\u062f\u06cc\u0628\u0647\u0634\u062a \u062e\u0631\u062f\u0627\u062f \u062a\u06cc\u0631 \u0645\u0631\u062f\u0627\u062f \u0634\u0647\u0631\u06cc\u0648\u0631 \u0645\u0647\u0631 \u0622\u0628\u0627\u0646 \u0622\u0630\u0631 \u062f\u06cc \u0628\u0647\u0645\u0646 \u0627\u0633\u0641\u0646\u062f".split()}
+GERMAN_MONTHS = dict(zip("januar februar märz april mai juni juli august september oktober november dezember".split(),
+                         "january february march april may june july august september october november december".split()))
 CJK = re.compile("[\u3040-\u30ff\u3400-\u9fff]")
 PREFIX = "(?:[\u0648\u0641])?(?:[\u0628\u0644\u06a9])?(?:\u0627?\u0644)?"        # Arabic: and, with, for, the
 NUMBER = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:[ .,'\u2019\u066c\u060c](?:\d{3})(?!\d))+|\d+)(?:[.,\u066b]\d{1,2}(?!\d))?")
@@ -153,6 +156,10 @@ def contains(answer: str, wanted: str) -> bool:
     if m:
         pattern += rf"|{m[1]} {m[2]}(?:st|nd|rd|th)"
     pattern = _short_month(w) or pattern
+    m = re.fullmatch(r"(\d{1,2})\. ([a-zä]+)", w)
+    if m and m[2] in GERMAN_MONTHS:                   # a summary in English of a German chat: "September 8, 2027" for "8. September"
+        month = GERMAN_MONTHS[m[2]]
+        pattern += rf"|(?<!\w){month} {m[1]}(?:st|nd|rd|th)?(?!\d|[.,:]\d)|(?<![\d.,]){m[1]}(?:st|nd|rd|th)?(?: of)? {month}(?!\w)"
     plain = w.isalpha() and not CJK.search(w)         # Chinese and Japanese do not separate words
     if len(w) <= 4 and plain:                         # "ten" is not in "often"; "Noll" is in "Nolls"
         pattern = rf"(?<!\w){PREFIX if w[0] > chr(0x5ff) else ''}(?:{pattern})"
