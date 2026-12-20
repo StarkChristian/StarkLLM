@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import styles from './ModelIntro.module.css';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
 import { recommendationSentence } from '../utils/modelFitText';
 
 const SEEN_KEY = 'starkllm_model_intro_seen';
@@ -14,12 +14,12 @@ export default function ModelIntro({ token }) {
 
   useEffect(() => {
     let seen = false;
-    try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch (_) { /* private mode */ }
+    try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch { /* private mode */ }
     if (seen || !token) return undefined;
     let alive = true;
     const headers = { Authorization: `Bearer ${token}` };
     Promise.all([
-      fetch('/api/v1/chat/models/hardware', { headers }).then((r) => (r.ok ? r.json() : null)),
+      fetch(`/api/v1/chat/models/hardware?language=${language()}`, { headers }).then((r) => (r.ok ? r.json() : null)),
       fetch('/api/v1/dashboard/system-status', { headers }).then((r) => (r.ok ? r.json() : null)),
     ]).then(([pc, status]) => {
       const chosen = status?.text_model?.name;
@@ -32,7 +32,7 @@ export default function ModelIntro({ token }) {
 
   if (!text) return null;
   const close = () => {
-    try { localStorage.setItem(SEEN_KEY, '1'); } catch (_) { /* private mode */ }
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
     setText('');
   };
   return (

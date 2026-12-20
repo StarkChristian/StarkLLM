@@ -42,7 +42,11 @@ _SCRIPT_RE = {name: re.compile(pattern) for name, (pattern, _) in SCRIPTS.items(
 # (ta marbuta, Arabic kaf U+0643 and yeh U+064A, alif maqsura, the article al-);
 # Urdu has its own (tteh, ddal, rreh, noon ghunna, yeh barree, heh doachashmee)
 _PERSIAN = re.compile(r"[\u067e\u0686\u0698\u06af\u06a9\u06cc]")
-_ARABIC = re.compile(r"[\u0629\u0643\u064a\u0649]|(?<!\w)\u0627\u0644")
+_ARABIC = re.compile(r"[\u0629\u0643\u064a\u0649]|(?<!\w)\u0627\u0644(?!\u0627\u0646|\u0628\u062a\u0647\b)")
+# common Persian words Arabic does not have: is, in, from, with, this, for, how many, hour, today, you ... "What time is
+# it in Tehran now?" begins with "now", in both languages written like a word with the Arabic article, and holds one
+# Persian letter: it was taken for Arabic and answered in Arabic (qwen3:8b, 20 Dec 2026)
+_PERSIAN_WORDS = re.compile(r"(?<!\w)(?:\u0627\u0633\u062a|\u0647\u0633\u062a|\u0646\u06cc\u0633\u062a|\u062f\u0631|\u0631\u0627|\u0627\u0632|\u0628\u0627|\u0627\u06cc\u0646|\u0628\u0631\u0627\u06cc|\u0686\u0646\u062f|\u0686\u0646\u062f\u0647|\u0686\u0647|\u0633\u0627\u0639\u062a|\u0627\u0645\u0631\u0648\u0632|\u0641\u0631\u062f\u0627|\u062f\u06cc\u0631\u0648\u0632|\u0634\u0645\u0627)(?!\w)")
 _URDU = re.compile(r"[\u0679\u0688\u0691\u06ba\u06d2\u06be]")
 _UKRAINIAN = re.compile(r"[іїєґ]")
 # kana proper: hiragana and katakana without the middle dot (U+30FB) and the long-vowel mark (U+30FC), which Chinese
@@ -93,7 +97,7 @@ def script_language(message: str) -> Optional[str]:
         persian, arabic, urdu = len(_PERSIAN.findall(text)), len(_ARABIC.findall(text)), len(_URDU.findall(text))
         if urdu > max(persian, arabic) / 2 and urdu >= 2:
             return "Urdu"
-        return "Persian" if persian > arabic else "Arabic"
+        return "Persian" if persian + len(_PERSIAN_WORDS.findall(text)) > arabic else "Arabic"
     if script == "Cyrillic":
         return "Ukrainian" if _UKRAINIAN.search(text.lower()) else None  # Russian: by its words below
     return {"Han": "Chinese", "Hangul": "Korean", "Hebrew": "Hebrew", "Greek": "Greek", "Thai": "Thai",

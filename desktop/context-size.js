@@ -116,9 +116,18 @@ function windowFor(need, maxSize) {
   return Math.max(MIN_CONTEXT, Math.min(size, maxSize));
 }
 
+// Does the model begin every answer with an open thought, whatever "think" says ("qwen3:4b")? Read from its template, as
+// the engine does (backend/app/services/always_thinks.py; both are tested with backend/tests/always_thinks_templates.json).
+function opensAThought(template) {
+  const text = typeof template === 'string' ? template : '';
+  const start = text.slice(Math.max(0, text.lastIndexOf('assistant'))); // what stands in front of the answer
+  return text.includes('.Thinking') && start.includes('<think>') && !start.includes('</think>') && !/\.(?:IsThinkSet|Think)\b/.test(start);
+}
+
 /**
  * deps.post(url, init) -> fetch-like response (through the network layer); deps.ollamaUrl; deps.hardwareFile: path of
- * <data>/hardware.json; deps.env; deps.now. Returns { maxContext(model), numCtx(model, messages, tools, numPredict) }.
+ * <data>/hardware.json; deps.env; deps.now. Returns { maxContext(model), numCtx(model, messages, tools, numPredict),
+ * alwaysThinks(model): known after numCtx() }.
  */
 function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, now = () => Date.now() }) {
   const cache = new Map();
@@ -145,9 +154,11 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
     const hit = cache.get(model);
     if (hit && now() - hit.at < hit.ttl) return hit.size;
     let size;
+    let thinks = false;
     let ttl = CACHE_MS;
     try {
       const show = await json(`${ollamaUrl}/api/show`, { model });
+      thinks = opensAThought(show && show.template);
       await readLayers(model, show);
       const kv = kvBytesPerToken(show);
       let cap = DEFAULT_CONTEXT;
@@ -165,7 +176,7 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
       size = Math.min(DEFAULT_CONTEXT, configuredMax(env));
       ttl = FAILED_CACHE_MS;
     }
-    cache.set(model, { size, at: now(), ttl });
+    cache.set(model, { size, thinks, at: now(), ttl });
     return size;
   }
   // the window the model is loaded with now; 0 when it is not loaded or Ollama does not say
@@ -182,7 +193,7 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
     used.set(model, size);
     return Math.max(size, await loadedWindow(model));
   }
-  return { maxContext, numCtx };
+  return { maxContext, numCtx, alwaysThinks: (model) => Boolean((cache.get(model) || {}).thinks) };
 }
 
 function hardwareFileIn(userData) {
@@ -191,5 +202,5 @@ function hardwareFileIn(userData) {
 
 module.exports = {
   createContextSizer, estimateTokens, neededWindow, modelContextLength, kvBytesPerToken, memoryCap, chooseContext, windowFor,
-  configuredMax, hardwareFileIn, DEFAULT_CONTEXT,
+  configuredMax, hardwareFileIn, opensAThought, DEFAULT_CONTEXT,
 };

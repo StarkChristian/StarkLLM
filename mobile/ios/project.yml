@@ -42,6 +42,8 @@ targets:
         # the reminders (off by default)
         BGTaskSchedulerPermittedIdentifiers: [com.starkllm.app.deadlines]
         UIBackgroundModes: [fetch]
+        # the app's page in the iPhone's settings offers the language also when the iPhone has only one (Settings > Language)
+        UIPrefersShowingLanguageSettings: true
         # where the device tokens are (AppGroup.swift); the prefix is the team's, empty in the Simulator
         StarkKeychainGroup: $(AppIdentifierPrefix)com.starkllm.app.shared
     entitlements:

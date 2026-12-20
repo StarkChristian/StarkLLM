@@ -59,7 +59,16 @@ the English text otherwise. So a missing translation shows English, never a key.
    into a component without `t()`, on a network feature without a name on the privacy page, and on a text of the
    connections catalog (`desktop/connections/catalog.json`) without the new language: add it there and to `LANGS` in
    `desktop/connections-core.js`.
-3. That is all. The language appears in Settings > Language & Locale with its name in English and in itself (the
+3. Use one form of address in every text, the polite one: German "Sie", French "vous", Spanish "usted", Italian "Lei",
+   Turkish "siz", Persian "shoma", Chinese "nin", Japanese desu/masu; Arabic speaks to one person. Short button texts
+   may be bare verbs (Italian "Aggiungi", Turkish "Kaydet"), in Persian verbal nouns. Only what the user says to the
+   assistant (the example questions) is familiar. The check knows the words that give the familiar form away
+   (`frontend/scripts/i18n-address.mjs`); add them for the new language. Look at where a short text stands before you
+   translate it: "Change" is a noun in the list of dates, "Reminder" is a demand for payment in the kinds of letters.
+   One word for one thing: "chat" and "letter" have a single word in each language (French "conversation" and "courrier",
+   Spanish "conversación" and "carta", German "Chat" and "Brief"). Giving notice on a contract is not the word of the
+   Cancel button, and the name is always written StarkLLM, in Latin letters.
+4. That is all. The language appears in Settings > Language & Locale with its name in English and in itself (the
    browser knows the names), and it is chosen automatically when the system language is that language. Right-to-left
    languages (`ar`, `fa`, `he`, `ur`) set the page direction by themselves.
 

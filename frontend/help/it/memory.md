@@ -23,7 +23,7 @@ Nella chat, apra la sezione **Documenti** nella barra laterale e prema **Memoria
 Ogni ricordo mostra da dove viene, per esempio "Salvato da Lei da una risposta in ...", e la data. Per ognuno può:
 
 - **Modifica ricordo**: cambiare il testo.
-- **Fissa: usare questo ricordo in ogni risposta**: un ricordo fissato accompagna sempre la Sua domanda. Prema **Sblocca** per annullare.
+- **Fissa: usare questo ricordo in ogni risposta**: un ricordo fissato accompagna sempre la Sua domanda. Prema **Non fissare più** per annullare.
 - **Elimina ricordo**: rimuoverlo. Prema subito **Annulla** se è stato un errore.
 
 I ricordi non fissati vengono usati quando sono pertinenti alla domanda.

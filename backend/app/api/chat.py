@@ -639,7 +639,7 @@ async def _gather_turn(ct):
     if not req.compare and (req.provider or "ollama") == "ollama" and not req.base_url:
         # the chosen model is not installed (any more): the best installed one answers, and the answer says so
         ct.model_name = await asyncio.to_thread(
-            lambda: model_choice.for_request(ct.wanted_model, llm_service.get_detailed_models()))
+            lambda: model_choice.for_request(ct.wanted_model, llm_service.get_detailed_models(), language=req.language))
 
 
 async def _gather_documents(ct):
@@ -1452,6 +1452,9 @@ WEB SEARCH
         language_rule = (f"\nLANGUAGE: The user asks for {ct._named}. Write what the user asks for in {ct._named}, as they ask; this "
                          f"comes before any other rule about the language. Write only that, without a comment. Names, "
                          f"amounts, dates and reference numbers from a document stay exactly as written in it.\n")
+    if (ct._wished or [ct._lang]) == ["Persian"]:
+        # weekday_calendar.SOLAR_RULE has the dates of documents in the Solar Hijri calendar: the prompt said both
+        language_rule = language_rule.replace("Names, amounts, dates and reference", "Names, amounts and reference")
     if "Japanese" in (ct._wished or [ct._lang]):
         # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
         language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"

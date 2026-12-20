@@ -12,8 +12,10 @@ final class ChatModel {
     private(set) var title: String
     private(set) var lines: [ChatLine] = []
     private(set) var loading = false
-    /// its only question waits for the PC now: the screen of this new chat closes
-    private(set) var closes = false
+    /// the questions of this new chat that wait for the PC: it stays open and shows them (as on Android, #572)
+    private(set) var kept: Set<String> = []
+    /// what the waiting questions of this new chat have in common until the PC gives it a number
+    private let newChat = UUID().uuidString
     /// the question field; a question the PC never got comes back into it
     var input = ""
 
@@ -35,6 +37,9 @@ final class ChatModel {
 
     /// an answer of this chat comes in, over the connection or because the PC goes on writing it
     var isWriting: Bool { isAnswering || lines.last?.streaming == true }
+
+    /// the number of lines when the user stopped the last answer: the PC may have seen only a connection that ended
+    private var stoppedAt: Int?
 
     /// an answer this app has not seen the end of
     private var unfinished: Bool { !isAnswering && (lines.last?.streaming == true || lines.last?.failed == true) }
@@ -73,6 +78,20 @@ final class ChatModel {
         }
     }
 
+    /// a question that waits and belongs to this chat
+    func shows(_ q: QueuedQuestion) -> Bool {
+        kept.contains(q.id) || chatID != nil && q.chatID == chatID && q.workspaceID == workspace.id
+    }
+
+    /// one of its questions waits
+    var waits: Bool { pc.waiting.contains(where: shows) }
+
+    /// the PC has a question that waited: the new chat it was asked in is that chat now
+    func asked(_ question: String, in chat: Int) {
+        guard kept.remove(question) != nil, chatID == nil, !isAnswering else { return }
+        chatID = chat
+    }
+
     /// an answer to a waiting question of this chat is there
     func reload() async {
         if case .success(true) = await refetch() { poll() }
@@ -96,6 +115,7 @@ final class ChatModel {
         // a chat that is behind what is shown (the question is not saved yet) does not replace it
         if open != nil, session.lines.count < lines.count - 1 { return }
         lines = session.lines
+        if stoppedAt == lines.count, lines.last?.incomplete == true { changeLast { $0.stopped = true; $0.incomplete = false } }
         if !session.title.isEmpty { title = session.title }
         if session.generating { return }
         if let open, lines.last?.isQuestion == true {
@@ -212,7 +232,10 @@ final class ChatModel {
         }
         self.work = work
         for await event in events {
-            if chatID == nil, let id = event.chat, id > 0 { chatID = id }
+            if chatID == nil, let id = event.chat, id > 0 {
+                chatID = id
+                pc.join(newChat, to: id)
+            }
             if let text = event.text { changeLast { $0.text = text } }
             // the PC has the question: a failure after this is a cut-off answer, not a question it never got
             if !reached {
@@ -237,9 +260,9 @@ final class ChatModel {
             if !reached, problem?.sent != true {
                 lines.removeLast(2)
                 if stopped { return }
-                if problem?.keepsForLater == true, pc.keep(request, in: workspace) {
+                if problem?.keepsForLater == true, let id = pc.keep(request, in: workspace, newChat: chatID == nil ? newChat : nil) {
                     // it waits on this device; the chat shows what it showed before it was asked
-                    closes = chatID == nil && lines.isEmpty
+                    if chatID == nil { kept.insert(id) }
                     return
                 }
                 pc.failed(error)
@@ -254,6 +277,7 @@ final class ChatModel {
     /// The stream ended, by itself or not: the PC says how the answer stands. `error`: why it was cut off.
     private func finish(stopped: Bool, error: Error?) async {
         if stopped || error == nil { changeLast { $0.streaming = false } }
+        stoppedAt = stopped ? lines.count : nil
         if error is CancellationError { return }
         guard let chatID else {
             changeLast { $0.streaming = false; $0.failed = !stopped }

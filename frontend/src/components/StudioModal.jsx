@@ -419,7 +419,7 @@ export default function StudioModal({
                     {results.study_guide.quiz.map((q, idx) => (
                       <div key={idx} className={styles.quizCard}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>Question {idx + 1}</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>{t('Question {number}', { number: idx + 1 })}</span>
                           <button
                             className={styles.revealBtn}
                             onClick={() => setRevealedQuiz(prev => ({ ...prev, [idx]: !prev[idx] }))}

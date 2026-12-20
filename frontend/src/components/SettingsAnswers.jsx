@@ -36,7 +36,7 @@ export function ModelRow({ gen, icon, short }) {
       </SettingRow>
     );
   }
-  const advice = gen.pc?.recommendation?.text?.name ? recommendationSentence(gen.pc.recommendation, gen.pc.hardware, { name: gen.model, fit: gen.fits[gen.model] }) : '';
+  const advice = gen.pc?.recommendation?.text?.name ? recommendationSentence(gen.pc.recommendation, gen.pc.hardware, { name: gen.model, fit: gen.fits[gen.model], grade: gen.fits[gen.model]?.grade }) : '';
   return (
     <SettingRow id="model" icon={icon} htmlFor="set-model" note={note('model')} hint={t('It answers in the chat and runs on this PC.')} below={!short && (gen.missing || gen.fits[gen.model] || advice) ? (
       <>
