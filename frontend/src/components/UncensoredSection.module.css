@@ -1,143 +1,58 @@
-/* The closed section "Uncensored models" of the Model Hub. The Model Hub window is dark in every theme (its own surface),
-   so the section has fixed light-on-dark colours (contrast 10:1 and more on that surface) and does not follow the theme
-   tokens, which would give dark text on it in the light themes. Logical properties, so that right-to-left languages mirror it. */
-.section {
-  margin-top: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.04);
-  color: #f1f5f9;
-}
+/* The entry card of the page "Uncensored" at the end of the Model Hub (closed, nothing opens by itself). The Model Hub
+   window is dark in every theme (its own surface), so the card has fixed colours (charcoal with one copper accent; text
+   contrast 8:1 and more) and does not follow the theme tokens. Logical properties: right-to-left languages mirror it. */
+.section { margin-top: 22px; }
 
-.toggle {
+.entry {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   width: 100%;
-  padding: 12px 14px;
-  background: transparent;
-  border: 0;
-  color: #f8fafc;
+  padding: 14px 16px;
+  border: 1px solid rgba(224, 137, 75, 0.45);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 8px),
+    linear-gradient(160deg, #1d1814, #12100e);
+  color: #efe8df;
   font: inherit;
-  font-weight: 600;
   text-align: start;
   cursor: pointer;
-  border-radius: var(--radius-md);
 }
+.entry:hover { border-color: #e0894b; }
+.entry:focus-visible { outline: 2px solid #f2b280; outline-offset: 2px; }
 
-.toggle:focus-visible,
-.button:focus-visible {
-  outline: 2px solid #c4b5fd;
-  outline-offset: 2px;
-}
-
+.lock { flex: none; color: #e0894b; }
+.text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.title { font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; color: #f6efe7; }
+.line { font-size: 0.84rem; line-height: calc(1.4 * var(--lh-scale, 1)); color: #cfc5b9; }
+.entry > svg:last-child { flex: none; color: #e0894b; }
 .flip { transform: scaleX(1); }
 :global([dir='rtl']) .flip { transform: scaleX(-1); }
 
-.title { font-size: 0.95rem; }
-
-.body { padding: 0 14px 14px; }
-
-.warnings {
-  margin: 0 0 10px;
-  padding-inline-start: 20px;
-  color: #cbd5e1;
-  font-size: 0.85rem;
-  line-height: calc(1.5 * var(--lh-scale, 1));
-}
-
+/* the line about health: in the page it carries the copper of the page; in the question box it follows the theme */
 .health {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 0;
   padding: 10px 12px;
   border-radius: var(--radius-sm, 6px);
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  border-inline-start: 4px solid #fbbf24;
-  background: rgba(251, 191, 36, 0.1);
-  color: #fef3c7;
+  border: 1px solid rgba(224, 137, 75, 0.5);
+  border-inline-start: 4px solid #e0894b;
+  background: rgba(224, 137, 75, 0.1);
+  color: #fbe8d6;
   font-size: 0.88rem;
   font-weight: 600;
   line-height: calc(1.45 * var(--lh-scale, 1));
 }
-.health svg { flex: none; margin-top: 2px; color: #fbbf24; }
+.health svg { flex: none; margin-top: 2px; color: #e0894b; }
 
-/* the same line in the question box, which has the surface of the chosen theme */
 .healthLight {
+  margin: 0 0 14px;
   border-color: var(--border-color);
   border-inline-start-color: var(--warning, #a15c00);
   background: var(--bg-tertiary, var(--bg-secondary));
   color: var(--text-primary);
 }
 .healthLight svg { color: var(--warning, #a15c00); }
-
-.cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.035);
-}
-
-.cardTop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.name { margin: 0; font-size: 0.95rem; font-weight: 700; color: #ffffff; }
-.model { font-size: 0.74rem; color: #cbd5e1; overflow-wrap: anywhere; }
-
-.fits,
-.installed {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  border: 1px solid rgba(196, 181, 253, 0.6);
-  color: #f1f5f9;
-  background: rgba(196, 181, 253, 0.14);
-}
-
-.meta { display: flex; flex-wrap: wrap; gap: 6px; }
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 0.74rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #cbd5e1;
-}
-
-.maker { margin: 0; font-size: 0.8rem; color: #cbd5e1; }
-.needs { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; }
-
-.actions { display: flex; justify-content: flex-end; margin-top: 4px; }
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 6px;
-  border: 1px solid #a78bfa;
-  background: transparent;
-  color: #f1f5f9;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.button:hover:not(:disabled) { background: #7c3aed; color: #ffffff; }
-.button:disabled { opacity: 0.6; cursor: not-allowed; }

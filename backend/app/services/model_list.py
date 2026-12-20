@@ -14,10 +14,25 @@ GPU_CLASSES = ("none", "8", "12", "24")  # no card or below 8 GB, 8 to 11, 12 to
 PURPOSES = ("chat", "pictures", "search")
 # the names of community copies whose safety training was removed or changed (also models that are not in the list)
 MODIFIED = re.compile(r"abliterat|uncensor|jailbreak|nsfw|unfiltered|unaligned", re.I)
+# generators of pictures, video or sound: never accepted as uncensored entries (only text models are)
+GENERATOR = re.compile(r"flux|diffusion|sdxl|\bsd3|\bwan\d|video|svd|animate|tts|whisper|audio|music|speech|voice|dall-?e|imagen|image-gen|text2img|txt2img", re.I)
+
+
+def is_text_model(model: dict) -> bool:
+    """A model that writes text (chat). Not a generator of pictures, video or sound."""
+    return model.get("purpose") == "chat" and not GENERATOR.search(model.get("name") or "")
+
+
+def check(models: List[dict]) -> List[dict]:
+    """The rule of the list: an uncensored entry is a text model. Anything else is refused when the file is read."""
+    for m in models:
+        if m.get("uncensored") and not is_text_model(m):
+            raise ValueError(f"{m.get('name')}: only text models may be uncensored entries (purpose chat, no picture, video or sound generator)")
+    return models
 
 
 def load(path: Path = FILE) -> List[dict]:
-    return json.loads(path.read_text(encoding="utf-8"))["models"]
+    return check(json.loads(path.read_text(encoding="utf-8"))["models"])
 
 
 _ALL = load()

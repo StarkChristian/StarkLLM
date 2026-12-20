@@ -179,3 +179,43 @@ def test_qwen38_ranks_above_qwen35_and_unknown_newer_families_do_not_fall_below_
     assert not any(re.search(p, "qwen4:8b qwen4") for p, _ in rules["text_rank"])  # qwen4 is not a default (it mixes languages)
     installed = tags("qwen3:8b", "qwen3.5:9b", "qwen3.8:27b", size=5)
     assert model_choice.best_chat_model(installed, pc(64, 24)) == "qwen3.8:27b"
+
+
+# ------------------------------------------------------------------ only text models, and what our own test showed
+
+@pytest.mark.parametrize("name", ["black-forest-labs/flux-uncensored", "someone/sdxl-nsfw", "x/wan2.2-video-uncensored", "x/whisper-unfiltered", "x/tts-uncensored"])
+def test_a_generator_is_not_accepted_as_an_uncensored_entry(name):
+    entry_ = {"name": name, "purpose": "chat", "uncensored": True}
+    assert not model_list.is_text_model(entry_)
+    with pytest.raises(ValueError):
+        model_list.check([entry_])
+    with pytest.raises(ValueError):  # also when it claims to be a text model by another word, or has another purpose
+        model_list.check([{"name": "someone/abliterated-8b", "purpose": "pictures", "uncensored": True}])
+
+
+def test_every_uncensored_entry_of_the_file_is_a_text_model_and_a_normal_generator_name_is_only_refused_when_uncensored():
+    assert all(model_list.is_text_model(m) for m in model_list.uncensored())
+    assert model_list.check([{"name": "x/flux-dev", "purpose": "pictures", "uncensored": False}])  # not uncensored: not this rule
+
+
+def test_the_cards_say_what_our_test_showed_as_plain_facts():
+    things = {"chat", "chat_only", "letters", "tools", "long_texts", "languages", "pictures"}
+    for m in model_list.uncensored():
+        assert {"measured", "facts", "good_for", "not_for"} <= set(m), m["name"]
+        assert set(m["good_for"]) <= things and set(m["not_for"]) <= {"pictures"}
+        if m["measured"] is None:
+            assert m["facts"] == {} and m["good_for"] == [], m["name"]   # shown as "not measured yet", nothing invented
+        else:
+            assert m["measured"] == "2026-12-20" and m["facts"], m["name"]
+            assert all(isinstance(v, (int, bool)) and not isinstance(v, str) for v in m["facts"].values())
+    by = {m["name"]: m for m in model_list.uncensored()}
+    e4b = by["huihui_ai/gemma-4-abliterated:E4b-qat"]
+    assert e4b["not_for"] == ["pictures"] and e4b["facts"]["hard_print"] == 42
+    assert by["richardyoung/qwen3-4b-instruct-2507-abliterated"]["measured"] is None
+    assert by["huihui_ai/gemma-4-abliterated:12b-qat"]["facts"]["tools_passed"] == 63
+
+
+def test_a_model_that_reads_scans_badly_is_not_offered_as_a_picture_model():
+    for tier in model_fit.load_tiers():
+        assert not any(model_list.is_uncensored(n) for n in [tier["vision"], *tier.get("vision_also", [])])
+    assert all(m["purpose"] == "chat" for m in model_list.uncensored())

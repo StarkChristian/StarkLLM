@@ -26,6 +26,7 @@ import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../ut
 import { readPull, PULL_UNFINISHED, OLLAMA_TOO_OLD } from '../utils/modelPull';
 import { isUncensoredName, uncensoredList, withoutUncensored } from '../utils/uncensored';
 import UncensoredSection, { HealthLine } from './UncensoredSection';
+import UncensoredPage from './UncensoredPage';
 import ConfirmDialog from './ConfirmDialog';
 import UncensoredMark from './UncensoredMark';
 import { splitByLanguage } from '../utils/modelLanguage';
@@ -42,6 +43,8 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const [uncensored, setUncensored] = useState([]);
   const [askUncensored, setAskUncensored] = useState(null); // the name of the model the second question is about
   const [readIt, setReadIt] = useState(false);
+  const [page, setPage] = useState(false); // the own page "Uncensored" inside this window (a back button leads here again)
+  const wasPage = useRef(false);
   const [installedModels, setInstalledModels] = useState([]);
   // how each installed model suits web tasks (desktop app only): { name: 'good' | 'limited' | 'unsuitable' | '' }
   const [webTaskFits, setWebTaskFits] = useState({});
@@ -126,15 +129,26 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key !== 'Escape') return;
+      if (askUncensored) return; // the question on top answers "no" by itself (ConfirmDialog)
+      if (page) setPage(false); // on the own page Escape goes back first, the next one closes the window
+      else onClose();
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, page, askUncensored]);
+
+  // closing the window ends the page; coming back from the page puts the focus on the entry card again
+  useEffect(() => { if (!isOpen) setPage(false); }, [isOpen]);
+  useEffect(() => {
+    if (wasPage.current && !page) {
+      const entry = document.querySelector('[data-testid="uncensored-entry"]');
+      if (entry) entry.focus();
+    }
+    wasPage.current = page;
+  }, [page]);
 
   // an uncensored model (also one typed in by hand) is installed only after the second question
   const requestInstall = (modelName) => {
@@ -334,7 +348,24 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
   return (
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <DialogBox className={styles.modal} onClose={onClose} closeOnEscape={false} labelledBy="dlg-models-title">
+      <DialogBox className={styles.modal} onClose={onClose} closeOnEscape={false}
+        labelledBy={page ? undefined : 'dlg-models-title'} label={page ? t('Uncensored models') : undefined}>
+        {page ? (
+          <UncensoredPage
+            models={uncensored}
+            canManage={canManage}
+            offline={offline}
+            busy={pullingModel}
+            onInstall={requestInstall}
+            onUse={(name) => {
+              if (onModelSelect) onModelSelect(name);
+              toast.success(t('Now using {model}', { model: name }));
+              onClose();
+            }}
+            onBack={() => setPage(false)}
+            onClose={onClose}
+          />
+        ) : (<>
         {/* Header */}
         <div className={styles.header}>
           <div className={styles.titleGroup}>
@@ -478,18 +509,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                   <div className={styles.grid}>{poor.map(catalogCard)}</div>
                 </details>
               )}
-              <UncensoredSection
-                models={uncensored}
-                canManage={canManage}
-                offline={offline}
-                busy={pullingModel}
-                onInstall={requestInstall}
-                onUse={(name) => {
-                  if (onModelSelect) onModelSelect(name);
-                  toast.success(t('Now using {model}', { model: name }));
-                  onClose();
-                }}
-              />
+              <UncensoredSection models={uncensored} onOpen={() => setPage(true)} />
             </>
           )}
 
@@ -578,6 +598,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
             </div>
           )}
         </div>
+        </>)}
       </DialogBox>
       {askUncensored && (
         <ConfirmDialog
@@ -592,7 +613,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           <HealthLine onLight />
           <label className={styles.readIt}>
             <input type="checkbox" checked={readIt} onChange={(e) => setReadIt(e.target.checked)} />
-            <span>{t('I have read this')}</span>
+            <span>{t('I am an adult, I have read this, and I am responsible for what I do with it.')}</span>
           </label>
         </ConfirmDialog>
       )}
