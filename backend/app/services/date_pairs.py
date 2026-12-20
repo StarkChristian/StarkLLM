@@ -3,28 +3,39 @@ the program can say so without a model (summary_check.py).
 
 Read in a recorded Persian chat (qwen3.8:27b): an answer wrote today's date as "20 Dey 1405 (20 December 2026)", and three
 summaries carried the wrong half on. mend() keeps the half that something else confirms: the user, a document, the day of
-the chat itself, or the same pair written rightly elsewhere. With nothing to go by, both halves are marked "(?)"."""
+the chat itself, or the same pair written rightly elsewhere. With nothing to go by, both halves are marked "(?)".
+
+Only a date with a Persian month name beside a Gregorian one counts. The lunar Hijri year is written 14xx too, and its
+months begin a day earlier or later from country to country, so "13 Rajab 1448 (21 December 2026)" is no mistake; and
+"5/9/1405" may be either calendar. Such lines stay as they are."""
 import re
 from datetime import date
 from typing import List
 
 from app.services import chat_values as cv
-from app.services.locale_rules import gregorian_to_jalali, normalize_digits
+from app.services.locale_rules import gregorian_to_jalali, jalali_month_number, normalize_digits
 
 UNSURE = "(?)"
 # between the two halves: a bracket or "=", perhaps the Persian or Arabic "equal to", a weekday
 _BETWEEN = re.compile(r"\s*(?:\(\?\)\s*)?[(=\uff08]\s*=?\s*(?:\u0645\u0639\u0627\u062f\u0644|\u0628\u0631\u0627\u0628\u0631 \u0628\u0627|\u0627\u0644\u0645\u0648\u0627\u0641\u0642)?\s*(?:[^\W\d_]+[,\u060c]\s*)?")
-_SOLAR_YEAR = re.compile(r"(?<!\d)1[34]\d\d(?!\d)")
+_SOLAR_YEAR, _GREGORIAN_YEAR = re.compile(r"(?<!\d)1[34]\d\d(?!\d)"), re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
+_NAME = re.compile(r"[^\W\d_]+")
 
 
 def _is_solar(v) -> bool:
-    return bool(_SOLAR_YEAR.search(normalize_digits(v.text)))
+    """Surely a Persian date: the year and the name of a Persian month."""
+    return bool(_SOLAR_YEAR.search(normalize_digits(v.text))) and any(jalali_month_number(w) for w in _NAME.findall(v.text))
+
+
+def _is_gregorian(v) -> bool:
+    return bool(_GREGORIAN_YEAR.search(normalize_digits(v.text)))
 
 
 def pairs(text: str) -> list:
     """(the first half, the second half) of every day written in both calendars, as chat_values.Value."""
     days = [v for v in cv.values(text) if v.kind == "date" and v.key[0] == "day"]
-    return [(a, b) for a, b in zip(days, days[1:]) if _BETWEEN.fullmatch(text[a.end:b.start]) and _is_solar(a) != _is_solar(b)]
+    return [(a, b) for a, b in zip(days, days[1:]) if _BETWEEN.fullmatch(text[a.end:b.start])
+            and (_is_solar(a) and _is_gregorian(b) or _is_gregorian(a) and _is_solar(b))]
 
 
 def _solar(day: date, like: str) -> str:
