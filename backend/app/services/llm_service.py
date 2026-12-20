@@ -240,7 +240,9 @@ def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
             f"(max tokens) in the settings, or choose a model without a thinking mode.",
             "empty_answer", 502,
         )
-    return LLMBackendError(f"Model '{model}' returned an empty answer. Try again or choose another model.", "empty_answer", 502)
+    error = LLMBackendError(f"Model '{model}' returned an empty answer. Try again or choose another model.", "empty_answer", 502)
+    error.silent = True      # nothing is wrong with the request: the chat says so in the user's language (api/chat.py)
+    return error
 
 
 # A chat template that leaks its role header into the answer: llama3.1 through Ollama began an answer in "Compare models"
@@ -327,6 +329,7 @@ class LLMBackendError(requests.exceptions.RequestException):
         super().__init__(message)
         self.kind = kind
         self.http_status = http_status
+        self.silent = False
 
 
 _OUT_OF_MEMORY = re.compile(

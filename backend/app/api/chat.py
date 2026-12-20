@@ -1805,7 +1805,9 @@ async def _call_streamed(ct):
                         run.emit(note)
         except Exception as e:
             put_rest()
-            if not run.stopped:  # a stop closes the model's connection: that is no error
+            if not run.stopped and getattr(e, "silent", False) and not "".join(said).strip():
+                put(answer_guard.no_answer_message(ct._answer_code, ct._top_source))  # it ended twice without a word
+            elif not run.stopped:  # a stop closes the model's connection: that is no error
                 run.failed = True
                 run.emit(f"\n\nError generating response: {str(e)}", keep=False)
         finally:
