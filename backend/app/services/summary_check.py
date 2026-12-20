@@ -20,7 +20,7 @@ import re
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import pasted_texts, relative_days
+from app.services import pasted_texts, relative_days, summary_tidy
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -160,12 +160,16 @@ _DENIES = re.compile(r"\b(?:not?|isn't|without|nicht|kein\w*|ohne|pas|aucun\w*|s
                      r"|\u4e0d\u662f|\u6ca1\u6709|\u5e76\u975e|\u306a\u3044|\u3042\u308a\u307e\u305b\u3093|\u0644\u064a\u0633|\u0644\u0627 \u062a\u0648\u062c\u062f|\u0646\u06cc\u0633\u062a|\u0646\u062f\u0627\u0631\u062f", re.IGNORECASE)
 
 
+# how qwen3 writes "scam" in a Persian or Arabic answer
+_SCAM_LOAN_WORD = re.compile("(?<!\\w)(?:\u0627?\u0633\u06a9\u0645|\u0633\u0643\u0627\u0645|\u0627\u0633\u06a9\u0627\u0645)(?!\\w)")
+
+
 def _called_scam(question: str, answer: str) -> bool:
     """The answer calls the message the user pasted a scam, where the app's own check was not sure (no red box)."""
     from app.services import pasted_scam
     if not pasted_scam.pasted(question):
         return False
-    said = [p for p in _pieces(answer) if pasted_scam.SCAM_QUESTION.search(p)]
+    said = [p for p in _pieces(answer) if pasted_scam.SCAM_QUESTION.search(p) or _SCAM_LOAN_WORD.search(p)]
     return bool(said) and not _claimed(answer, said[0]) and not _DENIES.search(said[0])
 
 
@@ -176,12 +180,17 @@ def _claimed(answer: str, sentence: str) -> bool:
     return bool(said) and said.start() < answer.find(sentence) + len(sentence)
 
 
-# an answer that only doubts a pasted message: "looks suspicious", "I am not sure it is genuine", "do not click the link"
+# an answer that only doubts a pasted message: "looks suspicious", "seems to be a fake", "cannot be trusted", "I am not sure it is genuine", "do not click the link"
 _DOUBTS = re.compile(
-    r"\b(?:suspicious|phishing|dubious|not (?:sure|certain)[^.!?]{0,60}(?:genuine|real|legitimate)|verdächtig\w*|unseriös\w*|dubios\w*|"
+    r"\b(?:suspicious|phishing|dubious|fake|bogus|untrustworthy|(?:can(?:no|')t|should not|not) be trusted|not trustworthy|"
+    r"gefälscht\w*|unecht\w*|nicht (?:echt|vertrauenswürdig)|faux (?:message|mail|sms)|frauduleu\w*|pas (?:digne de confiance|fiable)|"
+    r"fals[oa]s?|no es (?:fiable|de fiar)|fasull\w*|fraudolent\w*|non (?:è )?(?:affidabile|attendibile)|sahte\w*|güvenilir değil|"
+    r"not (?:sure|certain)[^.!?]{0,60}(?:genuine|real|legitimate)|verdächtig\w*|unseriös\w*|dubios\w*|"
     r"nicht (?:sicher|klar)[^.!?]{0,60}\becht|suspect\w*|hameçonnage|douteu\w*|pas (?:sûre?|certaine?)[^.!?]{0,60}(?:authentique|vrai)|"
     r"sospechos\w*|dudos\w*|no (?:estoy segur[oa]|es seguro)[^.!?]{0,60}(?:auténtic|real)\w*|sospett\w*|non (?:sono sicur[oa]|è certo)[^.!?]{0,60}(?:autentic|ver)\w*|"
-    r"şüpheli\w*|oltalama\w*)|可疑|钓鱼|不确定[^。]{0,20}真|怪しい|不審|フィッシング|本物かどうか|\u0645\u0634\u0628\u0648\u0647|\u0645\u0631\u064a\u0628|\u062a\u0635\u064a\u062f|\u0645\u0634\u06a9\u0648\u06a9|\u0641\u06cc\u0634\u06cc\u0646\u06af", re.IGNORECASE)
+    r"şüpheli\w*|oltalama\w*)|可疑|钓鱼|不确定[^。]{0,20}真|怪しい|不審|フィッシング|本物かどうか|\u0645\u0634\u0628\u0648\u0647|\u0645\u0631\u064a\u0628|\u062a\u0635\u064a\u062f|\u0645\u0634\u06a9\u0648\u06a9|\u0641\u06cc\u0634\u06cc\u0646\u06af|"
+    r"伪造|冒充|假(?:冒|的|短信|邮件|消息)|不可信|偽(?:の|物|メール)|なりすまし|信用できな|信頼できな|"
+    "\u0645\u0632\u064a\u0641|\u0645\u0632\u0648\u0631|\u063a\u064a\u0631 (?:\u0645\u0648\u062b\u0648\u0642|\u062d\u0642\u064a\u0642\u064a)|\u0644\u0627 \u064a\u0645\u0643\u0646 \u0627\u0644\u0648\u062b\u0648\u0642|\u063a\u06cc\u0631\u200c? ?\u0648\u0627\u0642\u0639\u06cc|\u062c\u0639\u0644\u06cc|\u0646\u0627\u0645\u0639\u062a\u0628\u0631|\u0642\u0627\u0628\u0644 \u0627\u0639\u062a\u0645\u0627\u062f \u0646\u06cc\u0633\u062a|\u0646\u0645\u06cc\u200c?\u062a\u0648\u0627\u0646 [^.!\u061f]{0,20}\u0627\u0639\u062a\u0645\u0627\u062f", re.IGNORECASE)
 _HANDS_OFF = re.compile(
     r"\b(?:do not|don't|never) (?:click|open|tap|enter|give|reply|pay|confirm|send)|\b(?:klick|öffne|gib|geben sie|klicken sie|antworte|zahle|bestätige)\w*[^.!?]{0,60}\b(?:nicht|nie|niemals|keine?)\b|"
     r"\bne (?:clique|cliquez|donne|donnez|réponds|répondez|paie|payez|saisis|saisissez)\w*[^.!?]{0,20}(?:pas|jamais)|\bno (?:hagas? clic|pulses?|des|dé|respondas?|pagues?|introduzcas?)\b|"
@@ -353,6 +362,8 @@ def _negated(v, s: Said) -> bool:
 
 def _meant(value, line: str, said: list, taken: list):
     """The value of the messages a wrong one of the summary stands for, or None when that is not clear."""
+    if value.kind == "num" and not value.strong and len(re.sub(r"\D", "", value.text)) <= 2:
+        return None         # the user wrote "about twelve"; a 2 from somewhere else is not what the 12 stands for
     words, scored = _about(line, cv.values(line)), []
     for s in said:
         if s.scam:
@@ -574,7 +585,7 @@ def _keep_wishes(sections: dict, said_in: list) -> None:
             if not _NEVER.search(piece) or not _ORDER.search(piece) or _QUESTION.search(piece):
                 continue
             # "She hates talk about her divorce. Never mention it": the sentence before says what
-            line = piece if i == 0 or len(_words(piece)) > 4 else f"{pieces[i - 1]} {piece}"
+            line = piece if i == 0 or len(_words(_NEVER.sub(" ", piece))) > 4 else f"{pieces[i - 1]} {piece}"
             words = _words(line)
             if not addresses_ai(line) and not any(len(words & _words(n)) >= 0.6 * len(words) for n in now):
                 now.append(line)
@@ -614,6 +625,7 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
             sections[section] = list(dict.fromkeys(_apply_corrections(ln, pairs) for ln in lines))
     _keep_warnings(sections, old, said_in)
     _keep_wishes(sections, said_in)
+    summary_tidy.tidy(sections, old, said_in, told)
     gone = sec.shorten(sections, sec.room(window), max_chars)
     if fixed or back or gone:
         logger.info(f"Chat summary checked: {fixed} value(s) put right, {back} line(s) brought back, {gone} left out for room")

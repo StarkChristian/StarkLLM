@@ -1762,7 +1762,7 @@ async def _call_streamed(ct):
                 **({"on_status": loading} if req.stream_status else {}),
             ), speed))
         try:
-            used = ct.messages
+            used = ct.messages = chat_compaction.in_time(ct, loading if req.stream_status else None)
             hold = refused_calls.LeadingCall([t.get("name") for t in ct.active_tools])  # held until checked
             for chunk in date_list.guarded(ask, used, ct.dates_section, req.message, ct._today):  # no copy of the list
                 put(clean.feed(hold.feed(chunk)))
@@ -1835,7 +1835,7 @@ async def _call_streamed(ct):
 
 async def _call_json(ct):
     """Call: the model's whole answer at once, checked, asked again without tools when nothing is left."""
-    req = ct.req
+    req, ct.messages = ct.req, await asyncio.to_thread(chat_compaction.in_time, ct)
     try:
         llm_response = await asyncio.to_thread(
             llm_service.generate_chat,

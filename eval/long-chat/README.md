@@ -1,4 +1,4 @@
-# Long chats: longchat-v1.1
+# Long chats: longchat-v1.2
 
 Does StarkLLM still answer right when a chat gets long, and is the older part summarised correctly? Nine everyday chats of
 27 to 32 turns, the same in every language: moving flat, a new job, a trip, a tax letter (uploaded), a family budget, caring
@@ -13,6 +13,9 @@ fr, de, ja, tr, it, fa.
 the chat was summarised once or never. The user also pastes three long texts about another matter (a cash book, rules, a list
 of temperatures) and is asked for one figure of each later. The questions of v1 and their numbers are unchanged (`v1` in
 `turns.jsonl`, a column of its own in `summary.md`); `--v1` plays them without the additions.
+
+**v1.2** has the same questions. The scorer takes more right answers (read by hand in five runs of 19 December 2026), so its points
+are not those of v1.1: score older runs again before comparing. It also counts what summaries lose of pasted texts.
 
 | file | what |
 |---|---|
@@ -59,6 +62,8 @@ answer, one language at one window takes 1 to 3 hours. Take the time of the tria
 - the points before and after the first summary (they should not fall), and where the answer was given: in the user's own words, in
   a pasted text or in a document. A figure of a pasted text is looked up in the messages again when the summary has no room for it;
 - facts lost and old values in the last summary (both should be none), and the facts per summary round;
+- the times, dates, amounts and numbers of pasted texts that are in the summary, per round (`pasted_lost` in `summaries.jsonl`), also those no
+  question asks for. Some may be missing there: the app looks them up in the messages when a question needs them;
 - "model loaded": how often and for how many seconds Ollama loaded the model, from its own `load_duration` of every request,
   the app's own after an answer included, and the windows it was asked for. More than one window is a fault. Once at the
   start is right. "not measured" means an older app, which does not give these times.

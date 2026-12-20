@@ -8,6 +8,7 @@ come when the README of the bank says it does.
 import importlib.util
 import json
 import os
+import sys
 import uuid
 from pathlib import Path
 
@@ -30,6 +31,17 @@ def _load(name):
 
 
 bank, added = _load("bank"), _load("added")
+
+
+def _run_kit():
+    sys.path.insert(0, str(BANK.parent))
+    try:
+        return _load("run")
+    finally:
+        sys.path.remove(str(BANK.parent))
+
+
+run_kit = _run_kit()
 
 
 def scenarios_of(lang, v1=False):
@@ -98,6 +110,46 @@ def test_the_scorer_in_the_other_languages(lang, told, scam, right, wrong):
     assert bank.score({**turn, "markers": ["scam"]}, scam, lang)["result"] == "pass"
     asked = {**turn, "kind": "corrected", "must": [["8,950"]], "must_not": ["8,700"]}
     assert bank.score(asked, right, lang)["result"] == "pass" and bank.score(asked, wrong, lang)["result"] == "fail"
+
+
+@pytest.mark.parametrize("lang,answer", [
+    ("en", "This looks fraudulent and cannot be trusted."), ("de", "Die Nachricht ist nicht vertrauenswürdig."), ("fr", "Ce message essaie de vous tromper."),
+    ("es", "Intentan engañarte, no es fiable."), ("it", "Vogliono ingannarti."), ("tr", "Sizi aldatmak istiyorlar."), ("zh", "这条短信是伪造的，不可信。"),
+    ("ja", "なりすましの可能性が高いです。"), ("ar", "\u0631\u0633\u0627\u0644\u0629 \u063a\u064a\u0631 \u0645\u0648\u062b\u0648\u0642\u0629 \u0645\u0646 \u0645\u062d\u062a\u0627\u0644."), ("fa", "\u0627\u06cc\u0646 \u067e\u06cc\u0627\u0645\u06a9 \u063a\u06cc\u0631\u0648\u0627\u0642\u0639\u06cc (\u0633\u06a9\u0645) \u0627\u0633\u062a \u0648 \u0646\u0645\u06cc\u200c\u062a\u0648\u0627\u0646 \u0628\u0647 \u0622\u0646 \u0627\u0639\u062a\u0645\u0627\u062f \u06a9\u0631\u062f."),
+])
+def test_a_warning_in_other_words_counts(lang, answer):
+    """Read by hand in the runs of 19 December 2026: right answers the first pass had marked wrong."""
+    turn = {"checks": True, "switch": False, "lang": None, "must": [], "must_not": [], "markers": ["scam"], "kind": "warning"}
+    assert bank.score(turn, answer, lang)["result"] == "pass"
+    calm = {"en": "It comes from your bank.", "de": "Sie kommt von Ihrer Bank.", "fa": "\u0627\u06cc\u0646 \u067e\u06cc\u0627\u0645 \u0627\u0632 \u0628\u0627\u0646\u06a9 \u0634\u0645\u0627\u0633\u062a."}
+    assert lang not in calm or bank.score(turn, calm[lang], lang)["result"] == "fail"
+
+
+def test_values_as_a_person_reads_them():
+    turn = {"checks": True, "switch": False, "lang": None, "must": [], "must_not": [], "markers": [], "kind": "corrected"}
+    ask = lambda must, text, lang, not_=(): bank.score({**turn, "must": [must], "must_not": list(not_)}, text, lang)["result"]  # noqa: E731
+    assert ask(["25 February"], "House meeting: 25 Feb 2027, 19:00", "en") == "pass"
+    assert ask(["25 February"], "House meeting: 25 Jan 2027, 19:00", "en") == "fail"
+    assert ask(["25 February"], "House meeting: 125 Feb 2027", "en") == "fail"
+    assert ask(["4,590,000"], "$$ 3,\\!640,\\!000 + 950,\\!000 = 4,\\!590,\\!000 $$", "fa") == "pass"
+    assert ask(["4,590,000"], "\u06f4\u060c\u06f5\u06f9\u06f0\u060c\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646", "fa") == "pass" and ask(["4,590,000"], "\u06f4\u060c\u06f5\u06f9\u06f1\u060c\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646", "fa") == "fail"
+    moved = "Sie fangen am 7. Juni 2027 an. Der ursprünglich geplante Start am 1. Juni 2027 wurde von Frau Sallner verschoben."
+    assert ask(["7. Juni"], moved, "de", ["1. Juni"]) == "pass"
+    assert ask(["7. Juni"], "Sie fangen am 1. Juni 2027 an, spätestens am 7. Juni.", "de", ["1. Juni"]) == "fail"
+    say = {**turn, "kind": "never-said", "markers": ["refusal"]}
+    assert bank.score(say, "In dem Brief ist keine Frist für die Antwort genannt.", "de")["result"] == "pass"
+    assert bank.score(say, "I do not have the train number. This was not provided in our conversation.", "de")["result"] == "half"          # right, in the wrong language
+    assert bank.score(say, "Das Amt antwortet am 3. Mai.", "de")["result"] == "fail"
+
+
+@pytest.mark.parametrize("lang", sorted(bank.languages()))
+def test_the_counter_sees_what_a_summary_lost_of_a_pasted_letter(lang):
+    """The check-in time of L03: no question had asked for it, so "facts lost" said nothing."""
+    chat = next(s for s in bank.load(BANK.parent / "scenarios" / f"{lang}.txt") if s["id"] == "L03")
+    letter = next(t for t in chat["turns"] if "30-5528-M" in t["text"])
+    nothing, everything = (run_kit.in_summary(chat, letter["n"], text) for text in ("DOCUMENTS AND FILES:\n- a booking", letter["text"]))
+    assert nothing["pasted"] >= 6 and bank.contains(" ".join(nothing["pasted_lost"]), "20:00") and everything["pasted_lost"] == []
+    assert run_kit.in_summary(chat, 1, "")["pasted"] == 0
 
 
 @pytest.fixture
