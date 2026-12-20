@@ -7,9 +7,9 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import context_budget
+from app.services import always_thinks, context_budget
 from app.services import ollama_first_token
-from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, status_marker, without_thinking  # noqa: F401
+from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker  # noqa: F401
 
 
 def uses_openai_compatible(provider: str, base_url: str = None) -> bool:
@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 # the PC (services/model_fit.py). The models of core/model_tiers.json (one per hardware tier) must be listed here.
 RECOMMENDED_MODELS = [
     {
-        "name": "qwen3:4b",
+        "name": "qwen3:4b-instruct",
         "title": "Qwen 3 (4B)",
         "tagline": "Small and fast, good answers on every PC",
         "category": "General / Fast",
@@ -179,7 +179,7 @@ RECOMMENDED_MODELS = [
 ]
 
 # the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
-SMALL_MODEL = "qwen3:4b"
+SMALL_MODEL = "qwen3:4b-instruct"
 
 
 class CloudRefused(Exception):
@@ -396,7 +396,7 @@ def _transport_error(model: str, e: requests.exceptions.RequestException,
                                f"models on the PC. Choose another model.", "cloud_on_phone", 403)
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError(f"StarkLLM is fully offline, so model '{model}' (which runs online) cannot be used. Turn off the "
-                               f"fully offline switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
+                               f"fully offline switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
     if isinstance(e, requests.exceptions.Timeout):
         return LLMBackendError(
             f"Model '{model}' did not answer within {int(seconds or REQUEST_TIMEOUT_SECONDS)} seconds. It may still be loading, or this computer is too slow "
@@ -410,7 +410,7 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     """Message for an OpenAI-compatible service (cloud API, LM Studio, vLLM) that did not answer; never includes the API key."""
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError("StarkLLM is fully offline: it does not contact online AI services. Turn off the fully offline "
-                               "switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
+                               "switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
     status = getattr(getattr(e, "response", None), "status_code", None)
     if status in (401, 403):
         return LLMBackendError("The service rejected the API key (HTTP %s). Check the key in the model settings." % status, "auth", 502)
@@ -562,7 +562,7 @@ class LLMService:
             size = max(context_window(messages, options.get("num_predict"), limit, model), _context_used.get(model, 0))
             _context_used[model] = size
             options["num_ctx"] = size
-        payload["options"] = options
+        payload = always_thinks.without_thought(dict(payload, options=options))
 
         if stream:
             return strip_role_marker_stream(self._stream_response(url, payload, on_status))
@@ -581,11 +581,11 @@ class LLMService:
                         message["content"] = strip_role_marker(message["content"])
                     if (message.get("content") or "").strip():
                         return data
-                    if last or not message.get("thinking"):
+                    # only thinking (ANSWER_NOW) or not a word: once more
+                    again = None if last else ask_again(payload, bool(message.get("thinking")))
+                    if again is None:
                         raise empty_answer_error(model, bool(message.get("thinking")))
-                    # only thinking, no answer: once more without thinking (ANSWER_NOW)
-                    logger.warning(f"Model '{model}' wrote only thinking and no answer; asked once more without thinking")
-                    payload = without_thinking(payload)
+                    payload = again
             except LLMBackendError as e:
                 logger.error(f"LLM API Error ({e.kind}): {e}")
                 raise

@@ -6,9 +6,9 @@ import Testing
 @MainActor
 struct GreetingTests {
     @Test func byTheHour() {
-        for hour in 0...4 { #expect(HomeView.greeting(hour: hour) == "greeting_day", "hour \(hour)") }
-        for hour in 5...10 { #expect(HomeView.greeting(hour: hour) == "greeting_morning", "hour \(hour)") }
-        for hour in 11...17 { #expect(HomeView.greeting(hour: hour) == "greeting_day", "hour \(hour)") }
-        for hour in 18...23 { #expect(HomeView.greeting(hour: hour) == "greeting_evening", "hour \(hour)") }
+        for hour in 0...4 { #expect(TodayView.greeting(hour: hour) == "greeting_day", "hour \(hour)") }
+        for hour in 5...10 { #expect(TodayView.greeting(hour: hour) == "greeting_morning", "hour \(hour)") }
+        for hour in 11...17 { #expect(TodayView.greeting(hour: hour) == "greeting_day", "hour \(hour)") }
+        for hour in 18...23 { #expect(TodayView.greeting(hour: hour) == "greeting_evening", "hour \(hour)") }
     }
 }

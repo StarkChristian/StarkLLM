@@ -41,3 +41,17 @@ never higher. High numbers that nobody read count as "usable".
 | usable | 65 % or more: understands and explains, but its letters need checking | may be chosen by itself; the Model Hub says so |
 | poor | less, or the reader found it hard to understand | not recommended, not chosen by itself while something better fits |
 | unknown | not measured | treated as before: no warning, no praise |
+
+## Where it stands (20 Dec 2026)
+
+`reading.json` holds the numbers and what the reader found. Read so far: five models in Persian, `qwen3:14b` in all ten
+languages. Everything else is "unknown", and the app treats it as before.
+
+- PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian. It stays the usual choice because it has tools.
+  The app names `gemma3:4b` next to it: better Persian, no tools. Nothing is chosen or downloaded by itself.
+- `dolphin3:8b` is not in the Model Hub and has no grade. An installed one can still be chosen by itself, as before.
+- `gemma4` is not judged. It gets a line here when it is measured.
+
+Search models are not part of this choice. Stored vectors only match the model that made them, so another search model
+means reading all documents again. Earlier test of the app: `nomic-embed-text` found 74 of 93 passages (Persian 9 of 10),
+`bge-m3` 77, `qwen3-embedding:0.6b` 79. If it is changed, then only for a new workspace, or after a question.

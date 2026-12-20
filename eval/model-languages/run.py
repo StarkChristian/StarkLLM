@@ -196,7 +196,7 @@ def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(
     if not text:
         return 0.0, ["empty"]
     found = language_of(text)
-    wrong = found != lang and not (found == "" and len(text) < 40)
+    wrong = found != lang and not (found == "" and (len(text) < 40 or lang in SETS))
     if wrong:
         why.append(f"language:{found or '?'}")
     if repeats(text):

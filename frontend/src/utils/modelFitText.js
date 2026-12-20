@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { memoryText, sizeText, durationParts, mainGraphics, largerFittingCurrent } from './modelFit';
 import { UI_LOCALE, list } from './locale';
-import { languageSentence } from './modelLanguageText';
+import { chatModelSentence, languageSentence } from './modelLanguageText';
 
 // The texts of the model picker: "Fits well" / "Tight (slower)" / "Will not fit" and why, in one sentence.
 
@@ -51,6 +51,10 @@ export function recommendationSentence(recommendation, hardware, current) {
   if (keep) return t('Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.', { model: keep, suggestion: model });
   const aboutLanguage = languageSentence(recommendation.text, recommendation.language);
   if (aboutLanguage) return aboutLanguage;
+  return [reason(recommendation, hardware, model), chatModelSentence(recommendation.text, recommendation.language)].filter(Boolean).join(' ');
+}
+
+function reason(recommendation, hardware, model) {
   const tier = recommendation.tier || '';
   const card = mainGraphics({ gpus: (hardware?.gpus || []).filter((g) => g.kind !== 'integrated') });
   const vram = card ? memoryText(card.vram_total, UI_LOCALE) : '';

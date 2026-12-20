@@ -8,14 +8,14 @@ Su cuenta es con lo que inicia sesión en StarkLLM. La **Protección** bloquea s
 
 ## Su cuenta {#account}
 
-Abra **Ajustes** > **General** > **Cuenta**.
+Abra **Ajustes** > **Cuenta**.
 
 - **Nombre de usuario** muestra el nombre con el que inició sesión. No se puede cambiar después del registro.
 - Para cambiar la contraseña, escriba su **Contraseña actual**, luego dos veces la **Nueva contraseña** y haga clic en **Cambiar contraseña**. La contraseña nueva debe tener al menos 6 caracteres.
 
 ## Proteja sus datos {#protection}
 
-Abra **Ajustes** > **Privacidad y seguridad** > **Protección**. La protección requiere la aplicación de escritorio, y solo el administrador de este StarkLLM puede cambiarla. La clave se guarda en el almacén de claves de Windows de su cuenta, así que no tiene que escribir una contraseña cada día.
+Abra **Ajustes** > **Protección y copia de seguridad** > **Protección**. La protección requiere la aplicación de escritorio, y solo el administrador de este StarkLLM puede cambiarla. La clave se guarda en el almacén de claves de Windows de su cuenta, así que no tiene que escribir una contraseña cada día.
 
 ### Activar la protección
 

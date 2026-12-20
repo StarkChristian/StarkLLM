@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-const { grade, best, loadLanguages, languagesFile } = require('../model-languages');
+const { grade, tools, best, loadLanguages, languagesFile } = require('../model-languages');
 const { loadTiers, tiersFile, forLanguage } = require('../model-tiers');
 const { chooseModels } = require('../models');
 
@@ -61,7 +61,14 @@ test('every other model of a tier is named in the table', () => {
   const data = loadLanguages(languagesFile(repo));
   for (const tier of loadTiers(tiersFile(repo))) {
     for (const name of [tier.text, tier.vision, ...(tier.text_also || []), ...(tier.vision_also || [])]) {
-      assert.notEqual(grade(name, 'en', data), 'unknown', `${tier.id}: ${name}`);
+      assert.notEqual(tools(name, data), undefined, `${tier.id}: ${name}`);
     }
   }
+});
+
+test('a small PC downloads the model with tools in every language; one without tools is only named in the app', () => {
+  const data = loadLanguages(languagesFile(repo));
+  const cpu = loadTiers(tiersFile(repo)).find((x) => x.id === 'cpu');
+  assert.ok(cpu.text_also.includes('gemma3:4b'));
+  for (const code of ['fa', 'de', 'ar']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
 });

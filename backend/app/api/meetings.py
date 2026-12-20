@@ -26,6 +26,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
@@ -61,14 +62,14 @@ def _own_session(sid: str, user_id: int) -> dict:
 def _visible_ws(user_id: int):
     """The workspaces the account sees (its own, and the shared ones it has joined): a member who left or was
     removed no longer reaches the meetings they recorded there."""
-    from sqlalchemy import select
     return select(models.Workspace.id).where(household.ws_visible(user_id))
 
 
 def _own_meeting(db, user_id: int, meeting_id: int):
     m = db.query(models.MeetingRecording).filter(models.MeetingRecording.id == meeting_id,
                                                  models.MeetingRecording.user_id == user_id,
-                                                 models.MeetingRecording.workspace_id.in_(_visible_ws(user_id))).first()
+                                                 models.MeetingRecording.workspace_id.in_(_visible_ws(user_id)),
+                                                 models.MeetingRecording.document_id.in_(select(models.Document.id))).first()
     if not m:
         raise HTTPException(status_code=404, detail="Meeting not found")
     return m
@@ -177,7 +178,9 @@ def _meeting_out(m) -> dict:
 def list_meetings(workspace_id: Optional[int] = Query(None), db: Session = Depends(get_db),
                   current_user: models.User = Depends(get_current_user)):
     q = db.query(models.MeetingRecording).filter(models.MeetingRecording.user_id == current_user.id,
-                                                 models.MeetingRecording.workspace_id.in_(_visible_ws(current_user.id)))
+                                                 models.MeetingRecording.workspace_id.in_(_visible_ws(current_user.id)),
+                                                 # not those in the trash
+                                                 models.MeetingRecording.document_id.in_(select(models.Document.id)))
     if workspace_id is not None:
         q = q.filter(models.MeetingRecording.workspace_id == workspace_id)
     return {"meetings": [_meeting_out(m) for m in q.order_by(models.MeetingRecording.id.desc()).all()]}

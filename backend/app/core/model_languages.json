@@ -1,6 +1,22 @@
 {
-  "_about": ["placeholder until the measurement is in"],
+  "_about": [
+    "How well each model writes the user's language: good, usable or poor (backend/app/services/model_languages.py).",
+    "A language that is not named is not measured yet; the app then neither warns nor praises.",
+    "The numbers and what a reader found: eval/model-languages/reading.json. No grade without a reader.",
+    "tools: whether Ollama gives the model tools (scripts/model-names.json)."
+  ],
   "models": [
-    {"family": "qwen3", "sizes": ["4b", "8b", "14b"], "latest": true, "grades": {"en": "good"}}
+    {"family": "qwen3", "sizes": ["4b-instruct"], "tools": true, "grades": {"fa": "poor"}},
+    {"family": "qwen3", "sizes": ["4b"], "tools": true, "grades": {}},
+    {"family": "qwen3", "sizes": ["8b"], "latest": true, "tools": true, "grades": {"fa": "usable"}},
+    {"family": "qwen3", "sizes": ["14b"], "tools": true, "grades": {"en": "good", "zh": "good", "es": "good", "fr": "good", "de": "good", "ja": "good", "it": "good", "tr": "usable", "ar": "usable", "fa": "usable"}},
+    {"family": "gemma3", "sizes": ["4b"], "latest": true, "tools": false, "grades": {"fa": "usable"}},
+    {"family": "gemma3", "sizes": ["12b"], "tools": false, "grades": {"fa": "usable"}},
+    {"family": "qwen2.5vl", "sizes": ["7b"], "latest": true, "tools": false, "grades": {}},
+    {"family": "llama3.2", "sizes": ["3b"], "latest": true, "tools": true, "grades": {}},
+    {"family": "deepseek-r1", "sizes": ["8b"], "latest": true, "tools": false, "grades": {}},
+    {"family": "qwen2.5-coder", "sizes": ["7b"], "latest": true, "tools": true, "grades": {}},
+    {"family": "mistral", "sizes": ["7b"], "latest": true, "tools": true, "grades": {}},
+    {"family": "phi3.5", "sizes": ["3.8b"], "latest": true, "tools": false, "grades": {}}
   ]
 }

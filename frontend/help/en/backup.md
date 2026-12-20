@@ -4,7 +4,7 @@ summary: Make an encrypted backup of all your documents, chats and settings, bac
 keywords: backup, back up, restore, encrypted backup, automatic backup, passphrase, USB drive, NAS, cloud folder, starkbackup, zip, copy, recover data
 ---
 
-A backup is one file with all your documents, chats and settings. Keep it on a USB drive, a NAS or in a cloud folder, away from this PC. Backups are made under **Settings** > **Privacy and safety** > **Backup & Restore**. Only the administrator of this StarkLLM can make or restore backups.
+A backup is one file with all your documents, chats and settings. Keep it on a USB drive, a NAS or in a cloud folder, away from this PC. Backups are made under **Settings** > **Protection and backup** > **Backup & Restore**. Only the administrator of this StarkLLM can make or restore backups.
 
 ## Make and restore backups {#backup}
 

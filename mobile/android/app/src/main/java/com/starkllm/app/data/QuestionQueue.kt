@@ -20,6 +20,7 @@ data class QueuedQuestion(
     val text: String,
     val model: String? = null,
     val useKnowledgeBase: Boolean = false,
+    val useWebSearch: Boolean = false,
     val language: String? = null,
     val askedAt: Long = 0,
     /**

@@ -1,4 +1,4 @@
-// Closing the privacy switch (#380) ends transfers that run; Settings > Privacy & network says which, and the network
+// Closing the privacy switch (#380) ends transfers that run; Settings > Privacy and permissions says which, and the network
 // log marks them "Ended by the switch".
 import test from 'node:test';
 import assert from 'node:assert/strict';

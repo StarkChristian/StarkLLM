@@ -150,7 +150,7 @@ final class ChatModel {
         lines.append(ChatLine(role: "assistant", text: "", streaming: true))
         let request = ChatRequest(workspaceID: workspace.id, chatID: chatID, message: question, language: PCModel.language,
                                   model: pc.model.flatMap { pc.models.contains($0) ? $0 : nil },
-                                  useKnowledgeBase: pc.useKnowledgeBase)
+                                  useKnowledgeBase: pc.useKnowledgeBase, useWebSearch: pc.useWebSearch && pc.offersWebSearch)
         Task { await answer(request) }
         return true
     }

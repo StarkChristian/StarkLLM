@@ -20,14 +20,22 @@ function loadLanguages(file) {
 
 const codeOf = (language) => String(language || '').trim().toLowerCase().replace('_', '-').split('-')[0];
 
-// part: "grades" (writing) or "pictures" (reading a photographed page)
-function grade(name, language, data, part = 'grades') {
+// The line of a model in the table, or null.
+function entryOf(name, data) {
   const [family, tag = ''] = String(name || '').trim().toLowerCase().split(/:(.*)/s);
   // the longest size at the start of the tag counts: "4b-instruct" is another model than "4b"
   const fits = (m) => (!tag || tag === 'latest' ? (m.latest ? 1 : 0)
     : Math.max(0, ...m.sizes.filter((s) => `${tag}-`.startsWith(`${s}-`)).map((s) => s.length)));
-  const entry = ((data && data.models) || []).filter((m) => m.family === family && fits(m))
+  return ((data && data.models) || []).filter((m) => m.family === family && fits(m))
     .reduce((a, b) => (a && fits(a) >= fits(b) ? a : b), null);
+}
+
+// Whether Ollama gives this model tools; undefined: not known.
+const tools = (name, data) => (entryOf(name, data) || {}).tools;
+
+// part: "grades" (writing) or "pictures" (reading a photographed page)
+function grade(name, language, data, part = 'grades') {
+  const entry = entryOf(name, data);
   const found = entry && entry[part] && entry[part][codeOf(language)];
   return GRADES.includes(found) ? found : 'unknown';
 }
@@ -40,4 +48,4 @@ function best(names, language, data, part) {
   return names.reduce((a, b) => (rank(b, language, data, part) > rank(a, language, data, part) ? b : a));
 }
 
-module.exports = { languagesFile, loadLanguages, grade, best, GRADES };
+module.exports = { languagesFile, loadLanguages, grade, tools, best, GRADES };

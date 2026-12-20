@@ -115,8 +115,17 @@ TOOL_RULE = (
 
 STRICT_REFUSAL = (
     "- If the passages do not contain the answer and one of the LOCAL TOOLS reaches it, write the tool call block.\n"
+    "  Do not ask in words whether you may: the app asks the user before the tool runs.\n"
     "- If neither the passages nor a LOCAL TOOL can answer, say briefly, in the language of the user's message, that the\n"
     "  answer is not in the provided documents. Do NOT answer from your outside knowledge. Do NOT guess.")
+
+
+# 2.8.3, the same PC: after a search or a read the model asked "shall I read it?" instead of calling the next tool, and once
+# it said that a line was deleted when it had only read the file. The rules above are for the first message, not for this one.
+NEXT_STEP = (
+    "If the result is not enough for what the user asked, write the next tool call block at once. Do not ask in words\n"
+    "whether you may: the app asks the user before the tool runs. Reading or finding something changes nothing: say that\n"
+    "something was changed, saved or deleted only after the result of the tool that does it.\n")
 
 
 def own_tools_first(ct) -> Tuple[List[dict], bool]:

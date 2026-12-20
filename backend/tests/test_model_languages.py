@@ -79,8 +79,8 @@ def test_the_hint_names_an_installed_model_first_and_downloads_nothing(monkeypat
     beta = {"name": "beta:4b", "size": int(3e9), "details": {"parameter_size": "4B"}}
     pulled = []
     monkeypatch.setattr(models_router.llm_service, "pull_model_stream", lambda name: pulled.append(name))
-    assert advice(monkeypatch, "alpha:8b", "fa", [alpha, beta]) == {"grade": "poor", "better": {"name": "beta:4b", "installed": True, "size_bytes": 0}}
-    assert advice(monkeypatch, "alpha:8b", "fa", [alpha]) == {"grade": "poor", "better": {"name": "beta:4b", "installed": False, "size_bytes": int(3e9)}}
+    assert advice(monkeypatch, "alpha:8b", "fa", [alpha, beta]) == {"grade": "poor", "better": {"name": "beta:4b", "installed": True, "size_bytes": 0, "no_tools": False}}
+    assert advice(monkeypatch, "alpha:8b", "fa", [alpha]) == {"grade": "poor", "better": {"name": "beta:4b", "installed": False, "size_bytes": int(3e9), "no_tools": False}}
     assert advice(monkeypatch, "alpha:8b", "tr", [alpha]) == {"grade": "poor", "better": None}
     assert advice(monkeypatch, "alpha:8b", "ar", [alpha]) == {"grade": "usable", "better": None}
     assert advice(monkeypatch, "never-measured:8b", "fa", [alpha]) == {"grade": "unknown", "better": None}
@@ -95,11 +95,40 @@ def test_the_table_holds_known_grades_and_languages():
         assert m["family"] == m["family"].lower() and ":" not in m["family"]
 
 
-def test_every_chat_and_image_model_the_app_offers_is_judged_in_all_ten_languages():
+def test_every_chat_and_image_model_the_app_offers_is_in_the_table():
     for m in RECOMMENDED_MODELS:
         if m["category"] != "Embedding":
-            missing = [c for c in UI if model_languages.grade(m["name"], c) == "unknown"]
-            assert not missing, f"{m['name']}: {missing}"
+            assert model_languages.tools(m["name"]) is not None, m["name"]
+
+
+def test_no_grade_without_a_reader():
+    read = json.loads((Path(__file__).parents[2] / "eval" / "model-languages" / "reading.json").read_text(encoding="utf-8"))["read"]
+    found = {(r["model"], r["lang"]): r["grade"] for r in read}
+    table = {(f"{m['family']}:{size}", c): g for m in model_languages.load()["models"] for size in m["sizes"] for c, g in m["grades"].items()}
+    assert table == found
+
+
+SMALL = {"ram_total": 8 * GIB, "gpus": [], "disk_free": None}
+
+
+def real(hw, language):
+    sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
+    return model_fit.recommendation(hw, sizes, language=language)["text"]
+
+
+def test_a_small_pc_keeps_the_model_with_tools_and_names_the_one_that_writes_persian_better():
+    fa = real(SMALL, "fa")
+    assert (fa["name"], fa["grade"], fa["for_chat"]["name"]) == ("qwen3:4b-instruct", "poor", "gemma3:4b")
+    assert "for_chat" not in real(SMALL, "de") and "for_chat" not in real(SMALL, None)
+    large = {"ram_total": 32 * GIB, "gpus": [{"kind": "discrete", "vram_total": 24 * GIB}], "disk_free": None}
+    assert real(large, "fa")["name"] == "qwen3:14b" and "for_chat" not in real(large, "fa")
+
+
+def test_the_hint_says_when_the_better_model_has_no_tools(monkeypatch):
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: [{"name": "qwen3:4b-instruct", "size": int(2.5e9)}])
+    better = models_router.get_model_language(model="qwen3:4b-instruct", language="fa")["better"]
+    assert (better["name"], better["installed"], better["no_tools"]) == ("gemma3:4b", False, True)
 
 
 def test_the_other_models_of_a_tier_are_in_the_model_hub_and_fit():
@@ -120,4 +149,4 @@ def test_every_offered_model_name_carries_its_size():
     import re
     for m in RECOMMENDED_MODELS:
         tag = m["name"].split(":")[1]
-        assert re.fullmatch(r"e?\d+(\.\d+)?b", tag) or (tag == "latest" and m["category"] == "Embedding"), m["name"]
+        assert re.fullmatch(r"e?\d+(\.\d+)?b(-instruct)?", tag) or (tag == "latest" and m["category"] == "Embedding"), m["name"]

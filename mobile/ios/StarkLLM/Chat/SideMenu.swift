@@ -8,11 +8,12 @@ struct SideMenu: View {
     let pcs: [PairedPC]
     /// the top of the stack: its row is marked
     let current: AppRoute?
-    /// nil: Home
+    /// nil: Today
     let go: (AppRoute?) -> Void
     let select: (PairedPC) -> Void
     let add: () -> Void
     @Environment(\.appTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var size
     @State private var query = ""
     @State private var toDelete: ChatSummary?
 
@@ -21,12 +22,12 @@ struct SideMenu: View {
             LazyVStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 10) {
                     Brand.logo.resizable().scaledToFit().frame(width: 30, height: 30).accessibilityHidden(true)
-                    Text(verbatim: "StarkLLM").font(.title3.weight(.heavy)).accessibilityAddTraits(.isHeader)
+                    Text(verbatim: "StarkLLM").font(.title3.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 10)
                 if let pc { paired(pc) }
                 Divider().padding(.vertical, 8)
-                place("nav_home", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
+                place("home_title", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
                 if let pc {
                     place("nav_deadlines", id: "deadlines", on: current == .deadlines, count: pc.deadlines.map { openDeadlines($0).count },
                           route: .deadlines) { Image(systemName: "calendar") }
@@ -46,7 +47,7 @@ struct SideMenu: View {
                 guard let pc, let ws = pc.workspace else { return }
                 Task {
                     await pc.delete(chat, in: ws)
-                    // the open chat is gone: Home, not an empty page
+                    // the open chat is gone: Today, not an empty page
                     if pc.chats[ws.id]?.contains(where: { $0.id == chat.id }) == false, openChat == chat.id { go(nil) }
                 }
             }
@@ -65,14 +66,15 @@ struct SideMenu: View {
             }
             Button("add_pc", systemImage: "plus", action: add)
         } label: {
-            HStack(spacing: 10) {
+            withIcon(spacing: 10) {
                 Brand.lucyIcon(reachable: pc.reachable)
+            } text: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: pc.pc.pcName).font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
                     Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                 }
                 .multilineTextAlignment(.leading)
-                Spacer(minLength: 4)
+            } end: {
                 Image(systemName: "chevron.down").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
@@ -93,8 +95,15 @@ struct SideMenu: View {
         .accessibilityIdentifier("menu_new_chat")
         .padding(.vertical, 8)
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).accessibilityHidden(true)
-            TextField("search_chats", text: $query, prompt: Text("search_chats").foregroundStyle(Brand.quiet))
+            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).dynamicTypeSize(...DynamicTypeSize.accessibility1).accessibilityHidden(true)
+            TextField("search_chats", text: $query, prompt: Text(verbatim: ""))
+                .accessibilityLabel(Text("search_chats"))
+                // the system keeps the hint on one line: tiny with the largest text
+                .overlay(alignment: .leading) {
+                    if query.isEmpty {
+                        Text("search_chats").foregroundStyle(Brand.quiet).lineLimit(2).minimumScaleFactor(0.4).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .accessibilityIdentifier("menu_search")
@@ -108,7 +117,7 @@ struct SideMenu: View {
                     ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
                 }
             } label: {
-                Label(workspace.name, systemImage: "folder").font(.footnote).lineLimit(1)
+                Label(workspace.name, systemImage: "folder").font(.footnote).lineLimit(size.isAccessibilitySize ? 2 : 1)
                     .padding(.horizontal, 12).frame(minHeight: 44)
             }
             .accessibilityLabel(Text("workspaces"))
@@ -121,18 +130,20 @@ struct SideMenu: View {
     @ViewBuilder private func chats(_ pc: PCModel, in workspace: Workspace) -> some View {
         if let all = pc.chats[workspace.id] {
             let groups = chatGroups(all, query: query)
-            if groups.isEmpty { Text("no_chats").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
+            if groups.isEmpty { Text(all.isEmpty ? "no_chats" : "no_chat_found").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
             ForEach(groups, id: \.day) { group in
                 Text(LocalizedStringKey("chats_" + group.day.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(Brand.quiet)
                     .padding(.horizontal, 12).padding(.top, 10)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(group.chats) { chat in
                     row(on: openChat == chat.id) { go(.chat(pc.open(chat, in: workspace))) } label: {
-                        Text(verbatim: title(chat)).font(.subheadline).lineLimit(2).multilineTextAlignment(.leading)
+                        Text(verbatim: title(chat)).font(.subheadline).lineLimit(size.isAccessibilitySize ? 4 : 2).multilineTextAlignment(.leading)
                     }
                     .contextMenu {
                         if pc.canSend { Button("delete_chat", systemImage: "trash", role: .destructive) { toDelete = chat } }
                     }
+                    // VoiceOver reads no menu behind a long press as actions of the row, so it gets one of its own
+                    .accessibilityActions { if pc.canSend { Button("delete_chat") { toDelete = chat } } }
                     .accessibilityIdentifier("menu_chat")
                 }
             }
@@ -145,14 +156,29 @@ struct SideMenu: View {
 
     private func title(_ chat: ChatSummary) -> String { chat.title.isEmpty ? String(localized: "new_chat") : chat.title }
 
+    /// a row: with very large text the icon and what ends the row stand above, so that the text has the whole width
+    /// (a word that does not fit is broken anywhere)
+    @ViewBuilder private func withIcon(spacing: CGFloat, @ViewBuilder _ icon: () -> some View, @ViewBuilder text: () -> some View,
+                                       @ViewBuilder end: () -> some View) -> some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack { icon(); Spacer(minLength: 4); end() }
+                text()
+            }
+        } else {
+            HStack(spacing: spacing) { icon(); text(); Spacer(minLength: 4); end() }
+        }
+    }
+
     private func place(_ name: LocalizedStringKey, id: String, on: Bool, count: Int? = nil, route: AppRoute?,
                        @ViewBuilder icon: () -> some View) -> some View {
         let icon = icon()
         return row(on: on) { go(route) } label: {
-            HStack(spacing: 12) {
-                icon.foregroundStyle(theme.tint).frame(width: 26)
-                Text(name)
-                Spacer(minLength: 4)
+            withIcon(spacing: 12) {
+                icon.foregroundStyle(theme.tint).frame(minWidth: 26).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            } text: {
+                Text(name).multilineTextAlignment(.leading)
+            } end: {
                 if let count, count > 0 { Text(count, format: .number).font(.footnote).foregroundStyle(Brand.quiet) }
             }
         }

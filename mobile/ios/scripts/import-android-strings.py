@@ -23,19 +23,19 @@ INFOPLIST_CATALOG = ROOT / "mobile/ios/StarkLLM/Resources/InfoPlist.xcstrings"
 # iOS language code -> Android values folder
 LANGUAGES = {
     "en": "values", "de": "values-de", "es": "values-es", "fr": "values-fr", "it": "values-it", "tr": "values-tr",
-    "ar": "values-ar", "fa": "values-fa", "zh-Hans": "values-zh-rCN", "ja": "values-ja",
+    "ar": "values-ar", "fa": "values-fa", "zh-Hans": "values-zh", "ja": "values-ja",
 }
 
 KEYS = [
     "queue_failed", "queue_interrupted", "queue_send_again",
-    "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
+    "nav_deadlines", "nav_this_pc", "nav_settings",
     "pair_title", "pair_step1", "pair_step2",
     "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",
     "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "add_pc",
     "error_wrong_pc", "error_code_closed", "error_wrong_code",
     "error_server",
     "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
-    "greeting_evening", "home_subtitle", "recent", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
+    "greeting_evening", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
     "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
     "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part",
@@ -56,6 +56,10 @@ KEYS = [
     "kind_price_change", "kind_rent_increase", "kind_payment_notice", "kind_notice", "kind_insurance", "kind_prize",
     "kind_message",
     "reminders", "reminder_public_title", "reminder_public_text",
+    "asks_in", "calendar", "calendar_auto", "calendar_gregory", "calendar_hint", "calendar_islamic",
+    "calendar_persian", "chats_earlier", "chats_pinned", "chats_today", "chats_yesterday", "connection_busy",
+    "dictation_unavailable", "error_no_answer", "home_title", "menu", "new_chat_hint", "recent_chats",
+    "search_chats", "try_again", "upload_no_space",
 ]
 
 # Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
@@ -88,13 +92,16 @@ def rtl_start(text: str) -> str:
     iOS takes a paragraph's direction from its first letter. A right-to-left mark in front fixes the direction."""
     # a name and its number stay together, left to right (iOS isolates the inserted number on its own)
     text = re.sub(r"(StarkLLM %1\$@)", "\u2066\\1\u2069", text)
+    # menu paths: Android draws the arrow "←" itself, the iPhone's own texts use ">", which iOS mirrors
+    text = text.replace(" ← ", " > ")
     return text if text.startswith(RLM) else RLM + text.replace("\n", "\n" + RLM)
 
 
 def read(folder: str) -> dict:
     path = RES / folder / "strings.xml"
     if not path.exists():
-        return {}
+        # a renamed folder must not pass for "nothing is translated": that would put English over the whole language
+        sys.exit(f"{path.relative_to(ROOT)} is missing: correct LANGUAGES, nothing was written")
     out = {}
     for el in ET.parse(path).getroot().iter("string"):
         out[el.get("name")] = ios_text("".join(el.itertext()))

@@ -75,13 +75,9 @@ struct DemoChatService: ChatService {
         }
         return answered
     }
-    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home") }
-    func workspaces() async throws -> [Workspace] {
-        // UI tests: the workspaces come late, as away from home (-StarkDemoSlowWorkspaces <seconds>)
-        let late = UserDefaults.standard.double(forKey: "StarkDemoSlowWorkspaces")
-        if late > 0 { try await Task.sleep(for: .seconds(late)) }
-        return sampleWorkspaces
-    }
+    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home",
+                                          features: UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : []) }
+    func workspaces() async throws -> [Workspace] { sampleWorkspaces }
     var sampleWorkspaces: [Workspace] {
         [Workspace(id: 1, name: Self.mixed ? Self.letters : String(localized: "demo_ws_letters")),
          Workspace(id: 2, name: String(localized: "demo_ws_home"))]

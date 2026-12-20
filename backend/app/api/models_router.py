@@ -111,11 +111,17 @@ def get_model_language(model: str, language: str):
     hw = model_fit.detect_hardware()
     installed = [m for m in llm_service.get_detailed_models() if isinstance(m, dict)]
     here = model_choice.best_chat_model(installed, hw, language)
+    # no_tools: the better one cannot use tools and the chosen one can (the hint says which one is for web tasks)
+    better = lambda name, here, size: {"grade": grade, "better": {
+        "name": name, "installed": here, "size_bytes": size,
+        "no_tools": model_languages.tools(name) is False and model_languages.tools(model) is True}}
     if here and model_languages.grade(here, language) in ("good", "usable"):
-        return {"grade": grade, "better": {"name": here, "installed": True, "size_bytes": 0}}
+        return better(here, True, 0)
     rec = model_fit.recommendation(hw, _catalog_sizes(), language=language)["text"]
     if rec["grade"] in ("good", "usable") and rec["fit"] != "no":
-        return {"grade": grade, "better": {"name": rec["name"], "installed": False, "size_bytes": rec["size_bytes"]}}
+        return better(rec["name"], False, rec["size_bytes"])
+    if rec.get("for_chat"):
+        return better(rec["for_chat"]["name"], False, rec["for_chat"]["size_bytes"])
     return {"grade": grade, "better": None}
 
 

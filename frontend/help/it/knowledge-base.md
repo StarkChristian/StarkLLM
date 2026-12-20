@@ -39,6 +39,6 @@ I documenti che ha aggiunto a un'area di lavoro appartengono comunque a quell'ar
 
 ## Impostazioni della Base di conoscenza {#settings}
 
-Apra **Impostazioni** > **Documenti e lettere** > **Base di conoscenza**. La pagina elenca i **Tipi di file supportati**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF e TIFF. Gli altri formati non vengono indicizzati. La pagina ha anche l'interruttore **Indicizzazione automatica al caricamento**; dopo una modifica scelga **Salva impostazioni della base di conoscenza**.
+Apra **Impostazioni** > **Documenti e lettere** > **Base di conoscenza**. La pagina elenca i **Tipi di file supportati**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF e TIFF. Gli altri formati non vengono indicizzati.
 
 Il modo in cui si cerca nei documenti si imposta in una pagina a parte: veda [Ricerca nei documenti](help:document-search#rag).
