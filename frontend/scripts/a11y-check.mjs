@@ -102,7 +102,7 @@ const MAIN = [
 ];
 // Settings: [page of the list, panel opened from it] (utils/settingsPages.js)
 const SETTINGS = [
-  ['Look and language'], ['Look and language', 'Keyboard Shortcuts'],
+  ['Look and language'], ['Look and language', 'Languages'], ['Look and language', 'Keyboard Shortcuts'],
   ['Answers and AI model'], ['Answers and AI model', 'About you and how to answer'], ['Answers and AI model', 'Instructions for this workspace'],
   ['Documents and letters'], ['Documents and letters', 'Reading photos and scans'], ['Documents and letters', 'Knowledge Base'], ['Documents and letters', 'Document search'],
   ['Privacy and permissions'], ['Protection and backup'], ['Protection and backup', 'Protection'], ['Protection and backup', 'Backup & Restore'],

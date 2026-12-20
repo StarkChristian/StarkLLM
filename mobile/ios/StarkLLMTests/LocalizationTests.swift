@@ -119,6 +119,11 @@ struct LocalizationTests {
         #expect(L.number("1200", locale: Locale(identifier: "de")) == "1200" && L.number("2-3", locale: Locale(identifier: "fa")) == "2-3")
     }
 
+    @Test func theNumberOfAWorkspaceIsWrittenLikeTheOtherNumbers() {
+        #expect(L.workspaceName("Workspace 13").contains(L.number("13")))
+        #expect(L.workspaceName("Workspace Berlin") == "Workspace Berlin")
+    }
+
     @Test func rightToLeftLanguages() {
         #expect(Locale.Language(identifier: "ar").characterDirection == .rightToLeft)
         #expect(Locale.Language(identifier: "fa").characterDirection == .rightToLeft)

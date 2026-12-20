@@ -78,6 +78,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     pickFolder: () => ipcRenderer.invoke('connections:pick-folder'),
     install: (id, values, opts) => ipcRenderer.invoke('connections:install', String(id || ''), JSON.parse(JSON.stringify(values || {})), { acknowledged: Boolean(opts && opts.acknowledged), lang: String((opts && opts.lang) || 'en') }),
     uninstall: (serverId) => ipcRenderer.invoke('connections:uninstall', String(serverId || '')),
+    giveFolder: (serverId) => ipcRenderer.invoke('connections:give-folder', String(serverId || '')),
     chooseBundle: () => ipcRenderer.invoke('connections:choose-bundle'),
     // a dropped file: its path comes from Electron (webUtils), never from the page
     previewDroppedBundle: (file) => ipcRenderer.invoke('connections:preview-bundle', webUtils.getPathForFile(file)),
@@ -157,6 +158,14 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     remove: (session) => ipcRenderer.invoke('cloud-key:remove', String(session || '')),
     deliver: (session) => ipcRenderer.invoke('cloud-key:deliver', String(session || '')),
     signedOut: (session) => ipcRenderer.invoke('cloud-key:signed-out', String(session || '')),
+  },
+  // the user's own key of a search service (docs/search-key.md): the same, with the name of the service as its address
+  searchKey: {
+    status: (session) => ipcRenderer.invoke('search-key:status', String(session || '')),
+    save: (session, key, service) => ipcRenderer.invoke('search-key:save', String(session || ''), String(key || ''), String(service || '')),
+    remove: (session) => ipcRenderer.invoke('search-key:remove', String(session || '')),
+    deliver: (session) => ipcRenderer.invoke('search-key:deliver', String(session || '')),
+    signedOut: (session) => ipcRenderer.invoke('search-key:signed-out', String(session || '')),
   },
   // Settings > Backup: automatic weekly backup into a folder the user chooses (backup-schedule.js)
   backup: {
@@ -241,7 +250,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     // the text of the page the window shows, to save it to the workspace
     pageText: () => ipcRenderer.invoke('webtask:page'),
     showWindow: () => ipcRenderer.invoke('webtask:show'),
-    openBrowser: () => ipcRenderer.invoke('webtask:open-browser'),
+    // the user's own browser window; url: the page whose button the user clicked in the chat
+    openBrowser: (url) => ipcRenderer.invoke('webtask:open-browser', typeof url === 'string' ? url.slice(0, 2000) : ''),
     // the colours of the chosen theme for the browser window (checked in webtask-titlebar.js)
     theme: (colours) => ipcRenderer.invoke('webtask:theme', colours && typeof colours === 'object' ? { ...colours } : null),
     // scheduled web tasks (docs/roadmap-2026-12.md, R5): looking only, run by the desktop app

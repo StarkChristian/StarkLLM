@@ -1,6 +1,7 @@
 // The export buttons of the chat page: the whole chat, or one question with its answer (App.jsx).
 import { exportChat } from './chatExport';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './exportDocs';
+import { exportedTitle } from './givenNames';
 import { readableSource } from './sources';
 import { UI_LOCALE } from './locale';
 import { serverDate } from './time';
@@ -26,14 +27,12 @@ export function chatExportActions({ messages, chats, activeChatId, getHeaders, t
   };
 
   const handleExportChat = (format = 'md') => {
-    if (format === 'docx' || format === 'pdf') {
-      const found = chats.find(c => c.id === activeChatId)?.title;
-      // a chat whose title is not written yet is named after its first question
-      const firstQuestion = (messages.find(m => m.role === 'user')?.content || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-      const title = (!found || found === 'New Chat') ? (firstQuestion || (found ? t('New Chat') : 'StarkLLM')) : found;
-      return exportAsDocument(format, title, messages);
-    }
-    exportChat(messages, chats, activeChatId, format, { locale: UI_LOCALE, aiNote: t('Created with AI assistance (StarkLLM)') });
+    const title = exportedTitle(chats.find(c => c.id === activeChatId)?.title, messages, t);
+    if (format === 'docx' || format === 'pdf') return exportAsDocument(format, title, messages);
+    exportChat(messages, title, format, {
+      locale: UI_LOCALE, lang: language(), dir: document.documentElement.dir || 'ltr', aiNote: t('Created with AI assistance (StarkLLM)'),
+      words: { user: t('You'), sources: t('Sources'), workspace: t('Workspace'), knowledge: t('Knowledge Base'), exported: t('Exported from StarkLLM'), print: t('Print or save as PDF') },
+    });
   };
 
   const handleExportAnswer = (index, format) => {

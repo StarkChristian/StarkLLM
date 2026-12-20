@@ -38,6 +38,8 @@
     <string name="several_accounts">StarkLLM on the PC has no signed-in account for this phone. Open StarkLLM on the PC and sign in. If the PC has several accounts, pair this phone again while your account is signed in on the PC.</string>
     <string name="workspaces">Workspaces</string>
     <string name="no_workspaces">No workspaces yet. Create one in StarkLLM on your PC.</string>
+    <string name="workspace_numbered">Workspace %1$s</string>
+    <string name="my_documents">My documents</string>
     <string name="new_chat">New chat</string>
     <string name="no_chats">No chats in this workspace yet.</string>
     <string name="delete_chat">Delete chat</string>

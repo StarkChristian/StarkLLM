@@ -99,7 +99,7 @@ struct WaitingRow: View {
 
     private var status: String {
         let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? (question.interrupted == false ? "queue_failed" : "queue_interrupted") : "queue_waiting")
-        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(Bidi.isolated(question.workspaceName)) · \(state)") : state
+        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(Bidi.isolated(L.workspaceName(question.workspaceName))) · \(state)") : state
     }
 }
 

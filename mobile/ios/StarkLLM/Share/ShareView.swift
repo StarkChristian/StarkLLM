@@ -25,7 +25,7 @@ struct ShareView: View {
                         }
                         Section(quiet: "workspaces") {
                             Picker("workspaces", selection: Binding(get: { model.workspace?.id ?? 0 }, set: { model.workspaceID = $0 })) {
-                                ForEach(model.workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                                ForEach(model.workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                             }
                             .pickerStyle(.inline)
                             .labelsHidden()

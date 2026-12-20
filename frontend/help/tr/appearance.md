@@ -20,7 +20,7 @@ Yeni bir kurulum **Karalama Gece** temasıyla başlar.
 
 ## Dil ve takvim {#language}
 
-**Ayarlar** > **Görünüm ve dil** bölümünü açın.
+**Ayarlar** > **Görünüm ve dil** > **Diller** bölümünü açın.
 
 Listeden dilinizi seçin. Diller, konuşan kişi sayısına göre en çoktan en aza doğru sıralanmıştır. Her satır dilin kendi adını ve geçerli dilinizdeki adını gösterir. Dili değiştirdiğinizde sayfa yeniden yüklenir.
 

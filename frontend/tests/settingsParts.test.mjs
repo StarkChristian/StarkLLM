@@ -15,7 +15,7 @@ test('what only experts need is in the closed part of the page, the rest is not'
   const experts = page.slice(page.indexOf('<Experts'), page.indexOf('</Experts>'));
   const before = page.slice(0, page.indexOf('<Experts'));
   for (const s of SETTINGS.filter((x) => x.page === 'answers' && ['model', 'chat'].includes(x.old))) {
-    const row = s.id === 'provider' ? '<ProviderRow' : s.id === 'model' ? '<ModelRow' : `<SettingRow id="${s.id}"`;
+    const row = s.id === 'provider' ? '<ProviderRow' : s.id === 'search-key' ? '<SearchKeyRow' : s.id === 'model' ? '<ModelRow' : `<SettingRow id="${s.id}"`;
     assert.ok((s.expert ? experts : before).includes(row), s.id);
     assert.equal((s.expert ? before : experts).includes(row), false, s.id);
   }

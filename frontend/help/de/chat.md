@@ -28,7 +28,7 @@ Die Schaltfläche **+** im Eingabefeld bietet **Datei hinzufügen**, **Bild hinz
 Zwei kleine Schalter im Eingabefeld legen fest, woher die Antwort kommt:
 
 - **Wissensdatenbank**: durchsucht zusätzlich die Ordner Ihrer Wissensdatenbank. Ist sie eingeschaltet, zeigt ein kleines Zahnrad daneben, welche Ordner durchsucht werden, und lässt Sie diese auswählen. Siehe [Arbeitsbereiche](help:workspaces#folders).
-- **Websuche**: Ihre Frage wird an DuckDuckGo gesendet (oder, falls dort keine Antwort kommt, an Startpage, Mojeek oder Wikipedia). Websuche und Web-Aufgaben sind aus, solange der Datenschutz-Schalter auf **Offline** oder **Vertraulich** steht. Siehe [Datenschutz-Schalter](help:privacy#levels).
+- **Websuche**: Ihre Frage wird an DuckDuckGo gesendet (oder, falls dort keine Antwort kommt, an Startpage, Mojeek oder Wikipedia). Websuche und Web-Aufgaben sind aus, solange der Datenschutz-Schalter auf **Offline** oder **Vertraulich** steht. Siehe [Datenschutz-Schalter](help:privacy#levels). Erfahrene Nutzer können [einen eigenen Schlüssel eines Suchdienstes](help:models#web-search-key) verwenden.
 
 Unter **Modi** bietet das Menü **+** außerdem Arbeitsweisen an. Ein eingeschalteter Modus erscheint als farbiges Kärtchen im Eingabefeld; sein **x** schaltet ihn aus:
 
@@ -36,6 +36,18 @@ Unter **Modi** bietet das Menü **+** außerdem Arbeitsweisen an. Ein eingeschal
 - **Modelle vergleichen**: Stellt dieselbe Frage einem zweiten Modell auf diesem PC. Danach wählen Sie **Erste Antwort behalten** oder **Zweite Antwort behalten**.
 
 Ist in den Einstellungen ein Cloud-Anbieter gewählt, zeigt ein Hinweis, welcher Dienst Ihre Frage erhält.
+
+## Eine Webseite öffnen oder lesen {#open-page}
+
+Schreiben Sie zum Beispiel „Öffne starkllm.com“ oder „Was steht auf starkllm.com?“, auch per Sprache („stark l l m Punkt com“).
+
+1. Der Chat zeigt die Adresse und die Schaltfläche **starkllm.com öffnen**. Bei einer Frage zum Inhalt gibt es auch **starkllm.com lesen und antworten**.
+2. Vor Ihrem Klick wird nichts geöffnet, gelesen oder gesendet. Unter Windows öffnet sich die Seite im eigenen Browserfenster von StarkLLM, auf dem Mac in Ihrem gewohnten Browser.
+3. Ist die Seite im eigenen Fenster von StarkLLM geöffnet, beantwortet **Diese Seite für die Antwort nutzen** Ihre Frage aus dem, was das Fenster zeigt.
+
+Bringt eine Websuche nichts, öffnet **Im Browser suchen** die Suche mit Ihrer Frage. Fragt der Suchdienst, ob Sie ein Mensch sind, beantworten Sie das dort.
+
+Eine Adresse aus einem Brief, der nach Betrug aussieht, bietet StarkLLM nicht an. Im Modus **Offline** und **Vertraulich** wird keine Seite geöffnet.
 
 ## Nebenfragen {#side-question}
 

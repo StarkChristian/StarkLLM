@@ -2,14 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import styles from './StudioModal.module.css';
 import { 
   Headphones, FileText, BookOpen, Layers, Play, Pause, 
-  RotateCcw, Sparkles, Download, Copy, Check, Volume2, 
-  VolumeX, HelpCircle, Eye, EyeOff 
+  Sparkles, Download, Copy, Check,
+  Eye, EyeOff 
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
 import HelpButton from './HelpButton';
 import { speechLanguage, pageVoice, listVoices } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
+import { savedFileName } from '../utils/givenNames';
 import { blockRemoteImages } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
 import { answerDirections } from '../utils/answerBidi';
@@ -366,7 +367,7 @@ export default function StudioModal({
                     <button className={styles.tabBtn} onClick={() => handleCopyText(results.briefing)}>
                       {copied ? <Check size={14} color="#10b981" /> : <Copy size={14} />} {copied ? t('Copied') : t('Copy')}
                     </button>
-                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.briefing, 'executive_briefing.md')}>
+                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.briefing, savedFileName(t('Executive Briefing'), 'md'))}>
                       <Download size={14} /> {t('Download .md')}
                     </button>
                   </div>
@@ -458,7 +459,7 @@ export default function StudioModal({
                     <button className={styles.tabBtn} onClick={() => handleCopyText(results.comparison)}>
                       {copied ? <Check size={14} color="#10b981" /> : <Copy size={14} />} {copied ? t('Copied') : t('Copy')}
                     </button>
-                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.comparison, 'comparative_analysis.md')}>
+                    <button className={styles.tabBtn} onClick={() => handleDownloadMarkdown(results.comparison, savedFileName(t('Comparative Analysis'), 'md'))}>
                       <Download size={14} /> {t('Download .md')}
                     </button>
                   </div>

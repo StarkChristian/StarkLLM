@@ -29,7 +29,8 @@ const pattern = /\b(?:t\(|tr\(|tIn\(\s*[\w.]+\s*,)\s*(?:'((?:[^'\\]|\\.)*)'|"((?
 const used = new Map();
 for (const f of files) {
   const src = fs.readFileSync(f, 'utf8');
-  if (!/import \{[^}]*\b(?:t|tIn)\b[^}]*\} from '[./]+i18n'/.test(src)) continue;
+  // a helper without the import gets the translator handed over: export function shownChatTitle(title, t)
+  if (!/import \{[^}]*\b(?:t|tIn)\b[^}]*\} from '[./]+i18n'/.test(src) && !/^export (?:async )?function \w+\([^)]*\bt\b[,)]/m.test(src)) continue;
   for (const m of src.matchAll(pattern)) {
     const key = (m[1] ?? m[2]).replace(/\\'/g, "'").replace(/\\"/g, '"');
     if (!used.has(key)) used.set(key, path.relative(SRC, f));

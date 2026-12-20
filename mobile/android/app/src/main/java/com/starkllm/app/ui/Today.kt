@@ -97,7 +97,7 @@ internal fun RecentChatsCard(state: UiState, vm: AppViewModel) {
                     Column(Modifier.weight(1f).padding(start = 10.dp)) {
                         Text(chatTitle(r.chat.title), style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(bidi(r.workspace.name), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(workspaceName(r.workspace.name), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                 }
             }

@@ -6,6 +6,9 @@
 //
 // Without a key store nothing is written: the key is kept in the memory of this app until it ends.
 // The key store is the interface of data-key.js: { name, isAvailable(), wrap(Buffer), unwrap(Buffer) }.
+//
+// The user's own key of a search service (docs/search-key.md) is kept the same way, in a file of its own: there the
+// address is the name of the service.
 const fs = require('fs');
 const path = require('path');
 const { appRequest } = require('./engine-trust');
@@ -13,6 +16,7 @@ const { appRequest } = require('./engine-trust');
 const KEY = /^[\x21-\x7e]{1,4096}$/; // what a request may carry
 const MAX_ADDRESS = 2000;
 const API = '/api/v1/cloud-key/internal';
+const SUBJECT = 'the online AI service';
 
 class CloudKeyError extends Error {
   constructor(code, message) {
@@ -22,9 +26,9 @@ class CloudKeyError extends Error {
 }
 
 class CloudKeys {
-  constructor({ dir, keyStore }) {
+  constructor({ dir, keyStore, file = 'cloud-keys.json' }) {
     this.dir = dir;
-    this.file = path.join(dir, 'cloud-keys.json');
+    this.file = path.join(dir, file);
     this.keyStore = keyStore;
     this.session = new Map(); // account -> entry: kept until the app ends (no key store)
   }
@@ -100,22 +104,23 @@ class CloudKeys {
   }
 }
 
-// deps: { store (CloudKeys), accountOf(token, purpose), apiUrl, engineSecret, engineFetch(purpose), log }
-function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, log = () => {} }) {
+// deps: { store (CloudKeys), accountOf(token, purpose), apiUrl, engineSecret, engineFetch(purpose), log }; api and subject:
+// the endpoints of the engine, and what the key is for (it stands in the list of connections)
+function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, log = () => {}, api = API, subject = SUBJECT }) {
   const who = new Map(); // session of the window -> account: a session never changes its account
   let handedOver = false;
 
   const ask = async (what, purpose, content, timeoutMs) => {
-    const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: `${API}/${what}`, ...content, fetchImpl: engineFetch(purpose), ...(timeoutMs ? { timeoutMs } : {}) });
+    const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: `${api}/${what}`, ...content, fetchImpl: engineFetch(purpose), ...(timeoutMs ? { timeoutMs } : {}) });
     if (!res.ok) throw new Error(`the engine said ${res.status}`);
     return res.json();
   };
-  const forget = (user, timeoutMs) => ask('forget', 'The key of the online AI service: the engine forgets it', { body: { user } }, timeoutMs).catch((e) => log(`cloud key: not forgotten (${e.message})`));
+  const forget = (user, timeoutMs) => ask('forget', `The key of ${subject}: the engine forgets it`, { body: { user } }, timeoutMs).catch((e) => log(`cloud key: not forgotten (${e.message})`));
 
   async function account(session) {
     const token = String(session || '');
     if (!who.has(token)) {
-      const a = await accountOf(token, 'Which account is signed in, for the key of the online AI service');
+      const a = await accountOf(token, `Which account is signed in, for the key of ${subject}`);
       if (!a || !Number.isInteger(a.id)) throw new CloudKeyError('signed-out', 'Sign in first.');
       who.set(token, a);
     }
@@ -130,7 +135,7 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
   async function hand(a) {
     const entry = store.entry(a);
     if (!entry) return false;
-    const r = await ask('set', 'The key of the online AI service for the engine on this PC', { sealed: { user: a.id, name: a.name, address: entry.address, key: entry.key } });
+    const r = await ask('set', `The key of ${subject} for the engine on this PC`, { sealed: { user: a.id, name: a.name, address: entry.address, key: entry.key } });
     handedOver = handedOver || Boolean(r.taken);
     if (r.known === false) store.remove(a.id);
     return Boolean(r.taken);
@@ -169,7 +174,7 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
     async tidy() {
       const accounts = store.names();
       if (!Object.keys(accounts).length) return;
-      const { unknown } = await ask('accounts', 'Which accounts still exist, for the keys of the online AI service', { body: { accounts } });
+      const { unknown } = await ask('accounts', `Which accounts still exist, for the keys of ${subject}`, { body: { accounts } });
       for (const id of unknown || []) store.remove(Number(id));
     },
     // the app ends
@@ -181,8 +186,8 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
 }
 
 // Only the app's own page may ask. An answer never holds the key, an error never its text.
-function register(ipcMain, { fromApp, cloudKey, log = () => {} }) {
-  const handle = (name, fn) => ipcMain.handle(`cloud-key:${name}`, async (event, ...args) => {
+function register(ipcMain, { fromApp, cloudKey, log = () => {}, channel = 'cloud-key' }) {
+  const handle = (name, fn) => ipcMain.handle(`${channel}:${name}`, async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
       return await fn(...args);

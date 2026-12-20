@@ -28,7 +28,7 @@ Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter 
 Deux petits interrupteurs dans la zone de message choisissent d'où vient la réponse :
 
 - **Base de connaissances** : cherche aussi dans les dossiers de votre base de connaissances. Lorsqu'elle est activée, une petite roue dentée à côté indique les dossiers parcourus et vous permet de les choisir. Voir [Espaces de travail](help:workspaces#folders).
-- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels).
+- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels). Les utilisateurs expérimentés peuvent employer [leur propre clé d'un service de recherche](help:models#web-search-key).
 
 Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode activé s'affiche comme une pastille de couleur dans la zone de message ; son **x** le désactive :
 
@@ -36,6 +36,18 @@ Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode a
 - **Comparer des modèles** : posez la même question à un second modèle sur ce PC. Vous choisissez ensuite **Garder la première réponse** ou **Garder la deuxième réponse**.
 
 Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.
+
+## Ouvrir ou lire une page web {#open-page}
+
+Écrivez par exemple « Ouvre starkllm.com » ou « Que dit starkllm.com ? », aussi à la voix (« stark l l m point com »).
+
+1. Le chat affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
+2. Rien n'est ouvert, lu ou envoyé avant votre clic. Sous Windows, la page s'ouvre dans la fenêtre de navigateur de StarkLLM ; sur un Mac, dans votre navigateur habituel.
+3. Quand la page est ouverte dans la fenêtre de StarkLLM, **Utiliser cette page pour la réponse** répond à votre question à partir de ce que montre la fenêtre.
+
+Si une recherche web ne donne rien, **Rechercher dans le navigateur** ouvre la recherche avec votre question. Si le service de recherche demande si vous êtes un humain, répondez-y dans cette fenêtre.
+
+StarkLLM ne propose pas une adresse qui figure dans une lettre ressemblant à une arnaque. En mode **Hors ligne** et **Confidentiel**, aucune page n'est ouverte.
 
 ## Questions en marge {#side-question}
 

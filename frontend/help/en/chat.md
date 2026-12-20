@@ -28,7 +28,7 @@ The **+** button in the message box offers **Add a file**, **Add an image** and 
 Two small switches in the message box choose where the answer comes from:
 
 - **Knowledge Base**: also search the folders of your knowledge base. When it is on, a small gear next to it shows which folders are searched and lets you choose them. See [Workspaces](help:workspaces#folders).
-- **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels).
+- **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels). Experienced users can use [their own key of a search service](help:models#web-search-key).
 
 Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
 
@@ -36,6 +36,18 @@ Under **Modes**, the **+** menu also offers ways of working. A mode that is on s
 - **Compare models**: ask a second model on this PC the same question. You then choose **Keep the first answer** or **Keep the second answer**.
 
 If a cloud provider is chosen in Settings, a notice says which service receives your question.
+
+## Open or read a web page {#open-page}
+
+Write for example "Open starkllm.com" or "What does starkllm.com say?", also by voice ("stark l l m dot com").
+
+1. The chat shows the address and the button **Open starkllm.com**. For a question about the page there is also **Read starkllm.com and answer**.
+2. Nothing is opened, read or sent before you click. On Windows the page opens in StarkLLM's own browser window, on a Mac in your usual browser.
+3. When the page is open in StarkLLM's own window, **Use this page for the answer** answers your question from what the window shows.
+
+If a web search brings nothing, **Search in the browser** opens the search with your question. If the search service asks whether you are a human, you answer that there.
+
+StarkLLM does not offer an address that is in a letter that looks like a scam. In **Offline** and **Confidential** mode no page is opened.
 
 ## Side questions {#side-question}
 

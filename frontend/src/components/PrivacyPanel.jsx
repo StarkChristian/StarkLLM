@@ -3,6 +3,7 @@ import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle, Check
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
+import { savedFileName } from '../utils/givenNames';
 import { engineText } from '../utils/engineTexts';
 import { isolateLatinNames } from '../utils/bidi';
 import { readNetworkLog, clearNetworkLog, toCsv, download, lastStopped, onLevelChange } from '../utils/privacy';
@@ -24,6 +25,7 @@ function featureLabel(key) {
     case 'model_download': return t('AI model download');
     case 'ollama_cloud_model': return t('Ollama cloud model');
     case 'web_search': return t('Web search');
+    case 'web_search_key': return t('Web search with your own key');
     case 'web_import': return t('Web page import');
     case 'youtube_import': return t('YouTube import');
     case 'github_import': return t('GitHub import');
@@ -122,8 +124,8 @@ export default function PrivacyPanel({ token }) {
 
   const exportAs = (kind) => {
     const stamp = new Date().toISOString().slice(0, 10);
-    if (kind === 'csv') download(`starkllm-network-log-${stamp}.csv`, toCsv(data.entries), 'text/csv;charset=utf-8');
-    else download(`starkllm-network-log-${stamp}.json`, JSON.stringify(data.entries, null, 2), 'application/json');
+    if (kind === 'csv') download(savedFileName(t('Network log'), 'csv', stamp), toCsv(data.entries), 'text/csv;charset=utf-8');
+    else download(savedFileName(t('Network log'), 'json', stamp), JSON.stringify(data.entries, null, 2), 'application/json');
   };
   // Web tasks: the StarkLLM browser window keeps its own cookies and sign-ins; this deletes them
   const [browserCleared, setBrowserCleared] = useState(false);
@@ -217,7 +219,7 @@ export default function PrivacyPanel({ token }) {
       )}
 
       <h3 className={styles.sub}>{t('What each mode blocks')}</h3>
-      <div className={styles.tableWrap}>
+      <div className={styles.tableWrap} role="region" aria-label={t('What each mode blocks')} tabIndex={0}>
         <table className={`${styles.table} ${styles.modes}`}>
           <thead>
             <tr>
@@ -348,7 +350,7 @@ export default function PrivacyPanel({ token }) {
       {rows.length === 0 ? (
         <p className={styles.empty}><ShieldCheck size={14} /> {t('No connection to the internet so far.')}</p>
       ) : (
-        <div className={styles.tableWrap}>
+        <div className={styles.tableWrap} role="region" aria-label={t('Connections')} tabIndex={0}>
           <table className={styles.table}>
             <thead>
               <tr>

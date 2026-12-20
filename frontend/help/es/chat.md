@@ -28,7 +28,7 @@ El botón **+** del cuadro de mensaje ofrece **Añadir un archivo**, **Añadir u
 Dos pequeños interruptores en el cuadro de mensaje eligen de dónde sale la respuesta:
 
 - **Base de conocimiento**: busca también en las carpetas de su base de conocimiento. Cuando está activada, un pequeño engranaje a su lado muestra en qué carpetas se busca y le permite elegirlas. Consulte [Espacios de trabajo](help:workspaces#folders).
-- **Búsqueda web**: su pregunta se envía a DuckDuckGo (o, si no responde, a Startpage, Mojeek o Wikipedia). La búsqueda web y las tareas web están desactivadas mientras el interruptor de privacidad está en **Sin conexión** o **Confidencial**. Consulte [Interruptor de privacidad](help:privacy#levels).
+- **Búsqueda web**: su pregunta se envía a DuckDuckGo (o, si no responde, a Startpage, Mojeek o Wikipedia). La búsqueda web y las tareas web están desactivadas mientras el interruptor de privacidad está en **Sin conexión** o **Confidencial**. Consulte [Interruptor de privacidad](help:privacy#levels). Los usuarios con experiencia pueden usar [su propia clave de un servicio de búsqueda](help:models#web-search-key).
 
 En **Modos**, el menú **+** ofrece además formas de trabajar. Un modo activado aparece como una etiqueta de color en el cuadro de mensaje; su **x** lo desactiva:
 
@@ -36,6 +36,18 @@ En **Modos**, el menú **+** ofrece además formas de trabajar. Un modo activado
 - **Comparar modelos**: hace la misma pregunta a un segundo modelo de este PC. Después usted elige **Conservar la primera respuesta** o **Conservar la segunda respuesta**.
 
 Si en Ajustes hay elegido un proveedor en la nube, un aviso indica qué servicio recibe su pregunta.
+
+## Abrir o leer una página web {#open-page}
+
+Escriba por ejemplo «Abre starkllm.com» o «¿Qué dice starkllm.com?», también por voz («stark l l m punto com»).
+
+1. El chat muestra la dirección y el botón **Abrir starkllm.com**. Si pregunta por el contenido, aparece también **Leer starkllm.com y responder**.
+2. No se abre, lee ni envía nada antes de que haga clic. En Windows la página se abre en la ventana de navegador propia de StarkLLM; en un Mac, en su navegador habitual.
+3. Cuando la página está abierta en la ventana de StarkLLM, **Usar esta página para la respuesta** responde a su pregunta con lo que muestra la ventana.
+
+Si una búsqueda web no da resultados, **Buscar en el navegador** abre la búsqueda con su pregunta. Si el servicio de búsqueda pregunta si es una persona, responda allí.
+
+StarkLLM no ofrece una dirección que aparece en una carta que parece una estafa. En los modos **Sin conexión** y **Confidencial** no se abre ninguna página.
 
 ## Preguntas al margen {#side-question}
 

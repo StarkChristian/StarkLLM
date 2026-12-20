@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import StartPage from './StartPage';
 import WebTaskCard from './WebTaskCard';
+import SiteOffer from './SiteOffer';
 import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
@@ -30,6 +31,7 @@ import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
+import WebServiceNote from './WebServiceNote';
 import SourceChipText from './SourceChipText';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
@@ -123,6 +125,14 @@ async function voicesFor(token) {
 }
 
 // a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
+// what the engine does before the first word of the answer (utils/streamStatus.js); null: it is only writing
+function waitingFor(msg, t) {
+  if (msg.streamStatus === 'model_loading') return t('The model is loading…');
+  // the older messages are summarised first, when they would leave what the model reads (long chats)
+  if (msg.streamStatus === 'summarizing') return t('Summarizing… This takes about as long as an answer.');
+  return null;
+}
+
 function isRTL(text) {
   if (!text) return false;
   return textDirection(text, pageDirection()) === 'rtl';
@@ -213,6 +223,8 @@ const ChatMessageRenderer = React.memo(({
   onFeedback,
   onInspectSources,
   webTaskActions,
+  siteActions,
+  isGenerating,
   onExportAnswer,
   onKeepCompared,
   onRemember,
@@ -300,12 +312,12 @@ const ChatMessageRenderer = React.memo(({
             <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img"
-              aria-label={msg.streamStatus === 'model_loading' ? t('The model is loading…') : t('StarkLLM is writing the answer…')}>
+              aria-label={waitingFor(msg, t) || t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
               {/* the engine waited 20 s for the model's first word (utils/streamStatus.js, 2.8.1) */}
-              {msg.streamStatus === 'model_loading' && <span className={styles.loadingNote} aria-hidden="true">{t('The model is loading…')}</span>}
+              {waitingFor(msg, t) && <span className={styles.loadingNote} aria-hidden="true">{waitingFor(msg, t)}</span>}
             </div>
           ) : (
             <>
@@ -346,6 +358,7 @@ const ChatMessageRenderer = React.memo(({
                 <RenderedText dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} md={md} text={msg.content} />
               )}
               {msg.webTaskOffer && webTaskActions && webTaskActions.onRunAsTask && <div className={styles.compareButtons}><button type="button" className={styles.comparePrimary} onClick={() => webTaskActions.onRunAsTask(msg.webTaskOffer)}>{t('Run as a web task')}</button></div>}
+              {siteActions && msg.role === 'assistant' && (msg.siteOffer || (msg.webProblem && !msg.isError && msg.content)) && <SiteOffer offer={msg.siteOffer} search={msg.webProblem} actions={siteActions} disabled={isGenerating} />}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
                 <div className={styles.compareBox}>
@@ -374,7 +387,7 @@ const ChatMessageRenderer = React.memo(({
                 </div>
               )}
 
-              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.cloudHost || (msg.memorySources && msg.memorySources.length > 0)) && (
+              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.webService || msg.cloudHost || (msg.memorySources && msg.memorySources.length > 0)) && (
                 <div className={styles.sourcesContainer}>
                   {msg.memorySources && msg.memorySources.length > 0 && (
                     <button
@@ -442,6 +455,7 @@ const ChatMessageRenderer = React.memo(({
                       );
                     })
                   )}
+                  <WebServiceNote own={msg.webService} lang={lang} styles={styles} />
                 </div>
               )}
             </>
@@ -637,6 +651,7 @@ export default function ChatArea({
   newestDocument,
   token,
   webTaskActions,
+  siteActions,
   onOpenMemory,
   onOpenChat,
   isGenerating = false
@@ -1018,6 +1033,8 @@ export default function ChatArea({
               onFeedback={null}
               onInspectSources={steady.inspect}
               webTaskActions={taskActions}
+              siteActions={siteActions}
+              isGenerating={isGenerating && Boolean(msg.siteOffer || msg.webProblem)}
               onExportAnswer={steady.onExportAnswer}
               onKeepCompared={steady.onKeepCompared}
               onRemember={workspaceId && token ? setRemembering : null}

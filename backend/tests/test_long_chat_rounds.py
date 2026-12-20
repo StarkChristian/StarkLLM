@@ -172,6 +172,7 @@ def test_a_question_in_between_keeps_what_is_done(chat, monkeypatch):
     assert "K-SL 4711" in text and upto         # the first part is kept ...
     monkeypatch.setattr(summaries, "_last_chat", 0.0)
     seen = len(calls)
+    say("Go on.")                    # one turn alone would wait for the next
     assert cc.compact(chat_id, "m")["ok"]
     assert "K-SL 4711" not in calls[seen].split("Messages to add:")[1]   # ... and not read again
     assert stored(chat_id)[1] > upto
@@ -213,6 +214,76 @@ def test_an_edit_while_the_summary_is_written_drops_it(chat, monkeypatch):
     assert stored(chat_id) == ("", None)
 
 
+# ------------------------------------------------------------------------------------------------ room after a summary
+
+SENTENCES = {   # one sentence of an answer in scripts that need more tokens for the same content
+    "fa": "\u0627\u06cc\u0646 \u0645\u0648\u0636\u0648\u0639 \u0686\u0646\u062f \u0628\u062e\u0634 \u062f\u0627\u0631\u062f \u06a9\u0647 \u062f\u0631 \u0632\u0646\u062f\u06af\u06cc \u0631\u0648\u0632\u0645\u0631\u0647 \u0645\u0647\u0645 \u0627\u0633\u062a \u0648 \u0647\u0631 \u06a9\u062f\u0627\u0645 \u0631\u0627 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646 \u062f\u0631 \u062e\u0627\u0646\u0647 \u0628\u0631\u0631\u0633\u06cc \u06a9\u0631\u062f. ",
+    "ar": "\u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0636\u0648\u0639 \u0623\u062c\u0632\u0627\u0621 \u0639\u062f\u0629 \u0645\u0647\u0645\u0629 \u0641\u064a \u0627\u0644\u062d\u064a\u0627\u0629 \u0627\u0644\u064a\u0648\u0645\u064a\u0629\u060c \u0648\u064a\u0645\u0643\u0646 \u0641\u062d\u0635 \u0643\u0644 \u0645\u0646\u0647\u0627 \u0641\u064a \u0627\u0644\u0628\u064a\u062a. ",
+    "ja": "この話題には毎日の暮らしで大切な点がいくつかあり、それぞれ家で確かめることができます。",
+    "zh": "这个话题有几个在日常生活中很重要的部分，每一个都可以在家里检查。",
+    "de": "Das Thema hat einige Teile, die im Alltag wichtig sind, und jeden davon kann man zu Hause prüfen. "}
+
+
+def _play(chat_id, say, turns, tokens, sentence, fixed=2900, window=8192, keep=None):
+    """The chat as the app plays it: after every answer the numbers of the prompt decide about a summary. Returns the
+    turns after which one was made."""
+    from types import SimpleNamespace
+    from app.db import models
+    from app.db.session import SessionLocal
+    answer = sentence * max(1, round(tokens / context_budget.estimate_tokens(sentence * 50) * 50))
+    made = []
+    for n in range(1, turns + 1):
+        say(f"{sentence} {n}", answer)
+        text, upto = stored(chat_id)
+        db = SessionLocal()
+        rows = db.query(models.Message).filter(models.Message.chat_id == chat_id, models.Message.id > (upto or 0)).all()
+        fresh = context_budget.estimate_messages([{"content": r.content} for r in rows])
+        db.close()
+        summary = context_budget.estimate_tokens(text)
+        report = {"window": window, "fixed_tokens": fixed + summary, "summary_tokens": summary, "fresh_tokens": fresh, "auto_summary": True,
+                  "trigger_percent": 75, "has_summary": bool(text),
+                  "budget": window - fixed - summary - context_budget.ANSWER_TOKENS - context_budget.safety_margin(window)}
+        tasks = []
+        cc.schedule(SimpleNamespace(add_task=lambda f, *a, **k: tasks.append((f, a, k))), chat_id, report, "m")
+        for f, a, k in tasks:
+            f(*a, **k)
+        if stored(chat_id)[1] != upto:
+            made.append(n)
+    return made
+
+
+@pytest.mark.parametrize("lang", sorted(SENTENCES))
+def test_after_a_summary_there_is_room_for_several_turns(chat, monkeypatch, lang):
+    """MSI, Persian, window 8192: the three turns kept word for word filled the window again by themselves, so from turn
+    8 on a summary was made after almost every answer (11 in 24 turns, 40 to 50 s each)."""
+    chat_id, say = chat
+    use_model(monkeypatch, forgetful)
+    made = _play(chat_id, say, 24, {"de": 450}.get(lang, 800), SENTENCES[lang])
+    assert made and len(made) <= 8 and all(b - a >= 2 for a, b in zip(made, made[1:])), made
+
+
+def test_short_turns_stay_word_for_word_as_the_user_set_it(chat, monkeypatch):
+    from app.db import models
+    from app.db.session import SessionLocal
+    chat_id, say = chat
+    use_model(monkeypatch, forgetful)
+    assert _play(chat_id, say, 30, 150, SENTENCES["de"])
+    db = SessionLocal()
+    assert db.query(models.Message).filter(models.Message.chat_id == chat_id, models.Message.id > stored(chat_id)[1]).count() >= 6
+    db.close()
+
+
+def test_a_round_for_one_short_turn_is_not_made(chat, monkeypatch):
+    chat_id, say = chat
+    calls = use_model(monkeypatch, forgetful)
+    [say("Go on.") for _ in range(6)]
+    assert cc.compact(chat_id, "m")["ok"]
+    say("Go on.")
+    assert cc.compact(chat_id, "m") == {"ok": False, "reason": "too little new"} and len(calls) == 1
+    say("Go on.")
+    assert cc.compact(chat_id, "m")["ok"]
+
+
 # ------------------------------------------------------------------------------------------------ one window per model
 
 class _Reply:
@@ -223,6 +294,15 @@ class _Reply:
 
     def json(self):
         return self._data
+
+    def iter_lines(self):   # the same answer for a request that reads it as a stream
+        yield json.dumps(dict(self._data, done=True)).encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
 
     def raise_for_status(self):
         return None

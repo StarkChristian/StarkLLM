@@ -398,5 +398,10 @@
   "The AI model asked the same question again and again, so it was stopped.": "Il modello di IA ha fatto la stessa domanda più e più volte, quindi è stato fermato.",
   "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows ha bloccato un file di programma di questa connessione. Smart App Control o un'altra regola di questo PC non lo consente. Rimuova la connessione e la aggiunga di nuovo; se non basta, lo segnali nella pagina di StarkLLM su GitHub.",
   "The update could not be installed.": "Impossibile installare l'aggiornamento.",
-  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM non può sostituirsi da solo nella posizione attuale. Chiudilo, spostalo nella cartella Applicazioni, aprilo da lì e cerca di nuovo gli aggiornamenti. Le chat e i documenti restano."
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM non può sostituirsi da solo nella posizione attuale. Chiudilo, spostalo nella cartella Applicazioni, aprilo da lì e cerca di nuovo gli aggiornamenti. Le chat e i documenti restano.",
+  "Choose the folder for {name}": "Scegli la cartella per {name}",
+  "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "Questa connessione viene da una versione precedente di StarkLLM e non ha ancora una cartella. Vede solo la cartella che scegli ora e le cartelle al suo interno.",
+  "You allowed this connection to change things: it may also change files in this folder.": "Hai permesso a questa connessione di fare modifiche: può modificare anche i file in questa cartella.",
+  "Choose folder…": "Scegli cartella…",
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Questa cartella non può essere usata. Scegli una cartella su questo PC il cui percorso non contenga virgole o punti e virgola."
 }

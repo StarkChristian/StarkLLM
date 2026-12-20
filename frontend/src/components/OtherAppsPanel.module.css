@@ -30,7 +30,7 @@
   flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);
   background: var(--bg-tertiary); color: var(--text-primary);
 }
-.error { color: var(--danger); margin: 0; }
+.error { color: var(--danger-text, var(--danger)); margin: 0; }
 .created {
   padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--accent); background: var(--bg-active);
   color: var(--text-primary); font-size: 0.88rem;
