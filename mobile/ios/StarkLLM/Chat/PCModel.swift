@@ -413,8 +413,8 @@ final class PCModel {
     private func readWaiting() { waiting = queue?.forPC(pc.id) ?? [] }
 
     /// The id of the question that waits now. nil: there is no queue, or it is full (the question then stays in the field)
-    func keep(_ request: ChatRequest, in workspace: Workspace) -> String? {
-        let q = QueuedQuestion(pcID: pc.id, workspaceID: workspace.id, workspaceName: workspace.name, chatID: request.chatID,
+    func keep(_ request: ChatRequest, in workspace: Workspace, newChat: String? = nil) -> String? {
+        let q = QueuedQuestion(pcID: pc.id, workspaceID: workspace.id, workspaceName: workspace.name, chatID: request.chatID, newChat: newChat,
                                text: request.message, model: request.model, useKnowledgeBase: request.useKnowledgeBase,
                                useWebSearch: request.useWebSearch, language: request.language)
         guard !gone, queue?.add(q) == true else { return nil }
@@ -430,6 +430,12 @@ final class PCModel {
     var whyNotKept: String? {
         guard !gone, let queue else { return nil }
         return queue.isFull ? L.format("queue_full_ios", QuestionQueue.max) : String(localized: "queue_not_kept_ios")
+    }
+
+    /// a question asked in a new chat made it a chat on the PC: what still waits from there goes into it
+    func join(_ newChat: String, to chatID: Int) {
+        queue?.join(newChat, to: chatID)
+        readWaiting()
     }
 
     func cancelWaiting(_ id: String) {
@@ -491,11 +497,12 @@ final class PCModel {
     /// Sends the waiting questions of this PC, one after the other; stops when the PC cannot be reached again
     func sendWaiting() async {
         guard let queue, queueSending == nil else { return }
-        for q in queue.forPC(pc.id) where !q.failed {
+        for first in queue.forPC(pc.id) where !first.failed {
             // one answer at a time: the PC's model is busy while another answer is coming in (the next round goes on)
             guard active, !gone, answering == nil, queueSending == nil else { break }
             // cancelled meanwhile (the list is the one from the start)
-            guard queue.forPC(pc.id).contains(where: { $0.id == q.id }) else { continue }
+            // and read again: the question before it may have made the new chat of both a chat on the PC
+            guard let q = queue.forPC(pc.id).first(where: { $0.id == first.id && !$0.failed }) else { continue }
             // a new question in a chat would stop the answer the PC is still writing there
             if let chat = q.chatID, let s = try? await service.session(chatID: chat), s.generating { break }
             guard active, !gone, answering == nil, queueSending == nil else { break }
@@ -508,7 +515,10 @@ final class PCModel {
                 let request = ChatRequest(workspaceID: q.workspaceID, chatID: q.chatID, message: q.text, language: q.language,
                                           model: q.model, useKnowledgeBase: q.useKnowledgeBase,
                                           useWebSearch: q.useWebSearch == true && offersWebSearch)
-                let id = try await service.ask(request, onChat: { reached.set($0) }, onText: { _ in })
+                let id = try await service.ask(request, onChat: { id in
+                    reached.set(id)
+                    if id > 0, let newChat = q.newChat { queue.join(newChat, to: id) }
+                }, onText: { _ in })
                 await arrived(q, chatID: id, complete: true)
             } catch {
                 let problem = error as? APIError
