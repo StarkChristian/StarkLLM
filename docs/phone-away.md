@@ -115,7 +115,7 @@ forgets the direct way, clears the connection pool and tries the home addresses 
 through the direct way before it expires.
 
 **Privacy.** The PC keeps keys, nonces and the router mapping in memory only; nothing is written about a phone's
-addresses. The network log (Settings › Privacy & network) lists `phone_direct` with the host "paired phone (direct)"
+addresses. The network log (Settings › Privacy and permissions) lists `phone_direct` with the host "paired phone (direct)"
 (incoming) and "paired phone (IPv6, direct)" (the PC's outgoing attempt), never the phone's address, and `port_mapping`
 for the requests to the router (its home-network address). Connections without a valid key are listed at most once
 per 10 minutes, without their address. `docs/privacy-network.md` rows D14b and D14c.

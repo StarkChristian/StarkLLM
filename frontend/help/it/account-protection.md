@@ -8,14 +8,14 @@ Il Suo account è il modo in cui accede a StarkLLM. La **Protezione** blocca i S
 
 ## Il Suo account {#account}
 
-Apra **Impostazioni** > **Generale** > **Account**.
+Apra **Impostazioni** > **Account**.
 
 - **Nome utente** mostra il nome con cui ha effettuato l'accesso. Non può essere cambiato dopo la registrazione.
 - Per cambiare la password, inserisca la **Password attuale**, poi due volte la **Nuova password** e clicchi su **Cambia password**. La nuova password deve avere almeno 6 caratteri.
 
 ## Proteggere i Suoi dati {#protection}
 
-Apra **Impostazioni** > **Privacy e sicurezza** > **Protezione**. La protezione richiede l'app desktop e solo l'amministratore di questo StarkLLM può modificarla. La chiave è conservata nell'archivio chiavi di Windows del Suo account, quindi non deve digitare una password ogni giorno.
+Apra **Impostazioni** > **Protezione e backup** > **Protezione**. La protezione richiede l'app desktop e solo l'amministratore di questo StarkLLM può modificarla. La chiave è conservata nell'archivio chiavi di Windows del Suo account, quindi non deve digitare una password ogni giorno.
 
 ### Attivare la protezione
 

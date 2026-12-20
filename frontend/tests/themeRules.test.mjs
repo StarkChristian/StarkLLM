@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { THEME_IDS, LIGHT_IDS, schemeOf } from '../src/utils/themeIds.js';
 import { EXTRA_THEMES } from '../src/utils/themesExtra.js';
 import { css as extraCss } from '../scripts/themes-extra.mjs';
-import { themeColours, contrast, markContrast, lch, hueDiff, deltaE, simulate } from './themeColours.mjs';
+import { themeColours, declared, parse, value, contrast, markContrast, lch, hueDiff, deltaE, simulate } from './themeColours.mjs';
 
 const T = Object.fromEntries(THEME_IDS.map((id) => [id, themeColours(id)]));
 const f = (n) => n.toFixed(2);
@@ -42,6 +42,18 @@ test('accent text, links, red warnings and the main button text: 4.5:1', () => {
     assert.ok(contrast(t.onAccent, t.accent) >= 4.5, `${id}: text on the accent ${f(contrast(t.onAccent, t.accent))}`);
     assert.ok(t.buttonStops.length >= 1, `${id}: button gradient`);
     for (const s of t.buttonStops) assert.ok(contrast(t.onAccent, s) >= 4.5, `${id}: button text ${f(contrast(t.onAccent, s))}`);
+  }
+});
+
+test('the red buttons (delete for good): their text has 4.5:1 on the tint, on cards and in dialogs', () => {
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  const [, tint, text] = /\.btn-danger \{[^}]*background: rgba\(239,68,68,([\d.]+)\);\s*color: var\(--([\w-]+)\)/.exec(css);
+  for (const id of THEME_IDS) {
+    const t = T[id]; const red = parse(value(declared(id), text));
+    for (const [where, ground] of Object.entries({ card: t.card, dialog: t.sidebar })) {
+      const under = [239, 68, 68].map((c, i) => c * tint + ground[i] * (1 - tint));
+      assert.ok(contrast(red, under) >= 4.5, `${id}: red button on ${where} ${f(contrast(red, under))}`);
+    }
   }
 });
 

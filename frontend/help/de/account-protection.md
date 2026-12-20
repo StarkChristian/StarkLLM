@@ -8,14 +8,14 @@ Mit Ihrem Konto melden Sie sich bei StarkLLM an. Der **Schutz** verschließt Ihr
 
 ## Ihr Konto {#account}
 
-Öffnen Sie **Einstellungen** > **Allgemein** > **Konto**.
+Öffnen Sie **Einstellungen** > **Konto**.
 
 - **Benutzername** zeigt den Namen, mit dem Sie sich angemeldet haben. Er lässt sich nach der Registrierung nicht mehr ändern.
 - Um Ihr Passwort zu ändern, geben Sie unter **Aktuelles Passwort** Ihr bisheriges Passwort ein, dann zweimal unter **Neues Passwort** das neue, und klicken Sie auf **Passwort ändern**. Das neue Passwort braucht mindestens 6 Zeichen.
 
 ## Ihre Daten schützen {#protection}
 
-Öffnen Sie **Einstellungen** > **Datenschutz und Sicherheit** > **Schutz**. Der Schutz braucht die Desktop-App, und nur der Administrator dieses StarkLLM kann ihn ändern. Der Schlüssel liegt im Windows-Schlüsselspeicher Ihres Kontos, Sie müssen also nicht jeden Tag ein Passwort eingeben.
+Öffnen Sie **Einstellungen** > **Schutz und Sicherung** > **Schutz**. Der Schutz braucht die Desktop-App, und nur der Administrator dieses StarkLLM kann ihn ändern. Der Schlüssel liegt im Windows-Schlüsselspeicher Ihres Kontos, Sie müssen also nicht jeden Tag ein Passwort eingeben.
 
 ### Schutz einschalten
 
