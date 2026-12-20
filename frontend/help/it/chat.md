@@ -19,7 +19,17 @@ Le date e i giorni della settimana in una risposta vengono controllati: se il mo
 
 Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Passi con il puntatore su uno di questi pulsanti, o lo raggiunga con `Tab`, per leggere che cosa fa. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
 
+Sotto la casella del messaggio una riga ricorda sempre che le risposte vengono da un'IA e possono contenere errori.
+
 Da tre domande in poi, accanto alla conversazione ci sono piccoli punti, uno per ogni domanda. Punti il mouse su un punto per vedere la domanda e l’inizio della risposta, e faccia clic per andarci. Il pulsante sopra i punti, **Domande di questa chat**, apre un elenco di tutte le domande con una ricerca. In una finestra stretta si vede solo questo pulsante.
+
+## Trovare qualcosa in una chat {#find}
+
+Prema `Ctrl+F` e scriva una parola in **Cerca in questa chat**. La ricerca riguarda le Sue domande e le risposte; le frecce portano al **Risultato successivo** e al **Risultato precedente**, ed `Esc` chiude la ricerca.
+
+Se ha fatto scorrere la chat verso l'alto, **Vai al più recente** La riporta alla fine.
+
+Non deve aspettare una risposta lunga: nell'app desktop, un breve avviso del Suo computer Le dice quando è pronta una risposta che ha richiesto più di 10 secondi, se StarkLLM non è in primo piano. Non mostra né la Sua domanda né la risposta. Può disattivarlo con **Avvisami quando una risposta è pronta** in **Impostazioni** > **Risposte e modello di IA**.
 
 ## Opzioni per la Sua domanda {#options}
 

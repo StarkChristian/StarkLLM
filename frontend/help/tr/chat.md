@@ -19,7 +19,17 @@ Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yan
 
 Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bu düğmelerden birinin ne yaptığını okumak için işaretçiyi üzerine getirin veya `Tab` ile ona gidin. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
 
+Mesaj kutusunun altındaki bir satır, yanıtların yapay zekâdan geldiğini ve hata içerebileceğini her zaman hatırlatır.
+
 Üç sorudan itibaren konuşmanın yanında her soru için küçük bir nokta durur. Soruyu ve yanıtın başını görmek için bir noktanın üzerine gelin, oraya gitmek için noktaya tıklayın. Noktaların üstündeki **Bu sohbetteki sorular** düğmesi, bütün soruların aranabilir listesini açar. Dar bir pencerede yalnızca bu düğme görünür.
+
+## Sohbette bir şey bulun {#find}
+
+`Ctrl+F` tuşlarına basın ve **Bu sohbette bul** kutusuna bir kelime yazın. Sorularınız ve yanıtlar aranır; oklar **Sonraki eşleşme** ve **Önceki eşleşme** arasında gezdirir, `Esc` aramayı kapatır.
+
+Yukarı kaydırdıysanız **En yeniye git** sizi sona geri götürür.
+
+Uzun bir yanıtı beklemeniz gerekmez: masaüstü uygulamasında, 10 saniyeden uzun süren bir yanıt hazır olduğunda ve StarkLLM önde değilken bilgisayarınızın kısa bir bildirimi size haber verir. Bildirimde ne sorunuz ne de yanıt görünür. **Ayarlar** > **Yanıtlar ve yapay zekâ modeli** içindeki **Bir yanıt hazır olduğunda bana haber ver** ile kapatabilirsiniz.
 
 ## Sorunuz için seçenekler {#options}
 

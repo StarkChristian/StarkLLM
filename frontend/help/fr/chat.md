@@ -19,7 +19,17 @@ Les dates et les jours de la semaine d'une réponse sont vérifiés : si le mod�
 
 Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
 
+Sous la zone de message, une ligne rappelle toujours que les réponses viennent d'une IA et peuvent contenir des erreurs.
+
 À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
+
+## Retrouver quelque chose dans une conversation {#find}
+
+Appuyez sur `Ctrl+F` et écrivez un mot dans **Rechercher dans cette conversation**. La recherche porte sur vos questions et sur les réponses ; les flèches mènent au **Résultat suivant** et au **Résultat précédent**, et `Esc` ferme la recherche.
+
+Si vous êtes remonté dans la conversation, **Aller au plus récent** vous ramène à la fin.
+
+Inutile d'attendre une longue réponse : dans l'application de bureau, une courte notification de votre ordinateur vous prévient quand une réponse qui a pris plus de 10 secondes est prête et que StarkLLM n'est pas au premier plan. Elle ne montre ni votre question ni la réponse. Vous pouvez la désactiver avec **Me prévenir quand une réponse est prête** dans **Paramètres** > **Réponses et modèle d'IA**.
 
 ## Options pour votre question {#options}
 
@@ -41,7 +51,7 @@ Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel se
 
 Écrivez par exemple « Ouvre starkllm.com » ou « Que dit starkllm.com ? », aussi à la voix (« stark l l m point com »).
 
-1. Le chat affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
+1. La conversation affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
 2. Rien n'est ouvert, lu ou envoyé avant votre clic. Sous Windows, la page s'ouvre dans la fenêtre de navigateur de StarkLLM ; sur un Mac, dans votre navigateur habituel.
 3. Quand la page est ouverte dans la fenêtre de StarkLLM, **Utiliser cette page pour la réponse** répond à votre question à partir de ce que montre la fenêtre.
 

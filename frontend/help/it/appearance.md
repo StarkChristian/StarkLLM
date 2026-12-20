@@ -20,7 +20,7 @@ Una nuova installazione parte con il tema **Scarabocchi notturni**.
 
 ## Lingua e calendario {#language}
 
-Apra **Impostazioni** > **Aspetto e lingua** > **Lingue**.
+Apra **Impostazioni** > **Aspetto e lingua** > **Lingue**. Qui si tratta dell'app stessa; le lingue delle Sue lettere su carta sono in [Lettura di foto e scansioni](help:letters-in#ocr).
 
 Scelga la Sua lingua dall'elenco. Le lingue sono ordinate in base al numero di persone che le parlano, a partire dalla più diffusa. Ogni voce mostra il nome della lingua nella lingua stessa e nella Sua lingua attuale. Quando la cambia, la pagina si ricarica.
 

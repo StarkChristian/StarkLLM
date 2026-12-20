@@ -17,7 +17,7 @@ Masaüstü uygulamasında:
 1. **Güncellemeleri denetle** düğmesine tıklayın. StarkLLM yalnızca en yeni sürüm numarasını sorar. Hiçbir belge, sohbet veya kullanım verisi gönderilmez.
 2. StarkLLM güncelse sayfa bunu söyler.
 3. Yeni bir sürüm varsa StarkLLM ne yapılacağını sorar: **İndir ve yükle**, **Daha sonra** veya **Bu sürümü atla**. StarkLLM güncellemeyi kendisi yükleyemediğinde bunun yerine **İndirme sayfasını aç** seçeneğini sunar.
-4. Güncelleme inerken çalışmaya devam edebilirsiniz. İndirme bitince StarkLLM, güncellemenin **Şimdi yeniden başlat** ile mi yoksa **Kapattığımda** mı yükleneceğini sorar.
+4. Güncelleme inerken çalışmaya devam edebilirsiniz. İndirme bitince StarkLLM, güncellemenin **Şimdi yeniden başlat** ile mi yoksa **Çıkarken** mı yükleneceğini sorar.
 
 Sohbetleriniz ve belgeleriniz yerinde kalır; güncelleme yüklenmeden önce veritabanı yedeklenir. Güncellemeden sonraki ilk açılışta yeni motor hazırlanır; bu birkaç dakika sürebilir.
 

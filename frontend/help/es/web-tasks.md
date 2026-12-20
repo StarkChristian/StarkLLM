@@ -21,7 +21,17 @@ StarkLLM pregunta antes de actuar:
 - Antes de trabajar en un sitio de un banco, de pagos, de salud o de la Administración, pregunta: **Permitir para esta tarea**, **Permitir siempre este sitio**, **Ahora no** o **Nunca en este sitio**. Los sitios para adultos están bloqueados.
 - En el primer aviso de cookies, pregunta una vez si quiere aceptar las cookies (**Aceptar**) o **Solo las necesarias**, y recuerda su respuesta para todos los sitios web.
 
-Cuando la tarea termina, la respuesta se queda en la conversación. Puede usar **Guardar esta página en el espacio de trabajo** y preguntar sobre ella más tarde. **Abrir Lucy by StarkLLM** abre el navegador para su propio uso. Las tareas web funcionan mucho mejor con un modelo local más grande (14B o más). El botón grande **Abrir el navegador**, encima del menú, lo abre en cualquier momento y avisa cuando Lucy le necesita.
+Cuando la tarea termina, la respuesta se queda en la conversación. Puede usar **Guardar esta página en el espacio de trabajo** y preguntar sobre ella más tarde. **Abrir Lucy by StarkLLM** abre el navegador para su propio uso. Las tareas web funcionan mucho mejor con un modelo local más grande (14B o más).
+
+## El navegador para usted {#browser}
+
+El botón grande **Abrir el navegador**, encima del menú, abre la ventana del navegador en cualquier momento. También avisa cuando Lucy le necesita; su pregunta está en la conversación.
+
+- Escriba arriba una dirección web o una búsqueda. Las búsquedas van a DuckDuckGo, y solo cuando pulsa `Enter`.
+- Puede abrir varias pestañas, guardar páginas en **Favoritos** y encontrar las páginas visitadas en **Historial**. Ambos se guardan cifrados y solo en este PC.
+- La página de inicio muestra **Más usados** y **Siga donde lo dejó**. **Borrar el historial** vacía ambos.
+
+El navegador está apagado en el modo **Sin conexión** y **Confidencial**.
 
 ## Tareas web programadas {#scheduled}
 

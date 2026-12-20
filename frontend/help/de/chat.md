@@ -19,7 +19,17 @@ Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein f
 
 Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Zeigen Sie mit der Maus auf eine dieser Schaltflächen oder springen Sie mit `Tab` dorthin, um zu lesen, was sie tut. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
 
+Unter dem Nachrichtenfeld erinnert eine Zeile immer daran, dass die Antworten von einer KI kommen und Fehler enthalten können.
+
 Ab drei Fragen stehen am Rand des Gesprächs kleine Punkte, einer für jede Frage. Zeigen Sie auf einen Punkt, um die Frage und den Anfang der Antwort zu sehen, und klicken Sie darauf, um dorthin zu gehen. Die Schaltfläche über den Punkten, **Fragen in diesem Chat**, öffnet eine Liste aller Fragen mit einer Suche. In einem schmalen Fenster wird nur diese Schaltfläche angezeigt.
+
+## Etwas in einem Chat finden {#find}
+
+Drücken Sie `Ctrl+F` und schreiben Sie ein Wort in **In diesem Chat suchen**. Durchsucht werden Ihre Fragen und die Antworten; die Pfeile führen zu **Nächster Treffer** und **Vorheriger Treffer**, `Esc` schließt die Suche.
+
+Wenn Sie nach oben geblättert haben, bringt Sie **Zum Neuesten** zurück ans Ende.
+
+Auf eine lange Antwort müssen Sie nicht warten: In der Desktop-App sagt Ihnen eine kurze Meldung Ihres Computers Bescheid, wenn eine Antwort, die länger als 10 Sekunden gedauert hat, fertig ist und StarkLLM nicht im Vordergrund steht. Sie zeigt weder Ihre Frage noch die Antwort. Abschalten können Sie sie mit **Melden, wenn eine Antwort fertig ist** in **Einstellungen** > **Antworten und KI-Modell**.
 
 ## Optionen für Ihre Frage {#options}
 

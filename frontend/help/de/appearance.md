@@ -20,7 +20,7 @@ Eine neue Installation beginnt mit dem Farbschema **Kritzel-Nacht**.
 
 ## Sprache und Kalender {#language}
 
-Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Sprachen**.
+Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Sprachen**. Hier geht es um die App selbst; die Sprachen Ihrer Briefe auf Papier stehen unter [Fotos und Scans lesen](help:letters-in#ocr).
 
 Wählen Sie Ihre Sprache aus der Liste. Die Sprachen sind danach geordnet, wie viele Menschen sie sprechen, die größte zuerst. Jeder Eintrag zeigt den eigenen Namen der Sprache und ihren Namen in Ihrer aktuellen Sprache. Wenn Sie die Sprache ändern, wird die Seite neu geladen.
 
