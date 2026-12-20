@@ -1,4 +1,4 @@
-# Long chats: longchat-v1.1
+# Long chats: longchat-v1.2
 
 Does StarkLLM still answer right when a chat gets long, and is the older part summarised correctly? Nine everyday chats of
 27 to 32 turns, the same in every language: moving flat, a new job, a trip, a tax letter (uploaded), a family budget, caring
@@ -13,6 +13,9 @@ fr, de, ja, tr, it, fa.
 the chat was summarised once or never. The user also pastes three long texts about another matter (a cash book, rules, a list
 of temperatures) and is asked for one figure of each later. The questions of v1 and their numbers are unchanged (`v1` in
 `turns.jsonl`, a column of its own in `summary.md`); `--v1` plays them without the additions.
+
+**v1.2** has the same questions. The scorer takes more right answers (read by hand in five runs of 19 December 2026), so its points
+are not those of v1.1: score older runs again before comparing. It also counts what summaries lose of pasted texts.
 
 | file | what |
 |---|---|
