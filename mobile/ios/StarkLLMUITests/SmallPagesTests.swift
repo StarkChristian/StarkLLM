@@ -24,9 +24,9 @@ final class SmallPagesTests: XCTestCase {
         XCTAssertEqual(note.count, 1)
         for _ in 0..<12 where !note.firstMatch.isHittable { app.swipeUp(velocity: .slow) }
         shot("1-answer")
-        let source = app.buttons.matching(identifier: "source").firstMatch
-        for _ in 0..<4 where !source.isHittable { app.swipeDown(velocity: .slow) }
-        source.tap()
+        // the last one: with very large text the first lies half under the title bar
+        let sources = app.buttons.matching(identifier: "source")
+        sources.element(boundBy: sources.count - 1).tap()
         sleep(2)
         shot("2-sources")
         XCTAssertGreaterThan(note.count, 1, "no line on the sources page")
@@ -35,8 +35,8 @@ final class SmallPagesTests: XCTestCase {
     func testFromThisPCToPrivacy() {
         app.buttons["menu_pc"].tap()
         let privacy = app.buttons["pc_privacy"]
-        XCTAssert(privacy.waitForExistence(timeout: 5))
-        for _ in 0..<8 where !privacy.isHittable { app.swipeUp(velocity: .slow) }
+        // with very large text the row is only there after scrolling
+        for _ in 0..<12 where !(privacy.waitForExistence(timeout: 1) && privacy.isHittable) { app.swipeUp(velocity: .slow) }
         shot("3-this-pc")
         privacy.tap()
         XCTAssert(privacy.waitForNonExistence(timeout: 5), "the page did not open")
