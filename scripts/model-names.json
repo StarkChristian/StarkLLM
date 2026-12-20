@@ -1,0 +1,94 @@
+{
+ "deepseek-r1:8b": {
+  "model": "e6a7edc1a4d7",
+  "family": "qwen3",
+  "size": 5225373760,
+  "tools": false,
+  "thinks": "optional"
+ },
+ "gemma3:12b": {
+  "model": "13576eb6dd8d",
+  "family": "gemma3",
+  "size": 7309830496,
+  "tools": false,
+  "thinks": "no"
+ },
+ "gemma3:4b": {
+  "model": "f06e91e18fc7",
+  "family": "gemma3",
+  "size": 2499012288,
+  "tools": false,
+  "thinks": "no"
+ },
+ "llama3.2:3b": {
+  "model": "dde5aa3fc5ff",
+  "family": "llama",
+  "size": 2019377376,
+  "tools": true,
+  "thinks": "no"
+ },
+ "llava:latest": {
+  "model": "170370233dd5",
+  "family": "llama",
+  "size": 4108916992,
+  "tools": false,
+  "thinks": "no"
+ },
+ "mistral:7b": {
+  "model": "f5074b1221da",
+  "family": "llama",
+  "size": 4372811712,
+  "tools": true,
+  "thinks": "no"
+ },
+ "nomic-embed-text:latest": {
+  "model": "970aa74c0a90",
+  "family": "nomic-bert",
+  "size": 274290656,
+  "tools": "built-in",
+  "thinks": "built-in"
+ },
+ "phi3.5:mini": {},
+ "qwen2.5-coder:7b": {
+  "model": "60e05f210007",
+  "family": "qwen2",
+  "size": 4683074048,
+  "tools": true,
+  "thinks": "no"
+ },
+ "qwen2.5:7b": {
+  "model": "2bada8a74506",
+  "family": "qwen2",
+  "size": 4683073952,
+  "tools": true,
+  "thinks": "no"
+ },
+ "qwen2.5vl:7b": {
+  "model": "a99b7f834d75",
+  "family": "qwen25vl",
+  "size": 5969233408,
+  "tools": false,
+  "thinks": "no"
+ },
+ "qwen3:14b": {
+  "model": "a8cc1361f314",
+  "family": "qwen3",
+  "size": 9276184896,
+  "tools": true,
+  "thinks": "optional"
+ },
+ "qwen3:4b": {
+  "model": "3e4cb1417446",
+  "family": "qwen3",
+  "size": 2497280480,
+  "tools": true,
+  "thinks": "always"
+ },
+ "qwen3:8b": {
+  "model": "a3de86cd1c13",
+  "family": "qwen3",
+  "size": 5225374496,
+  "tools": true,
+  "thinks": "optional"
+ }
+}
