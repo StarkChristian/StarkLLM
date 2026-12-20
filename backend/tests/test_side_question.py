@@ -169,7 +169,7 @@ def test_deleting_the_chat_deletes_its_side_questions(env):
     from app.db.session import SessionLocal
     chat_id = chat(client, headers, ws_id)
     side(client, headers, ws_id, chat_id=chat_id)
-    assert client.delete(f"/api/v1/chat/session/{chat_id}", headers=headers).status_code == 200
+    assert client.delete(f"/api/v1/chat/session/{chat_id}?forever=true", headers=headers).status_code == 200
     db = SessionLocal()
     try:
         assert db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat_id).count() == 0

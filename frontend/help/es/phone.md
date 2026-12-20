@@ -4,13 +4,13 @@ summary: Vincule la aplicación StarkLLM para Android con este PC para preguntar
 keywords: teléfono, móvil, celular, android, aplicación, app, vincular, emparejar, código QR, red doméstica, wifi, fuera de casa, relé, foto, cámara, aplicación complementaria
 ---
 
-Con la aplicación StarkLLM para Android puede preguntar por sus documentos y enviar fotos de cartas desde el teléfono. Sus documentos y el modelo de IA se quedan en este PC: el teléfono se conecta a él, de forma cifrada, y solo después de haberlo vinculado. La conexión con el teléfono se configura en la aplicación de escritorio, en **Ajustes** > **Aplicaciones y conexiones** > **Teléfono**.
+Con la aplicación StarkLLM para Android puede preguntar por sus documentos y enviar fotos de cartas desde el teléfono. Sus documentos y el modelo de IA se quedan en este PC: el teléfono se conecta a él, de forma cifrada, y solo después de haberlo vinculado. La conexión con el teléfono se configura en la aplicación de escritorio, en **Ajustes** > **Teléfono**.
 
 ## Vincular su teléfono {#phone}
 
 1. Instale la aplicación StarkLLM en su teléfono Android. Por ahora la aplicación está en una prueba cerrada en Google Play; la página **Teléfono** explica cómo participar.
 2. Conecte el teléfono a la misma red wifi que este PC.
-3. En el PC, abra **Ajustes** > **Aplicaciones y conexiones** > **Teléfono**. Junto a **Permitir un teléfono en la red doméstica**, haga clic en **Activar**. Si Windows pregunta si se puede acceder a StarkLLM desde las redes, permítalo solo para redes privadas (su casa).
+3. En el PC, abra **Ajustes** > **Teléfono**. Junto a **Permitir un teléfono en la red doméstica**, haga clic en **Activar**. Si Windows pregunta si se puede acceder a StarkLLM desde las redes, permítalo solo para redes privadas (su casa).
 4. En **Vincular un teléfono**, haga clic en **Mostrar código QR** y escanéelo con la aplicación StarkLLM. El código solo funciona una vez y durante poco tiempo; si ha caducado, muestre uno nuevo.
 
 Muestre el código QR solo a su propio teléfono: quien lo escanee puede usar StarkLLM desde su red doméstica. Se pueden vincular hasta diez teléfonos.
