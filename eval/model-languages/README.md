@@ -62,14 +62,15 @@ Everything else is "unknown", and the app treats it as before.
 
   | Model | As it is | After one small correction | No |
   | --- | --- | --- | --- |
-  | `gemma4:26b-a4b` | 8 | 7 | 0 |
-  | `gemma4:12b` | 7 | 5 | 3 |
+  | `gemma4:26b-a4b` | 6 | 8 | 1 |
+  | `gemma4:12b` | 6 | 6 | 3 |
   | `gemma4:e4b` | 5 | 5 | 5 |
   | `qwen3.8:27b` | 3 | 9 | 3 |
   | `gemma3:12b` | 3 | 8 | 4 |
   | `qwen3:14b` | 2 | 4 | 9 |
 
-  The reader is an AI assistant, not a native speaker. Differences of one or two letters mean nothing.
+  An invented reason, such as cold weather nobody mentioned, counts as one correction for every model; with a second
+  fault the letter is a "no". The reader is an AI assistant, not a native speaker. Differences of one or two letters mean nothing.
 
 Search models are not part of this choice. Stored vectors only match the model that made them, so another search model
 means reading all documents again. Earlier test of the app: `nomic-embed-text` found 74 of 93 passages (Persian 9 of 10),
