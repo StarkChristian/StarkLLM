@@ -107,7 +107,8 @@
     <string name="manage_workspaces">Çalışma alanlarını yönet</string>
     <string name="home_title">Bugün</string>
     <string name="new_chat_hint">Bir mektup ya da başka bir şey hakkında sorun</string>
-    <string name="asks_in">Şurada sorar:</string>
+    <!-- for a native reader to check: the label before the workspace a new chat goes to ("Asks in [Letters]"); the same words as on the iPhone -->
+    <string name="asks_in">Soru yeri:</string>
     <string name="recent_chats">Son sohbetler</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>

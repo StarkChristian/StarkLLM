@@ -107,7 +107,8 @@
     <string name="manage_workspaces">إدارة مساحات العمل</string>
     <string name="home_title">اليوم</string>
     <string name="new_chat_hint">اسأل عن خطاب أو عن أي شيء آخر</string>
-    <string name="asks_in">يسأل في</string>
+    <!-- for a native reader to check: the label before the workspace a new chat goes to ("Asks in [Letters]"); the same words as on the iPhone -->
+    <string name="asks_in">السؤال في</string>
     <string name="recent_chats">المحادثات الأخيرة</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
     <string name="dictation_empty">لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث.</string>
