@@ -40,7 +40,7 @@ from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, whole_text
-from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
+from app.services import reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
@@ -711,6 +711,8 @@ async def _gather_documents(ct):
             .all()
         )
     ct.docs_available = (ws_indexed_docs > 0 or len(ct.kb_docs) > 0) and not ct.tool_result_turn and not ct.no_documents
+    # a document still being read is not searchable: the answer says so, and the model does not call it empty
+    ct.reading_docs = [] if ct.tool_result_turn or ct.no_documents else reading_notice.reading(db, req.workspace_id, req.message, ct.is_rag_intent)
     missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                              bool(req.use_knowledge_base)) if ct.docs_available else [])
     # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
@@ -723,7 +725,7 @@ async def _gather_documents(ct):
                          "from general knowledge, say that it is not from the documents, keep it to one or two sentences "
                          "and add no names, numbers or details you are not sure of. "
                          "Never take a number from a document about something else.\n"
-                       if missing_terms else "")
+                       if missing_terms else "") + reading_notice.prompt_note(ct.reading_docs)
     # a question in another script than the letters ("我十二月需要付哪些账单？" about English letters) is also read in
     # their language: the chat model translates it once (services/query_bridge.py, cached; the search reuses it), so
     # the payment overview and the dates list are not missed. Only with a local model; None for any other question.
@@ -1709,6 +1711,7 @@ async def _call_prepare(ct):
         ct._notice = web_off_notice.notice(ct._web_off_level, ct._notice_code) + ct._notice
     if ct.web_empty and ct.web_failed[0]:
         ct._notice = web_failed_notice.notice(ct.web_failed[0], ct._notice_code) + ct._notice
+    ct._notice = reading_notice.notice(ct.reading_docs, ct._notice_code) + ct._notice
     ct._notice = ct._current_notice + ct._notice  # live information the answer does not have (services/current_info.py)
     if ct.model_name != ct.wanted_model:
         _line = model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)

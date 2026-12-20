@@ -24,6 +24,7 @@ from app .services import readable_text
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
 from app .services import garbled_ocr 
+from app.services import read_progress
 from app .services import untrusted 
 from app .services import named_files 
 from app .services import exact_codes 
@@ -338,7 +339,7 @@ class RAGService :
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
                 pdf_chunks_created =0
 
-                for page_num in range (doc .whole_pages ()):
+                for page_num in read_progress.pages (doc .whole_pages ()):# the document list shows the page
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
                     try :
                         page =doc [page_num ]
