@@ -28,9 +28,6 @@ TINY_AVA = HUB + "mehdi-hf/tiny-ava/resolve/3640815e1b1b428421b48f4a4b760e678f27
 READER = HUB + "spaces/mehdi-hf/tiny-ava-demo/resolve/main/assets/g2p/g2p_"       # persian-g2p-tiny (MIT) as 8-bit ONNX
 SOUNDS = {"a": "a", "A": "\u0251", "e": "e", "o": "o", "i": "i", "u": "u", "g": "\u0261", "?": "\u0294", "S": "\u0283",
           "Z": "\u0292", "C": "t\u0283", "j": "d\u0292", "y": "j", **{c: c for c in "pbtdkqfvszxhmnlr"}}
-# the same sounds as espeak-ng may write them; the one it uses most is taken (Piper voices learned espeak's letters)
-IN_ESPEAK = {**SOUNDS, "a": "\u00e6 a", "A": "\u0252\u02d0 \u0251\u02d0 \u0252 \u0251", "e": "e \u025b", "o": "o \u0254",
-             "i": "i\u02d0 i", "u": "u\u02d0 u", "r": "\u027e r", "q": "q \u0262 \u0263", "x": "x \u03c7"}
 VOWELS = "aAeoiu"
 
 
@@ -89,16 +86,25 @@ def espeak(text):
     return " ".join("".join(s) for s in EspeakPhonemizer().phonemize("fa", text))
 
 
-def for_piper(said, inventory):
-    """Sounds written the way espeak-ng writes Persian, with the stress on the last syllable, in Piper's [[ ]]."""
-    table = {k: max(v.split(" "), key=inventory.count) for k, v in IN_ESPEAK.items()}
+def with_ezafe(text, reader):
+    """The text with the ezafe written where persian-g2p-tiny hears one, so that espeak-ng (Piper) says it too: a kasra,
+    or the small hamze on a final -e. The other words and the digits stay as they are."""
     out = []
-    for word in said.split():
-        stem, _, joined = word.partition("-")
-        last = max((i for i, c in enumerate(stem) if c in VOWELS), default=-1)
-        out.append("".join(("\u02c8" if i == last else "") + table.get(c, "") for i, c in enumerate(stem)) + "".join(table.get(c, "") for c in joined)
-                   if len(word) > 1 or word.isalpha() else word)
-    return "[[ " + " ".join(out) + " ]]"
+    for piece in clauses(text):
+        tokens = piece.split()
+        spoken = [numbers(t).split() for t in tokens]
+        sounds = reader(" ".join(w for s in spoken for w in s)).split() if len(piece) > 1 else []
+        if len(sounds) == sum(map(len, spoken)):
+            at = 0
+            for i, words_of in enumerate(spoken):
+                at += len(words_of)
+                joined = re.search("-(ye|e)$", sounds[at - 1])
+                last, before = tokens[i][-1], tokens[i][-2:-1]
+                if not joined or last in "\u0654\u0650\u06c0" or not last.isalpha() or (last == "\u06cc" and before in ("\u0627", "\u0648")):
+                    continue
+                tokens[i] += "\u0654" if joined.group(1) == "ye" and last == "\u0647" else "\u0650"
+        out.append(" ".join(tokens))
+    return re.sub(r" (?=[.,!?;:\u060c\u061b\u061f])", "", " ".join(out))
 
 
 def plain(sounds):
@@ -137,8 +143,9 @@ def reading(said, heard):
     return {"wrong_sounds": wrong, "ezafe": f"{len(ends)} of {len(joined)}", "missing": [gold[k] + " -> " + pair.get(k, "") for k in joined if k not in ends]}
 
 
-def piper(model, text, wav, speaker=None):
+def piper(model, text, wav, speaker=None, calm=False):
     more = [] if speaker is None else ["--speaker", str(speaker)]
+    more += ["--noise-scale", "0.5", "--noise-w-scale", "0.333"] if calm else []      # less change from run to run
     subprocess.run([sys.executable, "-m", "piper_tts", "--model", model, "--output_file", wav, *more], input=text.encode("utf-8"),
                    check=True, env={**os.environ, "PYTHONUTF8": "1"}, timeout=300)
 
@@ -198,27 +205,29 @@ def main():
         os.makedirs(folder, exist_ok=True)
     sentences = json.loads(load("fa_everyday.json"))
     reader, report = Reader(), []
-    inventory = espeak(load("fa.txt"))
-    print("espeak-ng writes:", inventory)
     read = [sounds_of(numbers(s["text"]), reader) for s in sentences]
-    for s, r in zip(sentences, read):
-        for way, heard in (("espeak-ng", plain(espeak(s["text"]))), ("espeak-ng, numbers as words", plain(espeak(numbers(s["text"])))),
-                           ("espeak-ng, text with vowel signs", plain(espeak(s["marked"]))), ("persian-g2p-tiny", said_plain(r))):
+    signs = [with_ezafe(s["text"], reader) for s in sentences]
+    print("with the ezafe written:", signs)
+    for s, r, marked in zip(sentences, read, signs):
+        for way, heard in (("espeak-ng", plain(espeak(s["text"]))), ("espeak-ng, ezafe written by persian-g2p-tiny", plain(espeak(marked))),
+                           ("espeak-ng, vowel signs by hand", plain(espeak(s["marked"]))), ("persian-g2p-tiny", said_plain(r))):
             report.append({"way": way, "sentence": s["text"], "heard": " ".join(heard), **reading(s["said"], heard)})
             print(json.dumps(report[-1], ensure_ascii=False), flush=True)
 
     alifthi = fetch("fa_IR-alifthi-medium", "voice-files")[0]
     reza = fetch("fa_IR-reza_ibrahim-medium", "voice-files")[0]
     ava = TinyAva()
-    better = [for_piper(r, inventory) for r in read]
-    print("for Piper:", better)
-    ways = {"1-alifthi-mana-espeak": lambda i, w: piper(alifthi, sentences[i]["text"], w, 2)}
-    for number, speaker, name in ((2, 2, "mana"), (3, 1, "gptinformal"), (4, 3, "man4"), (5, 4, "man12"), (6, 5, "man27"), (7, 6, "man40")):
-        ways[f"{number}-alifthi-{name}-better-reading"] = lambda i, w, speaker=speaker: piper(alifthi, better[i], w, speaker)
+    everything = sentences
+    sentences = [s for s in sentences if s.get("listen", True)]
+    ways = {"1-alifthi-mana-plain": lambda i, w: piper(alifthi, sentences[i]["text"], w, 2),
+            "2-alifthi-mana-with-ezafe": lambda i, w: piper(alifthi, signs[i], w, 2),
+            "2b-alifthi-mana-with-ezafe-calm": lambda i, w: piper(alifthi, signs[i], w, 2, True)}
+    for number, speaker, name in ((3, 1, "gptinformal"), (4, 3, "man4"), (5, 4, "man12"), (6, 5, "man27"), (7, 6, "man40")):
+        ways[f"{number}-alifthi-{name}-with-ezafe-calm"] = lambda i, w, speaker=speaker: piper(alifthi, signs[i], w, speaker, True)
     ways["8-tiny-ava-mana"] = lambda i, w: ava(read[i], w)
     ways["9-ava-82m"] = None                                 # made by its own program in the workflow
-    ways["open-reza-ibrahim-espeak"] = lambda i, w: piper(reza, sentences[i]["text"], w)
-    ways["open-reza-ibrahim-better-reading"] = lambda i, w: piper(reza, better[i], w)
+    ways["open-reza-ibrahim-plain"] = lambda i, w: piper(reza, sentences[i]["text"], w)
+    ways["open-reza-ibrahim-with-ezafe"] = lambda i, w: piper(reza, signs[i], w)
 
     from faster_whisper import WhisperModel
     ear = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
@@ -240,7 +249,7 @@ def main():
             rows.append(f"| {name} | {str(e)[:200]} | | |")
         print(rows[-1], flush=True)
     rows += ["", "| read by | sentence | wrong sounds % | ezafe said | not said |", "|---|---|---|---|---|"]
-    rows += [f"| {r['way']} | {sentences.index(next(s for s in sentences if s['text'] == r['sentence'])) + 1} | {r['wrong_sounds']} | {r['ezafe']} | {', '.join(r['missing'])} |" for r in report]
+    rows += [f"| {r['way']} | {[s['text'] for s in everything].index(r['sentence']) + 1} | {r['wrong_sounds']} | {r['ezafe']} | {', '.join(r['missing'])} |" for r in report]
     with open(os.path.join(out, "persian.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 

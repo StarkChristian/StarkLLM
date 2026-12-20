@@ -46,6 +46,7 @@ VOICES = [
     ("it_IT-paola-medium", "yes", []),
     ("it_IT-serena-medium", "yes", []),
     ("tr_TR-antalia-medium", "yes: CC BY 4.0, speaker agreed in writing, base LJSpeech", []),
+    ("tr_TR-antalia-medium", "the same, calmer", ["--noise-scale", "0.5", "--noise-w-scale", "0.333"]),
     ("tr_TR-dfki-medium", "no: recordings not for commercial use", []),
     ("de_DE-thorsten-medium", "yes", []),
     ("en_US-mike-medium", "yes", []),
@@ -111,7 +112,7 @@ def main():
             continue
         with open(os.path.join(HERE, "voice_samples", language + ".txt"), encoding="utf-8") as f:
             text = f.read().strip()
-        ways = [(voice, plain)]
+        ways = [(voice + ("-calm" if "--noise-scale" in more else ""), plain)]
         if language == "zh":       # with the word list the app uses, and with Piper's own model
             ways = [(voice, [sys.executable, os.path.join(HERE, "..", "app", "services", "speak_chinese.py")]), (voice + "-g2pw", plain)]
         try:

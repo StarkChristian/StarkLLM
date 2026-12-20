@@ -28,7 +28,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
-      ONLY: ${{ inputs.only || 'fa,tr' }}
+      ONLY: ${{ inputs.only || 'tr' }}
     defaults:
       run:
         working-directory: backend
@@ -80,7 +80,7 @@ jobs:
           import json
           from ava_tts import Ava
           tts = Ava.from_pretrained("xmanii/Ava-82M")
-          for i, s in enumerate(json.load(open("tools/voice_samples/fa_everyday.json", encoding="utf-8"))):
+          for i, s in enumerate(json.load(open("tools/voice_samples/fa_everyday.json", encoding="utf-8"))[:3]):
               tts.save(s["text"], f"parts/9-ava-82m-{i}.wav")
           PY
           du -sm ava
