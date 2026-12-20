@@ -39,13 +39,14 @@ Mac'te `Ctrl` yerine `Cmd` kullanın.
 Uygulamanın her yerinde:
 
 - `Ctrl+K`: **Her yerde ara…** penceresini açar veya kapatır
+- `Ctrl+F`: açık sohbette sözcük arar
 - `Esc`: bir pencereyi, iletişim kutusunu veya menüyü kapatır
 - `F1`: **Yardım merkezi**
 
 Mesaj kutusunda:
 
 - `Enter`: mesajı gönderir
-- `Shift+Enter`: yeni bir satır başlatır
+- `Shift+Enter` veya `Ctrl+Enter`: yeni bir satır başlatır
 - `Ctrl+Z`: yazdığınızı geri alır
 
 **Her yerde ara…** içinde:
@@ -55,6 +56,6 @@ Mesaj kutusunda:
 
 Mesaj kutusunun yanındaki **+** menüsünde `↑` ve `↓` öğeler arasında gezinir, `Esc` menüyü kapatır.
 
-Bu listeyi istediğiniz zaman **Ayarlar** > **Genel** > **Klavye Kısayolları** bölümünde görebilirsiniz.
+Bu listeyi istediğiniz zaman **Ayarlar** > **Görünüm ve dil** > **Klavye Kısayolları** bölümünde görebilirsiniz.
 
 > **Not:** Açık sayfanın yardımı her zaman bir tık uzağınızdadır: **?** düğmesine basın. Bkz. [Başlarken](help:getting-started#help).

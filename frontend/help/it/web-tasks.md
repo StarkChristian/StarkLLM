@@ -21,17 +21,17 @@ StarkLLM chiede prima di agire:
 - Prima di lavorare su un sito di banche, pagamenti, salute o pubblica amministrazione, chiede: **Consenti per questa attività**, **Consenti sempre questo sito**, **Non ora** o **Mai su questo sito**. I siti per adulti sono bloccati.
 - Al primo banner dei cookie, chiede una volta se **Accetta** i cookie o vuole **Solo i necessari**, e ricorda la Sua risposta per tutti i siti web.
 
-Al termine dell'attività, la risposta resta nella chat. Può usare **Salva questa pagina nello spazio di lavoro** e fare domande su di essa in seguito. **Apri Lucy by StarkLLM** apre il browser per il Suo uso personale. Le attività web funzionano molto meglio con un modello locale più grande (14B o più).
+Al termine dell'attività, la risposta resta nella chat. Può usare **Salva questa pagina nello spazio di lavoro** e fare domande su di essa in seguito. **Apri Lucy by StarkLLM** apre il browser per il Suo uso personale. Le attività web funzionano molto meglio con un modello locale più grande (14B o più). Il pulsante grande **Apri il browser**, sopra il menu, lo apre in qualsiasi momento e avvisa quando Lucy ha bisogno di Lei.
 
 ## Attività web pianificate {#scheduled}
 
 Dopo un'attività web conclusa, scelga **Ripeti questa attività**, selezioni **ogni giorno** o **ogni settimana**, un giorno e un orario, e clicchi su **Pianifica**. Un'attività pianificata si esegue da sola mentre StarkLLM è in esecuzione e online. Si limita a guardare: a ogni domanda risponde "no", quindi non acquista, non prenota e non invia mai nulla. Usa i Suoi accessi solo se spunta **Può usare i Suoi accessi di Lucy by StarkLLM**. Una notifica La avvisa quando una risposta è cambiata.
 
-Le gestisce in **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete**, in **Attività web pianificate**: **Esegui ora**, **Pausa**, **Rimuovi** e **Ultima risposta**.
+Le gestisce in **Impostazioni** > **Privacy e permessi**, in **Attività web pianificate**: **Esegui ora**, **Pausa**, **Rimuovi** e **Ultima risposta**.
 
 ## Lavorare in una cartella di progetto {#project-folder}
 
-Prima attivi **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete**. Poi apra il menu **+** nella chat, scelga **Terminale** in **Modalità** e scelga una cartella di progetto (non un'intera unità, la Sua cartella utente o una cartella di sistema). StarkLLM può quindi leggerne e modificarne i file ed eseguire comandi al suo interno. Funziona anche in modalità Offline, ma non in modalità Riservato.
+Prima attivi **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e permessi**. Poi apra il menu **+** nella chat, scelga **Terminale** in **Modalità** e scelga una cartella di progetto (non un'intera unità, la Sua cartella utente o una cartella di sistema). StarkLLM può quindi leggerne e modificarne i file ed eseguire comandi al suo interno. Funziona anche in modalità Offline, ma non in modalità Riservato.
 
 - Ogni modifica a un file viene mostrata prima: **Applica questa modifica**, **Applica tutte le modifiche di questa attività** o **Non modificare**.
 - Ogni comando chiede: **Esegui una volta**, **Consenti questo comando per l’attività** o **Non eseguire**. Alcuni comandi che si limitano a guardare vengono eseguiti senza chiedere.

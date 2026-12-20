@@ -465,61 +465,61 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الجهاز. لاستخدام الجهاز مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
+            "value": "‏يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الجهاز. لاستخدام الجهاز مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات > الخصوصية والأذونات)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz & Netzwerk)."
+            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz und Erlaubnisse)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings > Privacy & network)."
+            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings > Privacy and permissions)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y red)."
+            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y permisos)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و شبکه)."
+            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و اجازه‌ها)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et autorisations)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivatelo sul PC (Impostazioni > Privacy e rete)."
+            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivatelo sul PC (Impostazioni > Privacy e permessi)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーとネットワーク)。"
+            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーと許可)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve ağ)."
+            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve izinler)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私与网络）。"
+            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私和权限）。"
           }
         }
       }
@@ -531,61 +531,61 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏لم يتحول الكمبيوتر إلى وضع دون اتصال. حاول مجددًا، أو غيّر ذلك على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
+            "value": "‏لم يتحول الكمبيوتر إلى وضع دون اتصال. حاول مجددًا، أو غيّر ذلك على الكمبيوتر (الإعدادات > الخصوصية والأذونات)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC hat nicht offline geschaltet. Versuchen Sie es noch einmal, oder schalten Sie es auf dem PC um (Einstellungen > Datenschutz & Netzwerk)."
+            "value": "Der PC hat nicht offline geschaltet. Versuchen Sie es noch einmal, oder schalten Sie es auf dem PC um (Einstellungen > Datenschutz und Erlaubnisse)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC did not switch offline. Try again, or switch it on the PC (Settings > Privacy & network)."
+            "value": "The PC did not switch offline. Try again, or switch it on the PC (Settings > Privacy and permissions)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El PC no pasó a estar sin conexión. Inténtelo de nuevo o cámbielo en el PC (Ajustes > Privacidad y red)."
+            "value": "El PC no pasó a estar sin conexión. Inténtelo de nuevo o cámbielo en el PC (Ajustes > Privacidad y permisos)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏رایانه آفلاین نشد. دوباره تلاش کنید یا آن را روی رایانه تغییر دهید (تنظیمات > حریم خصوصی و شبکه)."
+            "value": "‏رایانه آفلاین نشد. دوباره تلاش کنید یا آن را روی رایانه تغییر دهید (تنظیمات > حریم خصوصی و اجازه‌ها)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC n'est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "Le PC n'est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et autorisations)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC non è passato offline. Riprovate, oppure cambiatelo sul PC (Impostazioni > Privacy e rete)."
+            "value": "Il PC non è passato offline. Riprovate, oppure cambiatelo sul PC (Impostazioni > Privacy e permessi)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC はオフラインに切り替わりませんでした。もう一度試すか、PC で切り替えてください (設定 > プライバシーとネットワーク)。"
+            "value": "PC はオフラインに切り替わりませんでした。もう一度試すか、PC で切り替えてください (設定 > プライバシーと許可)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayar çevrimdışı duruma geçmedi. Yeniden deneyin veya bilgisayarda değiştirin (Ayarlar > Gizlilik ve ağ)."
+            "value": "Bilgisayar çevrimdışı duruma geçmedi. Yeniden deneyin veya bilgisayarda değiştirin (Ayarlar > Gizlilik ve izinler)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑未切换为离线。请重试，或在电脑上切换（设置 > 隐私与网络）。"
+            "value": "电脑未切换为离线。请重试，或在电脑上切换（设置 > 隐私和权限）。"
           }
         }
       }
@@ -4513,61 +4513,61 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏هل تريد حذف «%1$@» من الكمبيوتر أيضًا؟ لا يمكن التراجع عن ذلك."
+            "value": "‏هل تريد حذف «%1$@» من الكمبيوتر أيضًا؟ إذا كان لدى StarkLLM على الكمبيوتر سلة مهملات فستنتقل إليها أولًا. في إصدار أقدم لا يمكن التراجع عن ذلك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„%1$@“ auch auf dem PC löschen? Das lässt sich nicht rückgängig machen."
+            "value": "„%1$@“ auch auf dem PC löschen? Hat StarkLLM auf dem PC einen Papierkorb, kommt der Chat zuerst dorthin. Mit einer älteren Version lässt sich das nicht rückgängig machen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete \"%1$@\" on the PC as well? This cannot be undone."
+            "value": "Delete \"%1$@\" on the PC as well? If StarkLLM on the PC has a trash, it goes there first. On an older version this cannot be undone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Eliminar «%1$@» también en el PC? No se puede deshacer."
+            "value": "¿Eliminar «%1$@» también en el PC? Si StarkLLM en el PC tiene papelera, va primero allí. Con una versión anterior no se puede deshacer."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏«%1$@» روی رایانه هم حذف شود؟ این کار برگشت‌پذیر نیست."
+            "value": "‏«%1$@» روی رایانه هم حذف شود؟ اگر StarkLLM روی رایانه سطل زباله داشته باشد، اول به آنجا می‌رود. در نسخه قدیمی‌تر این کار برگشت‌پذیر نیست."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer « %1$@ » aussi sur le PC ? Cette action est définitive."
+            "value": "Supprimer « %1$@ » aussi sur le PC ? Si StarkLLM sur le PC a une corbeille, il y va d’abord. Avec une version plus ancienne, cette action est définitive."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminare «%1$@» anche sul PC? Non si può annullare."
+            "value": "Eliminare «%1$@» anche sul PC? Se StarkLLM sul PC ha un cestino, finisce prima lì. Con una versione precedente non si può annullare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PC 上の「%1$@」も削除しますか? 元に戻すことはできません。"
+            "value": "PC 上の「%1$@」も削除しますか? PC の StarkLLM にごみ箱があれば、まずそこに入ります。古いバージョンでは元に戻せません。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "\"%1$@\" bilgisayarda da silinsin mi? Bu geri alınamaz."
+            "value": "\"%1$@\" bilgisayarda da silinsin mi? Bilgisayardaki StarkLLM'de çöp kutusu varsa önce oraya gider. Daha eski bir sürümde bu geri alınamaz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "同时在电脑上删除“%1$@”吗？此操作无法撤消。"
+            "value": "同时在电脑上删除“%1$@”吗？如果电脑上的 StarkLLM 有回收站，它会先进入那里。在旧版本上，此操作无法撤消。"
           }
         }
       }
@@ -11355,61 +11355,61 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏لا يتصل الكمبيوتر بالإنترنت ولا يقبل هذا الجهاز. تنتظر أسئلتك هنا حتى يُعاد إلى «متصل» على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
+            "value": "‏لا يتصل الكمبيوتر بالإنترنت ولا يقبل هذا الجهاز. تنتظر أسئلتك هنا حتى يُعاد إلى «متصل» على الكمبيوتر (الإعدادات > الخصوصية والأذونات)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC stellt keine Verbindung zum Internet her und nimmt dieses Gerät nicht an. Ihre Fragen warten hier, bis er auf dem PC wieder auf „Verbunden“ steht (Einstellungen > Datenschutz & Netzwerk)."
+            "value": "Der PC stellt keine Verbindung zum Internet her und nimmt dieses Gerät nicht an. Ihre Fragen warten hier, bis er auf dem PC wieder auf „Verbunden“ steht (Einstellungen > Datenschutz und Erlaubnisse)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC makes no connection to the internet and does not accept this device. Your questions wait here until it is switched back to Connected on the PC (Settings > Privacy & network)."
+            "value": "The PC makes no connection to the internet and does not accept this device. Your questions wait here until it is switched back to Connected on the PC (Settings > Privacy and permissions)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El PC no se conecta a internet y no acepta este dispositivo. Sus preguntas esperan aquí hasta que vuelva a «Conectado» en el PC (Ajustes > Privacidad y red)."
+            "value": "El PC no se conecta a internet y no acepta este dispositivo. Sus preguntas esperan aquí hasta que vuelva a «Conectado» en el PC (Ajustes > Privacidad y permisos)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏رایانه به اینترنت وصل نمی‌شود و این دستگاه را نمی‌پذیرد. پرسش‌های شما همین‌جا می‌مانند تا روی رایانه دوباره «متصل» شود (تنظیمات > حریم خصوصی و شبکه)."
+            "value": "‏رایانه به اینترنت وصل نمی‌شود و این دستگاه را نمی‌پذیرد. پرسش‌های شما همین‌جا می‌مانند تا روی رایانه دوباره «متصل» شود (تنظیمات > حریم خصوصی و اجازه‌ها)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le PC ne se connecte pas à internet et n'accepte pas cet appareil. Vos questions attendent ici jusqu'à ce qu'il repasse sur « Connecté » sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "Le PC ne se connecte pas à internet et n'accepte pas cet appareil. Vos questions attendent ici jusqu'à ce qu'il repasse sur « Connecté » sur le PC (Paramètres > Confidentialité et autorisations)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PC non si collega a internet e non accetta questo dispositivo. Le vostre domande aspettano qui finché sul PC non torna su «Connesso» (Impostazioni > Privacy e rete)."
+            "value": "Il PC non si collega a internet e non accetta questo dispositivo. Le vostre domande aspettano qui finché sul PC non torna su «Connesso» (Impostazioni > Privacy e permessi)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PC はインターネットに接続せず、このデバイスを受け付けません。PC で「接続」に戻すまで、質問はここで待ちます (設定 > プライバシーとネットワーク)。"
+            "value": "PC はインターネットに接続せず、このデバイスを受け付けません。PC で「接続」に戻すまで、質問はここで待ちます (設定 > プライバシーと許可)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayar internete bağlanmıyor ve bu cihazı kabul etmiyor. Sorularınız, bilgisayarda yeniden \"Bağlı\" konumuna getirilene kadar burada bekler (Ayarlar > Gizlilik ve ağ)."
+            "value": "Bilgisayar internete bağlanmıyor ve bu cihazı kabul etmiyor. Sorularınız, bilgisayarda yeniden \"Bağlı\" konumuna getirilene kadar burada bekler (Ayarlar > Gizlilik ve izinler)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "电脑不连接互联网，也不接受此设备。在电脑上切回“已联网”之前，您的问题会在这里等待（设置 > 隐私与网络）。"
+            "value": "电脑不连接互联网，也不接受此设备。在电脑上切回“已联网”之前，您的问题会在这里等待（设置 > 隐私和权限）。"
           }
         }
       }

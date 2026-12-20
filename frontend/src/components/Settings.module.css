@@ -29,14 +29,21 @@
 }
 
 /* ── Layout ── */
-.layout {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
+.inner { width: 100%; max-width: 876px; margin: 0 auto; }
+@media (max-width: 620px) { .page { padding: 16px; } }
+
+/* the page a panel belongs to, as the way back to it */
+.crumb { margin: 0 0 14px; font-size: var(--text-sm); }
+.crumb button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; margin-inline-start: -10px;
+  background: transparent; border: none; border-radius: var(--radius-md); cursor: pointer;
+  color: var(--accent-bright); font: inherit; font-weight: 600; text-align: start;
 }
+@media (hover: hover) { .crumb button:hover { background: var(--bg-hover); } }
+.pageTitle:focus { outline: none; }
 
 /* ── Content panel ── */
-.content { flex: 1; min-width: 0; }
+.content { min-width: 0; }
 
 .panel {
   background: var(--glass-bg);

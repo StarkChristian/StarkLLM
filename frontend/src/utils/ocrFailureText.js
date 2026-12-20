@@ -4,7 +4,7 @@ import { t } from '../i18n';
 export function failureText(kind, detail) {
   switch (kind) {
     case 'admin': return t('Only the administrator of this StarkLLM can add languages.');
-    case 'offline': return t('Fully offline mode is on, so no language can be downloaded now. You can turn it off in Settings > Privacy & network.');
+    case 'offline': return t('Fully offline mode is on, so no language can be downloaded now. You can turn it off in Settings > Privacy and permissions.');
     case 'no_ocr': return t('Text recognition is not available on this installation. Pictures are described by the image model instead.');
     case 'not_installed': return t('A chosen language is not installed yet. Download it first.');
     case 'download': return detail
