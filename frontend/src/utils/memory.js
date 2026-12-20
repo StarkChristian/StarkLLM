@@ -91,3 +91,28 @@ export function sortMemories(list) {
   return [...(list || [])].sort((a, b) => (Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
     || String(b.created_at || '').localeCompare(String(a.created_at || '')));
 }
+
+/** Pinned memories and the others, each newest first: { pinned, other }. */
+export function groupMemories(list) {
+  const sorted = sortMemories(list);
+  return { pinned: sorted.filter((m) => m.pinned), other: sorted.filter((m) => !m.pinned) };
+}
+
+/** How often answers used a memory: { used, count, last }. Entries of older versions have no fields: not used yet. */
+export function usage(entry) {
+  const count = Number(entry && entry.used_count) || 0;
+  const last = entry && entry.last_used ? entry.last_used : null;
+  return { used: count > 0 && Boolean(last), count, last };
+}
+
+/** The short reason an entry is in the list, from its provenance: { kind, chat } with kind typed | userMessage | answer |
+ * chat | deletedChat | accepted | acceptedFrom | legacy (a suggestion not yet accepted is not in the list of memories). */
+export function whyHere(entry) {
+  const { kind, chat } = provenance(entry);
+  return { kind, chat };
+}
+
+/** The chat a memory can link to (it still exists), or null. */
+export function sourceChatId(entry) {
+  return entry && entry.chat_id && entry.chat_exists !== false ? entry.chat_id : null;
+}
