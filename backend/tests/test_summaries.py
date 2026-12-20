@@ -1,5 +1,4 @@
 """Layered summaries of large documents (services/summaries.py, roadmap phase 2)."""
-import json
 
 from types import SimpleNamespace
 
