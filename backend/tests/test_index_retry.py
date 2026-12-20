@@ -293,32 +293,34 @@ def test_a_locked_protection_says_so_and_deletes_nothing(db, kb, tmp_path, monke
 
 # --- a single document -----------------------------------------------------------------------------------------------
 
-def delete_document(db, ws, doc, action, monkeypatch):
+def delete_document(db, ws, doc, action, monkeypatch, forever):
     import asyncio
     from app.api import documents
     monkeypatch.setattr(rag_service, "get_or_create_collection", lambda w, u: type("C", (), {"delete": staticmethod(action)})())
-    return asyncio.run(documents.delete_document(ws.id, doc.id, db=db, current_user=db.user))
+    return asyncio.run(documents.delete_document(ws.id, doc.id, forever=forever, db=db, current_user=db.user))
 
 
+@pytest.mark.parametrize("forever", [True, False])   # for good, and into the trash (2.8.3)
 @pytest.mark.parametrize("error,code", [(LOCKED, "index_busy"), (DAMAGED, "index_damaged")])
-def test_a_document_whose_text_cannot_be_deleted_stays(db, tmp_path, monkeypatch, error, code):
+def test_a_document_whose_text_cannot_be_deleted_stays(db, tmp_path, monkeypatch, error, code, forever):
     ws, path = workspace(db, tmp_path)
     doc = db.query(models.Document).one()
     action, _ = flaky(99, error)
     with pytest.raises(HTTPException) as e:
-        delete_document(db, ws, doc, action, monkeypatch)
+        delete_document(db, ws, doc, action, monkeypatch, forever)
     assert (e.value.status_code, e.value.detail["code"]) == (503, code)
     assert ("in use" in e.value.detail["message"]) is (code == "index_busy")
     assert path.exists() and db.query(models.Document).count() == 1
     action, state = flaky(2)
-    assert delete_document(db, ws, doc, action, monkeypatch)["status"] == "deleted" and state["n"] == 3
-    assert not path.exists() and db.query(models.Document).count() == 0
+    assert delete_document(db, ws, doc, action, monkeypatch, forever)["status"] == "deleted" and state["n"] == 3
+    assert path.exists() is not forever and db.query(models.Document).count() == 0
 
 
-def test_a_document_while_protection_is_locked(db, tmp_path, monkeypatch):
+@pytest.mark.parametrize("forever", [True, False])
+def test_a_document_while_protection_is_locked(db, tmp_path, monkeypatch, forever):
     ws, path = workspace(db, tmp_path)
     with pytest.raises(ProtectionLocked):
-        delete_document(db, ws, db.query(models.Document).one(), lambda **k: (_ for _ in ()).throw(ProtectionLocked("locked")), monkeypatch)
+        delete_document(db, ws, db.query(models.Document).one(), lambda **k: (_ for _ in ()).throw(ProtectionLocked("locked")), monkeypatch, forever)
     assert path.exists() and db.query(models.Document).count() == 1
 
 

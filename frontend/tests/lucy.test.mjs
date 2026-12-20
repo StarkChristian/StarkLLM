@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isHidden, setHidden, guideDone, setGuideDone, stepAfter, GUIDE_POSES, HIDDEN_KEY, GUIDE_KEY } from '../src/utils/lucy.js';
 
 const memory = () => {
@@ -43,7 +44,7 @@ test('the guide stays inside its steps and has a pose for each', () => {
   assert.equal(stepAfter(2, 3, 1), 2);
 });
 
-const SRC = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src');
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
 
 test('Lucy loads nothing from the network and is not part of error pages', () => {

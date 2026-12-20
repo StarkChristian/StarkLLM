@@ -4,7 +4,7 @@ summary: Faites une sauvegarde chiffrée de tous vos documents, conversations et
 keywords: sauvegarde, sauvegarder, restaurer, restauration, sauvegarde chiffrée, sauvegarde automatique, phrase secrète, clé USB, NAS, dossier cloud, starkbackup, zip, copie, récupérer des données
 ---
 
-Une sauvegarde est un fichier unique qui contient tous vos documents, conversations et paramètres. Conservez-la sur une clé USB, un NAS ou dans un dossier cloud, ailleurs que sur ce PC. Les sauvegardes se font dans **Paramètres** > **Confidentialité et sécurité** > **Sauvegarde et restauration**. Seul l'administrateur de ce StarkLLM peut créer ou restaurer des sauvegardes.
+Une sauvegarde est un fichier unique qui contient tous vos documents, conversations et paramètres. Conservez-la sur une clé USB, un NAS ou dans un dossier cloud, ailleurs que sur ce PC. Les sauvegardes se font dans **Paramètres** > **Protection et sauvegarde** > **Sauvegarde et restauration**. Seul l'administrateur de ce StarkLLM peut créer ou restaurer des sauvegardes.
 
 ## Créer et restaurer des sauvegardes {#backup}
 

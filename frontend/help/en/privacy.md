@@ -4,7 +4,7 @@ summary: Choose Connected, Offline or Confidential, see what each mode blocks, a
 keywords: privacy, offline, fully offline, confidential, connected, internet, network, connections, telemetry, cookies, site rules, local tools, network log, export
 ---
 
-StarkLLM makes no connection to the internet unless you turn on a feature that needs one. The privacy switch in the top bar lets you cut all connections at once, and **Settings** > **Privacy and safety** > **Privacy & network** shows every connection the app has made.
+StarkLLM makes no connection to the internet unless you turn on a feature that needs one. The privacy switch in the top bar lets you cut all connections at once, and **Settings** > **Privacy and permissions** shows every connection the app has made.
 
 ## The three privacy modes {#levels}
 
@@ -22,9 +22,9 @@ The mode is kept after a restart and is enforced by the app and its engine, not 
 
 In the desktop app, the tray menu shows the current mode as well.
 
-## The Privacy & network page {#settings}
+## The Privacy and permissions page {#settings}
 
-Open **Settings** > **Privacy and safety** > **Privacy & network**. There you find:
+Open **Settings** > **Privacy and permissions**. There you find:
 
 - **Privacy mode**: the same switch as in the top bar, with a short explanation.
 - **What each mode blocks**: a table that shows, feature by feature, what is **Allowed** and what is **Switched off** in each mode.
