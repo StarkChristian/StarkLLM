@@ -48,24 +48,26 @@ never higher. High numbers that nobody read count as "usable".
 
 ## Where it stands (20 Dec 2026)
 
-`reading.json` holds the numbers and what the reader found. Read so far: eight models in Persian, `qwen3:14b` and
-`qwen3.8:27b` in all ten languages, `gemma4:12b` also in German, English and Turkish. Everything else is "unknown", and the app treats it as before.
+`reading.json` holds the numbers and what the reader found. Read so far: nine models in Persian, `qwen3:14b` and
+`qwen3.8:27b` in all ten languages, `gemma4:12b` and `gemma4:26b-a4b` also in German, English and Turkish.
+Everything else is "unknown", and the app treats it as before.
 
 - PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian. It stays the usual choice because it has tools.
   In Persian the first start takes `gemma3:4b` instead: better Persian, no tools. Whoever has a model keeps it. For a
   web task, a project folder or a connection the app names the model with tools; it is not downloaded by itself.
 - `dolphin3:8b` is not in the Model Hub and has no grade. An installed one can still be chosen by itself, as before.
-- `gemma4:12b` is read in four languages, `gemma4:e4b` in Persian. They are not in the Model Hub and not recommended; their
-  tool calls are not tested yet.
+- `gemma4:12b` and `gemma4:26b-a4b` are read in four languages, `gemma4:e4b` in Persian. They are not in
+  the Model Hub and not recommended. Single tool calls passed (English, German, Persian); longer tasks are not tested yet.
 - The same 15 Persian letters (five requests, three times each), read side by side with one measure. If a model offers
   several versions, the first one counts:
 
   | Model | As it is | After one small correction | No |
   | --- | --- | --- | --- |
+  | `gemma4:26b-a4b` | 8 | 7 | 0 |
   | `gemma4:12b` | 7 | 5 | 3 |
+  | `gemma4:e4b` | 5 | 5 | 5 |
   | `qwen3.8:27b` | 3 | 9 | 3 |
   | `gemma3:12b` | 3 | 8 | 4 |
-  | `gemma4:e4b` | 5 | 5 | 5 |
   | `qwen3:14b` | 2 | 4 | 9 |
 
   The reader is an AI assistant, not a native speaker. Differences of one or two letters mean nothing.
