@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import context_budget
+from app.services import always_thinks, context_budget
 from app.services import ollama_first_token
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, status_marker, without_thinking  # noqa: F401
 
@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 # the PC (services/model_fit.py). The models of core/model_tiers.json (one per hardware tier) must be listed here.
 RECOMMENDED_MODELS = [
     {
-        "name": "qwen3:4b",
+        "name": "qwen3:4b-instruct",
         "title": "Qwen 3 (4B)",
         "tagline": "Small and fast, good answers on every PC",
         "category": "General / Fast",
@@ -157,7 +157,7 @@ RECOMMENDED_MODELS = [
         "description": "Popular Mistral model with deep comprehension of extended contexts and knowledge base integration."
     },
     {
-        "name": "phi3.5:mini",
+        "name": "phi3.5:3.8b",
         "title": "Phi 3.5 Mini (3.8B)",
         "tagline": "Compact efficiency from Microsoft",
         "category": "Compact",
@@ -179,7 +179,7 @@ RECOMMENDED_MODELS = [
 ]
 
 # the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
-SMALL_MODEL = "qwen3:4b"
+SMALL_MODEL = "qwen3:4b-instruct"
 
 
 class CloudRefused(Exception):
@@ -562,7 +562,7 @@ class LLMService:
             size = max(context_window(messages, options.get("num_predict"), limit, model), _context_used.get(model, 0))
             _context_used[model] = size
             options["num_ctx"] = size
-        payload["options"] = options
+        payload = always_thinks.without_thought(dict(payload, options=options))
 
         if stream:
             return strip_role_marker_stream(self._stream_response(url, payload, on_status))
