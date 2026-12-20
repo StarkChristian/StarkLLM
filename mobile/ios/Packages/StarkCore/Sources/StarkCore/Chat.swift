@@ -7,13 +7,16 @@ import Foundation
 public struct AnswerSources: Decodable, Equatable, Sendable {
     public var documents: [String]
     public var unverifiedQuotes: [String]
+    /// the passages the answer was written from, word for word, by the name in `documents`; a PC that sends none leaves it empty
+    public var passages: [String: [String]] = [:]
 
     public static let none = AnswerSources(documents: [], unverifiedQuotes: [])
 
-    enum CodingKeys: String, CodingKey { case ws, kb, unverifiedQuotes = "unverified_quotes" }
+    enum CodingKeys: String, CodingKey { case ws, kb, evidence, unverifiedQuotes = "unverified_quotes" }
 
-    public init(documents: [String], unverifiedQuotes: [String]) {
+    public init(documents: [String], unverifiedQuotes: [String], passages: [String: [String]] = [:]) {
         self.documents = documents
+        self.passages = passages
         self.unverifiedQuotes = unverifiedQuotes
     }
 
@@ -25,6 +28,28 @@ public struct AnswerSources: Decodable, Equatable, Sendable {
         var seen = Set<String>()
         documents = (strings(.ws) + strings(.kb)).map(Self.documentName).filter { !$0.isEmpty && seen.insert($0).inserted }
         unverifiedQuotes = strings(.unverifiedQuotes)
+        // the PC lists everything it searched; only what belongs to a document the answer used is kept. Its passages
+        // have the label of one place ("report.pdf (Chunk 3)"): those of another place of the same file are not shown
+        let used = Set(strings(.ws) + strings(.kb))
+        for e in (try? c.decodeIfPresent([Evidence].self, forKey: .evidence)) ?? [] {
+            guard let label = [e.ui, e.label].compactMap({ $0 }).first(where: used.contains) else { continue }
+            let name = Self.documentName(label)
+            for text in e.passages where !text.isEmpty && passages[name]?.contains(text) != true { passages[name, default: []].append(text) }
+        }
+    }
+
+    /// one source of the PC's list; anything odd in it counts as missing
+    private struct Evidence: Decodable {
+        var label, ui: String?
+        var passages: [String] = []
+        enum CodingKeys: String, CodingKey { case label, ui, passages }
+        init(from decoder: Decoder) throws {
+            guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+            label = try? c.decodeIfPresent(String.self, forKey: .label)
+            ui = try? c.decodeIfPresent(String.self, forKey: .ui)
+            passages = ((try? c.decodeIfPresent([Lenient].self, forKey: .passages)) ?? [])
+                .compactMap { $0.text?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        }
     }
 
     /// "folder/report.pdf (Chunk 3)" -> "report.pdf": the source line names documents, not search passages
