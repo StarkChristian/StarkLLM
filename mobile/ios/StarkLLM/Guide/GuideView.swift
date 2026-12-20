@@ -8,7 +8,8 @@ struct GuideView: View {
         case connect, ask, add, dictate, deadlines, pcs, privacy, trouble
         var id: String { rawValue }
 
-        var title: LocalizedStringKey { self == .pcs ? "help_pcs_title_ios" : LocalizedStringKey("help_\(rawValue)_title") }
+        /// a String: in a LocalizedStringKey the name put in would stay a placeholder, and the key would be shown
+        var titleKey: String { self == .pcs ? "help_pcs_title_ios" : "help_\(rawValue)_title" }
         /// lines that start with "• "; only dictating is said in the same words as on Android
         var textKey: String { self == .dictate ? "help_dictate" : "help_\(rawValue)_ios" }
         var lines: [String] { GuideView.lines(NSLocalizedString(textKey, comment: "")) }
@@ -55,7 +56,7 @@ struct GuideView: View {
                             .font(.callout)
                             .padding(.vertical, 6)
                         } label: {
-                            Label(topic.title, systemImage: topic.symbol).font(.headline)
+                            Label(LocalizedStringKey(topic.titleKey), systemImage: topic.symbol).font(.headline)
                         }
                         .accessibilityIdentifier("help_" + topic.rawValue)
                     }
