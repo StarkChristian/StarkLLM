@@ -382,3 +382,46 @@ def test_with_tesseract_a_persian_bill_is_read_with_its_digits(folder, monkeypat
     page = svc.text_of_picture(str(path))[0]
     assert page.method == "ocr", page
     assert "\u06f7\u06f5\u06f1\u06f0\u06f0\u06f0" in page.text and "\u06f4\u06f5\u06f2\u06f1\u06f8\u06f7" in page.text, page.text
+
+
+LABEL = "\u0634\u0645\u0627\u0631\u0647"     # "number"
+
+
+@pytest.mark.parametrize("seen, read", [
+    # as Tesseract gives a right-to-left line: from the right edge to the left one
+    ([LABEL, "3", "8900", "4567", "0010", "0000", "0170", "IR58"], "IR58 0170 0000 0010 4567 8900 3"),
+    ([LABEL, "2021", "Office", "Microsoft", LABEL], "Microsoft Office 2021 " + LABEL),
+    ([LABEL, "\u06f1\u06f2", "\u06f3\u06f4", LABEL], "\u06f1\u06f2 \u06f3\u06f4 " + LABEL),     # Persian digits: as they came
+    ([LABEL, "12", "34", LABEL], "12 34 " + LABEL),                                      # digits alone run from the right
+    ([LABEL, "500", "EUR"], "500 EUR"),
+    ([LABEL, "500", "EUR", LABEL, "8", "2631", "EG38"], "500 EUR " + LABEL + " EG38 2631 8"),
+    ([LABEL, "service@baran-power.example"], "service@baran-power.example"),
+])
+def test_latin_words_in_a_right_to_left_line_are_read_from_left_to_right(seen, read):
+    from app.services.ocr_service import in_reading_order
+    words = [(w, 1000 - 90 * i) for i, w in enumerate(seen)]
+    assert " ".join(in_reading_order(words)) == LABEL + " " + read
+    already = [(LABEL, 900), ("IR58", 100), ("0170", 190), ("0000", 280)]           # given from the left: the same
+    assert in_reading_order(already) == [w for w, _ in already]
+
+
+def test_a_latin_line_keeps_the_order_tesseract_gives():
+    from app.services.ocr_service import in_reading_order
+    assert in_reading_order([("IBAN", 400), ("DE02", 300), ("1234", 200)]) == ["IBAN", "DE02", "1234"]
+    assert in_reading_order([(LABEL, None), ("3", None), ("IR58", None)]) == [LABEL, "3", "IR58"]
+
+
+@needs_tesseract
+def test_with_tesseract_an_account_number_in_a_persian_letter_is_in_order(folder):
+    from PIL import ImageFont, features
+    svc = OcrService()
+    font_path = next((p for p in PERSIAN_FONTS if p and os.path.exists(p)), None)
+    if "fas" not in svc.status().get("installed", []) or not features.check("raqm") or not font_path:
+        pytest.skip("no Persian reading file, no libraqm or no font here")
+    font = ImageFont.truetype(font_path, 44)
+    img = Image.new("L", (1500, 500), 255)
+    draw = ImageDraw.Draw(img)
+    for i, line in enumerate(BILL.splitlines()[:2] + ["\u0634\u0645\u0627\u0631\u0647 \u062d\u0633\u0627\u0628: IR58 0170 0000 0010 4567 8900 3"]):
+        draw.text((1440, 50 + i * 100), line, fill=0, font=font, anchor="ra", direction="rtl", language="fa")
+    text = svc.read_image(img).text
+    assert "0170 0000 0010 4567 8900 3" in text, text
