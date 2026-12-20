@@ -18,10 +18,11 @@ checked() goes over the text the model wrote:
 import json
 import logging
 import re
+from datetime import date
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import pasted_texts, relative_days, summary_corrections, summary_tidy
+from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_tidy
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -155,6 +156,7 @@ class Turn(NamedTuple):
     alone: bool = False      # an answer with no tool result or web page behind it: its figures are the user's, a passage's or its own
     passages: tuple = ()     # the passages of documents the answer was given
     pasted: tuple = ()       # the lines of the message that were pasted (pasted_texts.py)
+    day: Optional[date] = None      # when it was written: the "today" the answers speak of
 
 
 # "it is not a scam", "no sign of fraud": the denial in a sentence. Arabic, Persian, Chinese and Japanese escaped
@@ -264,7 +266,8 @@ def turns(rows: list) -> list:
         follows = rows[i + 1] if user and i + 1 < len(rows) else None
         scam = follows is not None and follows.role != "user" and any(w.get("pasted") for w in app_warnings(follows))
         alone, passages = _behind(r) if r.role == "assistant" else (False, ())
-        out.append(Turn(text, user, scam, warned, asked, alone, passages, pasted_texts.lines(text) if user else ()))
+        out.append(Turn(text, user, scam, warned, asked, alone, passages, pasted_texts.lines(text) if user else (),
+                        relative_days.local_day(getattr(r, "created_at", None))))
     return out
 
 
@@ -304,6 +307,7 @@ def _worked_out(said_in: list, said: list, told: list) -> list:
     """The dates and amounts that stand only in answers: not in anything the user wrote in the whole chat (told), the
     summary so far, a tool result or a passage the answer was given."""
     given = [v for s in said if s.weight == USER for v in s.values]
+    given += [cv.Value("date", ("day", t.day), "", 0, 0, True) for t in said_in if t.day]
     given += [v for t in list(told) + [p for t in said_in for p in t.passages] + [t.text for t in said_in if not t.alone] for v in cv.values(t)]
     own = [v for t in said_in if t.alone for v in cv.values(t.text)] + [v for s in said if s.weight == OTHER and not s.order for v in s.values]
     return [v for v in own if (v.kind == "date" or (v.kind == "num" and v.strong)) and not cv.find(v, given)]
@@ -550,10 +554,15 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
     said = _sources(old, said_in)
     everything = [v for s in said for v in s.values]
     taken = [v for lines in sections.values() for ln in lines for v in cv.values(ln)]
+    # the days something else than an answer gave, for a day written in two calendars
+    days = {t.day for t in said_in} | {v.key[1] for s in said if s.weight == USER for v in s.values if v.kind == "date" and v.key[0] == "day"}
+    days |= {v.key[1] for t in said_in for p in t.passages for v in cv.values(p) if v.kind == "date" and v.key[0] == "day"}
+    answers = [t.text for t in said_in if not t.user]
     corrected, fixed = summary_corrections.fixes(said), 0
     for section, lines in sections.items():
         out = []
         for line in lines:
+            line = date_pairs.mend(line, days, answers)
             line, n = _right_line(line, said, everything, taken)
             about = _words(line)
             line = relative_days.fill_in(line, [s.text for s in said if s.weight == USER and len(about & _words(s.text)) >= 2])
