@@ -273,18 +273,21 @@ class OcrService:
         return osd.get("script") if float(osd.get("script_conf", 0) or 0) >= MIN_SCRIPT_CONFIDENCE else None
 
     def script_languages(self, script: Optional[str]) -> List[str]:
-        """The languages to read a page in this script with when none of the chosen ones is written in it: the installed
-        ones that are (the user's chosen order first, then the catalog's), and English for Latin words among them; []
-        when the chosen languages cover the script, or nothing installed does."""
+        """The languages to read a page in this script with: the installed ones that are written in it (the user's chosen
+        order first, then the catalog's), and English for Latin words among them; [] when nothing installed is written
+        in it, or when these are the languages read with anyway. Also when the user chose one of them: German or Turkish
+        beside Persian spoils the Persian page (24 pictures of letters, 20 Dec 2026: 11 of 21 facts right instead of
+        16). Arabic stays before Persian whichever is chosen: the other way round both were read worse."""
         status = self.status()
-        if not picture_text.uncovered_script(script, status.get("languages")):
-            return []
         installed = set(status.get("installed") or [])
-        own = [c for c in picture_text.SCRIPT_LANGUAGES[script] if c in installed]
+        own = [c for c in picture_text.SCRIPT_LANGUAGES.get(script or "", ()) if c in installed]
         if not own:
             return []
-        own.sort(key=lambda c: self.wanted.index(c) if c in self.wanted else len(self.wanted))
-        return own + (["eng"] if "eng" in installed else [])
+        pair = ("ara", "fas")
+        chosen = [c for c in self.wanted if c not in pair]
+        own.sort(key=lambda c: chosen.index(c) if c in chosen else len(chosen))
+        own += ["eng"] if "eng" in installed else []
+        return [] if tesseract_lang(own) == tesseract_lang(status.get("languages")) else own
 
     def _latin_again(self, text: str) -> List[str]:
         """The languages to read a Latin page with once more: its own language first, when its words are plainly of an

@@ -71,6 +71,7 @@ import { isolate } from './utils/bidi';
 import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
 import { t, tIn, language, calendar } from './i18n';
+import { tellReadingLanguage } from './utils/readingLanguage';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { moveToTrash, useTrashChanged } from './utils/trash';
@@ -258,6 +259,7 @@ export default function App() {
 
   // the key of an online AI service that an earlier version kept in this window goes to the key store (utils/cloudKey.js)
   useEffect(() => { moveOldKey(token); }, [token]);
+  useEffect(() => { tellReadingLanguage(token, language()); }, [token]); // a first letter is read in it too
 
   const handleLogout = () => {
     savePlace(null);
