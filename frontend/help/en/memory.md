@@ -58,4 +58,14 @@ When this is on, StarkLLM searches your own earlier chats in the same workspace 
 - If you ask about an earlier chat while this is off, StarkLLM offers once to turn it on.
 - When you turn it off, StarkLLM stops at once and asks whether to delete the search index of your earlier chats. Your chats stay.
 
+## Things you could keep, and facts for all workspaces {#keep-and-global}
+
+When you leave a chat or pause for a while, a small card in the corner may say that StarkLLM noticed something you could keep. It comes from your own messages only, never from answers, documents or web pages, and nothing is saved until you click. For each thing you can press **Keep**, **Not this**, or **Never suggest this kind** (similar suggestions then stop; you can allow them again at the bottom of the memory). The card comes at most once per chat, never when **Use memory** is off, and not at all when there is nothing to keep. If you close it, the suggestions wait under **Suggestions**.
+
+If something is close to a memory you already have, for example a new address, the card asks "Replace “…” with “…”?". Press **Replace**, **Keep both** or **No**. A replaced memory is not deleted: it moves to **Earlier** with its dates, is not used in answers, and you can bring it back with **Restore** or delete it.
+
+Press the globe on a memory to use it in **all my workspaces**, for example your name, your language or your address. You can keep up to 8 such facts. They count inside the same limits as other memories, they follow the **Use memory** switch of each workspace, and other people in your household never see them.
+
+When a memory has not been used in an answer for half a year, the memory shows **Still true?** with **Yes, still true**, **Change it** and **Delete**. Nothing is ever deleted by itself.
+
 > **Note:** Memory is stored on this PC. When protection is on, the text of your memories is stored encrypted. See [Account and protection](help:account-protection#protection).

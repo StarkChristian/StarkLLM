@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Trash2, Plus, BrainCircuit, Pin, PinOff, Edit2, Check, Download, AlertTriangle, Lightbulb, Undo2 } from 'lucide-react';
+import { X, Trash2, Plus, BrainCircuit, Pin, PinOff, Edit2, Check, Download, AlertTriangle, Lightbulb, Undo2, Globe } from 'lucide-react';
 import styles from './MemoryManager.module.css';
 import { useToast } from './Toast';
 import { t } from '../i18n';
@@ -13,6 +13,8 @@ import { provenance, rejectionCode, sortMemories, groupMemories, usage, whyHere,
 import DialogBox from './DialogBox';
 import ConfirmDialog from './ConfirmDialog';
 import MemorySwitches from './MemorySwitches';
+import MemoryEarlier from './MemoryEarlier';
+import { canMoveToGlobal, MAX_GLOBAL } from '../utils/memoryCard';
 
 // Long-term memory (2.8): every entry with where it came from; the user edits, pins, deletes, exports. New memory only
 // comes from the user: typed here, "Remember this" on a message, or a suggestion the user accepts.
@@ -77,6 +79,8 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
   const [editing, setEditing] = useState(null); // { id, text, suggestion }
   const [deleted, setDeleted] = useState([]);    // ids deleted a moment ago: "Undo" is still possible
   const [confirmAll, setConfirmAll] = useState(false);
+  const [earlier, setEarlier] = useState([]);       // facts a newer one replaced (kept, not used in answers)
+  const [blocked, setBlocked] = useState(0);        // kinds of suggestions the user turned off
 
   const base = `/api/v1/chat/memory/${workspace.id}`;
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
@@ -85,10 +89,12 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
     try {
       setLoading(true);
       const auth = { headers: { Authorization: `Bearer ${token}` } };
-      const [m, s] = await Promise.all([fetch(base, auth), fetch(`${base}/suggestions`, auth)]);
+      const [m, s, e, b] = await Promise.all([fetch(base, auth), fetch(`${base}/suggestions`, auth), fetch(`${base}/earlier`, auth), fetch(`${base}/blocked`, auth)]);
       if (!m.ok) throw new Error('memories');
       setMemories(sortMemories(await m.json()));
       setSuggestions(s.ok ? await s.json() : []);
+      setEarlier(e.ok ? await e.json() : []);
+      setBlocked(b.ok ? Number((await b.json()).count) || 0 : 0);
       setError(null);
     } catch {
       setError(t('The memories could not be loaded.'));
@@ -168,6 +174,36 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
       setMemories((prev) => sortMemories([saved, ...prev]));
     } catch {
       toast.error(t('The memory could not be saved.'));
+    }
+  };
+
+  // "all my workspaces" or "this workspace" for one memory; "Still true? Yes" starts the 180 days again
+  const changeScope = async (mem, toGlobal) => {
+    setWarning(null);
+    try {
+      const saved = await send(`${base}/${mem.id}/scope`, 'PUT', { scope: toGlobal ? 'global' : 'workspace' });
+      if (saved) setMemories((prev) => sortMemories(prev.map((m) => (m.id === saved.id ? { ...m, ...saved } : m))));
+    } catch {
+      toast.error(t('The memory could not be saved.'));
+    }
+  };
+
+  const confirmStillTrue = async (mem) => {
+    try {
+      const saved = await send(`${base}/${mem.id}/still-true`, 'POST');
+      if (saved) setMemories((prev) => sortMemories(prev.map((m) => (m.id === saved.id ? { ...m, ...saved } : m))));
+    } catch {
+      toast.error(t('The memory could not be saved.'));
+    }
+  };
+
+  const allowSuggestionsAgain = async () => {
+    try {
+      const res = await fetch(`${base}/blocked`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error(String(res.status));
+      setBlocked(0);
+    } catch {
+      toast.error(t('The setting could not be saved.'));
     }
   };
 
@@ -267,10 +303,19 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
             <div className={styles.memoryContent}>{mem.content}</div>
             <div className={styles.provenance}>
               {mem.pinned && <span className={styles.badge}>{t('Pinned')}</span>}
+              {mem.scope === 'global' && <span className={styles.badge}><Globe size={10} /> {t('All my workspaces')}</span>}
               {mem.edited && <span className={styles.badge}>{t('Edited')}</span>}
               {provenanceLine(mem)}
             </div>
             <div className={styles.provenance}>{whyLine(mem)}</div>
+            {mem.still_true && (
+              <div className={styles.stillTrue} data-testid="memory-still-true">
+                <span>{t('Still true? Nothing has used this memory for more than half a year.')}</span>
+                <button type="button" className={styles.linkBtn} onClick={() => confirmStillTrue(mem)}>{t('Yes, still true')}</button>
+                <button type="button" className={styles.linkBtn} onClick={() => setEditing({ id: mem.id, text: mem.content, suggestion: false })}>{t('Change it')}</button>
+                <button type="button" className={styles.linkBtn} onClick={() => remove(mem.id, false)}>{t('Delete')}</button>
+              </div>
+            )}
             <div className={styles.provenance} data-testid="memory-usage">
               {usageLine(mem)}
               {onOpenChat && sourceChatId(mem) && (
@@ -292,6 +337,18 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
             <button type="button" className={styles.iconBtn} onClick={() => setEditing({ id: mem.id, text: mem.content, suggestion: false })} title={t('Edit memory')} aria-label={t('Edit memory')}>
               <Edit2 size={15} />
             </button>
+            {(mem.scope === 'global' || canMoveToGlobal(memories)) && (
+              <button
+                type="button"
+                className={`${styles.iconBtn} ${mem.scope === 'global' ? styles.iconBtnActive : ''}`}
+                onClick={() => changeScope(mem, mem.scope !== 'global')}
+                title={mem.scope === 'global' ? t('Use only in this workspace') : t('Use in all my workspaces')}
+                aria-label={mem.scope === 'global' ? t('Use only in this workspace') : t('Use in all my workspaces')}
+                aria-pressed={mem.scope === 'global'}
+              >
+                <Globe size={15} />
+              </button>
+            )}
             <button type="button" className={styles.deleteBtn} onClick={() => remove(mem.id, false)} title={t('Delete memory')} aria-label={t('Delete memory')}>
               <Trash2 size={16} />
             </button>
@@ -319,6 +376,9 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
           {t('Memory is a short list of facts that StarkLLM adds to your questions. Only you add to it: type a fact here, use “Remember this” on a message, or accept a suggestion. Text from documents, web pages, mail or tools never becomes memory on its own. The list stays on this computer. You can switch memory off for this workspace with the switch below.')}
         </div>
         <MemorySwitches workspaceId={workspace.id} token={token} />
+        <div className={styles.description}>
+          {t('Facts such as your name, your language or your address can be used in all your workspaces: choose the globe on a memory. You can keep up to {count} of them. Other people in your household never see them.', { count: MAX_GLOBAL })}
+        </div>
 
         <form onSubmit={handleAddMemory} className={styles.addForm}>
           <input
@@ -396,6 +456,18 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
                     </div>
                   )
                 ))
+              )}
+              <MemoryEarlier
+                items={earlier}
+                base={base}
+                token={token}
+                onChange={(next, restored) => { setEarlier(next); if (restored) setMemories((prev) => sortMemories([restored, ...prev])); }}
+              />
+              {blocked > 0 && (
+                <div className={styles.provenance}>
+                  {t('Kinds of suggestions you turned off: {count}', { count: blocked })}
+                  <button type="button" className={styles.linkBtn} onClick={allowSuggestionsAgain}>{t('Allow them again')}</button>
+                </div>
               )}
             </>
           )}
