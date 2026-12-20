@@ -25,9 +25,10 @@ final class AuditTests: XCTestCase {
         check("home")
         app.swipeUp()
         check("home-end")
-        for (i, name) in ["deadlines", "this-pc", "settings"].enumerated() {
-            tab(i + 1)
-            sleep(1)
+        app.openMenu()
+        check("menu")
+        for (place, name) in [(XCUIApplication.Place.deadlines, "deadlines"), (.pc, "this-pc"), (.settings, "settings")] {
+            app.go(to: place)
             check(name)
             app.swipeUp()
             check(name + "-end")
@@ -36,14 +37,13 @@ final class AuditTests: XCTestCase {
         for _ in 0..<3 { app.swipeDown() }
         for _ in 0..<8 where !calCell.exists || !calCell.isHittable { app.swipeUp(velocity: .slow) }
         if calCell.exists { calCell.tap(); sleep(1); check("calendar"); app.navigationBars.buttons.element(boundBy: 0).tap(); sleep(1) }
-        tab(2)
-        sleep(1)
+        app.go(to: .pc)
         let plus = app.cells.containing(.image, identifier: "plus").firstMatch
         for _ in 0..<6 where !plus.exists || !plus.isHittable { app.swipeUp() }
         check("this-pc-pcs")
         if plus.exists { plus.tap(); sleep(2); check("pairing"); app.swipeDown(velocity: .fast); sleep(1)
-            if app.navigationBars.buttons.firstMatch.exists, app.buttons["house"].firstMatch.isHittable == false { app.navigationBars.buttons.firstMatch.tap() } }
-        tab(0)
+            if app.buttons["menu_button"].exists, !app.buttons["menu_button"].isHittable { app.navigationBars.buttons.firstMatch.tap() } }
+        app.go(to: .home)
         app.swipeDown()
         app.swipeDown()
         ask()
@@ -58,19 +58,8 @@ final class AuditTests: XCTestCase {
         print("AUDIT-BEGIN \(language) \(size) dark=\(dark)\n\(all)\nAUDIT-END")
     }
 
-    /// the iPhone's tab bar, or the iPad's row of tabs at the top (the third tab has no symbol name: it is left of Settings)
-    private func tab(_ i: Int) {
-        let bar = app.tabBars.buttons
-        if bar.count > i { return bar.element(boundBy: i).tap() }
-        func find(_ id: String) -> XCUIElement { app.buttons.matching(identifier: id).firstMatch }
-        if i != 2 { return find(["house", "calendar", "", "gearshape"][i]).tap() }
-        let a = find("calendar").frame, b = find("gearshape").frame
-        let x = a.midX < b.midX ? (a.maxX + b.minX) / 2 : (b.maxX + a.minX) / 2
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: a.midY)).tap()
-    }
-
     private func ask() {
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         field.tap()
         field.typeText("How much do I have to pay?")
         check("home-typing", audit: false)
@@ -131,7 +120,6 @@ final class AuditTests: XCTestCase {
             return true
         }
         func back() { app.navigationBars.buttons.element(boundBy: 0).tap(); sleep(1) }
-        let tabs = app.tabBars.buttons
         if open(button("model"), "chat-options") { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap(); sleep(1) }
         if open(button("attach"), "chat-attach") { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap(); sleep(1) }
         back()
@@ -139,9 +127,9 @@ final class AuditTests: XCTestCase {
             if open(button("new_chat"), "new-chat") { back() }
             back()
         }
-        tabs.element(boundBy: 3).tap()
+        app.go(to: .settings)
         if open(button("calendar"), "calendar") { back() }
-        tabs.element(boundBy: 2).tap()
+        app.go(to: .pc)
         if open(button("action_offline"), "offline-question") { app.alerts.buttons.matching(NSPredicate(format: "label CONTAINS %@", labels["cancel"] ?? "")).firstMatch.tap(); sleep(1) }
         if open(button("unpair_ios"), "unpair-question") { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap(); sleep(1) }
         app.launchArguments += ["-StarkDemoOffline", "YES"]
@@ -186,10 +174,11 @@ final class AuditTests: XCTestCase {
         }
     }
 
-    /// a frame that reaches under the navigation bar or the tab bar, or past the edge of the screen
+    /// a frame that reaches under the navigation bar, or past the edge of the screen
     private func behindABar(_ frame: CGRect) -> Bool {
         let screen = app.windows.firstMatch.frame
         if !screen.contains(frame) { return true }
-        return [app.navigationBars.firstMatch, app.tabBars.firstMatch].contains { $0.exists && $0.frame.intersects(frame) }
+        let bar = app.navigationBars.firstMatch
+        return bar.exists && bar.frame.intersects(frame)
     }
 }
