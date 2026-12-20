@@ -62,8 +62,14 @@ def test_every_ollama_chat_asks_for_a_context_window_that_holds_the_prompt(monke
         def raise_for_status(self):
             pass
 
-        def json(self):
-            return {"message": {"content": "ok"}}
+        def iter_lines(self):
+            yield b'{"message": {"content": "ok"}, "done": true}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
 
     def post(url, json=None, timeout=None, **kw):
         sent.append(json)

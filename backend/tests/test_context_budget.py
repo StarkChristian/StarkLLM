@@ -100,8 +100,14 @@ def test_ollama_gets_more_than_16384_only_when_the_prompt_needs_it(monkeypatch):
         def raise_for_status(self):
             pass
 
-        def json(self):
-            return {"message": {"content": "ok"}}
+        def iter_lines(self):
+            yield b'{"message": {"content": "ok"}, "done": true}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
 
     monkeypatch.setattr(mod.requests, "post", lambda url, json=None, timeout=None, **kw: sent.append(json) or Answer())
     monkeypatch.setattr(cb, "max_context", lambda model: looked_up.append(model) or 32768)
@@ -137,7 +143,7 @@ def test_old_tool_results_become_pointers_the_newest_three_stay_whole():
     history = []
     for i in range(6):
         history += [{"role": "user", "content": f"question {i}"},
-                    {"role": "assistant", "content": f"```tool_call\n{{\"name\": \"list_directory\"}}\n```"},
+                    {"role": "assistant", "content": "```tool_call\n{\"name\": \"list_directory\"}\n```"},
                     _tool_result("list_directory", 4000),
                     {"role": "assistant", "content": f"answer {i}"}]
     history.append({"role": "user", "content": "and now?"})
