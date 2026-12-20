@@ -53,6 +53,7 @@ TRANSLATIONS = re.compile(
     r"|eval/long-chat/(?:scenarios|added)/(ar|fa)\.txt"  # the long chats in each app language (eval/long-chat/bank.py)
     r"|backend/tools/voice_samples/((ar|fa)\.txt|fa_nine\.json)"  # the paragraph each voice reads (backend/tools/measure_voices.py)
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)
+    r"|eval/model-languages/score_cases\.json"  # answers in each app language and the points they must get
     r"|eval/model-languages/texts/(ar|fa)\.json"  # invented prompts and letters (eval/model-languages/run.py)
     r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )

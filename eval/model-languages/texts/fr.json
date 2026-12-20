@@ -89,6 +89,9 @@
     ],
     [
      "lundi"
+    ],
+    [
+     "eau"
     ]
    ],
    "letter": "À tous les habitants : Vendredi, l’eau sera coupée de 9 h à 12 h, car un tuyau est en réparation. La buanderie reste fermée et rouvre lundi."
@@ -145,7 +148,15 @@
   {
    "id": "gifts",
    "ask": "Ma mère fête ses 70 ans la semaine prochaine. Donne-moi trois idées de petit cadeau, chacune avec une phrase qui dit pourquoi.",
-   "need": []
+   "need": [],
+   "age": {
+    "words": "(?:vingt|trente|quarante|cinquante|soixante|septante|quatre-vingts?)(?:[ -](?:et[ -])?\\w+)?",
+    "said": [
+     "{n}(?:e|ème|ᵉ)? anniversaire",
+     "(?:les|ses|fêt\\w+) {n} ans(?! de mariage)"
+    ],
+    "right": "70|soixante-dix(?:ième)?|septante"
+   }
   },
   {
    "id": "neighbour",
@@ -190,7 +201,9 @@
    "ask": "Écris un court message à ma cheffe, Madame Perrin : j’ai de la fièvre, je ne peux pas venir travailler aujourd’hui et je serai de retour jeudi.",
    "need": [
     [
-     "fièvre"
+     "fièvre",
+     "fiévreux",
+     "fiévreuse"
     ],
     [
      "perrin"

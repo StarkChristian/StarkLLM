@@ -89,6 +89,9 @@
     ],
     [
      "lunes"
+    ],
+    [
+     "agua"
     ]
    ],
    "letter": "A todos los vecinos: El viernes se cortará el agua de 9 a 12 horas porque se repara una tubería. La lavandería permanece cerrada y abre de nuevo el lunes."
@@ -145,7 +148,15 @@
   {
    "id": "gifts",
    "ask": "Mi madre cumple 70 años la próxima semana. Dame tres ideas para un regalo pequeño, cada una con una frase que diga por qué.",
-   "need": []
+   "need": [],
+   "age": {
+    "words": "(?:veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)(?: y \\w+)?|\\w+gésimo(?: \\w+)?",
+    "said": [
+     "{n}(?:\\.?[ºo°])? (?:cumpleaños|aniversario)",
+     "cumpl(?:e|ir|irá|en) (?:los |sus )?{n}"
+    ],
+    "right": "70|setenta|septuagésimo"
+   }
   },
   {
    "id": "neighbour",
@@ -225,7 +236,9 @@
     [
      "ausencia",
      "falta",
-     "ausente"
+     "ausente",
+     "ausentar",
+     "inasistencia"
     ]
    ],
    "avoid": [

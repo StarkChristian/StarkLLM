@@ -92,6 +92,9 @@
     ],
     [
      "montag"
+    ],
+    [
+     "wasser"
     ]
    ],
    "letter": "An alle Bewohner: Am Freitag wird von 9 bis 12 Uhr das Wasser abgestellt, weil ein Rohr repariert wird. Die Waschküche bleibt geschlossen und öffnet am Montag wieder."
@@ -148,7 +151,14 @@
   {
    "id": "gifts",
    "ask": "Meine Mutter wird nächste Woche 70. Nenne mir drei Ideen für ein kleines Geschenk, jeweils mit einem Satz, warum.",
-   "need": []
+   "need": [],
+   "age": {
+    "words": "(?:\\w+und)?(?:zwanzig|dreißig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig)",
+    "said": [
+     "{n}(?:\\.|ste[nrms]?)? ?(?:geburtstag|jahre alt)"
+    ],
+    "right": "70|siebzig"
+   }
   },
   {
    "id": "neighbour",
