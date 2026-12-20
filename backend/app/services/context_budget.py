@@ -536,6 +536,10 @@ def split_prompt(messages: list) -> tuple:
 # a passage of the documents in the system prompt starts with its label (api/chat.py: "[Document: ...]")
 _PASSAGE_START = re.compile(r"\n\n(?=\[(?:Document|Personal KB Document): [^\]\n]*\]\n)")
 TURN_ROOM = 256  # beyond the current turn: room for a few lines of it the estimate may miss
+# The chat before the passages: the newest turns keep up to this share of the window (the running summary is kept anyway).
+# Test laptop, 20 Dec 2026, gemma4:e4b in a German 32-turn budget chat: 3,500-6,000 tokens of letters next to 44-357 tokens
+# of chat, and the model asked for the budget again (document_need.py decides when no letter is searched at all).
+HISTORY_SHARE = 0.25
 
 
 def _data_blocks(text: str) -> list:
@@ -601,7 +605,7 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
 
     The leading system messages (the system prompt, the summary of a long chat, notes such as the side questions asked
     beside the chat) and the reminder are never cut, except the document passages in them when they leave the current
-    question no room (trim_documents): Ollama would cut the front of the prompt itself, the question with it. Room is kept for the answer and a margin for the estimate.
+    question no room, or the chat less than HISTORY_SHARE of the window (trim_documents): Ollama would cut the front of the prompt itself, the question with it. Room is kept for the answer and a margin for the estimate.
     numbers, when given, is filled with what happened (window, budget, fixed_tokens, history_tokens before fitting,
     tokens after, shortened, dropped, and fresh_tokens: the newest `fresh` history messages, those no summary covers
     yet): chat_compaction decides by it when to summarise."""
@@ -611,13 +615,14 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     history = cap_turn_results(history, section_budgets(window, num_predict)["tool_result"])
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-    need = _turn_tokens(history) + TURN_ROOM
-    if budget < need:  # the documents leave the question no room: their last passages are left out
+    # the current turn, and the newest turns of the chat up to HISTORY_SHARE: the documents never crowd the chat out
+    need = max(_turn_tokens(history) + TURN_ROOM, min(estimate_messages(history), int(int(window) * HISTORY_SHARE)))
+    if budget < need:  # the documents leave the chat too little room: their last passages are left out
         head, freed, dropped = trim_documents(head, need - budget)
         if dropped:
             fixed = estimate_messages(head) + estimate_messages(tail)
             budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-            logger.warning(f"Chat context: the documents left the question no room in window {window}: "
+            logger.warning(f"Chat context: the documents left the chat too little room in window {window}: "
                            f"{dropped} passage(s) left out (~{freed} tokens), history budget now {budget}")
     settled = 0 if fresh is None else max(0, len(history) - max(0, int(fresh)))
     fitted, report = fit_history(history, max(0, budget), recent, keep,

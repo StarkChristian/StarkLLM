@@ -118,6 +118,8 @@ function waitingFor(msg, t) {
   if (msg.streamStatus === 'model_loading') return t('The model is loading…');
   // the older messages are summarised first, when they would leave what the model reads (long chats)
   if (msg.streamStatus === 'summarizing') return t('Summarizing… This takes about as long as an answer.');
+  // Ollama stopped while the app was open: the engine starts it once and asks again (backend ollama_restart.py)
+  if (msg.streamStatus === 'ollama_starting') return t('Starting Ollama (the local AI runtime)…');
   return null;
 }
 

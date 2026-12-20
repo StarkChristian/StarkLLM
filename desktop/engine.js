@@ -207,10 +207,10 @@ async function waitFor(check, timeoutMs, intervalMs = 2000) {
   return false;
 }
 
-function launchDetached(file, env = process.env) {
+function launchDetached(file, env = process.env, args = []) {
   try {
     if (!fs.existsSync(file)) return false;
-    spawn(file, [], { cwd: path.dirname(file), detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
+    spawn(file, args, { cwd: path.dirname(file), detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
     return true;
   } catch (e) {
     log(`could not launch ${file}: ${e.message}`);
@@ -536,10 +536,9 @@ async function pullWithRetry(name, onStatus, { pull = pullModel, wait = sleep, d
 async function ensureOllama(status, progress, warnings) {
   status('Checking Ollama (the local AI runtime)...');
   let models = await ollamaModels();
-  if (models === null && ((IS_WIN && launchDetached(OLLAMA_APP, ollamaEnv({ offline: getShared().isOffline() }))) || (IS_MAC && ollamaMac.startOllama({ log, offline: getShared().isOffline() })))) {
-    status('Starting Ollama...');
-    await waitFor(async () => (models = await ollamaModels()) !== null, 45000);
-  }
+  if (models === null && IS_WIN) { // the app first, then its server itself when the app brings none up (fresh installs)
+    await require('./ollama-start').startOllamaWin({ appFile: OLLAMA_APP, isUp: async () => (models = await ollamaModels()) !== null, waitFor, status, log, launch: (file, args) => launchDetached(file, ollamaEnv({ offline: getShared().isOffline() }), args) });
+  } else if (models === null && IS_MAC && ollamaMac.startOllama({ log, offline: getShared().isOffline() })) { status('Starting Ollama...'); await waitFor(async () => (models = await ollamaModels()) !== null, 45000); }
   if (models === null) {
     log('Ollama not reachable');
     try {
