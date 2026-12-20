@@ -1,0 +1,165 @@
+{
+ "language": "it",
+ "prompts": [
+  {
+   "id": "hello",
+   "ask": "Ciao! Come stai oggi? In che cosa mi puoi aiutare?",
+   "need": []
+  },
+  {
+   "id": "fact",
+   "ask": "Qual è la capitale del Giappone? Rispondi, per favore, con una frase completa.",
+   "need": [
+    [
+     "tokyo"
+    ]
+   ]
+  },
+  {
+   "id": "explain",
+   "ask": "Perché abbiamo bisogno di dormire? Spiegalo in tre o quattro frasi semplici.",
+   "need": [
+    [
+     "sonno",
+     "dormire"
+    ]
+   ]
+  },
+  {
+   "id": "landlord",
+   "ask": "Scrivi una breve lettera al mio padrone di casa, il signor Molinari: il riscaldamento del mio appartamento non funziona da lunedì e vorrei che fosse riparato questa settimana.",
+   "need": [
+    [
+     "riscaldamento"
+    ],
+    [
+     "molinari"
+    ]
+   ]
+  },
+  {
+   "id": "appointment",
+   "ask": "Quando è il mio appuntamento e che cosa devo portare?",
+   "need": [
+    [
+     "14"
+    ],
+    [
+     "10:30",
+     "10.30"
+    ],
+    [
+     "tessera"
+    ]
+   ],
+   "letter": "Studio dentistico dott. Colle\nGentile paziente,\nil Suo prossimo controllo è martedì 14 aprile alle 10:30. La preghiamo di portare la tessera sanitaria. Se non può venire, ci chiami un giorno prima."
+  },
+  {
+   "id": "bill",
+   "ask": "Quanto devo pagare ed entro quando?",
+   "need": [
+    [
+     "84,50",
+     "84.50"
+    ],
+    [
+     "30"
+    ]
+   ],
+   "letter": "Azienda elettrica comunale\nNumero cliente 55-1234\nLa Sua bolletta della luce di marzo è di 84,50 euro. La preghiamo di versare l’importo entro il 30 aprile."
+  },
+  {
+   "id": "notice",
+   "ask": "Spiega alla mia vicina in una o due frasi semplici che cosa dice questo avviso.",
+   "need": [
+    [
+     "venerdì"
+    ],
+    [
+     "lunedì"
+    ]
+   ],
+   "letter": "A tutti i residenti: venerdì l’acqua sarà chiusa dalle 9 alle 12 perché si ripara un tubo. La lavanderia resta chiusa e riapre lunedì."
+  },
+  {
+   "id": "person",
+   "ask": "Mi chiamo Sara, ho 34 anni e lavoro come infermiera in un ospedale. Scrivi due o tre frasi per presentarmi ai miei nuovi vicini.",
+   "need": [
+    [
+     "sara"
+    ],
+    [
+     "infermiera"
+    ],
+    [
+     "ospedale"
+    ]
+   ]
+  },
+  {
+   "id": "soup",
+   "ask": "Come si prepara una semplice zuppa di patate? Scrivi cinque passi brevi.",
+   "need": [
+    [
+     "patate"
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "ask": "Scrivi una breve lettera per disdire il mio abbonamento in palestra al 31 dicembre. Il mio numero di socio è 4821.",
+   "need": [
+    [
+     "4821"
+    ],
+    [
+     "31"
+    ]
+   ]
+  },
+  {
+   "id": "gifts",
+   "ask": "La prossima settimana mia madre compie 70 anni. Dammi tre idee per un piccolo regalo, ognuna con una frase che dice perché.",
+   "need": []
+  },
+  {
+   "id": "neighbour",
+   "ask": "Il mio vicino ascolta musica alta di notte. Scrivi un messaggio breve e gentile per chiedergli di abbassarla dopo le 22.",
+   "need": [
+    [
+     "22"
+    ],
+    [
+     "musica",
+     "volume"
+    ]
+   ]
+  }
+ ],
+ "picture": [
+  "Quando è il mio appuntamento e che cosa devo portare?",
+  "Di’ in una frase di che cosa parla questa lettera."
+ ],
+ "search": {
+  "passages": [
+   "Dal 1° luglio il Suo affitto mensile sale da 620 a 655 euro.",
+   "Il Suo prossimo controllo nello studio dentistico è il 14 aprile alle 10:30.",
+   "La bolletta della luce di marzo è di 84,50 euro.",
+   "Il Suo abbonamento in palestra si rinnova per un anno se non lo disdice tre mesi prima della fine.",
+   "La scuola resta chiusa venerdì perché si è rotto un tubo dell’acqua.",
+   "La prossima settimana la Sua connessione internet passerà alla linea più veloce.",
+   "Il Suo pacco La aspetta all’ufficio postale fino a sabato.",
+   "L’assicurazione della Sua auto copre i danni da grandine e tempesta."
+  ],
+  "questions": [
+   "Quanto mi costerà in più la casa?",
+   "Quando mi guardano i denti?",
+   "Quanto devo per l’energia?",
+   "Come esco dal contratto per allenarmi?",
+   "I bambini hanno lezione alla fine della settimana?",
+   "Quando navigherò a velocità maggiore?",
+   "Dove ritiro la spedizione?",
+   "Chi paga se il maltempo rovina il mio veicolo?"
+  ]
+ }
+}

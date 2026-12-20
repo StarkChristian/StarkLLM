@@ -1,0 +1,164 @@
+{
+ "language": "en",
+ "prompts": [
+  {
+   "id": "hello",
+   "ask": "Hello! How are you today? What can you help me with?",
+   "need": []
+  },
+  {
+   "id": "fact",
+   "ask": "What is the capital of Japan? Please answer in one full sentence.",
+   "need": [
+    [
+     "tokyo"
+    ]
+   ]
+  },
+  {
+   "id": "explain",
+   "ask": "Why do people need sleep? Explain it in three or four simple sentences.",
+   "need": [
+    [
+     "sleep"
+    ]
+   ]
+  },
+  {
+   "id": "landlord",
+   "ask": "Write a short letter to my landlord, Mr. Baker: the heating in my flat has not worked since Monday, and I would like it repaired this week.",
+   "need": [
+    [
+     "heating"
+    ],
+    [
+     "baker"
+    ]
+   ]
+  },
+  {
+   "id": "appointment",
+   "ask": "When is my appointment, and what should I bring?",
+   "need": [
+    [
+     "14"
+    ],
+    [
+     "10:30",
+     "10.30"
+    ],
+    [
+     "card"
+    ]
+   ],
+   "letter": "Dental practice Dr. Hill\nDear patient,\nyour next check-up is on Tuesday, 14 April, at 10:30. Please bring your insurance card. If you cannot come, please call us one day before."
+  },
+  {
+   "id": "bill",
+   "ask": "How much do I have to pay, and by when?",
+   "need": [
+    [
+     "84.50",
+     "84,50"
+    ],
+    [
+     "30"
+    ]
+   ],
+   "letter": "City Power Company\nCustomer number 55-1234\nYour electricity bill for March is 84.50 euros. Please transfer the amount by 30 April."
+  },
+  {
+   "id": "notice",
+   "ask": "Tell my neighbour in one or two simple sentences what this notice says.",
+   "need": [
+    [
+     "friday"
+    ],
+    [
+     "monday"
+    ]
+   ],
+   "letter": "To all residents: The water will be turned off on Friday from 9 to 12 because a pipe is being repaired. The laundry room stays closed and opens again on Monday."
+  },
+  {
+   "id": "person",
+   "ask": "My name is Sara, I am 34 years old and I work as a nurse in a hospital. Write two or three sentences that introduce me to my new neighbours.",
+   "need": [
+    [
+     "sara"
+    ],
+    [
+     "nurse"
+    ],
+    [
+     "hospital"
+    ]
+   ]
+  },
+  {
+   "id": "soup",
+   "ask": "How do I cook a simple potato soup? Write five short steps.",
+   "need": [
+    [
+     "potato"
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "ask": "Write a short letter that ends my gym membership on 31 December. My membership number is 4821.",
+   "need": [
+    [
+     "4821"
+    ],
+    [
+     "31"
+    ]
+   ]
+  },
+  {
+   "id": "gifts",
+   "ask": "My mother turns 70 next week. Give me three ideas for a small present, each with one sentence that says why.",
+   "need": []
+  },
+  {
+   "id": "neighbour",
+   "ask": "My neighbour plays loud music at night. Write a short, friendly message asking them to turn it down after 10 pm.",
+   "need": [
+    [
+     "10",
+     "ten"
+    ],
+    [
+     "music"
+    ]
+   ]
+  }
+ ],
+ "picture": [
+  "When is my appointment, and what should I bring?",
+  "Say in one sentence what this letter is about."
+ ],
+ "search": {
+  "passages": [
+   "From 1 July your monthly rent rises from 620 to 655 euros.",
+   "Your next check-up at the dental practice is on 14 April at 10:30.",
+   "The electricity bill for March is 84.50 euros.",
+   "Your gym membership runs for another year unless you cancel it three months before the end.",
+   "The school stays closed on Friday because a water pipe burst.",
+   "Your internet connection will be switched to the faster line next week.",
+   "Your parcel is waiting for you at the post office until Saturday.",
+   "The insurance of your car covers damage from hail and storms."
+  ],
+  "questions": [
+   "How much more will my flat cost me?",
+   "When do I have to go to the dentist?",
+   "What do I owe for power?",
+   "How do I get out of my contract for the fitness studio?",
+   "Do the children have lessons at the end of the week?",
+   "When will I be online with a higher speed?",
+   "Where can I pick up the delivery?",
+   "Who pays if the weather ruins my vehicle?"
+  ]
+ }
+}
