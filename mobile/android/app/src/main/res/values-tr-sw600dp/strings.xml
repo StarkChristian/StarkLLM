@@ -39,4 +39,5 @@
     <string name="mode_offline_hint">PC\'deki StarkLLM bu cihazınki dahil her bağlantıyı reddeder.</string>
     <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için PC\'de değiştirin.</string>
     <string name="language_system">Cihazın dili</string>
+    <string name="deadlines_kept">Bu cihazda kayıtlı. Güncel olmayabilir.</string>
 </resources>
