@@ -567,7 +567,7 @@ export default function App() {
                 sourcesMode: m.sources.mode || null,
                 sourcesUsed: !!m.sources.used,
                 unverifiedQuotes: m.sources.unverified_quotes || [],
-                photoCheck: m.sources.photo_check || [], // figures read from a picture (utils/photoCheck.js)
+                photoCheck: m.sources.photo_check || [], photoUnsure: m.sources.photo_unsure || [], // figures read from a picture (utils/photoCheck.js)
                 evidence: m.sources.evidence || null,
                 warnings: m.sources.warnings || [],
                 webSources: m.sources.web || [],
@@ -604,7 +604,7 @@ export default function App() {
             wsSources: saved.sources.ws || [],
             kbSources: saved.sources.kb || [],
             evidence: saved.sources.evidence || m.evidence || null,
-            sourcesUsed: true, photoCheck: saved.sources.photo_check || [],
+            sourcesUsed: true, photoCheck: saved.sources.photo_check || [], photoUnsure: saved.sources.photo_unsure || [],
             unverifiedQuotes: saved.sources.unverified_quotes || [], warnings: saved.sources.warnings || m.warnings || [],
           })));
           return;

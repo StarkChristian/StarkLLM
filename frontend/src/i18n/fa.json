@@ -2952,5 +2952,7 @@
   "It still makes many mistakes in {language}.": "این مدل هم در زبان {language} هنوز اشتباه‌های زیادی دارد.",
   "Dictate anyway": "نوشتن با همین مدل",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "یک مدل کوچک که همراه StarkLLM می‌آید پیدا نشد؛ به همین دلیل جستجو بدون مرحلهٔ دوم مرتب‌سازی کار می‌کند. نصب دوبارهٔ StarkLLM آن را برمی‌گرداند.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "خوانده‌شده از تصویر: لطفاً مبلغ‌ها، تاریخ‌ها و شماره‌ها را با اصل آن مقایسه کنید."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "خوانده‌شده از تصویر: لطفاً مبلغ‌ها، تاریخ‌ها و شماره‌ها را با اصل آن مقایسه کنید.",
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "در تصویر سخت خوانده شد: {numbers}. شاید یک رقم یا ترتیب رقم‌ها اشتباه باشد.",
+  "Many numbers on this page are uncertain.": "بسیاری از عددهای این صفحه نامطمئن هستند."
 }

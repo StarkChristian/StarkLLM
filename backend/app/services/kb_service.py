@@ -8,16 +8,13 @@ older sync implementations.
 
 import contextlib
 import os
-import json
 import logging
 import hashlib
-import tempfile
 import threading
 import time
 from datetime import datetime
-from pathlib import Path
 from types import SimpleNamespace
-from typing import AsyncGenerator, Optional
+from typing import Optional
 
 import requests
 from sqlalchemy.orm import Session
@@ -29,7 +26,6 @@ except ImportError:
     docx = None
 
 from app.core.config import settings
-from app.db import models
 from app.db.models import KnowledgeBaseFolder, KnowledgeBaseDocument, KBDocStatus
 from app.core import index_deletions
 from app.core.index_retry import IndexBusy, is_locked, retry_locked
@@ -37,11 +33,9 @@ from app.core.protection import ProtectionLocked, protection
 from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
 from app.services import file_kind
-from app.services.vision_service import vision_service
-from app.services import readable_text
-from app.services import garbled_ocr
+from app.services import garbled_ocr, readable_text
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
-from app.services import pdf_reader, untrusted, ocr_words
+from app.services import ocr_numbers, ocr_words, pdf_reader, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -571,7 +565,8 @@ class KBService:
                 count += 1
                 chunks.append(chunk.strip())
                 metadatas.append({**base, "chunk_index": count, "type": "ocr",
-                                  "ocr_confidence": picture.confidence, "locator": f"{place} (OCR)"})
+                                  "ocr_confidence": picture.confidence, "locator": f"{place} (OCR)",
+                                  **ocr_numbers.meta(getattr(picture, "unsure", None), chunk)})
                 ids.append(f"{id_base}_ocr_{idx}")
         return count
 
