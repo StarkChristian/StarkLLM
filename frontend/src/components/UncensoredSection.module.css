@@ -1,11 +1,12 @@
-/* The closed section "Uncensored models" of the Model Hub. Colours only from the theme tokens (light and dark themes);
-   logical properties, so that right-to-left languages mirror it. */
+/* The closed section "Uncensored models" of the Model Hub. The Model Hub window is dark in every theme (its own surface),
+   so the section has fixed light-on-dark colours (contrast 10:1 and more on that surface) and does not follow the theme
+   tokens, which would give dark text on it in the light themes. Logical properties, so that right-to-left languages mirror it. */
 .section {
   margin-top: 22px;
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-md);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
 }
 
 .toggle {
@@ -16,7 +17,7 @@
   padding: 12px 14px;
   background: transparent;
   border: 0;
-  color: var(--text-primary);
+  color: #f8fafc;
   font: inherit;
   font-weight: 600;
   text-align: start;
@@ -26,7 +27,7 @@
 
 .toggle:focus-visible,
 .button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #c4b5fd;
   outline-offset: 2px;
 }
 
@@ -40,7 +41,7 @@
 .warnings {
   margin: 0 0 10px;
   padding-inline-start: 20px;
-  color: var(--text-secondary);
+  color: #cbd5e1;
   font-size: 0.85rem;
   line-height: calc(1.5 * var(--lh-scale, 1));
 }
@@ -52,15 +53,24 @@
   margin: 0 0 14px;
   padding: 10px 12px;
   border-radius: var(--radius-sm, 6px);
-  border: 1px solid var(--border-color);
-  border-inline-start: 4px solid var(--warning, #b45309);
-  background: var(--bg-tertiary, var(--bg-secondary));
-  color: var(--text-primary);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-inline-start: 4px solid #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+  color: #fef3c7;
   font-size: 0.88rem;
   font-weight: 600;
   line-height: calc(1.45 * var(--lh-scale, 1));
 }
-.health svg { flex: none; margin-top: 2px; color: var(--warning, #b45309); }
+.health svg { flex: none; margin-top: 2px; color: #fbbf24; }
+
+/* the same line in the question box, which has the surface of the chosen theme */
+.healthLight {
+  border-color: var(--border-color);
+  border-inline-start-color: var(--warning, #a15c00);
+  background: var(--bg-tertiary, var(--bg-secondary));
+  color: var(--text-primary);
+}
+.healthLight svg { color: var(--warning, #a15c00); }
 
 .cards {
   list-style: none;
@@ -76,14 +86,14 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-md);
-  background: var(--bg-primary, var(--bg-secondary));
+  background: rgba(255, 255, 255, 0.035);
 }
 
 .cardTop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.name { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
-.model { font-size: 0.74rem; color: var(--text-secondary); overflow-wrap: anywhere; text-align: start; }
+.name { margin: 0; font-size: 0.95rem; font-weight: 700; color: #ffffff; }
+.model { font-size: 0.74rem; color: #cbd5e1; overflow-wrap: anywhere; }
 
 .fits,
 .installed {
@@ -94,9 +104,9 @@
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  background: var(--bg-tertiary, var(--bg-secondary));
+  border: 1px solid rgba(196, 181, 253, 0.6);
+  color: #f1f5f9;
+  background: rgba(196, 181, 253, 0.14);
 }
 
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -107,12 +117,12 @@
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 0.74rem;
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #cbd5e1;
 }
 
-.maker { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
-.needs { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
+.maker { margin: 0; font-size: 0.8rem; color: #cbd5e1; }
+.needs { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8rem; font-weight: 600; color: #f1f5f9; }
 
 .actions { display: flex; justify-content: flex-end; margin-top: 4px; }
 .button {
@@ -121,13 +131,13 @@
   gap: 6px;
   padding: 6px 14px;
   border-radius: 6px;
-  border: 1px solid var(--accent);
+  border: 1px solid #a78bfa;
   background: transparent;
-  color: var(--text-primary);
+  color: #f1f5f9;
   font: inherit;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
 }
-.button:hover:not(:disabled) { background: var(--accent); color: var(--on-accent, #fff); }
+.button:hover:not(:disabled) { background: #7c3aed; color: #ffffff; }
 .button:disabled { opacity: 0.6; cursor: not-allowed; }

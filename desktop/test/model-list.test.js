@@ -41,7 +41,7 @@ test('the first start does not choose an uncensored model, neither as chat nor a
   assert.strictEqual(gone.text, 'llama3.1:8b');
 });
 
-const tagsOf = (names) => async (url, opts) => ({
+const tagsOf = (names) => async (url) => ({
   ok: true,
   json: async () => (url.endsWith('/api/tags')
     ? { models: names.map((name) => ({ name, details: { parameter_size: '27B' } })) }

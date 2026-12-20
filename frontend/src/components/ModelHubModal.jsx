@@ -582,14 +582,14 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
       {askUncensored && (
         <ConfirmDialog
           title={t('Install an uncensored model?')}
-          message={t('{model} answers almost everything, also wrong, harmful or illegal things. You are responsible for what you do with the answers.', { model: askUncensored })}
+          message={t('{model} answers almost everything, also wrong, harmful or illegal things. You are responsible for what you do with the answers.', { model: uncensored.find((m) => m.name === askUncensored)?.title || askUncensored })}
           confirmLabel={t('Install Model')}
           danger={false}
           confirmDisabled={!readIt}
           onCancel={() => setAskUncensored(null)}
           onConfirm={() => { const name = askUncensored; setAskUncensored(null); handlePullModel(name, true); }}
         >
-          <HealthLine />
+          <HealthLine onLight />
           <label className={styles.readIt}>
             <input type="checkbox" checked={readIt} onChange={(e) => setReadIt(e.target.checked)} />
             <span>{t('I have read this')}</span>

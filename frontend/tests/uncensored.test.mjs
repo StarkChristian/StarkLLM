@@ -49,7 +49,7 @@ test('the health warning is a line of its own in the section and in the question
   const hub = read('../src/components/ModelHubModal.jsx');
   assert.match(section, /Not for questions about health, medicine or driving/);
   assert.match(section, /<HealthLine \/>/);
-  assert.match(hub, /<HealthLine \/>/);
+  assert.match(hub, /<HealthLine onLight \/>/);
   // the question needs the check box before it installs, and the section is closed by default
   assert.match(hub, /confirmDisabled=\{!readIt\}/);
   assert.match(section, /defaultOpen = false/);

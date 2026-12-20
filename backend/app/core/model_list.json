@@ -190,7 +190,7 @@
     },
     {
       "name": "richardyoung/qwen3-4b-instruct-2507-abliterated",
-      "title": "Qwen 3 (4B), uncensored",
+      "title": "Qwen 3 (4B)",
       "tagline": "",
       "category": "Uncensored",
       "size": "2.5 GB",
@@ -207,7 +207,7 @@
     },
     {
       "name": "huihui_ai/gemma-4-abliterated:E4b-qat",
-      "title": "Gemma 4 (E4B), uncensored",
+      "title": "Gemma 4 (E4B)",
       "tagline": "",
       "category": "Uncensored",
       "size": "6.3 GB",
@@ -225,7 +225,7 @@
     },
     {
       "name": "huihui_ai/gemma-4-abliterated:12b-qat",
-      "title": "Gemma 4 (12B), uncensored",
+      "title": "Gemma 4 (12B)",
       "tagline": "",
       "category": "Uncensored",
       "size": "7.6 GB",
@@ -243,7 +243,7 @@
     },
     {
       "name": "huihui_ai/Qwen3.8-abliterated:27b-q4_K_M",
-      "title": "Qwen 3.8 (27B), uncensored",
+      "title": "Qwen 3.8 (27B)",
       "tagline": "",
       "category": "Uncensored",
       "size": "18 GB",

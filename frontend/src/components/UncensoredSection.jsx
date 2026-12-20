@@ -18,9 +18,10 @@ export const WARNINGS = () => [
 ];
 
 /** The line about health, medicine and driving, on its own so that nobody overlooks it. */
-export function HealthLine({ className }) {
+export function HealthLine({ onLight = false }) {
+  // onLight: in a question box that follows the theme (dark text on the surface of the theme), not on the dark Model Hub
   return (
-    <p className={`${styles.health} ${className || ''}`} data-testid="uncensored-health">
+    <p className={`${styles.health} ${onLight ? styles.healthLight : ''}`} data-testid="uncensored-health">
       <TriangleAlert size={16} aria-hidden="true" />
       <span>{t('Not for questions about health, medicine or driving: in our test such a model gave dangerous advice.')}</span>
     </p>
@@ -38,12 +39,12 @@ function Card({ model, canManage, offline, busy, onInstall, onUse }) {
         {model.fits_this_pc && <span className={styles.fits}><Check size={12} aria-hidden="true" /> {t('Fits this PC')}</span>}
         {model.is_installed && <span className={styles.installed}><Check size={12} aria-hidden="true" /> {t('Installed')}</span>}
       </div>
-      <div className={styles.model} dir="ltr">{model.name}</div>
+      <div className={styles.model}><bdi dir="ltr">{model.name}</bdi></div>
       <div className={styles.meta}>
-        <span className={styles.badge}><HardDrive size={11} aria-hidden="true" /> {model.is_installed ? model.size : t('Download: {size}', { size: model.size })}</span>
-        <span className={styles.badge}>{t('Licence: {licence}', { licence: model.licence })}</span>
+        <span className={styles.badge}><HardDrive size={11} aria-hidden="true" /> {model.is_installed ? <bdi dir="ltr">{model.size}</bdi> : t('Download: {size}', { size: `\u2066${model.size}\u2069` })}</span>
+        <span className={styles.badge}>{t('Licence: {licence}', { licence: `\u2066${model.licence}\u2069` })}</span>
       </div>
-      <p className={styles.maker}>{original ? t('Made by {maker}, based on a model of {original}', { maker: model.maker, original }) : model.maker}</p>
+      <p className={styles.maker}>{original ? t('Made by {maker}, based on a model of {original}', { maker: `\u2066${model.maker}\u2069`, original: `\u2066${original}\u2069` }) : model.maker}</p>
       {needs && (
         <p className={styles.needs} id={`${id}-needs`}><Info size={13} aria-hidden="true" /> {t('Needs Ollama {version} or newer', { version: needs })}</p>
       )}
