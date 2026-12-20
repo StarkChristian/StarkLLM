@@ -1,15 +1,14 @@
 """Which local model writes which language well enough: core/model_languages.json, measured with eval/model-languages.
 
 Grades: "good" (its letters can be sent as they are), "usable" (understands and explains, its letters need checking),
-"poor" (many mistakes, another language mixed in, or it does not follow the request) and "unknown" (not measured, also every model that is not in the file). Only "poor" changes
-anything: such a model is not recommended and not chosen by itself while another one fits the PC. A model the user chose
-is never taken away. "unknown" is never treated as poor.
+"poor" (many mistakes, another language mixed in, or it does not follow the request) and "unknown" (not measured, also
+every model that is not in the file). Only "poor" changes anything: such a model is not recommended and not chosen by
+itself while another one fits the PC. A model the user chose is never taken away. "unknown" is never treated as poor.
 Reading a photographed page has grades of its own ("pictures"): a model can write a language and not read its print.
 
 desktop/model-languages.js is the same rule for the first start of the app; tests/model_language_cases.json tests both.
 """
 import json
-import re
 from pathlib import Path
 from typing import List, Optional
 
@@ -30,13 +29,19 @@ def code_of(language: Optional[str]) -> str:
 
 
 def _entry(name: str, models: List[dict]) -> Optional[dict]:
-    """The line of a model by Ollama's name: the family in front of the colon, the size in the tag ("8b-q4_K_M")."""
+    """The line of a model by Ollama's name: the family in front of the colon, the size at the start of the tag
+    ("8b-q4_K_M" is "8b"). The longest one counts: "4b-instruct" is another model than "4b"."""
     family, _, tag = (name or "").strip().lower().partition(":")
-    size = re.match(r"(e?[0-9.]+b)(?:-|$)", tag)
+    found, longest = None, 0
     for m in models:
-        if m["family"] == family and (size.group(1) in m["sizes"] if size else (not tag or tag == "latest") and m.get("latest")):
+        if m["family"] != family:
+            continue
+        if tag in ("", "latest") and m.get("latest"):
             return m
-    return None
+        for size in m["sizes"]:
+            if f"{tag}-".startswith(f"{size}-") and len(size) > longest:
+                found, longest = m, len(size)
+    return found
 
 
 def grade(name: str, language: Optional[str], data: dict = None, part: str = "grades") -> str:
@@ -44,6 +49,11 @@ def grade(name: str, language: Optional[str], data: dict = None, part: str = "gr
     entry = _entry(name, (data or _DATA)["models"])
     found = ((entry or {}).get(part) or {}).get(code_of(language))
     return found if found in GRADES else "unknown"
+
+
+def tools(name: str, data: dict = None) -> Optional[bool]:
+    """Whether Ollama gives this model tools, which tasks on websites and connections work best with; None: not known."""
+    return (_entry(name, (data or _DATA)["models"]) or {}).get("tools")
 
 
 def rank(name: str, language: Optional[str], data: dict = None, part: str = "grades") -> int:

@@ -23,9 +23,11 @@ const codeOf = (language) => String(language || '').trim().toLowerCase().replace
 // part: "grades" (writing) or "pictures" (reading a photographed page)
 function grade(name, language, data, part = 'grades') {
   const [family, tag = ''] = String(name || '').trim().toLowerCase().split(/:(.*)/s);
-  const size = tag.match(/^(e?[0-9.]+b)(?:-|$)/);
-  const entry = ((data && data.models) || []).find((m) => m.family === family
-    && (size ? m.sizes.includes(size[1]) : (!tag || tag === 'latest') && m.latest));
+  // the longest size at the start of the tag counts: "4b-instruct" is another model than "4b"
+  const fits = (m) => (!tag || tag === 'latest' ? (m.latest ? 1 : 0)
+    : Math.max(0, ...m.sizes.filter((s) => `${tag}-`.startsWith(`${s}-`)).map((s) => s.length)));
+  const entry = ((data && data.models) || []).filter((m) => m.family === family && fits(m))
+    .reduce((a, b) => (a && fits(a) >= fits(b) ? a : b), null);
   const found = entry && entry[part] && entry[part][codeOf(language)];
   return GRADES.includes(found) ? found : 'unknown';
 }

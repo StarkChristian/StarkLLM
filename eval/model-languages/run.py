@@ -22,6 +22,8 @@ letters to understand). Modes:
   next   the instructions of the coming version (prompts/next.txt, from the branch next/answers)
   letters  app, and for a letter three lines more in its language ("letters" in texts/, only fa, de, ar, tr): who writes
          to whom, how it opens and ends, nothing invented. Use it with --only and the names of the letters
+  solar    app, and today's date also in the calendar of Iran (only fa)
+  letters2 solar, and four other lines for a letter (only fa)
 Options as the app uses them: thinking off, a window of 4096, the model's own temperature; a fixed seed.
 
 An answer gets 1 point, 0.5 or 0 (score_answer): the right language and script, no other language mixed in, no endless
@@ -51,7 +53,7 @@ POLITE = {"de": "Sie", "fr": "vous", "es": "usted", "it": "Lei", "tr": "siz"}
 NATIVE = {"ja": "日本語で回答してください。中国語や英語では回答しないでください。", "zh": "请用中文回答，不要用英文回答。",
           "ar": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
           "fa": "\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."}
-VARIANTS = ("nodate", "noreminder", "short", "native", "letters", "next")  # the instructions of the app without one part, or shorter ones
+VARIANTS = ("nodate", "noreminder", "short", "native", "letters", "next", "solar", "letters2")  # the instructions of the app without one part, or shorter ones
 OPTIONS = {"num_ctx": 4096, "num_predict": 600, "seed": 11}
 
 # frequent little words: which of the Latin-script languages a text is in
@@ -267,8 +269,12 @@ def messages(lang, mode, prompt, image=None):
         first = []
         last = []
     else:
-        file = {"docs": "documents", "app": "chat", "noreminder": "chat", "letters": "chat"}.get(mode, mode)
+        file = {"docs": "documents", "app": "chat", "noreminder": "chat", "letters": "chat", "solar": "chat", "letters2": "chat"}.get(mode, mode)
         template = load(lang)["system"] if mode == "native" else (HERE / "prompts" / f"{file}.txt").read_text(encoding="utf-8")
+        if mode in ("solar", "letters2"):  # today in the calendar of the language, behind the line that names today
+            day = template.index("- Today is ")
+            end = template.index("\n\n", day)
+            template = template[:end] + "\n" + load(lang)["solar"] + template[end:]
         extra = "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n" if lang == "ja" else ""
         extra += f"Address the user politely ({POLITE[lang]}), as the app does.\n" if lang in POLITE else ""
         system = template.replace("{language}", NAMES[lang]).replace("{extra}", extra).replace("{letter}", letter or "")
@@ -277,7 +283,7 @@ def messages(lang, mode, prompt, image=None):
         first, last = [{"role": "system", "content": system}], []
         if mode not in ("noreminder", "native"):
             user = f"{user}\n\n({reminder})"
-            last = [{"role": "system", "content": (load(lang)["letters"] + "\n" if mode == "letters" else "") + reminder}]
+            last = [{"role": "system", "content": (load(lang)[mode] + "\n" if mode in ("letters", "letters2") else "") + reminder}]
     message = {"role": "user", "content": user}
     if image:
         message["images"] = [image]
@@ -432,7 +438,7 @@ def main():
     split = lambda s: [x.strip() for x in s.split(",") if x.strip()]  # noqa: E731
     a.add_argument("--models", type=split, default=[])
     a.add_argument("--langs", type=split, default=LANGS)
-    a.add_argument("--mode", type=split, default=["app"], help="app, docs, bare, nodate, noreminder, short, native, letters, next")
+    a.add_argument("--mode", type=split, default=["app"], help="app, docs, bare, nodate, noreminder, short, native, letters, next, solar, letters2")
     a.add_argument("--parts", type=split, default=["chat"], help="chat, picture, search")
     a.add_argument("--only", type=split, default=[], help="only these prompts, e.g. cancel,school")
     a.add_argument("--repeat", type=int, default=1, help="ask each prompt so often, each time with another seed")

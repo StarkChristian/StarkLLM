@@ -4,12 +4,14 @@
     {"family": "alpha", "sizes": ["8b"], "latest": true, "grades": {"fa": "poor", "ar": "usable", "de": "good", "tr": "poor"}},
     {"family": "alpha", "sizes": ["14b"], "grades": {"fa": "usable", "de": "good"}},
     {"family": "beta", "sizes": ["4b", "e4b"], "grades": {"fa": "good", "ar": "good", "tr": "poor"}, "pictures": {"fa": "poor", "ar": "usable"}},
+    {"family": "beta", "sizes": ["4b-instruct"], "tools": true, "grades": {"fa": "usable"}},
     {"family": "gamma", "sizes": ["3.8b"], "latest": true, "grades": {"fa": "poor", "tr": "poor"}}
   ]},
   "grades": [
     ["alpha:8b", "fa", "poor"], ["alpha:8b", "fa-IR", "poor"], ["Alpha:8B-q4_K_M", "fa", "poor"], ["alpha", "fa", "poor"],
     ["alpha:latest", "de_AT", "good"], ["alpha:14b", "fa", "usable"], ["alpha:80b", "fa", "unknown"], ["alpha:8b", "ja", "unknown"],
     ["alpha:8b", "", "unknown"], ["beta:e4b", "fa", "good"], ["beta", "fa", "unknown"], ["gamma:3.8b-mini-instruct-q4_0", "fa", "poor"],
+    ["beta:4b-instruct", "fa", "usable"], ["beta:4b-instruct-q4_K_M", "fa", "usable"], ["beta:4b-q4_K_M", "fa", "good"], ["beta:4b-instructor", "fa", "good"],
     ["somebody/alpha:8b", "fa", "unknown"], ["alphabet:8b", "fa", "unknown"], ["", "fa", "unknown"]
   ],
   "pictures": [["beta:4b", "fa", "poor"], ["beta:4b", "ar", "usable"], ["beta:4b", "tr", "unknown"], ["alpha:8b", "fa", "unknown"]],
