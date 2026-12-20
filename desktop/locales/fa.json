@@ -350,5 +350,10 @@
   "number removed: no page showed it": "شماره حذف شد: هیچ صفحه‌ای آن را نشان نداد",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "یک کلیک دو بار به صفحه نرسید، بنابراین چیزی فشرده نشد و کار پایان یافت. لطفاً کار را دوباره شروع کنید.",
   "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد.",
-  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows یکی از فایل‌های برنامهٔ این اتصال را مسدود کرد. Smart App Control یا قانون دیگری روی این رایانه آن را مجاز نمی‌داند. اتصال را حذف کنید و دوباره اضافه کنید؛ اگر کمکی نکرد، لطفاً آن را در صفحهٔ StarkLLM در GitHub گزارش دهید."
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows یکی از فایل‌های برنامهٔ این اتصال را مسدود کرد. Smart App Control یا قانون دیگری روی این رایانه آن را مجاز نمی‌داند. اتصال را حذف کنید و دوباره اضافه کنید؛ اگر کمکی نکرد، لطفاً آن را در صفحهٔ StarkLLM در GitHub گزارش دهید.",
+  "Choose the folder for {name}": "انتخاب پوشه برای {name}",
+  "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "این اتصال از نسخهٔ قدیمی‌تر StarkLLM است و هنوز پوشه‌ای ندارد. فقط پوشه‌ای را که اکنون انتخاب می‌کنید و پوشه‌های درون آن را می‌بیند.",
+  "You allowed this connection to change things: it may also change files in this folder.": "شما به این اتصال اجازهٔ تغییر داده‌اید: می‌تواند فایل‌های این پوشه را هم تغییر دهد.",
+  "Choose folder…": "انتخاب پوشه…",
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "از این پوشه نمی‌توان استفاده کرد. لطفاً پوشه‌ای روی این رایانه انتخاب کنید که در مسیر آن ویرگول یا نقطه‌ویرگول نباشد."
 }

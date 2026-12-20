@@ -2633,5 +2633,6 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "el clic no llegó a la página y no se pulsó nada; la ventana del navegador está minimizada u oculta",
   "Run as a web task": "Ejecutar como tarea web",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Esto es un trabajo para una tarea web: StarkLLM abre la página, hace los pasos que puedes ver y te pregunta antes de enviar nada.",
-  "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo."
+  "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo.",
+  "This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.": "Esta conexión aún no tiene carpeta y por eso no puede abrir archivos. Elija la carpeta que puede usar: solo ve esta carpeta y las carpetas que contiene."
 }

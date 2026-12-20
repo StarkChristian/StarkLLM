@@ -121,6 +121,9 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   (`mcp:set-tool`) is a click on the page: it runs nothing.
 * **Folders** of a connection or a bundle are the ones chosen in the folder dialog of this run (or a bundle's own default,
   which its question shows); a typed path is refused.
+* **A connection without its folder** (Excel and Word added before 2.8.3): the first call, after the yes in the chat, or
+  "Choose folder" in Settings asks for it (`connection-folder.js`: a question of its own, then the folder dialog). The
+  connection starts again with the folder and the call goes on; its name, rights and tools stay.
 * **Secrets** only in Windows Credential Manager; servers get the user's environment without secrets
   (`serverEnv`), plus their own.
 * **Audit log** `connections-audit.jsonl` in the profile: time, connection, tool, tier, arguments (cut at 4000
