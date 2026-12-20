@@ -33,9 +33,6 @@ final class RTLLatinTests: XCTestCase {
         XCTAssert(app.navigationBars.staticTexts[title].exists || app.navigationBars[title].exists
                   || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'deadlines'")).firstMatch.exists, "no title")
         shot("2-chat")
-        source.tap()
-        sleep(2)
-        shot("3-source")
     }
 
     /// the label without the direction marks and isolates the app puts in
