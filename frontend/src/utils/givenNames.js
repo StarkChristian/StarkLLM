@@ -1,19 +1,35 @@
-// Names the app itself gives. They are stored in English ("New Chat", "Workspace 3"), because one PC can be used in
-// several languages (accounts, phones), and shown in the language of the user. A name the user wrote is never changed:
-// only a name that is, letter for letter, one the app gives is translated.
+// Names the app itself gives. One PC can be used in several languages (accounts, phones), so they are shown in the
+// language of the user, whatever the language they were stored in: "New Chat" and "Workspace 3" are stored in English,
+// the first workspace ("My documents") in the language the app had then. A name the user wrote is never changed: only a
+// name that is, letter for letter, one the app gives is translated. The phones have the same tables (GivenNames.kt,
+// GivenNames.swift; tests/givenNames.test.mjs compares them).
 // No import of the i18n module here: the page passes t, so node can test this file.
 
+// Forms that were stored once stay here, also when a translation changes later
+export const MY_DOCUMENTS = new Set([
+  'My documents', 'Meine Dokumente', 'Mes documents', 'Mis documentos', 'I miei documenti', 'Belgelerim',
+  '\u0645\u0633\u062a\u0646\u062f\u0627\u062a\u064a', '\u0627\u0633\u0646\u0627\u062f \u0645\u0646',
+  '\u6211\u7684\u6587\u6863', '\u30de\u30a4\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8',
+]);
+export const NEW_CHAT = new Set([
+  'New Chat', 'Neuer Chat', 'Nouvelle conversation', 'Nueva conversaci\u00f3n', 'Nuova chat', 'Yeni Sohbet',
+  '\u0645\u062d\u0627\u062f\u062b\u0629 \u062c\u062f\u064a\u062f\u0629',
+  '\u06af\u0641\u062a\u06af\u0648\u06cc \u062c\u062f\u06cc\u062f', '\u65b0\u5bf9\u8bdd',
+  '\u65b0\u3057\u3044\u30c1\u30e3\u30c3\u30c8',
+]);
 const WORKSPACE = /^Workspace (\d{1,4})$/;
 
 /** Whether a chat has no title of its own yet. */
-export const isGivenTitle = (title) => !title || title === 'New Chat' || title === 'Untitled Chat';
+export const isGivenTitle = (title) => !title || NEW_CHAT.has(title) || title === 'Untitled Chat';
 
 export function shownChatTitle(title, t) {
-  if (title === 'New Chat') return t('New Chat');
+  if (NEW_CHAT.has(title)) return t('New Chat');
+  if (title === 'Image') return t('Photo'); // a chat that begins with a picture without words (backend, chat.py)
   return isGivenTitle(title) ? t('Untitled Chat') : title;
 }
 
 export function shownWorkspaceName(name, t) {
+  if (MY_DOCUMENTS.has(name)) return t('My documents');
   const given = WORKSPACE.exec(name || '');
   return given ? `${t('Workspace')} ${given[1]}` : name;
 }
@@ -49,13 +65,17 @@ export async function searchChats(query, t, ask) {
   return merged([first, more.filter((c) => c.title === 'New Chat')]);
 }
 
-/** The search over everything: ask(query) gives { workspaces, chats, documents }; the names come back as shown. */
-export async function searchEverything(query, t, ask) {
+/**
+ * The search over everything: ask(query) gives { workspaces, chats, documents }; the names come back as shown.
+ * spaces: the workspaces the page has already, with the names as shown ("My documents" may be stored in any language).
+ */
+export async function searchEverything(query, t, ask, spaces = []) {
   const first = await ask(query);
   const more = await Promise.all(storedNames(query, t).map(ask));
   const q = String(query).trim();
   const workspaces = merged([first.workspaces || [], ...more.map((r) => r.workspaces || [])
-    .map((list) => list.filter((w) => shownWorkspaceName(w.name, t) !== w.name && has(shownWorkspaceName(w.name, t), q)))]);
+    .map((list) => list.filter((w) => shownWorkspaceName(w.name, t) !== w.name && has(shownWorkspaceName(w.name, t), q))),
+    spaces.filter((w) => q && has(w.name, q)).map((w) => ({ id: w.id, name: w.name, type: 'workspace' }))]);
   const chats = merged([first.chats || [], ...more.map((r) => r.chats || [])
     .map((list) => list.filter((c) => c.title === 'New Chat' && has(t('New Chat'), q)))]);
   const place = (item) => ({ ...item, workspace_name: shownWorkspaceName(item.workspace_name, t) });

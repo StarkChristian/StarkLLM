@@ -10,7 +10,7 @@
     <string name="pair_step2">Vaya a Ajustes &gt; Teléfono, actívelo y elija «Mostrar código QR».</string>
     <string name="pair_step3">Escanee el código con este teléfono. El teléfono y el PC deben estar en la misma wifi.</string>
     <string name="connected">Conectado</string>
-    <string name="chats">Chats</string>
+    <string name="chats">Conversaciones</string>
     <string name="suggestion_1">¿Qué plazos se acercan?</string>
     <string name="suggestion_2">Resuma el documento más reciente.</string>
     <string name="suggestion_3">¿Cuánto tengo que pagar y hasta cuándo?</string>
@@ -38,9 +38,10 @@
     <string name="workspaces">Espacios de trabajo</string>
     <string name="no_workspaces">Aún no hay espacios de trabajo. Cree uno en StarkLLM en su PC.</string>
     <string name="workspace_numbered">Espacio de trabajo %1$s</string>
-    <string name="new_chat">Nuevo chat</string>
-    <string name="no_chats">Aún no hay chats en este espacio de trabajo.</string>
-    <string name="delete_chat">Eliminar chat</string>
+    <string name="my_documents">Mis documentos</string>
+    <string name="new_chat">Nueva conversación</string>
+    <string name="no_chats">Aún no hay conversaciones en este espacio de trabajo.</string>
+    <string name="delete_chat">Eliminar conversación</string>
     <string name="delete_chat_confirm">¿Eliminar «%1$s» también en el PC? No se puede deshacer.</string>
     <string name="delete">Eliminar</string>
     <string name="empty_chat_hint">Pregunte lo que quiera sobre los documentos de este espacio de trabajo.</string>
@@ -82,7 +83,7 @@
     <string name="hold_to_talk">Mantenga pulsado para hablar</string>
     <string name="uploading">Enviando al PC…</string>
     <string name="transcribing">El PC está escribiendo lo que dijo…</string>
-    <string name="attach_title">Añadir al chat</string>
+    <string name="attach_title">Añadir a la conversación</string>
     <string name="attach_camera">Cámara</string>
     <string name="attach_photos">Fotos</string>
     <string name="attach_files">Archivos</string>
@@ -91,6 +92,19 @@
     <string name="model_default">El predeterminado del PC</string>
     <string name="use_kb">Base de conocimiento</string>
     <string name="use_kb_hint">Buscar también en las carpetas de la base de conocimiento</string>
+    <string name="switch_kb_short">Docs</string>
+    <string name="web_search">Búsqueda web</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Buscar conversaciones</string>
+    <string name="chats_pinned">Fijadas</string>
+    <string name="chats_today">Hoy</string>
+    <string name="chats_yesterday">Ayer</string>
+    <string name="chats_earlier">Anteriores</string>
+    <string name="manage_workspaces">Gestionar espacios de trabajo</string>
+    <string name="home_title">Hoy</string>
+    <string name="new_chat_hint">Pregunte por una carta o por cualquier otra cosa</string>
+    <string name="asks_in">Pregunta en</string>
+    <string name="recent_chats">Conversaciones recientes</string>
     <string name="uploaded">Enviado a «%1$s». El PC lo está leyendo.</string>
     <string name="dictation_empty">No se entendió nada. Mantenga pulsado el botón mientras habla.</string>
     <string name="action_backup_done">La copia de seguridad en el PC está hecha y comprobada.</string>
@@ -118,7 +132,7 @@
     <string name="backup_next">próxima %1$s</string>
     <string name="backup_error">la última falló</string>
     <string name="protection">Protección de los datos guardados</string>
-    <string name="protection_on">Activada: documentos y chats cifrados en el PC</string>
+    <string name="protection_on">Activada: documentos y conversaciones cifrados en el PC</string>
     <string name="protection_off">Desactivada</string>
     <string name="this_phone_may">Este teléfono puede</string>
     <string name="level_ask">Solo preguntar</string>
@@ -170,6 +184,8 @@
     <string name="theme_rose">Crepúsculo rosa</string>
     <string name="theme_mist">Niebla</string>
     <string name="theme_doodle_plus">Garabatos</string>
+    <string name="theme_warm_light">Papel cálido</string>
+    <string name="theme_warm_dark">Marrón cálido</string>
     <string name="theme_system">Automático</string>
     <string name="calendar">Calendario</string>
     <string name="calendar_auto">Automático, según el idioma</string>
@@ -200,7 +216,7 @@
     <string name="help_connect_title">Conectar con su PC</string>
     <string name="help_connect">• En el PC: StarkLLM &gt; Ajustes &gt; Teléfono &gt; Activar &gt; Mostrar código QR.\n• En la app: Escanear código QR y luego Vincular.\n• El teléfono y el PC deben estar en la misma wifi. Windows puede preguntar una vez: permita solo redes privadas.\n• Más PC: menú &gt; su PC &gt; Vincular otro PC.</string>
     <string name="help_ask_title">Preguntar por documentos</string>
-    <string name="help_ask">• Elija el espacio de trabajo con la etiqueta de carpeta sobre el campo de pregunta y pregunte.\n• Bajo la respuesta: los documentos que usó. Un aviso ámbar advierte de palabras citadas que no están en sus documentos.\n• «+» elige el modelo de IA y la base de conocimiento.\n• Puede salir del chat o de la app: la respuesta sigue llegando.</string>
+    <string name="help_ask">• Elija el espacio de trabajo con la etiqueta de carpeta sobre el campo de pregunta y pregunte.\n• Bajo la respuesta: los documentos que usó. Un aviso ámbar advierte de palabras citadas que no están en sus documentos.\n• «+» elige el modelo de IA y la base de conocimiento.\n• Puede salir de la conversación o de la app: la respuesta sigue llegando.</string>
     <string name="help_add_title">Enviar cartas y archivos</string>
     <string name="help_add">• «+» &gt; Cámara: fotografíe una carta; el PC lee el texto (OCR).\n• «+» &gt; Fotos o Archivos: PDF, EPUB, Word, PowerPoint, texto, imágenes.\n• Desde otras apps: Compartir &gt; StarkLLM y elija el espacio de trabajo.\n• El PC lo indexa; en un momento puede preguntar por él.</string>
     <string name="help_dictate_title">Dictar</string>
@@ -241,6 +257,10 @@
     <string name="src_photo">Foto</string>
     <string name="src_part">Parte %1$s</string>
     <string name="src_at">en %1$s</string>
+    <string name="src_slide">Diapositiva %1$s</string>
+    <string name="src_sheet">Hoja «%1$s»</string>
+    <string name="src_section">Sección «%1$s»</string>
+    <string name="src_chapter">Capítulo «%1$s»</string>
     <string name="src_ocr">leído de la imagen</string>
     <string name="src_vision">descrito por el modelo de imágenes</string>
     <string name="home_photo">Fotografiar una carta</string>
@@ -260,11 +280,11 @@
     <string name="queue_hint">Las preguntas se guardan cifradas solo en este teléfono y se envían solo a su PC.</string>
     <string name="widget_cover_name">Plazos de StarkLLM (pantalla externa)</string>
     <string name="kind_debt_collection">Reclamación de deuda</string>
-    <string name="kind_reminder">Recordatorio</string>
+    <string name="kind_reminder">Recordatorio de pago</string>
     <string name="kind_fine">Multa</string>
     <string name="kind_tax_notice">Aviso de impuestos</string>
     <string name="kind_payslip">Recibo de nómina</string>
-    <string name="kind_termination">Cancelación</string>
+    <string name="kind_termination">Rescisión</string>
     <string name="kind_statement">Estado de cuenta</string>
     <string name="kind_invoice">Factura</string>
     <string name="kind_job_offer">Oferta de empleo</string>
@@ -285,7 +305,7 @@
     <string name="nav_documents">Documentos</string>
     <string name="nav_privacy">Privacidad</string>
     <string name="privacy_open_hint">Qué tan privado es StarkLLM en el PC</string>
-    <string name="privacy_intro">Qué tan privado es ahora StarkLLM en tu PC. Tus documentos y el modelo de IA nunca salen del PC.</string>
+    <string name="privacy_intro">Qué tan privado es ahora StarkLLM en su PC. Sus documentos y el modelo de IA nunca salen del PC.</string>
     <string name="mode_connected_hint">El PC responde a este teléfono en casa y, si lo permitió, fuera de casa.</string>
     <string name="mode_offline">Totalmente sin conexión</string>
     <string name="mode_offline_hint">StarkLLM en el PC rechaza toda conexión, también la de este teléfono.</string>
@@ -296,4 +316,11 @@
     <string name="documents_none">No hay documentos nuevos.</string>
     <string name="language">Idioma</string>
     <string name="language_system">Idioma del teléfono</string>
+    <string name="pc_checking">Conectando…</string>
+    <string name="pc_unreachable">No disponible</string>
+    <string name="deadlines_kept">Guardado en este teléfono. Puede estar desactualizado.</string>
+    <string name="workspaces_unread">Sus espacios de trabajo aparecerán aquí cuando el PC responda. Entonces podrá empezar una conversación.</string>
+    <string name="documents_unread">Los documentos nuevos aparecerán aquí cuando el PC responda.</string>
+    <string name="chats_unread">Sus conversaciones aparecerán aquí cuando el PC responda.</string>
+    <string name="deadlines_unread">Sus plazos aparecerán aquí cuando el PC responda.</string>
 </resources>

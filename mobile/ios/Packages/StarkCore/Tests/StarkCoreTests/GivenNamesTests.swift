@@ -4,8 +4,15 @@ import Testing
 /// Only a name that is, letter for letter, one the PC gives is translated
 struct GivenNamesTests {
     @Test func titlesThePCGives() {
-        for title in ["", " ", "New Chat", "Untitled Chat"] { #expect(GivenNames.isGiven(title: title)) }
-        for title in ["New chat", "New Chat 2", "New Chat about taxes", "Steuer"] { #expect(!GivenNames.isGiven(title: title)) }
+        for title in ["", " ", "New Chat", "Untitled Chat", "Neuer Chat", "Nouvelle conversation"] { #expect(GivenNames.isGiven(title: title)) }
+        for title in ["New chat", "New Chat 2", "New Chat about taxes", "Steuer", "Image"] { #expect(!GivenNames.isGiven(title: title)) }
+    }
+
+    @Test func theFirstWorkspaceInAnyLanguage() {
+        for name in ["My documents", "Meine Dokumente", "Mes documents", "Belgelerim", "\u{0627}\u{0633}\u{0646}\u{0627}\u{062F} \u{0645}\u{0646}"] {
+            #expect(GivenNames.isMyDocuments(name))
+        }
+        for name in ["", "My Documents", "meine dokumente", "Meine Dokumente 2026", "Dokumente"] { #expect(!GivenNames.isMyDocuments(name)) }
     }
 
     @Test func workspacesThePCNames() {

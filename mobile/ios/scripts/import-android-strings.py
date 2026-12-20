@@ -35,7 +35,7 @@ KEYS = [
     "error_wrong_pc", "error_code_closed", "error_wrong_code",
     "error_server",
     "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
-    "greeting_evening", "workspaces", "no_workspaces", "workspace_numbered", "chats", "no_chats", "new_chat",
+    "greeting_evening", "workspaces", "no_workspaces", "workspace_numbered", "my_documents", "chats", "no_chats", "new_chat",
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
     "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
     "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part",

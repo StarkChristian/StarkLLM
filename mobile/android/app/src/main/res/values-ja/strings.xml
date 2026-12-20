@@ -38,6 +38,7 @@
     <string name="workspaces">ワークスペース</string>
     <string name="no_workspaces">まだワークスペースはありません。PC の StarkLLM で作成してください。</string>
     <string name="workspace_numbered">ワークスペース %1$s</string>
+    <string name="my_documents">マイドキュメント</string>
     <string name="new_chat">新しいチャット</string>
     <string name="no_chats">このワークスペースにはまだチャットがありません。</string>
     <string name="delete_chat">チャットを削除</string>
@@ -91,6 +92,19 @@
     <string name="model_default">PC の既定</string>
     <string name="use_kb">ナレッジベース</string>
     <string name="use_kb_hint">ナレッジベースのフォルダーも検索する</string>
+    <string name="switch_kb_short">文書</string>
+    <string name="web_search">Web 検索</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">チャットを検索</string>
+    <string name="chats_pinned">ピン留め</string>
+    <string name="chats_today">今日</string>
+    <string name="chats_yesterday">昨日</string>
+    <string name="chats_earlier">それ以前</string>
+    <string name="manage_workspaces">ワークスペースを管理</string>
+    <string name="home_title">今日</string>
+    <string name="new_chat_hint">手紙のことでも、ほかのことでも質問できます</string>
+    <string name="asks_in">質問先</string>
+    <string name="recent_chats">最近のチャット</string>
     <string name="uploaded">「%1$s」に送信しました。PC が今読み取っています。</string>
     <string name="dictation_empty">何も聞き取れませんでした。話している間、ボタンを押したままにしてください。</string>
     <string name="action_backup_done">PC のバックアップが完了し、テストも済みました。</string>
@@ -170,6 +184,8 @@
     <string name="theme_rose">ローズダスク</string>
     <string name="theme_mist">ミスト</string>
     <string name="theme_doodle_plus">落書き</string>
+    <string name="theme_warm_light">ウォームペーパー</string>
+    <string name="theme_warm_dark">ウォームブラウン</string>
     <string name="theme_system">自動</string>
     <string name="calendar">暦</string>
     <string name="calendar_auto">自動（言語に合わせる）</string>
@@ -238,6 +254,10 @@
     <string name="src_photo">写真</string>
     <string name="src_part">パート %1$s</string>
     <string name="src_at">%1$s</string>
+    <string name="src_slide">スライド %1$s</string>
+    <string name="src_sheet">シート「%1$s」</string>
+    <string name="src_section">セクション「%1$s」</string>
+    <string name="src_chapter">章「%1$s」</string>
     <string name="src_ocr">画像から読み取り</string>
     <string name="src_vision">画像モデルによる説明</string>
     <string name="home_photo">手紙を撮影</string>
@@ -293,4 +313,11 @@
     <string name="documents_none">新しいドキュメントはありません。</string>
     <string name="language">言語</string>
     <string name="language_system">スマホの言語</string>
+    <string name="pc_checking">接続中…</string>
+    <string name="pc_unreachable">接続できません</string>
+    <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
+    <string name="workspaces_unread">PC が応答すると、ワークスペースがここに表示されます。その後、チャットを始められます。</string>
+    <string name="documents_unread">PC が応答すると、新しいドキュメントがここに表示されます。</string>
+    <string name="chats_unread">PC が応答すると、チャットがここに表示されます。</string>
+    <string name="deadlines_unread">PC が応答すると、期限がここに表示されます。</string>
 </resources>

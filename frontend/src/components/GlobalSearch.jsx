@@ -160,7 +160,7 @@ export default function GlobalSearch({
           const res = await fetch(`/api/v1/search/global?q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${token}` } });
           if (!res.ok) throw new Error(`Search failed (${res.status})`);
           return res.json();
-        });
+        }, workspaces);
         if (isSubscribed) {
           setResults(data);
           setSelectedIndex(0);

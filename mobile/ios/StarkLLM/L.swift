@@ -21,11 +21,15 @@ enum L {
     }
 
     /// the title of a chat as it is shown: one the PC gave ("New Chat") in the language of the app
-    static func chatTitle(_ title: String) -> String { GivenNames.isGiven(title: title) ? String(localized: "new_chat") : title }
+    static func chatTitle(_ title: String) -> String {
+        if GivenNames.isGiven(title: title) { return String(localized: "new_chat") }
+        return GivenNames.isPicture(title: title) ? String(localized: "src_photo") : title
+    }
 
-    /// the name of a workspace as it is shown: one the PC gave ("Workspace 3") in the language of the app
+    /// the name of a workspace as it is shown: one the PC gave ("Workspace 3", "My documents") in the language of the app
     static func workspaceName(_ name: String) -> String {
-        GivenNames.workspaceNumber(name).map { format("workspace_numbered", $0) } ?? name
+        if GivenNames.isMyDocuments(name) { return String(localized: "my_documents") }
+        return GivenNames.workspaceNumber(name).map { format("workspace_numbered", $0) } ?? name
     }
 
     /// A file name to show: after an Arabic letter the numbers of a date would be laid out in reverse order

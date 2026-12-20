@@ -38,6 +38,7 @@
     <string name="workspaces">Çalışma alanları</string>
     <string name="no_workspaces">Henüz çalışma alanı yok. Bilgisayarınızdaki StarkLLM\'de bir tane oluşturun.</string>
     <string name="workspace_numbered">Çalışma Alanı %1$s</string>
+    <string name="my_documents">Belgelerim</string>
     <string name="new_chat">Yeni sohbet</string>
     <string name="no_chats">Bu çalışma alanında henüz sohbet yok.</string>
     <string name="delete_chat">Sohbeti sil</string>
@@ -91,6 +92,19 @@
     <string name="model_default">Bilgisayarın varsayılanı</string>
     <string name="use_kb">Bilgi tabanı</string>
     <string name="use_kb_hint">Bilgi tabanı klasörlerinde de ara</string>
+    <string name="switch_kb_short">Belge</string>
+    <string name="web_search">Web araması</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Sohbetlerde ara</string>
+    <string name="chats_pinned">Sabitlenenler</string>
+    <string name="chats_today">Bugün</string>
+    <string name="chats_yesterday">Dün</string>
+    <string name="chats_earlier">Daha önce</string>
+    <string name="manage_workspaces">Çalışma alanlarını yönet</string>
+    <string name="home_title">Bugün</string>
+    <string name="new_chat_hint">Bir mektup ya da başka bir şey hakkında sorun</string>
+    <string name="asks_in">Şurada sorar:</string>
+    <string name="recent_chats">Son sohbetler</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>
@@ -170,6 +184,8 @@
     <string name="theme_rose">Gül Alacakaranlığı</string>
     <string name="theme_mist">Sis</string>
     <string name="theme_doodle_plus">Karalama</string>
+    <string name="theme_warm_light">Sıcak kâğıt</string>
+    <string name="theme_warm_dark">Sıcak kahverengi</string>
     <string name="theme_system">Otomatik</string>
     <string name="calendar">Takvim</string>
     <string name="calendar_auto">Otomatik, dile göre</string>
@@ -240,6 +256,10 @@
     <string name="src_photo">Fotoğraf</string>
     <string name="src_part">Bölüm %1$s</string>
     <string name="src_at">%1$s anında</string>
+    <string name="src_slide">Slayt %1$s</string>
+    <string name="src_sheet">Çalışma sayfası “%1$s”</string>
+    <string name="src_section">Bölüm “%1$s”</string>
+    <string name="src_chapter">Kitap bölümü “%1$s”</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>
@@ -263,7 +283,7 @@
     <string name="kind_fine">Para cezası</string>
     <string name="kind_tax_notice">Vergi bildirimi</string>
     <string name="kind_payslip">Maaş bordrosu</string>
-    <string name="kind_termination">İptal bildirimi</string>
+    <string name="kind_termination">Fesih bildirimi</string>
     <string name="kind_statement">Hesap ekstresi</string>
     <string name="kind_invoice">Fatura</string>
     <string name="kind_job_offer">İş teklifi</string>
@@ -295,4 +315,11 @@
     <string name="documents_none">Yeni belge yok.</string>
     <string name="language">Dil</string>
     <string name="language_system">Telefonun dili</string>
+    <string name="pc_checking">Bağlanıyor…</string>
+    <string name="pc_unreachable">Ulaşılamıyor</string>
+    <string name="deadlines_kept">Bu telefonda kayıtlı. Güncel olmayabilir.</string>
+    <string name="workspaces_unread">Çalışma alanlarınız, bilgisayar yanıt verince burada görünür. O zaman sohbet başlatabilirsiniz.</string>
+    <string name="documents_unread">Yeni belgeler, bilgisayar yanıt verince burada görünür.</string>
+    <string name="chats_unread">Sohbetleriniz, bilgisayar yanıt verince burada görünür.</string>
+    <string name="deadlines_unread">Son tarihleriniz, bilgisayar yanıt verince burada görünür.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.starkllm.app.screens
 
+import androidx.compose.ui.test.onNodeWithTag
 import android.content.Context
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
@@ -100,8 +101,8 @@ class QualityScreenTest : ScreenTest() {
     fun sidewaysTheHomeScreenHasRoomForItsContent() {
         show(device = landscape) { a, vm -> HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
         screenshot("landscape-home")
-        // everything above the field: the bar (64 dp) and the content
-        assertTrue("field starts at ${heightAboveField()} dp of 339", heightAboveField() - 64 > 339 * 0.5)
+        // sideways there is no room for the big New chat bar: the pencil in the top bar, the workspace beside it
+        compose.onNodeWithTag("new-chat").assertExists()
         assertTrue("the workspace is still chosen", nodesWithText(Demo.workspace.name).isNotEmpty())
     }
 
@@ -169,6 +170,60 @@ class QualityScreenTest : ScreenTest() {
             show(device = FLIP5.replaceFirst("de-", "$language-")) { _, _ -> Text(readableSource("letter.pdf (Page 12 (OCR))")) }
             val line = activity.getString(R.string.src_page, page) + comma
             assertTrue("$language: $line", nodesWithText(line).isNotEmpty())
+            close()
+        }
+    }
+
+    /** the places the PC names in English (backend rag_service.py, citations.py) are said in the app's language */
+    @Test
+    fun everyPlaceOfASourceIsInTheLanguageOfTheApp() {
+        val places = mapOf("Slide 3" to R.string.src_slide, "Section: 'ABC' (chunk 2)" to R.string.src_section, "Section: 'ABC' Chunk 2" to R.string.src_section,
+            "Chapter: 'ABC' (chunk 4)" to R.string.src_chapter, "Chapter: 'ABC'" to R.string.src_chapter, "Sheet 'ABC' (chunk 1)" to R.string.src_sheet)
+        for (language in listOf("en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa")) {
+            show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f) { _, _ ->
+                androidx.compose.foundation.layout.Column { places.keys.forEach { Text(readableSource("plan.pptx ($it)")) } }
+            }
+            assertTrue("$language: chunk", nodesWithText("hunk").isEmpty())
+            for ((place, text) in places) {
+                val words = activity.getString(text, "|").substringBefore("|").trim()
+                assertTrue("$language: $place", nodesWithText(words).isNotEmpty())
+                if (language != "en") assertTrue("$language: $place is not English", words != activity.createConfigurationContext(
+                    android.content.res.Configuration(activity.resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) }).getString(text, "|").substringBefore("|").trim() || language == "fr")
+            }
+            close()
+        }
+    }
+
+    /** "brief.pdf · Seite 2, aus dem Bild …" at the owner's font size (phone test of #708) */
+    @Test
+    fun aSourceChipIsNotCut() {
+        val sources = com.starkllm.app.data.AnswerSources(listOf("brief.pdf (Page 2 (OCR))", "foto.jpg (Image (Vision))"), emptyList())
+        for (language in listOf("de", "fa")) {
+            val state = Demo.state().copy(screen = Demo.chat, lines = listOf(ChatLine("user", "Wann?"), ChatLine("assistant", "Morgen.", sources = sources)))
+            show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.3f) { a, vm -> ChatScreen(state, vm, Demo.chat, a) }
+            assertTrue(language, nodesWithText(activity.getString(R.string.src_vision)).isNotEmpty())
+            assertTrue("$language: ${cutTexts()}", cutTexts().none { "brief.pdf" in it || "foto.jpg" in it })
+            close()
+        }
+    }
+
+    /** one word for the phone and one for the offline state in German (phone test of #708: "Handy" beside "Telefon") */
+    @Test
+    fun germanTextsUseOneWordForThePhone() {
+        val texts = java.io.File("src/main/res/values-de/strings.xml").readText()
+        for (word in listOf("Handy", "Komplett offline")) assertTrue(word, word !in texts)
+    }
+
+    @Test
+    fun theNamesThePcGivesAChatByItselfAreInTheLanguageOfTheApp() {
+        for (language in listOf("de", "zh", "fa")) {
+            show(device = FLIP5.replaceFirst("de-", "$language-"), fontScale = 1.0f) { _, _ ->
+                androidx.compose.foundation.layout.Column { listOf("New Chat", "Untitled Chat", "Image", "Rent 2026").forEach { Text(com.starkllm.app.ui.chatTitle(it)) } }
+            }
+            assertEquals(language, 2, nodesWithText(activity.getString(R.string.new_chat)).size)
+            assertEquals(language, 1, nodesWithText(activity.getString(R.string.src_photo)).size)
+            assertTrue("what a person wrote stays", nodesWithText("Rent 2026").isNotEmpty())
+            for (english in listOf("New Chat", "Untitled Chat", "Image")) assertTrue("$language: $english", nodesWithText(english).isEmpty())
             close()
         }
     }

@@ -64,8 +64,8 @@ import com.starkllm.app.data.letterWarning
 @Composable
 internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    StarkScaffold(nav = NavTab.DOCUMENTS, topBar = {
-        Bar(stringResource(R.string.nav_documents), subtitle = state.link?.pcName, onMenu = openDrawer) {
+    StarkScaffold(topBar = {
+        Bar(stringResource(R.string.nav_documents), subtitle = pcSubtitle(state), onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -77,7 +77,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
                 NoticeCard(state, vm)
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { PhotoLetterButton(state) }
                 SectionLabel(stringResource(R.string.recent_documents))
-                if (state.home != null && recent.isEmpty()) EmptyHint(stringResource(R.string.documents_none))
+                if (recent.isEmpty()) EmptyHint(stringResource(if (state.home != null) R.string.documents_none else unreadText(state, R.string.documents_unread)))
             }
             items(recent, key = { "doc-${it.id}-${it.filename}" }) { doc ->
                 GlassCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
@@ -91,7 +91,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
                             Text(documentSummary(doc, letterKindText(doc.letterKind), deadlines, locale), style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp).testTag("document-row"))
                             doc.workspace?.takeIf { it.isNotBlank() }?.let {
-                                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                                Text(bidi(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                                     overflow = TextOverflow.Ellipsis)
                             }
                         }
@@ -100,7 +100,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
             }
             item { SectionLabel(stringResource(R.string.workspaces)) }
             val workspaces = state.workspaces.orEmpty()
-            if (state.workspaces != null && workspaces.isEmpty()) item { EmptyHint(stringResource(R.string.no_workspaces)) }
+            if (workspaces.isEmpty()) item { EmptyHint(stringResource(if (state.workspaces != null) R.string.no_workspaces else unreadText(state, R.string.workspaces_unread))) }
             items(workspaces, key = { "ws-${it.id}" }) { ws ->
                 ListCard(StarkIcons.Folder, workspaceName(ws.name), onClick = { vm.openWorkspace(ws) }) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -131,10 +131,10 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
     var confirmOffline by remember { mutableStateOf(false) }
     val confirmTitle = stringResource(R.string.confirm_action)
     val now = if (state.hello != null && !state.silent) Mode.CONNECTED else null
-    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_privacy), subtitle = state.link?.pcName, onMenu = openDrawer) }) { pad ->
+    StarkScaffold(topBar = { Bar(stringResource(R.string.nav_privacy), subtitle = pcSubtitle(state), onMenu = openDrawer) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            NoticeCard(state, vm)
+            NoticeCard(state, vm, Modifier)
             Text(stringResource(R.string.privacy_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp))
             GlassCard(Modifier.fillMaxWidth().testTag("privacy-track")) {
@@ -165,7 +165,7 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
                     Icon(StarkIcons.CloudOff, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_offline), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
                 }
-            } else {
+            } else if (state.hello != null) {   // before the PC answered it is not known what this phone may do
                 Text(stringResource(R.string.actions_not_allowed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp))
             }
