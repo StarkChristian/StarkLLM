@@ -128,6 +128,27 @@ def test_words_of_numbers_have_fixed_sounds_and_keep_the_joining_e():
     assert S.persian_sounds([DEY], lambda text: "di-e") == ["dey-e"], "also an -e only the reader heard"
 
 
+def test_no_is_never_read_as_nine_and_a_nine_is_one():
+    """Each "no" and "nine" of the sentences in order; the reader here always hears the other one."""
+    path = Path(T.__file__).parents[2] / "tools" / "voice_samples" / "fa_nine.json"
+    for sentence, expected in json.loads(path.read_text(encoding="utf-8")):
+        said = []
+        for line in T.spoken(sentence).split("\n"):
+            for clause in S.clauses(line):
+                if clause not in S.MARKS:
+                    words = clause.split()
+                    heard = S.persian_sounds(words, lambda text: " ".join("noh-e" if w == W["no"] else "x" for w in text.split()))
+                    said += [h for w, h in zip(words, heard) if T.bare(w) in (W["no"], W["ones"][9])]
+        assert [s.partition("-")[0] for s in said] == expected.split(), sentence
+
+
+def test_set_phrases_keep_their_joining_e():
+    for pair, said in W["joined_pairs"].items():
+        assert T.spoken(pair) == said + "." and T.spoken(said) == said + "."
+        assert said.split()[0][-1] in KASRA + T.HAMZA
+        assert T.bare(said.split()[0]).rstrip(KASRA + T.HAMZA) == pair.split()[0]
+
+
 def test_words_the_reader_says_wrongly_have_the_reading_of_the_dictionary():
     said = lambda word, heard: S.persian_sounds([word], lambda _: heard)
     assert said("\u0633\u0646\u062f", "sand") == ["sanad"] and said("\u0633\u0646\u062f", "sand-e") == ["sanad-e"]

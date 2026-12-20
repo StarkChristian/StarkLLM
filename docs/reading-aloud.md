@@ -81,15 +81,21 @@ and with the files as the app fetches them:
 
 The fixed sounds were added while looking at these seven sentences; the reader alone says 25 of 27. Of the 18 answers
 Whisper writes down 13 with at most 5 % wrong letters; the other ones hold Latin names, an address or an IBAN, which it writes
-in other letters. A person has not listened to them yet. Known mistakes: "sham-e kami", "yadet", "gharardad ejare".
+in other letters. A person has not listened to them yet. Known mistakes: "sham-e kami", "yadet".
 
 40 more words have a fixed reading (`sounds_of_the_dictionary`). `backend/tools/persian_words_check.py` lets the reader read every
 Persian text of the app and the made-up letters of the tests (5,397 pieces; 22,489 of their 30,056 words are in the dictionary) and
 lists the words it says in another way than English Wiktionary marks for Iran (read through kaikki.org). Each reading in our list
 is given there (apart from sounds that only change beside their neighbour, "mamba?" for "manba?") and was picked by hand: "sanad" was "sand", "menu" was "meno" or "manvi". Left out: words whose marked reading belongs to
-another word. One more is known: the word for "no" is written like "nine" without its vowel sign, and the reader says "noh" in
-24 of 54 places; which one is meant only the sentence tells. The known mistakes above stay: "gharardad" and "ejare" alone agree with the dictionary; the joining -e between
-two words is in no dictionary entry.
+another word. The joining -e between two words is in no dictionary entry.
+
+**"No" and "nine"** are written alike, and the reader said "nine" for many a "no". Now it is always "no" (`_no_or_nine` in
+`persian_text.py`), but for what is surely a number: directly before something counted (day, euro, percent), before "and a half", after
+"hour", "number" or "page", after "twenty and". "Neither ... nor" and "not ... but rather" stay "no". The nine of a
+digit carries its vowel sign and is always "noh". A nine in any other place is read as "no": the smaller harm.
+
+**Set phrases** (`joined_pairs`, ten): "gharardad-e ejare", "shomare-ye telefon" and others from letters get their
+joining -e always. To be confirmed by a person who speaks Persian.
 
 ## Measuring
 

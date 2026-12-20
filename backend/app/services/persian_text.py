@@ -244,6 +244,30 @@ def ordinal(n):
     return f"{before} {WORDS['ordinals'].get(last, last + chr(0x645))}".strip()
 
 
+_NO, _NINE = WORDS["no"], WORDS["ones"][9]
+_ALONE = rf"(?<![{LETTER}{_MARKS}{ZWNJ}]){_NO}(?![{LETTER}{_MARKS}{ZWNJ}])"
+_NUMBER_WORDS = _names([*WORDS["tens"][2:], *WORDS["hundreds"][1:], *WORDS["scales"][1:]])
+
+
+def _no_or_nine(text):
+    """"No" and "nine" are written alike. It is always "no", which must never be turned round, but for what is surely a
+    number: directly before something counted, before "and a half", after "hour", "number" or "page", and after "twenty
+    and". "Neither ... nor" (the word twice in a sentence, not after those) is "no" also before a day or a year, and so is "not ... but rather". The
+    nine of our own numbers carries its vowel sign and is not touched here."""
+    sure = (rf"(?:(?<![{LETTER}{ZWNJ}])(?:{_names(WORDS['before_nine'])})[{KASRA}{HAMZA}]? |(?<![{LETTER}{ZWNJ}])(?:{_NUMBER_WORDS}){_AND})")
+    text = re.sub(f"({sure}){_ALONE}", lambda m: m.group(1) + _NINE, text)
+    counted = rf"(?= (?:{_names(WORDS['counted'])})(?![{LETTER}])|{_AND}(?:{WORDS['half']}|{WORDS['quarter']})(?![{LETTER}]))"
+    parts = re.split(r"([.?!\n])", text)
+    return "".join(p if len(re.findall(_ALONE, p)) > 1 or WORDS["but_rather"] in p else re.sub(_ALONE + counted, _NINE, p) for p in parts)
+
+
+def _pairs(text):
+    """The -e between two words that always belong together ("rental contract"); the reader does not always hear it."""
+    for pair, said in WORDS["joined_pairs"].items():
+        text = re.sub(rf"(?<![{LETTER}]){pair}(?![{LETTER}])", said, text)
+    return text
+
+
 def spoken(text):
     """The text as it is read: one sentence or list item per line, each with a mark at its end."""
     text = _letters(_formatting(text))
@@ -265,5 +289,6 @@ def spoken(text):
         line = re.sub(r"\.{2,}", ".", line)
         line = re.sub(r"([,.?!;:])(?=[^\s,.?!;:])", r"\1 ", line)
         if re.search(r"\w", line):
+            line = _pairs(_no_or_nine(line))
             lines += re.split(r"(?<=[.?!])\s+", line if line[-1] in ".?!" else line.rstrip(",;: ") + ".")
     return "\n".join(lines)

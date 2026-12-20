@@ -63,7 +63,9 @@ def persian_sounds(words, reader):
             out.append("o" if len(near) == 3 and near[0] and near[2] else heard)
             continue
         sounds = known.get(persian_text.bare(word))
-        if sounds:
+        if word == persian_text.WORDS["no"]:
+            heard = sounds                                         # never joined to the next word
+        elif sounds:
             joined = (re.search("-y?e$", heard) or word[-1] in persian_text.KASRA + persian_text.HAMZA
                       or sounds[-1] == "?" and heard[-1:] == "e"                   # "Soruye?ye": Soru?-e
                       or sounds[-1] == "u" and word[-1] == "\u06cc")               # menu-ye is written with a letter

@@ -80,7 +80,23 @@ def main():
         said = S.persian_sounds(words, reader)
         if len(said) == len(words):
             for w, s in zip(words, said):
-                read[plain(w)][re.sub("-y?e$", "", s)] += 1
+                read[w if w == persian_text.WORDS["ones"][9] else plain(w)][re.sub("-y?e$", "", s)] += 1
+    # "no" and "nine" are written alike: in our texts, and in sentences where it is known which one is meant
+    no, nine = persian_text.WORDS["no"], persian_text.WORDS["ones"][9]
+    print("no and nine in our texts:", dict(read.get(no, {})), dict(read.get(nine, {})))
+    with open(os.path.join(os.path.dirname(__file__), "voice_samples", "fa_nine.json"), encoding="utf-8") as f:
+        sentences = json.load(f)
+    wrong = 0
+    for sentence, expected in sentences:
+        clauses = [c.split() for line in persian_text.spoken(sentence).split("\n") for c in S.clauses(line) if c not in S.MARKS]
+        got = [s.partition("-")[0] for words in clauses for w, s in zip(words, S.persian_sounds(words, reader)) if persian_text.bare(w) in (no, nine)]
+        if got != expected.split():
+            wrong += 1
+            print("other:", sentence, got)
+    print(len(sentences), "sentences with no or nine,", wrong, "wrong")
+    for said in persian_text.WORDS["joined_pairs"].values():
+        print("pair:", said, " ".join(S.persian_sounds(said.split(), reader)), "| without the sign:",
+              " ".join(reader(re.sub("[\u064b-\u0655]", "", said)).split()))
     rows = []
     checked = 0
     for word, ways in read.items():
