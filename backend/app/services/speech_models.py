@@ -279,6 +279,8 @@ def state(name: str) -> str:
 
 def _cache_bytes(whisper: str, since: float = 0.0) -> int:
     """What is on disk of a model, also while it comes in; parts left by a download that was cut off do not count."""
+    from app.core import onnx_quiet
+    onnx_quiet.quiet()
     from faster_whisper.utils import _MODELS
     from huggingface_hub import constants
     folder = os.path.join(constants.HF_HUB_CACHE, "models--" + _MODELS.get(whisper, whisper).replace("/", "--"), "blobs")
