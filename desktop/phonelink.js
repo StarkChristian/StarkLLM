@@ -24,7 +24,7 @@ const https = require('https');
 const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
-const { isCloudModel, onlyAllowedFields, webSearchFor } = require('./phone-question');
+const { CHAT_FIELDS, isCloudModel, onlyAllowedFields, webSearchFor } = require('./phone-question');
 
 const FIRST_PORT = 47615;
 const PORT_TRIES = 10;

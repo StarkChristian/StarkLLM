@@ -24,4 +24,4 @@ function isCloudModel(name) {
   return n.endsWith(':cloud') || n.endsWith('-cloud') || n.split('/').pop().includes(':cloud') || n.split(':').pop().includes('-cloud');
 }
 
-module.exports = { isCloudModel, onlyAllowedFields, webSearchFor };
+module.exports = { CHAT_FIELDS, isCloudModel, onlyAllowedFields, webSearchFor };
