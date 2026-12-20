@@ -149,8 +149,8 @@ def main():
             call(OLLAMA, "/api/generate", {"model": model, "stream": False})  # loads it: no load time in what follows
             for lang in ASK:
                 row = ask(args.api, token, workspace, model, lang)
-                if row["sent"] and (row["sent"][-1]["thinking"] or "</think>" in row["sent"][-1]["raw"]):
-                    row["early"] = early_ends(row["sent"][-1], model)
+                if row["sent"] and (row["sent"][0]["thinking"] or "</think>" in row["sent"][0]["raw"]):
+                    row["early"] = early_ends(row["sent"][0], model)
                     print(json.dumps(row["early"], ensure_ascii=False, indent=1), flush=True)
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 f.flush()

@@ -581,7 +581,7 @@ class LLMService:
                     if (message.get("content") or "").strip():
                         return data
                     # only thinking (ANSWER_NOW) or not a word: once more
-                    again = None if last else ask_again(payload, bool(message.get("thinking")))
+                    again = None if last else ask_again(payload, message.get("thinking"))
                     if again is None:
                         raise empty_answer_error(model, bool(message.get("thinking")))
                     payload = again

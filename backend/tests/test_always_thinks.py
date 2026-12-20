@@ -66,9 +66,30 @@ def test_the_page_hears_once_that_another_model_answers_at_once(monkeypatch):
     assert statuses == []
 
 
-def test_only_a_thought_is_asked_once_more_and_the_thought_still_stays_apart(monkeypatch):
-    seen, text = _ask(monkeypatch, "qwen3:4b", [THOUGHT[:2], HELLO], True)
-    assert text == "Hello." and [s["think"] for s in seen] == [True, True]
+def test_a_thought_that_takes_too_long_is_ended_and_the_answer_comes(monkeypatch):
+    """Two German sentences cost 442 seconds and 4,284 tokens on a processor (20 Dec 2026)."""
+    monkeypatch.setattr(always_thinks, "THOUGHT_SECONDS", 0)
+    endless = [{"message": {"thinking": "Okay, the user says hi."}}, {"message": {"thinking": " Let me think again."}}]
+    statuses = []
+    seen, text = _ask(monkeypatch, "qwen3:4b", [endless, HELLO], True, on_status=statuses.append)
+    assert text == "Hello." and statuses == ["faster_model:qwen3:4b-instruct"]
+    assert seen[1]["messages"] == [*USER, {"role": "assistant", "content": "", "thinking":
+                                           f"Okay, the user says hi.\n\n{always_thinks.END}\n"}]
+    assert seen[1]["think"] is True and USER == [{"role": "user", "content": "hi"}]
+
+
+def test_the_thought_of_another_model_is_never_cut(monkeypatch):
+    monkeypatch.setattr(always_thinks, "THOUGHT_SECONDS", 0)
+    seen, text = _ask(monkeypatch, "deepseek-r1:8b", [THOUGHT], True)
+    assert text == "Hello." and len(seen) == 1
+
+
+@pytest.mark.parametrize("stream", [True, False])
+def test_an_answer_that_was_only_a_thought_goes_on_from_it(monkeypatch, stream):
+    only = [{"message": {"thinking": "Hi means hello."}, "done": True}]
+    seen, _ = _ask(monkeypatch, "qwen3:4b", [only, HELLO], stream)
+    assert seen[1]["messages"][-1]["thinking"].startswith("Hi means hello.")
+    seen, _ = _ask(monkeypatch, "qwen3:8b", [only, HELLO], stream)  # as before
     assert seen[1]["messages"][-1]["content"] == ollama_first_token.ANSWER_NOW
 
 
