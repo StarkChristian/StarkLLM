@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { listed, photoCheckRows, readFromPicture, unsureIn } from '../src/utils/photoCheck.js';
+import { listed, photoCheckRows, readFromPicture, unsureIn, unsureParts } from '../src/utils/photoCheck.js';
 
 const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 const answer = (photoCheck) => ({ role: 'assistant', content: '84 EUR', photoCheck });
@@ -28,6 +28,10 @@ test('a number that was hard to read is named under every answer that gives it',
   assert.equal(listed(['IR05 0170', '12']), '\u2068IR05 0170\u2069 · \u206812\u2069');
   assert.deepEqual(unsureIn([{ unsure: ['12.50'] }, {}, { unsure: ['12.50', '7'] }]), ['12.50', '7']);
   assert.deepEqual(unsureIn(undefined), []);
+  assert.deepEqual(unsureParts(['12.50']), { named: ['12.50'], many: false });
+  assert.deepEqual(unsureParts(['12.50', '*']), { named: ['12.50'], many: true });
+  assert.deepEqual(unsureParts(Array.from({ length: 31 }, (_, i) => `${1000 + i}`)), { named: [], many: true });
+  assert.deepEqual(unsureParts(undefined), { named: [], many: false });
   const app = read('App.jsx');
   assert.match(app, /photoUnsure: m\.sources\.photo_unsure \|\| \[\]/);
   assert.match(app, /photoUnsure: saved\.sources\.photo_unsure \|\| \[\]/);

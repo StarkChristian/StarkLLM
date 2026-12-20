@@ -67,6 +67,14 @@ def main():
         for verdict, near in near_facts(score, e, row, letter):
             for group in (e["lang"], "all"):
                 marks[group][verdict, any(n in flat for n in near)] += 1
+        for key, verdict in score.score_entry(e, row).items():
+            if verdict == "reordered":      # right groups in another order: named when one named number holds all its digits
+                value = collections.Counter(plain(e["facts"][key]))
+                hit = any(not value - collections.Counter(plain(n)) for n in named)
+                for group in (e["lang"], "all"):
+                    marks[group]["reordered", hit] += 1
+                if args.show and not hit:
+                    print("order not named:", name, key)
         for word in map(plain, row["text"].split()):
             if len(word) >= 3:
                 right = word in truth or (len(word) >= 4 and any(word in t for t in truth))
@@ -81,7 +89,8 @@ def main():
     for group, c in sorted(marks.items()):
         print(f"{group:4} wrong {c['wrong', True] + c['wrong', False]}, named {c['wrong', True]}; "
               f"right {c['right', True] + c['right', False]}, doubted {c['right', True]}; beside {c['beside', True]}; "
-              f"facts that look normal but are wrong {c['plausible', True] + c['plausible', False]}, named {c['plausible', True]}")
+              f"facts that look normal but are wrong {c['plausible', True] + c['plausible', False]}, named {c['plausible', True]}; "
+              f"facts in another order {c['reordered', True] + c['reordered', False]}, named {c['reordered', True]}")
 
 
 if __name__ == "__main__":

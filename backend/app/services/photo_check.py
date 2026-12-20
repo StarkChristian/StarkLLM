@@ -13,11 +13,16 @@ figures may come from. The app shows its line at the first answer of a chat that
 read are named under every answer that gives them ("photo_unsure"). Rules only, no model call.
 """
 import hashlib
+import itertools
 import re
+from datetime import date
 from typing import Dict, Iterable, List
 
 from app.services.answer_sources import NUMBER
-from app.services.locale_rules import normalize_digits
+from app.services.locale_rules import (
+    gregorian_to_jalali, jalali_month_number, jalali_to_gregorian, month_number, normalize_digits,
+)
+from app.services.ocr_numbers import MANY
 
 PICTURE_LABEL = re.compile(r"\((?:OCR|Vision)\)\)?$")
 PICTURE_FILE = re.compile(r"\.(?:png|jpe?g|webp|tiff?|bmp|gif|heic)$", re.IGNORECASE)
@@ -31,12 +36,17 @@ def _figures(text: str) -> set:
     return {str(int(re.sub(r"\D", "", m))) for m in NUMBER.findall(text or "")}
 
 
-def _own_text(answer: str, files: Iterable[str]) -> str:
-    """The answer without the names of its documents, the places of its sources and the numbers of its lists."""
+def _without(answer: str, files: Iterable[str]) -> str:
+    """The answer without the names of its documents and the places of its sources."""
     text = answer or ""
     for name in sorted({f for f in files if f}, key=len, reverse=True):
         text = text.replace(name, " ")
-    return _LIST_NUMBER.sub(" ", _PLACE.sub(" ", text))
+    return _PLACE.sub(" ", text)
+
+
+def _own_text(answer: str, files: Iterable[str]) -> str:
+    """The same without the numbers of its lists."""
+    return _LIST_NUMBER.sub(" ", _without(answer, files))
 
 
 def answer_figures(answer: str, files: Iterable[str] = ()) -> set:
@@ -89,16 +99,35 @@ def _stands(digits: str, text: str, before: str = r"(?<!\d)") -> bool:
 
 
 def _date_in(number: str, answer: str) -> bool:
-    """A date also in other words: "26 January 2027", "2027-01-26" or "26.1." for "26.01.2027"."""
+    """A date also in other words: "26 January 2027", "2027-01-26", "26.1." or "6 Bahman 1405" for "26.01.2027"."""
     parts = re.findall(r"\d+", number)
-    if [len(p) for p in parts] not in ([1, 1, 4], [1, 2, 4], [2, 1, 4], [2, 2, 4], [4, 1, 1], [4, 1, 2], [4, 2, 1], [4, 2, 2]):
+    if sorted(map(len, parts)) not in ([1, 1, 4], [1, 2, 4], [2, 2, 4]) or len(parts[1]) == 4:
         return False
-    year, month, day = parts if len(parts[0]) == 4 else parts[::-1]
-    d, m = (rf"(?<!\d)0?{int(p)}(?!\d)" for p in (day, month))
-    return any(re.search(form, answer) for form in (
-        rf"{d}[^\d\n]{{1,30}}(?<!\d){year}(?!\d)",
-        rf"(?<!\d){year}\D{{1,3}}{m}\D{{1,3}}{d}",
-        rf"{d}[./-]{m}(?![./-]?\d)", rf"{d}[./-]{m}[./-]{year[2:]}(?!\d)"))
+    year, month, day = map(int, parts if len(parts[0]) == 4 else parts[::-1])
+    solar = 1300 <= year < 1500
+    try:        # the same day in the other calendar
+        other = jalali_to_gregorian(year, month, day) if solar else gregorian_to_jalali(date(year, month, day))
+    except ValueError:
+        other = None
+    if solar and other:
+        other = (other.year, other.month, other.day)
+    return any(_day_in(*day_of, answer) for day_of in ((year, month, day), other) if day_of)
+
+
+def _day_in(year: int, month: int, day: int, answer: str) -> bool:
+    d, m = (rf"(?<!\d)0?{p}(?!\d)" for p in (day, month))
+    if any(re.search(form, answer) for form in (
+            rf"{d}[^\d\n]{{1,30}}(?<!\d){year}(?!\d)",
+            rf"(?<!\d){year}\D{{1,3}}{m}\D{{1,3}}{d}",
+            rf"{d}\D{{1,3}}{m}\D{{1,3}}{year}(?!\d)", rf"{m}\D{{1,3}}{d}\D{{1,3}}{year}(?!\d)",
+            rf"{d}[./-]{m}(?![./-]?\d)", rf"{d}[./-]{m}[./-]{year % 100:02d}(?!\d)")):
+        return True
+    for found in itertools.chain(re.finditer(rf"([^\W\d_]+)\.?\s+{d}", answer), re.finditer(
+            rf"{d}(?:st|nd|rd|th|er|[.\u00ba])?\s+(?:(?:de|of)\s+)?([^\W\d_]+)", answer)):
+        if (jalali_month_number if 1300 <= year < 1500 else month_number)(found.group(1)) == month and not re.match(
+                r"\D{0,6}\d{4}(?!\d)", answer[found.end():]):        # without a year; with one it was looked for above
+            return True
+    return False
 
 
 def _phone_in(number: str, answer: str) -> bool:
@@ -115,32 +144,40 @@ def _phone_in(number: str, answer: str) -> bool:
 
 
 def _is_in(number: str, answer: str) -> bool:
-    """Whether an answer gives this number, written in its way or another. Not a number that only has it inside."""
+    """Whether an answer gives this number, written in its way or another, also with its groups in the other order (a
+    right-to-left page does not say which is right). Not a number that only has it inside."""
     number, answer = normalize_digits(number), normalize_digits(answer)
-    digits, groups = re.sub(r"\D", "", number), _WRITTEN.findall(number)
-    given = _WRITTEN.findall(answer)
-    values = {_value(g) for g in given}
+    groups = _WRITTEN.findall(number)
+    values = {_value(g) for g in _WRITTEN.findall(answer)}
     # up to four groups may also be numbers of a list, or the end of a card: one of them is enough, but not of a phone number
     some = groups if len(groups) == 1 else [g for g in groups if len(re.sub(r"\D", "", g)) >= 3] if (
         len(number.split()) <= 4 and not re.match(r"\(?[+0]", number)) else []
-    if any(_value(g) in values for g in some):
-        return True
-    if len(groups) > 1 or len(digits) >= 7:
-        code = re.sub(r"[\W_]", "", number).upper()
-        if _stands(digits, answer) or _stands(code, answer.upper(), r"(?<!\w)"):
+    return any(_value(g) in values for g in some) or any(
+        _whole_in(n, answer) for n in {number, " ".join(number.split()[::-1])})
+
+
+def _whole_in(number: str, answer: str) -> bool:
+    """Whether an answer gives all groups of a number in this order, however it parts them, or the end of a long one."""
+    digits = re.sub(r"\D", "", number)
+    if len(_WRITTEN.findall(number)) > 1 or len(digits) >= 7:
+        if _stands(digits, answer) or _stands(re.sub(r"[\W_]", "", number).upper(), answer.upper(), r"(?<!\w)"):
             return True
-        # a long number of the answer that is a part of it: an account number with other groups beside it
-        if any(len(n) >= 8 and n in digits for n in (re.sub(r"\D", "", m) for m in re.findall(r"\d[\d\s-]{6,}\d", answer))):
+        # a long number of the answer that is a part of it (an account number with other groups beside it), or its end
+        if any((len(n) >= 8 and n in digits) or (len(digits) >= 12 and digits.endswith(n))
+               for n in (re.sub(r"\D", "", m) for m in re.findall(r"\d[\d \u00a0\u202f-]{2,}\d", answer))):
             return True
-    return _date_in(number, answer) or _phone_in(number, answer)
+    return _phone_in(number, answer)
 
 
 def unsure(answer: str, evidence: List[Dict]) -> List[str]:
     """The numbers of an answer that were hard to read on the scan or photo (ocr_numbers.py), as the letter's text has
-    them. The app names them under the answer, every time."""
+    them, and MANY when the answer gives figures from a page with many such numbers. The app names them under the answer,
+    every time."""
     doubted = list(dict.fromkeys(n for e in evidence or [] for n in e.get("unsure") or []))
-    text = _own_text(answer, [e.get("file") for e in evidence]) if doubted else ""
-    return [n for n in doubted if _is_in(n, text)]
+    files = [e.get("file") for e in evidence or []] if doubted else []
+    text = _own_text(answer, files)
+    dates = normalize_digits(_without(answer, files))       # "26. Januar" at the begin of a line is no item of a list
+    return [n for n in doubted if (_figures(text) if n == MANY else _is_in(n, text) or _date_in(normalize_digits(n), dates))]
 
 
 def of_image(answer: str, image_b64: str, name: str = "") -> List[str]:

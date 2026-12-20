@@ -2947,5 +2947,6 @@
   "Dictate anyway": "Yine de dikte et",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "StarkLLM ile birlikte gelen küçük bir model eksik; bu yüzden arama ikinci sıralama adımı olmadan çalışıyor. StarkLLM'i yeniden kurmak onu geri getirir.",
   "Read from a picture: please check amounts, dates and numbers against the original.": "Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.",
-  "Hard to read in the picture: {numbers}. A digit may be wrong.": "Görselde zor okunuyor: {numbers}. Bir rakam yanlış olabilir."
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "Görselde zor okunuyor: {numbers}. Bir rakam veya rakamların sırası yanlış olabilir.",
+  "Many numbers on this page are uncertain.": "Bu sayfadaki birçok sayı kesin değil."
 }

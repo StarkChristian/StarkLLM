@@ -2947,5 +2947,6 @@
   "Dictate anyway": "Detta comunque",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Manca un piccolo modello incluso in StarkLLM, quindi la ricerca funziona senza la seconda fase di ordinamento. Reinstallando StarkLLM torna disponibile.",
   "Read from a picture: please check amounts, dates and numbers against the original.": "Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale.",
-  "Hard to read in the picture: {numbers}. A digit may be wrong.": "Difficile da leggere nell'immagine: {numbers}. Una cifra può essere sbagliata."
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "Difficile da leggere nell'immagine: {numbers}. Una cifra o l'ordine delle cifre può essere sbagliato.",
+  "Many numbers on this page are uncertain.": "Molti numeri di questa pagina sono incerti."
 }

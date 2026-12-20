@@ -43,7 +43,6 @@ MAX_FRAMES = 500
 MAX_PIXELS = 178_956_970     # as Pillow's own limit
 FULL_PIXELS = 120_000_000     # a larger picture is read at half its size
 VISION_LONG_SIDE = 1600
-REREAD_SECONDS = 20     # a second look at the numbers of a page that takes longer is given up
 # Tilt of a hand-held photo that is straightened before reading (degrees).
 MAX_SKEW = 10
 MIN_SKEW = 0.3
@@ -281,23 +280,6 @@ class OcrService:
         return OcrResult(text=ocr_numbers.text_of(lines), confidence=round(confidence, 1), box=box,
                          languages=list(languages) if languages else None, lines=lines)
 
-    def _numbers(self, img: Image.Image, result: OcrResult) -> None:
-        """Repairs the numbers of a read page and keeps which of them were hard to read (ocr_numbers.py)."""
-        installed = set(self.status().get("installed") or [])
-
-        def reread(box, languages, scale):
-            if not installed.issuperset(languages):
-                return []
-            tess = _tesseract()
-            part = img.crop((max(0, box[0]), max(0, box[1] - 12), min(img.width, box[2]), min(img.height, box[3] + 12)))
-            if scale != 1.0:
-                part = part.resize((max(1, round(part.width * scale)), max(1, round(part.height * scale))), Image.LANCZOS)
-            return ocr_numbers.lines_of(tess.image_to_data(
-                part, lang=tesseract_lang(languages), config=self._config("--psm 7"),
-                output_type=tess.Output.DICT, timeout=REREAD_SECONDS))
-        result.unsure = ocr_numbers.check(result.lines, reread)
-        result.text = ocr_numbers.text_of(result.lines)
-
     def read_image(self, img: Image.Image) -> OcrResult:
         """Read one picture. Raises if Tesseract is not available."""
         if not self.available:
@@ -327,7 +309,7 @@ class OcrService:
                 if again.readable and again.confidence >= result.confidence - 2:
                     result = again
         if result.readable and result.lines:
-            self._numbers(prepared, result)
+            result.unsure = ocr_numbers.check(result.lines)
         result.rotated = turn
         result.script = script
         return result

@@ -1,4 +1,4 @@
-"""The numbers of a scan or photo: their order, and the ones that were hard to read."""
+"""The numbers of a scan or photo: their text stays as it was read, and the uncertain ones are named."""
 import json
 import random
 
@@ -29,34 +29,7 @@ def native(text, zero):
     return "".join(chr(zero + int(c)) if c.isdigit() else c for c in text)
 
 
-# ---------------------------------------------------------------- order
-
-@pytest.mark.parametrize("printed, turned", [
-    ("02 5550 1420", True), ("1420 5550 02", False),          # the area code says where a phone number begins
-    ("020 7946 0731", True), ("0731 7946 020", False),
-    ("+98 21 5550", True), ("0312 555 01 88", True),
-    ("12 400 000", True), ("000 400 12", False),                # the short group of an amount is its first
-    ("0170 0000 0012 3456 7890 12", True),                      # of an account number its last
-    ("6037 9975 1234 5678", False), ("12 34", False),         # nothing says it: as Tesseract gave it
-    ("05/02/2027 300.00", False), ("5550", False),
-])
-def test_where_a_number_in_groups_begins(printed, turned):
-    for zero in (0x30, 0x660, 0x6F0):
-        assert N.number_order(native(printed, zero).split()) is turned, zero
-
-
-@pytest.mark.parametrize("zero", [0x30, 0x660, 0x6F0])
-def test_a_phone_number_in_a_right_to_left_line_is_not_turned_round(zero):
-    seen = line(PHONE, *native("1420 5550 02", zero).split(), PHONE, rtl=True)
-    assert N.text_of(page(seen)) == f"{PHONE} {native('02 5550 1420', zero)} {PHONE}"
-
-
-def test_the_label_in_brackets_stays_in_front_of_the_account_number():
-    seen = line(NUMBER, ":(IBAN)", "8", "2631", "EG38", rtl=True)
-    assert N.text_of(page(seen)) == NUMBER + " :(IBAN) EG38 2631 8"
-
-
-# ---------------------------------------------------------------- beside other numbers: nothing disappears or joins
+# ---------------------------------------------------------------- the text is never changed by guessing
 
 GOOD = "EG38 0019 0005 0000 0000 2631 8000 2"
 DE = "DE89 3704 0044 0532 0130 00"
@@ -78,12 +51,37 @@ def placed(text, rtl=False, gap=10, conf=95.0, confs=()):
 
 
 def read(words):
-    """(text, unsure numbers); nothing is read once more here."""
+    """(text, unsure numbers)"""
     lines = [((1, 1), words)]
-    unsure = N.check(lines, lambda *a: [])
-    text = N.text_of(lines)
+    unsure, text = N.unsure_numbers(lines), N.text_of(lines)
     assert all(N.meta([n], text) for n in unsure), (text, unsure)      # every mark finds its number in the text
     return text, unsure
+
+
+@pytest.mark.parametrize("zero", [0x30, 0x660, 0x6F0])
+@pytest.mark.parametrize("number", [
+    # right when a program printed the groups from right to left; rules that turned them by their looks spoiled these
+    "1 250 075", "12 500 050", "125 300 050", "1 250 000", "250 000 000", "8841 0275", "7734 2210 0456", "0912 345 07 09", "021 8877 0660",
+    "6037 9912 3456 0123", "98 2023 2022 2021",
+    # and these when they were printed from left to right: the same words, nobody can say which
+    "6789 345 0912", "500 400 112", "500 450 312", "789 3456 4012", "678 345 9012", "250 10", "1420 5550 02",
+])
+def test_groups_in_a_right_to_left_line_stay_as_they_were_read_and_are_named(number, zero):
+    number = native(number, zero)
+    assert read(line(PHONE, *number.split(), PHONE, rtl=True)) == (f"{PHONE} {number} {PHONE}", [number])
+
+
+def test_a_line_of_digits_alone_on_a_right_to_left_page():
+    digits = line("0912", "345", "6789")
+    assert N.check(page(line(*[PHONE] * 6, rtl=True), digits)) == ["0912 345 6789"]
+    assert N.check(page(line("Please", "call"), digits)) == []
+
+
+def test_signs_between_the_groups_and_one_group_alone():
+    assert read(line(PHONE, "6789", "-", "345", "-", "0912", rtl=True)) == (f"{PHONE} 6789 - 345 - 0912", ["6789 - 345 - 0912"])
+    assert read(line(PHONE, "09123456789", rtl=True))[1] == [] == read(line(PHONE, "000", "000", rtl=True))[1]
+    assert read(line(PHONE, "05/02/2027", "300.00", rtl=True))[1] == []       # two things, not one number
+    assert read(line(PHONE, "1450", "1300", "1200", "1100", "1980", rtl=True))[1] == ["1980", "1100", "1200", "1300", "1450"]
 
 
 @pytest.mark.parametrize("printed", [
@@ -101,7 +99,8 @@ def test_two_account_numbers_side_by_side():
 
 @pytest.mark.parametrize("printed, text", [
     (f"{IR} {PHONE}", f"{PHONE} {IR}"),
-    (f"4711 {IR} {PHONE}", f"{PHONE} {IR} 4711"),
+    (f"4711 {IR} {PHONE}", f"{PHONE} {IR} 4711"),       # main reads this one backwards: its check digits prove the order
+    (f"{' '.join(IR.split()[::-1])} {PHONE}", f"{PHONE} {IR}"),
     (f"500 | {IR} {PHONE}", f"{PHONE} {IR} 500"),
     (f"{IR} 500 {PHONE}", f"{PHONE} {IR} 500"),
 ])
@@ -120,15 +119,27 @@ def test_the_same_in_a_right_to_left_line(printed, text):
     (f"{DE} DE44 5001 0517 5407 3249 37", "DE44 5001 0517 5407 3249 37"),
 ])
 def test_a_wrong_account_number_stays_as_it_was_read_and_is_named(printed, named):
-    def another(*a):        # what a second look would say is never asked for or taken
-        raise AssertionError("read again")
     lines = [((1, 1), placed(printed))]
-    assert N.check(lines, another) == [named] and N.text_of(lines) == printed
+    assert N.check(lines) == [named] and N.text_of(lines) == printed
+
+
+@pytest.mark.parametrize("wrong", ["GB54 LOYD 8381 1248 4684 32", "NL02 ABNA 0123 4567 88", "DE89 3704 0044 0532 0130 01"])
+@pytest.mark.parametrize("beside", ["{}", "500 {}", "2 {}", "12.50 EUR {}", "{} 500", "{} 12.50 EUR", "IBAN {}", "IBAN: {}"])
+def test_a_number_beside_a_wrong_account_number_hides_nothing(wrong, beside):
+    text, unsure = read(placed(beside.format(wrong)))
+    assert text == beside.format(wrong) and len(unsure) == 1 and unsure[0].startswith(wrong[:-3])
+    assert read(placed(beside.format(wrong) + " " + PHONE, rtl=True))[1]
+
+
+def test_an_order_is_proven_by_groups_of_four_only():
+    # right check digits by chance, with a date among the "groups": stays as main has it
+    words = placed(f"GB29 2024-01-12 12- 345 {PHONE}", rtl=True)
+    assert N.in_reading_order(words) == N._line_order(words)
 
 
 def test_an_account_number_whose_country_was_not_read():
     text, unsure = read(line(NUMBER, "2", "8000", "2631", "0000", "0000", "0005", "0019", "\u06f4638", rtl=True))
-    assert unsure == ["\u06f4638 0019 0005 0000 0000 2631 8000 2"] and text == f"{NUMBER} {unsure[0]}"
+    assert unsure == ["2 8000 2631 0000 0000 0005 0019 \u06f4638"] and text == f"{NUMBER} {unsure[0]}"
     assert read(placed("IBAN 0689 3704 2044 1532 1130 12"))[1] == ["0689 3704 2044 1532 1130 12"]
     assert read(placed("6520 3947 0068:2018 0500 5852"))[1] == ["6520 3947 0068:2018 0500 5852"]
     assert read(placed("0010 0000 0987 65"))[1] == ["0010 0000 0987 65"]      # its begin under a stain
@@ -137,20 +148,11 @@ def test_an_account_number_whose_country_was_not_read():
 @pytest.mark.parametrize("printed, text", [
     ("2 | 250", "250 2"), ("2 | 350 | 700", "700 350 2"), ("\u06f2 | \u06f3\u06f5\u06f0 | \u06f7\u06f0\u06f0", "\u06f7\u06f0\u06f0 \u06f3\u06f5\u06f0 \u06f2"),
     ("12 | 400 | 000", "000 400 12"), ("1200 | 1300 | 1450 | 12", "12 1450 1300 1200"), ("0123456 | 2024", "2024 0123456"),
-    ("2021 | 2022 | 2023 | 98", "98 2023 2022 2021"), ("25 | 0912 345 6789", "0912 345 6789 25"), ("0912 345 6789 | 25", "25 0912 345 6789"),
-    ("Nokia | 2 | 250", "Nokia 2 250"),         # a table with Latin names: as before
-    ("2 | Nokia | 250", "250 Nokia 2"), ("6789 345 0912", "0912 345 6789"), ("12 400 000", "12 400 000"),
+    ("2021 | 2022 | 2023 | 98", "98 2023 2022 2021"), ("Nokia | 2 | 250", "Nokia 2 250"), ("2 | Nokia | 250", "250 Nokia 2"),
 ])
-def test_columns_never_join_or_change_places(printed, text):
+def test_columns_are_no_groups_of_one_number(printed, text):
     assert read(placed(f"{printed} {PHONE}", rtl=True)) == (f"{PHONE} {text}", [])
-
-
-def test_an_order_that_loses_a_word_is_not_taken(monkeypatch):
-    words = placed(f"500 {IR} {PHONE}", rtl=True)
-    given = " ".join(w.text for w in words)
-    monkeypatch.setattr(N, "_ordered", lambda seen: seen[:-1])
-    text, unsure = read(words)
-    assert text == given and "500" in unsure and "0170" in unsure
+    assert read(placed(f"25 | 0912 345 6789 {PHONE}", rtl=True)) == (f"{PHONE} 6789 345 0912 25", ["6789 345 0912"])
 
 
 def test_any_line_keeps_its_letters_and_every_mark_finds_its_number():
@@ -160,8 +162,14 @@ def test_any_line_keeps_its_letters_and_every_mark_finds_its_number():
     for _ in range(3000):
         rtl = rng.random() < 0.6
         words = placed(" ".join(w for w in rng.choices(some, k=7) if rtl or w != PHONE), rtl=rtl, conf=rng.choice([60, 95]))
-        before = sorted("".join(w.text for w in words))
-        assert sorted("".join(read(words)[0].split())) == before
+        now, before = read(words)[0].split(), [w.text for w in N._line_order(words)]
+        assert sorted(now) == sorted(" ".join(before).split())
+        # only the groups of a right account number may stand in another order than before
+        for account in (IR.split(), DE.split()):
+            for i in range(len(now)):
+                if now[i:i + len(account)] == account and before[i:i + len(account)] == account[::-1]:
+                    before[i:i + len(account)] = account
+        assert now == before
 
 
 @pytest.mark.parametrize("printed", ["1200 1300 1450 1980 1100", "100 1200 1300 1400", "12 2021 2022 2023", "1200 1300 1450 1980 1100 12",
@@ -175,20 +183,12 @@ def test_of_a_list_only_the_number_that_was_hard_to_read_is_named():
     assert read(placed("0170 123 45 67", confs={"45": 50}))[1] == ["0170 123 45 67"]      # of a phone number all of it
 
 
-def test_a_full_stop_read_as_the_first_digit_of_a_phone_number():
-    lines = page(line(PHONE, "1420", "5550", ("102", 66), rtl=True))
-    assert N.check(lines, lambda *a: page(line((".02", 67), "5550", "1420"))) == ["02 5550 1420"]
-    assert N.text_of(lines) == PHONE + " 02 5550 1420"
-    other = page(line(PHONE, "1420", "5550", ("102", 66), rtl=True))        # another reading of the rest: not taken
-    N.check(other, lambda *a: page(line((".02", 67), "5556", "1420")))
-    assert "102" in N.text_of(other)
-
-
-def test_a_second_look_that_fails_stops_nothing():
-    def broken(*a):
-        raise RuntimeError("Tesseract process timeout")
-    lines = page(line(NUMBER, "2", "8000", "2631", "0019", "\u06f4638", rtl=True))
-    assert N.check(lines, broken) and "8000" in N.text_of(lines)
+def test_an_error_stops_nothing_and_drops_no_mark(monkeypatch):
+    def broken(*a, **k):
+        raise RuntimeError("broken")
+    monkeypatch.setattr(N, "_accounts", broken)
+    lines = page(line(NUMBER, "8000", "2631", "12", rtl=True))
+    assert N.check(lines) == ["8000", "2631"] and N.text_of(lines) == f"{NUMBER} 8000 2631 12"
 
 
 # ---------------------------------------------------------------- unsure numbers
@@ -208,10 +208,22 @@ def test_arabic_digits_are_unsure_on_an_arabic_page_only():
     al = ["\u0627\u0644\u0645\u0628\u0644\u063a", "\u0627\u0644\u0633\u062f\u0627\u062f", "\u0642\u0628\u0644", "\u062a\u0627\u0631\u064a\u062e",
           "\u0627\u0644\u062d\u0633\u0627\u0628"]
     lines = page(line(*al, "\u06f1\u06f6\u06f5\u06f0", rtl=True))
-    assert N.check(lines) == ["\u0661\u0666\u0665\u0660"] and "\u0661\u0666\u0665\u0660" in N.text_of(lines)  # and its own digits
+    assert N.check(lines) == ["\u06f1\u06f6\u06f5\u06f0"] and "\u06f1\u06f6\u06f5\u06f0" in N.text_of(lines)      # as it was read
     persian = ["\u0645\u0628\u0644\u063a", "\u0642\u0627\u0628\u0644", "\u067e\u0631\u062f\u0627\u062e\u062a", "\u062a\u0627\u0631\u06cc\u062e", NUMBER]
     lines = page(line(*persian, "\u06f1\u06f6\u06f5\u06f0", rtl=True))
     assert N.check(lines) == [] and "\u06f1\u06f6\u06f5\u06f0" in N.text_of(lines)
+
+
+def test_more_than_thirty_numbers_are_all_kept_and_the_page_is_named():
+    lines = page(*[line("Nr.", (str(1000 + i), 60)) for i in range(31)], line(PHONE, "5678", "1234", "102", rtl=True))
+    unsure = N.check(lines)
+    assert len(unsure) == 32 and unsure[-1] == "5678 1234 102"
+    last = N.meta(unsure, f"{PHONE} 5678 1234 102")
+    assert N.of_meta(last) == ["5678 1234 102", N.MANY] and N.note(last).startswith("(MANY NUMBERS on this page")
+    assert N.MANY not in N.of_meta(N.meta(unsure[:30], "Nr. 1000")) and N.meta(unsure, "nothing") == {}
+    one = [{"file": "a.jpg", "unsure": N.of_meta(last)}]
+    assert photo_check.unsure("Call 102 1234 5678.", one) == ["5678 1234 102", N.MANY]
+    assert photo_check.unsure("You owe 77 EUR.", one) == [N.MANY] and photo_check.unsure("Yes.", one) == []
 
 
 def test_the_picture_reader_hands_them_on(monkeypatch):
@@ -283,6 +295,11 @@ def test_other_digits_and_spaces_in_the_answer():
     ("+49 170 1234567", "Rufen Sie 0170 1234567 an."), ("0170 1234567", "Call +49 (0)170 123 45 67."), ("0170 1234567", "0049 170 1234567"),
     ("+98 21 5550 1420", "021-5550-1420"), ("+49 170 1234567", "+491701234567"),
     ("26.01.2027", "am 26. Januar 2027"), ("26.01.2027", "January 26, 2027"), ("26.01.2027", "2027\u5e741\u670826\u65e5"), ("26.01.2027", "bis 26.1."),
+    ("2027-01-26", "am 26.01.2027"), ("2027-01-26", "due 26/01/2027"), ("2027-01-26", "01/26/2027"), ("26.01.2027", "26. Januar 2027"),
+    ("26.01.2027", "am 26. Januar"), ("26.01.2027", "on January 26th"), ("26.01.2027", "le 26 janvier"), ("26.01.2027", "26/01/27"),
+    ("1405/11/06", "bis 26. Januar 2027"), ("26.01.2027", "1405/11/06"), ("\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6", "6 \u0628\u0647\u0645\u0646"),
+    (DE, "Die IBAN endet auf 0130 00."), (DE, "ending in 3000"), ("6789 345 0912", "0912 345 6789"), ("6789 345 0912", "+98 912 345 6789"),
+    ("500 400 12", "12.400.500 Rial"), ("6789 - 345 - 0912", "09123456789"),
     (DE, "IBAN " + DE.replace(" ", "")), ("GB54 LOYD 8381 1248 4684 32", "GB54LOYD83811248468432"), ("RE-2024-0815", "Rechnung RE-2024-0815"),
     ("0019 0005 0000 0000 2631 500", "Konto 0005 0000 0000 2631"), ("6037 9975 1234 5678", "the card ending in 5678"),
 ])
@@ -292,7 +309,7 @@ def test_an_answer_gives_the_number_in_another_form(number, answer):
 
 @pytest.mark.parametrize("number, answer", [
     ("123", "Im Jahr 2024: 5 123 St\u00fcck, 51234 und 5.123,00 EUR"), ("12.36.2024", "Im Jahr 2024 sind es 12 Monate."), ("1.200,00", "1.200,50 oder 11200"),
-    ("0170 1234567", "0171 1234567 oder 90170 12345678"), ("+49 170 1234567", "5170 12345679"), ("26.01.2027", "26.01.2026"), (DE, DE2),
+    ("0170 1234567", "0171 1234567 oder 90170 12345678"), ("+49 170 1234567", "5170 12345679"), ("26.01.2027", "26.01.2026"), ("26.01.2027", "26. Januar 2026"), ("26.01.2027", "am 26. Februar"), (DE, "ending in 3001"), (DE, DE2),
     ("1200", "1. 200 EUR"),
 ])
 def test_not_a_number_that_only_has_it_inside(number, answer):

@@ -17,6 +17,17 @@ export function photoCheckRows(messages) {
   return rows;
 }
 
+const MANY = '*'; // services/ocr_numbers.py: many numbers of that page are uncertain
+const MOST_NAMED = 30;
+
+// what the line says about numbers that were hard to read: their names, and whether they are many. Too many to name
+// them all: only that they are many.
+export function unsureParts(numbers) {
+  const named = (numbers || []).filter((n) => n !== MANY);
+  const tooMany = named.length > MOST_NAMED;
+  return { named: tooMany ? [] : named, many: tooMany || named.length < (numbers || []).length };
+}
+
 // the numbers as a list, each with its own direction (an account number in a Persian sentence)
 export function listed(numbers) {
   return numbers.map((n) => `\u2068${n}\u2069`).join(' · ');
