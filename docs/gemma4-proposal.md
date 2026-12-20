@@ -16,14 +16,14 @@ passes the harder test with tools; the single tool calls passed (9 of 9 each, in
 
 | | `gemma4:e4b` | `gemma4:12b` | `gemma4:26b` (measured: `26b-a4b-it-q4_K_M`) |
 | --- | --- | --- | --- |
-| Persian letters of 15: as it is / small correction / no | 5 / 5 / 5 | 7 / 5 / 3 | 8 / 7 / 0 |
+| Persian letters of 15: as it is / small correction / no | 5 / 5 / 5 | 6 / 6 / 3 | 6 / 8 / 1 |
 | Persian, grade | usable | usable | usable |
 | German, English, Turkish, read | not read | good, good, usable | good, good, good |
 | Points (not read): ar, zh, ja, es, fr, it | 100, 100, 93, 97, 100, 100 | 100, 100, 97, 100, 100, 100 | 97, 97, 90, 97, 100, 100 |
 | Tools | single calls passed | single calls passed | single calls passed |
 | Pictures | yes, says Ollama; not measured by us | the same | the same |
 | Video memory used, window 4096 / 8192 / 16384, alone on the card | 4.6 / 4.8 / 4.9 GB | 8.5 / 8.7 / 8.8 GB | 17.9 / 18.0 / 18.1 GB |
-| Persian letters with the letter lines (`letters3`), read on the test laptop | 5 / 10 / 0 | 12 / 3 / 0 | 13 / 2 / 0 |
+| Persian letters with the letter lines (`letters3`), read on the test laptop | 5 / 10 / 0 | 11 / 4 / 0 | 13 / 2 / 0 |
 | Oldest Ollama | 0.30.9 | 0.30.9 | 0.30.9 (the measured file: 0.20.0) |
 
 For comparison, the same 15 letters: `qwen3:14b` 2 / 4 / 9, `gemma3:12b` 3 / 8 / 4. `qwen3:8b` and the two small models of today
