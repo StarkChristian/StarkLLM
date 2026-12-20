@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import { memoryText, sizeText, durationParts, mainGraphics, largerFittingCurrent } from './modelFit';
 import { isolate } from './bidi';
 import { UI_LOCALE, list } from './locale';
-import { chatModelSentence, languageSentence } from './modelLanguageText';
+import { languageSentence } from './modelLanguageText';
 
 // The texts of the model picker: "Fits well" / "Tight (slower)" / "Will not fit" and why, in one sentence.
 
@@ -52,7 +52,7 @@ export function recommendationSentence(recommendation, hardware, current) {
   if (keep) return t('Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.', { model: isolate(keep), suggestion: isolate(model) });
   const aboutLanguage = languageSentence(recommendation.text, recommendation.language);
   if (aboutLanguage) return aboutLanguage;
-  return [reason(recommendation, hardware, isolate(model)), chatModelSentence(recommendation.text, recommendation.language)].filter(Boolean).join(' ');
+  return reason(recommendation, hardware, isolate(model));
 }
 
 function reason(recommendation, hardware, model) {
