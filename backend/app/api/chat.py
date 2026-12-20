@@ -1545,7 +1545,8 @@ async def _fit_messages(ct):
     if not req.compare and total_messages % 5 == 0 and total_messages > 0:
         background_tasks.add_task(memory_service.suggest_from_conversation,
                                   [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
-                                  ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None)
+                                  ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None,
+                                  owner=(current_user.id, ct.ws.id if ct.ws else 0))
 
     # what the answer must never repeat: the instructions, without the documents, web results, memory and dates
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
@@ -2099,7 +2100,8 @@ async def trigger_summarization(
 
         # suggestions only (from the user's own messages): nothing becomes memory before the user accepts it
         added = memory_service.suggest_from_conversation([(m.role, replaced_notice.strip(m.content)) for m in history],
-                                                     household.memory_scope(ws, current_user.id), chat_obj.id)
+                                                     household.memory_scope(ws, current_user.id), chat_obj.id,
+                                                     owner=(current_user.id, ws.id if ws else 0))
         return {"status": "Memory suggestions updated", "suggestions": added}
     except HTTPException:
         raise

@@ -53,6 +53,8 @@ import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { openSideQuestions } from '../utils/sideQuestion';
+import MemoryCard from './MemoryCard';
+import { useMemoryCard } from '../hooks/useMemoryCard';
 
 // The text of a source chip under an answer: label, file names and places, each isolated, in the language and
 // direction of the answer (components/SourceChipText.js)
@@ -654,6 +656,8 @@ export default function ChatArea({
   // the AI's memory of a long chat: meter, divider where the summary ends, the summary dialog (ChatMemory.jsx)
   const memory = useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, workspaceId });
   const dividerAt = dividerAfter(messages, memory.ctx);
+  // memory step 3: when the user leaves this chat or pauses, a small card offers what StarkLLM noticed (MemoryCard.jsx)
+  const memoryCard = useMemoryCard({ token, workspaceId, chatId, messageCount: messages.length });
   // screen readers: one line when an answer starts, the answer once when it is finished (not every streamed token)
   const [announcement, setAnnouncement] = useState('');
   const wasGenerating = useRef(isGenerating);
@@ -1020,6 +1024,7 @@ export default function ChatArea({
           token={token}
         />
       )}
+      {memoryCard.card && <MemoryCard card={memoryCard.card} token={token} onDrop={memoryCard.drop} onClose={memoryCard.close} />}
     </div>
   );
 }
