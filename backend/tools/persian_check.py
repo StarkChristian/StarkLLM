@@ -44,7 +44,6 @@ def main():
         report.append(line)
         print(line, flush=True)
 
-    voice_packages.PACKAGES["fa"]["offered"] = True            # only in this process: the button for it is not there yet
     voice_packages.download("fa")                              # the files as the app fetches them, with their checksums
     voice = voice_packages.PACKAGES["fa"]["voice"]
     model = voice_service.voice_models()[voice]
