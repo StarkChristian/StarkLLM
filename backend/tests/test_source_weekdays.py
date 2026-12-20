@@ -1,4 +1,4 @@
-"""The weekdays of web results stand in the prompt with their names in the language of the answer (services/source_weekdays.py)."""
+"""The weekdays of web results stand in Persian in the prompt of a Persian answer (services/source_weekdays.py)."""
 import os
 import sys
 

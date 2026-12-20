@@ -4,7 +4,8 @@ Persian answer, where the page says "closed on Mondays".
 qwen3:8b, 20 December 2026: "closed on Mondays" became Sunday, Saturday, Wednesday or Thursday in Persian answers, while
 the price and the hours of the same line were right: the model read the right line and translated the day wrongly. What
 did not help: a list of the names in the rules, and the name in brackets behind or in front of the day (the model copied
-the brackets and wrote a wrong second day into them). The name instead of the day: 14 answers of 15 right, before 1 of 9.
+the brackets and wrote a wrong second day into them). The name instead of the day: the day asked for
+was right in 25 answers of 27, before in 1 of 21.
 Only for NAMED: Arabic, Turkish and Japanese answers had the right day without it, nine times of nine each. Only full
 names and clear short forms; titles and addresses stay as they are, the answer names them.
 """
