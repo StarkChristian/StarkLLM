@@ -27,7 +27,7 @@ class FakeResponse:
 
     def __init__(self, lines=None, hang=0.0, status=200, body=None):
         self.status_code = status
-        self._lines = [json.dumps(x).encode() for x in (lines or [])]
+        self._lines = [json.dumps(x).encode() for x in (lines or ([body] if body is not None else []))]
         self._hang = hang
         self._body = body
         self.text = json.dumps(body) if body is not None else ""
@@ -73,6 +73,66 @@ def _stream(monkeypatch, responses, statuses=None, seen=None, model="qwen3:4b"):
     monkeypatch.setattr(requests, "post", post)
     kw = {"on_status": statuses.append} if statuses is not None else {}
     return "".join(L.LLMService().generate_chat(model, [{"role": "user", "content": "hi"}], stream=True, **kw))
+
+
+class SlowStream(FakeResponse):
+    """A model that writes a word every `pause` seconds; silent_after: it says nothing more after that many words."""
+
+    def __init__(self, words, pause, silent_after=None):
+        super().__init__([{"message": {"role": "assistant", "content": w}} for w in words]
+                         + [{"done": True, "message": {"role": "assistant", "content": ""}, "eval_count": len(words), "done_reason": "stop"}])
+        self._pause, self._silent_after = pause, silent_after
+
+    def iter_lines(self):
+        for i, line in enumerate(self._lines):
+            if i == self._silent_after:
+                raise requests.exceptions.ReadTimeout("silent")
+            time.sleep(self._pause)
+            yield line
+
+
+# ---- 0. only silence is limited, never the length of an answer (Topol, long chat L08: 504 after 150 s, nothing kept)
+
+def test_an_answer_in_one_piece_is_asked_for_as_a_stream_and_may_take_longer_than_every_limit(monkeypatch, quick):
+    monkeypatch.setattr(L, "REQUEST_TIMEOUT_SECONDS", 0.3)
+    seen = []
+
+    def post(url, json=None, timeout=None, **kw):
+        seen.append(json)
+        if not json["stream"]:   # Ollama without a stream is silent until the last word
+            raise requests.exceptions.ReadTimeout("silent")
+        return SlowStream([f"w{i} " for i in range(15)], 0.05)   # 0.75 s, more than 0.3 and 0.4
+    monkeypatch.setattr(requests, "post", post)
+    data = L.LLMService().generate_chat("qwen3:14b", [{"role": "user", "content": "hi"}], options={"num_ctx": 4096})
+    assert data["message"] == {"role": "assistant", "content": "".join(f"w{i} " for i in range(15))}
+    assert data["eval_count"] == 15 and data["done_reason"] == "stop" and len(seen) == 1
+
+
+def test_an_answer_in_one_piece_leaves_the_speed_of_the_streamed_one_alone(monkeypatch, quick):
+    monkeypatch.setattr(requests, "post", lambda url, **kw: FakeResponse(
+        [{"message": {"content": "PONG"}}, {"done": True, "eval_count": 9, "eval_duration": 10 ** 9}]))
+    L._stream_stats.value = {"tokens": 5, "seconds": 1.0}
+    L.LLMService().generate_chat("qwen3:4b", [{"role": "user", "content": "hi"}])
+    assert L.take_stream_stats() == {"tokens": 5, "seconds": 1.0}
+
+
+def test_a_model_that_stops_in_the_middle_is_an_error_after_the_words_it_wrote(monkeypatch, quick):
+    monkeypatch.setattr(requests, "post", lambda url, **kw: SlowStream(["one ", "two ", "three"], 0.0, silent_after=2))
+    got = []
+    with pytest.raises(L.LLMBackendError) as e:
+        for piece in L.LLMService().generate_chat("qwen3:4b", [{"role": "user", "content": "hi"}], stream=True):
+            got.append(piece)
+    assert "".join(got) == "one two " and e.value.kind == "timeout"
+
+
+def test_a_long_prompt_gets_more_time_for_its_first_word():
+    from app.services import ollama_first_token as F
+    ask = lambda words: {"messages": [{"role": "user", "content": "word " * words}]}
+    assert F.first_word_limit(ask(100)) == 180
+    assert 300 < F.first_word_limit(ask(4000)) < 600
+    assert F.first_word_limit(ask(60000)) == F.LONGEST_FIRST_WORD
+    for words in (100, 4000, 60000):   # the watch of the first word decides, not the socket
+        assert F.stream_socket_timeout(ask(words)) > F.first_word_limit(ask(words))
 
 
 # ---- 1. the wait for the first word

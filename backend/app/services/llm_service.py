@@ -7,7 +7,6 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import context_budget
 from app.services import ollama_first_token
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
@@ -541,35 +540,8 @@ class LLMService:
         if stream:
             return strip_role_marker_stream(self._stream_response(url, payload, on_status))
         else:
-            try:
-                for last in (False, True):
-                    response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
-                    if response.status_code == 404:
-                        raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                    if response.status_code >= 400:
-                        raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                    data = response.json()
-                    note_call(payload, data)
-                    context_budget.note_engine_count(model, payload["messages"], data.get("prompt_eval_count"), options.get("num_ctx"))
-                    message = data.get("message") or {}
-                    if message.get("content"):
-                        message["content"] = strip_role_marker(message["content"])
-                    if (message.get("content") or "").strip():
-                        return data
-                    # only thinking (ANSWER_NOW) or not a word: once more
-                    again = None if last else ask_again(payload, bool(message.get("thinking")))
-                    if again is None:
-                        raise empty_answer_error(model, bool(message.get("thinking")))
-                    payload = again
-            except LLMBackendError as e:
-                logger.error(f"LLM API Error ({e.kind}): {e}")
-                raise
-            except requests.exceptions.RequestException as e:
-                logger.error(f"LLM API Error: {e}")
-                friendly = _transport_error(payload.get("model"), e)
-                if friendly:
-                    raise friendly from e
-                raise
+            # also streamed, and put together here: a limit on the whole answer would cut a long one (ollama_first_token)
+            return ollama_first_token.whole(url, dict(payload, stream=True))
 
     def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
         """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud

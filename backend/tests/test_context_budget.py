@@ -100,8 +100,14 @@ def test_ollama_gets_more_than_16384_only_when_the_prompt_needs_it(monkeypatch):
         def raise_for_status(self):
             pass
 
-        def json(self):
-            return {"message": {"content": "ok"}}
+        def iter_lines(self):
+            yield b'{"message": {"content": "ok"}, "done": true}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
 
     monkeypatch.setattr(mod.requests, "post", lambda url, json=None, timeout=None, **kw: sent.append(json) or Answer())
     monkeypatch.setattr(cb, "max_context", lambda model: looked_up.append(model) or 32768)
