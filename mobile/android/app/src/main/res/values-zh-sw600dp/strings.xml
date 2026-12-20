@@ -39,4 +39,5 @@
     <string name="mode_offline_hint">电脑上的 StarkLLM 拒绝所有连接，包括这台设备的连接。</string>
     <string name="privacy_switch_note">设备只能让它更私密。要恢复，请在电脑上更改。</string>
     <string name="language_system">设备语言</string>
+    <string name="deadlines_kept">保存在此设备上，可能不是最新的。</string>
 </resources>
