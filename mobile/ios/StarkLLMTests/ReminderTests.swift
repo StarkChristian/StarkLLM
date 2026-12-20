@@ -109,7 +109,7 @@ struct ReminderTests {
         let many = (0..<9).map { #"{"key":"\#($0)","date":"2026-11-0\#($0)","state":"overdue"}"# }.joined(separator: ",")
         let all = try JSONDecoder().decode(Deadlines.self, from: Data(#"{"today":"t","deadlines":[\#(many)]}"#.utf8))
         #expect(Reminders.due(all, reminded: [:]).count == 5)
-        #expect(Reminders.due(all, reminded: ["0": "t", "1": "y"]).map(\.key) == ["1", "2", "3", "4"])
+        #expect(Reminders.due(all, reminded: ["8": "t", "7": "y"]).map(\.key) == ["7", "6", "5", "4"], "the newest overdue ones")
     }
 
     @Test func oldOverdueOnesDoNotTakeThePlacesAndTheMostPressingIsOnTop() async throws {
