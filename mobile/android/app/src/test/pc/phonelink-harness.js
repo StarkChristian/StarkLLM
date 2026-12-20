@@ -14,7 +14,7 @@
 //   /crash                 the engine drops its connections in the middle of an answer
 //   /hold/<on|off>         the engine takes a question and says nothing
 //   /drop/<workspace>      that workspace is deleted on the PC
-//   /log                   what the engine saw: questions, uploads, done
+//   /log                   what the engine saw: questions, uploads, dictations, done
 // It stops when its standard input closes (the test ended).
 'use strict';
 const fs = require('fs');
@@ -35,7 +35,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
   let ready = true, signedIn = true, later = 0, delay = 0, hold = false, words = 5, pause = 5, nextChat = 1;
   let workspaces = [{ id: 1, name: `${name} Briefe` }, { id: 2, name: `${name} Steuer` }];
   const chats = new Map();       // id -> { workspace, title, messages }
-  const log = { questions: [], uploads: [], done: [], headers: [] };
+  const log = { questions: [], uploads: [], dictations: [], done: [], headers: [] };
   const open = new Set();
   const guard = createGuard({ dir: null });
 
@@ -96,7 +96,21 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
       log.uploads.push({ url, name: (/filename="([^"]*)"/.exec(head) || [])[1], star: (/filename\*=([^;\r\n]*)/.exec(head) || [])[1], size: body.length });
       return json(res, { id: 1, filename: 'x', status: 'processing' });
     }
+    if (url === '/api/v1/voice/transcribe') return json(res, dictated(body.toString('utf8')));
     return json(res, { detail: 'Not found' }, 404);
+  }
+
+  // Somebody speaks Persian, and nothing is chosen on the PC. As backend/app/api/voice.py does (docs/dictation-languages.md):
+  // a `language` without `languages` is used as given; else the PC takes one of the app's and the phone's languages. The
+  // Persian is found only when it is one of them: otherwise the words come out as German ones.
+  function dictated(form) {
+    const field = (n) => (new RegExp(`name="${n}"[\\s\\S]*?\\r\\n\\r\\n([^\\r]*)`).exec(form) || [])[1];
+    const sent = { language: field('language'), languages: field('languages'), ui_language: field('ui_language'), phone_languages: field('phone_languages') };
+    log.dictations.push(sent);
+    const among = sent.languages ? [...new Set([sent.ui_language, ...(sent.phone_languages || '').split(',')].filter(Boolean))] : [sent.language];
+    const language = among.includes('fa') ? 'fa' : among[0];
+    return { text: language === 'fa' ? '\u0633\u0644\u0627\u0645 \u0686\u0637\u0648\u0631\u06cc' : 'Salami Scheitert', language,
+      uncertain: false, outside: false, alternatives: among.filter((l) => l !== language), id: 'held1', empty: false, reason: null };
   }
 
   await listen(engine);

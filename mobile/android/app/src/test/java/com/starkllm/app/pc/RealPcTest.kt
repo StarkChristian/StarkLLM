@@ -39,6 +39,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
+import java.util.Locale
 
 /** The whole app model against the real phone link of the PC (desktop/phonelink.js): roles, waiting questions, switching */
 @RunWith(AndroidJUnit4::class)
@@ -761,5 +762,39 @@ class RealPcTest {
         until("not reachable") { vm.state.value.notice?.problem == Problem.UNREACHABLE && !vm.state.value.busy }
         vm.startNewChat()
         assertEquals(Screen.Workspaces, vm.state.value.screen)
+    }
+
+    // ---- 38 dictation
+
+    /** Persian spoken on a German phone was written down as German words: the app forced its own language on the recording */
+    @Test
+    fun s38_persianSpokenOnAGermanPhoneIsWrittenInPersian() {
+        val before = Locale.getDefault()
+        Locale.setDefault(Locale.GERMANY)
+        // German first, Persian second in Android's list of languages; the configuration is the live one
+        val phone = android.content.res.Resources.getSystem().configuration
+        val locales = phone.locales
+        phone.setLocales(android.os.LocaleList.forLanguageTags("de-DE,fa-IR"))
+        try {
+            val pc = pc()
+            paired(pc)
+            val vm = startApp()
+            home(vm)
+            vm.transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg")
+            until("written down") { vm.state.value.dictated != null }
+            assertEquals("\u0633\u0644\u0627\u0645 \u0686\u0637\u0648\u0631\u06cc", vm.state.value.dictated)
+            val sent = pc.dictations.single()
+            assertNull("no forced language", sent["language"])
+            assertEquals("auto", sent.getValue("languages").jsonPrimitive.content)
+            assertEquals("de", sent.getValue("ui_language").jsonPrimitive.content)
+            assertEquals("de,fa", sent.getValue("phone_languages").jsonPrimitive.content)
+            // the PC was sure; "Change to German" is there all the same until "Keep"
+            assertEquals(true, vm.state.value.dictation?.offersOther)
+            vm.dictation.keep()
+            assertEquals(false, vm.state.value.dictation?.offersOther)
+        } finally {
+            phone.setLocales(locales)
+            Locale.setDefault(before)
+        }
     }
 }

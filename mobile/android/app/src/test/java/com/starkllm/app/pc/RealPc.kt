@@ -46,6 +46,7 @@ class RealPc private constructor(private val process: Process, private val hello
     val questions: List<String> get() = list("questions").map { it.jsonObject.getValue("message").jsonPrimitive.content }
     val asked: List<JsonObject> get() = list("questions").map { it.jsonObject }
     val uploads: List<JsonObject> get() = list("uploads").map { it.jsonObject }
+    val dictations: List<JsonObject> get() = list("dictations").map { it.jsonObject }
     val done: Int get() = list("done").size
 
     override fun close() {
