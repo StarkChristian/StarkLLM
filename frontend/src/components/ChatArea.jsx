@@ -25,8 +25,8 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import HintButton from './HoverHint';
-import { toolResultOf } from '../utils/toolResult';
-import { parseToolCallJson, BROKEN_MARK } from '../utils/toolCallJson';
+import { TOOL_RESULT_HEADINGS, lastAskedOf, malformedOf, toolResultAt, toolRunsOf } from '../utils/toolTurns';
+import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
@@ -37,7 +37,7 @@ import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
 import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
 import { answerDirections } from '../utils/answerBidi';
-import { t, tIn, answerLanguage, language, translationsOf } from '../i18n';
+import { t, tIn, answerLanguage, language } from '../i18n';
 import { directionOf } from '../i18n/locales.js';
 import { pickVoice } from '../utils/speech';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
@@ -122,10 +122,6 @@ async function voicesFor(token) {
   return voiceList;
 }
 
-// "Result of the tool {tool}:" in every UI language: a tool result written while the interface had another language
-// is still shown as a tool result (§53)
-const TOOL_RESULT_HEADINGS = translationsOf('Result of the tool {tool}:');
-
 // a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
 function isRTL(text) {
   if (!text) return false;
@@ -183,53 +179,11 @@ function parseContentWithToolCalls(content) {
   return segments;
 }
 
-// message i as a tool result, or null; the same object as long as the message and the one before it are the same
-const toolResults = new WeakMap();
-function toolResultAt(messages, i) {
-  const before = messages[i - 1];
-  const known = toolResults.get(messages[i]);
-  if (known && known.before === before) return known.result;
-  const result = toolResultOf(messages[i], before, TOOL_RESULT_HEADINGS);
-  toolResults.set(messages[i], { before, result });
-  return result;
-}
-
 // written in the last minutes, not an old answer that was opened again
 function isFresh(msg) {
   const at = msg.timestamp instanceof Date ? msg.timestamp : serverDate(msg.created_at || msg.timestamp);
   const ms = at ? Number(at) : NaN;
   return !Number.isFinite(ms) || Date.now() - ms < 5 * 60 * 1000;
-}
-
-// results of tools since the user's last own question
-function toolRunsOf(messages) {
-  let n = 0;
-  for (let k = messages.length - 1; k >= 0; k--) {
-    if (messages[k].role !== 'user') continue;
-    if (!toolResultAt(messages, k)) break;
-    n++;
-  }
-  return n;
-}
-
-// malformed calls answered since the user's last own question (the card stops the retries at MALFORMED_CAP)
-function malformedOf(messages) {
-  let n = 0;
-  for (let k = messages.length - 1; k >= 0; k--) {
-    if (messages[k].role !== 'user') continue;
-    if (!toolResultAt(messages, k)) break;
-    if (String(messages[k].content || '').includes(BROKEN_MARK)) n++;
-  }
-  return n;
-}
-
-// the user's latest own question (not a tool result): an n8n create fills what the call left out from it
-function lastAskedOf(messages) {
-  for (let k = messages.length - 1; k >= 0; k--) {
-    if (messages[k].role !== 'user' || toolResultAt(messages, k)) continue;
-    return String(messages[k].content || '').slice(0, 2000);
-  }
-  return '';
 }
 
 // documents, mails or web pages were read for an answer of this chat
