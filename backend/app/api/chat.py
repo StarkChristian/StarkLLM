@@ -33,7 +33,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import solar_hijri, weekday_calendar, weekday_fix
+from app.services import solar_hijri, weekday_calendar, weekday_fix, world_time
 from app.services import injected_names, untrusted
 from app.services import source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
@@ -646,7 +646,7 @@ async def _gather_documents(ct):
     # ---- Intent Classification (Routing)
     ct.is_rag_intent = False
     # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
-    ct.no_documents = not ct.tool_result_turn and asked_without_documents(req.message)
+    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or world_time.asked(req.message))
     if ct.tool_result_turn:
         logger.info("Intent Classification: TOOL RESULT")
     elif ct.no_documents and not getattr(req, "use_web_search", False):
@@ -1510,7 +1510,7 @@ TODAY
 ═══════════════════════════════════════
 - Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
-{ct.calendar_rule}{ct.mcp_section}
+{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
 {memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
 """
 
@@ -1554,7 +1554,7 @@ async def _fit_messages(ct):
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
     ct._instructions = instructions_only(ct.system_prompt, [ct.ws_block, ct.ws_context, ct.kb_context, ct.kb_section, ct.kb_file_list_section,
                                                       ct.ws_file_list, ct.kb_file_list, ct.web_section, ct.web_context, ct.memory_context,
-                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section])
+                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time])
     # the fixed notes of StarkLLM about current information are instructions, not data, although they stand in
     # missing_section: an answer that copies one is caught like any echo of the instructions (rc2 N1: a summary of
     # real web results came back as the instruction itself)

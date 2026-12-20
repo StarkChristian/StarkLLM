@@ -25,7 +25,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts, month_covered, pay_amount
+from app.services import date_check, date_facts, month_covered, pay_amount, world_time
 
 MAX_DATES = 4
 
@@ -127,4 +127,4 @@ def for_chat(ct) -> List[str]:
     found = [w for name in ("warnings", "waiting_warnings", "scam_removal") for w in getattr(ct, name, None) or []]
     scams = [w.get("file") for w in found if isinstance(w, dict) and w.get("kind") == "scam_signs"]
     return reminder(getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages,
-                    getattr(ct, "_today", None), skip=scams)
+                    getattr(ct, "_today", None), skip=scams) + ([world_time.REMINDER] if getattr(ct, "world_time", "") else [])
