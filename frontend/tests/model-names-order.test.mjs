@@ -20,6 +20,13 @@ for (const lang of ['fa', 'ar']) {
     }
   });
 
+  test(`${lang}: nor in the window of the first start`, () => {
+    const words = JSON.parse(read(`../../desktop/locales/${lang}.json`));
+    const chosen = Object.entries(words).filter(([key]) => /^StarkLLM chose \{model\}/.test(key));
+    assert.ok(chosen.length >= 4);
+    for (const [key, text] of chosen) assert.doesNotMatch(text, NEIGHBOURS, key);
+  });
+
   test(`${lang}: the page of the models has its own name in every sentence`, () => {
     const words = JSON.parse(read(`../src/i18n/${lang}.json`));
     assert.deepEqual(Object.values(words).filter((text) => /Model Hub/.test(text)), []);
