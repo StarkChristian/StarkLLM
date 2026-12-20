@@ -40,7 +40,7 @@
     <string name="new_chat">新しいチャット</string>
     <string name="no_chats">このワークスペースにはまだチャットがありません。</string>
     <string name="delete_chat">チャットを削除</string>
-    <string name="delete_chat_confirm">PC 上の「%1$s」も削除しますか? 元に戻すことはできません。</string>
+    <string name="delete_chat_confirm">PC 上の「%1$s」も削除しますか? PC の StarkLLM にごみ箱があれば、まずそこに入ります。古いバージョンでは元に戻せません。</string>
     <string name="delete">削除</string>
     <string name="empty_chat_hint">このワークスペースのドキュメントについて、何でも質問してください。</string>
     <string name="message_hint">ドキュメントについて質問…</string>
@@ -108,7 +108,7 @@
     <string name="action_backup_done">PC のバックアップが完了し、テストも済みました。</string>
     <string name="action_backup_failed">PC のバックアップがうまくいきませんでした。PC の「設定 &gt; バックアップ」を確認してください。</string>
     <string name="action_offline_started">PC が StarkLLM を完全オフラインに切り替えています。PC で確認してください。</string>
-    <string name="action_offline_failed">PC の StarkLLM をオフラインに切り替えられませんでした。PC の「設定 &gt; プライバシーとネットワーク」を確認してください。</string>
+    <string name="action_offline_failed">PC の StarkLLM をオフラインに切り替えられませんでした。PC の「設定 &gt; プライバシーと許可」を確認してください。</string>
     <string name="state_overdue">期限切れ</string>
     <string name="state_today">今日</string>
     <string name="state_soon">今週</string>
@@ -139,7 +139,7 @@
     <string name="actions">PC の操作</string>
     <string name="action_backup">今すぐバックアップ</string>
     <string name="action_offline">完全オフラインに切り替え</string>
-    <string name="action_offline_confirm">PC の StarkLLM は、以後新しい接続を拒否し、このスマートフォンとの接続を終了します。スマートフォンを再び使うには、PC で元に戻してください (設定 &gt; プライバシーとネットワーク)。</string>
+    <string name="action_offline_confirm">PC の StarkLLM は、以後新しい接続を拒否し、このスマートフォンとの接続を終了します。スマートフォンを再び使うには、PC で元に戻してください (設定 &gt; プライバシーと許可)。</string>
     <string name="action_offline_go">オフラインに切り替え</string>
     <string name="actions_not_allowed">このスマートフォンからバックアップを開始したり StarkLLM をオフラインに切り替えたりするには、PC の「設定 &gt; スマートフォン」で「管理」を許可してください。</string>
     <string name="paired_pcs">ペアリング済みの PC</string>
@@ -226,7 +226,7 @@
     <string name="help_privacy_title">プライバシーとセキュリティ</string>
     <string name="help_privacy">• ドキュメントと AI モデルが PC の外に出ることはありません。スマートフォンは回答を表示するだけです。\n• 接続は暗号化され、スマートフォンは QR コードを読み取った PC だけを信頼します。\n• スマートフォンのキーは Android Keystore にロックされています。アプリにはクラウドバックアップ、広告、トラッキングはありません。\n• 設定 &gt; アプリのロック で、アプリを開くときに指紋を求めます。</string>
     <string name="help_trouble_title">うまくいかないときは</string>
-    <string name="help_trouble">• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? スマートフォンは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 &gt; スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 &gt; プライバシーとネットワーク」で元に戻してください。</string>
+    <string name="help_trouble">• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? スマートフォンは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 &gt; スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 &gt; プライバシーと許可」で元に戻してください。</string>
     <string name="camera_unavailable">現在カメラを使えません (このスマートフォンにカメラがないか、別のアプリが使用中です)。他のカメラアプリを閉じてから、もう一度お試しください。</string>
     <string name="permission_title">許可が必要です</string>
     <string name="open_settings">設定を開く</string>

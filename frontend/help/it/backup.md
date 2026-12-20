@@ -4,7 +4,7 @@ summary: Crei un backup cifrato di tutti i Suoi documenti, chat e impostazioni, 
 keywords: backup, copia di sicurezza, ripristino, ripristinare, backup cifrato, backup automatico, passphrase, chiavetta USB, NAS, cartella cloud, starkbackup, zip, copia, recuperare dati
 ---
 
-Un backup è un unico file con tutti i Suoi documenti, chat e impostazioni. Lo conservi su una chiavetta USB, su un NAS o in una cartella cloud, lontano da questo PC. I backup si creano in **Impostazioni** > **Privacy e sicurezza** > **Backup e ripristino**. Solo l'amministratore di questo StarkLLM può creare o ripristinare backup.
+Un backup è un unico file con tutti i Suoi documenti, chat e impostazioni. Lo conservi su una chiavetta USB, su un NAS o in una cartella cloud, lontano da questo PC. I backup si creano in **Impostazioni** > **Protezione e backup** > **Backup e ripristino**. Solo l'amministratore di questo StarkLLM può creare o ripristinare backup.
 
 ## Creare e ripristinare backup {#backup}
 

@@ -39,6 +39,6 @@ Los documentos que haya añadido a un espacio de trabajo pertenecen a ese espaci
 
 ## Ajustes de la base de conocimiento {#settings}
 
-Abra **Ajustes** > **Documentos y cartas** > **Base de conocimiento**. La página muestra los **Tipos de archivo admitidos**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF y TIFF. Los demás formatos no se indexan. La página también tiene el interruptor **Indexar automáticamente al subir**; elija **Guardar ajustes de la base de conocimiento** después de un cambio.
+Abra **Ajustes** > **Documentos y cartas** > **Base de conocimiento**. La página muestra los **Tipos de archivo admitidos**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF y TIFF. Los demás formatos no se indexan.
 
 Cómo se busca en los documentos se configura en otra página: consulte [Búsqueda de documentos](help:document-search#rag).

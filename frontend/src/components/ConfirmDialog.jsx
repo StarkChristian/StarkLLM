@@ -7,7 +7,7 @@ import { useEscape } from '../utils/useEscape';
 import styles from './ConfirmDialog.module.css';
 import { t } from '../i18n';
 
-export default function ConfirmDialog({ title, message, confirmLabel, cancelLabel, danger = true, onConfirm, onCancel }) {
+export default function ConfirmDialog({ title, message, confirmLabel, cancelLabel, danger = true, onConfirm, onCancel, children }) {
   const id = useId();
   useEscape(onCancel, true); // Escape answers no here, and does not also close the dialog underneath
   return (
@@ -15,6 +15,7 @@ export default function ConfirmDialog({ title, message, confirmLabel, cancelLabe
       <DialogBox className={styles.box} onClose={onCancel} closeOnEscape={false} labelledBy={`${id}-title`} aria-describedby={`${id}-text`} alert>
         <h3 id={`${id}-title`} className={styles.title}>{title}</h3>
         <p id={`${id}-text`} className={styles.text}>{message}</p>
+        {children}
         <div className={styles.buttons}>
           <button type="button" className="btn-secondary" onClick={onCancel} data-autofocus>{cancelLabel || t('Cancel')}</button>
           <button type="button" className={danger ? 'btn-danger' : 'btn-primary'} onClick={onConfirm}>{confirmLabel}</button>

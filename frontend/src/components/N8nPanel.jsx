@@ -281,7 +281,7 @@ export default function N8nPanel() {
                         {restored && restored.id === b.id && (
                           <div role="status"
                             style={{ flexBasis: '100%', whiteSpace: 'pre-wrap', color: restored.ok ? 'var(--success, #10b981)' : 'var(--danger)' }}>
-                            {restored.ok ? t('Restored and read back from n8n.') : t('Not restored, or not verified. The call log in Settings › Tools has the details.')}
+                            {restored.ok ? t('Restored and read back from n8n.') : t('Not restored, or not verified. The call log in Settings › Connections has the details.')}
                             {restored.ok && restored.workflowId && <>{' '}<span dir="ltr" style={{ color: 'var(--text-secondary)' }}>{t('Workflow id: {id}', { id: restored.workflowId })}</span></>}
                           </div>
                         )}

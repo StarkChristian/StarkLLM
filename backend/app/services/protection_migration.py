@@ -30,7 +30,7 @@ from app.core import crypto
 from app.core.chroma_store import wipe_index_leftovers
 from app.core.collection_names import NAMES_LOCK, exchanging
 from app.core.config import settings
-from app.core.protection import ProtectedText, ProtectionLocked, ProtectionState, protection as default_protection
+from app.core.protection import ProtectedText, ProtectionState, protection as default_protection
 from app.services import vault
 
 logger = logging.getLogger(__name__)
@@ -147,7 +147,7 @@ def _busy_documents(targets: Targets) -> int:
     try:
         with targets.engine.connect() as conn:
             return conn.execute(text("SELECT COUNT(*) FROM documents WHERE status IN "
-                                     "('uploading','extracting','chunking','embedding')")).scalar() or 0
+                                     "('uploading','extracting','chunking','embedding') AND trashed_at IS NULL")).scalar() or 0
     except Exception:
         return 0
 

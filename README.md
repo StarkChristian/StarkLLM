@@ -13,8 +13,8 @@ through Ollama.
 
 Your files, documents and chats stay on your machine. A few optional features go online only when you turn them on or
 start them: web search (DuckDuckGo), a cloud model provider in Settings (DeepSeek, OpenRouter, Groq, ...), YouTube and
-GitHub import, market prices, and the update check. The chat shows when a question leaves your PC, Settings > Privacy &
-network lists every connection, and the "Fully offline" switch refuses all of them.
+GitHub import, market prices, and the update check. The chat shows when a question leaves your PC, Settings > Privacy and
+permissions lists every connection, and the "Fully offline" switch refuses all of them.
 
 ---
 
