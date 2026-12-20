@@ -2644,13 +2644,13 @@
   "Use this computer's voice": "Usar la voz de este ordenador",
   "On this PC ({size})": "En este PC ({size})",
   "Came with StarkLLM": "Incluida con StarkLLM",
-  "Your computer has a voice for this language.": "Tu ordenador tiene una voz para este idioma.",
+  "Your computer has a voice for this language.": "Su ordenador tiene una voz para este idioma.",
   "There is no good voice for this language yet that StarkLLM may use.": "Todavía no hay una buena voz para este idioma que StarkLLM pueda usar.",
   "Windows has no voice for this language either.": "Windows tampoco tiene una voz para este idioma.",
-  "Windows has one: open Settings > Time & language > Speech > Manage voices > Add voices. Then start StarkLLM again and it reads with it.": "Windows tiene una: abre Configuración > Hora e idioma > Voz > Administrar voces > Agregar voces. Después vuelve a abrir StarkLLM y leerá con ella.",
-  "Your Mac has one: open System Settings > Accessibility > Read & Speak (before macOS 26: Spoken Content), click the (i) next to “System voice”, choose the language and click a voice. Then start StarkLLM again and it reads with it.": "Tu Mac tiene una: abre Ajustes del Sistema > Accesibilidad > Lectura y voz (antes de macOS 26: Contenido leído), haz clic en la (i) junto a «Voz del sistema», elige el idioma y haz clic en una voz. Después vuelve a abrir StarkLLM y leerá con ella.",
-  "If you add one in the settings of your computer, StarkLLM reads with it.": "Si añades una en los ajustes de tu ordenador, StarkLLM leerá con ella.",
+  "Windows has one: open Settings > Time & language > Speech > Manage voices > Add voices. Then start StarkLLM again and it reads with it.": "Windows tiene una: abra Configuración > Hora e idioma > Voz > Administrar voces > Agregar voces. Después vuelva a abrir StarkLLM y leerá con ella.",
+  "Your Mac has one: open System Settings > Accessibility > Read & Speak (before macOS 26: Spoken Content), click the (i) next to “System voice”, choose the language and click a voice. Then start StarkLLM again and it reads with it.": "Su Mac tiene una: abra Ajustes del Sistema > Accesibilidad > Lectura y voz (antes de macOS 26: Contenido leído), haga clic en la (i) junto a «Voz del sistema», elija el idioma y haga clic en una voz. Después vuelva a abrir StarkLLM y leerá con ella.",
+  "If you add one in the settings of your computer, StarkLLM reads with it.": "Si añade una en los ajustes de su ordenador, StarkLLM leerá con ella.",
   "Reading aloud": "Leer en voz alta",
-  "Each language has its own voice. StarkLLM fetches a voice only when you click, reads with it without the internet, and you can remove it again here.": "Cada idioma tiene su propia voz. StarkLLM solo descarga una voz cuando haces clic, lee con ella sin internet y puedes quitarla aquí.",
+  "Each language has its own voice. StarkLLM fetches a voice only when you click, reads with it without the internet, and you can remove it again here.": "Cada idioma tiene su propia voz. StarkLLM solo descarga una voz cuando usted hace clic, lee con ella sin internet y puede quitarla aquí.",
   "Other languages": "Otros idiomas"
 }
