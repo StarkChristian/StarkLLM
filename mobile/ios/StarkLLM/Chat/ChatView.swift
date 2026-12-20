@@ -84,7 +84,7 @@ struct ChatView: View {
                     WaitingInChat(pc: pc, chat: model)
                 }
                 if switchesAtField { SearchSwitches(pc: pc) }
-                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping,
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, stopping: model.stopping,
                          typesAtOnce: model.chatID == nil && model.lines.isEmpty, send: { model.send() }, stop: model.stop, dictation: dictation)
             }
             .bottomBar()

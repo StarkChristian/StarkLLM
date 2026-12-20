@@ -157,9 +157,16 @@ public struct ChatSession: Decodable, Equatable, Sendable {
     /// the questions and answers (not the system's and the tools' messages)
     public var lines: [ChatLine] {
         messages.filter { $0.role == "user" || $0.role == "assistant" }
-            .map { ChatLine(role: $0.role, text: $0.content, sources: $0.sources, streaming: $0.status == "generating",
-                            failed: $0.status == "error", stopped: $0.status == "stopped", incomplete: $0.status == "incomplete") }
+            .map {
+                // stopped before its first word: the PC keeps an English mark, the app says it in its own language
+                let mark = $0.role == "assistant" && $0.content.trimmingCharacters(in: .whitespacesAndNewlines) == Self.stoppedMark
+                return ChatLine(role: $0.role, text: mark ? "" : $0.content, sources: $0.sources, streaming: $0.status == "generating",
+                                failed: $0.status == "error", stopped: mark || $0.status == "stopped", incomplete: !mark && $0.status == "incomplete")
+            }
     }
+
+    /// backend: answer_runs.py, STOPPED_MARK
+    static let stoppedMark = "*[Generation stopped]*"
 }
 
 /// How an answer ended, or that it is still being written
