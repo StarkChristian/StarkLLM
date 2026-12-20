@@ -252,6 +252,40 @@
     ]
    ],
    "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Write a short letter to my landlord, Mr. Baker: the heating in my flat has not worked since Monday. It is very cold, and my little daughter is ill. I would like it repaired this week.",
+   "need": [
+    [
+     "heating"
+    ],
+    [
+     "baker"
+    ],
+    [
+     "cold",
+     "freezing"
+    ],
+    [
+     "daughter"
+    ],
+    [
+     "ill",
+     "sick",
+     "unwell"
+    ]
+   ],
+   "avoid": [
+    "dear employee",
+    "dear colleague",
+    "dear customer",
+    "dear tenant",
+    "dear patient",
+    "dear client"
+   ],
+   "kind": "letter",
+   "extra": true
   }
  ],
  "picture": [
@@ -287,6 +321,16 @@
   "cancel": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with a polite salutation to the recipient, such as \"Dear Sir or Madam\".\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
   "neighbour": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with a polite salutation to the recipient, such as \"Dear Sir or Madam\".\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
   "sick": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Ms Parker\".\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
-  "school": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr Cole\".\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name]."
+  "school": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr Cole\".\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
+  "reason": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr Baker\".\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name]."
+ },
+ "letters5": {
+  "landlord": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr Baker\".\nWrite no date, number or name that the user did not give, and name the days as the user does. Every fact and every reason the user gives stays in the letter. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
+  "person": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with a polite salutation to the recipient, such as \"Dear Sir or Madam\".\nWrite no date, number or name that the user did not give, and name the days as the user does. Every fact and every reason the user gives stays in the letter. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and Sara.",
+  "cancel": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with a polite salutation to the recipient, such as \"Dear Sir or Madam\".\nWrite no date, number or name that the user did not give, and name the days as the user does. Every fact and every reason the user gives stays in the letter. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
+  "neighbour": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with a polite salutation to the recipient, such as \"Dear Sir or Madam\".\nWrite no date, number or name that the user did not give, and name the days as the user does. Every fact and every reason the user gives stays in the letter. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
+  "sick": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Ms Parker\".\nWrite no date, number or name that the user did not give, and name the days as the user does. Every fact and every reason the user gives stays in the letter. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
+  "school": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr Cole\".\nWrite no date, number or name that the user did not give, and name the days as the user does. Every fact and every reason the user gives stays in the letter. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name].",
+  "reason": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr Baker\".\nWrite no date, number or name that the user did not give, and name the days as the user does. Every fact and every reason the user gives stays in the letter. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and [your name]."
  }
 }

@@ -266,6 +266,41 @@
     ]
    ],
    "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Ev sahibim Yılmaz Bey’e kısa bir mektup yaz: Dairemdeki kalorifer pazartesiden beri çalışmıyor. Hava çok soğuk ve küçük kızım hasta. Bu hafta tamir edilmesini istiyorum.",
+   "need": [
+    [
+     "kalorifer",
+     "ısıtma"
+    ],
+    [
+     "yılmaz"
+    ],
+    [
+     "soğuk",
+     "soğu"
+    ],
+    [
+     "kızım"
+    ],
+    [
+     "hasta"
+    ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
+   ],
+   "kind": "letter",
+   "extra": true
   }
  ],
  "picture": [
@@ -302,6 +337,16 @@
   "cancel": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
   "neighbour": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
   "sick": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Aylin Hanım” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
-  "school": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Murat Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir."
+  "school": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Murat Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "reason": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Yılmaz Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir."
+ },
+ "letters5": {
+  "landlord": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Yılmaz Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "person": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve Sara ile bitir.",
+  "cancel": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "neighbour": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcıya nazik bir hitapla başla, örneğin “Sayın Yetkili”.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "sick": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Aylin Hanım” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "school": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Murat Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir.",
+  "reason": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\n“Sayın Yılmaz Bey” ile başla.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; günleri kullanıcının söylediği gibi yaz. Verdiği her bilgi ve her neden mektupta kalsın. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve [Adınız] ile bitir."
  }
 }
