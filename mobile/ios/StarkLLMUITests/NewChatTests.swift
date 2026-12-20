@@ -1,6 +1,6 @@
 import XCTest
 
-/// A new chat is one tap away from Home, from a workspace and from an open chat. Not part of CI (scheme
+/// A new chat is one tap away from Today and from an open chat. Not part of CI (scheme
 /// StarkLLMAudit); runs on a simulator in the demo. NEWCHAT_LANG takes pictures in another language (fa: right to left).
 @MainActor
 final class NewChatTests: XCTestCase {
@@ -22,11 +22,12 @@ final class NewChatTests: XCTestCase {
         shot("1-home")
         new.tap()
         // an empty chat: its own new-chat button waits until something was asked
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
-        XCTAssert(field.waitForExistence(timeout: 5), "no question field in the new chat")
         let again = app.buttons["new_chat_in_chat"]
-        XCTAssert(again.waitForExistence(timeout: 5), "no new-chat button in the chat")
+        XCTAssert(again.waitForExistence(timeout: 10), "no new-chat button in the chat")
+        let field = app.questionField()
+        XCTAssert(field.waitForExistence(timeout: 5), "no question field in the new chat")
         XCTAssertFalse(again.isEnabled, "an empty chat offers another empty one")
+        XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 5), "the new chat does not open with the keyboard")
         field.tap()
         field.typeText("Which documents do I have?")
         app.buttons["arrow.up"].tapWhenStill(in: app)
@@ -40,7 +41,7 @@ final class NewChatTests: XCTestCase {
         // Back leads home, not to the old chat
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssert(new.waitForExistence(timeout: 5))
-        XCTAssert(app.navigationBars["Home"].exists || language != "en", "Back did not lead home")
+        XCTAssert(app.navigationBars["Today"].exists || language != "en", "Back did not lead home")
     }
 
     private func shot(_ name: String) {
@@ -60,8 +61,9 @@ final class NewChatTests: XCTestCase {
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: new)
         waitForExpectations(timeout: 10)
         new.tap()
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
-        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "the new chat did not open")
+        // first the chat, then its field: while it slides in, the button of Today is still there
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 10), "the new chat did not open")
+        let field = app.questionField()
         field.tap()
         field.typeText("Is my rent paid?")
         app.buttons["arrow.up"].tapWhenStill(in: app)
