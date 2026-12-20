@@ -88,10 +88,10 @@ export function keptIn(message, dictated) {
   return said.filter((w) => sent.has(w)).length / said.length >= 0.6;
 }
 
-// Whether the small chip under the message box is shown: the engine was not sure between two of the user's
-// languages, or it heard a language the user did not name
+// Whether "Change to ..." is shown above the message box: always when there is another language it could have been, until
+// the user closes it, the text is sent or the engine has dropped the recording (`settled`)
 export function offersOtherLanguage(result) {
-  return Boolean(result && result.id && result.language && (result.uncertain || result.outside)
+  return Boolean(result && result.id && result.language && !result.settled
     && Array.isArray(result.alternatives) && result.alternatives.length);
 }
 

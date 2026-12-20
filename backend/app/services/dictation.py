@@ -4,8 +4,8 @@ The speech model (Whisper) guesses among about 100 languages; for a short senten
 speak a few languages, so the guess is made among *their* languages:
 
 * "Languages I speak" belong to an account and are stored only in the engine's database on this PC: the languages the
-  user chose (until then: the language of the app), how often each was used lately, and how often another language
-  was heard clearly. Language codes and counters, never sound or text.
+  user chose, whether they were asked, how often each was used lately, and how often another language was heard
+  clearly. Language codes and counters, never sound or text. Until a choice was made: dictation_candidates.py.
 * The model's probabilities are compared among the user's languages only (`choose`). What the user dictated lately
   counts a little (at most PRIOR); it can decide between two languages that are near each other and can never turn a
   clear sentence into another language.
@@ -315,7 +315,7 @@ def listen(data: bytes, languages: List[str], recent: Optional[Dict[str, float]]
 # ------------------------------------------------------------------------------------------------ what is remembered
 
 def _blank() -> Dict:
-    return {"chosen": [], "used": {}, "heard": {}, "proposed": [], "declined": [], "model": "auto"}
+    return {"chosen": [], "used": {}, "heard": {}, "proposed": [], "declined": [], "model": "auto", "asked": False}
 
 
 def read_profile(db, user_id: int) -> Dict:
@@ -334,6 +334,7 @@ def read_profile(db, user_id: int) -> Dict:
             if isinstance(saved.get(key), dict):
                 out[key] = {c: float(n) for c, n in saved[key].items() if code_of(c) == c and isinstance(n, (int, float))}
         out["model"] = saved.get("model") if saved.get("model") in MODELS else "auto"
+        out["asked"] = saved.get("asked") is True
     return out
 
 
@@ -357,17 +358,9 @@ def forget(db, user_id: int) -> None:
             _held.pop(key, None)
 
 
-def languages_of(profile: Dict, app_language: Optional[str]) -> List[str]:
-    """The user's languages: the chosen ones; until a choice was made, the language of the app."""
-    if profile["chosen"]:
-        return list(profile["chosen"])
-    code = code_of(app_language)
-    return [code] if code else []
-
-
-def summary(profile: Dict, app_language: Optional[str] = None) -> Dict:
-    mine = languages_of(profile, app_language)
-    return {"languages": mine, "chosen": bool(profile["chosen"]),
+def summary(profile: Dict, mine: List[str]) -> Dict:
+    """mine: dictation_candidates.candidates. ask: the question "Which languages do you speak?" is still due (once)."""
+    return {"languages": mine, "chosen": bool(profile["chosen"]), "ask": not profile["chosen"] and not profile["asked"],
             "proposed": [c for c in profile["proposed"] if c not in profile["chosen"]],
             "used": {c: round(n, 2) for c, n in profile["used"].items()},
             "model": profile["model"], "models": speech_models.summary(profile["model"], mine), "learn_after": LEARN_AFTER, "hold_seconds": HOLD_SECONDS,
@@ -387,12 +380,11 @@ def note_kept(profile: Dict, language: str, outside: bool, languages: List[str])
     return language if language in profile["proposed"] else None
 
 
-def answer_proposal(profile: Dict, language: str, accept: bool, app_language: Optional[str]) -> None:
+def answer_proposal(profile: Dict, language: str, accept: bool, mine: List[str]) -> None:
     profile["proposed"] = [c for c in profile["proposed"] if c != language]
     profile["heard"].pop(language, None)
     if accept:
-        chosen = languages_of(profile, app_language)
-        profile["chosen"] = chosen + ([language] if language not in chosen else [])
+        profile["chosen"] = list(mine) + ([language] if language not in mine else [])
     elif language not in profile["declined"]:
         profile["declined"].append(language)
 

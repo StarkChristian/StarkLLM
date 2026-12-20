@@ -23,7 +23,7 @@ Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dı�
 
 İlk seferde StarkLLM bir kez bir konuşma modeli indirir (yaklaşık 150 MB) ve ne kadarının indiğini gösterir. Sonrasında söyledikleriniz bu bilgisayarda kalır ve internet gerekmez. Model, siz hâlâ konuşurken başlar.
 
-- StarkLLM uygulamanın dilini bekler. Başka diller de konuşuyorsanız bunları **Ayarlar** > **Dil ve Bölge** bölümünde **Konuştuğum diller** altına ekleyin. StarkLLM emin değilse bir düğme aynı kaydı öteki dilde sunar.
+- İlk dikteden önce StarkLLM bir kez hangi dilleri konuştuğunuzu sorar. Uygulamanın, bu bilgisayarın ve klavyelerinin ve son sohbetlerinizin dilleri zaten işaretlidir; tek tıklama yeter. Bunu **Ayarlar** > **Dil ve Bölge** bölümünde **Konuştuğum diller** altında değiştirebilirsiniz. Birden fazla dil varsa her dikteden sonra düğmeler aynı kaydı öteki dillerde sunar.
 - Açık çalışma alanınızın ve belgelerinin adları, adların doğru yazılmasına yardımcı olur. Bunlar bu bilgisayarda kalır.
 - Yeterince hızlı bir bilgisayarda StarkLLM daha az hata yapan daha büyük bir konuşma modeli önerebilir. Yalnızca siz kabul ederseniz indirilir; boyutu gösterilir. Modeli aynı ayarlardan kendiniz de seçebilirsiniz.
 - Farsça ve Arapça: Standart konuşma modeli bu dillerde çok hata yapar. StarkLLM bunu ilk dikteden önce söyler ve daha iyi bir model önerir. Güçlü bir bilgisayarda bu, büyük modeldir: En az hatayı o yapar, ama yazıya dökmek daha uzun sürer. Orta modelle Farsçada hâlâ çok hata olur.

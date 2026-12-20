@@ -92,10 +92,11 @@ test('a language counts as used only when the dictated text was really sent', ()
   assert.equal(keptIn('Hallo', ''), false);
 });
 
-test('the chip is offered only when the engine was unsure or heard another language', () => {
+test('"Change to" is offered whenever it could have been another language, until it is settled', () => {
   assert.equal(offersOtherLanguage({ id: 'a', language: 'fa', uncertain: true, alternatives: ['de'] }), true);
   assert.equal(offersOtherLanguage({ id: 'a', language: 'tr', outside: true, alternatives: ['de'] }), true);
-  assert.equal(offersOtherLanguage({ id: 'a', language: 'de', uncertain: false, alternatives: ['fa'] }), false);
+  assert.equal(offersOtherLanguage({ id: 'a', language: 'de', uncertain: false, alternatives: ['fa'] }), true);
+  assert.equal(offersOtherLanguage({ id: 'a', language: 'de', settled: true, alternatives: ['fa'] }), false);
   assert.equal(offersOtherLanguage({ id: 'a', language: 'de', uncertain: true, alternatives: [] }), false);
   assert.equal(offersOtherLanguage({ text: 'old engine' }), false);
 });
@@ -110,6 +111,24 @@ test('the message box: language list sent, microphone released, focus back, engi
   assert.match(INPUT, /getTracks\(\)\.forEach/);
   assert.match(INPUT, /textareaRef\.current\?\.focus\(\)/);
   assert.match(INPUT, /t\('Cancel recording'\)/);
+});
+
+test('which languages do you speak: before the first recording, ticked already, once, can be skipped', () => {
+  const press = INPUT.slice(INPUT.indexOf('const toggleRecording'), INPUT.indexOf('const record ='));
+  assert.match(press, /if \(now\?\.ask\) \{ setQuestion\([^;]*; return; \}/);
+  assert.ok(press.indexOf('now?.ask') < press.indexOf('found?.before') && press.indexOf('now?.ask') < press.indexOf('record();'));
+  const answer = INPUT.slice(INPUT.indexOf('const answerQuestion'), INPUT.indexOf('const answerOffer'));
+  assert.match(answer, /questionRef\.current = true;/);
+  assert.match(answer, /languages \? \{ languages \} : \{ asked: true \}/);
+  assert.match(answer, /toggleRecording\(\);/);                  // the dictation goes on by itself
+  const box = fs.readFileSync(new URL('../src/components/LanguageQuestion.jsx', import.meta.url), 'utf8');
+  assert.match(box, /useState\(question\.languages\)/);
+  assert.match(box, /onAnswer\(null\)/);
+  const texts = [...(box + PANEL).matchAll(/\bt\('([^']*)'/g)].map((m) => m[1]);
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']) {
+    const known = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    for (const text of texts) assert.ok(known[text], `${lang}: ${text}`);
+  }
 });
 
 test('the settings page shows, changes and forgets the languages and says what is stored', () => {

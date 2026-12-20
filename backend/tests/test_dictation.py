@@ -23,11 +23,20 @@ from app.db import models
 from app.db.session import SessionLocal
 from app.main import app
 from app.services import dictation as D
+from app.services import dictation_candidates as C
 from app.services import speech_models as S
 from app.services import voice_service as V
 
 client = TestClient(app)
 RATE = D.RATE
+
+
+@pytest.fixture(autouse=True)
+def system(monkeypatch):
+    """The languages and keyboards of the machine the tests run on do not count; a test adds its own."""
+    languages = []
+    monkeypatch.setattr(C, "system_languages", lambda: list(languages))
+    return languages
 
 
 # --- the choice among the user's languages -----------------------------------------------------------------------
@@ -209,7 +218,7 @@ def test_a_language_is_proposed_after_it_was_kept_a_few_times_and_never_added_si
         assert D.note_kept(profile, "fa", True, ["de"]) is None
     assert D.note_kept(profile, "fa", True, ["de"]) == "fa"
     assert profile["proposed"] == ["fa"] and profile["chosen"] == []          # proposed, not added
-    D.answer_proposal(profile, "fa", True, "de")
+    D.answer_proposal(profile, "fa", True, ["de"])
     assert profile["chosen"] == ["de", "fa"] and profile["proposed"] == []
 
 
@@ -217,7 +226,7 @@ def test_a_declined_language_is_not_proposed_again_and_unclear_ones_never():
     profile = D._blank()
     for _ in range(D.LEARN_AFTER):
         D.note_kept(profile, "tr", True, ["de"])
-    D.answer_proposal(profile, "tr", False, "de")
+    D.answer_proposal(profile, "tr", False, ["de"])
     for _ in range(D.LEARN_AFTER + 2):
         assert D.note_kept(profile, "tr", True, ["de"]) is None
     for _ in range(D.LEARN_AFTER + 2):                                        # not heard clearly: counts for nothing
@@ -281,6 +290,86 @@ def test_api_default_is_the_language_of_the_app_and_the_choice_is_stored(fake):
     assert r["text"] == "fa:4" and r["language"] == "fa"
     assert client.put("/api/v1/voice/languages", headers=h, json={"languages": []}).status_code == 422
     assert client.get("/api/v1/voice/languages").status_code in (401, 403)
+
+
+def test_api_german_app_with_a_persian_keyboard_a_short_persian_sentence(fake, system):
+    system.extend(["de", "fa"])
+    _, h = _user()
+    r = _say(h, b"0.2:1.5", languages="auto", ui_language="de").json()
+    assert r["language"] == "fa" and r["text"].startswith("fa:") and not r["outside"]
+    assert r["alternatives"] == ["de"]                         # "Change to German" is always offered
+    r = client.post("/api/v1/voice/again", headers=h, json={"id": r["id"], "language": "de"}).json()
+    assert r["language"] == "de"
+
+
+def test_api_german_app_without_another_sign_stays_german(fake):
+    _, h = _user()
+    r = _say(h, b"0.2:1.5", languages="auto", ui_language="de").json()
+    assert r["language"] == "de" and r["alternatives"] == [] and fake.detected == []
+
+
+def test_api_arabic_phone_with_an_english_pc(fake, system, monkeypatch):
+    system.append("en")
+    monkeypatch.setattr(fake, "detect_language", lambda **_: ("fa", 0.5, [("fa", 0.5), ("ar", 0.4), ("en", 0.1)]))
+    _, h = _user()
+    r = _say(h, b"0.2:1.5", languages="auto", ui_language="en", phone_languages="ar-EG,en-US,nonsense").json()
+    assert r["language"] == "ar" and r["alternatives"] == ["en"]
+    r = _say(h, b"0.2:1.5", languages="auto", ui_language="ar").json()        # a phone that names only its app
+    assert r["language"] == "ar"
+    client.put("/api/v1/voice/languages", headers=h, json={"languages": ["en"]})   # a choice on the PC wins
+    assert _say(h, b"0.2:1.5", languages="auto", ui_language="ar", phone_languages="ar").json()["language"] == "en"
+
+
+def test_api_the_languages_of_the_own_chats_count_and_are_not_stored(fake):
+    uid, h = _user()
+    other, _ = _user()
+    salam = "\u0633\u0644\u0627\u0645\u060c \u0686\u0637\u0648\u0631\u06cc\u061f"
+    db = SessionLocal()
+    try:
+        for who, text, role in ((uid, salam, "user"), (other, "Bonjour, quand est le rendez-vous ?", "user"),
+                                (other, "Merci, et quelle est la facture ?", "user"), (uid, "Bonjour, je suis une machine", "assistant")):
+            chat = models.Chat(user_id=who, title="x")
+            db.add(chat); db.flush()
+            db.add(models.Message(chat_id=chat.id, role=role, content=text))
+        db.commit()
+        assert C.chat_languages(db, uid) == ["fa"] and C.chat_languages(db, other) == ["fr"]
+        assert _say(h, b"0.2:1.5", languages="auto", ui_language="de").json()["language"] == "fa"
+        assert db.query(models.DictationProfile).filter(models.DictationProfile.user_id == uid).count() == 0
+    finally:
+        db.close()
+
+
+def test_one_message_in_latin_letters_or_a_pasted_text_is_no_sign():
+    assert C.languages_written(["Bonjour, quand est le rendez-vous ?"]) == []
+    assert C.languages_written(["\u0633\u0644\u0627\u0645 \u06a9\u06cc " * 100]) == []
+    assert C.languages_written(["Was ist das?", "Wie ist die Frist?", "", "ok"]) == ["de"]
+
+
+def test_keyboards_of_windows_and_the_mac():
+    assert D.codes_of([C.windows_keyboard(k) or "" for k in ("00000407", "00000429", "d0010401", "junk")]) == ["de", "fa", "ar"]
+    names = ["ABC", "U.S.", "German", "Persian-ISIRI 2901", "Swiss French"]
+    sources = [{"KeyboardLayout Name": n} for n in names] + [{"Bundle ID": "com.apple.inputmethod.SCIM"}, {}]
+    assert C.mac_keyboards(sources) == ["de", "fa", "fr", "zh"]
+
+
+def test_the_system_is_only_read():
+    source = inspect.getsource(C)
+    assert "SetValue" not in source and "KEY_WRITE" not in source and "CreateKey" not in source and '"rb"' in source
+
+
+def test_api_the_question_comes_once(fake, system):
+    system.append("fa")
+    _, h = _user()
+    url = "/api/v1/voice/languages?ui_language=de"
+    got = client.get(url, headers=h).json()
+    assert got["ask"] is True and got["languages"] == ["de", "fa"] and got["chosen"] is False
+    skipped = client.put(url, headers=h, json={"asked": True}).json()
+    assert skipped["ask"] is False and skipped["chosen"] is False and skipped["languages"] == ["de", "fa"]
+    assert client.delete(url, headers=h).json()["ask"] is False
+    _, h = _user()
+    assert client.put(url, headers=h, json={"languages": ["fa"]}).json()["ask"] is False
+    cleared = client.delete(url, headers=h).json()
+    assert cleared["ask"] is False and cleared["languages"] == ["de", "fa"] and cleared["chosen"] is False
 
 
 def test_api_an_app_from_before_still_gets_its_text(fake):
@@ -374,7 +463,7 @@ def test_only_language_codes_and_counters_are_stored_and_nothing_goes_to_disk(fa
         saved = json.loads(row.data)
     finally:
         db.close()
-    assert saved == {"chosen": [], "declined": [], "heard": {}, "model": "auto", "proposed": [], "used": {"de": 1.0}}
+    assert saved == {"asked": False, "chosen": [], "declined": [], "heard": {}, "model": "auto", "proposed": [], "used": {"de": 1.0}}
     assert r["text"] not in row.data
     assert isinstance(models.DictationProfile.__table__.c.data.type, ProtectedText)   # protected at rest like the profile
 

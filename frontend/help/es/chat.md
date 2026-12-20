@@ -23,7 +23,7 @@ Encima de la conversación encontrará **Preguntas al margen**, **Resumir esta c
 
 La primera vez, StarkLLM descarga un modelo de voz una sola vez (unos 150 MB) y muestra el progreso. Después, sus palabras se quedan en este PC y no hace falta internet. El modelo se inicia mientras usted todavía habla.
 
-- StarkLLM espera el idioma de la aplicación. Si habla otros, añádalos en **Ajustes** > **Idioma y región**, en **Idiomas que hablo**. Si StarkLLM no está seguro, un botón ofrece la misma grabación en el otro idioma.
+- Antes del primer dictado, StarkLLM le pregunta una sola vez qué idiomas habla. Los idiomas de la aplicación, de este ordenador con sus teclados y de sus últimos chats ya están marcados; basta un clic. Puede cambiarlo en **Ajustes** > **Idioma y región**, en **Idiomas que hablo**. Si son varios, después de cada dictado unos botones ofrecen la misma grabación en los demás.
 - Los nombres del espacio de trabajo abierto y de sus documentos ayudan a escribir bien los nombres. Se quedan en este PC.
 - En un PC lo bastante rápido, StarkLLM puede ofrecer un modelo de voz más grande que comete menos errores. Solo se descarga si usted acepta; se muestra el tamaño. También puede elegir el modelo en esos mismos ajustes.
 - Persa y árabe: el modelo de voz estándar comete muchos errores en estos idiomas. StarkLLM lo dice antes del primer dictado y ofrece uno mejor. En un PC potente es el modelo grande: comete menos errores que los demás, pero la transcripción tarda más. Con el modelo mediano, el persa todavía tiene muchos errores.

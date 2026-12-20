@@ -119,8 +119,8 @@ export default function DictationLanguages({ token }) {
         <Mic size={18} />
         <h2>{t('Languages I speak')}</h2>
       </div>
-      <p className={styles.hint}>{t('Dictation chooses among these languages. With one language it is always that one; with several, StarkLLM recognises which one you are speaking, and offers the other one when it is not sure.')}</p>
-      {!state.chosen && <p className={styles.hint}>{t('Until you choose, the language of the app is used.')}</p>}
+      <p className={styles.hint}>{t('Dictation chooses among these languages. With one language it is always that one; with several, StarkLLM recognises which one you are speaking, and offers the others after each dictation.')}</p>
+      {!state.chosen && <p className={styles.hint}>{t('Until you choose, StarkLLM expects the language of the app, the languages and keyboards set up in this computer, and those of your recent chat messages.')}</p>}
 
       {(state.proposed || []).map((code) => (
         <p className={styles.hint} key={code} role="status">

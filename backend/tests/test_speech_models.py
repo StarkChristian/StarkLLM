@@ -22,6 +22,14 @@ client = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
+def no_system_languages(monkeypatch):
+    """The keyboards of the machine the tests run on do not count."""
+    from app.services import dictation_candidates
+    monkeypatch.setattr(dictation_candidates, "system_languages", lambda: [])
+
+
+
+@pytest.fixture(autouse=True)
 def clean(monkeypatch):
     for box in (S._loaded, S._failed, S._download):
         box.clear()

@@ -29,8 +29,11 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   // { using, language } when the model in use writes this language with many mistakes
   const [offer, setOffer] = useState(null);
   const [following, setFollowing] = useState(false); // a download is watched
+  // once, before the first dictation: { languages (ticked already), supported }
+  const [question, setQuestion] = useState(null);
+  const questionRef = useRef(false); // it was answered here
   const chosenRef = useRef(null); // the speech model the user asked for
-  const lookedRef = useRef({ at: 0, answer: null }); // what lookForModel found, and when
+  const lookedRef = useRef({ at: 0, answer: null, state: null }); // what lookForModel found, and when
   // what the callbacks of a recording see when it ends, not what was there when it began
   const dictationRef = useRef(null);
   dictationRef.current = dictation;
@@ -104,7 +107,7 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   // after two minutes the engine no longer has the recording: the offer to write it again goes
   useEffect(() => {
     if (!dictation || !offersOtherLanguage(dictation)) return undefined;
-    const timer = setTimeout(() => setDictation(d => (d && d.id === dictation.id ? { ...d, uncertain: false, outside: false } : d)),
+    const timer = setTimeout(() => setDictation(d => (d && d.id === dictation.id ? { ...d, settled: true } : d)),
       ((dictation.hold_seconds || 120) - 5) * 1000);
     return () => clearTimeout(timer);
   }, [dictation?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -153,7 +156,7 @@ export default function useDictation({ token, workspaceId, text, setText, textar
       const result = outcome(response.status, body);
       if (result !== 'ok') {
         toast.error(problems()[result]);
-        if (result === 'gone') setDictation(d => (d ? { ...d, uncertain: false, outside: false } : d));
+        if (result === 'gone') setDictation(d => (d ? { ...d, settled: true } : d));
         return;
       }
       setText(prev => replaceDictated(prev, dictation.text, body.text));
@@ -200,7 +203,7 @@ export default function useDictation({ token, workspaceId, text, setText, textar
           if (asked && state === 'done') toast.success(t('The speech model is here. Your next dictation uses it.'));
           if (asked && state === 'failed') toast.error(t('The speech model could not be fetched. Please try again later.'));
           chosenRef.current = null;
-          lookedRef.current = { at: 0, answer: null }; // another model may be used now
+          lookedRef.current = { at: 0, answer: null, state: null }; // another model may be used now
         }
       } catch (_) { /* asked again in a second */ }
       if (!over) timer = setTimeout(ask, 1000);
@@ -212,12 +215,29 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   // speech model is not here yet, or it is poor at the user's language (beforeDictation). Asked again after half a minute.
   const lookForModel = () => {
     if (Date.now() - lookedRef.current.at > 30000) {
-      const answer = fetch(`/api/v1/voice/languages?ui_language=${encodeURIComponent(language())}`, { headers: auth })
-        .then(r => (r.ok ? r.json() : null)).then(now => beforeDictation(now?.models)).catch(() => null);
-      lookedRef.current = { at: Date.now(), answer };
+      const state = fetch(`/api/v1/voice/languages?ui_language=${encodeURIComponent(language())}`, { headers: auth })
+        .then(r => (r.ok ? r.json() : null)).catch(() => null);
+      const answer = state.then(now => beforeDictation(now?.models));
+      lookedRef.current = { at: Date.now(), answer, state };
       answer.then(found => { if (found && stepRef.current === 'idle' && !chosenRef.current) setOffer(found); });
     }
     return lookedRef.current.answer;
+  };
+  // "Which languages do you speak?": the ticked ones are the user's choice; null: skipped. It is not asked again, and
+  // the dictation the microphone was pressed for goes on.
+  const answerQuestion = async (languages) => {
+    questionRef.current = true;
+    setQuestion(null);
+    try {
+      const r = await fetch(`/api/v1/voice/languages?ui_language=${encodeURIComponent(language())}`,
+        { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(languages ? { languages } : { asked: true }) });
+      if (!r.ok) throw new Error(String(r.status));
+    } catch (_) {
+      if (languages) toast.error(t('Your languages could not be saved.'));
+    }
+    lookedRef.current = { at: 0, answer: null, state: null }; // another speech model may be right for them
+    setOffer(null);
+    toggleRecording();
   };
   const answerOffer = async (accept) => {
     const wanted = offer;
@@ -236,10 +256,14 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   };
 
   const toggleRecording = async () => {
-    // before the first dictation in a language the speech model is poor at, the user hears of it and chooses
     if (stepRef.current === 'idle' && !chosenRef.current) {
       // an engine that is busy must not hold up the microphone
-      const found = await Promise.race([lookForModel(), new Promise(done => setTimeout(() => done(null), 1500))]);
+      const inTime = (answer) => Promise.race([answer, new Promise(done => setTimeout(() => done(null), 1500))]);
+      const found = await inTime(lookForModel());
+      // before the very first dictation: which languages
+      const now = questionRef.current ? null : await inTime(lookedRef.current.state);
+      if (now?.ask) { setQuestion({ languages: now.languages, supported: now.supported }); return; }
+      // before the first dictation in a language the speech model is poor at, the user hears of it and chooses
       if (found?.before && !offerDeclined(poorKey(found.before))) { setOffer(found); return; }
     }
     record();
@@ -305,7 +329,7 @@ export default function useDictation({ token, workspaceId, text, setText, textar
     }
   };
 
-  const keepText = () => setDictation(d => (d ? { ...d, uncertain: false, outside: false } : d));
+  const keepText = () => setDictation(d => (d ? { ...d, settled: true } : d));
   return { isRecording, isTranscribing, duration, toggleRecording, cancelRecording, dictationSent, lookForModel,
-    notes: { dictation, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, progress, isTranscribing } };
+    notes: { dictation, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, question, answerQuestion, progress, isTranscribing } };
 }

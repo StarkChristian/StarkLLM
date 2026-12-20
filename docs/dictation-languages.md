@@ -1,18 +1,25 @@
 # Dictation: the languages a user speaks
 
 How the record button finds the language, what is remembered, what the apps send, and what was measured.
-Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.py`, `backend/app/api/voice.py`, `frontend/src/utils/dictation.js`,
+Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.py`, `dictation_candidates.py`, `backend/app/api/voice.py`, `frontend/src/utils/dictation.js`,
 `frontend/src/components/DictationLanguages.jsx`. What is stored: [privacy-network.md](privacy-network.md).
 
 ## The rules
 
 1. **Among the user's languages.** The speech model gives a probability for each of about 100 languages. Only the
-   user's languages are compared ("Languages I speak" in Settings > Language & Locale; until the user chose: the
-   language of the app). With one language it is that one.
+   user's languages are compared ("Languages I speak" in Settings > Language & Locale). With one language it is that one.
+   **Until the user chose** (`dictation_candidates.py`) the candidates are the language of the app, the languages and
+   keyboards set on the phone a dictation comes from, the languages and keyboards set up in this computer (Windows: the
+   registry of the user; macOS: AppleLanguages and the input sources; only read), and the languages of the user's own
+   last 40 chat messages (one message is enough in Persian or another script of its own, two in Latin letters; longer
+   texts count as pasted). Codes only, worked out when needed and not stored. Not read: the system of an engine in
+   Docker or on Linux. "ABC" and "U.S." of macOS do not count as English: macOS adds one beside every Persian keyboard.
+   **The question** "Which languages do you speak?" comes once on the PC, before the first recording, with the candidates
+   ticked: one click, or "Skip". Skipped, the candidates stay in use. A phone does not ask.
 2. **Recent use counts a little.** It adds at most 0.10 to a language's share, so it can decide between two languages
    that are near each other and can never turn a clear sentence into another language.
-3. **Unsure: say so.** When the two best are nearer than 0.15, the better one is written down and the app offers
-   "Change to ...": the same recording is written down again in the other language. For that the recording stays in
+3. **The other languages are always offered.** With two or more languages the app shows "Change to ..." after every
+   dictation (`alternatives`; `uncertain` says that the two best were nearer than 0.15): the same recording is written down again in the other language. For that the recording stays in
    memory (never on disk) until the text is sent, or two minutes.
 4. **A language the user did not name** is taken only when the model is very sure (0.90) and there are at least three
    seconds of speech. After the user kept such a text three times, the language is proposed. It is never added
@@ -54,7 +61,8 @@ Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.
 |---|---|
 | `file` | the recording (up to 25 MB) |
 | `languages` | `auto`: the user's languages as stored on the PC. Or codes, `de,fa`. |
-| `ui_language` | the language of the app: the user's only language until a choice was made on the PC |
+| `ui_language` | the language of the app |
+| `phone_languages` | from a phone: its languages and keyboards, `fa,de,en` (12 at most). Like `ui_language` it counts only until a choice was made on the PC |
 | `language` | only apps from before send this: that language is used as given, as before |
 | `model` | optional `auto`, `base`, `small` or `large` for this recording (else the user's choice) |
 | `workspace_id` | the open workspace, for the hint with its names (only one the account may see) |
@@ -84,7 +92,7 @@ Today `DictationModel.release` passes `PCModel.language` (the language of the ap
 every recording: Persian spoken on a German iPhone is written as German words.
 
 1. `PhoneLink.transcribe(audio:fileName:mimeType:language:)`: send the fields `languages` = `auto` and `ui_language` =
-   the app's language instead of `language`. Return the whole `Transcription`, not only its text.
+   the app's language instead of `language`, and `phone_languages` = the phone's preferred languages and keyboards. Return the whole `Transcription`, not only its text.
 2. `Transcription` (StarkCore `Models.swift`): add optional `language: String?`, `uncertain: Bool` (default false),
    `outside: Bool` (default false), `alternatives: [String]` (default empty), `id: String?`, `empty: Bool`,
    `reason: String?`. A PC from before sends only `text`: every new field must decode when it is missing.
@@ -93,7 +101,7 @@ every recording: Persian spoken on a German iPhone is written as German words.
    recording. Please dictate again." and removes the offer).
 4. `DictationModel`: keep the last `Transcription` that has an `id`. Empty text: `reason == "unclear"` shows "The
    recording could not be understood. Please try again.", else the existing `dictation_empty`.
-5. `ChatView`: when `id != nil && (uncertain || outside) && !alternatives.isEmpty`, show one line above the field:
+5. `ChatView`: when `id != nil && !alternatives.isEmpty`, show one line above the field:
    "Written down as {language}." with up to two buttons "Change to {language}" and "Keep". "Change" calls
    `transcribeAgain` and puts the new text in the place of the old one in the field (typed text is never lost: when
    the old text is no longer there, the new one is added). Language names: `Locale.current.localizedString(forLanguageCode:)`.
@@ -103,7 +111,7 @@ every recording: Persian spoken on a German iPhone is written as German words.
    `dictation_unclear`, `dictation_gone` (the Android texts in `mobile/android/app/src/main/res/values*/strings.xml`
    can be taken over).
 8. Tests (FakePC): the request has `languages` and `ui_language` and no `language`; an answer with only `text`
-   decodes; `again` and `done` go to their paths; the offer is shown only for `uncertain` or `outside`.
+   decodes; `again` and `done` go to their paths; the offer is shown whenever `alternatives` is not empty.
 
 ## Which speech model (2026-12-19)
 
@@ -141,7 +149,7 @@ back, small 6; with the hint both 14.
   times as long as the speech. It is offered for Persian
   and Arabic, and can be chosen for every language. `medium` has no advantage over it and is not in the app.
 - The language of a short recording is often not found: of the first two seconds, base found 9 of 12 or more only in
-  English (12), Arabic (10) and Chinese (9), and none in Japanese and Persian. So the language of the app is the default.
+  English (12), Arabic (10) and Chinese (9), and none in Japanese and Persian. So the language of the app is the default when nothing else is known.
 - The same time is needed for every short recording, because the model always looks at 30 seconds.
 
 ## What was measured for the choice of the language

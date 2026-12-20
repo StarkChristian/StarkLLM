@@ -483,7 +483,7 @@
 
 /* the image of the next question (docs/roadmap-2026-12.md, R2) */
 .imageChip {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; padding: 6px 8px; border-radius: 16px;
+  display: flex; align-items: center; flex-wrap: wrap; min-width: min(460px, 100%); gap: 10px; margin: 0 0 8px; padding: 6px 8px; border-radius: 16px;
   border: 1px solid var(--border-color, rgba(127,127,127,0.3)); background: var(--bg-secondary, rgba(127,127,127,0.06)); font-size: 0.85em;
   color: var(--text-secondary, inherit);
 }
@@ -504,6 +504,11 @@
 }
 .imageChip .dictationChoice:hover:not(:disabled) { background: var(--bg-hover, rgba(127,127,127,0.12)); }
 .imageChip .dictationChoice:disabled { opacity: 0.6; cursor: default; }
+
+/* once, before the first dictation: the languages the user speaks */
+.languageChoices { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 4px; }
+.languageChoices label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.languageChoices select { background: var(--bg-primary, transparent); color: inherit; font: inherit; border: 1px solid var(--border-color, rgba(127,127,127,0.4)); border-radius: 8px; max-width: 100%; }
 
 /* narrow (a phone, 400 % zoom) and low windows: the box and Send stay in view, the switches are one line to swipe */
 @media (max-width: 620px), (max-height: 420px) {

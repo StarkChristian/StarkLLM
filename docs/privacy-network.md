@@ -100,10 +100,14 @@ the text (E7 is only its one-time download). What the engine keeps for it (`back
 
 - **In the database on this PC, per account:** the languages the user speaks (Settings > Language & Locale >
   "Languages I speak"): language codes the user chose, counters of how often each was used lately and of a language
-  that was heard but not named, and the speech model chosen. Protected at rest while protection is on. Never sound,
+  that was heard but not named, the speech model chosen, and that the question for the languages was asked (this note
+  stays). Protected at rest while protection is on. Never sound,
   never dictated text. "Forget my languages" removes all of it.
 - **In memory only:** the last recording of each account, for at most two minutes or until the text is sent, so that
   it can be written down again in another language. It is never written to disk.
+- Until the user chose, the engine reads which languages and keyboards are set up in this computer and which languages
+  the account's last chat messages are written in, and a phone names its own with a dictation. Only to choose among them,
+  on this PC; none of it is stored or sent (`backend/app/services/dictation_candidates.py`).
 - A language is added to the list only by the user: one that was heard clearly several times is proposed, not added.
 - Names of the open workspace and its newest documents (at most 160 characters) are given to the speech model on this
   PC as a hint. They are read for each dictation, and neither stored nor sent.

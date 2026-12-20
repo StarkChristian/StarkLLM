@@ -2,11 +2,12 @@ import React from 'react';
 import { Languages, Loader, Mic, X } from 'lucide-react';
 import styles from './InputBar.module.css';
 import { t, language } from '../i18n';
+import LanguageQuestion from './LanguageQuestion';
 import { languageLabel, offersOtherLanguage, workingText } from '../utils/dictation';
 
 // Beside the message box, after a dictation (hooks/useDictation.js): the same recording in another language, a
 // language to add, a better speech model with its size, and the one-time fetch of the speech model.
-export default function DictationNotes({ dictation, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, progress, isTranscribing }) {
+export default function DictationNotes({ dictation, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, question, answerQuestion, progress, isTranscribing }) {
   const fetching = !isTranscribing && progress?.download?.state === 'running';
   return (
     <>
@@ -16,6 +17,7 @@ export default function DictationNotes({ dictation, rewriting, writeAgain, keepT
           <span>{t(...workingText(progress))}</span>
         </div>
       )}
+      {question && <LanguageQuestion question={question} onAnswer={answerQuestion} />}
       {offersOtherLanguage(dictation) && (
         <div className={styles.imageChip} role="status">
           <Languages size={14} aria-hidden="true" />
@@ -38,7 +40,7 @@ export default function DictationNotes({ dictation, rewriting, writeAgain, keepT
           <button type="button" className={styles.dictationChoice} onClick={() => answerProposal(false)}>{t('No, thanks')}</button>
         </div>
       )}
-      {offer && !proposal && !offersOtherLanguage(dictation) && (
+      {offer && !question && !proposal && !offersOtherLanguage(dictation) && (
         <div className={styles.imageChip} role="status">
           <Mic size={14} aria-hidden="true" />
           <span>{offer.before && <>{t('With the current speech model, StarkLLM makes many mistakes in {language}.', { language: languageLabel(offer.before.language, language()) })}{' '}</>}

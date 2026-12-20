@@ -7,6 +7,7 @@ from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.db import models
 from app.services import dictation, dictation_names, speech_models
+from app.services.dictation_candidates import candidates
 from app.core import netguard
 from app.services import vault
 from app.services.voice_service import voice_service, mark_ai_generated, AI_MARK, available_voices, voice_for_language
@@ -49,6 +50,7 @@ class DoneIn(BaseModel):
 class LanguagesIn(BaseModel):
     languages: Optional[list] = None
     model: Optional[str] = None
+    asked: Optional[bool] = None    # the question "Which languages do you speak?" was skipped: it is not asked again
 
 
 class ProposalIn(BaseModel):
@@ -98,12 +100,13 @@ def _listen(user_id, data, languages, recent=None, fixed=None, name="base", name
 # not "async": the speech model works for seconds, and the engine must answer its other calls meanwhile
 @router.post("/transcribe")
 def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None), languages: Optional[str] = Form(None),
-               ui_language: Optional[str] = Form(None), model: Optional[str] = Form(None), workspace_id: Optional[int] = Form(None),
+               ui_language: Optional[str] = Form(None), phone_languages: Optional[str] = Form(None), model: Optional[str] = Form(None), workspace_id: Optional[int] = Form(None),
                db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """Dictation (services/dictation.py). The recording is read in memory, never written to disk.
 
     languages: "auto" (the user's languages as stored here) or codes like "de,fa"; ui_language: the language of the
-    app, the user's only language until a choice was made. An app from before this change sends only `language`:
+    app; phone_languages: the languages and keyboards set on the phone, "fa,de,en" (both count until a choice was made,
+    dictation_candidates.py). An app from before this change sends only `language`:
     that language is used as given, as before. workspace_id: the open workspace; its names help the speech model
     (dictation_names.py). The answer always has "text"; the other fields are new."""
     data = file.file.read(dictation.MAX_BYTES + 1)
@@ -114,7 +117,7 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
         mine = [fixed]
     else:
         sent = [] if (languages or "").strip().lower() in ("", "auto") else dictation.codes_of(languages)
-        mine = sent or dictation.languages_of(profile, ui_language or language)
+        mine = sent or candidates(db, current_user.id, profile, ui_language or language, phone_languages)
     choice = model if model in dictation.MODELS else profile["model"]
     name = speech_models.pick(choice, mine)
     names = dictation_names.hint(dictation_names.workspace_names(db, current_user.id, workspace_id))
@@ -131,7 +134,7 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
 def prepare(ui_language: Optional[str] = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """The microphone button was pressed: the speech model is loaded while the user still speaks."""
     profile = dictation.read_profile(db, current_user.id)
-    name = speech_models.pick(profile["model"], dictation.languages_of(profile, ui_language))
+    name = speech_models.pick(profile["model"], candidates(db, current_user.id, profile, ui_language))
     state = "ready" if name == "base" and voice_service._model is not None else speech_models.prepare(name)
     return {"model": name, "state": state, "here": state == "ready" or speech_models.here(name), "size_mb": speech_models.CATALOG[name]["size_mb"],
             "download": speech_models.downloading()}
@@ -187,11 +190,16 @@ def done(body: DoneIn, db: Session = Depends(get_db), current_user: models.User 
     return {"propose": propose}
 
 
+def _languages(db, user_id, ui_language) -> dict:
+    profile = dictation.read_profile(db, user_id)
+    return dictation.summary(profile, candidates(db, user_id, profile, ui_language))
+
+
 @router.get("/languages")
 def get_languages(ui_language: Optional[str] = None, db: Session = Depends(get_db),
                   current_user: models.User = Depends(get_current_user)):
     """"Languages I speak": the user's languages for dictation, what is proposed, and the speech models here."""
-    return dictation.summary(dictation.read_profile(db, current_user.id), ui_language)
+    return _languages(db, current_user.id, ui_language)
 
 
 @router.put("/languages")
@@ -204,12 +212,14 @@ def put_languages(body: LanguagesIn, ui_language: Optional[str] = None, db: Sess
             raise HTTPException(status_code=422, detail="language")
         profile["chosen"] = chosen
         profile["proposed"] = [c for c in profile["proposed"] if c not in chosen]
+    if body.languages is not None or body.asked:
+        profile["asked"] = True
     if body.model is not None:
         if body.model not in dictation.MODELS or (body.model in speech_models.CATALOG and body.model != "base" and not speech_models.here(body.model)):
             raise HTTPException(status_code=422, detail="model")
         profile["model"] = body.model
     dictation.write_profile(db, current_user.id, profile)
-    return dictation.summary(profile, ui_language)
+    return _languages(db, current_user.id, ui_language)
 
 
 @router.post("/languages/proposal")
@@ -219,17 +229,21 @@ def answer_proposal(body: ProposalIn, db: Session = Depends(get_db), current_use
     profile = dictation.read_profile(db, current_user.id)
     if not code or code not in profile["proposed"]:
         raise HTTPException(status_code=404, detail="language")
-    dictation.answer_proposal(profile, code, body.accept, body.ui_language)
+    dictation.answer_proposal(profile, code, body.accept, candidates(db, current_user.id, profile, body.ui_language))
     dictation.write_profile(db, current_user.id, profile)
-    return dictation.summary(profile, body.ui_language)
+    return _languages(db, current_user.id, body.ui_language)
 
 
 @router.delete("/languages")
 def forget_languages(ui_language: Optional[str] = None, db: Session = Depends(get_db),
                      current_user: models.User = Depends(get_current_user)):
-    """Forget everything about the user's languages: the choice, the counters, what was declined."""
+    """Forget everything about the user's languages: the choice, the counters, what was declined. Only that
+    the question was asked stays: it comes once."""
+    asked = dictation.read_profile(db, current_user.id)["asked"]
     dictation.forget(db, current_user.id)
-    return dictation.summary(dictation.read_profile(db, current_user.id), ui_language)
+    if asked:
+        dictation.write_profile(db, current_user.id, {**dictation.read_profile(db, current_user.id), "asked": True})
+    return _languages(db, current_user.id, ui_language)
 
 @router.post("/synthesize")
 def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
