@@ -19,9 +19,9 @@ from app.services import persian_text, voice_packages, voice_service
 
 DICTIONARY = "https://kaikki.org/dictionary/Persian/kaikki.org-dictionary-Persian.jsonl"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-IPA = (("t\u0361\u0283", "C"), ("d\u0361\u0292", "j"), ("\u0283", "S"), ("\u0292", "Z"), ("j", "y"), ("\u0252", "A"), ("\u0251", "A"), ("\u00e6", "a"),
+IPA = (("t\u0361\u0283", "C"), ("d\u0361\u0292", "j"), ("\u0283", "S"), ("\u0292", "Z"), ("j", "y"), ("\u0252", "A"), ("\u0251", "A"), ("\u00e6", "a"), ("\u0266", "h"),
        ("\u0294", "?"), ("\u0261", "g"), ("\u0262", "q"), ("\u0263", "q"), ("\u0281", "q"), ("\u03c7", "x"), ("\u0279", "r"), ("\u027e", "r"), ("\u026b", "l"),
-       ("\u028b", "v"), ("\u014b", "n"), ("\u0254", "o"), ("\u025b", "e"), ("\u026a", "i"), ("\u028a", "u"))
+       ("\u028b", "v"), ("\u014b", "n"), ("\u0274", "n"), ("\u0254", "o"), ("\u025b", "e"), ("\u026a", "i"), ("\u028a", "u"))
 
 
 def sounds(ipa):

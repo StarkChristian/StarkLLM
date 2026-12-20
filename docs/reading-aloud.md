@@ -26,9 +26,13 @@
    26 Spoken Content).
 
 9. A long answer is read part by part (`speechParts`, `playParts.js`): the first part is a sentence or two, so that it is
-   heard soon; while one part is heard the next one is made. Stop ends the sound and the request at once. This is the
-   same for every voice. There is no speed control for read-aloud yet; every program for a voice understands Piper's
-   `--length-scale`, so one control can serve all of them.
+   heard soon; while one part is heard the next one is made. An answer that is still being written is read along to its
+   end. Stop ends the sound and the request at once; so do another answer, another chat, another page and a new version
+   of the answer. This is the same for every voice of StarkLLM; the voice of the computer gets the whole text at once.
+
+Proposal for later, not built: a speed control (slower, normal, faster) next to the stop button and in Settings > Language
+& Locale, remembered, for every voice. All programs for a voice take Piper's `--length-scale` (about 1.25, 1, 0.8), the
+voice of the computer has `utterance.rate`.
 
 ## Voices
 
@@ -78,6 +82,13 @@ and with the files as the app fetches them:
 The fixed sounds were added while looking at these seven sentences; the reader alone says 25 of 27. Of the 18 answers
 Whisper writes down 13 with at most 5 % wrong letters; the other ones hold Latin names, an address or an IBAN, which it writes
 in other letters. A person has not listened to them yet. Known mistakes: "sham-e kami", "yadet", "gharardad ejare".
+
+40 more words have a fixed reading (`sounds_of_the_dictionary`). `backend/tools/persian_words_check.py` lets the reader read every
+Persian text of the app and the made-up letters of the tests (5,397 pieces; 22,489 of their 30,056 words are in the dictionary) and
+lists the words it says in another way than English Wiktionary marks for Iran (read through kaikki.org). Each reading in our list
+is given there and was picked by hand: "sanad" was "sand", "menu" was "meno" or "manvi". Left out: words whose marked reading belongs to
+another word. The known mistakes above stay: "gharardad" and "ejare" alone agree with the dictionary; the joining -e between
+two words is in no dictionary entry.
 
 ## Measuring
 

@@ -57,6 +57,13 @@
   "christian": "keristiyAn", "stark": "?estArk", "starkllm": "?estArk ?el ?el ?em", "microsoft": "mAykerosAft", "lucy": "lusi", "iban": "?ibAn", "gmbh": "ge ?em be hA", "info": "?info", "com": "kAm",
   "windows": "vindoz", "google": "gugel", "ollama": "?olAmA", "email": "?imeyl", "whatsapp": "vAts?ap"
  },
+ "sounds_of_the_dictionary": {
+  "پیشنهاد": "piSnehAd", "دسترس": "dastras", "بنابراین": "benAbarin", "پروژه": "poroZe", "آنلاین": "?AnlAyn", "حداکثر": "hadde?aksar", "چنین": "Conin", "منو": "menu",
+  "کلمه": "kaleme", "خطاب": "xetAb", "آشنایی": "?ASnAyi", "بسپار": "besepAr", "خطا": "xatA", "سند": "sanad", "مرورگر": "morurgar", "اما": "?ammA",
+  "تکه": "tekke", "ضربدر": "zarbdar", "روشن": "roSan", "شدید": "Sadid", "برگشتن": "bargaStan", "مندرج": "mondarej", "شروع": "Soru?", "نوع": "no?",
+  "جمع": "jam?", "قطع": "qat?", "سطح": "sath", "اطلاع": "?ettelA?", "منبع": "manba?", "انواع": "?anvA?", "مرجع": "marja?", "توزیع": "tozi?",
+  "رفع": "raf?", "نفع": "naf?", "تابع": "tAbe?", "جامع": "jAme?", "مجتمع": "mojtame?", "مجموعه": "majmu?e", "مطالعه": "motAle?e", "واقعی": "vAqe?i"
+ },
  "sounds": {
   "شنبه": "Sanbe", "یکشنبه": "yekSanbe", "یک‌شنبه": "yekSanbe", "دوشنبه": "doSanbe", "سه‌شنبه": "seSanbe", "چهارشنبه": "CahArSanbe",
   "پنجشنبه": "panjSanbe", "پنج‌شنبه": "panjSanbe", "جمعه": "jom?e", "ساعت": "sA?at",

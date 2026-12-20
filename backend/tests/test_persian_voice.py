@@ -128,6 +128,17 @@ def test_words_of_numbers_have_fixed_sounds_and_keep_the_joining_e():
     assert S.persian_sounds([DEY], lambda text: "di-e") == ["dey-e"], "also an -e only the reader heard"
 
 
+def test_words_the_reader_says_wrongly_have_the_reading_of_the_dictionary():
+    said = lambda word, heard: S.persian_sounds([word], lambda _: heard)
+    assert said("\u0633\u0646\u062f", "sand") == ["sanad"] and said("\u0633\u0646\u062f", "sand-e") == ["sanad-e"]
+    assert said("\u0634\u0631\u0648\u0639", "Soruye?ye") == ["Soru?-e"] and said("\u0645\u0646\u0648\u06cc", "manvi") == ["menu-ye"]
+    assert said("\u067e\u0648\u0634\u0647", "pushe") == ["puSe"] and said("\u0648\u06cc\u0698\u0647", "vizhe") == ["viZe"]
+    joined = S.persian_sounds(["\u0633\u0646\u062f", "\u0648", "\u062e\u0637\u0627"], lambda _: "sand va xata")
+    assert joined == ["sanad", "va", "xatA"], "the o between numbers is not for other words"
+    letters = set(S.SOUNDS)
+    assert all(set(s) <= letters for s in T.KNOWN.values())
+
+
 def test_stress_is_on_the_last_vowel_of_the_word_not_on_the_joining_e():
     assert S.persian_signs("ketAb-e")[-3:] == [("\u0251", 1), ("b", 0), ("e", 2)]
     assert S.persian_signs("?emruz")[0][0] == "e", "no stop before the first vowel"

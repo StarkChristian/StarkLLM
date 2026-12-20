@@ -11,6 +11,9 @@ import unicodedata
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "persian_words.json"), encoding="utf-8") as _f:
     WORDS = json.load(_f)
+# the words with a fixed reading: numbers, dates and amounts, and words of the app's own texts the reader says wrongly, with
+# the reading of a dictionary (docs/reading-aloud.md)
+KNOWN = {**WORDS["sounds_of_the_dictionary"], **WORDS["sounds"]}
 
 KASRA, HAMZA, ZWNJ = "\u0650", "\u0654", "\u200c"
 LETTER = "\u0621-\u063a\u0641-\u064a\u066e-\u06d3\u06fa-\u06ff"          # letters of the Persian alphabet
@@ -52,11 +55,11 @@ def number(n):
 
 
 def bare(word):
-    """A word as it is in WORDS["sounds"]: without the sign for the joining -e."""
-    if word in WORDS["sounds"]:
+    """A word as it is in KNOWN: without the sign for the joining -e."""
+    if word in KNOWN:
         return word
     short = word.rstrip(KASRA + HAMZA)
-    return short if short in WORDS["sounds"] else short[:-1] if word.endswith("\u0648\u06cc") else word
+    return short if short in KNOWN else short[:-1] if word.endswith("\u0648\u06cc") else word
 
 
 def digits(text):

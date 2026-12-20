@@ -48,9 +48,9 @@ def clauses(sentence):
 
 
 def persian_sounds(words, reader):
-    """The sounds of some Persian words: from the reader, but the words of numbers, dates and amounts from the list in
-    persian_words.json, with the ezafe the reader heard or the text has."""
-    known = persian_text.WORDS["sounds"]
+    """The sounds of some Persian words: from the reader, but the words of numbers, dates and amounts, and those it says
+    wrongly, from the lists in persian_words.json, with the ezafe the reader heard or the text has."""
+    known, numbers = persian_text.KNOWN, persian_text.WORDS["sounds"]
     said = reader(" ".join(words)).split()
     if len(said) != len(words):
         said = [s for w in words for s in (reader(w).split() if persian_text.bare(w) not in known else [w])] if len(words) > 1 else said
@@ -59,13 +59,19 @@ def persian_sounds(words, reader):
     out = []
     for i, (word, heard) in enumerate(zip(words, said)):
         if word == persian_text.WORDS["and"]:                  # "o" between the parts of a number, as people say it
-            near = [persian_text.bare(w) in known for w in words[max(0, i - 1):i + 2]]
+            near = [persian_text.bare(w) in numbers for w in words[max(0, i - 1):i + 2]]
             out.append("o" if len(near) == 3 and near[0] and near[2] else heard)
             continue
         sounds = known.get(persian_text.bare(word))
         if sounds:
-            joined = re.search("-y?e$", heard) or word[-1] in persian_text.KASRA + persian_text.HAMZA
+            joined = (re.search("-y?e$", heard) or word[-1] in persian_text.KASRA + persian_text.HAMZA
+                      or sounds[-1] == "?" and heard[-1:] == "e"                   # "Soruye?ye": Soru?-e
+                      or sounds[-1] == "u" and word[-1] == "\u06cc")               # menu-ye is written with a letter
             heard = sounds + (("-ye" if sounds[-1] in VOWELS else "-e") if joined else "")
+        elif "\u0634" in word and "S" not in heard:
+            heard = heard.replace("sh", "S")                       # the reader sometimes writes it the English way
+        elif "\u0698" in word:
+            heard = heard.replace("zh", "Z")
         out.append(heard)
     return out
 

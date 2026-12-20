@@ -195,7 +195,7 @@ test('the next part is made while one is heard, and a stop ends both at once', a
   const made = [], heard = [];
   const make = async (p) => { made.push(p); return p; };
   const stop = new AbortController();
-  assert.equal(await playParts(list('a', 'b', 'c'), make, async (p) => { heard.push([p, made.length]); }, stop.signal), true);
+  assert.equal(await playParts(list('a', 'b', 'c'), make, async (p) => { await new Promise((r) => setTimeout(r, 2)); heard.push([p, made.length]); }, stop.signal), true);
   assert.deepEqual(heard, [['a', 2], ['b', 3], ['c', 3]]);
   made.length = 0;
   const ended = playParts(list('a', 'b', 'c'), make, (p, signal) => new Promise((done) => signal.addEventListener('abort', done)), stop.signal);
