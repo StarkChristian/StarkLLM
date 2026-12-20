@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import own from './MailImportSettings.module.css';
 import { useToast } from './Toast';
 import { t, locale } from '../i18n';
+import { withShownNames } from '../utils/givenNames';
 import { emptyForm, formFromAccount, accountBody, formProblem, portFor, serverChanged } from '../utils/mailImport';
 import ConfirmDialog from './ConfirmDialog';
 
@@ -71,7 +72,7 @@ export default function MailImportSettings({ token }) {
       if (!a.ok || !h.ok) throw new Error(String(a.status));
       setData(await a.json());
       setHistory((await h.json()).items || []);
-    } catch (_) {
+    } catch {
       toast.error(t('Could not load the e-mail accounts.'));
     }
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -82,12 +83,12 @@ export default function MailImportSettings({ token }) {
         try {
           setStoreOk(Boolean((await desktop.available())?.available));
           await desktop.deliver();      // the engine may have restarted and forgotten the passwords
-        } catch (_) { /* shown by password_saved */ }
+        } catch { /* shown by password_saved */ }
       }
       try {
         const res = await fetch('/api/v1/workspaces/', { headers });
-        if (res.ok) setWorkspaces(await res.json());
-      } catch (_) { /* the list stays empty */ }
+        if (res.ok) setWorkspaces(withShownNames(await res.json(), t));
+      } catch { /* the list stays empty */ }
       load();
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -153,7 +154,7 @@ export default function MailImportSettings({ token }) {
   const remove = async (acc) => {
     setRemoving(null);
     await fetch(`/api/v1/mail/accounts/${acc.id}`, { method: 'DELETE', headers });
-    try { await desktop?.forgetPassword(acc.id); } catch (_) { /* nothing stored */ }
+    try { await desktop?.forgetPassword(acc.id); } catch { /* nothing stored */ }
     load();
   };
 

@@ -20,7 +20,7 @@ Una instalación nueva empieza con el tema **Noche de garabatos**.
 
 ## Idioma y calendario {#language}
 
-Abra **Ajustes** > **Apariencia e idioma**.
+Abra **Ajustes** > **Apariencia e idioma** > **Idiomas**.
 
 Elija su idioma en la lista. Los idiomas están ordenados según cuántas personas los hablan, de más a menos. Cada entrada muestra el nombre del idioma en ese mismo idioma y su nombre en el idioma actual. La página se vuelve a cargar al cambiarlo.
 

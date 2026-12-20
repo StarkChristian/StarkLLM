@@ -23,6 +23,7 @@ const { macNativeUpdater } = require('./mac-update');
 const { installOllama } = require('./ollama-install');
 const { autoUpdater } = require('electron-updater');
 const i18n = require('./i18n');
+const { attachPageMenu } = require('./page-menu');
 const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
@@ -268,11 +269,13 @@ function initApp() {
     return ports.filter(Boolean);
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
+  require('./answer-notice').register(ipcMain, { app, Notification, fromApp, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
   require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
   registerMailHandlers();
   registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine });
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey: searchKey, log: logLine, channel: 'search-key' });
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -348,6 +351,7 @@ function createMainWindow() {
   });
   // a scheduled web task runs in a hidden window: it ends with the main window, so StarkLLM does not stay open unseen
   mainWindow.on('closed', () => webtask.shutdown());
+  attachPageMenu(mainWindow, { Menu, isOffline: () => guard.isOffline() }); // right mouse button
   // Windows is shutting down or the user signs out: no 'before-quit' then, the engine is asked to end here
   mainWindow.on('session-end', () => stopNativeEngine());
 
@@ -658,8 +662,10 @@ function mailSecrets() {
   return mailStore;
 }
 
-const cloudKey = once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine,
-  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) }) }));
+const serviceKey = (file, more) => once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine, ...more,
+  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage), file }) }));
+const cloudKey = serviceKey('cloud-keys.json');
+const searchKey = serviceKey('search-keys.json', { api: '/api/v1/search-key/internal', subject: 'the search service' }); // docs/search-key.md
 
 function engineFetch(purpose) {
   return guard.wrapFetch(localFetch, 'local_engine', purpose);
@@ -707,13 +713,13 @@ let quitLocked = false;
 function lockEngineOnQuit() {
   app.on('before-quit', (event) => {
     const lock = keyManager().status().passphrase;
-    if (quitLocked || (!lock && !mailDelivered && !cloudKey().pending())) return;
+    if (quitLocked || (!lock && !mailDelivered && !cloudKey().pending() && !searchKey().pending())) return;
     event.preventDefault();                       // wait (briefly) until the engine has forgotten the keys and the mail passwords
     quitLocked = true;
     Promise.allSettled([
       lock ? lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }) : null,
       mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null,
-      cloudKey().end()
+      cloudKey().end(), searchKey().end()
     ]).finally(() => app.quit());
   });
 }
@@ -906,7 +912,7 @@ async function showApp() {
   }
   await fetchLocalSession();
   deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
-  cloudKey().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
+  for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);
   if (rest > 0) await wait(rest);
   if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -964,12 +970,7 @@ function createTray() {
     refreshTrayMenu();
 
     // on macOS a click opens the menu
-    if (!mac) tray.on('double-click', () => {
-      if (mainWindow) {
-        mainWindow.show();
-        mainWindow.focus();
-      }
-    });
+    if (!mac) tray.on('double-click', openMainWindow);
   } catch (err) {
     console.warn('System tray creation non-fatal error:', err.message);
   }

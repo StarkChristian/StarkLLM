@@ -102,7 +102,7 @@ const MAIN = [
 ];
 // Settings: [page of the list, panel opened from it] (utils/settingsPages.js)
 const SETTINGS = [
-  ['Look and language'], ['Look and language', 'Keyboard Shortcuts'],
+  ['Look and language'], ['Look and language', 'Languages'], ['Look and language', 'Keyboard Shortcuts'],
   ['Answers and AI model'], ['Answers and AI model', 'About you and how to answer'], ['Answers and AI model', 'Instructions for this workspace'],
   ['Documents and letters'], ['Documents and letters', 'Reading photos and scans'], ['Documents and letters', 'Knowledge Base'], ['Documents and letters', 'Document search'],
   ['Privacy and permissions'], ['Protection and backup'], ['Protection and backup', 'Protection'], ['Protection and backup', 'Backup & Restore'],
@@ -137,6 +137,7 @@ const EXTRA = [
   // chat page F (#575): a mode chosen in the + menu is a chip in the box (here the picker of the second model), the
   // knowledge base switch on with its gear
   ['chat/mode-chip', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('switch', { name: 'Knowledge Base' }).click(); await page.getByRole('button', { name: 'Add to your message, or choose a mode' }).click(); await page.getByRole('menuitemcheckbox', { name: 'Compare models' }).click(); await page.getByRole('combobox', { name: 'Second model' }).waitFor(); }],
+  ['chat/find', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.keyboard.press('Control+f'); await page.getByRole('search', { name: 'Find in this chat' }).getByRole('textbox').fill('letter'); await page.getByText(/^1 of \d+$/).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...HELP_VIEWS,
   ['settings/search', async (page) => { await nav('Settings')(page); await page.getByRole('searchbox', { name: 'Search settings' }).first().fill('backup'); await page.locator('[data-results] button').first().waitFor(); }],
@@ -308,6 +309,39 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
     }
     await z.ctx.close();
   }
+  // the icon buttons explain themselves (components/HoverHint.jsx): with the mouse, with Tab; Escape closes the hint
+  const hints = await openApp(browser, THEMES[0], 'hints');
+  try {
+    const p = hints.page; const hint = p.getByRole('tooltip');
+    await p.getByRole('button', { name: 'Color Theme' }).hover(); await hint.waitFor();
+    await hint.hover(); await p.waitForTimeout(400);
+    expect(await hint.count() === 1, 'the mouse can move onto the hint of a button');
+    await p.mouse.move(700, 300); await p.waitForTimeout(400);
+    expect(await hint.count() === 0, 'the hint goes when the mouse leaves');
+    await p.locator('[data-help-open]').last().focus(); await p.keyboard.press('Tab'); await hint.waitFor();
+    const said = await p.evaluate(() => document.getElementById(document.activeElement.getAttribute('aria-describedby'))?.textContent || '');
+    expect(said.length > 10, 'the focused button is described by its hint');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+    expect(await hint.count() === 0, 'Escape closes the hint');
+    await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    expect(await hint.count() === 0, 'no hint over the menu its button opened');
+  } catch (e) { kbFailures.push(`hints: ${e.message.split('\n')[0]}`); }
+  await hints.ctx.close();
+  // text typed by a tool (text expander, dictation): 5,000 characters of the ten languages without a pause, none is lost
+  const fast = await openApp(browser, THEMES[0], 'fast typing');
+  try {
+    await nav('Chat')(fast.page); await fast.page.waitForTimeout(800);
+    const sample = [...'Frist \u00e4\u00f6\u00fc\u00df \u00e9\u00e8\u00e7 \u00f1\u00bf \u00f2\u00f9 \u011f\u0131\u0130\u015f \u0627\u0644\u0645\u0648\u0639\u062f \u0645\u0647\u0644\u062a \u06af\u067e\u0686 \u671f\u9650\u4e2d\u6587 \u671f\u9650\u306f\u3044\u3064 \u{1F600}\n'];
+    const typed = Array.from({ length: 5000 }, (_, i) => sample[i % sample.length]);
+    const kept = await fast.page.locator('textarea').first().evaluate(async (box, letters) => {
+      box.focus();
+      for (const c of letters) document.execCommand('insertText', false, c);
+      await new Promise((r) => setTimeout(r, 400));
+      return box.value.replace(/(^|\n)[\u200e\u200f]/g, '$1');
+    }, typed);
+    expect(kept === typed.join(''), `5,000 characters without a pause: ${[...kept].length} of them are in the message box`);
+  } catch (e) { kbFailures.push(`fast typing: ${e.message.split('\n')[0]}`); }
+  await fast.ctx.close();
   // 400 % zoom of a window of 1424x880 is 356x220 CSS pixels (WCAG 1.4.10); 375x812 is a phone: the message box and
   // Send are inside the window, the sidebar opens and closes with its button
   for (const [w, h, label] of [[356, 220, '400 % zoom'], [375, 812, 'a phone']]) {

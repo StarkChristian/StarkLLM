@@ -14,6 +14,7 @@ const mcpb = require('./mcpb');
 const { guardGroup, groups } = require('./process-group');
 const mcp = require('./mcp');
 const { createSecretStore } = require('./secret-store');
+const { createFolderQuestion } = require('./connection-folder');
 const { getShared } = require('./netguard');
 const { system32 } = require('./programs');
 const { featureOn } = require('./platform-features');
@@ -332,7 +333,14 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     seal: sealOk ? (t) => safeStorage.encryptString(t).toString('base64') : null,
     unseal: sealOk ? (d) => safeStorage.decryptString(Buffer.from(d, 'base64')) : null,
   });
-  mcp.configure({ secrets, launch: launchFor });
+  const pickFolder = async (event) => {
+    const win = event && event.sender ? BrowserWindow.fromWebContents(event.sender) : null;
+    const opts = { properties: ['openDirectory'] };
+    const r = await (win ? dialog.showOpenDialog(win, opts) : dialog.showOpenDialog(opts));
+    return r.canceled ? '' : r.filePaths[0] || '';
+  };
+  const folder = createFolderQuestion({ findEntry, mcp, confirm, pick: pickFolder, log });
+  mcp.configure({ secrets, launch: launchFor, folder });
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -351,11 +359,15 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     return { entries, secretStore: secrets.kind, offline: isOffline() };
   }));
   ipcMain.handle('connections:pick-folder', allowed(async (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
-    if (r.canceled || !r.filePaths[0]) return { canceled: true };
-    chosenFolders.add(r.filePaths[0]);
-    return { path: r.filePaths[0] };
+    const chosen = await pickFolder(event);
+    if (!chosen) return { canceled: true };
+    chosenFolders.add(chosen);
+    return { path: chosen };
+  }));
+  // Settings: the folder of a connection that an older version made without one
+  ipcMain.handle('connections:give-folder', allowed(async (event, serverId) => {
+    if (isOffline()) return { error: 'offline' };
+    return { ...(await folder.ask(String(serverId), event)), servers: mcp.view() };
   }));
   ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...opts, onProgress: progressTo(event, id) })));
   ipcMain.handle('connections:uninstall', allowed(async (_e, serverId) => uninstall(serverId)));

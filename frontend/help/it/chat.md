@@ -9,7 +9,7 @@ Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartien
 ## Fare una domanda {#ask}
 
 1. Clicchi su **Chat** nella barra laterale. Una nuova chat mostra suggerimenti come **Cosa mi chiede questa lettera?**. Ne clicchi uno oppure scriva la Sua domanda.
-2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` va a capo.
+2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` o `Ctrl+Enter` va a capo.
 3. Per parlare invece di scrivere, prema il microfono (**Registra messaggio vocale**), parli e poi prema **Ferma**. Le Sue parole vengono trascritte nella casella su questo PC.
 4. Mentre una risposta viene scritta, prema **Interrompi generazione** per fermarla.
 
@@ -17,7 +17,9 @@ Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. 
 
 Le date e i giorni della settimana in una risposta vengono controllati: se il modello di IA indica una data di scadenza o un giorno della settimana sbagliati, StarkLLM aggiunge una riga con quello corretto. Quando Lei chiede se deve pagare una lettera o un messaggio di testo incollato che mostra segni di truffa, la risposta inizia con l'avvertimento e non ripete il numero di conto né il beneficiario che vi compaiono.
 
-Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
+Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Passi con il puntatore su uno di questi pulsanti, o lo raggiunga con `Tab`, per leggere che cosa fa. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
+
+Da tre domande in poi, accanto alla conversazione ci sono piccoli punti, uno per ogni domanda. Punti il mouse su un punto per vedere la domanda e l’inizio della risposta, e faccia clic per andarci. Il pulsante sopra i punti, **Domande di questa chat**, apre un elenco di tutte le domande con una ricerca. In una finestra stretta si vede solo questo pulsante.
 
 ## Opzioni per la Sua domanda {#options}
 
@@ -26,7 +28,7 @@ Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiu
 Due piccoli interruttori nella casella dei messaggi scelgono da dove viene la risposta:
 
 - **Base di conoscenza**: cerca anche nelle cartelle della Sua base di conoscenza. Quando è attiva, una piccola rotella accanto mostra in quali cartelle si cerca e Le permette di sceglierle. Veda [Aree di lavoro](help:workspaces#folders).
-- **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels).
+- **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels). Gli utenti esperti possono usare [la propria chiave di un servizio di ricerca](help:models#web-search-key).
 
 In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità attiva appare come un'etichetta colorata nella casella dei messaggi; la sua **x** la disattiva:
 
@@ -34,6 +36,18 @@ In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità 
 - **Confronta modelli**: fa la stessa domanda a un secondo modello su questo PC. Poi sceglie **Tieni la prima risposta** o **Tieni la seconda risposta**.
 
 Se nelle Impostazioni è scelto un fornitore cloud, un avviso indica quale servizio riceve la Sua domanda.
+
+## Aprire o leggere una pagina web {#open-page}
+
+Scriva per esempio «Apri starkllm.com» o «Cosa dice starkllm.com?», anche a voce («stark l l m punto com»).
+
+1. La chat mostra l'indirizzo e il pulsante **Apri starkllm.com**. Per una domanda sul contenuto c'è anche **Leggi starkllm.com e rispondi**.
+2. Non si apre, legge o invia nulla prima del Suo clic. Su Windows la pagina si apre nella finestra del browser di StarkLLM, su un Mac nel Suo browser abituale.
+3. Quando la pagina è aperta nella finestra di StarkLLM, **Usa questa pagina per la risposta** risponde alla Sua domanda in base a ciò che mostra la finestra.
+
+Se una ricerca web non trova nulla, **Cerca nel browser** apre la ricerca con la Sua domanda. Se il servizio di ricerca chiede se Lei è una persona, risponda lì.
+
+StarkLLM non propone un indirizzo che compare in una lettera che sembra una truffa. In modalità **Offline** e **Riservato** non si apre nessuna pagina.
 
 ## Domande a margine {#side-question}
 

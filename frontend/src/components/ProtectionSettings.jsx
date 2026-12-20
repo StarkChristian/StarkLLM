@@ -13,7 +13,7 @@ const bridge = () => (typeof window !== 'undefined' && window.starkllmDesktop &&
 
 const card = { background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 };
 const note = (ok) => ({ padding: 12, borderRadius: 8, fontSize: '0.9rem', lineHeight: 1.5, whiteSpace: 'pre-wrap',
-  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? '#22c55e' : '#ef4444',
+  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? 'var(--success)' : 'var(--danger-text)',
   border: `1px solid ${ok ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}` });
 
 const STEP_TEXT = { database: t('Chats and settings'), files: t('Documents'), vectors: t('Search index'), start: t('Starting'), done: t('Done') };

@@ -24,6 +24,7 @@ let policy = createPolicy();
 let secretStore = null; // set by connections.js (secret-store.js)
 let confirm = null; // the native questions (native-confirm.js); without them nothing that needs one is done
 let resolveLaunch = () => null; // set by connections.js: catalog and bundle entries -> { command, args, env }
+let folders = null; // set by connections.js: asks for the folder an older version did not ask for (connection-folder.js)
 let log = () => {};
 
 function file() {
@@ -224,6 +225,7 @@ function view() {
       id: s.id, name: s.name, transport: s.transport, kind: s.kind || 'manual', catalogId: s.catalogId || '', command: s.command || '', args: s.args || [], url: s.url || '',
       envNames: Object.keys(s.env || {}), enabledTools: fileSearch.enabledNames(s), readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan),
       changedTools: s.changedTools || [], secretNames: Object.keys(s.secretRefs || {}),
+      needsFolder: Boolean(folders && folders.missing(s)),
       running: Boolean(c && c.conn), error: (c && c.error) || '', tools, server: (c && c.server) || null,
     };
   });
@@ -353,15 +355,24 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     return policy.allowSession({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId }) ? { ok: true } : { error: 'not-read-tool' };
   }));
   // one call, after the user's yes in the tool card of the chat (or a read tool allowed for this session)
-  ipcMain.handle('mcp:call', allowed(async (_e, name, args, approval) => {
+  ipcMain.handle('mcp:call', allowed(async (event, name, args, approval) => {
     // the user's n8n: list, explain, create, edit and test without a question; activate and delete after the yes (n8n.js)
     if (n8n.owns(name)) return n8n.call(name, args, approval, policy, t('your documents, mails or web pages'));
-    const l = lookup(name);
+    let l = lookup(name);
     if (l.error) return l;
-    const { p, s, c, tier } = l;
-    if (!fileSearch.enabledNames(s).includes(p.tool) || toolLocked(s, p.tool)) return { error: 'tool-off' };
+    if (!fileSearch.enabledNames(l.s).includes(l.p.tool) || toolLocked(l.s, l.p.tool)) return { error: 'tool-off' };
     if (isOffline()) return { error: 'offline' };
     const a = approval && typeof approval === 'object' ? approval : {};
+    // the first use of a connection without the folder it needs: asked now, then it starts again and the call goes on
+    if (folders && folders.missing(l.s) && (a.confirmed === true || !policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId: a.chatId }).ask)) {
+      const given = await folders.ask(l.s.id, event);
+      if (given.error) return given;
+      l = lookup(name);
+      if (l.error) return l;
+      if (!fileSearch.enabledNames(l.s).includes(l.p.tool) || toolLocked(l.s, l.p.tool)) return { error: 'tool-off' };
+      if (isOffline()) return { error: 'offline' };
+    }
+    const { p, s, c, tier } = l;
     if (a.content === true) policy.noteResult({ chatId: a.chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(s);
     const fill = core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier, rules: s.rules }), roots);
@@ -433,9 +444,10 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
 // the secrets of connections (secret-store.js), for n8n.js
 const secrets = () => secretStore;
 
-function configure({ secrets, launch }) {
+function configure({ secrets, launch, folder }) {
   if (secrets) secretStore = secrets;
   if (launch) resolveLaunch = launch;
+  if (folder) folders = folder;
 }
 
 module.exports = {

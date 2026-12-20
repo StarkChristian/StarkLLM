@@ -21,7 +21,7 @@ StarkLLM pregunta antes de actuar:
 - Antes de trabajar en un sitio de un banco, de pagos, de salud o de la Administración, pregunta: **Permitir para esta tarea**, **Permitir siempre este sitio**, **Ahora no** o **Nunca en este sitio**. Los sitios para adultos están bloqueados.
 - En el primer aviso de cookies, pregunta una vez si quiere aceptar las cookies (**Aceptar**) o **Solo las necesarias**, y recuerda su respuesta para todos los sitios web.
 
-Cuando la tarea termina, la respuesta se queda en la conversación. Puede usar **Guardar esta página en el espacio de trabajo** y preguntar sobre ella más tarde. **Abrir Lucy by StarkLLM** abre el navegador para su propio uso. Las tareas web funcionan mucho mejor con un modelo local más grande (14B o más).
+Cuando la tarea termina, la respuesta se queda en la conversación. Puede usar **Guardar esta página en el espacio de trabajo** y preguntar sobre ella más tarde. **Abrir Lucy by StarkLLM** abre el navegador para su propio uso. Las tareas web funcionan mucho mejor con un modelo local más grande (14B o más). El botón grande **Abrir el navegador**, encima del menú, lo abre en cualquier momento y avisa cuando Lucy le necesita.
 
 ## Tareas web programadas {#scheduled}
 

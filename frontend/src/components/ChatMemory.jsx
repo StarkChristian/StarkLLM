@@ -8,14 +8,15 @@ import { X, Layers, Gauge, Pin, PinOff } from 'lucide-react';
 import modal from './SummaryModal.module.css';
 import styles from './ChatMemory.module.css';
 import DialogBox from './DialogBox';
+import HintButton from './HoverHint';
 import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
 import { keyForRequest } from '../utils/cloudKey';
-import { formatTokens, isPinned, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
+import { everyFewMinutes, formatTokens, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
-export const headings = () => [t('How you want answers'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
+export const headings = () => [t('How you want answers'), t('Warnings'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
   t('Documents and files'), t('Open questions')];
 
 const OPEN_EVENT = 'starkllm:chat-memory';
@@ -44,6 +45,9 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, 
     window.addEventListener(OPEN_EVENT, show);
     return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
+  // while this chat is open, its model is not unloaded after 5 minutes (backend: services/model_stay.py)
+  useEffect(() => (chatId && token ? everyFewMinutes(() => fetch(`/api/v1/chat/${chatId}/open`, { method: 'POST', headers: headers() }).catch(() => {})) : undefined),
+    [chatId, token, headers]);
   // another chat, or an answer that just ended (a summary may have been made after it)
   useEffect(() => { setCtx(null); reload(); }, [chatId, reload]);
   useEffect(() => {
@@ -114,14 +118,14 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, 
   return { ctx, open, setOpen, busy, reload, summariseUpTo, save, undo, newChat, setPin, documents };
 }
 
-export function PinButton({ memory, id, className }) {
-  const pinned = isPinned(memory.ctx, id);
-  const label = pinned ? t('Unpin this message') : t('Pin: the AI keeps this message whole');
+export function PinButton({ pinned, onPin, id, className }) {
+  const label = pinned ? t('Unpin this message') : t('Pin this message');
   return (
-    <button type="button" className={className} onClick={() => memory.setPin({ message_id: id }, !pinned)} title={label}
-      aria-label={label} aria-pressed={pinned}>
+    <HintButton className={className} onClick={() => onPin({ message_id: id }, !pinned)} name={label}
+      text={pinned ? t('The AI may then sum it up when the chat gets long.') : t('The AI then keeps this message whole, even in a long chat.')}
+      aria-pressed={pinned}>
       {pinned ? <PinOff size={14} /> : <Pin size={14} />}
-    </button>
+    </HintButton>
   );
 }
 
@@ -160,12 +164,11 @@ export function ChatMemoryMeter({ memory }) {
   if (!level) return null;
   const label = t('Conversation memory: {percent} %', { percent: ctx.percent });
   return (
-    <button type="button" className={`${styles.meter} ${styles[level]}`} onClick={() => memory.setOpen(true)}
-      title={`${label}\n${t('How full the AI’s memory of this chat was at the last answer. When it gets full, StarkLLM keeps a summary of the older part.')}`}
-      aria-label={label}>
+    <HintButton beside className={`${styles.meter} ${styles[level]}`} onClick={() => memory.setOpen(true)}
+      name={label} text={t('Shows how full the AI’s memory of this chat is. When it gets full, StarkLLM sums up the older part by itself.')}>
       <Gauge size={14} aria-hidden="true" />
       <span className={styles.meterBar} aria-hidden="true"><span style={{ width: `${Math.max(4, Math.min(100, ctx.percent))}%` }} /></span>
-    </button>
+    </HintButton>
   );
 }
 

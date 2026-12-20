@@ -9,7 +9,7 @@ StarkLLM'e belgelerinizi kendi sözcüklerinizle sorun. Her sohbet bir çalışm
 ## Soru sorun {#ask}
 
 1. Kenar çubuğunda **Sohbet** seçeneğine tıklayın. Yeni bir sohbet **Bu mektup benden ne istiyor?** gibi öneriler gösterir. Birine tıklayın veya kendi sorunuzu yazın.
-2. **StarkLLM'e mesaj yazın veya buraya bir dosya bırakın...** kutusuna yazın ve göndermek için `Enter` tuşuna basın. `Shift+Enter` yeni bir satır başlatır.
+2. **StarkLLM'e mesaj yazın veya buraya bir dosya bırakın...** kutusuna yazın ve göndermek için `Enter` tuşuna basın. `Shift+Enter` veya `Ctrl+Enter` yeni bir satır başlatır.
 3. Yazmak yerine konuşmak için mikrofona (**Sesli mesaj kaydet**) basın, konuşun ve ardından **Durdur** düğmesine basın. Söyledikleriniz bu bilgisayarda yazıya dökülerek kutuya eklenir.
 4. Bir yanıt yazılırken onu sonlandırmak için **Oluşturmayı durdur** düğmesine basın.
 
@@ -17,7 +17,9 @@ Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandı�
 
 Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
 
-Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bu düğmelerden birinin ne yaptığını okumak için işaretçiyi üzerine getirin veya `Tab` ile ona gidin. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+
+Üç sorudan itibaren konuşmanın yanında her soru için küçük bir nokta durur. Soruyu ve yanıtın başını görmek için bir noktanın üzerine gelin, oraya gitmek için noktaya tıklayın. Noktaların üstündeki **Bu sohbetteki sorular** düğmesi, bütün soruların aranabilir listesini açar. Dar bir pencerede yalnızca bu düğme görünür.
 
 ## Sorunuz için seçenekler {#options}
 
@@ -26,7 +28,7 @@ Mesaj kutusundaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İ
 Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 
 - **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken yanındaki küçük bir dişli hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
-- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels).
+- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels). Deneyimli kullanıcılar [bir arama hizmetinin kendilerine ait anahtarını](help:models#web-search-key) kullanabilir.
 
 **+** menüsü **Modlar** altında çalışma biçimleri de sunar. Açık olan bir mod, mesaj kutusunda renkli bir etiket olarak görünür; etiketin **x** düğmesi onu kapatır:
 
@@ -34,6 +36,18 @@ Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 - **Modelleri karşılaştır**: aynı soruyu bu bilgisayardaki ikinci bir modele sorun. Ardından **İlk yanıtı tut** veya **İkinci yanıtı tut** seçeneğini seçersiniz.
 
 Ayarlar'da bir bulut sağlayıcısı seçiliyse bir bildirim, sorunuzu hangi hizmetin aldığını söyler.
+
+## Bir web sayfasını açma veya okuma {#open-page}
+
+Örneğin "starkllm.com adresini aç" veya "starkllm.com sitesinde ne yazıyor?" yazın; sesle de olur ("stark l l m nokta com").
+
+1. Sohbet adresi ve **starkllm.com adresini aç** düğmesini gösterir. İçerikle ilgili bir soruda **starkllm.com adresini oku ve yanıtla** düğmesi de vardır.
+2. Siz tıklamadan hiçbir şey açılmaz, okunmaz veya gönderilmez. Windows'ta sayfa StarkLLM'nin kendi tarayıcı penceresinde, Mac'te her zamanki tarayıcınızda açılır.
+3. Sayfa StarkLLM'nin penceresinde açıkken **Yanıt için bu sayfayı kullan**, sorunuzu pencerenin gösterdiğine göre yanıtlar.
+
+Web araması sonuç vermezse **Tarayıcıda ara**, aramayı sorunuzla açar. Arama hizmeti insan olup olmadığınızı sorarsa orada siz yanıtlarsınız.
+
+StarkLLM, dolandırıcılığa benzeyen bir mektupta geçen adresi önermez. **Çevrimdışı** ve **Gizli** modlarında sayfa açılmaz.
 
 ## Yan sorular {#side-question}
 

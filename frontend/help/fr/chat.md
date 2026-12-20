@@ -9,7 +9,7 @@ Interrogez StarkLLM sur vos documents avec vos propres mots. Chaque conversation
 ## Poser une question {#ask}
 
 1. Cliquez sur **Conversation** dans la barre latérale. Une nouvelle conversation propose des suggestions comme **Que veut cette lettre de moi ?**. Cliquez sur l'une d'elles ou tapez votre propre question.
-2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` crée une nouvelle ligne.
+2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` ou `Ctrl+Enter` crée une nouvelle ligne.
 3. Pour parler plutôt qu'écrire, appuyez sur le microphone (**Enregistrer un message vocal**), parlez, puis appuyez sur **Arrêter**. Vos paroles sont transcrites dans la zone, sur ce PC.
 4. Pendant la rédaction d'une réponse, appuyez sur **Arrêter la génération** pour l'interrompre.
 
@@ -17,7 +17,9 @@ Sous une réponse, **Documents** ou **Base de connaissances** indique les fichie
 
 Les dates et les jours de la semaine d'une réponse sont vérifiés : si le modèle d'IA indique une date limite ou un jour de la semaine erroné, StarkLLM ajoute une ligne avec la bonne valeur. Lorsque vous demandez si vous devez payer un courrier ou un SMS collé qui présente des signes d'arnaque, la réponse commence par l'avertissement et ne reprend pas le numéro de compte ni le bénéficiaire qui y figurent.
 
-Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+
+À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
 
 ## Options pour votre question {#options}
 
@@ -26,7 +28,7 @@ Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter 
 Deux petits interrupteurs dans la zone de message choisissent d'où vient la réponse :
 
 - **Base de connaissances** : cherche aussi dans les dossiers de votre base de connaissances. Lorsqu'elle est activée, une petite roue dentée à côté indique les dossiers parcourus et vous permet de les choisir. Voir [Espaces de travail](help:workspaces#folders).
-- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels).
+- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels). Les utilisateurs expérimentés peuvent employer [leur propre clé d'un service de recherche](help:models#web-search-key).
 
 Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode activé s'affiche comme une pastille de couleur dans la zone de message ; son **x** le désactive :
 
@@ -34,6 +36,18 @@ Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode a
 - **Comparer des modèles** : posez la même question à un second modèle sur ce PC. Vous choisissez ensuite **Garder la première réponse** ou **Garder la deuxième réponse**.
 
 Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.
+
+## Ouvrir ou lire une page web {#open-page}
+
+Écrivez par exemple « Ouvre starkllm.com » ou « Que dit starkllm.com ? », aussi à la voix (« stark l l m point com »).
+
+1. Le chat affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
+2. Rien n'est ouvert, lu ou envoyé avant votre clic. Sous Windows, la page s'ouvre dans la fenêtre de navigateur de StarkLLM ; sur un Mac, dans votre navigateur habituel.
+3. Quand la page est ouverte dans la fenêtre de StarkLLM, **Utiliser cette page pour la réponse** répond à votre question à partir de ce que montre la fenêtre.
+
+Si une recherche web ne donne rien, **Rechercher dans le navigateur** ouvre la recherche avec votre question. Si le service de recherche demande si vous êtes un humain, répondez-y dans cette fenêtre.
+
+StarkLLM ne propose pas une adresse qui figure dans une lettre ressemblant à une arnaque. En mode **Hors ligne** et **Confidentiel**, aucune page n'est ouverte.
 
 ## Questions en marge {#side-question}
 

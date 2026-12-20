@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.starkllm.app.R
 import com.starkllm.app.data.RecentChat
+import com.starkllm.app.data.isGivenTitle
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -14,9 +15,9 @@ import java.time.ZoneOffset
  * gave it by itself ("New Chat", "Image"; backend chat.py): it is said in the app's language. What a person wrote stays.
  */
 @Composable
-internal fun chatTitle(title: String): String = when (title.trim()) {
-    "", "New Chat", "Untitled Chat" -> stringResource(R.string.new_chat)
-    "Image" -> stringResource(R.string.src_photo)
+internal fun chatTitle(title: String): String = when {
+    isGivenTitle(title) -> stringResource(R.string.new_chat)
+    title.trim() == "Image" -> stringResource(R.string.src_photo)
     else -> bidi(title)
 }
 

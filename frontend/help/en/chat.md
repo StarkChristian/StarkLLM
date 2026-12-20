@@ -9,7 +9,7 @@ Ask StarkLLM about your documents in your own words. Each chat belongs to a work
 ## Ask a question {#ask}
 
 1. Click **Chat** in the sidebar. A new chat shows suggestions such as **What does this letter want from me?**. Click one, or type your own question.
-2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` starts a new line.
+2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` or `Ctrl+Enter` starts a new line.
 3. To speak instead, press the microphone (**Record voice message**), talk, then press **Stop**. Your words are written into the box on this PC.
 4. While an answer is being written, press **Stop generating** to end it.
 
@@ -17,7 +17,9 @@ Under an answer, **Documents** or **Knowledge base** names the files it used. Cl
 
 Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
 
-Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. To rename, pin, move or delete a chat, point at it in the sidebar.
+Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
+
+From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
 
 ## Options for your question {#options}
 
@@ -26,7 +28,7 @@ The **+** button in the message box offers **Add a file**, **Add an image** and 
 Two small switches in the message box choose where the answer comes from:
 
 - **Knowledge Base**: also search the folders of your knowledge base. When it is on, a small gear next to it shows which folders are searched and lets you choose them. See [Workspaces](help:workspaces#folders).
-- **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels).
+- **Web Search**: your question is sent to DuckDuckGo (or, if it does not answer, to Startpage, Mojeek or Wikipedia). Web search and web tasks are off while the privacy switch is set to **Offline** or **Confidential**. See [Privacy switch](help:privacy#levels). Experienced users can use [their own key of a search service](help:models#web-search-key).
 
 Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
 
@@ -34,6 +36,18 @@ Under **Modes**, the **+** menu also offers ways of working. A mode that is on s
 - **Compare models**: ask a second model on this PC the same question. You then choose **Keep the first answer** or **Keep the second answer**.
 
 If a cloud provider is chosen in Settings, a notice says which service receives your question.
+
+## Open or read a web page {#open-page}
+
+Write for example "Open starkllm.com" or "What does starkllm.com say?", also by voice ("stark l l m dot com").
+
+1. The chat shows the address and the button **Open starkllm.com**. For a question about the page there is also **Read starkllm.com and answer**.
+2. Nothing is opened, read or sent before you click. On Windows the page opens in StarkLLM's own browser window, on a Mac in your usual browser.
+3. When the page is open in StarkLLM's own window, **Use this page for the answer** answers your question from what the window shows.
+
+If a web search brings nothing, **Search in the browser** opens the search with your question. If the search service asks whether you are a human, you answer that there.
+
+StarkLLM does not offer an address that is in a letter that looks like a scam. In **Offline** and **Confidential** mode no page is opened.
 
 ## Side questions {#side-question}
 

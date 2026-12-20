@@ -46,7 +46,7 @@ def test_the_chat_prompt_carries_the_rule_and_the_calendar():
     from app.api import chat
     source = inspect.getsource(chat)
     # the question and the passages, then keyword arguments if any (#634: workspace= for the whole payslips)
-    assert re.search(r"weekday_calendar\.prompt_part\(ct\._today, req\.message, ct\.ws_context, ct\.kb_context[,)]", source)
+    assert re.search(r"weekday_calendar\.prompt_part\(ct\._today, ct\._tool_question or req\.message, ct\._tool_question and req\.message, ct\.ws_context, ct\.kb_context[,)]", source)
     assert "{ct.calendar_rule}" in source
 
 

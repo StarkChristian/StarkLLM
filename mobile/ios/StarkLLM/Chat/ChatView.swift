@@ -90,7 +90,7 @@ struct ChatView: View {
             }
             .bottomBar()
         }
-        .navigationTitle(model.title.isEmpty ? String(localized: "new_chat") : model.title)
+        .navigationTitle(L.chatTitle(model.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // between four buttons of a small iPhone the system cuts "Nouvelle conversation": on two lines it is whole
@@ -503,7 +503,7 @@ struct AskOptions: ToolbarContent {
             Menu {
                 if withWorkspace, let workspaces = pc.workspaces, let current = pc.workspace {
                     Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
-                        ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                        ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                     }
                 }
                 Picker("model", selection: $pc.model) {

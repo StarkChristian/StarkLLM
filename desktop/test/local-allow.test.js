@@ -367,7 +367,7 @@ class Win extends EventEmitter {
 const barIpc = Object.assign(new EventEmitter(), { handle() {} });
 const electron = {
   app: { getPath: () => userData, getVersion: () => '0.0.0', isPackaged: false, on() {}, getLocale: () => 'en' },
-  BrowserWindow: Win, WebContentsView: View, ipcMain: barIpc,
+  BrowserWindow: Win, nativeTheme: new EventEmitter(), WebContentsView: View, ipcMain: barIpc,
   session: { fromPartition: sessionOf, defaultSession: {} },
   dialog: {}, Notification: class { static isSupported() { return false; } }, shell: {}, Menu: {}, clipboard: {}, net: {}, safeStorage: { isEncryptionAvailable: () => false },
 };
@@ -379,7 +379,7 @@ require('../netguard').initShared(userData);
 const steps = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.fetch = async (url, opts) => {
-  if (String(url).endsWith('/api/show')) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
+  if (/\/api\/(show|ps)$/.test(String(url))) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
   while (!steps.length) { await sleep(5); if (opts.signal && opts.signal.aborted) throw new Error('aborted'); }
   const call = steps.shift();
   return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ message: { content: '', tool_calls: [{ function: call }] } }) };

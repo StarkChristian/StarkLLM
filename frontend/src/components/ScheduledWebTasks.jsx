@@ -13,6 +13,7 @@ export default function ScheduledWebTasks() {
   const bridge = webTaskBridge();
   const [list, setList] = useState([]);
   const [running, setRunning] = useState('');
+  const [runError, setRunError] = useState('');
   const load = useCallback(() => {
     if (!bridge || !bridge.schedules) return;
     bridge.schedules.list().then((r) => setList((r && r.schedules) || [])).catch(() => {});
@@ -24,7 +25,6 @@ export default function ScheduledWebTasks() {
   }, [bridge, load]);
   if (!bridge || !bridge.schedules) return null;
 
-  const [runError, setRunError] = useState('');
   const runNow = async (id) => {
     setRunning(id);
     setRunError('');

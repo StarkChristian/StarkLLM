@@ -20,7 +20,7 @@ Une nouvelle installation démarre avec le thème **Gribouillis de nuit**.
 
 ## Langue et calendrier {#language}
 
-Ouvrez **Paramètres** > **Apparence et langue**.
+Ouvrez **Paramètres** > **Apparence et langue** > **Langues**.
 
 Choisissez votre langue dans la liste. Les langues sont classées selon le nombre de personnes qui les parlent, la plus parlée en premier. Chaque ligne affiche le nom de la langue dans cette langue et son nom dans votre langue actuelle. La page se recharge lorsque vous la changez.
 

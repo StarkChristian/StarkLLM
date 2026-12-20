@@ -322,7 +322,7 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
                 }
             }
             Text(
-                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, bidi(target?.name.orEmpty())),
+                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, workspaceName(target?.name.orEmpty())),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
             )

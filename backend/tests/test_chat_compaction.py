@@ -56,8 +56,8 @@ def test_chat_settings_are_checked_and_kept_in_range():
                     "context_sizes": {"qwen3:8b": 999999, "tiny": 100, "": 8192, "gone": 0}})
     assert out == {"auto_summary": True, "trigger_percent": 95, "keep_turns": 1,
                    "context_sizes": {"qwen3:8b": cs.CONTEXT_CEILING, "tiny": 2048}, "trace": False}
-    # the window: the user's choice, never above what the engine allows
-    assert cs.window(out, "qwen3:8b", 32768) == 32768 and cs.window(out, "tiny", 32768) == 2048
+    # the window: the user's choice, never above what the engine allows nor below what a chat needs
+    assert cs.window(out, "qwen3:8b", 32768) == 32768 and cs.window(out, "tiny", 32768) == 8192
     assert cs.window(out, "other", 16384) == 16384
 
 

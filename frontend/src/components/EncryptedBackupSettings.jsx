@@ -12,7 +12,7 @@ const bridge = () => (typeof window !== 'undefined' && window.starkllmDesktop &&
 
 const card = { background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 };
 const note = (ok) => ({ padding: 12, borderRadius: 8, fontSize: '0.9rem', lineHeight: 1.5, whiteSpace: 'pre-wrap', display: 'flex', gap: 8,
-  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? '#22c55e' : '#ef4444',
+  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? 'var(--success)' : 'var(--danger-text)',
   border: `1px solid ${ok ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}` });
 
 // The engine sends a stable code with every refusal; the text shown is translated here.
@@ -189,7 +189,7 @@ export default function EncryptedBackupSettings({ token }) {
       </div>
 
       <div style={{ ...card, border: '1px solid rgba(239,68,68,0.25)', background: 'rgba(239,68,68,0.05)' }}>
-        <h4 style={{ margin: 0, color: 'var(--danger)' }}><Upload size={16} /> {t('Restore from a backup')}</h4>
+        <h4 style={{ margin: 0, color: 'var(--danger-text)' }}><Upload size={16} /> {t('Restore from a backup')}</h4>
         <div className={styles.hint}>{t('The file is tested first. A file that is damaged, changed, or opened with the wrong passphrase is refused and nothing changes.')}</div>
         <input type="file" ref={restoreFile} accept=".starkbackup" aria-label={t('Restore from a backup')} />
         <input type="password" placeholder={t('Passphrase')} aria-label={t('Passphrase')} value={restorePass} onChange={(e) => setRestorePass(e.target.value)} />

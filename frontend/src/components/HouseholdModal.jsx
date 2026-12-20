@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Users, Loader, UserPlus, LogOut, Trash2, Check, History, Lock } from 'lucide-react';
 import styles from './KnowledgeBase.module.css';
+import { withShownNames } from '../utils/givenNames';
 import { t } from '../i18n';
 import HelpButton from './HelpButton';
 import { isolate } from '../utils/bidi';
@@ -55,7 +56,8 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
     try {
       const res = await fetch('/api/v1/household', { headers });
       if (!res.ok) throw new Error();
-      setData(await res.json());
+      const body = await res.json();
+      setData({ ...body, invitations: withShownNames(body.invitations, t), workspaces: withShownNames(body.workspaces, t) });
     } catch {
       setError(t('The shared workspaces could not be loaded.'));
     } finally {
