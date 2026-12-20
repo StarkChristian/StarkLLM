@@ -60,6 +60,8 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("settings_language")
+                } footer: {
+                    QuietText("language_hint_ios")
                 }
                 Section(quiet: "about") {
                     let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
