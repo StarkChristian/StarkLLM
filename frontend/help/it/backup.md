@@ -16,6 +16,8 @@ Un backup è un unico file con tutti i Suoi documenti, chat e impostazioni. Lo c
 
 Annoti la passphrase. Se la perde, nessuno può aprire il backup, nemmeno noi.
 
+Può creare un backup mentre StarkLLM sta ancora leggendo dei documenti. Se in quel momento l'indice di ricerca è in uso, la pagina dice che non è stato creato alcun backup: riprovi un po' più tardi. Se dice che l'indice di ricerca sembra danneggiato, chiuda completamente StarkLLM e lo riapra: l'indice di ricerca viene controllato e StarkLLM prova a ripararlo. Se non è possibile, il backup cifrato viene creato senza l'indice di ricerca e la pagina lo segnala: contiene i documenti, le chat e le impostazioni, ma non le memorie salvate. Per avere di nuovo un indice di ricerca funzionante, ripristini questo backup: StarkLLM rilegge allora tutti i documenti e può volerci un po' di tempo. Un backup senza l'indice di ricerca ha «-no-index» nel nome del file, e il backup automatico conserva sempre la copia completa più recente.
+
 ### Backup automatico
 
 Nell'app desktop, **Backup automatico** crea una volta alla settimana un backup cifrato in una cartella di Sua scelta e lo verifica.
@@ -45,4 +47,4 @@ I dati che aveva prima del ripristino vengono messi da parte su questo PC. Dopo 
 
 ### Backup meno recenti (.zip)
 
-**Backup meno recente (.zip)** crea e ripristina il tipo di backup precedente, senza passphrase, con **Scarica backup** e **Seleziona lo zip del backup**. Il ripristino di un file di questo tipo sovrascrive tutti i Suoi dati attuali e non può essere annullato. Preferisca il backup cifrato.
+**Backup meno recente (.zip)** crea e ripristina il tipo di backup precedente, senza passphrase, con **Scarica backup** e **Seleziona lo zip del backup**. Il ripristino di un file di questo tipo sovrascrive tutti i Suoi dati attuali e non può essere annullato. Preferisca il backup cifrato. Conservi un file di questo tipo con la stessa riservatezza dei Suoi documenti.

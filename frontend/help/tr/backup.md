@@ -16,6 +16,8 @@ Yedek, tüm belgelerinizi, sohbetlerinizi ve ayarlarınızı içeren tek bir dos
 
 Parolayı bir yere yazın. Kaybederseniz yedeği biz dahil hiç kimse açamaz.
 
+StarkLLM hâlâ belge okurken de yedek alabilirsiniz. O sırada arama dizini kullanılıyorsa sayfa yedek alınmadığını söyler: biraz sonra yeniden deneyin. Arama dizininin hasarlı göründüğünü söylüyorsa StarkLLM'i tamamen kapatıp yeniden açın: o zaman arama dizini denetlenir ve StarkLLM onu onarmayı dener. Onarılamazsa şifrelenmiş yedek arama dizini olmadan alınır ve sayfa bunu bildirir: belgeler, sohbetler ve ayarlar yedekte bulunur, kayıtlı anılar bulunmaz. Arama dizininin yeniden çalışması için bu yedeği geri yükleyin: StarkLLM o zaman tüm belgeleri yeniden okur, bu biraz sürebilir. Arama dizini olmadan alınan bir yedeğin dosya adında "-no-index" bulunur; otomatik yedekleme de en yeni eksiksiz yedeği her zaman saklar.
+
 ### Otomatik yedekleme
 
 Masaüstü uygulamasında **Otomatik yedekleme**, haftada bir kez seçtiğiniz bir klasöre şifreli bir yedek alır ve onu test eder.
@@ -45,4 +47,4 @@ Geri yüklemeden önceki verileriniz bu bilgisayarda ayrı bir yerde saklanır. 
 
 ### Eski yedekler (.zip)
 
-**Eski yedek (.zip)**, önceki türden, parolasız yedekleri **Yedeği İndir** ve **Yedek Zip Dosyasını Seç** ile oluşturur ve geri yükler. Böyle bir dosyayı geri yüklemek mevcut tüm verilerinizin üzerine yazar ve geri alınamaz. Şifreli yedeği tercih edin.
+**Eski yedek (.zip)**, önceki türden, parolasız yedekleri **Yedeği İndir** ve **Yedek Zip Dosyasını Seç** ile oluşturur ve geri yükler. Böyle bir dosyayı geri yüklemek mevcut tüm verilerinizin üzerine yazar ve geri alınamaz. Şifreli yedeği tercih edin. Böyle bir dosyayı belgeleriniz kadar gizli tutun.
