@@ -1,15 +1,13 @@
 # Mac: how the in-app update will be tested
 
-Plan of 19 Dec 2026. Nothing of it is built. A Mac has no in-app update yet: `desktop/updates.js` turns it off on macOS
-(`noUpdates`), asks GitHub nothing and says so in Settings. The test can only follow the feature.
+Plan of 19 Dec 2026. The update itself is a draft that is switched off (`appUpdates` in `desktop/platform-features.js`, see
+`mac-update-design.md`): a Mac asks GitHub nothing and says so in Settings.
 
 ## What has to exist first
 
 1. Two signed and notarized versions. Squirrel.Mac replaces an app only with one that fits its signature, so ad-hoc builds
    prove nothing. The second one comes from a branch with a higher version number; it is never published.
-2. The update switched on for macOS: `noUpdates` gone, and a way to install that is not the Windows one. StarkLLM starts
-   the Windows installer itself (`installOnQuit` and its start of the Setup.exe); on a Mac electron-updater gives the zip
-   to Squirrel.Mac (`quitAndInstall`).
+2. The update switched on in both test versions. Its own way to install, through Squirrel.Mac, is in the draft.
 3. `latest-mac.yml` and the zip among the kept files of `desktop-release-mac.yml`; today it keeps the dmg and the zip only.
    The dmg's checksum in that file is out of date, because the dmg gets its ticket afterwards. The update takes the zip.
 4. The engine must have ended before the app is replaced, and Ollama must be left as it is.
@@ -56,4 +54,3 @@ next. The first signed start asked once, because an older ad-hoc build had made 
 ## Open decisions
 
 - Whether the first public Mac version already updates itself, or says where the new dmg is.
-- Whether the update waits for the user to quit, as on Windows, or restarts at once.

@@ -19,26 +19,19 @@ final class ColdStartTests: XCTestCase {
             XCTAssert(app.staticTexts["Saved on this device. May be out of date."].exists, "kept deadlines are not marked")
             XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Not connected'")).firstMatch.exists)
         }
-        tab(app, 1)
+        app.go(to: .deadlines)
         sleep(3)
         shot(app, "\(language)-cold-deadlines")
-        tab(app, 0)
+        app.go(to: .home)
         new.tap()
         XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "the new chat did not open")
-        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        let field = app.questionField()
         field.tap()
         field.typeText("Is my rent paid?")
         app.buttons["arrow.up"].tapWhenStill(in: app)
         XCTAssert(new.waitForExistence(timeout: 15), "not back on Home")
         XCTAssert(app.staticTexts["Is my rent paid?"].waitForExistence(timeout: 5), "the question does not wait on Home")
         shot(app, "\(language)-cold-waiting")
-    }
-
-    /// the iPad has its tabs at the top, not always as a tab bar
-    private func tab(_ app: XCUIApplication, _ index: Int) {
-        let bar = app.tabBars.buttons.element(boundBy: index)
-        if bar.exists { return bar.tap() }
-        app.buttons.matching(identifier: ["house", "calendar"][index]).firstMatch.tap()
     }
 
     private func shot(_ app: XCUIApplication, _ name: String) {
