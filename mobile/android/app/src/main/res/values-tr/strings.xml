@@ -274,7 +274,7 @@
     <string name="src_chapter">Kitap bölümü “%1$s”</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
-    <string name="src_summary">belgenin tamamının özeti</string>
+    <string name="src_summary">Belgenin tamamının özeti</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>
     <string name="home_photo_hint">Bilgisayarınızdaki \"%1$s\" alanına gider</string>
     <string name="add_to_calendar">Takvime ekleyin</string>

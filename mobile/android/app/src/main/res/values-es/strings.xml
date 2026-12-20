@@ -274,7 +274,7 @@
     <string name="src_chapter">Capítulo «%1$s»</string>
     <string name="src_ocr">leído de la imagen</string>
     <string name="src_vision">descrito por el modelo de imágenes</string>
-    <string name="src_summary">resumen del documento completo</string>
+    <string name="src_summary">Resumen del documento completo</string>
     <string name="home_photo">Fotografiar una carta</string>
     <string name="home_photo_hint">Va a «%1$s» en su PC</string>
     <string name="add_to_calendar">Añadir al calendario</string>

@@ -274,7 +274,7 @@
     <string name="src_chapter">Chapter “%1$s”</string>
     <string name="src_ocr">read from the image</string>
     <string name="src_vision">described by the image model</string>
-    <string name="src_summary">summary of the whole document</string>
+    <string name="src_summary">Summary of the whole document</string>
     <string name="home_photo">Photograph a letter</string>
     <string name="home_photo_hint">Goes to \"%1$s\" on your PC</string>
     <string name="add_to_calendar">Add to calendar</string>
