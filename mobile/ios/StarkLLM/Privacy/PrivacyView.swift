@@ -64,7 +64,8 @@ struct PrivacyView: View {
                 Text(hint).font(.footnote).foregroundStyle(Brand.quiet)
             }
         } icon: {
-            Image(systemName: mode == now ? "largecircle.fill.circle" : "circle")
+            // not round marks: they would look as if a tap chose the mode
+            Image(systemName: mode == .connected ? "wifi" : "wifi.slash").opacity(mode == now ? 1 : 0.5)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(mode == now ? .isSelected : [])

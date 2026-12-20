@@ -34,8 +34,11 @@ final class SideMenuTests: XCTestCase {
         XCTAssert(app.buttons["menu_deadlines"].isSelected)
         app.go(to: .pc)
         app.go(to: .privacy)
-        XCTAssert(app.buttons["privacy_offline"].waitForExistence(timeout: 5), "the switch is missing")
         shot("5-privacy")
+        // with the largest text it is further down
+        let offline = app.buttons["privacy_offline"]
+        for i in 0..<8 where !(offline.exists && offline.isHittable) { app.swipeUp(velocity: .slow); shot("5-privacy-\(i)") }
+        XCTAssert(offline.exists, "the switch is missing")
         app.swipeUp()
         shot("6-privacy-end")
         app.go(to: .settings)
