@@ -112,6 +112,7 @@ struct WaitingInChat: View {
         ForEach(pc.waiting.filter(chat.shows)) { q in
             WaitingRow(pc: pc, question: q)
                 .padding(.leading, 12)
+                .padding(.vertical, 8)     // the text stood on the edge of the card
                 .background(.themeCard, in: .rect(cornerRadius: 12))
         }
     }

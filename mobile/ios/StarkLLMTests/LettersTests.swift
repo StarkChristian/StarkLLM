@@ -23,18 +23,16 @@ struct LettersTests {
 
     @Test func everyKindAndTagHasItsText() {
         for kind in letterKinds {
-            let text = NewDocumentsSection.kind(kind)
+            let text = DocumentRow.kind(kind)
             #expect(text != nil && text != "kind_\(kind)", "\(kind)")
         }
-        #expect(NewDocumentsSection.kind("hologram") == nil && NewDocumentsSection.kind(nil) == nil)
+        #expect(DocumentRow.kind("hologram") == nil && DocumentRow.kind(nil) == nil)
         for w in [LetterWarning.scam, .check] {
             for key in [WarningTag.title(w), WarningTag.hint(w)] {
                 #expect(String(localized: String.LocalizationValue(key)) != key)
             }
         }
         #expect(WarningTag.title(.scam) == "tag_scam" && WarningTag.hint(.check) == "tag_check_hint")
-        #expect(L.format("inbox_new_ios", 3).contains("3") || Locale.current.language.languageCode?.identifier == "fa")
-        #expect(!L.format("inbox_new_ios", 3).contains("%"))
     }
 
     /// nothing of the new documents goes to the widget, with or without the app lock

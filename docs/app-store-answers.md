@@ -16,7 +16,8 @@ owner reads, changes what is wrong, and enters the answers himself. Checked agai
 - The direct UDP way (#482) asks `stun.cloudflare.com` for the phone's public address with a plain STUN request with no
   attribute; Cloudflare sees the phone's IP address and port, as any server it connects to does. Nothing else is sent.
 - On the phone: the PC's address, fingerprint and token (Keychain), settings (UserDefaults and the app group), queued
-  questions and the deadlines for the widget.
+  questions, workspaces and deadlines (encrypted by the app), a text shared from another app until the app is opened, and
+  the next three deadlines for the widget (only their number with the app lock on).
 
 ## App Privacy ("nutrition label")
 
