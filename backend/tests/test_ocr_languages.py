@@ -2,7 +2,6 @@
 and German data."""
 import os
 import re
-import shutil
 from pathlib import Path
 
 import pytest
@@ -16,7 +15,7 @@ from app.services import ocr_languages as L
 from app.services import ocr_service as O
 from app.services.ocr_service import OcrService, OcrResult, ocr_service
 
-from test_ocr_documents import LETTER, letter_image, _font
+from test_ocr_documents import letter_image
 
 client = TestClient(app)
 needs_tesseract = pytest.mark.skipif(not ocr_service.status()["available"] and not os.getenv("STARKLLM_REQUIRE_OCR"),

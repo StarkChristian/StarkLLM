@@ -16,7 +16,7 @@ export async function tellReadingLanguage(token, language, { storage = globalThi
     if (!res.ok && res.status !== 403) return false; // an older engine, or a fault: again at the next start
     storage.setItem(KEY, language);
     return res.ok;
-  } catch (_) {
+  } catch {
     return false; // no engine or no storage: again at the next start
   }
 }

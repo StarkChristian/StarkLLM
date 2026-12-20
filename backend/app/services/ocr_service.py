@@ -14,7 +14,6 @@ Turkish is read once more with that language when its reading file is installed,
 import logging
 import os
 import re
-import subprocess
 import tempfile
 import threading
 from dataclasses import dataclass
@@ -22,7 +21,6 @@ from typing import Dict, Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
-from app.core.config import settings
 from app.services import garbled_ocr, ocr_languages, picture_text, vault
 
 logger = logging.getLogger(__name__)
