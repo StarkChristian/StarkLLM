@@ -263,6 +263,15 @@ export function isolatedRuns(text, blockDir = 'ltr') {
 
 // a short left-to-right run (a file name, a term, a short address) is not broken at its hyphens (CSS: .keep-together)
 const KEEP = 40;
+// a longer file name goes to a line of its own and is only broken when it is wider than the answer (CSS: .keep-whole)
+const FILE_NAME = new RegExp(`^\\[?[^\\s\\[\\]/\\\\]+\\.(?:${EXTENSIONS})\\]?$`, 'i');
+const keepClass = (run) => (run.length <= KEEP ? 'keep-together' : FILE_NAME.test(run) ? 'keep-whole' : '');
+
+// "[letter.txt]" as the model writes it: the square brackets belong to the name, or a line ends between them
+function withBrackets(text, { start, end, dir }) {
+  const named = dir === 'ltr' && text[start - 1] === '[' && text[end] === ']' && FILE_NAME.test(text.slice(start, end));
+  return named ? { start: start - 1, end: end + 1, dir } : { start, end, dir };
+}
 
 const URL_TEXT = /^(?:(?:https?|ftp|file):\/\/|www\.|mailto:)/i;
 
@@ -294,17 +303,19 @@ function isolateInline(children, blockDir, Token) {
       out.push(tok);
     } else if (tok.type === 'code_inline') {
       tok.attrSet('dir', 'ltr');
-      if (tok.content.length <= KEEP) tok.attrJoin('class', 'keep-together');
+      const keep = keepClass(tok.content);
+      if (keep) tok.attrJoin('class', keep);
       out.push(tok);
     } else if (tok.type === 'text' && !inLink && tok.content) {
-      const runs = isolatedRuns(tok.content, blockDir);
+      const runs = isolatedRuns(tok.content, blockDir).map((run) => withBrackets(tok.content, run));
       if (!runs.length) { out.push(tok); continue; }
       let at = 0;
       for (const { start, end, dir } of runs) {
         text(tok.content.slice(at, start));
         const open = new Token('bdi_open', 'bdi', 1);
         open.attrSet('dir', dir);
-        if (dir === 'ltr' && end - start <= KEEP) open.attrJoin('class', 'keep-together');
+        const keep = dir === 'ltr' && keepClass(tok.content.slice(start, end));
+        if (keep) open.attrJoin('class', keep);
         out.push(open);
         text(tok.content.slice(start, end));
         out.push(new Token('bdi_close', 'bdi', -1));
@@ -405,7 +416,8 @@ export function answerDirections(md, uiDir = pageDirection) {
       if (inner) {
         const wrap = new state.Token('bdi_open', 'bdi', 1);
         wrap.attrSet('dir', inner);
-        if (inner === 'ltr' && plain.get(tok).length <= KEEP) wrap.attrJoin('class', 'keep-together');
+        const keep = inner === 'ltr' && keepClass(plain.get(tok));
+        if (keep) wrap.attrJoin('class', keep);
         tok.children = [wrap, ...children, new state.Token('bdi_close', 'bdi', -1)];
       } else {
         tok.children = children;

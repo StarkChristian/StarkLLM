@@ -137,6 +137,55 @@ def test_a_photo_read_by_ocr_has_no_note(home):
     assert "read_by_model" not in home.client.get(API + "deadlines").json()["index"]
 
 
+NO_DEADLINE = (f"Stadtwerke Rheinstadt\nKundennummer 4711\n{date.today():%d.%m.%Y}\nSehr geehrte Frau Beispiel,\n"
+               "wir teilen Ihnen mit, dass Ihr Zähler im Haus neu eingebaut wurde.\nMit freundlichen Grüßen")
+DRAFT = {"kind": "objection", "use_model": False}
+
+
+def _draft(home, card):
+    return home.client.post("/api/v1/letters/draft", json={"scope": "ws", "document_id": card["id"], **DRAFT}).json()
+
+
+def test_a_scan_that_was_hard_to_read_says_so_in_every_list(home):
+    home.add("scan.jpg", OWN, type="ocr", ocr_confidence=76.0)  # the measured scan: 76 %, below the limit of 80
+    card = home.client.get(API + "inbox").json()["documents"][0]
+    assert card["hard_scan"] is True and card["facts"]["dates"]  # date and amount found: the note says to check them
+    assert home.client.get(API + "home").json()["recent"][0]["hard_scan"] is True
+    assert home.client.get(API + "deadlines").json()["index"]["hard_scan"] == ["scan.jpg"]
+    base = f"/api/v1/documents/{home.ws_id}/documents/{card['id']}"
+    assert home.client.get(base + "/facts").json()["hard_scan"] is True
+    assert {"kind": "hard_scan", "confidence": 76} in home.client.get(base + "/health").json()["warnings"]
+    assert _draft(home, card)["hard_scan"] is True
+
+
+def test_numbers_marked_unsure_make_a_scan_hard_to_read_also_at_a_high_mean(home):
+    home.add("scan.jpg", OWN, type="ocr", ocr_confidence=93.0, unsure_numbers="84,20")
+    assert home.client.get(API + "inbox").json()["documents"][0]["hard_scan"] is True
+
+
+def test_a_hard_scan_without_a_deadline_never_claims_the_letter_states_none(home):
+    home.add("scan.jpg", NO_DEADLINE, type="ocr", ocr_confidence=70.0)
+    card = home.client.get(API + "inbox").json()["documents"][0]
+    draft = _draft(home, card)
+    assert draft["deadline_missing"] is True and draft["hard_scan"] is True  # the view says "hard to read", not "no deadline"
+
+
+def test_good_scans_text_files_and_clean_letters_get_no_alarm(home):
+    home.add("good.jpg", OWN, type="ocr", ocr_confidence=88.0)
+    home.add("text.pdf", OWN.replace("Stadtwerke Rheinstadt", "Stadtwerke Textstadt"))  # a text PDF: no OCR passages
+    home.add("clean.jpg", NO_DEADLINE, type="ocr", ocr_confidence=90.0)
+    box = home.client.get(API + "inbox").json()
+    assert all("hard_scan" not in d for d in box["documents"])
+    assert "hard_scan" not in home.client.get(API + "deadlines").json()["index"]
+    assert all("hard_scan" not in d for d in home.client.get(API + "home").json()["recent"])
+    clean = next(d for d in box["documents"] if d["filename"] == "clean.jpg")
+    draft = _draft(home, clean)
+    assert draft["deadline_missing"] is True and draft["hard_scan"] is False  # the usual text stays
+    good = next(d for d in box["documents"] if d["filename"] == "good.jpg")
+    base = f"/api/v1/documents/{home.ws_id}/documents/{good['id']}"
+    assert "hard_scan" not in [w["kind"] for w in home.client.get(base + "/health").json()["warnings"]]
+
+
 def test_signs_of_a_scam_in_a_description_still_warn_but_assert_no_amount(home):
     home.add("photo.jpg", SCAM, type="image_description")
     card = home.client.get(API + "inbox").json()["documents"][0]

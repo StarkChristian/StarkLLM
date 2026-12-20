@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, languageLabel, addDictated,
   replaceDictated, keptIn, offersOtherLanguage, workingText, offerDeclined, declineOffer, beforeDictation, poorKey } from '../src/utils/dictation.js';
+import { createDrafts, draftKey } from '../src/utils/drafts.js';
 
 const INPUT = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8')
   + fs.readFileSync(new URL('../src/hooks/useDictation.js', import.meta.url), 'utf8');
@@ -136,6 +137,31 @@ test('a dictation belongs to the chat it was spoken in', () => {
   assert.match(INPUT, /said\.chat !== chat\) return;/);                            // sending in another chat says nothing about it
   assert.match(INPUT, /keptIn\(before\.textNow\(\), before\.text\)/);
   assert.match(INPUT, /dictationSent\(written\)/);
+});
+
+test('another chat is opened while the text is written down: it stands in the box of the chat it was spoken in', () => {
+  // the setter of a chat, as hooks/useDraft.js makes it; the recording keeps the one of the chat it began in
+  const kept = createDrafts();
+  const setterOf = (chat) => { const key = draftKey(1, chat); return (next) => kept.setText(key, next); };
+  kept.setText(draftKey(1, 7), 'Hallo.');
+  const spokenIn = setterOf(7);
+  kept.setText(draftKey(1, 8), 'Anderer Chat');
+  spokenIn((before) => addDictated(before, 'Wie hoch ist die Rechnung?'));
+  assert.equal(kept.get(draftKey(1, 7)).text, 'Hallo. Wie hoch ist die Rechnung?');
+  assert.equal(kept.get(draftKey(1, 8)).text, 'Anderer Chat');
+  const hook = fs.readFileSync(new URL('../src/hooks/useDraft.js', import.meta.url), 'utf8');
+  assert.match(hook, /const setText = useCallback\(\(next\) => drafts\.setText\(key, next\), \[key\]\);/);
+  assert.match(INPUT, /setText\(prev => addDictated\(prev, body\.text\)\)/);
+});
+
+test('the language question stands out: a frame in the accent colour and the text size of the page', () => {
+  const css = fs.readFileSync(new URL('../src/components/InputBar.module.css', import.meta.url), 'utf8');
+  const rule = css.slice(css.indexOf('.languageQuestion {'), css.indexOf('}', css.indexOf('.languageQuestion {')));
+  assert.match(rule, /border: 2px solid var\(--accent-bright/);
+  assert.match(rule, /font-size: 1rem/);
+  const box = fs.readFileSync(new URL('../src/components/LanguageQuestion.jsx', import.meta.url), 'utf8');
+  assert.match(box, /className=\{styles\.languageQuestion\} role="group"/);
+  assert.match(box, /className=\{styles\.languageSave\}/);
 });
 
 test('the settings page shows, changes and forgets the languages and says what is stored', () => {

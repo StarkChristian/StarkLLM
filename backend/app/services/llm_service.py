@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import always_thinks, embed_job, endless_answer, ollama_first_token
+from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -55,128 +55,8 @@ logger = logging.getLogger(__name__)
 
 # The Model Hub list. "size" is the download (the size on disk); the model picker judges from it whether a model fits
 # the PC (services/model_fit.py). The models of core/model_tiers.json (one per hardware tier) must be listed here.
-RECOMMENDED_MODELS = [
-    {
-        "name": "qwen3:4b-instruct",
-        "title": "Qwen 3 (4B)",
-        "tagline": "Small and fast, good answers on every PC",
-        "category": "General / Fast",
-        "size": "2.5 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "8 GB",
-        "description": "Alibaba's compact Qwen 3 model: fast on the processor or a small graphics card, good with documents and many languages."
-    },
-    {
-        "name": "qwen3:8b",
-        "title": "Qwen 3 (8B)",
-        "tagline": "Balanced quality and speed",
-        "category": "General / RAG",
-        "size": "5.2 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "16 GB",
-        "description": "The medium Qwen 3 model: careful answers from documents, for a graphics card with 12 GB or more."
-    },
-    {
-        "name": "qwen3:14b",
-        "title": "Qwen 3 (14B)",
-        "tagline": "Careful answers for a large graphics card",
-        "category": "General / RAG",
-        "size": "9.3 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "32 GB",
-        "description": "The large Qwen 3 model: the most careful answers of the list, for a graphics card with 16 to 24 GB."
-    },
-    {
-        "name": "gemma3:4b",
-        "title": "Gemma 3 (4B)",
-        "tagline": "Reads images, small and fast",
-        "category": "Vision",
-        "size": "3.3 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "8 GB",
-        "description": "Google's small Gemma 3 model: answers questions about photos, scans and screenshots."
-    },
-    {
-        "name": "qwen2.5vl:7b",
-        "title": "Qwen 2.5 VL (7B)",
-        "tagline": "Reads images and documents precisely",
-        "category": "Vision",
-        "size": "6.0 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "16 GB",
-        "description": "A Qwen image model that reads text in photos and scans well, for a graphics card with 12 GB or more."
-    },
-    {
-        "name": "gemma3:12b",
-        "title": "Gemma 3 (12B)",
-        "tagline": "Reads images, for a large graphics card",
-        "category": "Vision",
-        "size": "8.1 GB",
-        "min_ram": "16 GB",
-        "recommended_ram": "32 GB",
-        "description": "The larger Gemma 3 model: more careful answers about photos and scans, for a graphics card with 16 GB or more."
-    },
-    {
-        "name": "llama3.2:3b",
-        "title": "Llama 3.2 (3B)",
-        "tagline": "Ultra-fast & lightweight — suitable for all systems",
-        "category": "General / Fast",
-        "size": "2.0 GB",
-        "min_ram": "4 GB",
-        "recommended_ram": "8 GB",
-        "description": "Meta's compact model for fast chat, email drafting, and lightweight local document analysis."
-    },
-    {
-        "name": "deepseek-r1:8b",
-        "title": "DeepSeek R1 (8B)",
-        "tagline": "Advanced reasoning & step-by-step problem solving",
-        "category": "Reasoning / Math",
-        "size": "4.9 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Open-weight reasoning powerhouse, exceptional for mathematics, complex logic, and analytical tasks."
-    },
-    {
-        "name": "qwen2.5-coder:7b",
-        "title": "Qwen 2.5 Coder (7B)",
-        "tagline": "Professional coding, debugging & synthesis",
-        "category": "Coding",
-        "size": "4.7 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Top-tier local model for software engineering with deep support for Python, JavaScript, Go, Rust, and more."
-    },
-    {
-        "name": "mistral:7b",
-        "title": "Mistral (7B)",
-        "tagline": "Stable, precise & ideal for RAG and documents",
-        "category": "General / RAG",
-        "size": "4.1 GB",
-        "min_ram": "8 GB",
-        "recommended_ram": "16 GB",
-        "description": "Popular Mistral model with deep comprehension of extended contexts and knowledge base integration."
-    },
-    {
-        "name": "phi3.5:3.8b",
-        "title": "Phi 3.5 Mini (3.8B)",
-        "tagline": "Compact efficiency from Microsoft",
-        "category": "Compact",
-        "size": "2.2 GB",
-        "min_ram": "4 GB",
-        "recommended_ram": "8 GB",
-        "description": "Dense Microsoft model delivering exceptional reasoning, writing, and fast inference."
-    },
-    {
-        "name": "nomic-embed-text:latest",
-        "title": "Nomic Embed Text",
-        "tagline": "High-precision vector embedding engine",
-        "category": "Embedding",
-        "size": "274 MB",
-        "min_ram": "2 GB",
-        "recommended_ram": "4 GB",
-        "description": "Official high-accuracy model for semantic chunk embeddings and knowledge base vector indexing."
-    }
-]
+RECOMMENDED_MODELS = model_list.recommended()  # the list is core/model_list.json
+UNCENSORED_MODELS = model_list.uncensored()
 
 # the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
 SMALL_MODEL = "qwen3:4b-instruct"
@@ -457,7 +337,7 @@ class LLMService:
         """Return curated list of recommended models with installation status."""
         installed = set(self.get_available_models())
         catalog = []
-        for item in RECOMMENDED_MODELS:
+        for item in model_list.all_models():  # the uncensored ones too: they carry "uncensored": true
             is_installed = any(same_model(item["name"], m) for m in installed)
             catalog.append({
                 **item,
@@ -474,10 +354,13 @@ class LLMService:
                 response.raise_for_status()
                 for line in response.iter_lines():
                     if line:
-                        yield line.decode("utf-8") + "\n"
+                        yield ollama_version.mark_too_old(line.decode("utf-8")) + "\n"
         except requests.exceptions.RequestException as e:
             logger.error(f"Error streaming pull for model {model_name}: {e}")
-            yield json.dumps({"error": str(e)}) + "\n"
+            # Ollama answers 412 "requires a newer version" when it is too old for the model: the app says it in its own words
+            body = getattr(getattr(e, "response", None), "text", "") or ""
+            too_old = getattr(getattr(e, "response", None), "status_code", None) == 412 or ollama_version.is_too_old_message(body)
+            yield json.dumps({"error": str(e), **({"code": ollama_version.TOO_OLD} if too_old else {})}) + "\n"
 
     def pull_model(self, model_name: str, timeout: int = 3600) -> None:
         """Download a model and wait until it is installed. Raises RuntimeError when the pull fails."""

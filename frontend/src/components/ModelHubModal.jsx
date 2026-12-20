@@ -23,7 +23,12 @@ import HelpButton from './HelpButton';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
-import { readPull, PULL_UNFINISHED } from '../utils/modelPull';
+import { readPull, PULL_UNFINISHED, OLLAMA_TOO_OLD } from '../utils/modelPull';
+import { isUncensoredName, noneOffered, uncensoredList, withoutUncensored } from '../utils/uncensored';
+import UncensoredSection, { HealthLine } from './UncensoredSection';
+import UncensoredPage from './UncensoredPage';
+import ConfirmDialog from './ConfirmDialog';
+import UncensoredMark from './UncensoredMark';
 import { splitByLanguage } from '../utils/modelLanguage';
 import { poorGroupTitle, poorGroupReason } from '../utils/modelLanguageText';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
@@ -34,6 +39,12 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const toast = useToast();
   const [activeTab, setActiveTab] = useState('explore'); // 'installed' | 'explore'
   const [catalog, setCatalog] = useState([]);
+  // the uncensored models are not in the list above: they have a closed section of their own at the end
+  const [uncensored, setUncensored] = useState([]);
+  const [askUncensored, setAskUncensored] = useState(null); // the name of the model the second question is about
+  const [readIt, setReadIt] = useState(false);
+  const [page, setPage] = useState(false); // the own page "Uncensored" inside this window (a back button leads here again)
+  const wasPage = useRef(false);
   const [installedModels, setInstalledModels] = useState([]);
   // how each installed model suits web tasks (desktop app only): { name: 'good' | 'limited' | 'unsuitable' | '' }
   const [webTaskFits, setWebTaskFits] = useState({});
@@ -80,7 +91,8 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
       if (catRes.ok) {
         const catData = await catRes.json();
-        setCatalog(sortForThisPc(catData.catalog || []));
+        setCatalog(sortForThisPc(withoutUncensored(catData.catalog)));
+        setUncensored(uncensoredList(catData.catalog, catData.gpu_class));
       }
 
       if (hwRes.ok) {
@@ -117,17 +129,41 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key !== 'Escape') return;
+      if (askUncensored) return; // the question on top answers "no" by itself (ConfirmDialog)
+      if (page) setPage(false); // on the own page Escape goes back first, the next one closes the window
+      else onClose();
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, page, askUncensored]);
 
-  const handlePullModel = async (modelName) => {
+  // closing the window ends the page; coming back from the page puts the focus on the entry card again
+  useEffect(() => { if (!isOpen) setPage(false); }, [isOpen]);
+  useEffect(() => {
+    if (wasPage.current && !page) {
+      const entry = document.querySelector('[data-testid="uncensored-entry"]');
+      if (entry) entry.focus();
+    }
+    wasPage.current = page;
+  }, [page]);
+
+  // an uncensored model (also one typed in by hand) is installed only after the second question
+  const requestInstall = (modelName) => {
+    const target = (modelName || '').trim();
+    if (!target || offline) return;
+    // a model of the closed section typed in by hand on a PC it is not offered to: the same reason as on the page
+    if (noneOffered(uncensored) && uncensored.some((m) => m.name.toLowerCase() === target.toLowerCase())) {
+      toast.error(t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.'));
+      return;
+    }
+    if (isUncensoredName(target)) { setReadIt(false); setAskUncensored(target); return; }
+    handlePullModel(target);
+  };
+
+  const handlePullModel = async (modelName, acknowledged = false) => {
     const target = modelName.trim();
     if (!target || offline) return;
 
@@ -140,7 +176,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
       const response = await fetch('/api/v1/chat/models/pull', {
         method: 'POST',
         headers: getHeaders(),
-        body: JSON.stringify({ model_name: target })
+        body: JSON.stringify({ model_name: target, acknowledged_uncensored: acknowledged })
       });
 
       if (!response.ok) {
@@ -165,14 +201,19 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
       toast.success(t('Model {model} is installed.', { model: target }));
       // with the window closed the user may be in the middle of a chat: its model stays (the first model is always chosen)
-      if (onModelSelect && (openRef.current || !currentModel)) {
+      // an uncensored model is never selected by itself: the user selects it
+      if (onModelSelect && !isUncensoredName(target) && (openRef.current || !currentModel)) {
         onModelSelect(target);
       }
       setCustomModelName('');
       await loadData();
     } catch (err) {
       console.error('Pull failed:', err);
-      const reason = err.code === PULL_UNFINISHED ? t('the connection ended before the model was complete') : err.message;
+      const tooOld = err.need && err.have
+        ? t('This model needs Ollama {need} or newer. This PC has Ollama {have}. Please update Ollama (ollama.com/download), then install the model again.', { need: err.need, have: err.have })
+        : t('This model needs a newer Ollama. Please update Ollama (ollama.com/download), then install the model again.');
+      const reason = err.code === PULL_UNFINISHED ? t('the connection ended before the model was complete')
+        : err.code === OLLAMA_TOO_OLD ? tooOld : err.message;
       // ended by the privacy switch: the sentence of the window in the user's language, not the engine's English one
       if (offlineRef.current || /^Fully offline mode is on:/.test(err.message || '')) {
         toast.error(t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.'));
@@ -312,7 +353,24 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
   return (
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <DialogBox className={styles.modal} onClose={onClose} closeOnEscape={false} labelledBy="dlg-models-title">
+      <DialogBox className={styles.modal} onClose={onClose} closeOnEscape={false}
+        labelledBy={page ? undefined : 'dlg-models-title'} label={page ? t('Uncensored models') : undefined}>
+        {page ? (
+          <UncensoredPage
+            models={uncensored}
+            canManage={canManage}
+            offline={offline}
+            busy={pullingModel}
+            onInstall={requestInstall}
+            onUse={(name) => {
+              if (onModelSelect) onModelSelect(name);
+              toast.success(t('Now using {model}', { model: name }));
+              onClose();
+            }}
+            onBack={() => setPage(false)}
+            onClose={onClose}
+          />
+        ) : (<>
         {/* Header */}
         <div className={styles.header}>
           <div className={styles.titleGroup}>
@@ -417,13 +475,13 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                   className={styles.customInput}
                   value={customModelName}
                   onChange={(e) => setCustomModelName(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handlePullModel(customModelName)}
+                  onKeyDown={(e) => e.key === 'Enter' && requestInstall(customModelName)}
                   disabled={!!pullingModel || offline}
                   aria-describedby={offline ? 'models-offline' : undefined}
                 />
                 <button 
                   className={styles.pullBtn}
-                  onClick={() => handlePullModel(customModelName)}
+                  onClick={() => requestInstall(customModelName)}
                   disabled={!customModelName.trim() || !!pullingModel || offline}
                   aria-describedby={offline ? 'models-offline' : undefined}
                 >
@@ -456,6 +514,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                   <div className={styles.grid}>{poor.map(catalogCard)}</div>
                 </details>
               )}
+              <UncensoredSection models={uncensored} onOpen={() => setPage(true)} />
             </>
           )}
 
@@ -481,7 +540,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                       <div key={m.name} className={styles.card}>
                         <div>
                           <div className={styles.cardTop}>
-                            <h3 className={styles.cardName}>{m.name}</h3>
+                            <h3 className={styles.cardName}>{m.name}<UncensoredMark model={m.name} /></h3>
                             {isCurrent && (
                               <span className={styles.installedBadge}>
                                 {t('Active')}
@@ -544,7 +603,25 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
             </div>
           )}
         </div>
+        </>)}
       </DialogBox>
+      {askUncensored && (
+        <ConfirmDialog
+          title={t('Install an uncensored model?')}
+          message={t('{model} answers almost everything, also wrong, harmful or illegal things. You are responsible for what you do with the answers.', { model: uncensored.find((m) => m.name === askUncensored)?.title || askUncensored })}
+          confirmLabel={t('Install Model')}
+          danger={false}
+          confirmDisabled={!readIt}
+          onCancel={() => setAskUncensored(null)}
+          onConfirm={() => { const name = askUncensored; setAskUncensored(null); handlePullModel(name, true); }}
+        >
+          <HealthLine onLight />
+          <label className={styles.readIt}>
+            <input type="checkbox" checked={readIt} onChange={(e) => setReadIt(e.target.checked)} />
+            <span>{t('I am an adult, I have read this, and I am responsible for what I do with it.')}</span>
+          </label>
+        </ConfirmDialog>
+      )}
     </div>
   );
 }
