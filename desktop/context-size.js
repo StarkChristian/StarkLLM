@@ -124,7 +124,7 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
   const cache = new Map();
   const used = new Map();
   const readHardware = () => {
-    try { return JSON.parse(fs.readFileSync(hardwareFile, 'utf8')); } catch (e) { return {}; }
+    try { return JSON.parse(fs.readFileSync(hardwareFile, 'utf8')); } catch { return {}; }
   };
   const json = async (url, body) => {
     const res = await post(url, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
