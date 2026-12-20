@@ -10,7 +10,7 @@ struct StarkLLMWidgets: WidgetBundle {
 struct DeadlinesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetData.kind, provider: Provider()) { entry in
-            DeadlinesWidgetView(data: entry.data)
+            DeadlinesWidgetView(data: entry.data, now: entry.date)
                 .containerBackground(Color(.systemBackground), for: .widget)
                 .widgetURL(WidgetData.openDeadlines)
         }
@@ -25,7 +25,7 @@ struct Entry: TimelineEntry {
     let data: WidgetData?
 }
 
-/// The app reloads the widget when its data changes; by itself nothing changes
+/// The app reloads the widget when its data changes; by itself only the day changes: one entry just after each coming midnight
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> Entry { Entry(date: .now, data: nil) }
 
@@ -34,19 +34,23 @@ struct Provider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        completion(Timeline(entries: [Entry(date: .now, data: WidgetFile.shared.read())], policy: .never))
+        let data = WidgetFile.shared.read()
+        let entries = WidgetData.entryDates(from: .now).map { Entry(date: $0, data: data) }
+        completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
 
 struct DeadlinesWidgetView: View {
     let data: WidgetData?
+    /// the day the widget is drawn for
+    let now: Date
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("nav_deadlines", systemImage: "calendar").font(.footnote.bold()).foregroundStyle(AppTheme.widgetAccent).lineLimit(1)
             if let data, data.count > 0 {
-                if let items = data.items {
+                if let items = data.items(on: now) {
                     let most = family == .systemSmall ? 2 : WidgetData.shown
                     // larger text: fewer deadlines, and none that is cut off
                     ViewThatFits(in: .vertical) {
