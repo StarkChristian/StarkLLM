@@ -4,8 +4,10 @@ import styles from './LoginSignup.module.css';
 import { engineText } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { accountError, LOCAL_FIRST } from '../utils/accountTexts';
+import { continueOnThisPc, forgetRestored, restoredNotice } from '../utils/renewSession';
 
-export default function LoginSignup({ onLoginSuccess }) {
+export default function LoginSignup({ onLoginSuccess: signedIn }) {
+  const onLoginSuccess = (session) => { forgetRestored(); signedIn(session); };
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -14,7 +16,7 @@ export default function LoginSignup({ onLoginSuccess }) {
   // an account "local" made by 2.7.0 or older: it gets a password before there is a second account
   const [localFirst, setLocalFirst] = useState(false);
   const [localPassword, setLocalPassword] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(() => restoredNotice());
   const [newSession, setNewSession] = useState(null);
   const [exampleKey, setExampleKey] = useState(false);
   useEffect(() => {
@@ -107,6 +109,15 @@ export default function LoginSignup({ onLoginSuccess }) {
 
   const localToken = newSession || (typeof window !== 'undefined' && window.starkllmDesktop?.localToken ? window.starkllmDesktop.localToken() : null);
 
+  const continueHere = async () => {
+    setError(null);
+    setLoading(true);
+    const session = await continueOnThisPc(localToken);
+    setLoading(false);
+    if (session) onLoginSuccess(session);
+    else setError(t('StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.'));
+  };
+
   const saveLocalPassword = async (e) => {
     e.preventDefault();
     setError(null);
@@ -147,7 +158,7 @@ export default function LoginSignup({ onLoginSuccess }) {
 
         {/* Desktop app, single user on this PC: no account needed (see desktop/preload.js) */}
         {localToken && (
-          <button type="button" className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginBottom: 16 }} onClick={() => onLoginSuccess(localToken)}>
+          <button type="button" className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginBottom: 16 }} disabled={loading} onClick={continueHere}>
             {t('Continue on this PC')}
           </button>
         )}
@@ -187,7 +198,7 @@ export default function LoginSignup({ onLoginSuccess }) {
         )}
         <form onSubmit={handleSubmit} className={styles.form}>
           {error && (
-            <div className={styles.errorBox}>
+            <div className={styles.errorBox} role="alert">
               {error}
             </div>
           )}

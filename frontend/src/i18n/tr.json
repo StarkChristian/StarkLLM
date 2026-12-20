@@ -2946,5 +2946,9 @@
   "It still makes many mistakes in {language}.": "Şu dilde o da hâlâ çok hata yapıyor: {language}.",
   "Dictate anyway": "Yine de dikte et",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "StarkLLM ile birlikte gelen küçük bir model eksik; bu yüzden arama ikinci sıralama adımı olmadan çalışıyor. StarkLLM'i yeniden kurmak onu geri getirir.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "Yedek geri yüklendi. Lütfen yedekteki ad ve şifreyle giriş yapın.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "Hiç şifre seçmediyseniz lütfen StarkLLM'i tamamen kapatıp yeniden açın.",
+  "If the account “local” in the backup has no password yet, please set one first.": "Yedekteki “local” hesabının henüz şifresi yoksa lütfen önce bir şifre belirleyin.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM oturumunuzu açamadı. Lütfen adınız ve şifrenizle giriş yapın ya da StarkLLM'i tamamen kapatıp yeniden açın."
 }

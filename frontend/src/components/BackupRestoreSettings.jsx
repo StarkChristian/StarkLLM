@@ -5,6 +5,7 @@ import styles from './Settings.module.css'; // Reusing standard Settings styles
 import { useToast } from './Toast';
 import { engineText } from '../utils/engineTexts';
 import { savedFileName } from '../utils/givenNames';
+import { sessionAfterRestore } from '../utils/renewSession';
 import { t } from '../i18n';
 
 export default function BackupRestoreSettings({ token }) {
@@ -78,6 +79,7 @@ export default function BackupRestoreSettings({ token }) {
         throw new Error(engineText(data.detail) || t('Restore failed'));
       }
 
+      await sessionAfterRestore(token);
       setRestoreStatus({
         type: 'success',
         message: t('Restore completed successfully! The application will now reload to apply the changes.')

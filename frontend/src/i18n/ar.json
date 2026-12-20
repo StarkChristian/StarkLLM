@@ -2946,5 +2946,9 @@
   "It still makes many mistakes in {language}.": "وهو أيضًا ما زال يرتكب أخطاء كثيرة في اللغة {language}.",
   "Dictate anyway": "الإملاء على أي حال",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "ينقص نموذج صغير يأتي مع StarkLLM، لذلك يعمل البحث من دون خطوة الترتيب الثانية. إعادة تثبيت StarkLLM تعيده.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "مقروء من صورة: يُرجى مقارنة المبالغ والتواريخ والأرقام بالأصل."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "مقروء من صورة: يُرجى مقارنة المبالغ والتواريخ والأرقام بالأصل.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "تمت استعادة النسخة الاحتياطية. يُرجى تسجيل الدخول بالاسم وكلمة المرور الموجودين في النسخة الاحتياطية.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "إذا لم تختر كلمة مرور من قبل، فيُرجى إغلاق StarkLLM تمامًا ثم فتحه مرة أخرى.",
+  "If the account “local” in the backup has no password yet, please set one first.": "إذا لم تكن للحساب «local» في النسخة الاحتياطية كلمة مرور بعد، فيُرجى تعيين واحدة أولًا.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "تعذّر على StarkLLM تسجيل دخولك. يُرجى تسجيل الدخول باسمك وكلمة المرور، أو إغلاق StarkLLM تمامًا ثم فتحه مرة أخرى."
 }

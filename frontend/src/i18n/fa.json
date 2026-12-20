@@ -2946,5 +2946,9 @@
   "It still makes many mistakes in {language}.": "این مدل هم در زبان {language} هنوز اشتباه‌های زیادی دارد.",
   "Dictate anyway": "نوشتن با همین مدل",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "یک مدل کوچک که همراه StarkLLM می‌آید پیدا نشد؛ به همین دلیل جستجو بدون مرحلهٔ دوم مرتب‌سازی کار می‌کند. نصب دوبارهٔ StarkLLM آن را برمی‌گرداند.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "خوانده‌شده از تصویر: لطفاً مبلغ‌ها، تاریخ‌ها و شماره‌ها را با اصل آن مقایسه کنید."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "خوانده‌شده از تصویر: لطفاً مبلغ‌ها، تاریخ‌ها و شماره‌ها را با اصل آن مقایسه کنید.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "نسخهٔ پشتیبان بازیابی شد. لطفاً با نام و رمز عبوری که در نسخهٔ پشتیبان است وارد شوید.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "اگر هرگز رمز عبوری انتخاب نکرده‌اید، لطفاً StarkLLM را کاملاً ببندید و دوباره باز کنید.",
+  "If the account “local” in the backup has no password yet, please set one first.": "اگر حساب «local» در نسخهٔ پشتیبان هنوز رمز عبور ندارد، لطفاً ابتدا یک رمز عبور تعیین کنید.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM نتوانست شما را وارد کند. لطفاً با نام و رمز عبور خود وارد شوید، یا StarkLLM را کاملاً ببندید و دوباره باز کنید."
 }

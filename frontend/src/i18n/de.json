@@ -2946,5 +2946,9 @@
   "It still makes many mistakes in {language}.": "Auf {language} macht auch sie noch viele Fehler.",
   "Dictate anyway": "Trotzdem diktieren",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Ein kleines Modell, das zu StarkLLM gehört, fehlt. Die Suche funktioniert deshalb ohne ihren zweiten Sortierschritt. Eine erneute Installation von StarkLLM bringt es zurück.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "Die Sicherung ist wiederhergestellt. Bitte melden Sie sich mit dem Namen und dem Passwort aus der Sicherung an.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "Wenn Sie nie ein Passwort gewählt haben, schließen Sie StarkLLM bitte vollständig und öffnen Sie es erneut.",
+  "If the account “local” in the backup has no password yet, please set one first.": "Wenn das Konto „local“ in der Sicherung noch kein Passwort hat, legen Sie bitte zuerst eines fest.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM konnte Sie nicht anmelden. Bitte melden Sie sich mit Ihrem Namen und Passwort an oder schließen Sie StarkLLM vollständig und öffnen Sie es erneut."
 }

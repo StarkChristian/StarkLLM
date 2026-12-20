@@ -15,6 +15,7 @@ import ChatArea from './components/ChatArea';
 import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
+import { renewSession } from './utils/renewSession';
 import KnowledgeBase from './components/KnowledgeBase';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
@@ -285,6 +286,16 @@ export default function App() {
     setLoadingWorkspaces(false);
   };
 
+  // The engine refused the session of this page (401): after a restored backup the desktop app may have a new one
+  // (utils/renewSession.js); else the sign-in page. Signing out by hand never comes here.
+  const sessionEnded = async () => {
+    const stored = () => { try { return localStorage.getItem('token'); } catch { return token; } };
+    const next = stored() === token ? await renewSession(token) : null;
+    if (stored() !== token) { if (stored()) setToken(stored()); return; }   // signed out, or signed in again, meanwhile
+    if (next) setToken(next);
+    else handleLogout();
+  };
+
   // ── The answer being written (utils/chatTurn.js) ──
   const headersRef = useRef(getHeaders);
   headersRef.current = getHeaders;
@@ -337,7 +348,7 @@ export default function App() {
     summaryCopied,
     handleSummarizeChat,
     handleCopySummary,
-  } = useChatSummary({ getHeaders, handleLogout, chats, activeChatId });
+  } = useChatSummary({ getHeaders, handleLogout: sessionEnded, chats, activeChatId });
 
   useEffect(() => {
     const fontSize = localStorage.getItem('ui_font_size') || 'medium';
@@ -436,12 +447,7 @@ export default function App() {
     setWorkspacesError(null);
     try {
       const res = await fetch('/api/v1/workspaces/', { headers: getHeaders() });
-      if (res.status === 401) { 
-        handleLogout(); 
-        setLoadingWorkspaces(false);
-        setHasFetchedWorkspaces(true);
-        return; 
-      }
+      if (res.status === 401) { sessionEnded(); return; }   // still loading: the new session loads them, or the sign-in page is shown
       if (!res.ok) {
         // Backend not ready yet — retry up to 10 times (30 seconds total buffer)
         if (retryCount < 10) {
@@ -486,7 +492,7 @@ export default function App() {
   const fetchAndLoadInitialChat = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/chat/sessions/${workspaceId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       const data = await res.json();
       setChats(data);
@@ -510,7 +516,7 @@ export default function App() {
       const data = await searchChats(query, t, async (q) => {
         const qs = q.trim() ? `?q=${encodeURIComponent(q)}` : '';
         const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
-        if (res.status === 401) handleLogout();
+        if (res.status === 401) sessionEnded();
         return res.ok ? res.json() : null;
       });
       if (data) setChats(data);
@@ -535,7 +541,7 @@ export default function App() {
       await answers.settled(there); // what was stopped is stored, so the chat is read with it
       const read = async () => {
         const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
-        if (res.status === 401) { handleLogout(); return null; }
+        if (res.status === 401) { sessionEnded(); return null; }
         return res.ok ? res.json() : null;
       };
       const before = answers.here(there);
@@ -618,7 +624,7 @@ export default function App() {
   const fetchWorkspaceDocs = async (workspaceId) => {
     try {
       const res = await fetch(`/api/v1/documents/${workspaceId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       const data = await res.json();
       if (docsOf.current === workspaceId) setWorkspaceDocs(data); // not the answer for the workspace before
@@ -696,7 +702,7 @@ export default function App() {
     handleRenameFolder,
     handleDeleteFolder,
     handleMoveChat,
-  } = useChatFolders({ getHeaders, handleLogout, activeWorkspace, setChats });
+  } = useChatFolders({ getHeaders, handleLogout: sessionEnded, activeWorkspace, setChats });
 
 
   useEffect(() => {
@@ -719,7 +725,7 @@ export default function App() {
         fetch: (...a) => fetch(...a),
         headers: getHeaders(),
         abort: () => {}, // the answer of the chat before goes on there
-        onUnauthorized: handleLogout,
+        onUnauthorized: sessionEnded,
         modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
         onCreated: (newChat) => {
           leaveChat();
@@ -764,7 +770,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ title: newTitle })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
       
       const data = await res.json();
@@ -784,7 +790,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ is_pinned: newPinned })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) return;
 
       const data = await res.json();
@@ -1112,7 +1118,7 @@ export default function App() {
       }
       form.append('image', file, file.name || 'image.png');
       const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: answer.controller.signal });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
         setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} (about 6 GB), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b' }));
@@ -1309,7 +1315,7 @@ export default function App() {
           })
         });
 
-      if (response.status === 401) { handleLogout(); return; }
+      if (response.status === 401) { sessionEnded(); return; }
       if (!response.ok) {
         const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
         const why = (refused && typeof refused.detail === 'string' && engineText(refused.detail)) || '';
@@ -1503,7 +1509,7 @@ export default function App() {
           ...cut,
         })
       });
-      if (res.status === 401) { handleLogout(); return false; }
+      if (res.status === 401) { sessionEnded(); return false; }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
       setMessages(list.slice(0, index));
       return true;
@@ -1569,7 +1575,7 @@ export default function App() {
       throw new Error(errorMsg);
     }
 
-    if (response.status === 401) { handleLogout(); return; }
+    if (response.status === 401) { sessionEnded(); return; }
     if (!response.ok) {
       let errorMsg = t('Upload failed');
       // Determine a human-readable error based on HTTP status
@@ -1670,7 +1676,7 @@ export default function App() {
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ name: wsName })
       });
-      if (res.status === 401) { handleLogout(); return; }
+      if (res.status === 401) { sessionEnded(); return; }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.detail || `Server error ${res.status}`);
@@ -1968,7 +1974,7 @@ export default function App() {
         />
       )}
 
-      <Trash token={token} onSignedOut={handleLogout} />
+      <Trash token={token} onSignedOut={sessionEnded} />
 
       {/* Document Manager Modal */}
       {showDocManager && activeWorkspace && (

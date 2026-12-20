@@ -25,13 +25,13 @@ Module._load = function (r, ...a) {
   if (r === './phonelink') return { ...m, createPhoneLink: (o) => { phone = o; return { status: () => ({}), removeDevicesOf() {}, setEnabled() {}, stop() {} }; } };
   return m;
 };
-let mode = 409, down = false;
+let mode = 409, down = false, given = 'LOCAL-WITHOUT-PASSWORD'; const asked = [];
 const mac = (c, ...p) => crypto.createHmac('sha256', process.env.SECRET_KEY).update([c, ...p].join('\\n')).digest('hex');
 const srv = http.createServer((q, s) => { let b = ''; q.on('data', (c) => { b += c; }); q.on('end', () => {
   const port = srv.address().port;
   if (q.url === '/api/v1/engine/proof') { const c = JSON.parse(b).challenge, nonce = 'a'.repeat(96); return s.end(JSON.stringify({ v: 1, nonce, port, proof: mac('starkllm-engine-proof-v1', c, nonce, String(port)) })); }
   if (q.url === '/api/v1/auth/me') { if (down) { s.statusCode = 500; return s.end('{}'); } return s.end(JSON.stringify({ username: (q.headers.authorization || '').includes('LOCAL') ? 'local' : 'second' })); }
-  if (q.url === '/api/v1/auth/desktop-session') { s.statusCode = mode; return s.end(mode === 200 ? JSON.stringify({ access_token: 'LOCAL-WITHOUT-PASSWORD' }) : '{}'); }
+  if (q.url === '/api/v1/auth/desktop-session') { asked.push(b); s.statusCode = mode; return s.end(mode === 200 ? JSON.stringify({ access_token: given }) : '{}'); }
   s.end('{}');
 }); });
 srv.listen(0, '127.0.0.1', async () => {
@@ -47,6 +47,14 @@ srv.listen(0, '127.0.0.1', async () => {
     const api = await backup.getApi();
     out.push([what, e.returnValue, api ? api.token : null, phone.getApi().token || null]);
   };
+  /*STEPS*/
+  console.log('RESULT ' + JSON.stringify(out));
+  process.exit(0);
+});
+setTimeout(() => process.exit(1), 20000);
+`;
+
+const SIGN_OUT = `
   await say('start');
   await H['phone:user-session'](ev, 'LOCAL-PASSWORD-1'); await say('signed in');
   await H['phone:user-session'](ev, 'LOCAL-PASSWORD-2'); await say('new password');
@@ -60,18 +68,18 @@ srv.listen(0, '127.0.0.1', async () => {
   await H['phone:signed-out'](ev, 'LOCAL-WITHOUT-PASSWORD'); await say('signed out without a password');
   mode = 409; await H['phone:user-session'](ev, 'LOCAL-PASSWORD-5'); await say('a password was chosen');
   await H['phone:signed-out'](ev, 'LOCAL-PASSWORD-5'); await say('signed out at last');
-  console.log('RESULT ' + JSON.stringify(out));
-  process.exit(0);
-});
-setTimeout(() => process.exit(1), 20000);
 `;
 
-test('a page gets a session of "local" only while it has no password; signing out ends the one with a password', () => {
-  const r = spawnSync(process.execPath, ['-e', SCRIPT], { env: { ...process.env, DESK: path.join(__dirname, '..'), STARKLLM_RELAY_URL: 'ws://127.0.0.1:9' }, encoding: 'utf8', timeout: 60000 });
+function run(steps) {
+  const r = spawnSync(process.execPath, ['-e', SCRIPT.replace('/*STEPS*/', () => steps)], { env: { ...process.env, DESK: path.join(__dirname, '..'), STARKLLM_RELAY_URL: 'ws://127.0.0.1:9' }, encoding: 'utf8', timeout: 60000 });
   const line = r.stdout.split('\n').find((l) => l.startsWith('RESULT '));
   assert.ok(line, r.stdout + r.stderr);
+  return JSON.parse(line.slice(7));
+}
+
+test('a page gets a session of "local" only while it has no password; signing out ends the one with a password', () => {
   // what happened, what a page load gets, what backups use, what phones of this PC use
-  assert.deepEqual(JSON.parse(line.slice(7)), [
+  assert.deepEqual(run(SIGN_OUT), [
     ['start', null, null, null],
     ['signed in', null, 'LOCAL-PASSWORD-1', 'LOCAL-PASSWORD-1'],
     ['new password', null, 'LOCAL-PASSWORD-2', 'LOCAL-PASSWORD-2'],
@@ -86,4 +94,51 @@ test('a page gets a session of "local" only while it has no password; signing ou
     ['a password was chosen', null, 'LOCAL-PASSWORD-5', 'LOCAL-PASSWORD-5'],
     ['signed out at last', null, null, null],
   ]);
+});
+
+// A backup was restored: the engine refuses the sessions of before. token(): a session as the page has it.
+const RESTORED = `
+  const token = (body) => 'x.' + Buffer.from(JSON.stringify(body)).toString('base64url') + '.x';
+  const renew = (body, from = ev) => H['desktop:renew-session'](from, token(body));
+  await say('start'); out.length = 0;
+  mode = 200; given = 'LOCAL-BEFORE'; await phone.refreshToken(); await say('before');
+  asked.length = 0; given = 'LOCAL-AFTER';
+  out.push(['together', await Promise.all([renew({ sub: 'local' }), renew({ sub: 'local' })]), asked.slice()]);
+  await say('restored');
+  asked.length = 0;
+  out.push(['another account', await renew({ sub: 'second' })]);
+  out.push(['a phone', await renew({ sub: 'local', kind: 'phone' })]);
+  out.push(['nothing', await H['desktop:renew-session'](ev, '')]);
+  out.push(['another page', await renew({ sub: 'local' }, { ...ev, senderFrame: { url: 'http://192.168.0.9:3000/' } })]);
+  out.push(['asked for these', asked.length]);
+  mode = 423; out.push(['locked', await renew({ sub: 'local' })]); await say('locked');
+  mode = 409; out.push(['with a password', await renew({ sub: 'local' })]); await say('with a password');
+  await H['phone:user-session'](ev, 'LOCAL-PASSWORD'); await H['phone:signed-out'](ev, 'LOCAL-PASSWORD');
+  out.push(['signed out', await renew({ sub: 'local' })]); await phone.refreshToken(); await say('signed out');
+  out.push(['always as "again"', asked.every((b) => JSON.parse(b).again === true)]);
+`;
+
+test('after a restored backup only a window of "local" gets a new session, and only when the engine gives one', () => {
+  assert.deepEqual(run(RESTORED), [
+    ['before', 'LOCAL-BEFORE', 'LOCAL-BEFORE', 'LOCAL-BEFORE'],
+    ['together', [{ token: 'LOCAL-AFTER' }, { token: 'LOCAL-AFTER' }], ['{"again":true}']],
+    ['restored', 'LOCAL-AFTER', 'LOCAL-AFTER', 'LOCAL-AFTER'],
+    ['another account', { error: 'not-local' }],
+    ['a phone', { error: 'not-local' }],
+    ['nothing', { error: 'not-local' }],
+    ['another page', { error: 'not-allowed' }],
+    ['asked for these', 0],
+    ['locked', { error: 'failed' }],
+    ['locked', null, null, null],
+    ['with a password', { error: 'refused' }],
+    ['with a password', null, null, null],
+    ['signed out', { error: 'refused' }],
+    ['signed out', null, null, null],
+    ['always as "again"', true],
+  ]);
+});
+
+test('a phone cannot ask the engine for the session of this PC', () => {
+  const { isAllowed } = require('../phonelink');
+  for (const url of ['/api/v1/auth/desktop-session', '/api/v1/auth/desktop-session/', '/api/v1/auth/phone-session']) assert.ok(!isAllowed('POST', url), url);
 });

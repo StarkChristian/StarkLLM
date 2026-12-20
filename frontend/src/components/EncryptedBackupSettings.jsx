@@ -3,6 +3,7 @@ import { Archive, CheckCircle, AlertTriangle, Loader, Download, Upload, ShieldCh
 import styles from './Settings.module.css';
 import { engineText } from '../utils/engineTexts';
 import { takeRestoredKey } from '../utils/restoredKey';
+import { sessionAfterRestore } from '../utils/renewSession';
 import { t } from '../i18n';
 
 // Settings > Backup (B7). One encrypted file, tested right after it is made: the engine restores it into a temporary folder
@@ -136,11 +137,12 @@ export default function EncryptedBackupSettings({ token }) {
     const r = await request(token, '/restore', { method: 'POST', body: form }).finally(() => { restoring.current = false; });
     asked.current = true;                                       // the key of this restore is in the answer
     let recovery = null;
+    const session = r.restored ? await sessionAfterRestore(token) : token;
     if (r.data_key && bridge()) {                               // the backup was locked: its key becomes this PC's key
       const stored = await bridge().storeKey(r.data_key);
       if (stored.error) { asked.current = false; throw new Error(stored.message); }
       recovery = stored.recoveryKey;
-      await request(token, '/key-stored', { method: 'POST' }).catch(() => {}); // it is on this PC; a busy engine forgets it later
+      await request(session, '/key-stored', { method: 'POST' }).catch(() => {}); // it is on this PC; a busy engine forgets it later
       if (r.restored) await bridge().unlock();
     }
     setRestoreInfo({ ...r, recovery });
