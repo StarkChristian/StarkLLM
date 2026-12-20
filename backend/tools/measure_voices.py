@@ -27,7 +27,7 @@ MANA = "https://huggingface.co/MahtaFetrat/Mana-Persian-Piper/resolve/main/fa_IR
 BY_LETTER = {"zh", "ja"}
 # voice, may it be used in a free app and commercially (the recordings and every voice it was trained from), extra arguments
 VOICES = [
-    ("fa_IR-reza_ibrahim-medium", "yes", []),
+    ("fa_IR-reza_ibrahim-medium", "open: CC0 in the model card, no licence on the page of the recordings", []),
     ("fa_IR-mana-medium", "open: trained on from a voice of a podcast without proven consent", []),
     ("fa_IR-amir-medium", "no: podcast without proven consent", []),
     ("ar_JO-clartts-medium", "yes", []),
@@ -117,7 +117,9 @@ def main():
                 took, seconds = speak(command, path, text, wav, more)
                 heard = " ".join(s.text.strip() for s in ear.transcribe(wav, language=language, beam_size=5)[0])
                 said = words(text, language)
-                row.update(wrong=round(100 * distance(said, words(heard, language)) / len(said)), seconds=round(seconds, 1),
+                got = words(heard, language)
+                row.update(wrong=round(100 * distance(said, got) / len(said)),
+                           letters=round(100 * distance("".join(said), "".join(got)) / len("".join(said))), seconds=round(seconds, 1),
                            s_per_s=round(took / seconds, 2), heard=heard)
             except Exception as e:
                 row["error"] = str(e)[:300]
@@ -125,8 +127,8 @@ def main():
             print(json.dumps(row, ensure_ascii=False), flush=True)
     with open(os.path.join(args.out, "voices.json"), "w", encoding="utf-8") as f:
         json.dump(rows, f, ensure_ascii=False, indent=1)
-    lines = ["| voice | MB | may be used | wrong words % | s of sound | s per s |", "|---|---|---|---|---|---|"]
-    lines += [f"| {r['voice']} | {r.get('mb', '')} | {r['allowed']} | {r.get('wrong', r.get('error'))} | {r.get('seconds', '')} | {r.get('s_per_s', '')} |" for r in rows]
+    lines = ["| voice | MB | may be used | wrong words % | wrong letters % | s of sound | s per s |", "|---|---|---|---|---|---|---|"]
+    lines += [f"| {r['voice']} | {r.get('mb', '')} | {r['allowed']} | {r.get('wrong', r.get('error'))} | {r.get('letters', '')} | {r.get('seconds', '')} | {r.get('s_per_s', '')} |" for r in rows]
     with open(os.path.join(args.out, "table.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))

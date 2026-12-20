@@ -40,3 +40,20 @@ would fetch another 113 MB by itself.
 `.github/workflows/voices.yml` lets every candidate read the paragraphs in `backend/tools/voice_samples`, writes them down
 again with Whisper large-v3-turbo and counts the wrong words. The sound files are the artifact: the number says whether
 the words can be understood, only a person can say whether the voice is pleasant.
+
+Run 50558186075, 20 December 2026, wrong words (wrong letters) in %, one paragraph each:
+
+| Voice | Wrong |
+|---|---|
+| en_US-mike, de_DE-thorsten, it_IT-paola, it_IT-serena, es_ES-sharvard | 0 (0) |
+| zh_CN-chaowen, with pypinyin as with Piper's own model | 0 (0) |
+| fr_FR-siwis | 2 (0) |
+| es_ES-davefx | 2 (1) |
+| fr_FR-mls | 3 (4) |
+| ja_JP-kokoro | 6 (6) |
+| ar_JO-clartts | 8 (2) |
+| fa_IR-reza_ibrahim | 32 (7) |
+
+Persian: Whisper splits words that are written together and gets 26 of 100 words of real people wrong, so the letters
+say more here. Reading takes about a tenth of the length of the sound. Japanese is left to the computer's voice: what its
+voice needs to find out how a word is read takes 338 MB (OpenJTalk with two dictionaries).
