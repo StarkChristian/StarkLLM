@@ -70,10 +70,11 @@ def test_never_keeps_the_users_words_and_what_it_is_about():
     assert "Erwähne sie niemals, auch nicht als Witz." not in got
 
 
-def test_a_weekday_nobody_named_is_no_decision():
+def test_a_weekday_nobody_named_is_marked():
     said = turns(("Ich kann nur sonntags oder dienstags.", "Gut, Sonntag und Dienstag."),)
     got = checked({"DECISIONS AND AGREEMENTS": ["Termine am Sonntag und Mittwoch", "Termine am Sonntag oder Dienstag"]}, said)
-    assert got["DECISIONS AND AGREEMENTS"] == ["Termine am Sonntag oder Dienstag"]
+    # the line stays: the date or the name beside the weekday may be right
+    assert got["DECISIONS AND AGREEMENTS"] == ["Termine am Sonntag und Mittwoch (?)", "Termine am Sonntag oder Dienstag"]
     assert tidy.weekdays("pazarlama", whole=True) == set() and tidy.weekdays("\u0633\u0647\u200c\u0634\u0646\u0628\u0647") == {1}
 
 
