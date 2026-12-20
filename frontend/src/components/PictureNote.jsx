@@ -73,7 +73,7 @@ export function ReadingHint({ hint, token = null, onOpenSettings = null }) {
 export default function PictureNote({ doc, token = null, onOpenSettings = null }) {
   const read = doc?.read_by_model;
   const hint = doc?.reading_hint;
-  const hard = doc?.hard_scan && doc.facts?.letter;  // only a letter has a date or an amount to be missed
+  const hard = doc?.hard_scan;  // also when the scan was too bad to be recognised as a letter
   if (!read && !hint && !hard) return null;
   return (
     <div className={styles.note} role="note">
