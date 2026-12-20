@@ -2944,5 +2944,6 @@
   "With the current speech model, StarkLLM makes many mistakes in {language}.": "با مدل گفتار فعلی، StarkLLM در زبان {language} اشتباه‌های زیادی دارد.",
   "Writing down takes longer with it.": "نوشتن با آن بیشتر طول می‌کشد.",
   "It still makes many mistakes in {language}.": "این مدل هم در زبان {language} هنوز اشتباه‌های زیادی دارد.",
-  "Dictate anyway": "نوشتن با همین مدل"
+  "Dictate anyway": "نوشتن با همین مدل",
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "یک مدل کوچک که همراه StarkLLM می‌آید پیدا نشد؛ به همین دلیل جستجو بدون مرحلهٔ دوم مرتب‌سازی کار می‌کند. نصب دوبارهٔ StarkLLM آن را برمی‌گرداند."
 }

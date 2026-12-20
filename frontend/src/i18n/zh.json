@@ -2944,5 +2944,6 @@
   "With the current speech model, StarkLLM makes many mistakes in {language}.": "使用当前的语音模型时，StarkLLM 听写{language}会出很多错误。",
   "Writing down takes longer with it.": "使用它时，转写需要更长时间。",
   "It still makes many mistakes in {language}.": "听写{language}时，它仍会出很多错误。",
-  "Dictate anyway": "仍然听写"
+  "Dictate anyway": "仍然听写",
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "缺少一个随 StarkLLM 提供的小模型，因此搜索会跳过第二步排序，但仍可使用。重新安装 StarkLLM 即可恢复。"
 }

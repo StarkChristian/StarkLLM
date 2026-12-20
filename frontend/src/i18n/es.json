@@ -2944,5 +2944,6 @@
   "With the current speech model, StarkLLM makes many mistakes in {language}.": "Con el modelo de voz actual, StarkLLM comete muchos errores en {language}.",
   "Writing down takes longer with it.": "Con él, la transcripción tarda más.",
   "It still makes many mistakes in {language}.": "En {language} también comete todavía muchos errores.",
-  "Dictate anyway": "Dictar de todos modos"
+  "Dictate anyway": "Dictar de todos modos",
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Falta un pequeño modelo que viene con StarkLLM, por lo que la búsqueda funciona sin su segundo paso de ordenación. Al volver a instalar StarkLLM se recupera."
 }
