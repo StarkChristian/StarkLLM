@@ -33,7 +33,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import solar_hijri, user_dates, weekday_calendar, weekday_fix, world_time
+from app.services import letter_lines, solar_hijri, user_dates, weekday_calendar, weekday_fix, world_time
 from app.services import injected_names, untrusted
 from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
@@ -1486,7 +1486,7 @@ TODAY
 ═══════════════════════════════════════
 - Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
-{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
+{letter_lines.today_for_chat(ct)}{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
 {memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
 """
 
@@ -1582,7 +1582,7 @@ async def _fit_messages(ct):
     if ct.web_empty:
         reminder.append(web_failed_notice.reminder(ct.web_failed[0], ct.is_rag_intent, ct.docs_available))
     if reminder:
-        ct.messages.append({"role": "system", "content": " ".join(reminder)})
+        ct.messages.append({"role": "system", "content": letter_lines.for_chat(ct) + " ".join(reminder)})
         k = len(ct.messages) - 2
         if k > 0 and ct.messages[k]["role"] == "user":
             ct.messages[k] = {"role": "user", "content": f"{ct.messages[k]['content']}\n\n({' '.join(reminder)})"}
