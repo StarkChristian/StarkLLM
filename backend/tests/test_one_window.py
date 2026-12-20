@@ -187,9 +187,24 @@ def test_web_search_and_documents_later_in_a_chat_do_not_change_its_window(accou
     chat_id = ask("Hello, how are you?")
     found = [{"id": f"p{n}", "content": LETTER[:3000], "metadata": {"source": f"{n}.pdf", "file_path": f"{n}.pdf"}, "score": 0.9} for n in range(8)]
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: (found, []))
-    monkeypatch.setattr(chat_api, "_search_web_sync", lambda *a, **k: ([{"title": "t", "href": "https://example.com", "body": LETTER}] * 5), raising=False)
+    searched = []
+
+    class Library:
+        """The search library without the network."""
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def text(self, *a, **k):
+            searched.append(a)
+            return [{"title": "t", "href": "https://example.com", "body": LETTER}] * 5
+    monkeypatch.setattr(chat_api, "DDGS", Library)
+    monkeypatch.setattr(chat_api, "wikipedia_search", lambda *a, **k: [])
     ask("What do my documents say about the delivery?")
     ask("What is the weather in Berlin today?", use_web_search=True)
+    assert searched, "the stand-in answers the search, no service is asked"
     _side_question(client, ws_id, chat_id)
     assert {w for _, w in asked} == {16384}, asked
 
