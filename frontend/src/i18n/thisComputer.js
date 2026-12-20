@@ -11,7 +11,14 @@ export function macWords(text) {
   return text.replace(WORD, (all, many, ending) => `Mac${many}${ending ? `'${ENDINGS[ending]}` : ''}`);
 }
 
-/** A help article as a Mac shows it. A line that names Windows tells of a Windows PC and stays as it is. */
-export function macHelp(article) {
-  return article.split('\n').map((line) => (line.includes('Windows') ? line : macWords(line))).join('\n');
+/** A help article as a Mac shows it. edits: what differs by more than the word, from help/mac.json: [line, a piece of it,
+ * the new piece]; null for the piece: the whole line, "": added at the end. A line that still names Windows tells of a
+ * Windows PC and stays as it is. */
+export function macHelp(article, edits = []) {
+  const lines = article.split('\n');
+  for (const [number, piece, text] of edits) {
+    const line = lines[number - 1] ?? '';
+    lines[number - 1] = piece === null ? text : piece === '' ? line + text : line.replace(piece, () => text);
+  }
+  return lines.map((line) => (line.includes('Windows') ? line : macWords(line))).join('\n');
 }
