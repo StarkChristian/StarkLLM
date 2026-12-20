@@ -12,7 +12,7 @@ from app.api.auth import get_current_user
 from app.core import netguard
 from app.core.config import settings
 from app.db import models
-from app.services import chat_settings, help_support
+from app.services import about_facts, about_question, chat_settings, help_support
 from app.services.answer_sanitizer import AnswerSanitizer
 from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
 from app.services.locale_rules import language_name
@@ -29,7 +29,7 @@ class Passage(BaseModel):
 
 class HelpQuestion(BaseModel):
     question: str = Field(..., min_length=1, max_length=help_support.MAX_QUESTION)
-    passages: List[Passage] = Field(..., min_length=1, max_length=help_support.MAX_PASSAGES)
+    passages: List[Passage] = Field(default_factory=list, max_length=help_support.MAX_PASSAGES)
     language: str = Field("en", max_length=20)
 
 
@@ -47,7 +47,14 @@ def _local_model(user: models.User) -> str:
 @router.post("/answer")
 async def help_answer(req: HelpQuestion, current_user: models.User = Depends(get_current_user)):
     """Lucy's short answer, streamed as text: the local model of this PC, the given help passages as the only source.
-    The answer is NO_ANSWER when the passages do not answer the question (the app then shows the passages)."""
+    The answer is NO_ANSWER when the passages do not answer the question (the app then shows the passages).
+    "Who made you?" is answered from the facts of the app (services/about_question.py), without the model."""
+    about = about_question.turn(req.question, about_facts.model_info(current_user.default_model or settings.DEFAULT_TEXT_MODEL),
+                                req.language.lower().split("-")[0])
+    if about and about.found.pure and set(about.found.kinds) & {"maker", "who", "other", "model", "person", "languages"}:
+        return StreamingResponse(iter([about.ready()]), media_type="text/plain; charset=utf-8")
+    if not req.passages:
+        return StreamingResponse(iter([help_support.NO_ANSWER]), media_type="text/plain; charset=utf-8")
     model_name = await asyncio.to_thread(_local_model, current_user)
     lang = language_name(req.language) or "English"
     messages = help_support.answer_messages(req.question, [p.model_dump() for p in req.passages], lang)

@@ -11,7 +11,7 @@ Cuando no sepas cómo funciona algo, pregunta primero a Lucy. Responde con esta 
 Abre el **Centro de ayuda** con el botón **?** o `F1`. Mientras no haya ningún artículo abierto, escribe tu pregunta en **Preguntar a Lucy**, por ejemplo «¿Cómo hago una copia de seguridad?», y pulsa **Preguntar**.
 
 - Lucy busca las partes de la ayuda que responden a tu pregunta y las muestra en **De la ayuda:**. Haz clic en una para abrir el artículo en ese lugar.
-- Si tu modelo de IA se ejecuta en este PC, además escribe una respuesta breve a partir de esas partes. Solo usa la ayuda: si esta no responde a la pregunta, muestra el propio texto de la ayuda.
+- Si tu modelo de IA se ejecuta en este PC, además escribe una respuesta breve a partir de esas partes. Solo usa la ayuda y lo que la aplicación sabe de sí misma (por ejemplo, quién la creó): si la ayuda no responde a la pregunta, muestra el propio texto de la ayuda.
 - Si la ayuda no dice nada al respecto, responde **No encontré nada sobre esto en la ayuda.** y ofrece **Preguntar al soporte** y **Sugerir una mejora**.
 
 Tu pregunta nunca sale de este PC. Lucy funciona en todos los modos de privacidad, también en Sin conexión y Confidencial, y nunca usa un proveedor de IA en línea ni un modelo en la nube.

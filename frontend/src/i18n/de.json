@@ -2392,7 +2392,7 @@
   "The help is part of the app and works without the internet.": "Die Hilfe ist Teil der App und funktioniert ohne Internet.",
   "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "Hallo, ich bin Lucy und helfe Ihnen gern. Fragen wie „Wie mache ich …?“ beantwortet die Hilfe: Drücken Sie ? auf jeder Seite oder F1. Sie funktioniert direkt auf diesem PC, ohne Internet.",
   "Ask Lucy": "Lucy fragen",
-  "Lucy answers from this help only, here on this PC. Your question is not sent anywhere.": "Lucy antwortet nur aus dieser Hilfe, hier auf diesem PC. Ihre Frage wird nirgendwohin gesendet.",
+  "Lucy answers only from this help and what the app knows about itself, here on this PC. Your question is not sent anywhere.": "Lucy antwortet nur aus dieser Hilfe und dem, was die App über sich selbst weiß, hier auf diesem PC. Ihre Frage wird nirgendwohin gesendet.",
   "How do I…?": "Wie mache ich …?",
   "Your question for Lucy": "Ihre Frage an Lucy",
   "Ask": "Fragen",

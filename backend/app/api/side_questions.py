@@ -14,7 +14,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_settings, household, side_question
+from app.services import about_facts, about_question, chat_settings, household, side_question
 from app.services.answer_sanitizer import AnswerSanitizer
 from app.services.language_detect import language_of
 from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
@@ -79,6 +79,11 @@ async def ask_side_question(
     model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
     answer_language = language_of(req.question) or language_name(req.language)
     messages, rules = side_question.messages_for(req.selection, req.question, req.context, req.source, answer_language)
+    # "Who made you?" beside the chat: the facts of the app and the same check as in the chat (about_question.py)
+    about = about_question.turn(req.question, about_facts.model_info(model_name),
+                                (req.language or "").lower().split("-")[0], docs=req.selection)
+    if about:
+        messages[0]["content"] += about.section()
     options = {"temperature": 0.2}
     if current_user.max_tokens is not None:
         options["num_predict"] = current_user.max_tokens
@@ -90,6 +95,7 @@ async def ask_side_question(
     def answer():
         parts = []
         clean = AnswerSanitizer(rules, answer_language)
+        clean = about_question.Stream(clean, about) if about else clean
         chat_settings.use_window(prefs, model_name)
         try:
             for chunk in llm_service.generate_chat(model_name, messages, stream=True, options=options):

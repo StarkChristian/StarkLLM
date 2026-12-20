@@ -2392,7 +2392,7 @@
   "The help is part of the app and works without the internet.": "Yardım uygulamanın bir parçasıdır ve internet olmadan da çalışır.",
   "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "Merhaba, ben Lucy; size yardım etmek için buradayım. \"Nasıl yaparım…?\" gibi soruların yanıtı yardımda: herhangi bir sayfada ? düğmesine ya da F1 tuşuna basın. Yardım doğrudan bu bilgisayarda, internet olmadan çalışır.",
   "Ask Lucy": "Lucy'ye sor",
-  "Lucy answers from this help only, here on this PC. Your question is not sent anywhere.": "Lucy yalnızca bu yardımdan, burada bu bilgisayarda yanıt verir. Sorunuz hiçbir yere gönderilmez.",
+  "Lucy answers only from this help and what the app knows about itself, here on this PC. Your question is not sent anywhere.": "Lucy yalnızca bu yardımdan ve uygulamanın kendisi hakkında bildiklerinden, burada bu bilgisayarda yanıt verir. Sorunuz hiçbir yere gönderilmez.",
   "How do I…?": "Nasıl yaparım…?",
   "Your question for Lucy": "Lucy'ye sorunuz",
   "Ask": "Sor",
