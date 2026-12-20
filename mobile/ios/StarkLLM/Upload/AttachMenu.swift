@@ -20,7 +20,7 @@ struct AttachMenu: View {
                 Button("attach_photos", systemImage: "photo") { attach.photos = true }
                 Button("attach_files", systemImage: "doc") { attach.files = true }
             } header: {
-                Text(pc.canSend ? L.format("attach_hint", workspace?.name ?? "") : PairingModel.text(for: .notAllowed))
+                Text(pc.canSend ? L.format("attach_hint", L.workspaceName(workspace?.name ?? "")) : PairingModel.text(for: .notAllowed))
             }
             .disabled(!pc.canSend || workspace == nil || pc.upload?.isSending == true)
         } label: {
@@ -44,7 +44,7 @@ struct PhotographLetter: View {
                 VStack(alignment: .leading) {
                     Text("home_photo").foregroundStyle(Color.primary)
                     if let ws = pc.workspace {
-                        Text(L.format("home_photo_hint", ws.name)).font(.footnote).foregroundStyle(Brand.quiet)
+                        Text(L.format("home_photo_hint", L.workspaceName(ws.name))).font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
             } icon: {

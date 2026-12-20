@@ -90,8 +90,8 @@ struct TodayView: View {
     private func chatRow(_ r: RecentChat) -> some View {
         Label {
             VStack(alignment: .leading) {
-                Text(verbatim: r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title).lineLimit(2).foregroundStyle(Color.primary)
-                Text(verbatim: r.workspace.name).font(.footnote).foregroundStyle(Brand.quiet)
+                Text(verbatim: L.chatTitle(r.chat.title)).lineLimit(2).foregroundStyle(Color.primary)
+                Text(verbatim: L.workspaceName(r.workspace.name)).font(.footnote).foregroundStyle(Brand.quiet)
             }
         } icon: {
             Image(systemName: "bubble.left")
@@ -153,7 +153,7 @@ struct NewChatBar: View {
         if let workspaces = pc.workspaces, let current = pc.workspace {
             Menu {
                 Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
-                    ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                 }
             } label: {
                 HStack(spacing: 6) {
@@ -161,7 +161,7 @@ struct NewChatBar: View {
                     if !size.isAccessibilitySize { Text("asks_in").foregroundStyle(Brand.quiet) }
                     // no Label: inside a menu's button it got too little room and cut even a short name ("Bri…")
                     Image(systemName: "folder").accessibilityHidden(true)
-                    Text(verbatim: current.name).lineLimit(size.isAccessibilitySize ? 2 : 1).layoutPriority(1)
+                    Text(verbatim: L.workspaceName(current.name)).lineLimit(size.isAccessibilitySize ? 2 : 1).layoutPriority(1)
                     Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
                 }
                 .font(.footnote)
@@ -169,7 +169,7 @@ struct NewChatBar: View {
                 .frame(minHeight: 44)
             }
             .accessibilityLabel(Text("asks_in"))
-            .accessibilityValue(Text(verbatim: current.name))
+            .accessibilityValue(Text(verbatim: L.workspaceName(current.name)))
             .accessibilityIdentifier("asks_in")
         }
     }

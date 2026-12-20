@@ -37,6 +37,8 @@
     <string name="several_accounts">StarkLLM en el PC no tiene ninguna cuenta con sesión iniciada para este teléfono. Abra StarkLLM en el PC e inicie sesión. Si el PC tiene varias cuentas, vuelva a vincular el teléfono mientras su cuenta tiene la sesión iniciada en el PC.</string>
     <string name="workspaces">Espacios de trabajo</string>
     <string name="no_workspaces">Aún no hay espacios de trabajo. Cree uno en StarkLLM en su PC.</string>
+    <string name="workspace_numbered">Espacio de trabajo %1$s</string>
+    <string name="my_documents">Mis documentos</string>
     <string name="new_chat">Nueva conversación</string>
     <string name="no_chats">Aún no hay conversaciones en este espacio de trabajo.</string>
     <string name="delete_chat">Eliminar conversación</string>

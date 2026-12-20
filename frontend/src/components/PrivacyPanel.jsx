@@ -3,6 +3,7 @@ import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle, Check
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
+import { savedFileName } from '../utils/givenNames';
 import { engineText } from '../utils/engineTexts';
 import { isolateLatinNames } from '../utils/bidi';
 import { readNetworkLog, clearNetworkLog, toCsv, download, lastStopped, onLevelChange } from '../utils/privacy';
@@ -122,8 +123,8 @@ export default function PrivacyPanel({ token }) {
 
   const exportAs = (kind) => {
     const stamp = new Date().toISOString().slice(0, 10);
-    if (kind === 'csv') download(`starkllm-network-log-${stamp}.csv`, toCsv(data.entries), 'text/csv;charset=utf-8');
-    else download(`starkllm-network-log-${stamp}.json`, JSON.stringify(data.entries, null, 2), 'application/json');
+    if (kind === 'csv') download(savedFileName(t('Network log'), 'csv', stamp), toCsv(data.entries), 'text/csv;charset=utf-8');
+    else download(savedFileName(t('Network log'), 'json', stamp), JSON.stringify(data.entries, null, 2), 'application/json');
   };
   // Web tasks: the StarkLLM browser window keeps its own cookies and sign-ins; this deletes them
   const [browserCleared, setBrowserCleared] = useState(false);

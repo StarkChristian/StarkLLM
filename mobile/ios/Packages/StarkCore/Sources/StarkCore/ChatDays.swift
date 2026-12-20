@@ -16,17 +16,18 @@ func chatBegan(_ createdAt: String) -> Date? {
     return format.date(from: String(text.prefix(19)))
 }
 
-/// The chats of one workspace, grouped, the newest first in each group; `query` keeps the chats whose title contains it.
+/// The chats of one workspace, grouped, the newest first in each group; `query` keeps the chats whose title, as it is
+/// `shown`, contains it.
 /// Empty groups are left out. The day is the one in `timeZone`: a chat begun at 00:30 in Berlin is "today" there.
 public func chatGroups(_ chats: [ChatSummary], query: String = "", now: Date = Date(),
-                       timeZone: TimeZone = .current) -> [(day: ChatDay, chats: [ChatSummary])] {
+                       timeZone: TimeZone = .current, shown: (String) -> String = { $0 }) -> [(day: ChatDay, chats: [ChatSummary])] {
     let wanted = query.trimmingCharacters(in: .whitespacesAndNewlines)
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
     let today = calendar.startOfDay(for: now)
     let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
     var groups: [ChatDay: [(Date, ChatSummary)]] = [:]
-    for chat in chats where wanted.isEmpty || chat.title.localizedStandardContains(wanted) {
+    for chat in chats where wanted.isEmpty || shown(chat.title).localizedStandardContains(wanted) {
         let began = chatBegan(chat.createdAt)
         let day: ChatDay = if chat.pinned { .pinned } else if let began, began >= today { .today } else if let began, began >= yesterday { .yesterday } else { .earlier }
         groups[day, default: []].append((began ?? .distantPast, chat))

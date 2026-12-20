@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import own from './WatchedFolders.module.css';
 import { useToast } from './Toast';
 import { t, locale } from '../i18n';
+import { shownWorkspaceName, withShownNames } from '../utils/givenNames';
 import { parseImportError } from '../utils/watchFolders';
 
 // Settings > Letters from a folder (2.7, option 8): folders the engine watches; new letters there go into the inbox
@@ -55,7 +56,7 @@ export default function WatchedFolders({ token }) {
         fetch('/api/v1/workspaces/', { headers }),
       ]);
       if (!f.ok || !h.ok || !w.ok) throw new Error(String(f.status));
-      const list = await w.json();
+      const list = withShownNames(await w.json(), t);
       setFolders(await f.json());
       setHistory(await h.json());
       setWorkspaces(list);
@@ -186,7 +187,7 @@ export default function WatchedFolders({ token }) {
                   <strong>{f.folder_name}</strong>
                   <code className={own.path}>{f.folder_path}</code>
                   <span className={own.meta}>
-                    {t('Letters go to: {workspace}', { workspace: f.workspace_name || '—' })} · {t('{count} imported', { count: f.imported_count })}
+                    {t('Letters go to: {workspace}', { workspace: shownWorkspaceName(f.workspace_name, t) || '—' })} · {t('{count} imported', { count: f.imported_count })}
                   </span>
                 </div>
                 <button className={own.small} disabled={busy !== null} title={t('Stop watching')}

@@ -4,6 +4,7 @@ import styles from './Settings.module.css'; // Reusing standard Settings styles
 
 import { useToast } from './Toast';
 import { engineText } from '../utils/engineTexts';
+import { savedFileName } from '../utils/givenNames';
 import { t } from '../i18n';
 
 export default function BackupRestoreSettings({ token }) {
@@ -30,14 +31,7 @@ export default function BackupRestoreSettings({ token }) {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      // Get filename from header if possible, else fallback
-      const contentDisposition = response.headers.get('content-disposition');
-      let filename = `starkllm_backup_${new Date().toISOString().split('T')[0]}.zip`;
-      if (contentDisposition) {
-        const match = contentDisposition.match(/filename="(.+)"/);
-        if (match && match[1]) filename = match[1];
-      }
-      a.download = filename;
+      a.download = savedFileName(t('Backup'), 'zip', new Date().toISOString().slice(0, 10));
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

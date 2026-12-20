@@ -86,7 +86,7 @@ final class ShareModel {
                 _ = try await service.upload(workspaceID: workspace.id, file: file.url, fileName: file.name, mimeType: file.mimeType) { part in
                     Task { @MainActor [weak self] in self?.progress(part) }
                 }
-                end(.sent(L.format("uploaded", workspace.name)))
+                end(.sent(L.format("uploaded", L.workspaceName(workspace.name))))
             } catch {
                 if Task.isCancelled { return end(.failed("")) }
                 end(.failed(Self.text(error)))

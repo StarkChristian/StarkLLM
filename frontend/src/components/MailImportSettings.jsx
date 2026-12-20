@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import own from './MailImportSettings.module.css';
 import { useToast } from './Toast';
 import { t, locale } from '../i18n';
+import { withShownNames } from '../utils/givenNames';
 import { emptyForm, formFromAccount, accountBody, formProblem, portFor, serverChanged } from '../utils/mailImport';
 import ConfirmDialog from './ConfirmDialog';
 
@@ -86,7 +87,7 @@ export default function MailImportSettings({ token }) {
       }
       try {
         const res = await fetch('/api/v1/workspaces/', { headers });
-        if (res.ok) setWorkspaces(await res.json());
+        if (res.ok) setWorkspaces(withShownNames(await res.json(), t));
       } catch (_) { /* the list stays empty */ }
       load();
     })();

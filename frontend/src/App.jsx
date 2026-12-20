@@ -7,6 +7,7 @@ import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
+import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -445,9 +446,9 @@ export default function App() {
         }
         throw new Error(`Server returned error ${res.status}`);
       }
-      const data = await res.json();
-      setWorkspaces(data || []);
-      setActiveWorkspace(prev => workspaceToOpen(data || [], prev, placeRef.current));
+      const data = withShownNames(await res.json(), t);
+      setWorkspaces(data);
+      setActiveWorkspace(prev => workspaceToOpen(data, prev, placeRef.current));
       setWorkspacesError(null);
       setLoadingWorkspaces(false);
       setHasFetchedWorkspaces(true);
@@ -500,12 +501,13 @@ export default function App() {
   const refreshChatList = async (workspaceId) => {
     try {
       const query = chatSearchQueryRef.current || '';
-      const qs = query.trim() ? `?q=${encodeURIComponent(query)}` : '';
-      const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
-      const data = await res.json();
-      setChats(data);
+      const data = await searchChats(query, t, async (q) => {
+        const qs = q.trim() ? `?q=${encodeURIComponent(q)}` : '';
+        const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
+        if (res.status === 401) handleLogout();
+        return res.ok ? res.json() : null;
+      });
+      if (data) setChats(data);
     } catch (err) {
       console.error('Error refreshing chat list:', err);
     }
@@ -1638,7 +1640,7 @@ export default function App() {
   const handleNewWorkspace = async (nameOverride) => {
     const wsName = typeof nameOverride === 'string' && nameOverride
       ? nameOverride
-      : newWsName.trim() || freeWorkspaceName(workspaces);
+      : newWsName.trim() || freeWorkspaceName(workspaces, (name) => shownWorkspaceName(name, t));
     setShowWsModal(false);
     setWsLoading(true);
     setWsError(null);
@@ -1653,7 +1655,8 @@ export default function App() {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.detail || `Server error ${res.status}`);
       }
-      const newWs = await res.json();
+      const made = await res.json();
+      const newWs = { ...made, name: shownWorkspaceName(made.name, t) };
       setWorkspaces(prev => [...prev, newWs]);
       setActiveWorkspace(newWs);
       leaveChat();
