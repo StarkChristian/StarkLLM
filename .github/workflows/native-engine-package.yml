@@ -163,6 +163,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force "$env:PKG\backend" | Out-Null
           Copy-Item -Recurse backend/app, backend/alembic, backend/alembic.ini, backend/serve_native.py "$env:PKG\backend"
+          python packaging/bundled_voices.py "$env:PKG\backend\app"   # the switch: do the two voices come with the setup?
+          if ($LASTEXITCODE -ne 0) { throw 'the voices of the package are not complete' }
           Get-ChildItem "$env:PKG\backend" -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
           Push-Location frontend
           npm ci --no-audit --no-fund

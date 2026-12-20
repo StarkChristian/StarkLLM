@@ -1,10 +1,10 @@
 // Settings > Look and language > Languages: everything that is chosen per language on one page. First the app itself,
-// then understanding speech, then reading aloud. The last two come from utils/languageParts.js.
+// then understanding speech, then reading aloud. The last two come from components/languageParts.js.
 import React from 'react';
 import styles from './SettingsParts.module.css';
 import { Card } from './SettingsParts';
 import { LanguageRow, CalendarRow } from './SettingsLook';
-import { LANGUAGE_PARTS } from '../utils/languageParts';
+import { LANGUAGE_PARTS } from './languageParts';
 import { t } from '../i18n';
 
 export default function SettingsLanguages({ token, parts = LANGUAGE_PARTS }) {

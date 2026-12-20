@@ -16,6 +16,7 @@
     { "id": "lucy", "help": "getting-started#lucy" },
     { "id": "dashboard", "help": "dashboard#overview" },
     { "id": "chat", "help": "chat#ask" },
+    { "id": "dictation", "help": "chat#dictation" },
     { "id": "good-answers", "help": "good-answers#ask" },
     { "id": "chat-find", "help": "chat#find" },
     { "id": "chat-options", "help": "chat#options" },

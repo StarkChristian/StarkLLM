@@ -104,7 +104,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.role
@@ -134,13 +136,37 @@ import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.LetterWarning
 import com.starkllm.app.data.Urgency
+import com.starkllm.app.data.Transcription
+import com.starkllm.app.data.dictationKept
 import com.starkllm.app.data.letterWarning
+import com.starkllm.app.data.replaceDictated
 import com.starkllm.app.data.documentSummary
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.urgencyOf
 import java.util.Calendar
+import java.util.Locale
 
 // ---- the input: attach, dictate, send
+
+/**
+ * The PC was not sure between two of the user's languages, or heard one the user did not name there: what it took, and
+ * the same recording in another one. The buttons go to the next line where there is no room (large text, long names).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DictationOffer(said: Transcription, rewriting: Boolean, vm: AppViewModel) {
+    val here = LocalConfiguration.current.locales[0]
+    fun name(code: String) = Locale.forLanguageTag(code).getDisplayLanguage(here).ifBlank { code }
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("dictation-offer"), verticalArrangement = Arrangement.Center) {
+        Text(stringResource(R.string.dictation_written_as, name(said.language.orEmpty())), style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterVertically).padding(end = 4.dp).semantics { liveRegion = LiveRegionMode.Polite })
+        said.alternatives.take(2).forEach { code ->
+            TextButton(onClick = { vm.dictation.again(code) }, enabled = !rewriting) { Text(stringResource(R.string.dictation_change_to, name(code))) }
+        }
+        TextButton(onClick = vm.dictation::keep, enabled = !rewriting) { Text(stringResource(R.string.dictation_keep)) }
+    }
+}
 
 @Composable
 internal fun InputBar(
@@ -167,16 +193,20 @@ internal fun InputBar(
     LaunchedEffect(state.dictated) {
         state.dictated?.let {
             onChange(listOf(value.trim(), it).filter { s -> s.isNotEmpty() }.joinToString(" "))
-            vm.dictationTaken()
+            vm.dictation.taken()
+        }
+    }
+    LaunchedEffect(state.redictated) {
+        state.redictated?.let { (before, after) ->
+            onChange(replaceDictated(value, before, after))
+            vm.dictation.againTaken()
         }
     }
     Column {
+        // only beside the field that has the dictated text: not in another chat, not after it was deleted
+        state.dictation?.takeIf { it.offersOther && dictationKept(value, it.text) }?.let { DictationOffer(it, state.rewriting, vm) }
         if (state.uploading || state.transcribing) {
-            Row(Modifier.padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp)
-                Text(stringResource(if (state.uploading) R.string.uploading else R.string.transcribing), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
-            }
+            SendingLine(state, vm)
         }
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -285,6 +315,21 @@ internal fun InputBar(
     }
     if (sheet) AttachSheet(state, vm, target, onClose = { sheet = false })
     if (micDenied) PermissionDialog(stringResource(R.string.permission_mic)) { micDenied = false }
+}
+
+/** "Sending to the PC... 42 %" with Cancel; while a dictation is written down: that */
+@Composable
+internal fun SendingLine(state: UiState, vm: AppViewModel) {
+    val part = state.uploadPart.takeIf { state.uploading }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp).testTag("sending"), verticalAlignment = Alignment.CenterVertically) {
+        if (part == null) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+        else CircularProgressIndicator(progress = { part }, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+        val percent = part?.let { " " + Words.percent(it, LocalConfiguration.current.locales[0]) }.orEmpty()
+        Text(stringResource(if (state.uploading) R.string.uploading else R.string.transcribing) + percent, style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(start = 8.dp))
+        // all of it is out: the PC has the document, there is nothing left to cancel
+        if (state.uploading && part != 1f) TextButton(onClick = vm::cancelUpload) { Text(stringResource(R.string.cancel)) }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

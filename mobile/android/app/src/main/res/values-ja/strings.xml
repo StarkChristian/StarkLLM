@@ -16,8 +16,11 @@
     <string name="suggestion_3">いくら、いつまでに支払う必要がありますか?</string>
     <string name="copy">コピー</string>
     <string name="copied">コピーしました</string>
-    <string name="privacy_note">ドキュメントと AI モデルは PC に残ります。スマートフォンはホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もスマートフォンから PC まで暗号化され、スマートフォンは回答を表示するだけです。</string>
+    <string name="privacy_note">ドキュメントと AI モデルは PC に残ります。スマートフォンはホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もスマートフォンから PC まで暗号化されます。この端末には、ワークスペース、期限、待機中の質問も暗号化して保存されます。</string>
     <string name="scan_button">QR コードを読み取る</string>
+    <string name="choose_qr_picture">コードの画像を選択</string>
+    <string name="paste_pairing_link">または、PC の StarkLLM がコピーしたリンクを貼り付けます:</string>
+    <string name="paste_link">リンクを貼り付け</string>
     <string name="scan_hint">PC の画面に表示された QR コードにカメラを向けてください。</string>
     <string name="camera_permission_needed">StarkLLM がカメラを使うのは、あなたがタップしたときだけです: PC の QR コードを読み取るときや、PC に送る手紙を撮影するときです。バックグラウンドで記録することはありません。</string>
     <string name="not_a_starkllm_code">これは StarkLLM のペアリングコードではありません。</string>
@@ -76,6 +79,7 @@
     <string name="home_subtitle">ドキュメントについて何を知りたいですか?</string>
     <string name="loading">読み込み中…</string>
     <string name="no_deadlines">未完了の期限はありません。</string>
+    <string name="widget_unread">StarkLLM を開くと期限が表示されます。</string>
     <string name="recent_documents">新しいドキュメント</string>
     <string name="inbox_new">新着：%1$d</string>
     <string name="attach">追加</string>
@@ -107,6 +111,11 @@
     <string name="recent_chats">最近のチャット</string>
     <string name="uploaded">「%1$s」に送信しました。PC が今読み取っています。</string>
     <string name="dictation_empty">何も聞き取れませんでした。話している間、ボタンを押したままにしてください。</string>
+    <string name="dictation_written_as">%1$sとして書き起こしました。</string>
+    <string name="dictation_change_to">%1$sに変更</string>
+    <string name="dictation_keep">このまま</string>
+    <string name="dictation_unclear">録音を聞き取れませんでした。もう一度お試しください。</string>
+    <string name="dictation_gone">PC に録音が残っていません。もう一度音声入力してください。</string>
     <string name="action_backup_done">PC のバックアップが完了し、テストも済みました。</string>
     <string name="action_backup_failed">PC のバックアップがうまくいきませんでした。PC の「設定 &gt; バックアップ」を確認してください。</string>
     <string name="action_offline_started">PC が StarkLLM を完全オフラインに切り替えています。PC で確認してください。</string>
@@ -220,13 +229,13 @@
     <string name="help_add_title">手紙やファイルを送る</string>
     <string name="help_add">• 「+」&gt; カメラ: 手紙を撮影すると、PC が文字を読み取ります (OCR)。\n• 「+」&gt; 写真またはファイル: PDF、EPUB、Word、PowerPoint、テキスト、画像。\n• 他のアプリから: 共有 &gt; StarkLLM を選び、ワークスペースを選びます。\n• PC がインデックスを作成し、少しすると質問できるようになります。</string>
     <string name="help_dictate_title">音声入力</string>
-    <string name="help_dictate">• 話している間マイクボタンを押したままにし、話し終えたら離します。\n• 録音は PC に送られ、PC の音声モデルが質問欄に文字を入力します。オンラインサービスは使いません。\n• 初回は、PC が音声モデルを一度だけダウンロードします。</string>
+    <string name="help_dictate">• 話している間マイクボタンを押したままにし、話し終えたら離します。\n• 録音は PC に送られ、PC の音声モデルが質問欄に文字を入力します。オンラインサービスは使いません。\n• 初回は、PC が音声モデルを一度だけダウンロードします。\n• スマートフォンに設定されている言語の一覧は、言語を認識できるように録音と一緒に PC へ送られます。PC はこの一覧を保存しません。</string>
     <string name="help_deadlines_title">期限とリマインダー</string>
     <string name="help_deadlines">• PC は、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。PC にも反映されます。\n• 設定 &gt; 期限のリマインダー: スマートフォンが自宅にあるとき、数時間ごとに PC を確認します。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押し &gt; ウィジェット。</string>
     <string name="help_pcs_title">PC とスマートフォンでできること</string>
     <string name="help_pcs">• PC の「設定 &gt; スマートフォン」で、スマートフォンごとに設定します: 質問のみ、質問とドキュメント送信、または PC の管理まで。\n• 「この PC」にはモデル、バックアップ、保護が表示され、「管理」では「今すぐバックアップ」と「完全オフラインに切り替え」を、それぞれ指紋認証の後に実行できます。\n• 複数の PC: メニューで切り替えます。</string>
     <string name="help_privacy_title">プライバシーとセキュリティ</string>
-    <string name="help_privacy">• ドキュメントと AI モデルが PC の外に出ることはありません。スマートフォンは回答を表示するだけです。\n• 接続は暗号化され、スマートフォンは QR コードを読み取った PC だけを信頼します。\n• スマートフォンのキーは Android Keystore にロックされています。アプリにはクラウドバックアップ、広告、トラッキングはありません。\n• 設定 &gt; アプリのロック で、アプリを開くときに指紋を求めます。</string>
+    <string name="help_privacy">• ドキュメントと AI モデルが PC の外に出ることはありません。この端末には、ワークスペース、期限、待機中の質問も暗号化して保存されます。\n• 接続は暗号化され、スマートフォンは QR コードを読み取った PC だけを信頼します。\n• スマートフォンのキーは Android Keystore にロックされています。アプリにはクラウドバックアップ、広告、トラッキングはありません。\n• 設定 &gt; アプリのロック で、アプリを開くときに指紋を求めます。\n• スマートフォンに設定されている言語の一覧は、言語を認識できるように録音と一緒に PC へ送られます。PC はこの一覧を保存しません。</string>
     <string name="help_trouble_title">うまくいかないときは</string>
     <string name="help_trouble">• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? スマートフォンは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 &gt; スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 &gt; プライバシーと許可」で元に戻してください。</string>
     <string name="camera_unavailable">現在カメラを使えません (このスマートフォンにカメラがないか、別のアプリが使用中です)。他のカメラアプリを閉じてから、もう一度お試しください。</string>
@@ -306,8 +315,6 @@
     <string name="mode_connected_hint">PC は自宅で、許可していれば外出先でも、このスマホに応答します。</string>
     <string name="mode_offline">完全オフライン</string>
     <string name="mode_offline_hint">PC の StarkLLM はこのスマホを含むすべての接続を拒否します。</string>
-    <string name="mode_confidential">機密</string>
-    <string name="mode_confidential_hint">最も厳しいモードです。PC でのみ設定できます。</string>
     <string name="privacy_switch_note">スマホからはプライバシーを高めることしかできません。元に戻すには PC で変更してください。</string>
     <string name="mode_now">現在</string>
     <string name="documents_none">新しいドキュメントはありません。</string>
