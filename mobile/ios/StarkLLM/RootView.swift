@@ -127,7 +127,12 @@ struct RootView: View {
                 // the new chat takes the place of the open one: Back leads where it led before
                 ChatView(model: chat, pc: pc) { path = path.dropLast() + [.chat(pc.newChat(in: $0))] }.id(ObjectIdentifier(chat))
             case .documents:
-                DocumentsView(pc: pc) { path.append(.chat(pc.newChat(in: $0))) }.menuButton()
+                DocumentsView(pc: pc) {
+                    // also the one the menu lists and later questions ask in, as after choosing it there
+                    pc.workspaceID = $0.id
+                    path.append(.chat(pc.newChat(in: $0)))
+                }
+                .menuButton()
             case .deadlines:
                 DeadlinesView(pc: pc).menuButton()
             case .privacy:

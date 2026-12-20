@@ -72,9 +72,11 @@ final class SideMenuTests: XCTestCase {
         let last = workspace.element(boundBy: workspace.count - 1), name = last.label
         last.tap()
         XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "no chat")
-        XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch.waitForExistence(timeout: 5),
-                  "the chat is in another workspace")
         shot("14-chat")
+        app.openMenu()
+        let chosen = app.descendants(matching: .any)["menu_workspace"].firstMatch
+        XCTAssert(chosen.waitForExistence(timeout: 5))
+        XCTAssertEqual(chosen.value as? String, name, "the menu is in another workspace")
     }
 
     func testChatsOfTheMenu() {
