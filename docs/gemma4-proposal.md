@@ -21,13 +21,36 @@ passes the harder test with tools; the single tool calls passed (9 of 9 each, in
 | German, English, Turkish, read | not read | good, good, usable | good, good, good |
 | Points (not read): ar, zh, ja, es, fr, it | 100, 100, 93, 97, 100, 100 | 100, 100, 97, 100, 100, 100 | 97, 97, 90, 97, 100, 100 |
 | Tools | single calls passed | single calls passed | single calls passed |
-| Pictures | yes, says Ollama; not measured by us | the same | the same |
+| Photos of letters: right values of 84 | 65 | 73 | 81 |
+| Persian bills with every value right, of 3 | 0 | 0 | 1 |
 | Video memory used, window 4096 / 8192 / 16384, alone on the card | 4.6 / 4.8 / 4.9 GB | 8.5 / 8.7 / 8.8 GB | 17.9 / 18.0 / 18.1 GB |
 | Persian letters with the letter lines (`letters3`), read on the test laptop | 5 / 10 / 0 | 11 / 4 / 0 | 13 / 2 / 0 |
 | Oldest Ollama | 0.30.9 | 0.30.9 | 0.30.9 (the measured file: 0.20.0) |
 
 For comparison, the same 15 letters: `qwen3:14b` 2 / 4 / 9, `gemma3:12b` 3 / 8 / 4. `qwen3:8b` and the two small models of today
 are not read with this measure. `qwen3:4b-instruct` is poor in Persian.
+
+## Limit: photos of Persian and Arabic letters
+
+**Not good enough to pay a Persian bill from the answer.** 24 photos of invented letters (a bill and an appointment, straight,
+tilted and dim), read on the test laptop on 20 December 2026, right values of 21 in each language:
+
+| | `gemma4:e4b` | `gemma4:12b` | `gemma4:26b-a4b` |
+| --- | --- | --- | --- |
+| Persian | 12 | 15 | 18 |
+| Arabic | 12 | 16 | 21 |
+| German | 20 | 21 | 21 |
+| English | 21 | 21 | 21 |
+
+- Only 1 of 9 answers about the Persian bill had every value right. The wrong ones look as sure as the right one: 1,877,500
+  or 5,000,000 toman instead of 1,847,500, "4 Dey", "25 Azar" and even "35 Dey" instead of 25 Dey.
+- Straight photos are no safe way out: none of the three read the Persian date of the bill right there.
+- `gemma4:e4b` named another weekday for the Persian appointment in 3 of 3 answers, and once the sum before the payment
+  already made, in German.
+- In Arabic `gemma4:e4b` and `gemma4:12b` get sums, dates and reference numbers wrong; `gemma4:26b-a4b` had all of them right.
+- The models of today were not asked the same photos, so this does not say whether gemma4 is better or worse than they are.
+
+If gemma4 is offered for pictures, its text has to say: check sums, dates and numbers in the letter itself.
 
 ## When Ollama is too old
 
@@ -39,7 +62,7 @@ version 0.17.1. Please update Ollama (ollama.com/download), then install the mod
 ## Open before a change
 
 1. The harder test with tools.
-2. Pictures: photos and scans against `qwen2.5vl:7b` and `gemma3:12b`.
+2. Pictures: the same 24 photos with `qwen2.5vl:7b` and `gemma3:12b`, the models of today.
 3. A really full window, and a picture, on a card with 8 GB. Measured on a larger card, `gemma4:e4b` takes 4.6 to 4.9 GB, far
    less than the 7.1 GB the app calculates from the file; a larger window costs little. `gemma4:12b` needs more than 8 GB.
 4. `gemma4:26b` is another file than the measured one (it brings its own part for pictures). Read its letters once more.
@@ -53,5 +76,5 @@ first start. With an old Ollama the first start keeps the model of today. Models
 ## The choice
 
 - **A. Wait.** Nothing changes until the open tests are done.
-- **B. Only as a choice.** gemma4 appears in the Model Hub, with a note for Persian. The recommendation stays.
+- **B. Only as a choice.** gemma4 appears in the Model Hub, with a note for Persian and for photos. The recommendation stays.
 - **C. Recommend it.** gemma4 becomes the recommended model for PCs with 8 GB of video memory or more, after the open tests.
