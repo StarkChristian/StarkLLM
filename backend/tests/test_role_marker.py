@@ -4,7 +4,6 @@ and a real first word stays."""
 import json
 
 import pytest
-import requests
 
 from app.core import netguard
 from app.services import llm_service as L
