@@ -10,6 +10,7 @@ STANDING, WARNINGS, FACTS = "STANDING INSTRUCTIONS", "WARNINGS", "FACTS THE USER
 SECTIONS = (STANDING, WARNINGS, FACTS, "GOALS", "DECISIONS AND AGREEMENTS", "DOCUMENTS AND FILES", "OPEN QUESTIONS")
 # what goes first when a summary is too long; warnings and standing instructions never do
 LEAST_FIRST = ("OPEN QUESTIONS", "GOALS", "DECISIONS AND AGREEMENTS", "DOCUMENTS AND FILES", FACTS)
+BACK_FIRST = ("DECISIONS AND AGREEMENTS", FACTS, "DOCUMENTS AND FILES", "GOALS", "OPEN QUESTIONS")
 MIN_TOKENS, MAX_TOKENS, WINDOW_SHARE = 450, 3000, 0.15   # the room of a summary: a share of the model's window
 LINE_MAX_CHARS = 600
 
@@ -117,15 +118,25 @@ def room(window) -> int:
 
 
 def shorten(sections: dict, tokens: int, chars: int) -> int:
-    """Lines leave the sections until they fit: the oldest of the least important section first. Returns how many."""
+    """Lines leave the sections until they fit: the oldest of the least important section first. A long line that went
+    leaves room behind it: the short ones that fit there come back, the decisions first and the newest of each ("the user
+    takes the second offer" had gone for a list of prices); no doubtful figure, no heading. Returns how many are gone."""
     def fits():
         text = write(sections)
         return len(text) <= chars and context_budget.estimate_tokens(text) <= tokens
     for name, lines in sections.items():
         sections[name] = [p for ln in lines for p in _pieces(ln)]
-    gone = 0
+    gone = []
     for name in LEAST_FIRST:
         while sections.get(name) and not fits():
+            gone.append((name, sections[name].pop(0)))
+    back = 0
+    for name, line in sorted(reversed(gone), key=lambda g: BACK_FIRST.index(g[0])):
+        if "(?)" in line or line.endswith((":", "\uff1a")):
+            continue
+        sections[name].insert(0, line)
+        if fits():
+            back += 1
+        else:
             sections[name].pop(0)
-            gone += 1
-    return gone
+    return len(gone) - back

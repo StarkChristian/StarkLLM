@@ -93,6 +93,25 @@ def test_the_request_in_ten_languages(code, question):
     assert whole_text.asked(question)[0] == code
 
 
+@pytest.mark.parametrize("question", [
+    "\u0623\u0631\u0646\u064a \u0627\u0644\u062e\u0637\u0627\u0628 \u0643\u0627\u0645\u0644\u0627\u064b \u0643\u0645\u0627 \u0647\u0648 \u0627\u0644\u0622\u0646.",
+    "\u0623\u0631\u0646\u064a \u0627\u0644\u062e\u0637\u0627\u0628 \u0643\u0627\u0645\u0644\u064b\u0627 \u0643\u0645\u0627 \u0647\u0648 \u0627\u0644\u0622\u0646.",
+    "\u0623\u0631\u0646\u064a \u0627\u0644\u062e\u0637\u0627\u0628 \u0643\u0627\u0645\u0644\u0627 \u0643\u0645\u0627 \u0647\u0648 \u0627\u0644\u0622\u0646.",
+    "\u0623\u064e\u0631\u0650\u0646\u064a \u0627\u0644\u062e\u0650\u0637\u0627\u0628\u064e \u0643\u0627\u0645\u0650\u0644\u064b\u0627 \u0643\u0645\u0627 \u0647\u064f\u0648\u064e \u0627\u0644\u0622\u0646\u060c \u0634\u0643\u0631\u064b\u0627.",
+    "\u0627\u0639\u0631\u0636 \u0627\u0644\u0643\u0644\u0645\u0629 \u0643\u0644\u0651\u0647\u0627 \u0643\u0645\u0627 \u0647\u064a.",
+    "\u0623\u0631\u0633\u0644 \u0644\u064a \u0627\u0644\u0646\u0635\u0651 \u0627\u0644\u0643\u0627\u0645\u0644 \u0645\u0631\u0651\u0629\u064b \u0623\u062e\u0631\u0649.",
+])
+def test_the_arabic_request_with_the_vowel_signs_in_any_place(question):
+    """The tanwin stands behind the alif or in front of it; both are common, and so is none."""
+    assert whole_text.asked(question)[0] == "ar"
+
+
+def test_an_arabic_change_with_vowel_signs_is_seen():
+    for said in ("\u063a\u064a\u0651\u0631 \u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u062e\u0650\u0637\u0627\u0628.", "\u0623\u064f\u0631\u064a\u062f\u064f \u0642\u0635\u0629 \u0627\u0644\u062e\u064a\u0645\u0629 \u0641\u064a \u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u062e\u0650\u0637\u0627\u0628\u0650."):
+        chat = rows(*CHAT, (said, "OK."))
+        assert whole_text._open_request(chat, len(chat) - 2, whole_text._stem("\u0627\u0644\u062e\u0637\u0627\u0628")) == said.rstrip(".")
+
+
 @pytest.mark.parametrize("question", OTHERS)
 def test_a_request_with_anything_else_in_it_goes_to_the_model(question):
     assert whole_text.asked(question) == ()
