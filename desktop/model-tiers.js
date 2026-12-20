@@ -7,6 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { best } = require('./model-languages');
+
 const GIB = 1024 ** 3;
 
 const tiersFile = (engineDir) => path.join(engineDir, 'backend', 'app', 'core', 'model_tiers.json');
@@ -45,4 +47,14 @@ function chooseTier(hw, tiers) {
   });
 }
 
-module.exports = { tiersFile, loadTiers, chooseTier, graphicsCard };
+// The tier with the models for the user's language: a model that is poor in it is replaced by the best of the tier's
+// other ones (text_also, vision_also), as backend/app/services/model_fit.py recommendation does. instead_of: the tier's
+// own chat model, when another one was taken.
+function forLanguage(tier, language, languages) {
+  if (!tier) return tier;
+  const pick = (kind) => best([tier[kind], ...(tier[`${kind}_also`] || [])], language, languages);
+  const text = pick('text');
+  return { ...tier, text, vision: pick('vision'), ...(text !== tier.text ? { instead_of: tier.text } : {}) };
+}
+
+module.exports = { tiersFile, loadTiers, chooseTier, forLanguage, graphicsCard };

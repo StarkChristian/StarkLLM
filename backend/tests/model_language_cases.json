@@ -1,0 +1,23 @@
+{
+  "_about": "Which model is taken for a language: tested against backend/app/services/model_languages.py (test_model_languages.py) and desktop/model-languages.js (desktop/test/model-languages.test.js). The table here is invented.",
+  "table": {"models": [
+    {"family": "alpha", "sizes": ["8b"], "latest": true, "grades": {"fa": "poor", "ar": "usable", "de": "good", "tr": "poor"}},
+    {"family": "alpha", "sizes": ["14b"], "grades": {"fa": "usable", "de": "good"}},
+    {"family": "beta", "sizes": ["4b", "e4b"], "grades": {"fa": "good", "ar": "good", "tr": "poor"}},
+    {"family": "gamma", "sizes": ["3.8b"], "latest": true, "grades": {"fa": "poor", "tr": "poor"}}
+  ]},
+  "grades": [
+    ["alpha:8b", "fa", "poor"], ["alpha:8b", "fa-IR", "poor"], ["Alpha:8B-q4_K_M", "fa", "poor"], ["alpha", "fa", "poor"],
+    ["alpha:latest", "de_AT", "good"], ["alpha:14b", "fa", "usable"], ["alpha:80b", "fa", "unknown"], ["alpha:8b", "ja", "unknown"],
+    ["alpha:8b", "", "unknown"], ["beta:e4b", "fa", "good"], ["beta", "fa", "unknown"], ["gamma:3.8b-mini-instruct-q4_0", "fa", "poor"],
+    ["somebody/alpha:8b", "fa", "unknown"], ["alphabet:8b", "fa", "unknown"], ["", "fa", "unknown"]
+  ],
+  "best": [
+    {"case": "the usual model stays when it is good enough", "language": "ar", "names": ["alpha:8b", "beta:4b"], "best": "alpha:8b"},
+    {"case": "a poor one gives way to the best of the others", "language": "fa", "names": ["alpha:8b", "alpha:14b", "beta:4b"], "best": "beta:4b"},
+    {"case": "all poor: the usual one", "language": "tr", "names": ["alpha:8b", "beta:4b", "gamma"], "best": "alpha:8b"},
+    {"case": "not measured is better than poor", "language": "tr", "names": ["alpha:8b", "delta:4b"], "best": "delta:4b"},
+    {"case": "not measured stays", "language": "fa", "names": ["delta:4b", "beta:4b"], "best": "delta:4b"},
+    {"case": "no language, no change", "language": "", "names": ["alpha:8b", "beta:4b"], "best": "alpha:8b"}
+  ]
+}

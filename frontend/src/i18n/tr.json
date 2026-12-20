@@ -2633,5 +2633,15 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "tıklama sayfaya ulaşmadı ve hiçbir şeye basılmadı; tarayıcı penceresi simge durumunda veya gizli",
   "Run as a web task": "Web görevi olarak çalıştır",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Bu bir web görevi işi: StarkLLM sayfayı kendisi açar, izleyebileceğin adımları yapar ve bir şey göndermeden önce sana sorar.",
-  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu."
+  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu.",
+  "Makes many mistakes in {language}": "{language} dilinde çok hata yapar",
+  "Understandable in {language}, with some mistakes": "{language} dilinde anlaşılır, bazı hatalarla",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "Bu bilgisayara uygun hiçbir yapay zekâ modeli {language} dilinde iyi yazmıyor. Mevcut en iyisi {model}, ama çok hata yapıyor.",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM {model} modelini öneriyor: Bu bilgisayara uygun ve {language} dilinde {other} modelinden daha iyi yazıyor.",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "{model} yapay zekâ modeliyle StarkLLM {language} dilinde çok hata yapıyor.",
+  "{model} writes it better and fits on this PC.": "{model} bu dilde daha iyi yazar ve bu bilgisayara uygundur.",
+  "No AI model that fits on this PC writes it better.": "Bu bilgisayara uygun hiçbir yapay zekâ modeli bu dilde daha iyi yazmıyor.",
+  "Not recommended for {language} ({n})": "{language} için önerilmez ({n})",
+  "These models make many mistakes in {language}. You can still install them.": "Bu modeller {language} dilinde çok hata yapar. Yine de kurabilirsiniz.",
+  "Look at {model} ({size})": "{model} modeline bak ({size})"
 }

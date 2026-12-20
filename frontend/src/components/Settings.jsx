@@ -223,14 +223,14 @@ print(response.choices[0].message.content)`;
       })
       .catch(err => console.error('Failed to load models', err));
     // the model picker: whether each installed model fits this PC, and the model recommended for it
-    fetch('/api/v1/chat/models/detailed', { headers: getHeaders() })
+    fetch(`/api/v1/chat/models/detailed?language=${language()}`, { headers: getHeaders() })
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
         setBestChat(data?.best_chat || null);
-        if (data?.models) setModelFits(Object.fromEntries(data.models.filter(m => m?.name && m.fit).map(m => [m.name, m.fit])));
+        if (data?.models) setModelFits(Object.fromEntries(data.models.filter(m => m?.name && m.fit).map(m => [m.name, { ...m.fit, grade: m.language_grade }])));
       })
       .catch(() => {});
-    fetch('/api/v1/chat/models/hardware', { headers: getHeaders() })
+    fetch(`/api/v1/chat/models/hardware?language=${language()}`, { headers: getHeaders() })
       .then(res => (res.ok ? res.json() : null))
       .then(data => { if (data) setPcInfo(data); })
       .catch(() => {});
@@ -928,7 +928,7 @@ print(response.choices[0].message.content)`;
                   {modelName && <ModelFitBadge fit={modelFits[modelName]} />}
                   {pcInfo?.recommendation?.text?.name && (
                     <p className={styles.hint}>
-                      {recommendationSentence(pcInfo.recommendation, pcInfo.hardware, { name: modelName, fit: modelFits[modelName] })}{' '}
+                      {recommendationSentence(pcInfo.recommendation, pcInfo.hardware, { name: modelName, fit: modelFits[modelName], grade: modelFits[modelName]?.grade })}{' '}
                       {t('This PC: {hardware}', { hardware: hardwareSummary(pcInfo.hardware) })}
                     </p>
                   )}

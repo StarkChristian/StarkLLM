@@ -6,6 +6,8 @@
 // is missing later. Its tables are backend/app/core/model_ranking.json; test/models.test.js fails when they differ, and
 // both are tested with the same cases (backend/tests/model_choice_cases.json).
 
+const { grade } = require('./model-languages');
+
 const DEFAULTS = { text: 'qwen2.5:7b', embedding: 'nomic-embed-text', vision: 'llava' };
 
 // Higher is better. Matched against the model name and its Ollama family, first match wins.
@@ -79,8 +81,11 @@ const paramsB = (m) => {
 
 // Models below 3 billion parameters answer too poorly from documents; they only win when nothing larger fits.
 const TINY_B = 3;
+// A model that is poor in the user's language (model-languages.js) comes after all others that fit; model_choice.py
+// has the same number. More than the graphics card counts (1000).
+const POOR_IN_LANGUAGE = 2000;
 
-function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly = false } = {}) {
+function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly = false, poor = () => false } = {}) {
   const scored = candidates
     .map((m) => ({ m, where: fit(m, hw) }))
     .filter((x) => x.where)
@@ -88,7 +93,8 @@ function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly 
       ...x,
       score: (x.where === 'gpu' ? 1000 : 0) + rank(table, x.m) * 10 + Math.min(paramsB(x.m), 40) * 3
         - (penalizeTiny && paramsB(x.m) < TINY_B ? 400 : 0)
-        - (penalizeVisionOnly && /vl\b|vl:|-vl|vision|llava/i.test(x.m.name) ? 30 : 0),
+        - (penalizeVisionOnly && /vl\b|vl:|-vl|vision|llava/i.test(x.m.name) ? 30 : 0)
+        - (poor(x.m) ? POOR_IN_LANGUAGE : 0),
     }))
     .sort((a, b) => b.score - a.score);
   return scored[0] || null;
@@ -100,11 +106,13 @@ function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly 
  * saved: the previous choice ({ text, embedding, vision }) or null
  * existingIndex: documents were indexed before (the embedding model must then stay the same)
  * recommended: { text, vision } for this PC (model-tiers.js), used instead of the defaults when nothing suitable is
- *   installed (the first start on a new PC)
+ *   installed (the first start on a new PC); model-tiers.js already chose it for the language
+ * language, languages: the user's language and the table of model-languages.js; without them no model is judged by it
  * Returns { text, embedding, vision, pull: [names to download now], notes: [lines for the log],
  *   recommendedText: true when the recommended chat model is downloaded now }
  */
-function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = false, recommended = null }) {
+function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = false, recommended = null, language = '', languages = null }) {
+  const poor = (m) => grade(m.name, language, languages) === 'poor';
   const local = installed.filter((m) => !isCloud(m));
   const official = local.filter((m) => !isModified(m));
   const has = (name) => local.some((m) => m.name === name || m.name === `${name}:latest` || `${m.name}:latest` === name);
@@ -131,7 +139,7 @@ function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = f
   if (saved && saved.text && has(saved.text)) {
     text = saved.text;
   } else {
-    const t = best(official.filter(canChat), TEXT_RANK, hw, { penalizeTiny: true, penalizeVisionOnly: true });
+    const t = best(official.filter(canChat), TEXT_RANK, hw, { penalizeTiny: true, penalizeVisionOnly: true, poor });
     if (t && paramsB(t.m) < TINY_B) notes.push(`installed chat models are small (largest fitting: ${t.m.name})`);
     if (t && paramsB(t.m) >= TINY_B) {
       text = t.m.name;
@@ -150,7 +158,7 @@ function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = f
   if (saved && saved.vision && has(saved.vision)) {
     vision = saved.vision;
   } else {
-    const v = best(official.filter(canSee), VISION_RANK, hw);
+    const v = best(official.filter(canSee), VISION_RANK, hw, { poor });
     vision = v ? v.m.name : ((recommended && recommended.vision) || DEFAULTS.vision);
     notes.push(v ? `image model ${vision} is installed` : `no image model installed: ${vision} is downloaded with the first image`);
   }

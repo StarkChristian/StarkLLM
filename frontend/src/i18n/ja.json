@@ -2633,5 +2633,15 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "クリックがページに届かず、何も押されませんでした；ブラウザーのウィンドウが最小化されているか非表示です",
   "Run as a web task": "Web タスクとして実行",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "これは Web タスクの仕事です。StarkLLM が自分でページを開き、見ている前で手順を進め、何かを送信する前に必ず確認します。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。",
+  "Makes many mistakes in {language}": "{language}では間違いが多くなります",
+  "Understandable in {language}, with some mistakes": "{language}は理解できますが、間違いもあります",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "この PC に合う AI モデルの中に、{language}を上手に書けるものはありません。{model} が最良ですが、間違いが多くなります。",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM のおすすめは {model} です。この PC に合い、{other} よりも{language}を上手に書けます。",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "AI モデル {model} では、StarkLLM の{language}に間違いが多くなります。",
+  "{model} writes it better and fits on this PC.": "{model} のほうが上手に書け、この PC にも合います。",
+  "No AI model that fits on this PC writes it better.": "この PC に合う AI モデルの中に、より上手に書けるものはありません。",
+  "Not recommended for {language} ({n})": "{language}にはおすすめしません（{n}）",
+  "These models make many mistakes in {language}. You can still install them.": "これらのモデルは{language}では間違いが多くなります。それでもインストールできます。",
+  "Look at {model} ({size})": "{model} を見る（{size}）"
 }

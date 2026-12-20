@@ -1,0 +1,104 @@
+"""Which model is chosen and offered for the user's language (owner, 20 Dec 2026: a model that cannot write the user's
+language must not be suggested). The same cases run against desktop/model-languages.js."""
+import json
+from pathlib import Path
+
+import pytest
+
+from app.api import models_router
+from app.services import model_choice, model_fit, model_languages
+from app.services.llm_service import RECOMMENDED_MODELS
+
+CASES = json.loads((Path(__file__).parent / "model_language_cases.json").read_text(encoding="utf-8"))
+TABLE = CASES["table"]
+GIB = 1024 ** 3
+UI = ["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"]
+PC = {"ram_total": 32 * GIB, "ram_free": None, "gpus": [], "disk_free": None, "cpu": {}}
+TIER = [{"id": "cpu", "kind": "cpu", "ram_gb": 0, "text": "alpha:8b", "text_also": ["beta:4b"], "vision": "beta:4b"}]
+SIZES = {"alpha:8b": int(5e9), "beta:4b": int(3e9)}
+
+
+@pytest.mark.parametrize("name,language,expected", CASES["grades"])
+def test_grades(name, language, expected):
+    assert model_languages.grade(name, language, TABLE) == expected
+
+
+@pytest.mark.parametrize("case", CASES["best"], ids=lambda c: c["case"])
+def test_best(case):
+    assert model_languages.best(case["names"], case["language"], TABLE) == case["best"]
+
+
+def test_the_recommendation_follows_the_language():
+    rec = lambda language: model_fit.recommendation(PC, SIZES, TIER, language, TABLE)["text"]
+    assert rec("de")["name"] == "alpha:8b" and "instead_of" not in rec("de")
+    assert rec(None)["name"] == "alpha:8b" and rec(None)["grade"] == "unknown"
+    fa = rec("fa")
+    assert (fa["name"], fa["instead_of"], fa["grade"]) == ("beta:4b", "alpha:8b", "good")
+    tr = rec("tr")  # nothing better: the usual one, and the app can say that it is poor
+    assert (tr["name"], tr["grade"]) == ("alpha:8b", "poor") and "instead_of" not in tr
+
+
+def test_a_better_model_that_does_not_fit_the_pc_is_not_recommended():
+    small = {**PC, "ram_total": 8 * GIB}
+    rec = model_fit.recommendation(small, {"alpha:8b": int(2e9), "beta:4b": int(30e9)}, TIER, "fa", TABLE)["text"]
+    assert (rec["name"], rec["grade"]) == ("alpha:8b", "poor")
+
+
+def test_the_missing_model_is_replaced_by_one_that_writes_the_language(monkeypatch):
+    monkeypatch.setattr(model_languages, "_DATA", TABLE)
+    installed = [{"name": "alpha:8b", "size": int(5e9), "details": {"parameter_size": "8B"}},
+                 {"name": "beta:4b", "size": int(3e9), "details": {"parameter_size": "4B"}}]
+    assert model_choice.for_request("gone:7b", installed, PC, "de") == "alpha:8b"
+    assert model_choice.for_request("gone:7b", installed, PC, "fa") == "beta:4b"
+    assert model_choice.for_request("alpha:8b", installed, PC, "fa") == "alpha:8b"  # chosen and here: never taken away
+    assert model_choice.for_request("gone:7b", installed[:1], PC, "fa") == "alpha:8b"
+
+
+def advice(monkeypatch, model, language, installed):
+    monkeypatch.setattr(model_languages, "_DATA", TABLE)
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: PC)
+    monkeypatch.setattr(model_fit, "load_tiers", lambda *a: TIER)
+    monkeypatch.setattr(models_router, "_catalog_sizes", lambda: SIZES)
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: installed)
+    return models_router.get_model_language(model=model, language=language)
+
+
+def test_the_hint_names_an_installed_model_first_and_downloads_nothing(monkeypatch):
+    alpha = {"name": "alpha:8b", "size": int(5e9), "details": {"parameter_size": "8B"}}
+    beta = {"name": "beta:4b", "size": int(3e9), "details": {"parameter_size": "4B"}}
+    pulled = []
+    monkeypatch.setattr(models_router.llm_service, "pull_model_stream", lambda name: pulled.append(name))
+    assert advice(monkeypatch, "alpha:8b", "fa", [alpha, beta]) == {"grade": "poor", "better": {"name": "beta:4b", "installed": True, "size_bytes": 0}}
+    assert advice(monkeypatch, "alpha:8b", "fa", [alpha]) == {"grade": "poor", "better": {"name": "beta:4b", "installed": False, "size_bytes": int(3e9)}}
+    assert advice(monkeypatch, "alpha:8b", "tr", [alpha]) == {"grade": "poor", "better": None}
+    assert advice(monkeypatch, "alpha:8b", "ar", [alpha]) == {"grade": "usable", "better": None}
+    assert advice(monkeypatch, "never-measured:8b", "fa", [alpha]) == {"grade": "unknown", "better": None}
+    assert pulled == []
+
+
+# ------------------------------------------------------------------------------------------------ the real table
+
+def test_the_table_holds_known_grades_and_languages():
+    for m in model_languages.load()["models"]:
+        assert set(m["grades"]) <= set(UI) and set(m["grades"].values()) <= set(model_languages.GRADES), m["family"]
+        assert m["family"] == m["family"].lower() and ":" not in m["family"]
+
+
+def test_every_chat_and_image_model_the_app_offers_is_judged_in_all_ten_languages():
+    for m in RECOMMENDED_MODELS:
+        if m["category"] != "Embedding":
+            missing = [c for c in UI if model_languages.grade(m["name"], c) == "unknown"]
+            assert not missing, f"{m['name']}: {missing}"
+
+
+def test_the_other_models_of_a_tier_are_in_the_model_hub_and_fit():
+    sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
+    lowest = {"cpu": (8, 0, ""), "gpu_8": (16, 6, "discrete"), "gpu_12": (16, 11, "discrete"), "gpu_24": (32, 20, "discrete"),
+              "unified": (8, 0, "unified"), "unified_16": (16, 0, "unified"), "unified_32": (32, 0, "unified")}
+    for tier in model_fit.load_tiers():
+        ram, vram, kind = lowest[tier["id"]]
+        vram = vram or (ram * 2 / 3 if kind == "unified" else 0)
+        hw = {"ram_total": ram * GIB, "disk_free": None, "gpus": [{"kind": kind, "vram_total": int(vram * GIB)}] if kind else []}
+        for name in tier.get("text_also", []) + tier.get("vision_also", []):
+            assert name in sizes, name
+            assert model_fit.assess(sizes[name], hw)["fit"] != "no", (tier["id"], name)

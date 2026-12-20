@@ -2633,5 +2633,15 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "点击没有到达页面，没有按下任何内容；浏览器窗口已最小化或隐藏",
   "Run as a web task": "作为网页任务运行",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "这是网页任务的工作：StarkLLM 会自己打开网页，一步步操作（你可以看到），并在发送任何内容之前先问你。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。",
+  "Makes many mistakes in {language}": "用{language}书写时错误较多",
+  "Understandable in {language}, with some mistakes": "{language}可以看懂，但有一些错误",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "适合这台电脑的 AI 模型中，没有一个能写好{language}。{model} 是其中最好的，但错误仍然较多。",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM 推荐 {model}：它适合这台电脑，{language}比 {other} 写得更好。",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "使用 AI 模型 {model} 时，StarkLLM 的{language}错误较多。",
+  "{model} writes it better and fits on this PC.": "{model} 写得更好，也适合这台电脑。",
+  "No AI model that fits on this PC writes it better.": "适合这台电脑的 AI 模型中，没有写得更好的。",
+  "Not recommended for {language} ({n})": "不推荐用于{language}（{n}）",
+  "These models make many mistakes in {language}. You can still install them.": "这些模型用{language}书写时错误较多。您仍然可以安装它们。",
+  "Look at {model} ({size})": "查看 {model}（{size}）"
 }

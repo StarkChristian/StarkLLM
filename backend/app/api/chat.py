@@ -640,7 +640,7 @@ async def _gather_turn(ct):
     if not req.compare and (req.provider or "ollama") == "ollama" and not req.base_url:
         # the chosen model is not installed (any more): the best installed one answers, and the answer says so
         ct.model_name = await asyncio.to_thread(
-            lambda: model_choice.for_request(ct.wanted_model, llm_service.get_detailed_models()))
+            lambda: model_choice.for_request(ct.wanted_model, llm_service.get_detailed_models(), language=req.language))
 
 
 async def _gather_documents(ct):

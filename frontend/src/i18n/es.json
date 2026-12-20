@@ -2633,5 +2633,15 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "el clic no llegó a la página y no se pulsó nada; la ventana del navegador está minimizada u oculta",
   "Run as a web task": "Ejecutar como tarea web",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Esto es un trabajo para una tarea web: StarkLLM abre la página, hace los pasos que puedes ver y te pregunta antes de enviar nada.",
-  "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo."
+  "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo.",
+  "Makes many mistakes in {language}": "Comete muchos errores en {language}",
+  "Understandable in {language}, with some mistakes": "Se entiende en {language}, con algunos errores",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "Ningún modelo de IA que quepa en este PC escribe bien en {language}. {model} es el mejor disponible, pero comete muchos errores.",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM recomienda {model}: cabe en este PC y escribe mejor en {language} que {other}.",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "Con el modelo de IA {model}, StarkLLM comete muchos errores en {language}.",
+  "{model} writes it better and fits on this PC.": "{model} lo escribe mejor y cabe en este PC.",
+  "No AI model that fits on this PC writes it better.": "Ningún modelo de IA que quepa en este PC lo escribe mejor.",
+  "Not recommended for {language} ({n})": "No recomendados para {language} ({n})",
+  "These models make many mistakes in {language}. You can still install them.": "Estos modelos cometen muchos errores en {language}. Aun así, puede instalarlos.",
+  "Look at {model} ({size})": "Ver {model} ({size})"
 }

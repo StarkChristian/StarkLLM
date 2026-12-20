@@ -511,3 +511,6 @@
   font-size: 0.82rem;
 }
 .offlineNote svg { flex-shrink: 0; margin-top: 3px; }
+
+.poorGroup { margin-top: 18px; }
+.poorGroup > summary { cursor: pointer; font-weight: 600; color: var(--text-muted); padding: 6px 0; }

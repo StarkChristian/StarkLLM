@@ -350,5 +350,6 @@
   "number removed: no page showed it": "番号を削除しました：どのページにも表示されていませんでした",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "クリックが 2 回ともページに届かなかったため、何も押されず、タスクは終了しました。タスクをもう一度開始してください。",
   "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。",
-  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows がこの接続のプログラムファイルをブロックしました。この PC の Smart App Control または別の規則で許可されていません。接続を削除して、もう一度追加してください。解決しない場合は、GitHub の StarkLLM のページで報告してください。"
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows がこの接続のプログラムファイルをブロックしました。この PC の Smart App Control または別の規則で許可されていません。接続を削除して、もう一度追加してください。解決しない場合は、GitHub の StarkLLM のページで報告してください。",
+  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM は {model} を選びました。この PC に合い、{other} よりも{language}を上手に書けます。"
 }

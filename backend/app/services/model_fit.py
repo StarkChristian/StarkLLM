@@ -21,6 +21,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from app.services import model_languages
+
 logger = logging.getLogger(__name__)
 
 GIB = 1024 ** 3
@@ -302,8 +304,19 @@ def detect_hardware(data_dir: str = "data", now=None) -> dict:
 
 # ------------------------------------------------------------------------------------------------ for the API
 
-def recommendation(hw: dict, sizes: dict, tiers: list = None) -> dict:
-    """The recommended chat and image model for this PC. sizes: {model name: size on disk in bytes}."""
+def recommendation(hw: dict, sizes: dict, tiers: list = None, language: str = None, languages: dict = None) -> dict:
+    """The recommended chat and image model for this PC. sizes: {model name: size on disk in bytes}.
+
+    language: the language of the user. A model that is poor in it (model_languages.json) is replaced by the best of the
+    tier's other models ("text_also", "vision_also"); "instead_of" then names it. "grade": how well the recommended model
+    writes the language; "poor" when nothing better fits this PC (the web UI says so)."""
     tier = choose_tier(hw, tiers)
-    pick = lambda name: {"name": name, **assess(sizes.get(name, 0), hw)}
-    return {"tier": tier["id"], "text": pick(tier["text"]), "vision": pick(tier["vision"])}
+
+    def pick(kind):
+        names = [tier[kind], *tier.get(kind + "_also", [])]
+        # only models that run on this PC; the first one is the tier's own
+        names = names[:1] + [n for n in names[1:] if assess(sizes.get(n, 0), hw, installed=True)["fit"] != "no"]
+        name = model_languages.best(names, language, languages)
+        out = {"name": name, **assess(sizes.get(name, 0), hw), "grade": model_languages.grade(name, language, languages)}
+        return {**out, "instead_of": names[0]} if name != names[0] else out
+    return {"tier": tier["id"], "language": model_languages.code_of(language) or None, "text": pick("text"), "vision": pick("vision")}

@@ -2633,5 +2633,15 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "le clic n’a pas atteint la page et rien n’a été pressé; la fenêtre du navigateur est réduite ou masquée",
   "Run as a web task": "Exécuter comme tâche web",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "C’est un travail pour une tâche web : StarkLLM ouvre la page lui-même, fait les étapes que vous pouvez suivre et vous demande avant d’envoyer quoi que ce soit.",
-  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté."
+  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté.",
+  "Makes many mistakes in {language}": "Fait beaucoup de fautes en {language}",
+  "Understandable in {language}, with some mistakes": "Compréhensible en {language}, avec quelques fautes",
+  "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "Aucun modèle d’IA adapté à ce PC n’écrit bien en {language}. {model} est le meilleur disponible, mais il fait beaucoup de fautes.",
+  "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM recommande {model} : il convient à ce PC et écrit mieux en {language} que {other}.",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "Avec le modèle d’IA {model}, StarkLLM fait beaucoup de fautes en {language}.",
+  "{model} writes it better and fits on this PC.": "{model} l’écrit mieux et convient à ce PC.",
+  "No AI model that fits on this PC writes it better.": "Aucun modèle d’IA adapté à ce PC ne l’écrit mieux.",
+  "Not recommended for {language} ({n})": "Non recommandés en {language} ({n})",
+  "These models make many mistakes in {language}. You can still install them.": "Ces modèles font beaucoup de fautes en {language}. Vous pouvez tout de même les installer.",
+  "Look at {model} ({size})": "Voir {model} ({size})"
 }

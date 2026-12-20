@@ -1,0 +1,6 @@
+{
+  "_about": ["placeholder until the measurement is in"],
+  "models": [
+    {"family": "qwen3", "sizes": ["4b", "8b", "14b"], "latest": true, "grades": {"en": "good"}}
+  ]
+}
