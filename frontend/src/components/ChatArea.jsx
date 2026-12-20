@@ -450,7 +450,7 @@ const ChatMessageRenderer = React.memo(({
           msg.content
         )}
 
-        {photoCheck && <PhotoCheckNote lang={lang} />}
+        {photoCheck && <PhotoCheckNote lang={lang} numbers={msg.photoUnsure} />}
         {msg.role === 'assistant' && msg.unverifiedQuotes?.length > 0 && (
           <div className={styles.chatErrorBox} lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
             <AlertTriangle size={14} className={styles.chatErrorIcon} />

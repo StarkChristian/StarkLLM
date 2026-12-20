@@ -3005,5 +3005,13 @@
   "letters": "نامه‌ها",
   "tools": "ابزارها",
   "chat only": "فقط گفتگو",
-  "I am an adult, I have read this, and I am responsible for what I do with it.": "من بزرگسال هستم، این را خوانده‌ام و مسئول کاری هستم که با آن می‌کنم."
+  "I am an adult, I have read this, and I am responsible for what I do with it.": "من بزرگسال هستم، این را خوانده‌ام و مسئول کاری هستم که با آن می‌کنم.",
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "در تصویر سخت خوانده شد: {numbers}. شاید یک رقم یا ترتیب رقم‌ها اشتباه باشد.",
+  "Many numbers on this page are uncertain.": "بسیاری از عددهای این صفحه نامطمئن هستند.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "نسخهٔ پشتیبان بازیابی شد. لطفاً با نام و رمز عبوری که در نسخهٔ پشتیبان است وارد شوید.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "اگر هرگز رمز عبوری انتخاب نکرده‌اید، لطفاً StarkLLM را کاملاً ببندید و دوباره باز کنید.",
+  "If the account “local” in the backup has no password yet, please set one first.": "اگر حساب «local» در نسخهٔ پشتیبان هنوز رمز عبور ندارد، لطفاً ابتدا یک رمز عبور تعیین کنید.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM نتوانست شما را وارد کند. لطفاً با نام و رمز عبور خود وارد شوید، یا StarkLLM را کاملاً ببندید و دوباره باز کنید.",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "پرسش شما فرستاده نشد، چون نشست شما پایان یافته بود. همین که وارد شوید، پرسش دوباره در کادر پیام خواهد بود.",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} بارگذاری نشد، چون نشست شما پایان یافته بود. لطفاً پس از ورود، فایل را دوباره اضافه کنید."
 }

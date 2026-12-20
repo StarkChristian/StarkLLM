@@ -18,7 +18,7 @@ from app .core .config import settings
 from app .core .protection import ProtectionLocked ,protection
 from app .services import file_kind
 from app .services .llm_service import llm_service 
-from app .services import vault 
+from app .services import embed_job ,vault 
 from app .services .protected_collection import wrap as protect_collection 
 from app .services import readable_text
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
@@ -28,7 +28,7 @@ from app .services import untrusted
 from app .services import named_files 
 from app .services import exact_codes 
 from app .services import search_words
-from app .services import ocr_words
+from app .services import ocr_numbers ,ocr_words
 from app .services import date_words
 from app .services import keyword_search
 from app .services .query_bridge import question_script as query_bridge_script
@@ -696,7 +696,7 @@ class RAGService :
                 chunks .append (chunk .strip ())
                 metadatas .append ({**base ,"type":"ocr","ocr_confidence":picture .confidence ,
                 "ocr_languages":ocr_languages_used (),
-                "locator":f"{place } (OCR)","chunk":idx +1 })
+                "locator":f"{place } (OCR)","chunk":idx +1 ,**ocr_numbers .meta (getattr (picture ,"unsure",None ),chunk )})
                 ids .append (f"{id_base }_ocr_{idx }")
                 added +=1
         return added
@@ -911,23 +911,25 @@ class RAGService :
         rebuild: the user asked for a new index; with another embedding model the whole workspace moves to it.
         on_read: called when the file was read, before its passages are embedded.
         """
-        collection =self .get_or_create_collection (workspace_id ,user_id )
-        logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
-        chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
-        if on_read :
-            on_read ()
-        if display_name :
-            for m in metadatas :
-                m ["file_name"]=display_name
-        more ={"rebuild":True }if rebuild else {}
-        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path ,**more )
+        with embed_job .reading ():# the embedding model stays loaded between the pages, and goes at the end
+            collection =self .get_or_create_collection (workspace_id ,user_id )
+            logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
+            chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+            if on_read :
+                on_read ()
+            if display_name :
+                for m in metadatas :
+                    m ["file_name"]=display_name
+            more ={"rebuild":True }if rebuild else {}
+            self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path ,**more )
 
     def add_kb_document (self ,user_id :int ,file_path :str ):
         """Index a file into the user's personal Knowledge Base collection."""
-        collection =self .get_or_create_kb_collection (user_id )
-        logger.info (f"RAG: Indexing '{file_path }' → KB collection '{collection .name }'")
-        chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
-        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
+        with embed_job .reading ():
+            collection =self .get_or_create_kb_collection (user_id )
+            logger.info (f"RAG: Indexing '{file_path }' → KB collection '{collection .name }'")
+            chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+            self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
 
         # ------------------------------------------------------------------
         # Internal query helpers

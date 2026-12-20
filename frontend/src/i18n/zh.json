@@ -3005,5 +3005,13 @@
   "letters": "信函",
   "tools": "工具",
   "chat only": "仅聊天",
-  "I am an adult, I have read this, and I am responsible for what I do with it.": "我是成年人，我已阅读以上内容，并对我使用它所做的一切负责。"
+  "I am an adult, I have read this, and I am responsible for what I do with it.": "我是成年人，我已阅读以上内容，并对我使用它所做的一切负责。",
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "图片中难以辨认：{numbers}。可能有数字读错，或数字的顺序有误。",
+  "Many numbers on this page are uncertain.": "此页上的许多数字都不确定。",
+  "The backup is restored. Please sign in with the name and password from the backup.": "备份已还原。请使用备份中的用户名和密码登录。",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "如果您从未设置过密码，请完全关闭 StarkLLM 并重新打开。",
+  "If the account “local” in the backup has no password yet, please set one first.": "如果备份中的“local”账户还没有密码，请先设置一个。",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM 无法让您登录。请使用您的用户名和密码登录，或完全关闭 StarkLLM 并重新打开。",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "您的会话已结束，因此问题没有发送。您登录后，问题会重新出现在消息框中。",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "您的会话已结束，因此 {name} 没有上传。请在登录后重新添加该文件。"
 }

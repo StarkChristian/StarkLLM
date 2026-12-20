@@ -405,3 +405,27 @@ test('a copy with the wrong passphrase or that is no backup is still removed rig
     assert.deepStrictEqual([fs.readdirSync(folder), notes.length], [[], 1]);
   }
 });
+
+// --- the notifications are in the language of the app --------------------------------------------------------------------
+
+test('every notification text of the automatic backup is translated in all languages, and is not the English one', async () => {
+  const i18n = require('../i18n');
+  const { MESSAGES } = require('../backup-schedule');
+  const english = {};
+  for (const k of Object.keys(MESSAGES)) english[k] = MESSAGES[k];
+  const titles = (code) => [i18n.tIn(code, 'StarkLLM backup'), i18n.tIn(code, 'StarkLLM backup failed')];
+  try {
+    for (const code of i18n.LANGUAGES.filter((c) => c !== 'en')) {
+      i18n.setLanguage(code);
+      for (const k of Object.keys(english)) assert.notStrictEqual(MESSAGES[k], english[k], `${code}: ${k} is English`);
+      assert.deepStrictEqual(titles(code).filter((x) => x.startsWith('StarkLLM backup')), [], `${code}: title is English`);
+      const { s, folder, notes } = setup({ engine: fakeEngine({ leftOut: true }) });
+      s.configure({ folder, passphrase: PASS });
+      await s.runNow();
+      assert.strictEqual(notes[0][1], MESSAGES.index_left_out);
+      assert.notStrictEqual(notes[0][0], 'StarkLLM backup', `${code}: notification title is English`);
+    }
+  } finally {
+    i18n.setLanguage('en');
+  }
+});

@@ -6,7 +6,7 @@ import { readableLocator } from '../utils/sources';
 import { useEscape } from '../utils/useEscape';
 import DialogBox from './DialogBox';
 import PhotoCheckNote from './PhotoCheckNote';
-import { readFromPicture } from '../utils/photoCheck';
+import { readFromPicture, unsureIn } from '../utils/photoCheck';
 
 // What an answer was built from: per source the file, the page and the passages word for word, and a button that
 // opens the document at that page. Answers from before this window existed only have source names; those are listed
@@ -50,7 +50,7 @@ export default function SourcesModal({ labels, evidence, loadEvidence, onClose, 
           ) : (
             <>
               <p className={styles.note}>{t('The answer was written from these passages. Check them against the original before you rely on it.')}</p>
-              {readFromPicture(shown.map((e) => e.label)) && <PhotoCheckNote />}
+              {readFromPicture(shown.map((e) => e.label)) && <PhotoCheckNote numbers={unsureIn(shown)} />}
               {shown.map((e) => {
                 const locator = (e.label.match(/\((.*)\)\s*$/) || [])[1];
                 return (

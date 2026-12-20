@@ -3005,5 +3005,13 @@
   "letters": "Briefe",
   "tools": "Werkzeuge",
   "chat only": "nur Chat",
-  "I am an adult, I have read this, and I am responsible for what I do with it.": "Ich bin erwachsen, habe das gelesen und bin selbst dafür verantwortlich, was ich damit tue."
+  "I am an adult, I have read this, and I am responsible for what I do with it.": "Ich bin erwachsen, habe das gelesen und bin selbst dafür verantwortlich, was ich damit tue.",
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "Im Bild schwer zu lesen: {numbers}. Eine Ziffer oder die Reihenfolge der Ziffern kann falsch sein.",
+  "Many numbers on this page are uncertain.": "Viele Zahlen auf dieser Seite sind unsicher.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "Die Sicherung ist wiederhergestellt. Bitte melden Sie sich mit dem Namen und dem Passwort aus der Sicherung an.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "Wenn Sie nie ein Passwort gewählt haben, schließen Sie StarkLLM bitte vollständig und öffnen Sie es erneut.",
+  "If the account “local” in the backup has no password yet, please set one first.": "Wenn das Konto „local“ in der Sicherung noch kein Passwort hat, legen Sie bitte zuerst eines fest.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM konnte Sie nicht anmelden. Bitte melden Sie sich mit Ihrem Namen und Passwort an oder schließen Sie StarkLLM vollständig und öffnen Sie es erneut.",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Ihre Frage wurde nicht gesendet, weil Ihre Sitzung beendet war. Sobald Sie angemeldet sind, steht sie wieder im Nachrichtenfeld.",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} wurde nicht hochgeladen, weil Ihre Sitzung beendet war. Bitte fügen Sie die Datei erneut hinzu, sobald Sie angemeldet sind."
 }
