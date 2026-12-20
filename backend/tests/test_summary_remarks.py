@@ -114,3 +114,9 @@ def test_the_newest_wish_comes_before_an_older_one():
     from app.services import chat_compaction as cc
     line, = cc._style_reminder(f"{sec.STANDING}:\n- End with a birthday wish\n")
     assert "End with a birthday wish" in line and "except where the newest message asks for something else" in line
+
+
+@pytest.mark.parametrize("answer", ["Sounds good, let's go with that.", "I'll do exactly that.", "Makes sense, I will take your advice then.", "Dann machen wir das so."])
+def test_a_longer_yes_is_a_yes(answer):
+    question, advice = ADVICE[0][1:3]
+    assert mended(DECISIONS, advice, ["Hello.", question, answer]) == {DECISIONS: [advice]}

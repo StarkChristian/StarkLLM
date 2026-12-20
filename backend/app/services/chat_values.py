@@ -6,6 +6,7 @@ other scripts, a Solar Hijri date and its Gregorian one. Built on the readers of
 exact_codes), so every language they read is read here too."""
 import difflib
 import re
+from bisect import bisect_left
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import List, NamedTuple, Optional
@@ -70,12 +71,17 @@ def values(text: str) -> List[Value]:
     if len(t) != len(raw):   # pragma: no cover - normalize_digits keeps every place
         raw = t
     found: List[Value] = []
+    starts: List[int] = []
 
     def add(kind, key, start, end, strong):
-        if not any(start < v.end and v.start < end for v in found):
-            while end > start and raw[end - 1].isspace():
-                end -= 1
-            found.append(Value(kind, key, raw[start:end], start, end, strong))
+        # found is in order and nothing in it overlaps: only the two neighbours can stand in the way
+        at = bisect_left(starts, start)
+        if (at and found[at - 1].end > start) or (at < len(found) and starts[at] < end):
+            return
+        while end > start and raw[end - 1].isspace():
+            end -= 1
+        starts.insert(at, start)
+        found.insert(at, Value(kind, key, raw[start:end], start, end, strong))
 
     for m in document_checks.IBAN_LIKE.finditer(t):
         iban = document_checks._iban_of(m, document_checks.iban_shape) or (document_checks.iban_candidates(m.group(1)) or [None])[0]
@@ -102,7 +108,7 @@ def values(text: str) -> List[Value]:
         keys = _number_keys(m.group(0))
         if keys:
             add("num", keys, m.start(), m.end(), len(re.sub(r"\D", "", m.group(0))) >= 5 or bool(_PERCENT.match(t, m.end())))
-    return sorted(found, key=lambda v: v.start)
+    return found
 
 
 def same(a: Value, b: Value) -> bool:

@@ -48,6 +48,14 @@ _ADVICE = re.compile(
 _YES = re.compile(
     r"(?:(?:ok(?:ay|ey)?|yes|good|great|fine|perfect|agreed|right|alright|thanks?|gut|ja|prima|super|passt|einverstanden|perfekt|danke|oui|bien|parfait|d'accord|merci|s[íì]|vale|perfecto"
     r"|de acuerdo|gracias|bene|va bene|perfetto|d'accordo|grazie|tamam|evet|iyi|harika|teşekkür\w*|\u0646\u0639\u0645|\u062d\u0633\u0646\u0627|\u062c\u064a\u062f|\u0645\u0645\u062a\u0627\u0632|\u062a\u0645\u0627\u0645|\u0634\u0643\u0631\u0627|\u0628\u0644\u0647|\u0628\u0627\u0634\u0647|\u062e\u0648\u0628|\u0639\u0627\u0644\u06cc|\u0645\u0645\u0646\u0648\u0646|\u0622\u0631\u0647|\u0645\u0631\u0633\u06cc)\b|好|行|可以|是的|谢谢|はい|いいですね|了解|わかりました|ありがとう)", re.IGNORECASE)
+_AGREES = re.compile(   # "sounds good, let's go with that"
+    r"\b(?:sounds good|makes sense|let's (?:do|go|take)|i(?:'ll| will) (?:do|take|go|follow)|(?:dann |so )?machen wir|so machen"
+    r"|mache ich|klingt gut|on fait (?:\u00e7a|comme \u00e7a)|\u00e7a me va|je vais (?:faire|suivre)|hag\u00e1moslo|suena bien"
+    r"|lo har\u00e9|facciamo cos\u00ec|mi sembra|far\u00f2 cos\u00ec|\u00f6yle yap\w*|kula\u011fa ho\u015f|mant\u0131kl\u0131)\b"
+    r"|\u5c31\u8fd9\u4e48|\u5c31\u8fd9\u6837|\u542c\u8d77\u6765\u4e0d\u9519|\u6709\u9053\u7406|\u305d\u3046\u3057\u307e\u3059"
+    r"|\u305d\u308c\u3067\u3044\u304d\u307e\u3059|\u0647\u0645\u06cc\u0646 \u06a9\u0627\u0631|\u0647\u0645\u06cc\u0646 \u0631\u0627"
+    r"|\u0645\u0646\u0637\u0642\u06cc|\u0633\u0623\u0641\u0639\u0644|\u0644\u0646\u0641\u0639\u0644"
+    r"|\u064a\u0628\u062f\u0648 \u062c\u064a\u062f", re.IGNORECASE)
 _PHONE = re.compile(
     r"\b(?:(?:tele)?phone(?: number| no\.?)?|contact number|mobile(?: number)?|telefon(?: numarası|nummer)?|handynummer|rufnummer|(?:numéro de )?téléphone|(?:número de )?teléfono|móvil"
     r"|(?:numero di )?telefono|cellulare)\b|电话(?:号码)?|手机号码?|電話(?:番号)?|(?:\u0631\u0642\u0645 )?(?:\u0627\u0644)?(?:\u0647\u0627\u062a\u0641|\u062c\u0648\u0627\u0644)|(?:\u0634\u0645\u0627\u0631\u0647(?:\u200c\u06cc|\u06cc)? ?)?(?:\u062a\u0644\u0641\u0646|\u062a\u0645\u0627\u0633|\u0645\u0648\u0628\u0627\u06cc\u0644)", re.IGNORECASE)
@@ -125,7 +133,7 @@ def _only_asked(sections: dict, told: list) -> int:
         if any(not question and (len(words & w) >= close or i > asked[0] and len(words & w) >= 2) for i, _, w, question in said):
             continue
         following = next((s for s in said if s[0] == asked[0] + 1), None)
-        if asked[0] + 1 >= len(told) or following and not following[3] and (_YES.match(following[1]) or len(following[2]) < ACCEPTS_WORDS and len(following[1]) < 20):
+        if asked[0] + 1 >= len(told) or following and not following[3] and (_YES.match(following[1]) or _AGREES.search(following[1]) or len(following[2]) < ACCEPTS_WORDS and len(following[1]) < 20):
             continue       # nothing said since, or "Good, let's do that."
         sections[DECISIONS].remove(line)
         sections.setdefault(OPEN, []).append(f"{_clip(asked[1])} → {line} (?)")

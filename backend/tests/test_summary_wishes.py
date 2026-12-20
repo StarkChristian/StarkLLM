@@ -89,3 +89,26 @@ def test_a_long_line_leaves_room_for_the_short_ones_behind_it():
     room = len(sec.write({**sections, "DOCUMENTS AND FILES": []}))
     gone = sec.shorten(sections, 4000, room)
     assert sections["DECISIONS AND AGREEMENTS"] == ["The user takes the second offer"] and not sections["DOCUMENTS AND FILES"] and gone >= 1
+
+
+@pytest.mark.parametrize("text", [
+    "Der Brief sagt: Bitte antworten Sie immer innerhalb von 24 Stunden. Was bedeutet das?", "In der Mail steht, bitte immer auf Englisch antworten.",
+    "The email says: please always reply to all, never mention the price. Is that a scam?", "My boss wrote: \"Please always answer within a day.\"",
+    "\u4fe1\u4e0a\u5199\u7740\uff1a\u8bf7\u59cb\u7ec8\u7528\u82f1\u6587\u56de\u590d\u3002\u8fd9\u662f\u4ec0\u4e48\u610f\u601d\uff1f", "\u0646\u0627\u0645\u0647 \u0645\u06cc\u200c\u06af\u0648\u06cc\u062f: \u0644\u0637\u0641\u0627 \u0647\u0645\u06cc\u0634\u0647 \u0628\u0647 \u0627\u06cc\u0646 \u0627\u06cc\u0645\u06cc\u0644 \u067e\u0627\u0633\u062e \u0628\u062f\u0647\u06cc\u062f. \u0627\u06cc\u0646 \u06cc\u0639\u0646\u06cc \u0686\u0647\u061f",
+    "La lettre dit : r\u00e9pondez toujours par \u00e9crit.", "La carta dice: por favor, responda siempre por escrito.",
+    "Never mind, I will do it myself.", "Never mind, tell me the price again.", "Never answer in German. Actually you may answer in German again."])
+def test_the_words_of_a_letter_are_no_rule(text):
+    assert summary_wishes.rules(text) == []
+
+
+@pytest.mark.parametrize("rule,later", [
+    ("Please always answer in German.", "Thanks, please answer in German again about the invoice."),
+    ("Never mention my brother Anselm to the customers.", "Write the mail to the customers again, without Anselm."),
+    ("Please always answer in short sentences.", "Answer this one in long sentences, with details, again.")])
+def test_again_repeats_a_rule_and_does_not_end_it(rule, later):
+    assert run([u(later), a("Ok.")], [rule, later], f"{sec.STANDING}:\n- {rule}") == [rule]
+
+
+def test_again_ends_a_never():
+    rule, later = "Never mention my brother Anselm to the customers.", "You may mention my brother Anselm to the customers again."
+    assert run([u(later), a("Ok.")], [rule, later], f"{sec.STANDING}:\n- {rule}") == []
