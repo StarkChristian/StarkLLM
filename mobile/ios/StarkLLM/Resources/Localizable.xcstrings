@@ -2836,7 +2836,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chats"
+            "value": "Conversaciones"
           }
         },
         "fa": {
@@ -2848,7 +2848,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chats"
+            "value": "Conversations"
           }
         },
         "it": {
@@ -2966,7 +2966,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fijados"
+            "value": "Fijadas"
           }
         },
         "fa": {
@@ -4466,7 +4466,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminar chat"
+            "value": "Eliminar conversación"
           }
         },
         "fa": {
@@ -4478,7 +4478,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer le chat"
+            "value": "Supprimer la conversation"
           }
         },
         "it": {
@@ -9107,7 +9107,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rappel"
+            "value": "Rappel de paiement"
           }
         },
         "it": {
@@ -9355,7 +9355,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelación"
+            "value": "Rescisión"
           }
         },
         "fa": {
@@ -9385,7 +9385,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İptal bildirimi"
+            "value": "Fesih bildirimi"
           }
         },
         "zh-Hans": {
@@ -10265,7 +10265,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuevo chat"
+            "value": "Nueva conversación"
           }
         },
         "fa": {
@@ -10277,7 +10277,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouveau chat"
+            "value": "Nouvelle conversation"
           }
         },
         "it": {
@@ -10395,7 +10395,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay chats en este espacio de trabajo."
+            "value": "Aún no hay conversaciones en este espacio de trabajo."
           }
         },
         "fa": {
@@ -10407,7 +10407,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun chat dans cet espace de travail pour l'instant."
+            "value": "Aucune conversation dans cet espace de travail pour l'instant."
           }
         },
         "it": {
@@ -11895,7 +11895,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activada: documentos y chats cifrados en el PC"
+            "value": "Activada: documentos y conversaciones cifrados en el PC"
           }
         },
         "fa": {
@@ -11907,7 +11907,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activée : documents et chats chiffrés sur le PC"
+            "value": "Activée : documents et conversations chiffrés sur le PC"
           }
         },
         "it": {
@@ -12803,13 +12803,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chats recientes"
+            "value": "Conversaciones recientes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chats récents"
+            "value": "Conversations récentes"
           }
         },
         "it": {
@@ -13525,7 +13525,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar chats"
+            "value": "Buscar conversaciones"
           }
         },
         "fa": {
@@ -13537,7 +13537,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher des chats"
+            "value": "Rechercher des conversations"
           }
         },
         "it": {
