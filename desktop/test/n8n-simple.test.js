@@ -174,7 +174,7 @@ test('every check: a bad input creates nothing and says what is wrong', () => {
   bad({ steps: [{ ...trig, name: 'x'.repeat(65) }] }, /at most 64/);
   bad({ steps: [{ ...trig, name: 'a\u2028b' }] }, /one line/);
   // URLs: http and https only, no name or password
-  for (const u of ['ftp://starkllm.test/f', 'javascript:alert(1)', 'file:///C:/x', 'data:text/plain,hi', 'starkllm.test', '']) bad(http(u), /url/);
+  for (const u of ['ftp://starkllm.test/f', 'javascript:alert(1)', 'file:///C:/x', 'data:text/plain,hi', 'starkllm test', 'news.txt', '']) bad(http(u), /url/);
   bad(http('https://user:pw@starkllm.test'), /no name or password/);
   bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', method: 'TRACE' } }] }, /method must be one of/);
   bad({ steps: [trig, { type: 'http_request', params: { url: 'https://a.org', body: { a: 1 } } }] }, /GET or HEAD request has no body/);
