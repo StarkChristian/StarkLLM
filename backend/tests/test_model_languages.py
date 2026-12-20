@@ -147,6 +147,22 @@ def test_the_hint_says_when_the_better_model_has_no_tools(monkeypatch):
     assert (better["name"], better["installed"], better["no_tools"]) == ("gemma3:4b", False, True)
 
 
+@pytest.mark.parametrize("language", ["fa", "tr", "ar"])
+def test_a_small_pc_hears_of_the_better_model_in_the_languages_the_small_one_writes_poorly(language):
+    rec = real(SMALL, language)
+    assert (rec["name"], rec["grade"], rec["for_chat"]["name"]) == ("qwen3:4b-instruct", "poor", "gemma3:4b")
+
+
+def test_the_old_default_model_is_kept_but_the_hint_names_a_better_one_for_persian(monkeypatch):
+    """qwen2.5:7b: downloaded by older versions and still the default without the desktop app."""
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
+    old, other = {"name": "qwen2.5:7b", "size": int(4.7e9)}, {"name": "gemma3:4b", "size": int(3.3e9)}
+    assert model_choice.for_request("qwen2.5:7b", [old, other], SMALL, "fa") == "qwen2.5:7b"
+    assert model_choice.best_chat_model([old, other], SMALL, "fa") == "gemma3:4b"
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: [old])
+    assert models_router.get_model_language(model="qwen2.5:7b", language="fa")["better"]["name"] == "gemma3:4b"
+
+
 def test_the_other_models_of_a_tier_are_in_the_model_hub_and_fit():
     sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
     lowest = {"cpu": (8, 0, ""), "gpu_8": (16, 6, "discrete"), "gpu_12": (16, 11, "discrete"), "gpu_24": (32, 20, "discrete"),

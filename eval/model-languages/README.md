@@ -48,12 +48,16 @@ never higher. High numbers that nobody read count as "usable".
 
 ## Where it stands (20 Dec 2026)
 
-`reading.json` holds the numbers and what the reader found. Read so far: nine models in Persian, `qwen3:14b` and
-`qwen3.8:27b` in all ten languages, `gemma4:12b` and `gemma4:26b-a4b` also in German, English and Turkish.
+`reading.json` holds the numbers and what the reader found. Read so far: ten models in Persian; `qwen3:14b`,
+`qwen3.8:27b`, `qwen3:8b`, `gemma3:12b` and the two small ones (`qwen3:4b-instruct`, `gemma3:4b`) in all ten languages;
+`gemma4:12b` and `gemma4:26b-a4b` also in German, English and Turkish. Other languages of a model were read once (16 answers,
+4 of them letters), so their grades are less sure than the Persian ones.
 Everything else is "unknown", and the app treats it as before.
 
-- PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian. It stays the usual choice because it has tools.
-  The app names `gemma3:4b` next to it: better Persian, no tools. Nothing is chosen or downloaded by itself.
+- PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian, Turkish and Arabic. It stays the usual choice
+  because it has tools. The app names `gemma3:4b` next to it: it writes these languages better, but has no tools. Nothing is chosen or downloaded by itself.
+- `qwen2.5:7b` is poor in Persian. It is not in the Model Hub and not recommended, but an older version of the app downloaded
+  it, and it is the default without the desktop app (`DEFAULT_TEXT_MODEL`). Whoever has it keeps it; the app shows the hint.
 - `dolphin3:8b` is not in the Model Hub and has no grade. An installed one can still be chosen by itself, as before.
 - `gemma4:12b` and `gemma4:26b-a4b` are read in four languages, `gemma4:e4b` in Persian. They are not in
   the Model Hub and not recommended. Single tool calls passed (English, German, Persian); longer tasks are not tested yet.
@@ -68,6 +72,7 @@ Everything else is "unknown", and the app treats it as before.
   | `qwen3.8:27b` | 3 | 9 | 3 |
   | `gemma3:12b` | 3 | 8 | 4 |
   | `qwen3:14b` | 2 | 4 | 9 |
+  | `qwen2.5:7b` | 0 | 4 | 11 |
 
   An invented reason, such as cold weather nobody mentioned, counts as one correction for every model; with a second
   fault the letter is a "no". The reader is an AI assistant, not a native speaker. Differences of one or two letters mean nothing.
