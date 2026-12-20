@@ -405,55 +405,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC schaltet vollständig offline. Prüfen Sie es auf dem PC; dieses Gerät erreicht ihn wieder, wenn Sie es dort zurückschalten."
+            "value": "Der PC schaltet vollständig offline. Prüfen Sie es auf dem PC; dieses Gerät erreicht ihn wieder, wenn Sie die Verbindung dort wieder einschalten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC is switching fully offline. Check it on the PC; this device can reach it again when you switch it back there."
+            "value": "The PC is switching fully offline. Check it on the PC; this device can reach it again when you turn the connection on again there."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El PC está pasando a estar completamente sin conexión. Compruébelo en el PC; este dispositivo volverá a acceder cuando lo cambie allí."
+            "value": "El PC está pasando a estar completamente sin conexión. Compruébelo en el PC; este dispositivo volverá a acceder cuando vuelva a activar la conexión allí."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏رایانه در حال رفتن به حالت کاملاً آفلاین است. آن را روی رایانه بررسی کنید؛ وقتی آنجا دوباره روشنش کنید، این دستگاه دوباره به آن دسترسی پیدا می‌کند."
+            "value": "‏رایانه در حال رفتن به حالت کاملاً آفلاین است. آن را روی رایانه بررسی کنید؛ وقتی آنجا اتصال را دوباره برقرار کنید، این دستگاه دوباره به آن دسترسی پیدا می‌کند."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC passe entièrement hors ligne. Vérifiez-le sur le PC ; cet appareil pourra le joindre quand vous le rétablirez là-bas."
+            "value": "Le PC passe entièrement hors ligne. Vérifiez-le sur le PC ; cet appareil pourra le joindre quand vous y aurez rétabli la connexion."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC sta passando completamente offline. Lo verifichi sul PC; questo dispositivo lo raggiungerà di nuovo quando Lei lo riattiverà lì."
+            "value": "Il PC sta passando completamente offline. Lo verifichi sul PC; questo dispositivo lo raggiungerà di nuovo quando Lei riattiverà lì la connessione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC は完全オフラインに切り替え中です。PC で確認してください。PC で元に戻すと、このデバイスから再び接続できます。"
+            "value": "PC は完全オフラインに切り替え中です。PC で確認してください。PC で接続をもう一度オンにすると、このデバイスから再び接続できます。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayar tamamen çevrimdışı duruma geçiyor. Bunu bilgisayarda kontrol edin; orada geri açtığınızda bu cihaz yeniden ulaşabilir."
+            "value": "Bilgisayar tamamen çevrimdışı duruma geçiyor. Bunu bilgisayarda kontrol edin; orada bağlantıyı yeniden açtığınızda bu cihaz yeniden ulaşabilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑正在切换为完全离线。请在电脑上确认；在电脑上重新开启后，这台设备即可再次连接。"
+            "value": "电脑正在切换为完全离线。请在电脑上确认；在电脑上重新开启连接后，这台设备即可再次连接。"
           }
         }
       }
@@ -471,55 +471,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz und Erlaubnisse)."
+            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie die Verbindung auf dem PC wieder ein (Einstellungen > Datenschutz und Erlaubnisse)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings > Privacy and permissions)."
+            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, turn the connection on again on the PC (Settings > Privacy and permissions)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y permisos)."
+            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, vuelva a activar la conexión en el PC (Ajustes > Privacidad y permisos)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و اجازه‌ها)."
+            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، اتصال را روی رایانه دوباره برقرار کنید (تنظیمات > حریم خصوصی و اجازه‌ها)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et autorisations)."
+            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez la connexion sur le PC (Paramètres > Confidentialité et autorisations)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, lo riattivi sul PC (Impostazioni > Privacy e permessi)."
+            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivi la connessione sul PC (Impostazioni > Privacy e permessi)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーと許可)。"
+            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で接続をもう一度オンにしてください (設定 > プライバシーと許可)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve izinler)."
+            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar > Gizlilik ve izinler)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私和权限）。"
+            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启连接（设置 > 隐私和权限）。"
           }
         }
       }
@@ -543,7 +543,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC did not switch offline. Try again, or switch it on the PC (Settings > Privacy and permissions)."
+            "value": "The PC did not switch offline. Try again, or change it on the PC (Settings > Privacy and permissions)."
           }
         },
         "es": {
@@ -7900,6 +7900,1128 @@
         }
       }
     },
+    "help_add_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• «+» > الكاميرا: صوّر خطابًا؛ يقرأ الكمبيوتر النص (OCR).\n‏• «+» > الصور أو الملفات: PDF وEPUB وWord وPowerPoint ونصوص وصور.\n‏• من التطبيقات الأخرى: مشاركة > StarkLLM، ثم اختر مساحة العمل.\n‏• نص حددته في تطبيق آخر: مشاركة > StarkLLM > اسأل عن هذا في محادثة جديدة. ستجده في حقل السؤال عند فتح StarkLLM.\n‏• يفهرسه الكمبيوتر؛ وبعد لحظة يمكنك السؤال عنه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• „+“ > Kamera: einen Brief fotografieren; der PC liest den Text (Texterkennung).\n• „+“ > Fotos oder Dateien: PDF, EPUB, Word, PowerPoint, Text, Bilder.\n• Aus anderen Apps: Teilen > StarkLLM, dann den Arbeitsbereich wählen.\n• Text, den Sie in einer anderen App markiert haben: Teilen > StarkLLM > In einem neuen Chat dazu fragen. Er steht im Fragefeld, wenn Sie StarkLLM öffnen.\n• Der PC nimmt es auf; nach einem Moment können Sie danach fragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• \"+\" > Camera: photograph a letter; the PC reads the text (OCR).\n• \"+\" > Photos or Files: PDF, EPUB, Word, PowerPoint, text, images.\n• From other apps: Share > StarkLLM, then choose the workspace.\n• Text marked in another app: Share > StarkLLM > Ask about it in a new chat. It is in the question field when you open StarkLLM.\n• The PC indexes it; after a moment you can ask about it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• «+» > Cámara: fotografíe una carta; el PC lee el texto (OCR).\n• «+» > Fotos o Archivos: PDF, EPUB, Word, PowerPoint, texto, imágenes.\n• Desde otras apps: Compartir > StarkLLM y elija el espacio de trabajo.\n• Texto seleccionado en otra app: Compartir > StarkLLM > Preguntar sobre esto en una conversación nueva. Estará en el campo de pregunta cuando abra StarkLLM.\n• El PC lo indexa; en un momento puede preguntar por él."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• «+» > دوربین: از یک نامه عکس بگیرید؛ رایانه متن را می‌خواند (OCR).\n‏• «+» > عکس‌ها یا فایل‌ها: PDF، EPUB، Word، PowerPoint، متن، تصویر.\n‏• از برنامه‌های دیگر: هم‌رسانی > StarkLLM، سپس فضای کاری را انتخاب کنید.\n‏• متنی که در برنامهٔ دیگری انتخاب کرده‌اید: هم‌رسانی > StarkLLM > در گفتگوی جدید دربارهٔ آن بپرسید. وقتی StarkLLM را باز کنید، در کادر پرسش است.\n‏• رایانه آن را نمایه‌سازی می‌کند؛ کمی بعد می‌توانید دربارهٔ آن بپرسید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• « + » > Appareil photo : photographiez un courrier ; le PC lit le texte (OCR).\n• « + » > Photos ou Fichiers : PDF, EPUB, Word, PowerPoint, texte, images.\n• Depuis d'autres apps : Partager > StarkLLM, puis choisissez l'espace de travail.\n• Texte sélectionné dans une autre app : Partager > StarkLLM > Poser une question à ce sujet dans une nouvelle conversation. Il est dans le champ quand vous ouvrez StarkLLM.\n• Le PC l'indexe ; peu après, vous pouvez poser des questions dessus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• «+» > Fotocamera: fotografi una lettera; il PC legge il testo (OCR).\n• «+» > Foto o File: PDF, EPUB, Word, PowerPoint, testo, immagini.\n• Da altre app: Condividi > StarkLLM, poi scelga l'area di lavoro.\n• Testo selezionato in un'altra app: Condividi > StarkLLM > Chiedi informazioni in una nuova chat. Lo trova nel campo quando apre StarkLLM.\n• Il PC lo indicizza; dopo poco può fare domande."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 「+」> カメラ: 手紙を撮影すると、PC が文字を読み取ります (OCR)。\n• 「+」> 写真またはファイル: PDF、EPUB、Word、PowerPoint、テキスト、画像。\n• 他のアプリから: 共有 > StarkLLM を選び、ワークスペースを選びます。\n• 他のアプリで選択したテキスト: 共有 > StarkLLM > 新しいチャットでこれについて質問。StarkLLM を開くと質問欄に入っています。\n• PC がインデックスを作成し、少しすると質問できるようになります。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• \"+\" > Kamera: bir mektubu fotoğraflayın; bilgisayar metni okur (OCR).\n• \"+\" > Fotoğraflar veya Dosyalar: PDF, EPUB, Word, PowerPoint, metin, görseller.\n• Diğer uygulamalardan: Paylaş > StarkLLM, ardından çalışma alanını seçin.\n• Başka bir uygulamada seçilen metin: Paylaş > StarkLLM > Yeni bir sohbette bununla ilgili soru sor. StarkLLM'i açtığınızda soru alanındadır.\n• Bilgisayar onu dizinler; kısa süre sonra soru sorabilirsiniz."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• “+” > 相机：拍摄信件；电脑会读取其中的文字 (OCR)。\n• “+” > 照片或文件：PDF、EPUB、Word、PowerPoint、文本、图片。\n• 从其他应用：分享 > StarkLLM，然后选择工作区。\n• 在其他应用中选中的文本：分享 > StarkLLM > 在新对话中就此提问。打开 StarkLLM 时，它已在问题输入框中。\n• 电脑会为其建立索引；稍等片刻即可询问相关问题。"
+          }
+        }
+      }
+    },
+    "help_add_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إرسال الخطابات والملفات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefe und Dateien senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send letters and files"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar cartas y archivos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ارسال نامه‌ها و فایل‌ها"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer courriers et fichiers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviare lettere e file"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手紙やファイルを送る"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mektup ve dosya gönderme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送信件和文件"
+          }
+        }
+      }
+    },
+    "help_ask_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• اختر مساحة العمل أسفل زر المحادثة الجديدة أو من القائمة، ثم اسأل.\n‏• أسفل الإجابة: المستندات التي استخدمتها. تحذّر ملاحظة كهرمانية من الكلمات المقتبسة غير الموجودة في مستنداتك.\n‏• يختار الزر ذو المنزلقات أعلى المحادثة نموذج الذكاء الاصطناعي. وتُشغَّل قاعدة المعرفة وتُوقَف من أعلى حقل السؤال.\n‏• يمكنك مغادرة المحادثة أو التطبيق: ستستمر الإجابة في الوصول."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Wählen Sie den Arbeitsbereich unter dem Knopf „Neuer Chat“ oder im Menü, dann fragen Sie.\n• Unter der Antwort: die Dokumente, die sie genutzt hat. Ein gelber Hinweis warnt vor zitierten Worten, die nicht in Ihren Dokumenten stehen.\n• Der Knopf mit den Reglern oben im Chat wählt das KI-Modell. Die Wissensdatenbank schalten Sie über dem Fragefeld ein und aus.\n• Sie dürfen den Chat oder die App verlassen: Die Antwort kommt trotzdem."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Choose the workspace under the New chat button or in the menu, then ask.\n• Under the answer: the documents it used. An amber note warns about quoted words that are not in your documents.\n• The button with the sliders at the top of the chat chooses the AI model. The knowledge base is switched on and off above the question field.\n• You may leave the chat or the app: the answer keeps coming in."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Elija el espacio de trabajo debajo del botón de conversación nueva o en el menú y pregunte.\n• Bajo la respuesta: los documentos que usó. Un aviso ámbar advierte de palabras citadas que no están en sus documentos.\n• El botón con los controles, arriba en la conversación, elige el modelo de IA. La base de conocimiento se activa y desactiva sobre el campo de pregunta.\n• Puede salir de la conversación o de la app: la respuesta sigue llegando."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• فضای کاری را زیر دکمهٔ گفتگوی جدید یا در منو انتخاب کنید، سپس بپرسید.\n‏• زیر پاسخ: اسنادی که استفاده شده‌اند. یک یادداشت کهربایی دربارهٔ عبارت‌های نقل‌شده‌ای که در اسناد شما نیستند هشدار می‌دهد.\n‏• دکمهٔ لغزنده‌ها در بالای گفتگو مدل هوش مصنوعی را انتخاب می‌کند. پایگاه دانش بالای کادر پرسش روشن و خاموش می‌شود.\n‏• می‌توانید از گفتگو یا برنامه بیرون بروید: پاسخ همچنان دریافت می‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Choisissez l'espace de travail sous le bouton de nouvelle conversation ou dans le menu, puis posez la question.\n• Sous la réponse : les documents utilisés. Une note ambre signale les mots cités absents de vos documents.\n• Le bouton avec les curseurs, en haut de la conversation, choisit le modèle d'IA. La base de connaissances s'active et se désactive au-dessus du champ.\n• Vous pouvez quitter la conversation ou l'app : la réponse continue d'arriver."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Scelga l'area di lavoro sotto il pulsante della nuova chat o nel menu e faccia la domanda.\n• Sotto la risposta: i documenti usati. Una nota ambra avvisa di parole citate che non sono nei Suoi documenti.\n• Il pulsante con i cursori in alto nella chat sceglie il modello di IA. La base di conoscenza si attiva e disattiva sopra il campo.\n• Può lasciare la chat o l'app: la risposta continua ad arrivare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 新しいチャットのボタンの下、またはメニューでワークスペースを選んでから質問します。\n• 回答の下には、使われたドキュメントが表示されます。オレンジ色の注意書きは、ドキュメントにない引用語句を警告します。\n• チャット上部のスライダーのボタンで AI モデルを選びます。ナレッジベースは質問欄の上でオン・オフします。\n• チャットやアプリを離れても、回答は届き続けます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Yeni sohbet düğmesinin altından veya menüden çalışma alanını seçin ve sorun.\n• Yanıtın altında: kullandığı belgeler. Sarı bir not, belgelerinizde olmayan alıntılanmış sözler için uyarır.\n• Sohbetin üstündeki sürgülü düğme yapay zekâ modelini seçer. Bilgi tabanı, soru alanının üstünden açılıp kapatılır.\n• Sohbetten veya uygulamadan çıkabilirsiniz: yanıt gelmeye devam eder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 在“新对话”按钮下方或菜单中选择工作区，然后提问。\n• 回答下方：它所使用的文档。琥珀色提示会警告您文档中没有的引用文字。\n• 对话顶部带滑块图标的按钮用于选择 AI 模型。知识库在问题输入框上方开启和关闭。\n• 您可以离开对话或应用：回答会继续生成。"
+          }
+        }
+      }
+    },
+    "help_ask_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏السؤال عن المستندات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen zu Dokumenten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask about documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar por documentos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏پرسیدن دربارهٔ اسناد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interroger les documents"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domande sui documenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドキュメントについて質問"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belgelere soru sorma"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "询问文档"
+          }
+        }
+      }
+    },
+    "help_connect_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• على الكمبيوتر: StarkLLM > الإعدادات > الهاتف > تشغيل > عرض رمز QR.\n‏• في التطبيق: مسح رمز QR، ثم إقران.\n‏• يجب أن يكون الجهاز والكمبيوتر على شبكة Wi-Fi نفسها. قد يسأل Windows مرة واحدة: اسمح بالشبكات الخاصة فقط. ويسأل iOS هل يمكن لتطبيق StarkLLM العثور على الأجهزة في شبكتك: اسمح بذلك.\n‏• المزيد من أجهزة الكمبيوتر: القائمة > هذا الكمبيوتر > إقران كمبيوتر آخر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Auf dem PC: StarkLLM > Einstellungen > Telefon > Einschalten > QR-Code anzeigen.\n• In der App: QR-Code scannen, dann Koppeln.\n• Gerät und PC müssen im selben WLAN sein. Windows fragt eventuell einmal: nur private Netzwerke erlauben. iOS fragt, ob StarkLLM Geräte in Ihrem Netzwerk finden darf: erlauben.\n• Weitere PCs: Menü > Dieser PC > Weiteren PC koppeln."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• On the PC: StarkLLM > Settings > Phone > Turn on > Show QR code.\n• In the app: Scan QR code, then Pair.\n• Device and PC must be on the same Wi-Fi. Windows may ask once: allow private networks only. iOS asks whether StarkLLM may find devices in your network: allow it.\n• More PCs: menu > This PC > Pair another PC."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• En el PC: StarkLLM > Ajustes > Teléfono > Activar > Mostrar código QR.\n• En la app: Escanear código QR y luego Vincular.\n• El dispositivo y el PC deben estar en la misma wifi. Windows puede preguntar una vez: permita solo redes privadas. iOS pregunta si StarkLLM puede buscar dispositivos en su red: permítalo.\n• Más PC: menú > Este PC > Vincular otro PC."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• روی رایانه: StarkLLM > تنظیمات > گوشی > روشن کردن > نمایش کد QR.\n‏• در برنامه: اسکن کد QR، سپس جفت کردن.\n‏• دستگاه و رایانه باید به یک Wi-Fi وصل باشند. Windows ممکن است یک بار بپرسد: فقط شبکه‌های خصوصی را مجاز کنید. iOS می‌پرسد آیا StarkLLM اجازه دارد دستگاه‌های شبکهٔ شما را پیدا کند: اجازه دهید.\n‏• رایانه‌های بیشتر: منو > این رایانه > جفت کردن رایانه دیگر."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Sur le PC : StarkLLM > Paramètres > Téléphone > Activer > Afficher le code QR.\n• Dans l'app : Scanner le code QR, puis Associer.\n• L'appareil et le PC doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés. iOS demande si StarkLLM peut rechercher des appareils sur votre réseau : autorisez-le.\n• Autres PC : menu > Ce PC > Associer un autre PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Sul PC: StarkLLM > Impostazioni > Telefono > Attiva > Mostra codice QR.\n• Nell'app: Scansiona codice QR, poi Associa.\n• Dispositivo e PC devono essere sulla stessa Wi-Fi. Windows potrebbe chiedere una volta: consenta solo le reti private. iOS chiede se StarkLLM può trovare dispositivi nella Sua rete: lo consenta.\n• Altri PC: menu > Questo PC > Associa un altro PC."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• PC で: StarkLLM > 設定 > スマートフォン > オンにする > QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• デバイスと PC は同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。iOS は、StarkLLM がネットワーク上のデバイスを見つけてよいか確認します: 許可してください。\n• 他の PC: メニュー > この PC > 別の PC とペアリング。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Bilgisayarda: StarkLLM > Ayarlar > Telefon > Aç > QR kodunu göster.\n• Uygulamada: QR kodunu tara, ardından Eşle.\n• Cihaz ve bilgisayar aynı Wi-Fi ağında olmalı. Windows bir kez sorabilir: yalnızca özel ağlara izin verin. iOS, StarkLLM'in ağınızdaki cihazları bulup bulamayacağını sorar: izin verin.\n• Başka bilgisayarlar: menü > Bu bilgisayar > Başka bir bilgisayar eşle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 在电脑上：StarkLLM > 设置 > 手机 > 开启 > 显示二维码。\n• 在应用中：扫描二维码，然后配对。\n• 设备和电脑必须连接同一个 Wi-Fi。Windows 可能会询问一次：请仅允许专用网络。iOS 会询问是否允许 StarkLLM 查找您网络中的设备：请允许。\n• 更多电脑：菜单 > 这台电脑 > 配对另一台电脑。"
+          }
+        }
+      }
+    },
+    "help_connect_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الاتصال بجهاز الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem PC verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to your PC"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar con su PC"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اتصال به رایانه شما"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter au PC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegarsi al PC"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC に接続"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayara bağlanma"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接到您的电脑"
+          }
+        }
+      }
+    },
+    "help_deadlines_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• يقرأ الكمبيوتر تواريخ الاستحقاق والمبالغ من خطاباتك وفق قواعد ثابتة (بدون تخمين من الذكاء الاصطناعي).\n‏• يحدد «تم» الموعد النهائي كمدفوع أو منجز، على الكمبيوتر أيضًا.\n‏• الإعدادات > تذكيرات المواعيد النهائية: عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى.\n‏• الأداة «مواعيد StarkLLM النهائية»: اضغط مطولًا على الشاشة الرئيسية، ثم أضف الأداة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Der PC liest Fälligkeiten und Beträge nach festen Regeln aus Ihren Briefen (kein Raten durch KI).\n• „Erledigt“ markiert eine Frist als bezahlt oder erledigt, auch auf dem PC.\n• Einstellungen > Erinnerungen an Fristen: Zu Hause fragt dieses Gerät ab und zu den PC. Wann, entscheidet iOS.\n• Widget „StarkLLM-Fristen“: den Home-Bildschirm gedrückt halten, dann das Widget hinzufügen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• The PC reads due dates and amounts from your letters by fixed rules (no AI guessing).\n• \"Done\" marks a deadline as paid or handled, on the PC too.\n• Settings > Deadline reminders: when this device is at home, it asks the PC now and then. iOS decides when.\n• Widget \"StarkLLM deadlines\": touch and hold the Home Screen, then add the widget."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• El PC lee vencimientos e importes de sus cartas con reglas fijas (sin conjeturas de IA).\n• «Hecho» marca un plazo como pagado o resuelto, también en el PC.\n• Ajustes > Recordatorios de plazos: en casa, este dispositivo consulta el PC de vez en cuando. iOS decide cuándo.\n• Widget «Plazos de StarkLLM»: mantenga pulsada la pantalla de inicio y añada el widget."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• رایانه تاریخ‌های سررسید و مبلغ‌ها را با قواعد ثابت از نامه‌های شما می‌خواند (بدون حدس هوش مصنوعی).\n‏• «انجام شد» یک مهلت را پرداخت‌شده یا رسیدگی‌شده علامت می‌زند، روی رایانه هم.\n‏• تنظیمات > یادآور مهلت‌ها: وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند.\n‏• ابزارک «مهلت‌های StarkLLM»: صفحهٔ اصلی را لمس کنید و نگه دارید، سپس ابزارک را اضافه کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Le PC lit échéances et montants dans vos courriers selon des règles fixes (aucune devinette d'IA).\n• « Fait » marque une échéance comme payée ou traitée, aussi sur le PC.\n• Réglages > Rappels d'échéances : à la maison, cet appareil interroge le PC de temps en temps. iOS décide quand.\n• Widget « Échéances StarkLLM » : appui long sur l'écran d'accueil, puis ajoutez le widget."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Il PC legge scadenze e importi dalle lettere con regole fisse (nessuna ipotesi dell'IA).\n• «Fatto» segna una scadenza come pagata o sbrigata, anche sul PC.\n• Impostazioni > Promemoria delle scadenze: a casa questo dispositivo interroga il PC di tanto in tanto. Quando, lo decide iOS.\n• Widget «Scadenze StarkLLM»: tenga premuta la schermata Home, poi aggiunga il widget."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• PC は、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。PC にも反映されます。\n• 設定 > 期限のリマインダー: このデバイスが自宅にあるとき、ときどき PC に確認します。タイミングは iOS が決めます。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押しして、ウィジェットを追加します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Bilgisayar vade tarihlerini ve tutarları mektuplarınızdan sabit kurallarla okur (yapay zekâ tahmini yok).\n• \"Tamamlandı\" bir son tarihi ödendi ya da halledildi olarak işaretler, bilgisayarda da.\n• Ayarlar > Son tarih hatırlatıcıları: bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir.\n• \"StarkLLM son tarihleri\" widget'ı: ana ekrana basılı tutun, ardından widget'ı ekleyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 电脑按固定规则从您的信件中读取到期日和金额（不由 AI 猜测）。\n• “完成”会将截止日期标记为已付款或已处理，电脑上也会同步。\n• 设置 > 截止日期提醒：这台设备在家时，会不时询问电脑。时间由 iOS 决定。\n• “StarkLLM 截止日期”小组件：长按主屏幕，然后添加小组件。"
+          }
+        }
+      }
+    },
+    "help_deadlines_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏المواعيد النهائية والتذكيرات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fristen und Erinnerungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadlines and reminders"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plazos y recordatorios"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏مهلت‌ها و یادآورها"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéances et rappels"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scadenze e promemoria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限とリマインダー"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarihler ve hatırlatmalar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截止日期和提醒"
+          }
+        }
+      }
+    },
+    "help_dictate": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏• اضغط مطولًا على زر الميكروفون أثناء التحدث، ثم ارفع إصبعك.\n‏• يذهب التسجيل إلى الكمبيوتر؛ ويكتب نموذج الكلام فيه النص في حقل السؤال. بدون أي خدمة عبر الإنترنت.\n‏• في المرة الأولى، ينزّل الكمبيوتر نموذج الكلام الخاص به مرة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Halten Sie die Mikrofon-Taste, während Sie sprechen, und lassen Sie dann los.\n• Die Aufnahme geht an Ihren PC; sein Sprachmodell schreibt den Text ins Fragefeld. Kein Online-Dienst.\n• Beim ersten Mal lädt der PC sein Sprachmodell einmal herunter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Hold the microphone button while you speak, then let go.\n• The recording goes to your PC; its speech model writes the text into the question field. No online service.\n• The first time, the PC downloads its speech model once."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Mantenga pulsado el micrófono mientras habla y luego suelte.\n• La grabación va a su PC; su modelo de voz escribe el texto en el campo de pregunta. Sin servicio en línea.\n• La primera vez, el PC descarga su modelo de voz una sola vez."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏• هنگام صحبت دکمهٔ میکروفون را نگه دارید، سپس رها کنید.\n‏• صدای ضبط‌شده به رایانه شما می‌رود؛ مدل گفتار آن متن را در کادر پرسش می‌نویسد. بدون سرویس آنلاین.\n‏• بار اول، رایانه مدل گفتار خود را یک بار دانلود می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Maintenez le bouton micro pendant que vous parlez, puis relâchez.\n• L'enregistrement va à votre PC ; son modèle vocal écrit le texte dans le champ. Aucun service en ligne.\n• La première fois, le PC télécharge son modèle vocal une seule fois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Tenga premuto il microfono mentre parla, poi rilasci.\n• La registrazione va al PC; il suo modello vocale scrive il testo nel campo. Nessun servizio online.\n• La prima volta il PC scarica una sola volta il suo modello vocale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 話している間マイクボタンを押したままにし、話し終えたら離します。\n• 録音は PC に送られ、PC の音声モデルが質問欄に文字を入力します。オンラインサービスは使いません。\n• 初回は、PC が音声モデルを一度だけダウンロードします。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Konuşurken mikrofon düğmesini basılı tutun, sonra bırakın.\n• Kayıt bilgisayarınıza gider; onun konuşma modeli metni soru alanına yazar. Çevrim içi hizmet yok.\n• İlk seferde bilgisayar konuşma modelini bir kez indirir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 说话时按住麦克风按钮，然后松开。\n• 录音会发送到您的电脑；电脑的语音模型会将文字写入问题输入框。不使用在线服务。\n• 首次使用时，电脑会下载一次其语音模型。"
+          }
+        }
+      }
+    },
+    "help_dictate_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الإملاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دیکته"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声入力"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikte etme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口述"
+          }
+        }
+      }
+    },
+    "help_hello": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏مرحبًا، أنا Lucy! إليك كل ما يستطيع التطبيق فعله. انقر على موضوع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallo, ich bin Lucy! Hier steht alles, was die App kann. Tippen Sie auf ein Thema."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi, I'm Lucy! Here is everything the app can do. Tap a topic."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Hola, soy Lucy! Aquí está todo lo que puede hacer la app. Toque un tema."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏سلام، من Lucy هستم! هر کاری که این برنامه می‌تواند انجام دهد اینجاست. روی یک موضوع ضربه بزنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonjour, je suis Lucy ! Voici tout ce que l'app sait faire. Touchez un sujet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciao, sono Lucy! Qui trova tutto ciò che l'app sa fare. Tocchi un argomento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こんにちは、Lucy です! このアプリでできることをすべて紹介します。トピックをタップしてください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merhaba, ben Lucy! Uygulamanın yapabildiği her şey burada. Bir konuya dokunun."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您好，我是 Lucy！这里有应用能做的一切。请点按一个主题。"
+          }
+        }
+      }
+    },
+    "help_pcs_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• على الكمبيوتر، تحدد الإعدادات > الهاتف لكل جهاز: السؤال فقط، أو السؤال وإرسال المستندات، أو إدارة الكمبيوتر أيضًا.\n‏• يعرض «هذا الكمبيوتر» النموذج والنسخ الاحتياطي والحماية. وعند مستوى «الإدارة» يتيح أيضًا النسخ الاحتياطي الآن والتحويل إلى وضع دون اتصال بالكامل، كل منهما بعد Face ID أو Touch ID أو رمز الدخول.\n‏• عدة أجهزة كمبيوتر: بدّل بينها من القائمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Auf dem PC legt Einstellungen > Telefon für jedes Gerät fest: nur fragen, fragen und Dokumente senden oder auch den PC verwalten.\n• „Dieser PC“ zeigt Modell, Sicherung und Schutz. Bei „verwalten“ bietet die Seite auch Jetzt sichern und Vollständig offline schalten an, jeweils nach Face ID, Touch ID oder Code.\n• Mehrere PCs: im Menü wechseln."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• On the PC, Settings > Phone sets for each device: ask only, ask and send documents, or also manage the PC.\n• \"This PC\" shows the model, backup and protection. At \"manage\" it also offers Back up now and Switch fully offline, each after Face ID, Touch ID or the passcode.\n• Several PCs: switch in the menu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• En el PC, Ajustes > Teléfono fija para cada dispositivo: solo preguntar, preguntar y enviar documentos, o también gestionar el PC.\n• «Este PC» muestra modelo, copia de seguridad y protección. Con «gestionar» ofrece también hacer una copia ahora y pasar completamente sin conexión, cada vez tras Face ID, Touch ID o el código.\n• Varios PC: cambie en el menú."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• روی رایانه، تنظیمات > گوشی برای هر دستگاه تعیین می‌کند: فقط پرسیدن، پرسیدن و ارسال اسناد، یا مدیریت رایانه هم.\n‏• «این رایانه» مدل، پشتیبان‌گیری و محافظت را نشان می‌دهد. در سطح «مدیریت» می‌توانید همین حالا پشتیبان بگیرید یا رایانه را کاملاً آفلاین کنید، هر کدام پس از تأیید با Face ID یا Touch ID یا رمز دستگاه.\n‏• چند رایانه: از منو جابه‌جا شوید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Sur le PC, Paramètres > Téléphone fixe pour chaque appareil : seulement demander, demander et envoyer, ou aussi gérer le PC.\n• « Ce PC » montre modèle, sauvegarde et protection. Avec « gérer », la page propose aussi de sauvegarder maintenant et de passer entièrement hors ligne, chaque fois après Face ID, Touch ID ou le code.\n• Plusieurs PC : changez dans le menu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Sul PC, Impostazioni > Telefono stabilisce per ogni dispositivo: solo domande, domande e invio di documenti, oppure anche gestione del PC.\n• «Questo PC» mostra modello, backup e protezione. Con «gestire» offre anche di eseguire il backup ora e di passare completamente offline, ogni volta dopo Face ID, Touch ID o il codice.\n• Più PC: cambi dal menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• PC の「設定 > スマートフォン」で、デバイスごとに設定します: 質問のみ、質問とドキュメント送信、または PC の管理まで。\n• 「この PC」にはモデル、バックアップ、保護が表示されます。「管理」では、今すぐのバックアップと完全オフラインへの切り替えもできます。どちらも Face ID、Touch ID、またはパスコードの確認後です。\n• 複数の PC: メニューで切り替えます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Bilgisayarda Ayarlar > Telefon her cihaz için belirler: yalnızca sormak, sormak ve belge göndermek ya da bilgisayarı da yönetmek.\n• \"Bu bilgisayar\" modeli, yedeklemeyi ve korumayı gösterir. \"Yönetme\" izninde şimdi yedeklemeyi ve tamamen çevrimdışı yapmayı da sunar; her biri Face ID, Touch ID veya parolayla onaylanır.\n• Birden çok bilgisayar: menüden geçin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 在电脑上，“设置 > 手机”可为每台设备设置：仅提问、提问和发送文档，或同时管理电脑。\n• “这台电脑”显示模型、备份和保护状态。在“管理”级别下，还可以立即备份和切换为完全离线，每项都需先通过面容 ID、触控 ID 或密码验证。\n• 多台电脑：在菜单中切换。"
+          }
+        }
+      }
+    },
+    "help_pcs_title_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏أجهزة الكمبيوتر وما يمكن لهذا الجهاز فعله"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PCs und was dieses Gerät darf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PCs and what this device may do"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC y lo que puede hacer este dispositivo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه‌ها و کارهایی که این دستگاه اجازه دارد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC et droits de cet appareil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC e permessi di questo dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC とこのデバイスでできること"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayarlar ve bu cihazın izinleri"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑以及这台设备可以做什么"
+          }
+        }
+      }
+    },
+    "help_privacy_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• لا تغادر المستندات ونموذج الذكاء الاصطناعي جهاز الكمبيوتر أبدًا. وما يحتفظ به هذا الجهاز مذكور في القائمة ضمن الخصوصية.\n‏• الاتصال مشفّر، ولا يثق هذا الجهاز إلا بالكمبيوتر الذي مسح رمز QR الخاص به.\n‏• مفتاح الاتصال محفوظ في سلسلة مفاتيح هذا الجهاز. ولا يحتوي التطبيق على إعلانات ولا تتبع.\n‏• الإعدادات > قفل التطبيق يطلب Face ID أو Touch ID أو رمز الدخول عند فتح التطبيق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Dokumente und KI-Modell verlassen nie Ihren PC. Was dieses Gerät aufbewahrt, steht im Menü unter Privatsphäre.\n• Die Verbindung ist verschlüsselt, und dieses Gerät vertraut nur dem PC, dessen QR-Code es gescannt hat.\n• Der Schlüssel für die Verbindung liegt im Schlüsselbund dieses Geräts. Die App hat keine Werbung und kein Tracking.\n• Einstellungen > App-Sperre fragt beim Öffnen nach Face ID, Touch ID oder Code."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Documents and the AI model never leave your PC. What this device keeps is listed under Privacy in the menu.\n• The connection is encrypted, and this device trusts only the PC whose QR code it scanned.\n• The key for the connection is in this device's Keychain. The app has no ads and no tracking.\n• Settings > App lock asks for Face ID, Touch ID or the passcode when the app opens."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Los documentos y el modelo de IA nunca salen de su PC. Lo que guarda este dispositivo está en el menú, en Privacidad.\n• La conexión está cifrada y este dispositivo solo confía en el PC cuyo código QR escaneó.\n• La clave de la conexión está en el llavero de este dispositivo. La app no tiene anuncios ni rastreo.\n• Ajustes > Bloqueo de la app pide Face ID, Touch ID o el código al abrirla."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• اسناد و مدل هوش مصنوعی هرگز از رایانه شما خارج نمی‌شوند. آنچه این دستگاه نگه می‌دارد در منو، بخش حریم خصوصی آمده است.\n‏• اتصال رمزگذاری‌شده است و این دستگاه فقط به رایانه‌ای اعتماد می‌کند که کد QR آن را اسکن کرده است.\n‏• کلید اتصال در جاکلیدی این دستگاه است. برنامه هیچ تبلیغ یا ردیابی ندارد.\n‏• تنظیمات > قفل برنامه هنگام باز شدن برنامه Face ID یا Touch ID یا رمز دستگاه را می‌خواهد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Les documents et le modèle d'IA ne quittent jamais votre PC. Ce que cet appareil conserve est indiqué dans le menu, sous Confidentialité.\n• La connexion est chiffrée et cet appareil ne fait confiance qu'au PC dont il a scanné le code QR.\n• La clé de la connexion est dans le trousseau de cet appareil. L'app n'a ni publicité ni pistage.\n• Réglages > Verrouillage de l'app demande Face ID, Touch ID ou le code à l'ouverture."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Documenti e modello di IA non lasciano mai il PC. Ciò che questo dispositivo conserva è indicato nel menu, in Privacy.\n• La connessione è cifrata e questo dispositivo si fida solo del PC di cui ha scansionato il codice QR.\n• La chiave della connessione è nel portachiavi di questo dispositivo. L'app non ha pubblicità né tracciamento.\n• Impostazioni > Blocco dell'app chiede Face ID, Touch ID o il codice all'apertura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• ドキュメントと AI モデルが PC の外に出ることはありません。このデバイスに保存されるものは、メニューの「プライバシー」に書かれています。\n• 接続は暗号化され、このデバイスは QR コードを読み取った PC だけを信頼します。\n• 接続用の鍵はこのデバイスのキーチェーンにあります。アプリに広告やトラッキングはありません。\n• 設定 > アプリのロック で、アプリを開くときに Face ID、Touch ID、またはパスコードを求めます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz. Bu cihazın neleri sakladığı menüde Gizlilik altında yazar.\n• Bağlantı şifrelidir ve bu cihaz yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Bağlantının anahtarı bu cihazın Anahtar Zinciri'ndedir. Uygulamada reklam ve izleme yoktur.\n• Ayarlar > Uygulama kilidi, uygulama açılırken Face ID, Touch ID veya parolayı ister."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 文档和 AI 模型绝不会离开您的电脑。这台设备保存的内容列在菜单的“隐私”中。\n• 连接是加密的，这台设备只信任它扫描过二维码的那台电脑。\n• 连接密钥保存在这台设备的钥匙串中。应用没有广告，也没有跟踪。\n• 设置 > 应用锁会在打开应用时要求面容 ID、触控 ID 或密码。"
+          }
+        }
+      }
+    },
+    "help_privacy_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الخصوصية والأمان"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz und Sicherheit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy and security"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad y seguridad"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏حریم خصوصی و امنیت"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité et sécurité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy e sicurezza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーとセキュリティ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik ve güvenlik"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私与安全"
+          }
+        }
+      }
+    },
+    "help_trouble_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• «تعذّر الوصول إلى الكمبيوتر»: هل الكمبيوتر قيد التشغيل، وهل StarkLLM يعمل، وهل هذا الجهاز على شبكة Wi-Fi نفسها، وهل سمح Windows بالشبكات الخاصة؟\n‏• «ليس الكمبيوتر المقترن»: أُعيد تثبيت StarkLLM أو أن شهادته جديدة؛ أعد الإقران برمز QR جديد.\n‏• «لا يسمح الكمبيوتر بهذا»: غيّر المستوى على الكمبيوتر من الإعدادات > الهاتف.\n‏• «دون اتصال بالكامل»: أعد تشغيل الاتصال على الكمبيوتر من الإعدادات > الخصوصية والأذونات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist dieses Gerät im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen > Telefon ändern.\n• „Vollständig offline“: die Verbindung auf dem PC unter Einstellungen > Datenschutz und Erlaubnisse wieder einschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• \"The PC cannot be reached\": is the PC on, is StarkLLM running, is this device on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings > Phone.\n• \"Fully offline\": turn the connection on again on the PC under Settings > Privacy and permissions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está este dispositivo en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes > Teléfono.\n• «Completamente sin conexión»: vuelva a activar la conexión en el PC, en Ajustes > Privacidad y permisos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏• «دسترسی به رایانه ممکن نیست»: آیا رایانه روشن است، StarkLLM اجرا می‌شود، این دستگاه به همان Wi-Fi وصل است و Windows شبکه‌های خصوصی را مجاز کرده است؟\n‏• «رایانه جفت‌شده نیست»: StarkLLM دوباره نصب شده یا گواهی آن جدید است؛ با یک کد QR جدید دوباره جفت کنید.\n‏• «رایانه این کار را مجاز نمی‌داند»: سطح را روی رایانه در تنظیمات > گوشی تغییر دهید.\n‏• «کاملاً آفلاین»: اتصال را روی رایانه در تنظیمات > حریم خصوصی و اجازه‌ها دوباره برقرار کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• « PC injoignable » : le PC est-il allumé, StarkLLM fonctionne-t-il, cet appareil est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas le PC associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « Le PC ne l'autorise pas » : changez le niveau sur le PC dans Paramètres > Téléphone.\n• « Entièrement hors ligne » : rétablissez la connexion sur le PC dans Paramètres > Confidentialité et autorisations."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• «PC non raggiungibile»: il PC è acceso, StarkLLM è in funzione, questo dispositivo è sulla stessa Wi-Fi e Windows ha consentito le reti private?\n• «Non è il PC associato»: StarkLLM è stato reinstallato o ha un nuovo certificato; associ di nuovo con un nuovo codice QR.\n• «Il PC non lo consente»: cambi il livello sul PC in Impostazioni > Telefono.\n• «Completamente offline»: riattivi la connessione sul PC in Impostazioni > Privacy e permessi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? このデバイスは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 > スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 > プライバシーと許可」で接続をもう一度オンにしてください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, bu cihaz aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar > Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bağlantıyı bilgisayarda Ayarlar > Gizlilik ve izinler bölümünden yeniden açın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "• “无法连接电脑”：电脑是否已开机、StarkLLM 是否正在运行、这台设备是否连接同一个 Wi-Fi，以及 Windows 是否允许了专用网络？\n• “不是已配对的电脑”：StarkLLM 已重新安装或其证书已更新；请使用新的二维码重新配对。\n• “电脑不允许此操作”：在电脑上的“设置 > 手机”中更改级别。\n• “完全离线”：在电脑上的“设置 > 隐私和权限”中重新开启连接。"
+          }
+        }
+      }
+    },
+    "help_trouble_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إذا لم يعمل شيء ما"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn etwas nicht klappt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If something does not work"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si algo no funciona"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اگر چیزی کار نکرد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si quelque chose ne marche pas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se qualcosa non funziona"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくいかないときは"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şey çalışmazsa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果出现问题"
+          }
+        }
+      }
+    },
     "hold_to_talk": {
       "extractionState": "manual",
       "localizations": {
@@ -8222,6 +9344,600 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "新：%1$lld"
+          }
+        }
+      }
+    },
+    "intro1_body_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يعمل StarkLLM على جهاز الكمبيوتر. وهذا التطبيق نافذته على جهازك: أنت تسأل، والكمبيوتر يقرأ ويجيب. بدون سحابة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM läuft auf Ihrem PC. Diese App ist sein Fenster auf Ihrem Gerät: Sie fragen, Ihr PC liest und antwortet. Keine Cloud."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM runs on your PC. This app is its window on your device: you ask, your PC reads and answers. No cloud."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM funciona en su PC. Esta app es su ventana en el dispositivo: usted pregunta, su PC lee y responde. Sin nube."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM روی رایانه شما اجرا می‌شود. این برنامه پنجرهٔ آن روی دستگاه شماست: شما می‌پرسید، رایانه‌تان می‌خواند و پاسخ می‌دهد. بدون فضای ابری."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM fonctionne sur votre PC. Cette app est sa fenêtre sur votre appareil : vous demandez, votre PC lit et répond. Pas de cloud."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM funziona sul Suo PC. Questa app è la sua finestra sul dispositivo: Lei chiede, il PC legge e risponde. Niente cloud."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM はあなたの PC で動作します。このアプリはデバイス上の窓口です: あなたが質問し、PC が読み取って答えます。クラウドは使いません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM bilgisayarınızda çalışır. Bu uygulama onun cihazınızdaki penceresidir: siz sorarsınız, bilgisayarınız okur ve yanıtlar. Bulut yok."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM 在您的电脑上运行。这个应用是它在您设备上的窗口：您提问，电脑阅读并回答。不使用云端。"
+          }
+        }
+      }
+    },
+    "intro1_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تبقى مستنداتك في المنزل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Dokumente bleiben zu Hause"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents stay at home"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus documentos se quedan en casa"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اسناد شما در خانه می‌مانند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos documents restent à la maison"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I Suoi documenti restano a casa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドキュメントは自宅に"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belgeleriniz evde kalır"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的文档留在家里"
+          }
+        }
+      }
+    },
+    "intro2_body": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اسأل عن خطاباتك وكتبك، وصوّر خطابًا جديدًا لإرساله إلى الكمبيوتر، وأملِ سؤالًا، واحصل على تذكيرات بالمواعيد النهائية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen Sie Ihre Briefe und Bücher, fotografieren Sie einen neuen Brief für Ihren PC, diktieren Sie eine Frage und lassen Sie sich an Fristen erinnern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask about your letters and books, photograph a new letter for your PC, dictate a question, and get reminded of deadlines."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunte por sus cartas y libros, fotografíe una carta nueva para su PC, dicte una pregunta y reciba recordatorios de plazos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دربارهٔ نامه‌ها و کتاب‌هایتان بپرسید، از نامهٔ جدید برای رایانه‌تان عکس بگیرید، پرسشتان را دیکته کنید و یادآور مهلت‌ها را دریافت کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrogez vos courriers et vos livres, photographiez un nouveau courrier pour votre PC, dictez une question et recevez des rappels d'échéances."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faccia domande su lettere e libri, fotografi una nuova lettera per il PC, detti una domanda e riceva promemoria delle scadenze."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手紙や本について質問したり、新しい手紙を撮影して PC に送ったり、質問を音声入力したり、期限のリマインダーを受け取ったりできます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mektuplarınıza ve kitaplarınıza soru sorun, bilgisayarınız için yeni bir mektubu fotoğraflayın, bir soru dikte edin ve son tarihler için hatırlatma alın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "询问有关您的信件和书籍的问题，为电脑拍摄新信件，口述问题，并获得截止日期提醒。"
+          }
+        }
+      }
+    },
+    "intro2_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اسأل، وصوّر، وتابع"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen, fotografieren, im Blick behalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask, photograph, keep track"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunte, fotografíe, no pierda de vista nada"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏بپرسید، عکس بگیرید، پیگیری کنید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez, photographiez, gardez le fil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chieda, fotografi, tenga tutto sotto controllo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問、撮影、管理"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorun, fotoğraflayın, takip edin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提问、拍照、掌握进度"
+          }
+        }
+      }
+    },
+    "intro3_body_ios": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏على الكمبيوتر: StarkLLM، الإعدادات > الهاتف، «عرض رمز QR». امسحه بهذا الجهاز، فيتعرّف كل منهما على الآخر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Ihrem PC: StarkLLM, Einstellungen > Telefon, „QR-Code anzeigen“. Scannen Sie ihn mit diesem Gerät, und die beiden kennen sich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your PC: StarkLLM, Settings > Phone, \"Show QR code\". Scan it with this device, and they know each other."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En su PC: StarkLLM, Ajustes > Teléfono, «Mostrar código QR». Escanéelo con este dispositivo y ya se conocen."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏روی رایانه: StarkLLM، تنظیمات > گوشی، «نمایش کد QR». آن را با این دستگاه اسکن کنید تا همدیگر را بشناسند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sur votre PC : StarkLLM, Paramètres > Téléphone, « Afficher le code QR ». Scannez-le avec cet appareil, et ils se connaissent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sul PC: StarkLLM, Impostazioni > Telefono, «Mostra codice QR». Lo scansioni con questo dispositivo e si conosceranno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC で: StarkLLM の「設定 > スマートフォン」で「QR コードを表示」。このデバイスで読み取れば、お互いを認識します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayarınızda: StarkLLM, Ayarlar > Telefon, \"QR kodunu göster\". Bu cihazla tarayın, artık birbirlerini tanırlar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在您的电脑上：StarkLLM，设置 > 手机，“显示二维码”。用这台设备扫描，它们就互相认识了。"
+          }
+        }
+      }
+    },
+    "intro3_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اتصل مرة واحدة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect once"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecte una sola vez"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏یک بار وصل شوید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez une seule fois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si colleghi una sola volta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続は一度だけ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kez bağlanın"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只需连接一次"
+          }
+        }
+      }
+    },
+    "intro_next": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏التالي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏بعدی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İleri"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
+          }
+        }
+      }
+    },
+    "intro_skip": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تخطٍّ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitir"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رد شدن"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过"
+          }
+        }
+      }
+    },
+    "intro_start": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لنبدأ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht's"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's go"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏شروع کنیم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est parti"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniziamo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始めましょう"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlayalım"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始吧"
           }
         }
       }
@@ -10634,6 +12350,72 @@
         }
       }
     },
+    "nav_guide": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏المساعدة والدليل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe & Anleitung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help & guide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda y guía"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏راهنما"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide et guide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuto e guida"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルプとガイド"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yardım ve rehber"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮助与指南"
+          }
+        }
+      }
+    },
     "nav_privacy": {
       "extractionState": "manual",
       "localizations": {
@@ -12610,7 +14392,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This device can only make it more private. To go back, switch it on the PC."
+            "value": "This device can only make it more private. To go back, change it on the PC."
           }
         },
         "es": {
