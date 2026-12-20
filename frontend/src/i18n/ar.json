@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "تعذّر تحميل لغات القراءة.",
   "Reading photos and scans": "قراءة الصور والمستندات الممسوحة ضوئيًا",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "يقرأ StarkLLM صور الخطابات والصفحات الممسوحة ضوئيًا على هذا الكمبيوتر. تأتي الإنجليزية والألمانية مع البرنامج. للغات الأخرى، نزّل اللغة أولًا؛ وهذه هي المرة الوحيدة التي يُجلب فيها شيء من الإنترنت، ولا يُرسَل أي شيء عنك أو عن مستنداتك.",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "يقرأ StarkLLM صور الخطابات والصفحات الممسوحة ضوئيًا على هذا الكمبيوتر. تأتي عشر لغات مع البرنامج. للغات الأخرى، نزّل اللغة أولًا؛ وهذه هي المرة الوحيدة التي يُجلب فيها شيء من الإنترنت، ولا يُرسَل أي شيء عنك أو عن مستنداتك.",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "التعرّف على النص غير متاح في هذا التثبيت. يتولى نموذج الصور وصف الصور بدلًا من ذلك.",
   "Not installed: {codes}. They are skipped.": "غير مثبّتة: {codes}. سيتم تخطيها.",
   "Remove": "إزالة",

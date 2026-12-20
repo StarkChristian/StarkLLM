@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "読み取り言語を読み込めませんでした。",
   "Reading photos and scans": "写真とスキャンの読み取り",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM は、手紙の写真やスキャンしたページをこの PC 上で読み取ります。英語とドイツ語はプログラムに含まれています。その他の言語は、先に言語をダウンロードしてください。インターネットから取得するのはこのときだけで、あなたやドキュメントに関する情報は送信されません。",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM は、手紙の写真やスキャンしたページをこの PC 上で読み取ります。プログラムには 10 の言語が含まれています。その他の言語は、先に言語をダウンロードしてください。インターネットから取得するのはこのときだけで、あなたやドキュメントに関する情報は送信されません。",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "このインストールでは文字認識を利用できません。代わりに画像モデルが画像の内容を説明します。",
   "Not installed: {codes}. They are skipped.": "未インストール: {codes}。これらはスキップされます。",
   "Remove": "削除",
