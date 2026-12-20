@@ -40,22 +40,27 @@ def installed_name(wanted: str, names: List[str]) -> Optional[str]:
     return next((n for n in names if _norm(n) == _norm(wanted)), None)
 
 
-def _details(m: dict) -> dict:
+def details(m: dict) -> dict:
     d = m.get("details")
     return d if isinstance(d, dict) else {}
+
+
+def is_modified(name: str) -> bool:
+    """A community copy whose safety training was removed: never chosen by the app itself."""
+    return bool(_MODIFIED.search(name or ""))
 
 
 def _can_chat(m: dict) -> bool:
     name = m["name"]
     capabilities = m.get("capabilities") or []
     return not (netguard.is_cloud_model(name) or _MODIFIED.search(name) or _VISION_ONLY.search(name)
-                or _EMBEDDING.search(f"{name} {_details(m).get('family') or ''}")
+                or _EMBEDDING.search(f"{name} {details(m).get('family') or ''}")
                 or (capabilities and ("completion" not in capabilities or "embedding" in capabilities)))
 
 
-def _params_b(m: dict) -> float:
+def params_b(m: dict) -> float:
     """Billions of parameters from Ollama's "14.8B" / "751.63M"; without it, estimated from the file size."""
-    found = re.match(r"([0-9.]+)\s*([KMBT])?", str(_details(m).get("parameter_size") or "").strip(), re.I)
+    found = re.match(r"([0-9.]+)\s*([KMBT])?", str(details(m).get("parameter_size") or "").strip(), re.I)
     try:
         return float(found.group(1)) * {"K": 1e-6, "M": 1e-3, "B": 1, "T": 1e3}[(found.group(2) or "B").upper()]
     except (AttributeError, ValueError):
@@ -72,21 +77,30 @@ def _memory(hw: dict) -> Tuple[int, int]:
     return ram, int(card["vram_total"]) if card else 0
 
 
+def on_card(size: int, hw: dict) -> bool:
+    """A model of this size fits the graphics card (or the part of the memory the graphics may use)."""
+    vram = _memory(hw)[1]
+    return vram >= 4 * GIB and size <= vram * 0.9
+
+
+def fits_memory(size: int, hw: dict) -> bool:
+    return size <= (_memory(hw)[0] or 8 * GIB) * 0.5
+
+
 def best_chat_model(installed: List[dict], hw: dict, language: Optional[str] = None) -> Optional[str]:
     """The best installed chat model for this computer (and the user's language), or None. installed: the models of
     Ollama's /api/tags."""
-    ram, vram = _memory(hw)
     ranked = []
     for m in installed or []:
         if not isinstance(m, dict) or not m.get("name") or not _can_chat(m):
             continue
         size = m.get("size") or 0
-        on_card = vram >= 4 * GIB and size <= vram * 0.9
-        fits = on_card or size <= (ram or 8 * GIB) * 0.5
-        key = f"{m['name']} {_details(m).get('family') or ''}".lower()
-        params = _params_b(m)
+        card = on_card(size, hw)
+        fits = card or fits_memory(size, hw)
+        key = f"{m['name']} {details(m).get('family') or ''}".lower()
+        params = params_b(m)
         score = (next((s for pattern, s in _RANK if pattern.search(key)), 10) * 10 + min(params, 40) * 3
-                 + (1000 if on_card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0)
+                 + (1000 if card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0)
                  - (POOR_IN_LANGUAGE if model_languages.grade(m["name"], language) == "poor" else 0))
         # too large for this computer: after all others, the smallest of them first
         ranked.append(((1, score) if fits else (0, -size), m["name"]))
