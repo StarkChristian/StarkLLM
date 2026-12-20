@@ -15,6 +15,8 @@
     <string name="suggestion_2">لخّص أحدث مستند.</string>
     <string name="suggestion_3">كم عليّ أن أدفع، وما الموعد النهائي؟</string>
     <string name="copy">نسخ</string>
+    <string name="sources_title">مصادر هذه الإجابة</string>
+    <string name="sources_note">كُتبت الإجابة استنادًا إلى هذه المقاطع. قارنها بالأصل قبل أن تعتمد عليها.</string>
     <string name="copied">تم النسخ</string>
     <string name="privacy_note">تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. يتصل الهاتف عبر شبكتك المنزلية، أو من خارج المنزل، مباشرةً أو عبر مرحّل StarkLLM، إذا سمحت بذلك على الكمبيوتر؛ وفي الحالتين يكون الاتصال مشفّرًا من الهاتف إلى الكمبيوتر. يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك التي في الانتظار، وكلها مشفّرة.</string>
     <string name="scan_button">مسح رمز QR</string>
@@ -280,6 +282,7 @@
     <string name="src_chapter">الفصل «%1$s»</string>
     <string name="src_ocr">مقروء من الصورة</string>
     <string name="src_vision">وصفه نموذج الصور</string>
+    <string name="src_summary">ملخص المستند كاملًا</string>
     <string name="home_photo">تصوير خطاب</string>
     <string name="home_photo_hint">يذهب إلى «%1$s» على جهاز الكمبيوتر</string>
     <string name="add_to_calendar">إضافة إلى التقويم</string>

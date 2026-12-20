@@ -14,6 +14,7 @@
 //   /crash                 the engine drops its connections in the middle of an answer
 //   /hold/<on|off>         the engine takes a question and says nothing
 //   /drop/<workspace>      that workspace is deleted on the PC
+//   /sources/<json>        what the engine saves about the sources of each answer (none: an answer without documents)
 //   /old                   the phone link of a PC up to 2.8.3: it knows no Stop
 //   /log                   what the engine saw: questions, uploads, dictations, done
 // It stops when its standard input closes (the test ended).
@@ -34,6 +35,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-android-'));
+  let sources = null;
   let ready = true, signedIn = true, later = 0, delay = 0, hold = false, words = 5, pause = 5, nextChat = 1;
   let workspaces = [{ id: 1, name: `${name} Briefe` }, { id: 2, name: `${name} Steuer` }];
   const chats = new Map();       // id -> { workspace, title, messages }
@@ -73,7 +75,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     // incomplete; a Stop that comes after the closed connection still counts
     const save = (status) => {
       if (res.saved) return;
-      res.saved = { id: chat.messages.length + 1, role: 'assistant', content: text, status: n >= words ? null : status };
+      res.saved = { id: chat.messages.length + 1, role: 'assistant', content: text, status: n >= words ? null : status, sources };
       chat.messages.push(res.saved);
       running.delete(q.request_id);
       if (q.request_id) ended.set(q.request_id, res.saved);
@@ -159,6 +161,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     if (verb === 'answer') { words = Number(a); pause = Number(b); return done(); }
     if (verb === 'cut') { link.stop(); await link.start(); return done(); }
     if (verb === 'crash') { engine.closeAllConnections(); return done(); }
+    if (verb === 'sources') { sources = JSON.parse(a); return done(); }
     if (verb === 'hold') { hold = a === 'on'; return done(); }
     if (verb === 'drop') { workspaces = workspaces.filter((w) => w.id !== Number(a)); return done(); }
     if (verb === 'old') {

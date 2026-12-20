@@ -15,6 +15,8 @@
     <string name="suggestion_2">总结最新的文档。</string>
     <string name="suggestion_3">我需要付多少钱，截止到什么时候？</string>
     <string name="copy">复制</string>
+    <string name="sources_title">此回答的来源</string>
+    <string name="sources_note">此回答根据这些段落撰写。在依赖它之前，请对照原文进行核实。</string>
     <string name="copied">已复制</string>
     <string name="privacy_note">您的文档和 AI 模型保留在您的电脑上。手机通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从手机到电脑全程加密。此设备还会加密保存您的工作区、截止日期和等待中的问题。</string>
     <string name="scan_button">扫描二维码</string>
@@ -269,6 +271,7 @@
     <string name="src_chapter">章“%1$s”</string>
     <string name="src_ocr">从图片中读取</string>
     <string name="src_vision">由图像模型描述</string>
+    <string name="src_summary">整个文档的摘要</string>
     <string name="home_photo">拍摄信件</string>
     <string name="home_photo_hint">发送到您电脑上的“%1$s”</string>
     <string name="add_to_calendar">添加到日历</string>

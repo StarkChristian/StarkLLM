@@ -124,6 +124,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
@@ -177,7 +178,7 @@ internal fun Question(line: ChatLine) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Answer(line: ChatLine) {
+internal fun Answer(line: ChatLine, onSources: (AnswerSources) -> Unit = {}) {
     val context = LocalContext.current
     // chat page F (owner, 14 Dec 2026): Lucy and her name above the answer, the answer as plain text on the page, the
     // whole width of the column, no bubble
@@ -211,7 +212,8 @@ internal fun Answer(line: ChatLine) {
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             }
             if (line.sources.documents.isNotEmpty()) {
-                FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = stringResource(R.string.sources_title), role = Role.Button) { onSources(line.sources) }.testTag("source-chips"),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     line.sources.documents.forEach { name ->
                         Surface(shape = RoundedCornerShape(10.dp), color = sourceChipOf(LocalStarkTheme.current),
                             border = androidx.compose.foundation.BorderStroke(1.dp, brand().copy(alpha = 0.22f))) {
@@ -235,7 +237,7 @@ internal fun Answer(line: ChatLine) {
                     }
                 }
             }
-            if (!line.streaming && line.text.isNotEmpty()) {
+            if (!line.streaming && line.text.isNotEmpty()) FlowRow(Modifier.padding(top = 2.dp)) {
                 val copied = stringResource(R.string.copied)
                 TextButton(
                     onClick = {
@@ -244,10 +246,15 @@ internal fun Answer(line: ChatLine) {
                         Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
                     },
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                    modifier = Modifier.padding(top = 2.dp),
                 ) {
                     Icon(StarkIcons.Copy, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(stringResource(R.string.copy), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (line.sources.documents.isNotEmpty()) TextButton(onClick = { onSources(line.sources) }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                    modifier = Modifier.testTag("sources-button")) {
+                    Icon(StarkIcons.Document, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.sources_title), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -279,7 +286,6 @@ internal fun questionBubbleOf(t: AppTheme): Color = lerp(t.card, brandOf(t), if 
 
 // The engine names a source "file (locator)" in English: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (OCR))",
 // "notes.md (Chunk 3)", "talk.m4a (Time 00:01:05)". The locator is shown in the app's language (as on the PC).
-private val SOURCE = Regex("""^(.*?\.[A-Za-z0-9]{1,8})\s*\((.*)\)\s*$""")
 private val HOW = Regex("""^(.*?)\s*\((OCR|Vision)\)$""")
 private val PAGE = Regex("""^Page (\d+)$""")
 private val CHUNK = Regex("""^Chunk (\d+)$""")
@@ -292,9 +298,20 @@ private val NAMED = Regex("""^(Sheet|Section|Chapter):? '(.*)'(?: \(chunk \d+\)|
 internal fun readableSource(label: String): String {
     // a name without a locator ("07_rechnung_de.txt") is one isolated piece too: in a right-to-left chip its digits went
     // to the other end ("rechnung_de.txt_07", #652)
-    val m = SOURCE.matchEntire(label.trim()) ?: return bidi(label)
+    val (name, place) = AnswerSources.parts(label)
+    if (place == null) return bidi(label)
     val locale = LocalConfiguration.current.locales[0]
-    var rest = m.groupValues[2].trim()
+    // in Persian and Arabic the line is right to left and the file name ("Brief.pdf") one isolated piece in it, so its
+    // full stop stays where it belongs
+    val file = if (Words.rtl(locale)) "\u200F" + Words.isolate(name) else name
+    return "$file · " + readablePlace(place)
+}
+
+/** The place in a document in the app's words: "Page 2 (OCR)" is "Seite 2, aus dem Bild gelesen" */
+@Composable
+internal fun readablePlace(locator: String): String {
+    val locale = LocalConfiguration.current.locales[0]
+    var rest = locator
     val how = HOW.matchEntire(rest)?.let { h ->
         rest = h.groupValues[1]
         stringResource(if (h.groupValues[2] == "OCR") R.string.src_ocr else R.string.src_vision)
@@ -311,9 +328,6 @@ internal fun readableSource(label: String): String {
                 else -> R.string.src_chapter
             }, bidi(it.groupValues[2]))
         }
-        ?: rest
-    // in Persian and Arabic the line is right to left and the file name ("Brief.pdf") one isolated piece in it, so its
-    // full stop stays where it belongs
-    val file = if (Words.rtl(locale)) "\u200F" + Words.isolate(m.groupValues[1]) else m.groupValues[1]
-    return "$file · " + (if (how != null) where + Words.comma(locale) + how else where)
+        ?: if (rest == "summary of the whole document") stringResource(R.string.src_summary) else bidi(rest)
+    return if (how != null) where + Words.comma(locale) + how else where
 }
