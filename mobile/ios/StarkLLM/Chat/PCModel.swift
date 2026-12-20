@@ -71,6 +71,9 @@ final class PCModel {
     var workspaceID: Int { didSet { prefs.set(workspaceID, forKey: key("workspace")) } }
     var model: String? { didSet { prefs.set(model, forKey: key("model")) } }
     var useKnowledgeBase: Bool { didSet { prefs.set(useKnowledgeBase, forKey: key("kb")) } }
+    var useWebSearch: Bool { didSet { prefs.set(useWebSearch, forKey: key("web")) } }
+    /// only a PC that says so searches the web for a phone, and not while it is fully offline
+    var offersWebSearch: Bool { hello?.searchesWeb == true && !pcOffline }
 
     private let prefs: UserDefaults
     private let onUnpaired: () -> Void
@@ -107,6 +110,7 @@ final class PCModel {
         workspaceID = prefs.integer(forKey: "ask.workspace.\(pc.id)")
         model = prefs.string(forKey: "ask.model.\(pc.id)")
         useKnowledgeBase = prefs.bool(forKey: "ask.kb.\(pc.id)")
+        useWebSearch = prefs.bool(forKey: "ask.web.\(pc.id)")
         waiting = queue?.forPC(pc.id) ?? []
         showKept()
         waitForPC()
@@ -320,7 +324,7 @@ final class PCModel {
     func keep(_ request: ChatRequest, in workspace: Workspace) -> Bool {
         let q = QueuedQuestion(pcID: pc.id, workspaceID: workspace.id, workspaceName: workspace.name, chatID: request.chatID,
                                text: request.message, model: request.model, useKnowledgeBase: request.useKnowledgeBase,
-                               language: request.language)
+                               useWebSearch: request.useWebSearch, language: request.language)
         guard !gone, queue?.add(q) == true else { return false }
         readWaiting()
         hello = nil
@@ -409,7 +413,8 @@ final class PCModel {
             var goOn = true
             do {
                 let request = ChatRequest(workspaceID: q.workspaceID, chatID: q.chatID, message: q.text, language: q.language,
-                                          model: q.model, useKnowledgeBase: q.useKnowledgeBase)
+                                          model: q.model, useKnowledgeBase: q.useKnowledgeBase,
+                                          useWebSearch: q.useWebSearch == true && offersWebSearch)
                 let id = try await service.ask(request, onChat: { reached.set($0) }, onText: { _ in })
                 await arrived(q, chatID: id, complete: true)
             } catch {
