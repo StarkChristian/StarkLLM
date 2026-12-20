@@ -89,6 +89,8 @@ _PLAIN = re.compile(rf"(?:{'|'.join(_EN_DAYS)}), (\d{{1,2}}) ({'|'.join(_EN_MONT
 # one line of the DATE FACTS with a period end: "- [notice period of the documents: ]X + 2 months = Y (…)."
 _ROW = re.compile(r"^- (?P<notice>notice period of the documents: )?.*? \+ (?P<n>\d{1,3}) (?P<unit>days|weeks|months) = "
                   r"(?P<rest>.*)$", re.MULTILINE)
+# a notice counted back from the end of the contract (notice_end.fact): "- last day to give notice ([file]): X, that is ..."
+_LAST_ROW = re.compile(r"^- last day to give notice[^\n]*?: (?P<rest>[^\n]*?), that is ", re.MULTILINE)
 _HEAD = "DATE FACTS (worked out by StarkLLM"
 _SENTENCE_END = re.compile(r"[.!?\n。！？\u061f]")
 _DE_MONTHS = "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split()
@@ -123,11 +125,24 @@ def _block(prompt: str) -> str:
 
 
 def expected(prompt: str, question: str) -> Optional[Tuple[date, str]]:
-    """(the one result date of the DATE FACTS for this question, "notice" or "period"), or None when the prompt has
-    no DATE FACTS, no result for the question, more than one, or a period in days (two ways of counting)."""
+    """(the one result date of the DATE FACTS for this question, "notice", "last" or "period"), or None when the prompt
+    has no DATE FACTS, no result for the question, more than one, or a period in days (two ways of counting). "last": the
+    last day to give notice, counted back from the end of the contract, for a question until when. None for a letter to be
+    written, and for "until when" when the notice runs from any day."""
+    from app.services import notice_end
+    if notice_end.writes(question):
+        return None
+    block = _block(prompt)
+    until = notice_end.asks_last_day(question)
+    if "\n- last day to give notice" in block:
+        days = {_plain_date(m.group("rest")) for m in _LAST_ROW.finditer(block)}
+        alone = "\n- notice period of the documents: " not in block and block.count("\n- last day to give notice") == 1
+        return (days.pop(), "last") if until and alone and len(days) == 1 and None not in days else None
     rows = [(bool(m.group("notice")), int(m.group("n")), m.group("unit"), _plain_date(m.group("rest")))
-            for m in _ROW.finditer(_block(prompt))]
+            for m in _ROW.finditer(block)]
     notice = [r for r in rows if r[0]]
+    if notice and until:
+        return None
     if notice:
         chosen, kind = notice, "notice"
     else:
@@ -707,7 +722,7 @@ def check(answer: str, prompt: str, question: str, read: str, today: date, langu
     out = ""
     try:
         found = expected(prompt, question)
-        if found and wrong_date(answer, found[0], read, today, question):
+        if found and found[1] != "last" and wrong_date(answer, found[0], read, today, question):
             out = line(language, found[0], found[1])
         out = out or letter_line(answer, prompt, question, read, today, language)
     except Exception:  # a check of its own may never cost the answer

@@ -84,6 +84,29 @@ def read(summary: str) -> dict:
     return out
 
 
+def starts_again(summary: str):
+    """Where the model begins to write the summary once more: its first heading a second time, or any heading a third
+    time. None when it does not. A second block without the first heading may still bring lines of its own."""
+    seen, first, at = {}, None, 0
+    for line in str(summary or "").splitlines(keepends=True):
+        head = _heading(line)
+        if head:
+            first = first or head[0]
+            seen[head[0]] = seen.get(head[0], 0) + 1
+            if seen[head[0]] > (1 if head[0] == first else 2):
+                return at
+        at += len(line)
+    return None
+
+
+def without_cut_end(summary: str) -> str:
+    """A summary that stopped at the length limit, without the item it was writing."""
+    text = str(summary or "")
+    if text.endswith("\n"):
+        return text
+    return text[:max(text.rfind("\n"), max((m.start() for m in _NEXT_ITEM.finditer(text)), default=-1), 0)]
+
+
 def write(sections: dict) -> str:
     return "\n".join(f"{name}:\n" + "\n".join(f"- {i}" for i in sections.get(name) or ["none"]) for name in SECTIONS)
 
