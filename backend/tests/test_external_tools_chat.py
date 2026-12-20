@@ -184,6 +184,18 @@ def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, que
     assert native in messages[-2]["content"]
 
 
+@pytest.mark.parametrize("question, kept", [
+    ("Wann muss ich die Rechnung bezahlen?", "Names, amounts, dates and reference numbers"),
+    ("\u06a9\u06cc \u0628\u0627\u06cc\u062f \u0642\u0628\u0636 \u0631\u0627 \u0628\u067e\u0631\u062f\u0627\u0632\u0645\u061f", "Names, amounts and reference numbers")])
+def test_the_prompt_says_one_thing_about_dates(env, question, kept):
+    """Persian: "dates from a document stay exactly as written" stood behind the rule that gives them in the Solar Hijri
+    calendar."""
+    ask, model, _ = env
+    ask(question)
+    assert f"{kept} from a document stay exactly as written in it." in model.prompts[0]
+    assert ("PERSIAN DATES" in model.prompts[0]) == ("dates and" not in kept)
+
+
 def test_a_short_message_in_an_english_chat_on_a_german_interface_stays_english(env):
     """Real n8n, 16 Dec 2026: in an English chat on a German interface the model answered a whole turn in German and
     the confirm card was German too. "Switch on TEST-en-3" has no common English word ("en" in the name even counted
