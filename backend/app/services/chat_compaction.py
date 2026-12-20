@@ -43,6 +43,7 @@ STYLE_MAX_CHARS = 400     # the standing instructions repeated at the end of the
 MARKER = "running summary"   # in the first line of the request: the fake model of the tests knows the call by it
 SECTIONS = summary_sections.SECTIONS
 SMALL_WINDOW = 4096       # up to here a summary is short and made early: the system prompt takes most of the window
+KEPT_SHARE = 0.5          # of the room for new turns after a summary, the turns kept word for word may fill this much
 MAX_PARTS = 4             # one very long message of the user is read in up to this many parts, each in a call of its own
 
 REQUEST = f"""You keep the {MARKER} of a long conversation between a user and StarkLLM, a private assistant on the
@@ -255,7 +256,7 @@ def schedule(background_tasks, chat_id: int, report: dict, model: str, provider:
     note_report(chat_id, report)
     if not needs_summary(report):
         return False
-    background_tasks.add_task(compact, chat_id, model, provider, base_url, api_key, None, False, report.get("window"))
+    background_tasks.add_task(compact, chat_id, model, provider, base_url, api_key, None, False, report.get("window"), report)
     return True
 
 
@@ -268,6 +269,31 @@ def _split_point(rows: list, keep: int) -> int:
     while i < len(rows) and (rows[i].role != "user" or is_tool_result(rows[i].content)):
         i += 1
     return i
+
+
+def _tokens(rows: list) -> int:
+    return context_budget.estimate_messages([{"content": r.content} for r in rows])
+
+
+def _kept_messages(rows: list, keep: int, report: dict) -> int:
+    """How many of the newest messages an automatic summary leaves word for word: `keep` (Settings > Chat), and fewer
+    (at least the newest turn) when those alone would nearly fill the window again. MSI, 2.8.3, Persian, 8192: three
+    turns of 800 tokens and more beside a fixed part of 3,000 did, so a summary came after almost every answer."""
+    window, budget = (report or {}).get("window") or 0, (report or {}).get("budget")
+    if not window or budget is None:
+        return keep
+    fixed, percent = report.get("fixed_tokens") or 0, report.get("trigger_percent") or TRIGGER_PERCENT
+    # the new summary may be longer than the one in the fixed part now
+    grows = max(0, summary_sections.room(window) - (report.get("summary_tokens") or 0))
+    room = (min(percent / 100 * window - fixed, budget) - grows) * KEPT_SHARE
+    while keep > 2 and _tokens(rows[_split_point(rows, keep):]) > room:
+        keep -= 2
+    return keep
+
+
+def _too_little(fold: list) -> bool:
+    """One turn of little text: not worth reading the whole summary again; it waits for the next one."""
+    return len(fold) <= 2 and _tokens(fold) < MIN_FOLD_TOKENS
 
 
 def _turn_lines(rows: list, limit: int = CHUNK_TOKENS) -> list:
@@ -353,15 +379,15 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
 
 
 def compact(chat_id: int, model: str, provider: str = "ollama", base_url: str = None, api_key: str = None,
-            upto_message_id: int = None, manual: bool = False, window: int = None) -> dict:
+            upto_message_id: int = None, manual: bool = False, window: int = None, report: dict = None) -> dict:
     """Fold the older messages of a chat into its summary. Automatic: all but the newest kept turns; manual: up to and
-    including upto_message_id. Returns {"ok", "reason", "summary", "upto"}; never raises."""
+    including upto_message_id. report: what filled the window (schedule). Returns {"ok", "reason", "summary", "upto"}; never raises."""
     with _lock:
         if chat_id in _running:
             return {"ok": False, "reason": "running"}
         _running.add(chat_id)
     try:
-        return _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manual, window)
+        return _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manual, window, report)
     except Exception as e:
         logger.warning(f"Chat summary of chat {chat_id} failed: {e}")
         return {"ok": False, "reason": "error"}
@@ -379,7 +405,7 @@ def _still_there(db, chat_id: int, read_as: dict) -> bool:
     return all(i in now and now[i] == at for i, at in read_as.items())
 
 
-def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manual, window) -> dict:
+def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manual, window, report=None) -> dict:
     from app.db import models
     from app.db.session import SessionLocal
     started = time.time()
@@ -401,9 +427,11 @@ def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manua
         if manual and upto_message_id:
             fold = [r for r in rows if r.id <= upto_message_id]
         else:
-            fold = rows[:_split_point(rows, max(2, 2 * prefs["keep_turns"]))]
+            fold = rows[:_split_point(rows, _kept_messages(rows, max(2, 2 * prefs["keep_turns"]), report))]
         if not fold:
             return {"ok": False, "reason": "nothing to summarise"}
+        if old and not manual and _too_little(fold):
+            return {"ok": False, "reason": "too little new"}
         if not window:   # started by the user: the window a chat with this model has
             window = chat_settings.window(prefs, model, context_budget.window_for(model, provider, base_url))
         # beside the request, the summary so far and the new one; a window of 4096 or less has room for little more
