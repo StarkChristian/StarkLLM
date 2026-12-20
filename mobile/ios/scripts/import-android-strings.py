@@ -56,6 +56,10 @@ KEYS = [
     "kind_price_change", "kind_rent_increase", "kind_payment_notice", "kind_notice", "kind_insurance", "kind_prize",
     "kind_message",
     "reminders", "reminder_public_title", "reminder_public_text",
+    "asks_in", "calendar", "calendar_auto", "calendar_gregory", "calendar_hint", "calendar_islamic",
+    "calendar_persian", "chats_earlier", "chats_pinned", "chats_today", "chats_yesterday", "connection_busy",
+    "dictation_unavailable", "error_no_answer", "home_title", "menu", "new_chat_hint", "recent_chats",
+    "search_chats", "try_again", "upload_no_space",
 ]
 
 # Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
@@ -88,6 +92,8 @@ def rtl_start(text: str) -> str:
     iOS takes a paragraph's direction from its first letter. A right-to-left mark in front fixes the direction."""
     # a name and its number stay together, left to right (iOS isolates the inserted number on its own)
     text = re.sub(r"(StarkLLM %1\$@)", "\u2066\\1\u2069", text)
+    # menu paths: Android draws the arrow "←" itself, the iPhone's own texts use ">", which iOS mirrors
+    text = text.replace(" ← ", " > ")
     return text if text.startswith(RLM) else RLM + text.replace("\n", "\n" + RLM)
 
 

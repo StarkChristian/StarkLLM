@@ -109,7 +109,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Gratuito e open source. StarkLLM sul vostro PC legge i vostri documenti e risponde."
+            "value": "Gratuito e open source. StarkLLM sul Suo PC legge i Suoi documenti e risponde."
           }
         },
         "ja": {
@@ -304,7 +304,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il backup sul PC non è riuscito. Guardate Impostazioni > Backup sul PC."
+            "value": "Il backup sul PC non è riuscito. Guardi Impostazioni > Backup sul PC."
           }
         },
         "ja": {
@@ -435,7 +435,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC sta passando completamente offline. Verificatelo sul PC; questo dispositivo lo raggiungerà di nuovo quando lo riattiverete lì."
+            "value": "Il PC sta passando completamente offline. Lo verifichi sul PC; questo dispositivo lo raggiungerà di nuovo quando Lei lo riattiverà lì."
           }
         },
         "ja": {
@@ -501,7 +501,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivatelo sul PC (Impostazioni > Privacy e rete)."
+            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, lo riattivi sul PC (Impostazioni > Privacy e rete)."
           }
         },
         "ja": {
@@ -567,7 +567,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC non è passato offline. Riprovate, oppure cambiatelo sul PC (Impostazioni > Privacy e rete)."
+            "value": "Il PC non è passato offline. Riprovi, oppure lo cambi sul PC (Impostazioni > Privacy e rete)."
           }
         },
         "ja": {
@@ -763,7 +763,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Per avviare un backup o mettere StarkLLM offline da questo dispositivo, consentite «gestire» sul PC in Impostazioni > Telefono."
+            "value": "Per avviare un backup o mettere StarkLLM offline da questo dispositivo, consenta «gestire» sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
@@ -1088,7 +1088,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un'altra risposta è ancora in arrivo. Chiedete di nuovo tra un momento."
+            "value": "Un'altra risposta è ancora in arrivo. Chieda di nuovo tra un momento."
           }
         },
         "ja": {
@@ -1483,7 +1483,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Impostate prima un codice su questo dispositivo."
+            "value": "Imposti prima un codice su questo dispositivo."
           }
         },
         "ja": {
@@ -1808,7 +1808,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Va nell'area di lavoro «%1$@» del vostro PC; il PC lo legge, anche il testo nelle foto."
+            "value": "Va nell'area di lavoro «%1$@» del Suo PC; il PC lo legge, anche il testo nelle foto."
           }
         },
         "ja": {
@@ -2724,7 +2724,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM usa la fotocamera solo quando toccate: per leggere il codice QR del vostro PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
+            "value": "StarkLLM usa la fotocamera solo quando Lei tocca: per leggere il codice QR del Suo PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
           }
         },
         "ja": {
@@ -3180,7 +3180,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scegliete un'immagine del codice"
+            "value": "Scelga un'immagine del codice"
           }
         },
         "ja": {
@@ -3310,7 +3310,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confermate che siete voi"
+            "value": "Confermi che è Lei"
           }
         },
         "ja": {
@@ -3375,7 +3375,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM si collegherà a questo PC nella rete di casa (%1$@). Continuate solo se il codice è mostrato sul vostro PC."
+            "value": "StarkLLM si collegherà a questo PC nella rete di casa (%1$@). Continui solo se il codice è mostrato sul Suo PC."
           }
         },
         "ja": {
@@ -4288,7 +4288,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM sul PC legge queste date dalle vostre lettere con regole fisse; nessun modello di IA le indovina. Controllate la lettera prima di fidarvi di una data."
+            "value": "StarkLLM sul PC legge queste date dalle Sue lettere con regole fisse; nessun modello di IA le indovina. Controlli la lettera prima di fidarsi di una data."
           }
         },
         "ja": {
@@ -5979,7 +5979,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guardate l’app con lettere di esempio, senza PC. Non viene inviato nulla."
+            "value": "Guardi l’app con lettere di esempio, senza PC. Non viene inviato nulla."
           }
         },
         "ja": {
@@ -6240,7 +6240,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Non è stato capito nulla. Riprovate."
+            "value": "Non è stato capito nulla. Riprovi."
           }
         },
         "ja": {
@@ -6299,7 +6299,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PC non ha più la registrazione. Dettate di nuovo."
+            "value": "Il PC non ha più la registrazione. Detti di nuovo."
           }
         },
         "ja": {
@@ -6627,7 +6627,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile capire la registrazione. Riprovate."
+            "value": "Non è stato possibile capire la registrazione. Riprovi."
           }
         },
         "ja": {
@@ -6763,7 +6763,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiedete qualsiasi cosa sui documenti di quest'area di lavoro."
+            "value": "Chieda qualsiasi cosa sui documenti di quest'area di lavoro."
           }
         },
         "ja": {
@@ -6829,7 +6829,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Questo dispositivo può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentitelo sul PC in Impostazioni > Telefono."
+            "value": "Questo dispositivo può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, lo consenta sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
@@ -6894,7 +6894,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo codice è scaduto o è già stato usato. Mostrate un nuovo codice QR sul PC."
+            "value": "Questo codice è scaduto o è già stato usato. Mostri un nuovo codice QR sul PC."
           }
         },
         "ja": {
@@ -6960,7 +6960,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC è occupato o al momento non risponde. Riprovate tra un attimo."
+            "value": "Il PC è occupato o al momento non risponde. Riprovi tra un attimo."
           }
         },
         "ja": {
@@ -7026,7 +7026,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC non lo consente per questo dispositivo. Potete cambiarlo sul PC in Impostazioni > Telefono."
+            "value": "Il PC non lo consente per questo dispositivo. Può cambiarlo sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
@@ -7092,7 +7092,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Associate il dispositivo nella rete di casa, nella stessa rete Wi-Fi del PC."
+            "value": "Associ il dispositivo nella rete di casa, nella stessa rete Wi-Fi del PC."
           }
         },
         "ja": {
@@ -7223,7 +7223,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM sul PC non è riuscito a farlo. Riprovate tra un momento."
+            "value": "StarkLLM sul PC non è riuscito a farlo. Riprovi tra un momento."
           }
         },
         "ja": {
@@ -7289,7 +7289,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Questo PC ha già dieci dispositivi associati. Rimuovetene prima uno sul PC (Impostazioni > Telefono)."
+            "value": "Questo PC ha già dieci dispositivi associati. Ne rimuova prima uno sul PC (Impostazioni > Telefono)."
           }
         },
         "ja": {
@@ -7355,7 +7355,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Questo dispositivo non è più associato al PC. Associatelo di nuovo."
+            "value": "Questo dispositivo non è più associato al PC. Lo associ di nuovo."
           }
         },
         "ja": {
@@ -7552,7 +7552,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PC non ha accettato il codice. Mostrate un nuovo codice QR sul PC."
+            "value": "Il PC non ha accettato il codice. Mostri un nuovo codice QR sul PC."
           }
         },
         "ja": {
@@ -7617,7 +7617,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "All'indirizzo del PC ha risposto un altro dispositivo, non il PC associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul PC, associate di nuovo con un nuovo codice QR."
+            "value": "All'indirizzo del PC ha risposto un altro dispositivo, non il PC associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul PC, associ di nuovo con un nuovo codice QR."
           }
         },
         "ja": {
@@ -7877,7 +7877,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tenete premuto per parlare"
+            "value": "Tenga premuto per parlare"
           }
         },
         "ja": {
@@ -8007,7 +8007,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Va in «%1$@» sul vostro PC"
+            "value": "Va in «%1$@» sul Suo PC"
           }
         },
         "ja": {
@@ -9355,7 +9355,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rescisión"
+            "value": "Rescisión del contrato"
           }
         },
         "fa": {
@@ -9893,7 +9893,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiedete ai vostri documenti…"
+            "value": "Chieda ai Suoi documenti…"
           }
         },
         "ja": {
@@ -10330,13 +10330,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posez une question sur une lettre ou sur autre chose"
+            "value": "Posez une question sur un courrier ou sur autre chose"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiedete di una lettera o di qualsiasi altra cosa"
+            "value": "Chieda di una lettera o di qualsiasi altra cosa"
           }
         },
         "tr": {
@@ -10360,7 +10360,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "询问一封信或其他任何事情"
+            "value": "询问一封信件或其他任何事情"
           }
         },
         "ja": {
@@ -10543,7 +10543,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ancora nessuna area di lavoro. Createne una in StarkLLM sul vostro PC."
+            "value": "Ancora nessuna area di lavoro. Ne crei una in StarkLLM sul Suo PC."
           }
         },
         "ja": {
@@ -10868,7 +10868,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprite StarkLLM sul vostro PC."
+            "value": "Apra StarkLLM sul Suo PC."
           }
         },
         "ja": {
@@ -10933,7 +10933,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Andate in Impostazioni > Telefono, attivatelo e scegliete «Mostra codice QR»."
+            "value": "Vada in Impostazioni > Telefono, lo attivi e scelga «Mostra codice QR»."
           }
         },
         "ja": {
@@ -10999,7 +10999,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scansionate il codice con questo dispositivo. Dispositivo e PC devono essere sulla stessa Wi-Fi."
+            "value": "Scansioni il codice con questo dispositivo. Dispositivo e PC devono essere sulla stessa Wi-Fi."
           }
         },
         "ja": {
@@ -11065,7 +11065,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Fate domande sui documenti del vostro PC dal dispositivo."
+            "value": "Faccia domande sui documenti del Suo PC dal dispositivo."
           }
         },
         "ja": {
@@ -11130,7 +11130,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collegare al vostro PC"
+            "value": "Collegare al Suo PC"
           }
         },
         "ja": {
@@ -11326,7 +11326,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Oppure incollate il link copiato da StarkLLM sul vostro PC:"
+            "value": "Oppure incolli il link copiato da StarkLLM sul Suo PC:"
           }
         },
         "ja": {
@@ -11391,7 +11391,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PC non si collega a internet e non accetta questo dispositivo. Le vostre domande aspettano qui finché sul PC non torna su «Connesso» (Impostazioni > Privacy e rete)."
+            "value": "Il PC non si collega a internet e non accetta questo dispositivo. Le Sue domande aspettano qui finché sul PC non torna su «Connesso» (Impostazioni > Privacy e rete)."
           }
         },
         "ja": {
@@ -11522,7 +11522,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "La dettatura ha bisogno del microfono. Potete consentirlo nelle Impostazioni."
+            "value": "La dettatura ha bisogno del microfono. Può consentirlo nelle Impostazioni."
           }
         },
         "ja": {
@@ -11588,7 +11588,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "I promemoria hanno bisogno del permesso di mostrare notifiche. Potete concederlo nelle Impostazioni."
+            "value": "I promemoria hanno bisogno del permesso di mostrare notifiche. Può concederlo nelle Impostazioni."
           }
         },
         "ja": {
@@ -12174,7 +12174,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC non è raggiungibile e ci sono già %1$lld domande in attesa. La vostra domanda è ancora nel campo; annullatene una in attesa per conservarla."
+            "value": "Il PC non è raggiungibile e ci sono già %1$lld domande in attesa. La Sua domanda è ancora nel campo; ne annulli una in attesa per conservarla."
           }
         },
         "ja": {
@@ -12240,7 +12240,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le domande restano cifrate solo su questo dispositivo e vengono inviate solo al vostro PC."
+            "value": "Le domande restano cifrate solo su questo dispositivo e vengono inviate solo al Suo PC."
           }
         },
         "ja": {
@@ -12371,7 +12371,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC non è raggiungibile e questo dispositivo non ha potuto conservare la vostra domanda per dopo, ad esempio perché non c'è spazio libero. È ancora nel campo."
+            "value": "Il PC non è raggiungibile e questo dispositivo non ha potuto conservare la Sua domanda per dopo, ad esempio perché non c'è spazio libero. È ancora nel campo."
           }
         },
         "ja": {
@@ -12502,7 +12502,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC non è raggiungibile. La vostra domanda resta su questo dispositivo e verrà inviata appena il PC sarà raggiungibile."
+            "value": "Il PC non è raggiungibile. La Sua domanda resta su questo dispositivo e verrà inviata appena il PC sarà raggiungibile."
           }
         },
         "ja": {
@@ -12957,7 +12957,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrazione… rilasciate per finire"
+            "value": "Registrazione… rilasci per finire"
           }
         },
         "ja": {
@@ -13087,7 +13087,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprite StarkLLM per vederla."
+            "value": "Apra StarkLLM per vederla."
           }
         },
         "ja": {
@@ -13478,7 +13478,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inquadrate il codice QR sullo schermo del vostro PC."
+            "value": "Inquadri il codice QR sullo schermo del Suo PC."
           }
         },
         "ja": {
@@ -13674,7 +13674,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC non ha un account connesso per questo dispositivo. Aprite StarkLLM sul PC e accedete. Se il PC ha più account, associate di nuovo il dispositivo mentre il vostro account è connesso sul PC."
+            "value": "StarkLLM sul PC non ha un account connesso per questo dispositivo. Apra StarkLLM sul PC e acceda. Se il PC ha più account, associ di nuovo il dispositivo mentre il Suo account è connesso sul PC."
           }
         },
         "ja": {
@@ -13739,7 +13739,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Associate prima questo dispositivo al vostro PC, nell'app StarkLLM."
+            "value": "Associ prima questo dispositivo al Suo PC, nell'app StarkLLM."
           }
         },
         "ja": {
@@ -14976,7 +14976,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificate prima di pagare"
+            "value": "Verifichi prima di pagare"
           }
         },
         "ja": {
@@ -15041,7 +15041,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa lettera contiene una nota nascosta per gli assistenti IA. StarkLLM l'ha ignorata; verificate la lettera prima di pagare."
+            "value": "Questa lettera contiene una nota nascosta per gli assistenti IA. StarkLLM l'ha ignorata; verifichi la lettera prima di pagare."
           }
         },
         "ja": {
@@ -15171,7 +15171,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Possibile truffa: non pagate prima di averlo verificato con il mittente"
+            "value": "Possibile truffa: non paghi prima di averlo verificato con il mittente"
           }
         },
         "ja": {
@@ -15367,7 +15367,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PC sta trascrivendo ciò che avete detto…"
+            "value": "Il PC sta trascrivendo ciò che ha detto…"
           }
         },
         "ja": {
@@ -15564,7 +15564,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Per usare di nuovo StarkLLM vi servirà un nuovo codice QR dal PC. Rimuovete anche questo dispositivo sul PC in Impostazioni > Telefono."
+            "value": "Per usare di nuovo StarkLLM Le servirà un nuovo codice QR dal PC. Rimuova anche questo dispositivo sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
@@ -15695,7 +15695,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM non ha trovato queste parole citate nei documenti. Verificatele prima di farvi affidamento:"
+            "value": "StarkLLM non ha trovato queste parole citate nei documenti. Le verifichi prima di farvi affidamento:"
           }
         },
         "ja": {
@@ -15761,7 +15761,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il file non è stato inviato: questo dispositivo non riusciva più a leggerlo, ad esempio perché era bloccato. Riprovate."
+            "value": "Il file non è stato inviato: questo dispositivo non riusciva più a leggerlo, ad esempio perché era bloccato. Riprovi."
           }
         },
         "ja": {
@@ -15893,7 +15893,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC lo ha letto. Ora potete fare domande al riguardo."
+            "value": "Il PC lo ha letto. Ora può fare domande al riguardo."
           }
         },
         "ja": {
@@ -16350,7 +16350,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le prossime scadenze dalle vostre lettere"
+            "value": "Le prossime scadenze dalle Sue lettere"
           }
         },
         "ja": {
