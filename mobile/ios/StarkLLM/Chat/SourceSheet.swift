@@ -6,7 +6,7 @@ import SwiftUI
 struct SourceSheet: View {
     let sources: AnswerSources
     /// the document that was tapped: the sheet opens at it
-    let first: String
+    let first: Int
     @Environment(\.dismiss) private var dismiss
     @Environment(\.layoutDirection) private var appDirection
     @Environment(\.dynamicTypeSize) private var size
@@ -15,14 +15,14 @@ struct SourceSheet: View {
         NavigationStack {
             ScrollViewReader { list in
                 List {
-                    ForEach(sources.documents, id: \.self) { name in
+                    ForEach(sources.documents) { document in
                         Section {
-                            Label(AnswerView.readable(name), systemImage: "doc.text").font(.headline)
+                            Label(AnswerView.readable(document.name), systemImage: "doc.text").font(.headline)
                                 .accessibilityAddTraits(.isHeader)
-                                .id(name)
-                            ForEach(sources.passages[name] ?? [], id: \.self) { passage($0) }
+                                .id(document.id)
+                            ForEach(document.passages, id: \.self) { passage($0) }
                         } header: {
-                            if name == sources.documents.first, !sources.passages.isEmpty {
+                            if document.id == sources.documents.first?.id, sources.hasPassages {
                                 Text("sources_hint").font(.subheadline).foregroundStyle(Brand.quiet).textCase(nil).padding(.bottom, 6)
                             }
                         }
@@ -30,7 +30,7 @@ struct SourceSheet: View {
                     }
                 }
                 .labelStyle(RowLabelStyle())
-                .onAppear { if first != sources.documents.first { list.scrollTo(first, anchor: .top) } }
+                .onAppear { if first != sources.documents.first?.id { list.scrollTo(first, anchor: .top) } }
             }
             .themedScreen()
             .navigationTitle(Text("sources_title"))
