@@ -292,7 +292,7 @@ def jobs(args):
             if "chat" in args.parts:
                 for mode in args.mode:
                     for p in texts["prompts"]:
-                        if (mode != "docs" or p.get("letter")) and (not args.only or p["id"] in args.only):
+                        if (mode != "docs" or p.get("letter")) and (p["id"] in args.only if args.only else not p.get("extra")):
                             for n in range(args.repeat):  # "cancel#2" is the second try, with another seed
                                 out.append(((full(model), lang, mode, p["id"] + (f"#{n + 1}" if n else "")), p))
             if "picture" in args.parts:
@@ -387,7 +387,7 @@ def rescore(rows):
 def summary(rows):
     """Percent of the points per model and language, one table per mode (Markdown); "app" also apart for letters to send
     and for everything else (understanding and explaining)."""
-    letters = {p["id"] for p in load("en")["prompts"] if p.get("kind") == "letter"}
+    letters = {p["id"] for c in ("en", "fa") for p in load(c)["prompts"] if p.get("kind") == "letter"}
     cells, speed = defaultdict(list), defaultdict(list)
     for (model, lang, mode, pid), r in rows.items():
         if r.get("error"):
