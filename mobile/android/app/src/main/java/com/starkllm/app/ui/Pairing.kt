@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.Manifest
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -38,6 +41,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -60,6 +66,9 @@ import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.UiState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun PairScreen(state: UiState, vm: AppViewModel) {
@@ -120,7 +129,7 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
                         }
                     }
                     if (cameraFailed) {
-                        // there is no other way to pair than the QR code: the PC's code holds the certificate's fingerprint
+                        // without a camera: a picture of the code or the PC's link (OtherWays)
                         Text(stringResource(R.string.camera_unavailable), color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
                     }
@@ -153,6 +162,7 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
                         Step(3, stringResource(R.string.pair_step3))
                     }
                 }
+                OtherWays(vm)
                 Row(Modifier.padding(top = 16.dp, bottom = 24.dp), verticalAlignment = Alignment.Top) {
                     Icon(Icons.Filled.Lock, null, Modifier.padding(top = 2.dp).size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodySmall,
@@ -162,6 +172,36 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         }
     }
 }
+
+/** Pairing without the camera: a picture of the PC's QR code, or the link the PC copies beside it (as the iPhone app) */
+@Composable
+private fun OtherWays(vm: AppViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // the system's picker: the app sees the one picture only and needs no permission
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { vm.scanned(withContext(Dispatchers.IO) { readPairingPicture(context, uri) }.orEmpty()) }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp).testTag("other-ways")) {
+        OutlinedButton(
+            onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp),
+        ) {
+            Icon(StarkIcons.Image, null, Modifier.size(18.dp))
+            Text(stringResource(R.string.choose_qr_picture), Modifier.padding(start = 10.dp), textAlign = TextAlign.Center)
+        }
+        Text(stringResource(R.string.paste_pairing_link), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
+        // the clipboard is read on this tap only; the text goes the way of a scanned code (parse, confirm, pair)
+        OutlinedButton(
+            onClick = { vm.scanned(clipboardText(context)) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(14.dp),
+        ) { Text(stringResource(R.string.paste_link), textAlign = TextAlign.Center) }
+    }
+}
+
+private fun clipboardText(context: Context): String =
+    context.getSystemService(ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString().orEmpty()
 
 @Composable
 private fun Step(n: Int, text: String) {

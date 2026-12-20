@@ -25,6 +25,9 @@ import com.starkllm.app.ui.Dates
 /**
  * Home-screen widget: the next three open deadlines, from what the app last read from the PC (no network here). With
  * the app lock on it shows only how many are open: sender, amount and text would be readable without unlocking the app.
+ * With nothing read yet, or kept deadlines that can no longer be read, it asks to open the app (never "none are open").
+ * After a restart Android runs the app, this widget and the reminders only once the phone was unlocked; until then a
+ * launcher that shows the widget has only its layout, with the same words.
  */
 class DeadlinesWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context, manager, ids)
@@ -92,6 +95,7 @@ class DeadlinesWidget : AppWidgetProvider() {
         internal fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = AppPrefs(context)
             val all = prefs.cachedDeadlines
+            val empty = if (all.isEmpty() && !prefs.deadlinesKept) R.string.widget_unread else R.string.no_deadlines
             val lines = if (prefs.appLock) {
                 if (all.isEmpty()) emptyList() else listOf(com.starkllm.app.ui.Words.digits(context.resources.getQuantityString(R.plurals.widget_locked, all.size, all.size), context.resources.configuration.locales[0]))
             } else {
@@ -105,6 +109,7 @@ class DeadlinesWidget : AppWidgetProvider() {
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.widget_deadlines)
                 views.setOnClickPendingIntent(R.id.widget_root, open)
+                views.setTextViewText(R.id.widget_empty, context.getString(empty))
                 views.setViewVisibility(R.id.widget_empty, if (lines.isEmpty()) View.VISIBLE else View.GONE)
                 val size = sizeOf(context, manager.getAppWidgetOptions(id))
                 val shown = lines.take(rowsThatFit(context, lines, size.first, size.second))

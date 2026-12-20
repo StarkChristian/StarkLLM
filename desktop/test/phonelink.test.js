@@ -545,9 +545,94 @@ test('a phone set to "manage" runs the actions of the desktop app; the level sur
   assert.strictEqual(again.status().devices[0].level, 'manage');
 });
 
+// Stop from a phone: POST chat/stop with the id the phone gave its question
+const STOP_PATH = '/api/v1/chat/stop';
+const sendAs = (port, token, p, body) => request(port, { method: 'POST', path: p, headers: { ...(token ? { [DEVICE_HEADER]: token } : {}), 'content-type': 'application/json' }, body });
+async function secondPhone(s, name) {
+  const q = new URL(s.link.startPairing().uri).searchParams;
+  const r = await request(s.port, { method: 'POST', path: '/phone/v1/pair', body: { code: q.get('c'), name } });
+  return { token: r.json.token, deviceId: r.json.device_id };
+}
+
+test('a phone stops its own answer: the gate puts the device in front of the id, in the question and in the stop', async (t) => {
+  const s = await paired(t);
+  s.link.setLevel(s.deviceId, 'ask');
+  const id = crypto.randomUUID();
+  assert.strictEqual((await sendAs(s.port, s.token, '/api/v1/chat/', { workspace_id: 1, message: 'x', request_id: id })).status, 200);
+  const asked = JSON.parse(s.engine.seen.at(-1).body);
+  assert.deepStrictEqual(asked, { workspace_id: 1, message: 'x', request_id: `phone:${s.deviceId}:${id}` });
+  assert.ok(asked.request_id.length <= 80, 'the engine takes at most 80 characters');
+  // nothing but the id goes on to the engine
+  assert.strictEqual((await sendAs(s.port, s.token, STOP_PATH, { request_id: id, chat_id: 7, user_id: 1 })).status, 200);
+  assert.strictEqual(s.engine.seen.at(-1).url, STOP_PATH);
+  assert.deepStrictEqual(JSON.parse(s.engine.seen.at(-1).body), { request_id: asked.request_id });
+});
+
+test('a phone cannot stop an answer of another phone or of the PC', async (t) => {
+  const s = await paired(t);
+  const other = await secondPhone(s, 'Phone B');
+  assert.notStrictEqual(other.deviceId, s.deviceId);
+  const id = 'same-id';   // also an id the PC's own page used
+  await sendAs(s.port, s.token, '/api/v1/chat/', { workspace_id: 1, message: 'x', request_id: id });
+  const first = JSON.parse(s.engine.seen.at(-1).body).request_id;
+  await sendAs(s.port, other.token, STOP_PATH, { request_id: id });
+  const theirs = JSON.parse(s.engine.seen.at(-1).body).request_id;
+  assert.strictEqual(theirs, `phone:${other.deviceId}:${id}`);
+  assert.ok(theirs !== first && theirs !== id);
+  // the other phone's id spelled out, with its device in front
+  const before = s.engine.seen.length;
+  assert.strictEqual((await sendAs(s.port, other.token, STOP_PATH, { request_id: first })).status, 400);
+  assert.strictEqual(s.engine.seen.length, before);
+});
+
+test('only a short id of letters, digits and dashes; an odd one stops nothing and leaves the question alone', async (t) => {
+  const s = await paired(t);
+  const before = s.engine.seen.length;
+  const odd = ['', 'a'.repeat(37), 'a b', 'a:b', 'a/b', 'a_b', 'a.b', 'abc\n', '\u0661\u0662', 12, true, null, ['abc'], { a: 1 }, undefined];
+  for (const id of odd) {
+    const r = await sendAs(s.port, s.token, STOP_PATH, { request_id: id });
+    assert.strictEqual(r.status, 400, JSON.stringify(id));
+  }
+  for (const body of ['', 'null', '[]', '"abc"', '{"request_id":']) assert.strictEqual((await sendAs(s.port, s.token, STOP_PATH, body)).status, 400, body);
+  // a large body is cut off, as everywhere on the phone link
+  await sendAs(s.port, s.token, STOP_PATH, { request_id: 'abc', more: 'x'.repeat(5000) }).then((r) => assert.strictEqual(r.status, 413), () => {});
+  assert.strictEqual(s.engine.seen.length, before, 'nothing reached the engine');
+  for (const id of odd) {
+    assert.strictEqual((await sendAs(s.port, s.token, '/api/v1/chat/', { workspace_id: 1, message: 'x', request_id: id })).status, 200);
+    assert.deepStrictEqual(JSON.parse(s.engine.seen.at(-1).body), { workspace_id: 1, message: 'x' });
+  }
+});
+
+test('no stop without a pairing, after the removal, or with the account signed out', async (t) => {
+  const sessions = new Map([['anna', 'ANNA-SESSION']]);
+  const s = await setup(t, {
+    link: { sessionFor: (u) => sessions.get(u) || null },
+    engine: (r, res) => { res.writeHead(r.headers.authorization ? 200 : 401, { 'content-type': 'application/json' }); res.end('{}'); }
+  });
+  await s.link.setEnabled(true);
+  const q = new URL(s.link.startPairing({ user: 'anna' }).uri).searchParams;
+  const port = s.link.status().port;
+  const { token, device_id: deviceId } = (await request(port, { method: 'POST', path: '/phone/v1/pair', body: { code: q.get('c'), name: 'Phone A' } })).json;
+  assert.strictEqual((await sendAs(port, token, STOP_PATH, { request_id: 'abc' })).status, 200);
+  assert.strictEqual(s.engine.seen.at(-1).headers.authorization, 'Bearer ANNA-SESSION');
+  // signed out on the PC: another session of this PC is not used for it, the engine refuses
+  sessions.delete('anna');
+  assert.strictEqual((await sendAs(port, token, STOP_PATH, { request_id: 'abc' })).status, 401);
+  assert.strictEqual(s.engine.seen.at(-1).headers.authorization, undefined);
+  const before = s.engine.seen.length;
+  for (const wrong of [null, 'not-a-token']) assert.strictEqual((await sendAs(port, wrong, STOP_PATH, { request_id: 'abc' })).status, 401);
+  s.link.removeDevice(deviceId);
+  assert.strictEqual((await sendAs(port, token, STOP_PATH, { request_id: 'abc' }).catch(() => ({ status: 401 }))).status, 401);
+  assert.strictEqual(s.engine.seen.length, before);
+});
+
 test('levels of the allow-list', () => {
   assert.deepStrictEqual(LEVELS, ['ask', 'work', 'manage']);
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/'), 'ask');
+  // 'ask' is the lowest level: a paired phone has at least that one
+  assert.strictEqual(neededLevel('POST', '/api/v1/chat/stop'), 'ask');
+  for (const p of ['/api/v1/chat/stop/', '/api/v1/chat/stop/1', '/api/v1/chat/session/1/stop']) assert.strictEqual(neededLevel('POST', p), null, p);
+  assert.strictEqual(neededLevel('GET', '/api/v1/chat/stop'), null);
   assert.strictEqual(neededLevel('POST', '/api/v1/voice/transcribe'), 'ask');
   assert.strictEqual(neededLevel('POST', '/api/v1/voice/again'), 'ask');
   assert.strictEqual(neededLevel('POST', '/api/v1/voice/done'), 'ask');

@@ -24,6 +24,8 @@ const https = require('https');
 const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
+const phoneChat = require('./phone-chat');
+const { isCloudModel } = phoneChat;
 
 const FIRST_PORT = 47615;
 const PORT_TRIES = 10;
@@ -57,6 +59,7 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/chat\/messages\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/chat\/models$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/?$/, 'ask'],
+  ['POST', /^\/api\/v1\/chat\/stop$/, 'ask'], // the phone's own answers only (phone-chat.js)
   ['POST', /^\/api\/v1\/voice\/(transcribe|again|done)$/, 'ask'], // again: in another language; done: the engine drops the sound
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
@@ -69,8 +72,7 @@ const ALLOWED = [
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>
 const PHONE_ACTIONS = ['backup-now', 'go-offline'];
 const CHAT = /^\/api\/v1\/chat\/?$/;
-// the fields of a chat request a phone may set (the apps send these); every other one is dropped, also one the engine learns later
-const CHAT_FIELDS = new Set(['workspace_id', 'chat_id', 'message', 'stream', 'language', 'model', 'use_knowledge_base', 'today']);
+const STOP = /^\/api\/v1\/chat\/stop$/;
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
@@ -106,13 +108,6 @@ function bodyLimit(pathname) {
   return SMALL_BODY;
 }
 
-// Ollama's cloud models run on Ollama's servers although StarkLLM talks to the local Ollama. The same rule as
-// is_cloud_model in backend/app/core/netguard.py.
-function isCloudModel(name) {
-  const n = String(name || '').toLowerCase();
-  if (!n) return false;
-  return n.endsWith(':cloud') || n.endsWith('-cloud') || n.split('/').pop().includes(':cloud') || n.split(':').pop().includes('-cloud');
-}
 const levelOf = (device) => (LEVELS.includes(device && device.level) ? device.level : DEFAULT_LEVEL);
 
 const plainAddress = (a) => String(a || '').replace(/^::ffff:/i, '');
@@ -561,15 +556,20 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     let model = null;
     if (req.method === 'POST' && CHAT.test(url.pathname)) {
       try {
-        const data = JSON.parse((await readBody(req, SMALL_BODY)).toString('utf8'));
-        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
-        for (const f of Object.keys(data)) if (!CHAT_FIELDS.has(f)) delete data[f];
+        const data = phoneChat.question(device, await readBody(req, SMALL_BODY));
         model = data.model;
         body = Buffer.from(JSON.stringify(data));
       } catch (e) {
         return send(res, e.status || 400, { error: 'bad-request' });
       }
       if (isCloudModel(model)) return send(res, 403, { error: 'cloud-model-not-on-phone' });
+      headers['content-type'] = 'application/json';
+    } else if (req.method === 'POST' && STOP.test(url.pathname)) {
+      try {
+        body = Buffer.from(JSON.stringify(phoneChat.stop(device, await readBody(req, 4096))));
+      } catch (e) {
+        return send(res, e.status || 400, { error: 'bad-request' });
+      }
       headers['content-type'] = 'application/json';
     } else if (WITH_BODY.has(req.method)) {
       try {
@@ -960,4 +960,4 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
 }
 
 module.exports = { createPhoneLink, isAllowed, neededLevel, homeAddresses, pairingUri, isCloudModel, bodyLimit, ALLOWED, LEVELS,
-  DEFAULT_LEVEL, PHONE_ACTIONS, CHAT_FIELDS, DEVICE_HEADER, FIRST_PORT };
+  DEFAULT_LEVEL, PHONE_ACTIONS, DEVICE_HEADER, FIRST_PORT };

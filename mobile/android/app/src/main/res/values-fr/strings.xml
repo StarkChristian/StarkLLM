@@ -16,8 +16,11 @@
     <string name="suggestion_3">Combien dois-je payer, et avant quand ?</string>
     <string name="copy">Copier</string>
     <string name="copied">Copié</string>
-    <string name="privacy_note">Vos documents et le modèle d’IA restent sur votre PC. Le téléphone se connecte via votre réseau domestique ou, si vous l’autorisez sur le PC, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré du téléphone jusqu’au PC, et il n’affiche que les réponses.</string>
+    <string name="privacy_note">Vos documents et le modèle d’IA restent sur votre PC. Le téléphone se connecte via votre réseau domestique ou, si vous l’autorisez sur le PC, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré du téléphone jusqu’au PC. Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré.</string>
     <string name="scan_button">Scanner le code QR</string>
+    <string name="choose_qr_picture">Choisir une image du code</string>
+    <string name="paste_pairing_link">Ou collez le lien copié par StarkLLM sur votre PC :</string>
+    <string name="paste_link">Coller le lien</string>
     <string name="scan_hint">Pointez l\'appareil photo vers le code QR affiché sur votre PC.</string>
     <string name="camera_permission_needed">StarkLLM n\'utilise l\'appareil photo que lorsque vous touchez : pour lire le code QR de votre PC ou photographier un courrier pour votre PC. Rien n\'est enregistré en arrière-plan.</string>
     <string name="not_a_starkllm_code">Ce n\'est pas un code d\'association StarkLLM.</string>
@@ -76,6 +79,7 @@
     <string name="home_subtitle">Que souhaitez-vous savoir sur vos documents ?</string>
     <string name="loading">Chargement…</string>
     <string name="no_deadlines">Aucune échéance ouverte.</string>
+    <string name="widget_unread">Ouvrez StarkLLM pour voir vos échéances.</string>
     <string name="recent_documents">Nouveaux documents</string>
     <string name="inbox_new">Nouveaux : %1$d</string>
     <string name="attach">Ajouter</string>
@@ -231,7 +235,7 @@
     <string name="help_pcs_title">PC et droits du téléphone</string>
     <string name="help_pcs">• Sur le PC, Paramètres &gt; Téléphone fixe pour chaque téléphone : seulement demander, demander et envoyer, ou aussi gérer le PC.\n• « Ce PC » montre modèle, sauvegarde et protection, et avec « gérer » propose Sauvegarder maintenant et Passer entièrement hors ligne, chaque fois après votre empreinte.\n• Plusieurs PC : changez dans le menu.</string>
     <string name="help_privacy_title">Confidentialité et sécurité</string>
-    <string name="help_privacy">• Les documents et le modèle d\'IA ne quittent jamais votre PC ; le téléphone n\'affiche que les réponses.\n• La connexion est chiffrée et le téléphone ne fait confiance qu\'au PC dont il a scanné le code QR.\n• La clé du téléphone est enfermée dans l\'Android Keystore ; l\'app n\'a ni sauvegarde cloud, ni publicité, ni pistage.\n• Paramètres &gt; Verrouillage de l\'app demande votre empreinte à l\'ouverture.\n• La liste des langues réglées sur votre téléphone est envoyée à votre PC avec l\'enregistrement, pour qu\'il reconnaisse votre langue. Votre PC ne conserve pas cette liste.</string>
+    <string name="help_privacy">• Les documents et le modèle d\'IA ne quittent jamais votre PC. Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré.\n• La connexion est chiffrée et le téléphone ne fait confiance qu\'au PC dont il a scanné le code QR.\n• La clé du téléphone est enfermée dans l\'Android Keystore ; l\'app n\'a ni sauvegarde cloud, ni publicité, ni pistage.\n• Paramètres &gt; Verrouillage de l\'app demande votre empreinte à l\'ouverture.\n• La liste des langues réglées sur votre téléphone est envoyée à votre PC avec l\'enregistrement, pour qu\'il reconnaisse votre langue. Votre PC ne conserve pas cette liste.</string>
     <string name="help_trouble_title">Si quelque chose ne marche pas</string>
     <string name="help_trouble">• « PC injoignable » : le PC est-il allumé, StarkLLM fonctionne-t-il, le téléphone est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas le PC associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « Le PC ne l\'autorise pas » : changez le niveau sur le PC dans Paramètres &gt; Téléphone.\n• « Entièrement hors ligne » : rétablissez-le sur le PC dans Paramètres &gt; Confidentialité et autorisations.</string>
     <string name="camera_unavailable">L\'appareil photo n\'est pas utilisable pour l\'instant (ce téléphone n\'en a pas, ou une autre app l\'utilise). Fermez les autres apps photo et réessayez.</string>
@@ -314,8 +318,6 @@
     <string name="mode_connected_hint">Le PC répond à ce téléphone à la maison et, si vous l\'avez autorisé, en déplacement.</string>
     <string name="mode_offline">Entièrement hors ligne</string>
     <string name="mode_offline_hint">StarkLLM sur le PC refuse toute connexion, y compris celle de ce téléphone.</string>
-    <string name="mode_confidential">Confidentiel</string>
-    <string name="mode_confidential_hint">Le mode le plus strict. Il se règle uniquement sur le PC.</string>
     <string name="privacy_switch_note">Le téléphone peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur le PC.</string>
     <string name="mode_now">maintenant</string>
     <string name="documents_none">Aucun nouveau document.</string>
