@@ -279,5 +279,5 @@
    "Qui paie si le mauvais temps abîme mon véhicule ?"
   ]
  },
- "letters3": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur … » ou « Madame … » si le nom est donné, sinon par « Madame, Monsieur » ; aux amis et à la famille, écris simplement et chaleureusement.\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et le nom de l’utilisateur ; s’il n’est pas donné, écris [votre nom]."
+ "letters3": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur … » ou « Madame … » si le nom est donné, sinon par « Madame, Monsieur » ; aux amis et à la famille, écris simplement et chaleureusement.\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement », pour les amis et la famille par « Amitiés », et le nom de l’utilisateur ; s’il n’est pas donné, écris [votre nom]."
 }
