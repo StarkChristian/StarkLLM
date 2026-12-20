@@ -52,11 +52,12 @@ def test_values_that_differ_are_not_the_same(one, other):
 
 # ------------------------------------------------------------------------------------------------ wrong and lost values
 
-def test_wrong_figures_are_put_right_from_the_messages():
+def test_wrong_figures_are_marked_and_the_right_ones_come_back():
     out = facts(f"{sec.FACTS}:\n- The rent is 580 euros\n- Moves on 14 May 2027\n- IBAN of the landlord DE89 3704 0044 0532 0131 00",
                 [u(f"My rent is 850 euros. I move on 14 March 2027. The landlord's IBAN is {IBAN}."), a("Noted.")])
     assert "850 euros" in out and "14 March 2027" in out and IBAN in out
-    assert "580" not in out and "May" not in out and "0131" not in out
+    # an amount or a date may be worked out: it is never replaced, only marked; an account number is put right
+    assert "580 euros (?)" in out and "14 May 2027 (?)" in out and "0131" not in out
 
 
 def test_an_invented_account_number_or_code_is_taken_out_and_an_invented_date_is_marked():
@@ -75,8 +76,8 @@ def test_lost_values_come_back_in_the_users_words():
 
 
 def test_a_mistake_of_the_assistant_does_not_become_a_fact_of_the_user():
-    out = facts(f"{sec.FACTS}:\n- The monthly rent is 580 euros", [u("My monthly rent is 850 euros."), a("With a monthly rent of 580 euros you can afford it.")])
-    assert "580" not in out and "850" in out
+    out = facts(f"{sec.FACTS}:\n- The monthly rent is 580 euros", [u("My monthly rent is 850 euros."), a("With a monthly rent of 580 euros you can afford it.", alone=True)])
+    assert "580" not in out.replace("580 euros (?)", "") and "850" in out
 
 
 def test_values_of_the_summary_so_far_survive_when_the_model_forgets_them():
@@ -204,9 +205,10 @@ def test_wishes_and_file_names_are_not_forgotten():
     assert out[sec.STANDING] == ["Answer in German"]
 
 
-def test_a_wrong_figure_becomes_the_amount_it_stands_for():
+def test_a_wrong_figure_is_marked_and_not_replaced_by_another_one():
     out = check(f"{sec.FACTS}:\n- 5 Jan rent 11,200,003 -", [u("Our costs: rent 11,200,000, car insurance 520,000."), a("ok")])
-    assert "11,200,000" in out[sec.FACTS][0] and "520,000" not in out[sec.FACTS][0]
+    text = "\n".join(ln for lines in out.values() for ln in lines)
+    assert "11,200,003 (?)" in text and "11,200,000" in text and "520,003" not in text
 
 
 @pytest.mark.parametrize("said, word", [
