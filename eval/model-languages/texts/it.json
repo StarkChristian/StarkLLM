@@ -264,6 +264,43 @@
     ]
    ],
    "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Scrivi una breve lettera al mio padrone di casa, il signor Molinari: il riscaldamento del mio appartamento non funziona da lunedì. Fa molto freddo e la mia bambina è malata. Vorrei che fosse riparato questa settimana.",
+   "need": [
+    [
+     "riscaldamento"
+    ],
+    [
+     "molinari"
+    ],
+    [
+     "freddo",
+     "fredd"
+    ],
+    [
+     "bambina",
+     "figlia"
+    ],
+    [
+     "malata",
+     "ammalata"
+    ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
+   ],
+   "kind": "letter",
+   "extra": true
   }
  ],
  "picture": [
@@ -299,6 +336,16 @@
   "cancel": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
   "neighbour": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
   "sick": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signora Parisi».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
-  "school": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Conti».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome]."
+  "school": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Conti».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "reason": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Molinari».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome]."
+ },
+ "letters5": {
+  "landlord": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Molinari».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "person": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e Sara.",
+  "cancel": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "neighbour": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "sick": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signora Parisi».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "school": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Conti».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "reason": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Molinari».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome]."
  }
 }
