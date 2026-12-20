@@ -294,6 +294,49 @@ def test_a_page_in_another_script_is_read_with_its_installed_languages(folder, m
     assert page.method == "ocr" and "\u06f7\u06f5\u06f1\u06f0\u06f0\u06f0" in page.text and page.script is None
 
 
+def test_ticking_persian_beside_german_does_not_spoil_the_persian_page(folder, monkeypatch, tmp_path):
+    path = tmp_path / "bill.png"
+    Image.new("RGB", (800, 600), "white").save(path)
+    L.save(["fas", "eng", "deu"])
+    svc, reads = _reader(monkeypatch, "Arabic", sorted(L.BUNDLED), {("ara", "fas", "eng"): BILL},
+                         languages=("fas", "ara", "eng", "deu"))
+    svc.text_of_picture(str(path))
+    assert reads == [["ara", "fas", "eng"]]
+
+
+def test_the_language_of_the_app_is_read_until_the_user_chooses(admin, folder, monkeypatch):
+    monkeypatch.delenv("OCR_LANGUAGES", raising=False)
+    monkeypatch.setattr(ocr_service, "_check", _all_bundled)
+    tell = lambda code: client.put("/api/v1/ocr/app-language", json={"language": code}).json()["wanted"]
+    assert tell("tr") == ["tur", "eng", "deu"]             # German stays: German letters need it
+    assert tell("fa-IR") == ["fas", "eng", "deu"]          # the app's language changed
+    assert tell("de") == ["eng", "deu"] and tell("xx") == ["eng", "deu"]
+    assert client.put("/api/v1/ocr/languages", json={"languages": ["eng", "fra"]}).status_code == 200
+    assert tell("tr") == ["eng", "fra"]                    # the user's choice stays
+    assert L.configured() == ["eng", "fra"]
+
+
+def test_an_updated_installation_keeps_its_choice(folder):
+    L.save(["deu"])
+    assert L.follow_app("tr") is False and L.configured() == ["deu"]
+
+
+def test_the_list_of_the_environment_is_a_choice_too(folder, monkeypatch):
+    monkeypatch.setenv("OCR_LANGUAGES", "eng+deu")
+    L.follow_app("tr")
+    assert L.configured() == ["eng", "deu"]
+
+
+def test_every_language_of_the_app_has_a_bundled_reading_language():
+    assert sorted(L.OF_APP.values()) == sorted(L.BUNDLED)
+
+
+def test_another_account_does_not_set_the_reading_language(accounts, folder):
+    acting, _, guest = accounts
+    acting(guest)
+    assert client.put("/api/v1/ocr/app-language", json={"language": "tr"}).status_code == 403
+
+
 def test_which_languages_a_script_is_read_with(folder):
     svc = OcrService()
     status = _all_bundled()
@@ -303,8 +346,10 @@ def test_which_languages_a_script_is_read_with(folder):
     assert svc.script_languages("Japanese") == ["jpn", "eng"]
     assert svc.script_languages("Latin") == [] and svc.script_languages(None) == []
     assert svc.script_languages("Cyrillic") == []          # nothing of it installed: the vision model and the hint
-    status["languages"] = ["fas", "eng"]
-    assert svc.script_languages("Arabic") == []            # the chosen languages read it already
+    status["languages"] = ["ara", "fas", "eng"]
+    assert svc.script_languages("Arabic") == []            # read with these anyway
+    status["languages"] = ["fas", "ara", "eng", "deu"]     # Persian is ticked beside German: German spoils the page
+    assert svc.script_languages("Arabic") == ["ara", "fas", "eng"]
     status.update(languages=["deu", "eng"], installed=["deu", "eng"])
     assert svc.script_languages("Arabic") == []            # no reading file (the Docker engine of 2.7, a pack not yet downloaded)
 
