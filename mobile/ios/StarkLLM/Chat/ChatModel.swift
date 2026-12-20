@@ -14,6 +14,8 @@ final class ChatModel {
     private(set) var loading = false
     /// the questions of this new chat that wait for the PC: it stays open and shows them (as on Android, #572)
     private(set) var kept: Set<String> = []
+    /// what the waiting questions of this new chat have in common until the PC gives it a number
+    private let newChat = UUID().uuidString
     /// the question field; a question the PC never got comes back into it
     var input = ""
 
@@ -230,7 +232,10 @@ final class ChatModel {
         }
         self.work = work
         for await event in events {
-            if chatID == nil, let id = event.chat, id > 0 { chatID = id }
+            if chatID == nil, let id = event.chat, id > 0 {
+                chatID = id
+                pc.join(newChat, to: id)
+            }
             if let text = event.text { changeLast { $0.text = text } }
             // the PC has the question: a failure after this is a cut-off answer, not a question it never got
             if !reached {
@@ -255,7 +260,7 @@ final class ChatModel {
             if !reached, problem?.sent != true {
                 lines.removeLast(2)
                 if stopped { return }
-                if problem?.keepsForLater == true, let id = pc.keep(request, in: workspace) {
+                if problem?.keepsForLater == true, let id = pc.keep(request, in: workspace, newChat: chatID == nil ? newChat : nil) {
                     // it waits on this device; the chat shows what it showed before it was asked
                     if chatID == nil { kept.insert(id) }
                     return
