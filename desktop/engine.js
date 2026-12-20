@@ -12,7 +12,7 @@ const { spawn } = require('child_process');
 const { probe } = require('./diagnostics');
 const { t, format, language } = require('./i18n');
 const { getShared, FEATURES: NET_FEATURES } = require('./netguard');
-const { chooseModels } = require('./models');
+const { chooseModels, modelsWithoutOllama } = require('./models');
 const integratedGpu = require('./igpu');
 const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
@@ -542,7 +542,21 @@ async function ensureOllama(status, progress, warnings) {
   if (models === null) {
     log('Ollama not reachable');
     const saved = readSavedModels();
-    if (saved) useModels(saved);
+    if (saved) {
+      useModels(saved);
+    } else {
+      // no choice yet: not the fixed default (qwen2.5:7b) but the model for this PC, as when Ollama is there
+      try {
+        const machine = await hardware(null);
+        const languages = loadLanguages(languagesFile(engineDir()));
+        const tier = modelTiers.forLanguage(modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir()))), language(), languages);
+        const mine = modelsWithoutOllama({ hw: hardwareInfo.forModelChoice(machine), existingIndex: hasIndex(userPaths().data), recommended: tier, language: language(), languages });
+        log(`models: Ollama is not there; chat ${mine.text} for this PC (not saved)`);
+        useModels(mine);
+      } catch (e) {
+        log('models: could not choose for this PC without Ollama: ' + e.message);
+      }
+    }
     return false;
   }
   // integrated graphics (AMD Radeon, Intel Arc/Iris) that Ollama leaves out: turned on once (igpu.js)

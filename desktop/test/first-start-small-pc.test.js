@@ -52,3 +52,16 @@ test('who has qwen3:4b keeps it, chosen or not, and nothing is downloaded in its
     assert.ok(!c.pull.some((name) => name.startsWith('qwen3')), String(c.pull));
   }
 });
+
+test('without Ollama and without an earlier choice the model of this PC is named, not the fixed default qwen2.5:7b', async () => {
+  const { modelsWithoutOllama } = require('../models');
+  for (const [what, hw] of [['8 GB', pc(8)], ['16 GB', pc(16)], ['Mac with 8 GB', await mac8()]]) {
+    const mine = modelsWithoutOllama({ hw: hardware.forModelChoice(hw), recommended: tiers.chooseTier(hw, TIERS) });
+    assert.equal(mine.text, start(hw).text, what);              // the one a start with Ollama downloads
+    assert.equal(mine.text, 'qwen3:4b-instruct', what);
+    assert.ok(mine.embedding && mine.vision, what);
+  }
+  assert.equal(modelsWithoutOllama({}).text, 'qwen2.5:7b');     // no table found: the fixed default, as before
+  const src = require('fs').readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
+  assert.match(src, /modelsWithoutOllama\(/);
+});
