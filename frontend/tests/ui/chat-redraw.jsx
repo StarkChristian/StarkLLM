@@ -7,7 +7,7 @@ import { ToastProvider } from '../../src/components/Toast.jsx';
 
 export function chatIn(element) {
   const root = createRoot(element);
-  return (messages, { said = () => {}, ...props } = {}) => flushSync(() => root.render(
+  const show = (messages, { said = () => {}, ...props } = {}) => flushSync(() => root.render(
     <ToastProvider>
       <ChatArea messages={messages} isGenerating workspaceId={1} chatId={5} token="x"
         onRegenerate={(i) => said('regenerate', i)} onEdit={(i, text) => said('edit', i, text)} onExport={() => {}} onExportAnswer={() => {}}
@@ -15,4 +15,6 @@ export function chatIn(element) {
         onUpload={() => {}} webTaskActions={{ onReply: () => {}, onRunAsTask: null, onShowWindow: () => {} }} {...props} />
     </ToastProvider>,
   ));
+  show.close = () => root.unmount(); // an open chat tells the engine so every few minutes: without this the test never ends
+  return show;
 }
