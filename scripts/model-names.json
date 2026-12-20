@@ -48,7 +48,13 @@
   "tools": "built-in",
   "thinks": "built-in"
  },
- "phi3.5:mini": {},
+ "phi3.5:3.8b": {
+  "model": "b5374915da53",
+  "family": "phi3",
+  "size": 2176177152,
+  "tools": false,
+  "thinks": "no"
+ },
  "qwen2.5-coder:7b": {
   "model": "60e05f210007",
   "family": "qwen2",
@@ -77,12 +83,12 @@
   "tools": true,
   "thinks": "optional"
  },
- "qwen3:4b": {
-  "model": "3e4cb1417446",
+ "qwen3:4b-instruct": {
+  "model": "85e4a5b7b8ef",
   "family": "qwen3",
   "size": 2497280480,
   "tools": true,
-  "thinks": "always"
+  "thinks": "no"
  },
  "qwen3:8b": {
   "model": "a3de86cd1c13",

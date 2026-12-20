@@ -209,7 +209,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
   // the catalog of the engine (llm_service.RECOMMENDED) describes its models in English
   const modelDescription = (m) => ({
-    'qwen3:4b': t('Alibaba’s compact Qwen 3 model: fast on the processor or a small graphics card, good with documents and many languages.'),
+    'qwen3:4b-instruct': t('Alibaba’s compact Qwen 3 model: fast on the processor or a small graphics card, good with documents and many languages.'),
     'qwen3:8b': t('The medium Qwen 3 model: careful answers from documents, for a graphics card with 12 GB or more.'),
     'qwen3:14b': t('The large Qwen 3 model: the most careful answers of the list, for a graphics card with 16 to 24 GB.'),
     'gemma3:4b': t('Google’s small Gemma 3 model: answers questions about photos, scans and screenshots.'),
@@ -219,11 +219,11 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'deepseek-r1:8b': t('An open reasoning model, strong in mathematics, logic and analysis.'),
     'qwen2.5-coder:7b': t('A local model for programming, with Python, JavaScript, Go, Rust and more.'),
     'mistral:7b': t('A popular Mistral model that understands long texts and works well with the knowledge base.'),
-    'phi3.5:mini': t('A small Microsoft model with good reasoning and writing, and fast answers.'),
+    'phi3.5:3.8b': t('A small Microsoft model with good reasoning and writing, and fast answers.'),
     'nomic-embed-text:latest': t('The model that turns document passages into vectors for the search of the knowledge base.'),
   }[m.name] || m.description);
   const modelTagline = (m) => ({
-    'qwen3:4b': t('Small and fast, good answers on every PC'),
+    'qwen3:4b-instruct': t('Small and fast, good answers on every PC'),
     'qwen3:8b': t('Balanced quality and speed'),
     'qwen3:14b': t('Careful answers for a large graphics card'),
     'gemma3:4b': t('Reads images, small and fast'),
@@ -233,7 +233,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'deepseek-r1:8b': t('Careful reasoning, step by step'),
     'qwen2.5-coder:7b': t('Writing, fixing and explaining code'),
     'mistral:7b': t('Steady and precise, good with documents'),
-    'phi3.5:mini': t('Small and efficient, from Microsoft'),
+    'phi3.5:3.8b': t('Small and efficient, from Microsoft'),
     'nomic-embed-text:latest': t('Precise search of your documents'),
   }[m.name] || m.tagline);
   const categories = ['All', 'General / Fast', 'Reasoning / Math', 'Coding', 'General / RAG', 'Vision', 'Compact', 'Embedding'];

@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import context_budget
+from app.services import closed_thought, context_budget
 from app.services import ollama_first_token
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker  # noqa: F401
 
@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 # the PC (services/model_fit.py). The models of core/model_tiers.json (one per hardware tier) must be listed here.
 RECOMMENDED_MODELS = [
     {
-        "name": "qwen3:4b",
+        "name": "qwen3:4b-instruct",
         "title": "Qwen 3 (4B)",
         "tagline": "Small and fast, good answers on every PC",
         "category": "General / Fast",
@@ -157,7 +157,7 @@ RECOMMENDED_MODELS = [
         "description": "Popular Mistral model with deep comprehension of extended contexts and knowledge base integration."
     },
     {
-        "name": "phi3.5:mini",
+        "name": "phi3.5:3.8b",
         "title": "Phi 3.5 Mini (3.8B)",
         "tagline": "Compact efficiency from Microsoft",
         "category": "Compact",
@@ -179,7 +179,7 @@ RECOMMENDED_MODELS = [
 ]
 
 # the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
-SMALL_MODEL = "qwen3:4b"
+SMALL_MODEL = "qwen3:4b-instruct"
 
 
 class CloudRefused(Exception):
@@ -547,10 +547,9 @@ class LLMService:
         url = f"{self.base_url}/api/chat"
         payload = {
             "model": model,
-            "messages": messages,
+            "messages": closed_thought.close(model, messages, settings.OLLAMA_THINK),
             "stream": stream,
-            # Ollama ignores this for models without a thinking mode.
-            "think": settings.OLLAMA_THINK,
+            "think": settings.OLLAMA_THINK,  # Ollama ignores it for models without a thinking mode
         }
         options = dict(options or {})
         if "num_ctx" not in options:

@@ -51,7 +51,7 @@ def test_a_model_larger_than_card_and_memory_will_not_fit():
 
 
 def test_without_a_graphics_card_small_models_fit_and_medium_ones_are_slower():
-    assert model_fit.assess(SIZES["qwen3:4b"], DESKTOP_16)["fit"] == "good"
+    assert model_fit.assess(SIZES["qwen3:4b-instruct"], DESKTOP_16)["fit"] == "good"
     r = model_fit.assess(SIZES["qwen3:8b"], DESKTOP_16)
     assert (r["fit"], r["reason"]) == ("tight", "cpu_slow")
     assert model_fit.assess(SIZES["qwen3:14b"], LAPTOP_8)["fit"] == "no"
@@ -78,7 +78,7 @@ def test_not_enough_disk_space_will_not_fit_but_installed_models_are_not_judged_
 
 
 def test_unknown_hardware_never_crashes():
-    r = model_fit.assess(SIZES["qwen3:4b"], {})
+    r = model_fit.assess(SIZES["qwen3:4b-instruct"], {})
     assert r["fit"] == "no" and r["reason"] == "memory"
     assert model_fit.assess(0, None)["need_bytes"] > 0
 
@@ -187,7 +187,7 @@ def test_the_model_hub_gets_fit_size_and_recommendation(monkeypatch):
     by_name = {m["name"]: m for m in catalog["catalog"]}
     assert by_name["qwen3:8b"]["recommended"] == "text" and by_name["qwen3:8b"]["is_installed"]
     assert by_name["qwen2.5vl:7b"]["recommended"] == "vision"
-    assert by_name["qwen3:4b"]["recommended"] is None
+    assert by_name["qwen3:4b-instruct"]["recommended"] is None
     assert by_name["qwen3:8b"]["size_bytes"] == int(5.2e9)
     assert all(m["fit"]["fit"] in ("good", "tight", "no") for m in catalog["catalog"])
     detailed = {m["name"]: m["fit"]["fit"] for m in models_router.get_detailed_models()["models"]}

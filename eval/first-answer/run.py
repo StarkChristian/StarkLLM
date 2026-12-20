@@ -4,12 +4,14 @@
 
 Needs a running engine whose OLLAMA_BASE_URL is http://127.0.0.1:11435. This program listens there, hands everything on
 to Ollama (11434) and notes what the engine sends ("think", options) and what the model really writes, before the
-engine's filter. It makes its own account in the engine, so use a fresh engine, never the one of a user. Three short
-questions (English, German, Persian). No packages. The workflow "Model names" runs it by hand.
+engine's filter. Use a fresh engine, never the one of a user, with an account "measure" (python -m app.create_account);
+its password is read from the variable MEASURE_PASSWORD. Three short questions (English, German, Persian). No packages.
+The workflow "Model names" runs it by hand.
 """
 import argparse
 import http.server
 import json
+import os
 import re
 import sys
 import threading
@@ -133,8 +135,7 @@ def main():
     a.add_argument("--out", default="first-answer.jsonl")
     args = a.parse_args()
     threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 11435), Between).serve_forever, daemon=True).start()
-    account = {"username": "measure", "password": "measure-" + str(time.time_ns())}  # of this fresh engine only
-    call(args.api, "/api/v1/auth/register", account)
+    account = {"username": "measure", "password": os.environ["MEASURE_PASSWORD"]}
     token = call(args.api, "/api/v1/auth/login", account, form=True)["access_token"]
     spaces = call(args.api, "/api/v1/workspaces/", token=token)
     workspace = (spaces[0] if spaces else call(args.api, "/api/v1/workspaces/", {"name": "measure"}, token))["id"]
