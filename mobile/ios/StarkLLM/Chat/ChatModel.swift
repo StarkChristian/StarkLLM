@@ -38,6 +38,8 @@ final class ChatModel {
     /// an answer of this chat comes in, over the connection or because the PC goes on writing it
     var isWriting: Bool { isAnswering || lines.last?.streaming == true }
 
+    /// the id of the question this chat asked last
+    private var requestID: String?
     /// the number of lines when the user stopped the last answer: the PC may have seen only a connection that ended
     private var stoppedAt: Int?
 
@@ -170,25 +172,20 @@ final class ChatModel {
         lines.append(ChatLine(role: "assistant", text: "", streaming: true))
         let request = ChatRequest(workspaceID: workspace.id, chatID: chatID, message: question, language: PCModel.language,
                                   model: pc.model.flatMap { pc.models.contains($0) ? $0 : nil },
-                                  useKnowledgeBase: pc.useKnowledgeBase, useWebSearch: pc.useWebSearch && pc.offersWebSearch)
+                                  useKnowledgeBase: pc.useKnowledgeBase, useWebSearch: pc.useWebSearch && pc.offersWebSearch, requestID: UUID().uuidString)
+        requestID = request.requestID
         Task { await answer(request) }
         return true
     }
 
-    /// Stop. The PC writes on when the connection closes, so it is told; before it took the question there is nothing to
-    /// stop there, so that waits for its first sign. A second tap closes the connection in any case.
+    /// Stop, for the answer this app asked for: the PC is told with the question's own id, so that it knows it was the
+    /// user and not a connection that ended. Before it took the question there is nothing to stop there, so that waits
+    /// for its first sign. A second tap closes the connection in any case.
     func stop() {
         if isAnswering {
             if stopping { work?.cancel(); return }
             stopping = true
             if reached { Task { await stopOnPC() } }
-        } else if isWriting, let chatID, !stopping {
-            stopping = true
-            Task {
-                do { try await pc.service.stopAnswer(chatID: chatID) } catch { pc.failed(error) }
-                _ = await refetch()
-                stopping = false
-            }
         }
     }
 
@@ -201,8 +198,8 @@ final class ChatModel {
 
     private func stopOnPC() async {
         let work = self.work
-        // an older PC does not know the call; there closing the connection stops the answer
-        if let chatID { try? await pc.service.stopAnswer(chatID: chatID) }
+        // a PC up to 2.8.3 does not know the call; there closing the connection stops the answer
+        if let requestID { try? await pc.service.stopAnswer(requestID: requestID) }
         work?.cancel()
     }
 
@@ -294,7 +291,7 @@ final class ChatModel {
         // cut off, or complete: the saved answer (or the growing one). Stopped: the saved part, when there is one.
         if error != nil || session.lines.last?.isQuestion == false { show(session) }
         if stopped, !session.generating {
-            if lines.last?.isQuestion == false, lines.last?.text.isEmpty == true { lines.removeLast() }
+            if lines.last?.isQuestion == false, lines.last?.text.isEmpty == true, lines.last?.stopped == false { lines.removeLast() }
             else { changeLast { $0.stopped = true; $0.failed = false } }
         }
         if session.generating { poll() }
