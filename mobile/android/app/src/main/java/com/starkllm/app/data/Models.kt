@@ -284,7 +284,15 @@ data class ChatRequest(
     @SerialName("use_knowledge_base") val useKnowledgeBase: Boolean = false,
     /** the PC also searches the web; it ignores this while it is offline (backend chat.py) */
     @SerialName("use_web_search") val useWebSearch: Boolean = false,
+    /** made up for this question; POST chat/stop with it stops its answer (a PC up to 2.8.3 drops it) */
+    @SerialName("request_id") val requestId: String? = null,
 )
+
+/** Letters, digits and dashes, at most 36: the PC takes nothing else (desktop/phonelink.js, REQUEST_ID) */
+fun newRequestId(): String = java.util.UUID.randomUUID().toString()
+
+/** What the PC saves for an answer that was stopped before its first word; the app has its own words for that */
+const val STOPPED_MARK = "*[Generation stopped]*"
 
 /** What an answer says about its sources (backend: chat.py, _sources_used): the documents it used, and quotations that
  * are not in the documents. */

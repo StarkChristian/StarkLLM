@@ -25,9 +25,11 @@ import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.Route
 import com.starkllm.app.data.Session
+import com.starkllm.app.data.STOPPED_MARK
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
+import com.starkllm.app.data.newRequestId
 import com.starkllm.app.data.onDay
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
@@ -67,6 +69,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = _state
     private var api: StarkApi? = null
     private var answer: Job? = null
+    private var asked: Asked? = null
     /** what runs for the PC in use; ended when another PC is used or it is unpaired, so that nothing late of it arrives */
     private var ofThisPc: Job = SupervisorJob(viewModelScope.coroutineContext[Job])
     private fun launchForPc(block: suspend CoroutineScope.() -> Unit): Job = viewModelScope.launch(ofThisPc, block = block)
@@ -225,7 +228,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- pairing and PCs
 
     fun scanned(text: String) {
-        val info = PairingInfo.parse(text)
+        val info = PairingInfo.parse(PairingInfo.linkIn(text))
         _state.update { it.copy(scanned = info, notice = if (info == null) Notice(null, notACode = true) else null) }
     }
 
@@ -379,7 +382,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadChat(a: StarkApi, chatId: Int) {
         val session = a.session(chatId)
         val lines = session.messages.filter { it.role == "user" || it.role == "assistant" }
-            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources), status = it.status) }
+            .map { ChatLine(it.role, if (it.content.trim() == STOPPED_MARK) "" else it.content, AnswerSources.from(it.sources), status = it.status) }
         _state.update { s ->
             val screen = s.screen
             if (screen is Screen.Chat && screen.chatId == chatId) s.copy(lines = lines, screen = screen.copy(title = session.title)) else s
@@ -431,6 +434,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val a = api ?: return false
         if (!mayAsk(question)) return false
         dictation.sent(question)
+        if (waitsForItsChat(screen, question)) return true
         val s0 = _state.value
         val nonce = screen.nonce
         // changes of the chat on the screen, only while it is still the chat of this answer
@@ -440,20 +444,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 lines = it.lines + ChatLine("user", question) + ChatLine("assistant", "", streaming = true))
         }
         AnswerService.start(getApplication())
-        // the PC answered at all: a failure after this is a cut-off answer, not a question to keep for later
-        var reached = false
+        val requestId = newRequestId()
+        val now = Asked(a, requestId).also { asked = it }
         // the chat of this question (a new chat gets its number from the PC with the first answer)
         var askedIn: Int? = screen.chatId
-        val request = ChatRequest(screen.workspace.id, screen.chatId, question, language = Locale.getDefault().language,
-            model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase, useWebSearch = s0.useWebSearch && s0.offersWebSearch)
+        val request = requestFor(screen, question, s0, requestId)
         answer = launchForPc {
             try {
                 val chatId = a.ask(request, onChat = { id ->
-                    reached = true
+                    now.reached = true
                     askedIn = id
-                    here { s -> s.copy(screen = (s.screen as Screen.Chat).let { sc -> if (sc.chatId == null) sc.copy(chatId = id) else sc }) }
+                    if (screen.chatId == null) named(nonce, id)
                 }) { sofar ->
-                    reached = true
+                    now.reached = true
                     here { s -> s.copy(lines = s.lines.dropLast(1) + ChatLine("assistant", sofar, streaming = true)) }
                 }
                 // the source line and the quotation check are saved with the answer once it is complete
@@ -478,7 +481,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     _state.update { it.copy(hello = null) }
                     waitForPc()
-                } else if (!reached && keepsForLater(e)) {
+                } else if (!now.reached && keepsForLater(e)) {
                     val kept = keep(screen, request)
                     // the question waits on the phone (keep); the chat stays open and shows it as waiting (#572)
                     here { s -> s.copy(lines = s.lines.dropLast(2)) }
@@ -506,7 +509,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stop() {
-        answer?.cancel()
+        answer?.let { asked?.stop(viewModelScope, it) }
     }
 
     // ---- questions that wait for the PC
@@ -520,7 +523,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val q = QueuedQuestion(
             id = UUID.randomUUID().toString(), pcId = link.id, workspaceId = request.workspaceId, workspaceName = screen.workspace.name,
             chatId = sentIn ?: request.chatId, text = request.message, model = request.model, useKnowledgeBase = request.useKnowledgeBase, useWebSearch = request.useWebSearch,
-            language = request.language, askedAt = System.currentTimeMillis(), sent = sent,
+            language = request.language, askedAt = System.currentTimeMillis(), sent = sent, newChat = screen.nonce.takeIf { request.chatId == null },
         )
         val added = questions.add(q)
         // a new chat that is still open shows it (#572, tablet round 14 Dec 2026: it closed, and Home showed the question)
@@ -528,6 +531,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             screen = (s.screen as? Screen.Chat)?.takeIf { !sent && it.nonce == screen.nonce && it.chatId == null }?.let { it.copy(kept = it.kept + q.id) } ?: s.screen) }
         return added
     }
+
+    /** The PC named the number of the new chat with this mark: for its other waiting questions and for the open screen */
+    private fun named(mark: Long, chatId: Int) {
+        if (chatId <= 0 || !questions.named(mark, chatId)) return
+        _state.update { s ->
+            val open = (s.screen as? Screen.Chat)?.takeIf { it.nonce == mark && it.chatId == null }
+            s.copy(queue = s.link?.let { questions.forPc(it.id) }.orEmpty(), screen = open?.copy(chatId = chatId) ?: s.screen)
+        }
+    }
+
+    /**
+     * A question asked in a new chat while a waiting one of that chat is on its way and the PC has not named the chat yet:
+     * sent now, it would open a second chat. It waits behind the other one and is sent next (sendWaiting).
+     */
+    private fun waitsForItsChat(screen: Screen.Chat, question: String): Boolean {
+        val s = _state.value
+        if (screen.chatId != null || s.queue.none { it.id == s.queueSending && it.newChat == screen.nonce }) return false
+        return keep(screen, requestFor(screen, question, s)) == QuestionQueue.Added.KEPT
+    }
+
+    private fun requestFor(screen: Screen.Chat, question: String, s: UiState, requestId: String? = null) =
+        ChatRequest(screen.workspace.id, screen.chatId, question, language = Locale.getDefault().language, model = s.model?.takeIf { it in s.models },
+            useKnowledgeBase = s.useKnowledgeBase, useWebSearch = s.useWebSearch && s.offersWebSearch, requestId = requestId)
 
     fun cancelQueued(id: String) {
         if (_state.value.queueSending == id) return      // on its way already: the answer comes as usual
@@ -582,14 +608,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (questions.forPc(link.id).none { !it.failed }) return
         flushing = launchForPc {
             if (!settleSent(link)) return@launchForPc
-            // never one that was sent already (QuestionQueue.toSend)
-            for (q in questions.toSend(link.id)) {
-                val a = api ?: break
-                if (_state.value.link?.id != q.pcId) break
+            val tried = mutableSetOf<String>()
+            while (true) {
                 // one answer at a time: the PC's model is busy while another answer is coming in
                 while (_state.value.answeringFor != null) delay(1_000)
-                // cancelled (or sent) meanwhile (the list above is the one from the start)
-                if (questions.toSend(link.id).none { it.id == q.id }) continue
+                val a = api ?: break
+                if (_state.value.link?.id != link.id) break
+                // read again right before it is sent: cancelled meanwhile, or its new chat got a number by the one before it.
+                // Never one that was sent already (QuestionQueue.toSend)
+                val q = questions.toSend(link.id).firstOrNull { tried.add(it.id) } ?: break
                 _state.update { it.copy(queueSending = q.id) }
                 var chatId = q.chatId ?: 0
                 var starting = false
@@ -599,7 +626,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // stored as "sending" first: a question that went out is never sent again on its own
                     val outcome = questions.send(q) {
                         try {
-                            chatId = a.ask(request) { }
+                            chatId = a.ask(request, onChat = { id -> if (q.chatId == null) q.newChat?.let { named(it, id) } }) { }
                             QuestionQueue.Outcome.ANSWERED
                         } catch (e: CancellationException) {
                             throw e
@@ -627,7 +654,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         val session = optional { a.session(chatId) }
                         _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text, statusOf(session))) }
                         // the chat that is open on the screen shows the answer at once; a new chat it was asked in becomes that chat
-                        _state.update { s -> (s.screen as? Screen.Chat)?.takeIf { it.chatId == null && q.id in it.kept }?.let { sc -> s.copy(screen = sc.copy(chatId = chatId, kept = sc.kept - q.id)) } ?: s }
+                        _state.update { s -> (s.screen as? Screen.Chat)?.takeIf { q.id in it.kept }?.let { sc -> s.copy(screen = sc.copy(chatId = sc.chatId ?: chatId, kept = sc.kept - q.id)) } ?: s }
                         val open = _state.value.screen as? Screen.Chat
                         if (open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
                     }
@@ -685,24 +712,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- sending documents and photos
 
-    /** onDone: after the upload, sent or not (a photo taken for it is deleted then) */
-    fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) {
-        val a = api ?: return onDone()
-        viewModelScope.launch {
-            _state.update { it.copy(uploading = true, notice = null, info = null) }
-            try {
-                a.upload(ws.id, fileName, body)
-                _state.update { it.copy(info = Info(R.string.uploaded, ws.name)) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
-            } finally {
-                _state.update { it.copy(uploading = false) }
-                onDone()
-            }
-        }
+    private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope) { a, e ->
+        if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
     }
+    fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)
+    fun cancelUpload() = uploads.cancel()
 
     // ---- dictation (PhoneDictation.kt)
 

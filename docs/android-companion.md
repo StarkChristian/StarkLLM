@@ -58,7 +58,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|
    | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status` |
-   | ask | POST | `auth/login`, `chat/`, `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model), `voice/again` and `voice/done` (the same recording in another of the user's languages; the text was sent) |
+   | ask | POST | `auth/login`, `chat/`, `chat/stop` (the phone's own answers only, see below), `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model), `voice/again` and `voice/done` (the same recording in another of the user's languages; the text was sent) |
    | work | POST, PUT, DELETE | `documents/{ws}/upload`, `dashboard/deadlines/done`, `chat/session/{id}`, `chat/save-partial` |
    | manage | POST | `/phone/v1/actions/backup-now`, `/phone/v1/actions/go-offline`: actions of the desktop app, not of the engine; the phone app asks for the fingerprint first (checked on the phone, not on the PC) |
 
@@ -70,6 +70,15 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    cloud models. The phone app therefore shows no Web switch. A PC whose phone link lets a phone's question search the
    web says so in its hello: `"features": ["web_search"]`; the switch then appears without a new phone app. No PC up to
    2.8.3 sends `features`.
+   Stop: the phone sends `"request_id"` with its question (`POST chat/`), an id it makes up: 1 to 36 letters, digits and
+   dashes, for example a UUID, a new one for every question. `POST chat/stop` with `{"request_id": "<the same id>"}` ends
+   that answer; the PC saves what there is with the status `stopped` and ends the stream of the question. The answer is
+   `{"stopped", "ended", "chat_id", "question_id", "message_id", "content"}`. In both calls the phone link puts
+   `phone:<device>:` in front of the id, so a phone never stops an answer of another phone or of the PC. An odd id gets 400
+   in `chat/stop` and is dropped from a question (it is answered). The stop may come before the question or after the
+   closed connection, and may be repeated. Only closing the connection ends the model too, but the answer is then saved as
+   `incomplete`. A PC up to 2.8.3 answers `chat/stop` with 404 and drops `request_id`: the app then closes the connection.
+   An answer that was stopped before its first word is saved as `*[Generation stopped]*`; the app shows its own words.
    Limits: request bodies up to 1 MB (documents 110 MB, dictation 25 MB); 20 wrong pairing codes or 5 wrong passwords
    block the address for 10 minutes; wrong codes do not close the pairing of the person at the PC. A device without a
    pairing that tries the port is listed as refused in Settings > Privacy and permissions (once per 10 minutes).

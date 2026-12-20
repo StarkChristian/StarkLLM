@@ -18,6 +18,9 @@
     <string name="copied">Kopiert</string>
     <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Das Telefon verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Telefon bis zum PC, und es zeigt nur die Antworten.</string>
     <string name="scan_button">QR-Code scannen</string>
+    <string name="choose_qr_picture">Bild des Codes auswählen</string>
+    <string name="paste_pairing_link">Oder fügen Sie den Link ein, den StarkLLM auf Ihrem PC kopiert hat:</string>
+    <string name="paste_link">Link einfügen</string>
     <string name="scan_hint">Richten Sie die Kamera auf den QR-Code auf dem Bildschirm Ihres PCs.</string>
     <string name="camera_permission_needed">StarkLLM nutzt die Kamera nur, wenn Sie tippen: um den QR-Code Ihres PCs zu lesen oder einen Brief für Ihren PC zu fotografieren. Im Hintergrund wird nichts aufgenommen.</string>
     <string name="not_a_starkllm_code">Das ist kein Kopplungscode von StarkLLM.</string>
