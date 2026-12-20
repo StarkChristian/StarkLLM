@@ -101,7 +101,8 @@ final class Reminders {
         settle(deadlines.deadlines)
         guard await notifier.allowed() else { return }
         var reminded = (prefs.dictionary(forKey: Self.remindedKey) as? [String: String] ?? [:]).filter { $0.value == deadlines.today }
-        for d in Self.due(deadlines, reminded: reminded) {
+        // the newest notification is on top: the most pressing one comes last (#573)
+        for d in Self.due(deadlines, reminded: reminded).reversed() {
             guard isOn else { return }
             await notifier.show(Self.reminder(d, locked: locked()))
             reminded[d.key] = deadlines.today
@@ -125,9 +126,9 @@ final class Reminders {
         notifier.clear()
     }
 
-    /// overdue, today and this week, as the PC says; not those shown today already
+    /// today, this week and overdue for at most two weeks, as the PC says, most pressing first; not those shown today already
     static func due(_ all: Deadlines, reminded: [String: String]) -> [Deadline] {
-        openDeadlines(all.deadlines).filter { ["overdue", "today", "soon"].contains($0.state) }.prefix(most)
+        openDeadlines(all.deadlines).filter(\.isPressing).prefix(most)
             .filter { reminded[$0.key] != all.today }
     }
 

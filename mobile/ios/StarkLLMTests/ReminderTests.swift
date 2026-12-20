@@ -112,6 +112,17 @@ struct ReminderTests {
         #expect(Reminders.due(all, reminded: ["0": "t", "1": "y"]).map(\.key) == ["1", "2", "3", "4"])
     }
 
+    @Test func oldOverdueOnesDoNotTakeThePlacesAndTheMostPressingIsOnTop() async throws {
+        let old = (1...6).map { #"{"key":"old\#($0)","date":"2026-02-0\#($0)","state":"overdue","days":-30\#($0)}"# }
+        let list = old + [#"{"key":"yesterday","date":"2026-12-13","state":"overdue","days":-1}"#,
+                          #"{"key":"soon","date":"2026-12-16","state":"soon","days":2}"#, #"{"key":"today","date":"2026-12-14","state":"today"}"#]
+        let all = try JSONDecoder().decode(Deadlines.self, from: Data(#"{"today":"t","deadlines":[\#(list.joined(separator: ","))]}"#.utf8))
+        #expect(Reminders.due(all, reminded: [:]).map(\.key) == ["today", "soon", "yesterday"])
+        let n = FakeNotifier()
+        await reminders(n, FakeDeadlines(all)).set(true)
+        #expect(n.shown.map(\.id) == ["yesterday", "soon", "today"], "the newest notification is on top")
+    }
+
     @Test func aSlowPcIsGivenUp() async {
         let start = ContinuousClock.now
         let result: Int? = await within(seconds: 0.1) {

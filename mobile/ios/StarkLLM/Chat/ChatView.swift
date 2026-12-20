@@ -221,6 +221,7 @@ struct AnswerView: View {
                 .accessibilityElement(children: .combine)
             }
             if line.stopped { Text("answer_stopped").font(.footnote).foregroundStyle(.secondary) }
+            if line.incomplete { Text("answer_incomplete").font(.footnote).foregroundStyle(.secondary) }
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -261,6 +262,10 @@ struct AnswerView: View {
         case .photo: String(localized: "src_photo")
         case .part(let n): L.format("src_part", L.number(n))
         case .time(let t): L.format("src_at_ios", t)
+        case .slide(let n): L.format("src_slide", L.number(n))
+        case .sheet(let name): L.format("src_sheet", Bidi.isolated(name))
+        case .section(let name): L.format("src_section", Bidi.isolated(name))
+        case .chapter(let name): L.format("src_chapter", Bidi.isolated(name))
         case .other(let text): text
         case nil: nil
         }

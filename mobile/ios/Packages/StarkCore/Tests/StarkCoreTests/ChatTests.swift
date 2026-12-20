@@ -92,11 +92,31 @@ struct ChatTests {
         #expect(!older.finishesAnswers && !older.generating)
     }
 
+    /// today's PC (2.8): the state stands only with the message, null for a whole answer
+    @Test func howAnAnswerEnded() throws {
+        func chat(_ last: String) throws -> ChatSession {
+            try JSONDecoder().decode(ChatSession.self, from: Data(#"{"chat_id":1,"messages":[{"role":"user","content":"?","status":null}\#(last)]}"#.utf8))
+        }
+        func answer(_ status: String) throws -> ChatSession { try chat(#",{"role":"assistant","content":"So f","status":\#(status)}"#) }
+        #expect(try answer("null").ending == .whole && answer("null").finishesAnswers)
+        let cut = try answer(#""incomplete""#)
+        #expect(cut.ending == .incomplete && cut.lines.last == ChatLine(role: "assistant", text: "So f", incomplete: true))
+        #expect(try answer(#""stopped""#).ending == .stopped && answer(#""error""#).ending == .failed)
+        let written = try answer(#""generating""#)
+        #expect(written.generating && written.ending == .writing && written.lines.last?.streaming == true)
+        #expect(try chat("").ending == .failed, "a question without an answer")
+        #expect(try answer(#""something new""#).ending == .whole, "nothing is claimed about a state of a later PC")
+    }
+
     @Test func thePlaceInASource() {
         #expect(SourceLabel("letter.pdf (Page 2 (OCR))") == label("letter.pdf", .page("2"), .ocr))
         #expect(SourceLabel("IMG_1.jpg (Image (Vision))") == label("IMG_1.jpg", .photo, .vision))
         #expect(SourceLabel("notes.md (Chunk 3)") == label("notes.md", .part("3"), nil))
         #expect(SourceLabel("talk.m4a (Time 00:01:05)") == label("talk.m4a", .time("00:01:05"), nil))
+        #expect(SourceLabel("talk.pptx (Slide 3)") == label("talk.pptx", .slide("3"), nil))
+        #expect(SourceLabel("costs.xlsx (Sheet 'Rent 2026' (chunk 2))") == label("costs.xlsx", .sheet("Rent 2026"), nil))
+        #expect(SourceLabel("lease.docx (Section: 'Tenant's duties (old)' (chunk 1))") == label("lease.docx", .section("Tenant's duties (old)"), nil))
+        #expect(SourceLabel("book.epub (Chapter: 'One')") == label("book.epub", .chapter("One"), nil))
         #expect(SourceLabel("a.pdf (Annex)") == label("a.pdf", .other("Annex"), nil))
         #expect(SourceLabel("Moby Dick") == label("Moby Dick", nil, nil))
     }
