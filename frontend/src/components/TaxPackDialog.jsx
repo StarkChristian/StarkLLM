@@ -34,7 +34,7 @@ const fmtAmount = (r) => {
   if (!Number.isFinite(n)) return r.amount || '';
   try {
     return new Intl.NumberFormat(UI_LOCALE, { style: 'currency', currency: r.currency || 'EUR' }).format(n);
-  } catch (_) {
+  } catch {
     return `${n.toFixed(2)} ${r.currency || ''}`.trim();
   }
 };
@@ -145,7 +145,7 @@ export default function TaxPackDialog({ token, onClose }) {
         documents: Number(res.headers.get('X-Package-Documents') || total.included),
         missing: Number(res.headers.get('X-Package-Missing') || 0),
       });
-    } catch (_) {
+    } catch {
       setError(t('The package could not be created.'));
     } finally {
       setBusy(false);

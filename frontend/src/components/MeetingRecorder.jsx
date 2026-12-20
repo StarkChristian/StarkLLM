@@ -33,7 +33,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
     try {
       const res = await fetch('/api/v1/meetings/sessions/unfinished', { headers });
       if (res.ok) setUnfinished(((await res.json()).sessions || []).filter((s) => !s.active));
-    } catch (_) { /* the list stays empty */ }
+    } catch { /* the list stays empty */ }
   };
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
     clearInterval(r.clock);
     cancelAnimationFrame(r.meter);
     (r.streams || []).forEach((s) => s.getTracks().forEach((tr) => tr.stop()));
-    try { r.context && r.context.close(); } catch (_) { /* closed */ }
+    try { if (r.context) r.context.close(); } catch { /* closed */ }
     rec.current = {};
   }
 
@@ -73,7 +73,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
     let mic;
     try {
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    } catch (_) {
+    } catch {
       setError(t('StarkLLM may not use the microphone. Please allow it in the Windows settings (Privacy > Microphone).'));
       return;
     }
@@ -98,7 +98,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
           sys.connect(analyser);
           systemOn = true;
         }
-      } catch (_) { /* the microphone alone */ }
+      } catch { /* the microphone alone */ }
       if (!systemOn) setSystemMissing(true);
     }
     const mimeType = pickMime((m) => MediaRecorder.isTypeSupported(m));

@@ -53,7 +53,7 @@ function useDeadlines(token, every, scope = '') {
       if (!res.ok) throw new Error(String(res.status));
       setData(await res.json());
       setError(false);
-    } catch (_) {
+    } catch {
       setError(true);
     }
   };

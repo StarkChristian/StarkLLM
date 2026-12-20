@@ -77,7 +77,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       if (!win.isVisible()) win.show();
       win.focus();
       if (win.flashFrame) win.flashFrame(true);
-    } catch (e) { /* the window is closing */ }
+    } catch { /* the window is closing */ }
   }
 
   // One message box. It is closed (a no) when its question no longer matters, for example when its task was stopped:
@@ -93,7 +93,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       return await Promise.race([shown, closed]);
     } finally {
       clearInterval(watch);
-      try { if (win && !win.isDestroyed() && win.flashFrame) win.flashFrame(false); } catch (e) { /* closing */ }
+      try { if (win && !win.isDestroyed() && win.flashFrame) win.flashFrame(false); } catch { /* closing */ }
     }
   }
 

@@ -47,7 +47,7 @@ export function useChatSummary({ getHeaders, handleLogout, chats, activeChatId }
       await navigator.clipboard.writeText(summaryText);
       setSummaryCopied(true);
       setTimeout(() => setSummaryCopied(false), 2000);
-    } catch (_) {}
+    } catch {}
   };
 
   return {

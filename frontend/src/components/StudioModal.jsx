@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import styles from './StudioModal.module.css';
 import { 
   Headphones, FileText, BookOpen, Layers, Play, Pause, 
-  RotateCcw, Sparkles, Download, Copy, Check, Volume2, 
-  VolumeX, HelpCircle, Eye, EyeOff 
+  Sparkles, Download, Copy, Check,
+  Eye, EyeOff 
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
