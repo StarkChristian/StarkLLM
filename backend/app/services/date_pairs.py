@@ -2,8 +2,9 @@
 the program can say so without a model (summary_check.py).
 
 Read in a recorded Persian chat (qwen3.8:27b): an answer wrote today's date as "20 Dey 1405 (20 December 2026)", and three
-summaries carried the wrong half on. mend() keeps the half that something else confirms: the user, a document, the day of
-the chat itself, or the same pair written rightly elsewhere. With nothing to go by, both halves are marked "(?)".
+summaries carried the wrong half on. mend() asks which half something else confirms: the user, a document, the day of the
+chat itself, or the same pair written rightly elsewhere. A wrong Gregorian half beside a known Persian date goes; a Persian
+date is never rewritten, only marked "(?)". With nothing to go by, both halves are marked.
 
 Only a date with a Persian month name beside a Gregorian one counts. The lunar Hijri year is written 14xx too, and its
 months begin a day earlier or later from country to country, so "13 Rajab 1448 (21 December 2026)" is no mistake; and
@@ -13,7 +14,7 @@ from datetime import date
 from typing import List
 
 from app.services import chat_values as cv
-from app.services.locale_rules import gregorian_to_jalali, jalali_month_number, normalize_digits
+from app.services.locale_rules import jalali_month_number, normalize_digits
 
 UNSURE = "(?)"
 # between the two halves: the end of bold text, a bracket or "=", perhaps the Persian or Arabic "equal to", a weekday
@@ -38,19 +39,11 @@ def pairs(text: str) -> list:
             and (_is_solar(a) and _is_gregorian(b) or _is_gregorian(a) and _is_solar(b))]
 
 
-def _solar(day: date, like: str) -> str:
-    """The day as "29 Azar 1405" with the Persian name of the month, in the digits of `like`."""
-    from app.services.date_facts import PERSIAN_MONTHS
-    y, m, d = gregorian_to_jalali(day)
-    out = f"{d} {PERSIAN_MONTHS[m - 1]} {y}"
-    zero = next((z for z in ("\u06f0", "\u0660") if any(ord(z) <= ord(c) <= ord(z) + 9 for c in like)), None)
-    return out.translate({ord("0") + i: chr(ord(zero) + i) for i in range(10)}) if zero else out
-
-
 def mend(line: str, known: List[date], texts: List[str] = (), answer: bool = False) -> str:
-    """The line with its pairs of dates put right. known: days something else than an answer gave (the user, a document,
-    the day of a message); texts: the messages, where the same day may stand in a right pair. answer: in an
-    answer (user_dates.py) only a Gregorian half beside a known Persian date goes; nothing is marked or rewritten."""
+    """The line without a Gregorian half that is another day than the known Persian date beside it. A date is never
+    rewritten: in every other case the halves that nothing confirms are marked "(?)", in an answer (user_dates.py) nothing
+    is done. known: days something else than an answer gave (the user, a document, the day of a message); texts: the
+    messages, where the same day may stand in a right pair."""
     for a, b in reversed(pairs(line)):
         if a.key == b.key:
             continue
@@ -58,19 +51,12 @@ def mend(line: str, known: List[date], texts: List[str] = (), answer: bool = Fal
         if len(sure) != 1:
             right = {x.key[1] for t in texts for x, y in pairs(t) if x.key == y.key}
             sure = [v for v in (a, b) if v.key[1] in right]
-        if len(sure) != 1:
-            for v in () if answer else (b, a):
+        if len(sure) != 1 or not _is_solar(sure[0]):
+            for v in () if answer else [x for x in (b, a) if len(sure) != 1 or x is not sure[0]]:
                 if not line[v.end:].lstrip().startswith(UNSURE):
                     line = f"{line[:v.end]} {UNSURE}{line[v.end:]}"
             continue
-        good = sure[0]
-        bad = b if good is a else a
-        if answer and _is_solar(bad):
-            continue
-        if _is_solar(bad):
-            line = line[:bad.start] + _solar(good.key[1], bad.text) + line[bad.end:]
-        else:       # the Gregorian date is written in many ways; the solar one is enough
-            close = re.match(r"\s*(?:\(\?\)\s*)?[)\uff09]", line[b.end:])
-            rest, bold = line[b.end + (close.end() if close else 0):], _BETWEEN.match(line[a.end:b.start]).group(1)
-            line = (line[:a.end] if bad is b else line[:a.start] + line[b.start:b.end]) + bold + rest
+        close = re.match(r"\s*(?:\(\?\)\s*)?[)\uff09]", line[b.end:])
+        rest, bold = line[b.end + (close.end() if close else 0):], _BETWEEN.match(line[a.end:b.start]).group(1)
+        line = (line[:a.end] if sure[0] is a else line[:a.start] + line[b.start:b.end]) + bold + rest
     return line
