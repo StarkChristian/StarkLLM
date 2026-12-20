@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult } from '../src/utils/toolResult.js';
+import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult, isFailedResult } from '../src/utils/toolResult.js';
 
 test('the result message: the heading in the user\'s language, then the text or the JSON', () => {
   assert.equal(toolResultMessage('Ergebnis des Werkzeugs list_directory:', '[FILE] a.pdf'), 'Ergebnis des Werkzeugs list_directory:\n\n[FILE] a.pdf');
@@ -67,4 +67,28 @@ test("Cancel sends a cancelled result, as a tool result the chat knows", () => {
   const cancel = card.slice(card.indexOf("const handleCancel"), card.indexOf("const handleConfirmRun"));
   assert.match(cancel, /onSendToolResult\(toolResultMessage\(t\('Result of the tool \{tool\}:'/);
   assert.match(cancel, /cancelledResult\(\)/);
+});
+
+// 2.8.3: a tool that reported an error (result.isError) was shown as "Executed", in green
+test('a result that says the tool did not do it is known by the desktop app\'s own words', async () => {
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const { TOOL_ERROR } = require('../../desktop/mcp-client.js');
+  const { note } = require('../../desktop/tool-args.js');
+  const { missingArgsText } = require('../../desktop/connections-core.js');
+  const { brokenCallText } = await import('../src/utils/toolCallJson.js');
+  const { unknownToolText } = await import('../src/utils/toolRoute.js');
+  for (const bad of [`${TOOL_ERROR}\nno such file`, note('ext__c1__x', ['argument "a" is missing']), missingArgsText('x', ['path'], []), brokenCallText('x'), unknownToolText('x'), 'a\n(the tool reported an error)']) {
+    assert.equal(isFailedResult(bad), true, bad);
+  }
+  for (const good of ['Error: disk full\n(a log file that was read)', '[FILE] a.txt', '', null, { error: 'x' }]) assert.equal(isFailedResult(good), false);
+});
+
+test('the card and the folded result never show a failed tool as done', () => {
+  const card = readFileSync(new URL('../src/components/ToolCallCard.jsx', import.meta.url), 'utf8');
+  assert.match(card, /const didNot = Boolean\(r\.toolError \|\| r\.invalid\) \|\| isFailedResult\(r\.result\);\s*setFailed\(didNot\);/);
+  assert.match(card, /status === 'executed' && !failed && \([\s\S]{0,160}t\('Executed'\)/);
+  assert.match(card, /\(status === 'error' \|\| \(status === 'executed' && failed\)\) && \([\s\S]{0,160}t\('Execution Error'\)/);
+  const folded = readFileSync(new URL('../src/components/ToolResultNote.jsx', import.meta.url), 'utf8');
+  assert.match(folded, /failed && <strong[^>]*>\{t\('Execution Error'\)\}/);
 });

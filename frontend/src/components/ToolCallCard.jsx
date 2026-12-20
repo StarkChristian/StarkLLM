@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ToolCallCard.module.css';
 import { Terminal, Check, X, AlertTriangle, Play, Loader2, Send } from 'lucide-react';
-import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult } from '../utils/toolResult';
+import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult, isFailedResult } from '../utils/toolResult';
 import { tIn } from '../i18n';
 import { directionOf } from '../i18n/locales.js';
 import { list } from '../utils/locale';
@@ -89,6 +89,8 @@ export default function ToolCallCard({
   const [status, setStatus] = useState('pending'); // 'pending' | 'running' | 'executed' | 'cancelled' | 'error'
   const [execResult, setExecResult] = useState(null);
   const [execError, setExecError] = useState(null);
+  // the tool answered, but it reported an error or did not run (wrong arguments): never shown as "Executed"
+  const [failed, setFailed] = useState(false);
   const pendingRegisteredRef = useRef(false);
   // the rules of the desktop app for this call (docs/connections.md): risk tier, session allowance, second tick
   const [policy, setPolicy] = useState(null);
@@ -362,9 +364,11 @@ export default function ToolCallCard({
         return;
       }
       setExecResult(r.result);
+      const didNot = Boolean(r.toolError || r.invalid) || isFailedResult(r.result);
+      setFailed(didNot);
       if (r.n8n) setN8nInfo(r.n8n);
       setStatus('executed');
-      if (onToolExecuted) onToolExecuted(toolName, argsObj, r.result);
+      if (onToolExecuted && !didNot) onToolExecuted(toolName, argsObj, r.result);
       sendResult(r.result);
       return;
     }
@@ -451,12 +455,12 @@ export default function ToolCallCard({
             <X size={12} /> {t('Cancelled')}
           </span>
         )}
-        {status === 'executed' && (
+        {status === 'executed' && !failed && (
           <span className={`${styles.statusChip} ${styles.statusChipSuccess}`}>
             <Check size={12} /> {t('Executed')}
           </span>
         )}
-        {status === 'error' && (
+        {(status === 'error' || (status === 'executed' && failed)) && (
           <span className={`${styles.statusChip} ${styles.statusChipError}`}>
             <AlertTriangle size={12} /> {t('Execution Error')}
           </span>
@@ -552,7 +556,7 @@ export default function ToolCallCard({
               {n8nInfo.verified ? t('Read back from n8n: verified.') : t('Not verified: StarkLLM could not read this back from n8n as done.')}
             </div>
           )}
-          <div className={styles.argsLabel} style={{ color: '#10b981', marginTop: '0.4rem' }}>
+          <div className={styles.argsLabel} style={{ color: failed ? 'var(--danger, #ef4444)' : '#10b981', marginTop: '0.4rem' }}>
             {t('Result of the tool:')}
           </div>
           <div className={styles.resultBox}>

@@ -16,7 +16,7 @@ test('a stdio server: handshake, its tools (cleaned), a call, an error', async (
     const poisoned = r.tools.find((t) => t.name === 'weather').description;
     assert.ok(poisoned.length <= 600);
     assert.ok(!poisoned.includes('```'));
-    assert.equal(await c.callTool(conn, 'add', { a: 2, b: 40 }), '42');
+    assert.deepEqual(await c.callTool(conn, 'add', { a: 2, b: 40 }), { text: '42', isError: false });
     await assert.rejects(c.callTool(conn, 'nothing', {}), /unknown tool/);
   } finally {
     conn.close();
@@ -52,7 +52,7 @@ test('HTTP servers only on this PC; an answer as an event stream is read', async
   const conn = new c.HttpConnection({ url: 'http://127.0.0.1:8123/mcp', fetchFn });
   const r = await c.connect(conn);
   assert.deepEqual(r.tools.map((t) => t.name), ['now']);
-  assert.equal(await c.callTool(conn, 'now', {}), '12:00');
+  assert.equal((await c.callTool(conn, 'now', {})).text, '12:00');
   assert.equal(calls[calls.length - 1].headers['Mcp-Session-Id'], 'sess-1');
 });
 
@@ -61,7 +61,8 @@ test('names for the model, and results as text', () => {
   assert.deepEqual(c.parseExternalName('ext__s1ab__add'), { serverId: 's1ab', tool: 'add' });
   assert.equal(c.parseExternalName('list_workspace_files'), null);
   assert.equal(c.parseExternalName('ext__../x__add'), null);
-  assert.equal(c.resultText({ content: [{ type: 'text', text: 'a' }, { type: 'image', data: '...' }], isError: true }), 'a\n[image]\n(the tool reported an error)');
+  assert.equal(c.resultText({ content: [{ type: 'text', text: 'a' }, { type: 'image', data: '...' }], isError: true }), `${c.TOOL_ERROR}\na\n[image]`);
+  assert.ok(c.resultText({ content: [{ type: 'text', text: 'x'.repeat(30000) }], isError: true }).startsWith('Error: the tool reported an error.')); // never cut off
 });
 
 test('servers from the Settings form are checked; secrets stay out of their environment', () => {
