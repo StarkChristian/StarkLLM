@@ -70,6 +70,8 @@ def _measured(chunks, speed: dict):
         speed["seconds"] += got["seconds"]
         if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
             speed["cut"] = True
+        if got.get("endless"):  # it repeated itself or ran past the window (endless_answer.py)
+            speed["endless"] = got["endless"]
         if got.get("prompt_tokens"):  # the engine's real prompt size of the last request (#561)
             speed["prompt_tokens"] = got["prompt_tokens"]
 
