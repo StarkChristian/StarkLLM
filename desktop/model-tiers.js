@@ -52,7 +52,7 @@ function chooseTier(hw, tiers) {
 // own chat model, when another one was taken.
 function forLanguage(tier, language, languages) {
   if (!tier) return tier;
-  const pick = (kind) => best([tier[kind], ...(tier[`${kind}_also`] || [])], language, languages);
+  const pick = (kind) => best([tier[kind], ...(tier[`${kind}_also`] || [])], language, languages, kind === 'vision' ? 'pictures' : 'grades');
   const text = pick('text');
   return { ...tier, text, vision: pick('vision'), ...(text !== tier.text ? { instead_of: tier.text } : {}) };
 }

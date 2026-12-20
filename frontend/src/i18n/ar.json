@@ -2635,7 +2635,7 @@
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "هذا عمل لمهمة ويب: يفتح StarkLLM الصفحة بنفسه، وينفّذ الخطوات أمامك، ويسألك قبل إرسال أي شيء.",
   "The AI model asked the same question again and again, so it was stopped.": "ظلّ نموذج الذكاء الاصطناعي يطرح السؤال نفسه مرة بعد مرة، لذا أُوقف.",
   "Makes many mistakes in {language}": "يرتكب أخطاء كثيرة باللغة {language}",
-  "Understandable in {language}, with some mistakes": "مفهوم باللغة {language} مع بعض الأخطاء",
+  "Understands {language}. Check its letters before you send them.": "يفهم اللغة {language}. راجع رسائله قبل إرسالها.",
   "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "لا يوجد نموذج ذكاء اصطناعي مناسب لهذا الكمبيوتر يكتب جيدًا باللغة {language}. {model} هو أفضل المتاح، لكنه يرتكب أخطاء كثيرة.",
   "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "يوصي StarkLLM بالنموذج {model}: فهو يناسب هذا الكمبيوتر ويكتب باللغة {language} أفضل من {other}.",
   "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "مع نموذج الذكاء الاصطناعي {model} يرتكب StarkLLM أخطاء كثيرة باللغة {language}.",

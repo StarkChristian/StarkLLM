@@ -2635,7 +2635,7 @@
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Esto es un trabajo para una tarea web: StarkLLM abre la página, hace los pasos que puedes ver y te pregunta antes de enviar nada.",
   "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo.",
   "Makes many mistakes in {language}": "Comete muchos errores en {language}",
-  "Understandable in {language}, with some mistakes": "Se entiende en {language}, con algunos errores",
+  "Understands {language}. Check its letters before you send them.": "Entiende {language}. Revise sus cartas antes de enviarlas.",
   "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "Ningún modelo de IA que quepa en este PC escribe bien en {language}. {model} es el mejor disponible, pero comete muchos errores.",
   "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM recomienda {model}: cabe en este PC y escribe mejor en {language} que {other}.",
   "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "Con el modelo de IA {model}, StarkLLM comete muchos errores en {language}.",

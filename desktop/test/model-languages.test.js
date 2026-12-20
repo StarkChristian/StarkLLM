@@ -13,6 +13,14 @@ const GB = 1024 ** 3;
 for (const [name, language, expected] of cases.grades) {
   test(`grade of "${name}" in "${language}"`, () => assert.equal(grade(name, language, cases.table), expected));
 }
+for (const [name, language, expected] of cases.pictures) {
+  test(`pictures: grade of "${name}" in "${language}"`, () => assert.equal(grade(name, language, cases.table, 'pictures'), expected));
+}
+test('the image model is chosen by its grade for pictures', () => {
+  const tier = { id: 'x', kind: 'gpu', text: 'alpha:14b', vision: 'beta:4b', vision_also: ['alpha:8b'] };
+  assert.equal(forLanguage(tier, 'fa', cases.table).vision, 'alpha:8b');
+  assert.equal(forLanguage(tier, 'ar', cases.table).vision, 'beta:4b');
+});
 for (const c of cases.best) {
   test(`which model, as in the engine: ${c.case}`, () => assert.equal(best(c.names, c.language, cases.table), c.best));
 }

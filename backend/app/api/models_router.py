@@ -86,7 +86,7 @@ def get_model_catalog(language: Optional[str] = None):
     for item in catalog:
         item["size_bytes"] = model_fit.parse_size(item.get("size"))
         item["fit"] = model_fit.assess(item["size_bytes"], hw, installed=bool(item.get("is_installed")))
-        item["language_grade"] = model_languages.grade(item["name"], language)
+        item["language_grade"] = model_languages.grade(item["name"], language, part="pictures" if item["category"] == "Vision" else "grades")
         item["recommended"] = ("text" if item["name"] == rec["text"]["name"]
                                else "vision" if item["name"] == rec["vision"]["name"] else None)
     return {"catalog": catalog, "recommendation": rec}

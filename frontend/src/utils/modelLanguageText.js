@@ -8,7 +8,7 @@ const named = (code) => languageName(code, language());
 
 export function gradeText(grade, code) {
   if (grade === 'poor') return t('Makes many mistakes in {language}', { language: named(code) });
-  if (grade === 'usable') return t('Understandable in {language}, with some mistakes', { language: named(code) });
+  if (grade === 'usable') return t('Understands {language}. Check its letters before you send them.', { language: named(code) });
   return '';
 }
 

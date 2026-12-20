@@ -1,9 +1,10 @@
 """Which local model writes which language well enough: core/model_languages.json, measured with eval/model-languages.
 
-Grades: "good", "usable" (understandable, with mistakes), "poor" (many mistakes, another language mixed in, or it does
-not follow the request) and "unknown" (not measured, also every model that is not in the file). Only "poor" changes
+Grades: "good" (its letters can be sent as they are), "usable" (understands and explains, its letters need checking),
+"poor" (many mistakes, another language mixed in, or it does not follow the request) and "unknown" (not measured, also every model that is not in the file). Only "poor" changes
 anything: such a model is not recommended and not chosen by itself while another one fits the PC. A model the user chose
 is never taken away. "unknown" is never treated as poor.
+Reading a photographed page has grades of its own ("pictures"): a model can write a language and not read its print.
 
 desktop/model-languages.js is the same rule for the first start of the app; tests/model_language_cases.json tests both.
 """
@@ -38,20 +39,20 @@ def _entry(name: str, models: List[dict]) -> Optional[dict]:
     return None
 
 
-def grade(name: str, language: Optional[str], data: dict = None) -> str:
-    """How well this model writes the language ("fa", "de-AT"): one of GRADES."""
+def grade(name: str, language: Optional[str], data: dict = None, part: str = "grades") -> str:
+    """How well this model writes the language ("fa", "de-AT"), or reads it in a picture (part="pictures"): one of GRADES."""
     entry = _entry(name, (data or _DATA)["models"])
-    found = ((entry or {}).get("grades") or {}).get(code_of(language))
+    found = ((entry or {}).get(part) or {}).get(code_of(language))
     return found if found in GRADES else "unknown"
 
 
-def rank(name: str, language: Optional[str], data: dict = None) -> int:
-    return GRADES.index(grade(name, language, data))
+def rank(name: str, language: Optional[str], data: dict = None, part: str = "grades") -> int:
+    return GRADES.index(grade(name, language, data, part))
 
 
-def best(names: List[str], language: Optional[str], data: dict = None) -> str:
+def best(names: List[str], language: Optional[str], data: dict = None, part: str = "grades") -> str:
     """The first of the names (the usual choice first) unless it is poor in the language: then the best of the others,
     the first of equals. All poor: the first one stays."""
-    if grade(names[0], language, data) != "poor":
+    if grade(names[0], language, data, part) != "poor":
         return names[0]
-    return max(names, key=lambda n: rank(n, language, data))  # max keeps the first of equals
+    return max(names, key=lambda n: rank(n, language, data, part))  # max keeps the first of equals

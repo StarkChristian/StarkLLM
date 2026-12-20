@@ -316,7 +316,8 @@ def recommendation(hw: dict, sizes: dict, tiers: list = None, language: str = No
         names = [tier[kind], *tier.get(kind + "_also", [])]
         # only models that run on this PC; the first one is the tier's own
         names = names[:1] + [n for n in names[1:] if assess(sizes.get(n, 0), hw, installed=True)["fit"] != "no"]
-        name = model_languages.best(names, language, languages)
-        out = {"name": name, **assess(sizes.get(name, 0), hw), "grade": model_languages.grade(name, language, languages)}
+        part = "pictures" if kind == "vision" else "grades"
+        name = model_languages.best(names, language, languages, part)
+        out = {"name": name, **assess(sizes.get(name, 0), hw), "grade": model_languages.grade(name, language, languages, part)}
         return {**out, "instead_of": names[0]} if name != names[0] else out
     return {"tier": tier["id"], "language": model_languages.code_of(language) or None, "text": pick("text"), "vision": pick("vision")}

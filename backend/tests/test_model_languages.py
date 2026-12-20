@@ -23,6 +23,17 @@ def test_grades(name, language, expected):
     assert model_languages.grade(name, language, TABLE) == expected
 
 
+@pytest.mark.parametrize("name,language,expected", CASES["pictures"])
+def test_reading_a_picture_has_its_own_grades(name, language, expected):
+    assert model_languages.grade(name, language, TABLE, part="pictures") == expected
+
+
+def test_the_image_model_is_chosen_by_its_grade_for_pictures():
+    tier = [{**TIER[0], "vision": "beta:4b", "vision_also": ["alpha:8b"]}]
+    rec = lambda language: model_fit.recommendation(PC, SIZES, tier, language, TABLE)["vision"]["name"]
+    assert (rec("fa"), rec("ar")) == ("alpha:8b", "beta:4b")  # beta writes Persian well and cannot read its print
+
+
 @pytest.mark.parametrize("case", CASES["best"], ids=lambda c: c["case"])
 def test_best(case):
     assert model_languages.best(case["names"], case["language"], TABLE) == case["best"]

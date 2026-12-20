@@ -20,21 +20,22 @@ function loadLanguages(file) {
 
 const codeOf = (language) => String(language || '').trim().toLowerCase().replace('_', '-').split('-')[0];
 
-function grade(name, language, data) {
+// part: "grades" (writing) or "pictures" (reading a photographed page)
+function grade(name, language, data, part = 'grades') {
   const [family, tag = ''] = String(name || '').trim().toLowerCase().split(/:(.*)/s);
   const size = tag.match(/^(e?[0-9.]+b)(?:-|$)/);
   const entry = ((data && data.models) || []).find((m) => m.family === family
     && (size ? m.sizes.includes(size[1]) : (!tag || tag === 'latest') && m.latest));
-  const found = entry && entry.grades && entry.grades[codeOf(language)];
+  const found = entry && entry[part] && entry[part][codeOf(language)];
   return GRADES.includes(found) ? found : 'unknown';
 }
 
-const rank = (name, language, data) => GRADES.indexOf(grade(name, language, data));
+const rank = (name, language, data, part) => GRADES.indexOf(grade(name, language, data, part));
 
 // The first of the names unless it is poor in the language: then the best of the others, the first of equals.
-function best(names, language, data) {
-  if (grade(names[0], language, data) !== 'poor') return names[0];
-  return names.reduce((a, b) => (rank(b, language, data) > rank(a, language, data) ? b : a));
+function best(names, language, data, part) {
+  if (grade(names[0], language, data, part) !== 'poor') return names[0];
+  return names.reduce((a, b) => (rank(b, language, data, part) > rank(a, language, data, part) ? b : a));
 }
 
 module.exports = { languagesFile, loadLanguages, grade, best, GRADES };
