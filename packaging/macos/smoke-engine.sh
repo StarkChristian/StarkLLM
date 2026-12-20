@@ -72,6 +72,11 @@ r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
 assert r["ids"][0] == ["1"], r
 from piper_tts import PiperVoice
 import pypdfium2, faster_whisper, av, pandas, numpy
+# the time zones of "what time is it in Tehran" (backend/app/services/world_time.py), from the package and not from macOS
+import tzdata, zoneinfo
+from datetime import datetime, timedelta
+zoneinfo.reset_tzpath([])
+assert datetime(2026, 7, 1, tzinfo=zoneinfo.ZoneInfo("Asia/Tehran")).utcoffset() == timedelta(hours=3, minutes=30)
 print("ok")
 PY
 

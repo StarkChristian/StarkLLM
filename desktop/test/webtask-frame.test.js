@@ -119,7 +119,7 @@ class Win extends EventEmitter {
 const barIpc = Object.assign(new EventEmitter(), { handle() {} });
 const electron = {
   app: { getPath: () => userData, getVersion: () => '0.0.0', isPackaged: false, on() {}, getLocale: () => 'en' },
-  BrowserWindow: Win, WebContentsView: View, ipcMain: barIpc,
+  BrowserWindow: Win, nativeTheme: new EventEmitter(), WebContentsView: View, ipcMain: barIpc,
   session: { fromPartition: () => ({ setPermissionRequestHandler() {}, setPermissionCheckHandler() {}, on() {}, webRequest: new Proxy({}, { get: () => () => {} }) }), defaultSession: {} },
   dialog: {}, Notification: class { static isSupported() { return false; } }, shell: {}, Menu: {}, clipboard: {}, net: {}, safeStorage: { isEncryptionAvailable: () => false },
 };
@@ -132,7 +132,7 @@ require('../netguard').initShared(userData);
 const steps = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.fetch = async (url, opts) => {
-  if (String(url).endsWith('/api/show')) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
+  if (/\/api\/(show|ps)$/.test(String(url))) return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}) };
   while (!steps.length) { await sleep(5); if (opts.signal && opts.signal.aborted) throw new Error('aborted'); }
   const call = steps.shift();
   return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ message: { content: '', tool_calls: [{ function: call }] } }) };
@@ -281,17 +281,39 @@ test('the bar crashes: no shield without its buttons', () => run(async () => {
   assert.equal(shield(), null);
 }));
 
-test('another tab and a panel have no frame', () => run(async () => {
+test('a panel beside the page keeps the frame ("Your turn"), one that covers the page and another tab have none', () => run(async () => {
   act('panel', { name: 'history' });
   steps.push({ name: 'read_page', arguments: {} });
-  await until(() => state().panel === 'history' && state().frame.mode === 'off', 'panel');
+  await until(() => state().panel === 'history' && is('user'), 'panel');
   assert.equal(shield(), null);
+  const w = win();
+  w.getContentSize = () => [800, 940];
+  w.emit('resize');
+  await until(() => state().frame.mode === 'off', 'the panel covers the page');
+  assert.equal(shown(), undefined);
+  delete w.getContentSize;
+  w.emit('resize');
   act('panel', { name: '' });
   await until(() => is('user'), 'your turn after the panel');
   act('new-tab');
   await until(() => state().tabs.length === 2, 'new tab');
   assert.ok(is('off'));
   assert.equal(state().tabs.find((x) => x.id !== state().active).task, 'paused', 'the tab of the task keeps its mark');
+}));
+
+test('Lucy\'s line: her steps, and the list above the page without a new size for the page', () => run(async () => {
+  const before = shown().bounds;
+  assert.match(state().line.steps[0].text, /Opened garden\.example/);
+  act('task-steps');
+  await until(() => state().frame.steps === frame.STEPS, 'the list');
+  assert.deepEqual(shown().bounds, { ...before, y: before.y + frame.STEPS });
+  assert.deepEqual(shield().bounds, shown().bounds, 'the shield stays over the page');
+  act('task-take-over');
+  await until(() => is('user'), 'your turn');
+  assert.equal(shown().bounds.height, before.height - frame.STEPS, 'the user sees all of the page');
+  act('task-steps');
+  await until(() => !state().frame.steps, 'closed');
+  assert.deepEqual(shown().bounds, before);
 }));
 
 test('a picture of the shield: see-through, not, not known', () => {

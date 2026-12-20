@@ -133,6 +133,28 @@ def test_the_route_streams_the_answer_and_keeps_the_question_without_the_image(m
     assert contents == ["What is due?\n\n🖼 bill 1.png", "The bill is 84 EUR."]
 
 
+def test_who_made_you_beside_an_image_is_answered_by_the_app(monkeypatch):
+    """The model saw the picture and said "I was made by Alibaba Cloud"; now the facts of the app answer."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.api import chat as chat_api
+    monkeypatch.setattr(chat_api.llm_service, "get_available_models", lambda: ["qwen2.5vl:7b"])
+    monkeypatch.setattr(chat_api, "_ollama_show", lambda m: {"capabilities": ["vision"]})
+    monkeypatch.setattr(chat_api.llm_service, "generate_chat", lambda *a, **kw: iter(["I was made by Alibaba Cloud."]))
+    iq._capabilities.clear()
+    ws_id, headers = _user()
+    client = TestClient(app)
+
+    def ask(question):
+        r = client.post("/api/v1/chat/image", headers=headers, data={"workspace_id": str(ws_id), "message": question},
+                        files={"image": ("a.png", _png(), "image/png")})
+        assert r.status_code == 200, r.text
+        return r.text
+    answer = ask("Who made you?")
+    assert "StarkLLM, the app around it, was made by Christian Stark" in answer and "Qwen (qwen2.5vl:7b), made by Alibaba" in answer
+    assert ask("Who made this app?") == "I was made by Alibaba Cloud."  # the app in the picture: the model reads it
+
+
 def test_the_route_says_which_model_to_install(monkeypatch):
     from fastapi.testclient import TestClient
     from app.main import app

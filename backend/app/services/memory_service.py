@@ -23,8 +23,9 @@ from typing import Iterable, List, Optional, Tuple
 
 from app.core.chroma_store import open_chroma
 from app.core.collection_names import NAMES_LOCK
+from app.core import netguard
 from app.core.config import settings
-from app.services import trash
+from app.services import context_budget, model_window, trash
 from app.services.llm_service import llm_service
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
 from app.services.protected_collection import wrap as protect_collection
@@ -331,10 +332,12 @@ class MemoryService:
         index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, "long_term_memory", "workspace_id", [workspace_id])
 
     # ------------------------------------------------------------------------------------------------ suggestions
-    def suggest_from_conversation(self, messages: Iterable, workspace_id: int, chat_id: Optional[int] = None) -> int:
+    def suggest_from_conversation(self, messages: Iterable, workspace_id: int, chat_id: Optional[int] = None,
+                                  model: Optional[str] = None) -> int:
         """Background task of the chat: suggest facts worth keeping. They are stored as suggestions, never as memory:
         the user accepts or dismisses them in the memory panel. Only the user's own messages are read.
-        messages: (role, content) pairs or {"role", "content"} dicts. Returns the number of new suggestions."""
+        messages: (role, content) pairs or {"role", "content"} dicts. Returns the number of new suggestions.
+        model: the chat's model on this PC; another one would push it out of memory before the next question."""
         said = []
         for m in messages or []:
             role, content = (m.get("role"), m.get("content")) if isinstance(m, dict) else m
@@ -347,7 +350,7 @@ class MemoryService:
             pending = len(self.get_suggestions(workspace_id))
             if pending >= MAX_PENDING_SUGGESTIONS:
                 return 0
-            facts = self._extract_facts("\n".join(f"- {s}" for s in said), _language(said))
+            facts = self._extract_facts("\n".join(f"- {s}" for s in said), _language(said), model)
             facts = [f for f in facts if not addresses_ai(f) and not is_secret(f)]
             ok = []
             for f in facts:
@@ -380,7 +383,7 @@ class MemoryService:
             logger.error(f"Failed to suggest memories: {e}", exc_info=True)
             return 0
 
-    def _extract_facts(self, user_messages: str, language: str = None) -> List[str]:
+    def _extract_facts(self, user_messages: str, language: str = None, model: str = None) -> List[str]:
         # the facts in the language the user writes in (a Persian chat gave English suggestions, MSI 9 Dec)
         write_in = f"Write every fact in {language}, the language of the user's messages." if language else (
             "Write every fact in the language of the user's messages.")
@@ -407,7 +410,12 @@ Example Output:
 The user's messages:
 {user_messages}
 """
-        response = llm_service.generate_chat(self.summarize_model, [{"role": "user", "content": prompt}],
+        # in the chat's own window: a larger or smaller one would load the model again before the next question
+        model = model if model and not netguard.is_cloud_model(model) else self.summarize_model
+        room = model_window.room_for(model, [{"role": "user", "content": prompt.replace(user_messages, "")}])
+        if context_budget.estimate_tokens(user_messages) > room:
+            prompt = prompt.replace(user_messages, context_budget.cut_to_tokens(user_messages, max(200, room), keep_tail=0.6))
+        response = llm_service.generate_chat(model, [{"role": "user", "content": prompt}],
                                              stream=False, options={"temperature": 0.1})
         content = (response.get("message", {}).get("content", "") or "").strip()
         content = re.sub(r"^```(?:json)?", "", content).strip()

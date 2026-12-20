@@ -1,5 +1,7 @@
 package com.starkllm.app.ui
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.Dp
 import android.app.Activity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -46,6 +48,20 @@ fun rememberPosture(activity: Activity): Posture {
  */
 @Composable
 fun isCompactHeight(): Boolean = LocalConfiguration.current.screenHeightDp < 520
+
+/**
+ * Whether [room], the height between a chat's top bar and the keyboard (or the screen's end), is little for the phone's
+ * text size. Measured, not taken from the window's size: that stays the same when the keyboard opens.
+ */
+@Composable
+internal fun chatIsTight(room: Dp): Boolean = room < 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+/** The most lines the question field shows before it scrolls: about half of [room] with its buttons, 1 to 6 lines */
+@Composable
+internal fun fieldLines(room: Dp): Int {
+    val line = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
+    return ((room * 0.55f - 100.dp) / line).toInt().coerceIn(1, 6)
+}
 
 /**
  * In tabletop posture [upper] fills the screen down to the fold and [lower] the part below it; otherwise [upper] takes

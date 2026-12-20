@@ -6,6 +6,7 @@ import { chatLanguage, firstHint } from '../utils/modelLanguage';
 import { hintSentence } from '../utils/modelLanguageText';
 import { sizeText } from '../utils/modelFit';
 import { UI_LOCALE } from '../utils/locale';
+import { isolate } from '../utils/bidi';
 
 // The chat model is poor in the language of the chat (or of the app): one quiet line above the chat, once per model and
 // language. The button uses the better model when it is on this PC, else it opens the Model Hub; nothing is downloaded
@@ -33,7 +34,7 @@ export default function ModelLanguageHint({ model, messages, token, active, onUs
       <span className={styles.text}>{hintSentence(hint.model, hint.code, better)}</span>
       {better && (
         <button type="button" className={styles.button} onClick={() => { if (better.installed) onUse(better.name); else { setHint(null); onOpenHub(); } }}>
-          {better.installed ? t('Use {model}', { model: better.name }) : t('Look at {model} ({size})', { model: better.name, size: sizeText(better.size_bytes, UI_LOCALE) })}
+          {better.installed ? t('Use {model}', { model: isolate(better.name) }) : t('Look at {model} ({size})', { model: isolate(better.name), size: sizeText(better.size_bytes, UI_LOCALE) })}
         </button>
       )}
       <button type="button" className={styles.button} onClick={() => setHint(null)} aria-label={t('Dismiss')} title={t('Dismiss')}>

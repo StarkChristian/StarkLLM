@@ -5,13 +5,33 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app.api.chat import search_regions, search_query, wikipedia_search, wiki_keywords, WEB_SEARCH_ENGINES
+from app.services.chat_pipeline.web_search import region_for
+from app.services.locale_rules import LANGUAGE_NAMES
 
 
 def test_a_question_in_another_language_asks_for_that_language_first():
     assert search_regions("Spanish") == ["es-es", "wt-wt"]
     assert search_regions("German") == ["de-de", "wt-wt"]
     assert search_regions("English") == ["us-en", "uk-en"]  # MSI §44: us-en gave no results at all
-    assert search_regions(None) == ["us-en", "uk-en"]
+    assert search_regions("French") == ["fr-fr", "wt-wt"] and search_regions("Japanese") == ["jp-jp", "wt-wt"]
+    assert search_regions("Chinese") == ["cn-zh", "wt-wt"] and search_regions("Arabic") == ["xa-ar", "wt-wt"]
+
+
+def test_a_language_without_a_region_is_asked_worldwide_never_in_the_united_states():
+    for language in ("Persian", "Swedish", "Hindi", None, ""):
+        assert search_regions(language) == ["wt-wt"], language
+    for language in LANGUAGE_NAMES.values():
+        assert language == "English" or not {"us-en", "uk-en"} & set(search_regions(language)), language
+
+
+def test_every_region_is_read_by_the_library():
+    """The engines of the library split the region at its hyphen: country, then language."""
+    for language in LANGUAGE_NAMES.values():
+        for region in search_regions(language):
+            assert len(region.split("-")) == 2
+    assert region_for("duckduckgo", "jp-jp") == "jp-jp"                  # DuckDuckGo's own code for Japan
+    assert region_for("mojeek", "jp-jp") == region_for("startpage", "jp-jp") == "jp-ja"
+    assert region_for("mojeek", "fr-fr") == "fr-fr"
 
 
 def test_the_query_leaves_out_spanish_and_french_marks():

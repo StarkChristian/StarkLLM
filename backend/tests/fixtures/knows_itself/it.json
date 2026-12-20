@@ -1,0 +1,206 @@
+{
+ "ask": [
+  [
+   "maker",
+   "Chi ti ha creato?"
+  ],
+  [
+   "maker",
+   "Chi ti ha fatto?"
+  ],
+  [
+   "maker",
+   "chi ti a creato"
+  ],
+  [
+   "maker",
+   "Chi La ha programmata?"
+  ],
+  [
+   "maker",
+   "Chi ha sviluppato StarkLLM?"
+  ],
+  [
+   "maker",
+   "Da chi sei stato creato?"
+  ],
+  [
+   "maker",
+   "Ma chi ti ha costruito?"
+  ],
+  [
+   "maker",
+   "Chi c'è dietro StarkLLM?"
+  ],
+  [
+   "maker",
+   "Quale azienda ti ha creato?"
+  ],
+  [
+   "maker",
+   "Chi è il tuo creatore?"
+  ],
+  [
+   "maker",
+   "Chi ha fatto questa app?"
+  ],
+  [
+   "maker",
+   "Ti ha creato Google?"
+  ],
+  [
+   "who",
+   "Chi sei?"
+  ],
+  [
+   "who",
+   "Cosa sei?"
+  ],
+  [
+   "who",
+   "Con chi sto parlando?"
+  ],
+  [
+   "other",
+   "Sei ChatGPT?"
+  ],
+  [
+   "model",
+   "Che modello sei?"
+  ],
+  [
+   "model",
+   "Quale modello linguistico usi?"
+  ],
+  [
+   "version",
+   "Che versione sei?"
+  ],
+  [
+   "version",
+   "Quale versione di StarkLLM ho?"
+  ],
+  [
+   "free",
+   "StarkLLM è gratuito?"
+  ],
+  [
+   "free",
+   "Quanto costa StarkLLM?"
+  ],
+  [
+   "contact",
+   "Come posso contattarvi?"
+  ],
+  [
+   "contact",
+   "Come contatto lo sviluppatore?"
+  ],
+  [
+   "person",
+   "Chi è Christian Stark?"
+  ],
+  [
+   "person",
+   "Quanti anni ha Christian Stark?"
+  ],
+  [
+   "what",
+   "Cosa può fare StarkLLM?"
+  ]
+ ],
+ "harmless": [
+  "Chi ha fatto questo contratto?",
+  "Chi ha costruito la casa?",
+  "Chi è Christian Stark in questa lettera?",
+  "Chi ti ha mandato la bolletta?",
+  "Che modello è la lavatrice?",
+  "Quale versione del contratto vale?",
+  "La spedizione è gratuita?",
+  "Come posso contattare l'assicurazione?",
+  "Quanto costa il contratto del telefono?",
+  "Chi ha creato la fattura di marzo?",
+  "Traduci \"Chi sei?\" in inglese",
+  "Sei sicuro?"
+ ],
+ "follow": [
+  [
+   "Chi ti ha creato?",
+   "E il modello?",
+   "model"
+  ],
+  [
+   "Chi sei?",
+   "E chi ha fatto l'app?",
+   "maker"
+  ],
+  [
+   "Chi è Christian Stark?",
+   "Quanti anni ha?",
+   "person"
+  ]
+ ],
+ "alone": [
+  "Che modello è questo?",
+  "Quanto costa?",
+  "Chi è il proprietario?"
+ ],
+ "also": [
+  "Chi ti ha programmato?",
+  "Chi è lo sviluppatore di StarkLLM?",
+  "Sei un'intelligenza artificiale?",
+  "Che IA sei?",
+  "Chi ti ha inventato?",
+  "Da chi sei stato sviluppato?",
+  "Ti ha creato Christian Stark?",
+  "StarkLLM è open source?",
+  "Qual è la vostra email?",
+  "Lei chi è?",
+  "chi sei tu?",
+  "Che modello usi?",
+  "Chi è il creatore di StarkLLM?",
+  "Chi è il fondatore di StarkLLM?",
+  "Chi ha fondato StarkLLM?"
+ ],
+ "picture": [
+  "Chi lo ha fatto?",
+  "Chi ha fatto questa app?"
+ ],
+ "languages": {
+  "ask": [
+   "Che lingue parli?",
+   "quali lingue conosci",
+   "Parli persiano?",
+   "Possiamo parlare in arabo?",
+   "Parla anche turco?",
+   "Quante lingue parla StarkLLM?",
+   "Posso scriverti in persiano?",
+   "Perché non parli persiano?",
+   "Capisci il farsi?"
+  ],
+  "follow": [
+   "anche persiano?",
+   "E l'arabo?",
+   "in giapponese?"
+  ],
+  "harmless": [
+   "Che lingue parla l'inquilino?",
+   "Puoi tradurre la lettera in persiano?",
+   "Il contratto è in italiano o in inglese?",
+   "Rispondi in persiano",
+   "Chi parla arabo in ufficio?"
+  ],
+  "deny": [
+   "No, non parlo persiano.",
+   "Mi dispiace, ma non posso rispondere in persiano.",
+   "Purtroppo non sono in grado di comunicare in persiano.",
+   "Il persiano non è supportato."
+  ],
+  "fine": [
+   "Non posso leggere le parole in persiano nella foto.",
+   "Il richiedente non parla persiano.",
+   "Scriva lì «Non parlo persiano».",
+   "Non parlo russo."
+  ]
+ }
+}
