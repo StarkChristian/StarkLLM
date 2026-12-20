@@ -1,0 +1,349 @@
+diff --git a/backend/app/api/chat.py b/backend/app/api/chat.py
+index b6e0f3de5..609de4dd1 100644
+--- a/backend/app/api/chat.py
++++ b/backend/app/api/chat.py
+@@ -33,7 +33,7 @@ from app.services.language_wish import asked_languages
+ from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
+ from app.services.mcp_service import mcp_service
+ from app.core import netguard
+-from app.services import solar_hijri, user_dates, weekday_calendar, weekday_fix, world_time
++from app.services import solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
+ from app.services import injected_names, untrusted
+ from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
+ from app.services.follow_up import is_follow_up, prompt_note
+@@ -41,7 +41,7 @@ from app.core.config import settings
+ from app.core.protection import protection
+ from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files
+ from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
+-from app.services import date_check, date_list
++from app.services import date_check, date_list, endless_answer
+ from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
+ from app.services import model_choice
+ from app.services.without_documents import asked_without_documents
+@@ -1189,7 +1189,7 @@ async def _fit_sections(ct):
+     if getattr(req, "use_web_search", False) and ct.web_context:
+         ct.web_section = f"""
+ {prompt_labels.WEB}
+-{untrusted.data_block(ct.web_context)}
++{untrusted.data_block(source_weekdays.named(ct.web_context, answer_language_code(req.message, req.language)))}
+ """
+     elif ct.web_empty:  # say what happened, not "I cannot reach the internet"
+         ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent, ct.docs_available)
+@@ -1792,7 +1792,7 @@ async def _call_streamed(ct):
+                         put(clean.feed(chunk))
+                     put(clean.finish(note=not run.stopped))
+                 if not run.stopped:
+-                    note = ct._after_notes("".join(said))
++                    note = ct._after_notes("".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
+                     if note:
+                         run.emit(note)
+         except Exception as e:
+@@ -1867,6 +1867,7 @@ async def _call_json(ct):
+             llm_response = await asyncio.to_thread(_ask, used)
+             llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
+         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
++        ct.endless = llm_response.get("endless")
+         other = ct._language.found_other(ct.content)
+         if other or not ct.content.strip():
+             logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")
+@@ -1889,7 +1890,7 @@ async def _call_json(ct):
+ async def _post_json(ct):
+     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
+     req, response, db = ct.req, ct.response, ct.db
+-    ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content)
++    ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content) + endless_answer.note(getattr(ct, "endless", None), ct._answer_code)
+     saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else ()),
+                                 {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
+     if not req.compare:
+diff --git a/backend/app/services/chat_pipeline/answer_text.py b/backend/app/services/chat_pipeline/answer_text.py
+index c41532618..4a2845f69 100644
+--- a/backend/app/services/chat_pipeline/answer_text.py
++++ b/backend/app/services/chat_pipeline/answer_text.py
+@@ -70,6 +70,8 @@ def _measured(chunks, speed: dict):
+         speed["seconds"] += got["seconds"]
+         if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
+             speed["cut"] = True
++        if got.get("endless"):  # it repeated itself or ran past the window (endless_answer.py)
++            speed["endless"] = got["endless"]
+         if got.get("prompt_tokens"):  # the engine's real prompt size of the last request (#561)
+             speed["prompt_tokens"] = got["prompt_tokens"]
+ 
+diff --git a/backend/app/services/endless_answer.py b/backend/app/services/endless_answer.py
+new file mode 100644
+index 000000000..64190beda
+--- /dev/null
++++ b/backend/app/services/endless_answer.py
+@@ -0,0 +1,115 @@
++"""An answer that would never end: the model writes the same piece again and again, or far more than the window holds.
++
++qwen3:8b, 20 December 2026: asked in Persian which languages it speaks, it wrote the same eleven languages for 31 minutes,
++until the window had moved past the question; another answer had not ended after 70 minutes. Only silence is limited
++(ollama_first_token.py), Ollama gets no limit of its own from StarkLLM, and a model that writes is never silent.
++
++Two checks on the text as it comes; what was written stays, with a line under it:
++- REPEATS: the end of the answer is one piece, letter by letter the same, TIMES times or more and over LENGTH characters.
++  A counted list, a table with values or a song with a chorus never does that. MORE times as much is let through where
++  the same again may be wanted: the question names a number of 20 or more ("write 200 rows"), the piece is in a code
++  block, it is rows of a table or a CSV file, or it has no letters (the zeros of a matrix, lines to fill in). Every provider: a loop of a cloud model
++  costs money too.
++- LONG (Ollama): more pieces (about a token each) than the window has, and at least SMALLEST, some 12,000 words. By then the
++  question itself has fallen out of the window. Not when the request has a limit of its own (num_predict).
++"""
++import logging
++import re
++from typing import Optional
++
++logger = logging.getLogger(__name__)
++
++REPEATS, LONG = "repeats", "long"
++LENGTH, TIMES, MORE, EVERY, SMALLEST = 2500, 8, 10, 200, 16384
++KEPT = 8 * LENGTH * MORE  # characters of the end of the answer that are looked at: a repeated piece of up to 2500
++_MANY = re.compile(r"(?<!\d)(?:[2-9]\d|\d{3,})(?!\d)|hundred|thousand|dozen|hundert|tausend|dutzend|\bcent(?:aine)?s?\b|\bmill?e?s?\b"
++                   r"|\bcien(?:to)?s?\b|\bcento\b|\byüz\b|\bbin\b|[百千]|\u0645\u0626\u0629|\u0645\u0627\u0626\u0629|\u0623\u0644\u0641|\b\u0635\u062f\b|\u0647\u0632\u0627\u0631", re.I)
++
++# under the answer, in its language. The texts in fr, es, it, tr, ar, fa, zh and ja are drafts.
++TEXTS = {
++    "en": {REPEATS: "StarkLLM stopped this answer because the model kept repeating itself. Please ask again, or choose another model.",
++           LONG: "StarkLLM stopped this answer because it became too long for the model. Please ask for a part of it, or write \"continue\"."},
++    "de": {REPEATS: "StarkLLM hat diese Antwort beendet, weil das Modell sich immer wiederholt hat. Bitte fragen Sie noch einmal oder wählen Sie ein anderes Modell.",
++           LONG: "StarkLLM hat diese Antwort beendet, weil sie für das Modell zu lang wurde. Bitte fragen Sie nach einem Teil davon oder schreiben Sie „weiter“."},
++    "fr": {REPEATS: "StarkLLM a arrêté cette réponse parce que le modèle se répétait sans fin. Veuillez poser la question à nouveau ou choisir un autre modèle.",
++           LONG: "StarkLLM a arrêté cette réponse parce qu'elle devenait trop longue pour le modèle. Veuillez en demander une partie ou écrire « continue »."},
++    "es": {REPEATS: "StarkLLM ha detenido esta respuesta porque el modelo se repetía sin parar. Vuelva a preguntar o elija otro modelo.",
++           LONG: "StarkLLM ha detenido esta respuesta porque era demasiado larga para el modelo. Pida solo una parte o escriba «continúa»."},
++    "it": {REPEATS: "StarkLLM ha interrotto questa risposta perché il modello continuava a ripetersi. Ripeta la domanda o scelga un altro modello.",
++           LONG: "StarkLLM ha interrotto questa risposta perché era diventata troppo lunga per il modello. Ne chieda una parte o scriva «continua»."},
++    "tr": {REPEATS: "Model sürekli kendini tekrarladığı için StarkLLM bu yanıtı durdurdu. Lütfen yeniden sorun veya başka bir model seçin.",
++           LONG: "Yanıt model için çok uzun olduğundan StarkLLM bu yanıtı durdurdu. Lütfen bir bölümünü isteyin veya “devam et” yazın."},
++    "zh": {REPEATS: "模型一直在重复相同的内容，因此 StarkLLM 停止了这个回答。请重新提问，或选择其他模型。",
++           LONG: "这个回答对模型来说太长了，因此 StarkLLM 停止了它。请只询问其中一部分，或输入“继续”。"},
++    "ja": {REPEATS: "モデルが同じ内容を繰り返し続けたため、StarkLLM はこの回答を停止しました。もう一度質問するか、別のモデルを選んでください。",
++           LONG: "回答がモデルにとって長くなりすぎたため、StarkLLM はこの回答を停止しました。一部だけを質問するか、「続けて」と入力してください。"},
++    "ar": {REPEATS: "\u0623\u0648\u0642\u0641 \u2068StarkLLM\u2069 \u0647\u0630\u0647 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0644\u0623\u0646 \u0627\u0644\u0646\u0645\u0648\u0630\u062c \u0638\u0644 \u064a\u0643\u0631\u0631 \u0627\u0644\u0643\u0644\u0627\u0645 \u0646\u0641\u0633\u0647. \u064a\u064f\u0631\u062c\u0649 \u0637\u0631\u062d \u0627\u0644\u0633\u0624\u0627\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0623\u0648 \u0627\u062e\u062a\u064a\u0627\u0631 \u0646\u0645\u0648\u0630\u062c \u0622\u062e\u0631.",
++           LONG: "\u0623\u0648\u0642\u0641 \u2068StarkLLM\u2069 \u0647\u0630\u0647 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0644\u0623\u0646\u0647\u0627 \u0623\u0635\u0628\u062d\u062a \u0623\u0637\u0648\u0644 \u0645\u0645\u0627 \u064a\u062d\u062a\u0645\u0644\u0647 \u0627\u0644\u0646\u0645\u0648\u0630\u062c. \u064a\u064f\u0631\u062c\u0649 \u0637\u0644\u0628 \u062c\u0632\u0621 \u0645\u0646\u0647\u0627 \u0623\u0648 \u0643\u062a\u0627\u0628\u0629 «\u062a\u0627\u0628\u0639»."},
++    "fa": {REPEATS: "\u2068StarkLLM\u2069 \u0627\u06cc\u0646 \u067e\u0627\u0633\u062e \u0631\u0627 \u0645\u062a\u0648\u0642\u0641 \u06a9\u0631\u062f\u060c \u0686\u0648\u0646 \u0645\u062f\u0644 \u067e\u06cc\u0648\u0633\u062a\u0647 \u062d\u0631\u0641 \u062e\u0648\u062f \u0631\u0627 \u062a\u06a9\u0631\u0627\u0631 \u0645\u06cc\u200c\u06a9\u0631\u062f. \u0644\u0637\u0641\u0627\u064b \u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u067e\u0631\u0633\u06cc\u062f \u06cc\u0627 \u0645\u062f\u0644 \u062f\u06cc\u06af\u0631\u06cc \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u06cc\u062f.",
++           LONG: "\u2068StarkLLM\u2069 \u0627\u06cc\u0646 \u067e\u0627\u0633\u062e \u0631\u0627 \u0645\u062a\u0648\u0642\u0641 \u06a9\u0631\u062f\u060c \u0686\u0648\u0646 \u0628\u0631\u0627\u06cc \u0645\u062f\u0644 \u0628\u06cc\u0634 \u0627\u0632 \u062d\u062f \u0637\u0648\u0644\u0627\u0646\u06cc \u0634\u062f\u0647 \u0628\u0648\u062f. \u0644\u0637\u0641\u0627\u064b \u0641\u0642\u0637 \u0628\u062e\u0634\u06cc \u0627\u0632 \u0622\u0646 \u0631\u0627 \u0628\u062e\u0648\u0627\u0647\u06cc\u062f \u06cc\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f «\u0627\u062f\u0627\u0645\u0647 \u0628\u062f\u0647»."},
++}
++
++
++def note(why: Optional[str], language: Optional[str]) -> str:
++    """The line under an answer that was stopped, starting with an empty line, or ""."""
++    if why not in (REPEATS, LONG):
++        return ""
++    return "\n\n" + TEXTS.get((language or "en").lower()[:2], TEXTS["en"])[why]
++
++
++def repeats(text: str, length: int = LENGTH, times: int = TIMES) -> int:
++    """The length of the piece the text ends with times times or more, over length characters or more, else 0."""
++    if len(text) < length:
++        return 0
++    # the last characters stand one piece earlier too; every such place gives a piece to try, the shortest first
++    probe, at = text[-40:], len(text) - 40
++    while True:
++        at = text.rfind(probe, 0, at + 39)
++        piece = len(text) - 40 - at
++        span = max(length, piece * times)
++        if at < 0 or span > len(text):
++            return 0
++        if text.endswith(text[-span:-piece]):
++            return piece
++
++
++def _rows(piece: str) -> bool:
++    """Whether the piece is rows with columns: lines with two separators or more each."""
++    return bool(piece.strip()) and "\n" in piece and all(len(re.findall(r"[,;|\t]", line)) > 1 for line in (piece + piece).split("\n")[1:-1] if line.strip())
++
++
++class Watch:
++    """Reads the pieces of an answer as they come: why() says when it has to end. window: also LONG is watched."""
++
++    def __init__(self, payload: dict, window: bool = True):
++        payload = payload or {}
++        options = payload.get("options") or {}
++        self.most = max(int(options.get("num_ctx") or 0), SMALLEST) if window and options.get("num_predict") is None else None
++        asked = next((str(m.get("content") or "") for m in reversed(payload.get("messages") or []) if m.get("role") == "user"), "")
++        self.many, self.model = bool(_MANY.search(asked)), payload.get("model")
++        self.text, self.new, self.fresh, self.pieces, self.fences = "", [], 0, 0, 0
++
++    def why(self, piece: str) -> Optional[str]:
++        """REPEATS or LONG when the answer has to end after this piece, else None. Thinking counts as a piece too."""
++        self.pieces += 1
++        self.new.append(piece)
++        self.fresh += len(piece)
++        found = None
++        if self.most is not None and self.pieces > self.most:
++            found = LONG
++        elif self.fresh >= EVERY and self._again():
++            found = REPEATS
++        if found:
++            logger.warning(f"Model '{self.model}' was stopped after {self.pieces} pieces of an answer ({found})")
++        return found
++
++    def _again(self) -> bool:
++        new = "".join(self.new)
++        self.fences += (self.text[-2:] + new).count("```")
++        self.text, self.new, self.fresh = (self.text + new)[-KEPT:], [], 0
++        piece = repeats(self.text)
++        if not piece:
++            return False
++        same = self.text[-piece:]
++        wanted = self.many or self.fences % 2 or _rows(same) or (same.strip() and not any(c.isalpha() for c in same))
++        return not wanted or bool(repeats(self.text, LENGTH * MORE, TIMES * MORE))
+diff --git a/backend/app/services/llm_service.py b/backend/app/services/llm_service.py
+index 607a6d8ea..dd80f00d9 100644
+--- a/backend/app/services/llm_service.py
++++ b/backend/app/services/llm_service.py
+@@ -7,7 +7,7 @@ import time
+ from typing import Generator, List
+ from app.core.config import settings
+ from app.core import netguard
+-from app.services import ollama_first_token
++from app.services import endless_answer, ollama_first_token
+ from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
+ from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
+ 
+@@ -609,6 +609,7 @@ class LLMService:
+             with netguard.post(url, feature="cloud_llm", json=payload, headers=headers, stream=True, timeout=180) as response:
+                 response.raise_for_status()
+                 wrote, thought = False, False
++                watch = endless_answer.Watch(payload, window=False)
+                 for line in response.iter_lines():
+                     if line:
+                         line_str = line.decode("utf-8").strip()
+@@ -616,6 +617,7 @@ class LLMService:
+                             data_str = line_str[6:].strip()
+                             if data_str == "[DONE]":
+                                 break
++                            piece = ""
+                             try:
+                                 chunk = json.loads(data_str)
+                                 choices = chunk.get("choices", [])
+@@ -623,11 +625,16 @@ class LLMService:
+                                     delta = choices[0].get("delta", {})
+                                     thought = thought or bool(delta.get("reasoning_content"))
+                                     content = delta.get("content", "")
++                                    piece = str(content or delta.get("reasoning_content") or "")
+                                     if content:
+                                         wrote = wrote or bool(content.strip())
+                                         yield content
+                             except Exception:
+                                 pass
++                            why = watch.why(piece) if piece else None
++                            if why:  # leaving closes the connection, and the provider stops writing (and counting)
++                                _stream_stats.value = {"tokens": 0, "seconds": 0.0, "endless": why}
++                                break
+                 if not wrote:
+                     raise empty_answer_error(model, thought)
+         except LLMBackendError:
+diff --git a/backend/app/services/ollama_first_token.py b/backend/app/services/ollama_first_token.py
+index d174ae2ea..7f2e3e8ba 100644
+--- a/backend/app/services/ollama_first_token.py
++++ b/backend/app/services/ollama_first_token.py
+@@ -24,7 +24,8 @@ of its own (then "length" is the user's own limit, not a full window).
+ 
+ Topol, 19 December 2026 (long chats, qwen3:14b): an answer that was not asked for as a stream ended after 150 s with
+ "did not answer" and nothing of it was left. Without a stream Ollama is silent until the last word, so the limit held
+-for the whole answer. The limits of an answer, all here: only silence is limited, never the length of an answer.
++for the whole answer. The limits of an answer, all here: only silence is limited, never the length of an answer
++(an answer that repeats itself, or runs past the window, is ended by endless_answer.py).
+ - before the first word: first_word_limit(), twice; the page shows that the engine still waits;
+ - between two pieces: stream_socket_timeout(); the page keeps and saves what was written (answer_runs);
+ - an answer nobody reads while it is written (a summary, minutes, stream=false) is streamed too: whole().
+@@ -40,6 +41,7 @@ import requests
+ 
+ from app.core import netguard
+ from app.core.config import settings
++from app.services import endless_answer
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -188,6 +190,7 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
+         if response.status_code >= 400:
+             raise L.explain_ollama_error(payload.get("model"), L._ollama_error_text(response), response.status_code)
+         wrote, thought = False, False
++        watch = endless_answer.Watch(payload)
+         L._stream_stats.value = None
+         for line in (itertools.chain((first,), lines) if first is not None else ()):
+             if line:
+@@ -218,6 +221,13 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
+                 if message.get("content"):
+                     wrote = wrote or bool(message["content"].strip())
+                     yield message["content"]
++                why = None if data.get("done") else watch.why(message.get("content") or message.get("thinking") or "")
++                if why:  # leaving closes the connection, and Ollama stops writing
++                    if wrote:
++                        L._stream_stats.value = {"tokens": 0, "seconds": 0.0, "cut": True, "endless": why}
++                        if last is not None:
++                            last.update(done=True, done_reason="length", endless=why)
++                    break
+         return wrote, thought
+ 
+ 
+diff --git a/backend/app/services/source_weekdays.py b/backend/app/services/source_weekdays.py
+new file mode 100644
+index 000000000..3828e719d
+--- /dev/null
++++ b/backend/app/services/source_weekdays.py
+@@ -0,0 +1,62 @@
++"""The weekdays of the web results, with their names in the language of the answer beside them: "closed on Mondays
++(<Monday in Persian>)".
++
++qwen3:8b, 20 December 2026: "closed on Mondays" of a web page became Sunday, Saturday, Wednesday or Thursday in eleven of
++eleven Persian answers, while the price and the hours of the same line were right: the model read the right line and
++translated the day wrongly. A list of the names in the rules did not help. So the program writes the name where the day
++stands, and the model only copies it. Only full names or clear short forms, and only for NAMED: measured without the
++names, Arabic, Turkish and Japanese answers had the right day nine times of nine each, Persian ones once of nine.
++"""
++import re
++from typing import Optional
++
++from app.services.date_check import weekday_name
++
++NAMED = ("fa",)  # the languages of an answer that get the names
++
++_FULL = {
++    "en": ["Mondays?", "Tuesdays?", "Wednesdays?", "Thursdays?", "Fridays?", "Saturdays?", "Sundays?"],
++    "de": ["[Mm]ontags?", "[Dd]ienstags?", "[Mm]ittwochs?", "[Dd]onnerstags?", "[Ff]reitags?", "[Ss]amstags?|[Ss]onnabends?", "[Ss]onntags?"],
++    "fr": ["[Ll]undis?", "[Mm]ardis?", "[Mm]ercredis?", "[Jj]eudis?", "[Vv]endredis?", "[Ss]amedis?", "[Dd]imanches?"],
++    # "Domingo" and "Sabato" are names of people too: only written small
++    "es": ["[Ll]unes", "[Mm]artes", "[Mm]i\u00e9rcoles", "[Jj]ueves", "[Vv]iernes", "s\u00e1bados?", "domingos?"],
++    "it": ["[Ll]uned\u00ec", "[Mm]arted\u00ec", "[Mm]ercoled\u00ec", "[Gg]ioved\u00ec", "[Vv]enerd\u00ec", "sabato", "domenica"],
++}
++_SHORT = {
++    "en": ["Mon", "Tues?", "Wed", "Thu(?:rs?)?", "Fri", "Sat", "Sun"],
++    "de": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
++}
++
++
++_PLAIN = [(re.compile(rf"(?<![\w/(])(?:{day})(?!\w| \()"), number) for days in _FULL.values() for number, day in enumerate(days)]
++# a short form counts only in a range of days ("Mon-Fri", "Di - So") or in front of a time ("Sat 10:00", "Sa. 10 Uhr")
++_RANGES, _TIMED = [], []
++for _days in _SHORT.values():
++    _any = "|".join(_days)
++    _RANGES.append((re.compile(rf"(?<![\w/-])({_any})\.?\s?(?:-|\u2013|to|bis)\s?({_any})(?!\w)"), [re.compile(d) for d in _days]))
++    _TIMED.append((re.compile(rf"(?<![\w/])({_any})(?=\.?:?\s\d{{1,2}}(?::\d\d|\s?Uhr|\s?[ap]m))"), [re.compile(d) for d in _days]))
++_ADDRESS = re.compile(r"https?://\S+|^\[Source .*$", re.M)  # and the titles: the answer names them as they are
++
++
++def _places(text: str) -> dict:
++    """Where a weekday stands in the text, (start, end): its number (Monday 0)."""
++    found = {m.span(): number for pattern, number in _PLAIN for m in pattern.finditer(text)}
++    for pattern, days in _RANGES + _TIMED:
++        for m in pattern.finditer(text):
++            for group in range(1, pattern.groups + 1):
++                found[m.span(group)] = next(i for i, d in enumerate(days) if d.fullmatch(m.group(group)))
++    addresses = [m.span() for m in _ADDRESS.finditer(text)]
++    return {place: number for place, number in found.items() if not any(a < place[1] <= b for a, b in addresses)}
++
++
++def named(text: str, language: Optional[str]) -> str:
++    """The text with the name of every weekday in the language of the answer in brackets behind it; unchanged for the
++    other languages and for a text without weekdays."""
++    if not text or language not in NAMED:
++        return text
++    try:
++        for (start, end), number in sorted(_places(text).items(), reverse=True):
++            text = f"{text[:start]}{weekday_name(number, language)}{text[end:]}"
++        return text
++    except Exception:  # a help for the model may never cost the answer
++        return text
