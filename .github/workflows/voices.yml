@@ -1,0 +1,66 @@
+name: Voices (samples and measurement)
+
+# Every voice StarkLLM could read aloud with reads one paragraph; a speech model writes it down again
+# (backend/tools/measure_voices.py). The sound files are the artifact. A measurement, not a test: nothing depends on it.
+# The second job lists the voices Windows and macOS bring, for the languages without a voice of our own.
+
+on:
+  push:
+    branches: [feat/read-aloud-voices]
+    paths: ['backend/tools/measure_voices.py', '.github/workflows/voices.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voices-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: |
+          grep -E '^(faster-whisper|piper-tts|onnxruntime)==' requirements.txt > wanted.txt
+          pip install -q -r wanted.txt 'pypinyin==0.55.0' 'unicode-rbnf==2.5.2' numpy
+          # only to compare: what Piper itself uses for Chinese and Japanese
+          pip install -q 'g2pW==0.1.2' 'transformers>=4,<6' 'sentence-stream==1.4.0' 'pyopenjtalk-plus==0.4.1.post11'
+          pip show -f pyopenjtalk-plus sudachidict_core sudachipy | grep -E '^(Name|Version|License)' || true
+          du -sm "$(python -c 'import site; print(site.getsitepackages()[0])')"/{pyopenjtalk,sudachidict_core,sudachipy,pypinyin,unicode_rbnf} || true
+      - run: python -m tools.measure_voices --out voices
+      - if: always()
+        run: cat voices/table.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: voice-samples
+          path: backend/voices
+          retention-days: 30
+
+  system-voices:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - if: runner.os == 'macOS'
+        run: say -v '?' | grep -E ' (fa|ar|zh|ja|fr|es|it|tr)_' || true
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Speech
+          (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Culture.Name + ' ' + $_.VoiceInfo.Name }
