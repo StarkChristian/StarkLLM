@@ -30,7 +30,7 @@ export default function UncensoredSection({ models, onOpen }) {
           <span className={styles.title}>{t('Uncensored models')}</span>
           <span className={styles.line}>{t('Models without refusals. The notes and the models are on a page of their own.')}</span>
         </span>
-        <ChevronRight size={18} aria-hidden="true" className={styles.flip} />
+        <ChevronRight size={18} aria-hidden="true" />
       </button>
     </section>
   );

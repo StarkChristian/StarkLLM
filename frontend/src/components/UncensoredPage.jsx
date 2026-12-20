@@ -110,7 +110,7 @@ export default function UncensoredPage({ models, canManage, offline = false, bus
     <div className={styles.page} data-testid="uncensored-page">
       <div className={styles.bar}>
         <button type="button" ref={back} className={styles.back} onClick={onBack} data-autofocus data-testid="uncensored-back">
-          <ArrowLeft size={16} aria-hidden="true" className={styles.flip} /> {t('Back to the Model Hub')}
+          <ArrowLeft size={16} aria-hidden="true" /> {t('Back to the Model Hub')}
         </button>
         <button type="button" className={styles.close} onClick={onClose} title={t('Close')} aria-label={t('Close')}>
           <X size={18} aria-hidden="true" />

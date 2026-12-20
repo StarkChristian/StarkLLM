@@ -97,7 +97,10 @@ test('the Model Hub ends with ONE closed entry card; the own page has a back but
   assert.match(hub, /querySelector\('\[data-testid="uncensored-entry"\]'\)/);       // focus returns to the entry card
   assert.match(page, /back\.current\.focus\(\)/);                                    // focus starts on the back button
   assert.match(page, /onClick=\{onBack\}/);
-  assert.match(page, /aria-hidden="true"[^>]*className=\{styles\.flip\}/);           // the arrow mirrors in right-to-left
+  // index.css mirrors the arrows in right-to-left; a second mirroring in a component turns them back (until 2.8.4)
+  assert.match(read('../src/index.css'), /\[dir="rtl"\] :is\([^)]*\.lucide-arrow-left[^)]*\) \{ scale: -1 1; \}/);
+  const dir = new URL('../src/components/', import.meta.url);
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.css'))) assert.doesNotMatch(fs.readFileSync(new URL(f, dir), 'utf8'), /rtl[^{]*\{[^}]*scaleX\(-1\)/, f);
   assert.match(page, /styles\.title\}>\{t\('Uncensored'\)/);
 });
 

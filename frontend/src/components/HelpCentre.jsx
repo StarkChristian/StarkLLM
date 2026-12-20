@@ -98,7 +98,7 @@ export default function HelpCentre({ topic = '', onClose, onStartTour, token = '
             {article ? (
               <>
                 <button type="button" className={styles.back} onClick={() => setCurrent({ id: '', anchor: '' })}>
-                  <ArrowLeft size={15} className={styles.flip} aria-hidden="true" /> {t('Help articles')}
+                  <ArrowLeft size={15} aria-hidden="true" /> {t('Help articles')}
                 </button>
                 <div ref={bodyRef} className={styles.article} onClick={onBodyClick} tabIndex={-1}>
                   <h3 id="help-article-title" className={styles.articleTitle} lang={article.lang}>{article.title}</h3>

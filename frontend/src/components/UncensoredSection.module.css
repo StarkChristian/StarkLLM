@@ -27,8 +27,6 @@
 .title { font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; color: #f6efe7; }
 .line { font-size: 0.84rem; line-height: calc(1.4 * var(--lh-scale, 1)); color: #cfc5b9; }
 .entry > svg:last-child { flex: none; color: #e0894b; }
-.flip { transform: scaleX(1); }
-:global([dir='rtl']) .flip { transform: scaleX(-1); }
 
 /* the line about health: in the page it carries the copper of the page; in the question box it follows the theme */
 .health {

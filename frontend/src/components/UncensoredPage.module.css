@@ -63,8 +63,6 @@
 .back:focus-visible,
 .close:focus-visible,
 .button:focus-visible { outline: 2px solid #f2b280; outline-offset: 2px; }
-.flip { transform: scaleX(1); }
-:global([dir='rtl']) .flip { transform: scaleX(-1); }
 
 .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 28px; }
 
