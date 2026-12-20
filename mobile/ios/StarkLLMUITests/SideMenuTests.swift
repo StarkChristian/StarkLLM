@@ -10,7 +10,7 @@ final class SideMenuTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoLevel", "manage", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
         // MENU_SIZE: a UIContentSizeCategory name
         if let size = ProcessInfo.processInfo.environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         XCUIDevice.shared.orientation = .portrait
@@ -28,11 +28,22 @@ final class SideMenuTests: XCTestCase {
         shot("2-menu")
         let side = app.buttons["menu_home"].frame.midX < app.frame.midX
         XCTAssertEqual(side, !["ar", "fa"].contains(language), "the menu is on the wrong side")
+        app.go(to: .documents)
+        XCTAssert(app.descendants(matching: .any)["document"].firstMatch.waitForExistence(timeout: 5), "no documents")
+        shot("3-documents")
         app.go(to: .deadlines)
         shot("3-deadlines")
         app.openMenu()
         XCTAssert(app.buttons["menu_deadlines"].isSelected)
         app.go(to: .pc)
+        app.go(to: .privacy)
+        shot("5-privacy")
+        // with the largest text it is further down
+        let offline = app.buttons["privacy_offline"]
+        for i in 0..<8 where !(offline.exists && offline.isHittable) { app.swipeUp(velocity: .slow); shot("5-privacy-\(i)") }
+        XCTAssert(offline.exists, "the switch is missing")
+        app.swipeUp()
+        shot("6-privacy-end")
         app.go(to: .settings)
         shot("4-settings")
         app.go(to: .home)
@@ -44,6 +55,32 @@ final class SideMenuTests: XCTestCase {
         XCTAssertEqual(menuShown, beside)
         XCTAssertNotEqual(app.buttons["menu_button"].exists, beside)
         shot("7-home-landscape")
+    }
+
+    /// the heading on Today leads to all documents; a workspace there starts a chat in it
+    func testDocuments() {
+        let all = app.buttons["today_documents"]
+        // clear of the New chat bar, which lies over the end of the list
+        for _ in 0..<14 where !(all.exists && all.isHittable && all.frame.maxY < app.frame.height * 0.7) { app.swipeUp(velocity: .slow) }
+        shot("11-home-documents")
+        all.tap()
+        let workspace = app.buttons.matching(identifier: "workspace")
+        XCTAssert(app.descendants(matching: .any)["document"].firstMatch.waitForExistence(timeout: 5), "no documents")
+        for i in 0..<14 where !(workspace.firstMatch.exists && workspace.firstMatch.isHittable) { shot("12-documents-\(i)"); app.swipeUp(velocity: .slow) }
+        app.swipeUp()
+        shot("13-documents-end")
+        let last = workspace.element(boundBy: workspace.count - 1), name = last.label, first = workspace.firstMatch.label
+        last.tap()
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "no chat")
+        shot("14-chat")
+        app.openMenu()
+        let chosen = app.descendants(matching: .any)["menu_workspace"].firstMatch
+        XCTAssert(chosen.waitForExistence(timeout: 5))
+        XCTAssertEqual(chosen.value as? String, name, "the menu is in another workspace")
+        // the app remembers the choice: back to the first one, which has the sample chat other tests open
+        chosen.tap()
+        app.buttons[first].firstMatch.tap()
+        XCTAssert(app.buttons.matching(identifier: "menu_chat").firstMatch.waitForExistence(timeout: 5), "the first workspace has no chat")
     }
 
     func testChatsOfTheMenu() {

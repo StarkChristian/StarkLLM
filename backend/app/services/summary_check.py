@@ -3,9 +3,11 @@ a model: a summary stands in for what the user said, so one wrong figure in it b
 
 checked() goes over the text the model wrote:
 1. every account number, date, time, code, amount and number in it must stand in the messages or in the summary before.
-   One that does not is put right when one value of the messages is clearly meant; else an account number or a code is
-   taken out and anything else is marked "(?)";
-2. a correction of the user in plain words ("not 850 but 870") is carried into a line that still has the old value;
+   One that does not is marked "(?)" and never replaced: it may be worked out. Only an account number or a code is put
+   right, when it is a copy of one of the messages with a wrong figure, and else taken out; and a figure in a line that is
+   the user's own sentence word for word;
+2. a correction of the user in plain words ("not 850 but 870") is carried into a line that still has the old value for the
+   same thing in the same unit, and else stands in a line of its own (summary_corrections.py);
 3. a value the user gave that the summary lost comes back with the user's own sentence, unless the user replaced it later;
 4. warnings stay: the lines of the WARNINGS section so far, and one line for every scam the app warned about (or the
    answer named) in the folded messages. An account number that stands only in such a message is no fact of the user and moves to the warnings;
@@ -17,10 +19,11 @@ checked() goes over the text the model wrote:
 import json
 import logging
 import re
+from datetime import date
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import pasted_texts, relative_days, summary_tidy
+from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_people, summary_tidy
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -33,6 +36,7 @@ SENTENCE_CHARS = 240
 UNSURE = "(?)"
 OPEN = "OPEN QUESTIONS"
 EXCERPT_CHARS = 80
+SLIP_WORDS = 3              # words a sentence needs to be known as the user's own
 ASKED_AGAIN = 1            # messages after a pasted text that are still about it
 FEW_WORDS = 5              # a sentence with so few words of its own may need the one in front of it
 
@@ -52,7 +56,8 @@ _NOT_BEFORE = re.compile(  # right in front of the old value: "not 850", "statt 
     r"(?:\b(?:not|instead of|rather than|nicht(?: mehr)?|statt|anstatt|pas|au lieu d[eu]|non(?: pi\u00f9)?|no|en vez de|en lugar de|invece di|anzich\u00e9)"
     r"|\u4e0d\u662f|\u800c\u4e0d\u662f|\u4e0d\u518d\u662f|\u0644\u064a\u0633|\u0628\u062f\u0644 \u0645\u0646|\u0628\u062f\u0644\u0627 \u0645\u0646|\u0646\u0647|\u0628\u0647 \u062c\u0627\u06cc)[^\d.;\n]{0,14}$", re.IGNORECASE)
 _NOT_AFTER = re.compile(  # right behind it: "850 de\u011fil", "850\u3067\u306f\u306a\u304f"
-    r"^[^\d.;\n]{0,10}(?:de\u011fil|yerine|\u3067\u306f\u306a\u304f|\u3058\u3083\u306a\u304f|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f)", re.IGNORECASE)
+    r"^[^\d.;\n]{0,10}(?:de\u011fil|yerine|\u3067\u306f\u306a\u304f|\u3058\u3083\u306a\u304f|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f)"
+    r"|^[^\d.;,\u060c\n]{0,14}(?<!\w)\u0646\u0647\s*[,\u060c]", re.IGNORECASE)       # Persian "31 years no, 33 years"
 # "please never ...", the user's own order; Persian and Arabic escaped
 _NEVER = re.compile(
     r"\b(?:never(?! (?:been|had|seen|heard|knew|was|were|did))|niemals|unter keinen umst\u00e4nden|auf keinen fall|jamais|nunca|jam\u00e1s|non \w+ mai|mai pi\u00f9|asla)\b"
@@ -153,6 +158,7 @@ class Turn(NamedTuple):
     alone: bool = False      # an answer with no tool result or web page behind it: its figures are the user's, a passage's or its own
     passages: tuple = ()     # the passages of documents the answer was given
     pasted: tuple = ()       # the lines of the message that were pasted (pasted_texts.py)
+    day: Optional[date] = None      # when it was written: the "today" the answers speak of
 
 
 # "it is not a scam", "no sign of fraud": the denial in a sentence. Arabic, Persian, Chinese and Japanese escaped
@@ -262,7 +268,8 @@ def turns(rows: list) -> list:
         follows = rows[i + 1] if user and i + 1 < len(rows) else None
         scam = follows is not None and follows.role != "user" and any(w.get("pasted") for w in app_warnings(follows))
         alone, passages = _behind(r) if r.role == "assistant" else (False, ())
-        out.append(Turn(text, user, scam, warned, asked, alone, passages, pasted_texts.lines(text) if user else ()))
+        out.append(Turn(text, user, scam, warned, asked, alone, passages, pasted_texts.lines(text) if user else (),
+                        relative_days.local_day(getattr(r, "created_at", None))))
     return out
 
 
@@ -302,6 +309,7 @@ def _worked_out(said_in: list, said: list, told: list) -> list:
     """The dates and amounts that stand only in answers: not in anything the user wrote in the whole chat (told), the
     summary so far, a tool result or a passage the answer was given."""
     given = [v for s in said if s.weight == USER for v in s.values]
+    given += [cv.Value("date", ("day", t.day), "", 0, 0, True) for t in said_in if t.day]
     given += [v for t in list(told) + [p for t in said_in for p in t.passages] + [t.text for t in said_in if not t.alone] for v in cv.values(t)]
     own = [v for t in said_in if t.alone for v in cv.values(t.text)] + [v for s in said if s.weight == OTHER and not s.order for v in s.values]
     return [v for v in own if (v.kind == "date" or (v.kind == "num" and v.strong)) and not cv.find(v, given)]
@@ -322,20 +330,6 @@ def _mark_worked_out(sections: dict, own: list) -> None:
             else:
                 out.append(line)
         sections[section] = out
-
-
-def _replaced_pairs(said: list) -> list:
-    """(old value, new value, words) of the corrections the user wrote out: "not 850 but 870", "870 instead of 850"."""
-    pairs = []
-    for s in said:
-        if s.weight != USER or s.section or s.scam or s.pasted or len(s.values) < 2:
-            continue
-        old = [v for v in s.values if _NOT_BEFORE.search(s.text[:v.start]) or _NOT_AFTER.search(s.text[v.end:])]
-        for o in old:
-            new = [v for v in s.values if v.kind == o.kind and v not in old and not cv.same(v, o)]
-            if len(new) == 1 and any(cv.find(o, e.values) for e in said if e.order < s.order):
-                pairs.append((o, new[0], s.words))
-    return pairs
 
 
 def _given_up(value, s: Said, said: list) -> bool:
@@ -360,82 +354,64 @@ def _negated(v, s: Said) -> bool:
 
 # ------------------------------------------------------------------------------------------------ putting values right
 
-def _meant(value, line: str, said: list, taken: list):
-    """The value of the messages a wrong one of the summary stands for, or None when that is not clear."""
-    if value.kind == "num" and not value.strong and len(re.sub(r"\D", "", value.text)) <= 2:
-        return None         # the user wrote "about twelve"; a 2 from somewhere else is not what the 12 stands for
-    words, scored = _about(line, cv.values(line)), []
-    for s in said:
-        if s.scam:
-            continue
-        shared = len(words & s.words)
-        for v in s.values:
-            if v.kind != value.kind or (v.strong != value.strong and v.kind == "num"):
-                continue
-            alike = cv.likeness(value, v)
-            if alike < 0.5 and not (shared >= 2 and alike > 0):
-                continue
-            if not shared and alike < (0.6 if v.kind == "date" else 0.75):
-                continue
-            score = shared + 3 * alike + (0.5 if s.weight == USER else 0) + (0 if cv.find(v, taken) else 0.5)
-            known = next((k for k in scored if cv.same(k[1], v)), None)
-            if known is None:
-                scored.append([score, v])
-            elif score >= known[0]:
-                known[0], known[1] = score, v
-    scored.sort(key=lambda k: -k[0])
-    if not scored or (len(scored) > 1 and scored[0][0] - scored[1][0] < 0.4):
+def _copied_wrong(value, said: list, taken: list):
+    """The account number or code of the messages that one of the summary is a copy of, with a wrong figure or two; None
+    when that is not clear. Only these: nobody works them out. An amount, a date or a number the messages do not have may
+    be a sum, a year's rent or the day before a meeting, so it is marked and never replaced (in the recorded chats of
+    19 December 2026 nearly every such replacement put a wrong figure in the place of a right one)."""
+    alike = []
+    for v in (v for s in said if not s.scam for v in s.values if v.kind == value.kind):
+        near = cv.likeness(value, v) >= (0.9 if v.kind == "iban" else 0.8) and len(v.key[0]) == len(value.key[0])
+        if near and not cv.find(v, taken) and not cv.find(v, alike):
+            alike.append(v)
+    return alike[0] if len(alike) == 1 else None
+
+
+def _skeleton(text: str) -> str:
+    """A sentence without its figures, capitals, signs and spaces."""
+    return re.sub(r"[\W_]+", " ", re.sub(r"\d[\d.,:/\u066b\u066c\u066a-]*", "#", text)).strip().lower().lstrip("# ")
+
+
+def _slip(value, line: str, said: list):
+    """The figure of the user's own sentence when the line is that sentence word for word and only this figure differs:
+    a slip in copying, not something worked out. None else."""
+    piece = next((p for p in _pieces(line) if value.text in p), "")
+    if len(_words(piece)) < SLIP_WORDS:
         return None
-    return scored[0][1]
-
-
-def _misheard(value, line: str, said: list, taken: list):
-    """A value that stands only in an answer of the AI while the user gave a very similar one for the same thing that
-    the summary does not have: the user's one, else None."""
-    words, hits = _about(line, cv.values(line)), []
+    here, found = cv.values(piece), []
     for s in said:
-        if s.weight == USER and not s.scam and words & s.words:
-            hits += [v for v in s.values if v.kind == value.kind and v.strong == value.strong and not cv.find(v, taken)
-                     and cv.likeness(value, v) >= 0.6 and not _given_up(v, s, said)]
-    first = hits[0] if hits else None
-    return first if first and all(cv.same(first, v) for v in hits) else None
+        if s.weight != USER or s.scam or len(s.values) != len(here) or _skeleton(s.text) != _skeleton(piece):
+            continue
+        other = [(a, b) for a, b in zip(here, s.values) if not cv.same(a, b)]
+        if len(other) == 1 and cv.same(other[0][0], value) and other[0][1].kind == value.kind and not cv.find(other[0][1], found):
+            found.append(other[0][1])
+    return found[0] if len(found) == 1 else None
 
 
-def _right_line(line: str, said: list, everything: list, users: list, taken: list, fact: bool) -> tuple:
-    """The line with its wrong values put right; (line, number of changes)."""
+# "300-word", "600-750": read as a code, but plain numbers
+_NUMBERS = re.compile(r"\d+\s?[-\u2013]\s?(?:\d{1,4}|[^\W\d_A-Z]+)")
+
+
+def _right_line(line: str, said: list, everything: list, taken: list) -> tuple:
+    """The line with its wrong values put right or marked; (line, number of changes)."""
     changes = 0
     for v in reversed(cv.values(line)):
-        new = None
         if cv.find(v, everything):
-            if not fact or cv.find(v, users):
+            continue
+        if v.kind in ("iban", "code"):
+            if _NUMBERS.fullmatch(v.text):
                 continue
-            good = _misheard(v, line, said, taken)
-            if good is None:
-                continue
+            good = _copied_wrong(v, said, taken)
+            new = good.text if good else UNSURE
+        elif good := _slip(v, line, said):
             new = good.text
+        elif v.strong and not _unsure(line, v):
+            new = f"{v.text} {UNSURE}"
         else:
-            good = _meant(v, line, said, taken)
-            if good is not None:
-                new = good.text
-            elif v.kind in ("iban", "code"):
-                new = "(?)"
-            elif v.strong:
-                new = v.text if _unsure(line, v) else f"{v.text} {UNSURE}"
-            else:
-                continue   # a small number the model counted or wrote as a figure ("two rooms")
+            continue   # a small number the model counted or wrote as a figure ("two rooms")
         line = line[:v.start] + new + line[v.end:]
         changes += 1
     return line, changes
-
-
-def _apply_corrections(line: str, pairs: list) -> str:
-    for old, new, words in pairs:
-        here = cv.values(line)
-        stale = cv.find(old, here)
-        if stale and not cv.find(new, here) and words & _about(line, here):
-            v = next(x for x in here if cv.same(old, x))
-            line = line[:v.start] + new.text + line[v.end:]
-    return line
 
 
 # ------------------------------------------------------------------------------------------------ what a pasted text says
@@ -602,29 +578,33 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
         sections = {sec.FACTS: [ln.strip().lstrip("-*\u2022 ").strip() for ln in str(summary or "").splitlines() if ln.strip(" -*\u2022")]}
     said = _sources(old, said_in)
     everything = [v for s in said for v in s.values]
-    users = [v for s in said if s.weight == USER for v in s.values]
     taken = [v for lines in sections.values() for ln in lines for v in cv.values(ln)]
-    pairs, fixed = _replaced_pairs(said), 0
+    # the days something else than an answer gave, for a day written in two calendars
+    days = {t.day for t in said_in} | {v.key[1] for s in said if s.weight == USER for v in s.values if v.kind == "date" and v.key[0] == "day"}
+    days |= {v.key[1] for t in said_in for p in t.passages for v in cv.values(p) if v.kind == "date" and v.key[0] == "day"}
+    answers = [t.text for t in said_in if not t.user]
+    corrected, fixed = summary_corrections.fixes(said), 0
     for section, lines in sections.items():
         out = []
         for line in lines:
-            line, n = _right_line(line, said, everything, users, taken, section == sec.FACTS)
-            line = _apply_corrections(line, pairs) if section != sec.WARNINGS else line
+            line = date_pairs.mend(line, days, answers)
+            line, n = _right_line(line, said, everything, taken)
             about = _words(line)
             line = relative_days.fill_in(line, [s.text for s in said if s.weight == USER and len(about & _words(s.text)) >= 2])
             fixed += n
             if line not in out:
                 out.append(line)
         sections[section] = out
+    fixed += summary_corrections.carry(sections, corrected, add=False)
     _mark_worked_out(sections, _worked_out(said_in, said, told))
     _move_scam_accounts(sections, said)
     _keep_pasted_apart(sections, said, said_in, told)
     back = _bring_back(sections, said, old)
-    for section, lines in sections.items():     # a line that came back may have more than the lost value, and one of them corrected
-        if section != sec.WARNINGS:
-            sections[section] = list(dict.fromkeys(_apply_corrections(ln, pairs) for ln in lines))
+    fixed += summary_corrections.carry(sections, corrected)     # a line that came back may hold a corrected value too
+    sections.update({section: list(dict.fromkeys(lines)) for section, lines in sections.items()})
     _keep_warnings(sections, old, said_in)
     _keep_wishes(sections, said_in)
+    back += summary_people.keep(sections, old, said_in, [c.old for c in corrected])
     summary_tidy.tidy(sections, old, said_in, told)
     gone = sec.shorten(sections, sec.room(window), max_chars)
     if fixed or back or gone:

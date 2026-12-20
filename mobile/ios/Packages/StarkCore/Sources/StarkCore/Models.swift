@@ -300,8 +300,8 @@ public struct Transcription: Decodable, Equatable, Sendable {
         reason = try c.value(.reason, String?.none)
     }
 
-    /// another language is offered: only when the PC was unsure or the language is not one of the user's
-    public var offersChange: Bool { id != nil && (uncertain || outside) && !alternatives.isEmpty }
+    /// another language is offered after every dictation for which the PC names one, also when it was sure
+    public var offersChange: Bool { id != nil && !alternatives.isEmpty }
 
     /// Whether a dictated text is still (mostly) in the question that is sent: at least 60 % of its words. Small
     /// corrections do not matter; a text that was deleted or rewritten does. (Android: `dictationKept`.)
@@ -393,14 +393,17 @@ public struct ChatRequest: Encodable, Equatable, Sendable {
     public var useKnowledgeBase: Bool
     /// sent only when it is on: a PC that does not offer it never gets the field
     public var useWebSearch: Bool
+    /// an id this app makes up for the question: Stop names it (docs/android-companion.md, "Stop")
+    public var requestID: String?
 
     enum CodingKeys: String, CodingKey {
         case workspaceID = "workspace_id", chatID = "chat_id", message, stream, language, model
-        case useKnowledgeBase = "use_knowledge_base", useWebSearch = "use_web_search"
+        case useKnowledgeBase = "use_knowledge_base", useWebSearch = "use_web_search", requestID = "request_id"
     }
 
     public init(workspaceID: Int, chatID: Int? = nil, message: String, stream: Bool = true, language: String? = nil,
-                model: String? = nil, useKnowledgeBase: Bool = false, useWebSearch: Bool = false) {
+                model: String? = nil, useKnowledgeBase: Bool = false, useWebSearch: Bool = false, requestID: String? = nil) {
+        self.requestID = requestID
         (self.workspaceID, self.chatID, self.message, self.stream) = (workspaceID, chatID, message, stream)
         (self.language, self.model, self.useKnowledgeBase, self.useWebSearch) = (language, model, useKnowledgeBase, useWebSearch)
     }
@@ -415,7 +418,15 @@ public struct ChatRequest: Encodable, Equatable, Sendable {
         try c.encodeIfPresent(model, forKey: .model)
         try c.encode(useKnowledgeBase, forKey: .useKnowledgeBase)
         if useWebSearch { try c.encode(true, forKey: .useWebSearch) }
+        try c.encodeIfPresent(requestID, forKey: .requestID)
     }
+}
+
+/// `POST /api/v1/chat/stop`
+public struct StopRequest: Encodable, Equatable, Sendable {
+    public var requestID: String
+    enum CodingKeys: String, CodingKey { case requestID = "request_id" }
+    public init(requestID: String) { self.requestID = requestID }
 }
 
 /// The models the phone offers: not embedding models (they cannot answer), and not Ollama's cloud models, which run on

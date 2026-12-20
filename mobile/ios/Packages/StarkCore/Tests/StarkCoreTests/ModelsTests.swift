@@ -42,6 +42,9 @@ struct ModelsTests {
         #expect(pair == #"{"code":"C","name":"iPhone"}"#)
         let chat = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo")), as: UTF8.self)
         #expect(chat == #"{"message":"Hallo","stream":true,"use_knowledge_base":false,"workspace_id":3}"#)
+        let named = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", requestID: "A-1")), as: UTF8.self)
+        #expect(named.contains(#""request_id":"A-1""#) && !chat.contains("request_id"))
+        #expect(String(decoding: try enc.encode(StopRequest(requestID: "A-1")), as: UTF8.self) == #"{"request_id":"A-1"}"#)
         let web = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", useWebSearch: true)), as: UTF8.self)
         #expect(web.contains(#""use_web_search":true"#))
     }

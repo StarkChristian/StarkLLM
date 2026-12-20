@@ -5,16 +5,40 @@ import Foundation
 /// What an answer says about its sources (backend: chat.py, _sources_used): the documents it used, and quotations that
 /// are not in the documents. Anything unexpected in the PC's JSON means "no sources", never a chat that cannot be read.
 public struct AnswerSources: Decodable, Equatable, Sendable {
-    public var documents: [String]
+    /// a document the answer used, and the passages it was written from, word for word; a PC that sends none leaves them empty
+    public struct Document: Equatable, Identifiable, Sendable {
+        /// its place in the list: two documents can have the same name
+        public let id: Int
+        public var name: String
+        public var passages: [String] = []
+    }
+    public var documents: [Document]
     public var unverifiedQuotes: [String]
+    /// the pictures the figures of the answer may come from, as the PC names them (backend: photo_check.py); an older PC sends none
+    public var photoCheck: [String] = []
+    /// one of its documents was read from a photo or a scan: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (Vision))"
+    public var fromPicture: Bool { documents.contains { $0.name.contains(#/\((OCR|Vision)\)\)?$/#) } }
+    public var hasPassages: Bool { documents.contains { !$0.passages.isEmpty } }
 
     public static let none = AnswerSources(documents: [], unverifiedQuotes: [])
 
-    enum CodingKeys: String, CodingKey { case ws, kb, unverifiedQuotes = "unverified_quotes" }
+    enum CodingKeys: String, CodingKey { case ws, kb, evidence, unverifiedQuotes = "unverified_quotes", photoCheck = "photo_check" }
 
-    public init(documents: [String], unverifiedQuotes: [String]) {
-        self.documents = documents
+    public init(documents: [String], unverifiedQuotes: [String], passages: [String: [String]] = [:], photoCheck: [String] = []) {
+        self.documents = documents.enumerated().map { Document(id: $0, name: $1, passages: passages[$1] ?? []) }
         self.unverifiedQuotes = unverifiedQuotes
+        self.photoCheck = photoCheck
+    }
+
+    /// The answers of a chat that show "Read from a picture: please check ...": the first one about a picture, not every
+    /// further one, as on the PC (frontend/src/utils/photoCheck.js). One line stands for all pictures of its answer.
+    public static func photoCheckRows(_ lines: [ChatLine]) -> Set<Int> {
+        var told: Set<String> = []
+        return Set(lines.indices.filter { i in
+            let new = lines[i].isQuestion ? [] : Set(lines[i].sources.photoCheck).subtracting(told)
+            told.formUnion(new)
+            return !new.isEmpty
+        })
     }
 
     public init(from decoder: Decoder) throws {
@@ -22,9 +46,48 @@ public struct AnswerSources: Decodable, Equatable, Sendable {
         func strings(_ key: CodingKeys) -> [String] {
             ((try? c.decodeIfPresent([Lenient].self, forKey: key)) ?? []).compactMap(\.text)
         }
-        var seen = Set<String>()
-        documents = (strings(.ws) + strings(.kb)).map(Self.documentName).filter { !$0.isEmpty && seen.insert($0).inserted }
+        documents = []
         unverifiedQuotes = strings(.unverifiedQuotes)
+        photoCheck = strings(.photoCheck).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        // the PC lists everything it searched; only what belongs to a document the answer used is kept. Its passages
+        // have the label of one place ("report.pdf (Chunk 3)"): those of another place of the same file are not shown
+        let evidence = (try? c.decodeIfPresent([Evidence].self, forKey: .evidence)) ?? []
+        // which document of the PC an entry is, where the PC says it
+        var numbers: [Int: String] = [:]
+        for (scope, label) in strings(.ws).map({ ("ws", $0) }) + strings(.kb).map({ ("kb", $0) }) {
+            let name = Self.documentName(label)
+            if name.isEmpty { continue }
+            let found = evidence.filter { ($0.ui ?? $0.label) == label || $0.label == label }.filter { $0.scope == nil || $0.scope == scope }
+            let number = found.lazy.compactMap(\.document).first.map { scope + $0 }
+            // without a number the name decides: it joins the document of that name, if there is one
+            let same = documents.filter { $0.name == name }
+            let at: Int
+            if let known = same.first(where: { number == nil || numbers[$0.id] == number }) ?? same.first(where: { numbers[$0.id] == nil }) {
+                at = known.id
+            } else {
+                at = documents.count
+                documents.append(Document(id: at, name: name))
+            }
+            if let number { numbers[at] = number }
+            for text in found.flatMap(\.passages) where !text.isEmpty && !documents[at].passages.contains(text) { documents[at].passages.append(text) }
+        }
+    }
+
+    /// one source of the PC's list; anything odd in it counts as missing
+    private struct Evidence: Decodable {
+        var label, ui, scope, document: String?
+        var passages: [String] = []
+        enum CodingKeys: String, CodingKey { case label, ui, scope, passages, document = "document_id" }
+        init(from decoder: Decoder) throws {
+            guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+            label = try? c.decodeIfPresent(String.self, forKey: .label)
+            ui = try? c.decodeIfPresent(String.self, forKey: .ui)
+            scope = try? c.decodeIfPresent(String.self, forKey: .scope)
+            document = (try? c.decodeIfPresent(Int.self, forKey: .document)).flatMap { $0 }.map(String.init)
+                ?? (try? c.decodeIfPresent(String.self, forKey: .document)).flatMap { $0 }
+            passages = ((try? c.decodeIfPresent([Lenient].self, forKey: .passages)) ?? [])
+                .compactMap { $0.text?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        }
     }
 
     /// "folder/report.pdf (Chunk 3)" -> "report.pdf": the source line names documents, not search passages
@@ -111,9 +174,16 @@ public struct ChatSession: Decodable, Equatable, Sendable {
     /// the questions and answers (not the system's and the tools' messages)
     public var lines: [ChatLine] {
         messages.filter { $0.role == "user" || $0.role == "assistant" }
-            .map { ChatLine(role: $0.role, text: $0.content, sources: $0.sources, streaming: $0.status == "generating",
-                            failed: $0.status == "error", stopped: $0.status == "stopped", incomplete: $0.status == "incomplete") }
+            .map {
+                // stopped before its first word: the PC keeps an English mark, the app says it in its own language
+                let mark = $0.role == "assistant" && $0.content.trimmingCharacters(in: .whitespacesAndNewlines) == Self.stoppedMark
+                return ChatLine(role: $0.role, text: mark ? "" : $0.content, sources: $0.sources, streaming: $0.status == "generating",
+                                failed: $0.status == "error", stopped: mark || $0.status == "stopped", incomplete: !mark && $0.status == "incomplete")
+            }
     }
+
+    /// backend: answer_runs.py, STOPPED_MARK
+    static let stoppedMark = "*[Generation stopped]*"
 }
 
 /// How an answer ended, or that it is still being written
@@ -142,7 +212,7 @@ public struct ChatLine: Equatable, Sendable {
 /// The engine names a source "file (locator)" in English: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (OCR))",
 /// "notes.md (Chunk 3)", "talk.m4a (Time 00:01:05)". The app shows the locator in its own language (as on the PC).
 public struct SourceLabel: Equatable, Sendable {
-    public enum Place: Equatable, Sendable { case page(String), photo, part(String), time(String), slide(String), sheet(String), section(String), chapter(String), other(String) }
+    public enum Place: Equatable, Sendable { case page(String), photo, part(String), time(String), slide(String), sheet(String), section(String), chapter(String), summary, other(String) }
     public enum How: Equatable, Sendable { case ocr, vision }
 
     public var file: String
@@ -163,6 +233,7 @@ public struct SourceLabel: Equatable, Sendable {
         }
         if let p = rest.wholeMatch(of: #/Page (\d+)/#) { place = .page(String(p.1)) }
         else if rest == "Image" { place = .photo }
+        else if rest == "summary of the whole document" { place = .summary }
         else if let c = rest.wholeMatch(of: #/Chunk (\d+)/#) { place = .part(String(c.1)) }
         else if let t = rest.wholeMatch(of: #/Time (\d{2}:\d{2}:\d{2})/#) { place = .time(String(t.1)) }
         else if let s = rest.wholeMatch(of: #/Slide (\d+)/#) { place = .slide(String(s.1)) }

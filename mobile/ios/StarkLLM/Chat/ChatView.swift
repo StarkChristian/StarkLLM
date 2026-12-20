@@ -23,9 +23,12 @@ struct ChatView: View {
                     if model.lines.isEmpty {
                         if model.loading { ProgressView().frame(maxWidth: .infinity) } else if model.chatID == nil { emptyChat }
                     }
+                    let photoRows = AnswerSources.photoCheckRows(model.lines)
                     ForEach(Array(model.lines.enumerated()), id: \.offset) { i, line in
                         Group {
-                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1) }
+                            if line.isQuestion { QuestionView(line: line) } else {
+                                AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1, photoCheck: photoRows.contains(i))
+                            }
                         }
                         .id(i)
                     }
@@ -84,7 +87,7 @@ struct ChatView: View {
                     WaitingInChat(pc: pc, chat: model)
                 }
                 if switchesAtField { SearchSwitches(pc: pc) }
-                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping,
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, stopping: model.stopping,
                          typesAtOnce: model.chatID == nil && model.lines.isEmpty, send: { model.send() }, stop: model.stop, dictation: dictation)
             }
             .bottomBar()
@@ -196,7 +199,11 @@ struct AnswerView: View {
     let line: ChatLine
     /// Stop was tapped; before the PC's first sign it can take a while until the answer ends
     var stopping = false
+    /// the first answer of the chat with figures from a picture
+    var photoCheck = false
     @State private var copied = false
+    @State private var shownSource: ShownSource?
+    private struct ShownSource: Identifiable { let id: Int }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -220,18 +227,23 @@ struct AnswerView: View {
             if line.incomplete { Text("answer_incomplete").font(.footnote).foregroundStyle(.secondary) }
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(line.sources.documents, id: \.self) { name in
-                        Label(Self.readable(name), systemImage: "doc.text")
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Text(verbatim: Self.readable(name)))
-                            .font(.footnote)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(.themeCard, in: .rect(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(line.sources.documents) { document in
+                        Button { shownSource = ShownSource(id: document.id) } label: {
+                            Label(Self.readable(document.name), systemImage: "doc.text")
+                                .font(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.leading)
+                                .padding(.horizontal, 8).padding(.vertical, 5)
+                                .background(.themeCard, in: .rect(cornerRadius: 8))
+                                .frame(minHeight: 44).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: Self.readable(document.name)))
+                        .accessibilityIdentifier("source")
                     }
                 }
+                .sheet(item: $shownSource) { SourceSheet(sources: line.sources, first: $0.id) }
             }
+            if photoCheck { PhotoCheckNote() }
             if !line.sources.unverifiedQuotes.isEmpty { UnverifiedQuotes(quotes: line.sources.unverifiedQuotes) }
             if !line.streaming && !line.text.isEmpty {
                 Button {
@@ -262,6 +274,7 @@ struct AnswerView: View {
         case .sheet(let name): L.format("src_sheet", Bidi.isolated(name))
         case .section(let name): L.format("src_section", Bidi.isolated(name))
         case .chapter(let name): L.format("src_chapter", Bidi.isolated(name))
+        case .summary: String(localized: "src_summary")
         case .other(let text): text
         case nil: nil
         }
@@ -279,6 +292,17 @@ struct AnswerView: View {
         }
         let file = L.fileName(label.file)
         return detail.isEmpty ? file : L.line("\(Bidi.isolated(file)) · \(detail)")
+    }
+}
+
+/// Figures read from a photo or a scan: under the first answer about it, and on the page with its sources
+struct PhotoCheckNote: View {
+    var body: some View {
+        Label { Text("photo_check") } icon: { Image(systemName: "photo").accessibilityHidden(true) }
+            .font(.footnote)
+            .foregroundStyle(Brand.quiet)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("photo_check")
     }
 }
 

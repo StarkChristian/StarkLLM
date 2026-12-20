@@ -131,7 +131,7 @@ struct ChatTests {
         first.stop()
         await until { pc.answering == nil && first.lines.last?.stopped == true }
         #expect(first.lines.last == ChatLine(role: "assistant", text: "52", stopped: true))
-        #expect(service.stops == [42])
+        #expect(service.stops == service.asked.map(\.requestID))
         #expect(service.asked.count == 1)
     }
 
@@ -228,8 +228,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     private var _done: [String] = []
     private var _uploaded: [String] = []
     private var _statusCalls = 0
-    private var _stops: [Int] = []
-    var stops: [Int] { lock.withLock { _stops } }
+    private var _stops: [String] = []
+    var stops: [String] { lock.withLock { _stops } }
     var stopFails = false
     var sessionFails = false
     /// what the PC says about the chat, one after the other; the last one stays
@@ -294,8 +294,8 @@ class FakeChat: ChatService, @unchecked Sendable {
         if let chatsOf { return chatsOf[workspaceID] ?? [] }
         return workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : []
     }
-    func stopAnswer(chatID: Int) async throws {
-        lock.withLock { _stops.append(chatID) }
+    func stopAnswer(requestID: String) async throws {
+        lock.withLock { _stops.append(requestID) }
         if stopFails { throw APIError(.server) }
     }
     func session(chatID: Int) async throws -> ChatSession {
@@ -326,9 +326,9 @@ class FakeChat: ChatService, @unchecked Sendable {
             return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
         }
     }
-    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription {
         if let askFails { throw APIError(askFails) }
-        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(audio.count)") }
+        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(phoneLanguages) \(audio.count)") }
         return heard ?? Transcription(text: transcript)
     }
     /// what `transcribe` answers instead of `transcript`

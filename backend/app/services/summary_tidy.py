@@ -150,10 +150,23 @@ def _numbers(text: str) -> set:
     return {v.key for v in cv.values(text) if v.kind not in ("date", "time")}
 
 
-def _never_in_his_words(line: str, told: List[str]) -> str:
-    """A "never ..." of the summary that says more or something else than the user did, in the user's own words."""
+def _doubt_day(line: str, named: set) -> str:
+    """"(?)" behind every weekday nobody named. The line stays: it may hold a date or a name that is right."""
+    for name, i in _DAYS:
+        if i in named:
+            continue
+        here = re.escape(name).replace("\\ ", "[ \u200c]?")
+        m = re.search(rf"(?<!\w){here}\w{{0,3}}(?!\w)(?! ?\(\?\))" if max(name) < "\u3000" else rf"{here}(?! ?\(\?\))", line, re.I)
+        if m and not weekdays(m.group(0), whole=True) & named:
+            line = f"{line[:m.end()]} (?){line[m.end():]}"
+    return line
+
+
+def _never_in_his_words(line: str, told: List[str], rest: str = "") -> str:
+    """A "never ..." of the summary that says more or something else than the user did, in the user's own words. A line
+    with a value that stands nowhere in the rest of the summary stays as it is: the value would be gone."""
     from app.services import summary_check as sc
-    if not sc._NEVER.search(line):
+    if not sc._NEVER.search(line) or any(v.strong and not cv.find(v, cv.values(rest)) for v in cv.values(line)):
         return line
     def about(text):        # without the "never" itself: every such wish has it
         return sc._words(sc._NEVER.sub(" ", text))
@@ -187,13 +200,15 @@ def _standing(sections: dict, told: List[str]) -> None:
             continue
         numbers = _numbers(line)
         if told and numbers and not numbers & said:
-            continue       # only an answer named this number
+            # only an answer named this number: no rule of the user, but the words beside it may be ("under five minutes")
+            sections.setdefault(DECISIONS, []).append(line if "(?)" in line else f"{line} (?)")
+            continue
         if "(?)" in line:          # "(approx. (?) words)": a number nobody wrote, beside the user's own wish
             line = _NO_SOURCE.sub("", line).strip()
             others = [sc._words(o) for o in sections[sec.STANDING] if "(?)" not in o]
             if "(?)" in line and any(len(sc._words(line) & o) >= 2 for o in others):
                 continue
-        line = _never_in_his_words(line, told)
+        line = _never_in_his_words(line, told, "\n".join(ln for n, lines in sections.items() if n != sec.STANDING for ln in lines))
         if line not in out:
             out.append(line)
     sections[sec.STANDING] = out
@@ -217,4 +232,4 @@ def tidy(sections: dict, old: dict, said_in: list, told: List[str]) -> None:
         return carried and not any(len(words & n) >= min(TOUCHED, len(words)) for n in new)
     sections[OPEN] = [ln for ln in sections.get(OPEN) or [] if "(?)" in ln or not moved_on(ln)]     # a doubtful figure is no question
     named = set().union(*(weekdays(t) for t in told), *(weekdays(t.text) for t in said_in), *(weekdays(ln) for lines in old.values() for ln in lines))
-    sections[DECISIONS] = [ln for ln in sections[DECISIONS] if weekdays(ln, whole=True) <= named]
+    sections[DECISIONS] = [ln if weekdays(ln, whole=True) <= named else _doubt_day(ln, named) for ln in sections[DECISIONS]]

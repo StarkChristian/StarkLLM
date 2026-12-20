@@ -10,6 +10,7 @@ struct ThisPCView: View {
     let select: (PairedPC) -> Void
     let add: () -> Void
     let unpair: () -> Void
+    let privacy: () -> Void
     @State private var confirmOffline = false
     @State private var confirmUnpair = false
 
@@ -43,6 +44,24 @@ struct ThisPCView: View {
                     }
                     row("this_device_may_ios", Self.level(pc.hello?.level), image: "hand.raised")
                 }
+                Section {
+                    Button(action: privacy) {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("nav_privacy").foregroundStyle(Color.primary)
+                                    Text("privacy_open_hint").font(.footnote).foregroundStyle(Brand.quiet)
+                                }
+                            } icon: {
+                                Image(systemName: "lock.shield")
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .accessibilityIdentifier("pc_privacy")
+                }
                 // nothing reaches a PC that is fully offline: no actions offered
                 if !pc.pcOffline { actions }
                 Section(quiet: "paired_pcs") {
@@ -75,12 +94,7 @@ struct ThisPCView: View {
         .modifier(TitleSize())
         .modifier(NoticeAtBottom(pc: pc, shown: noticeShown))
         .onAppear { Task { await pc.refreshPC() } }
-        .alert("action_offline", isPresented: $confirmOffline) {
-            Button("action_offline_go", role: .destructive) { confirmed("go-offline") }
-            Button("cancel", role: .cancel) {}
-        } message: {
-            Text("action_offline_confirm_ios")
-        }
+        .modifier(OfflineQuestion(shown: $confirmOffline) { confirmed("go-offline") })
         .confirmationDialog(Text("unpair_ios"), isPresented: $confirmUnpair, titleVisibility: .visible) {
             Button("unpair_ios", role: .destructive, action: unpair)
         } message: {

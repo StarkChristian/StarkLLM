@@ -514,7 +514,7 @@ final class PCModel {
             do {
                 let request = ChatRequest(workspaceID: q.workspaceID, chatID: q.chatID, message: q.text, language: q.language,
                                           model: q.model, useKnowledgeBase: q.useKnowledgeBase,
-                                          useWebSearch: q.useWebSearch == true && offersWebSearch)
+                                          useWebSearch: q.useWebSearch == true && offersWebSearch, requestID: UUID().uuidString)
                 let id = try await service.ask(request, onChat: { id in
                     reached.set(id)
                     if id > 0, let newChat = q.newChat { queue.join(newChat, to: id) }
