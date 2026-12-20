@@ -214,7 +214,7 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
       ended = true;
       clearTimeout(s.timer);
       p.streams.delete(sid);
-      for (const ws of [phone, pcWs]) { try { ws.close(code); } catch (e) { /* closed */ } }
+      for (const ws of [phone, pcWs]) { try { ws.close(code); } catch { /* closed */ } }
       dropIfUnused(id);
     };
     const idle = () => { clearTimeout(s.timer); s.timer = setTimeout(() => end(1000), LIMITS.idleMs); };
@@ -254,7 +254,7 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     for (const ws of wss.clients) {
       if (!ws.alive) { ws.terminate(); continue; }
       ws.alive = false;
-      try { ws.ping(); } catch (e) { /* closed */ }
+      try { ws.ping(); } catch { /* closed */ }
     }
   }, heartbeatMs);
   beat.unref();
@@ -267,14 +267,14 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     if (on === directNow) return;
     directNow = on;
     log(`direct connections ${on ? 'allowed' : 'turned off'} (relay-direct)`);
-    for (const p of pcs.values()) { if (p.control) { try { p.control.send(JSON.stringify({ type: 'config', direct: on })); } catch (e) { /* closed */ } } }
+    for (const p of pcs.values()) { if (p.control) { try { p.control.send(JSON.stringify({ type: 'config', direct: on })); } catch { /* closed */ } } }
   }, directCheckMs);
   directWatch.unref();
   server.on('close', () => { clearInterval(beat); clearInterval(sweep); clearInterval(directWatch); });
 
   function handleUpgrade(req, socket, head) {
     let url;
-    try { url = new URL(req.url, 'http://relay'); } catch (e) { return socket.destroy(); }
+    try { url = new URL(req.url, 'http://relay'); } catch { return socket.destroy(); }
     const id = url.searchParams.get('id') || '';
     const reject = (status) => { socket.write(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`); socket.destroy(); };
     if (!ID.test(id)) return reject('400 Bad Request');
@@ -304,14 +304,14 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
           done();
           try {
             let m = null;
-            try { m = binary ? null : JSON.parse(String(data)); } catch (e) { m = null; }
+            try { m = binary ? null : JSON.parse(String(data)); } catch { m = null; }
             if (!m || m.type !== 'auth') return ws.close(4403);
             const code = refusal(id, m.key, address, url.pathname === '/v1/pc');
             if (code) return ws.close(code);
             return pcConnected(ws, url, id);
           } catch (e) {
             log(`auth failed: ${e.message}`);
-            try { ws.close(1011); } catch (e2) { /* closed */ }
+            try { ws.close(1011); } catch { /* closed */ }
             return undefined;
           }
         });
@@ -330,12 +330,12 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
         wss.emit('connection', phone, req);
         const sid = crypto.randomBytes(16).toString('base64url');
         const forget = () => { if (waiting.delete(sid)) { p.waiting.delete(sid); dropIfUnused(id); } };
-        const timer = setTimeout(() => { forget(); try { phone.close(4504); } catch (e) { /* closed */ } }, LIMITS.pcWaitMs);
+        const timer = setTimeout(() => { forget(); try { phone.close(4504); } catch { /* closed */ } }, LIMITS.pcWaitMs);
         waiting.set(sid, { id, phone, timer });
         p.waiting.add(sid);
         phone.on('close', () => { clearTimeout(timer); forget(); });
         // bytes of the phone before "ready" would be lost: the phone waits for "ready" before its TLS handshake
-        try { p.control.send(JSON.stringify({ type: 'open', sid })); } catch (e) { phone.close(4404); }
+        try { p.control.send(JSON.stringify({ type: 'open', sid })); } catch { phone.close(4404); }
       });
     }
     return reject('404 Not Found');
@@ -344,7 +344,7 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
   function pcConnected(ws, url, id) {
     const p = pcOf(id);
     if (url.pathname === '/v1/pc') {
-      if (p.control) { try { p.control.close(4000, 'replaced'); } catch (e) { /* closed */ } }
+      if (p.control) { try { p.control.close(4000, 'replaced'); } catch { /* closed */ } }
       p.control = ws;
       ws.on('close', () => {
         if (p.control === ws) { p.control = null; log(`pc offline (${id.slice(0, 6)}…)`); }
@@ -374,7 +374,7 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
       handleUpgrade(req, socket, head);
     } catch (e) {
       log(`upgrade failed: ${e.message}`);
-      try { socket.destroy(); } catch (e2) { /* closed */ }
+      try { socket.destroy(); } catch { /* closed */ }
     }
   });
 

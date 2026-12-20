@@ -25,7 +25,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
   let helloTimer = null;
   let state = 'off';
   const streams = new Set();
-  const host = (() => { try { return new URL(url).hostname; } catch (e) { return ''; } })();
+  const host = (() => { try { return new URL(url).hostname; } catch { return ''; } })();
 
   function setState(s) {
     if (s !== state) { state = s; onState(s); }
@@ -58,7 +58,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       if (control !== ws || typeof ev.data !== 'string') return;   // a late word of a connection already given up
       waiting = false;
       let m = null;
-      try { m = JSON.parse(ev.data); } catch (e) { return; }
+      try { m = JSON.parse(ev.data); } catch { return; }
       if (m.type === 'hello') { clearTimeout(helloTimer); answers = m.pong === true; retry = 1000; setState('online'); log('phone relay: online'); }
       if ((m.type === 'hello' || m.type === 'config') && typeof m.direct === 'boolean') onDirect(m.direct);
       if (m.type === 'open' && typeof m.sid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(m.sid)) stream(m.sid);
@@ -81,19 +81,19 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       retry = Math.min(retry * 2, 60000);
     };
     ws.addEventListener('close', closed);
-    ws.addEventListener('error', () => { try { ws.close(); } catch (e) { /* closed */ } });
+    ws.addEventListener('error', () => { try { ws.close(); } catch { /* closed */ } });
     const giveUp = (why) => {
       if (control !== ws) return;
       log(`phone relay: ${why}; connecting again`);
       closed();                          // not left to the close event: a dead connection may not give one
-      try { ws.close(); } catch (e) { /* closed */ }
+      try { ws.close(); } catch { /* closed */ }
     };
     clearTimeout(helloTimer);
     helloTimer = setTimeout(() => giveUp('no answer from the relay'), helloMs);
     clearInterval(pingTimer);
     pingTimer = setInterval(() => {
       if (answers && waiting) { giveUp('the connection went silent'); return; }
-      try { if (ws.readyState === 1) { ws.send('{"type":"ping"}'); waiting = true; } } catch (e) { /* closed */ }
+      try { if (ws.readyState === 1) { ws.send('{"type":"ping"}'); waiting = true; } } catch { /* closed */ }
     }, pingMs);
   }
 
@@ -106,7 +106,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
     const end = () => {
       streams.delete(ws);
       if (sock) { onRelayed(sock.localPort, false); sock.destroy(); }
-      try { ws.close(); } catch (e) { /* closed */ }
+      try { ws.close(); } catch { /* closed */ }
     };
     streams.add(ws);
     ws.addEventListener('open', () => {
@@ -115,7 +115,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
         onRelayed(sock.localPort, true);
         for (const b of queue.splice(0)) sock.write(b);
       });
-      sock.on('data', (b) => { try { ws.send(b); } catch (e) { end(); } });
+      sock.on('data', (b) => { try { ws.send(b); } catch { end(); } });
       sock.on('close', end);
       sock.on('error', end);
     });
@@ -136,8 +136,8 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       clearTimer(retryTimer);
       clearInterval(pingTimer);
       clearTimeout(helloTimer);
-      if (control) { try { control.close(); } catch (e) { /* closed */ } control = null; }
-      for (const ws of [...streams]) { try { ws.close(); } catch (e) { /* closed */ } }
+      if (control) { try { control.close(); } catch { /* closed */ } control = null; }
+      for (const ws of Array.from(streams)) { try { ws.close(); } catch { /* closed */ } }
       streams.clear();
       setState('off');
     },
