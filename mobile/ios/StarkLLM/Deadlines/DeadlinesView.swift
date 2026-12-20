@@ -35,7 +35,7 @@ struct DeadlinesView: View {
         .refreshable { await pc.loadDeadlines() }
         .navigationTitle(Text("nav_deadlines"))
         .modifier(TitleSize())
-        .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
+        .modifier(NoticeAtBottom(pc: pc))
         .onAppear { Task { await pc.loadDeadlines() } }
         .sheet(item: $toCalendar) { d in
             CalendarEditor(deadline: d) { toCalendar = nil }.ignoresSafeArea()

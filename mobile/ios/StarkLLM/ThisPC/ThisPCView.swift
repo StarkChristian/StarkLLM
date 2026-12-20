@@ -16,6 +16,7 @@ struct ThisPCView: View {
     var body: some View {
         List {
             Group {
+                NoticeRow(pc: pc, shown: noticeShown)
                 Section {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(verbatim: pc.pc.pcName).font(.headline)
@@ -72,12 +73,7 @@ struct ThisPCView: View {
         .refreshable { await pc.refreshPC() }
         .navigationTitle(Text("nav_this_pc"))
         .modifier(TitleSize())
-        .safeAreaInset(edge: .bottom) {
-            // the offline row above says it already
-            if !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline)) {
-                NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8)
-            }
-        }
+        .modifier(NoticeAtBottom(pc: pc, shown: noticeShown))
         .onAppear { Task { await pc.refreshPC() } }
         .alert("action_offline", isPresented: $confirmOffline) {
             Button("action_offline_go", role: .destructive) { confirmed("go-offline") }
@@ -91,6 +87,9 @@ struct ThisPCView: View {
             Text("unpair_confirm_ios")
         }
     }
+
+    /// the offline row says it already
+    private var noticeShown: Bool { !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline)) }
 
     /// Face ID, Touch ID or the passcode first
     private var actions: some View {
