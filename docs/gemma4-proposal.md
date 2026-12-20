@@ -1,7 +1,7 @@
 # Proposal: gemma4 as the recommended model
 
-Status: **proposal, nothing is decided** (20 December 2026). No recommendation is changed. It counts only if gemma4 also
-passes the harder test with tools; the single tool calls passed (9 of 9 each, in English, German and Persian).
+Status: **proposal, nothing is decided** (20 December 2026). No recommendation is changed. The harder test with
+tools is done: `gemma4:12b` and `gemma4:26b-a4b` passed it, `gemma4:e4b` did not (see "Tools").
 
 ## Which model the app would offer
 
@@ -20,15 +20,38 @@ passes the harder test with tools; the single tool calls passed (9 of 9 each, in
 | Persian, grade | usable | usable | usable |
 | German, English, Turkish, read | not read | good, good, usable | good, good, good |
 | Points (not read): ar, zh, ja, es, fr, it | 100, 100, 93, 97, 100, 100 | 100, 100, 97, 100, 100, 100 | 97, 97, 90, 97, 100, 100 |
-| Tools | single calls passed | single calls passed | single calls passed |
+| Harder test with tools, right of 63 | 52 | 63 | 63 |
 | Photos of letters: right values of 84 | 65 | 73 | 81 |
 | Persian bills with every value right, of 3 | 0 | 0 | 1 |
 | Video memory used, window 4096 / 8192 / 16384, alone on the card | 4.6 / 4.8 / 4.9 GB | 8.5 / 8.7 / 8.8 GB | 17.9 / 18.0 / 18.1 GB |
 | Persian letters with the letter lines (`letters3`), read on the test laptop | 5 / 10 / 0 | 11 / 4 / 0 | 13 / 2 / 0 |
 | Oldest Ollama | 0.30.9 | 0.30.9 | 0.30.9 (the measured file: 0.20.0) |
 
-For comparison, the same 15 letters: `qwen3:14b` 2 / 4 / 9, `gemma3:12b` 3 / 8 / 4. `qwen3:8b` and the two small models of today
+For comparison, the same 15 letters: `qwen3:14b` 2 / 4 / 9, `gemma3:12b` 3 / 8 / 4, `qwen2.5:7b` 0 / 4 / 11. `qwen3:8b` and the two small models of today
 are not read with this measure. `qwen3:4b-instruct` is poor in Persian.
+
+## Tools
+
+Seven tasks in English, German and Persian, three times each, on the test laptop on 20 December 2026: 63 answers for each model.
+
+| Right of 9 | `gemma4:e4b` | `gemma4:12b` | `gemma4:26b-a4b` | `qwen3:14b` (today) |
+| --- | --- | --- | --- | --- |
+| One call, answer in pieces | 9 | 9 | 9 | 9 |
+| The right one of four tools | 9 | 9 | 9 | 9 |
+| A second step with the result | 7 | 9 | 9 | 9 |
+| The tool reports an error | 4 | 9 | 9 | 9 |
+| No tool needed | 9 | 9 | 9 | 9 |
+| Three calls in a row | 5 | 9 | 9 | 9 |
+| Three calls in a row, thinking on | 9 | 9 | 9 | 1 |
+| **All, of 63** | **52** | **63** | **63** | **55** |
+
+- `gemma4:12b` and `gemma4:26b-a4b` are fine for tools.
+- `gemma4:e4b` answers in English after the result of a tool: 5 times in Persian, 2 times in German. In the task with three
+  calls the last answer was empty 4 times; 3 times the work was done, once it stopped after the first call. Offer it only
+  with a warning about tools, or after a new test.
+- The test sent no reminder line of the app about the language. Whether such a line stops the English answers is not tested.
+- `qwen3:14b` has all its faults with thinking on: 7 times the work was done and the last answer was empty, once (Persian) it
+  did not find the file. The app keeps thinking off.
 
 ## Limit: photos of Persian and Arabic letters
 
@@ -75,7 +98,7 @@ the model fits.
 
 ## Open before a change
 
-1. The harder test with tools.
+1. `gemma4:e4b` with tools and the reminder line of the app: does it stay in the language of the user?
 2. Pictures: the same 24 photos with `qwen2.5vl:7b` and `gemma3:12b`, the models of today.
 3. A really full window, and a picture, on a card with 8 GB. Measured on a larger card, `gemma4:e4b` takes 4.6 to 4.9 GB, far
    less than the 7.1 GB the app calculates from the file; a larger window costs little. `gemma4:12b` needs more than 8 GB.
@@ -90,5 +113,7 @@ first start. With an old Ollama the first start keeps the model of today. Models
 ## The choice
 
 - **A. Wait.** Nothing changes until the open tests are done.
-- **B. Only as a choice.** gemma4 appears in the Model Hub, with a note for Persian and for photos. The recommendation stays.
-- **C. Recommend it.** gemma4 becomes the recommended model for PCs with 8 GB of video memory or more, after the open tests.
+- **B. Only as a choice.** gemma4 appears in the Model Hub, with a note for Persian and for photos, and for `gemma4:e4b` one
+  about tools. The recommendation stays.
+- **C. Recommend it.** gemma4 becomes the recommended model for PCs with 12 GB of video memory or more, after the open tests.
+  From 8 to 11 GB, where it would be `gemma4:e4b`, only if it also passes the tools with the reminder line.
