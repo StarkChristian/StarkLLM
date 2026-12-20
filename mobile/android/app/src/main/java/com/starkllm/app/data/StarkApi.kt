@@ -537,13 +537,29 @@ class StarkApi(
         check(execute("POST", "/api/v1/documents/$workspaceId/upload", form)).use { afterSent { json.decodeFromString(UploadResult.serializer(), it.body.string()) } }
     }
 
-    /** Dictation: the recording is turned into text by the speech model on the PC, not by an online service. */
-    suspend fun transcribe(audio: ByteArray, fileName: String, mime: String, language: String?): String = withContext(Dispatchers.IO) {
+    /**
+     * Dictation: the recording is turned into text by the speech model on the PC, not by an online service. The PC
+     * chooses among the languages the user speaks ("auto": they are stored on the PC); the language of this app only
+     * counts until the user chose there, and is never forced on the recording (docs/dictation-languages.md). A PC from
+     * before ignores both fields and finds the language by itself.
+     */
+    suspend fun transcribe(audio: ByteArray, fileName: String, mime: String, appLanguage: String): Transcription = withContext(Dispatchers.IO) {
         val form = MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart("file", fileName, audio.toRequestBody(mime.toMediaType()))
-            .apply { if (language != null) addFormDataPart("language", language) }
+            .addFormDataPart("languages", "auto")
+            .addFormDataPart("ui_language", appLanguage)
             .build()
-        check(execute("POST", "/api/v1/voice/transcribe", form)).use { afterSent { json.decodeFromString(Transcription.serializer(), it.body.string()).text.trim() } }
+        check(execute("POST", "/api/v1/voice/transcribe", form)).use { afterSent { json.decodeFromString(Transcription.serializer(), it.body.string()) } }
+    }
+
+    /** The same recording written down in another of the user's languages, while the PC still has it in memory */
+    suspend fun transcribeAgain(id: String, language: String): Transcription =
+        post("/api/v1/voice/again", json.encodeToString(DictationAgain.serializer(), DictationAgain(id, language)), Transcription.serializer())
+
+    /** The dictated text went out (kept) or not: the PC drops the recording, and counts the language when it was kept */
+    suspend fun dictationDone(id: String, kept: Boolean) = withContext(Dispatchers.IO) {
+        val body = json.encodeToString(DictationDone.serializer(), DictationDone(id, kept)).toRequestBody(JSON_TYPE)
+        check(execute("POST", "/api/v1/voice/done", body)).close()
     }
 
     /**

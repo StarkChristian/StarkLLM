@@ -18,7 +18,7 @@ internal fun nextPause(pause: Long, changed: Boolean): Long =
  * busy with an answer must not look lost), and waiting questions have their own check every half minute (waitForPc).
  */
 internal val UiState.mayRecheck: Boolean
-    get() = link != null && !checking && !busy && answeringFor == null && queueSending == null && !uploading && !transcribing &&
+    get() = link != null && !checking && !busy && answeringFor == null && queueSending == null && !uploading && !transcribing && !rewriting &&
         (hello != null || queue.none { !it.failed })
 
 /**

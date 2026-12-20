@@ -430,6 +430,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val screen = _state.value.screen as? Screen.Chat ?: return false
         val a = api ?: return false
         if (!mayAsk(question)) return false
+        dictation.sent(question)
         val s0 = _state.value
         val nonce = screen.nonce
         // changes of the chat on the screen, only while it is still the chat of this answer
@@ -703,28 +704,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---- dictation
+    // ---- dictation (PhoneDictation.kt)
 
-    fun transcribe(audio: ByteArray, fileName: String, mime: String) {
-        val a = api ?: return
-        launchForPc {
-            _state.update { it.copy(transcribing = true, notice = null) }
-            try {
-                val text = a.transcribe(audio, fileName, mime, Locale.getDefault().language)
-                if (text.isBlank()) _state.update { it.copy(info = Info(R.string.dictation_empty)) }
-                else _state.update { it.copy(dictated = text) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                currentCoroutineContext().ensureActive()
-                failed(e)
-            } finally {
-                _state.update { it.copy(transcribing = false) }
-            }
-        }
-    }
+    internal val dictation = PhoneDictation(_state, api = { api }, launch = { launchForPc(it) }, failed = { failed(it) })
 
-    fun dictationTaken() = _state.update { it.copy(dictated = null) }
+    fun transcribe(audio: ByteArray, fileName: String, mime: String) = dictation.transcribe(audio, fileName, mime)
 
     // ---- shared from another app
 

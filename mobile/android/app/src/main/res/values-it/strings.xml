@@ -105,6 +105,11 @@
     <string name="recent_chats">Chat recenti</string>
     <string name="uploaded">Inviato a «%1$s». Il PC lo sta leggendo.</string>
     <string name="dictation_empty">Non è stato capito nulla. Tenga premuto il pulsante mentre parla.</string>
+    <string name="dictation_written_as">Trascritto come %1$s.</string>
+    <string name="dictation_change_to">Cambia in: %1$s</string>
+    <string name="dictation_keep">Mantieni</string>
+    <string name="dictation_unclear">Non è stato possibile capire la registrazione. Riprovi.</string>
+    <string name="dictation_gone">Il PC non ha più la registrazione. Detti di nuovo.</string>
     <string name="action_backup_done">Il backup sul PC è fatto e verificato.</string>
     <string name="action_backup_failed">Il backup sul PC non è riuscito. Guardi Impostazioni &gt; Backup sul PC.</string>
     <string name="action_offline_started">Il PC sta passando StarkLLM completamente offline. Lo verifichi sul PC.</string>

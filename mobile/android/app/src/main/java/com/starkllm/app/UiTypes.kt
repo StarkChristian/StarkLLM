@@ -15,6 +15,7 @@ import com.starkllm.app.data.PcStatus
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.RecentChat
+import com.starkllm.app.data.Transcription
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.ui.DEFAULT_THEME
 
@@ -155,6 +156,11 @@ data class UiState(
     val transcribing: Boolean = false,
     /** dictated text waiting to go into the input field (taken once) */
     val dictated: String? = null,
+    /** the last dictation, until its text is sent: the PC may still write it down in another language */
+    val dictation: Transcription? = null,
+    /** that recording written down again: (the text before, the new text), put into the input field once */
+    val redictated: Pair<String, String>? = null,
+    val rewriting: Boolean = false,
     /** text shared from another app, waiting for the home screen's question field (taken once) */
     val draft: String? = null,
     /** the chat (Screen.Chat.nonce) whose field gets [draft] too: its question could not be kept */
