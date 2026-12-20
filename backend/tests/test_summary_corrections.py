@@ -136,3 +136,24 @@ def test_a_rule_keeps_the_number_that_stands_nowhere_else():
 def test_the_words_beside_an_unsourced_number_are_not_lost():
     out = checked({sec.STANDING: ["Length: strictly under five minutes, 48,000 letters"]}, "I speak for five minutes at the most.")
     assert not out[sec.STANDING] and any("five minutes" in ln and "(?)" in ln for ln in out[DECISIONS])
+
+
+def test_a_slip_in_the_users_own_sentence_is_put_right():
+    said = "I made a mistake earlier: the rent is not \u00a3870 but \u00a3895 a month."
+    out = checked({sec.FACTS: ["I made a mistake earlier: the rent is not \u00a3870 but \u00a3898 a month."]}, "The rent is \u00a3870 a month.", said)
+    assert said in out[sec.FACTS] and "898" not in str(out)
+    out = checked({sec.FACTS: ["\u0627\u062c\u0627\u0631\u0647 \u0645\u0627\u0647\u06cc \u06f8\u06f9\u06f8 \u06cc\u0648\u0631\u0648 \u0627\u0633\u062a"]},
+                  "\u0627\u062c\u0627\u0631\u0647 \u0645\u0627\u0647\u06cc \u06f8\u06f9\u06f5 \u06cc\u0648\u0631\u0648 \u0627\u0633\u062a.")
+    assert "\u06f8\u06f9\u06f5" in str(out[sec.FACTS]) and "\u06f8\u06f9\u06f8" not in str(out)
+
+
+@pytest.mark.parametrize("line", ["The rent of the flat is \u00a310,740 a year.", "The rent is \u00a3898 a month with heating.", "Rent: \u00a3898"])
+def test_a_figure_in_a_line_of_other_words_is_only_marked(line):
+    out = checked({sec.FACTS: [line]}, "The rent is \u00a3895 a month.")
+    assert any(sc.UNSURE in ln and line.split("\u00a3")[1].split(" ")[0] in ln for ln in out[sec.FACTS])
+
+
+def test_two_figures_that_differ_are_no_slip():
+    line = "The rent is \u00a3898 and the deposit \u00a31,790 for the flat."
+    out = checked({sec.FACTS: [line]}, "The rent is \u00a3895 and the deposit \u00a31,305 for the flat.")
+    assert any("\u00a3898 (?)" in ln and "\u00a31,790 (?)" in ln for ln in out[sec.FACTS])
