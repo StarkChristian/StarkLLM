@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import StartPage from './StartPage';
 import WebTaskCard from './WebTaskCard';
+import SiteOffer from './SiteOffer';
 import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
@@ -213,6 +214,8 @@ const ChatMessageRenderer = React.memo(({
   onFeedback,
   onInspectSources,
   webTaskActions,
+  siteActions,
+  isGenerating,
   onExportAnswer,
   onKeepCompared,
   onRemember,
@@ -346,6 +349,7 @@ const ChatMessageRenderer = React.memo(({
                 <RenderedText dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} md={md} text={msg.content} />
               )}
               {msg.webTaskOffer && webTaskActions && webTaskActions.onRunAsTask && <div className={styles.compareButtons}><button type="button" className={styles.comparePrimary} onClick={() => webTaskActions.onRunAsTask(msg.webTaskOffer)}>{t('Run as a web task')}</button></div>}
+              {siteActions && msg.role === 'assistant' && (msg.siteOffer || (msg.webProblem && !msg.isError && msg.content)) && <SiteOffer offer={msg.siteOffer} search={msg.webProblem} actions={siteActions} disabled={isGenerating} />}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
                 <div className={styles.compareBox}>
@@ -637,6 +641,7 @@ export default function ChatArea({
   newestDocument,
   token,
   webTaskActions,
+  siteActions,
   onOpenMemory,
   onOpenChat,
   isGenerating = false
@@ -1018,6 +1023,8 @@ export default function ChatArea({
               onFeedback={null}
               onInspectSources={steady.inspect}
               webTaskActions={taskActions}
+              siteActions={siteActions}
+              isGenerating={isGenerating && Boolean(msg.siteOffer || msg.webProblem)}
               onExportAnswer={steady.onExportAnswer}
               onKeepCompared={steady.onKeepCompared}
               onRemember={workspaceId && token ? setRemembering : null}

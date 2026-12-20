@@ -52,6 +52,8 @@ import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
 import { chatExportActions } from './utils/chatExportActions';
+import { useSiteOffers } from './hooks/useSiteOffers';
+import { searchProblem } from './utils/openSite';
 import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { webSourcesOf } from './utils/citedSources';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
@@ -1210,7 +1212,9 @@ export default function App() {
     }
   };
 
-  const handleSendMessage = async (text) => {
+  const sites = useSiteOffers({ offline, privacyLevel, workspaceId: activeWorkspace?.id, chatId: activeChatId, getHeaders, setMessages, send: (question, given) => handleSendMessage(question, given) });
+  // given: { page } a web page the user let StarkLLM read for this question (hooks/useSiteOffers.js)
+  const handleSendMessage = async (text, given = null) => {
     if (!activeWorkspace) {
       setMessages(prev => [...prev, { role: 'assistant', content: t('Please create or select a workspace first.') }]);
       return;
@@ -1222,9 +1226,11 @@ export default function App() {
       return;
     }
     if (webTaskBridge() && !offline && asksForWebTask(text)) { setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() }, { role: 'assistant', content: t('This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.'), webTaskOffer: text, timestamp: new Date() }]); return; } // a job on a named site: the web task in one click (D1)
+    const page = (given && given.page) || null;
+    if (!page && !busy && await sites.offer(text)) return; // "open starkllm.com": a button, nothing is opened before its click
     // a question right after an answer about an image, in the same chat: about that image, answered from it (not
     // from the documents of the workspace); the user can remove the image above the message box
-    if (imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
+    if (!page && imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
       const f = imageFollowUp;
       await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
       return;
@@ -1284,7 +1290,7 @@ export default function App() {
             // the PC's local date: "today" and the day counts of the answer follow the user's day, also after midnight
             today: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
             use_knowledge_base: useKb,
-            use_web_search: useWebSearch && !offline,
+            use_web_search: useWebSearch && !offline, page, opens_pages: true,
             use_hybrid_search: localStorage.getItem('rag_hybrid_search') !== 'false',
             use_query_rewriting: localStorage.getItem('rag_query_rewriting') !== 'false',
             use_context_compression: localStorage.getItem('rag_context_compression') !== 'false'
@@ -1345,7 +1351,8 @@ export default function App() {
           cloudHost: cloudHostHeader,
           memorySources: memoryUsed,
           warnings: docWarnings,
-          answerLanguage: response.headers.get('X-Answer-Language') || null
+          answerLanguage: response.headers.get('X-Answer-Language') || null,
+          webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
         setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
       }
@@ -1851,6 +1858,7 @@ export default function App() {
               onUpload={handleFileUpload}
               newestDocument={[...workspaceDocs].filter(d => d.status === 'indexed').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.filename}
               token={token}
+              siteActions={sites.actions}
               webTaskActions={webTaskBridge() ? {
                 onReply: handleWebTaskReply,
                 onShowWindow: () => webTaskBridge().showWindow(),

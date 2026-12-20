@@ -37,6 +37,18 @@ In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità 
 
 Se nelle Impostazioni è scelto un fornitore cloud, un avviso indica quale servizio riceve la Sua domanda.
 
+## Aprire o leggere una pagina web {#open-page}
+
+Scriva per esempio «Apri starkllm.com» o «Cosa dice starkllm.com?», anche a voce («stark l l m punto com»).
+
+1. La chat mostra l'indirizzo e il pulsante **Apri starkllm.com**. Per una domanda sul contenuto c'è anche **Leggi starkllm.com e rispondi**.
+2. Non si apre, legge o invia nulla prima del Suo clic. Su Windows la pagina si apre nella finestra del browser di StarkLLM, su un Mac nel Suo browser abituale.
+3. Quando la pagina è aperta nella finestra di StarkLLM, **Usa questa pagina per la risposta** risponde alla Sua domanda in base a ciò che mostra la finestra.
+
+Se una ricerca web non trova nulla, **Cerca nel browser** apre la ricerca con la Sua domanda. Se il servizio di ricerca chiede se Lei è una persona, risponda lì.
+
+StarkLLM non propone un indirizzo che compare in una lettera che sembra una truffa. In modalità **Offline** e **Riservato** non si apre nessuna pagina.
+
 ## Domande a margine {#side-question}
 
 Una domanda a margine Le permette di chiedere qualcosa su un passaggio senza modificare la chat.

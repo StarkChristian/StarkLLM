@@ -37,6 +37,18 @@ Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 
 Ayarlar'da bir bulut sağlayıcısı seçiliyse bir bildirim, sorunuzu hangi hizmetin aldığını söyler.
 
+## Bir web sayfasını açma veya okuma {#open-page}
+
+Örneğin "starkllm.com adresini aç" veya "starkllm.com sitesinde ne yazıyor?" yazın; sesle de olur ("stark l l m nokta com").
+
+1. Sohbet adresi ve **starkllm.com adresini aç** düğmesini gösterir. İçerikle ilgili bir soruda **starkllm.com adresini oku ve yanıtla** düğmesi de vardır.
+2. Siz tıklamadan hiçbir şey açılmaz, okunmaz veya gönderilmez. Windows'ta sayfa StarkLLM'nin kendi tarayıcı penceresinde, Mac'te her zamanki tarayıcınızda açılır.
+3. Sayfa StarkLLM'nin penceresinde açıkken **Yanıt için bu sayfayı kullan**, sorunuzu pencerenin gösterdiğine göre yanıtlar.
+
+Web araması sonuç vermezse **Tarayıcıda ara**, aramayı sorunuzla açar. Arama hizmeti insan olup olmadığınızı sorarsa orada siz yanıtlarsınız.
+
+StarkLLM, dolandırıcılığa benzeyen bir mektupta geçen adresi önermez. **Çevrimdışı** ve **Gizli** modlarında sayfa açılmaz.
+
 ## Yan sorular {#side-question}
 
 Yan soru, sohbeti değiştirmeden tek bir bölüm hakkında soru sormanızı sağlar.

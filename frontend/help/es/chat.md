@@ -37,6 +37,18 @@ En **Modos**, el menú **+** ofrece además formas de trabajar. Un modo activado
 
 Si en Ajustes hay elegido un proveedor en la nube, un aviso indica qué servicio recibe su pregunta.
 
+## Abrir o leer una página web {#open-page}
+
+Escriba por ejemplo «Abre starkllm.com» o «¿Qué dice starkllm.com?», también por voz («stark l l m punto com»).
+
+1. El chat muestra la dirección y el botón **Abrir starkllm.com**. Si pregunta por el contenido, aparece también **Leer starkllm.com y responder**.
+2. No se abre, lee ni envía nada antes de que haga clic. En Windows la página se abre en la ventana de navegador propia de StarkLLM; en un Mac, en su navegador habitual.
+3. Cuando la página está abierta en la ventana de StarkLLM, **Usar esta página para la respuesta** responde a su pregunta con lo que muestra la ventana.
+
+Si una búsqueda web no da resultados, **Buscar en el navegador** abre la búsqueda con su pregunta. Si el servicio de búsqueda pregunta si es una persona, responda allí.
+
+StarkLLM no ofrece una dirección que aparece en una carta que parece una estafa. En los modos **Sin conexión** y **Confidencial** no se abre ninguna página.
+
 ## Preguntas al margen {#side-question}
 
 Una pregunta al margen le permite preguntar por un fragmento sin cambiar la conversación.

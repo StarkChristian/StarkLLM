@@ -37,6 +37,18 @@ Unter **Modi** bietet das Menü **+** außerdem Arbeitsweisen an. Ein eingeschal
 
 Ist in den Einstellungen ein Cloud-Anbieter gewählt, zeigt ein Hinweis, welcher Dienst Ihre Frage erhält.
 
+## Eine Webseite öffnen oder lesen {#open-page}
+
+Schreiben Sie zum Beispiel „Öffne starkllm.com“ oder „Was steht auf starkllm.com?“, auch per Sprache („stark l l m Punkt com“).
+
+1. Der Chat zeigt die Adresse und die Schaltfläche **starkllm.com öffnen**. Bei einer Frage zum Inhalt gibt es auch **starkllm.com lesen und antworten**.
+2. Vor Ihrem Klick wird nichts geöffnet, gelesen oder gesendet. Unter Windows öffnet sich die Seite im eigenen Browserfenster von StarkLLM, auf dem Mac in Ihrem gewohnten Browser.
+3. Ist die Seite im eigenen Fenster von StarkLLM geöffnet, beantwortet **Diese Seite für die Antwort nutzen** Ihre Frage aus dem, was das Fenster zeigt.
+
+Bringt eine Websuche nichts, öffnet **Im Browser suchen** die Suche mit Ihrer Frage. Fragt der Suchdienst, ob Sie ein Mensch sind, beantworten Sie das dort.
+
+Eine Adresse aus einem Brief, der nach Betrug aussieht, bietet StarkLLM nicht an. Im Modus **Offline** und **Vertraulich** wird keine Seite geöffnet.
+
 ## Nebenfragen {#side-question}
 
 Mit einer Nebenfrage fragen Sie zu einer einzelnen Textstelle, ohne den Chat zu verändern.
