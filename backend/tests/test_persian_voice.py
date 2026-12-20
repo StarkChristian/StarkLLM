@@ -143,8 +143,8 @@ def test_latin_words_inside_a_sentence_keep_their_place():
 
 def test_latin_words_are_said_with_persian_sounds():
     said = lambda word: "".join(s for w in S.latin_signs(word) for s, _ in [*w, (" ", 0)]).split()
-    assert said("StarkLLM") == ["est\u0251rk", "el", "el", "em"] and said("IBAN") == ["ib\u0251n"] and said("PDF") == ["pi", "di", "ef"]
-    assert S.in_persian_sounds("st\u02c8\u0251\u02d0\u0279t") == "?estArt" and S.in_persian_sounds("\u0281\u02c8\u025b\u00e7n\u028a\u014b") == "reSnung"
+    assert said("StarkLLM") == said("starkllm") == ["est\u0251rk", "el", "el", "em"] and said("IBAN") == ["ib\u0251n"] and said("PDF") == ["pi", "di", "ef"]
+    assert S.in_persian_sounds("st\u02c8\u0251\u02d0\u0279t") == "?estArt" and S.in_persian_sounds("\u0281\u02c8\u025bc\u0327n\u028a\u014b") == "reSnung"
     assert S.in_persian_sounds("kl\u02c8a\u028ad st\u02c8o\u028a\u0279") == "kelAod ?estor"
 
 

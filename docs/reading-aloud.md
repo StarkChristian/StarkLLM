@@ -65,6 +65,20 @@ would fetch another 113 MB by itself.
 3. Latin words: known names from the list, capitals letter by letter, the rest by espeak-ng, all said with Persian sounds.
 4. tiny-ava speaks, sentence by sentence, with the voice "mana" only.
 
+Run 50564705918 (20 December 2026, `backend/tools/persian_check.py`, machines with 4 cores), through the app's own command
+and with the files as the app fetches them:
+
+| | Linux | Windows |
+|---|---|---|
+| the first sentence (7.6 s of sound), from the text to the finished sound | 0.9 s | 1.1 s |
+| 6,177 characters at once (507 s of sound) | 28 s | 20 s |
+| the numpy reader gives the same as the maker's library (transformers) | 70 of 70 pieces | 70 of 70 |
+| ezafe said, the seven sentences below | 26 of 27 | 26 of 27 |
+
+The fixed sounds were added while looking at these seven sentences; the reader alone says 25 of 27. Of the 18 answers
+Whisper writes down 13 with at most 5 % wrong letters; the other ones hold Latin names, an address or an IBAN, which it writes
+in other letters. A person has not listened to them yet. Known mistakes: "sham-e kami", "yadet", "gharardad ejare".
+
 ## Measuring
 
 `.github/workflows/voices.yml` lets every candidate read the paragraphs in `backend/tools/voice_samples`, writes them down

@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 import wave
 
 import numpy as np
@@ -106,7 +107,7 @@ _AS = {"t\u0283": "C", "d\u0292": "j", "ts": "ts", "e\u026a": "ey", "a\u026a": "
 
 def in_persian_sounds(said):
     out, i = "", 0
-    said = re.sub("[\u02c8\u02cc\u02d0\u032f\u0329]", "", said)
+    said = re.sub("[\u02c8\u02cc\u02d0\u032f\u0329]", "", unicodedata.normalize("NFC", said))     # espeak-ng writes c and its cedilla apart
     while i < len(said):
         length = 2 if said[i:i + 2] in _AS else 1
         out += " " if said[i] == " " else _AS.get(said[i:i + length], "")

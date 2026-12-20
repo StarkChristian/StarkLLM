@@ -54,7 +54,7 @@
   "s": "?es", "t": "ti", "u": "yu", "v": "vi", "w": "dAbelyu", "x": "?eks", "y": "vAy", "z": "zed"
  },
  "names": {
-  "christian": "keristiyAn", "stark": "?estArk", "lucy": "lusi", "iban": "?ibAn", "gmbh": "ge ?em be hA", "info": "?info", "com": "kAm",
+  "christian": "keristiyAn", "stark": "?estArk", "starkllm": "?estArk ?el ?el ?em", "microsoft": "mAykerosAft", "lucy": "lusi", "iban": "?ibAn", "gmbh": "ge ?em be hA", "info": "?info", "com": "kAm",
   "windows": "vindoz", "google": "gugel", "ollama": "?olAmA", "email": "?imeyl", "whatsapp": "vAts?ap"
  },
  "sounds": {
