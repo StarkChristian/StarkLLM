@@ -9,7 +9,6 @@ from fastapi.testclient import TestClient
 
 from app.core.chroma_store import open_chroma
 from app.api import backup as backup_api
-from app.api import protection as protection_api
 from app.api.auth import create_access_token, get_current_user
 from app.api.protection import require_admin as protection_admin
 from app.api.system import require_admin
@@ -154,6 +153,16 @@ def test_create_downloads_a_tested_backup_once(api):
         time.sleep(0.05)
     assert api.client.get(f"/api/v1/system/backup/download/{body['id']}").status_code == 404   # gone after one download
     assert api.client.get("/api/v1/system/backup/download/..%2f..%2fetc").status_code in (404, 422)
+
+
+def test_a_backup_that_is_kept_can_be_fetched_again_until_it_was_saved(api):
+    url = "/api/v1/system/backup/download/" + _create(api).json()["id"]
+    first = api.client.get(url + "?keep=true").content
+    time.sleep(0.2)
+    assert first.startswith(crypto.BACKUP_MAGIC) and api.client.get(url + "?keep=true").content == first
+    assert api.client.delete(url).status_code == 200
+    assert api.client.get(url).status_code == 404
+    assert api.client.delete("/api/v1/system/backup/download/..%2f..%2fetc").status_code in (200, 404, 405, 422)
 
 
 def test_create_with_a_short_passphrase_is_refused_with_a_code(api):
