@@ -71,6 +71,6 @@ test('the pages of such a service stay out of an export; those of the usual sear
 });
 
 test('a question with web search hands the key over, one without does not; no key is kept in the window', () => {
-  assert.match(read('App.jsx'), /if \(useWebSearch && !offline\) await deliverSearchKey\(token\)/);
+  assert.match(read('App.jsx'), /if \(useWebSearch && !offline && !page\) await deliverSearchKey\(token\)/);
   for (const f of ['utils/searchKey.js', 'components/SearchKeyRow.jsx']) assert.doesNotMatch(read(f), /localStorage|sessionStorage/);
 });
