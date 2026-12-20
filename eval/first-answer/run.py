@@ -41,7 +41,7 @@ class Between(http.server.BaseHTTPRequestHandler):
         if self.path == "/api/chat" and body:
             sent = json.loads(body)
             note = {"think": sent.get("think"), "options": sent.get("options"), "messages": len(sent["messages"]),
-                    "last": sent["messages"][-1]["role"], "_messages": sent["messages"], "raw": "", "thinking": ""}
+                    "last": sent["messages"][-1]["role"], "raw": "", "thinking": ""}
             calls.append(note)
         req = urllib.request.Request(OLLAMA + self.path, data=body, method=self.command,
                                      headers={"Content-Type": self.headers.get("Content-Type", "application/json")})
@@ -112,26 +112,6 @@ def ask(api, token, workspace, model, lang):
     return row
 
 
-NOW = ("Considering the limited time by the user, I have to give the solution based on the thinking directly now.")  # Qwen
-
-
-def early_ends(sent, model):
-    """The engine's last request once more with a thought that is already over: how much does the model still think, and
-    does the answer stay good? "fixed": a thought of one sentence; "start": the first 600 characters of its own."""
-    out = {}
-    for name, thought in (("fixed", "The question is clear."), ("start", (sent["thinking"] or sent["raw"])[:600])):
-        body = {"model": model, "messages": sent["_messages"] + [{"role": "assistant", "content": "", "thinking": f"{thought}\n\n{NOW}\n"}],
-                "stream": False, "think": True, "options": {**(sent["options"] or {}), "num_predict": 600}}
-        began = time.time()
-        try:
-            d = call(OLLAMA, "/api/chat", body)
-            out[name] = {"answer": d["message"].get("content"), "thinking": len(d["message"].get("thinking") or ""),
-                         "tokens": d.get("eval_count"), "s": round(time.time() - began, 1)}
-        except urllib.error.HTTPError as e:
-            out[name] = {"error": e.read().decode("utf-8", "replace")[:200]}
-    return out
-
-
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -149,9 +129,6 @@ def main():
             call(OLLAMA, "/api/generate", {"model": model, "stream": False})  # loads it: no load time in what follows
             for lang in ASK:
                 row = ask(args.api, token, workspace, model, lang)
-                if row["sent"] and (row["sent"][0]["thinking"] or "</think>" in row["sent"][0]["raw"]):
-                    row["early"] = early_ends(row["sent"][0], model)
-                    print(json.dumps(row["early"], ensure_ascii=False, indent=1), flush=True)
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 f.flush()
                 print(f"\n== {model} {lang}: first word after {row['first_word_s']} s, all after {row['total_s']} s "

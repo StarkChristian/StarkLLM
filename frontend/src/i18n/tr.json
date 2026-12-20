@@ -1831,7 +1831,6 @@
   "This answer is still being written.": "Bu yanıt hâlâ yazılıyor.",
   "StarkLLM is writing the answer…": "StarkLLM yanıtı yazıyor…",
   "The model is loading…": "Model yükleniyor…",
-  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "Bu yapay zekâ modeli her yanıttan önce düşünür, bu yüzden daha uzun beklersiniz. {model} hemen yanıt verir; onu Model Merkezi’nden yükleyebilirsiniz.",
   "Answer: {answer}": "Yanıt: {answer}",
   "Conversation": "Sohbet",
   "Previous page": "Önceki sayfa",

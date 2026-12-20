@@ -1831,7 +1831,6 @@
   "This answer is still being written.": "Questa risposta è ancora in fase di scrittura.",
   "StarkLLM is writing the answer…": "StarkLLM sta scrivendo la risposta…",
   "The model is loading…": "Il modello è in caricamento…",
-  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "Questo modello di IA riflette prima di ogni risposta, perciò l’attesa è più lunga. {model} risponde subito; può installarlo nell’hub dei modelli.",
   "Answer: {answer}": "Risposta: {answer}",
   "Conversation": "Conversazione",
   "Previous page": "Pagina precedente",

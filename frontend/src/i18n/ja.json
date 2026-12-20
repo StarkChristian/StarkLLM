@@ -1831,7 +1831,6 @@
   "This answer is still being written.": "この回答はまだ作成中です。",
   "StarkLLM is writing the answer…": "StarkLLM が回答を作成中…",
   "The model is loading…": "モデルを読み込んでいます…",
-  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "この AI モデルは回答の前に毎回考えるため、待ち時間が長くなります。{model} ならすぐに回答します。モデルハブでインストールできます。",
   "Answer: {answer}": "回答: {answer}",
   "Conversation": "会話",
   "Previous page": "前のページ",

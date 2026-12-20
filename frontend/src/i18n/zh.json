@@ -1831,7 +1831,6 @@
   "This answer is still being written.": "此回答仍在书写中。",
   "StarkLLM is writing the answer…": "StarkLLM 正在撰写回答…",
   "The model is loading…": "正在加载模型…",
-  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "这个 AI 模型在每次回答前都会先思考，所以等待时间较长。{model} 会立即回答，您可以在模型中心安装它。",
   "Answer: {answer}": "回答：{answer}",
   "Conversation": "对话",
   "Previous page": "上一页",

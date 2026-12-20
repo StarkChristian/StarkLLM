@@ -1831,7 +1831,6 @@
   "This answer is still being written.": "لا تزال هذه الإجابة قيد الكتابة.",
   "StarkLLM is writing the answer…": "StarkLLM يكتب الإجابة…",
   "The model is loading…": "يجري تحميل النموذج…",
-  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "يفكّر نموذج الذكاء الاصطناعي هذا قبل كل إجابة، لذلك يطول الانتظار. أما {model} فيجيب فورًا، ويمكنك تثبيته من مركز النماذج.",
   "Answer: {answer}": "الإجابة: {answer}",
   "Conversation": "المحادثة",
   "Previous page": "الصفحة السابقة",

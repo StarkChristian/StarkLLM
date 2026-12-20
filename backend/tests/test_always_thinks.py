@@ -1,6 +1,5 @@
-"""A model that thinks before every answer ("qwen3:4b"): its thought is never shown as the answer, the
-page names the version that answers at once (services/always_thinks.py), and no such model is recommended
-(scripts/model-names.json)."""
+"""A model that thinks before every answer ("qwen3:4b") answers at once all the same (services/always_thinks.py), and no
+such model is recommended (scripts/model-names.json)."""
 import importlib.util
 import json
 from pathlib import Path
@@ -47,51 +46,38 @@ def _ask(monkeypatch, model, lines, stream, **kw):
 
 
 HELLO = [{"message": {"content": "Hello."}, "done": True}]
-THOUGHT = [{"message": {"thinking": "Okay, the user "}}, {"message": {"thinking": "says hi."}}, *HELLO]
+ENDED = {"role": "assistant", "content": "", "thinking": always_thinks.ENDED}
 
 
-@pytest.mark.parametrize("model,think", [("qwen3:4b", True), ("qwen3:30b", True), ("qwen3:4b-thinking-2507-q4_K_M", True),
-                                         ("qwen3:4b-instruct", False), ("qwen3:8b", False), ("qwen3:14b", False), ("gemma3:4b", False)])
-def test_a_model_that_always_thinks_is_asked_to_so_that_ollama_keeps_the_thought_apart(monkeypatch, model, think):
-    assert _ask(monkeypatch, model, [HELLO], False)[0][0]["think"] is think
-    assert _ask(monkeypatch, model, [HELLO], True)[0][0]["think"] is think
+@pytest.mark.parametrize("stream", [True, False])
+@pytest.mark.parametrize("model", ["qwen3:4b", "qwen3:30b", "qwen3:4b-thinking-2507-q4_K_M"])
+def test_the_thought_of_a_model_that_always_thinks_is_given_to_it_ended(monkeypatch, model, stream):
+    seen, _ = _ask(monkeypatch, model, [HELLO], stream)
+    assert seen[0]["messages"] == [*USER, ENDED] and seen[0]["think"] is True
+    assert USER == [{"role": "user", "content": "hi"}]  # the list of the caller stays as it was
 
 
-def test_the_page_hears_once_that_another_model_answers_at_once(monkeypatch):
-    statuses = []
-    _, text = _ask(monkeypatch, "qwen3:4b", [THOUGHT], True, on_status=statuses.append)
-    assert text == "Hello." and statuses == ["faster_model:qwen3:4b-instruct"]
-    statuses.clear()
-    _ask(monkeypatch, "qwen3:8b", [THOUGHT], True, on_status=statuses.append)  # no other version to name
-    assert statuses == []
+@pytest.mark.parametrize("model", ["qwen3:4b-instruct", "qwen3:8b", "qwen3:14b", "gemma3:4b", "deepseek-r1:8b", "somebody/qwen3:4b"])
+def test_every_other_model_is_asked_as_before(monkeypatch, model):
+    seen, _ = _ask(monkeypatch, model, [HELLO], True)
+    assert seen[0]["messages"] == USER and seen[0]["think"] is False
 
 
-def test_a_thought_that_takes_too_long_is_ended_and_the_answer_comes(monkeypatch):
-    """Two German sentences cost 442 seconds and 4,284 tokens on a processor (20 Dec 2026)."""
-    monkeypatch.setattr(always_thinks, "THOUGHT_SECONDS", 0)
-    endless = [{"message": {"thinking": "Okay, the user says hi."}}, {"message": {"thinking": " Let me think again."}}]
-    statuses = []
-    seen, text = _ask(monkeypatch, "qwen3:4b", [endless, HELLO], True, on_status=statuses.append)
-    assert text == "Hello." and statuses == ["faster_model:qwen3:4b-instruct"]
-    assert seen[1]["messages"] == [*USER, {"role": "assistant", "content": "", "thinking":
-                                           f"Okay, the user says hi.\n\n{always_thinks.END}\n"}]
-    assert seen[1]["think"] is True and USER == [{"role": "user", "content": "hi"}]
+def test_thinking_that_is_wanted_is_left_alone(monkeypatch):
+    monkeypatch.setattr(L.settings, "OLLAMA_THINK", True)
+    seen, _ = _ask(monkeypatch, "qwen3:4b", [HELLO], True)
+    assert seen[0]["messages"] == USER and seen[0]["think"] is True
 
 
-def test_the_thought_of_another_model_is_never_cut(monkeypatch):
-    monkeypatch.setattr(always_thinks, "THOUGHT_SECONDS", 0)
-    seen, text = _ask(monkeypatch, "deepseek-r1:8b", [THOUGHT], True)
-    assert text == "Hello." and len(seen) == 1
+@pytest.mark.parametrize("stream", [True, False])
+def test_only_a_thought_is_asked_once_more_with_one_ended_thought_at_the_end(monkeypatch, stream):
+    only = [{"message": {"thinking": "Okay, the user says hi."}, "done": True}]
+    seen, _ = _ask(monkeypatch, "qwen3:4b", [only, HELLO], stream)
+    assert seen[1]["messages"] == [*USER, {"role": "system", "content": ollama_first_token.ANSWER_NOW}, ENDED]
+    assert seen[1]["think"] is True
 
 
-def test_only_a_thought_is_asked_once_more_and_stays_apart(monkeypatch):
-    seen, text = _ask(monkeypatch, "qwen3:4b", [THOUGHT[:2], HELLO], True)
-    assert text == "Hello." and [s["think"] for s in seen] == [True, True]
-    assert seen[1]["messages"][-1]["content"] == ollama_first_token.ANSWER_NOW
-
-
-def test_the_faster_model_can_be_installed_from_the_model_hub():
-    assert set(always_thinks.FASTER.values()) <= {m["name"] for m in RECOMMENDED_MODELS}
+def test_no_model_of_the_model_hub_always_thinks():
     assert not any(always_thinks.always_thinks(m["name"]) for m in RECOMMENDED_MODELS)
 
 

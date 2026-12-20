@@ -10,7 +10,6 @@ import {
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
-import { waitingText } from '../utils/waitingText';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
@@ -326,12 +325,12 @@ const ChatMessageRenderer = React.memo(({
             <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img"
-              aria-label={waitingText(msg.streamStatus) || t('StarkLLM is writing the answer…')}>
+              aria-label={msg.streamStatus === 'model_loading' ? t('The model is loading…') : t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
-              {/* why the first word takes long (utils/waitingText.js) */}
-              {waitingText(msg.streamStatus) && <span className={styles.loadingNote} aria-hidden="true">{waitingText(msg.streamStatus)}</span>}
+              {/* the engine waited 20 s for the model's first word (utils/streamStatus.js, 2.8.1) */}
+              {msg.streamStatus === 'model_loading' && <span className={styles.loadingNote} aria-hidden="true">{t('The model is loading…')}</span>}
             </div>
           ) : (
             <>

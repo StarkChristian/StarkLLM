@@ -44,7 +44,6 @@ ANSWER_NOW = ("Answer now, directly, in the language of the user's question. Do 
 # small JSON object between two ASCII record separators, which a model never writes. The page takes them out of the
 # answer text (frontend utils/streamStatus.js); they are never saved with the answer.
 MODEL_LOADING = "model_loading"
-FASTER_MODEL = "faster_model:"  # and a name: this model thinks before every answer, that one answers at once
 STATUS_MARK = "\x1e"
 
 
@@ -54,9 +53,9 @@ def status_marker(status: str) -> str:
 
 def without_thinking(payload: dict) -> dict:
     """The same request once more: thinking off, and ANSWER_NOW as the last message."""
-    again = dict(payload, think=always_thinks.think(payload.get("model"), False))
+    again = dict(payload, think=False)
     again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
-    return again
+    return always_thinks.without_thought(again)
 
 
 def once_more(payload: dict) -> Optional[dict]:
@@ -149,8 +148,7 @@ def stream(url: str, payload: dict, on_status=None):
 
 
 def _once(url: str, payload: dict, on_status=None):
-    """One request to Ollama: yields the pieces of the answer, returns (wrote, thought). The thought of a model that
-    always thinks is ended when it takes too long (always_thinks.py). Raises NoFirstWord."""
+    """One request to Ollama: yields the pieces of the answer, returns (wrote, thought). Raises NoFirstWord."""
     from app.services import llm_service as L
     response, lines, first = first_line(url, payload, on_status)
     with response:
@@ -158,7 +156,7 @@ def _once(url: str, payload: dict, on_status=None):
             raise L.ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
         if response.status_code >= 400:
             raise L.explain_ollama_error(payload.get("model"), L._ollama_error_text(response), response.status_code)
-        wrote, thought, began, ended = False, "", time.monotonic(), None
+        wrote, thought = False, False
         L._stream_stats.value = None
         for line in (itertools.chain((first,), lines) if first is not None else ()):
             if line:
@@ -180,20 +178,11 @@ def _once(url: str, payload: dict, on_status=None):
                     L._stream_stats.value = dict(stats, cut=True)
                 message = data.get("message") or {}
                 # thinking ("message.thinking") is only noted, never passed on: the user sees the answer alone
-                if message.get("thinking"):
-                    better = always_thinks.faster(payload.get("model"))
-                    if not thought and better and on_status is not None:
-                        on_status(FASTER_MODEL + better)
-                    thought += message["thinking"]
-                    if not wrote and always_thinks.too_long(payload, time.monotonic() - began):
-                        ended = always_thinks.ended_thought(payload, thought)
-                        break
+                thought = thought or bool(message.get("thinking"))
                 if message.get("content"):
                     wrote = wrote or bool(message["content"].strip())
                     yield message["content"]
-    if ended is not None:  # behind the "with": Ollama has stopped, the connection is closed
-        return (yield from _once(url, ended, on_status))
-    return wrote, bool(thought)
+        return wrote, thought
 
 
 def first_line(url: str, payload: dict, on_status=None):

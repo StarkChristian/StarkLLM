@@ -19,6 +19,7 @@ on:
         description: 'Branch or commit whose engine answers (empty: this one)'
         required: false
         default: ''
+
   push:
     branches: [fix/small-model-answers]
     paths: ['.github/workflows/model-names.yml']
@@ -38,19 +39,15 @@ jobs:
     if: github.event_name == 'push' || inputs.models != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: ${{ fromJSON(github.event_name == 'push' && '["fix/small-model-answers"]' || format('["{0}"]', inputs.engine || github.ref_name)) }}
     env:
-      MODELS: ${{ inputs.models || 'qwen3:4b,deepseek-r1:8b' }}
+      MODELS: ${{ inputs.models || 'qwen3:4b,qwen3:4b-instruct' }}
       PYTHONUTF8: '1'
       OLLAMA_NO_CLOUD: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ matrix.engine }}
+          ref: ${{ inputs.engine || github.ref }}
           path: engine
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -90,6 +87,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: first-answer-${{ strategy.job-index }}
+          name: first-answer
           path: first-answer.jsonl
           retention-days: 30

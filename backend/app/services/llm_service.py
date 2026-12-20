@@ -549,7 +549,8 @@ class LLMService:
             "model": model,
             "messages": messages,
             "stream": stream,
-            "think": always_thinks.think(model, settings.OLLAMA_THINK),  # Ollama ignores it for models without a thinking mode
+            # Ollama ignores this for models without a thinking mode.
+            "think": settings.OLLAMA_THINK,
         }
         options = dict(options or {})
         if "num_ctx" not in options:
@@ -561,7 +562,7 @@ class LLMService:
             size = max(context_window(messages, options.get("num_predict"), limit, model), _context_used.get(model, 0))
             _context_used[model] = size
             options["num_ctx"] = size
-        payload["options"] = options
+        payload = always_thinks.without_thought(dict(payload, options=options))
 
         if stream:
             return strip_role_marker_stream(self._stream_response(url, payload, on_status))

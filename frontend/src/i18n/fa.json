@@ -1831,7 +1831,6 @@
   "This answer is still being written.": "این پاسخ هنوز در حال نوشته شدن است.",
   "StarkLLM is writing the answer…": "StarkLLM در حال نوشتن پاسخ است…",
   "The model is loading…": "مدل در حال بارگذاری است…",
-  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "این مدل هوش مصنوعی پیش از هر پاسخ فکر می‌کند، برای همین بیشتر منتظر می‌مانید. {model} بی‌درنگ پاسخ می‌دهد؛ می‌توانید آن را در مرکز مدل‌ها نصب کنید.",
   "Answer: {answer}": "پاسخ: {answer}",
   "Conversation": "گفتگو",
   "Previous page": "صفحهٔ قبلی",
