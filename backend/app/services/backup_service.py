@@ -45,7 +45,7 @@ from typing import Callable, Iterator, Optional
 from app.core import crypto, index_repair, index_space
 from app.core.config import settings
 from app.core.protection import ProtectionState, protection as default_protection
-from app.services import backup_without_index, vault
+from app.services import backup_report, backup_without_index, vault
 
 logger = logging.getLogger(__name__)
 
@@ -190,12 +190,6 @@ def _walk(root: str):
                 continue
             full = os.path.join(base, name)
             yield full, os.path.relpath(full, root).replace(os.sep, "/")
-
-
-def _counts_as_document(rel: str) -> bool:
-    """Not the note beside a document in the trash ("<file>.trash.json") and not a part of a live recording: saved and
-    tested like all files, but not "documents" (the number the app names)."""
-    return not rel.startswith("uploads/meetings/") and not rel.endswith((".trash.json", ".trash.json.part"))
 
 
 def _not_part_of_the_store(rel: str) -> bool:
@@ -416,8 +410,7 @@ def _check_against_manifest(dest: str, manifest: dict, restoring: bool = False) 
             raise BackupError("mismatch", f"A document in the backup cannot be decrypted: {rel}")
         if h.hexdigest() != info["sha256"] or size != info["size"]:
             raise BackupError("mismatch", f"A document in the backup does not match: {rel}")
-        if _counts_as_document(rel):
-            report["documents"] += 1
+        report["documents"] += backup_report.counts_as_document(rel)
 
     # database: integrity, row hashes, and every protected value must decrypt
     db = os.path.join(dest, "db", "starkllm.db")
@@ -546,7 +539,7 @@ def create_and_test(out_path: str, passphrase: str, **kwargs) -> dict:
         with contextlib.suppress(OSError):
             os.remove(out_path)
         raise
-    report["manifest"] = {"documents": sum(1 for rel in manifest["documents"] if _counts_as_document(rel)), "tables": len(manifest["tables"])}
+    report["manifest"] = {"documents": sum(backup_report.counts_as_document(rel) for rel in manifest["documents"]), "tables": len(manifest["tables"])}
     return report
 
 
