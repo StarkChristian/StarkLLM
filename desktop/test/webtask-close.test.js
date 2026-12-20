@@ -41,8 +41,10 @@ test('closing the main window closes the web-task window too (and ends its task)
 test('starting StarkLLM again while it runs without a main window brings the main window back', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
   const handler = main.slice(main.indexOf("app.on('second-instance'"), main.indexOf('app.whenReady().then(initApp)'));
-  assert.match(handler, /if \(\(!mainWindow \|\| mainWindow\.isDestroyed\(\)\) && app\.isReady\(\)\) createMainWindow\(\);/);
-  assert.match(handler, /mainWindow\.show\(\);/);
-  // the window is there before a bundle file is handed to it
-  assert.ok(handler.indexOf('createMainWindow()') < handler.indexOf('openBundleFile'));
+  assert.match(handler, /if \(app\.isReady\(\)\) openMainWindow\(\);/);
+  const open = main.slice(main.indexOf('function openMainWindow()'), main.indexOf('function refreshMacMenu()'));
+  assert.match(open, /if \(!mainWindow \|\| mainWindow\.isDestroyed\(\)\) return createMainWindow\(\);/);
+  assert.match(open, /mainWindow\.show\(\);/);
+  // the window is there before a file is handed to it
+  assert.ok(handler.indexOf('openMainWindow()') < handler.indexOf('openWith.take('));
 });

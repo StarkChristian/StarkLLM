@@ -8,14 +8,14 @@ Hesabınız, StarkLLM'e giriş yapma yolunuzdur. **Koruma** belgelerinizi ve Sta
 
 ## Hesabınız {#account}
 
-**Ayarlar** > **Genel** > **Hesap** bölümünü açın.
+**Ayarlar** > **Hesap** bölümünü açın.
 
 - **Kullanıcı Adı**, giriş yaptığınız adı gösterir. Kayıttan sonra değiştirilemez.
 - Şifrenizi değiştirmek için **Mevcut Şifre** alanına geçerli şifrenizi, ardından **Yeni Şifre** alanına yeni şifrenizi iki kez yazın ve **Şifreyi Değiştir** düğmesine tıklayın. Yeni şifre en az 6 karakter olmalıdır.
 
 ## Verilerinizi koruyun {#protection}
 
-**Ayarlar** > **Gizlilik ve güvenlik** > **Koruma** bölümünü açın. Koruma için masaüstü uygulaması gerekir ve yalnızca bu StarkLLM'in yöneticisi korumayı değiştirebilir. Anahtar, hesabınızın Windows anahtar deposunda saklanır; bu yüzden her gün şifre yazmanız gerekmez.
+**Ayarlar** > **Koruma ve yedekleme** > **Koruma** bölümünü açın. Koruma için masaüstü uygulaması gerekir ve yalnızca bu StarkLLM'in yöneticisi korumayı değiştirebilir. Anahtar, hesabınızın Windows anahtar deposunda saklanır; bu yüzden her gün şifre yazmanız gerekmez.
 
 ### Korumayı açma
 

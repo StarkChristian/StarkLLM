@@ -40,7 +40,7 @@
     <string name="new_chat">Nueva conversación</string>
     <string name="no_chats">Aún no hay conversaciones en este espacio de trabajo.</string>
     <string name="delete_chat">Eliminar conversación</string>
-    <string name="delete_chat_confirm">¿Eliminar «%1$s» también en el PC? No se puede deshacer.</string>
+    <string name="delete_chat_confirm">¿Eliminar «%1$s» también en el PC? Si StarkLLM en el PC tiene papelera, va primero allí. Con una versión anterior no se puede deshacer.</string>
     <string name="delete">Eliminar</string>
     <string name="empty_chat_hint">Pregunte lo que quiera sobre los documentos de este espacio de trabajo.</string>
     <string name="message_hint">Pregunte sobre sus documentos…</string>
@@ -108,7 +108,7 @@
     <string name="action_backup_done">La copia de seguridad en el PC está hecha y comprobada.</string>
     <string name="action_backup_failed">La copia de seguridad en el PC no funcionó. Mire Ajustes &gt; Copia de seguridad en el PC.</string>
     <string name="action_offline_started">El PC está pasando StarkLLM a completamente sin conexión. Compruébelo en el PC.</string>
-    <string name="action_offline_failed">StarkLLM en el PC no pasó a sin conexión. Mire Ajustes &gt; Privacidad y red en el PC.</string>
+    <string name="action_offline_failed">StarkLLM en el PC no pasó a sin conexión. Mire Ajustes &gt; Privacidad y permisos en el PC.</string>
     <string name="state_overdue">Vencidos</string>
     <string name="state_today">Hoy</string>
     <string name="state_soon">Esta semana</string>
@@ -139,7 +139,7 @@
     <string name="actions">Acciones en el PC</string>
     <string name="action_backup">Hacer copia ahora</string>
     <string name="action_offline">Pasar completamente sin conexión</string>
-    <string name="action_offline_confirm">StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este teléfono. Para volver a usar el teléfono, cámbielo de nuevo en el PC (Ajustes &gt; Privacidad y red).</string>
+    <string name="action_offline_confirm">StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este teléfono. Para volver a usar el teléfono, cámbielo de nuevo en el PC (Ajustes &gt; Privacidad y permisos).</string>
     <string name="action_offline_go">Desconectar</string>
     <string name="actions_not_allowed">Para iniciar una copia o desconectar StarkLLM desde este teléfono, permita «gestionar» en el PC, en Ajustes &gt; Teléfono.</string>
     <string name="paired_pcs">PC vinculados</string>
@@ -226,7 +226,7 @@
     <string name="help_privacy_title">Privacidad y seguridad</string>
     <string name="help_privacy">• Los documentos y el modelo de IA nunca salen de su PC; el teléfono solo muestra respuestas.\n• La conexión está cifrada y el teléfono solo confía en el PC cuyo código QR escaneó.\n• La clave del teléfono está guardada en el Android Keystore; la app no tiene copia en la nube, ni anuncios, ni rastreo.\n• Ajustes &gt; Bloqueo de la app pide su huella al abrirla.</string>
     <string name="help_trouble_title">Si algo no funciona</string>
-    <string name="help_trouble">• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está el teléfono en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes &gt; Teléfono.\n• «Completamente sin conexión»: vuelva a activarlo en el PC, en Ajustes &gt; Privacidad y red.</string>
+    <string name="help_trouble">• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está el teléfono en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes &gt; Teléfono.\n• «Completamente sin conexión»: vuelva a activarlo en el PC, en Ajustes &gt; Privacidad y permisos.</string>
     <string name="camera_unavailable">Ahora no se puede usar la cámara (este teléfono no tiene o la está usando otra app). Cierre otras apps de cámara e inténtelo de nuevo.</string>
     <string name="permission_title">Permiso necesario</string>
     <string name="open_settings">Abrir ajustes</string>

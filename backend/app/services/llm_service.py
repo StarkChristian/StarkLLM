@@ -396,7 +396,7 @@ def _transport_error(model: str, e: requests.exceptions.RequestException,
                                f"models on the PC. Choose another model.", "cloud_on_phone", 403)
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError(f"StarkLLM is fully offline, so model '{model}' (which runs online) cannot be used. Turn off the "
-                               f"fully offline switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
+                               f"fully offline switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
     if isinstance(e, requests.exceptions.Timeout):
         return LLMBackendError(
             f"Model '{model}' did not answer within {int(seconds or REQUEST_TIMEOUT_SECONDS)} seconds. It may still be loading, or this computer is too slow "
@@ -410,7 +410,7 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     """Message for an OpenAI-compatible service (cloud API, LM Studio, vLLM) that did not answer; never includes the API key."""
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError("StarkLLM is fully offline: it does not contact online AI services. Turn off the fully offline "
-                               "switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
+                               "switch in Settings > Privacy and permissions, or choose a model on this PC.", "offline", 403)
     status = getattr(getattr(e, "response", None), "status_code", None)
     if status in (401, 403):
         return LLMBackendError("The service rejected the API key (HTTP %s). Check the key in the model settings." % status, "auth", 502)

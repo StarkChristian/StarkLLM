@@ -33,6 +33,6 @@ You can send one message every 30 seconds.
 
 The form is the only part of the help that sends something, and only when you press **Send**. The message goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. No documents, chats, files or settings are sent. We keep your message and your e-mail address for 90 days and then delete them.
 
-In the **Offline** and **Confidential** modes the form cannot send: it says so, and the StarkLLM engine refuses the connection as well. To send a message, switch to **Connected** in the top bar first. Every message you send is listed in **Settings** > **Privacy and safety** > **Privacy & network** as a connection to www.starkllm.com; see [Privacy switch and network](help:privacy#settings).
+In the **Offline** and **Confidential** modes the form cannot send: it says so, and the StarkLLM engine refuses the connection as well. To send a message, switch to **Connected** in the top bar first. Every message you send is listed in **Settings** > **Privacy and permissions** as a connection to www.starkllm.com; see [Privacy switch and network](help:privacy#settings).
 
 > **Note:** Like every website, ours sees your internet address when the message arrives. It uses it only to stop the form from being misused and does not keep it with your message.

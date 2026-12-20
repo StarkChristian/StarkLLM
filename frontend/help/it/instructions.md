@@ -8,10 +8,10 @@ Le istruzioni cambiano il modo in cui StarkLLM risponde, senza che debba ripeter
 
 ## Istruzioni personalizzate {#instructions}
 
-Apra **Impostazioni** > **IA e risposte** > **Istruzioni personalizzate**. Ci sono due campi:
+Apra **Impostazioni** > **Risposte e modello di IA** > **Su di Lei e come rispondere**. Ci sono due campi:
 
-- **Contesto del profilo**: ciò che StarkLLM deve sapere di Lei, per esempio il Suo lavoro o la città in cui vive.
-- **Istruzioni personalizzate**: come StarkLLM deve rispondere, per esempio "Sii sempre conciso", "Usa elenchi puntati" o "Usa un tono formale".
+- **Su di Lei**: ciò che StarkLLM deve sapere di Lei, per esempio il Suo lavoro o la città in cui vive.
+- **Come deve rispondere StarkLLM**: per esempio "Sii sempre conciso", "Usa elenchi puntati" o "Usa un tono formale".
 
 Scelga **Salva istruzioni**. Vengono usate per le risposte del Suo account in tutte le aree di lavoro.
 
@@ -20,7 +20,7 @@ Scelga **Salva istruzioni**. Vengono usate per le risposte del Suo account in tu
 Un'area di lavoro può avere un ruolo proprio, per esempio assistente di programmazione, analista legale o insegnante di lingue.
 
 1. Passi all'area di lavoro che vuole modificare. La pagina agisce sempre sull'area di lavoro attiva e ne mostra il nome.
-2. Apra **Impostazioni** > **IA e risposte** > **Istruzioni per questa area di lavoro**.
+2. Apra **Impostazioni** > **Risposte e modello di IA** > **Istruzioni per questa area di lavoro**.
 3. Scriva le istruzioni in **Prompt di sistema dell'area di lavoro**.
 4. Scelga **Salva istruzioni**.
 

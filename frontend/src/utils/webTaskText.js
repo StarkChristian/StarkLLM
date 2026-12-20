@@ -8,7 +8,7 @@ const LOCAL_BLOCKED = /^The address (\S+) of this PC is blocked and was not open
 export const isLocalBlocked = (text) => LOCAL_BLOCKED.test(String(text || ''));
 
 const KNOWN = [
-  [LOCAL_BLOCKED, (m, tr) => tr('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: tr('Privacy & network'), section: tr('Local tools on this PC') })],
+  [LOCAL_BLOCKED, (m, tr) => tr('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: tr('Privacy and permissions'), section: tr('Local tools on this PC') })],
   [/^The task took longer than (\d+) minutes and was ended\.$/, (m, tr) => tr('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
   [/^The AI model did not choose a step three times in a row\.$/, (m, tr) => tr('The AI model did not choose a step three times in a row.')],
   [/^The AI model repeated the same step without getting further\./, (m, tr) => tr('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],

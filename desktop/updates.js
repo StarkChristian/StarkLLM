@@ -319,7 +319,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       log('update check skipped: the app is fully offline');
       if (tell) {
         // not awaited: the check returns at once instead of waiting until the message box is closed
-        dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM is fully offline.'), detail: t('It does not look for updates. Turn off "Fully offline" in Settings > Privacy to check for a new version.') }).catch(() => {});
+        dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM is fully offline.'), detail: t('It does not look for updates. Turn off "Fully offline" in Settings > Privacy and permissions to check for a new version.') }).catch(() => {});
       }
       return { error: 'offline', stage: 'check' };
     }

@@ -4,13 +4,13 @@ summary: Associ l'app StarkLLM per Android a questo PC per fare domande sui Suoi
 keywords: telefono, cellulare, smartphone, android, app, associare, codice QR, rete di casa, wifi, fuori casa, relay, foto, fotocamera, app companion
 ---
 
-Con l'app StarkLLM per Android può fare domande sui Suoi documenti e inviare foto di lettere dal telefono. I Suoi documenti e il modello di IA restano su questo PC: il telefono vi si collega, in forma cifrata, e solo dopo che lo ha associato. Il collegamento con il telefono si configura nell'app desktop, in **Impostazioni** > **App e connessioni** > **Telefono**.
+Con l'app StarkLLM per Android può fare domande sui Suoi documenti e inviare foto di lettere dal telefono. I Suoi documenti e il modello di IA restano su questo PC: il telefono vi si collega, in forma cifrata, e solo dopo che lo ha associato. Il collegamento con il telefono si configura nell'app desktop, in **Impostazioni** > **Telefono**.
 
 ## Associare il telefono {#phone}
 
 1. Installi l'app StarkLLM sul Suo telefono Android. Per ora l'app è in un test chiuso su Google Play; la pagina **Telefono** spiega come partecipare.
 2. Colleghi il telefono alla stessa rete Wi-Fi di questo PC.
-3. Sul PC, apra **Impostazioni** > **App e connessioni** > **Telefono**. Accanto a **Consentire un telefono sulla rete di casa**, clicchi su **Attiva**. Se Windows chiede se StarkLLM può essere raggiunto in rete, lo consenta solo per le reti private (la Sua casa).
+3. Sul PC, apra **Impostazioni** > **Telefono**. Accanto a **Consentire un telefono sulla rete di casa**, clicchi su **Attiva**. Se Windows chiede se StarkLLM può essere raggiunto in rete, lo consenta solo per le reti private (la Sua casa).
 4. In **Associa un telefono**, clicchi su **Mostra codice QR** e lo scansioni con l'app StarkLLM. Il codice funziona una sola volta e solo per poco tempo; se è scaduto, ne mostri uno nuovo.
 
 Mostri il codice QR solo al Suo telefono: chiunque lo scansioni può usare StarkLLM dalla Sua rete di casa. Si possono associare fino a dieci telefoni.
