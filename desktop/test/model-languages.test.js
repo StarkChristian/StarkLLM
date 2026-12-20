@@ -66,9 +66,20 @@ test('every other model of a tier is named in the table', () => {
   }
 });
 
-test('a small PC downloads the model with tools in every language; one without tools is only named in the app', () => {
+test('a small PC downloads the model with tools, and where that one is poor the usable one without tools', () => {
   const data = loadLanguages(languagesFile(repo));
   const cpu = loadTiers(tiersFile(repo)).find((x) => x.id === 'cpu');
   assert.ok(cpu.text_also.includes('gemma3:4b'));
-  for (const code of ['fa', 'de', 'ar']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
+  for (const code of ['de', 'ar', 'en', '']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
+  const fa = forLanguage(cpu, 'fa', data);
+  assert.deepEqual([fa.text, fa.instead_of], ['gemma3:4b', cpu.text]);
+  const first = chooseModels({ installed: [], hw: pc, language: 'fa', languages: data, recommended: fa });
+  assert.ok(first.pull.includes('gemma3:4b') && !first.pull.includes(cpu.text));
+  // an update: whoever has a model keeps it, and no other one is downloaded
+  const mine = { name: cpu.text, size: 2.5e9, parameterSize: '4.0B' };
+  const saved = { text: cpu.text, embedding: 'nomic-embed-text', vision: 'gemma3:4b' };
+  for (const s of [saved, null]) {
+    const c = chooseModels({ installed: [mine, { name: 'nomic-embed-text', size: 3e8 }], hw: pc, language: 'fa', languages: data, recommended: fa, saved: s });
+    assert.deepEqual([c.text, c.pull], [cpu.text, []]);
+  }
 });

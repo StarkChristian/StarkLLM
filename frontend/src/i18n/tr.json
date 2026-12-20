@@ -2819,6 +2819,6 @@
   "Not recommended for {language} ({n})": "{language} için önerilmez ({n})",
   "These models make many mistakes in {language}. You can still install them.": "Bu modeller {language} dilinde çok hata yapar. Yine de kurabilirsiniz.",
   "Look at {model} ({size})": "{model} modeline bak ({size})",
-  "{model} writes {language} better than {other}.": "{model}, {language} dilinde {other} modelinden daha iyi yazıyor.",
+  "For this, StarkLLM needs the AI model {model}, because {other} cannot use tools.": "Bunun için StarkLLM’nin {model} yapay zekâ modeline ihtiyacı var, çünkü {other} araç kullanamıyor.",
   "For web tasks, {model} is the better choice.": "Web görevleri için {model} daha iyi bir seçimdir."
 }

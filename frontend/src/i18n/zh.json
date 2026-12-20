@@ -2819,6 +2819,6 @@
   "Not recommended for {language} ({n})": "不推荐用于{language}（{n}）",
   "These models make many mistakes in {language}. You can still install them.": "这些模型用{language}书写时错误较多。您仍然可以安装它们。",
   "Look at {model} ({size})": "查看 {model}（{size}）",
-  "{model} writes {language} better than {other}.": "{model} 的{language}比 {other} 写得更好。",
+  "For this, StarkLLM needs the AI model {model}, because {other} cannot use tools.": "这需要 AI 模型 {model}，因为 {other} 无法使用工具。",
   "For web tasks, {model} is the better choice.": "网页任务更适合使用 {model}。"
 }

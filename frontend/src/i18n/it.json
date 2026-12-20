@@ -2819,6 +2819,6 @@
   "Not recommended for {language} ({n})": "Non consigliati per {language} ({n})",
   "These models make many mistakes in {language}. You can still install them.": "Questi modelli fanno molti errori in {language}. Può comunque installarli.",
   "Look at {model} ({size})": "Vedi {model} ({size})",
-  "{model} writes {language} better than {other}.": "{model} scrive meglio in {language} di {other}.",
+  "For this, StarkLLM needs the AI model {model}, because {other} cannot use tools.": "Per questo StarkLLM ha bisogno del modello di IA {model}, perché {other} non può usare strumenti.",
   "For web tasks, {model} is the better choice.": "Per le attività web, {model} è la scelta migliore."
 }

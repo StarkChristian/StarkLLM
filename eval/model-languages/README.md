@@ -48,7 +48,8 @@ never higher. High numbers that nobody read count as "usable".
 languages. Everything else is "unknown", and the app treats it as before.
 
 - PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian. It stays the usual choice because it has tools.
-  The app names `gemma3:4b` next to it: better Persian, no tools. Nothing is chosen or downloaded by itself.
+  In Persian the first start takes `gemma3:4b` instead: better Persian, no tools. Whoever has a model keeps it. For a
+  web task, a project folder or a connection the app names the model with tools; it is not downloaded by itself.
 - `dolphin3:8b` is not in the Model Hub and has no grade. An installed one can still be chosen by itself, as before.
 - `gemma4` is not judged. It gets a line here when it is measured.
 

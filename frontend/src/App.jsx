@@ -36,6 +36,9 @@ import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
 import WebTaskModelHint from './components/WebTaskModelHint';
 import ModelLanguageHint from './components/ModelLanguageHint';
+import ToolModelHint from './components/ToolModelHint';
+import { toolModelOf } from './utils/toolModel';
+import { toolModelText } from './utils/modelLanguageText';
 import OnboardingWizard from './components/OnboardingWizard';
 import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
@@ -1011,7 +1014,8 @@ export default function App() {
         // the user said no to the folder in the desktop app's own question
         if (r && r.error === 'cancelled') { fail(stoppedText); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
-        const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
+        const toolModel = r && r.error === 'model-no-tools' ? await toolModelOf(taskModel, token) : null;
+        const why = toolModel ? toolModelText(taskModel, toolModel) : r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
@@ -1827,8 +1831,11 @@ export default function App() {
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
             )}
             {webTaskBridge() && (
-              <WebTaskModelHint model={currentModel} onUse={chooseModel}
-                active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              <ToolModelHint model={currentModel} token={token} needed={(useWebTask && !offline) || Boolean(useTerminal && terminalFolder)} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
+                active={!offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'}>
+                <WebTaskModelHint model={currentModel} onUse={chooseModel}
+                  active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              </ToolModelHint>
             )}
             <ModelLanguageHint model={currentModel} messages={messages} token={token} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
               active={(localStorage.getItem('llm_provider') || 'ollama') === 'ollama' && !localStorage.getItem('llm_base_url')} />

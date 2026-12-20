@@ -116,12 +116,39 @@ def real(hw, language):
     return model_fit.recommendation(hw, sizes, language=language)["text"]
 
 
-def test_a_small_pc_keeps_the_model_with_tools_and_names_the_one_that_writes_persian_better():
+def test_a_small_pc_gets_the_model_that_writes_persian_better_and_is_told_the_one_with_tools():
     fa = real(SMALL, "fa")
-    assert (fa["name"], fa["grade"], fa["for_chat"]["name"]) == ("qwen3:4b-instruct", "poor", "gemma3:4b")
-    assert "for_chat" not in real(SMALL, "de") and "for_chat" not in real(SMALL, None)
+    assert (fa["name"], fa["grade"], fa["instead_of"]) == ("gemma3:4b", "usable", "qwen3:4b-instruct")
+    assert fa["tool_model"] == {"name": "qwen3:4b-instruct", "size_bytes": 2_500_000_000} and fa["fit"] != "no"
+    for language in ("de", "en", "ar", "ja", None):  # not poor: nothing changes
+        assert real(SMALL, language)["name"] == "qwen3:4b-instruct" and "tool_model" not in real(SMALL, language)
+
+
+def test_a_writer_that_is_not_usable_does_not_take_the_place_of_the_model_with_tools():
+    tiers = [{"id": "cpu", "kind": "cpu", "ram_gb": 0, "text": "tool:4b", "text_also": ["writer:4b"], "vision": "writer:4b"}]
+    for grade, name in (("usable", "writer:4b"), ("good", "writer:4b"), ("poor", "tool:4b"), (None, "tool:4b")):
+        table = {"models": [{"family": "tool", "sizes": ["4b"], "tools": True, "grades": {"fa": "poor"}},
+                            {"family": "writer", "sizes": ["4b"], "tools": False, "grades": {"fa": grade} if grade else {}}]}
+        text = model_fit.recommendation(SMALL, {"tool:4b": 2 * GIB, "writer:4b": 2 * GIB}, tiers, "fa", table)["text"]
+        assert text["name"] == name and ("tool_model" in text) == (name == "writer:4b"), grade
+
+
+def test_the_model_for_tasks_that_need_tools(monkeypatch):
+    installed = [{"name": "gemma3:4b", "size": int(3.3e9)}]
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: installed)
+    ask = lambda name: models_router.get_tool_model(model=name)["tool_model"]
+    assert ask("gemma3:4b") == {"name": "qwen3:4b-instruct", "installed": False, "size_bytes": 2_500_000_000}
+    assert ask("qwen3:8b") is None and ask("somebody/unknown:7b") is None  # has tools, or nothing is known
+    installed.append({"name": "qwen3:4b-instruct", "size": int(2.5e9)})
+    assert ask("gemma3:4b") == {"name": "qwen3:4b-instruct", "installed": True, "size_bytes": 0}
+    installed[1] = {"name": "qwen3:14b", "size": int(9.3e9)}  # here, but too large for this PC: not offered
+    assert ask("gemma3:4b")["name"] == "qwen3:4b-instruct"
+
+
+def test_larger_tiers_are_as_before():
     large = {"ram_total": 32 * GIB, "gpus": [{"kind": "discrete", "vram_total": 24 * GIB}], "disk_free": None}
-    assert real(large, "fa")["name"] == "qwen3:14b" and "for_chat" not in real(large, "fa")
+    assert real(large, "fa")["name"] == "qwen3:14b" and "tool_model" not in real(large, "fa")
 
 
 def test_the_hint_says_when_the_better_model_has_no_tools(monkeypatch):

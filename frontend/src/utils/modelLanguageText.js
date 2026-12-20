@@ -17,18 +17,15 @@ export function gradeText(grade, code) {
 export function languageSentence(text, code) {
   if (!text?.name || !code) return '';
   const values = { model: isolate(text.name), other: isolate(text.instead_of || ''), language: named(code) };
-  if (text.grade === 'poor' && !text.for_chat) return t('No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.', values);
-  if (text.instead_of) return t('StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.', values);
+  if (text.grade === 'poor') return t('No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.', values);
+  if (text.instead_of) return [t('StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.', values), text.tool_model ? forWebTasks(text.tool_model.name) : ''].filter(Boolean).join(' ');
   return '';
 }
 
 const forWebTasks = (model) => t('For web tasks, {model} is the better choice.', { model: isolate(model) });
 
-/** Behind the recommendation: a model without tools that writes the language better; '' without one. */
-export function chatModelSentence(text, code) {
-  if (!text?.for_chat?.name || !code) return '';
-  return `${t('{model} writes {language} better than {other}.', { model: isolate(text.for_chat.name), other: isolate(text.name), language: named(code) })} ${forWebTasks(text.name)}`;
-}
+/** A model without tools and something that needs them (a web task, a project folder, a connection). */
+export const toolModelText = (model, toolModel) => t('For this, StarkLLM needs the AI model {model}, because {other} cannot use tools.', { model: isolate(toolModel.name), other: isolate(model) });
 
 /** The hint above the chat: better = { name, no_tools } of /models/language, or null. */
 export function hintSentence(model, code, better) {
