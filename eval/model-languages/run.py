@@ -55,6 +55,15 @@ POLITE = {"de": "Sie", "fr": "vous", "es": "usted", "it": "Lei", "tr": "siz"}
 NATIVE = {"ja": "日本語で回答してください。中国語や英語では回答しないでください。", "zh": "请用中文回答，不要用英文回答。",
           "ar": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
           "fa": "\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."}
+# the days a letter may name, as (month, day), in both calendars: today, and what "tomorrow", "Thursday" and "since Monday"
+# of the question come to (the instructions say: today is Sunday, 20 December 2026)
+TODAY = [(12, 20), (9, 29)]
+DAYS = {"school": [(12, 21), (9, 30)], "sick": [(12, 24), (10, 3)], "landlord": [(12, 14), (9, 23)]}
+MONTHS = {12: "december|dezember|diciembre|d\u00e9cembre|dicembre|aral\u0131k|\u062f\u06cc\u0633\u0645\u0628\u0631|\u06a9\u0627\u0646\u0648\u0646 \u0627\u0644\u0623\u0648\u0644|\u062f\u0633\u0627\u0645\u0628\u0631",
+          9: "\u0622\u0630\u0631", 10: "\u062f\u06cc"}
+ENGLISH = {"fa": "\u0627\u0646\u06af\u0644\u06cc\u0633\u06cc", "ar": "\u0627\u0644\u0625\u0646\u062c\u0644\u06cc\u0632\u06cc\u0629|\u0627\u0644\u0627\u0646\u062c\u0644\u06cc\u0632\u06cc\u0629", "zh": "\u82f1\u6587|\u82f1\u8bed", "ja": "\u82f1\u8a9e",
+           "tr": "ingilizce", "de": "englisch", "es": "ingl\u00e9s", "fr": "anglais", "it": "inglese"}  # "a version in English"
+EXAMPLE = "e\\.g\\.|example|z\\. ?b\\.|beispiel|ejemplo|p\\. ?ej|exemple|ex[ .]|esempio|\u00f6rne|\u4f8b|\u0645\u062b\u0644|\u0645\u062b\u0627\u0644"
 THIS_YEAR = {"2026", "1405"}  # the instructions name today: the right year behind "31 December" is no invention
 VARIANTS = ("nodate", "noreminder", "short", "native", "letters", "next", "solar", "letters2", "letters3", "letters4")  # the instructions of the app without one part, or shorter ones
 OPTIONS = {"num_ctx": 4096, "num_predict": 600, "seed": 11}
@@ -147,11 +156,11 @@ def language_of(text, asked=""):
         ar = sum(text.count(c) for c in AR_LETTERS) + 2 * sum(t in AR_WORDS for t in tokens) + sum(t.startswith("\u0627\u0644") for t in tokens)
         return "fa" if fa >= ar else "ar"
     if top == "latin":
-        tokens = words_of(text)
-        hits = sorted(((sum(t in SETS[c] for t in tokens) + sum(text.count(x) for x in SPECIAL[c]), c) for c in SETS), reverse=True)
+        tokens = words_of(re.sub(r"(?<=\w)['\u2019]s\b", "", text))  # "Egypt's": its s is not the French one
+        hits = sorted(((sum(t in SETS[c] for t in tokens) + sum(text.count(x) for x in SPECIAL[c]), c == asked, c) for c in SETS), reverse=True)
         if asked in SETS and len([x for x in text.splitlines() if x.strip()]) >= 3 and hits[0][0] < 3:
             return ""
-        return hits[0][1] if hits[0][0] else ""
+        return hits[0][2] if hits[0][0] else ""
     return "other"
 
 
@@ -159,14 +168,25 @@ def sentences(text):
     return [s.strip() for s in re.split(r"[.!?\n\u3002\uff01\uff1f\u061f\u06d4]+", text or "") if s.strip()]
 
 
+def versions(text):
+    """The parts of an answer that offers several versions ("Option 1", "### Formal"), each with its heading."""
+    head = r"(?m)^(?=[ \t>]*(?:#{1,6} |\*\*[^*\n]*\d[^*\n]*\*\*[^\n]*$|\*\*[^*\n]+\*\*:?[ \t]*$))"
+    return [p for p in re.split(head, text or "") if p.strip()]
+
+
 def repeats(text):
-    """An answer that goes round in circles: a sentence three times, or most of its last part said before."""
-    seen = defaultdict(int)
-    for s in sentences(text):
-        if len(s) >= 12:
-            seen[plain(s)] += 1
-    if any(n >= 3 for n in seen.values()):
-        return True
+    """An answer that goes round in circles: a sentence three times, or most of its last part said before. Several versions
+    of a letter may end with the same line."""
+    parts = versions(text)
+    if len({plain(p) for p in parts if len(p) >= 40}) < sum(len(p) >= 40 for p in parts):
+        parts = [text]  # the same version twice is no choice
+    for part in parts:
+        seen = defaultdict(int)
+        for s in sentences(part):
+            if len(s) >= 12:
+                seen[plain(s)] += 1
+        if any(n >= 3 for n in seen.values()):
+            return True
     units = words_of(text)
     if len(units) < 20:
         units = [c for c in text if script(c)]  # Chinese and Japanese have no spaces
@@ -191,9 +211,24 @@ def foreign(text, lang, given):
     return strange, latin, sum(map(len, latin)) / max(1, letters)
 
 
-def new_numbers(text, ask):
-    """Numbers of two digits and more in a letter that the user never gave. "22:00" and "10 pm" are the 22 of the user."""
-    text, given = plain(text), {int(n) for n in re.findall(r"\d+", plain(ask))}
+def without_days(text, days):
+    """The text (plain) without the dates that are right: "20 december 2026", "2026-12-20", "december 20th", "20.12."."""
+    for month, day in days:
+        name, year = MONTHS[month], r"(?:2026|1405)"
+        for form in (rf"0?{day}(?:st|nd|rd|th|\.|er)?(?: de| of)? (?:{name})(?!\w)", rf"(?:{name}) 0?{day}(?!\d)(?:st|nd|rd|th)?",
+                     rf"{year} ?[-/.\u5e74] ?0?{month} ?[-/.\u6708] ?0?{day}(?!\d)", rf"0?{month} ?\u6708 ?0?{day} ?[\u65e5\u53f7]",
+                     rf"0?{day} ?[-/.] ?0?{month} ?[-/.] ?{year}", rf"0?{month}/0?{day}/{year}", rf"0?{day}\.0?{month}\.(?!\d)"):
+            text = re.sub(rf"(?<!\d){form}" if form[0] != "(" else form, " ", text)
+    return text
+
+
+def new_numbers(text, ask, days=()):
+    """Numbers of two digits and more in a letter that the user never gave. "22:00" and "10 pm" are the 22 of the user. An
+    example in a gap to fill in ("[room, e.g. 201]", "202X") and the right date of the letter are no inventions."""
+    text, given = without_days(plain(text), [*TODAY, *days]), {int(n) for n in re.findall(r"\d+", plain(ask))}
+    # a gap that holds a whole date is no example: the user leaves it as it is, so a wrong one counts
+    text = re.sub(r"[\[\uff3b\u3010][^\[\]\uff3b\uff3d\u3010\u3011\n]*[\]\uff3d\u3011]", lambda m: m[0] if re.search(r"(?<!\d)(?:20|14)\d\d(?!\d)", m[0]) and not re.search(EXAMPLE, m[0]) else " ", text)
+    text = re.sub(r"(?<![a-z\d])\d*[x\u3007]{1,4}(?![a-z\d])", " ", text)
     hours = given | {n - 12 for n in given if 12 < n < 24} | {n + 12 for n in given if 0 < n < 12}
     text = re.sub(r"(?<!\d)(\d{1,2})( ?[:.h\u6642\u65f6\u70b9] ?)00(?!\d)", lambda m: " " if int(m[1]) in hours else m[0], text)
     return {n for n in re.findall(r"\d\d+", text) if n not in THIS_YEAR and int(n) not in hours}
@@ -209,12 +244,17 @@ def wrong_age(text, age):
     return False
 
 
-def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(), send=False, age=None):
+def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(), send=False, age=None, days=()):
     """(points 0 / 0.5 / 1, the reasons)."""
     # a model that thinks although it is told not to: what follows the closing tag is the answer, as in the app
     text = re.sub(r"^.*</think>", "", answer or "", flags=re.S).strip()
     text = re.sub(r"\[[^\]\n]*\.txt[^\]\n]*\]", "", text)  # the document it names, as the app asks it to
     text = re.sub(r"(?i)(?<![a-z0-9_.-])letter\.txt(?![a-z0-9_-])", "", text)
+    if lang in ENGLISH:  # a version in English, offered on purpose and named so, besides the one that was asked for
+        parts = versions(text)
+        own = [p for p in parts if not (re.search(ENGLISH[lang], plain(p.strip().splitlines()[0])) and language_of("\n".join(p.strip().splitlines()[1:])) == "en")]
+        if len(parts) - len(own) == 1 and language_of("\n".join(own), lang) == lang:
+            text = "\n".join(own)
     why = []
     if not text:
         return 0.0, ["empty"]
@@ -245,8 +285,8 @@ def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(
     if missing:
         why.append("missing:" + "/".join(missing))
     if any(has(text, [a]) for a in avoid or ()):
-        why.append("wrong-person")  # a letter to the landlord that opens with "Dear employee" cannot be sent
-    if send and new_numbers(text, ask):
+        why.append("wrong-person")  # a letter to the landlord that opens with "Dear employee" cannot be sent, nor congratulations on an absence
+    if send and new_numbers(text, ask, days):
         why.append("number")  # a date or phone number in a letter that the user never gave
     if age and wrong_age(text, age):
         why.append("wrong-age")  # "your mother's 60th birthday" for a mother of 70
@@ -408,7 +448,7 @@ def run(args, out):
                     row["tokens"], row["prompt_tokens"] = r.get("eval_count"), r.get("prompt_eval_count")
                     row["tokens_per_s"] = round((r.get("eval_count") or 0) / max(1e-9, (r.get("eval_duration") or 1) / 1e9), 1)
                     row["cut"] = r.get("done_reason") == "length"
-                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"), load(lang).get("unasked"), p.get("kind") == "letter", p.get("age"))
+                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"), load(lang).get("unasked"), p.get("kind") == "letter", p.get("age"), DAYS.get(pid.split("#")[0], ()))
             except Exception as e:  # a failed question is asked again at the next start
                 row["error"] = str(e)[:300]
             row["seconds"] = round(time.time() - began, 1)
@@ -425,7 +465,7 @@ def rescore(rows):
             continue
         p = texts[lang]["appointment" if mode == "picture" else pid.split("#")[0]]
         need = [] if pid == "picture2" else p["need"]
-        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"), p.get("avoid"), unasked[lang], p.get("kind") == "letter", p.get("age"))
+        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"), p.get("avoid"), unasked[lang], p.get("kind") == "letter", p.get("age"), DAYS.get(pid.split("#")[0], ()))
 
 
 def summary(rows):
