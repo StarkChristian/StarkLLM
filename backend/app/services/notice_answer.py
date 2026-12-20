@@ -18,7 +18,7 @@ import re
 from datetime import date
 from typing import Dict, List, Optional
 
-from app.services import contract_end, date_facts, notice_end
+from app.services import contract_end, date_facts, notice_end, notice_question
 
 # "do I still have time?", "can I still cancel?"
 _STILL = re.compile("|".join([
@@ -65,13 +65,15 @@ _OPEN = {
 
 
 def asks_whether(question: str) -> str:
-    """"still" for "do I still have time?", "late" for "is it too late?", "" for neither or when a day is asked for."""
+    """"still" for "do I still have time?", "late" for "is it too late?", "both" for "can I still cancel or is it too late?", ""
+    for neither or when a day is asked for."""
     if notice_end.writes(question):
         return ""
     text = notice_end._asking(question)
     if notice_end._WHEN.search(_DEADLINE.sub(" ", text)):
         return ""
-    return "late" if _LATE.search(text) else "still" if _STILL.search(text) else ""
+    late, still = bool(_LATE.search(text)), bool(_STILL.search(text))
+    return "both" if late and still else "late" if late else "still" if still else ""
 
 
 def named_file(question: str, documents: Dict[str, str]) -> Optional[str]:
@@ -119,7 +121,9 @@ def _one(p, asked: str, cal: str, today: date, language: str = "") -> str:
                 "\"early December\" or \"end of January\", or another day." + (" That day is today: say so." if p.last == today else ""))
     late = p.last < today
     yes, no, over, left = _OPEN.get(language) or _OPEN["English"]
-    first = (yes if late == (asked == "late") else no) + (over if late else left)
+    said = over if late else left
+    # "can I still cancel or is it too late?": neither yes nor no answers it
+    first = said[0].upper() + said[1:] if asked == "both" else (yes if late == (asked == "late") else no) + said
     how = "exactly this sentence" if language in _OPEN else "this sentence, in the language of the answer"
     start = f"The question is answered by StarkLLM from the dates. Begin the answer with {how}: \"{first}\""
     if late:
@@ -129,6 +133,18 @@ def _one(p, asked: str, cal: str, today: date, language: str = "") -> str:
     when = f"today, {say(p.last)}, is the last day" if p.last == today else f"there is still time until {say(p.last)}"
     return (f"{start} Then say that {when}, for the end of the contract on {say(p.end)}. Name this exact date and no other day as "
             "the last one.")
+
+
+def _special(notices: List, cal: str, today: date) -> str:
+    """The question gives a reason (a price increase, a move, a defect ...): a right of its own can hold, so no yes and no no."""
+    ordinary = ""
+    if len(notices) == 1 and notices[0].last and notices[0].end >= today:
+        p = notices[0]
+        ordinary = (f" The last day of the ordinary notice, without this reason, is {date_facts.say(p.last, cal)}"
+                    + (", and it has passed" if p.last < today else "") + ": say that this is the ordinary notice only.")
+    return ("The question gives a special reason. StarkLLM cannot decide whether it gives a right to end the contract early. Do not begin "
+            "with yes or no. Say what the document says about this reason and its time limit, and if it says nothing about it, say "
+            f"exactly that and point to the contract.{ordinary}")
 
 
 def order(question: str, passages: str, today: date, cal: str, language: str = "") -> Optional[str]:
@@ -144,6 +160,9 @@ def order(question: str, passages: str, today: date, cal: str, language: str = "
     for name, text in contract_end._blocks(passages):
         documents[name] = documents.get(name, "") + "\n" + text
     files = list(dict.fromkeys(p.file for p in notices))
+    contracts = [f"{name}\n{documents.get(name, '')}" for name in files]
+    if notice_question.about_something_else(question, contracts) or (asked and not notice_question.means_the_contract(question, contracts)):
+        return ""
     prefix = suffix = ""
     if len(files) > 1:
         named = named_file(question, documents)
@@ -151,10 +170,14 @@ def order(question: str, passages: str, today: date, cal: str, language: str = "
             notices = [p for p in notices if p.file == named]
             prefix = f"The question is about [{named}]. "
             suffix = " The other documents are other contracts: take no period and no day from them."
+        elif notice_question.REASON.search(question):
+            return _special([], cal, today)
         elif len(files) == len(notices) <= 4 and all(p.kind != "today" for p in notices):
             return ("The question does not say which contract it means. Answer for each one, with its name and its own last day to "
                     "give notice, worked out by StarkLLM: " + "; ".join(_day(p, cal, today) for p in notices)
                     + ". Never mix them, and name no other day as a last day.")
+    if notice_question.REASON.search(question):
+        return prefix + _special(notices, cal, today) + suffix
     if len(notices) != 1 or notices[0].kind == "today":
         return ""
     if notices[0].kind == "back" and (not notices[0].end or notices[0].end < today):

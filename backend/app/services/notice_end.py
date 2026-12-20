@@ -11,7 +11,8 @@ in_passages() reads, document by document, each period in a sentence about givin
   ten languages). The last day is counted back from the one end date the document gives, months of a date written in the
   calendar of Iran in that calendar. Without one end date nothing is counted;
 * "fixed": "six weeks to the end of a quarter" or of a month: neither today plus the period nor the end of the contract.
-  Nothing is counted, the period is said as written.
+  Nothing is counted, the period is said as written;
+* "term": the document has a minimum term whose end is not certain or comes later (contract_terms.minimum): no date.
 A document whose term still runs gives only its "back" periods: "after the term at any time" does not hold yet.
 
 Arabic and Persian script as escapes (docs/RULES.md, R2).
@@ -22,7 +23,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import date_facts
+from app.services import contract_terms, date_facts
 from app.services.locale_rules import normalize_digits
 
 # a full stop behind a figure of one or two digits belongs to a date ("31. Dezember")
@@ -33,6 +34,16 @@ _MONTH_END = re.compile(
     r"\bende (?:des|eines|jedes) (?:kalender)?(?:monats|quartals|jahres|vierteljahres)|\bfin (?:de |d['\u2019]|du )(?:mois|trimestre|ann[\u00e9e]e)|"
     r"\b(?:fin|final|finales) (?:de |del )(?:mes|trimestre|a[\u00f1n]o)|\bfine (?:del |di |dell['\u2019])(?:mese|trimestre|anno)|"
     r"\b(?:ay|y[\u0131i]l|hafta|[\u00e7c]eyrek|d[\u00f6o]nem[^ ]* [\u00e7c]eyrek)(?:[\u0131i]n)? sonu\w*|\u0646\u0647\u0627\u064a\u0629 (?:\u0643\u0644 )?(?:\u0627\u0644)?(?:\u0634\u0647\u0631|\u0631\u0628\u0639|\u0633\u0646\u0629|\u0639\u0627\u0645)(?!\w)(?! ?(?:\u0627\u0644)?(?:\u0639\u0642\u062f|\u0627\u0634\u062a\u0631\u0627\u0643))|(?:\u067e\u0627\u06cc\u0627\u0646|\u0622\u062e\u0631) (?:\u0647\u0631 )?(?:\u0645\u0627\u0647|\u0641\u0635\u0644|\u0633\u0627\u0644)(?! ?(?:\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0639\u0636\u0648\u06cc\u062a))|[\u6708\u5b63\u5e74\u5468](?:\u5ea6)?[\u5e95\u672b]|[\u6708\u5e74\u9031]\u672b|\u56db\u534a\u671f\u306e?(?:\u672b|\u7d42\u308f\u308a)", re.IGNORECASE)
+# "to the 15th of a month", "Mitte des Monats", the first of the month
+_MID_MONTH = re.compile(
+    r"\b(?:\d{1,2}(?:st|nd|rd|th)|fifteenth|first|middle) (?:day )?of (?:the|a|any|each|every) (?:calendar )?month|\b(?:\d{1,2}\.|f[\u00fcu]nfzehnten|ersten|mitte) (?:tag )?(?:des|eines|jedes) (?:kalender)?monats|"
+    r"\b(?:le |au )(?:\d{1,2}|quinze|premier) (?:du|de chaque) mois|\b(?:el |al )?(?:d[\u00eda]a )?(?:\d{1,2}|quince|primero) (?:del|de cada) mes\b|\b(?:il |al )?(?:\d{1,2}|quindici|primo) (?:del|di ogni) mese|\bmet[\u00e0a] mese|"
+    r"\bay[\u0131i]n (?:\d{1,2}|on be[\u015fs]|ortas)|(?:15|\u0645\u0646\u062a\u0635\u0641) (?:\u0645\u0646 )?(?:\u0643\u0644 )?(?:\u0627\u0644)?\u0634\u0647\u0631|(?:15|\u067e\u0627\u0646\u0632\u062f\u0647\u0645|\u0646\u06cc\u0645\u0647|\u0648\u0633\u0637) (?:\u0647\u0631 )?\u0645\u0627\u0647|"
+    r"(?:\u6bcf|\u6bce|\u5f53|\u5f53\u8be5)\u670815[\u65e5\u53f7]|\u6708\u4e2d|\u4e2d\u65ec", re.IGNORECASE)
+# any other day of the month beside the end: a figure in the sentence that is not the period, or one of these words
+_OTHER_DAY = re.compile(
+    r"\d|\bfifteenth|\bfirst\b|\bmiddle|\bmid-?month|\bbeginning|\bstart\b|f[\u00fcu]nfzehnt|\bersten|\bmitte\b|anfang|beginn|\bquinz|\bpremier|\bmilieu|\bd[\u00e9e]but|\bquince|\bprimer|\bmediados|\bprincipio|\bquindic|\bprimo|\bmet[\u00e0a]\b|"
+    r"\binizio|on be[\u015fs]|ortas|ba[\u015fs][\u0131i]|\u0645\u0646\u062a\u0635\u0641|\u0628\u062f\u0627\u064a\u0629|\u0639\u0634\u0631|\u067e\u0627\u0646\u0632\u062f\u0647|\u0646\u06cc\u0645\u0647|\u0627\u0648\u0627\u0633\u0637|\u0627\u0648\u0644|\u0622\u063a\u0627\u0632|\u5341\u4e94|\u6708\u4e2d|\u4e2d\u65ec|\u6708\u521d|\u5341\u4e94|\u521d\u65e5", re.IGNORECASE)
 _ANY_TIME = re.compile(
     r"\bat any time|\bjederzeit|\b[\u00e0a] tout moment|\ben cualquier momento|\bin qualsiasi momento|\bin ogni momento|"
     r"\b(?:diledi[\u011fg]iniz|istedi[\u011fg]iniz|her) zaman|\u0641\u064a \u0623\u064a \u0648\u0642\u062a|\u0647\u0631 (?:\u0632\u0645\u0627\u0646|\u0648\u0642\u062a|\u0645\u0648\u0642\u0639)|\u968f\u65f6|\u96a8\u6642|\u3044\u3064\u3067\u3082|\u968f\u6642", re.IGNORECASE)
@@ -75,7 +86,7 @@ class Notice:
     file: str
     n: int
     unit: str                    # "days", "weeks" or "months"
-    kind: str                    # "today", "back" or "fixed"
+    kind: str                    # "today", "back", "fixed" or "term"
     end: Optional[date] = None   # the end of the contract, when the document gives exactly one; "fixed": the next one in reach
     last: Optional[date] = None  # the last day to give notice, end minus the period
 
@@ -95,8 +106,8 @@ def _sentences(text: str) -> List[str]:
 
 
 def _fixed(sentence: str, pos: int) -> bool:
-    """The period at pos leads to the end of a month, a quarter or a year."""
-    return bool(_MONTH_END.search(sentence, max(0, pos - 60), pos + 80))
+    """The period at pos leads to the end of a month, a quarter or a year, or to a day of every month ("zum 15. eines Monats")."""
+    return any(p.search(sentence, max(0, pos - 60), pos + 80) for p in (_MONTH_END, _MID_MONTH))
 
 
 def _is_back(sentence: str, pos: int) -> bool:
@@ -125,11 +136,15 @@ def _end_of(sentences: List[str]) -> Tuple[Optional[date], str]:
     for s in sentences:
         if not (_END.search(s) or contract_end.MIN_TERM.search(s)) or _OTHER_END.search(s):
             continue
-        dates = date_facts.dates_in(s)
+        dates = contract_terms.ends_in(s)  # a start is no end
         # "by 28 February 2027, one month before the end": the day to give notice, not the end
         if dates and not (len(dates) == 1 and _names_the_day(s)):
             found.setdefault(max(dates), s)
-    return next(iter(found.items())) if len(found) == 1 else (None, "")
+    end, written = next(iter(found.items())) if len(found) == 1 else (None, "")
+    least = contract_terms.minimum(sentences)
+    if not end or contract_terms.TRIAL.search(written) or (isinstance(least, date) and end < least - timedelta(days=3)):
+        return None, ""
+    return end, written
 
 
 _BY = re.compile(r"\b(?:by|no later than|sp[\u00e4a]testens (?:am|bis)|bis (?:zum|sp[\u00e4a]testens)|avant le|au plus tard le|antes del|a m[\u00e1a]s tardar el|entro il|en ge[\u00e7c])\s*(?:\w+,?\s+)?\d", re.IGNORECASE)
@@ -143,15 +158,34 @@ _QUARTER = re.compile("quart|trimestre|\u00e7eyrek|ceyrek|\u0631\u0628\u0639|\u0
 _MONTH = re.compile("month|monat|mois|\\bmes\\b|mese|\\bay\\b|\u0634\u0647\u0631|\u0645\u0627\u0647|\u6708", re.IGNORECASE)
 
 
+def _other_day(sentence: str, n: int, unit: str) -> bool:
+    """The sentence names a day beside the end of the month or the quarter; its period and its dates do not count."""
+    for start, stop, *_ in reversed(_dates_at(sentence)):
+        sentence = sentence[:start] + " " + sentence[stop:]
+    return bool(_OTHER_DAY.search(re.sub(rf"(?<!\d){n}(?!\d|\.|st|nd|rd|th)", " ", sentence)))
+
+
+def _dates_at(text: str):
+    from app.services import date_check
+    return date_check._dated(text)
+
+
 def _next_end(text: str, n: int, unit: str, today: date) -> Tuple[Optional[date], Optional[date]]:
     """(the next end of a month or a quarter the notice still reaches, the last day to give it), only for a plain text:
-    one period, in weeks, in a document without a date ahead; (None, None) otherwise."""
+    one period, in weeks, in a document without a date ahead, without a term that can still run and without a second day the
+    notice can lead to ("to the 15th or to the end of the month"); (None, None) otherwise."""
     from app.services import hijri_dates, notice_periods
     text = normalize_digits(text)
     step = {3 if _QUARTER.search(m.group(0)) else 1 if _MONTH.search(m.group(0)) else 0 for m in _MONTH_END.finditer(text)}
     solar = bool(notice_periods._SOLAR_YEAR.search(text))  # a Persian season or month is one of that calendar
     if unit != "weeks" or len(step) != 1 or 0 in step or any(d > today for d in date_facts.dates_in(text)) \
             or hijri_dates.WORD_DATE.search(text) or (not solar and re.search("\u0641\u0635\u0644|\u0645\u0627\u0647", text)):
+        return None, None
+    sentences = _sentences(text)
+    least = contract_terms.minimum(sentences)
+    if contract_terms.longer(sentences, n, unit) if least is None else least is True or least >= today:
+        return None, None
+    if _MID_MONTH.search(text) or any(_other_day(s, n, unit) for s in sentences if date_facts.NOTICE.search(s) or (n, unit) in date_facts.periods(s)):
         return None, None
     every = step.pop()
     year, month = notice_periods.gregorian_to_jalali(today)[:2] if solar else (today.year, today.month)
@@ -162,6 +196,21 @@ def _next_end(text: str, n: int, unit: str, today: date) -> Tuple[Optional[date]
         if m % every == 0 and end - timedelta(weeks=n) >= today:
             return end, end - timedelta(weeks=n)
     return None, None
+
+
+# "after that at any time with one month's notice": the minimum term comes first
+_AFTER = re.compile(
+    r"\bafter|\bonce\b|\bnach\b|\bdanach|\banschlie|\bapr[\u00e8e]s|\bensuite|\bdespu[\u00e9e]s|\bluego|\btras\b|\bdopo|\bsuccessiv|\bsonra|\u0628\u0639\u062f|\u067e\u0633 \u0627\u0632|\u540e|\u5f8c", re.IGNORECASE)
+
+
+def _held_by_term(sentences: List[str], n: int, unit: str, today: date) -> bool:
+    """A notice given today would lead to a day before a minimum term is over, or that term has no certain end. Not where the
+    contract can be ended at any time."""
+    if any(_ANY_TIME.search(s) and not _AFTER.search(s) for s in sentences):
+        return False
+    least = contract_terms.minimum(sentences)
+    return least is True or (least is not None and date_facts._add_months(today, n, "gregorian") < least if unit == "months"
+                             else least is not None and today + timedelta(days=n * (7 if unit == "weeks" else 1)) < least)
 
 
 def in_passages(passages: str, today: date) -> List[Notice]:
@@ -177,6 +226,8 @@ def in_passages(passages: str, today: date) -> List[Notice]:
         for s in sentences:
             about = date_facts.NOTICE.search(s)
             for pos, n, unit in _periods(s):
+                if n == 1 and any(m.start() <= pos < m.end() for m in _MID_MONTH.finditer(s)):
+                    continue  # "the 15th of a month" is no period of one month
                 kind = "back" if _is_back(s, pos) and (about or _END.search(s)) else "fixed" if _fixed(s, pos) else "today"
                 if (about or kind == "back") and (kind, n, unit) not in [k[:3] for k in kinds]:
                     kinds.append((kind, n, unit))
@@ -187,9 +238,10 @@ def in_passages(passages: str, today: date) -> List[Notice]:
                 fixed[0].end, fixed[0].last = _next_end(text, fixed[0].n, fixed[0].unit, today)
             out += fixed + [Notice(name, n, unit, "today") for kind, n, unit in kinds if kind == "today"]
             continue
+        running = lambda n, unit: "term" if _held_by_term(sentences, n, unit, today) else "today"
         if not backs:
             # the notice words can stand on the line of the period, in another sentence
-            out += [Notice(name, n, unit, "today") for n, unit in date_facts.notice_periods_in(text)]
+            out += [Notice(name, n, unit, running(n, unit)) for n, unit in date_facts.notice_periods_in(text)]
             continue
         end, written = _end_of(sentences)
         others = [Notice(name, n, unit, kind) for kind, n, unit in kinds if kind != "back"]
@@ -201,7 +253,7 @@ def in_passages(passages: str, today: date) -> List[Notice]:
 
 
 def fact(p: Notice, cal: str, today: date) -> str:
-    """The line of a "back" or a "fixed" period in the DATE FACTS."""
+    """The line of a "back", a "fixed" or a "term" period in the DATE FACTS."""
     say = lambda d: date_facts.say(d, cal)
     period = f"{p.n} {p.unit[:-1] if p.n == 1 else p.unit}"
     who = f"last day to give notice{f' ([{p.file}])' if p.file else ''}: "
@@ -213,6 +265,10 @@ def fact(p: Notice, cal: str, today: date) -> str:
     if p.kind == "fixed":
         return (f"- {who}the document counts the notice, {period}, to the end of a month, a quarter or a year: say the period "
                 "as written, name no date for it and never count it from today.")
+    if p.kind == "term":
+        return (f"- {who}the document has a minimum term, and its notice period of {period} does not end the contract before that term "
+                "is over: say the minimum term and the notice period as written, name no date that is not written there and never "
+                "count the notice from today.")
     if not p.end:
         return f"- {who}{rule}, and no single end date was found in it: say the period as written, never count it from today."
     if p.end < today:

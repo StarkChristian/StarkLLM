@@ -15,7 +15,7 @@ import re
 from datetime import date
 from typing import List, Optional, Tuple
 
-from app.services import date_facts, notice_end
+from app.services import contract_terms, date_facts, notice_end
 from app.services.locale_rules import bounded, normalize_digits
 
 # the label of the minimum term on its line: "Minimum term: 24 months (until 31 July 2027)"
@@ -59,9 +59,9 @@ def terms(passages: str) -> List[Tuple[str, date, Optional[Tuple[int, str]], str
     out, seen = [], set()
     for name, text in _blocks(passages):
         for line in normalize_digits(text).splitlines():
-            if not MIN_TERM.search(line):
+            if not contract_terms.has_term(line):  # also "no minimum term, start 1 January 2027"
                 continue
-            dates = date_facts.dates_in(line)
+            dates = contract_terms.ends_in(line)  # the start of the term is no end of it
             if not dates:
                 continue
             end = max(dates)
