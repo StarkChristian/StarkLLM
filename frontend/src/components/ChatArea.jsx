@@ -217,7 +217,7 @@ function malformedOf(messages) {
   let n = 0;
   for (let k = messages.length - 1; k >= 0; k--) {
     if (messages[k].role !== 'user') continue;
-    if (!toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) break;
+    if (!toolResultAt(messages, k)) break;
     if (String(messages[k].content || '').includes(BROKEN_MARK)) n++;
   }
   return n;

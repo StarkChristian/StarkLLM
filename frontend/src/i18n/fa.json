@@ -2799,7 +2799,7 @@
   "This file is larger than 100 MB, which is too large for StarkLLM.": "این فایل بزرگ‌تر از ۱۰۰ مگابایت است و برای StarkLLM خیلی بزرگ است.",
   "StarkLLM cannot open this kind of file.": "StarkLLM نمی‌تواند این نوع فایل را باز کند.",
   "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM نتوانست متنی از این فایل بخواند. شاید خراب باشد یا رمز داشته باشد.",
-  "Tell me when an answer is ready": "وقتی پاسخ آماده شد به من خبر بده",
+  "Tell me when an answer is ready": "وقتی پاسخ آماده شد به من خبر داده شود",
   "A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.": "یک اعلان کوتاه از کامپیوتر شما، وقتی پاسخ بیشتر از {seconds} ثانیه طول کشیده و پنجرهٔ StarkLLM جلو نیست. این اعلان هیچ‌وقت سؤال شما یا پاسخ را نشان نمی‌دهد.",
   "Deleted chats and documents wait here. You can bring them back.": "گفتگوها و سندهای پاک‌شده اینجا می‌مانند. می‌توانید آن‌ها را برگردانید.",
   "notification, message, finished, done": "اعلان، خبر، تمام شد، آماده"
