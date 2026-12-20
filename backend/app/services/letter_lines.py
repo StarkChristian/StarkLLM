@@ -56,11 +56,21 @@ def _one(found) -> str:
     return values.pop() if len(values) == 1 else ""
 
 
-def lines(name: str, message: str, known: str = "", documents: bool = False) -> str:
+def _landlord(words: dict, text: str, passages: str) -> str:
+    """The opening for a letter to the landlord, with the name the lease gives; "" without one name: the model wrote "Dear
+    Sir or Madam" although the lease stood in the prompt. Only a line "Landlord: <up to three words>" counts."""
+    asked, found = words.get("landlord") or ("", [])
+    if not (asked and re.search(asked, text, re.I)):
+        return ""
+    return _one(m.expand(to) for p, to in found for m in re.finditer(p, passages or "", re.I | re.M))
+
+
+def lines(name: str, message: str, known: str = "", documents: bool = False, passages: str = "") -> str:
     """The lines for one request. What depends on the request is decided here: a line with "if the name is given" in it
-    was printed in a letter. known: what the user told before (the memory, earlier messages). documents: passages of documents are in the prompt."""
+    was printed in a letter. known: what the user told before (the memory, earlier messages). documents: passages of documents are in the prompt.
+    passages: their text."""
     words, text = _LANGUAGES[name], (message or "").strip()
-    greeting = _one(m.expand(to) for p, to in words["open"] for m in _pattern(p).finditer(text))
+    greeting = _one(m.expand(to) for p, to in words["open"] for m in _pattern(p).finditer(text)) or _landlord(words, text, passages)
     own = _one(next(g for g in m.groups() if g) for m in _pattern(words["name"]).finditer(text))
     if not own:
         told = documents or re.search(words["named"], text, re.I) or any(re.search(d["named"], known, re.I) for d in _LANGUAGES.values())
@@ -78,7 +88,7 @@ def for_chat(ct) -> str:
         return ""
     earlier = [m["content"] for m in ct.messages[1:-1] if m["role"] == "user"]
     return lines(name, ct.req.message, "\n".join([ct.memory_context or "", *earlier]),
-                 documents=bool(ct.ws_context or ct.kb_context)) + "\n"
+                 documents=bool(ct.ws_context or ct.kb_context), passages=f"{ct.ws_context or ''}\n{ct.kb_context or ''}") + "\n"
 
 
 def _solar(day: date) -> str:
