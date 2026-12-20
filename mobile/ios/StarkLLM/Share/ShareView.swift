@@ -18,6 +18,12 @@ struct ShareView: View {
                         Button("unlock", systemImage: "lock.open") { Task { await model.start() } }
                     case .refused(let text):
                         Text(verbatim: text)
+                    case .passage(let text):
+                        Section { Text(verbatim: text).lineLimit(6) }
+                        Section {
+                            Button("share_ask_ios", systemImage: "bubble.left") { model.ask() }.accessibilityIdentifier("share_ask")
+                            Button("share_as_document_ios", systemImage: "doc") { Task { await model.asDocument() } }
+                        }
                     case .choosing:
                         Section {
                             Label(L.fileName(model.fileName), systemImage: "doc").lineLimit(2)
@@ -33,7 +39,7 @@ struct ShareView: View {
                     case .sending(let part):
                         Text("uploading")
                         ProgressView(value: part)
-                    case .sent(let text):
+                    case .sent(let text), .kept(let text):
                         Label(text, systemImage: "checkmark.circle")
                     case .failed(let text):
                         Label(text, systemImage: "exclamationmark.circle")
@@ -62,15 +68,15 @@ struct ShareView: View {
     /// how it ended, and that it is being sent
     static func announcement(_ state: ShareModel.State) -> String? {
         switch state {
-        case .sent(let text), .failed(let text), .refused(let text): text.isEmpty ? nil : text
+        case .sent(let text), .kept(let text), .failed(let text), .refused(let text): text.isEmpty ? nil : text
         case .sending(let part): part == 0 ? String(localized: "uploading") : nil
-        case .starting, .locked, .choosing: nil
+        case .starting, .locked, .passage, .choosing: nil
         }
     }
 
     private var ended: Bool {
         switch model.state {
-        case .sent, .failed, .refused: true
+        case .sent, .kept, .failed, .refused: true
         default: false
         }
     }

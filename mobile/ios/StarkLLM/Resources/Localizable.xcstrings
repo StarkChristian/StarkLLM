@@ -14547,6 +14547,138 @@
         }
       }
     },
+    "share_as_document_ios": {
+      "comment": "On the share sheet of a passage of text: sends it to the PC as a text file. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏إرسال إلى الحاسوب كمستند"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Dokument an den PC senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send to the PC as a document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enviar al PC como documento"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏ارسال به رایانه به‌صورت سند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoyer au PC comme document"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Invia al PC come documento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "文書として PC に送信"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayara belge olarak gönder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "作为文档发送到电脑"
+          }
+        }
+      }
+    },
+    "share_ask_ios": {
+      "comment": "On the share sheet of a passage of text: puts it into the question field of the app. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏اسأل عن هذا في محادثة جديدة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einem neuen Chat dazu fragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask about it in a new chat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Preguntar sobre esto en un chat nuevo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏در گفتگوی جدید دربارهٔ آن بپرسید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Poser une question à ce sujet dans une nouvelle conversation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chiedi informazioni in una nuova chat"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新しいチャットでこれについて質問"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yeni bir sohbette bununla ilgili soru sor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在新对话中就此提问"
+          }
+        }
+      }
+    },
     "share_not_paired_ios": {
       "extractionState": "manual",
       "localizations": {
@@ -14608,6 +14740,138 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "请先在 StarkLLM 应用中将此设备与您的电脑配对。"
+          }
+        }
+      }
+    },
+    "share_text_kept_ios": {
+      "comment": "After the passage was kept for the app. iOS does not let the share sheet open the app. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏افتح StarkLLM الآن: النص موجود في حقل السؤال في محادثة جديدة. لم يُرسل أي شيء بعد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen Sie jetzt StarkLLM: Der Text steht im Fragefeld eines neuen Chats. Es wurde noch nichts gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now open StarkLLM: the text is in the question field of a new chat. Nothing has been sent yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abra ahora StarkLLM: el texto está en el campo de pregunta de un chat nuevo. Todavía no se ha enviado nada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏اکنون StarkLLM را باز کنید: متن در کادر پرسش یک گفتگوی جدید است. هنوز چیزی ارسال نشده است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrez maintenant StarkLLM : le texte est dans le champ de question d’une nouvelle conversation. Rien n’a encore été envoyé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apra ora StarkLLM: il testo è nel campo della domanda di una nuova chat. Non è stato ancora inviato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM を開いてください。テキストは新しいチャットの質問欄に入っています。まだ何も送信されていません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Şimdi StarkLLM’yi açın: metin yeni bir sohbetin soru alanında. Henüz hiçbir şey gönderilmedi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "现在请打开 StarkLLM：文本已在新对话的提问框中。尚未发送任何内容。"
+          }
+        }
+      }
+    },
+    "share_text_not_kept_ios": {
+      "comment": "The passage could not be written. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تعذّر على هذا الجهاز الاحتفاظ بالنص، مثلًا لعدم وجود مساحة خالية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät konnte den Text nicht aufbewahren, zum Beispiel weil kein Speicherplatz frei ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device could not keep the text, for example because it has no free space."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este dispositivo no pudo guardar el texto, por ejemplo porque no queda espacio libre."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏این دستگاه نتوانست متن را نگه دارد، مثلاً چون فضای خالی ندارد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet appareil n’a pas pu conserver le texte, par exemple faute d’espace libre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo dispositivo non ha potuto conservare il testo, per esempio perché non c’è spazio libero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "空き容量がないなどの理由で、このデバイスにテキストを保存できませんでした。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihaz metni saklayamadı, örneğin boş alan olmadığı için."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此设备无法保留文本，例如因为没有可用空间。"
           }
         }
       }

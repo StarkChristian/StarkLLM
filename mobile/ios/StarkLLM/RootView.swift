@@ -39,9 +39,12 @@ struct RootView: View {
             // started in the background while the device was locked: the PC's token can be read only now
             if phase == .active { store.migrate() }
             if phase == .active, pc == nil { connect() }
+            if phase == .active { openSharedText() }
             if phase == .background { reminders.plan() }
             pc?.setActive(phase == .active)
         }
+        // the app has just been started: the workspace to ask in is known a moment later
+        .onChange(of: pc?.workspace?.id) { openSharedText() }
         .sheet(isPresented: $pairing) {
             PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: switched)
         }
@@ -131,6 +134,15 @@ struct RootView: View {
         if path.last != route { path = route.map { [$0] } ?? [] }
     }
 
+    /// A passage shared from another app: a new chat has it in its field, for a question about it. Nothing is sent.
+    private func openSharedText() {
+        guard scenePhase == .active, let pc, let workspace = pc.workspace, let text = SharedText().take() else { return }
+        let chat = pc.newChat(in: workspace)
+        chat.input = text
+        pairing = false
+        go(.chat(chat))
+    }
+
     private static func announce(_ text: String?) {
         if let text { AccessibilityNotification.Announcement(text).post() }
     }
@@ -215,6 +227,7 @@ struct RootView: View {
         if store.all.isEmpty {
             queue.destroy()
             kept.destroy()
+            SharedText().remove()
         }
         connect()
     }
