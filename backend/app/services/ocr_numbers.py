@@ -1,16 +1,18 @@
-"""The numbers of a page Tesseract read: their order in a right-to-left line, what a second look repairs, and which of
-them were hard to read.
+"""The numbers of a page Tesseract read: their order in a right-to-left line, and which of them were hard to read.
 
 Measured on 20 Dec 2026 with invented letters in 27 states of damage (eval/reading-numbers). Three things went wrong:
 
 * Order. Tesseract gives the words of an Arabic or Persian line from right to left, so a phone number in groups came out
   backwards. A printed number runs from left to right, but a word processor that does not know better prints its groups
-  from right to left, so only a number that shows where it begins is turned (number_order).
-* Digits. On such a page the letters in front of an account number are taken for digits ("EG38" for another number), and
-  a full stop in front of a phone number too. The account number is read once more with the Latin file and taken when its
-  check digits are right. The Arabic reading file knows no Arabic-Indic digits at all, and the Persian one knows them in
-  the Persian shapes of 4, 5 and 6 only: on an Arabic page they stay unsure (reading the page again at other sizes gained
-  eleven facts of 1152 for a second a page, so it is not done).
+  from right to left, so only a number that shows where it begins is turned (number_order). Columns never join, and
+  turning a number changes the order of its words only.
+* Digits. On such a page the letters in front of an account number are taken for digits ("EG38" for another number). An
+  account number is never corrected: with two or three wrong digits a second reading or a guess can end at another number
+  whose check digits are right. It stays as it was read and is named as hard to read when its check digits are wrong.
+  A full stop in front of a phone number is taken for a digit too: that one is read once more (_repair_begin).
+  The Arabic reading file knows no Arabic-Indic digits at all, and the Persian one knows them in the Persian shapes of
+  4, 5 and 6 only: on an Arabic page they stay unsure (reading the page again at other sizes gained eleven facts of 1152
+  for a second a page, so it is not done).
 * A changed digit that looks normal. The confidence Tesseract gives each word is the cheapest sign of it, and the best one
   measured: below UNSURE it caught three of four wrong numbers and doubted one right number in twenty. A second reading
   of the number alone doubted three times as many right ones. The doubted numbers go with the passage ("unsure_numbers"):
@@ -43,8 +45,10 @@ _LABEL = re.compile(r"\W*\([A-Za-z .]+\)\W*")     # "(IBAN):" in front of a numb
 _DIGIT_GROUP = re.compile(r"[(+]{0,2}\d[\d()-]*[.,:;)]?")
 _N = f"[{_NATIVE}]"
 _DATE = re.compile(r"(?<!\d)(?:(\d{4})[./-](\d{1,2})[./-](\d{1,2})|(\d{1,2})([./-])(\d{1,2})\5(\d{4}))(?!\d)")
-# the first group of an account number, also glued to its label ("IBAN:DE89"), also with a misread check digit ("DEB9")
-_IBAN_START = re.compile(r"(?:.*\W)?((?:%s)(?=[A-Z]?\d)[A-Z0-9]{2}[A-Z0-9]*)" % "|".join(sorted(IBAN_LENGTH)))
+# the first group of an account number, also glued to its label ("IBAN:DE89"), also with letters that a digit was taken for
+# ("DEB9"), and a later group of which only such letters are left ("OOGS" for "0065")
+_IBAN_START = re.compile(r"(?:.*\W)?((?:%s)[0-9OoQDIi\u0131lSsBZzGg]{2}\w*)" % "|".join(sorted(IBAN_LENGTH)))
+_LETTERS_FOR_DIGITS = re.compile(r"[OoQDIi\u0131lSBZGU]{4}")
 _PERSIAN_TO_ARABIC = str.maketrans("\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9",
                                    "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")
 
@@ -202,8 +206,9 @@ def _number_runs(words: Line) -> List[Line]:
     runs, run = [], []
     for word in sorted(words, key=lambda w: w.left):
         # the bank code of a British or Dutch account number ("GB29 NWBK 6016") is letters only
-        inside = bool(_digits(word.text) or (run and re.fullmatch(r"[A-Z]{4}", word.text)
-                                             and _IBAN_START.fullmatch(_bare(run[-1].text))))
+        start = bool(run) and _IBAN_START.fullmatch(_bare(run[0].text))
+        inside = bool(_digits(word.text) or _IBAN_START.fullmatch(_bare(word.text)) or start and (
+            _LETTERS_FOR_DIGITS.fullmatch(word.text) or len(run) == 1 and re.fullmatch(r"[A-Z]{4}", word.text)))
         if not inside or (run and _gap(run[-1], word)):
             runs.append(run)
             run = []
@@ -214,16 +219,13 @@ def _number_runs(words: Line) -> List[Line]:
 
 def _accounts(run: Line) -> List[Tuple[bool, Line]]:
     """The IBANs among words that stand beside each other: (its check digits are right, its words). What stands beside
-    one is not part of it. An account number is never corrected: 3 of 100 wrong ones would become another valid one."""
+    one is not part of it."""
     found, i = [], 0
     while i < len(run):
         start = _IBAN_START.fullmatch(_bare(run[i].text))
         code, sizes, right = "", [], False
         for word in run[i:] if start else ():
-            group = _bare(word.text) if code else start.group(1)
-            if not re.fullmatch(r"[A-Za-z0-9]{1,34}", group):
-                break
-            code += group
+            code += re.sub(r"\W", "", word.text) if code else start.group(1)
             sizes.append(len(code))
             right = iban_valid(code)
             if right or len(code) > IBAN_LENGTH[code[:2]] + 4:
@@ -241,20 +243,20 @@ def _accounts(run: Line) -> List[Tuple[bool, Line]]:
 def _unknown_account(run: Line, label: bool) -> bool:
     """Groups of an account number whose first one, the country, was not read as such: at least three of four digits, and
     something a list of amounts or years does not have."""
-    texts = [_bare(w.text) for w in run]
+    texts = [t for w in run for t in re.split("[:\u00b0*]", _bare(w.text)) if t]      # "0068:2018"
     if sum(len(_digits(t)) == 4 for t in texts) < 3 or any(len(t) > 8 for t in texts):
         return False
     if label or any(_two_kinds_of_digits(t) for t in texts) or (len(texts[0]) == 4 and _LATIN_LETTER.search(texts[0])):
         return True
     zero = any(len(_digits(t)) == 4 and _digits(t)[0] == "0" for t in texts[1:])
-    # a card has 16 to 19 digits
-    return zero and (len(_digits(texts[0])) != 4 or len(_digits("".join(texts))) > 19)
+    # a card has 16 to 19 digits, and no last group of one or two
+    return zero and (len(_digits(texts[0])) != 4 or len(_digits(texts[-1])) < 3 or len(_digits("".join(texts))) > 19)
 
 
 def _repair_begin(lines: Lines, reread: Callable) -> None:
     """A phone number at the end of a right-to-left sentence has the full stop in front of its first group, which is then
     read as a digit (".02" as "102"). When that group was read unsurely, the number is read once more alone; its begin is
-    taken when all the other groups are the same and it begins as a phone number does."""
+    taken when all the other groups are the same and it begins as a phone number does. It is still named as hard to read."""
     left = REREAD_LINES
     for _, words in lines:
         if not left or any(w.left is None for w in words) or not any(_RTL_LETTER.search(w.text) for w in words):
@@ -356,8 +358,8 @@ def _as_read(read: Line, part: Line) -> List[str]:
 
 
 def check(lines: Lines, reread: Optional[Callable] = None) -> List[str]:
-    """Repairs the numbers of a page in place and says which of them were hard to read. reread(box, languages, scale) ->
-    lines: reads a part of the page once more. It never stops the reading of the page."""
+    """Says which numbers of a page were hard to read, and repairs the begin of a phone number in place. reread(box,
+    languages, scale) -> lines: reads a part of the page once more. It never stops the reading of the page."""
     if reread:
         try:
             _repair_begin(lines, reread)

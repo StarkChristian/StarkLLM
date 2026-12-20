@@ -89,6 +89,7 @@ def read(words):
 @pytest.mark.parametrize("printed", [
     f"{DE} 500 EUR", f"{DE}, 500 EUR", f"2 {DE}", f"4711 {DE}", f"{DE} 12.50", f"{DE} 15.01.", DE, f"IBAN: {DE}",
     f"{DE} | {DE2}", "GB29 NWBK 6016 1331 9268 19 250", "IBAN:DE89 3704 0044 0532 0130 00 250",
+    "DE47 6043\u00b00060 0817 3649 52",      # a speck between two groups
 ])
 def test_what_stands_beside_a_right_account_number_stays_and_nothing_is_doubted(printed):
     assert read(placed(printed)) == (printed.replace(" |", ""), [])
@@ -114,6 +115,8 @@ def test_the_same_in_a_right_to_left_line(printed, text):
     ("7 DE89 3704 0044 0532 013 00 500", "DE89 3704 0044 0532 013 00"),
     ("GB54 LOYD 8381 1248 4684 32", "GB54 LOYD 8381 1248 4684 32"),
     ("DE89370400440532013001", "DE89370400440532013001"),
+    ("Konto DEBo 5455 0010 0072 8391 64", "DEBo 5455 0010 0072 8391 64"), ("SA52 0500 OOGS 2018 3947 6520", "SA52 0500 OOGS 2018 3947 6520"),
+    ("DE47 6043\u00b00060 0817 3649 57", "DE47 6043\u00b00060 0817 3649 57"),
     (f"{DE} DE44 5001 0517 5407 3249 37", "DE44 5001 0517 5407 3249 37"),
 ])
 def test_a_wrong_account_number_stays_as_it_was_read_and_is_named(printed, named):
@@ -127,6 +130,8 @@ def test_an_account_number_whose_country_was_not_read():
     text, unsure = read(line(NUMBER, "2", "8000", "2631", "0000", "0000", "0005", "0019", "\u06f4638", rtl=True))
     assert unsure == ["\u06f4638 0019 0005 0000 0000 2631 8000 2"] and text == f"{NUMBER} {unsure[0]}"
     assert read(placed("IBAN 0689 3704 2044 1532 1130 12"))[1] == ["0689 3704 2044 1532 1130 12"]
+    assert read(placed("6520 3947 0068:2018 0500 5852"))[1] == ["6520 3947 0068:2018 0500 5852"]
+    assert read(placed("0010 0000 0987 65"))[1] == ["0010 0000 0987 65"]      # its begin under a stain
 
 
 @pytest.mark.parametrize("printed, text", [
