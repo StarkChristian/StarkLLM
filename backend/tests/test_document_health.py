@@ -2,7 +2,6 @@
 import os
 import zipfile
 
-import pytest
 
 from app.services import document_health as dh
 from app.services import untrusted

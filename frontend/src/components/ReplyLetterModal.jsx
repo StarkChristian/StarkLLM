@@ -26,7 +26,7 @@ const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(U
 function languageLabel(code) {
   try {
     return new Intl.DisplayNames([UI_LOCALE], { type: 'language' }).of(code) || code;
-  } catch (_) {
+  } catch {
     return code;
   }
 }
@@ -75,7 +75,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
       if (!res.ok) throw new Error(String(res.status));
       setDraft(body);
       setText(body.text);
-    } catch (_) {
+    } catch {
       if (id === request.current) setError('failed');
     } finally {
       if (id === request.current) setLoading(false);
@@ -88,7 +88,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-    } catch (_) {
+    } catch {
       toast.error(t('Could not copy the letter.'));
     }
   };
@@ -102,7 +102,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
       const args = { title, items, words: { ...words, sources: t('Sources'), exported: t('Exported from StarkLLM'), ...(draft?.ai_note ? { ai_note: draft.ai_note } : {}) }, dateText: new Date().toLocaleDateString(UI_LOCALE), headers, lang: draft?.language || 'en', dir: letterDirection(draft?.language), letter: true };
       const ok = format === 'docx' ? await saveAsWord(args) : await saveAsPdf(args);
       if (ok === false) toast.error(t('The export did not work.'));
-    } catch (_) {
+    } catch {
       toast.error(t('The export did not work.'));
     } finally {
       setExporting(null);
