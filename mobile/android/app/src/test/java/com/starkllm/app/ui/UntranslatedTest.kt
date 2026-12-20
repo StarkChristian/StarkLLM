@@ -22,7 +22,7 @@ class UntranslatedTest {
 
     /** names that keep their Latin letters in every language */
     private val names = setOf("StarkLLM", "PC", "QR", "PDF", "Lucy", "Wi", "Fi", "Windows", "Android", "Keystore", "PIN", "OLED", "AI", "OCR", "Word", "EPUB",
-        "PowerPoint", "Web")
+        "PowerPoint", "Web", "MB")
 
     private fun texts(folder: String): Map<String, String> {
         val file = File("src/main/res/$folder/strings.xml").readText()

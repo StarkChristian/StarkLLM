@@ -17,6 +17,7 @@
     <string name="copy">کپی</string>
     <string name="sources_title">منابع این پاسخ</string>
     <string name="sources_note">این پاسخ از روی این بخش‌های متن نوشته شده است. پیش از اینکه به آن تکیه کنید، آن‌ها را با سند اصلی مقایسه کنید.</string>
+    <string name="photo_check">خوانده‌شده از تصویر: لطفاً مبلغ‌ها، تاریخ‌ها و شماره‌ها را با اصل آن مقایسه کنید.</string>
     <string name="copied">کپی شد</string>
     <string name="privacy_note">اسناد شما و مدل هوش مصنوعی روی رایانه شما می‌مانند. گوشی از راه شبکهٔ خانگی شما وصل می‌شود، یا بیرون از خانه، مستقیم یا از راه سرور واسط StarkLLM، اگر روی رایانه اجازه دهید؛ در هر دو حالت ارتباط از گوشی تا رایانه رمزگذاری‌شده است. این دستگاه فضاهای کاری، مهلت‌ها و پرسش‌های در انتظار شما را هم به‌صورت رمزگذاری‌شده نگه می‌دارد.</string>
     <string name="scan_button">اسکن کد QR</string>
@@ -332,4 +333,11 @@
     <string name="documents_unread">اسناد تازه وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
     <string name="chats_unread">گفتگوهای شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
     <string name="deadlines_unread">مهلت‌های شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
+    <string name="upload_ready">رایانه آن را خواند. اکنون می‌توانید درباره‌اش بپرسید.</string>
+    <string name="upload_unreadable">رایانه نمی‌تواند این فایل را بخواند.</string>
+    <string name="upload_too_large">این فایل بزرگ‌تر از ۱۰۰ مگابایت است و رایانه آن را نمی‌پذیرد.</string>
+    <string name="no_chat_found">گفتگویی با این عنوان در این فضای کاری نیست.</string>
+    <string name="answer_stopping">در حال توقف…</string>
+    <string name="share_ask">در گفتگوی جدید دربارهٔ آن بپرسید</string>
+    <string name="share_as_document">ارسال به رایانه به‌صورت سند</string>
 </resources>

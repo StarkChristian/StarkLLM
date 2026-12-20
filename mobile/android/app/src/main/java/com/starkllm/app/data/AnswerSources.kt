@@ -24,7 +24,12 @@ data class AnswerSources(
     val documents: List<String>,
     val unverifiedQuotes: List<String>,
     val used: List<SourceDocument> = documentsOf(documents, emptyList()),
+    /** the pictures the figures of the answer may come from, as the PC names them (backend: photo_check.py); an older PC sends none */
+    val photoCheck: List<String> = emptyList(),
 ) {
+    /** one of its documents was read from a photo or a scan: "Page 2 (OCR)", "Image (Vision)" */
+    val fromPicture: Boolean get() = used.any { d -> d.places.any { READ.containsMatchIn("(${it.locator})") } }
+
     val hasPassages: Boolean get() = used.any { d -> d.places.any { it.passages.isNotEmpty() } }
 
     companion object {
@@ -36,11 +41,25 @@ data class AnswerSources(
             val labels = (o.strings("ws") + o.strings("kb")).filter { it.isNotBlank() }
             val docs = labels.map(::documentName).filter { it.isNotBlank() }.distinct()
             val evidence = (o["evidence"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
-            return AnswerSources(docs, o.strings("unverified_quotes"), documentsOf(labels, evidence))
+            return AnswerSources(docs, o.strings("unverified_quotes"), documentsOf(labels, evidence), o.strings("photo_check").filter { it.isNotBlank() })
         }
 
         private fun JsonObject.strings(key: String) = (this[key] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         private fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull
+
+        private val READ = Regex("""\((?:OCR|Vision)\)\)?$""")
+
+        /**
+         * The answers that show the line "Read from a picture: please check ...": the first one of the chat about a
+         * picture, not every further one, as on the PC (frontend/src/utils/photoCheck.js).
+         */
+        fun photoCheckRows(lines: List<ChatLine>): Set<Int> {
+            val told = mutableSetOf<String>()
+            return lines.indices.filterTo(mutableSetOf()) { i ->
+                // all its pictures are told with the one line
+                lines[i].role != "user" && lines[i].sources.photoCheck.count { told.add(it) } > 0
+            }
+        }
 
         private val CHUNK = Regex("""\s*\((Chunk|chunk|Abschnitt)\s*\d+\)\s*$""")
         /** "letter.pdf (Page 2 (OCR))": the file and its place */
