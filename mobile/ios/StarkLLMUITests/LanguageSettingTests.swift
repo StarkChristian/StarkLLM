@@ -1,6 +1,6 @@
 import XCTest
 
-/// Settings > Language leads to the app's page in the iPhone's settings, where the language is chosen. MENU_LANG as in
+/// Settings > Language opens the iPhone's settings, where the app's page offers the language. MENU_LANG as in
 /// SideMenuTests. Not part of CI.
 @MainActor
 final class LanguageSettingTests: XCTestCase {
@@ -18,7 +18,8 @@ final class LanguageSettingTests: XCTestCase {
         row.tap()
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssert(settings.wait(for: .runningForeground, timeout: 10), "the iPhone's settings did not open")
-        sleep(2)
+        sleep(3)
+        // the Simulator (27.3) stays on the page where the settings were last, so only a real iPhone shows the app's page
         shot("iphone-settings", of: settings)
         settings.terminate()
     }
