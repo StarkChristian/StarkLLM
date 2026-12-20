@@ -11,7 +11,7 @@ const D = process.env.DESK, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'main-')
 process.env.SECRET_KEY = 'invented-' + 'k'.repeat(40);
 const any = () => new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : k === Symbol.toPrimitive ? () => '' : any()), apply: () => any(), construct: () => any() });
 const H = {}, O = {};
-const app = { requestSingleInstanceLock: () => true, on() {}, quit() {}, whenReady: () => ({ then: (f) => { app.init = f; } }), getPath: (n) => path.join(tmp, n), getVersion: () => '0.0.0', getLocale: () => 'en', isPackaged: false, commandLine: { getSwitchValue: () => '', appendSwitch() {} } };
+const app = { requestSingleInstanceLock: () => true, setAppUserModelId() {}, on() {}, quit() {}, whenReady: () => ({ then: (f) => { app.init = f; } }), getPath: (n) => path.join(tmp, n), getVersion: () => '0.0.0', getLocale: () => 'en', isPackaged: false, commandLine: { getSwitchValue: () => '', appendSwitch() {} } };
 class BW { constructor() { return new Proxy(this, { get: (t, k) => (k === 'isDestroyed' ? () => true : k === 'then' ? undefined : any()) }); } static getAllWindows() { return []; } }
 const fake = { app, ipcMain: { handle: (n, f) => { H[n] = f; }, on: (n, f) => { O[n] = f; } }, BrowserWindow: BW, Tray: any(), Menu: any(), nativeImage: any(), shell: any(), dialog: any(), net: any(), session: any(), safeStorage: { isEncryptionAvailable: () => false }, Notification: any(), desktopCapturer: any(), WebContentsView: any(), clipboard: any() };
 const load = Module._load;

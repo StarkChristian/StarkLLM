@@ -22,6 +22,7 @@ export const SETTINGS = [
   { id: 'instructions', page: 'answers', old: 'instructions' },
   { id: 'workspace-instructions', page: 'answers', old: 'workspace-prompt' },
   { id: 'long-chats', page: 'answers', old: 'chat' },
+  { id: 'answer-notice', page: 'answers', old: 'chat', needs: 'desktop' },
   { id: 'provider', page: 'answers', old: 'model', expert: true },
   { id: 'temperature', page: 'answers', old: 'model', expert: true },
   { id: 'top-p', page: 'answers', old: 'model', expert: true },

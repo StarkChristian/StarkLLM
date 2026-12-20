@@ -41,6 +41,7 @@ const OLD = [
   ['chat', 'Newest turns always kept word for word', 'keep-turns', 'answers', true],
   ['chat', 'Context size for {model}', 'context-size', 'answers', true],
   ['chat', 'Context sizes of other models', 'context-size', 'answers', true],
+  ['chat', 'Tell me when an answer is ready', 'answer-notice', 'answers'],
   ['rag', 'Hybrid Search (Vector + TF-IDF)', 'hybrid-search', 'documents', true],
   ['rag', 'Query Rewriting', 'query-rewriting', 'documents', true],
   ['rag', 'Context Compression', 'context-compression', 'documents', true],

@@ -13,6 +13,7 @@ import HelpButton from './HelpButton';
 import CloudKeyField from './CloudKeyField';
 import { useGeneration, USUAL } from '../hooks/useGeneration';
 import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
+import { LONG_MS, noticeBridge, noticeOn, setNoticeOn } from '../utils/answerReady';
 import { modelSettings, withContextSize } from '../utils/chatMemory';
 import { cloudHostFor } from '../utils/cloud';
 import { isolate } from '../utils/bidi';
@@ -131,6 +132,7 @@ function useChatSettings(token, model) {
 export default function SettingsAnswers({ token, currentModel, onModel, activeWorkspace, onOpen }) {
   const gen = useGeneration(token, currentModel, onModel);
   const chat = useChatSettings(token, gen.model);
+  const [notice, setNotice] = useState(() => noticeOn());
   const saved = useSaved();
   const { later, save, note } = saved;
   const [hasWsText, setHasWsText] = useState(null);
@@ -177,6 +179,13 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
         <Card title={t('Long chats')} help={<HelpButton topic="chat-memory#settings" />}>
           <SettingRow id="long-chats" note={note('long-chats')} hint={t('When the conversation memory gets full, StarkLLM writes a summary of the older part for the AI.')}>
             <Switch checked={prefs.auto_summary} onChange={(on) => chatValue('long-chats', { auto_summary: on }, true)} label={nameOf('long-chats')} />
+          </SettingRow>
+        </Card>
+      )}
+      {noticeBridge() && (
+        <Card>
+          <SettingRow id="answer-notice" hint={t('A short notice of your computer when an answer took longer than {seconds} seconds and StarkLLM is not in front. It never shows your question or the answer.', { seconds: count(LONG_MS / 1000) })}>
+            <Switch checked={notice} onChange={(on) => { setNoticeOn(on); setNotice(on); }} label={nameOf('answer-notice')} />
           </SettingRow>
         </Card>
       )}

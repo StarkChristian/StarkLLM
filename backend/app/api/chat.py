@@ -5,7 +5,7 @@ import asyncio
 import logging
 import time
 import urllib.parse
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
@@ -21,10 +21,10 @@ from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
 from app.services.locale_rules import language_name
-from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
+from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
-from app.services import answer_facts, answer_runs, prompt_labels
+from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise
+from app.services import answer_facts, answer_runs, prompt_labels, sum_facts
 from app.services import answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
@@ -33,24 +33,19 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import solar_hijri, weekday_calendar, weekday_fix
+from app.services import solar_hijri, user_dates, weekday_calendar, weekday_fix, world_time
 from app.services import injected_names, untrusted
 from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import label_search
-from app.services import named_files
-from app.services import replaced_notice, web_off_notice
-from app.services import image_notice
-from app.services import current_info, web_relevance
-from app.services import scam_alert
+from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files
+from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_relevance
 from app.services import date_check, date_list
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
-from app.services import household
-from app.services import side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
+from app.services import household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -67,6 +62,8 @@ except ImportError:
 from app.services.chat_pipeline.web_search import (  # noqa: F401
     WEB_SEARCH_ENGINES, WIKIPEDIA_AGENT, _SEARCH_REGIONS, search_regions, _QUESTION_WORDS, wiki_keywords, wikipedia_search, search_query,
 )
+from app.services.chat_pipeline import web_search
+from app.services.chat_pipeline.intent import names_documents
 from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
 )
@@ -310,11 +307,7 @@ async def image_question(
     """A question about an image (docs/roadmap-2026-12.md, R2): the image goes to a vision model of the local Ollama,
     the answer streams back as text. The image is not stored; the history keeps the question with a note."""
     from app.services import image_question as iq
-    ws = (
-        db.query(models.Workspace)
-        .filter(models.Workspace.id == workspace_id, household.ws_visible(current_user.id))
-        .first()
-    )
+    ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, household.ws_visible(current_user.id)).first()
     if not ws:
         raise HTTPException(status_code=404, detail="Workspace not found")
     from starlette.concurrency import run_in_threadpool
@@ -327,6 +320,7 @@ async def image_question(
     chosen = await run_in_threadpool(iq.choose_model, (model or "").strip() or None, installed, _ollama_show)
     if not chosen:
         raise HTTPException(status_code=409, detail={"code": "no-vision-model", "suggest": iq.SUGGESTED_MODEL})
+    await run_in_threadpool(chat_settings.use_window, chat_settings.read(current_user), chosen)
     if chat_id:
         chat_obj = db.query(models.Chat).filter(models.Chat.id == chat_id, models.Chat.workspace_id == ws.id, household.chat_owned(ws, current_user.id)).first()
         if not chat_obj:
@@ -357,9 +351,10 @@ async def image_question(
     run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
                                                      request_id=request_id))
 
+
     def answer(run):
         try:
-            for chunk in run.read(lambda: llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
+            for chunk in run.read(lambda: about_question.beside_image(message, chosen) or llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
                 run.emit(chunk)
         except LLMBackendError as e:
             if not run.stopped:
@@ -606,6 +601,10 @@ async def _gather_turn(ct):
     # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
     ct.ext_tools = _external_tools(req.extra_tools)
 
+    if getattr(req, "use_web_search", False) and not ct.tool_result_turn and (
+            about_question.only_about_app(req.message) or world_time.known_in_chat(ct)):
+        req.use_web_search = False  # "Who made you?", "What time is it in Tokyo?": the app knows it, no search service is asked
+
     # ---- A question about today's news, events, weather, prices or scores (services/current_info.py): a model on
     # this PC knows nothing of today (2.8, owner: qwen3 said "today's important news in the world is about me").
     # With web search on and allowed by the privacy level it is answered from the web; otherwise by rule, with a
@@ -651,36 +650,14 @@ async def _gather_documents(ct):
     # ---- Intent Classification (Routing)
     ct.is_rag_intent = False
     # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
-    ct.no_documents = not ct.tool_result_turn and asked_without_documents(req.message)
+    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or about_question.only_about_app(req.message)
+                                                   or world_time.asked_in_chat(ct))
     if ct.tool_result_turn:
         logger.info("Intent Classification: TOOL RESULT")
     elif ct.no_documents and not getattr(req, "use_web_search", False):
         logger.info("Intent Classification: GENERAL (the user asks not to use the documents)")
     elif not getattr(req, "use_web_search", False):
-        _msg_lower = req.message.lower()
-        # Keyword heuristic — catches document/file-related queries instantly
-        _rag_keywords = [
-            # Explicit document references
-            "document", "pdf", "file", "uploaded", "upload", "attachment",
-            "attached", "report", "paper", "article", "knowledge base",
-            "notebook", "spreadsheet", "slide", "presentation", "chapter",
-            # Action verbs for documents
-            "summarize", "summary", "extract", "outline", "analyze",
-            "quote", "cite", "reference", "highlight", "paraphrase",
-            # Relational phrases
-            "what does", "according to", "says about", "mentioned in",
-            "written in", "stated in", "described in", "found in",
-            "based on the", "from the doc", "from my", "in my",
-            # File extensions
-            ".pdf", ".docx", ".doc", ".txt", ".csv", ".xlsx", ".xls",
-            ".md", ".pptx", ".epub", ".rtf", ".json", ".xml",
-            # Contextual clues about prior uploads
-            "the author", "the table", "the chart", "the graph",
-            "page ", "paragraph", "section", "conclusion",
-        ]
-        _keyword_hit = any(kw in _msg_lower for kw in _rag_keywords)
-
-        if _keyword_hit:
+        if names_documents(req.message):
             ct.is_rag_intent = True
             logger.info("Intent Classification: RAG (keyword match)")
         else:
@@ -766,7 +743,7 @@ async def _gather_documents(ct):
     ct.letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
     ct.search_status = {}     # what did not work in the search (rag_service.query_merged)
 
-    ct.web_failed = [False]
+    ct.web_failed = [False]   # why the web search gave nothing (web_search.overall); False: it worked
 
 
 async def _retrieve_documents(ct):
@@ -885,16 +862,21 @@ async def _retrieve_web(ct):
             # the search library has its own HTTP client: the network layer records the request and refuses it
             # while the app is fully offline. One engine only (DuckDuckGo): the library's default "auto" sends
             # the question to several search engines at once.
-            failed = 0
+            reasons = []  # why each service gave nothing (web_search.BLOCKED, NOTHING, UNREACHABLE)
             query = search_query(req.message)
-            regions = search_regions(language_of(req.message) or language_name(getattr(req, "language", None)))
+            language = language_of(req.message) or language_name(getattr(req, "language", None))
+            regions = search_regions(language)
             for backend, host in WEB_SEARCH_ENGINES:
-                engine_failed = True
+                if web_search.is_paused(host):
+                    reasons.append(web_search.BLOCKED)
+                    continue
                 for region in regions:
+                    pages, error = [], None
                     try:
                         with netguard.external("web_search", host, purpose="Web search the user switched on for this question"):
                             with DDGS() as ddgs:
-                                for r in ddgs.text(query, max_results=5, backend=backend, region=region):
+                                pages = web_search.watch(ddgs, backend)
+                                for r in ddgs.text(query, max_results=5, backend=backend, region=web_search.region_for(backend, region)):
                                     if not str(r.get('href', '')).startswith(('https://', 'http://')):
                                         continue  # an ad's redirect ("/clev?...") is no source
                                     results.append({
@@ -902,35 +884,33 @@ async def _retrieve_web(ct):
                                         'href': r.get('href', ''),
                                         'body': r.get('body', '')
                                     })
-                        engine_failed = False
                     except Exception as e:
                         if isinstance(e, netguard.OfflineBlocked):
                             raise
-                        logger.warning(f"Web search with {host} ({region}) did not work: {e}")
+                        error = e
                     if results:
                         break
-                if engine_failed:
-                    failed += 1
+                    reasons.append(web_search.note_failure(host, region, pages, error))
+                    if web_search.is_paused(host):
+                        break  # it asks for a human: not asked again for the other region either
                 if results:
                     break
             if not results:
                 # no engine answered (they refuse automated requests at times): Wikipedia's own API, in the
                 # question's language first
-                wiki_langs = list(dict.fromkeys([regions[0].split("-")[0] if regions[0] != "us-en" else "en", "en"]))
+                wiki_langs = list(dict.fromkeys([_LANGUAGE_CODES.get(language or "", "en"), "en"]))
                 for lang in wiki_langs:
                     try:
                         results = wikipedia_search(query, lang)
                     except Exception as e:
                         if isinstance(e, netguard.OfflineBlocked):
                             raise
-                        logger.warning(f"Web search with {lang}.wikipedia.org did not work: {e}")
+                        logger.warning(f"Web search with {lang}.wikipedia.org did not work: {type(e).__name__}")
                         continue
                     if results:
                         break
-                else:
-                    failed += 1
-            if not results and failed >= len(WEB_SEARCH_ENGINES):
-                ct.web_failed[0] = True
+            if not results:
+                ct.web_failed[0] = web_search.overall(reasons)
             return results
 
         web_res = await asyncio.to_thread(do_web_search)
@@ -961,8 +941,8 @@ async def _retrieve_web(ct):
             logger.info(f"Web Search found {len(web_res)} results.")
         return w_sources, w_urls, w_ctx
     except Exception as e:
-        logger.error(f"Web Search failed: {e}")
-        ct.web_failed[0] = True
+        logger.error(f"Web Search failed: {type(e).__name__}")
+        ct.web_failed[0] = web_search.UNREACHABLE
         return [], [], ""
 
 
@@ -1038,6 +1018,9 @@ async def _retrieve(ct):
 
     # Unpack Web
     ct.web_sources, ct.web_source_urls, ct.web_context = web_data
+    if getattr(req, "use_web_search", False) and not (ct.web_context or names_documents(req.message)):
+        # nothing found: the same rules as without web search, so nobody hears of documents who did not ask about them
+        ct.is_rag_intent = False
 
     # a question about current information (see above): the web results answer it, named by their sites; without
     # usable results the app says so by rule, and the model answers only another part of the question, if there is one
@@ -1048,12 +1031,15 @@ async def _retrieve(ct):
         elif ct._current_web and not ct._current_mixed:
             logger.info("Current information asked and the web search found nothing usable: answered by rule")
             ct.handed_over = ct.run is not None
+            _line = (web_failed_notice.text(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+                     else current_info.notice("empty", ct._current_code))
             return _rule_answer(request, response, ct.run, db, ct.chat_obj, ct.user_msg, ct.question_id,
-                                current_info.notice("empty", ct._current_code), ct._current_code, ct.chat_renamed,
+                                _line, ct._current_code, ct.chat_renamed,
                                 bool(req.compare))
         else:
             _kind = "empty" if ct._current_web else "off" if ct._current_level == "connected" else "offline"
-            ct._current_notice = current_info.notice(_kind, ct._current_code, ct._current_level, part=True) + "\n\n"
+            ct._current_notice = (web_failed_notice.notice(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+                                  else current_info.notice(_kind, ct._current_code, ct._current_level, part=True) + "\n\n")
             ct.missing_section += current_info.NO_LIVE_NOTE
 
 
@@ -1202,20 +1188,8 @@ async def _fit_sections(ct):
 {prompt_labels.WEB}
 {untrusted.data_block(ct.web_context)}
 """
-    elif getattr(req, "use_web_search", False) and ct.web_failed[0]:
-        ct.web_section = """
-[web results]
-The web search did not work this time: the search services did not answer. If the answer is not in the documents
-either, say that it is not in the documents and that the web search did not work this time, so the user can try again
-later. Do not say that the web has nothing about it, and do not invent an answer.
-"""
-    elif getattr(req, "use_web_search", False):
-        # the user turned web search on and it found nothing: say that, not "I cannot reach the internet"
-        ct.web_section = """
-[web results]
-A web search was made for this question and found nothing useful. If the answer is not in the documents either, say
-that neither the documents nor the web search had it. Do not say that you have no internet access.
-"""
+    elif ct.web_empty:  # say what happened, not "I cannot reach the internet"
+        ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent, ct.docs_available)
 
     if ct._current_notice:
         ct.web_section, ct.web_empty = "", False  # NO LIVE INFORMATION says what the model may write instead
@@ -1241,7 +1215,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
     ct.tool_rule = tool_scope.TOOL_RULE if ct.ext_tools else ""
     # only with such dates in the passages: without them the prompt stays what it was
     ct.solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ct.ws_context}\n{ct.kb_context}") else ""
-    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
+    ct.calendar_rule = weekday_calendar.prompt_part(ct._today, ct._tool_question or req.message, ct._tool_question and req.message, ct.ws_context, ct.kb_context, workspace=(rag_service, req.workspace_id, current_user.id))  # weekdays
     ct.web_answers = bool(getattr(req, "use_web_search", False) and ct.web_context)
     if ct.web_answers:
         # web search on and results found: the web results are a valid source next to the documents
@@ -1441,14 +1415,11 @@ LONG-TERM MEMORY & USER PREFERENCES
 WEB SEARCH RESULTS (LIVE DATA)
 ═══════════════════════════════════════
 {ct.web_section}
-
-{untrusted.UNTRUSTED_RULE}
+{"" if untrusted.UNTRUSTED_RULE in ct.mode_instructions else chr(10) + untrusted.UNTRUSTED_RULE}
 **CRITICAL INSTRUCTIONS FOR WEB SEARCH:**
-- If Web Search Results are present above, you MUST treat them as REAL, LIVE, UP-TO-DATE DATA retrieved from the internet just now specifically for this query.
-- You MUST use this data to answer the user's question. Summarize it naturally, cite source names when relevant.
-- NEVER say "I don't have access to real-time data", "I cannot browse the internet", or "my knowledge cutoff is..." when web search results ARE provided above. That is INCORRECT — the data IS right there.
-- If the user asks about current prices, news, weather, or any real-time topic and web results are provided, extract the relevant information and present it clearly.
-- Example: If the user asks "What is the Bitcoin price?" and the web results contain pricing data, you MUST report that price — do NOT deflect.
+- The results above are REAL, LIVE, UP-TO-DATE DATA retrieved from the internet just now specifically for this query.
+- You MUST use this data to answer the user's question, also for current prices, news, weather or any real-time topic. Summarize it naturally, cite source names when relevant.
+- NEVER say "I don't have access to real-time data", "I cannot browse the internet", or "my knowledge cutoff is...": the data IS right there.
 - If the web results do not contain the answer, say so briefly and give the link of the most relevant result. Do not
   fill in rates, prices, dates or other numbers from your own knowledge.
 
@@ -1486,8 +1457,8 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct)  # #586
-    ct.system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
+    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + pasted_demand.prepare(ct) + about_question.prepare(ct)  # #586
+    ct.system_prompt = f"""You are StarkLLM, a private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
 ═══════════════════════════════════════
@@ -1513,9 +1484,9 @@ LANGUAGE & WRITING QUALITY
 {prompt_cache.TURN_PART}═══════════════════════════════════════
 TODAY
 ═══════════════════════════════════════
-- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}). Use this date for everything relative to now: "today",
+- Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
-{ct.calendar_rule}{ct.mcp_section}
+{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
 {memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
 """
 
@@ -1552,14 +1523,14 @@ async def _fit_messages(ct):
     # (2.8) only *suggestions* from the user's own messages: the user accepts or dismisses them in the memory panel
     if not req.compare and total_messages % 5 == 0 and total_messages > 0:
         background_tasks.add_task(memory_service.suggest_from_conversation,
-                                  [(msg.role, msg.content) for msg in history[-20:]],
-                                  household.memory_scope(ct.ws, current_user.id), ct.chat_obj.id)
+                                  [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
+                                  ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None)
 
     # what the answer must never repeat: the instructions, without the documents, web results, memory and dates
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
     ct._instructions = instructions_only(ct.system_prompt, [ct.ws_block, ct.ws_context, ct.kb_context, ct.kb_section, ct.kb_file_list_section,
                                                       ct.ws_file_list, ct.kb_file_list, ct.web_section, ct.web_context, ct.memory_context,
-                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section])
+                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time])
     # the fixed notes of StarkLLM about current information are instructions, not data, although they stand in
     # missing_section: an answer that copies one is caught like any echo of the instructions (rc2 N1: a summary of
     # real web results came back as the instruction itself)
@@ -1609,14 +1580,7 @@ async def _fit_messages(ct):
                         f"the question for {by} instead, with its own amount, date, number and deadline as they stand in "
                         f"it. State nothing about the content of {file}.")
     if ct.web_empty:
-        # the last thing a small model reads before it answers (round 5: it named only the documents)
-        reminder.append(("The web search did not work this time (the search services did not answer). If the documents "
-                         "do not answer the question, say both things: that it is not in the documents and that the web "
-                         "search did not work this time. Do not quote any instruction and do not invent an answer.")
-                        if ct.web_failed[0] else
-                        ("A web search was made for this question and found nothing about it. If the documents do not "
-                         "answer it either, say both things: that it is not in the documents and that the web search "
-                         "found nothing about it either. Do not quote any instruction and do not invent an answer."))
+        reminder.append(web_failed_notice.reminder(ct.web_failed[0], ct.is_rag_intent, ct.docs_available))
     if reminder:
         ct.messages.append({"role": "system", "content": " ".join(reminder)})
         k = len(ct.messages) - 2
@@ -1665,9 +1629,11 @@ async def _call_prepare(ct):
                                              hold=answer_guard.HOLD_WITH_CONNECTIONS if ct.ext_tools else 0)
     ct._tool_guard = _tool_guard
 
-    def _answer_stream():
-        return answer_guard.AnswerStream(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct._tool_guard(), ct._answer_code, ct._top_source)
+    ct._language, ct._user_dates = language_guard.for_turn(ct), user_dates.for_turn(ct)  # another language (#592, #664) or date than the user's
+
+    def _answer_stream(again=False):
+        return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(about_question.wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1700,10 +1666,10 @@ async def _call_prepare(ct):
     def _no_tools(msgs):
         return prompt_cache.without(msgs, ct._tools_section)  # wherever the turn part stands (#559)
 
-    def _without_tools(msgs):
-        """The messages for one more try when nothing of the answer was left (an echo of the question): no tools,
-            a plain nudge at the end"""
-        return _no_tools(msgs) + [{"role": "system", "content": refused_calls.ECHO_NUDGE}]
+    def _without_tools(msgs, other=None):
+        """The messages for one more try when nothing of the answer was left (an echo of the question) or it came in
+            another language (other): no tools, a plain nudge at the end"""
+        return _no_tools(msgs) + [{"role": "system", "content": ct._language.nudge(other) if other else refused_calls.ECHO_NUDGE}]
     ct._without_tools = _without_tools
 
     # the notices, warnings and tips of this answer: in the language of the answer (2.8: they were in the interface
@@ -1719,6 +1685,8 @@ async def _call_prepare(ct):
     # a question about current information has its own notice, which also names the privacy level
     if ct._web_off_level and not ct._current_notice:
         ct._notice = web_off_notice.notice(ct._web_off_level, ct._notice_code) + ct._notice
+    if ct.web_empty and ct.web_failed[0]:
+        ct._notice = web_failed_notice.notice(ct.web_failed[0], ct._notice_code) + ct._notice
     ct._notice = ct._current_notice + ct._notice  # live information the answer does not have (services/current_info.py)
     if ct.model_name != ct.wanted_model:
         _line = model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
@@ -1741,8 +1709,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = change_claims.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account,
-        ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))  # + a scam letter used (#586), a change no tool made
+    ct._after_notes = about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
+        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
 
 
 async def _call_streamed(ct):
@@ -1798,6 +1766,8 @@ async def _call_streamed(ct):
             hold = refused_calls.LeadingCall([t.get("name") for t in ct.active_tools])  # held until checked
             for chunk in date_list.guarded(ask, used, ct.dates_section, req.message, ct._today):  # no copy of the list
                 put(clean.feed(hold.feed(chunk)))
+                if language_guard.wrong(clean):
+                    break  # the rest is not waited for
             rest = hold.finish()
             again = None if run.stopped else ct._refused(hold.held)
             if again:
@@ -1812,10 +1782,10 @@ async def _call_streamed(ct):
             else:
                 put(clean.finish(note=False))
                 if not clean.shown.strip() and not run.stopped:
-                    # nothing of the answer is left (an echo of the question): once more, without tools
+                    # nothing of the answer is left (an echo, another language): once more, without tools
                     logger.warning("answer guard: no answer left; asked once more without tools")
-                    clean = ct._answer_stream()
-                    for chunk in ask(ct._without_tools(used)):
+                    other, clean = language_guard.wrong(clean), ct._answer_stream(again=True)
+                    for chunk in ask(ct._without_tools(used, other)):
                         put(clean.feed(chunk))
                     put(clean.finish(note=not run.stopped))
                 if not run.stopped:
@@ -1878,8 +1848,8 @@ async def _call_json(ct):
             req.base_url
         )
         def _clean(resp):
-            text = genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code)
+            text = about_question.fix(genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
@@ -1896,9 +1866,10 @@ async def _call_json(ct):
             llm_response = await asyncio.to_thread(_ask, used)
             llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
-        if not ct.content.strip():
-            logger.warning("answer guard: no answer left; asked once more without tools")
-            ct.content = _clean(await asyncio.to_thread(_ask, ct._without_tools(used)))
+        other = ct._language.found_other(ct.content)
+        if other or not ct.content.strip():
+            logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")
+            ct.content = _clean(await asyncio.to_thread(_ask, ct._without_tools(used, other))) or ct.content
         if not ct.content.strip():
             # nothing of the answer is left (empty, or only a raw copy of a passage, §54)
             ct.content = answer_guard.no_answer_message(ct._answer_code, ct._top_source)

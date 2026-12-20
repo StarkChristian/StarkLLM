@@ -77,7 +77,7 @@ export default function Trash({ token, onSignedOut }) {
     }
     const url = item.inTrash ? `/api/v1/trash/${item.kind}/${item.id}${query}` : deleteUrl(item, true);
     const { ok, body } = await call(url, { method: 'DELETE' }, t('Delete failed.'));
-    if (ok || body.detail?.code === 'file_in_use') trashChanged({ ...item, gone: true }); // in use: it waits in the trash
+    if (ok || body.detail?.code === 'file_in_use') trashChanged({ ...item, gone: true, forever: ok }); // in use: it waits in the trash
     if (!ok) return;
     toast.success(t('{name} is deleted for good.', { name: shown(item) }));
   };

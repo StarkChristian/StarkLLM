@@ -104,17 +104,17 @@ export async function stopOnEngine(answer, { fetch: fetchImpl, headers, timeoutM
 // The answers being written, each in its own chat: going to another chat leaves them running (S04: opening a new chat
 // killed the answer without a hint). A new question of a chat waits until a stopped answer of that chat is stored.
 //   stop(answer): stopOnEngine above, with the page's fetch; onStopped(answer, stored): show what is stored;
-//   onChange(): an answer began or ended
+//   onChange(): an answer began or ended; onEnd(answer): it ended by itself, not by Stop
 // A place is what the page shows: { chatId, view }; view is a number that changes with every chat that is opened. An
 // answer in a chat that is not created yet belongs to the view it was asked in.
-export function createAnswers({ stop, onStopped, onChange = () => {} }) {
+export function createAnswers({ stop, onStopped, onChange = () => {}, onEnd = () => {} }) {
   const running = new Map();   // turnId -> answer
   const storing = new Map();   // answer -> promise: stopped, not stored yet
   const at = (answer, place) => (answer.chatId != null ? String(answer.chatId) === String(place.chatId) : answer.view === place.view);
   const settled = (place) => Promise.all([...storing].filter(([a]) => at(a, place)).map(([, done]) => done)).then(() => {});
   return {
     begin({ turnId = newTurnId(), chatId = null, view = 0 } = {}) {
-      const answer = { turnId, requestIds: [turnId], chatId, view, text: '', note: '', fields: {}, stopped: false, controller: new AbortController() };
+      const answer = { turnId, requestIds: [turnId], chatId, view, text: '', note: '', fields: {}, stopped: false, startedAt: Date.now(), controller: new AbortController() };
       running.set(turnId, answer);
       onChange();
       return answer;
@@ -123,6 +123,7 @@ export function createAnswers({ stop, onStopped, onChange = () => {} }) {
       if (running.get(answer.turnId) !== answer) return false;
       running.delete(answer.turnId);
       onChange();
+      onEnd(answer);
       return true;
     },
     // the answer that is being written where the page is, or null

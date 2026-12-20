@@ -147,3 +147,15 @@ aside :focus-visible,
 
 /* The StarkLLM mark: BrandMark.jsx shows it gold on the dark themes (the violet one was 1.1-1.5:1 there) and violet
    with a dark edge on the light themes (--brand-mark in index.css; tests/brandMark.test.mjs checks every theme). */
+
+/* the cross that empties a search field: the browser draws it dark blue, hard to see in a dark theme */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-inline-start: 6px;
+  background: var(--text-secondary);
+  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
+  cursor: pointer;
+}

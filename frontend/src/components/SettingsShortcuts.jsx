@@ -30,6 +30,8 @@ export default function SettingsShortcuts() {
           shortcuts: [
             { keys: ['Enter'], desc: t('Send message') },
             { keys: ['Shift', 'Enter'], desc: t('Insert new line in message') },
+            { keys: [keyName('Ctrl'), 'Enter'], desc: t('Insert new line in message') },
+            { keys: [keyName('Ctrl'), 'F'], desc: t('Find in this chat') },
             { keys: [keyName('Ctrl'), 'Z'], desc: t('Undo text in input field') },
           ]
         },

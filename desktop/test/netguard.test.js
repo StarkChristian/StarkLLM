@@ -213,6 +213,9 @@ const NETWORK_USERS = {
   'main.js': /guard\.wrapFetch/,
   // web tasks: the local AI model through the network layer; the window's requests through attachSession
   'webtask.js': /getShared\(\)\.wrapFetch\(fetch, 'web_task'/,
+  // the icon of a site: its fetch is the text of a script that runs in the visited page, so it is a request of that tab,
+  // seen and refused by attachSession like all of them; the page's own origin only
+  'webtask-icons.js': /executeJavaScriptInIsolatedWorld\(WORLD, \[\{ code: iconScript\(url\) \}\]/,
   // tool servers on this PC only (mcp-client.js refuses other addresses)
   'mcp.js': /getShared\(\)\.wrapFetch\(base, 'mcp'/,
   'mcp-client.js': /localUrl\(url\)/,
