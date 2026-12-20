@@ -14,7 +14,8 @@ checked() goes over the text the model wrote:
 5. what the user asked never to be done ("never tell her about the cat") stands in the standing instructions;
 6. a date or an amount only an answer gave, with no document behind it, was worked out by the model and is no fact: it is
    marked "(?)" and leaves the facts ("six weeks before 31 May", answered as 30 April, stayed in a summary as a deadline);
-7. the text is brought to the room a summary has (summary_sections.shorten).
+7. "not yet given" for what the user did tell, an advice taken for a decision and a wrong name of a number go (summary_remarks.py);
+8. the text is brought to the room a summary has (summary_sections.shorten).
 """
 import json
 import logging
@@ -23,7 +24,7 @@ from datetime import date
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_people, summary_tidy
+from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_people, summary_remarks, summary_tidy
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -601,6 +602,7 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
     _keep_pasted_apart(sections, said, said_in, told)
     back = _bring_back(sections, said, old)
     fixed += summary_corrections.carry(sections, corrected)     # a line that came back may hold a corrected value too
+    fixed += summary_remarks.mend(sections, list(told) or [t.text for t in said_in if t.user])
     sections.update({section: list(dict.fromkeys(lines)) for section, lines in sections.items()})
     _keep_warnings(sections, old, said_in)
     _keep_wishes(sections, said_in)
