@@ -134,7 +134,7 @@ export default function DictationLanguages({ token }) {
 
       <div className={styles.form} role="group" aria-label={t('Languages I speak')}>
         {shown.map((code) => (
-          <label key={code} className={styles.label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <label key={code} className={styles.label} style={{ display: 'flex', alignItems: 'center', gap: 8, textTransform: 'none' }}>
             <input type="checkbox" checked={mine.includes(code)} disabled={busy || state.failed} onChange={() => toggle(code)} />
             <bdi>{languageLabel(code, ui)}</bdi>
           </label>
