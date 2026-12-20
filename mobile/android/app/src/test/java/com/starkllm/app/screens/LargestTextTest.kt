@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -77,6 +78,16 @@ class LargestTextTest : ScreenTest() {
             results.firstOrNull()?.let { n to it }
         }
 
+    /**
+     * Cut by more than half a letter. [cutTexts] goes by one pixel: in Persian and Arabic it also names texts that are
+     * whole in the picture (a space at a line's end, the taller line of their digits).
+     */
+    private fun cut(): List<String> = layouts().filter { (_, r) ->
+        val line = r.multiParagraph.height / r.lineCount.coerceAtLeast(1)
+        r.multiParagraph.didExceedMaxLines || r.multiParagraph.height - r.size.height > line / 3 ||
+            (0 until r.lineCount).any { r.isLineEllipsized(it) || r.getLineRight(it) - r.getLineLeft(it) - r.size.width > line / 4 }
+    }.map { (_, r) -> r.layoutInput.text.text }
+
     /** words that go on in the next line because the line is narrower than the word */
     private fun brokenWords(): List<String> = layouts().flatMap { (_, r) ->
         val t = r.layoutInput.text.text
@@ -89,8 +100,7 @@ class LargestTextTest : ScreenTest() {
             val roots = compose.onAllNodes(isRoot()).fetchSemanticsNodes().size
             if (roots == 1) screenshot("largest-$name") else (0 until roots).forEach { screenshotOfWindow("largest-$name-$it", it) }
         }.onFailure { println("no picture of $name: $it") }
-        // a single digit in its circle: the line of Persian digits is taller than its box, nothing of it is cut
-        cutTexts().filterNot { c -> names.any { c.contains(it) } || c.substringAfter(": ").length == 1 }.forEach { problems += "$name cut: $it" }
+        cut().filterNot { c -> names.any { c.contains(it) } }.forEach { problems += "$name cut: $it" }
         brokenWords().forEach { problems += "$name broken: $it" }
         runCatching { assertEveryTapTargetIsLabelled() }.onFailure { problems += "$name: ${it.message}" }
     }
@@ -127,6 +137,15 @@ class LargestTextTest : ScreenTest() {
     @Test fun deadlines() = each("deadlines") { _, vm -> DeadlinesScreen(Demo.state().copy(screen = Screen.Deadlines, notice = unreachable), vm, {}) }
     @Test fun thisPc() = each("pc") { a, vm -> ThisPcScreen(Demo.state(level = "manage").copy(screen = Screen.ThisPc, notice = unreachable), vm, a, {}) }
     @Test fun settings() = each("settings") { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, {}) }
+
+    @Test
+    fun threeThemesInARow() {
+        show(device = page("fa"), fontScale = LARGEST_TEXT, theme = "light") { a, vm -> AsOnThePhone { SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, {}) } }
+        // the first choices of the page are the themes; with the widths rounded up the third one went to the next row
+        val tiles = compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).fetchSemanticsNodes().take(3).map { it.boundsInRoot }
+        assertTrue("$tiles", tiles.size == 3 && tiles.all { it.top == tiles[0].top } && tiles.map { it.left }.distinct().size == 3)
+    }
+
     @Test fun workspaces() = each("workspaces") { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces), vm, {}) }
     @Test fun documents() = each("documents") { _, vm -> DocumentsScreen(Demo.state().copy(screen = Screen.Documents), vm, {}) }
     @Test fun privacy() = each("privacy") { a, vm -> PrivacyScreen(Demo.state(level = "manage").copy(screen = Screen.Privacy), vm, a, {}) }
