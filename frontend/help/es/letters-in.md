@@ -8,7 +8,7 @@ StarkLLM puede leer las cartas que usted fotografía o escanea, y puede recoger 
 
 ## Lectura de fotos y escaneos {#ocr}
 
-Abra **Lectura de fotos y escaneos**. StarkLLM lee las fotos y los escaneos en este PC. Diez idiomas vienen incluidos con el programa: inglés, chino, español, árabe, francés, alemán, japonés, turco, persa e italiano. Al principio están marcados el inglés y el alemán.
+Abra **Lectura de fotos y escaneos**. StarkLLM lee las fotos y los escaneos en este PC. Diez idiomas vienen incluidos con el programa: inglés, chino, español, árabe, francés, alemán, japonés, turco, persa e italiano. Mientras usted no elija, están marcados el inglés, el alemán y el idioma de la aplicación.
 
 1. Marque los idiomas de sus cartas, como máximo cuatro a la vez. Cuantos más haya, más lenta e insegura es la lectura.
 2. Si un idioma no está instalado, elija primero **Descargar** junto a él. Solo esta descarga usa internet, y no se envía nada sobre usted ni sobre sus documentos.
@@ -19,6 +19,8 @@ Un documento que ya se ha leído solo se vuelve a leer después de **Reindexar**
 Lo que mejor se lee es una foto nítida, recta y con buena luz. Las cartas en árabe y en persa se leen con menos fiabilidad que las cartas en inglés y en alemán: compare, por favor, los nombres, los importes y las fechas con la carta.
 
 Si no se puede reconocer el texto, un modelo de IA lee la imagen, y StarkLLM no toma de ella ninguna fecha, importe ni plazo.
+
+Cuando las cifras de una respuesta pueden venir de una foto o de un escaneo, aparece una línea bajo la primera respuesta sobre esa imagen y en la ventana de las fuentes: «Leído de una imagen: compruebe los importes, las fechas y los números en el original.» Hágalo con todo lo importante: una cifra mal leída tiene el mismo aspecto que una correcta.
 
 > **Nota:** Solo el administrador de este StarkLLM (su primera cuenta) puede añadir idiomas o elegir cuáles se leen.
 

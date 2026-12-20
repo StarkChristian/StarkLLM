@@ -8,7 +8,7 @@ StarkLLM, fotoğrafını çektiğiniz veya taradığınız mektupları okuyabili
 
 ## Fotoğrafları ve taramaları okuma {#ocr}
 
-**Fotoğrafları ve taramaları okuma** bölümünü açın. StarkLLM fotoğrafları ve taramaları bu bilgisayarda okur. On dil programla birlikte gelir: İngilizce, Çince, İspanyolca, Arapça, Fransızca, Almanca, Japonca, Türkçe, Farsça ve İtalyanca. Başlangıçta İngilizce ve Almanca işaretlidir.
+**Fotoğrafları ve taramaları okuma** bölümünü açın. StarkLLM fotoğrafları ve taramaları bu bilgisayarda okur. On dil programla birlikte gelir: İngilizce, Çince, İspanyolca, Arapça, Fransızca, Almanca, Japonca, Türkçe, Farsça ve İtalyanca. Siz seçim yapana kadar İngilizce, Almanca ve uygulamanın dili işaretlidir.
 
 1. Mektuplarınızın dillerini işaretleyin, aynı anda en fazla dört dil. Daha fazla dil okumayı yavaşlatır ve güvenilirliği azaltır.
 2. Bir dil yüklü değilse önce yanındaki **İndir** düğmesini seçin. Yalnızca bu indirme interneti kullanır ve sizinle veya belgelerinizle ilgili hiçbir şey gönderilmez.
@@ -19,6 +19,8 @@ Daha önce okunmuş bir belge ancak **Yeniden dizinle** sonrasında yeniden okun
 En iyi okunan, net, düz ve iyi ışıkta çekilmiş bir fotoğraftır. Arapça ve Farsça mektuplar İngilizce ve Almanca mektuplar kadar güvenilir okunmaz: lütfen adları, tutarları ve tarihleri mektupla karşılaştırın.
 
 Metin tanınamazsa resmi bir yapay zekâ modeli okur ve StarkLLM bundan hiçbir tarih, tutar veya son tarih almaz.
+
+Bir yanıttaki sayılar bir fotoğraftan veya taramadan gelmiş olabilirse, bununla ilgili ilk yanıtın altında ve kaynaklar penceresinde bir satır görünür: “Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.” Önemli olan her şeyde lütfen bunu yapın: yanlış okunmuş bir sayı, doğru olandan farklı görünmez.
 
 > **Not:** Dil eklemeyi veya hangi dillerin okunacağını seçmeyi yalnızca bu StarkLLM'in yöneticisi (ilk hesabı) yapabilir.
 

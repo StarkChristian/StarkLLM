@@ -8,7 +8,7 @@ StarkLLM peut lire les courriers que vous photographiez ou numérisez, et il peu
 
 ## Lecture des photos et des scans {#ocr}
 
-Ouvrez **Lecture des photos et des scans**. StarkLLM lit les photos et les scans sur ce PC. Dix langues sont fournies avec le programme : l'anglais, le chinois, l'espagnol, l'arabe, le français, l'allemand, le japonais, le turc, le persan et l'italien. Au départ, l'anglais et l'allemand sont cochés.
+Ouvrez **Lecture des photos et des scans**. StarkLLM lit les photos et les scans sur ce PC. Dix langues sont fournies avec le programme : l'anglais, le chinois, l'espagnol, l'arabe, le français, l'allemand, le japonais, le turc, le persan et l'italien. Tant que vous n'avez rien choisi, l'anglais, l'allemand et la langue de l'application sont cochés.
 
 1. Cochez les langues de vos courriers, quatre au plus à la fois. Plus il y en a, plus la lecture est lente et incertaine.
 2. Si une langue n'est pas installée, choisissez d'abord **Télécharger** à côté d'elle. Seul ce téléchargement utilise Internet, et rien sur vous ni sur vos documents n'est envoyé.
@@ -19,6 +19,8 @@ Un document déjà lu n'est relu qu'après **Réindexer**. Si un courrier semble
 Une photo nette, droite et bien éclairée se lit le mieux. Les courriers en arabe et en persan sont lus moins sûrement que ceux en anglais et en allemand : veuillez comparer les noms, les montants et les dates avec le courrier.
 
 Si le texte ne peut pas être reconnu, un modèle d'IA lit l'image, et StarkLLM n'en tire alors ni dates, ni montants, ni échéances.
+
+Quand les chiffres d'une réponse peuvent venir d'une photo ou d'un scan, une ligne figure sous la première réponse à ce sujet et dans la fenêtre des sources : « Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original. » Faites-le pour tout ce qui compte : un chiffre mal lu ne se distingue pas d'un chiffre juste.
 
 > **Note :** Seul l'administrateur de ce StarkLLM (son premier compte) peut ajouter des langues ou choisir celles qui sont lues.
 
