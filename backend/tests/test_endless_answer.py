@@ -61,6 +61,16 @@ def test_honest_long_answers_are_never_stopped():
         assert stopped_at(text)[0] is None, text[:60]
 
 
+def test_a_song_with_a_chorus_is_never_stopped():
+    chorus = "Oh, come home with me tonight,\nwhere the river meets the light.\n"
+    verses = ["The road is long, the moon is low,\n", "I count the lamps, I walk them slow,\n", "The wind is warm, the bells are near,\n"]
+    song = "".join(verse * 2 + chorus * 2 for verse in verses)  # 18 lines, the same ones again and again
+    assert len(song.splitlines()) == 18
+    for text in (song, song + chorus, "\n".join(["La la la, la la la la"] * 20)):
+        for size in (1, 4, 50):
+            assert stopped_at(text, size=size) == (None, len(text))
+
+
 def test_the_texts_of_this_project_hold_nothing_that_would_be_stopped():
     root, seen = Path(__file__).resolve().parents[2], 0
     for path in [*root.glob("docs/**/*.md"), *root.glob("*.md"), *(root / "backend" / "app").glob("**/*.py"), *(root / "frontend" / "src").glob("**/*.js*")]:

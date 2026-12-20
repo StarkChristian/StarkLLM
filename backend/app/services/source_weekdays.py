@@ -30,7 +30,9 @@ _SHORT = {
 }
 
 
-_PLAIN = [(re.compile(rf"(?<![\w/])(?<!Black )(?<!Good )(?<!Cyber )(?:{day})(?!\w)"), number) for days in _FULL.values() for number, day in enumerate(days)]
+# names of feasts and sales days stay as they are: "Good Friday", "Mardi Gras"
+_NO_NAME = "".join(f"(?<!{word} )" for word in ("Black", "Good", "Cyber", "Ash", "Palm", "Easter", "Holy", "Maundy", "Shrove", "Whit"))
+_PLAIN = [(re.compile(rf"(?<![\w/]){_NO_NAME}(?:{day})(?!\w| [Gg]ras\b)"), number) for days in _FULL.values() for number, day in enumerate(days)]
 # a short form counts only in a range of days ("Mon-Fri", "Di - So") or in front of a time ("Sat 10:00", "Sa. 10 Uhr")
 _RANGES, _TIMED = [], []
 for _days in _SHORT.values():

@@ -34,7 +34,8 @@ def test_the_persian_name_stands_instead_of_the_day(text, wanted):
 
 @pytest.mark.parametrize("text", [
     "He sat down in the sun. So 5 Euro. Do 10 things. Mo has a cat.", "Pl\u00e1cido Domingo and Ernesto Sabato",
-    "URL: https://museum.example/Monday-menu", "[Source 1: Sunday Times]\nURL: https://a.example", "Mondayish", "Black Friday and Cyber Monday offers", ""])
+    "URL: https://museum.example/Monday-menu", "[Source 1: Sunday Times]\nURL: https://a.example", "Mondayish", "Black Friday and Cyber Monday offers",
+    "Mardi Gras, Mardi gras, Ash Wednesday, Palm Sunday, Good Friday, Easter Monday", ""])
 def test_what_is_no_weekday_stays(text):
     assert named(text, "fa") == text
 
