@@ -385,6 +385,20 @@
   },
   {
    "part": "Models, voices and fonts",
+   "name": "fa_IR-mana-tinyava (tiny-ava v2)",
+   "licence": "CC BY 4.0 (Mehdi Allahyari / OncillaAI), recordings Mana-TTS CC0-1.0",
+   "link": "https://huggingface.co/mehdi-hf/tiny-ava/blob/3640815e1b1b428421b48f4a4b760e678f27dd39/README.md",
+   "where": "not in the setup: fetched when the user asks for it (read aloud); Persian is not offered yet"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "persian-g2p-tiny",
+   "licence": "MIT (Mehdi Allahyari), data HomoRich-G2P-Persian CC0-1.0",
+   "link": "https://huggingface.co/mehdi-hf/persian-g2p-tiny/blob/3f6994c82e52628fe948102a7009d281fc9aa99d/README.md",
+   "where": "not in the setup: fetched when the user asks for it (read aloud); Persian is not offered yet"
+  },
+  {
+   "part": "Models, voices and fonts",
    "name": "fr_FR-siwis-medium",
    "licence": "voice data CC BY 4.0 (SIWIS), base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT",
    "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/fr/fr_FR/siwis/medium/MODEL_CARD",

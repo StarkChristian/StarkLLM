@@ -51,6 +51,11 @@ model card (docs/reading-aloud.md). Those under the Creative Commons Attribution
   voice made by "ozgurguler" on Hugging Face from LJ Speech (public domain). Changes by
   its maker: resampled, texts written out, clips left out. The speaker asks
   that the voice is not used to pass for a real person.
+- Persian (prepared, not offered yet): Powered by tiny-ava (Mehdi Allahyari /
+  OncillaAI), https://huggingface.co/mehdi-hf/tiny-ava, unchanged; recordings
+  Mana-TTS (CC0), https://huggingface.co/datasets/MahtaFetrat/Mana-TTS. The
+  sounds of the letters: persian-g2p-tiny, Mehdi Allahyari, MIT,
+  https://huggingface.co/mehdi-hf/persian-g2p-tiny
 - French, Italian and Chinese were trained on from a voice made of Hi-Fi TTS,
   NVIDIA, https://www.openslr.org/109/
 - base voice nl_BE-rdh: https://github.com/r-dh/dutch-vl-tts

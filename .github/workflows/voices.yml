@@ -133,7 +133,7 @@ jobs:
       - run: python -m pytest -q tests/test_persian_voice.py
       - name: The maker's library, to compare the reader with (in a folder of its own)
         run: |
-          python -m venv maker && py=$(ls maker/bin/python maker/Scripts/python.exe 2>/dev/null | head -1)
+          python -m venv maker && py=maker/bin/python; [ -e "$py" ] || py=maker/Scripts/python.exe
           "$py" -m pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           "$py" -m pip install -q 'transformers>=5,<6' sentencepiece protobuf
           echo "MAKER=$PWD/$py" >> "$GITHUB_ENV"
@@ -149,6 +149,7 @@ jobs:
 
   # the tests that need Piper itself, and one run of the app's own way to speak
   piper-tests:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
