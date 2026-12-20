@@ -18,14 +18,14 @@
    "name": "libtashkeel (model)",
    "licence": "MIT",
    "link": "https://github.com/mush42/libtashkeel",
-   "where": "piper-tts (piper/tashkeel)"
+   "where": "piper-tts (piper_tts/tashkeel)"
   },
   {
    "part": "Inside Python packages",
    "name": "Nakdimon (model)",
    "licence": "MIT",
    "link": "https://github.com/elazarg/nakdimon",
-   "where": "piper-tts (piper/hebrew; not in the Windows and macOS packages)"
+   "where": "piper-tts (piper_tts/hebrew; not in the Windows and macOS packages)"
   },
   {
    "part": "Inside Python packages",

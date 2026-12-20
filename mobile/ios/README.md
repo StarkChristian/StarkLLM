@@ -42,7 +42,7 @@ and, with `AUDIT=1`, runs Apple's accessibility audit and prints what it finds (
 table. If the app comes up in the simulator's own language and text size, leave `AUDIT_SIZE` out and set the size on the
 simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra-extra-extra-large` (back with `large`).
 
-A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
+A "Contrast failed" on text that the audit scrolled partly behind the navigation bar, or off the screen,
 is marked "(behind a bar)": the glass fades it there, its colours are not the cause.
 
 ## On a real iPhone

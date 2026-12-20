@@ -40,7 +40,7 @@ final class PairingPasteTests: XCTestCase {
         if scan.waitForExistence(timeout: 10) {
             scan.tap()
         } else {
-            app.tabBars.buttons.element(boundBy: 2).tap()
+            app.go(to: .pc)
             let plus = app.cells.containing(.image, identifier: "plus").firstMatch
             for _ in 0..<6 where !plus.exists || !plus.isHittable { app.swipeUp() }
             plus.tap()
