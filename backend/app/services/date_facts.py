@@ -295,16 +295,23 @@ def section(today: date, question: str, passages: str = "") -> str:
     # ends, the Turkish answer said 12 October 2027 and the Arabic one 11 February 2027 for a notice of two months.
     # a period the letter counts from its own date ("within 60 days from the date of this letter") is counted from
     # that date, never from today (#589: "today + 60 days" was copied as the last day to object)
-    from app.services import letter_periods
+    from app.services import contract_end, letter_periods, notice_end
     own = letter_periods.found(passages)
     counted = letter_periods.counted_periods(passages)
     found = [p for p in found if p not in counted or p in periods(question)]
-    notice = [p for p in notice_periods_in(passages) if p in found] if NOTICE.search(normalize_digits(question)) else []
-    if notice:
+    # a period that has to pass before the contract ends is counted back from that end, never from today (notice_end.py)
+    notices = notice_end.in_passages(passages, named or today)
+    backs = [p for p in notices if p.kind != "today"]
+    running = [(p.n, p.unit) for p in notices if p.kind == "today"]
+    found = [p for p in found if p in running or p in periods(question) or p not in [(b.n, b.unit) for b in backs]]
+    notice = [p for i, p in enumerate(running) if p in found and p not in running[:i]] if NOTICE.search(normalize_digits(question)) else []
+    backs = backs if contract_end.asked(question) else []
+    if notice or backs:
         found = [p for p in periods(question) if p not in notice] + notice
         written = []
     anchors = (asked or [named or today])[:MAX_ANCHORS]
     lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
+    lines += [notice_end.fact(p, cal, named or today) for p in backs[:MAX_PERIODS]]
     if asked or found:
         lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
                   for a in anchors for n, unit in found[:MAX_PERIODS]]

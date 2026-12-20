@@ -39,7 +39,7 @@ from app.services import cloud_keys, source_quality, retrieval_plan, judged_lett
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files
+from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, whole_text
 from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import date_check, date_list, endless_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
@@ -606,6 +606,11 @@ async def _gather_turn(ct):
     if getattr(req, "use_web_search", False) and req.page is None and not ct.tool_result_turn and (
             about_question.only_about_app(req.message) or world_time.known_in_chat(ct)):
         req.use_web_search = False  # "Who made you?", "What time is it in Tokyo?": the app knows it, no search service is asked
+
+    # "Show me the whole speech as it is now": the stored message itself, without the model (services/whole_text.py)
+    if shown := whole_text.answer(ct):
+        ct.handed_over = ct.run is not None
+        return _rule_answer(request, response, ct.run, db, ct.chat_obj, ct.user_msg, ct.question_id, *shown, ct.chat_renamed, False)
 
     # ---- A question about today's news, events, weather, prices or scores (services/current_info.py): a model on
     # this PC knows nothing of today (2.8, owner: qwen3 said "today's important news in the world is about me").
