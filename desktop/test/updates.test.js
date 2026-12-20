@@ -312,8 +312,45 @@ test('a version newer than the latest release (a test build) is offered nothing,
   assert.doesNotMatch(src, /allowDowngrade\s*=\s*true/, 'electron-updater must never install an older version');
 });
 
-// ── macOS: no signed Mac release yet ──
-test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check says that there are no Mac updates', async () => {
+// ── macOS: told about a new version, installs nothing ──
+const MAC_RELEASE = { tag_name: 'v2.1.0', assets: [{ name: 'StarkLLM-Setup-2.1.0.exe' }, { name: 'StarkLLM-v2.1.0-mac-arm64.dmg' }] };
+
+test('a Mac is told about a new version and sent to the download page; nothing is loaded or started', async () => {
+  const au = fakeUpdater();
+  const sp = fakeSpawn();
+  const { u, calls, dir } = harness({ answers: [0, 0], packaged: true, autoUpdater: au, spawn: sp.spawn, platform: 'darwin', release: MAC_RELEASE });
+  u.setEnabled(true);
+  await u.onStart();
+  assert.strictEqual(calls.dialogs.length, 1);
+  assert.match(calls.dialogs[0], /2\.1\.0 is available/);
+  assert.deepStrictEqual(calls.opened, [DOWNLOAD_PAGE]);
+  u.installOnQuit();
+  await flush();
+  assert.deepStrictEqual(au.calls, [], 'electron-updater is not used');
+  assert.deepStrictEqual(sp.runs, [], 'no installer');
+  assert.ok(!fs.existsSync(path.join(dir, 'backups')));
+});
+
+test('a Mac asks before the first check, as Windows does, and asks nothing after a no, offline or at the most private level', async () => {
+  const no = harness({ answers: [1], platform: 'darwin', release: MAC_RELEASE });
+  await no.u.onStart();
+  assert.match(no.calls.dialogs[0], /Check for new StarkLLM versions/);
+  assert.strictEqual(no.calls.fetch, 0);
+  const { createGuard } = require('../netguard');
+  for (const level of ['offline', 'confidential']) {
+    const guard = createGuard({ dir: null });
+    guard.setLevel(level);
+    assert.strictEqual(guard.getLevel(), level);
+    const { u, calls } = harness({ answers: [0, 0], platform: 'darwin', release: MAC_RELEASE, more: { guard } });
+    u.setEnabled(true);
+    await u.onStart();
+    assert.strictEqual((await u.check({ manual: true, inPage: true })).error, 'offline');
+    assert.strictEqual(calls.fetch, 0);
+    assert.strictEqual(calls.dialogs.length, 0);
+  }
+});
+
+test('a release without a file for the Mac is not offered to a Mac; a check says that there are no Mac updates', async () => {
   const au = fakeUpdater();
   const sp = fakeSpawn();
   const { u, calls, dir } = harness({ answers: [0, 0, 0, 0], packaged: true, autoUpdater: au, spawn: sp.spawn, platform: 'darwin' });
@@ -322,13 +359,12 @@ test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check
   assert.strictEqual(calls.dialogs.length, 0, 'no question and no offer on start');
   // Settings > About: the page shows the sentence itself
   const page = await u.check({ manual: true, inPage: true });
-  assert.deepStrictEqual(page, { show: false, note: 'There are no StarkLLM updates for Mac yet.' });
+  assert.deepStrictEqual(page, { show: false, latest: '2.1.0', note: 'There are no StarkLLM updates for Mac yet.' });
   assert.strictEqual(calls.dialogs.length, 0);
   await u.check({ manual: true });
   assert.deepStrictEqual(calls.dialogs, ['There are no StarkLLM updates for Mac yet.']);
   u.installOnQuit();
   await flush();
-  assert.strictEqual(calls.fetch, 0, 'GitHub is not contacted');
   assert.deepStrictEqual(au.calls, [], 'electron-updater is not used');
   assert.deepStrictEqual(sp.runs, [], 'no installer');
   assert.deepStrictEqual(calls.opened, [], 'no download page');
@@ -338,8 +374,8 @@ test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check
 test('the page and the menus of a Mac follow the updater', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
   assert.match(main, /note: r && r\.note,\s+upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
-  assert.match(main, /!updater\.available \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
-  assert.strictEqual(harness({ platform: 'darwin' }).u.available, false);
+  assert.match(main, /!updater\.available \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu has the update entries');
+  assert.strictEqual(harness({ platform: 'darwin' }).u.available, true);
   assert.strictEqual(harness({ platform: 'win32' }).u.available, true);
 });
 
@@ -771,9 +807,9 @@ test('without the user\'s yes to update checks a failed engine sends nothing', a
   assert.strictEqual(calls.fetch, 0);
 });
 
-test('the engine-problem page has "Check for updates", except on a Mac', () => {
+test('the engine-problem page has "Check for updates", on a Mac too', () => {
   const { buildErrorPage } = require('../diagnostics');
   const d = { docker: 'running', ollama: false, ollamaInstalled: true, missingModels: [], backend: false, engine: { ok: false, stage: 'engine', logFile: 'engine.log' } };
   assert.match(buildErrorPage(d, { platform: 'win32' }), /href="starkllm-update:">Check for updates</);
-  assert.doesNotMatch(buildErrorPage(d, { platform: 'darwin' }), /starkllm-update/);
+  assert.match(buildErrorPage(d, { platform: 'darwin' }), /href="starkllm-update:">Check for updates</);
 });
