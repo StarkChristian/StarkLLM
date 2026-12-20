@@ -1,6 +1,6 @@
 name: Model names
 
-# Ollama's library changes under us: "phi3.5:mini" is gone, and "qwen3:4b" became a model that always thinks first.
+# Names in Ollama's library change: "phi3.5:mini" is not there, and "qwen3:4b" is a model that always thinks first.
 # Every Monday: does Ollama still have each model name StarkLLM recommends or uses by default, and does it still behave
 # as noted in scripts/model-names.json (scripts/check-model-names.py)? Not part of the pull request checks: the answer
 # depends on Ollama's site, not on the change.

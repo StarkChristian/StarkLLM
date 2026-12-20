@@ -12,7 +12,7 @@ Noted per name: "model" (the start of the file's digest: another value is anothe
 does) or "always" (the template opens a thought whatever the app asks: a long wait before the first word; such a name
 must not be recommended). Models that Ollama runs with a built-in template say "built-in" where the file cannot tell.
 
-December 2026: "phi3.5:mini" had gone from the library, and "qwen3:4b" had become the thinking-only version.
+Found in December 2026: "phi3.5:mini" is not in the library, and "qwen3:4b" has been the thinking-only version since 2025.
 """
 import json
 import re

@@ -1,4 +1,4 @@
-"""A model that thinks before every answer ("qwen3:4b" since December 2026): its thought is never shown as the answer, the
+"""A model that thinks before every answer ("qwen3:4b"): its thought is never shown as the answer, the
 page names the version that answers at once (services/always_thinks.py), and no such model is recommended
 (scripts/model-names.json)."""
 import importlib.util
