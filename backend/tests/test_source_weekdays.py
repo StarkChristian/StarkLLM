@@ -116,6 +116,44 @@ def test_a_letter_is_read_with_persian_days_and_shown_with_its_own_words(env, mo
     assert "sp\u00e4testens Mittwoch, 10:00 Uhr" in state["prompts"][-1]
 
 
+# "write a German letter about it", "answer in German", and one that asks for no other language
+FA_GERMAN_LETTER = "\u0628\u0631 \u0627\u0633\u0627\u0633 \u0627\u06cc\u0646 \u0646\u0627\u0645\u0647 \u06cc\u06a9 \u0646\u0627\u0645\u0647 \u0628\u0647 \u0632\u0628\u0627\u0646 \u0622\u0644\u0645\u0627\u0646\u06cc \u0628\u0646\u0648\u06cc\u0633"
+FA_IN_PERSIAN = FA_GERMAN_LETTER.replace("\u0622\u0644\u0645\u0627\u0646\u06cc", "\u0641\u0627\u0631\u0633\u06cc")
+
+
+def test_a_text_wished_in_another_language_gets_no_persian_days(env, monkeypatch, tmp_path):
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.services.rag_service import rag_service
+    from app.services.source_weekdays import answer_code
+    assert answer_code(FA_GERMAN_LETTER, "fa") is None
+    assert answer_code(FA_IN_PERSIAN, "fa") == answer_code(FA_KEY, "fa") == "fa"
+    ask, state = env
+    path = str(tmp_path / "Brief.txt")
+    with SessionLocal() as db:
+        db.add(models.Document(workspace_id=state["workspace"], filename="Brief.txt", filepath=path, file_type="txt", status="indexed"))
+        db.commit()
+    found = [{"id": "c1", "content": LETTER, "distance": 0.1, "score": 0.9, "reranker_score": 5.0,
+              "metadata": {"file_name": "Brief.txt", "source": path, "file_path": path, "page": 0, "chunk": 0}}]
+    monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([dict(f) for f in found], []))
+    ask(FA_GERMAN_LETTER, web=False)
+    assert "sp\u00e4testens Mittwoch, 10:00 Uhr" in state["prompts"][-1] and f"sp\u00e4testens {WEDNESDAY}" not in state["prompts"][-1]
+    ask(FA_IN_PERSIAN, web=False)
+    assert f"sp\u00e4testens {WEDNESDAY}, 10:00 Uhr" in state["prompts"][-1]
+
+
+def test_the_dates_get_no_weekday_in_the_language_of_the_question_either():
+    from datetime import date
+    from app.services.weekday_calendar import prompt_part
+    part = lambda question: prompt_part(date(2026, 12, 20), question, "Termin am 11. Januar 2027.")
+    monday = "\u062f\u0648\u0634\u0646\u0628\u0647"
+    assert "SOLAR HIJRI DATES" in part(FA_IN_PERSIAN) and monday in part(FA_IN_PERSIAN)
+    assert "SOLAR HIJRI DATES" not in part(FA_GERMAN_LETTER) and monday not in part(FA_GERMAN_LETTER)
+    assert "Montag" in part("Schreibe dem Hausmeister einen Brief zum Termin am 11. Januar 2027.")
+    english = part("Schreibe dem Hausmeister einen Brief auf Englisch zum Termin am 11. Januar 2027.")
+    assert "Montag" not in english and "CALENDAR (worked out by StarkLLM" in english
+
+
 def test_a_quotation_with_the_persian_day_is_no_false_one():
     from app.services.chat_pipeline.citations import _sources_used
     persian = "\u062f\u0631 \u0646\u0627\u0645\u0647 \u0622\u0645\u062f\u0647 \u0627\u0633\u062a \u06a9\u0647 \u06a9\u0644\u06cc\u062f \u0631\u0627 \u0628\u0627\u06cc\u062f \u062a\u062d\u0648\u06cc\u0644 \u062f\u0647\u06cc\u062f: "

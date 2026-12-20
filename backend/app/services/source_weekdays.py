@@ -84,3 +84,11 @@ def named(text: str, language: Optional[str]) -> str:
         return text
     except Exception:  # a help for the model may never cost the answer
         return text
+
+
+def answer_code(question: str, language: Optional[str]) -> Optional[str]:
+    """The language (of the question) for named(), None when the question asks for a text in another one: a Persian request
+    for a German letter got "am <Monday in Persian>, 11. Januar" to copy from."""
+    from app.services.chat_pipeline.answer_text import _LANGUAGE_CODES
+    from app.services.language_wish import asked_languages
+    return None if any(_LANGUAGE_CODES.get(wished) != language for wished in asked_languages(question or "")) else language

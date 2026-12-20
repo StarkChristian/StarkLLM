@@ -1181,7 +1181,7 @@ async def _fit_sections(ct):
     if req.use_knowledge_base:
         ct.kb_section = f"""
 {prompt_labels.KB_PASSAGES}
-{untrusted.data_block(source_weekdays.named(ct.kb_context, answer_language_code(ct._tool_question or req.message, req.language))) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
+{untrusted.data_block(source_weekdays.named(ct.kb_context, source_weekdays.answer_code(ct._tool_question or req.message, answer_language_code(ct._tool_question or req.message, req.language)))) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
 """
         if ct.kb_file_list:
             ct.kb_file_list_section = f"""
@@ -1194,7 +1194,7 @@ async def _fit_sections(ct):
     if getattr(req, "use_web_search", False) and ct.web_context:
         ct.web_section = f"""
 {prompt_labels.WEB}
-{untrusted.data_block(source_weekdays.named(ct.web_context, answer_language_code(req.message, req.language)))}
+{untrusted.data_block(source_weekdays.named(ct.web_context, source_weekdays.answer_code(req.message, answer_language_code(req.message, req.language))))}
 """
     elif ct.web_empty:  # say what happened, not "I cannot reach the internet"
         ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent, ct.docs_available)
@@ -1217,7 +1217,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
 """
     # the retrieved text is data between markers; the prompt says so (services/untrusted.py)
     # only the model reads the weekdays in Persian: ct.ws_context, the sources and the checks keep the letter's own words
-    ct.ws_block = untrusted.data_block(source_weekdays.named(ct.ws_context, answer_language_code(ct._tool_question or req.message, req.language))) if ct.ws_context else ""
+    ct.ws_block = untrusted.data_block(source_weekdays.named(ct.ws_context, source_weekdays.answer_code(ct._tool_question or req.message, answer_language_code(ct._tool_question or req.message, req.language)))) if ct.ws_context else ""
     ct.no_passages = "(none: no passage of the user's documents is about this question)"
     # the user's own tools come first for what they reach (2.7.0 rc2: "the context does not contain the local file system")
     ct.own_tools, ct.tools_first = tool_scope.own_tools_first(ct)

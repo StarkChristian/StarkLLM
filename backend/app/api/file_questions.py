@@ -62,7 +62,7 @@ def ask_about_file(
     # always the Ollama of this PC, as a side question: the file goes to no online provider
     model_name = _chat_model(SimpleNamespace(model=model, provider="ollama"), current_user.default_model)
     answer_language = language_of(question) or language_name(language)
-    text = source_weekdays.named(text, answer_language_code(question, language))  # for a Persian answer; the file stays
+    text = source_weekdays.named(text, source_weekdays.answer_code(question, answer_language_code(question, language)))  # for a Persian answer; the file stays
     messages, rules = file_question.messages_for(text, whole, name, question, (previous_question, previous_answer),
                                                  answer_language)
     options = {"temperature": 0.2}
