@@ -1,6 +1,10 @@
 """Layered summaries of large documents (services/summaries.py, roadmap phase 2)."""
 import json
 
+from types import SimpleNamespace
+
+import pytest
+
 from app.services import summaries as S
 
 
@@ -152,6 +156,14 @@ def test_power_and_temperature_are_unknown_without_windows_or_nvidia(monkeypatch
         assert S._power() == "none"
     monkeypatch.setattr(S.shutil, "which", lambda name: None)
     assert S._gpu_temperature() is None
+
+
+@pytest.mark.parametrize("said,degrees", [("38\n", 38), ("38.19\n", 38), ("45\n83.5\n", 83), ("[N/A]\n61.0\n", 61), ("[N/A]\n", None), ("", None)])
+def test_the_temperature_is_read_with_and_without_decimals(monkeypatch, said, degrees):
+    """MSI, 20 December 2026: nvidia-smi wrote "38.19" there, which was read as no temperature at all."""
+    monkeypatch.setattr(S.shutil, "which", lambda name: "nvidia-smi")
+    monkeypatch.setattr(S.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=said, returncode=0))
+    assert S._gpu_temperature() == degrees
 
 
 def test_the_overview_of_the_first_retrieved_document_with_summaries(tmp_path, monkeypatch):
