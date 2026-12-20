@@ -64,7 +64,7 @@ test('the Model Hub can be closed during a download: the privacy switch lies und
   assert.doesNotMatch(hub.slice(at, hub.indexOf('</button>', at)), /disabled/);
   assert.doesNotMatch(hub, /!pullingModel && onClose\(\)/);
   // a model that finishes while the window is closed does not change the model of the open chat
-  assert.match(hub, /if \(onModelSelect && \(openRef\.current \|\| !currentModel\)\)/);
+  assert.match(hub, /if \(onModelSelect && !isUncensoredName\(target\) && \(openRef\.current \|\| !currentModel\)\)/);
 });
 
 test('a download the switch ended says so in the language of the app, without the English sentence of the engine', () => {
