@@ -1,13 +1,16 @@
 """The small search model comes with the engine (Docker image, packages); the engine itself never loads it from the network."""
 import asyncio
+import contextlib
 import logging
 import os
 import pathlib
 import subprocess
 import sys
+import threading
 
 import pytest
 
+from app.core import chroma_store
 from app.services import small_reranker
 from app.services.rag_service import RAGService
 
@@ -17,9 +20,19 @@ MODEL = small_reranker.MODEL
 
 @pytest.fixture
 def no_model(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
+    """In a folder of its own. The search index is named relative to the working folder, and some seconds after a test has
+    deleted a collection it is opened anew: here that would be another, empty index, for the tests after this one too."""
     monkeypatch.delenv("STARKLLM_RERANKER_DIR", raising=False)
-    return tmp_path
+    with chroma_store._release_lock, contextlib.chdir(tmp_path):
+        yield tmp_path
+
+
+def test_the_search_index_is_not_opened_anew_in_the_folder_of_a_test(no_model):
+    free = []
+    t = threading.Thread(target=lambda: free.append(chroma_store._release_lock.acquire(blocking=False)))
+    t.start()
+    t.join()
+    assert free == [False]
 
 
 def test_the_shipped_model_is_used_before_the_one_in_the_data_folder(no_model, monkeypatch):
