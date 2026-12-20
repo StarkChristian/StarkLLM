@@ -13,7 +13,7 @@ final class FirstStartTests: XCTestCase {
         if let size = ProcessInfo.processInfo.environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         app.launch()
         let next = app.buttons["intro_next"]
-        XCTAssert(next.waitForExistence(timeout: 15), "no first-start pages (the app must be freshly installed)")
+        XCTAssert(next.waitForExistence(timeout: 15), "no first-start pages (introSeen must not be stored)")
         shot("1-first")
         next.tap(); sleep(1); shot("2-second")
         next.tap(); sleep(1); shot("3-third")

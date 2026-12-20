@@ -28,7 +28,7 @@ struct GuideView: View {
     }
 
     /// the lines of a topic without their list marks; the direction mark at the start of a line stays
-    static func lines(_ text: String) -> [String] {
+    nonisolated static func lines(_ text: String) -> [String] {
         text.split(separator: "\n").map { $0.replacingOccurrences(of: "• ", with: "") }
     }
 
