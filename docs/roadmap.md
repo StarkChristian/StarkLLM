@@ -1,120 +1,195 @@
-# StarkLLM roadmap (from 14 December 2026)
+# StarkLLM roadmap (20 December 2026)
 
-This is the one roadmap. It replaces the feature list in [roadmap-2026-12.md](roadmap-2026-12.md), whose items R1–R6 are all built.
-It brings together the owner's decisions up to 14 December 2026 and the engineering review of release 2.8.1
-(context engineering, code quality, release process) from the same day.
+This is the one roadmap. It replaces the version of 14 December 2026. Versions 2.8.1 to 2.8.4 are published
+(see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here.
 
-Owner decisions of 14 December 2026 on that review (all option A):
+Order of the platforms: Windows → Android → Mac → iOS. Each device keeps testing and preparing in the meantime.
+No invitations to real users, campaigns or public posts until the owner says so.
 
-1. `main` is protected now: a pull request merges only when the required checks are green; no force pushes. (Done on 14 Dec.)
-2. The quality phase starts with the automatic release gate, then answer speed and accuracy.
-3. Lint becomes binding for new and changed files only.
-4. At most five Claude sessions work at the same time, every task is on one work board, and the daily AI budget is fixed instead of switched between saving and full power.
+**No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
+Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
 
-Platform order (13 Dec): Windows → Android → Mac → iOS. No outreach to real users until the owner says so.
+Marks: **[main]** built and merged, not published yet · **[work]** a pull request or a measurement is open ·
+**[planned]** agreed, not started · **[design]** a design first, then the owner's decision, then the code.
 
-**No fixed dates (owner, 15 Dec 2026).** Phases have an order, not a deadline. A phase ends when all its items are
-done correctly and verified; then the next one starts, whether that is earlier or later than expected.
+## Step 1: the next Windows version
 
-## Phase 0: release 2.8.1 (14–15 December)
+### Answers and long chats
 
-- Topol: fresh install in Windows Sandbox and the update from public 2.8.0. MSI is already OK (4.5/5).
-- Publish the draft release, then the site (#73 → #72 → #75) with the full check in all ten languages:
-  version, SHA-256, size, changelog, download links. Then the live in-app update test from 2.8.0.
+- [main] The answer is in the language of the question. Models are offered by language: a model that cannot write the user's
+  language is not recommended.
+- [main] On a small PC with Persian, Turkish or Arabic the model that writes better is preselected; the second one is offered for web
+  tasks, folders and n8n. Whoever updates keeps their model.
+- [main] Long chats: the summary keeps what was right, dates and sums are checked by code, dates in two calendars.
+- [work] Long chats: the user's words win in the summary, a newer wish counts, a model that says nothing says so (#837).
+- [planned] Lucy suggests a new chat with a summary when a chat gets long.
+- [main] StarkLLM knows who made it and who made the model that is running. The facts are updated with every version.
+- [main] A safety line when a pasted message asks for money, a code or a click.
+- [main] Deadlines: notice before the end of a contract. [planned] A last day written as a date, more plain contracts, the Persian
+  and Arabic wordings, a third independent test set; a discount's end is not the contract's end.
+- [planned] "in my flat" in an English letter must not switch to the documents only (word list).
+- [planned] The weekday of a Solar Hijri date is worked out by the app, in plain chat too.
+- Open answer faults: #592, #633, #663, #664, #667, and fewer false scam warnings (#570). The warning never says
+  "safe", the same scam question in Persian always gets the warning box, and the Japanese note about known contacts does not stand under genuine letters.
 
-## Phase 1: quality work → release 2.8.2
+### Pictures, scans and handwriting
 
-No new features. Scope freeze at 2.8.2-beta.1 (about 23 December). Each item is its own small PR with tests.
+- [main] Figures read from a picture: the app asks the user to check them.
+- [work] Numbers that are hard to read, or may stand in the wrong order, are named (#840).
+- [work] Pictures are read by the best installed model; `llava` is no longer the recommendation (#842).
+- [work] Test bank for poor scans and handwriting (#838). [planned] Real handwriting in it, notes in the margin.
+- [planned] Compare the text recognition with a picture model and mark the differences.
+- [planned] Barcodes and QR codes: not read at all today. Crooked photos and scans with a low resolution. For complex documents the
+  quality is measured first, then decided.
 
-### Q1 Automatic release gate (first)
+### Models
 
-The release checklist is followed from memory today; that is how release notes and site texts were missed
-(2.7.1–2.8.0 notes missing for ten days, SHA-256 of zeros on the 2.8.0 download pages).
+- [work] New list of recommended models, one for every size of graphics card, chosen by our own measurements. Old models
+  that were never measured leave the recommendation; installed models are never removed or replaced by the app.
+- [work] Uncensored models: a closed section of their own, with a warning and an install button, and one model for every
+  size of graphics card. Never chosen automatically. The confirmations before sending, paying and deleting stay.
+- Shared models are installed and deleted by the administrator only. `dolphin3` may stay the automatic choice on a PC with little memory.
+- [planned] New models are checked regularly with the same test (languages, documents, pictures, tools, speed, licence). One replaces
+  a current one only when it is better and in no language worse, and the owner agrees.
+- [planned] The ranking knows new model families (Qwen 4, Qwen 3.8). The same defaults for Docker, the README and the app.
+- [planned] The first start names the size of the model before the download; the health page names the model that is really used.
 
-- One version source; a CI check fails when `desktop/package.json`, the backend version, `frontend/package.json`
-  and the mobile versions disagree.
-- A CI check fails when a tagged version has no section in RELEASE_NOTES.md or a language is missing in the site changelog.
-- The GitHub release text is generated from RELEASE_NOTES.md.
-- The site takes version, SHA-256 and size only from the GitHub release API and refuses placeholders.
-- After each site deploy, a job checks every download page in all ten languages.
-- Publishing the app release starts the site deploy (the Cloudflare purge stays with the owner).
-- One aggregate required job that includes the backend tests (they are path-filtered today and so not required).
-- A release issue template whose checkboxes must be done before the tag.
+### Voice
 
-### Q2 Answer speed and accuracy (context engineering)
+- [main] Dictation in the languages the user speaks; reading aloud with one voice per language, installed only on demand.
+- [work] Persian voice, as loud as the others (#836). [planned] Fixed word pairs, the place for the voice files.
+- [main] The larger speech model is offered on a strong PC. [planned] Check that Persian and Arabic see the offer at the first use of the
+  microphone, with the note that it takes longer.
 
-- Make the start of the system prompt identical between turns: memory hits, the calendar rule and the tool list move
-  after the stable part. Add a byte-identity test. Expected: about 5 s less per answer on a long chat.
-- Token budgets instead of fixed character caps for document summaries (`summaries.py` CONTEXT_BUDGET = 20,000 chars)
-  and for the current tool result (MCP cap 20,000 chars); fit them to the model window, per script.
-- Correct the token estimate with the engine's real `prompt_eval_count`.
-- Shorten the system prompt (about 3k tokens; the language rule appears up to six times; up to 30 full tool schemas).
-- On-demand "skills": the rule blocks for document mode, web task, terminal and n8n leave the system prompt and are loaded
-  only while that mode is on (owner, 14 Dec, from the "22 AI agent terms" video).
-- A local per-answer trace for testers (off by default, never leaves the PC): what was in the context, which tools ran,
-  tokens and time per step. Used to find the cause of MSI and Topol failures.
+### Look, settings and everyday use
 
-### Q3 Split `chat()` into stages
+- [main] Settings with ten pages and a search, trash that only the user empties, "Open with StarkLLM".
+- [main] A deleted chat: Lucy asks what should happen to the facts she learned from it.
+- [main] Chat: dots to jump to a question, search in the chat, spelling, unsent text is kept, Ctrl+Enter for a new line,
+  an explanation on every round button.
+- [main] Browser with tabs, websites opened from the chat, "Search in the browser", an own search key.
+- [main] Help and "what is new" in ten languages. Every version updates the guide; documents and chats are explained first.
+- [planned] Every option in every language, including the notifications of the backup. The offline page leads to Settings.
+- [planned] "Lucy by StarkLLM" as the one wording in the app and on the website. One button for privacy with three levels that says what each
+  level turns off. Check the small findings of 2.8.1 again (deleting a workspace, cut titles, direction of source labels).
+- [work] Stay signed in on this PC after a restored backup (#843).
+- [planned] Long chats stay fast while an answer is written (#741). Reading long documents no longer loads the model for every page.
+- [planned] Backup: the right number of documents; a new workspace opens while a backup runs. The search index is built again
+  before new text is added when most of it was deleted.
 
-`backend/app/api/chat.py` `chat()` is 1,381 lines. Split it into pipeline stages (gather, retrieve, fit, call, post-process)
-with tests, without changing behaviour. Remove the services → api imports.
+### Connections, n8n and web tasks
 
-### Q4 Context evals with a real model (MSI and Topol)
+- [main] Connections: honest answers, search inside files, tool errors shown as errors.
+- [planned] Every one of the 13 connections is tested with its real app and labelled "tested with version …"; what fails goes back
+  to "planned". No new entry before that.
+- [main] n8n: values taken from the sentence, safer arguments. [planned] "Not found" names the closest workflows, and the
+  confirmation shows the workflow's name in the language of the chat; nothing is deleted by a guessed name. A bank of n8n scenarios
+  in several languages, e.g. the news every morning.
+- [work] The n8n tutor: our browser builds the workflow visibly in the normal n8n editor, so that the user learns it (#683);
+  first steps as a checklist (#695). The web-task browser never signs in to n8n by itself. This version's notes present n8n as a whole.
+- [main] Web tasks leave a page that fails and go on. [planned] More test cases in ten languages, also for small models, with a
+  warning when a model is too weak.
 
-`eval/context`: recall in long chats, citation accuracy, window fitting per language. Run before every release.
+### Done means
 
-- Prompt-injection cases with a real model: letters and web pages that contain hidden instructions, in all ten languages.
-- After the context work: a nightly improvement loop on MSI (outside 03:00–05:00): a fixed question set with automatic scoring,
-  a trend report in the morning, and fix proposals from the coordinator that the owner approves.
+- The measured tests for long chats, documents, pictures, n8n and web tasks in all ten languages; a full run on two Windows PCs;
+  an update inside the app from the last versions, with the data kept; all texts read by a second reader.
+- Submission to winget, after the owner's OK.
 
-### Q5 Code hygiene
+## Step 2: Android
 
-- ruff `F` and oxlint binding for new and changed files.
-- Hash-locked Python dependencies, Dependabot, GitHub Actions pinned to commit SHAs (first the signing path).
-- `SECRET_KEY`: refuse to start with the example key outside development.
-- Document the `STARKLLM_*` settings.
-- Tool calls: check the arguments against the tool's input schema before running, and retry once if they do not match.
+- [main] The new chat page, "Today" as the start page, the side menu, colours, counting of the days left on the phone itself.
+- [planned] Test on a phone and a tablet with the newest build; everything in the phone's language; largest text size.
+- [work] Tablet: the list of chats and the open chat side by side (#479).
+- [work] A question with web search from the phone, when the PC allows it (#783, owner decides).
+- [work] Phone helper, stages 1 and 2: it shows the way, it does not press anything (#366, #367). Stage 3 is not built.
+- [planned] Reminders from the list stored on the phone, also when the PC is off. An example without a PC for the first start.
+- [planned] A shared API contract with typed clients for desktop, Android and iOS.
+- [planned] The closed test of Google Play (12 testers, 14 days), testers found on our website (the text explains the
+  steps and never says "approved by Google"), then the store.
+- [planned] The relay runs on a server in the EU before the app is public. Direct connection tested with real mobile data.
+  The privacy texts for the direct connection are a draft until the owner agrees.
+- [planned] The levels "ask, work, manage" and the privacy level of the PC are checked on every phone page: the last known level with its time,
+  switching to Confidential only from a phone that may manage, with a warning.
 
-### Fixes already on the 2.8.2 list
+## Step 3: Mac
 
-- Japanese "use only contacts you know" footer under genuine letters: reduce.
-- Net pay (de/es/tr Q05), en Q15, ja Q07 (fake reminder cited without warning), zh Q21, ja Q13.
-- Turkish wording, warning-box language, leaked field names, empty-chat hint under the keyboard, offline new chat returning to Home.
-- Scam warning: only fewer false alarms; wording stays "caution", never "safe".
-- #522 ("why?" follow-ups), n8n improvements with OAuth first.
-- Desktop chat page F and the five input-bar buttons, built on the cleaned-up `chat()` once the split has landed.
+- [main] Update inside the app, switched off until it is tested with two signed versions; the disk image is notarised.
+- [planned] Signed and notarised version, test on a clean Mac, the test plan M1 to M6, download from the website with texts in ten languages.
+  No unsigned version for users, never advice to get round the protection of macOS; the terminal stays off on the Mac.
+- [planned] Installation in one line (Homebrew on the Mac, winget and PowerShell on Windows), after the owner's OK.
 
-## Phase 2: Android (after 2.8.2)
+## Step 4: iPhone and iPad
 
-- First a shared API contract (OpenAPI with generated typed clients for desktop, Android and iOS).
-- Then the mobile build A1–A6 from `design/mobile-chat/IMPLEMENTATION.md`: Today start screen with one New chat button,
-  slide-out drawer, tablet layout, colours (light = Paper, dark = brown D1), layout chosen per device.
-- Tablet two-pane view; Play testing track.
+- [main] New chat page, side menu, Today, Documents, Privacy, sharing, sources, help.
+- [planned] TestFlight, first for the owner, then the App Store, each upload with the owner's OK. Direct connection as on Android,
+  the same reading of photos, themes, Siri.
 
-## Phase 3: release 2.9 (design first, then build)
+## Step 5: version 2.9 (design first, then the code)
 
-- Routines (scheduled local tasks, result on the phone; the morning brief #418 first).
-- "What StarkLLM knows about me": visible, editable memory, off by default, one per workspace.
-- One permissions page with the activity log (#414).
-- Try a multilingual embedding model (with the right query/document prefixes) against `eval/retrieval`.
-- Measure first, then use a small local model for side jobs (chat titles, memory extraction) so the main model stays free.
+- [design] Tasks that run by themselves on the PC, the result on the phone; the morning brief first (#418), with a Windows notification for due dates.
+- [design] "What StarkLLM knows about me": readable, editable, deletable, off by default, one per workspace.
+- [design] One page for all permissions (allow, ask first, never) with the activity log (#414).
+- [design] One locked safe for documents (#383) and for the sign-ins of websites (#722): separate compartments, never shown to the model.
+  Documents first. Websites stay signed in, Lucy asks once for each site.
+  The user chooses the lock (Windows Hello first), the model sees only the document that is handed to the chat, the app offers to keep a document
+  only when it is sure of its kind, and the phone shows it with a Share button.
+- [design] Versions of an answer, "simpler, shorter, another language" under an answer, new chat from here, a chat that is not saved,
+  a quick window (#737).
+- [planned] Connections: the new MCP revision beside the old one, sign-in to internet services (off by default), several reading steps with one
+  permission, tool choice for small models, an API with tools, images and embeddings (#174).
+- [planned] Documents from more places: Obsidian (#410: the vault as a source, answers saved as notes,
+  the daily note after a preview, writing off by default), then Logseq and a Notion export (a live connection to Notion only later, off by default); saved e-mails with attachments (#415); tables of a PDF as
+  CSV or Excel (#409); letters marked as replied, waiting or paid (#404); the second reader of letters (#353); court and legal letters.
+- [planned] Steer a running web task, and jobs that survive a restart.
+- [planned] The complete user guide, the same text in the app, on the website and for printing.
+- [planned] Every old pull request is reviewed one by one before 2.9: #195, #310, #312, #353, #366, #367, #369, #370, #382, #383, #404, #406, #409,
+  #410, #412, #413, #414, #415, #418, #479.
+  #413 is closed only when #695 is merged.
 
-Deliberately not built: several agents inside the app, a knowledge graph, sending questions to cloud models.
+## Step 6: version 3.0
 
-## Phase 4: Mac, then iOS
+- Voice conversation with local speech models.
+- A library of everything StarkLLM made.
+- A public list of connections, import of OpenAPI descriptions, small apps of connections; then LibreOffice, e-mail (reading only; providers with app passwords first, then
+  Microsoft, then Google), calendar,
+  Nextcloud, Paperless, news feeds, purchases and subscriptions found in e-mails.
+- Learning from the user's own documents: plan, lesson, practice, flash cards. A map of statements with their sources, figures of a PDF in the answer.
+- More languages of the interface: Brazilian Portuguese, Russian, Indonesian, Hindi, Bengali and others ([plan](localization-plan.md)).
+- The processor's AI part (NPU) as an optional download, when its library is ready (#195).
 
-- Mac: Developer ID signing, notarization, clean-Mac test, download from the site.
-- iOS: TestFlight (owner first), App Store review with the owner's OK. iOS build I1–I4 of the mobile plan.
+## The website, beside every step
 
-## Phase 5: release 3.0 and infrastructure
+- A new page "Models" with a link in the header: which model fits me, a comparison with our own numbers and real answers in ten languages,
+  and what uncensored models are, what they can do and what to be careful about. The page explains; installing happens in the app.
+  The visitor picks the memory of the graphics card. Uncensored models are shown only with harmless questions.
+- The page that explains the engine and the car in plain language, later with moving 3D pictures.
+- Pictures and films in the language of each page, made from passed tests; the text stands below a film,
+  not in it. The film of the doctor's appointment always runs at double speed, then the films about n8n. Layout for wide screens. Texts read by native speakers.
+- Release mails for each language. The site opens in the visitor's language.
+- Lucy on the website answers from our own help first; a question to an online model only after the visitor agreed, with a monthly limit.
 
-- Voice conversation with local speech models; a library of everything StarkLLM made.
-- Phone relay to an EU server; site page "which model for me?".
+## Quality, all the time
+
+- Split the largest files without changing behaviour: `chat.py`, then `App.jsx`, web task, search in documents, Settings, models; before the Mac version.
+- Context evaluation with real models in ten languages, including letters and pages with hidden instructions (#565), and the nightly run with
+  a report in the morning.
+- Rule blocks of the system prompt loaded only when needed. (The stable start of the prompt, token budgets and the local trace are built.)
+- Arguments of a tool are checked before it runs. A multilingual model for the search is measured first. A small model for side jobs is measured first.
+- Attack cases as data files, new ones every month. Dependencies up to date and hash-locked (#568, #661, #752, #773).
+- The everyday kit (12 kinds of documents in ten languages) after every round, its results kept. A shorter system prompt. Every setting documented.
+- The release gate: one source for the version, notes and the website's changelog checked by CI, checksum and size only from the published release,
+  every download page checked after a deploy. What is still done by hand is moved into it step by step.
+- Lint is binding for new and changed files. A security review before a release, not after.
+- A study of open data sets and of training a model further; nothing is decided.
+
+## Deliberately not built
+
+Several agents inside the app, a knowledge graph, sending questions to cloud models by itself, moving files automatically, a confidence number,
+bringing n8n along with StarkLLM, getting round the checks of websites, a verdict "this letter is safe", donation buttons, a shop or advertising.
 
 ## How we work
 
-- At most five active Claude sessions; finished sessions are archived (with the owner's OK).
-- One work board (GitHub milestone per release); a session claims an item before it starts.
-- One named owner each for signing, merging and site deploys (the coordinator, "Geek").
-- Security and quality review before a release, not after.
-- Contradicting rules are fixed in AGENTS.md (for example rule 8 on merging versus the owner's standing OK of 28 November).
+- At most five active sessions, one work board, one coordinator for merging, signing and the website.
+- A change is merged by the coordinator when the required checks are green; changes to security, data or numbers are read by somebody else first.
+- Before every release: the fixed checklist, the update test, one document with all changes and a working preview of the website.
