@@ -222,7 +222,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'deepseek-r1:8b': t('An open reasoning model, strong in mathematics, logic and analysis.'),
     'qwen2.5-coder:7b': t('A local model for programming, with Python, JavaScript, Go, Rust and more.'),
     'mistral:7b': t('A popular Mistral model that understands long texts and works well with the knowledge base.'),
-    'phi3.5:mini': t('A small Microsoft model with good reasoning and writing, and fast answers.'),
+    'phi3.5:3.8b': t('A small Microsoft model with good reasoning and writing, and fast answers.'),
     'nomic-embed-text:latest': t('The model that turns document passages into vectors for the search of the knowledge base.'),
   }[m.name] || m.description);
   const modelTagline = (m) => ({
@@ -236,7 +236,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'deepseek-r1:8b': t('Careful reasoning, step by step'),
     'qwen2.5-coder:7b': t('Writing, fixing and explaining code'),
     'mistral:7b': t('Steady and precise, good with documents'),
-    'phi3.5:mini': t('Small and efficient, from Microsoft'),
+    'phi3.5:3.8b': t('Small and efficient, from Microsoft'),
     'nomic-embed-text:latest': t('Precise search of your documents'),
   }[m.name] || m.tagline);
   const categories = ['All', 'General / Fast', 'Reasoning / Math', 'Coding', 'General / RAG', 'Vision', 'Compact', 'Embedding'];

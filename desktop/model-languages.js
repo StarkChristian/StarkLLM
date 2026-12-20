@@ -13,7 +13,7 @@ function loadLanguages(file) {
   try {
     const data = JSON.parse(fs.readFileSync(file, 'utf8'));
     return Array.isArray(data.models) ? data : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }

@@ -22,7 +22,7 @@ function shown(storage) {
   try {
     const list = JSON.parse(storage.getItem(KEY));
     return Array.isArray(list) ? list : [];
-  } catch (_) {
+  } catch {
     return [];
   }
 }
@@ -32,6 +32,6 @@ export function firstHint(storage, model, language) {
   const entry = `${language}|${model}`;
   const list = shown(storage);
   if (list.includes(entry)) return false;
-  try { storage.setItem(KEY, JSON.stringify([...list, entry].slice(-100))); } catch (_) { /* private mode */ }
+  try { storage.setItem(KEY, JSON.stringify([...list, entry].slice(-100))); } catch { /* private mode */ }
   return true;
 }

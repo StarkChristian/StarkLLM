@@ -4,9 +4,6 @@ name: Model languages (measurement)
 # nothing depends on it, and it starts only by hand. The models are only on GitHub's machine and go with it.
 
 on:
-  push:
-    branches: [feat/model-languages]
-    paths: ['.github/workflows/model-languages.yml']
   workflow_dispatch:
     inputs:
       models:
@@ -27,7 +24,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        include: ${{ fromJSON(inputs.models || '[{"model":"qwen3:8b","args":"--langs fa --mode app,bare,docs"},{"model":"gemma3:4b","args":"--langs fa --mode app,bare,docs --parts chat,picture"},{"model":"gemma3:12b","args":"--langs fa --mode app,bare,docs --parts chat,picture"},{"model":"qwen3:4b","args":"--langs fa --mode app,bare,docs"}]') }}
+        include: ${{ fromJSON(inputs.models) }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:

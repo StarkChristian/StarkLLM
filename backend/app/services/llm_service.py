@@ -157,7 +157,7 @@ RECOMMENDED_MODELS = [
         "description": "Popular Mistral model with deep comprehension of extended contexts and knowledge base integration."
     },
     {
-        "name": "phi3.5:mini",
+        "name": "phi3.5:3.8b",
         "title": "Phi 3.5 Mini (3.8B)",
         "tagline": "Compact efficiency from Microsoft",
         "category": "Compact",

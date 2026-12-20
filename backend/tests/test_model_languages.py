@@ -102,3 +102,11 @@ def test_the_other_models_of_a_tier_are_in_the_model_hub_and_fit():
         for name in tier.get("text_also", []) + tier.get("vision_also", []):
             assert name in sizes, name
             assert model_fit.assess(sizes[name], hw)["fit"] != "no", (tier["id"], name)
+
+
+def test_every_offered_model_name_carries_its_size():
+    """"phi3.5:mini" stood in the hub, but Ollama's library has no such tag: its install button could only fail."""
+    import re
+    for m in RECOMMENDED_MODELS:
+        tag = m["name"].split(":")[1]
+        assert re.fullmatch(r"e?\d+(\.\d+)?b", tag) or (tag == "latest" and m["category"] == "Embedding"), m["name"]
