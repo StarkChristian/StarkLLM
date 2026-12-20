@@ -344,4 +344,3 @@ def meta(unsure: Optional[List[str]], passage: str) -> Dict[str, str]:
 
 def of_meta(metadata: Optional[Dict]) -> List[str]:
     return [n for n in str((metadata or {}).get(KEY) or "").split(" | ") if n]
-

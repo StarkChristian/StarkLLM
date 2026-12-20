@@ -32,7 +32,7 @@ from app.core.index_retry import IndexBusy, is_locked, retry_locked
 from app.core.protection import ProtectionLocked, protection
 from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
-from app.services import file_kind
+from app.services import embed_job, file_kind
 from app.services import garbled_ocr, readable_text
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
 from app.services import ocr_numbers, ocr_words, pdf_reader, untrusted
@@ -903,7 +903,7 @@ class KBService:
             successful_ids = []
             for doc in pending_docs:
                 logger.info(f"KB: Indexing pending document ID {doc.id} ({doc.file_name})")
-                success = self.index_document(db, doc.id)
+                success = embed_job.run(self.index_document, db, doc.id)
                 if success:
                     successful_ids.append(doc.id)
                 elif doc.status == KBDocStatus.PENDING or doc.error_message in _failed_for_now():

@@ -13,6 +13,7 @@ const { probe } = require('./diagnostics');
 const { t, format, language } = require('./i18n');
 const { getShared, FEATURES: NET_FEATURES } = require('./netguard');
 const { chooseModels } = require('./models');
+const { chooseWithoutOllama } = require('./model-start');
 const integratedGpu = require('./igpu');
 const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
@@ -541,8 +542,11 @@ async function ensureOllama(status, progress, warnings) {
   }
   if (models === null) {
     log('Ollama not reachable');
-    const saved = readSavedModels();
-    if (saved) useModels(saved);
+    try {
+      useModels(readSavedModels() || chooseWithoutOllama({ machine: await hardware(null), engineDir: engineDir(), language: language(), existingIndex: hasIndex(userPaths().data) }));
+    } catch (e) {
+      log('models: could not choose for this PC without Ollama: ' + e.message);
+    }
     return false;
   }
   // integrated graphics (AMD Radeon, Intel Arc/Iris) that Ollama leaves out: turned on once (igpu.js)
@@ -594,8 +598,10 @@ async function ensureOllama(status, progress, warnings) {
       warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy and permissions to download it.', { model: name }));
       continue;
     }
-    if (why && name === choice.text) status(why);
-    else status('Downloading AI model {model}...', { model: name });
+    // the size is named before the download begins, with the model really chosen
+    const big = modelTiers.sizeOf(modelTiers.tiersFile(engineDir()), name);
+    if (why && name === choice.text) status(big ? `${why} ${t('The download is about {size}.', { size: big })}` : why);
+    else status(big ? 'Downloading AI model {model} (about {size})...' : 'Downloading AI model {model}...', { model: name, size: big });
     try {
       await pullWithRetry(name, progress);
       log(`pulled ${name}`);

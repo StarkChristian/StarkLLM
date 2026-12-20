@@ -166,4 +166,14 @@ function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = f
   return { text, embedding, vision, pull, notes, recommendedText };
 }
 
-module.exports = { chooseModels, DEFAULTS, TEXT_RANK, VISION_ONLY };
+/**
+ * The models for a start without Ollama (it is not installed or does not answer) and without an earlier choice: the ones
+ * chooseModels would download on this PC, so the app, the health page and a later download name the same model. Nothing is
+ * installed, so nothing is judged by what is there. Returns { text, embedding, vision }.
+ */
+function modelsWithoutOllama({ hw = {}, existingIndex = false, recommended = null, language = '', languages = null }) {
+  const { text, embedding, vision } = chooseModels({ installed: [], hw, existingIndex, recommended, language, languages });
+  return { text, embedding, vision };
+}
+
+module.exports = { chooseModels, modelsWithoutOllama, DEFAULTS, TEXT_RANK, VISION_ONLY };

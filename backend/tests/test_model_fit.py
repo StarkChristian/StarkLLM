@@ -267,3 +267,15 @@ def test_a_mac_without_the_hardware_file_still_knows_its_memory(monkeypatch):
     monkeypatch.setattr(model_fit.subprocess, "run", sysctl)
     asked.clear()
     assert model_fit._memory() == (0, None) and asked == []
+
+
+def test_the_sizes_the_start_screen_names_are_those_of_the_model_hub():
+    """desktop/model-tiers.js names the download size before the first download, from model_tiers.json."""
+    import json
+    sizes = {k: v for k, v in json.load(open(model_fit.TIERS_FILE, encoding="utf-8"))["sizes"].items() if k != "_about"}
+    hub = {m["name"].removesuffix(":latest"): m["size"] for m in RECOMMENDED_MODELS}
+    for name, size in sizes.items():
+        assert hub[name] == size, name
+    for t in model_fit.load_tiers():
+        for name in [t["text"], t["vision"], *t.get("text_also", [])]:
+            assert name in sizes, name
