@@ -131,6 +131,9 @@ def test_the_route_streams_the_answer_and_keeps_the_question_without_the_image(m
     msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
     contents = [m["content"] for m in (msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs)]
     assert contents == ["What is due?\n\n🖼 bill 1.png", "The bill is 84 EUR."]
+    # a figure read from a picture: the app asks to check it (photo_check.py); the image is known by its contents
+    saved = msgs["messages"][1]["sources"]
+    assert saved["language"] == "en" and len(saved["photo_check"]) == 1 and saved["photo_check"][0].startswith("image:")
 
 
 def test_who_made_you_beside_an_image_is_answered_by_the_app(monkeypatch):
@@ -149,6 +152,8 @@ def test_who_made_you_beside_an_image_is_answered_by_the_app(monkeypatch):
         r = client.post("/api/v1/chat/image", headers=headers, data={"workspace_id": str(ws_id), "message": question},
                         files={"image": ("a.png", _png(), "image/png")})
         assert r.status_code == 200, r.text
+        saved = client.get(f"/api/v1/chat/session/{r.headers['X-Chat-ID']}", headers=headers).json()["messages"][1]["sources"]
+        assert saved["photo_check"] == []  # the "2.5" of the model's name is no figure from the picture
         return r.text
     answer = ask("Who made you?")
     assert "StarkLLM, the app around it, was made by Christian Stark" in answer and "Qwen (qwen2.5vl:7b), made by Alibaba" in answer
