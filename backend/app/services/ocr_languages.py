@@ -104,12 +104,36 @@ def clean(languages) -> List[str]:
     return out
 
 
+# The reading language of each language of the app; all of them come with the program (BUNDLED).
+OF_APP = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "tr": "tur", "ar": "ara", "fa": "fas",
+          "zh": "chi_sim", "ja": "jpn"}
+
+
 def configured() -> List[str]:
-    """The languages to read with: the user's choice, else the environment's OCR_LANGUAGES, else English and German."""
-    saved = clean(_read_json(_settings_file(), {}).get("languages", []))
+    """The languages to read with: the user's choice, else the environment's OCR_LANGUAGES, else English and German with
+    the language of the app before them. German stays for everybody: without it a German bill loses its umlauts, and many
+    who use the app in another language get German letters."""
+    stored = _read_json(_settings_file(), {})
+    saved = clean(stored.get("languages", []))
     if saved:
         return saved[:MAX_LANGUAGES]
-    return clean((settings.OCR_LANGUAGES or "").split("+")) or ["eng", "deu"]
+    standard = clean((settings.OCR_LANGUAGES or "").split("+")) or ["eng", "deu"]
+    own = OF_APP.get(stored.get("app_language") or "")
+    if os.getenv("OCR_LANGUAGES") or not own or own in standard:  # the environment's list is a choice too
+        return standard
+    return [own] + standard[:MAX_LANGUAGES - 1]
+
+
+def follow_app(language: str) -> bool:
+    """Keeps the language of the app for configured(), only while the user has chosen no reading languages. True when
+    the reading languages are others now."""
+    code = (language or "").strip().lower().split("-")[0]
+    stored = _read_json(_settings_file(), {})
+    if code not in OF_APP or clean(stored.get("languages", [])) or stored.get("app_language") == code:
+        return False
+    before = configured()
+    _write_json(_settings_file(), {**stored, "app_language": code})
+    return configured() != before
 
 
 # Languages that share a script and are read together: a Persian page read with the Arabic data alone loses the

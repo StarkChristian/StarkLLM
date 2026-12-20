@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "読み取り言語を読み込めませんでした。",
   "Reading photos and scans": "写真とスキャンの読み取り",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM は、手紙の写真やスキャンしたページをこの PC 上で読み取ります。英語とドイツ語はプログラムに含まれています。その他の言語は、先に言語をダウンロードしてください。インターネットから取得するのはこのときだけで、あなたやドキュメントに関する情報は送信されません。",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM は、手紙の写真やスキャンしたページをこの PC 上で読み取ります。プログラムには 10 の言語が含まれています。その他の言語は、先に言語をダウンロードしてください。インターネットから取得するのはこのときだけで、あなたやドキュメントに関する情報は送信されません。",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "このインストールでは文字認識を利用できません。代わりに画像モデルが画像の内容を説明します。",
   "Not installed: {codes}. They are skipped.": "未インストール: {codes}。これらはスキップされます。",
   "Remove": "削除",
@@ -2945,5 +2945,6 @@
   "Writing down takes longer with it.": "このモデルでは、文字にするのに時間が長くかかります。",
   "It still makes many mistakes in {language}.": "{language}では、このモデルでもまだ間違いが多くあります。",
   "Dictate anyway": "このまま音声入力する",
-  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "StarkLLM に付属する小さなモデルが見つからないため、検索は 2 段階目の並べ替えなしで動作しています。StarkLLM を再インストールすると元に戻ります。"
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "StarkLLM に付属する小さなモデルが見つからないため、検索は 2 段階目の並べ替えなしで動作しています。StarkLLM を再インストールすると元に戻ります。",
+  "Read from a picture: please check amounts, dates and numbers against the original.": "画像から読み取った内容です。金額・日付・番号を原本と照らし合わせてご確認ください。"
 }

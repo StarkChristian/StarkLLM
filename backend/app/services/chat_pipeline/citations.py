@@ -72,7 +72,7 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
     answer was given; quotations of the answer that are not in it are listed under "unverified_quotes" (N44), only
     when the answer was given passages, and never for the texts in known (the turn's tool result)."""
     from app.services.answer_sources import best_guess, used_labels
-    from app.services import quote_check
+    from app.services import photo_check, quote_check
     try:
         data = json.loads(sources_json)
         evidence = data.get("evidence") or []
@@ -88,6 +88,10 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
             # a label that is not a retrieved passage (a summary of the whole document) stays when it was given
             data[key] = [l for l in listed if l in used or l not in known]
         data["used"] = True
+        # figures read from a photo or scan: the app asks to check them (services/photo_check.py)
+        pictures = photo_check.of_documents(answer, evidence, (data.get("ws") or []) + (data.get("kb") or []))
+        if pictures:
+            data["photo_check"] = pictures
         # a warning about a letter that was only listed in the payment overview: shown when the answer used that letter
         # (it names it, or shares its numbers and words), not because the letter came along (kit 2.8.1, ja Q3)
         used_files = {e.get("file") for e in evidence if (e.get("ui") or e.get("label")) in used}
