@@ -457,7 +457,7 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
     """One summary call; None when a chat question came in meanwhile (the user's answer goes first) or it failed."""
     from app.services import summaries, summary_language
     from app.services.language_detect import language_of
-    from app.services.llm_service import llm_service
+    from app.services.llm_service import llm_service, take_stream_stats
     spoken = language_of("\n".join(ln for ln in lines if ln.startswith("User"))) if lines else None
     body = ("Summary so far:\n" + (old_summary.strip() or "(none yet)") + "\n\nMessages to add:\n"
             + untrusted.data_block("\n\n".join(lines)) + summary_language.wish(spoken))
@@ -473,10 +473,17 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
                 logger.info("Chat summary given up: a new question came in")
                 return None
             out.append(piece if isinstance(piece, str) else str(piece or ""))
+            if "\n" in out[-1] and (again := summary_sections.starts_again(written := "".join(out))) is not None:
+                logger.info("Chat summary ended: the model began it again")
+                return written[:again]
     except Exception as e:
         logger.warning(f"Chat summary failed: {type(e).__name__}: {e}")
         return None
-    return "".join(out)
+    written = "".join(out)
+    if (take_stream_stats() or {}).get("tokens", 0) >= options["num_predict"]:
+        written = summary_sections.without_cut_end(written)
+    again = summary_sections.starts_again(written)
+    return written if again is None else written[:again]
 
 
 def compact(chat_id: int, model: str, provider: str = "ollama", base_url: str = None, api_key: str = None,
