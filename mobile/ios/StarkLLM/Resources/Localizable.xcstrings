@@ -12466,61 +12466,61 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك المنتظرة، مشفّرةً. والنص الذي تشاركه من تطبيق آخر ينتظر عليه حتى تفتح StarkLLM. وتحتفظ الأداة بالمواعيد النهائية الثلاثة التالية، أو بعددها فقط عند تفعيل قفل التطبيق."
+            "value": "‏يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك المنتظرة، مشفّرةً. والنص الذي تشاركه من تطبيق آخر ينتظر عليه حتى تفتح StarkLLM. وتحتفظ الأداة بالمواعيد النهائية الثلاثة التالية، أو بعددها فقط عند تفعيل قفل التطبيق. وللاتصال بجهاز الكمبيوتر يحتفظ باسم الكمبيوتر وعنوانه، وبمفتاح في سلسلة مفاتيح هذا الجهاز."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät bewahrt auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen auf, verschlüsselt. Text, den Sie aus einer anderen App teilen, wartet darauf, bis Sie StarkLLM öffnen. Das Widget behält die nächsten drei Fristen, bei eingeschalteter App-Sperre nur ihre Anzahl."
+            "value": "Dieses Gerät bewahrt auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen auf, verschlüsselt. Text, den Sie aus einer anderen App teilen, wartet darauf, bis Sie StarkLLM öffnen. Das Widget behält die nächsten drei Fristen, bei eingeschalteter App-Sperre nur ihre Anzahl. Für die Verbindung zu Ihrem PC bewahrt es dessen Namen und Adresse auf und einen Schlüssel im Schlüsselbund dieses Geräts."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This device also keeps your workspaces, deadlines and waiting questions, encrypted. Text you share from another app waits on it until you open StarkLLM. The widget keeps the next three deadlines, or only their number while the app lock is on."
+            "value": "This device also keeps your workspaces, deadlines and waiting questions, encrypted. Text you share from another app waits on it until you open StarkLLM. The widget keeps the next three deadlines, or only their number while the app lock is on. For the connection to your PC it keeps the PC's name and address, and a key in this device's Keychain."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Este dispositivo también guarda, cifrados, sus espacios de trabajo, sus plazos y las preguntas en espera. El texto que comparte desde otra app espera en él hasta que abra StarkLLM. El widget conserva los tres próximos plazos, o solo su número mientras el bloqueo de la app está activado."
+            "value": "Este dispositivo también guarda, cifrados, sus espacios de trabajo, sus plazos y las preguntas en espera. El texto que comparte desde otra app espera en él hasta que abra StarkLLM. El widget conserva los tres próximos plazos, o solo su número mientras el bloqueo de la app está activado. Para la conexión con su PC guarda el nombre y la dirección del PC, y una clave en el llavero de este dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏این دستگاه فضاهای کاری، مهلت‌ها و پرسش‌های در انتظار شما را هم رمزگذاری‌شده نگه می‌دارد. متنی که از برنامهٔ دیگری هم‌رسانی می‌کنید، تا وقتی StarkLLM را باز کنید روی آن منتظر می‌ماند. ابزارک سه مهلت بعدی را نگه می‌دارد، یا وقتی قفل برنامه روشن است فقط تعدادشان را."
+            "value": "‏این دستگاه فضاهای کاری، مهلت‌ها و پرسش‌های در انتظار شما را هم رمزگذاری‌شده نگه می‌دارد. متنی که از برنامهٔ دیگری هم‌رسانی می‌کنید، تا وقتی StarkLLM را باز کنید روی آن منتظر می‌ماند. ابزارک سه مهلت بعدی را نگه می‌دارد، یا وقتی قفل برنامه روشن است فقط تعدادشان را. برای اتصال به رایانه شما، نام و نشانی رایانه را نگه می‌دارد و یک کلید را در جاکلیدی این دستگاه."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cet appareil conserve aussi, chiffrés, vos espaces de travail, vos échéances et les questions en attente. Un texte partagé depuis une autre app y attend que vous ouvriez StarkLLM. Le widget garde les trois prochaines échéances, ou seulement leur nombre quand le verrouillage de l’app est activé."
+            "value": "Cet appareil conserve aussi, chiffrés, vos espaces de travail, vos échéances et les questions en attente. Un texte partagé depuis une autre app y attend que vous ouvriez StarkLLM. Le widget garde les trois prochaines échéances, ou seulement leur nombre quand le verrouillage de l’app est activé. Pour la connexion à votre PC, il conserve le nom et l’adresse du PC, et une clé dans le trousseau de cet appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Questo dispositivo conserva anche, cifrati, le Sue aree di lavoro, le scadenze e le domande in attesa. Il testo che condivide da un'altra app vi resta in attesa finché non apre StarkLLM. Il widget conserva le prossime tre scadenze, o solo il loro numero quando il blocco dell'app è attivo."
+            "value": "Questo dispositivo conserva anche, cifrati, le Sue aree di lavoro, le scadenze e le domande in attesa. Il testo che condivide da un'altra app vi resta in attesa finché non apre StarkLLM. Il widget conserva le prossime tre scadenze, o solo il loro numero quando il blocco dell'app è attivo. Per la connessione al Suo PC conserva il nome e l'indirizzo del PC, e una chiave nel portachiavi di questo dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "このデバイスは、ワークスペース、期限、待機中の質問も暗号化して保存します。他のアプリから共有したテキストは、StarkLLM を開くまでこのデバイスで待機します。ウィジェットは次の 3 件の期限を保存し、アプリのロックがオンのときは件数だけを保存します。"
+            "value": "このデバイスは、ワークスペース、期限、待機中の質問も暗号化して保存します。他のアプリから共有したテキストは、StarkLLM を開くまでこのデバイスで待機します。ウィジェットは次の 3 件の期限を保存し、アプリのロックがオンのときは件数だけを保存します。PC への接続のために、PC の名前とアドレス、およびこのデバイスのキーチェーン内の鍵を保存します。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu cihaz çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı da şifreli olarak saklar. Başka bir uygulamadan paylaştığınız metin, siz StarkLLM'i açana kadar burada bekler. Widget sıradaki üç son tarihi, uygulama kilidi açıkken ise yalnızca sayılarını saklar."
+            "value": "Bu cihaz çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı da şifreli olarak saklar. Başka bir uygulamadan paylaştığınız metin, siz StarkLLM'i açana kadar burada bekler. Widget sıradaki üç son tarihi, uygulama kilidi açıkken ise yalnızca sayılarını saklar. Bilgisayarınızla bağlantı için bilgisayarın adını ve adresini, ayrıca bu cihazın Anahtar Zinciri'nde bir anahtar saklar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "这台设备还会加密保存您的工作区、截止日期和等待中的问题。您从其他应用共享的文本会留在设备上，直到您打开 StarkLLM。小组件保存接下来的三个截止日期；开启应用锁时只保存数量。"
+            "value": "这台设备还会加密保存您的工作区、截止日期和等待中的问题。您从其他应用共享的文本会留在设备上，直到您打开 StarkLLM。小组件保存接下来的三个截止日期；开启应用锁时只保存数量。为了连接您的电脑，它会保存电脑的名称和地址，并在这台设备的钥匙串中保存一个密钥。"
           }
         }
       }
@@ -14163,61 +14163,61 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى، وليس أثناء قفل الجهاز. دون خدمة سحابية."
+            "value": "‏عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى، وليس أثناء قفل الجهاز. دون خدمة سحابية. قد يُظهر التذكير نص الموعد النهائي على شاشة القفل. وعند تفعيل قفل التطبيق يكتفي بالقول إن هناك موعدًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn dieses Gerät zu Hause ist, fragt es ab und zu den PC. iOS entscheidet, wann, und nicht bei gesperrtem Gerät. Kein Cloud-Dienst."
+            "value": "Wenn dieses Gerät zu Hause ist, fragt es ab und zu den PC. iOS entscheidet, wann, und nicht bei gesperrtem Gerät. Kein Cloud-Dienst. Eine Erinnerung kann den Text der Frist auf dem Sperrbildschirm zeigen. Bei eingeschalteter App-Sperre sagt sie nur, dass es eine gibt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When this device is at home, it asks the PC now and then. iOS decides when, and not while the device is locked. No cloud service."
+            "value": "When this device is at home, it asks the PC now and then. iOS decides when, and not while the device is locked. No cloud service. A reminder can show the deadline's text on the lock screen. With the app lock on, it only says that there is one."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cuando este dispositivo está en casa, consulta al PC de vez en cuando. iOS decide cuándo, y no con el dispositivo bloqueado. Sin servicio en la nube."
+            "value": "Cuando este dispositivo está en casa, consulta al PC de vez en cuando. iOS decide cuándo, y no con el dispositivo bloqueado. Sin servicio en la nube. Un recordatorio puede mostrar el texto del plazo en la pantalla de bloqueo. Con el bloqueo de la app activado, solo dice que hay uno."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند و هنگام قفل بودن دستگاه انجام نمی‌شود. بدون سرویس ابری."
+            "value": "‏وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند و هنگام قفل بودن دستگاه انجام نمی‌شود. بدون سرویس ابری. یادآور می‌تواند متن مهلت را روی صفحهٔ قفل نشان دهد. وقتی قفل برنامه روشن است، فقط می‌گوید که مهلتی هست."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun service cloud."
+            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun service cloud. Un rappel peut afficher le texte de l'échéance sur l'écran verrouillé. Avec le verrouillage de l'app, il dit seulement qu'il y en a une."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quando questo dispositivo è a casa, interroga il PC di tanto in tanto. iOS decide quando, e non con il dispositivo bloccato. Nessun servizio cloud."
+            "value": "Quando questo dispositivo è a casa, interroga il PC di tanto in tanto. iOS decide quando, e non con il dispositivo bloccato. Nessun servizio cloud. Un promemoria può mostrare il testo della scadenza nella schermata di blocco. Con il blocco dell'app attivo dice solo che ce n'è una."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "このデバイスが自宅にあるとき、ときどき PC に確認します。タイミングは iOS が決め、デバイスのロック中は確認しません。クラウドサービスは使いません。"
+            "value": "このデバイスが自宅にあるとき、ときどき PC に確認します。タイミングは iOS が決め、デバイスのロック中は確認しません。クラウドサービスは使いません。リマインダーはロック画面に期限の内容を表示することがあります。アプリのロックがオンのときは、期限があることだけを知らせます。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir; cihaz kilitliyken sorulmaz. Bulut hizmeti yok."
+            "value": "Bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir; cihaz kilitliyken sorulmaz. Bulut hizmeti yok. Hatırlatıcı, son tarihin metnini kilit ekranında gösterebilir. Uygulama kilidi açıkken yalnızca bir son tarih olduğunu söyler."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "这台设备在家时会不时查询电脑。何时查询由 iOS 决定，设备锁定时不会查询。不使用云服务。"
+            "value": "这台设备在家时会不时查询电脑。何时查询由 iOS 决定，设备锁定时不会查询。不使用云服务。提醒可能会在锁定屏幕上显示截止日期的内容。开启应用锁时，只提示有截止日期。"
           }
         }
       }
