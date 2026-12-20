@@ -464,8 +464,9 @@ test('a backup that cannot be saved whole leaves no empty file, keeps the older 
     const { s, folder } = setup({ engine });
     const file = path.join(folder, 'mine.starkbackup');
     fs.writeFileSync(file, 'older backup');
-    await assert.rejects(s.saveByHand(ID, file, 'page'), /./, what);
-    assert.deepStrictEqual(fs.readdirSync(folder), ['mine.starkbackup'], what);
+    fs.writeFileSync(`${file}.part`, 'a file of the user');
+    await assert.rejects(s.saveByHand(ID, file, 'page'), (e) => e.code === (what === 'gone' ? 'gone' : 'failed'), what);
+    assert.deepStrictEqual(fs.readdirSync(folder).sort(), ['mine.starkbackup', 'mine.starkbackup.part'], what);
     assert.strictEqual(fs.readFileSync(file, 'utf8'), 'older backup', what);
     assert.ok(!engine.calls.some((c) => c[0] === 'DELETE'), what);
   }

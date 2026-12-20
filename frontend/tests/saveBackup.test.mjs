@@ -18,19 +18,23 @@ test('a closed window saves nothing, an error is said', async () => {
   const win = (answer) => ({ starkllmDesktop: { backup: { save: async () => answer } } });
   assert.equal(await saveBackup(made, 'tok', { win: win({ canceled: true }), request: never }), null);
   await assert.rejects(saveBackup(made, 'tok', { win: win({ error: 'disk-full', message: 'full' }), request: never }), /full/);
+  await assert.rejects(saveBackup(made, 'tok', { win: win({ error: 'gone', message: 'x (404)' }), request: never }), /no longer here/);
   await assert.rejects(saveBackup(made, 'tok', { win: win(undefined), request: never }));
 });
 
 test('a browser that may not write removes the empty file and downloads instead', async () => {
-  let removed = 0; let clicked = 0;
+  let removed = 0; let clicked = 0; let size = 0;
   const win = {
-    showSaveFilePicker: async () => ({ name: 'x', createWritable: async () => { throw new Error('not allowed'); }, remove: async () => { removed += 1; } }),
+    showSaveFilePicker: async () => ({ name: 'x', getFile: async () => ({ size }), createWritable: async () => { throw new Error('not allowed'); }, remove: async () => { removed += 1; } }),
     URL: { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} },
     document: { createElement: () => ({ click: () => { clicked += 1; } }), body: { appendChild: () => {}, removeChild: () => {} } },
   };
   const request = async () => ({ ok: true, blob: async () => new Blob(['SLLMBKP']) });
   assert.equal(await saveBackup(made, 'tok', { win, request }), made.filename);
   assert.deepEqual([removed, clicked], [1, 1]);
+  size = 500;                                        // an older backup was chosen: it stays
+  await saveBackup(made, 'tok', { win, request });
+  assert.deepEqual([removed, clicked], [1, 2]);
 });
 
 test('the page has no second way to write a backup', () => {
