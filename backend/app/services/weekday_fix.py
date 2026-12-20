@@ -24,6 +24,18 @@ _PREFIX = re.compile("^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\\s+")  # "day" 
 _EN = [d.lower() for d in date_check._EN_DAYS]
 
 
+def _language_of_word(word: str, language: Optional[str]) -> Optional[str]:
+    """The language the wrong weekday is written in: a Persian answer taken for an Arabic one got an Arabic weekday
+    (qwen3:8b, 20 Dec 2026). language when the word is one of its own, or of none."""
+    def has(code):
+        return any(fold(word) == fold(date_check.weekday_name(i, code)) for i in range(7))
+    return language if has(language) else next((c for c in date_check.TEXTS if has(c)), language)
+
+
+def fold(word: str) -> str:
+    return re.sub("[\u200c\\s]+", "", word).lower()
+
+
 def _right_word(written: str, right: int, language: Optional[str]) -> str:
     prefix = _PREFIX.match(written)
     base = written[prefix.end():] if prefix else written
@@ -32,7 +44,7 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
     elif base.lower() in _EN:
         new = date_check._EN_DAYS[right]
     else:
-        new = date_check.weekday_name(right, language)
+        new = date_check.weekday_name(right, _language_of_word(base, language))
     if base[:1].isupper():
         new = new[:1].upper() + new[1:]
     elif base[:1].islower() and date_check._code(language) != "de":
