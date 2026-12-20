@@ -1,11 +1,13 @@
 from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
 import logging
+import time
 
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
 from app.core import config
 from app.core.config import settings
 logger = logging.getLogger(__name__)
+_STARTED = time.monotonic()        # the desktop app waits 10 minutes from here (index_repair.BUDGET)
 
 # A restore that could not be put in place while the engine ran (locked files) is finished now, before anything
 # opens the database or the vector store.
@@ -24,10 +26,11 @@ except Exception as _e:
 
 # A search index that was being saved when the PC or the engine was stopped is found and built again before anything
 # opens it: opening it can end the engine (app/core/index_repair.py).
+_index_state = "ok"
 try:
     from app.core import index_repair as _index_repair
     if not _backup_service.pending_restore():
-        _index_repair.repair_at_start(settings.CHROMA_PERSIST_DIRECTORY)
+        _index_state = _index_repair.repair_at_start(settings.CHROMA_PERSIST_DIRECTORY, started=_STARTED)["state"]
 except Exception as _e:
     logger.error("The search index was not checked: %s", _e)
 
@@ -36,8 +39,9 @@ except Exception as _e:
 try:
     from app.core import chroma_clean as _chroma_clean
     from app.core.protection import protection as _protection_state
-    _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
-                                 protection_state=_protection_state.state())
+    if _index_state != "unfinished":                          # the time of this start is used up
+        _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
+                                     protection_state=_protection_state.state())
 except Exception as _e:
     logger.error("The search index was not cleaned: %s", _e)
 
@@ -410,12 +414,10 @@ def on_shutdown():
 # the allowlist. Combined with the 127.0.0.1 port binding in docker-compose,
 # only the local machine can reach this port.
 # ---------------------------------------------------------------------------
-import socket as _socket
 import logging as _logging
 
 _logger = _logging.getLogger(__name__)
 
-from fastapi import Header
 from pydantic import BaseModel as _BM
 from app.db.session import SessionLocal as _SL
 from app.db.models import User as _User

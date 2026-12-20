@@ -24,6 +24,9 @@ const MESSAGES = {
   mismatch: t('The backup did not pass the restore test: what is inside does not match what was saved. Nothing was restored.'),
   newer_version: t('This backup was made by a newer version of StarkLLM. Update StarkLLM first.'),
   busy: t('Documents are still being processed. Make the backup when they are finished.'),
+  index_busy: t('The search index is in use right now, so no backup was made. Please try again in a moment.'),
+  index_not_whole: t('The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.'),
+  index_left_out: t('The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.'),
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection first.'),
   locked_files: t('The data files are in use. Close StarkLLM completely and open it again to finish the restore.'),
   migration: t('The backup could not be brought to this version. Nothing was changed.'),
@@ -50,6 +53,7 @@ function Report({ report }) {
         <strong>{t('Restore test passed.')}</strong>{' '}
         {t('The backup was restored into a temporary folder and compared with your data: {documents} documents, {rows} database rows in {tables} tables, {collections} search collections. Your real data was not touched.', {
           documents: report.documents, rows: report.rows, tables: report.tables, collections: report.collections })}
+        {report.index_left_out && <div>{MESSAGES.index_left_out}</div>}
         {report.protected && <div>{t('Your documents stay locked inside the backup.')}</div>}
       </div>
     </div>

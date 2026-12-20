@@ -1,5 +1,16 @@
 # StarkLLM Release Notes
 
+## Version 2.8.4 — Quicker answers on small PCs, a cancel date you can check, more reliable backups
+
+- **Small PCs.** The AI model that StarkLLM sets up on a PC with little memory now answers at once in the chat, without thinking first. If you already use `qwen3:4b`, you keep it, and it no longer writes its thinking in front of the answer. In our test on a PC without a graphics card, two sentences took 7 seconds instead of more than 7 minutes.
+- **Cancelling a contract in time.** When a contract states one clear end and one clear notice period, StarkLLM counts back from that end and shows the end, the period and the last day to give notice, so you can check them. When the contract leaves room for doubt, StarkLLM names no day and points to the clause in the contract. The list of deadlines no longer shows the end of a contract as the last day to give notice. Answers depend on the AI model and can still be wrong: please check an important deadline against the contract.
+- **Backup.** A backup made while documents are being read is complete: StarkLLM copies the search index while nothing is being written to it, and checks every copy. If that does not work, it says so. StarkLLM tries to repair a damaged search index at the next start. If that fails, you can still make an encrypted backup: your documents, chats and settings are in it, saved memories are not, and StarkLLM tells you so.
+- **Backups you already have.** Keep older .zip backups as private as your documents, or make a new backup with this version and delete the old ones.
+
+Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.8.3 — Connections that start, and tools the chat really uses
 
 - **Connections to Git, Excel, Word, Blender and others start on Windows.** Windows 11 with Smart App Control blocked their program files. StarkLLM now brings a Python that is signed by its publisher, so nothing unsigned has to be started. If such a connection did not start before, remove it in Settings → Connections and add it again. Excel and Word now ask for the folder they may use: please add these two again in any case.

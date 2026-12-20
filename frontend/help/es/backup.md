@@ -16,6 +16,8 @@ Una copia de seguridad es un solo archivo con todos sus documentos, conversacion
 
 Anote la frase de contraseña. Si la pierde, nadie podrá abrir la copia, tampoco nosotros.
 
+Puede hacer una copia de seguridad mientras StarkLLM todavía lee documentos. Si el índice de búsqueda se está usando en ese momento, la página indica que no se hizo ninguna copia: inténtelo de nuevo un poco más tarde. Si indica que el índice de búsqueda parece estar dañado, cierre StarkLLM por completo y vuelva a abrirlo: entonces comprueba el índice de búsqueda e intenta repararlo. Si no es posible, la copia de seguridad cifrada se hace sin el índice de búsqueda y la página lo indica: contiene los documentos, conversaciones y ajustes, pero no los recuerdos guardados. Para volver a tener un índice de búsqueda que funcione, restaure esta copia: StarkLLM vuelve a leer entonces todos los documentos, lo que puede tardar un rato. Una copia sin el índice de búsqueda lleva «-no-index» en el nombre del archivo, y la copia automática conserva siempre la copia completa más reciente.
+
 ### Copia de seguridad automática
 
 En la aplicación de escritorio, la **Copia de seguridad automática** crea una copia cifrada una vez por semana en la carpeta que usted elija, y la prueba.
@@ -45,4 +47,4 @@ Sus datos de antes de la restauración se guardan aparte en este PC. Cuando haya
 
 ### Copias de seguridad antiguas (.zip)
 
-**Copia de seguridad antigua (.zip)** crea y restaura el tipo de copia anterior, sin frase de contraseña, con **Descargar copia de seguridad** y **Seleccionar el zip de la copia de seguridad**. Restaurar un archivo así sobrescribe todos sus datos actuales y no se puede deshacer. Es preferible la copia de seguridad cifrada.
+**Copia de seguridad antigua (.zip)** crea y restaura el tipo de copia anterior, sin frase de contraseña, con **Descargar copia de seguridad** y **Seleccionar el zip de la copia de seguridad**. Restaurar un archivo así sobrescribe todos sus datos actuales y no se puede deshacer. Es preferible la copia de seguridad cifrada. Trate un archivo así con la misma confidencialidad que sus documentos.

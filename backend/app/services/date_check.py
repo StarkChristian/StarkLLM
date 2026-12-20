@@ -124,7 +124,11 @@ def _block(prompt: str) -> str:
 
 def expected(prompt: str, question: str) -> Optional[Tuple[date, str]]:
     """(the one result date of the DATE FACTS for this question, "notice" or "period"), or None when the prompt has
-    no DATE FACTS, no result for the question, more than one, or a period in days (two ways of counting)."""
+    no DATE FACTS, no result for the question, more than one, or a period in days (two ways of counting); None for a
+    letter to be written."""
+    from app.services import notice_question
+    if notice_question.writes(question):
+        return None
     rows = [(bool(m.group("notice")), int(m.group("n")), m.group("unit"), _plain_date(m.group("rest")))
             for m in _ROW.finditer(_block(prompt))]
     notice = [r for r in rows if r[0]]

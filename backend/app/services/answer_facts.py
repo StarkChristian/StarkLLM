@@ -24,7 +24,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts, pay_amount
+from app.services import date_check, date_facts, notice_end, notice_question, pay_amount
 
 MAX_DATES = 4
 
@@ -46,11 +46,13 @@ DAYS_UNTIL = re.compile("|".join([
 
 def last_day(prompt: str, question: str, cal: str) -> str:
     """The reminder with the last day the question asks for, or ""."""
+    if notice_question.writes(question):  # a day ordered here ended up in the letter
+        return ""
     found = date_check.letter_expected(prompt, question)
     if found:
         right, other = found
     else:
-        got = date_check.expected(prompt, question)
+        got = date_check.expected(prompt, question) if notice_question.asks_for_a_day(question) else None
         right, other = (got[0], None) if got else (None, None)
     if not right:
         return ""
@@ -111,7 +113,8 @@ def reminder(prompt: str, question: str, passages: str, today: Optional[date], s
         return []
     try:
         cal = date_facts.calendar_of(question, passages or "")
-        return [r for r in (last_day(prompt or "", question, cal), days_until(question, passages or "", today, cal),
+        return [r for r in (last_day(prompt or "", question, cal) or notice_end.reminder(question, passages or "", today, cal, prompt or ""),
+                            days_until(question, passages or "", today, cal),
                             return_window(question, passages or "", today, cal),
                             pay_amount.reminder(question, passages or "", skip)) if r]
     except Exception:  # a reminder of its own may never cost the answer

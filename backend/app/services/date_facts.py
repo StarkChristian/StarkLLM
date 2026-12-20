@@ -122,19 +122,8 @@ def _notice_words() -> re.Pattern:
 NOTICE = _notice_words()
 
 
-def notice_periods_in(text: str) -> List[Tuple[int, str]]:
-    """The periods written in a line about giving notice ("Notice period: 2 months"), in order, without repeats."""
-    text = normalize_digits(text or "")
-    out = []
-    for pos, n, unit in _periods_at(text):
-        line = text[text.rfind("\n", 0, pos) + 1:(text.find("\n", pos) + 1 or len(text) + 1) - 1]
-        if NOTICE.search(line) and (n, unit) not in out:
-            out.append((n, unit))
-    return out
-
-
-def _periods_at(text: str) -> List[Tuple[int, int, str]]:
-    """(position, number, unit) of every period of the text, in order."""
+def period_spans(text: str) -> List[Tuple[int, int, int, str]]:
+    """(start, stop, number, unit) of every period of the text, in order."""
     text = normalize_digits(text or "")
     found = []
     for rx, numbers in [(_LATIN, {})] + [(rx, numbers) for _, rx, numbers in _DATA]:
@@ -146,9 +135,14 @@ def _periods_at(text: str) -> List[Tuple[int, int, str]]:
                 continue
             n = 2 if unit.endswith("_2") else _number(m.group("n") or "", numbers)
             unit = unit[:-2] if unit.endswith("_2") else unit
-            if n and 0 < n <= 400 and (m.start(), n, unit) not in found:
-                found.append((m.start(), n, unit))
+            if n and 0 < n <= 400 and (m.start(), m.end(), n, unit) not in found:
+                found.append((m.start(), m.end(), n, unit))
     return sorted(found)
+
+
+def _periods_at(text: str) -> List[Tuple[int, int, str]]:
+    """(position, number, unit) of every period of the text, in order."""
+    return [(start, n, unit) for start, _, n, unit in period_spans(text)]
 
 
 def dates_in(text: str) -> List[date]:
@@ -295,16 +289,25 @@ def section(today: date, question: str, passages: str = "") -> str:
     # ends, the Turkish answer said 12 October 2027 and the Arabic one 11 February 2027 for a notice of two months.
     # a period the letter counts from its own date ("within 60 days from the date of this letter") is counted from
     # that date, never from today (#589: "today + 60 days" was copied as the last day to object)
-    from app.services import letter_periods
+    from app.services import letter_periods, notice_end, notice_question
     own = letter_periods.found(passages)
     counted = letter_periods.counted_periods(passages)
     found = [p for p in found if p not in counted or p in periods(question)]
-    notice = [p for p in notice_periods_in(passages) if p in found] if NOTICE.search(normalize_digits(question)) else []
-    if notice:
-        found = [p for p in periods(question) if p not in notice] + notice
+    # a period of a sentence about cancelling is counted only where the contract and the question leave no doubt: from the
+    # day of the notice (running) or back from the end of the contract (last_day), see notice_end.py
+    # a period the question itself names, the same way: only for a question that counts from today ("... so that it is not
+    # extended by 3 months?" is not today + 3 months)
+    held, own_day = notice_end.periods(passages), bool(named) or notice_question.from_today(question)
+    found = [p for p in found if p not in held or (p in periods(question) and (asked or own_day) and p not in notice_end.renewals("", question))]
+    runs = notice_end.running(question, passages, named or today)
+    back = notice_end.last_day(question, passages, named or today)
+    notice = [runs] if runs else []
+    if notice or back or notice_question.cancels(question):
+        found = [p for p in periods(question) if own_day and p not in notice + notice_end.renewals(passages, question)] + notice
         written = []
     anchors = (asked or [named or today])[:MAX_ANCHORS]
     lines = [letter_periods.fact(p, cal, named or today) for p in own[:MAX_PERIODS]]
+    lines += [notice_end.fact(back, cal, named or today)] if back else []
     if asked or found:
         lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
                   for a in anchors for n, unit in found[:MAX_PERIODS]]

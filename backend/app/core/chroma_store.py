@@ -27,8 +27,6 @@ import os
 import pathlib
 import platform
 import sqlite3
-import struct
-import sys
 import threading
 import time
 import types
@@ -38,6 +36,8 @@ from typing import Optional
 
 import chromadb
 from chromadb.api.rust import RustBindingsAPI
+
+from app.core.index_space import _HNSW_HEADER, _SLACK_FILES, StoreBusy, UnusedSpace, clear_before_opening, _unused_lengths
 
 logger = logging.getLogger(__name__)
 
@@ -98,6 +98,10 @@ def open_chroma(path: str, maintained: Optional[bool] = None):
         maintained = os.path.realpath(path) == os.path.realpath(settings.CHROMA_PERSIST_DIRECTORY)
     if maintained:
         _maintained.add(os.path.realpath(path))
+        try:
+            clear_before_opening(path)
+        except Exception as e:                                # never stop the search index from opening
+            logger.warning("The unused space of the index files was not cleared: %s", e)
     return chromadb.PersistentClient(path=path, settings=chromadb.config.Settings(anonymized_telemetry=False))
 
 
@@ -109,9 +113,6 @@ def open_chroma(path: str, maintained: Optional[bool] = None):
 # whatever the process had in memory a moment before: chunk text, metadata, file names, also text that protection at
 # rest keeps encrypted elsewhere. Real vectors are only written there when the index is persisted (from 1000 vectors
 # on; the header then counts them). ChromaDB also never deletes the folder of a deleted collection.
-
-_HNSW_HEADER = struct.Struct("<i6QiI3QdQ")      # hnswlib HEADER_FIELDS, written field by field (100 bytes)
-_SLACK_FILES = ("data_level0.bin", "length.bin")
 
 
 def _persisted_elements(folder: str) -> Optional[int]:
@@ -137,24 +138,6 @@ def _zero_file(path: str) -> None:
             done += step
         f.flush()
         os.fsync(f.fileno())
-
-
-def _unused_lengths(con) -> set:
-    """Vector segments whose length.bin means nothing. It holds the lengths of the vectors, for the cosine distance only;
-    with the others (StarkLLM's collections use l2) hnswlib writes the uncleared buffer, also for a persisted index, and
-    never reads it. Only where no setting of the collection says cosine."""
-    said = {}
-    for sql in ("SELECT id, COALESCE(config_json_str, '') || COALESCE(schema_str, '') FROM collections",
-                "SELECT collection_id, COALESCE(str_value, '') FROM collection_metadata",
-                "SELECT s.collection, COALESCE(m.str_value, '') FROM segment_metadata m JOIN segments s ON s.id = m.segment_id"):
-        try:
-            rows = con.execute(sql).fetchall()
-        except sqlite3.OperationalError:                      # another version of ChromaDB: not known
-            return set()
-        for collection, text in rows:
-            said[collection] = said.get(collection, "") + text.lower()
-    return {seg for seg, collection in con.execute("SELECT id, collection FROM segments WHERE scope = 'VECTOR'")
-            if collection in said and "cosine" not in said[collection]}
 
 
 # Collections below this many vectors have never written vectors into their index files: ChromaDB persists an HNSW
@@ -276,8 +259,12 @@ _scrub_timer: Optional[_DelayedScrub] = None
 
 
 def scrub_now(chroma_dir: str) -> bool:
-    with WRITE_LOCK:
-        ok = wipe_index_leftovers(chroma_dir, while_in_use=True)
+    from app.core.chroma_pause import paused
+    try:
+        with _release_lock, WRITE_LOCK, paused(chroma_dir):   # in the order of release_now
+            ok = wipe_index_leftovers(chroma_dir, while_in_use=True)
+    except StoreBusy:
+        ok = False
     if not ok:
         logger.warning("Some ChromaDB index files could not be cleaned; the next write or start tries again.")
     return ok
@@ -369,8 +356,11 @@ class _Gate:
     def close(self, wait: float) -> bool:
         end = time.monotonic() + wait
         with self._cond:
-            if self._closed:
-                return False
+            while self._closed:                       # a release, or index files being cleared (UnusedSpace)
+                left = end - time.monotonic()
+                if left <= 0:
+                    return False
+                self._cond.wait(left)
             self._closed = True                       # new calls wait from now on
             while self._calls:
                 left = end - time.monotonic()
@@ -387,24 +377,49 @@ class _Gate:
             self._cond.notify_all()
 
 
-class _GatedBindings:
-    """Stands in for ChromaDB's Rust bindings: every call passes the gate and goes to the engine open at that moment."""
-    __slots__ = ("target", "gate")
+# What only reads the store (measured: the file stays as it is); every other call counts as writing.
+_READS = frozenset(("get", "query", "count", "count_collections", "get_collection", "list_collections", "heartbeat",
+                    "get_max_batch_size", "get_version"))
 
-    def __init__(self, target, gate: _Gate):
+
+class _GatedBindings:
+    """Stands in for ChromaDB's Rust bindings: every call passes the gate and goes to the engine open at that moment. A
+    call that may write passes the gate for writing first (paused)."""
+    __slots__ = ("target", "gate", "writes", "space")
+
+    def __init__(self, target, gate: _Gate, path: Optional[str] = None):
         self.target = target
         self.gate = gate
+        self.writes = _Gate()
+        self.space = UnusedSpace(path)
+
+    def _there(self, name, _configuration=None, _schema=None, metadata=None, get_or_create=False, *where):
+        """get_or_create_collection of a collection that exists, as every question opens its workspace, is only read: it
+        does not wait while a backup copies the store (paused). None: it has to be made, or that cannot be said."""
+        if not get_or_create or metadata is not None:
+            return None
+        try:
+            return self.get_collection(name, *where)
+        except Exception:                                     # not there; any other error comes again from the real call
+            return None
 
     def __getattr__(self, name):
         if name.startswith("__"):
             raise AttributeError(name)
 
         def call(*args, **kwargs):
-            with self.gate.call():
-                target = self.target
-                if target is None:
-                    raise RuntimeError("The search index could not be opened again; restart StarkLLM.")
-                return getattr(target, name)(*args, **kwargs)
+            if name == "create_collection" and not kwargs:
+                there = self._there(*args)
+                if there is not None:
+                    return there
+            try:
+                with contextlib.nullcontext() if name in _READS else self.writes.call(), self.gate.call():
+                    target = self.target
+                    if target is None:
+                        raise RuntimeError("The search index could not be opened again; restart StarkLLM.")
+                    return getattr(target, name)(*args, **kwargs)
+            finally:
+                self.space.after(name, _gates)
         call.__name__ = name
         return call
 
@@ -427,8 +442,8 @@ def _gate_the_engine() -> None:
         original_start(self)
         gate = self.__dict__.get("_stark_gate") or _Gate()
         self._stark_gate = gate
-        self.bindings = _GatedBindings(self.bindings, gate)
         path = _path_of(self)
+        self.bindings = _GatedBindings(self.bindings, gate, path)
         if path:
             with _engines_lock:
                 _engines[:] = [(p, ref) for p, ref in _engines if ref() is not None and ref() is not self]
@@ -448,6 +463,10 @@ def _gate_the_engine() -> None:
     RustBindingsAPI.start = start
     RustBindingsAPI.stop = stop
     RustBindingsAPI.delete_collection = delete_collection
+
+
+def _gates(real: str) -> list:
+    return [api.bindings.gate for api in _open_engines(real)]
 
 
 def _open_engines(real: str) -> list:

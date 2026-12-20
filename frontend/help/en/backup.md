@@ -16,6 +16,8 @@ A backup is one file with all your documents, chats and settings. Keep it on a U
 
 Write the passphrase down. If you lose it, nobody can open the backup, including us.
 
+You can make a backup while StarkLLM is still reading documents. If the search index is in use at that moment, the page says that no backup was made: try again a little later. If it says that the search index seems to be damaged, close StarkLLM completely and open it again: it then checks the search index and tries to repair it. If that fails, the encrypted backup is made without the search index, and the page says so: documents, chats and settings are in it, saved memories are not. To get a working search index again, restore this backup: StarkLLM then reads all documents again, which can take a while. A copy without the search index has "-no-index" in its file name, and the automatic backup always keeps the newest complete copy.
+
 ### Back up automatically
 
 In the desktop app, **Automatic backup** makes an encrypted backup once a week into a folder you choose, and tests it.
@@ -45,4 +47,4 @@ Your data from before the restore is kept aside on this PC. When you have checke
 
 ### Older backups (.zip)
 
-**Older backup (.zip)** makes and restores the earlier kind of backup, without a passphrase, with **Download Backup** and **Select Backup Zip**. Restoring such a file overwrites all your current data and cannot be undone. Prefer the encrypted backup.
+**Older backup (.zip)** makes and restores the earlier kind of backup, without a passphrase, with **Download Backup** and **Select Backup Zip**. Restoring such a file overwrites all your current data and cannot be undone. Prefer the encrypted backup. Keep such a file as private as your documents.
