@@ -172,9 +172,14 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     """Today and every date of the texts near today (at most MAX_SOLAR_DATES) with its weekday in the language of the
     question (texts[0]). For a Persian question SOLAR_RULE and one line per day (_solar_line); for German,
     French, Spanish, Italian, Turkish, Chinese, Japanese and Arabic LOCAL_RULE and "Gregorian = weekday"; "" for English
-    and a question whose language is unclear."""
+    and a question whose language is unclear, and when a text in another language alone is asked for ("write a letter in
+    German")."""
     from app.services.language_detect import language_of
+    from app.services.language_wish import asked_languages
     question = texts[0] if texts else ""
+    wished = asked_languages(question or "")
+    if wished and language_of(question or "") not in wished:
+        return ""
     solar = date_facts.calendar_of(question or "", "") == "solar"
     names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
     if not names and language_of(question or "") == "English" and _asks_weekday(question):

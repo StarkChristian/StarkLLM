@@ -1,6 +1,8 @@
 import { t, language } from '../i18n';
 import { languageName } from '../i18n/locales';
 import { isolate } from './bidi';
+import { sizeText } from './modelFit';
+import { UI_LOCALE } from './locale';
 
 // The sentences about models and languages (the same wording as the ones about dictation). They say what the model
 // cannot do, never that the user did something wrong.
@@ -17,18 +19,17 @@ export function gradeText(grade, code) {
 export function languageSentence(text, code) {
   if (!text?.name || !code) return '';
   const values = { model: isolate(text.name), other: isolate(text.instead_of || ''), language: named(code) };
-  if (text.grade === 'poor' && !text.for_chat) return t('No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.', values);
-  if (text.instead_of) return t('StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.', values);
+  if (text.grade === 'poor') return t('No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.', values);
+  if (text.instead_of) return [t('StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.', values), text.tool_model ? secondModel(text.tool_model) : ''].filter(Boolean).join(' ');
   return '';
 }
 
+const secondModel = (m) => t('For web tasks, project folders and n8n, StarkLLM needs a second AI model, {model} ({size}). It offers it when you ask for such a task and never downloads it by itself.', { model: isolate(m.name), size: sizeText(m.size_bytes, UI_LOCALE) });
+
 const forWebTasks = (model) => t('For web tasks, {model} is the better choice.', { model: isolate(model) });
 
-/** Behind the recommendation: a model without tools that writes the language better; '' without one. */
-export function chatModelSentence(text, code) {
-  if (!text?.for_chat?.name || !code) return '';
-  return `${t('{model} writes {language} better than {other}.', { model: isolate(text.for_chat.name), other: isolate(text.name), language: named(code) })} ${forWebTasks(text.name)}`;
-}
+/** A model without tools and something that needs them (a web task, a project folder, a connection). */
+export const toolModelText = (model, toolModel) => t('For this, StarkLLM needs the AI model {model}, because {other} cannot use tools.', { model: isolate(toolModel.name), other: isolate(model) });
 
 /** The hint above the chat: better = { name, no_tools } of /models/language, or null. */
 export function hintSentence(model, code, better) {

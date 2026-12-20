@@ -78,8 +78,11 @@ def once_more(payload: dict) -> Optional[dict]:
     return dict(payload, options=options)
 
 
-def ask_again(payload: dict, thought: bool) -> Optional[dict]:
-    """The second request after an answer without a word of text, or None."""
+def ask_again(payload: dict, thought: bool, once=None) -> Optional[dict]:
+    """The second request after an answer without a word of text, or None. once (empty_answer.Once): the messages of the
+    second request after a tool, which offer no tools."""
+    if once is not None:
+        payload = always_thinks.without_thought(dict(payload, messages=once.messages()))
     again = without_thinking(payload) if thought else once_more(payload)
     if again:
         logger.warning(f"Model '{payload.get('model')}' " + ("wrote only thinking and no answer; asked once more without thinking"
@@ -132,19 +135,19 @@ def no_first_word_error(model: str, seconds: float):
         f"or choose a smaller model.", "timeout", 504)
 
 
-def whole(url: str, payload: dict) -> dict:
+def whole(url: str, payload: dict, once=None) -> dict:
     """The answer in one piece, in the form Ollama gives without a stream: its last line with the whole text."""
     from app.services import llm_service as L
     before = getattr(L._stream_stats, "value", None)  # the speed of an answer on the page is not this one's
     last: dict = {}
     try:
-        text = L.strip_role_marker("".join(stream(url, payload, last=last)))
+        text = L.strip_role_marker("".join(stream(url, payload, last=last, once=once)))
     finally:
         L._stream_stats.value = before
     return dict(last, message=dict(last.get("message") or {"role": "assistant"}, content=text))
 
 
-def stream(url: str, payload: dict, on_status=None, last: dict = None):
+def stream(url: str, payload: dict, on_status=None, last: dict = None, once=None):
     """The answer of Ollama, piece by piece (llm_service.LLMService._stream_response). A request that got no word
     within the hard limit and an answer that was only thinking are asked again once, before anything of the answer
     was shown. last: gets Ollama's last line (its counts and done_reason)."""
@@ -164,7 +167,7 @@ def stream(url: str, payload: dict, on_status=None, last: dict = None):
                 continue
             if wrote:
                 return
-            again = None if asked_again else ask_again(payload, thought)
+            again = None if asked_again else ask_again(payload, thought, once)
             if again:
                 asked_again, payload = True, again
                 continue
@@ -217,7 +220,8 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                     L._stream_stats.value = dict(stats, cut=True)
                 message = data.get("message") or {}
                 # thinking ("message.thinking") is only noted, never passed on: the user sees the answer alone
-                thought = thought or bool(message.get("thinking"))
+                # some models think without saying so: the limit is reached, and there is no text
+                thought = thought or bool(message.get("thinking")) or (data.get("done_reason") == "length" and not wrote)
                 if message.get("content"):
                     wrote = wrote or bool(message["content"].strip())
                     yield message["content"]

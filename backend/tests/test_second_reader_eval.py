@@ -4,6 +4,7 @@ import importlib.util
 import json
 import pathlib
 import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -134,3 +135,11 @@ def test_what_nobody_can_know_is_wrong_when_shown_as_sure():
 def test_intervals():
     lo, hi = E.wilson(25, 120)
     assert 0.14 < lo < 0.15 and 0.28 < hi < 0.30 and E.wilson(0, 0) == (0.0, 1.0)
+
+
+@pytest.mark.parametrize("said,degrees", [("38\n", 38), ("38.19\n", 38), ("45\n83.5\n", 83), ("[N/A]\n61.0\n", 61), ("[N/A]\n", None), ("", None)])
+def test_the_temperature_is_read_with_and_without_decimals(monkeypatch, said, degrees):
+    """MSI, 20 December 2026: nvidia-smi wrote "38.19" there, which was read as no temperature at all."""
+    monkeypatch.setattr(E.shutil, "which", lambda name: "nvidia-smi")
+    monkeypatch.setattr(E.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=said, returncode=0))
+    assert E.gpu_temperature() == degrees

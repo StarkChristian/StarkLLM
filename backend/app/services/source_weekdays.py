@@ -39,7 +39,24 @@ for _days in _SHORT.values():
     _any = "|".join(_days)
     _RANGES.append((re.compile(rf"(?<![\w/-])({_any})\.?\s?(?:-|\u2013|to|bis)\s?({_any})(?!\w)"), [re.compile(d) for d in _days]))
     _TIMED.append((re.compile(rf"(?<![\w/])({_any})(?=\.?:?\s\d{{1,2}}(?::\d\d|\s?Uhr|\s?[ap]m))"), [re.compile(d) for d in _days]))
-_ADDRESS = re.compile(r"https?://\S+|^\[Source .*$", re.M)  # and the titles: the answer names them as they are
+# addresses and the titles of the passages: the answer names them as they are
+_ADDRESS = re.compile(r"https?://\S+|[\w.+-]+@[\w.-]+|\bwww\.\S+|^\[Source .*$|^\[[^\]\n]{1,40}: [^\n]*\]$", re.M)
+# Freitag, Sonntag and Montag are family names and names of firms too ("Herr Freitag", "Sonntag GmbH"). Such a name stays;
+# and in a text that holds one, the same word is a day only where its place says so ("am Freitag", "Freitag, 8. Januar").
+_TITLED = re.compile(r"(?:\b(?:Herrn?|Frau|Familie|Eheleute|Firma|Mister|Miss|Notar(?:in)?|Rechtsanwalt|Rechtsanw\u00e4ltin)|\b(?:Hr|Fr|Fam|Fa|Dr|Prof|RA|Mrs?|Ms)\.?)"
+                     r"(?: (?:Dr|Prof)\.?)*(?: [A-Z\u00c4\u00d6\u00dc][\w-]+\.?| [A-Z]\.){0,2}[ \u00a0]$")
+_SIGNED = re.compile(r"(?:Gr\u00fc\u00dfen?|Gruss|Gru\u00df|[Hh]ochachtungsvoll|[Rr]egards|[Ss]incerely|[Ff]aithfully)[^\n]{0,40}\n\s*(?:[^\n]{0,40}\n\s*){0,2}[A-Z\u00c4\u00d6\u00dc][\w.-]+(?: [A-Z\u00c4\u00d6\u00dc][\w.-]+)? $")
+_FIRM = re.compile(r"(?: (?:& |und )?[A-Z\u00c4\u00d6\u00dc][\w-]+){0,3} (?:& Co|GmbH|mbH|gGmbH|AG|KG|OHG|UG|GbR|SE|e\.? ?K|Ltd|Inc|LLC)\b")
+_DATED = re.compile(r",? ?(?:den |the |dem )?\d")
+_DAY_PLACE = re.compile(r"\b(?:am|bis|bis sp\u00e4testens|jeden|jedem|ab|den|dem|zum|vom|von|sp\u00e4testens|n\u00e4chsten|kommenden|diesen|und|oder|on|by|until|till|every|next|this|from|to|and|or) $", re.I)
+
+
+def _name(text: str, start: int, end: int) -> bool:
+    """Is the word at this place a name of a person or a firm ("Herr Freitag", "Sonntag GmbH")?"""
+    before = text[max(0, start - 160):start]
+    if _FIRM.match(text, end):
+        return True
+    return bool((_TITLED.search(before) or _SIGNED.search(before)) and not _DATED.match(text, end))
 
 
 def _places(text: str) -> dict:
@@ -50,7 +67,11 @@ def _places(text: str) -> dict:
             for group in range(1, pattern.groups + 1):
                 found[m.span(group)] = next(i for i, d in enumerate(days) if d.fullmatch(m.group(group)))
     addresses = [m.span() for m in _ADDRESS.finditer(text)]
-    return {place: number for place, number in found.items() if not any(a < place[1] <= b for a, b in addresses)}
+    found = {place: number for place, number in found.items() if not any(a < place[1] <= b for a, b in addresses)}
+    names = {place for place in found if _name(text, *place)}
+    words = {text[a:b] for a, b in names}
+    return {(a, b): number for (a, b), number in found.items() if (a, b) not in names and (
+        text[a:b] not in words or _DATED.match(text, b) or _DAY_PLACE.search(text[max(0, a - 20):a]))}
 
 
 def named(text: str, language: Optional[str]) -> str:
@@ -63,3 +84,11 @@ def named(text: str, language: Optional[str]) -> str:
         return text
     except Exception:  # a help for the model may never cost the answer
         return text
+
+
+def answer_code(question: str, language: Optional[str]) -> Optional[str]:
+    """The language (of the question) for named(), None when the question asks for a text in another one: a Persian request
+    for a German letter got "am <Monday in Persian>, 11. Januar" to copy from."""
+    from app.services.chat_pipeline.answer_text import _LANGUAGE_CODES
+    from app.services.language_wish import asked_languages
+    return None if any(_LANGUAGE_CODES.get(wished) != language for wished in asked_languages(question or "")) else language
