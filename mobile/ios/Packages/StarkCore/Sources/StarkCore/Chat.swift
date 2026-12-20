@@ -5,18 +5,23 @@ import Foundation
 /// What an answer says about its sources (backend: chat.py, _sources_used): the documents it used, and quotations that
 /// are not in the documents. Anything unexpected in the PC's JSON means "no sources", never a chat that cannot be read.
 public struct AnswerSources: Decodable, Equatable, Sendable {
-    public var documents: [String]
+    /// a document the answer used, and the passages it was written from, word for word; a PC that sends none leaves them empty
+    public struct Document: Equatable, Identifiable, Sendable {
+        /// its place in the list: two documents can have the same name
+        public let id: Int
+        public var name: String
+        public var passages: [String] = []
+    }
+    public var documents: [Document]
     public var unverifiedQuotes: [String]
-    /// the passages the answer was written from, word for word, by the name in `documents`; a PC that sends none leaves it empty
-    public var passages: [String: [String]] = [:]
+    public var hasPassages: Bool { documents.contains { !$0.passages.isEmpty } }
 
     public static let none = AnswerSources(documents: [], unverifiedQuotes: [])
 
     enum CodingKeys: String, CodingKey { case ws, kb, evidence, unverifiedQuotes = "unverified_quotes" }
 
     public init(documents: [String], unverifiedQuotes: [String], passages: [String: [String]] = [:]) {
-        self.documents = documents
-        self.passages = passages
+        self.documents = documents.enumerated().map { Document(id: $0, name: $1, passages: passages[$1] ?? []) }
         self.unverifiedQuotes = unverifiedQuotes
     }
 
@@ -25,28 +30,44 @@ public struct AnswerSources: Decodable, Equatable, Sendable {
         func strings(_ key: CodingKeys) -> [String] {
             ((try? c.decodeIfPresent([Lenient].self, forKey: key)) ?? []).compactMap(\.text)
         }
-        var seen = Set<String>()
-        documents = (strings(.ws) + strings(.kb)).map(Self.documentName).filter { !$0.isEmpty && seen.insert($0).inserted }
+        documents = []
         unverifiedQuotes = strings(.unverifiedQuotes)
         // the PC lists everything it searched; only what belongs to a document the answer used is kept. Its passages
         // have the label of one place ("report.pdf (Chunk 3)"): those of another place of the same file are not shown
-        let used = Set(strings(.ws) + strings(.kb))
-        for e in (try? c.decodeIfPresent([Evidence].self, forKey: .evidence)) ?? [] {
-            guard let label = [e.ui, e.label].compactMap({ $0 }).first(where: used.contains) else { continue }
+        let evidence = (try? c.decodeIfPresent([Evidence].self, forKey: .evidence)) ?? []
+        // which document of the PC an entry is, where the PC says it
+        var numbers: [Int: String] = [:]
+        for (scope, label) in strings(.ws).map({ ("ws", $0) }) + strings(.kb).map({ ("kb", $0) }) {
             let name = Self.documentName(label)
-            for text in e.passages where !text.isEmpty && passages[name]?.contains(text) != true { passages[name, default: []].append(text) }
+            if name.isEmpty { continue }
+            let found = evidence.filter { ($0.ui ?? $0.label) == label || $0.label == label }.filter { $0.scope == nil || $0.scope == scope }
+            let number = found.lazy.compactMap(\.document).first.map { scope + $0 }
+            // without a number the name decides: it joins the document of that name, if there is one
+            let same = documents.filter { $0.name == name }
+            let at: Int
+            if let known = same.first(where: { number == nil || numbers[$0.id] == number }) ?? same.first(where: { numbers[$0.id] == nil }) {
+                at = known.id
+            } else {
+                at = documents.count
+                documents.append(Document(id: at, name: name))
+            }
+            if let number { numbers[at] = number }
+            for text in found.flatMap(\.passages) where !text.isEmpty && !documents[at].passages.contains(text) { documents[at].passages.append(text) }
         }
     }
 
     /// one source of the PC's list; anything odd in it counts as missing
     private struct Evidence: Decodable {
-        var label, ui: String?
+        var label, ui, scope, document: String?
         var passages: [String] = []
-        enum CodingKeys: String, CodingKey { case label, ui, passages }
+        enum CodingKeys: String, CodingKey { case label, ui, scope, passages, document = "document_id" }
         init(from decoder: Decoder) throws {
             guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
             label = try? c.decodeIfPresent(String.self, forKey: .label)
             ui = try? c.decodeIfPresent(String.self, forKey: .ui)
+            scope = try? c.decodeIfPresent(String.self, forKey: .scope)
+            document = (try? c.decodeIfPresent(Int.self, forKey: .document)).flatMap { $0 }.map(String.init)
+                ?? (try? c.decodeIfPresent(String.self, forKey: .document)).flatMap { $0 }
             passages = ((try? c.decodeIfPresent([Lenient].self, forKey: .passages)) ?? [])
                 .compactMap { $0.text?.trimmingCharacters(in: .whitespacesAndNewlines) }
         }

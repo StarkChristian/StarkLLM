@@ -53,7 +53,7 @@ struct ChatTests {
     @Test func theSourceLineNamesTheDocuments() throws {
         let json = #"{"ws":["Effi Briest.pdf (Chunk 3)","books/Moby Dick.epub"],"kb":["Effi Briest.pdf (Chunk 12)"],"used":true,"unverified_quotes":["Call me Ishmael, said he."]}"#
         let s = try JSONDecoder().decode(AnswerSources.self, from: Data(json.utf8))
-        #expect(s.documents == ["Effi Briest.pdf", "Moby Dick.epub"])
+        #expect(s.documents.map(\.name) == ["Effi Briest.pdf", "Moby Dick.epub"])
         #expect(s.unverifiedQuotes == ["Call me Ishmael, said he."])
     }
 
@@ -66,13 +66,28 @@ struct ChatTests {
           {"label":"other.pdf","passages":["searched, not used"]},"odd",{"label":4}]}
         """#
         let s = try JSONDecoder().decode(AnswerSources.self, from: Data(json.utf8))
-        #expect(s.documents == ["strom.pdf (Page 2)", "notes.md", "old.pdf"])
-        #expect(s.passages == ["strom.pdf (Page 2)": ["Zahlen Sie 52,40 EUR."], "notes.md": ["Frist 15.12."]])
+        #expect(s.documents.map(\.name) == ["strom.pdf (Page 2)", "notes.md", "old.pdf"])
+        #expect(s.documents.map(\.passages) == [["Zahlen Sie 52,40 EUR."], ["Frist 15.12."], []])
         // an older PC sends none, a broken list costs nothing else
         for evidence in ["null", "{}", "\"x\""] {
             let old = try JSONDecoder().decode(AnswerSources.self, from: Data(#"{"ws":["a.pdf"],"evidence":\#(evidence)}"#.utf8))
-            #expect(old.documents == ["a.pdf"] && old.passages.isEmpty)
+            #expect(old.documents.map(\.name) == ["a.pdf"] && !old.hasPassages)
         }
+    }
+
+    /// two letters of the same name in two folders, or one in the workspace and one in the knowledge base
+    @Test func twoDocumentsOfTheSameNameStayTwo() throws {
+        let json = #"""
+        {"ws":["bill.txt (Chunk 1)","bill.txt (Chunk 2)","bill.txt (Chunk 3)","bill.txt"],"kb":["bill.txt (Chunk 1)"],"evidence":[
+          {"label":"bill.txt (Chunk 1)","scope":"ws","document_id":5,"passages":["power"]},
+          {"label":"bill.txt (Chunk 2)","scope":"ws","document_id":8,"passages":["gas"]},
+          {"label":"bill.txt (Chunk 3)","scope":"ws","document_id":5,"passages":["power, page 2"]},
+          {"label":"bill.txt (Chunk 1)","scope":"kb","document_id":"5","passages":["water"]}]}
+        """#
+        let s = try JSONDecoder().decode(AnswerSources.self, from: Data(json.utf8))
+        #expect(s.documents.map(\.name) == ["bill.txt", "bill.txt", "bill.txt"])
+        #expect(s.documents.map(\.passages) == [["power", "power, page 2"], ["gas"], ["water"]])
+        #expect(Set(s.documents.map(\.id)).count == 3)
     }
 
     @Test func aChatFromThePc() throws {

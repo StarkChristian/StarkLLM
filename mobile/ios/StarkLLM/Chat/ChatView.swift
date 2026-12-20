@@ -198,7 +198,7 @@ struct AnswerView: View {
     var stopping = false
     @State private var copied = false
     @State private var shownSource: ShownSource?
-    private struct ShownSource: Identifiable { let id: String }
+    private struct ShownSource: Identifiable { let id: Int }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -223,16 +223,16 @@ struct AnswerView: View {
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(line.sources.documents, id: \.self) { name in
-                        Button { shownSource = ShownSource(id: name) } label: {
-                            Label(Self.readable(name), systemImage: "doc.text")
+                    ForEach(line.sources.documents) { document in
+                        Button { shownSource = ShownSource(id: document.id) } label: {
+                            Label(Self.readable(document.name), systemImage: "doc.text")
                                 .font(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.leading)
                                 .padding(.horizontal, 8).padding(.vertical, 5)
                                 .background(.themeCard, in: .rect(cornerRadius: 8))
                                 .frame(minHeight: 44).contentShape(.rect)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(Text(verbatim: Self.readable(name)))
+                        .accessibilityLabel(Text(verbatim: Self.readable(document.name)))
                         .accessibilityIdentifier("source")
                     }
                 }
