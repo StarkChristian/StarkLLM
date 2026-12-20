@@ -10,6 +10,7 @@ import {
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
+import { waitingText } from '../utils/waitingText';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
@@ -18,7 +19,6 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
-import { waitingText } from '../utils/waitingText';
 import { parseToolCallJson, BROKEN_MARK } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
