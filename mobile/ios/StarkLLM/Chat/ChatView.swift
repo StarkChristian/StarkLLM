@@ -13,6 +13,8 @@ struct ChatView: View {
     @Environment(\.dynamicTypeSize) private var size
     /// the end is shown as an answer grows, until the user scrolls up to read
     @State private var follows = true
+    /// given only to draw the chat with a dictation that was written down
+    @State var dictation = DictationModel()
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -33,6 +35,7 @@ struct ChatView: View {
                             NoticeCard(pc: pc, inPage: true).background(.themeCard, in: .rect(cornerRadius: 12))
                             UploadCard(pc: pc)
                             WaitingInChat(pc: pc, chat: model)
+                            LanguageOffer(dictation: dictation, pc: pc, text: $model.input)
                         }
                         .id("cards")
                     }
@@ -54,7 +57,7 @@ struct ChatView: View {
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
             .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
             // said above the field with usual text, so it is always seen; here it has to come into sight
-            .onChange(of: [pc.notice, pc.info, pc.upload?.name, waitsHere ? "waits" : nil]) {
+            .onChange(of: [pc.notice, pc.info, pc.upload?.name, waitsHere ? "waits" : nil, dictation.offer?.id]) {
                 guard cardsInPage else { return }
                 Task {
                     for wait in [60, 300] {
@@ -83,7 +86,7 @@ struct ChatView: View {
                 }
                 if switchesAtField { SearchSwitches(pc: pc) }
                 InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping,
-                         typesAtOnce: model.chatID == nil && model.lines.isEmpty, send: { model.send() }, stop: model.stop)
+                         typesAtOnce: model.chatID == nil && model.lines.isEmpty, send: { model.send() }, stop: model.stop, dictation: dictation)
             }
             .bottomBar()
         }
@@ -129,10 +132,10 @@ struct ChatView: View {
         pc.waiting.contains { model.chatID != nil && $0.chatID == model.chatID && $0.workspaceID == model.workspace.id }
     }
 
-    /// With very large text the notice, the upload and a waiting question stand after the last message: above the field
+    /// With very large text the notice, the upload, a waiting question and the languages of a dictation stand after the last message: above the field
     /// they pushed the field itself behind the keyboard of a small iPhone.
     private var cardsInPage: Bool {
-        size.isAccessibilitySize && (pc.notice != nil || pc.info != nil || pc.upload != nil || waitsHere)
+        size.isAccessibilitySize && (pc.notice != nil || pc.info != nil || pc.upload != nil || waitsHere || dictation.offer != nil)
     }
 
     /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
@@ -307,6 +310,50 @@ extension View {
     }
 }
 
+/// "Written down as English." with "Change to German" and "Keep", when the PC named another language
+struct LanguageOffer: View {
+    let dictation: DictationModel
+    let pc: PCModel
+    @Binding var text: String
+
+    var body: some View {
+        if let offer = dictation.offer {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                // side by side while they fit, else one under the other, each read in full
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { buttons(offer) }
+                    VStack(alignment: .leading, spacing: 8) { buttons(offer) }
+                }
+                .font(.footnote)
+                .buttonStyle(.bordered)
+                .disabled(dictation.changing)
+            }
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder private func buttons(_ offer: Transcription) -> some View {
+        ForEach(offer.alternatives.prefix(2), id: \.self) { code in
+            Button {
+                dictation.change(to: code, pc: pc) { before, after in
+                    text = Transcription.replaced(in: text, before: before, after: after)
+                }
+            } label: {
+                Text(L.format("dictation_change_to", DictationModel.name(of: code))).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Button {
+            dictation.keep()
+        } label: {
+            Text("dictation_keep").fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// The question field with Send, or Stop while the answer comes in
 struct InputBar: View {
     @Environment(\.appTheme) private var theme
@@ -319,7 +366,7 @@ struct InputBar: View {
     var typesAtOnce = false
     let send: () -> Void
     let stop: () -> Void
-    /// given only to draw the bar with a dictation under way
+    /// the chat's: it draws the languages of a dictation with very large text
     @State var dictation = DictationModel()
     @Environment(\.verticalSizeClass) private var height
     @Environment(\.openURL) private var openURL
@@ -341,7 +388,8 @@ struct InputBar: View {
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
             }
-            if let offer = dictation.offer { languageOffer(offer) }
+            // with very large text its buttons stand in the page, see `cardsInPage`
+            if !size.isAccessibilitySize { LanguageOffer(dictation: dictation, pc: pc, text: $text) }
             field
         }
         .alert("permission_title", isPresented: $dictation.denied) {
@@ -393,41 +441,6 @@ struct InputBar: View {
         let question = text
         send()
         if text != question { dictation.sent(question, pc: pc) }
-    }
-
-    /// "Written down as English." with "Change to German" and "Keep"
-    private func languageOffer(_ offer: Transcription) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
-                .font(.footnote).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            // side by side while they fit, else one under the other, each read in full
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { offerButtons(offer) }
-                VStack(alignment: .leading, spacing: 8) { offerButtons(offer) }
-            }
-            .font(.footnote)
-            .buttonStyle(.bordered)
-            .disabled(dictation.changing)
-        }
-        .padding(.horizontal, 12)
-    }
-
-    @ViewBuilder private func offerButtons(_ offer: Transcription) -> some View {
-        ForEach(offer.alternatives.prefix(2), id: \.self) { code in
-            Button {
-                dictation.change(to: code, pc: pc) { before, after in
-                    text = Transcription.replaced(in: text, before: before, after: after)
-                }
-            } label: {
-                Text(L.format("dictation_change_to", DictationModel.name(of: code))).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        Button {
-            dictation.keep()
-        } label: {
-            Text("dictation_keep").fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
