@@ -27,20 +27,16 @@ struct SettingsView: View {
                     QuietText("reminders_hint_ios")
                 }
                 Section {
-                    Picker(selection: $calendar) {
-                        ForEach(CalendarChoice.allCases) { choice in
-                            VStack(alignment: .leading) {
-                                Text(Self.name(of: choice)).foregroundStyle(Color.primary)
-                                    .fixedSize(horizontal: false, vertical: true)     // the list cuts it with the largest text
-                                let today = Dates.show(Date(), calendar: choice)
-                                Text(verbatim: today).lineLimit(Dates.breaks(today) ? nil : 1).minimumScaleFactor(0.6).font(.footnote).foregroundStyle(Brand.quiet)
-                            }
-                            .tag(choice.rawValue)
-                        }
+                    NavigationLink {
+                        CalendarPage(choice: $calendar)
                     } label: {
-                        Label("calendar", systemImage: "calendar")
+                        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                        layout {
+                            Label("calendar", systemImage: "calendar")
+                            if !size.isAccessibilitySize { Spacer() }
+                            CalendarRow(choice: CalendarChoice.of(calendar))
+                        }
                     }
-                    .pickerStyle(.navigationLink)
                     .accessibilityIdentifier("settings_calendar")
                     .onChange(of: calendar) { onCalendar() }
                 } footer: {
@@ -105,6 +101,48 @@ struct SettingsView: View {
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+}
+
+/// The calendar is chosen on a page of its own. The system's page for a picker does not take the theme: it was black
+private struct CalendarPage: View {
+    @Binding var choice: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List {
+            ForEach(CalendarChoice.allCases) { c in
+                let on = c == CalendarChoice.of(choice)
+                Button { choice = c.rawValue; dismiss() } label: {
+                    HStack {
+                        CalendarRow(choice: c)
+                        Spacer()
+                        if on { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+            .themedRows()
+        }
+        .themedScreen()
+        .navigationTitle(Text("calendar"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// a calendar and today's date in it
+private struct CalendarRow: View {
+    let choice: CalendarChoice
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(SettingsView.name(of: choice)).foregroundStyle(Color.primary)
+                .fixedSize(horizontal: false, vertical: true)     // the list cuts it with the largest text
+            let today = Dates.show(Date(), calendar: choice)
+            Text(verbatim: today).lineLimit(Dates.breaks(today) ? nil : 1).minimumScaleFactor(0.6).font(.footnote).foregroundStyle(Brand.quiet)
+        }
+    }
 }
 
 /// A switch; with the largest text under its name, which then has the whole width

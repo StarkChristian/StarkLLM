@@ -111,8 +111,18 @@ final class SafariShareTests: XCTestCase {
         ask.tap()
         sleep(1)
         shot("kept")
+        // the app lock is on (a simulator without a passcode stays locked): the text is not taken, and closing the app
+        // now loses nothing
         let app = XCUIApplication()
-        app.launchArguments = ["-StarkDemo", "YES"]
+        app.launchArguments = ["-StarkDemo", "YES", "-appLock", "YES"]
+        app.launch()
+        sleep(5)
+        shot("locked")
+        XCTAssertFalse(app.buttons["new_chat_in_chat"].exists, "a chat was opened behind the lock")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)).firstMatch.exists,
+                       "the text is there behind the lock")
+        app.terminate()
+        app.launchArguments = ["-StarkDemo", "YES", "-appLock", "NO"]
         app.launch()
         XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 15), "no new chat opened")
         sleep(1)
