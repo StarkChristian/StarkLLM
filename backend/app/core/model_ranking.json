@@ -1,6 +1,7 @@
 {
   "_about": [
     "Which installed chat model is the best one, higher is better; the first match of the name and the Ollama family wins.",
+    "Newer minor versions of a family come first (qwen3.8 above qwen3.5, an unknown qwen3.x above plain qwen3); qwen4 is not listed on purpose (it mixes languages), gemma4 keeps its place.",
     "Read by the engine (backend/app/services/model_choice.py). desktop/models.js holds the same tables (TEXT_RANK,",
     "VISION_RANK, VISION_ONLY, HARDLY_READS); desktop/test/models.test.js fails when they differ.",
     "vision_rank: which installed model reads pictures of letters best (backend/app/services/picture_model.py). Measured with",
@@ -10,8 +11,10 @@
     "hardly_reads: read none of the 122. Such a model is used only when no other one that sees pictures is installed."
   ],
   "text_rank": [
+    ["qwen3\\.8|qwen38", 95],
     ["qwen3\\.5|qwen35", 90],
-    ["qwen3(?!-?embed)", 80],
+    ["qwen3\\.[0-9]", 85],
+    ["qwen3(?![.0-9]|-?embed)", 80],
     ["gemma4", 78],
     ["gemma3", 70],
     ["llama3\\.3|llama4", 68],

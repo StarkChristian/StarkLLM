@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
+import { freshUploadIds } from './utils/freshUploads';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
@@ -692,7 +693,7 @@ export default function App() {
         const name = d.filename || '';
         return d.status === 'failed'
           ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
-          : { role: 'system', content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
+          : { role: 'system', docId: m.uploadId, content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
       });
       return changed ? next : prev;
     });
@@ -1286,6 +1287,7 @@ export default function App() {
     const answer = answers.begin({ chatId: activeChatId, view: viewRef.current });
     answer.workspaceId = activeWorkspace.id;
     answer.asked = { text, workspaceId: activeWorkspace.id, chatId: activeChatId };
+    const freshIds = freshUploadIds(messagesRef.current); // "this letter" = the letter just added (utils/freshUploads.js)
     setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
 
@@ -1328,7 +1330,7 @@ export default function App() {
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
-            message: text,
+            message: text, fresh_document_ids: freshIds,
             model: effectiveModel,
             provider: savedProvider,
             base_url: savedBaseUrl,

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { readPull, PULL_UNFINISHED } from '../src/utils/modelPull.js';
+import { readPull, PULL_UNFINISHED, OLLAMA_TOO_OLD } from '../src/utils/modelPull.js';
 
 // a reader that hands out the given pieces, cut anywhere
 const reader = (...pieces) => {
@@ -49,4 +49,11 @@ test('the Model Hub reads downloads this way and selects the model only afterwar
   const read = src.indexOf('await readPull(');
   assert.ok(read > 0 && read < src.indexOf('onModelSelect(target)'));
   assert.ok(!src.includes('installed successfully'));
+});
+
+test('Ollama\u2019s "requires a newer version" arrives with its code, so the app can say it in the user\u2019s language', async () => {
+  const error = await readPull(reader('{"error":"this model requires a newer version of Ollama","code":"ollama_too_old","need":"0.32.12","have":"0.30.1"}\n'))
+    .then(() => null, (e) => e);
+  assert.equal(error.code, OLLAMA_TOO_OLD);
+  assert.deepEqual([error.need, error.have], ['0.32.12', '0.30.1']);
 });
