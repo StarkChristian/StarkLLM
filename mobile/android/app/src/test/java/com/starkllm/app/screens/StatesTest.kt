@@ -216,6 +216,8 @@ class StatesTest : ScreenTest() {
         launch(share(null, "Was steht hier? " + "x".repeat(30_000), "text/plain")).use { s ->
             // a new chat takes the text once the workspaces are known (Today has no field since chat page F)
             withWorkspaces(s)
+            seen(app.getString(R.string.share_ask))
+            compose.onNodeWithText(app.getString(R.string.share_ask)).performClick()
             settle { inField("Was steht hier?") }
             assertTrue(field().first().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].length <= 20_000)
         }

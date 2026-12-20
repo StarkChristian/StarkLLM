@@ -1079,6 +1079,7 @@ class RealPcTest {
         until("sent") { vm.state.value.info?.text == R.string.uploaded }
         assertFalse("the next one can go out meanwhile", vm.state.value.uploading)
         pc.tell("document/indexed")
+        pass(3) // it asks every two seconds of the app's own time
         until("read") { vm.state.value.info?.text == R.string.upload_ready }
         assertNull(vm.state.value.notice)
     }
@@ -1091,6 +1092,8 @@ class RealPcTest {
         val vm = startApp()
         home(vm)
         vm.upload(vm.state.value.workspaces!!.first(), "kaputt.pdf", "abc".toRequestBody("application/pdf".toMediaType()))
+        until("sent") { vm.state.value.info?.text == R.string.uploaded }
+        pass(3)
         until("said") { vm.state.value.notice?.text == R.string.upload_unreadable }
         assertNull(vm.state.value.info)
     }
