@@ -34,17 +34,10 @@ from app .services import ocr_words
 from app .services import date_words
 from app .services import keyword_search
 from app .services .query_bridge import question_script as query_bridge_script
-from app .services import reranker as ml_reranker 
+from app .services import reranker as ml_reranker ,small_reranker 
 from app .services import pdf_reader
 
 logger =logging .getLogger (__name__ )
-
-try :
-    from app.core import onnx_quiet
-    onnx_quiet.quiet()
-    from flashrank import Ranker ,RerankRequest 
-except ImportError :
-    Ranker ,RerankRequest =None ,None 
 
 WRITE_BATCH =5000 # passages per write
 COPY_BATCH =1000 # passages copied at once when a collection is rebuilt without its deleted passages
@@ -60,13 +53,6 @@ class EmbeddingModelChanged (ValueError ):
         f"The search index was made with another embedding model ({have } numbers per passage, now {got }), so this "
         "document was not added. Nothing else was changed. Choose the earlier embedding model again, or press Re-index "
         "on this document: then all documents here are moved to the new model.")
-
-
-def reranker_dir ()->str :
-    shipped =os .environ .get ("STARKLLM_RERANKER_DIR")
-    if shipped and os .path .isdir (os .path .join (shipped ,"ms-marco-TinyBERT-L-2-v2")):
-        return shipped 
-    return "./data/models"
 
 
 # A period ends a sentence, except after a day number ("3. Januar 2027", "bis zum 3.") or a common abbreviation
@@ -251,17 +237,7 @@ class RAGService :
         self .embedding_model =settings .DEFAULT_EMBEDDING_MODEL
         self ._index_lock =threading .RLock ()# one write at a time: none may land in a collection that is being exchanged
         self ._moves_checked =None
-        self .ranker =None  
-        if Ranker :
-            try :
-                # the engine image ships the model (Dockerfile); elsewhere it is fetched once into data/models
-                self .ranker =Ranker (
-                model_name ="ms-marco-TinyBERT-L-2-v2",cache_dir =reranker_dir ()
-                )
-            except Exception as e :
-                # The reranker model is downloaded on first use; without network access
-                # the backend must still start (retrieval just skips reranking).
-                logger .warning (f"Reranker unavailable, continuing without reranking: {e }")
+        self .ranker =small_reranker .load ()# None: search works without re-ranking
 
             # ------------------------------------------------------------------
             # Collection helpers
@@ -1031,7 +1007,7 @@ class RAGService :
                 filename =meta .get ("file_name")or os .path .basename (meta .get ("source")or meta .get ("file_path")or "")
                 prefix =f"[Document: {filename}]\n"if filename else ""
                 passages .append ({"id":str (i ),"text":prefix +r ["content"],"meta":meta })
-            reranked =self .ranker .rerank (RerankRequest (query =query_text ,passages =passages ))
+            reranked =self .ranker .rerank (small_reranker .request (query_text ,passages ))
             # The bundled cross-encoder is English-only; on German text its order is close to noise and used to
             # replace the hybrid (vector + keyword) order completely. Fuse both orders (RRF) instead, and never
             # drop the hybrid's best candidate or the vector search's nearest neighbour.

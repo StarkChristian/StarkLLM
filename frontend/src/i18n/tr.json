@@ -2857,5 +2857,6 @@
   "Dates": "Tarihler",
   "Network log": "Ağ günlüğü",
   "Backup": "Yedek",
-  "Print or save as PDF": "Yazdır veya PDF olarak kaydet"
+  "Print or save as PDF": "Yazdır veya PDF olarak kaydet",
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "StarkLLM ile birlikte gelen küçük bir model eksik; bu yüzden arama ikinci sıralama adımı olmadan çalışıyor. StarkLLM'i yeniden kurmak onu geri getirir."
 }

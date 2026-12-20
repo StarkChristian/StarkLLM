@@ -135,6 +135,14 @@ jobs:
           & $py -m pip install --quiet -r backend/requirements.txt pytest
           if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
 
+      - name: Search reranker model for the tests
+        shell: pwsh
+        working-directory: backend
+        run: |
+          # the engine never loads it by itself (app/services/small_reranker.py); the packages bring it along
+          & "$env:RUNNER_TEMP\runtime\Scripts\python.exe" -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"
+          if ($LASTEXITCODE -ne 0) { throw "the reranker model could not be fetched ($LASTEXITCODE)" }
+
       - name: Backend tests on Windows, part ${{ matrix.part }}
         shell: pwsh
         working-directory: backend

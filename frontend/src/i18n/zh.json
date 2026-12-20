@@ -2857,5 +2857,6 @@
   "Dates": "日期",
   "Network log": "网络日志",
   "Backup": "备份",
-  "Print or save as PDF": "打印或另存为 PDF"
+  "Print or save as PDF": "打印或另存为 PDF",
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "缺少一个随 StarkLLM 提供的小模型，因此搜索会跳过第二步排序，但仍可使用。重新安装 StarkLLM 即可恢复。"
 }

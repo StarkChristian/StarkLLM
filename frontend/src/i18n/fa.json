@@ -2857,5 +2857,6 @@
   "Dates": "تاریخ‌ها",
   "Network log": "گزارش شبکه",
   "Backup": "نسخه پشتیبان",
-  "Print or save as PDF": "چاپ یا ذخیره به صورت PDF"
+  "Print or save as PDF": "چاپ یا ذخیره به صورت PDF",
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "یک مدل کوچک که همراه StarkLLM می‌آید پیدا نشد؛ به همین دلیل جستجو بدون مرحلهٔ دوم مرتب‌سازی کار می‌کند. نصب دوبارهٔ StarkLLM آن را برمی‌گرداند."
 }

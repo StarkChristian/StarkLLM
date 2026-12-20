@@ -2857,5 +2857,6 @@
   "Dates": "Fechas",
   "Network log": "Registro de red",
   "Backup": "Copia de seguridad",
-  "Print or save as PDF": "Imprimir o guardar como PDF"
+  "Print or save as PDF": "Imprimir o guardar como PDF",
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Falta un pequeño modelo que viene con StarkLLM, por lo que la búsqueda funciona sin su segundo paso de ordenación. Al volver a instalar StarkLLM se recupera."
 }

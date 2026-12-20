@@ -83,14 +83,15 @@ os.chdir(tempfile.mkdtemp())
 os.makedirs("data", exist_ok=True)
 from app.core import config                      # the first module every entry loads
 shipped = os.environ.get("STARKLLM_RERANKER_DIR") or ""
-assert os.path.isdir(os.path.join(shipped, "ms-marco-TinyBERT-L-2-v2")), "the search reranker's model is not in this engine: it would be downloaded"
+assert os.path.isdir(os.path.join(shipped, "ms-marco-TinyBERT-L-2-v2")), "the search reranker's model is not in this engine"
 from app.core.chroma_store import open_chroma
 c = open_chroma("data/chroma").get_or_create_collection("check")
 c.add(ids=["1", "2"], documents=["Rechnung", "invoice"], embeddings=[[0.1, 0.2], [0.2, 0.1]])
 assert c.query(query_embeddings=[[0.1, 0.2]], n_results=1)["ids"][0] == ["1"]
 from app.services import rag_service as R
 from flashrank import Ranker, RerankRequest
-folder = R.reranker_dir()
+from app.services import small_reranker
+folder = small_reranker.model_folder()
 assert os.path.isdir(os.path.join(folder, "ms-marco-TinyBERT-L-2-v2")), folder
 Ranker(model_name="ms-marco-TinyBERT-L-2-v2", cache_dir=folder).rerank(RerankRequest(query="Rechnung", passages=[{{"text": "Rechnung 4711"}}, {{"text": "Wetter"}}]))
 from app.services.voice_service import VoiceService
