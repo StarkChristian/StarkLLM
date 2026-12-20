@@ -100,7 +100,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     return json(res, { detail: 'Not found' }, 404);
   }
 
-  // Somebody speaks Persian. As backend/app/api/voice.py does (docs/dictation-languages.md): a `language` without
+  // Somebody speaks Persian, and chose German and Persian as their languages on the PC. As backend/app/api/voice.py does (docs/dictation-languages.md): a `language` without
   // `languages` is used as given, so the words come out as German ones; else the PC finds the language.
   function dictated(form) {
     const field = (n) => (new RegExp(`name="${n}"[\\s\\S]*?\\r\\n\\r\\n([^\\r]*)`).exec(form) || [])[1];
