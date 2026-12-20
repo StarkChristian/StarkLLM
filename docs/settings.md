@@ -77,6 +77,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_UPDATE_CHECK` | on | `0`: no automatic check for updates (administrators, tests). |
 | `STARKLLM_ASK_OFFLINE` | asks | `0`: the first start does not ask about the offline switch (administrators, tests). |
 | `STARKLLM_RELEASES_URL` | the official releases | Where the engine without Docker is downloaded from (tests). |
+| `STARKLLM_VOICES_URL` | the maker of the voice, then our releases | Where the voices for reading aloud are downloaded from; one address replaces both, for a mirror (docs/privacy-network.md, E7d). |
 | `STARKLLM_ENGINE_PACKAGE` | (none) | A local zip of the engine instead of the download (tests). |
 | `STARKLLM_ENGINE_ANSWER_MS` | 180000 / 600000 | How long the app waits for its engine to answer (Docker / without Docker). |
 | `STARKLLM_PREBUILT` | `1` when installed | `0`: the Docker images are always built; `1`: pulled also from source (tests). |
