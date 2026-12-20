@@ -31,6 +31,8 @@ TRANSLATIONS = re.compile(
     # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
     # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
     r"|backend/app/services/locale_data/(ar|fa)\.json"
+    r"|backend/tests/fixtures/letter_lines/requests\.json"  # requests for a letter and their look-alikes
+    r"|backend/app/services/letter_lines\.json"  # the lines for a letter in every language of the app (letter_lines.py)
     r"|backend/app/services/about_data/(ar|fa)\.json"  # what the app says about itself (about_facts.py)
     r"|backend/tests/fixtures/knows_itself/(ar|fa)\.json"  # questions about the app and their look-alikes
     r"|backend/app/services/persian_words\.json"  # the words for numbers, dates and signs when Persian is read aloud
