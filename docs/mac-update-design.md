@@ -1,7 +1,8 @@
 # Mac: how the app updates itself
 
-Draft of 19 Dec 2026. The code is there and **switched off** (`appUpdates` in `desktop/platform-features.js`): a Mac asks
-GitHub nothing and offers nothing, as before. It was never run with two real versions; `mac-update-test-plan.md` says how
+Draft of 19 Dec 2026. The code is there and **switched off** (`appUpdates` in `desktop/platform-features.js`): a Mac
+loads and installs nothing. It only tells the user about a newer version that has a file for the Mac, with a link to the
+download page. The in-app update was never run with two real versions; `mac-update-test-plan.md` says how
 that will be shown. The switch is turned on only after that test and with the owner's yes.
 
 ## What the user sees

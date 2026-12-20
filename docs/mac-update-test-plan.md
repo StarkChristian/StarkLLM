@@ -1,7 +1,7 @@
 # Mac: how the in-app update will be tested
 
 Plan of 19 Dec 2026. The update itself is a draft that is switched off (`appUpdates` in `desktop/platform-features.js`, see
-`mac-update-design.md`): a Mac asks GitHub nothing and says so in Settings.
+`mac-update-design.md`): a Mac that checks for updates is told about a newer version that has a file for the Mac, with a link to the download page, and installs nothing.
 
 ## What has to exist first
 
