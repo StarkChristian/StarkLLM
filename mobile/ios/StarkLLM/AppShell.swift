@@ -4,7 +4,7 @@ import SwiftUI
 /// What lies over Today: one chat, or one of the places in the side menu
 enum AppRoute: Hashable {
     case chat(ChatModel)
-    case deadlines, pc, settings
+    case deadlines, pc, privacy, settings
 }
 
 /// The one way around the app (chat page F, owner's decision of 14 December 2026; the tab bar is gone): the screens in

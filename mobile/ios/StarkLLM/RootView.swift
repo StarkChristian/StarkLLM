@@ -117,6 +117,8 @@ struct RootView: View {
                 ChatView(model: chat, pc: pc) { path = path.dropLast() + [.chat(pc.newChat(in: $0))] }.id(ObjectIdentifier(chat))
             case .deadlines:
                 DeadlinesView(pc: pc).menuButton()
+            case .privacy:
+                PrivacyView(pc: pc).menuButton()
             case .pc, .settings:
                 ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) }).menuButton()
             }

@@ -10112,6 +10112,268 @@
         }
       }
     },
+    "mode_connected_hint_ios": {
+      "comment": "The Privacy page; Android's text with this device in place of the phone. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يجيب الكمبيوتر هذا الجهاز في المنزل، وخارجه إذا سمحت بذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC antwortet diesem Gerät zu Hause und, wenn Sie es erlaubt haben, unterwegs."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC answers this device at home and, if you allowed it, away from home."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El PC responde a este dispositivo en casa y, si lo permitió, fuera de casa."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه در خانه و، اگر اجازه داده باشید، بیرون از خانه به این دستگاه پاسخ می‌دهد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC répond à cet appareil à la maison et, si vous l'avez autorisé, en déplacement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC risponde a questo dispositivo a casa e, se Lei l'ha consentito, fuori casa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC は自宅で、許可していれば外出先でも、このデバイスに応答します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC bu cihaza evde ve izin verdiyseniz ev dışında yanıt verir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑在家中回应这台设备；如果您允许，在外也会回应。"
+          }
+        }
+      }
+    },
+    "mode_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الآن"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jetzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ahora"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الان"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "şimdi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前"
+          }
+        }
+      }
+    },
+    "mode_offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دون اتصال بالكامل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollständig offline"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fully offline"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalmente sin conexión"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏کاملاً آفلاین"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entièrement hors ligne"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completamente offline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全オフライン"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamen çevrimdışı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全离线"
+          }
+        }
+      }
+    },
+    "mode_offline_hint_ios": {
+      "comment": "The Privacy page; Android's text with this device in place of the phone. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يرفض StarkLLM على الكمبيوتر كل اتصال، ومنه اتصال هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Geräts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM on the PC refuses every connection, this device's too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM en el PC rechaza toda conexión, también la de este dispositivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM روی رایانه هر اتصالی را رد می‌کند، اتصال این دستگاه را هم."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM sur le PC refuse toute connexion, y compris celle de cet appareil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM sul PC rifiuta ogni connessione, anche quella di questo dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC の StarkLLM はこのデバイスを含むすべての接続を拒否します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC'deki StarkLLM bu cihazınki dahil her bağlantıyı reddeder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑上的 StarkLLM 拒绝所有连接，包括这台设备的连接。"
+          }
+        }
+      }
+    },
     "model": {
       "extractionState": "manual",
       "localizations": {
@@ -10368,6 +10630,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "截止日期"
+          }
+        }
+      }
+    },
+    "nav_privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الخصوصية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privatsphäre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏حریم خصوصی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシー"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私"
           }
         }
       }
@@ -12063,6 +12390,203 @@
           "stringUnit": {
             "state": "translated",
             "value": "照片"
+          }
+        }
+      }
+    },
+    "privacy_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏مدى خصوصية StarkLLM على جهاز الكمبيوتر الآن. لا تغادر مستنداتك ونموذج الذكاء الاصطناعي الكمبيوتر أبدًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie privat StarkLLM auf Ihrem PC gerade ist. Ihre Dokumente und das KI-Modell verlassen den PC nie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How private StarkLLM on your PC is right now. Your documents and the AI model never leave the PC."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué tan privado es ahora StarkLLM en su PC. Sus documentos y el modelo de IA nunca salen del PC."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏StarkLLM روی رایانه شما الان چقدر خصوصی است. اسناد شما و مدل هوش مصنوعی هرگز از رایانه بیرون نمی‌روند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le niveau de confidentialité actuel de StarkLLM sur votre PC. Vos documents et le modèle d'IA ne quittent jamais le PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto è privato ora StarkLLM sul Suo PC. I Suoi documenti e il modello di IA non lasciano mai il PC."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC の StarkLLM の現在のプライバシーの状態です。ドキュメントと AI モデルが PC の外に出ることはありません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC'nizdeki StarkLLM şu anda ne kadar gizli. Belgeleriniz ve yapay zekâ modeli PC'den asla çıkmaz."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您电脑上的 StarkLLM 现在的隐私程度。您的文档和 AI 模型从不离开电脑。"
+          }
+        }
+      }
+    },
+    "privacy_note_ios": {
+      "comment": "The Privacy page; Android's text with this device in place of the phone. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. يتصل هذا الجهاز عبر شبكتك المنزلية، أو من خارج المنزل، مباشرةً أو عبر مرحّل StarkLLM، إذا سمحت بذلك على الكمبيوتر؛ وفي الحالتين يكون الاتصال مشفّرًا من هذا الجهاز إلى الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Dieses Gerät verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt von diesem Gerät bis zum PC."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your documents and the AI model stay on your PC. This device connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from this device to the PC either way."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sus documentos y el modelo de IA se quedan en su PC. Este dispositivo se conecta por su red doméstica o, si lo permite en el PC, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado de este dispositivo al PC."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏اسناد شما و مدل هوش مصنوعی روی رایانه شما می‌مانند. این دستگاه از راه شبکهٔ خانگی شما وصل می‌شود، یا بیرون از خانه، مستقیم یا از راه سرور واسط StarkLLM، اگر روی رایانه اجازه دهید؛ در هر دو حالت ارتباط از این دستگاه تا رایانه رمزگذاری‌شده است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos documents et le modèle d’IA restent sur votre PC. Cet appareil se connecte via votre réseau domestique ou, si vous l’autorisez sur le PC, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré de cet appareil jusqu’au PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "I Suoi documenti e il modello di IA restano sul Suo PC. Questo dispositivo si collega tramite la rete di casa o, se Lei lo consente sul PC, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato da questo dispositivo al PC."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ドキュメントと AI モデルは PC に残ります。このデバイスはホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もこのデバイスから PC まで暗号化されます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Bu cihaz ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da bu cihazdan bilgisayara kadar şifrelidir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "您的文档和 AI 模型保留在您的电脑上。这台设备通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从这台设备到电脑全程加密。"
+          }
+        }
+      }
+    },
+    "privacy_switch_note_ios": {
+      "comment": "The Privacy page; Android's text with this device in place of the phone. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يستطيع هذا الجهاز إلا أن يجعله أكثر خصوصية. للرجوع، غيّره على الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät kann es nur privater machen. Zurück geht es am PC."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device can only make it more private. To go back, switch it on the PC."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este dispositivo solo puede hacerlo más privado. Para volver, cámbielo en el PC."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏این دستگاه فقط می‌تواند آن را خصوصی‌تر کند. برای برگشتن، آن را روی رایانه تغییر دهید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet appareil peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur le PC."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo dispositivo può solo renderlo più privato. Per tornare indietro, lo cambi sul PC."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスからはプライバシーを高めることしかできません。元に戻すには PC で変更してください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihaz yalnızca daha gizli hâle getirebilir. Geri almak için PC'de değiştirin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "这台设备只能让它更私密。要恢复，请在电脑上更改。"
           }
         }
       }
