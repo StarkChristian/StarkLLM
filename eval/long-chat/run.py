@@ -311,6 +311,10 @@ def main() -> int:
     if not (args.user or args.token or args.desktop_key_file):
         sys.exit("How to sign in: --desktop-key-file, --user or --token (see --help).")
     docs = large_docs()
+    # the check of the key file is in large-docs/run.py: never go on with an older copy of it that has none
+    if args.desktop_key_file and not hasattr(docs, "personal_key"):
+        sys.exit("The large-docs folder next to this one is from an older kit, without the check that protects the StarkLLM a person "
+                 "uses on this PC. Unpack the whole kit into a new folder.")
     a = docs.Api(args.base)
     a.s.headers["Authorization"] = f"Bearer {docs.sign_in(a, args)}"
     print(f"Done: {run(a, docs, args)}")
