@@ -1534,10 +1534,10 @@ function ollamaChat(model, run, { cloud = false } = {}) {
         method: 'POST',
         signal: abort.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(contextSizer().request({
+        body: JSON.stringify({
           model, messages, ...(Array.isArray(tools) && tools.length ? { tools } : {}), ...(call.format ? { format: call.format } : {}),
           stream: false, think: call.think === true, options: { temperature: 0.1, ...call.options, num_ctx: numCtx },
-        })),
+        }),
       });
       if (!res.ok) {
         const detail = await res.text().catch(() => '');

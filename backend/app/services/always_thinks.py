@@ -9,9 +9,10 @@ The thought is given to the model ready-made and ended, with the sentence Qwen i
 model then writes its answer at once (the same two sentences: 8 seconds). An empty thought does not do it: the model
 then thinks in the answer. "think": true makes Ollama read this thought, and keep any other one apart.
 
-Which models these are is read from their template, not from their name. desktop/always-thinks.js does the same for web
-tasks (both are tested with tests/always_thinks_templates.json). New PCs get "qwen3:4b-instruct" (core/model_tiers.json);
-who has "qwen3:4b" keeps it.
+Which models these are is read from their template, not from their name. A request with a schema for the answer ("format")
+stays as it is: there Ollama keeps the thought out by itself, and with a given thought it forgot the schema. Web tasks
+(desktop/webtask.js) do not come through here: their tool calls and schemas work with such a model, a tool call after 17
+to 41 seconds on that processor. New PCs get "qwen3:4b-instruct" (core/model_tiers.json); who has "qwen3:4b" keeps it.
 """
 import re
 import time
@@ -51,7 +52,7 @@ def always_thinks(model: str) -> bool:
 def without_thought(payload: dict) -> dict:
     """The request to Ollama's /api/chat, with an ended thought as its last message when the model would think although
     it should not; every other request as it is."""
-    if payload.get("think") or not payload.get("messages") or not always_thinks(payload.get("model")):
+    if payload.get("think") or payload.get("format") or not payload.get("messages") or not always_thinks(payload.get("model")):
         return payload
     asked = [m for m in payload["messages"] if m.get("thinking") != ENDED]  # a second request: only once, at the end
     return dict(payload, think=True, messages=[*asked, {"role": "assistant", "content": "", "thinking": ENDED}])

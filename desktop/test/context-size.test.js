@@ -72,33 +72,3 @@ test('webtask.js asks the sizer instead of a fixed 16384', () => {
   assert.ok(!/num_ctx:\s*16384/.test(src));
   assert.ok(/num_ctx:\s*numCtx/.test(src));
 });
-
-// backend/tests/always_thinks_templates.json: the templates of Ollama's library, also read by the engine's test
-test('only a model whose template always opens a thought gets an ended one; the request of every other stays as it is', async () => {
-  const { models, templates } = require('../../backend/tests/always_thinks_templates.json');
-  const { ENDED } = require('../always-thinks');
-  const messages = [{ role: 'user', content: 'Open the page' }];
-  for (const [model, m] of Object.entries(models)) {
-    const { post } = fakeOllama({ show: { ...show(), template: templates[m.template] }, tags: { models: [] } });
-    const sizer = cs.createContextSizer({ post, ollamaUrl: 'http://127.0.0.1:11434', hardwareFile: 'none', env: {} });
-    const body = { model, messages, tools: [{}], think: false, options: {} };
-    await sizer.numCtx(model, messages, []);
-    if (m.always_thinks) {
-      assert.deepStrictEqual(sizer.request(body), { ...body, think: true, messages: [...messages, { role: 'assistant', content: '', thinking: ENDED }] }, model);
-      assert.strictEqual(sizer.request({ ...body, think: true }).messages, messages);
-    } else {
-      assert.strictEqual(sizer.request(body), body, model);
-    }
-  }
-});
-
-test('the ended thought is the same as the engine\'s', () => {
-  const engine = fs.readFileSync(path.join(__dirname, '..', '..', 'backend', 'app', 'services', 'always_thinks.py'), 'utf8');
-  const words = (text) => text.replace(/\\n|["'+\s]/g, '');
-  assert.ok(words(engine).includes(words(require('../always-thinks').ENDED)));
-});
-
-test('a web task sends its request through it', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
-  assert.match(src, /JSON\.stringify\(contextSizer\(\)\.request\(\{\s+model, messages/);
-});

@@ -1,5 +1,5 @@
 {
- "about": "Prompt templates of Ollama's library, 20 Dec 2026: which models open a thought although the app asks them not to think (backend/app/services/always_thinks.py, desktop/always-thinks.js)",
+ "about": "Prompt templates of Ollama's library, 20 Dec 2026: which models open a thought although the app asks them not to think (backend/app/services/always_thinks.py)",
  "models": {
   "qwen3:4b": {
    "template": "2d54db2b9bb2",

@@ -7,7 +7,6 @@
 //    a large one (terminal mode with many files) gets more. Per model it only grows: a new size reloads the model.
 const fs = require('fs');
 const path = require('path');
-const { opensAThought, withoutThought } = require('./always-thinks');
 
 const DEFAULT_CONTEXT = 16384;
 const MIN_CONTEXT = 2048;
@@ -109,8 +108,7 @@ function windowFor(need, maxSize) {
 
 /**
  * deps.post(url, init) -> fetch-like response (through the network layer); deps.ollamaUrl; deps.hardwareFile: path of
- * <data>/hardware.json; deps.env; deps.now. Returns { maxContext(model), numCtx(model, messages, tools, numPredict),
- * request(body): the same request, with an ended thought for a model that always thinks (always-thinks.js) }.
+ * <data>/hardware.json; deps.env; deps.now. Returns { maxContext(model), numCtx(model, messages, tools, numPredict) }.
  */
 function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, now = () => Date.now() }) {
   const cache = new Map();
@@ -127,11 +125,9 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
     const hit = cache.get(model);
     if (hit && now() - hit.at < hit.ttl) return hit.size;
     let size;
-    let thinks = false;
     let ttl = CACHE_MS;
     try {
       const show = await json(`${ollamaUrl}/api/show`, { model });
-      thinks = opensAThought(show && show.template);
       const kv = kvBytesPerToken(show);
       let cap = DEFAULT_CONTEXT;
       if (kv) {
@@ -148,7 +144,7 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
       size = Math.min(DEFAULT_CONTEXT, configuredMax(env));
       ttl = FAILED_CACHE_MS;
     }
-    cache.set(model, { size, thinks, at: now(), ttl });
+    cache.set(model, { size, at: now(), ttl });
     return size;
   }
   async function numCtx(model, messages, tools, numPredict) {
@@ -157,8 +153,7 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
     used.set(model, size);
     return size;
   }
-  const request = (body) => ((cache.get(body.model) || {}).thinks ? withoutThought(body) : body); // numCtx() asked Ollama
-  return { maxContext, numCtx, request };
+  return { maxContext, numCtx };
 }
 
 function hardwareFileIn(userData) {

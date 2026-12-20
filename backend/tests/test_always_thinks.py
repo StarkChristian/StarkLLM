@@ -93,6 +93,11 @@ def test_thinking_that_is_wanted_is_left_alone(monkeypatch):
     assert seen[0]["messages"] == USER and seen[0]["think"] is True
 
 
+def test_a_request_with_a_schema_stays_as_it_is():
+    asked = {"model": "qwen3:4b", "messages": USER, "think": False, "format": {"type": "object"}}
+    assert always_thinks.without_thought(asked) is asked
+
+
 @pytest.mark.parametrize("stream", [True, False])
 def test_only_a_thought_is_asked_once_more_with_one_ended_thought_at_the_end(monkeypatch, stream):
     only = [{"message": {"thinking": "Okay, the user says hi."}, "done": True}]
