@@ -90,6 +90,29 @@ struct ChatTests {
         #expect(Set(s.documents.map(\.id)).count == 3)
     }
 
+    /// the PC names the pictures the figures may come from; the line stands under the first answer about each
+    @Test func figuresFromAPictureAreToldOnce() throws {
+        func line(_ json: String, role: String = "assistant") throws -> ChatLine {
+            ChatLine(role: role, text: "x", sources: try JSONDecoder().decode(AnswerSources.self, from: Data(json.utf8)))
+        }
+        let lines = try [#"{"photo_check":["a"]}"#, #"{"photo_check":["a"]}"#, #"{"photo_check":["a","b"]}"#, #"{"ws":["x.pdf"]}"#,
+                         #"{"photo_check":"c"}"#, #"{"photo_check":[7,""," "]}"#, #"{"photo_check":null}"#].map { try line($0) }
+        #expect(AnswerSources.photoCheckRows(lines) == [0, 2])
+        #expect(AnswerSources.photoCheckRows(try [line(#"{"photo_check":["a"]}"#, role: "user"), line(#"{"photo_check":["a"]}"#)]) == [1])
+        #expect(AnswerSources.photoCheckRows([]).isEmpty)
+    }
+
+    @Test(arguments: [("a.jpg (Image (OCR))", true), ("a.pdf (Page 2 (Vision))", true), ("a.jpg (OCR)", true),
+                      ("a.pdf (Page 2)", false), ("OCR.pdf", false), ("a.pdf (Section 'What is (OCR)?')", false)])
+    func aDocumentReadFromAPicture(label: String, picture: Bool) {
+        #expect(AnswerSources(documents: ["b.pdf", label], unverifiedQuotes: []).fromPicture == picture)
+    }
+
+    @Test func theSummaryOfADocumentIsAPlaceOfItsOwn() {
+        let label = SourceLabel("contract.pdf (summary of the whole document)")
+        #expect(label.file == "contract.pdf" && label.place == .summary && label.how == nil)
+    }
+
     @Test func aChatFromThePc() throws {
         let json = #"""
         {"chat_id":42,"title":"Strom","messages":[

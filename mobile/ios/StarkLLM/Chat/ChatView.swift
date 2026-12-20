@@ -23,9 +23,12 @@ struct ChatView: View {
                     if model.lines.isEmpty {
                         if model.loading { ProgressView().frame(maxWidth: .infinity) } else if model.chatID == nil { emptyChat }
                     }
+                    let photoRows = AnswerSources.photoCheckRows(model.lines)
                     ForEach(Array(model.lines.enumerated()), id: \.offset) { i, line in
                         Group {
-                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1) }
+                            if line.isQuestion { QuestionView(line: line) } else {
+                                AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1, photoCheck: photoRows.contains(i))
+                            }
                         }
                         .id(i)
                     }
@@ -196,6 +199,8 @@ struct AnswerView: View {
     let line: ChatLine
     /// Stop was tapped; before the PC's first sign it can take a while until the answer ends
     var stopping = false
+    /// the first answer of the chat with figures from a picture
+    var photoCheck = false
     @State private var copied = false
     @State private var shownSource: ShownSource?
     private struct ShownSource: Identifiable { let id: Int }
@@ -238,6 +243,7 @@ struct AnswerView: View {
                 }
                 .sheet(item: $shownSource) { SourceSheet(sources: line.sources, first: $0.id) }
             }
+            if photoCheck { PhotoCheckNote() }
             if !line.sources.unverifiedQuotes.isEmpty { UnverifiedQuotes(quotes: line.sources.unverifiedQuotes) }
             if !line.streaming && !line.text.isEmpty {
                 Button {
@@ -268,6 +274,7 @@ struct AnswerView: View {
         case .sheet(let name): L.format("src_sheet", Bidi.isolated(name))
         case .section(let name): L.format("src_section", Bidi.isolated(name))
         case .chapter(let name): L.format("src_chapter", Bidi.isolated(name))
+        case .summary: String(localized: "src_summary")
         case .other(let text): text
         case nil: nil
         }
@@ -285,6 +292,17 @@ struct AnswerView: View {
         }
         let file = L.fileName(label.file)
         return detail.isEmpty ? file : L.line("\(Bidi.isolated(file)) · \(detail)")
+    }
+}
+
+/// Figures read from a photo or a scan: under the first answer about it, and on the page with its sources
+struct PhotoCheckNote: View {
+    var body: some View {
+        Label { Text("photo_check") } icon: { Image(systemName: "photo").accessibilityHidden(true) }
+            .font(.footnote)
+            .foregroundStyle(Brand.quiet)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("photo_check")
     }
 }
 

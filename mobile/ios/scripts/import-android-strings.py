@@ -63,6 +63,7 @@ KEYS = [
     "nav_privacy", "privacy_intro", "mode_offline", "mode_now",
     "nav_guide", "help_hello", "intro1_title", "intro2_title", "intro2_body", "intro3_title", "intro_next", "intro_start",
     "nav_documents", "documents_none", "documents_unread",
+    "photo_check", "src_summary", "chats_unread", "privacy_open_hint",
     "intro_skip", "help_connect_title", "help_ask_title", "help_add_title", "help_dictate_title", "help_dictate",
     "help_deadlines_title", "help_privacy_title", "help_trouble_title",
 ]

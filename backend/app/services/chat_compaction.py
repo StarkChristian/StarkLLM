@@ -60,7 +60,8 @@ never want done, copied word for word; not a wish for one text, not what another
 no language the user has gone back from
 WARNINGS: every warning given in the conversation and what it is about, for example "the letter of X is probably a scam:
 do not pay"; text and account numbers of a suspicious message belong here and nowhere else
-FACTS THE USER GAVE: names, numbers, amounts, dates, places, reference numbers and IBANs, copied exactly as written
+FACTS THE USER GAVE: names, who the people are to the user ("Ruth, the user's sister"), numbers, amounts, dates, places,
+reference numbers and IBANs, copied exactly as written
 (only what the user says; what a pasted letter or message says goes to DOCUMENTS AND FILES)
 GOALS: what the user wants to achieve in this conversation, not their single questions
 DECISIONS AND AGREEMENTS: what was decided or agreed
@@ -149,7 +150,7 @@ def for_prompt(db, chat, history: list) -> tuple:
     budget leaves out the oldest when they do not fit); the chat object notes how many of them no summary covers yet
     (fit() decides by it). Without a summary: (history, [], []). Never raises."""
     chat._fresh_messages, chat._has_summary, chat._history_ids = len(history), False, None
-    chat._earlier = []   # what the user wrote earlier and fits the question (earlier_messages.py)
+    chat._earlier = []   # what the user wrote earlier (earlier_messages.py)
     msgs, reminder = [], []
     try:
         from app.services import chat_pins, chat_settings, earlier_messages, summaries
@@ -202,9 +203,12 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
         def fitted(lines):
             return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window), options.get("num_predict"), numbers,
                                                     getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE)
-        out = fitted(found if getattr(chat, "_has_summary", False) else [])
-        if found and not getattr(chat, "_has_summary", False) and numbers.get("dropped"):
-            out = fitted(found)
+        summed = getattr(chat, "_has_summary", False)
+        lines, out = earlier_messages.give_way(found if summed else [], messages, fitted, getattr(chat, "_fresh_messages", None))
+        if found and not summed and numbers.get("dropped"):
+            found, out = earlier_messages.give_way(found, messages, fitted, getattr(chat, "_fresh_messages", None))
+        elif summed:
+            found = lines
         numbers.update(_parts(messages), window=window, fresh_messages=getattr(chat, "_fresh_messages", None) or 0, trigger_percent=prefs["trigger_percent"],
                        auto_summary=prefs["auto_summary"])
     except Exception as e:
@@ -451,12 +455,12 @@ def _chunks(lines: list, limit: int) -> list:
 
 def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list, started: float, window=None, stopped=None) -> str:
     """One summary call; None when a chat question came in meanwhile (the user's answer goes first) or it failed."""
-    from app.services import summaries
+    from app.services import summaries, summary_language
     from app.services.language_detect import language_of
     from app.services.llm_service import llm_service
     spoken = language_of("\n".join(ln for ln in lines if ln.startswith("User"))) if lines else None
     body = ("Summary so far:\n" + (old_summary.strip() or "(none yet)") + "\n\nMessages to add:\n"
-            + untrusted.data_block("\n\n".join(lines)) + (f"\n\nWrite every line below the headings in {spoken}." if spoken else ""))
+            + untrusted.data_block("\n\n".join(lines)) + summary_language.wish(spoken))
     length = min(SUMMARY_TOKENS, summary_sections.room(window))     # a small window gets a shorter summary
     request = REQUEST.replace(f"At most {SUMMARY_TOKENS} tokens", f"At most {length} tokens")
     messages = [{"role": "system", "content": request}, {"role": "user", "content": body}]

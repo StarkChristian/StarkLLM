@@ -300,8 +300,8 @@ public struct Transcription: Decodable, Equatable, Sendable {
         reason = try c.value(.reason, String?.none)
     }
 
-    /// another language is offered: only when the PC was unsure or the language is not one of the user's
-    public var offersChange: Bool { id != nil && (uncertain || outside) && !alternatives.isEmpty }
+    /// another language is offered after every dictation for which the PC names one, also when it was sure
+    public var offersChange: Bool { id != nil && !alternatives.isEmpty }
 
     /// Whether a dictated text is still (mostly) in the question that is sent: at least 60 % of its words. Small
     /// corrections do not matter; a text that was deleted or rewritten does. (Android: `dictationKept`.)
