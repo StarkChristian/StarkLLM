@@ -331,4 +331,11 @@
     <string name="documents_unread">PC が応答すると、新しいドキュメントがここに表示されます。</string>
     <string name="chats_unread">PC が応答すると、チャットがここに表示されます。</string>
     <string name="deadlines_unread">PC が応答すると、期限がここに表示されます。</string>
+    <string name="upload_ready">PC が読み取りました。これについて質問できます。</string>
+    <string name="upload_unreadable">PC はこのファイルを読み取れません。</string>
+    <string name="upload_too_large">このファイルは100 MBを超えているため、PC は受け付けません。</string>
+    <string name="no_chat_found">このワークスペースには、このタイトルのチャットはありません。</string>
+    <string name="answer_stopping">停止しています…</string>
+    <string name="share_ask">新しいチャットでこれについて質問</string>
+    <string name="share_as_document">文書として PC に送信</string>
 </resources>

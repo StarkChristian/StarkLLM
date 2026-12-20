@@ -334,4 +334,11 @@
     <string name="documents_unread">New documents show here when the PC answers.</string>
     <string name="chats_unread">Your chats show here when the PC answers.</string>
     <string name="deadlines_unread">Your deadlines show here when the PC answers.</string>
+    <string name="upload_ready">The PC has read it. You can ask about it now.</string>
+    <string name="upload_unreadable">The PC cannot read this file.</string>
+    <string name="upload_too_large">This file is larger than 100 MB, so the PC does not take it.</string>
+    <string name="no_chat_found">No chat with this title in this workspace.</string>
+    <string name="answer_stopping">Stopping…</string>
+    <string name="share_ask">Ask about it in a new chat</string>
+    <string name="share_as_document">Send to the PC as a document</string>
 </resources>

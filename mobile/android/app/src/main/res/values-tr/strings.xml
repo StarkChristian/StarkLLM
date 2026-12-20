@@ -334,4 +334,11 @@
     <string name="documents_unread">Yeni belgeler, bilgisayar yanıt verince burada görünür.</string>
     <string name="chats_unread">Sohbetleriniz, bilgisayar yanıt verince burada görünür.</string>
     <string name="deadlines_unread">Son tarihleriniz, bilgisayar yanıt verince burada görünür.</string>
+    <string name="upload_ready">Bilgisayar okudu. Artık bununla ilgili soru sorabilirsiniz.</string>
+    <string name="upload_unreadable">Bilgisayar bu dosyayı okuyamıyor.</string>
+    <string name="upload_too_large">Bu dosya 100 MB\'tan büyük; bilgisayar kabul etmiyor.</string>
+    <string name="no_chat_found">Bu çalışma alanında bu başlıkta bir sohbet yok.</string>
+    <string name="answer_stopping">Durduruluyor…</string>
+    <string name="share_ask">Yeni bir sohbette bununla ilgili soru sor</string>
+    <string name="share_as_document">Bilgisayara belge olarak gönder</string>
 </resources>

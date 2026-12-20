@@ -1066,4 +1066,76 @@ class RealPcTest {
         newChat(vm)
         assertTrue(vm.state.value.lines.isEmpty())
     }
+
+    // ---- what the iPhone app said and this one did not (20 Dec 2026)
+
+    @Test
+    fun s55_thePhoneSaysWhenThePcHasReadTheDocument() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        vm.upload(vm.state.value.workspaces!!.first(), "brief.pdf", "abc".toRequestBody("application/pdf".toMediaType()))
+        until("sent") { vm.state.value.info?.text == R.string.uploaded }
+        assertFalse("the next one can go out meanwhile", vm.state.value.uploading)
+        pc.tell("document/indexed")
+        pass(3) // it asks every two seconds of the app's own time
+        until("read") { vm.state.value.info?.text == R.string.upload_ready }
+        assertNull(vm.state.value.notice)
+    }
+
+    @Test
+    fun s56_aDocumentThePcCannotReadIsNotCalledRead() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("document/failed")
+        val vm = startApp()
+        home(vm)
+        vm.upload(vm.state.value.workspaces!!.first(), "kaputt.pdf", "abc".toRequestBody("application/pdf".toMediaType()))
+        until("sent") { vm.state.value.info?.text == R.string.uploaded }
+        pass(3)
+        until("said") { vm.state.value.notice?.text == R.string.upload_unreadable }
+        assertNull(vm.state.value.info)
+    }
+
+    @Test
+    fun s57_aFileOver100MbIsRefusedBeforeSending() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        var done = 0
+        val large = object : okhttp3.RequestBody() {
+            override fun contentType() = "video/mp4".toMediaType()
+            override fun contentLength() = 100L * 1024 * 1024 + 1
+            override fun writeTo(sink: okio.BufferedSink) = error("nothing of it may be read")
+        }
+        vm.upload(vm.state.value.workspaces!!.first(), "gross.pdf", large) { done++ }
+        until("refused") { vm.state.value.notice?.problem == Problem.TOO_LARGE && done == 1 }
+        assertFalse(vm.state.value.uploading)
+        assertNull(vm.state.value.info)
+        assertEquals(0, pc.uploads.size)
+    }
+
+    @Test
+    fun s58_stopIsNotedAtOnce() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("answer/300/20")
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Lang")
+        until("streams") { vm.state.value.lines.lastOrNull()?.text?.contains("Wort2") == true }
+        assertFalse(vm.state.value.stopping)
+        vm.stop()
+        assertTrue(vm.state.value.stopping)
+        until("stopped") { vm.state.value.answeringFor == null }
+        assertFalse(vm.state.value.stopping)
+        // the next question of the same chat does not begin as "Stopping"
+        vm.ask("Noch eine")
+        assertFalse(vm.state.value.stopping)
+        vm.stop()
+        until("stopped too") { vm.state.value.answeringFor == null }
+    }
 }

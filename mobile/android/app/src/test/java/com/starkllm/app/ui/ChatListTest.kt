@@ -92,6 +92,9 @@ class ChatListTest {
         val some = start.withChats(listOf(letters to listOf(ChatSummary(4, "Hallo", createdAt = "2026-12-15T08:00:00")), other to emptyList()), chosenId = 2)
         assertEquals(listOf(4), some.recent.map { it.chat.id })
         assertEquals(setOf(1, 2), some.chatsRead)
+        // a search that finds nothing is not "no chats" when there are some, and is when there are none
+        assertEquals(R.string.no_chat_found, noChatsText(some.copy(workspaceId = 1), "Miete"))
+        assertEquals(R.string.no_chats, noChatsText(some.copy(workspaceId = 2), "Miete"))
         // the PC is gone now: what was read before stays, in the drawer and as known
         val gone = some.withChats(listOf(letters to null, other to null), chosenId = 2)
         assertEquals(listOf(4), gone.recent.map { it.chat.id })

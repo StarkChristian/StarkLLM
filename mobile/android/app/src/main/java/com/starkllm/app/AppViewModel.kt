@@ -440,7 +440,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // changes of the chat on the screen, only while it is still the chat of this answer
         fun here(change: (UiState) -> UiState) = _state.update { s -> if ((s.screen as? Screen.Chat)?.nonce == nonce) change(s) else s }
         _state.update {
-            it.copy(answeringFor = nonce, notice = null,
+            it.copy(answeringFor = nonce, stoppingFor = null, notice = null,
                 lines = it.lines + ChatLine("user", question) + ChatLine("assistant", "", streaming = true))
         }
         AnswerService.start(getApplication())
@@ -501,7 +501,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } finally {
                 // (the next PC may have an answer of its own by now)
-                _state.update { if (it.answeringFor == nonce) it.copy(answeringFor = null) else it }
+                _state.update { if (it.answeringFor == nonce) it.copy(answeringFor = null, stoppingFor = null) else it }
                 if (_state.value.answeringFor == null) AnswerService.stop(getApplication())
             }
         }
@@ -509,6 +509,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stop() {
+        _state.update { it.copy(stoppingFor = it.answeringFor) }
         answer?.let { asked?.stop(viewModelScope, it) }
     }
 
@@ -712,7 +713,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- sending documents and photos
 
-    private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope) { a, e ->
+    private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope, watch = { launchForPc(it) }, onRead = { loadDashboard(it) }) { a, e ->
         if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
     }
     fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)
@@ -726,7 +727,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- shared from another app
 
-    /** Text shared to StarkLLM: Today opens a new chat with it in the field, for a question about it (nothing is sent yet) */
+    /** To ask about shared text: Today opens a new chat with it in the field, for a question about it (nothing is sent yet) */
     fun sharedText(text: String) {
         if (_state.value.link == null) {
             _state.update { it.copy(info = Info(R.string.share_not_paired)) }

@@ -342,4 +342,11 @@
     <string name="documents_unread">ستظهر المستندات الجديدة هنا عندما يستجيب الكمبيوتر.</string>
     <string name="chats_unread">ستظهر محادثاتك هنا عندما يستجيب الكمبيوتر.</string>
     <string name="deadlines_unread">ستظهر مواعيدك النهائية هنا عندما يستجيب الكمبيوتر.</string>
+    <string name="upload_ready">قرأه الكمبيوتر. يمكنك الآن أن تسأل عنه.</string>
+    <string name="upload_unreadable">لا يستطيع الكمبيوتر قراءة هذا الملف.</string>
+    <string name="upload_too_large">حجم هذا الملف أكبر من 100 ميغابايت، ولا يقبله الكمبيوتر.</string>
+    <string name="no_chat_found">لا توجد محادثة بهذا العنوان في مساحة العمل هذه.</string>
+    <string name="answer_stopping">جارٍ الإيقاف…</string>
+    <string name="share_ask">اسأل عن هذا في محادثة جديدة</string>
+    <string name="share_as_document">إرسال إلى الكمبيوتر كمستند</string>
 </resources>
