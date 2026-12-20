@@ -66,9 +66,16 @@ private struct DeadlineCard: View {
             }
             .accessibilityElement(children: .combine)
             // beside each other when both fit on one line, else under each other (long words, large text)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { actions.lineLimit(1) }
-                VStack(alignment: .leading, spacing: 6) { actions }
+            Group {
+                if size.isAccessibilitySize {
+                    // here each button takes the whole width: side by side on an iPad one was cut
+                    VStack(alignment: .leading, spacing: 6) { actions }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { actions.lineLimit(1) }
+                        VStack(alignment: .leading, spacing: 6) { actions }
+                    }
+                }
             }
             .font(.footnote)
             .buttonStyle(.bordered)
