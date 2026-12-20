@@ -23,7 +23,7 @@ function CopyBox({ label, value }) {
     <div className={styles.copyBox}>
       {label && <span className={styles.copyLabel}>{label}</span>}
       <div className={styles.copyRow}>
-        <pre className={styles.code}>{value}</pre>
+        <pre className={styles.code} tabIndex={0}>{value}</pre>
         <button type="button" className={styles.iconBtn} onClick={copy} title={t('Copy')}>
           {copied ? <Check size={14} /> : <Copy size={14} />}
         </button>

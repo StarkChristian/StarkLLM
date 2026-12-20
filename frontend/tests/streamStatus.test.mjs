@@ -28,8 +28,10 @@ test('the page asks for the notes and shows the loading line in every language',
   assert.match(app, /streamAnswer\(\)/);
   const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.match(area, /t\('The model is loading…'\)/);
+  assert.match(area, /streamStatus === 'summarizing'\) return t\('Summarizing… This takes about as long as an answer\.'\)/);
   for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {
     const texts = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(texts['The model is loading…'], code);
+    assert.ok(texts['Summarizing… This takes about as long as an answer.'], code);
   }
 });

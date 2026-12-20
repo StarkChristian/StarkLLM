@@ -398,5 +398,10 @@
   "The AI model asked the same question again and again, so it was stopped.": "ظلّ نموذج الذكاء الاصطناعي يطرح السؤال نفسه مرة بعد مرة، لذا أُوقف.",
   "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "حظر Windows أحد ملفات البرنامج الخاصة بهذا الاتصال. لا يسمح به Smart App Control أو قاعدة أخرى على هذا الكمبيوتر. أزِل الاتصال ثم أضِفه من جديد؛ وإذا لم يفد ذلك، فأبلِغ عنه في صفحة StarkLLM على GitHub.",
   "The update could not be installed.": "تعذّر تثبيت التحديث.",
-  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "لا يستطيع StarkLLM استبدال نفسه في مكانه الحالي. أغلقه وانقله إلى مجلد «التطبيقات» وافتحه من هناك ثم ابحث عن التحديثات مرة أخرى. تبقى محادثاتك ومستنداتك."
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "لا يستطيع StarkLLM استبدال نفسه في مكانه الحالي. أغلقه وانقله إلى مجلد «التطبيقات» وافتحه من هناك ثم ابحث عن التحديثات مرة أخرى. تبقى محادثاتك ومستنداتك.",
+  "Choose the folder for {name}": "اختيار المجلد لـ {name}",
+  "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "هذا الاتصال من إصدار أقدم من StarkLLM وليس له مجلد بعد. لا يرى إلا المجلد الذي تختاره الآن والمجلدات التي بداخله.",
+  "You allowed this connection to change things: it may also change files in this folder.": "سمحتَ لهذا الاتصال بإجراء تغييرات: يمكنه أيضًا تغيير الملفات في هذا المجلد.",
+  "Choose folder…": "اختيار مجلد…",
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "لا يمكن استخدام هذا المجلد. اختر مجلدًا على هذا الحاسوب لا يحتوي مساره على فاصلة أو فاصلة منقوطة."
 }

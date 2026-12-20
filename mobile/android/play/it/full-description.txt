@@ -16,7 +16,7 @@ COSA FA L’APP
 • Blocco, temi, lingue: Blocco dell’app con l’impronta, 13 temi e le sei lingue di StarkLLM: inglese, tedesco, spagnolo, francese, italiano e turco.
 
 I TUOI DOCUMENTI RESTANO SUL TUO PC
-• I documenti, l’indice di ricerca e il modello di IA restano sul PC. Il telefono conserva solo ciò che mostra (l’elenco delle chat, la chat aperta, le prossime scadenze) e le sue impostazioni.
+• I documenti, l’indice di ricerca e il modello di IA restano sul PC. Il telefono conserva anche le aree di lavoro, le scadenze e le domande in attesa, tutto cifrato, oltre ai PC associati e le sue impostazioni.
 • Nessun account, nessun cloud, nessun servizio di notifiche push, nessuna analisi.
 • Una domanda dal telefono non va mai su internet: niente ricerca web e niente modelli cloud.
 

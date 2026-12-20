@@ -84,6 +84,56 @@ final class SafariShareTests: XCTestCase {
         shot("page-not-offered")
     }
 
+    /// A marked word goes into the question field of a new chat (in the demo). SAFARI_TEXT_URL: a page with one long word
+    func testMarkedTextBecomesAQuestion() throws {
+        let url = try XCTUnwrap(env["SAFARI_TEXT_URL"], "SAFARI_TEXT_URL is not set")
+        open(url)
+        let word = safari.webViews.staticTexts.firstMatch
+        XCTAssert(word.waitForExistence(timeout: 15), "the page did not load")
+        let text = word.label
+        word.press(forDuration: 1.2)
+        sleep(1)
+        shot("marked")
+        // "Share" is behind the arrow at the end of the menu, which has no name
+        let copy = safari.descendants(matching: .any).matching(NSPredicate(format: "label IN {'Copy', 'Kopieren'}")).firstMatch
+        XCTAssert(copy.waitForExistence(timeout: 5), "no menu for the marked text")
+        let arrow = safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: safari.frame.width * 0.92, dy: copy.frame.midY))
+        let share = safari.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Share' OR label BEGINSWITH 'Teilen'")).firstMatch
+        for _ in 0..<4 where !(share.exists && share.isHittable) { arrow.tap(); sleep(1) }
+        shot("menu")
+        share.tap()
+        sleep(2)
+        XCTAssert(offersStarkLLM(), "StarkLLM is not offered for marked text")
+        safari.descendants(matching: .any).matching(NSPredicate(format: "label == 'StarkLLM'")).firstMatch.tap()
+        let ask = safari.buttons["share_ask"]
+        XCTAssert(ask.waitForExistence(timeout: 15), "the sheet does not offer to ask about the text")
+        shot("passage")
+        ask.tap()
+        sleep(1)
+        shot("kept")
+        // the app lock is on (a simulator without a passcode stays locked): the text is not taken, and closing the app
+        // now loses nothing
+        let app = XCUIApplication()
+        app.launchArguments = ["-StarkDemo", "YES", "-appLock", "YES"]
+        app.launch()
+        sleep(5)
+        shot("locked")
+        XCTAssertFalse(app.buttons["new_chat_in_chat"].exists, "a chat was opened behind the lock")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)).firstMatch.exists,
+                       "the text is there behind the lock")
+        app.terminate()
+        app.launchArguments = ["-StarkDemo", "YES", "-appLock", "NO"]
+        app.launch()
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 15), "no new chat opened")
+        sleep(1)
+        shot("in-the-field")
+        XCTAssert((app.questionField().value as? String)?.contains(text) == true, "the text is not in the field")
+        // only once
+        app.terminate()
+        app.launch()
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15), "not on Today the second time")
+    }
+
     // MARK: helpers
 
     private func open(_ url: String) {

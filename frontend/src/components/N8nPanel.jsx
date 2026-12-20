@@ -242,7 +242,7 @@ export default function N8nPanel() {
         </div>
       )}
       {error && (
-        <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginTop: '0.6rem' }} role="alert">
+        <p style={{ color: 'var(--danger-text)', fontSize: '0.85rem', marginTop: '0.6rem' }} role="alert">
           <AlertTriangle size={14} /> {n8nErrorText(error)}
           {error === 'signin-needed' && !oauthMode && (
             <>{' '}<button type="button" className="btn-secondary" onClick={signIn} disabled={signingIn}><LogIn size={14} /> {t('Sign in to n8n again')}</button></>
@@ -280,7 +280,7 @@ export default function N8nPanel() {
                         </button>
                         {restored && restored.id === b.id && (
                           <div role="status"
-                            style={{ flexBasis: '100%', whiteSpace: 'pre-wrap', color: restored.ok ? 'var(--success, #10b981)' : 'var(--danger)' }}>
+                            style={{ flexBasis: '100%', whiteSpace: 'pre-wrap', color: restored.ok ? 'var(--success, #10b981)' : 'var(--danger-text)' }}>
                             {restored.ok ? t('Restored and read back from n8n.') : t('Not restored, or not verified. The call log in Settings › Connections has the details.')}
                             {restored.ok && restored.workflowId && <>{' '}<span dir="ltr" style={{ color: 'var(--text-secondary)' }}>{t('Workflow id: {id}', { id: restored.workflowId })}</span></>}
                           </div>

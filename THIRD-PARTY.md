@@ -99,6 +99,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | pydantic-settings | 2.16.1 | MIT | https://github.com/pydantic/pydantic-settings | yes |
 | Pygments | 2.21.0 | BSD-2-Clause | https://github.com/pygments/pygments |  |
 | pypdfium2 | 5.15.2 | BSD-3-Clause, Apache-2.0 (PDFium: see licenses/ of the package) | https://github.com/pypdfium2-team/pypdfium2 | yes |
+| pypinyin | 0.55.0 | MIT | https://github.com/mozillazg/python-pinyin | yes |
 | PyPika | 0.51.1 | Apache License Version 2.0 | https://github.com/kayak/pypika |  |
 | pyproject_hooks | 1.3.3 | MIT | https://github.com/pypa/pyproject-hooks |  |
 | pytesseract | 0.3.13 | Apache License 2.0 | https://github.com/madmaze/pytesseract | yes |
@@ -126,6 +127,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | typing_extensions | 4.16.0 | PSF-2.0 | https://github.com/python/typing_extensions |  |
 | typing-inspection | 0.4.5 | MIT | https://github.com/pydantic/typing-inspection |  |
 | tzdata | 2026.6 | Apache-2.0 | https://github.com/python/tzdata |  |
+| unicode-rbnf | 2.5.2 | MIT | https://github.com/rhasspy/unicode-rbnf | yes |
 | urllib3 | 2.8.0 | MIT | https://github.com/urllib3/urllib3 |  |
 | uvicorn | 0.54.0 | BSD-3-Clause | https://github.com/Kludex/uvicorn | yes |
 | uvloop | 0.23.0 | MIT License | https://github.com/MagicStack/uvloop |  |
@@ -246,6 +248,14 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | --- | --- | --- | --- | --- |
 | de_DE-thorsten-medium |  | voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/4564f994a916fb1ff316c1024ecabd80283247ab/de/de_DE/thorsten/medium/MODEL_CARD | engine (read aloud) |
 | en_US-mike-medium |  | voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/4564f994a916fb1ff316c1024ecabd80283247ab/en/en_US/mike/medium/MODEL_CARD | engine (read aloud) |
+| ar_JO-clartts-medium |  | voice data CC BY 4.0 (ClArTTS), base voice CC0-1.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/ar/ar_JO/clartts/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
+| es_ES-davefx-medium |  | voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/es/es_ES/davefx/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
+| fa_IR-mana-tinyava (tiny-ava v2) |  | CC BY 4.0 (Mehdi Allahyari / OncillaAI), recordings Mana-TTS CC0-1.0 | https://huggingface.co/mehdi-hf/tiny-ava/blob/3640815e1b1b428421b48f4a4b760e678f27dd39/README.md | not in the setup: fetched when the user asks for it (read aloud); Persian is not offered yet |
+| persian-g2p-tiny |  | MIT (Mehdi Allahyari), data HomoRich-G2P-Persian CC0-1.0 | https://huggingface.co/mehdi-hf/persian-g2p-tiny/blob/3f6994c82e52628fe948102a7009d281fc9aa99d/README.md | not in the setup: fetched when the user asks for it (read aloud); Persian is not offered yet |
+| fr_FR-siwis-medium |  | voice data CC BY 4.0 (SIWIS), base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/fr/fr_FR/siwis/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
+| it_IT-paola-medium |  | voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/it/it_IT/paola/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
+| tr_TR-antalia-medium |  | voice and voice data CC BY 4.0 (Antalia, Patientdesk.ai), base voice LJ Speech, public domain (see MODEL_CARD) | https://huggingface.co/ozgurguler/piper-tr-antalia-medium/blob/22b2a016887632416c2a5fb2de515c3957077e47/MODEL_CARD.md | not in the setup: fetched when the user asks for it (read aloud) |
+| zh_CN-chaowen-medium |  | voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/zh/zh_CN/chaowen/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
 | ms-marco-TinyBERT-L-2-v2 |  | model Apache-2.0; ONNX export CC-BY-SA-4.0 (FlashRank, Prithiviraj Damodaran, https://huggingface.co/prithivida/flashrank) | https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2 | engine (search) |
 | Geist and Geist Mono |  | OFL-1.1 | https://github.com/vercel/geist-font | desktop app |
 

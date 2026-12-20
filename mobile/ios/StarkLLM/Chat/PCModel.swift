@@ -16,7 +16,12 @@ struct RecentChat: Identifiable, Equatable, Sendable {
 final class PCModel {
     let pc: PairedPC
     let service: ChatService
-    private(set) var hello: Hello? { didSet { if hello != nil { pcOffline = false } } }
+    private(set) var hello: Hello? {
+        didSet {
+            if hello != nil { pcOffline = false }
+            if (hello == nil) != (oldValue == nil) { reachChanged() }
+        }
+    }
     /// the PC said it is fully offline (its privacy switch is not on "Connected"): until it answers again
     private(set) var pcOffline = false
     private(set) var workspaces: [Workspace]?
@@ -51,7 +56,7 @@ final class PCModel {
     /// what "Try again" on the notice does: the read the PC was too busy for
     private(set) var tryAgain: (@MainActor () async -> Void)?
     /// the PC took the last request and did not answer: it is there, what is shown stays
-    private(set) var silent = false
+    private(set) var silent = false { didSet { if silent != oldValue { reachChanged() } } }
     /// a short confirmation (not an error)
     var info: String?
     /// the questions that wait for this PC, oldest first
@@ -67,6 +72,8 @@ final class PCModel {
 
     /// the document or photo that is being sent, one at a time
     var upload: UploadModel?
+    /// the PC is writing down a dictation
+    var transcribing = false
 
     var workspaceID: Int { didSet { prefs.set(workspaceID, forKey: key("workspace")) } }
     var model: String? { didSet { prefs.set(model, forKey: key("model")) } }
@@ -88,6 +95,12 @@ final class PCModel {
     let pollEvery: Duration
     let pollLimit: Duration
     private var retry: Task<Void, Never>?
+    /// the first pause between two quiet checks, and the longest (Android's ConnectionWatch.kt)
+    private let checkEvery: Duration
+    private let checkLimit: Duration
+    private var watching: Task<Void, Never>?
+    private var pausing: Task<Void, Never>?
+    private var changed = false
     private var active = true
     private var gone = false
     private var loads = 0
@@ -96,6 +109,7 @@ final class PCModel {
 
     init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil,
          kept: KeptData? = nil, helloLimit: Duration = .seconds(20), retryEvery: Duration = .seconds(30), pollEvery: Duration = .seconds(2), pollLimit: Duration = .seconds(120),
+         checkEvery: Duration = .seconds(30), checkLimit: Duration = .seconds(300),
          onUnpaired: @escaping () -> Void = {}) {
         self.pc = pc
         self.queue = queue
@@ -104,6 +118,8 @@ final class PCModel {
         self.retryEvery = retryEvery
         self.pollEvery = pollEvery
         self.pollLimit = pollLimit
+        self.checkEvery = checkEvery
+        self.checkLimit = checkLimit
         self.service = service
         self.prefs = prefs
         self.onUnpaired = onUnpaired
@@ -114,6 +130,7 @@ final class PCModel {
         waiting = queue?.forPC(pc.id) ?? []
         showKept()
         waitForPC()
+        watchConnection()
     }
 
     /// the model of a paired PC with its real connection
@@ -175,6 +192,7 @@ final class PCModel {
     func retire() {
         gone = true
         retry?.cancel()
+        stopWatching()
         onDeadlines = nil
         answering?.stop()
     }
@@ -183,6 +201,7 @@ final class PCModel {
     func forgetChoices() {
         gone = true
         retry?.cancel()
+        stopWatching()
         queue?.removePC(pc.id)
         kept?.remove(pc.id)
         answering?.abandon()
@@ -216,13 +235,18 @@ final class PCModel {
         if error is CancellationError || Task.isCancelled { return }
         let problem = (error as? APIError)?.problem ?? (error is DecodingError ? .server : .unreachable)
         notice = PairingModel.text(for: problem)
-        silent = problem == .noAnswer
+        noAnswer(problem)
         tryAgain = silent ? again : nil
-        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) { hello = nil }
-        if problem == .pcOffline { pcOffline = true }
         // only the paired PC's own "not-paired" removes the pairing; another device at its address does not, nor a late
         // answer to a PC model that is not in use any more (the same PC may be paired again meanwhile)
         if problem.removesPairing, !gone { onUnpaired() }
+    }
+
+    /// what a failed request says about the PC: not there, or (silent) there and busy
+    private func noAnswer(_ problem: Problem) {
+        silent = problem == .noAnswer
+        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) { hello = nil }
+        if problem == .pcOffline { pcOffline = true }
     }
 
     func refresh() async {
@@ -266,6 +290,74 @@ final class PCModel {
             failed(error, again: { [weak self] in await self?.refresh() })
             // nobody asked for this check: the line under the PC's name says it, no card comes up
             if !gone, !silent { notice = shown }
+        }
+    }
+
+    // MARK: the quiet check while the app is open (Android's ConnectionWatch.kt, #645)
+
+    /// The next pause: twice the one before; after a change the checks begin again with the shortest
+    nonisolated static func nextPause(_ pause: Duration, changed: Bool, first: Duration, limit: Duration) -> Duration {
+        changed ? first : min(pause * 2, limit)
+    }
+
+    /// Asks the PC again and again, quietly, while the app is open and nobody touches it
+    private func watchConnection() {
+        guard watching == nil, active, !gone else { return }
+        watching = Task { [weak self, checkEvery, checkLimit] in
+            var pause = checkEvery
+            while !Task.isCancelled {
+                guard let nap = self?.startPause(pause) else { return }
+                await nap.value
+                guard let self, !Task.isCancelled else { return }
+                // a request of the user found out first
+                if !self.changed { await self.recheck() }
+                pause = Self.nextPause(pause, changed: self.changed, first: checkEvery, limit: checkLimit)
+                self.changed = false
+            }
+        }
+    }
+
+    private func startPause(_ pause: Duration) -> Task<Void, Never> {
+        let nap = Task { _ = try? await Task.sleep(for: pause) }
+        pausing = nap
+        return nap
+    }
+
+    private func stopWatching() {
+        watching?.cancel()
+        watching = nil
+        pausing?.cancel()
+    }
+
+    private func reachChanged() {
+        changed = true
+        pausing?.cancel()
+    }
+
+    /// Nothing else is asking the PC just now. An answer, an upload or a read says by itself whether the PC is there (and a
+    /// PC busy with an answer must not look lost), and waiting questions have their own check (waitForPC).
+    private var mayRecheck: Bool {
+        active && !gone && !checking && !busy && answering == nil && queueSending == nil && upload?.isSending != true && !transcribing
+            && (hello != nil || !waiting.contains { !$0.failed })
+    }
+
+    /// No "Connecting…" and no notice; a PC that is back is read again
+    private func recheck() async {
+        guard mayRecheck else { return }
+        let answer: Result<Hello, Error>
+        do { answer = .success(try await limited(helloLimit) { [service] in try await service.hello() }) } catch { answer = .failure(error) }
+        // something newer asks the PC, or the app was left
+        guard !Task.isCancelled, mayRecheck else { return }
+        switch answer {
+        case .success(let h):
+            let back = h.signedIn && (hello == nil || !workspacesRead)
+            hello = h
+            silent = false
+            // a task of its own: leaving the app ends the checks, not a read that is on its way
+            if back { await Task { await refresh() }.value }
+        case .failure(let error):
+            let problem = (error as? APIError)?.problem ?? .unreachable
+            if problem.removesPairing { failed(error) } else { noAnswer(problem) }
         }
     }
 
@@ -320,24 +412,30 @@ final class PCModel {
 
     private func readWaiting() { waiting = queue?.forPC(pc.id) ?? [] }
 
-    /// false: there is no queue, or it is full (the question then stays in the field)
-    func keep(_ request: ChatRequest, in workspace: Workspace) -> Bool {
-        let q = QueuedQuestion(pcID: pc.id, workspaceID: workspace.id, workspaceName: workspace.name, chatID: request.chatID,
+    /// The id of the question that waits now. nil: there is no queue, or it is full (the question then stays in the field)
+    func keep(_ request: ChatRequest, in workspace: Workspace, newChat: String? = nil) -> String? {
+        let q = QueuedQuestion(pcID: pc.id, workspaceID: workspace.id, workspaceName: workspace.name, chatID: request.chatID, newChat: newChat,
                                text: request.message, model: request.model, useKnowledgeBase: request.useKnowledgeBase,
                                useWebSearch: request.useWebSearch, language: request.language)
-        guard !gone, queue?.add(q) == true else { return false }
+        guard !gone, queue?.add(q) == true else { return nil }
         readWaiting()
         hello = nil
         notice = nil
         info = String(localized: "queue_saved_ios")
         waitForPC()
-        return true
+        return q.id
     }
 
     /// why a question for a PC that cannot be reached was not kept
     var whyNotKept: String? {
         guard !gone, let queue else { return nil }
         return queue.isFull ? L.format("queue_full_ios", QuestionQueue.max) : String(localized: "queue_not_kept_ios")
+    }
+
+    /// a question asked in a new chat made it a chat on the PC: what still waits from there goes into it
+    func join(_ newChat: String, to chatID: Int) {
+        queue?.join(newChat, to: chatID)
+        readWaiting()
     }
 
     func cancelWaiting(_ id: String) {
@@ -359,7 +457,8 @@ final class PCModel {
         guard now != active else { return }
         active = now
         networkWatch?.appActive(now)
-        guard now else { return }
+        guard now else { return stopWatching() }
+        watchConnection()
         queue?.recoverInterrupted(except: queueSending)
         readWaiting()
         waitForPC()
@@ -398,11 +497,12 @@ final class PCModel {
     /// Sends the waiting questions of this PC, one after the other; stops when the PC cannot be reached again
     func sendWaiting() async {
         guard let queue, queueSending == nil else { return }
-        for q in queue.forPC(pc.id) where !q.failed {
+        for first in queue.forPC(pc.id) where !first.failed {
             // one answer at a time: the PC's model is busy while another answer is coming in (the next round goes on)
             guard active, !gone, answering == nil, queueSending == nil else { break }
             // cancelled meanwhile (the list is the one from the start)
-            guard queue.forPC(pc.id).contains(where: { $0.id == q.id }) else { continue }
+            // and read again: the question before it may have made the new chat of both a chat on the PC
+            guard let q = queue.forPC(pc.id).first(where: { $0.id == first.id && !$0.failed }) else { continue }
             // a new question in a chat would stop the answer the PC is still writing there
             if let chat = q.chatID, let s = try? await service.session(chatID: chat), s.generating { break }
             guard active, !gone, answering == nil, queueSending == nil else { break }
@@ -415,7 +515,10 @@ final class PCModel {
                 let request = ChatRequest(workspaceID: q.workspaceID, chatID: q.chatID, message: q.text, language: q.language,
                                           model: q.model, useKnowledgeBase: q.useKnowledgeBase,
                                           useWebSearch: q.useWebSearch == true && offersWebSearch, requestID: UUID().uuidString)
-                let id = try await service.ask(request, onChat: { reached.set($0) }, onText: { _ in })
+                let id = try await service.ask(request, onChat: { id in
+                    reached.set(id)
+                    if id > 0, let newChat = q.newChat { queue.join(newChat, to: id) }
+                }, onText: { _ in })
                 await arrived(q, chatID: id, complete: true)
             } catch {
                 let problem = error as? APIError
@@ -448,6 +551,7 @@ final class PCModel {
         guard !gone else { return }
         answered.append(Answered(id: q.id, workspace: ws, chatID: chatID, question: q.text, ending: ending))
         if ending == .writing || ending == .failed { Task { await followUp(q.id, chatID: chatID) } }
+        shownChat?.asked(q.id, in: chatID)
         if let shownChat, shownChat.chatID == chatID { await shownChat.reload() }
         await loadRecent()
     }

@@ -40,7 +40,7 @@ from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files
-from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_relevance
+from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import date_check, date_list
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
@@ -62,7 +62,7 @@ except ImportError:
 from app.services.chat_pipeline.web_search import (  # noqa: F401
     WEB_SEARCH_ENGINES, WIKIPEDIA_AGENT, _SEARCH_REGIONS, search_regions, _QUESTION_WORDS, wiki_keywords, wikipedia_search, search_query,
 )
-from app.services.chat_pipeline import web_search
+from app.services.chat_pipeline import own_search, web_search
 from app.services.chat_pipeline.intent import names_documents
 from app.services.chat_pipeline.citations import (  # noqa: F401
     _citation_filename, _build_citation_label, EVIDENCE_CHARS, EVIDENCE_PER_SOURCE, _sources_used, _citation_evidence, _TOOL_FENCE_RE, _strip_tool_fences, _CHUNK_ID, _source_of, _solar_letter_dates, _answers_whole, _passage_text, _letter_texts, _mark_replaced, DATES_IN_PROMPT,
@@ -140,7 +140,7 @@ def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> l
     return out
 
 
-class ChatRequest(BaseModel):
+class ChatRequest(web_page.WithPage):
     workspace_id: int
     chat_id: Optional[int] = None
     message: str = Field(..., max_length=100_000)
@@ -601,7 +601,7 @@ async def _gather_turn(ct):
     # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
     ct.ext_tools = _external_tools(req.extra_tools)
 
-    if getattr(req, "use_web_search", False) and not ct.tool_result_turn and (
+    if getattr(req, "use_web_search", False) and req.page is None and not ct.tool_result_turn and (
             about_question.only_about_app(req.message) or world_time.known_in_chat(ct)):
         req.use_web_search = False  # "Who made you?", "What time is it in Tokyo?": the app knows it, no search service is asked
 
@@ -650,7 +650,7 @@ async def _gather_documents(ct):
     # ---- Intent Classification (Routing)
     ct.is_rag_intent = False
     # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
-    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or about_question.only_about_app(req.message)
+    ct.no_documents = not ct.tool_result_turn and (req.page is not None or asked_without_documents(req.message) or about_question.only_about_app(req.message)
                                                    or world_time.asked_in_chat(ct))
     if ct.tool_result_turn:
         logger.info("Intent Classification: TOOL RESULT")
@@ -850,8 +850,8 @@ async def _retrieve_web(ct):
     """Retrieve: the web search of the answer, when it is on and allowed.
     Returns (web_sources, web_source_urls, web_context)."""
     req = ct.req
-    if not getattr(req, "use_web_search", False):
-        return [], [], ""
+    if req.page is not None or not getattr(req, "use_web_search", False):
+        return web_page.for_answer(req)  # the page the user let StarkLLM read, or nothing; no search
     logger.info(f"Web Search enabled for a query of {len(req.message)} characters")
     try:
         def do_web_search():
@@ -864,6 +864,9 @@ async def _retrieve_web(ct):
             # the question to several search engines at once.
             reasons = []  # why each service gave nothing (web_search.BLOCKED, NOTHING, UNREACHABLE)
             query = search_query(req.message)
+            own = own_search.first(ct, query, answer_language_code(req.message, getattr(req, "language", None)))
+            if own is not None:
+                return own
             language = language_of(req.message) or language_name(getattr(req, "language", None))
             regions = search_regions(language)
             for backend, host in WEB_SEARCH_ENGINES:
@@ -1117,7 +1120,7 @@ async def _retrieve_checks(ct):
         "ws": ct.ws_sources,
         "evidence": evidence,
         "warnings": ct.warnings, "waiting_warnings": ct.waiting_warnings,
-        "web": [{"title": t, "url": (ct.web_source_urls[i] if i < len(ct.web_source_urls) else "")} for i, t in enumerate(ct.web_sources)],
+        **own_search.saved(ct),
         "cloud": cloud_host(req.provider or "ollama", req.base_url),
         "memory": ct.memory_sources,
     })
@@ -1457,7 +1460,7 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + pasted_demand.prepare(ct) + about_question.prepare(ct)  # #586
+    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + pasted_demand.prepare(ct) + about_question.prepare(ct) + web_page.prompt_fact(req, answer_language_code(req.message, req.language))  # #586
     ct.system_prompt = f"""You are StarkLLM, a private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
@@ -1762,7 +1765,7 @@ async def _call_streamed(ct):
                 **({"on_status": loading} if req.stream_status else {}),
             ), speed))
         try:
-            used = ct.messages
+            used = ct.messages = chat_compaction.in_time(ct, loading if req.stream_status else None)
             hold = refused_calls.LeadingCall([t.get("name") for t in ct.active_tools])  # held until checked
             for chunk in date_list.guarded(ask, used, ct.dates_section, req.message, ct._today):  # no copy of the list
                 put(clean.feed(hold.feed(chunk)))
@@ -1819,15 +1822,13 @@ async def _call_streamed(ct):
             "X-KB-Used": "true" if (req.use_knowledge_base and bool(ct.kb_results)) else "false",
             "X-KB-Sources": urllib.parse.quote("|".join(ct.kb_sources)),
             "X-WS-Sources": urllib.parse.quote("|".join(ct.ws_sources)),
-            "X-Web-Sources": urllib.parse.quote(",".join(ct.web_sources)),
-            "X-Web-Sources-Urls": urllib.parse.quote(",".join(ct.web_source_urls)),
-            "X-Web-Sources-Json": urllib.parse.quote(json.dumps([{"title": t, "url": (ct.web_source_urls[i] if i < len(ct.web_source_urls) else "")} for i, t in enumerate(ct.web_sources)])),
+            **own_search.headers(ct),
             "X-Cloud-Provider": ct.cloud,
             "X-Chat-Renamed": "true" if ct.chat_renamed else "false",
             "X-Doc-Warnings": urllib.parse.quote(json.dumps(ct.warnings)),
             "X-Sources-Mode": ct.sources_mode,
             "X-Memory-Sources": urllib.parse.quote(json.dumps(ct.memory_sources)),
-            "X-Answer-Language": ct._notice_code,
+            "X-Answer-Language": ct._notice_code, "X-Web-Failed": web_page.failure(ct),
             "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language",
         },
     )
@@ -1835,7 +1836,7 @@ async def _call_streamed(ct):
 
 async def _call_json(ct):
     """Call: the model's whole answer at once, checked, asked again without tools when nothing is left."""
-    req = ct.req
+    req, ct.messages = ct.req, await asyncio.to_thread(chat_compaction.in_time, ct)
     try:
         llm_response = await asyncio.to_thread(
             llm_service.generate_chat,
@@ -1905,15 +1906,13 @@ async def _post_json(ct):
     response.headers["X-KB-Used"] = kb_used_val
     response.headers["X-KB-Sources"] = urllib.parse.quote("|".join(ct.kb_sources))
     response.headers["X-WS-Sources"] = urllib.parse.quote("|".join(json.loads(saved_sources).get("ws") or []))
-    response.headers["X-Web-Sources"] = urllib.parse.quote(",".join(ct.web_sources))
-    response.headers["X-Web-Sources-Urls"] = urllib.parse.quote(",".join(ct.web_source_urls))
-    response.headers["X-Web-Sources-Json"] = urllib.parse.quote(json.dumps([{"title": t, "url": (ct.web_source_urls[i] if i < len(ct.web_source_urls) else "")} for i, t in enumerate(ct.web_sources)]))
+    response.headers.update(own_search.headers(ct))
     response.headers["X-Cloud-Provider"] = ct.cloud
     response.headers["X-Chat-Renamed"] = "true" if ct.chat_renamed else "false"
     response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(json.loads(saved_sources).get("warnings") or []))
     response.headers["X-Sources-Mode"] = ct.sources_mode
     response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(ct.memory_sources))
-    response.headers["X-Answer-Language"] = ct._notice_code
+    response.headers.update({"X-Answer-Language": ct._notice_code, "X-Web-Failed": web_page.failure(ct)})
     response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language"
     return {"response": ct.content, "chat_id": ct.chat_obj.id}
 

@@ -57,6 +57,18 @@ def needed_turn(scenario: dict, turn: dict) -> int:
     return turn["n"]
 
 
+def pasted_until(scenario: dict, turn: int) -> list:
+    """The times, dates, amounts and long numbers in the texts the user pasted by `turn`, as they are written there, whether
+    or not a question asks for them: nobody had asked about the check-in time, so no counter saw that it was lost."""
+    out = []
+    for t in scenario["turns"][:turn]:
+        body = t["text"].split("\n")[1:]
+        for value in bank.details("\n".join(body)) if sum(map(len, body)) >= 60 else []:
+            if value not in out:
+                out.append(value)
+    return out
+
+
 def facts_until(scenario: dict, turn: int) -> list:
     """[(value forms, replaced forms)] a later question asks for and the user has said by `turn` in their own words (a
     pasted letter and an uploaded document are found again in other ways and may be too long for a summary)."""
@@ -96,7 +108,9 @@ def in_summary(scenario: dict, turn: int, summary: str) -> dict:
     facts = [g for g, olds in found if not olds]
     lost = [g[0] for g in facts if not any(bank.contains(text, v) for v in g)]
     old = sorted({o for _, olds in found for o in olds if bank.contains(text, o) and not bank._as_the_old_one(text, o)})
-    return {"facts": len(facts), "lost": lost, "old_values": old}
+    pasted = pasted_until(scenario, turn)
+    return {"facts": len(facts), "lost": lost, "old_values": old, "pasted": len(pasted),
+            "pasted_lost": [v for v in pasted if not bank.contains(text, v)]}
 
 
 def loaded_window(ollama: str, model: str):
@@ -232,11 +246,12 @@ def tables(turns: list, sums: list, model: str, window) -> str:
         mine = [t for t in turns if t["stands_in"] == place]
         out.append(f"| {place or 'nowhere (worked out, a warning, never said, a text to write)'} | " + " | ".join(
             points([t for t in mine if least <= t["summaries_before"] <= most]) for least, most in ((0, 0), (1, 1), (2, 999))) + " |")
-    out += ["", "| summary round | facts of the user in it |", "|---|---|"]
+    out += ["", "| summary round | facts of the user in it | times, dates, amounts and numbers of pasted texts in it |", "|---|---|---|"]
     for n in sorted({s["round"] for s in sums}):
         mine = [s for s in sums if s["round"] == n]
         facts = sum(s["facts"] for s in mine)
-        out.append(f"| {n} | {facts - sum(len(s['lost']) for s in mine)} of {facts} |")
+        pasted = sum(s.get("pasted", 0) for s in mine)
+        out.append(f"| {n} | {facts - sum(len(s['lost']) for s in mine)} of {facts} | {pasted - sum(len(s.get('pasted_lost', [])) for s in mine)} of {pasted} |")
     wrong = [t for t in turns if t["result"] in ("fail", "half") or t["error"]]
     out += ["", f"## To read: {len(wrong)} answers that are not full", ""]
     for t in wrong:
@@ -296,6 +311,10 @@ def main() -> int:
     if not (args.user or args.token or args.desktop_key_file):
         sys.exit("How to sign in: --desktop-key-file, --user or --token (see --help).")
     docs = large_docs()
+    # the check of the key file is in large-docs/run.py: never go on with an older copy of it that has none
+    if args.desktop_key_file and not hasattr(docs, "personal_key"):
+        sys.exit("The large-docs folder next to this one is from an older kit, without the check that protects the StarkLLM a person "
+                 "uses on this PC. Unpack the whole kit into a new folder.")
     a = docs.Api(args.base)
     a.s.headers["Authorization"] = f"Bearer {docs.sign_in(a, args)}"
     print(f"Done: {run(a, docs, args)}")

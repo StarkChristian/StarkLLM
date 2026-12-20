@@ -43,3 +43,13 @@ Below that you can fine-tune the answers:
 - **Longest answer**: the longest answer allowed. Leave it empty to use the model's own limit.
 
 A change of these values is saved at once. **Reset** goes back to the usual values.
+
+## Web search with your own key {#web-search-key}
+
+For experienced users, also in the part **For experts** and only in the desktop app. You can let an official search service answer your [web searches](help:chat#options): **Brave Search** or **Mojeek**. You need a key from that service; the link to its page is in the settings.
+
+- When **Web Search** is on, StarkLLM asks this service first. If the key is wrong or used up, or the service does not answer, the chat says so and StarkLLM searches the web without your key, as before.
+- The service receives your question and your key, but no documents and nothing else of the chat. It may charge you for it. StarkLLM earns nothing from it.
+- The pages found stand under the answer. The services do not allow keeping them: when you open the chat again later, only the answer is there. An export of the chat does not contain them either.
+- The key is kept in the protected key store of this computer. It is never shown again and is not part of a backup. **Remove key** deletes it.
+- **Test the key** makes one search for the word “test”. Nothing is sent while the [privacy switch](help:privacy#levels) is on Offline or Confidential.

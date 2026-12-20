@@ -29,10 +29,15 @@ struct SideMenu: View {
                 Divider().padding(.vertical, 8)
                 place("home_title", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
                 if let pc {
+                    place("nav_documents", id: "documents", on: current == .documents, count: pc.inboxCount, route: .documents) {
+                        Image(systemName: "doc.text")
+                    }
                     place("nav_deadlines", id: "deadlines", on: current == .deadlines, count: pc.deadlines.map { openDeadlines($0).count },
                           route: .deadlines) { Image(systemName: "calendar") }
                     place("nav_this_pc", id: "pc", on: current == .pc, route: .pc) { Brand.lucyIcon(size: 22, reachable: pc.reachable) }
+                    place("nav_privacy", id: "privacy", on: current == .privacy, route: .privacy) { Image(systemName: "lock.shield") }
                 }
+                place("nav_guide", id: "help", on: current == .help, route: .help) { Image(systemName: "questionmark.circle") }
                 place("nav_settings", id: "settings", on: current == .settings, route: .settings) { Image(systemName: "gearshape") }
             }
             .padding(.horizontal, 12)
@@ -114,14 +119,14 @@ struct SideMenu: View {
         if let workspaces = pc.workspaces, let workspace = pc.workspace {
             Menu {
                 Picker("workspaces", selection: Binding(get: { workspace.id }, set: { pc.workspaceID = $0 })) {
-                    ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                 }
             } label: {
-                Label(workspace.name, systemImage: "folder").font(.footnote).lineLimit(size.isAccessibilitySize ? 2 : 1)
+                Label(L.workspaceName(workspace.name), systemImage: "folder").font(.footnote).lineLimit(size.isAccessibilitySize ? 2 : 1)
                     .padding(.horizontal, 12).frame(minHeight: 44)
             }
             .accessibilityLabel(Text("workspaces"))
-            .accessibilityValue(Text(verbatim: workspace.name))
+            .accessibilityValue(Text(verbatim: L.workspaceName(workspace.name)))
             .accessibilityIdentifier("menu_workspace")
             chats(pc, in: workspace)
         }
@@ -129,7 +134,7 @@ struct SideMenu: View {
 
     @ViewBuilder private func chats(_ pc: PCModel, in workspace: Workspace) -> some View {
         if let all = pc.chats[workspace.id] {
-            let groups = chatGroups(all, query: query)
+            let groups = chatGroups(all, query: query, shown: L.chatTitle)
             if groups.isEmpty { Text(all.isEmpty ? "no_chats" : "no_chat_found").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
             ForEach(groups, id: \.day) { group in
                 Text(LocalizedStringKey("chats_" + group.day.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(Brand.quiet)
@@ -154,7 +159,7 @@ struct SideMenu: View {
 
     private var openChat: Int? { if case .chat(let chat) = current { chat.chatID } else { nil } }
 
-    private func title(_ chat: ChatSummary) -> String { chat.title.isEmpty ? String(localized: "new_chat") : chat.title }
+    private func title(_ chat: ChatSummary) -> String { L.chatTitle(chat.title) }
 
     /// a row: with very large text the icon and what ends the row stand above, so that the text has the whole width
     /// (a word that does not fit is broken anywhere)

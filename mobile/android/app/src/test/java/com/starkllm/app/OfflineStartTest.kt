@@ -7,10 +7,12 @@ import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.phoneToday
+import com.starkllm.app.pc.FakeAndroidKeyStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -22,6 +24,9 @@ class OfflineStartTest {
     private val prefs = AppPrefs(ApplicationProvider.getApplicationContext<Application>())
     private val briefe = Workspace(1, "Briefe")
     private val steuer = Workspace(2, "Steuer")
+
+    @Before
+    fun keystore() = FakeAndroidKeyStore.install()
 
     @Test
     fun theWorkspacesAreKeptForEachPc() {

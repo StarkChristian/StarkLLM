@@ -15,11 +15,22 @@ Interrogez StarkLLM sur vos documents avec vos propres mots. Chaque conversation
 
 Sous une réponse, **Documents** ou **Base de connaissances** indique les fichiers utilisés. Cliquez dessus pour voir les passages et ouvrir la page. Les boutons sous un message permettent de **Copier dans le presse-papiers**, **Modifier le message**, **Régénérer la réponse**, **Mémoriser**, **Lire l'audio** ou **Enregistrer cette réponse en Word ou PDF**.
 
+**Lire l'audio** lit la réponse dans la langue où elle est écrite. Si ce PC n'a pas de voix pour cette langue, StarkLLM l'indique sous la réponse et propose la voix avec sa taille, s'il en existe une. Toutes les voix se trouvent sous **Paramètres** > **Apparence et langue** > **Langues** ; vous pouvez aussi les y supprimer.
+
 Les dates et les jours de la semaine d'une réponse sont vérifiés : si le modèle d'IA indique une date limite ou un jour de la semaine erroné, StarkLLM ajoute une ligne avec la bonne valeur. Lorsque vous demandez si vous devez payer un courrier ou un SMS collé qui présente des signes d'arnaque, la réponse commence par l'avertissement et ne reprend pas le numéro de compte ni le bénéficiaire qui y figurent.
 
 Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
 
 À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
+
+## Dicter {#dictation}
+
+La première fois, StarkLLM télécharge un modèle vocal, une seule fois (environ 150 Mo), et affiche la progression. Ensuite, vos paroles restent sur ce PC et Internet n'est plus nécessaire. Le modèle démarre pendant que vous parlez encore.
+
+- Avant la première dictée, StarkLLM vous demande une seule fois quelles langues vous parlez. Les langues de l'application, de cet ordinateur avec ses claviers et de vos derniers chats sont déjà cochées ; un clic suffit. Vous pouvez modifier ce choix dans **Paramètres** > **Apparence et langue** > **Langues**, sous **Langues que je parle**. S'il y en a plusieurs, des boutons proposent après chaque dictée le même enregistrement dans les autres.
+- Les noms de l'espace de travail ouvert et de ses documents aident à bien écrire les noms. Ils restent sur ce PC.
+- Sur un PC assez rapide, StarkLLM peut proposer un modèle vocal plus grand qui fait moins d'erreurs. Il n'est téléchargé que si vous acceptez ; sa taille est indiquée. Vous pouvez aussi choisir le modèle dans ces mêmes paramètres.
+- Persan et arabe : le modèle vocal standard fait beaucoup d'erreurs dans ces langues. StarkLLM le dit avant la première dictée et en propose un meilleur. Sur un PC puissant, c'est le grand modèle : il fait le moins d'erreurs, mais la transcription prend plus de temps. Avec le modèle moyen, il reste beaucoup d'erreurs en persan.
 
 ## Options pour votre question {#options}
 
@@ -28,7 +39,7 @@ Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter 
 Deux petits interrupteurs dans la zone de message choisissent d'où vient la réponse :
 
 - **Base de connaissances** : cherche aussi dans les dossiers de votre base de connaissances. Lorsqu'elle est activée, une petite roue dentée à côté indique les dossiers parcourus et vous permet de les choisir. Voir [Espaces de travail](help:workspaces#folders).
-- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels).
+- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels). Les utilisateurs expérimentés peuvent employer [leur propre clé d'un service de recherche](help:models#web-search-key).
 
 Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode activé s'affiche comme une pastille de couleur dans la zone de message ; son **x** le désactive :
 
@@ -36,6 +47,18 @@ Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode a
 - **Comparer des modèles** : posez la même question à un second modèle sur ce PC. Vous choisissez ensuite **Garder la première réponse** ou **Garder la deuxième réponse**.
 
 Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.
+
+## Ouvrir ou lire une page web {#open-page}
+
+Écrivez par exemple « Ouvre starkllm.com » ou « Que dit starkllm.com ? », aussi à la voix (« stark l l m point com »).
+
+1. Le chat affiche l'adresse et le bouton **Ouvrir starkllm.com**. Pour une question sur le contenu, il y a aussi **Lire starkllm.com et répondre**.
+2. Rien n'est ouvert, lu ou envoyé avant votre clic. Sous Windows, la page s'ouvre dans la fenêtre de navigateur de StarkLLM ; sur un Mac, dans votre navigateur habituel.
+3. Quand la page est ouverte dans la fenêtre de StarkLLM, **Utiliser cette page pour la réponse** répond à votre question à partir de ce que montre la fenêtre.
+
+Si une recherche web ne donne rien, **Rechercher dans le navigateur** ouvre la recherche avec votre question. Si le service de recherche demande si vous êtes un humain, répondez-y dans cette fenêtre.
+
+StarkLLM ne propose pas une adresse qui figure dans une lettre ressemblant à une arnaque. En mode **Hors ligne** et **Confidentiel**, aucune page n'est ouverte.
 
 ## Questions en marge {#side-question}
 

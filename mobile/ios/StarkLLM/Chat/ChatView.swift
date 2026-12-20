@@ -8,7 +8,6 @@ struct ChatView: View {
     /// a new chat in the same workspace, in place of this one (one tap from every chat)
     var newChat: ((Workspace) -> Void)?
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var height
     @Environment(\.dynamicTypeSize) private var size
     /// the end is shown as an answer grows, until the user scrolls up to read
@@ -90,7 +89,7 @@ struct ChatView: View {
             }
             .bottomBar()
         }
-        .navigationTitle(model.title.isEmpty ? String(localized: "new_chat") : model.title)
+        .navigationTitle(L.chatTitle(model.title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // between four buttons of a small iPhone the system cuts "Nouvelle conversation": on two lines it is whole
@@ -105,7 +104,7 @@ struct ChatView: View {
             if let newChat {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("new_chat", systemImage: "square.and.pencil") { newChat(model.workspace) }
-                        .disabled(model.lines.isEmpty)
+                        .disabled(model.lines.isEmpty && !model.waits)
                         .accessibilityIdentifier("new_chat_in_chat")
                 }
             }
@@ -122,7 +121,6 @@ struct ChatView: View {
         .onChange(of: model.stopping) { _, on in
             if on, model.isWriting { AccessibilityNotification.Announcement(String(localized: "answer_stopping")).post() }
         }
-        .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
         }
@@ -131,9 +129,7 @@ struct ChatView: View {
     /// a low screen and very large text have no room for the switches above the field: there they are in the menu of the model
     private var switchesAtField: Bool { height != .compact && !size.isAccessibilitySize }
 
-    private var waitsHere: Bool {
-        pc.waiting.contains { model.chatID != nil && $0.chatID == model.chatID && $0.workspaceID == model.workspace.id }
-    }
+    private var waitsHere: Bool { model.waits }
 
     /// With very large text the notice, the upload, a waiting question and the languages of a dictation stand after the last message: above the field
     /// they pushed the field itself behind the keyboard of a small iPhone.
@@ -201,6 +197,8 @@ struct AnswerView: View {
     /// Stop was tapped; before the PC's first sign it can take a while until the answer ends
     var stopping = false
     @State private var copied = false
+    @State private var shownSource: ShownSource?
+    private struct ShownSource: Identifiable { let id: Int }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -224,17 +222,21 @@ struct AnswerView: View {
             if line.incomplete { Text("answer_incomplete").font(.footnote).foregroundStyle(.secondary) }
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(line.sources.documents, id: \.self) { name in
-                        Label(Self.readable(name), systemImage: "doc.text")
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Text(verbatim: Self.readable(name)))
-                            .font(.footnote)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(.themeCard, in: .rect(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(line.sources.documents) { document in
+                        Button { shownSource = ShownSource(id: document.id) } label: {
+                            Label(Self.readable(document.name), systemImage: "doc.text")
+                                .font(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.leading)
+                                .padding(.horizontal, 8).padding(.vertical, 5)
+                                .background(.themeCard, in: .rect(cornerRadius: 8))
+                                .frame(minHeight: 44).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: Self.readable(document.name)))
+                        .accessibilityIdentifier("source")
                     }
                 }
+                .sheet(item: $shownSource) { SourceSheet(sources: line.sources, first: $0.id) }
             }
             if !line.sources.unverifiedQuotes.isEmpty { UnverifiedQuotes(quotes: line.sources.unverifiedQuotes) }
             if !line.streaming && !line.text.isEmpty {
@@ -508,7 +510,7 @@ struct AskOptions: ToolbarContent {
             Menu {
                 if withWorkspace, let workspaces = pc.workspaces, let current = pc.workspace {
                     Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
-                        ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                        ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                     }
                 }
                 Picker("model", selection: $pc.model) {

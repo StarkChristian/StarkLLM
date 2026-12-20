@@ -76,7 +76,7 @@ function Field({ field, value, error, onChange, onPick }) {
       {field.kind !== 'checkbox' && <label className={styles.label} htmlFor={id}>{field.label}{field.required ? ' *' : ''}</label>}
       {input}
       {field.hint && <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: 2 }}>{field.hint}</span>}
-      {error && <span style={{ display: 'block', color: 'var(--danger)', fontSize: '0.82rem' }}>{fieldErrorText(error)}</span>}
+      {error && <span style={{ display: 'block', color: 'var(--danger-text)', fontSize: '0.82rem' }}>{fieldErrorText(error)}</span>}
     </div>
   );
 }
@@ -133,7 +133,7 @@ function InstallForm({ entry, onDone, onCancel }) {
         />
       ))}
       {entry.advanced && (
-        <div className={styles.infoBox} style={{ margin: '0.6rem 0', borderColor: 'var(--danger)' }}>
+        <div className={styles.infoBox} style={{ margin: '0.6rem 0', borderColor: 'var(--danger-text)' }}>
           <AlertTriangle size={14} color="var(--danger)" /> {entry.advancedWarning}
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> {t('I understand the risk and want to turn this on.')}
@@ -142,7 +142,7 @@ function InstallForm({ entry, onDone, onCancel }) {
       )}
       {progress && <p style={{ fontSize: '0.85rem' }}><Loader size={13} className="spin" /> {t('Installing… step {step} of {total}', { step: progress.step, total: progress.total })}</p>}
       {busy && !progress && <p style={{ fontSize: '0.85rem' }}><Loader size={13} className="spin" /> {t('Installing…')}</p>}
-      {error && <p style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--danger-text)', fontSize: '0.85rem' }}>{error}</p>}
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" className="btn-primary" disabled={busy || (entry.advanced && !ack)} onClick={install}><Download size={14} /> {t('Install and connect')}</button>
         <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>{t('Cancel')}</button>
@@ -194,7 +194,7 @@ function BundlePreview({ preview, onDone, onCancel }) {
         <Field key={f.id} field={f} value={values[f.id]} error={errors[f.id]} onChange={(v) => setValues({ ...values, [f.id]: v })}
           onPick={async () => { const r = await bridge.pickFolder(); if (r && r.path) setValues({ ...values, [f.id]: r.path }); }} />
       ))}
-      {error && <p style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--danger-text)', fontSize: '0.85rem' }}>{error}</p>}
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" className="btn-primary" disabled={busy} onClick={install}>{busy ? <Loader size={14} className="spin" /> : <Package size={14} />} {t('Install bundle')}</button>
         <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>{t('Cancel')}</button>
@@ -344,7 +344,7 @@ export default function ConnectionsPanel() {
       <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
         {t('Tools that only read may be allowed for one session. Tools that change, run, send or delete ask every time and show all their arguments. Secrets stay in Windows Credential Manager.')}
       </p>
-      <button type="button" className="btn-secondary" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={stopAll}><OctagonX size={14} /> {t('Stop all connections')}</button>
+      <button type="button" className="btn-secondary" style={{ borderColor: 'var(--danger)', color: 'var(--danger-text)' }} onClick={stopAll}><OctagonX size={14} /> {t('Stop all connections')}</button>
       <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>{t('Ends every running connection at once and forgets the tools you allowed for this session.')}</span>
     </div>
     {/* a .mcpb file that was opened with StarkLLM waits for an answer: the part opens by itself */}
@@ -363,7 +363,7 @@ export default function ConnectionsPanel() {
           <button type="button" className="btn-secondary" disabled={meta.offline} onClick={async () => preview(await bridge.chooseBundle())}><Package size={14} /> {t('Choose a .mcpb file…')}</button>
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('…or drop a .mcpb file here.')}</span>
         </div>
-        {bundleError && <p style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{bundleError}</p>}
+        {bundleError && <p style={{ color: 'var(--danger-text)', fontSize: '0.85rem' }}>{bundleError}</p>}
         {bundle && <BundlePreview key={bundle.token} preview={bundle} onDone={installed} onCancel={() => setBundle(null)} />}
       </div>
       <div className={parts.wide} data-setting="call-log"><AuditLog /></div>

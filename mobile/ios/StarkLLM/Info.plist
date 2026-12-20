@@ -28,5 +28,7 @@
 	<array>
 		<string>fetch</string>
 	</array>
+	<key>UIPrefersShowingLanguageSettings</key>
+	<true/>
 </dict>
 </plist>

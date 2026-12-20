@@ -93,12 +93,13 @@ struct WaitingRow: View {
                 .buttonStyle(.borderless)
                 .tint(Brand.quiet)
                 .accessibilityLabel(Text("queue_cancel"))
+                .accessibilityIdentifier("waiting_cancel")
         }
     }
 
     private var status: String {
         let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? (question.interrupted == false ? "queue_failed" : "queue_interrupted") : "queue_waiting")
-        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(Bidi.isolated(question.workspaceName)) · \(state)") : state
+        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(Bidi.isolated(L.workspaceName(question.workspaceName))) · \(state)") : state
     }
 }
 
@@ -108,9 +109,10 @@ struct WaitingInChat: View {
     let chat: ChatModel
 
     var body: some View {
-        ForEach(pc.waiting.filter { chat.chatID != nil && $0.chatID == chat.chatID && $0.workspaceID == chat.workspace.id }) { q in
+        ForEach(pc.waiting.filter(chat.shows)) { q in
             WaitingRow(pc: pc, question: q)
                 .padding(.leading, 12)
+                .padding(.vertical, 8)     // the text stood on the edge of the card
                 .background(.themeCard, in: .rect(cornerRadius: 12))
         }
     }

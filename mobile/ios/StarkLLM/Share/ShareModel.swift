@@ -3,7 +3,8 @@ import Observation
 import StarkCore
 import StarkLink
 
-/// "Share" from another app: one PDF, photo or document into a workspace of the paired PC, by the app's own upload. With the
+/// "Share" from another app: one PDF, photo or document into a workspace of the paired PC, by the app's own upload. A passage
+/// of text can go into the question field of the app instead (SharedText). With the
 /// app lock on, the person is asked first; until then neither the PC nor its workspaces are shown or asked.
 @MainActor @Observable
 final class ShareModel {
@@ -11,9 +12,13 @@ final class ShareModel {
         case starting, locked
         /// no PC is paired, or this file cannot be sent
         case refused(String)
+        /// a passage of text: to ask about it, or to send it as a document
+        case passage(String)
         case choosing
         case sending(Double)
         case sent(String)
+        /// the text waits for the app
+        case kept(String)
         case failed(String)
     }
 
@@ -27,17 +32,22 @@ final class ShareModel {
     private let lockIsOn: Bool
     private let check: PersonCheck
     private let load: @Sendable () async -> Result<UploadFile, UploadFile.Refused>
+    private let text: @Sendable () async -> String?
+    private let keep: (String) -> Bool
     private var file: UploadFile?
     private var task: Task<Void, Never>?
     private var asking = false
     private var closed = false
 
     init(pcName: String, service: ChatService?, lockIsOn: Bool, check: PersonCheck = DeviceOwnerCheck(),
+         text: @escaping @Sendable () async -> String? = { nil }, keep: @escaping (String) -> Bool = { SharedText().keep($0) },
          load: @escaping @Sendable () async -> Result<UploadFile, UploadFile.Refused>) {
         self.pcName = pcName
         self.service = service
         self.lockIsOn = lockIsOn
         self.check = check
+        self.text = text
+        self.keep = keep
         self.load = load
     }
 
@@ -56,6 +66,26 @@ final class ShareModel {
             state = .refused(String(localized: "share_not_paired_ios"))
             return
         }
+        if let passage = await text() {
+            if !closed { state = .passage(passage) }
+            return
+        }
+        await prepare(service)
+    }
+
+    /// the passage waits for the app: nothing is asked of the PC
+    func ask() {
+        guard case .passage(let text) = state else { return }
+        state = keep(text) ? .kept(String(localized: "share_text_kept_ios")) : .failed(String(localized: "share_text_not_kept_ios"))
+    }
+
+    func asDocument() async {
+        guard case .passage = state, let service else { return }
+        state = .starting
+        await prepare(service)
+    }
+
+    private func prepare(_ service: ChatService) async {
         switch await load() {
         case .failure(let refused):
             state = .refused(refused.text)
@@ -86,7 +116,7 @@ final class ShareModel {
                 _ = try await service.upload(workspaceID: workspace.id, file: file.url, fileName: file.name, mimeType: file.mimeType) { part in
                     Task { @MainActor [weak self] in self?.progress(part) }
                 }
-                end(.sent(L.format("uploaded", workspace.name)))
+                end(.sent(L.format("uploaded", L.workspaceName(workspace.name))))
             } catch {
                 if Task.isCancelled { return end(.failed("")) }
                 end(.failed(Self.text(error)))

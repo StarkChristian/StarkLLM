@@ -31,7 +31,7 @@ import java.util.Locale
 
 /**
  * Photos of letters for the PC: taken by the camera app into the app's cache (shared with it through the FileProvider),
- * sent to the PC, and then deleted. Nothing stays on the phone.
+ * sent to the PC, and then deleted. No photo stays on the phone.
  */
 object Photos {
     private fun dir(context: Context) = File(context.cacheDir, "photos")

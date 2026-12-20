@@ -54,7 +54,7 @@ def test_more_voices_are_offered_for_their_language(tmp_path, monkeypatch):
     assert "fr_FR-siwis-medium" in models and "tr_TR-dfki-medium" not in models and "evil name" not in models
     assert set(V.VOICE_MODELS) <= set(models)  # the built-in voices stay
     assert V.voice_for_language("fr") == "fr_FR-siwis-medium" and V.voice_for_language("FR-ca") == "fr_FR-siwis-medium"
-    assert V.voice_for_language("ja") == V.DEFAULT_VOICE and V.voice_for_language(None) == V.DEFAULT_VOICE
+    assert V.voice_for_language("ja") is None and V.voice_for_language("") is None  # never the voice of another language
 
 
 def test_the_voice_list_names_the_language_of_each_voice(tmp_path, monkeypatch):

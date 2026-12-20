@@ -15,11 +15,22 @@ StarkLLM'e belgelerinizi kendi sözcüklerinizle sorun. Her sohbet bir çalışm
 
 Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandığı dosyaları gösterir. İlgili bölümleri görmek ve sayfayı açmak için buna tıklayın. Bir mesajın altındaki düğmelerle şunları yapabilirsiniz: **Panoya kopyala**, **Mesajı düzenle**, **Yanıtı yeniden oluştur**, **Bunu hatırla**, **Sesi oynat** veya **Bu yanıtı Word veya PDF olarak kaydet**.
 
+**Sesi oynat** yanıtı yazıldığı dilde okur. Bu bilgisayarda o dil için ses yoksa StarkLLM bunu yanıtın altında söyler ve varsa sesi boyutuyla birlikte önerir. Tüm sesler **Ayarlar** > **Görünüm ve dil** > **Diller** altındadır; sesleri oradan kaldırabilirsiniz.
+
 Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
 
 Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bu düğmelerden birinin ne yaptığını okumak için işaretçiyi üzerine getirin veya `Tab` ile ona gidin. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
 
 Üç sorudan itibaren konuşmanın yanında her soru için küçük bir nokta durur. Soruyu ve yanıtın başını görmek için bir noktanın üzerine gelin, oraya gitmek için noktaya tıklayın. Noktaların üstündeki **Bu sohbetteki sorular** düğmesi, bütün soruların aranabilir listesini açar. Dar bir pencerede yalnızca bu düğme görünür.
+
+## Dikte etme {#dictation}
+
+İlk seferde StarkLLM bir kez bir konuşma modeli indirir (yaklaşık 150 MB) ve ne kadarının indiğini gösterir. Sonrasında söyledikleriniz bu bilgisayarda kalır ve internet gerekmez. Model, siz hâlâ konuşurken başlar.
+
+- İlk dikteden önce StarkLLM bir kez hangi dilleri konuştuğunuzu sorar. Uygulamanın, bu bilgisayarın ve klavyelerinin ve son sohbetlerinizin dilleri zaten işaretlidir; tek tıklama yeter. Bunu **Ayarlar** > **Görünüm ve dil** > **Diller** bölümünde **Konuştuğum diller** altında değiştirebilirsiniz. Birden fazla dil varsa her dikteden sonra düğmeler aynı kaydı öteki dillerde sunar.
+- Açık çalışma alanınızın ve belgelerinin adları, adların doğru yazılmasına yardımcı olur. Bunlar bu bilgisayarda kalır.
+- Yeterince hızlı bir bilgisayarda StarkLLM daha az hata yapan daha büyük bir konuşma modeli önerebilir. Yalnızca siz kabul ederseniz indirilir; boyutu gösterilir. Modeli aynı ayarlardan kendiniz de seçebilirsiniz.
+- Farsça ve Arapça: Standart konuşma modeli bu dillerde çok hata yapar. StarkLLM bunu ilk dikteden önce söyler ve daha iyi bir model önerir. Güçlü bir bilgisayarda bu, büyük modeldir: En az hatayı o yapar, ama yazıya dökmek daha uzun sürer. Orta modelle Farsçada hâlâ çok hata olur.
 
 ## Sorunuz için seçenekler {#options}
 
@@ -28,7 +39,7 @@ Mesaj kutusundaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İ
 Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 
 - **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken yanındaki küçük bir dişli hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
-- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels).
+- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels). Deneyimli kullanıcılar [bir arama hizmetinin kendilerine ait anahtarını](help:models#web-search-key) kullanabilir.
 
 **+** menüsü **Modlar** altında çalışma biçimleri de sunar. Açık olan bir mod, mesaj kutusunda renkli bir etiket olarak görünür; etiketin **x** düğmesi onu kapatır:
 
@@ -36,6 +47,18 @@ Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 - **Modelleri karşılaştır**: aynı soruyu bu bilgisayardaki ikinci bir modele sorun. Ardından **İlk yanıtı tut** veya **İkinci yanıtı tut** seçeneğini seçersiniz.
 
 Ayarlar'da bir bulut sağlayıcısı seçiliyse bir bildirim, sorunuzu hangi hizmetin aldığını söyler.
+
+## Bir web sayfasını açma veya okuma {#open-page}
+
+Örneğin "starkllm.com adresini aç" veya "starkllm.com sitesinde ne yazıyor?" yazın; sesle de olur ("stark l l m nokta com").
+
+1. Sohbet adresi ve **starkllm.com adresini aç** düğmesini gösterir. İçerikle ilgili bir soruda **starkllm.com adresini oku ve yanıtla** düğmesi de vardır.
+2. Siz tıklamadan hiçbir şey açılmaz, okunmaz veya gönderilmez. Windows'ta sayfa StarkLLM'nin kendi tarayıcı penceresinde, Mac'te her zamanki tarayıcınızda açılır.
+3. Sayfa StarkLLM'nin penceresinde açıkken **Yanıt için bu sayfayı kullan**, sorunuzu pencerenin gösterdiğine göre yanıtlar.
+
+Web araması sonuç vermezse **Tarayıcıda ara**, aramayı sorunuzla açar. Arama hizmeti insan olup olmadığınızı sorarsa orada siz yanıtlarsınız.
+
+StarkLLM, dolandırıcılığa benzeyen bir mektupta geçen adresi önermez. **Çevrimdışı** ve **Gizli** modlarında sayfa açılmaz.
 
 ## Yan sorular {#side-question}
 

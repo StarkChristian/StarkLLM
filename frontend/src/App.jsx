@@ -7,6 +7,7 @@ import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
+import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -51,8 +52,11 @@ import { useDraftKeeper } from './hooks/useDraft';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
 import { chatExportActions } from './utils/chatExportActions';
+import { useSiteOffers } from './hooks/useSiteOffers';
+import { searchProblem } from './utils/openSite';
 import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { webSourcesOf } from './utils/citedSources';
+import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
 import { list } from './utils/locale';
@@ -260,7 +264,7 @@ export default function App() {
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     let old = null;
     try { old = localStorage.getItem('token'); } catch { /* no storage */ }
-    if (old) { forgetSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
+    if (old) { forgetSession(old); forgetSearchSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
     unsentRef.current.clear();
     answers.all().forEach((a) => answers.stop(a));
     leaveChat();
@@ -445,9 +449,9 @@ export default function App() {
         }
         throw new Error(`Server returned error ${res.status}`);
       }
-      const data = await res.json();
-      setWorkspaces(data || []);
-      setActiveWorkspace(prev => workspaceToOpen(data || [], prev, placeRef.current));
+      const data = withShownNames(await res.json(), t);
+      setWorkspaces(data);
+      setActiveWorkspace(prev => workspaceToOpen(data, prev, placeRef.current));
       setWorkspacesError(null);
       setLoadingWorkspaces(false);
       setHasFetchedWorkspaces(true);
@@ -500,12 +504,13 @@ export default function App() {
   const refreshChatList = async (workspaceId) => {
     try {
       const query = chatSearchQueryRef.current || '';
-      const qs = query.trim() ? `?q=${encodeURIComponent(query)}` : '';
-      const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
-      const data = await res.json();
-      setChats(data);
+      const data = await searchChats(query, t, async (q) => {
+        const qs = q.trim() ? `?q=${encodeURIComponent(q)}` : '';
+        const res = await fetch(`/api/v1/chat/sessions/${workspaceId}${qs}`, { headers: getHeaders() });
+        if (res.status === 401) handleLogout();
+        return res.ok ? res.json() : null;
+      });
+      if (data) setChats(data);
     } catch (err) {
       console.error('Error refreshing chat list:', err);
     }
@@ -559,6 +564,7 @@ export default function App() {
                 evidence: m.sources.evidence || null,
                 warnings: m.sources.warnings || [],
                 webSources: m.sources.web || [],
+                webService: m.sources.web_service || null,
                 cloudHost: m.sources.cloud || null,
                 memorySources: memorySources(m.sources.memory),
                 answerLanguage: m.sources.language || null, // the language of its notices (api/chat.py, notice_language)
@@ -1208,7 +1214,9 @@ export default function App() {
     }
   };
 
-  const handleSendMessage = async (text) => {
+  const sites = useSiteOffers({ offline, privacyLevel, workspaceId: activeWorkspace?.id, chatId: activeChatId, getHeaders, setMessages, send: (question, given) => handleSendMessage(question, given) });
+  // given: { page } a web page the user let StarkLLM read for this question (hooks/useSiteOffers.js)
+  const handleSendMessage = async (text, given = null) => {
     if (!activeWorkspace) {
       setMessages(prev => [...prev, { role: 'assistant', content: t('Please create or select a workspace first.') }]);
       return;
@@ -1220,9 +1228,11 @@ export default function App() {
       return;
     }
     if (webTaskBridge() && !offline && asksForWebTask(text)) { setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() }, { role: 'assistant', content: t('This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.'), webTaskOffer: text, timestamp: new Date() }]); return; } // a job on a named site: the web task in one click (D1)
+    const page = (given && given.page) || null;
+    if (!page && !busy && await sites.offer(text)) return; // "open starkllm.com": a button, nothing is opened before its click
     // a question right after an answer about an image, in the same chat: about that image, answered from it (not
     // from the documents of the workspace); the user can remove the image above the message box
-    if (imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
+    if (!page && imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
       const f = imageFollowUp;
       await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
       return;
@@ -1253,6 +1263,7 @@ export default function App() {
         const savedProvider = localStorage.getItem('llm_provider') || 'ollama';
         const savedBaseUrl = localStorage.getItem('llm_base_url') || undefined;
         const savedApiKey = await keyForRequest(token); // undefined in the desktop app: the engine has it from there
+        if (useWebSearch && !offline && !page) await deliverSearchKey(token); // the user's own key of a search service
         const savedCustomModel = localStorage.getItem('llm_custom_model') || undefined;
 
         const effectiveModel = savedProvider === 'openai_compatible'
@@ -1282,7 +1293,7 @@ export default function App() {
             // the PC's local date: "today" and the day counts of the answer follow the user's day, also after midnight
             today: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
             use_knowledge_base: useKb,
-            use_web_search: useWebSearch && !offline,
+            use_web_search: useWebSearch && !offline, page, opens_pages: true,
             use_hybrid_search: localStorage.getItem('rag_hybrid_search') !== 'false',
             use_query_rewriting: localStorage.getItem('rag_query_rewriting') !== 'false',
             use_context_compression: localStorage.getItem('rag_context_compression') !== 'false'
@@ -1340,10 +1351,12 @@ export default function App() {
           wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
           sourcesMode: sourcesModeHeader,
           webSources: webSourcesData,
+          webService: webServiceOf(response.headers),
           cloudHost: cloudHostHeader,
           memorySources: memoryUsed,
           warnings: docWarnings,
-          answerLanguage: response.headers.get('X-Answer-Language') || null
+          answerLanguage: response.headers.get('X-Answer-Language') || null,
+          webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
         setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
       }
@@ -1638,7 +1651,7 @@ export default function App() {
   const handleNewWorkspace = async (nameOverride) => {
     const wsName = typeof nameOverride === 'string' && nameOverride
       ? nameOverride
-      : newWsName.trim() || freeWorkspaceName(workspaces);
+      : newWsName.trim() || freeWorkspaceName(workspaces, (name) => shownWorkspaceName(name, t));
     setShowWsModal(false);
     setWsLoading(true);
     setWsError(null);
@@ -1653,7 +1666,8 @@ export default function App() {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.detail || `Server error ${res.status}`);
       }
-      const newWs = await res.json();
+      const made = await res.json();
+      const newWs = { ...made, name: shownWorkspaceName(made.name, t) };
       setWorkspaces(prev => [...prev, newWs]);
       setActiveWorkspace(newWs);
       leaveChat();
@@ -1848,6 +1862,7 @@ export default function App() {
               onUpload={handleFileUpload}
               newestDocument={[...workspaceDocs].filter(d => d.status === 'indexed').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.filename}
               token={token}
+              siteActions={sites.actions}
               webTaskActions={webTaskBridge() ? {
                 onReply: handleWebTaskReply,
                 onShowWindow: () => webTaskBridge().showWindow(),

@@ -27,7 +27,7 @@ final class AuditTests: XCTestCase {
         check("home-end")
         app.openMenu()
         check("menu")
-        for (place, name) in [(XCUIApplication.Place.deadlines, "deadlines"), (.pc, "this-pc"), (.settings, "settings")] {
+        for (place, name) in [(XCUIApplication.Place.documents, "documents"), (.deadlines, "deadlines"), (.pc, "this-pc"), (.privacy, "privacy"), (.settings, "settings")] {
             app.go(to: place)
             check(name)
             app.swipeUp()
@@ -65,7 +65,7 @@ final class AuditTests: XCTestCase {
         check("home-typing", audit: false)
         // the send button comes in with the first letter: at the largest text sizes that takes a moment
         let send = app.buttons["arrow.up"]
-        if send.waitForExistence(timeout: 5) { send.tap() }
+        if send.waitForExistence(timeout: 5) { send.tapWhenStill(in: app) }
     }
 
     /// Pictures of Home and a chat after turning the simulator, there and back
@@ -137,13 +137,29 @@ final class AuditTests: XCTestCase {
         sleep(3)
         ask()
         sleep(3)
+        check("chat-notice")
+        app.go(to: .home)
+        sleep(1)
         check("home-notice")
         if let i = app.launchArguments.firstIndex(of: "-StarkDemo") { app.launchArguments[i + 1] = "NO" }
+        // the pages of the first start, then how to pair
+        app.launchArguments += ["-introSeen", "NO"]
+        app.launch()
+        sleep(2)
+        check("first-start")
+        app.launchArguments[app.launchArguments.count - 1] = "YES"
         app.launch()
         sleep(2)
         check("intro")
         app.swipeUp()
         check("intro-end")
+        app.launchArguments += ["-appLock", "YES"]
+        app.launch()
+        sleep(4)
+        check("locked")
+        // the extensions read the choice from the app group: off again for what runs next
+        app.launchArguments = ["-StarkDemo", "YES", "-appLock", "NO"]
+        app.launch()
     }
 
     private func check(_ name: String, audit: Bool = true) {

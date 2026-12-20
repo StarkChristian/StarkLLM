@@ -77,7 +77,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       if (!win.isVisible()) win.show();
       win.focus();
       if (win.flashFrame) win.flashFrame(true);
-    } catch (e) { /* the window is closing */ }
+    } catch { /* the window is closing */ }
   }
 
   // One message box. It is closed (a no) when its question no longer matters, for example when its task was stopped:
@@ -93,7 +93,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       return await Promise.race([shown, closed]);
     } finally {
       clearInterval(watch);
-      try { if (win && !win.isDestroyed() && win.flashFrame) win.flashFrame(false); } catch (e) { /* closing */ }
+      try { if (win && !win.isDestroyed() && win.flashFrame) win.flashFrame(false); } catch { /* closing */ }
     }
   }
 
@@ -158,6 +158,13 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       intro: t('This connection was set to change things, not only to read. Allow it only if you chose this yourself.'),
       body: `${folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
       button: t('Allow')
+    }),
+    // a connection of an older version, which did not ask for its folder (connection-folder.js)
+    chooseFolder: ({ name, writes }) => ask({
+      message: t('Choose the folder for {name}', { name: oneLine(name) }),
+      intro: t('This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.'),
+      body: writes ? t('You allowed this connection to change things: it may also change files in this folder.') : '',
+      button: t('Choose folder…')
     }),
     acceptTools: ({ server, tools }) => ask({
       message: t('Use the changed tools of {server}?', { server: oneLine(server) }),

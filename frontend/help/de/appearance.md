@@ -20,7 +20,7 @@ Eine neue Installation beginnt mit dem Farbschema **Kritzel-Nacht**.
 
 ## Sprache und Kalender {#language}
 
-Öffnen Sie **Einstellungen** > **Aussehen und Sprache**.
+Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Sprachen**.
 
 Wählen Sie Ihre Sprache aus der Liste. Die Sprachen sind danach geordnet, wie viele Menschen sie sprechen, die größte zuerst. Jeder Eintrag zeigt den eigenen Namen der Sprache und ihren Namen in Ihrer aktuellen Sprache. Wenn Sie die Sprache ändern, wird die Seite neu geladen.
 

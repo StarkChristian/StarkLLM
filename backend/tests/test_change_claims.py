@@ -240,7 +240,7 @@ class FakeResponse:
 
     def __init__(self, stream, content):
         self.body = {"message": {"content": content}, "done": True}
-        self.lines = [json.dumps(self.body).encode()] if stream else []
+        self.lines = [json.dumps(self.body).encode()]      # an answer in one piece is read as a stream too
 
     def json(self):
         return self.body

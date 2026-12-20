@@ -101,7 +101,7 @@ test('a chat title too long for its row ends after a whole word, never inside on
 
 test('the chat title takes the free width of its row and keeps the full title for the tooltip and screen readers', () => {
   const bar = read('../src/components/Sidebar.jsx');
-  assert.ok(bar.includes("<ChatTitle text={!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title} />"));
+  assert.ok(bar.includes("<ChatTitle text={shownChatTitle(chat.title, t)} />"));
   assert.ok(bar.includes('<span ref={ref} className={styles.chatTitleText} title={text}>'));
   assert.ok(bar.includes('<span aria-hidden="true">{shown}</span>'));
   assert.ok(bar.includes('<span className="sr-only">{text}</span>'));

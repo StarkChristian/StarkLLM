@@ -3,6 +3,7 @@ package com.starkllm.app.pc
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -46,6 +47,12 @@ class RealPc private constructor(private val process: Process, private val hello
     val questions: List<String> get() = list("questions").map { it.jsonObject.getValue("message").jsonPrimitive.content }
     val asked: List<JsonObject> get() = list("questions").map { it.jsonObject }
     val uploads: List<JsonObject> get() = list("uploads").map { it.jsonObject }
+    val dictations: List<JsonObject> get() = list("dictations").map { it.jsonObject }
+    val stops: List<String> get() = list("stops").map { it.jsonPrimitive.content }
+    /** the last answer as the PC saved it: its text and its state */
+    val lastAnswer: Pair<String, String?>? get() = list("chats").lastOrNull()?.jsonObject?.getValue("messages")?.jsonArray?.lastOrNull()?.jsonObject
+        ?.takeIf { it.getValue("role").jsonPrimitive.content == "assistant" }
+        ?.let { it.getValue("content").jsonPrimitive.content to it["status"]?.jsonPrimitive?.contentOrNull }
     val done: Int get() = list("done").size
 
     override fun close() {
