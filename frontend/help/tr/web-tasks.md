@@ -21,17 +21,17 @@ StarkLLM harekete geçmeden önce sorar:
 - Bir banka, ödeme, sağlık veya kamu sitesinde çalışmadan önce sorar: **Bu görev için izin ver**, **Bu siteye her zaman izin ver**, **Şimdi değil** veya **Bu sitede asla**. Yetişkinlere yönelik siteler engellenir.
 - İlk çerez bildiriminde çerezleri **Kabul et** mi yoksa **Yalnızca gerekli olanlar** mı istediğinizi bir kez sorar ve yanıtınızı tüm web siteleri için hatırlar.
 
-Görev bitince yanıt sohbette kalır. **Bu sayfayı çalışma alanına kaydet** ile sayfayı kaydedip daha sonra onun hakkında soru sorabilirsiniz. **Lucy by StarkLLM’i aç** tarayıcıyı kendi kullanımınız için açar. Web görevleri daha büyük bir yerel modelle (14B veya üstü) çok daha iyi çalışır.
+Görev bitince yanıt sohbette kalır. **Bu sayfayı çalışma alanına kaydet** ile sayfayı kaydedip daha sonra onun hakkında soru sorabilirsiniz. **Lucy by StarkLLM’i aç** tarayıcıyı kendi kullanımınız için açar. Web görevleri daha büyük bir yerel modelle (14B veya üstü) çok daha iyi çalışır. Menünün üstündeki büyük **Tarayıcıyı aç** düğmesi onu her zaman açar ve Lucy'nin size ihtiyacı olduğunda bunu söyler.
 
 ## Zamanlanmış web görevleri {#scheduled}
 
 Tamamlanan bir web görevinden sonra **Bu görevi tekrarla** seçeneğini seçin, **her gün** veya **her hafta**, bir gün ve bir saat belirleyin ve **Zamanla** düğmesine tıklayın. Zamanlanmış bir görev, StarkLLM çalışırken ve çevrimiçiyken kendiliğinden çalışır. Yalnızca bakar: her soru "hayır" ile yanıtlanır; bu yüzden asla bir şey satın almaz, rezervasyon yapmaz veya göndermez. Oturumlarınızı yalnızca **Lucy by StarkLLM’deki oturumlarınızı kullanabilir** kutusunu işaretlerseniz kullanır. Bir yanıt değiştiğinde bir bildirim gösterilir.
 
-Bunları **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** bölümünde, **Zamanlanmış web görevleri** altında yönetin: **Şimdi çalıştır**, **Duraklat**, **Kaldır** ve **Son yanıt**.
+Bunları **Ayarlar** > **Gizlilik ve izinler** bölümünde, **Zamanlanmış web görevleri** altında yönetin: **Şimdi çalıştır**, **Duraklat**, **Kaldır** ve **Son yanıt**.
 
 ## Bir proje klasöründe çalışın {#project-folder}
 
-Önce **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** içinde **Terminali + menüsünde göster** seçeneğini açın. Ardından sohbette **+** menüsünü açın, **Modlar** altında **Terminal** seçeneğini seçin ve bir proje klasörü seçin (bir sürücünün tamamını, kullanıcı klasörünüzü veya bir sistem klasörünü değil). StarkLLM bundan sonra klasörün dosyalarını okuyabilir, değiştirebilir ve orada komut çalıştırabilir. Bu Çevrimdışı modda da çalışır, ancak Gizli modda çalışmaz.
+Önce **Ayarlar** > **Gizlilik ve izinler** içinde **Terminali + menüsünde göster** seçeneğini açın. Ardından sohbette **+** menüsünü açın, **Modlar** altında **Terminal** seçeneğini seçin ve bir proje klasörü seçin (bir sürücünün tamamını, kullanıcı klasörünüzü veya bir sistem klasörünü değil). StarkLLM bundan sonra klasörün dosyalarını okuyabilir, değiştirebilir ve orada komut çalıştırabilir. Bu Çevrimdışı modda da çalışır, ancak Gizli modda çalışmaz.
 
 - Bir dosyadaki her değişiklik önce gösterilir: **Bu değişikliği uygula**, **Bu görevdeki tüm değişiklikleri uygula** veya **Değiştirme**.
 - Her komut sorar: **Bir kez çalıştır**, **Bu komuta görev boyunca izin ver** veya **Çalıştırma**. Yalnızca bakan birkaç komut sormadan çalışır.

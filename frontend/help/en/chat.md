@@ -9,7 +9,7 @@ Ask StarkLLM about your documents in your own words. Each chat belongs to a work
 ## Ask a question {#ask}
 
 1. Click **Chat** in the sidebar. A new chat shows suggestions such as **What does this letter want from me?**. Click one, or type your own question.
-2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` starts a new line.
+2. Type in the box **Message StarkLLM or drop a file here...** and press `Enter` to send. `Shift+Enter` or `Ctrl+Enter` starts a new line.
 3. To speak instead, press the microphone (**Record voice message**), talk, then press **Stop**. Your words are written into the box on this PC.
 4. While an answer is being written, press **Stop generating** to end it.
 
@@ -17,7 +17,9 @@ Under an answer, **Documents** or **Knowledge base** names the files it used. Cl
 
 Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
 
-Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. To rename, pin, move or delete a chat, point at it in the sidebar.
+Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
+
+From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
 
 ## Options for your question {#options}
 
@@ -30,7 +32,7 @@ Two small switches in the message box choose where the answer comes from:
 
 Under **Modes**, the **+** menu also offers ways of working. A mode that is on shows as a coloured chip in the message box; its **x** turns it off:
 
-- **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before buying, booking or sending anything, and before each command or file change. The **Terminal** is in the menu only after you turn on **Show the terminal in the + menu** in **Settings** > **Privacy and safety** > **Privacy & network**. See [Web tasks](help:web-tasks#start).
+- **Web task** and **Terminal**: in the desktop app on Windows, StarkLLM works on websites in its own browser, or in a project folder you choose. It asks you before buying, booking or sending anything, and before each command or file change. The **Terminal** is in the menu only after you turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. See [Web tasks](help:web-tasks#start).
 - **Compare models**: ask a second model on this PC the same question. You then choose **Keep the first answer** or **Keep the second answer**.
 
 If a cloud provider is chosen in Settings, a notice says which service receives your question.

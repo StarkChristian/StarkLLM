@@ -39,6 +39,6 @@ Bir çalışma alanına eklediğiniz belgeler zaten o çalışma alanına aittir
 
 ## Bilgi Tabanı ayarları {#settings}
 
-**Ayarlar** > **Belgeler ve mektuplar** > **Bilgi Tabanı** bölümünü açın. Sayfa **Desteklenen Dosya Türleri**'ni listeler: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF ve TIFF. Diğer biçimler dizinlenmez. Sayfada ayrıca **Yüklemede Otomatik Dizinleme** anahtarı vardır; bir değişiklikten sonra **Bilgi Tabanı Ayarlarını Kaydet** düğmesini seçin.
+**Ayarlar** > **Belgeler ve mektuplar** > **Bilgi Tabanı** bölümünü açın. Sayfa **Desteklenen Dosya Türleri**'ni listeler: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF ve TIFF. Diğer biçimler dizinlenmez.
 
 Belgelerin nasıl arandığı ayrı bir sayfada ayarlanır: bkz. [Belge araması](help:document-search#rag).

@@ -50,7 +50,7 @@ def test_the_facts_are_those_of_the_about_page_and_the_help():
 def test_the_texts_name_the_menu_as_the_app_does(code):
     ui = json.loads((ROOT / f"frontend/src/i18n/{code}.json").read_text(encoding="utf-8"))
     for key in ("version", "contact"):
-        assert f"{ui['Settings']} > {ui['About']}" in about_facts.DATA[code]["texts"][key], key
+        assert f"{ui['Settings']} > {ui['Updates and about']}" in about_facts.DATA[code]["texts"][key], key
 
 
 @pytest.mark.parametrize("code", CODES)

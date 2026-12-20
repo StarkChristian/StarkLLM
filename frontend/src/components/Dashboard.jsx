@@ -17,11 +17,12 @@ import { isolate } from '../utils/bidi';
 import { serverDate } from '../utils/time';
 import IndexProblem from './IndexProblem';
 import { indexUnreadable } from '../utils/indexState';
+import { useTrashChanged } from '../utils/trash';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 const KIND_STYLE = { deadline: 'kindDeadline', payment: 'kindPayment', appointment: 'kindAppointment', change: 'kindChange' };
 
-export default function Dashboard({ token, username, workspaces, onNewWorkspace, onViewChange, onSelectWorkspace, chats = [], onSelectChat, onUpload }) {
+export default function Dashboard({ token, username, onViewChange, chats = [], onSelectChat, onUpload }) {
   const getHeaders = () => ({ Authorization: `Bearer ${token}` });
 
   const canvasRef = useRef(null);
@@ -133,7 +134,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
     try {
       const res = await fetch('/api/v1/dashboard/home', { headers: getHeaders() });
       if (res.ok) setHome(await res.json());
-    } catch (_) { /* the cards show their empty state */ }
+    } catch { /* the cards show their empty state */ }
   };
   useEffect(() => {
     if (!token) return undefined;
@@ -141,6 +142,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
     const timer = setInterval(loadHome, 15000);  // new uploads and folder files show up without a reload
     return () => clearInterval(timer);
   }, [token]);
+  useTrashChanged(loadHome); // a letter went into the trash or came back
 
   const fmtDate = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString(UI_LOCALE, opts);
   const daysFrom = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(`${home.today}T12:00:00`)) / 86400000);
@@ -205,7 +207,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                 const files = [...(e.target.files || [])];
                 e.target.value = '';
                 for (const f of files) {
-                  try { await onUpload(f); } catch (_) { /* the chat shows the error */ }
+                  try { await onUpload(f); } catch { /* the chat shows the error */ }
                 }
                 onViewChange('chat');
               }}
@@ -220,7 +222,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
         token={token}
         onOpen={openDoc}
         onShowAll={() => {
-          try { sessionStorage.setItem('starkllm_inbox_tab', 'deadlines'); } catch (_) { /* private mode */ }
+          try { sessionStorage.setItem('starkllm_inbox_tab', 'deadlines'); } catch { /* private mode */ }
           onViewChange('inbox');
         }}
       />

@@ -9,7 +9,7 @@ Interrogez StarkLLM sur vos documents avec vos propres mots. Chaque conversation
 ## Poser une question {#ask}
 
 1. Cliquez sur **Conversation** dans la barre latérale. Une nouvelle conversation propose des suggestions comme **Que veut cette lettre de moi ?**. Cliquez sur l'une d'elles ou tapez votre propre question.
-2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` crée une nouvelle ligne.
+2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` ou `Ctrl+Enter` crée une nouvelle ligne.
 3. Pour parler plutôt qu'écrire, appuyez sur le microphone (**Enregistrer un message vocal**), parlez, puis appuyez sur **Arrêter**. Vos paroles sont transcrites dans la zone, sur ce PC.
 4. Pendant la rédaction d'une réponse, appuyez sur **Arrêter la génération** pour l'interrompre.
 
@@ -17,7 +17,9 @@ Sous une réponse, **Documents** ou **Base de connaissances** indique les fichie
 
 Les dates et les jours de la semaine d'une réponse sont vérifiés : si le modèle d'IA indique une date limite ou un jour de la semaine erroné, StarkLLM ajoute une ligne avec la bonne valeur. Lorsque vous demandez si vous devez payer un courrier ou un SMS collé qui présente des signes d'arnaque, la réponse commence par l'avertissement et ne reprend pas le numéro de compte ni le bénéficiaire qui y figurent.
 
-Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+
+À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
 
 ## Options pour votre question {#options}
 
@@ -30,7 +32,7 @@ Deux petits interrupteurs dans la zone de message choisissent d'où vient la ré
 
 Sous **Modes**, le menu **+** propose aussi des façons de travailler. Un mode activé s'affiche comme une pastille de couleur dans la zone de message ; son **x** le désactive :
 
-- **Tâche web** et **Terminal** : dans l'application de bureau sous Windows, StarkLLM travaille sur des sites web dans son propre navigateur, ou dans un dossier de projet que vous choisissez. Il vous demande avant d'acheter, de réserver ou d'envoyer quoi que ce soit, et avant chaque commande ou modification de fichier. Le **Terminal** n'apparaît dans le menu qu'après avoir activé **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau**. Voir [Tâches web](help:web-tasks#start).
+- **Tâche web** et **Terminal** : dans l'application de bureau sous Windows, StarkLLM travaille sur des sites web dans son propre navigateur, ou dans un dossier de projet que vous choisissez. Il vous demande avant d'acheter, de réserver ou d'envoyer quoi que ce soit, et avant chaque commande ou modification de fichier. Le **Terminal** n'apparaît dans le menu qu'après avoir activé **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et autorisations**. Voir [Tâches web](help:web-tasks#start).
 - **Comparer des modèles** : posez la même question à un second modèle sur ce PC. Vous choisissez ensuite **Garder la première réponse** ou **Garder la deuxième réponse**.
 
 Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.

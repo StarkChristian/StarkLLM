@@ -54,6 +54,7 @@ final class SideMenuTests: XCTestCase {
         search.tap()
         search.typeText("zzz")
         XCTAssert(chat.waitForNonExistence(timeout: 3), "the search keeps chats without the text")
+        XCTAssert(app.staticTexts["No chat with this title in this workspace."].exists || language != "en", "the empty result does not name the workspace")
         search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
         XCTAssert(chat.waitForExistence(timeout: 3))
         chat.tap()
