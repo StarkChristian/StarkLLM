@@ -84,7 +84,8 @@
    "(?:sprichst|sprechen|kannst|konnen|verstehst) (?:du|sie) (?:auch |noch )*(?:andere|weitere|mehrere|fremde) sprachen",
    "(?:bist du|sind sie|ist <app>) mehrsprachig",
    "(?:warum|wieso|weshalb) (?:sprichst|sprechen|kannst|konnen|verstehst) (?:du|sie) (?:denn )?(?:kein|nicht) <lang>(?: sprechen)?",
-   "(?:geht|ginge) (?:das |es )?(?:auch )?(?:auf|in) <lang>(?: auch)?"
+   "(?:geht|ginge) (?:das |es )?(?:auch )?(?:auf|in) <lang>(?: auch)?",
+   "(?:kannst|konnen|konntest|konnten|wurdest|wurden) (?:du|sie) (?:auch |bitte |denn )*(?:mit )?(?:mir|uns) (?:auch |bitte )*(?:auf |in )?<lang> (?:sprechen|reden|schreiben|chatten|kommunizieren|unterhalten|weiterreden|weiterschreiben)"
   ]
  },
  "follow": {
@@ -174,12 +175,12 @@
   "deny": [
    "(?:ich )?(?:spreche|verstehe|beherrsche|kann|schreibe|unterstutze)(?: ich)?(?: leider| derzeit| aktuell| momentan)* (?:kein|keine|nicht(?: auf| in)?) <lang>",
    "(?:ich )?kann(?: ich)?(?: leider| derzeit| ihnen| dir| mich)* (?:auf |in )?<lang>(?: leider)? nicht (?:sprechen|schreiben|antworten|kommunizieren|unterhalten|verstehen)",
-   "(?:ich )?(?:kann|spreche|antworte|schreibe)(?: ich)?(?: leider| derzeit| ihnen| dir| mich)* nicht (?:auf|in) <lang>",
+   "(?:ich )?(?:kann|spreche|antworte|schreibe)(?: ich)?(?: leider| derzeit| ihnen| dir| mich)* nicht (?:direkt |wirklich )*(?:mit (?:ihnen|dir) )?(?:direkt )?(?:auf|in) <lang>",
    "(?:auf |in )?<lang> (?:spreche|kann|verstehe|beherrsche|schreibe) ich(?: leider)? nicht",
    "<lang> wird(?: leider| derzeit)? nicht unterstutzt",
    "<lang> (?:gehort|ist)(?: leider)? nicht (?:zu|unter|bei) (?:den|meinen) \\w*sprachen"
   ],
-  "stop": "sprechen|schreiben|antworten|verstehen|kommunizieren|unterhalten|und|oder|aber|da|weil|denn|jedoch|als|noch|bisher|sondern|ich|leider|derzeit|gut|fliessend|doch|sprache",
+  "stop": "sprechen|schreiben|chatten|antworten|verstehen|kommunizieren|unterhalten|mit|und|oder|aber|da|weil|denn|jedoch|als|noch|bisher|sondern|ich|leider|derzeit|gut|fliessend|doch|sprache",
   "only": "ich (?:kann |spreche |verstehe |antworte |schreibe )(?:leider )?(?:nur|ausschliesslich)(?: auf| in)? <lang>.*",
   "no": "\\b(?:kein\\w*|nicht)\\b"
  }

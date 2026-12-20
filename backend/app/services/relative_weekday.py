@@ -72,6 +72,8 @@ def wrong(text: str, today: date, language: Optional[str], question: str = "", p
                 or any(end <= d[0] <= end + 12 for d in date_check._all_dates(plain, today))):
             continue
         out.append((right, start, end))
-    if out and (date_check._WEEKDAY.search(question or "") or any(_pairs(passages or "", c) for c in _WORDS)):
+    from app.services import world_time
+    if out and (world_time.asked(question or "")  # "it is 00:29 there, today, Sunday": another day than here
+            or date_check._WEEKDAY.search(question or "") or any(_pairs(passages or "", c) for c in _WORDS)):
         return []
     return out

@@ -96,3 +96,13 @@ def test_the_notes_are_taken_out_of_earlier_answers():
     both = "Answer." + scam_aside.line("en", [FILE]) + pasted_demand.line("en")
     assert replaced_notice.strip(both) == "Answer."
     assert sum_facts.TEXTS["en"] in SUM
+
+
+def test_the_day_in_another_place_is_not_made_the_day_here():
+    """21:59 on Saturday in Berlin is Sunday in Tehran: the weekday fix knows only the day here."""
+    from datetime import date
+
+    from app.services import weekday_fix
+    there, today = "It is 00:29 today, Sunday, in Tehran.", date(2026, 12, 19)
+    assert weekday_fix.fix(there, today, "en", "What time is it in Tehran?") == there
+    assert weekday_fix.fix(there, today, "en", "Is the shop open?") != there

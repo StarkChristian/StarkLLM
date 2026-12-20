@@ -205,6 +205,11 @@ def asked(message: str) -> bool:
         r"document|dokument|letter|brief|\bmail|lettre|carta|lettera|belge|mektup|termin|appointment|meeting|\u0646\u0627\u0645\u0647|\u0633\u0646\u062f|\u0631\u0633\u0627\u0644|\u0648\u062b\u06cc\u0642|文件|信件|書類|手紙|\.(?:pdf|txt|docx?)", question.text)
 
 
+def known(message: str) -> bool:
+    """asked(), and every answer is in section(): the place is one of the list, so no web search is needed."""
+    return asked(message) and bool(read(message).places)
+
+
 # ---- the clock
 
 def _at(moment: datetime, zone: Optional[tzinfo]) -> datetime:

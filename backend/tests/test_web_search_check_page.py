@@ -279,11 +279,13 @@ def test_a_persian_question_is_asked_worldwide(env):
     assert {region for _, region in state["asked"]} == {"wt-wt"}
 
 
-@pytest.mark.parametrize("question", ["Who made you?", "Which languages do you speak?"])
-def test_a_question_about_the_app_is_not_sent_to_a_service(env, question):
+@pytest.mark.parametrize("question", ["Who made you?", "Which languages do you speak?", "What time is it in Tokyo?",
+                                      "Kannst du mit mir auf Persisch schreiben?", "mitooni ba man farsi chat koni?"])
+def test_a_question_the_app_answers_itself_is_not_sent_to_a_service(env, question):
     ask, state = env
     answer = ask(question)
     assert state["asked"] == [] and not answer.startswith("**"), answer
+    assert "web search for this" not in state["prompts"][-1] and "web search gave" not in state["prompts"][-1], "no word about a search that was not made"
 
 
 def test_the_rule_about_copied_text_stands_once(env, monkeypatch):

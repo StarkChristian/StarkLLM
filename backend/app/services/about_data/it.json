@@ -81,7 +81,8 @@
    "(?:possiamo|posso|potremmo|potrei) (?:anche )?(?:parlare|parlarti|parlarle|chattare|scrivere|scriverti|scriverle|continuare|conversare|comunicare)(?: con (?:te|lei))?(?: in)? <lang>(?: anche)?",
    "(?:parli|parla|conosci|sai) (?:anche )?(?:altre|piu) lingue",
    "(?:sei|e) (?:<app> )?(?:multilingue|poliglotta)",
-   "perche non (?:parli|parla|sai|capisci) (?:il )?<lang>"
+   "perche non (?:parli|parla|sai|capisci) (?:il )?<lang>",
+   "(?:tu |lei )?(?:puoi|puo|potresti|potrebbe) (?:anche )?(?:parlare|chattare|conversare|scrivere|comunicare) con (?:me|noi) in <lang>(?: anche)?"
   ]
  },
  "follow": {
@@ -169,7 +170,7 @@
   "others": "russo|portoghese|hindi|olandese|polacco|ucraino|coreano|curdo|urdu|bengalese|vietnamita|svedese|greco|rumeno|ceco|ungherese|ebraico|indonesiano|serbo|croato|albanese|danese|norvegese|finlandese|bulgaro|thailandese|pashto|latino",
   "lead": "(?:no|si|mi dispiace|purtroppo|ma|scusa|scusi|spiacente|sono spiacente|come (?:ia|modello linguistico|assistente|assistente ia)|ciao|attualmente|al momento|io|che)",
   "deny": [
-   "non (?:parlo|capisco|conosco|so|posso|sono in grado di|scrivo|supporto)(?: parlare| scrivere| rispondere| risponderle| risponderti| comunicare| conversare)?(?: in| il)? <lang>",
+   "non (?:parlo|capisco|conosco|so|posso|sono in grado di|scrivo|supporto)(?: parlare| scrivere| rispondere| risponderle| risponderti| comunicare| conversare| chattare)?(?: con (?:lei|te))?(?: in| il)? <lang>",
    "(?:il )?<lang> non e (?:supportato|disponibile|una delle (?:mie )?lingue|tra le (?:mie )?lingue)"
   ],
   "stop": "e|o|ne|ma|perche|poiche|pero|al|bene|attualmente|in|per|purtroppo",

@@ -601,8 +601,9 @@ async def _gather_turn(ct):
     # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
     ct.ext_tools = _external_tools(req.extra_tools)
 
-    if getattr(req, "use_web_search", False) and not ct.tool_result_turn and about_question.only_about_app(req.message):
-        req.use_web_search = False  # "Who made you?": the app knows it, the question is not sent to a search service
+    if getattr(req, "use_web_search", False) and not ct.tool_result_turn and (
+            about_question.only_about_app(req.message) or world_time.known(req.message)):
+        req.use_web_search = False  # "Who made you?", "What time is it in Tokyo?": the app knows it, no search service is asked
 
     # ---- A question about today's news, events, weather, prices or scores (services/current_info.py): a model on
     # this PC knows nothing of today (2.8, owner: qwen3 said "today's important news in the world is about me").

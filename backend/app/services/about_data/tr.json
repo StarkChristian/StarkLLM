@@ -78,7 +78,8 @@
    "(?:sana |size )<lang>(?: de| da)? (?:yazabilir|yazsam olur) ?(?:mi)?(?:yim|yiz)?",
    "(?:baska|birden fazla) dil(?:ler)? (?:biliyor|konusuyor|konusabiliyor) (?:musun|musunuz)",
    "(?:cok dilli misin|cok dilli misiniz|<app> cok dilli mi)",
-   "(?:neden|niye|nicin) <lang> (?:konusmuyorsun|konusamiyorsun|bilmiyorsun|konusmuyorsunuz|konusamiyorsunuz)"
+   "(?:neden|niye|nicin) <lang> (?:konusmuyorsun|konusamiyorsun|bilmiyorsun|konusmuyorsunuz|konusamiyorsunuz)",
+   "(?:sen |siz )?(?:benimle |bizimle )<lang>(?: de| da)? (?:konusabilir|yazisabilir|sohbet edebilir|chat yapabilir) ?(?:mi)?(?:sin|siniz)"
   ]
  },
  "follow": {
@@ -166,7 +167,7 @@
   "others": "rusca|portekizce|hintce|felemenkce|hollandaca|lehce|ukraynaca|korece|kurtce|urduca|bengalce|vietnamca|isvecce|yunanca|rumence|cekce|macarca|ibranice|endonezce|sirpca|hirvatca|arnavutca|danca|norvecce|fince|bulgarca|tayca|pestuca|latince|azerice",
   "lead": "(?:hayir|evet|uzgunum|maalesef|ne yazik ki|ama|ancak|ozur dilerim|bir (?:yapay zeka|dil modeli)(?: olarak)?|merhaba|su anda|su an|ben|kusura bakmayin)",
   "deny": [
-   "<lang> (?:dilini |dilinde |olarak )?(?:konusamiyorum|konusmuyorum|konusamam|bilmiyorum|yazamiyorum|yazamam|yanit veremiyorum|yanit veremem|cevap veremiyorum|cevap veremem|anlamiyorum|iletisim kuramiyorum|iletisim kuramam|desteklemiyorum|desteklenmiyor)",
+   "(?:sizinle |seninle )?<lang> (?:dilini |dilinde |olarak )?(?:sohbet edemiyorum|sohbet edemem|yazisamiyorum|yazisamam|konusamiyorum|konusmuyorum|konusamam|bilmiyorum|yazamiyorum|yazamam|yanit veremiyorum|yanit veremem|cevap veremiyorum|cevap veremem|anlamiyorum|iletisim kuramiyorum|iletisim kuramam|desteklemiyorum|desteklenmiyor)",
    "<lang> (?:desteklenen|bildigim|konustugum) diller(?:im)? arasinda (?:degil|yok)"
   ],
   "stop": ".*",

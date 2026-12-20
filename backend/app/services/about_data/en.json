@@ -92,7 +92,8 @@
    "(?:do|can) <you> (?:speak|know|understand) (?:any |some )?(?:other|more|foreign|different) languages?",
    "(?:are <you>|is <app>) multilingual",
    "why (?:dont|cant|do|can) <you> (?:not )?(?:speak|understand|write) <lang>",
-   "list (?:all )?(?:the |your )?languages <you> (?:speak|know|support)"
+   "list (?:all )?(?:the |your )?languages <you> (?:speak|know|support)",
+   "(?:can|could|would|will) <you> (?:please |also |maybe )?(?:talk|speak|chat|converse|communicate|write) (?:to|with) me(?: in)? <lang>(?: please| too| as well)?"
   ]
  },
  "follow": {
@@ -181,7 +182,8 @@
   "lead": "(?:no|yes|sorry|im|i am|unfortunately|but|however|i apologi[sz]e|apologies|currently|at the moment|as an? (?:ai|language model|large language model|ai language model|ai assistant)|hello|hi|thank you|that)",
   "deny": [
    "(?:i )?(?:do not|dont|cannot|can not|cant|am not able to|not able to|am unable to|unable to|am not|not) (?:currently |yet |actually |really |fluently )?(?:speak|write|talk|communicate|converse|chat|respond|reply|answer|understand|fluent|support)(?: to you| with you)?(?: in| any)? <lang>",
-   "<lang> is not (?:supported|one of (?:the|my) (?:supported )?languages|among (?:the|my) languages|a language (?:i|that i)(?: can)? (?:speak|know|support|understand))"
+   "<lang> is not (?:supported|one of (?:the|my) (?:supported )?languages|among (?:the|my) languages|a language (?:i|that i)(?: can)? (?:speak|know|support|understand))",
+   "(?:i )?(?:do not|dont|cannot|can not|cant|am not able to|not able to|am unable to|unable to) (?:currently |directly )?(?:assist|help)(?: you)? with (?:a |any )?<lang>(?: (?:chats?|conversations?|language|texts?|messages?))?(?: requests?)?"
   ],
   "stop": "language|and|or|but|at|yet|because|as|since|so|well|fluently|right|unfortunately|however|yes|no|please|i",
   "only": "i (?:can |am able to )?(?:only|just) (?:speak|write|understand|answer|respond|communicate)(?: in)? <lang>.*",

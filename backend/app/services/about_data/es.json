@@ -83,7 +83,8 @@
    "(?:podemos|puedo|podriamos|podria|me dejas) (?:tambien )?(?:hablar|hablarte|hablarle|hablar contigo|hablar con usted|chatear|conversar|seguir|continuar|escribir|escribirte|escribirle|comunicarnos)(?: contigo| con usted)? en <lang>(?: tambien| ahora)?",
    "(?:hablas|habla|sabes|sabe) (?:tambien )?(?:otros|mas|varios) idiomas",
    "(?:eres|es <app>) (?:multilingue|poliglota)",
-   "por que no (?:hablas|habla|sabes|entiendes) <lang>"
+   "por que no (?:hablas|habla|sabes|entiendes) <lang>",
+   "(?:tu |usted )?(?:puedes|puede|podrias|podria) (?:tambien )?(?:hablar|chatear|conversar|escribir|comunicarte|comunicarse)(?: conmigo| con nosotros) en <lang>(?: tambien)?"
   ]
  },
  "follow": {
@@ -171,7 +172,7 @@
   "others": "ruso|portugues|hindi|holandes|neerlandes|polaco|ucraniano|coreano|kurdo|urdu|bengali|vietnamita|sueco|griego|rumano|checo|hungaro|hebreo|indonesio|serbio|croata|albanes|danes|noruego|finlandes|bulgaro|tailandes|pastun|latin|catalan|gallego|euskera|vasco",
   "lead": "(?:no|si|lo siento|lamentablemente|desafortunadamente|pero|disculpa|disculpe|perdon|perdona|como (?:ia|modelo de lenguaje|asistente|asistente de ia)|hola|actualmente|por ahora|yo|que)",
   "deny": [
-   "(?:no )(?:hablo|entiendo|domino|se|puedo|soy capaz de|escribo|soporto)(?: hablar| escribir| responder| responderle| responderte| comunicarme| conversar| contestar)?(?: en)? <lang>",
+   "(?:no )(?:hablo|entiendo|domino|se|puedo|soy capaz de|escribo|soporto)(?: hablar| escribir| responder| responderle| responderte| comunicarme| conversar| chatear| contestar)?(?: contigo| con usted)?(?: en)? <lang>",
    "el <lang> no (?:esta disponible|es compatible|esta soportado|es uno de (?:los|mis) idiomas|esta entre (?:los|mis) idiomas)"
   ],
   "stop": "y|o|ni|pero|porque|ya|por|aunque|con|de|todavia|aun|actualmente|en|lo|solo|bien|sino",

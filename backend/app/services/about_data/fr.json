@@ -83,7 +83,8 @@
    "(?:est ce quon |est ce que je |on |je |nous )?(?:peut|peux|pouvons|puis|pourrait|pourrions)(?: on| nous| je)?(?: aussi| te| vous| nous| se)* (?:parler|discuter|tecrire|ecrire|continuer|echanger|communiquer)(?: avec (?:toi|vous))?(?: en)? <lang>(?: aussi)?",
    "(?:parles tu|parlez vous|tu parles|vous parlez) (?:dautres|plusieurs) langues",
    "(?:es tu|etes vous|tu es|vous etes|<app> est) multilingue",
-   "pourquoi (?:est ce que )?(?:tu ne parles|ne parles tu|vous ne parlez|ne parlez vous|tu parles) pas (?:le )?<lang>"
+   "pourquoi (?:est ce que )?(?:tu ne parles|ne parles tu|vous ne parlez|ne parlez vous|tu parles) pas (?:le )?<lang>",
+   "(?:est ce que )?(?:tu |vous )?(?:peux|pouvez|pourrais|pourriez)(?: tu| vous)? (?:aussi )?(?:parler|discuter|ecrire|chatter|communiquer) avec (?:moi|nous) en <lang>(?: aussi)?"
   ]
  },
  "follow": {
@@ -171,7 +172,7 @@
   "others": "russe|portugais|hindi|neerlandais|hollandais|polonais|ukrainien|coreen|kurde|ourdou|bengali|vietnamien|suedois|grec|roumain|tcheque|hongrois|hebreu|indonesien|serbe|croate|albanais|danois|norvegien|finnois|bulgare|thai|pachto|latin",
   "lead": "(?:non|oui|desole|je suis desole|malheureusement|mais|pardon|excusez moi|en tant qu ?(?:ia|e modele de langage|assistant|assistant ia)|bonjour|actuellement|pour linstant)",
   "deny": [
-   "je ne (?:parle|comprends|maitrise|peux|sais|suis|connais)(?: malheureusement| actuellement)* pas(?: capable de| en mesure de)?(?: parler| ecrire| repondre| vous repondre| te repondre| communiquer| converser| mexprimer)?(?: en| le)? <lang>",
+   "je ne (?:parle|comprends|maitrise|peux|sais|suis|connais)(?: malheureusement| actuellement)* pas(?: capable de| en mesure de)?(?: parler| ecrire| repondre| vous repondre| te repondre| communiquer| converser| discuter| mexprimer)?(?: avec (?:vous|toi))?(?: en| le)? <lang>",
    "je ne (?:peux|sais) (?:parler|ecrire|repondre) (?:le |en )?<lang>",
    "(?:le )?<lang> nest (?:malheureusement )?pas (?:prise? en charge|disponible|une langue que|parmi (?:les|mes) langues|lune (?:des|de mes) langues)"
   ],
