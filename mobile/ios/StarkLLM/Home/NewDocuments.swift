@@ -5,6 +5,7 @@ import SwiftUI
 /// no mark says that it was checked.
 struct NewDocumentsSection: View {
     let pc: PCModel
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         let recent = Array((pc.home?.recent ?? []).prefix(2))
@@ -22,10 +23,12 @@ struct NewDocumentsSection: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                HStack {
+                // with very large text under each other: beside the count a long word is broken anywhere
+                let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                layout {
                     QuietText("recent_documents")
                     if let n = pc.inboxCount, n > 0 {
-                        Spacer()
+                        if !size.isAccessibilitySize { Spacer() }
                         Text(L.format("inbox_new_ios", n)).font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }

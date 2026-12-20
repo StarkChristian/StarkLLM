@@ -31,6 +31,7 @@ struct SettingsView: View {
                         ForEach(CalendarChoice.allCases) { choice in
                             VStack(alignment: .leading) {
                                 Text(Self.name(of: choice)).foregroundStyle(Color.primary)
+                                    .fixedSize(horizontal: false, vertical: true)     // the list cuts it with the largest text
                                 let today = Dates.show(Date(), calendar: choice)
                                 Text(verbatim: today).lineLimit(Dates.breaks(today) ? nil : 1).minimumScaleFactor(0.6).font(.footnote).foregroundStyle(Brand.quiet)
                             }
@@ -40,6 +41,7 @@ struct SettingsView: View {
                         Label("calendar", systemImage: "calendar")
                     }
                     .pickerStyle(.navigationLink)
+                    .accessibilityIdentifier("settings_calendar")
                     .onChange(of: calendar) { onCalendar() }
                 } footer: {
                     QuietText("calendar_hint")

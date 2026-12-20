@@ -23,6 +23,25 @@ final class LanguageSettingTests: XCTestCase {
         settings.terminate()
     }
 
+    /// MENU_SIZE as in SideMenuTests: the heading of the new documents and the names of the calendars are whole
+    func testWholeNames() {
+        let environment = ProcessInfo.processInfo.environment
+        let language = environment["MENU_LANG"] ?? "en"
+        app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        if let size = environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
+        app.launch()
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15))
+        for i in 0..<5 { app.swipeUp(velocity: .slow); shot("today-\(i)") }
+        app.go(to: .settings)
+        for i in 0..<4 { app.swipeUp(velocity: .slow); shot("settings-\(i)") }
+        app.swipeDown(); app.swipeDown()
+        let calendar = app.buttons["settings_calendar"]
+        for _ in 0..<6 where !calendar.isHittable { app.swipeUp(velocity: .slow) }
+        calendar.tap()
+        sleep(1)
+        for i in 0..<3 { app.swipeUp(velocity: .slow); shot("calendars-\(i)") }
+    }
+
     private func shot(_ name: String, of shown: XCUIApplication? = nil) {
         let picture = XCTAttachment(screenshot: (shown ?? app).screenshot())
         picture.name = name
