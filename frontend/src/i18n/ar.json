@@ -1351,6 +1351,8 @@
   "Save this answer as Word or PDF": "حفظ هذه الإجابة بصيغة Word أو PDF",
   "Word document (.docx)": "مستند Word (.docx)",
   "PDF (.pdf)": "PDF (.pdf)",
+  "Only the letter, Word (.docx)": "الرسالة فقط، Word (.docx)",
+  "Only the letter, PDF (.pdf)": "الرسالة فقط، PDF (.pdf)",
   "You": "أنت",
   "Sources": "المصادر",
   "Exported from StarkLLM": "مُصدَّر من StarkLLM",

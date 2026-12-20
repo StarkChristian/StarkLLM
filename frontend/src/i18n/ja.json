@@ -1351,6 +1351,8 @@
   "Save this answer as Word or PDF": "この回答を Word または PDF で保存",
   "Word document (.docx)": "Word 文書 (.docx)",
   "PDF (.pdf)": "PDF (.pdf)",
+  "Only the letter, Word (.docx)": "手紙のみ、Word (.docx)",
+  "Only the letter, PDF (.pdf)": "手紙のみ、PDF (.pdf)",
   "You": "あなた",
   "Sources": "出典",
   "Exported from StarkLLM": "StarkLLM からエクスポート",

@@ -1351,6 +1351,8 @@
   "Save this answer as Word or PDF": "ذخیرهٔ این پاسخ به‌صورت Word یا PDF",
   "Word document (.docx)": "سند Word (.docx)",
   "PDF (.pdf)": "PDF (.pdf)",
+  "Only the letter, Word (.docx)": "فقط نامه، Word (.docx)",
+  "Only the letter, PDF (.pdf)": "فقط نامه، PDF (.pdf)",
   "You": "شما",
   "Sources": "منابع",
   "Exported from StarkLLM": "خروجی گرفته‌شده از StarkLLM",

@@ -1351,6 +1351,8 @@
   "Save this answer as Word or PDF": "Enregistrer cette réponse en Word ou PDF",
   "Word document (.docx)": "Document Word (.docx)",
   "PDF (.pdf)": "PDF (.pdf)",
+  "Only the letter, Word (.docx)": "Seulement la lettre, Word (.docx)",
+  "Only the letter, PDF (.pdf)": "Seulement la lettre, PDF (.pdf)",
   "You": "Vous",
   "Sources": "Sources",
   "Exported from StarkLLM": "Exporté depuis StarkLLM",

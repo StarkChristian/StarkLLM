@@ -1351,6 +1351,8 @@
   "Save this answer as Word or PDF": "Bu yanıtı Word veya PDF olarak kaydet",
   "Word document (.docx)": "Word belgesi (.docx)",
   "PDF (.pdf)": "PDF (.pdf)",
+  "Only the letter, Word (.docx)": "Yalnızca mektup, Word (.docx)",
+  "Only the letter, PDF (.pdf)": "Yalnızca mektup, PDF (.pdf)",
   "You": "Siz",
   "Sources": "Kaynaklar",
   "Exported from StarkLLM": "StarkLLM’den dışa aktarıldı",
