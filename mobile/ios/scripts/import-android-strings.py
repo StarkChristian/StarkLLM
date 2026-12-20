@@ -61,6 +61,9 @@ KEYS = [
     "dictation_unavailable", "error_no_answer", "home_title", "language", "menu", "new_chat_hint", "recent_chats",
     "search_chats", "try_again", "upload_no_space",
     "nav_privacy", "privacy_intro", "mode_offline", "mode_now",
+    "nav_guide", "help_hello", "intro1_title", "intro2_title", "intro2_body", "intro3_title", "intro_next", "intro_start",
+    "intro_skip", "help_connect_title", "help_ask_title", "help_add_title", "help_dictate_title", "help_dictate",
+    "help_deadlines_title", "help_privacy_title", "help_trouble_title",
 ]
 
 # Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
