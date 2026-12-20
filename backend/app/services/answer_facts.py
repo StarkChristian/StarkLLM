@@ -108,14 +108,15 @@ def return_window(question: str, passages: str, today: date, cal: str) -> str:
             "the item can still be returned, never another day.")
 
 
-def reminder(prompt: str, question: str, passages: str, today: Optional[date], skip: Iterable[str] = ()) -> List[str]:
+def reminder(prompt: str, question: str, passages: str, today: Optional[date], skip: Iterable[str] = (),
+             language: str = "") -> List[str]:
     """The reminders behind the question (at most five lines), [] when it asks for none of them; skip: the documents
     with signs of a scam."""
     if not today or not question:
         return []
     try:
         cal = date_facts.calendar_of(question, passages or "")
-        notice = notice_answer.order(question, passages or "", today, cal) if "\n- last day to give notice" in (prompt or "") else None
+        notice = notice_answer.order(question, passages or "", today, cal, language) if "\n- last day to give notice" in (prompt or "") else None
         return [r for r in (last_day(prompt or "", question, cal) if notice is None else notice, days_until(question, passages or "", today, cal),
                             return_window(question, passages or "", today, cal),
                             pay_amount.reminder(question, passages or "", skip),
@@ -130,6 +131,8 @@ def for_chat(ct) -> List[str]:
     passages = "\n".join(t or "" for t in (getattr(ct, "ws_context", ""), getattr(ct, "kb_context", "")))
     found = [w for name in ("warnings", "waiting_warnings", "scam_removal") for w in getattr(ct, name, None) or []]
     scams = [w.get("file") for w in found if isinstance(w, dict) and w.get("kind") == "scam_signs"]
+    language = (getattr(ct, "_wished", None) or [getattr(ct, "_lang", "")])[0] or ""
     return [r for r in (sum_facts.reminder(sum_facts.for_chat(ct)),) if r] + reminder(
-        getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages, getattr(ct, "_today", None), skip=scams
+        getattr(ct, "calendar_rule", "") or "", getattr(req, "message", "") or "", passages, getattr(ct, "_today", None), skip=scams,
+        language=language
     ) + ([world_time.REMINDER] if getattr(ct, "world_time", "") else [])

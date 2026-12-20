@@ -9,7 +9,7 @@ from datetime import date
 
 import pytest
 
-from app.services import answer_facts, contract_end, date_check, date_facts, notice_end, weekday_calendar
+from app.services import answer_facts, contract_end, date_check, date_facts, notice_answer, notice_end, weekday_calendar
 from test_contract_end_619 import DOCS as MINIMUM_TERMS, Q17
 
 TODAY = date(2026, 12, 14)
@@ -272,9 +272,10 @@ def test_weeks_to_the_end_of_a_quarter_give_the_next_end_in_reach(text):
     for today, last, end in ((TODAY, "Wednesday, 17 February 2027", "Wednesday, 31 March 2027"),
                              (date(2027, 2, 17), "Wednesday, 17 February 2027", "Wednesday, 31 March 2027"),
                              (date(2027, 2, 18), "Wednesday, 19 May 2027", "Wednesday, 30 June 2027")):
-        assert f"{last}, that is {end} (the next end" in _prompt(UNTIL["en"], passages, today)
+        assert f"{last}, that is 6 weeks before {end}, the next end" in _prompt(UNTIL["en"], passages, today)
         order = _behind(UNTIL["en"], passages, today)
-        assert last in order and end in order
+        assert f"The contract can next end on {end}; that is not the last day to give notice." in order
+        assert end not in order.split("to give notice.", 1)[1] and order.split("until ")[-1] == last + "."
     assert date_check.expected(_prompt(UNTIL["en"], passages), "If I give notice today, when does the contract end?") is None
 
 
@@ -322,21 +323,38 @@ TOO_LATE = {
 }
 
 
+LANGUAGES = dict(zip(("en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"),
+                     ("English", "German", "French", "Spanish", "Italian", "Turkish", "Arabic", "Persian", "Chinese", "Japanese")))
+
+
 @pytest.mark.parametrize("code", CODES)
 def test_do_i_still_have_time_is_answered_with_yes_or_no(code):
     """MSI, 20 Dec 2026: "yes, you still have time" on 10 March, with the last day passed."""
-    passages = _doc(GYM[code])
+    passages, language = _doc(GYM[code]), LANGUAGES[code]
     right = date_facts.say(LAST[code], date_facts.calendar_of(STILL[code], passages))
-    late = date(2027, 3, 10)
-    for question, in_time, over in ((STILL[code], "Yes", "No"), (TOO_LATE[code], "No", "Yes")):
-        order = _behind(question, passages)
-        assert f"dates: {in_time}. Begin" in order and f"there is still time until {right}" in order, question
-        order = _behind(question, passages, LAST[code])
-        assert f"dates: {in_time}. Begin" in order and f"today, {right}, is the last day" in order
-        order = _behind(question, passages, late)
-        assert f"dates: {over}. Begin" in order and "it is too late" in order and right in order
+    yes, no, over, left = notice_answer._OPEN[language]
+    behind = lambda question, day: " ".join(answer_facts.reminder(_prompt(question, passages, day), question, passages, day, language=language))
+    for question, in_time, late in ((STILL[code], yes, no), (TOO_LATE[code], no, yes)):
+        order = behind(question, TODAY)
+        assert f'exactly this sentence: "{in_time}{left}"' in order and f"there is still time until {right}" in order, question
+        order = behind(question, LAST[code])
+        assert f'"{in_time}{left}"' in order and f"today, {right}, is the last day" in order
+        order = behind(question, date(2027, 3, 10))
+        assert f'"{late}{over}"' in order and "it is too late" in order and right in order
         assert "10 April" not in order and "still time until" not in order
-        assert "dates: " not in _behind(question, passages, date(2027, 5, 1))  # the end has passed: the document says what holds
+        assert "Begin the answer" not in behind(question, date(2027, 5, 1))  # the end has passed: the document says what holds
+
+
+def test_the_first_sentence_is_in_the_language_of_the_answer():
+    """The language asked for goes before the one of the question; one without a sentence here gets it to translate."""
+    from types import SimpleNamespace
+    question, passages, day = STILL["en"], _doc(GYM["en"]), date(2027, 3, 10)
+    said = lambda wished, lang: " ".join(answer_facts.for_chat(SimpleNamespace(
+        req=SimpleNamespace(message=question), ws_context=passages, kb_context="", _today=day, calendar_rule=_prompt(question, passages, day),
+        _wished=wished, _lang=lang)))
+    assert 'exactly this sentence: "Nein, ' in said(["German"], "English")
+    assert 'exactly this sentence: "No, it is too late."' in said([], "English")
+    assert 'in the language of the answer: "No, it is too late."' in said([], "Portuguese")
 
 
 def test_until_when_do_i_still_have_time_asks_for_the_day():
