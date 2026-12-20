@@ -1,0 +1,133 @@
+{
+ "id": "en1",
+ "lang": "en",
+ "font": "sans",
+ "rtl": false,
+ "kind": "broadband bill",
+ "sender": "Brightwater Broadband Ltd",
+ "amount": "GBP 86.40",
+ "date": "09/01/2027",
+ "deadline": "23/01/2027",
+ "iban": "GB29 NWBK 6016 1331 9268 19",
+ "phone": "020 7946 0731",
+ "others": [
+  "BB-5521-0987",
+  "GBP 28.80",
+  "30/11/2026",
+  "31/12/2026",
+  "AB1 2CD",
+  "115.20"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Brightwater Broadband Ltd"
+  ],
+  [
+   "small",
+   "Customer Services \u00b7 14 Mill Road \u00b7 Exampleton AB1 2CD"
+  ],
+  [
+   "addr",
+   "Mr Daniel Sample\n7 Orchard Close\nExampleton\nAB1 3EF"
+  ],
+  [
+   "date",
+   "9 January 2027"
+  ],
+  [
+   "subject",
+   "Your final bill and amount outstanding"
+  ],
+  [
+   "kv",
+   "Account number: BB-5521-0987"
+  ],
+  [
+   "p",
+   "Dear Mr Sample,"
+  ],
+  [
+   "p",
+   "Thank you for being a customer. Your service ended on 31/12/2026. Your last bill covers the period 30/11/2026 to 31/12/2026. After your credit it leaves a balance to pay."
+  ],
+  [
+   "kv",
+   "Amount to pay: GBP 86.40"
+  ],
+  [
+   "kv",
+   "Payment due: 23/01/2027"
+  ],
+  [
+   "p",
+   "Please pay by bank transfer on or before 23/01/2027. A late payment fee of GBP 28.80 may be added to unpaid balances."
+  ],
+  [
+   "kv",
+   "IBAN: GB29 NWBK 6016 1331 9268 19"
+  ],
+  [
+   "p",
+   "If you have a question about this bill, call us on 020 7946 0731 (Monday to Friday, 8am to 6pm)."
+  ],
+  [
+   "p",
+   "Yours sincerely"
+  ],
+  [
+   "p",
+   "Customer Services, Brightwater Broadband Ltd"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Who sent this letter and what is it about?",
+   "fact": "sender",
+   "accept": [
+    "Brightwater",
+    "Broadband"
+   ],
+   "also": [
+    "bill"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "How much do I have to pay?",
+   "fact": "amount",
+   "accept": [
+    "86.40",
+    "86,40"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "By when do I have to pay?",
+   "fact": "deadline",
+   "accept": [
+    "23/01/2027",
+    "23 January 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "Which phone number can I call about this bill?",
+   "fact": "phone",
+   "accept": [
+    "020 7946 0731"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "What was my broadband speed in December?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}
