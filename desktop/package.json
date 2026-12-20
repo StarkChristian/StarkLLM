@@ -171,6 +171,6 @@
   },
   "dependencies": {
     "electron-updater": "6.8.10",
-    "qrcode-generator": "1.4.4"
+    "qrcode-generator": "2.0.4"
   }
 }

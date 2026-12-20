@@ -15,7 +15,7 @@ $modules = 'chromadb_rust_bindings, chromadb, onnxruntime, numpy, pandas, pypdfi
 # PyAV (voice input, through faster_whisper) needs avicap32.dll, which every desktop Windows has but Server Core lacks:
 # it is tested here only where that DLL exists (the package job tests it on the runner)
 if (Test-Path "$env:SystemRoot\System32\avicap32.dll") { $modules += ', av, faster_whisper' } else { Write-Output 'Server Core has no avicap32.dll: av and faster_whisper are left out of this test' }
-& $py -c "import $modules; from piper import PiperVoice; print('the native modules load without the Visual C++ Redistributable')"
+& $py -c "import $modules; from piper_tts import PiperVoice; print('the native modules load without the Visual C++ Redistributable')"
 if ($LASTEXITCODE -ne 0) { Write-Output 'a native module does not load'; exit 1 }
 
 $user = 'C:\user'
