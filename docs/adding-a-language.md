@@ -9,7 +9,7 @@ be wired together by hand.
 | 1. Interface | texts of the app, dates and numbers in the language | one file `frontend/src/i18n/<code>.json` |
 | 2. Letters | dates, amounts, reference numbers, deadlines, kinds of letters, signs of a scam | fragments in `backend/app/services/locale_rules.py`, plus a fixture letter and a test |
 | 3. Photos and scans (OCR) | the Tesseract language | nothing in the code; the user downloads it in Settings (see below) |
-| 4. Speech | voice for reading answers aloud; speech recognition | a Piper voice file; recognition already knows about 100 languages |
+| 4. Speech | voice for reading answers aloud; speech recognition | a voice package ([reading-aloud.md](reading-aloud.md)); recognition already knows about 100 languages |
 | 5. Studio | headings of generated documents in the language | optional: a block in `HEADINGS` in `backend/app/api/studio.py` |
 | 6. Desktop app | dialogs, tray menu, start screen and start-up problems of the Windows app | one file `desktop/locales/<code>.json` and the code in `LANGUAGES` in `desktop/i18n.js` |
 
@@ -173,11 +173,12 @@ Tests: `backend/tests/test_ocr_languages.py`.
 * **Speech recognition** (the microphone): Whisper finds the language of the recording itself. The API takes an
   optional `language` hint (`POST /api/v1/voice/transcribe`, form field `language`) for short recordings.
 * **Reading aloud**: the voice follows the language of the text (`frontend/src/utils/speech.js` finds it by words and
-  letters). English and German voices are built in. For another language put a Piper voice into the folder named by
-  `STARKLLM_VOICES_DIR`: the files `fr_FR-siwis-medium.onnx` and `fr_FR-siwis-medium.onnx.json` (voice names are
-  `<language>_<REGION>-<name>-<quality>`). `GET /api/v1/voice/voices` lists what is installed. A text in a language
-  without a voice is read with the default voice.
-* **Studio podcast** uses the voices of the browser; the language of each line is set from the text.
+  letters) and is never the voice of another language. English and German voices are built in; the others are packages
+  the user fetches (`PACKAGES` in `backend/app/services/voice_packages.py`, rules in [reading-aloud.md](reading-aloud.md)).
+  For a voice of your own put it into the folder named by `STARKLLM_VOICES_DIR`: the files `fr_FR-siwis-medium.onnx` and
+  `fr_FR-siwis-medium.onnx.json` (voice names are `<language>_<REGION>-<name>-<quality>`). `GET /api/v1/voice/voices`
+  lists what is installed.
+* **Studio podcast** uses the voices of the browser for the language of each line, and says so when there is none.
 
 To make the language detector know another language add its word list to `WORDS` in `speech.js` (and letters to
 `LETTERS`) and a test in `frontend/tests/speech.test.mjs`.

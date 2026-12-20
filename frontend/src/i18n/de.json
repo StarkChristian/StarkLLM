@@ -2633,5 +2633,21 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "der Klick ist nicht auf der Seite angekommen, es wurde nichts gedrückt; das Browserfenster ist minimiert oder ausgeblendet",
   "Run as a web task": "Als Web-Aufgabe ausführen",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Das geht mit einer Web-Aufgabe: StarkLLM öffnet die Seite selbst, macht die Schritte, denen du zusehen kannst, und fragt dich, bevor etwas gesendet wird.",
-  "The AI model asked the same question again and again, so it was stopped.": "Das KI-Modell hat immer wieder dieselbe Frage gestellt und wurde deshalb gestoppt."
+  "The AI model asked the same question again and again, so it was stopped.": "Das KI-Modell hat immer wieder dieselbe Frage gestellt und wurde deshalb gestoppt.",
+  "Voice download": "Stimme herunterladen",
+  "There is no voice on this PC for the language of this text.": "Auf diesem PC gibt es keine Stimme für die Sprache dieses Textes.",
+  "StarkLLM does not know the language of this text, so it does not read it aloud.": "StarkLLM kennt die Sprache dieses Textes nicht und liest ihn deshalb nicht vor.",
+  "There is no voice for {language} on this PC yet.": "Für {language} gibt es auf diesem PC noch keine Stimme.",
+  "StarkLLM has no voice for {language} yet, so it does not read this aloud.": "StarkLLM hat noch keine Stimme für {language} und liest das deshalb nicht vor.",
+  "If you add a voice for {language} in the settings of your computer, StarkLLM reads with it.": "Wenn in den Einstellungen des Computers eine Stimme für {language} hinzugefügt wird, liest StarkLLM mit ihr vor.",
+  "The voice is fetched once and then reads aloud without the internet.": "Die Stimme wird einmalig geladen und liest danach ohne Internet vor.",
+  "StarkLLM is offline, so the voice cannot be fetched now.": "StarkLLM ist offline, deshalb kann die Stimme jetzt nicht geladen werden.",
+  "Use this computer's voice": "Stimme dieses Computers benutzen",
+  "On this PC ({size})": "Auf diesem PC ({size})",
+  "Came with StarkLLM": "Schon bei StarkLLM dabei",
+  "Your computer has a voice for this language.": "Der Computer hat eine Stimme für diese Sprache.",
+  "There is no good voice for this language yet that StarkLLM may use. If you add one in the settings of your computer, StarkLLM reads with it.": "Für diese Sprache gibt es noch keine gute Stimme, die StarkLLM verwenden darf. Wenn in den Einstellungen des Computers eine hinzugefügt wird, liest StarkLLM mit ihr vor.",
+  "Reading aloud": "Vorlesen",
+  "Each language has its own voice. StarkLLM fetches a voice only when you click, reads with it without the internet, and you can remove it again here.": "Jede Sprache hat ihre eigene Stimme. StarkLLM lädt eine Stimme nur nach einem Klick, liest mit ihr ohne Internet vor, und sie lässt sich hier wieder entfernen.",
+  "Other languages": "Weitere Sprachen"
 }

@@ -15,6 +15,8 @@ Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartien
 
 Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. Ci clicchi sopra per vedere i passaggi e aprire la pagina. Con i pulsanti sotto un messaggio può usare **Copia negli appunti**, **Modifica messaggio**, **Rigenera risposta**, **Ricorda questo**, **Riproduci audio** o **Salva questa risposta come Word o PDF**.
 
+**Riproduci audio** legge la risposta nella lingua in cui è scritta. Se questo PC non ha una voce per quella lingua, StarkLLM lo dice sotto la risposta e, se ce n'è una, la propone con la sua dimensione. Tutte le voci sono in **Impostazioni** > **Generale** > **Lingua e formati** > **Lettura ad alta voce**; lì può anche rimuoverle.
+
 Le date e i giorni della settimana in una risposta vengono controllati: se il modello di IA indica una data di scadenza o un giorno della settimana sbagliati, StarkLLM aggiunge una riga con quello corretto. Quando Lei chiede se deve pagare una lettera o un messaggio di testo incollato che mostra segni di truffa, la risposta inizia con l'avvertimento e non ripete il numero di conto né il beneficiario che vi compaiono.
 
 Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.

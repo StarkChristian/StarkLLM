@@ -28,38 +28,69 @@ RENAMED_VOICES = {"en_US-lessac-medium": "en_US-mike-medium"}
 VOICES_DIR = os.getenv("STARKLLM_VOICES_DIR", "")
 
 
+def packages_dir() -> str:
+    """Where the voices the user fetched live (services/voice_packages.py): in the data folder, so an update keeps them."""
+    return os.path.abspath(os.path.join("data", "models", "voices"))
+
+
+class NoVoice(LookupError):
+    """There is no voice for the language of the text. A voice of another language would only spell out letters."""
+
+
 def _voice_language(voice_id: str) -> str:
     """"fr_FR-siwis-medium" -> "fr"."""
     return voice_id.split("_", 1)[0].lower()
 
 
 def voice_models() -> dict:
-    """Voice id -> model path: the built-in voices and the ones found in VOICES_DIR."""
-    models = dict(VOICE_MODELS)
-    if VOICES_DIR and os.path.isdir(VOICES_DIR):
-        for name in sorted(os.listdir(VOICES_DIR)):
+    """Voice id -> model path: the built-in voices, the ones found in VOICES_DIR and the fetched packages."""
+    models = {vid: path for vid, path in VOICE_MODELS.items() if os.path.exists(path)}
+    for folder in (VOICES_DIR, packages_dir()):
+        if not folder or not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
             stem = name[:-5] if name.endswith(".onnx") else None
-            if stem and re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}-[\w]+-\w+", stem) and os.path.exists(os.path.join(VOICES_DIR, name + ".json")):
-                models.setdefault(stem, os.path.join(VOICES_DIR, name))
+            if stem and re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}-[\w]+-\w+", stem) and os.path.exists(os.path.join(folder, name + ".json")):
+                models.setdefault(stem, os.path.join(folder, name))
     return models
 
 
 def available_voices() -> list:
     """[{"id", "language"}] of the voices whose files are here, the default voice first."""
-    found = [{"id": vid, "language": _voice_language(vid)} for vid, path in voice_models().items() if os.path.exists(path)]
+    found = [{"id": vid, "language": _voice_language(vid)} for vid in voice_models()]
     return sorted(found, key=lambda v: (v["id"] != DEFAULT_VOICE, v["id"]))
 
 
-def voice_for_language(language: Optional[str]) -> str:
-    """The voice for a language code ("de", "fr-FR"); the default voice when there is none."""
+def voice_for_language(language: str) -> Optional[str]:
+    """The voice for a language code ("de", "fr-FR"), or None: never a voice of another language."""
     code = (language or "").lower().split("-")[0].split("_")[0]
-    return next((v["id"] for v in available_voices() if v["language"] == code), DEFAULT_VOICE)
+    return next((v["id"] for v in available_voices() if v["language"] == code), None)
+
+
+# the languages language_detect.py can name, for a request that names neither a voice nor a language
+_CODES = {"German": "de", "English": "en", "Turkish": "tr", "French": "fr", "Spanish": "es", "Italian": "it", "Dutch": "nl",
+          "Polish": "pl", "Portuguese": "pt", "Russian": "ru", "Persian": "fa", "Arabic": "ar", "Urdu": "ur", "Chinese": "zh",
+          "Japanese": "ja", "Korean": "ko", "Hebrew": "he", "Greek": "el", "Thai": "th", "Hindi": "hi", "Ukrainian": "uk"}
+
+
+def voice_for_text(text: str) -> Optional[str]:
+    """The voice for the language the text is written in; the default voice only when the text does not show one."""
+    from app.services.language_detect import language_of
+    code = _CODES.get(language_of(text[:4000]) or "")
+    return voice_for_language(code) if code else DEFAULT_VOICE
 
 
 def piper_command() -> list:
     """Piper through the Python that runs the engine. The `piper` program of the Docker image is the same module, but
     the engine without Docker has no Scripts folder and its Python is not on PATH."""
     return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper_tts"]
+
+
+def speak_command(model_path: str) -> list:
+    """Piper for this voice. Chinese is read through speak_chinese.py, which knows how the characters are spoken."""
+    if _voice_language(os.path.basename(model_path)) == "zh":
+        return piper_command()[:-1] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "speak_chinese.py")]
+    return piper_command()
 
 
 MAX_DICTATION_HOURS = 2
@@ -110,23 +141,20 @@ class VoiceService:
 
         :param text:        The text to speak.
         :param output_path: Absolute path for the output .wav file.
-        :param voice:       Optional voice key from VOICE_MODELS.
-                            Defaults to DEFAULT_VOICE if None or unrecognised.
+        :param voice:       The id of an installed voice; without it, the voice for the language of the text.
         """
-        # Resolve model path – fall back to default if voice is unknown
         models = voice_models()
-        voice = voice or DEFAULT_VOICE
+        voice = voice or voice_for_text(text)
         if voice not in models:  # a voice of the user's own folder with that name stays
             voice = RENAMED_VOICES.get(voice, voice)
         model_path = models.get(voice)
         if model_path is None:
-            logger.warning(f"Warning: unknown voice '{voice}', falling back to default.")
-            model_path = models[DEFAULT_VOICE]
+            raise NoVoice("There is no voice for this language on this PC.")
 
         logger.info(f"TTS: voice={voice}, model={model_path}")
 
         # Pass text via stdin to avoid shell escaping issues (apostrophes, etc.)
-        cmd = piper_command() + [
+        cmd = speak_command(model_path) + [
             "--model", model_path,
             "--output_file", output_path,
         ]

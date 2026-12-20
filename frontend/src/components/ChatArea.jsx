@@ -29,9 +29,10 @@ import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
 import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
 import { answerDirections } from '../utils/answerBidi';
-import { t, tIn, answerLanguage, language, translationsOf } from '../i18n';
+import { t, tIn, answerLanguage, translationsOf } from '../i18n';
 import { directionOf } from '../i18n/locales.js';
-import { pickVoice } from '../utils/speech';
+import { useReadAloud } from '../hooks/useReadAloud';
+import VoiceOffer from './VoiceOffer';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
@@ -100,29 +101,9 @@ cjkEmphasis(md); // **bold** next to 「」、。 in Chinese and Japanese (§54)
 // stay in their order (utils/answerBidi.js)
 answerDirections(md);
 
-
-// Which voice speaks a message: the installed voice for the language of the text (utils/speech.js), the default
-// voice otherwise. The list of voices is asked once.
-let voiceList = null;
-async function voicesFor(token) {
-  if (!voiceList) {
-    try {
-      const res = await fetch('/api/v1/voice/voices', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-      voiceList = res.ok ? (await res.json()).voices : [];
-    } catch { voiceList = []; }
-  }
-  return voiceList;
-}
-
 // "Result of the tool {tool}:" in every UI language: a tool result written while the interface had another language
 // is still shown as a tool result (§53)
 const TOOL_RESULT_HEADINGS = translationsOf('Result of the tool {tool}:');
-
-// a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
-function isRTL(text) {
-  if (!text) return false;
-  return textDirection(text, pageDirection()) === 'rtl';
-}
 
 // "Keep the first answer (qwen3:8b)": the model name in <bdi>, so its brackets and colon stay with it in Arabic and
 // Persian
@@ -208,7 +189,6 @@ const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && 
 const ChatMessageRenderer = React.memo(({
   msg,
   i,
-  isRTL,
   editingIndex,
   editText,
   setEditText,
@@ -221,6 +201,8 @@ const ChatMessageRenderer = React.memo(({
   onRegenerate,
   playingIndex,
   playAudio,
+  voiceOffer,
+  setVoiceOffer,
   onRetryMessage,
   workspaceId,
   token,
@@ -591,7 +573,7 @@ const ChatMessageRenderer = React.memo(({
                 </span>
               )}
 
-              {msg.role === 'assistant' && !isRTL(msg.content) && (
+              {msg.role === 'assistant' && msg.content.length > 0 && (
                 <button 
                   className={`${styles.actionBtn} ${playingIndex === i ? styles.playing : ''}`} 
                   onClick={() => playAudio(msg.content, i)}
@@ -603,6 +585,7 @@ const ChatMessageRenderer = React.memo(({
             </div>
           )}
         </div>
+      {voiceOffer && <VoiceOffer offer={voiceOffer} token={token} onClose={() => setVoiceOffer(null)} onReady={(voice) => playAudio(msg.content, i, voice)} />}
       {msg.role !== 'system' && (
         <div className={styles.metaRow}>
           {msg.timestamp && (
@@ -671,7 +654,7 @@ export default function ChatArea({
   const scrollContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
   
-  const [playingIndex, setPlayingIndex] = useState(null);
+  const { playingIndex, playAudio, voiceOffer, setVoiceOffer } = useReadAloud({ token, toast });
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
@@ -694,8 +677,6 @@ export default function ChatArea({
     const match = same[same.length - 1] || answers[answers.length - 1];
     return match ? match.sources.evidence : null;
   }, [chatId, token]);
-  const currentAudioRef = useRef(null);
-  const activePlayIndexRef = useRef(null);
 
   useEffect(() => {
     const handleCopyCodeClick = (e) => {
@@ -851,76 +832,6 @@ export default function ChatArea({
     }
   }, [messages]);
 
-  useEffect(() => {
-    return () => {
-      if (currentAudioRef.current) {
-        currentAudioRef.current.pause();
-      }
-    };
-  }, []);
-
-  const playAudio = async (text, index) => {
-    if (activePlayIndexRef.current === index) {
-      if (currentAudioRef.current) {
-        currentAudioRef.current.pause();
-        currentAudioRef.current = null;
-      }
-      activePlayIndexRef.current = null;
-      setPlayingIndex(null);
-      return;
-    }
-
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause();
-      currentAudioRef.current = null;
-    }
-
-    activePlayIndexRef.current = index;
-    setPlayingIndex(index);
-
-    const voice = pickVoice(await voicesFor(token), text, language());
-    try {
-      const response = await fetch('/api/v1/voice/synthesize', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ text, voice })
-      });
-
-      if (activePlayIndexRef.current !== index) {
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error("Failed to generate speech");
-      }
-
-      const blob = await response.blob();
-      const audioUrl = URL.createObjectURL(blob);
-      const audio = new Audio(audioUrl);
-      
-      audio.onended = () => {
-        if (activePlayIndexRef.current === index) {
-          setPlayingIndex(null);
-          activePlayIndexRef.current = null;
-          currentAudioRef.current = null;
-        }
-      };
-
-      currentAudioRef.current = audio;
-      await audio.play();
-    } catch (error) {
-      console.error("Audio playback error:", error);
-      if (activePlayIndexRef.current === index) {
-        activePlayIndexRef.current = null;
-        setPlayingIndex(null);
-      }
-      if (currentAudioRef.current) {
-        currentAudioRef.current = null;
-      }
-      toast.error(t('Failed to play audio: ') + error.message);
-    }
-  };
-
   // The start page stays until the first question: upload notes ("… is ready") are shown on it, above the
   // suggestions, so "What does this letter want from me?" is one click away after adding a letter.
   const isWelcomeState = messages.every((m) => m.role === 'system');
@@ -1006,7 +917,6 @@ export default function ChatArea({
             <ChatMessageRenderer
               msg={msg}
               i={i}
-              isRTL={isRTL}
               editingIndex={editingIndex}
               editText={editText}
               setEditText={setEditText}
@@ -1019,6 +929,8 @@ export default function ChatArea({
               onRegenerate={onRegenerate}
               playingIndex={playingIndex}
               playAudio={playAudio}
+              voiceOffer={voiceOffer?.index === i ? voiceOffer : null}
+              setVoiceOffer={setVoiceOffer}
               onRetryMessage={onRetryMessage}
               workspaceId={workspaceId}
               token={token}

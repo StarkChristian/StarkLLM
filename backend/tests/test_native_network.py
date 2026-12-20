@@ -172,6 +172,11 @@ def test_onnxruntime_is_pinned_and_every_import_in_the_engine_is_quiet():
     for path in (BACKEND_DIR / "app").rglob("*.py"):
         text = path.read_text(encoding="utf-8")
         for m in re.finditer(r"^\s*(?:import onnxruntime|from (?:onnxruntime|flashrank|faster_whisper|piper(?:_tts)?) ?\S* import|import (?:piper|flashrank|faster_whisper))", text, re.M):
-            if path.name != "onnx_quiet.py" and "quiet()" not in text[max(0, m.start() - 260):m.start()]:
+            # speak_chinese.py only ever runs inside RUN_QUIET (asserted below)
+            if path.name not in ("onnx_quiet.py", "speak_chinese.py") and "quiet()" not in text[max(0, m.start() - 260):m.start()]:
                 loose.append(f"{path.name}: {m.group(0).strip()}")
     assert not loose, loose
+    from app.core import onnx_quiet
+    from app.services import voice_service
+    command = voice_service.speak_command("zh_CN-chaowen-medium.onnx")
+    assert command[2] == onnx_quiet.RUN_QUIET and command[3].endswith("speak_chinese.py")

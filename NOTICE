@@ -35,6 +35,18 @@ backend/app/voices-CC0-1.0.txt; model cards: backend/app/*.MODEL_CARD):
   https://github.com/thorstenMueller/Thorsten-Voice
 - Open Home Foundation, "Open Home Foundation Voice", datasets of Home Assistant
   Voice Contributors, https://github.com/OHF-Voice/voice-datasets
+
+More voices are fetched only when the user asks for them, from the same
+collection (revision c6f97394e50f7b497d4c739188a49a0f1b532767), each with its
+model card (docs/reading-aloud.md). Those under the Creative Commons Attribution
+4.0 licence (https://creativecommons.org/licenses/by/4.0/):
+- French: SIWIS French Speech Synthesis Database, Junichi Yamagishi,
+  Pierre-Edouard Honnet, Philip Garner, Alexandros Lazaridis, University of
+  Edinburgh, https://datashare.ed.ac.uk/handle/10283/2353
+- Arabic: ClArTTS, Mohamed bin Zayed University of Artificial Intelligence,
+  https://www.clartts.com/
+- French, Italian and Chinese were trained on from a voice made of Hi-Fi TTS,
+  NVIDIA, https://www.openslr.org/109/
 - base voice nl_BE-rdh: https://github.com/r-dh/dutch-vl-tts
 
 The iPhone app (mobile/ios) includes, through Swift Package Manager

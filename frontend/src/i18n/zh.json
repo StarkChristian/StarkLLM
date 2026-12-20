@@ -2633,5 +2633,21 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "点击没有到达页面，没有按下任何内容；浏览器窗口已最小化或隐藏",
   "Run as a web task": "作为网页任务运行",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "这是网页任务的工作：StarkLLM 会自己打开网页，一步步操作（你可以看到），并在发送任何内容之前先问你。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。",
+  "Voice download": "语音下载",
+  "There is no voice on this PC for the language of this text.": "这台电脑上没有适合这段文字所用语言的语音。",
+  "StarkLLM does not know the language of this text, so it does not read it aloud.": "StarkLLM 不认识这段文字的语言，所以不朗读。",
+  "There is no voice for {language} on this PC yet.": "这台电脑上还没有{language}语音。",
+  "StarkLLM has no voice for {language} yet, so it does not read this aloud.": "StarkLLM 还没有{language}语音，所以不朗读这段文字。",
+  "If you add a voice for {language} in the settings of your computer, StarkLLM reads with it.": "如果您在电脑设置中添加{language}语音，StarkLLM 就会用它朗读。",
+  "The voice is fetched once and then reads aloud without the internet.": "语音只需下载一次，之后不用联网也能朗读。",
+  "StarkLLM is offline, so the voice cannot be fetched now.": "StarkLLM 处于离线状态，现在无法下载语音。",
+  "Use this computer's voice": "使用这台电脑的语音",
+  "On this PC ({size})": "已在这台电脑上（{size}）",
+  "Came with StarkLLM": "StarkLLM 自带",
+  "Your computer has a voice for this language.": "您的电脑有这种语言的语音。",
+  "There is no good voice for this language yet that StarkLLM may use. If you add one in the settings of your computer, StarkLLM reads with it.": "这种语言目前还没有 StarkLLM 可以使用的好语音。如果您在电脑设置中添加一个，StarkLLM 就会用它朗读。",
+  "Reading aloud": "朗读",
+  "Each language has its own voice. StarkLLM fetches a voice only when you click, reads with it without the internet, and you can remove it again here.": "每种语言都有自己的语音。只有在您点击后，StarkLLM 才会下载语音；朗读时不需要联网，您也可以在这里删除语音。",
+  "Other languages": "其他语言"
 }

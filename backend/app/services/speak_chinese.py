@@ -2,10 +2,9 @@
 is read. Piper itself uses a model of 113 MB for that (g2pW), with libraries the engine does not have; pypinyin is a
 word list of less than 1 MB.
 
-Run as a file of its own by voice_service, with Piper's arguments: the engine's `app` package is not needed, and not
-always found, by the Python that speaks.
+Run as a file of its own by voice_service.speak_command (through onnx_quiet.RUN_QUIET), with Piper's arguments: the
+engine's `app` package is not needed, and not always found, by the Python that speaks.
 """
-import os
 import re
 import sys
 
@@ -47,11 +46,7 @@ def phonemizer(base):
 
 
 def main():
-    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
-    here = os.path.dirname(os.path.abspath(__file__))
-    sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != here]   # the files beside this one are not for Piper
-    import onnxruntime
-    onnxruntime.disable_telemetry_events()
+    sys.stdin.reconfigure(encoding="utf-8")      # Windows would read the text in its own character set
     from piper_tts import phonemize_chinese
     phonemize_chinese.ChinesePhonemizer = phonemizer(phonemize_chinese.ChinesePhonemizer)
     from piper_tts.__main__ import main as piper

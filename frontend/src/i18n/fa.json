@@ -2633,5 +2633,21 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "کلیک به صفحه نرسید و چیزی فشرده نشد؛ پنجره مرورگر کوچک یا پنهان شده است",
   "Run as a web task": "اجرا به‌عنوان کار وب",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "این کار یک کار وب است: StarkLLM خودش صفحه را باز می‌کند، قدم‌ها را جلوی چشم شما انجام می‌دهد و پیش از فرستادن هر چیزی از شما می‌پرسد.",
-  "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد."
+  "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد.",
+  "Voice download": "دانلود صدا",
+  "There is no voice on this PC for the language of this text.": "روی این رایانه صدایی برای زبان این متن نیست.",
+  "StarkLLM does not know the language of this text, so it does not read it aloud.": "StarkLLM زبان این متن را نمی‌شناسد، برای همین آن را نمی‌خواند.",
+  "There is no voice for {language} on this PC yet.": "روی این رایانه هنوز صدایی برای زبان {language} نیست.",
+  "StarkLLM has no voice for {language} yet, so it does not read this aloud.": "StarkLLM هنوز صدایی برای زبان {language} ندارد، برای همین این متن را نمی‌خواند.",
+  "If you add a voice for {language} in the settings of your computer, StarkLLM reads with it.": "اگر در تنظیمات رایانه صدایی برای زبان {language} اضافه کنید، StarkLLM با آن می‌خواند.",
+  "The voice is fetched once and then reads aloud without the internet.": "صدا یک بار دانلود می‌شود و بعد بدون اینترنت می‌خواند.",
+  "StarkLLM is offline, so the voice cannot be fetched now.": "StarkLLM آفلاین است، برای همین صدا را الان نمی‌شود دانلود کرد.",
+  "Use this computer's voice": "خواندن با صدای این رایانه",
+  "On this PC ({size})": "روی این رایانه ({size})",
+  "Came with StarkLLM": "همراه StarkLLM آمده است",
+  "Your computer has a voice for this language.": "رایانه شما برای این زبان صدا دارد.",
+  "There is no good voice for this language yet that StarkLLM may use. If you add one in the settings of your computer, StarkLLM reads with it.": "برای این زبان هنوز صدای خوبی که StarkLLM اجازه استفاده از آن را داشته باشد نیست. اگر در تنظیمات رایانه صدایی اضافه کنید، StarkLLM با آن می‌خواند.",
+  "Reading aloud": "خواندن متن با صدا",
+  "Each language has its own voice. StarkLLM fetches a voice only when you click, reads with it without the internet, and you can remove it again here.": "هر زبان صدای خودش را دارد. StarkLLM فقط وقتی کلیک کنید صدا را دانلود می‌کند، با آن بدون اینترنت می‌خواند و می‌توانید همین‌جا آن را پاک کنید.",
+  "Other languages": "زبان‌های دیگر"
 }

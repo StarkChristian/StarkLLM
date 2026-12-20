@@ -6,6 +6,7 @@ import OcrSettings from './OcrSettings';
 import ChatSettings from './ChatSettings';
 import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
+import VoicePackages from './VoicePackages';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
 import { useLucyVisible } from './Lucy';
@@ -1348,6 +1349,7 @@ print(response.choices[0].message.content)`;
             </div>
           )}
 
+          {shown === 'language' && <VoicePackages token={token} />}
           {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
           {shown === 'chat' && <ChatSettings token={token} currentModel={currentModel} />}
           {/* ───── Watched folders for letters ───── */}

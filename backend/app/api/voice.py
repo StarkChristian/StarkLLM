@@ -6,7 +6,7 @@ import logging
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, BackgroundTasks
 from app.api.auth import get_current_user
 from app.services import vault
-from app.services.voice_service import voice_service, mark_ai_generated, AI_MARK, available_voices, voice_for_language
+from app.services.voice_service import voice_service, mark_ai_generated, AI_MARK, available_voices, voice_for_language, NoVoice
 from pydantic import BaseModel
 from typing import Optional
 from fastapi.responses import FileResponse
@@ -54,11 +54,17 @@ def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
     fd, temp_audio_path = tempfile.mkstemp(suffix=".wav", dir=vault.temp_dir())
     os.close(fd)
     try:
-        voice_service.synthesize(req.text, temp_audio_path, req.voice or (voice_for_language(req.language) if req.language else None))
+        voice = req.voice or (voice_for_language(req.language) if req.language else None)
+        if req.language and not voice:
+            raise NoVoice("There is no voice for this language on this PC.")
+        voice_service.synthesize(req.text, temp_audio_path, voice)
         mark_ai_generated(temp_audio_path)
         background_tasks.add_task(remove_file, temp_audio_path)
         return FileResponse(temp_audio_path, media_type="audio/wav", filename="tts.wav",
                             headers={"X-AI-Generated": AI_MARK})
+    except NoVoice as e:
+        os.unlink(temp_audio_path)
+        raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         logger.error("Voice synthesis error:", exc_info=True)
         # Clean up temp file on error

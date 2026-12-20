@@ -2633,5 +2633,21 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "tıklama sayfaya ulaşmadı ve hiçbir şeye basılmadı; tarayıcı penceresi simge durumunda veya gizli",
   "Run as a web task": "Web görevi olarak çalıştır",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Bu bir web görevi işi: StarkLLM sayfayı kendisi açar, izleyebileceğin adımları yapar ve bir şey göndermeden önce sana sorar.",
-  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu."
+  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu.",
+  "Voice download": "Ses indirme",
+  "There is no voice on this PC for the language of this text.": "Bu bilgisayarda bu metnin dili için bir ses yok.",
+  "StarkLLM does not know the language of this text, so it does not read it aloud.": "StarkLLM bu metnin dilini tanımıyor, bu yüzden sesli okumuyor.",
+  "There is no voice for {language} on this PC yet.": "Bu bilgisayarda bu dil için henüz ses yok: {language}.",
+  "StarkLLM has no voice for {language} yet, so it does not read this aloud.": "StarkLLM'de bu dil ({language}) için henüz ses yok, bu yüzden bunu sesli okumuyor.",
+  "If you add a voice for {language} in the settings of your computer, StarkLLM reads with it.": "Bilgisayarının ayarlarında bu dil ({language}) için bir ses eklersen StarkLLM onunla okur.",
+  "The voice is fetched once and then reads aloud without the internet.": "Ses bir kez indirilir, sonra internet olmadan okur.",
+  "StarkLLM is offline, so the voice cannot be fetched now.": "StarkLLM çevrimdışı, bu yüzden ses şimdi indirilemez.",
+  "Use this computer's voice": "Bu bilgisayarın sesini kullan",
+  "On this PC ({size})": "Bu bilgisayarda ({size})",
+  "Came with StarkLLM": "StarkLLM ile birlikte geldi",
+  "Your computer has a voice for this language.": "Bilgisayarında bu dil için bir ses var.",
+  "There is no good voice for this language yet that StarkLLM may use. If you add one in the settings of your computer, StarkLLM reads with it.": "Bu dil için StarkLLM'nin kullanabileceği iyi bir ses henüz yok. Bilgisayarının ayarlarında bir ses eklersen StarkLLM onunla okur.",
+  "Reading aloud": "Sesli okuma",
+  "Each language has its own voice. StarkLLM fetches a voice only when you click, reads with it without the internet, and you can remove it again here.": "Her dilin kendi sesi var. StarkLLM bir sesi yalnızca tıkladığında indirir, internet olmadan onunla okur ve sesi buradan kaldırabilirsin.",
+  "Other languages": "Diğer diller"
 }
