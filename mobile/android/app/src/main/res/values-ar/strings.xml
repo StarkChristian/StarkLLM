@@ -100,7 +100,7 @@
     <string name="chats_earlier">سابقًا</string>
     <string name="manage_workspaces">إدارة مساحات العمل</string>
     <string name="home_title">اليوم</string>
-    <string name="new_chat_hint">اسأل عن رسالة أو عن أي شيء آخر</string>
+    <string name="new_chat_hint">اسأل عن خطاب أو عن أي شيء آخر</string>
     <string name="asks_in">يسأل في</string>
     <string name="recent_chats">المحادثات الأخيرة</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
@@ -285,11 +285,11 @@
     <string name="queue_hint">تُحفظ الأسئلة مشفّرة على هذا الهاتف فقط، ولا تُرسَل إلا إلى جهاز الكمبيوتر الخاص بك.</string>
     <string name="widget_cover_name">مواعيد StarkLLM النهائية (الشاشة الخارجية)</string>
     <string name="kind_debt_collection">تحصيل ديون</string>
-    <string name="kind_reminder">تذكير</string>
+    <string name="kind_reminder">تذكير بالدفع</string>
     <string name="kind_fine">غرامة</string>
     <string name="kind_tax_notice">إشعار ضريبي</string>
     <string name="kind_payslip">قسيمة راتب</string>
-    <string name="kind_termination">إلغاء</string>
+    <string name="kind_termination">إنهاء العقد</string>
     <string name="kind_statement">كشف حساب</string>
     <string name="kind_invoice">فاتورة</string>
     <string name="kind_job_offer">عرض عمل</string>

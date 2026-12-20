@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -25,6 +26,39 @@ class AddressTest {
                 // "\\n" and "\\'" are escapes of the file, not letters of a word
                 for (line in lines) assertTrue("$folder: $line", found.find(line.substringAfter('>').replace(Regex("\\\\."), " ")) == null)
             }
+        }
+    }
+
+    /** a second word for a chat or a letter, beside the one the app uses */
+    private val secondWords = mapOf(
+        "-de" to "\\b(Unterhaltung|Konversation)",
+        "-es" to "conversaci",
+        "-fr" to "\\b(discussion|conversation|lettre)",
+        "-it" to "\\b(conversazion|chieda\\b)",
+        "-ar" to "\u062F\u0631\u062F\u0634|\u0639\u0646 \u0631\u0633\u0627\u0644\u0629",
+        "-zh" to "\u804A\u5929|\u4F1A\u8BDD|\u4E00\u5C01\u4FE1(?!\u4EF6)",
+        "-ja" to "\u4F1A\u8A71",
+    )
+
+    @Test
+    fun oneWordForAChatAndOneForALetter() {
+        for ((dir, words) in secondWords) for (folder in listOf(dir, "$dir-sw600dp")) {
+            for (line in File("src/main/res/values$folder/strings.xml").readLines()) {
+                assertTrue("$folder: $line", Regex("(?iU)$words").find(line.substringAfter('>').replace(Regex("\\\\."), " ")) == null)
+            }
+        }
+    }
+
+    /** The kinds of letters: a demand for payment is no calendar reminder, and the end of a contract is not the Cancel button */
+    @Test
+    fun kindsOfLettersAreNotTheWordsOfTheApp() {
+        fun text(dir: String, name: String) =
+            Regex("<string name=\"$name\"[^>]*>(.*?)</string>").find(File("src/main/res/values$dir/strings.xml").readText())!!.groupValues[1]
+        assertEquals("Recordatorio de pago", text("-es", "kind_reminder"))
+        assertEquals("Rappel de paiement", text("-fr", "kind_reminder"))
+        assertEquals("\u062A\u0630\u0643\u064A\u0631 \u0628\u0627\u0644\u062F\u0641\u0639", text("-ar", "kind_reminder"))
+        for (dir in listOf("", "-de", "-es", "-fr", "-it", "-tr", "-zh", "-ja", "-ar", "-fa")) {
+            assertTrue(dir, text(dir, "kind_termination") != text(dir, "cancel"))
         }
     }
 }

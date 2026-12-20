@@ -278,7 +278,7 @@
     <string name="queue_hint">Las preguntas se guardan cifradas solo en este teléfono y se envían solo a su PC.</string>
     <string name="widget_cover_name">Plazos de StarkLLM (pantalla externa)</string>
     <string name="kind_debt_collection">Reclamación de deuda</string>
-    <string name="kind_reminder">Recordatorio</string>
+    <string name="kind_reminder">Recordatorio de pago</string>
     <string name="kind_fine">Multa</string>
     <string name="kind_tax_notice">Aviso de impuestos</string>
     <string name="kind_payslip">Recibo de nómina</string>
