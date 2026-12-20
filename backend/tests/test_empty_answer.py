@@ -125,6 +125,38 @@ def test_the_answer_around_a_second_call_is_kept(env):
     assert ask(result, True, chat_id).text.strip() == "Der Elternabend steht in Ihren Notizen."
 
 
+TWO = "L\u00f6sche die Zeile mit der Milch und \u00e4ndere die Uhrzeit in der Datei termine.txt."
+
+
+@pytest.mark.parametrize("stream", [True, False])
+def test_one_of_two_changes_done_is_not_said_to_be_both(env, stream):
+    ask, after_tool, asked, replies, saved = env
+    chat_id, result = after_tool(TWO)
+    replies += [lines(), lines("Ich habe beide \u00c4nderungen vorgenommen: Die Zeile wurde gel\u00f6scht und die Uhrzeit wurde ge\u00e4ndert.")]
+    said = text_of(ask(result, stream, chat_id), stream)
+    second = "\n".join(m["content"] for m in asked[1]["messages"])
+    assert "If part of what the user asked for has not been done, say so plainly" in second
+    assert said.startswith("Ich habe beide") and said.count("Diese Schritte wurden gestartet:") == 1 and "1. `notes: write_file`: ausgef\u00fchrt" in said
+    assert "2. `" not in said and saved(chat_id)[-1].strip() == said.strip()
+
+
+@pytest.mark.parametrize("stream", [True, False])
+def test_a_false_both_done_after_a_failed_change_still_gets_the_note(env, stream):
+    from app.services import change_claims
+    ask, after_tool, asked, replies, saved = env
+    chat_id, result = after_tool(TWO, result="Error: the tool reported an error. disk full")
+    replies += [lines(), lines("Ich habe beide \u00c4nderungen vorgenommen: Die Zeile wurde gel\u00f6scht und die Uhrzeit wurde ge\u00e4ndert.")]
+    said = text_of(ask(result, stream, chat_id), stream)
+    assert change_claims.note("de").strip() in said and "Diese Schritte" not in said
+
+
+def test_a_normal_answer_after_a_change_gets_no_steps(env):
+    ask, after_tool, asked, replies, saved = env
+    chat_id, result = after_tool(TWO)
+    replies += [lines("Die Zeile wurde gel\u00f6scht.")]
+    assert ask(result, True, chat_id).text.strip() == "Die Zeile wurde gel\u00f6scht."
+
+
 @pytest.mark.parametrize("stream", [True, False])
 def test_the_limit_reached_without_a_word_is_called_thinking(env, stream):
     ask, after_tool, asked, replies, saved = env

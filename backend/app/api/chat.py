@@ -1677,7 +1677,7 @@ async def _call_prepare(ct):
             another language (other): no tools, a plain nudge at the end"""
         return _no_tools(msgs) + [{"role": "system", "content": ct._language.nudge(other) if other else refused_calls.ECHO_NUDGE}]
     ct._without_tools = _without_tools
-    ct._once = lambda msgs: empty_answer.Once(lambda: _no_tools(msgs)) if ct.tool_result_turn else None  # no word after a tool
+    ct._once = lambda msgs: empty_answer.once_for(ct, lambda: _no_tools(msgs))  # no word after a tool
     ct._steps = empty_answer.steps(ct)
 
     # the notices, warnings and tips of this answer: in the language of the answer (2.8: they were in the interface
@@ -1717,8 +1717,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
-        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
+    ct._after_notes = empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
+        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
 
 
 async def _call_streamed(ct):

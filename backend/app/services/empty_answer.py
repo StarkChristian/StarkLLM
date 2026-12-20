@@ -19,7 +19,8 @@ logger = logging.getLogger(__name__)
 MAX_STEPS = 12
 
 NUDGE = ("The tools have run, and their results are above. Do not call any tool. Write the answer to the user's question now, "
-         "in the language of that question: what came out, and what was done.")
+         "in the language of that question: what came out, and what was done. If part of what the user asked for has not been done, "
+         "say so plainly: only the tool calls above have run, nothing else.")
 
 # code: (no answer, all room used for thinking, what ran, ran, did not work, cancelled, what to do after tools, what to do)
 TEXTS = {
@@ -64,6 +65,14 @@ class Once:
     def messages(self) -> list:
         self.asked = True
         return self._messages() + [{"role": "system", "content": NUDGE}]
+
+
+def once_for(ct, messages: Callable[[], list]) -> Optional[Once]:
+    """The second request of this turn, when a tool ran before it; ct remembers it for after_notes."""
+    if not ct.tool_result_turn:
+        return None
+    ct._only_answers = getattr(ct, "_only_answers", []) + [Once(messages)]
+    return ct._only_answers[-1]
 
 
 def without_calls(text: str) -> str:
@@ -126,8 +135,24 @@ def note(language: Optional[str], done: List[Tuple[str, int]] = (), thought: boo
     first = t[1 if thought else 0]
     if not done:
         return f"{first} {t[7]}"
-    lines = [f"{n}. `{name.replace('`', '')}`: {t[how]}" for n, (name, how) in enumerate(done, 1)][-MAX_STEPS:]
-    return f"{first} {t[2]}\n\n" + "\n".join(lines) + f"\n\n{t[6]}"
+    return f"{first} {t[2]}\n\n{_lines(t, done)}\n\n{t[6]}"
+
+
+def _lines(t: tuple, done: List[Tuple[str, int]]) -> str:
+    return "\n".join([f"{n}. `{name.replace('`', '')}`: {t[how]}" for n, (name, how) in enumerate(done, 1)][-MAX_STEPS:])
+
+
+def after_notes(ct, language: Optional[str], notes):
+    """The chat's notes after the answer with the steps in front of them, when a model that had gone silent says in its
+    second request that something was changed: with one of two changes done it may say "both". How many changes the user
+    asked for cannot be counted for certain; which steps ran can be shown. Nothing changed at all: change_claims says it."""
+    def run(answer: str) -> str:
+        rest, t = notes(answer), TEXTS.get((language or "en").lower().split("-")[0], TEXTS["en"])
+        asked = any(o.asked for o in getattr(ct, "_only_answers", []))
+        if not asked or not ct._steps or t[2] in answer or change_claims.note(language) in rest or not change_claims.claims(answer):
+            return rest
+        return f"\n\n{t[2]}\n\n{_lines(t, ct._steps)}" + rest
+    return run
 
 
 def is_empty(error: Exception) -> bool:
