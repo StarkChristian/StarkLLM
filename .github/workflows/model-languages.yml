@@ -42,18 +42,20 @@ jobs:
           nproc; free -g; df -h /
       - name: Measure
         env:
-          MODEL: ${{ matrix.model }}
-          ARGS: ${{ matrix.args }}
+          MODELS: ${{ matrix.model }}
         run: |
-          echo "FILE=answers-$(echo "$MODEL" | tr ':/,' '---')-${{ strategy.job-index }}" >> "$GITHUB_ENV"
-          # shellcheck disable=SC2086
-          python3 eval/model-languages/run.py --models "$MODEL" $ARGS --pull --minutes 320 --out out/answers.jsonl
+          python3 eval/model-pictures/pictures.py --check
+          for m in $MODELS; do
+            ollama pull "$m" > /dev/null 2>&1 || ollama pull "$m"
+            python3 eval/model-pictures/pictures.py --models "$m" || python3 eval/model-pictures/pictures.py --models "$m"
+            ollama rm "$m"
+          done
       - name: Table
         if: always()
-        run: python3 eval/model-languages/run.py --summary --out out/answers.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 eval/model-pictures/pictures.py --table | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: ${{ env.FILE }}
-          path: out/answers.jsonl
+          name: pictures
+          path: eval/model-pictures/results
           retention-days: 30
