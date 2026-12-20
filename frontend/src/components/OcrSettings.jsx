@@ -29,7 +29,7 @@ export default function OcrSettings({ token }) {
       const res = await fetch('/api/v1/ocr/languages', { headers });
       if (!res.ok) throw new Error(String(res.status));
       take(await res.json());
-    } catch (_) {
+    } catch {
       toast.error(t('Could not load the reading languages.'));
     }
   };
@@ -50,7 +50,7 @@ export default function OcrSettings({ token }) {
       }
       kind = ocrFailure(res.status, body.detail, options.method === 'POST');
       detail = ocrFailureDetail(body.detail);
-    } catch (_) {
+    } catch {
       // no answer at all
     } finally {
       setBusy(null);
