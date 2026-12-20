@@ -4,6 +4,7 @@ import android.content.Context
 import com.starkllm.app.ui.ChatLayout
 import com.starkllm.app.ui.DEFAULT_THEME
 import kotlinx.serialization.builtins.ListSerializer
+import java.time.LocalDate
 
 /**
  * The phone's own settings and small caches: app lock, reminders, the chosen workspace and model, the deadlines the
@@ -144,7 +145,8 @@ const val RECENT_OVERDUE_DAYS = 14
  * widget show the first lines, the reminders follow the same order (#573, tablet round 14 Dec 2026: the home card
  * began with overdue lines from February while the invoice due today was not on it).
  */
-fun openDeadlines(all: List<Deadline>): List<Deadline> = all.filter { !it.done }.sortedWith(PRESSING_FIRST)
+fun openDeadlines(all: List<Deadline>, today: LocalDate = phoneToday()): List<Deadline> =
+    all.filter { !it.done }.map { it.onDay(today) }.sortedWith(PRESSING_FIRST)
 
 /** The one order of deadlines, most pressing first (see openDeadlines); the home card, the widget and the shade use it */
 val PRESSING_FIRST: Comparator<Deadline> = run {
