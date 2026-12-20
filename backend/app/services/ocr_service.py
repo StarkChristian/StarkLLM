@@ -126,6 +126,39 @@ def tesseract_lang(languages: List[str]) -> str:
     return "+".join(langs)
 
 
+_RTL_LETTER = re.compile(r"[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]")
+_LATIN_LETTER = re.compile(r"[^\W\d_\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]")
+_LATIN_WORD = re.compile(r"[A-Za-z\u00c0-\u024f0-9]")
+
+
+def in_reading_order(words: List[tuple]) -> List[str]:
+    """The words of a line [(word, left edge)] as they are read. Tesseract gives the words of an Arabic or Persian line from
+    right to left, also the Latin ones in it, so an account number in groups came out backwards ("3 8900 4567 ... IR58" for
+    "IR58 ... 4567 8900 3"): in all 28 drawn pages of the test of 20 Dec 2026. Words that begin with a Latin one are read
+    from left to right there; groups of digits alone are not, and an amount with its currency stays as it is."""
+    texts = [w for w, _ in words]
+    if any(left is None for _, left in words) or not any(_RTL_LETTER.search(w) for w in texts):
+        return texts
+    out, run = [], []
+
+    def close():
+        seen = sorted(run, key=lambda w: w[1])
+        money = len(seen) == 2 and sum(w.isalpha() for w, _ in seen) == 1 and any(c.isdigit() for w, _ in seen for c in w)
+        if len(seen) > 1 and _LATIN_LETTER.search(seen[0][0]) and not money:
+            out.extend(w for w, _ in seen)
+        else:
+            out.extend(w for w, _ in run)
+        run.clear()
+    for word in words:
+        if _LATIN_WORD.search(word[0]) and not _RTL_LETTER.search(word[0]):
+            run.append(word)
+        else:
+            close()
+            out.append(word[0])
+    close()
+    return out
+
+
 # words that are frequent in letters of one Latin language and rare in English and German letters; a page is read again
 # in that language when they are plainly its words (latin_language)
 LATIN_WORDS: Dict[str, frozenset] = {
@@ -279,12 +312,12 @@ class OcrService:
                 if "left" in data:
                     boxes.append((data["left"][i], data["top"][i], data["left"][i] + data["width"][i], data["top"][i] + data["height"][i]))
             key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
-            lines.setdefault(key, []).append(word)
+            lines.setdefault(key, []).append((word, data["left"][i] if "left" in data else None))
         parts, last_par = [], None
         for (block, par, _line), words in lines.items():
             if last_par is not None and (block, par) != last_par:
                 parts.append("")
-            parts.append(" ".join(words))
+            parts.append(" ".join(in_reading_order(words)))
             last_par = (block, par)
         confidence = sum(confidences) / len(confidences) if confidences else 0.0
         box = tuple(pick(b[n] for b in boxes) for n, pick in enumerate((min, min, max, max))) if boxes else None
