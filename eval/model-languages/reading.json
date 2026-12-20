@@ -5,7 +5,7 @@
     {"model": "qwen3:8b", "lang": "fa", "answers": 15, "points": 88, "grade": "usable", "found": "Understands and explains well. Invented words in ideas and recipes, and letters with mistakes: about half can be sent."},
     {"model": "qwen3:14b", "lang": "fa", "answers": 27, "points": 85, "grade": "usable", "found": "Understands and explains. Of 15 letters 2 can be sent as they are, 4 after one small correction; often a religious formula nobody asked for."},
     {"model": "gemma3:4b", "lang": "fa", "answers": 23, "points": 91, "grade": "usable", "found": "Clearly better than the other small model. Letters sometimes in spoken language."},
-    {"model": "gemma3:12b", "lang": "fa", "answers": 25, "points": 82, "grade": "usable", "found": "Natural Persian. Of 15 letters 3 can be sent as they are, 8 after one small correction; seven carry a wrong date nobody asked for."},
+    {"model": "gemma3:12b", "lang": "fa", "answers": 25, "points": 82, "grade": "usable", "found": "Natural Persian. Of 15 letters 3 can be sent as they are, 8 after one small correction; nine carry a wrong date nobody asked for."},
     {"model": "qwen3:14b", "lang": "ar", "answers": 15, "points": 93, "grade": "usable", "found": "Understands and explains; one Chinese word mixed in, one recipe that is none."},
     {"model": "qwen3:14b", "lang": "tr", "answers": 15, "points": 100, "grade": "usable", "found": "Correct, with some clumsy sentences."},
     {"model": "qwen3:14b", "lang": "zh", "answers": 15, "points": 100, "grade": "good", "found": "Natural."},
