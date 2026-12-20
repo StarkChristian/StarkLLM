@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { FolderOpen, FolderPlus, RefreshCw, Zap, ChevronDown, ChevronRight, File, AlertCircle, CheckCircle, Clock, Loader, X, Database, Search, Eye, Info, Trash2, Copy, Check, ExternalLink, AlertTriangle } from 'lucide-react';
+import { FolderOpen, FolderPlus, RefreshCw, Zap, ChevronDown, ChevronRight, File, AlertCircle, CheckCircle, Clock, Loader, X, Database, Search, Eye, Trash2, Copy, Check, ExternalLink, AlertTriangle } from 'lucide-react';
 import styles from './KnowledgeBase.module.css';
 import EmptyState from './EmptyState';
 import { serverDate } from '../utils/time';
@@ -724,11 +724,11 @@ export default function KnowledgeBase({ token }) {
     const root = kbConfig && kbConfig.container_kb_path;
     if (autoAdded.current || loading || error || !root || folders.some(f => f.folder_path === root)) return;
     let done = false;
-    try { done = localStorage.getItem('starkllm_kb_root_added') === '1'; } catch (_) { /* private mode */ }
+    try { done = localStorage.getItem('starkllm_kb_root_added') === '1'; } catch { /* private mode */ }
     if (done) return;
     autoAdded.current = true;
     handleAddFolder(root, t('My knowledge base folder')).then((ok) => {
-      if (ok) { try { localStorage.setItem('starkllm_kb_root_added', '1'); } catch (_) { /* private mode */ } }
+      if (ok) { try { localStorage.setItem('starkllm_kb_root_added', '1'); } catch { /* private mode */ } }
     });
   }, [kbConfig, loading, error, folders]);
 
@@ -744,7 +744,7 @@ export default function KnowledgeBase({ token }) {
         if (!res.ok) throw new Error('Failed to load preview');
         const data = await res.json();
         setPreviewText(data.preview || t('No text preview available.'));
-      } catch (err) {
+      } catch {
         setPreviewText(t('Error loading preview.'));
       } finally {
         setPreviewLoading(false);

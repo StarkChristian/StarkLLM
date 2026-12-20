@@ -101,7 +101,7 @@ export default function SystemStatusWidget({ token }) {
         setData(json);
         setLastChecked(new Date());
       }
-    } catch (_) {}
+    } catch {}
     setLoading(false);
   }, [token]);
 
@@ -280,7 +280,7 @@ export function SidebarStatusDot({ token }) {
           const json = await res.json();
           setOverall(deriveOverall(json));
         }
-      } catch (_) {
+      } catch {
         setOverall('offline');
       }
     };

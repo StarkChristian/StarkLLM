@@ -294,6 +294,8 @@ export function lucyFind(articles, question, { limit = 3 } = {}) {
       const inHead = has(s, w.term, 'head', w.whole);
       if (inHead || has(s, w.term, 'hay', w.whole)) { got += w.idf; words += 1; }
       if (inHead) bonus += w.idf;
+      // the very word before one that only begins like it: Persian "poshtiban" (backup), not "poshtibani" (support)
+      if (!w.cjk && s.headWords.includes(w.word)) bonus += w.idf / 10;
       if (has(s, w.term, 'name', w.whole)) bonus += w.idf;     // the article is about it
     }
     if (got) scored.push({ section: s, share: got / total, score: got + bonus, words });
