@@ -71,3 +71,13 @@ def test_other_amounts_and_chats_without_a_correction_stay():
     assert run(f"{DOCS}:\n- A lock: 310 more", turns, [GIVEN, FIXES["en"]])[DOCS] == ["A lock: 310 more"]
     calm = [u(GIVEN), a("Before tax 4,080."), u("Thank you."), a("With pleasure, 5,040 would be 8 hours.")]
     assert "4,080" in str(run(f"{DOCS}:\n- Gate before tax: 4,080", calm, [GIVEN, "Thank you."])[DOCS])
+
+
+def test_a_right_amount_is_not_taken_for_an_old_one():
+    """Both 5,900 - shelf 3,500 = 2,400 = the two hours more times the day rate of the fence (review, 20 December 2026)."""
+    said, fix = "Shelf: 5 hours at 500 per hour. Fence: 2 days at 1,200 per day.", "Not 5 hours but 7."
+    turns = [u(said), a("Shelf 2,500; fence 2,400."), u(fix), a("Shelf 3,500; fence still 2,400. Both 5,900.")]
+    old = f"{DOCS}:\n- Shelf 2,500\n- Fence 2,400\n- Both 4,900"
+    out = run(f"{DOCS}:\n- Shelf 3,500\n- Fence 2,400\n- Both 5,900", turns, [said, fix], old)[DOCS]
+    assert out[:3] == ["Shelf 3,500", "Fence 2,400", "Both 5,900"] and "4,900" not in str(out).replace("4,900 (?)", "")
+    assert run(f"{DOCS}:\n- Shelf 2,500\n- Fence 2,400", turns, [said, fix])[DOCS] == ["Shelf 3,500", "Fence 2,400"]

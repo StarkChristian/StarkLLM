@@ -23,10 +23,12 @@ from app.services.locale_rules import normalize_digits
 UNSURE = "(?)"
 MOST_NUMBERS = 120         # numbers of the user a change is multiplied with
 EXACT = Decimal("0.02")    # cents are rounded
+CENT = Decimal("0.01")
 THOUSANDS = 1000           # "4,080" without a currency is an amount, "480" is not
 SMALLEST = 100             # under this an amount may fit by chance
 MOST_AMOUNTS = 16          # amounts tried as parts of a sum
 MAX_CORRECTION = 400       # characters of a message the user typed
+MOST_CHANGES = 20          # the newest corrections of a chat
 _NUMBER = re.compile(r"\d(?:[\d.,\u066b\u066c\u060c'\u2019\u00a0\u202f ]*\d)?")
 
 
@@ -60,7 +62,7 @@ def changes(told: List[str]) -> List[Change]:
             if len(old) == len(new) == 1 and not cv.same(old[0], new[0]) \
                     and len({summary_corrections.unit(piece, v) for v in old + new} - {None}) <= 1:
                 out.append(Change(at, _figure(old[0]), _figure(new[0]), (old[0], new[0])))
-    return out
+    return out[-MOST_CHANGES:]
 
 
 def _factors(numbers: list, percents: list) -> tuple:
@@ -80,8 +82,9 @@ class _Figures(NamedTuple):
 
 def _figures(told: list, said_in: list) -> _Figures:
     texts = list(told) + [p for t in said_in for p in t.passages] + [t.text for t in said_in if not t.user and not t.alone]
-    given = [v for text in texts for v in cv.values(text)]
-    mine = [(v, text) for text in told for v in cv.values(text) if v.kind == "num"]
+    read = [(v, i) for i, text in enumerate(texts) for v in cv.values(text)]       # once: a long price list takes seconds
+    given = [v for v, _ in read]
+    mine = [(v, texts[i]) for v, i in read if i < len(told) and v.kind == "num"]
     percents = {v.key[0] for v, text in mine if _is_percent(text, v)}
     numbers = {v.key[0] for v, text in mine if not _is_percent(text, v) and v.key[0] > 0}
     return _Figures(given, sorted(numbers)[:MOST_NUMBERS], sorted(p for p in percents if 0 < p < 100)[:6])
@@ -120,7 +123,7 @@ class Stale:
             return
         self.given, numbers, percents = _figures(told, said_in)
         times, self.shares = _factors(numbers, percents)
-        self.numbers = numbers
+        self.numbers, self._from = numbers, {}
         self.parts = [(c, q, (c.new - c.old) * q) for c in self.changes for q in times]
         at = _place(told, said_in) - 1
         for t in said_in:
@@ -138,8 +141,9 @@ class Stale:
         pool = list(dict.fromkeys(n.key[0] for n in amounts if n.key[0] not in after))[:MOST_AMOUNTS]
         old = {n for n in pool if self.follows(n)}
         mine = [n for n in self.numbers if n >= THOUSANDS][:MOST_AMOUNTS - 4]
+        still = [n for n in dict.fromkeys(n.key[0] for n in amounts) if n in after and not self._new(n)][:4]      # "the fence is still 2,400"
         for _ in range(2):         # the sum, and the total worked out from the sum
-            others = [n for n in pool if n not in old] + mine
+            others = [n for n in pool if n not in old] + still + mine
             sums = {a * s for a in old for s in self.shares}
             sums |= {(a + sum(more)) * s for a in old for k in (1, 2, 3) for more in combinations(others, k) for s in self.shares} if old else set()
             old |= {n for n in pool if n in sums and not self._new(n)}
@@ -150,6 +154,8 @@ class Stale:
 
     def new_of(self, v):
         """The amount of a later answer that took the place of this one, or None when there is none or more than one."""
+        if not self._rests(v):
+            return None
         found = []
         for at, values in self.after + [(self.changes[-1].at, self.noted)]:
             for n in values:
@@ -161,16 +167,35 @@ class Stale:
         # an answer that names the old amount without the new one takes it for right
         return None if any(cv.find(v, values) and not cv.find(found[0], values) for _, values in self.after) else found[0]
 
-    def _gives(self, figure: Decimal, amount: Decimal) -> bool:
-        """The amount is the figure times a number of the user, perhaps with another of their numbers added."""
-        return any(figure * q + m == amount for _, q, _ in self.parts if q != 1 for m in [Decimal(0)] + [n for n in self.numbers if n >= SMALLEST])
+    def _gives(self, figure: Decimal, amount: Decimal, taxed: bool = False) -> bool:
+        """The amount is the figure times a number of the user, perhaps with another of their numbers added; taxed: or with
+        a percentage of the user on it."""
+        if figure not in self._from:
+            added = [Decimal(0)] + [n for n in self.numbers if n >= SMALLEST]
+            self._from[figure] = {figure * q + m for q in [Decimal(1)] + self.numbers if q != 1 for m in added}
+        if amount in self._from[figure]:
+            return True
+        # the cents were rounded: 4,855.20 / 1.19
+        near = [(amount / s).quantize(CENT) + d for s in self.shares if s != 1 for d in (0, CENT, -CENT)] if taxed else []
+        return any(n in self._from[figure] for n in near)
 
     def follows(self, amount: Decimal) -> bool:
         """The amount comes from the old figure, and not from the new one."""
-        return any(self._gives(c.old, amount) for c in self.changes) and not self._new(amount)
+        return self._gives_any(False, amount) and not self._new(amount)
 
     def _new(self, amount: Decimal) -> bool:
-        return any(self._gives(c.new, amount) for c in self.changes)
+        return self._gives_any(True, amount)
+
+    def _gives_any(self, new: bool, amount: Decimal, taxed: bool = False) -> bool:
+        return any(self._gives(c.new if new else c.old, amount, taxed) for c in self.changes)
+
+    def _rests(self, v) -> bool:
+        """The amount rests on the old figure and has a successor. "Shelf 3,500, both 5,900" also differ by a number of the
+        user times the change, and 3,500 is right."""
+        n = v.key[0]
+        if self._gives_any(True, n, True):
+            return False
+        return n in self.old or self._gives_any(False, n, True)
 
     def put(self, line: str, unsure: bool = False) -> str:
         if pasted_texts.without_label(line):

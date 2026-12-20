@@ -65,12 +65,12 @@ _NOT_AFTER = re.compile(  # right behind it: "850 de\u011fil", "850\u3067\u306f\
     r"|^[^\d.;,\u060c\n]{0,14}(?<!\w)\u0646\u0647\s*[,\u060c]", re.IGNORECASE)       # Persian "31 years no, 33 years"
 # "please never ...", the user's own order; Persian and Arabic escaped
 _NEVER = re.compile(
-    r"\b(?:never(?! (?:been|had|seen|heard|knew|was|were|did))|nie(?:mals)?|unter keinen umst\u00e4nden|auf keinen fall|jamais|nunca|jam\u00e1s|non \w+ mai|mai pi\u00f9|asla)\b"
+    r"\b(?:never(?! (?:mind|been|had|seen|heard|knew|was|were|did))|nie(?:mals)?|unter keinen umst\u00e4nden|auf keinen fall|jamais|nunca|jam\u00e1s|non \w+ mai|mai pi\u00f9|asla)\b"
     r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b"
     r"|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632|\u0644\u0627 [^.\n]{0,40}\u0623\u0628\u062f\u0627", re.IGNORECASE)
 _ORDER = re.compile(   # spoken to the assistant: "please", or the sentence (or what follows a colon) starts with the order
     r"\b(?:please|bitte|s'il te pla\u00eet|s'il vous pla\u00eet|stp|por favor|per favore|l\u00fctfen)\b|\u8bf7|\u304f\u3060\u3055\u3044"
-    r"|\u0644\u0637\u0641\u0627|\u0645\u0646 \u0641\u0636\u0644\u0643|(?:^|[:\uff1a] ?)(?:(?!(?:ich|wir|er|sie|es)\b)\w+ (?:\w+ ){0,4}niemals|never|(?:erw\u00e4hn|sag|schreib|nenn|verrat|sprich|erz\u00e4hl|gib|mach|verwend|benutz|frag)\w* (?:\w+ ){0,4}nie|ne \w+ jamais|jamais|nunca|non \w+ mai|asla|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632"
+    r"|\u0644\u0637\u0641\u0627|\u0645\u0646 \u0641\u0636\u0644\u0643|(?:^|[:\uff1a] ?)(?:(?!(?:ich|wir|er|sie|es)\b)\w+ (?:\w+ ){0,4}niemals|never(?! mind)|(?:erw\u00e4hn|sag|schreib|nenn|verrat|sprich|erz\u00e4hl|gib|mach|verwend|benutz|frag)\w* (?:\w+ ){0,4}nie|ne \w+ jamais|jamais|nunca|non \w+ mai|asla|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632"
     r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b|\u0644\u0627 )|\bnever mention it\b", re.IGNORECASE)
 MAX_WISH_MESSAGE = 400     # a wish stands in a message the user typed, never in a pasted letter
 _SENTENCE = re.compile(r"(?<=[^\d\s][.!?])\s+|(?<=\d{4}[.!?])\s+|(?<=\d[!?])\s+|(?<=[\u3002\uff01\uff1f\u061f])\s*|\n+")
