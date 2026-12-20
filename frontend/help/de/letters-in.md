@@ -8,13 +8,15 @@ StarkLLM kann Briefe lesen, die Sie fotografieren oder scannen, und neue Briefe 
 
 ## Fotos und Scans lesen {#ocr}
 
-Öffnen Sie **Fotos und Scans lesen**. StarkLLM liest Fotos und Scans auf diesem PC. Englisch und Deutsch sind im Programm enthalten.
+Öffnen Sie **Fotos und Scans lesen**. StarkLLM liest Fotos und Scans auf diesem PC. Zehn Sprachen sind im Programm enthalten: Englisch, Chinesisch, Spanisch, Arabisch, Französisch, Deutsch, Japanisch, Türkisch, Persisch und Italienisch. Bis Sie selbst wählen, sind Englisch, Deutsch und die Sprache der App angehakt.
 
-1. Für eine andere Sprache wählen Sie daneben **Herunterladen**. Nur dieser Download nutzt das Internet, und es wird nichts über Sie oder Ihre Dokumente gesendet.
-2. Setzen Sie Häkchen bei den Sprachen Ihrer Briefe. Die Seite zeigt, wie viele gleichzeitig eingeschaltet sein können; je mehr, desto langsamer das Lesen.
+1. Setzen Sie Häkchen bei den Sprachen Ihrer Briefe, höchstens vier gleichzeitig. Mehr Sprachen machen das Lesen langsamer und unsicherer.
+2. Ist eine Sprache nicht installiert, wählen Sie daneben zuerst **Herunterladen**. Nur dieser Download nutzt das Internet, und es wird nichts über Sie oder Ihre Dokumente gesendet.
 3. Wählen Sie **Sprachen speichern**.
 
-Ein bereits gelesenes Dokument wird erst nach **Neu indexieren** erneut gelesen. Scheint ein Brief in einer Sprache zu sein, die nicht eingeschaltet ist, zeigt das Dokument eine Schaltfläche wie **Spanisch herunterladen** oder **Spanisch einschalten**.
+Ein bereits gelesenes Dokument wird erst nach **Neu indexieren** erneut gelesen. Scheint ein Brief in einer Sprache zu sein, die nicht eingeschaltet ist, zeigt das Dokument eine Schaltfläche wie **Spanisch einschalten** oder **Polnisch herunterladen**.
+
+Am besten lesbar ist ein scharfes, gerades Foto bei gutem Licht. Arabische und persische Briefe werden weniger zuverlässig gelesen als englische und deutsche: Bitte vergleichen Sie Namen, Beträge und Daten mit dem Brief.
 
 Lässt sich der Text nicht erkennen, liest ein KI-Modell das Bild, und StarkLLM übernimmt daraus keine Daten, Beträge oder Fristen.
 
