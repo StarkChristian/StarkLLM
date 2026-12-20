@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "Okuma dilleri yüklenemedi.",
   "Reading photos and scans": "Fotoğrafları ve taramaları okuma",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM, mektup fotoğraflarını ve taranmış sayfaları bu PC'de okur. İngilizce ve Almanca programla birlikte gelir. Diğer diller için önce dili indirin; internetten bir şey alınan tek an budur ve sizinle veya belgelerinizle ilgili hiçbir şey gönderilmez.",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM, mektup fotoğraflarını ve taranmış sayfaları bu PC'de okur. On dil programla birlikte gelir. Diğer diller için önce dili indirin; internetten bir şey alınan tek an budur ve sizinle veya belgelerinizle ilgili hiçbir şey gönderilmez.",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "Bu kurulumda metin tanıma kullanılamıyor. Görseller bunun yerine görsel model tarafından betimlenir.",
   "Not installed: {codes}. They are skipped.": "Kurulu değil: {codes}. Bunlar atlanır.",
   "Remove": "Kaldır",

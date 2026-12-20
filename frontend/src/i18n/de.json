@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "Die Lesesprachen konnten nicht geladen werden.",
   "Reading photos and scans": "Fotos und Scans lesen",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM liest Fotos von Briefen und eingescannte Seiten auf diesem PC. Englisch und Deutsch gehören zum Programm. Für andere Sprachen laden Sie die Sprache zuerst herunter; nur dabei wird etwas aus dem Internet geholt, und nichts über Sie oder Ihre Dokumente wird gesendet.",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM liest Fotos von Briefen und eingescannte Seiten auf diesem PC. Zehn Sprachen gehören zum Programm. Für andere Sprachen laden Sie die Sprache zuerst herunter; nur dabei wird etwas aus dem Internet geholt, und nichts über Sie oder Ihre Dokumente wird gesendet.",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "Die Texterkennung ist in dieser Installation nicht verfügbar. Bilder werden stattdessen vom Bildmodell beschrieben.",
   "Not installed: {codes}. They are skipped.": "Nicht installiert: {codes}. Sie werden übersprungen.",
   "Remove": "Entfernen",

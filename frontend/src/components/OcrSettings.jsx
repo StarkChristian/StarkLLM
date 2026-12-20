@@ -8,7 +8,7 @@ import { UI_LOCALE, list } from '../utils/locale';
 import { ocrLanguageName, ocrFailure, ocrFailureDetail } from '../utils/ocrLanguages';
 import { failureText } from '../utils/ocrFailureText';
 
-// The languages photos and scans are read in (Tesseract, on this PC). English and German come with the program; any
+// The languages photos and scans are read in (Tesseract, on this PC). Ten languages come with the program (BUNDLED in ocr_languages.py); any
 // other language is a download of a few MB, only when asked here. Changing languages is for the administrator.
 export default function OcrSettings({ token }) {
   const toast = useToast();
@@ -87,7 +87,7 @@ export default function OcrSettings({ token }) {
         <h2>{t('Reading photos and scans')}</h2>
       </div>
       <p className={styles.panelDesc}>
-        {t('StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.')}
+        {t('StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.')}
       </p>
       {!info.available && (
         <p className={styles.panelDesc}>{t('Text recognition is not available on this installation. Pictures are described by the image model instead.')}</p>
