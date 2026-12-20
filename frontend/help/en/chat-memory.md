@@ -19,6 +19,8 @@ When the memory gets full, StarkLLM writes a short summary of the older part of 
 
 StarkLLM compares the figures and dates in the summary with your messages. "(?)" after a figure means that it was not found there: please check it. If a message in the chat looked like a scam, the summary keeps that under **Warnings**. A summary can still leave something out, so pin what is important.
 
+Are you working on a speech or a letter in a long chat? Ask “Show me the whole speech as it is now”. StarkLLM then shows the newest version word for word as it stands in the chat; the AI does not write it again. Changes you asked for that are still missing are named below it. This works when the chat holds at least two versions of the text, the workspace has no documents, and you ask for nothing else. Otherwise the AI answers, and its wording can differ: compare it with the earlier version.
+
 ## Pin what must stay {#pins}
 
 Some things must reach the AI word for word, such as a contract clause or an exact address. Choose the pin under a message: it then stays whole in what the AI reads, also in a very long chat. In the summary window you can see the pinned messages, unpin them, and pin a document of the workspace: the AI is told about it in every question, and its passages are preferred when StarkLLM searches. Up to 10 messages and 5 documents can be pinned in a chat.

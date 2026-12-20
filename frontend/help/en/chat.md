@@ -19,6 +19,10 @@ Under an answer, **Documents** or **Knowledge base** names the files it used. Cl
 
 Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
 
+Is a contract among your documents? Then you can ask “Until when can I cancel?”. If the contract asks for notice a certain time before it ends, StarkLLM counts back from the end date in the contract, not from today. If the contract gives no clear end date, StarkLLM does not work out a day: please look at the contract yourself.
+
+If an answer writes a day in the Persian and in the Gregorian calendar and the two do not match, StarkLLM leaves out the Gregorian date when the Persian one stands in your messages or documents. It never changes the Persian date.
+
 Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
 
 Under the message box a line always reminds you that answers come from an AI and can contain mistakes.

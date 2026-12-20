@@ -19,6 +19,8 @@ Quand la mémoire se remplit, StarkLLM écrit pour l’IA un court résumé de l
 
 StarkLLM compare les chiffres et les dates du résumé avec vos messages. « (?) » après un chiffre signifie qu'il n'y a pas été trouvé : veuillez le vérifier. Si un message de la conversation ressemblait à une arnaque, le résumé le garde sous **Avertissements**. Un résumé peut malgré tout oublier quelque chose : épinglez donc ce qui est important.
 
+Vous travaillez à un discours ou à une lettre dans une longue conversation ? Écrivez : « Montre-moi le discours entier tel qu’il est ». StarkLLM affiche alors la version la plus récente mot pour mot, telle qu'elle figure dans la conversation ; l'IA ne la réécrit pas. Les modifications que vous avez demandées et qui manquent encore sont indiquées en dessous. Cela fonctionne si la conversation contient au moins deux versions du texte, si l'espace de travail ne contient aucun document et si vous ne demandez rien d'autre. Sinon, c'est l'IA qui répond, et le texte peut différer : comparez-le avec la version précédente.
+
 ## Épingler ce qui doit rester {#pins}
 
 Certaines choses doivent parvenir mot pour mot à l’IA, comme une clause de contrat ou une adresse exacte. Choisissez l’épingle sous un message : il reste alors entier dans ce que lit l’IA, même dans une très longue conversation. Dans la fenêtre du résumé, vous voyez les messages épinglés, pouvez les détacher et épingler un document de l’espace de travail : l’IA en est informée à chaque question et ses passages sont privilégiés lors de la recherche. Une conversation peut compter jusqu’à 10 messages et 5 documents épinglés.

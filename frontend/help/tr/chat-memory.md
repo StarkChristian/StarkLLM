@@ -19,6 +19,8 @@ Bellek dolduğunda StarkLLM, yapay zekâ için sohbetin eski kısmının kısa b
 
 StarkLLM özetteki sayıları ve tarihleri mesajlarınızla karşılaştırır. Bir sayıdan sonraki "(?)", o sayının mesajlarda bulunamadığı anlamına gelir: lütfen kontrol edin. Sohbetteki bir mesaj dolandırıcılığa benziyorsa özet bunu **Uyarılar** altında tutar. Yine de bir özette bir şey eksik kalabilir; bu yüzden önemli olanı sabitleyin.
 
+Uzun bir sohbette bir konuşma veya mektup üzerinde mi çalışıyorsunuz? “Bana konuşmanın tamamını şu anki haliyle göster” yazın. StarkLLM o zaman en yeni sürümü sohbette durduğu gibi, kelimesi kelimesine gösterir; yapay zekâ onu yeniden yazmaz. İstediğiniz ama henüz eklenmemiş değişiklikler altında belirtilir. Bu, sohbette metnin en az iki sürümü varsa, çalışma alanında belge yoksa ve başka bir şey sormuyorsanız çalışır. Aksi halde yapay zekâ yanıt verir ve metin farklı olabilir: önceki sürümle karşılaştırın.
+
 ## Kalması gerekeni sabitleyin {#pins}
 
 Bazı şeylerin yapay zekâya kelimesi kelimesine ulaşması gerekir; örneğin bir sözleşme maddesi veya tam bir adres. Bir mesajın altındaki raptiyeyi seçin: mesaj, çok uzun bir sohbette de yapay zekânın okuduklarında eksiksiz kalır. Özet penceresinde sabitlenen mesajları görebilir, sabitlemelerini kaldırabilir ve çalışma alanından bir belge sabitleyebilirsiniz: yapay zekâ her soruda bundan haberdar olur ve StarkLLM ararken belgenin bölümleri öne alınır. Bir sohbette en fazla 10 mesaj ve 5 belge sabitlenebilir.

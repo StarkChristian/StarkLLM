@@ -19,6 +19,8 @@ Cuando la memoria se llena, StarkLLM escribe para la IA un breve resumen de la p
 
 StarkLLM compara las cifras y las fechas del resumen con sus mensajes. «(?)» detrás de una cifra significa que no se encontró allí: compruébela, por favor. Si un mensaje de la conversación parecía una estafa, el resumen lo conserva en **Advertencias**. Aun así, a un resumen le puede faltar algo; por eso, fije lo que sea importante.
 
+¿Está trabajando en un discurso o una carta en una conversación larga? Escriba: «Muéstrame el discurso completo tal como está». StarkLLM muestra entonces la versión más reciente palabra por palabra, tal como está en la conversación; la IA no la vuelve a escribir. Los cambios que usted pidió y que aún faltan se indican debajo. Esto funciona si la conversación contiene al menos dos versiones del texto, el espacio de trabajo no tiene documentos y usted no pregunta nada más. Si no, responde la IA y el texto puede variar: compárelo con la versión anterior.
+
 ## Fijar lo que debe quedarse {#pins}
 
 Algunas cosas deben llegar a la IA palabra por palabra, como una cláusula de un contrato o una dirección exacta. Elija el alfiler bajo un mensaje: así se queda completo en lo que lee la IA, también en una conversación muy larga. En la ventana del resumen puede ver los mensajes fijados, desfijarlos y fijar un documento del espacio de trabajo: la IA lo conoce en cada pregunta y sus pasajes tienen preferencia cuando StarkLLM busca. En una conversación se pueden fijar hasta 10 mensajes y 5 documentos.

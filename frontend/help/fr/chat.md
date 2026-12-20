@@ -19,6 +19,10 @@ Sous une réponse, **Documents** ou **Base de connaissances** indique les fichie
 
 Les dates et les jours de la semaine d'une réponse sont vérifiés : si le modèle d'IA indique une date limite ou un jour de la semaine erroné, StarkLLM ajoute une ligne avec la bonne valeur. Lorsque vous demandez si vous devez payer un courrier ou un SMS collé qui présente des signes d'arnaque, la réponse commence par l'avertissement et ne reprend pas le numéro de compte ni le bénéficiaire qui y figurent.
 
+Un contrat se trouve parmi vos documents ? Vous pouvez alors demander : « Jusqu'à quand puis-je résilier ? » Si le contrat exige un préavis avant sa fin, StarkLLM compte à rebours à partir de la date de fin écrite dans le contrat, et non à partir d'aujourd'hui. Si le contrat n'indique pas de date de fin claire, StarkLLM ne calcule aucun jour : veuillez alors consulter vous-même le contrat.
+
+Si une réponse écrit un jour dans le calendrier persan et dans le calendrier grégorien et que les deux ne correspondent pas, StarkLLM omet la date grégorienne lorsque la date persane figure dans vos messages ou vos documents. Il ne modifie jamais la date persane.
+
 Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
 
 Sous la zone de message, une ligne rappelle toujours que les réponses viennent d'une IA et peuvent contenir des erreurs.

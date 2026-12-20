@@ -19,6 +19,10 @@ Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. 
 
 Le date e i giorni della settimana in una risposta vengono controllati: se il modello di IA indica una data di scadenza o un giorno della settimana sbagliati, StarkLLM aggiunge una riga con quello corretto. Quando Lei chiede se deve pagare una lettera o un messaggio di testo incollato che mostra segni di truffa, la risposta inizia con l'avvertimento e non ripete il numero di conto né il beneficiario che vi compaiono.
 
+C'è un contratto tra i Suoi documenti? Allora può chiedere: «Entro quando posso dare disdetta?» Se il contratto richiede la disdetta un certo tempo prima della fine, StarkLLM conta all'indietro dalla data di fine scritta nel contratto, non da oggi. Se il contratto non indica una data di fine chiara, StarkLLM non calcola alcun giorno: in tal caso controlli Lei il contratto.
+
+Se una risposta scrive un giorno nel calendario persiano e in quello gregoriano e i due non coincidono, StarkLLM omette la data gregoriana quando quella persiana si trova nei Suoi messaggi o documenti. La data persiana non viene mai modificata.
+
 Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Passi con il puntatore su uno di questi pulsanti, o lo raggiunga con `Tab`, per leggere che cosa fa. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
 
 Sotto la casella del messaggio una riga ricorda sempre che le risposte vengono da un'IA e possono contenere errori.

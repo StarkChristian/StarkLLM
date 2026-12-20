@@ -19,6 +19,10 @@ Debajo de una respuesta, **Documentos** o **Base de conocimiento** indica los ar
 
 Las fechas y los días de la semana de una respuesta se comprueban: si el modelo de IA indica una fecha límite o un día de la semana incorrectos, StarkLLM añade una línea con el dato correcto. Cuando usted pregunta si debe pagar una carta o un mensaje de texto pegado que muestra señales de estafa, la respuesta empieza con la advertencia y no repite el número de cuenta ni el beneficiario que aparecen en él.
 
+¿Hay un contrato entre sus documentos? Entonces puede preguntar: «¿Hasta cuándo puedo cancelar?» Si el contrato exige avisar con cierta antelación a su fin, StarkLLM cuenta hacia atrás desde la fecha de fin que figura en el contrato, no desde hoy. Si el contrato no indica una fecha de fin clara, StarkLLM no calcula ningún día: consulte entonces usted mismo el contrato.
+
+Si una respuesta escribe un día en el calendario persa y en el gregoriano y los dos no coinciden, StarkLLM omite la fecha gregoriana cuando la persa figura en sus mensajes o documentos. La fecha persa no la cambia nunca.
+
 Encima de la conversación encontrará **Preguntas al margen**, **Resumir esta conversación** y **Exportar conversación**. Sitúe el puntero sobre uno de estos botones, o llegue a él con `Tab`, para leer qué hace. Para renombrar, fijar, mover o eliminar una conversación, sitúe el puntero sobre ella en la barra lateral.
 
 Debajo del cuadro de mensaje, una línea recuerda siempre que las respuestas las genera una IA y pueden contener errores.

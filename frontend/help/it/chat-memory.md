@@ -19,6 +19,8 @@ Quando la memoria si riempie, StarkLLM scrive per l'IA un breve riepilogo della 
 
 StarkLLM confronta le cifre e le date del riepilogo con i Suoi messaggi. «(?)» dopo una cifra significa che lì non è stata trovata: La preghiamo di controllarla. Se un messaggio della chat sembrava una truffa, il riepilogo lo conserva sotto **Avvisi**. In un riepilogo può comunque mancare qualcosa: fissi quindi ciò che è importante.
 
+Sta lavorando a un discorso o a una lettera in una chat lunga? Scriva: «Mostrami il discorso intero così com'è». StarkLLM mostra allora la versione più recente parola per parola, così come si trova nella chat; l'IA non la riscrive. Le modifiche che Lei ha chiesto e che mancano ancora sono indicate sotto. Funziona se la chat contiene almeno due versioni del testo, l'area di lavoro non ha documenti e Lei non chiede altro. Altrimenti risponde l'IA e il testo può cambiare: lo confronti con la versione precedente.
+
 ## Fissare ciò che deve restare {#pins}
 
 Alcune cose devono arrivare all'IA parola per parola, come una clausola di un contratto o un indirizzo esatto. Scelga la puntina sotto un messaggio: resta così intero in ciò che l'IA legge, anche in una chat molto lunga. Nella finestra del riepilogo vede i messaggi fissati, può toglierli e fissare un documento dello spazio di lavoro: l'IA lo sa a ogni domanda e i suoi passaggi hanno la precedenza quando StarkLLM cerca. In una chat si possono fissare fino a 10 messaggi e 5 documenti.

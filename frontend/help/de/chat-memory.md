@@ -19,6 +19,8 @@ Wenn das Gedächtnis voll wird, schreibt StarkLLM für die KI eine kurze Zusamme
 
 StarkLLM vergleicht die Zahlen und Daten der Zusammenfassung mit Ihren Nachrichten. „(?)“ hinter einer Zahl heißt, dass sie dort nicht gefunden wurde: Bitte prüfen Sie sie. Sah eine Nachricht im Chat nach Betrug aus, hält die Zusammenfassung das unter **Warnungen** fest. Trotzdem kann in einer Zusammenfassung etwas fehlen; heften Sie deshalb an, was wichtig ist.
 
+Arbeiten Sie in einem langen Chat an einer Rede oder einem Brief? Schreiben Sie: „Zeig mir die ganze Rede, wie sie jetzt ist“. StarkLLM zeigt dann die neueste Fassung Wort für Wort, wie sie im Chat steht; die KI schreibt sie nicht neu. Änderungen, um die Sie gebeten haben und die noch fehlen, stehen darunter. Das geht, wenn der Chat mindestens zwei Fassungen des Textes enthält, der Arbeitsbereich keine Dokumente hat und Sie nichts anderes dazu fragen. Sonst antwortet die KI, und der Wortlaut kann abweichen: Vergleichen Sie ihn mit der früheren Fassung.
+
 ## Festhalten, was bleiben muss {#pins}
 
 Manches muss die KI wörtlich lesen, etwa eine Vertragsklausel oder eine genaue Adresse. Wählen Sie die Nadel unter einer Nachricht: Sie bleibt dann vollständig in dem, was die KI liest – auch in einem sehr langen Chat. Im Fenster der Zusammenfassung sehen Sie die angehefteten Nachrichten, können sie lösen und ein Dokument des Arbeitsbereichs anheften: Die KI erfährt bei jeder Frage davon, und seine Stellen werden bei der Suche bevorzugt. In einem Chat lassen sich bis zu 10 Nachrichten und 5 Dokumente anheften.

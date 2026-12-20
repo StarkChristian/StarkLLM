@@ -19,6 +19,10 @@ Unter einer Antwort nennt **Dokumente** oder **Wissensdatenbank** die Dateien, d
 
 Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein falsches Fristdatum oder einen falschen Wochentag, ergänzt StarkLLM eine Zeile mit dem richtigen. Wenn Sie fragen, ob Sie einen Brief oder eine eingefügte Textnachricht bezahlen sollen, die Anzeichen eines Betrugs zeigt, beginnt die Antwort mit der Warnung, und Kontonummer und Zahlungsempfänger daraus werden nicht wiederholt.
 
+Liegt ein Vertrag bei Ihren Dokumenten? Dann können Sie fragen: „Bis wann kann ich kündigen?“ Verlangt der Vertrag die Kündigung eine bestimmte Zeit vor seinem Ende, rechnet StarkLLM vom Enddatum im Vertrag zurück, nicht von heute an. Nennt der Vertrag kein eindeutiges Enddatum, rechnet StarkLLM keinen Tag aus: Bitte sehen Sie dann selbst im Vertrag nach.
+
+Steht ein Tag in einer Antwort im persischen und im gregorianischen Kalender und passen beide nicht zusammen, lässt StarkLLM das gregorianische Datum weg, wenn das persische in Ihren Nachrichten oder Dokumenten steht. Das persische Datum ändert es nie.
+
 Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Zeigen Sie mit der Maus auf eine dieser Schaltflächen oder springen Sie mit `Tab` dorthin, um zu lesen, was sie tut. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
 
 Unter dem Nachrichtenfeld erinnert eine Zeile immer daran, dass die Antworten von einer KI kommen und Fehler enthalten können.
