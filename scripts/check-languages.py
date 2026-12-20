@@ -33,6 +33,8 @@ TRANSLATIONS = re.compile(
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/app/services/about_data/(ar|fa)\.json"  # what the app says about itself (about_facts.py)
     r"|backend/tests/fixtures/knows_itself/(ar|fa)\.json"  # questions about the app and their look-alikes
+    r"|backend/app/services/persian_words\.json"  # the words for numbers, dates and signs when Persian is read aloud
+    r"|backend/tests/fixtures/spoken_fa/answers\.json"  # Persian answers and how they are read aloud (test_persian_voice.py)
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     # the genuine energy bill and the fake reminder of the everyday kit, and its questions (tests/test_fake_reminder_586.py)
     r"|backend/tests/fixtures/fake_reminder/((ar|fa)-[\w-]+\.txt|questions\.json)"
@@ -49,6 +51,7 @@ TRANSLATIONS = re.compile(
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
     r"|eval/long-chat/(?:scenarios|added)/(ar|fa)\.txt"  # the long chats in each app language (eval/long-chat/bank.py)
+    r"|backend/tools/voice_samples/((ar|fa)\.txt|fa_nine\.json)"  # the paragraph each voice reads (backend/tools/measure_voices.py)
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)
     r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )

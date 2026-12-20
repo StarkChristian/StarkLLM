@@ -68,6 +68,9 @@ object Words {
         return buildString(text.length) { text.forEach { c -> append(if (c in '0'..'9') zero + (c - '0') else c) } }
     }
 
+    /** 0.42 as the language writes it ("42%", "42 %"), in the digits of [digits] */
+    fun percent(part: Float, locale: Locale): String = digits(java.text.NumberFormat.getPercentInstance(locale).format(part.toDouble()), locale)
+
     private fun zeroOf(locale: Locale): Char? = when (locale.language) {
         "fa" -> '\u06F0'
         "ar" -> '\u0660'

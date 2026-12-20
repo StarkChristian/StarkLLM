@@ -17,8 +17,11 @@
     <string name="suggestion_3">How much do I have to pay, and by when?</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
-    <string name="privacy_note">Your documents and the AI model stay on your PC. The phone connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from the phone to the PC either way, and the phone only shows the answers.</string>
+    <string name="privacy_note">Your documents and the AI model stay on your PC. The phone connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from the phone to the PC either way. This device also keeps your workspaces, deadlines and waiting questions, encrypted.</string>
     <string name="scan_button">Scan QR code</string>
+    <string name="choose_qr_picture">Choose a picture of the code</string>
+    <string name="paste_pairing_link">Or paste the link that StarkLLM on your PC copied:</string>
+    <string name="paste_link">Paste link</string>
     <string name="scan_hint">Point the camera at the QR code on your PC\'s screen.</string>
     <string name="camera_permission_needed">StarkLLM uses the camera only when you tap: to read your PC\'s QR code or to photograph a letter for your PC. Nothing is recorded in the background.</string>
     <string name="not_a_starkllm_code">This is not a StarkLLM pairing code.</string>
@@ -77,6 +80,7 @@
     <string name="home_subtitle">What would you like to know about your documents?</string>
     <string name="loading">Loading…</string>
     <string name="no_deadlines">No open deadlines.</string>
+    <string name="widget_unread">Open StarkLLM to see your deadlines.</string>
     <string name="recent_documents">New documents</string>
     <string name="inbox_new">New: %1$d</string>
     <string name="attach">Add</string>
@@ -108,6 +112,11 @@
     <string name="recent_chats">Recent chats</string>
     <string name="uploaded">Sent to \"%1$s\". The PC is reading it now.</string>
     <string name="dictation_empty">Nothing was understood. Hold the button while you speak.</string>
+    <string name="dictation_written_as">Written down as %1$s.</string>
+    <string name="dictation_change_to">Change to %1$s</string>
+    <string name="dictation_keep">Keep</string>
+    <string name="dictation_unclear">The recording could not be understood. Please try again.</string>
+    <string name="dictation_gone">The PC no longer has the recording. Please dictate again.</string>
     <string name="action_backup_done">The backup on the PC is done and tested.</string>
     <string name="action_backup_failed">The backup on the PC did not work. Look at Settings &gt; Backup on the PC.</string>
     <string name="action_offline_started">The PC is switching StarkLLM fully offline. Please check it on the PC.</string>
@@ -221,13 +230,13 @@
     <string name="help_add_title">Send letters and files</string>
     <string name="help_add">• \"+\" &gt; Camera: photograph a letter; the PC reads the text (OCR).\n• \"+\" &gt; Photos or Files: PDF, EPUB, Word, PowerPoint, text, images.\n• From other apps: Share &gt; StarkLLM, then choose the workspace.\n• The PC indexes it; after a moment you can ask about it.</string>
     <string name="help_dictate_title">Dictate</string>
-    <string name="help_dictate">• Hold the microphone button while you speak, then let go.\n• The recording goes to your PC; its speech model writes the text into the question field. No online service.\n• The first time, the PC downloads its speech model once.</string>
+    <string name="help_dictate">• Hold the microphone button while you speak, then let go.\n• The recording goes to your PC; its speech model writes the text into the question field. No online service.\n• The first time, the PC downloads its speech model once.\n• The list of languages set on your phone goes with the recording to your PC, so that it recognises your language. Your PC does not store the list.</string>
     <string name="help_deadlines_title">Deadlines and reminders</string>
     <string name="help_deadlines">• The PC reads due dates and amounts from your letters by fixed rules (no AI guessing).\n• \"Done\" marks a deadline as paid or handled, on the PC too.\n• Settings &gt; Deadline reminders: while the phone is at home, it checks the PC every few hours.\n• Widget \"StarkLLM deadlines\": long-press the home screen &gt; Widgets.</string>
     <string name="help_pcs_title">PCs and what a phone may do</string>
     <string name="help_pcs">• On the PC, Settings &gt; Phone sets for each phone: ask only, ask and send documents, or also manage the PC.\n• \"This PC\" shows the model, backup and protection, and at \"manage\" offers Back up now and Switch fully offline, each after your fingerprint.\n• Several PCs: switch in the menu.</string>
     <string name="help_privacy_title">Privacy and security</string>
-    <string name="help_privacy">• Documents and the AI model never leave your PC; the phone only shows answers.\n• The connection is encrypted, and the phone trusts only the PC whose QR code it scanned.\n• The phone\'s key is locked in the Android Keystore; the app has no cloud backup, no ads and no tracking.\n• Settings &gt; App lock asks for your fingerprint when the app opens.</string>
+    <string name="help_privacy">• Documents and the AI model never leave your PC. This device also keeps your workspaces, deadlines and waiting questions, encrypted.\n• The connection is encrypted, and the phone trusts only the PC whose QR code it scanned.\n• The phone\'s key is locked in the Android Keystore; the app has no cloud backup, no ads and no tracking.\n• Settings &gt; App lock asks for your fingerprint when the app opens.\n• The list of languages set on your phone goes with the recording to your PC, so that it recognises your language. Your PC does not store the list.</string>
     <string name="help_trouble_title">If something does not work</string>
     <string name="help_trouble">• \"PC cannot be reached\": is the PC on, is StarkLLM running, is the phone on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings &gt; Phone.\n• \"Fully offline\": switch it back on the PC under Settings &gt; Privacy and permissions.</string>
     <string name="camera_unavailable">The camera cannot be used right now (this phone has none, or another app is using it). Close other camera apps and try again.</string>
@@ -309,8 +318,6 @@
     <string name="mode_connected_hint">The PC answers this phone at home and, if you allowed it, away from home.</string>
     <string name="mode_offline">Fully offline</string>
     <string name="mode_offline_hint">StarkLLM on the PC refuses every connection, this phone\'s too.</string>
-    <string name="mode_confidential">Confidential</string>
-    <string name="mode_confidential_hint">The strictest mode. It is set on the PC only.</string>
     <string name="privacy_switch_note">The phone can only make it more private. To go back, switch it on the PC.</string>
     <string name="mode_now">now</string>
     <string name="documents_none">No new documents.</string>

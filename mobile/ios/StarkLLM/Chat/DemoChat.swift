@@ -190,7 +190,7 @@ struct DemoChatService: ChatService {
     }
     func dictationDone(id: String, kept: Bool) async throws {}
     func setDeadlineDone(key: String, done: Bool) async throws {}
-    func stopAnswer(chatID: Int) async throws {}
+    func stopAnswer(requestID: String) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         // `-StarkDemoSlowAnswer <seconds>`: the PC takes long until its first sign

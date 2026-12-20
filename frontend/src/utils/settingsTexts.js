@@ -22,7 +22,7 @@ export const SETTING_TEXT = {
   calendar: [t('Calendar'), t('date, month, year, Gregorian, Hijri')],
   'spoken-languages': [t('Languages I speak'), t('dictation, microphone, speaking')],
   'speech-model': [t('Speech model for dictation'), t('dictation, better, faster, download'), 'Whisper'],
-  voices: [t('Reading aloud'), t('voice, listen, speak, download')],
+  voices: [t('Reading aloud'), t('voice, listen, speak, download'), 'Piper TTS'],
   shortcuts: [t('Keyboard Shortcuts'), t('keys, hotkeys, keyboard'), 'Ctrl'],
 
   model: [t('AI model'), t('AI model, change the model, faster, better'), 'LLM Ollama qwen llama gemma mistral'],
