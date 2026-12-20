@@ -28,14 +28,14 @@ LANGUAGES = {
 
 KEYS = [
     "queue_failed", "queue_interrupted", "queue_send_again",
-    "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
+    "nav_deadlines", "nav_this_pc", "nav_settings",
     "pair_title", "pair_step1", "pair_step2",
     "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",
     "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "add_pc",
     "error_wrong_pc", "error_code_closed", "error_wrong_code",
     "error_server",
     "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
-    "greeting_evening", "home_subtitle", "recent", "workspaces", "no_workspaces", "workspace_numbered", "chats", "no_chats", "new_chat",
+    "greeting_evening", "workspaces", "no_workspaces", "workspace_numbered", "chats", "no_chats", "new_chat",
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
     "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
     "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part",

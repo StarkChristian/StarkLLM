@@ -1506,68 +1506,67 @@
         }
       }
     },
-    "ask_waits_for_pc": {
-      "comment": "Home: the question was asked before the PC's workspaces were loaded (away from home this takes a few seconds); it is sent on its own once they are. New on iOS; translations other than en/de need review.",
+    "asks_in": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏يُرسل سؤالك فور تحميل مستندات حاسوبك."
+            "state": "translated",
+            "value": "Asks in"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihre Frage geht los, sobald die Dokumente Ihres PCs geladen sind."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your question goes out as soon as your PC's documents have loaded."
+            "value": "Fragt in"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Tu pregunta se enviará en cuanto se carguen los documentos de tu PC."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "‏پرسش شما به محض بارگیری اسناد رایانه فرستاده می‌شود."
+            "state": "translated",
+            "value": "Pregunta en"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Votre question partira dès que les documents de votre PC seront chargés."
+            "state": "translated",
+            "value": "Pose la question dans"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "La tua domanda partirà appena i documenti del PC saranno caricati."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "PC の書類が読み込まれ次第、質問が送信されます。"
+            "state": "translated",
+            "value": "Chiede in"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Sorunuz, bilgisayarınızdaki belgeler yüklenir yüklenmez gönderilir."
+            "state": "translated",
+            "value": "Şurada sorar:"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يسأل في"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏پرسش در"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "电脑上的文档加载完成后，你的问题会立即发出。"
+            "state": "translated",
+            "value": "提问于"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "質問先"
           }
         }
       }
@@ -8031,67 +8030,67 @@
         }
       }
     },
-    "home_subtitle": {
+    "home_title": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏ماذا تريد أن تعرف عن مستنداتك؟"
+            "value": "Today"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was möchten Sie über Ihre Dokumente wissen?"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What would you like to know about your documents?"
+            "value": "Heute"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Qué quiere saber de sus documentos?"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‏دوست دارید دربارهٔ اسنادتان چه بدانید؟"
+            "value": "Hoy"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Que souhaitez-vous savoir sur vos documents ?"
+            "value": "Aujourd’hui"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Che cosa volete sapere sui vostri documenti?"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドキュメントについて何を知りたいですか?"
+            "value": "Oggi"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Belgeleriniz hakkında ne öğrenmek istersiniz?"
+            "value": "Bugün"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اليوم"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏امروز"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于您的文档，您想了解什么？"
+            "value": "今天"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
           }
         }
       }
@@ -10112,71 +10111,6 @@
         }
       }
     },
-    "nav_home": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‏الرئيسية"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Home"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inicio"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‏خانه"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accueil"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Home"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホーム"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ana sayfa"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "首页"
-          }
-        }
-      }
-    },
     "nav_settings": {
       "extractionState": "manual",
       "localizations": {
@@ -10368,6 +10302,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "新对话"
+          }
+        }
+      }
+    },
+    "new_chat_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask about a letter or anything else"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen Sie zu einem Brief oder zu etwas anderem"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunte por una carta o por cualquier otra cosa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posez une question sur une lettre ou sur autre chose"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chieda di una lettera o di qualsiasi altra cosa"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir mektup ya da başka bir şey hakkında sorun"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اسأل عن رسالة أو عن أي شيء آخر"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دربارهٔ یک نامه یا هر چیز دیگری بپرسید"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "询问一封信或其他任何事情"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手紙のことでも、ほかのことでも質問できます"
           }
         }
       }
@@ -12786,67 +12785,67 @@
         }
       }
     },
-    "recent": {
+    "recent_chats": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏الأخيرة"
+            "value": "Recent chats"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zuletzt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recent"
+            "value": "Letzte Chats"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recientes"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‏اخیر"
+            "value": "Chats recientes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Récents"
+            "value": "Discussions récentes"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recenti"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最近"
+            "value": "Chat recenti"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son kullanılanlar"
+            "value": "Son sohbetler"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏المحادثات الأخيرة"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏گفتگوهای اخیر"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最近"
+            "value": "最近的聊天"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近のチャット"
           }
         }
       }
