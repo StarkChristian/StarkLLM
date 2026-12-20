@@ -1,0 +1,41 @@
+diff --git a/backend/app/api/chat.py b/backend/app/api/chat.py
+index 6ab1fbfc..223936b1 100644
+--- a/backend/app/api/chat.py
++++ b/backend/app/api/chat.py
+@@ -1230,10 +1230,14 @@ USER CUSTOM INSTRUCTIONS & PERSONA
+ 
+ 
+ async def _fit_mode(ct):
+-    """Fit: the instructions of the mode (documents, documents maybe, general)."""
++    """Fit: the instructions of the mode (documents, documents maybe, web results only, general)."""
++    req = ct.req
+     _sk = prompt_skills.document_skills(f"{ct.ws_context}\n{ct.kb_context}")  # rules only for what the passages hold (#562)
+     if ct.tools_first:
+         ct.mode_instructions = tool_scope.tools_first_rules(ct)
++    elif ct.web_answers and not (names_documents(req.message) or ct.matched_filepaths or ct.ws_context or ct.kb_context
++                                   or ct.dates_section or ct.overview_section):
++        ct.mode_instructions = web_search.ANSWER_MODE + ct.tool_rule
+     elif ct.is_rag_intent or ct.matched_filepaths:
+         ct.mode_instructions = f"""
+ ═══════════════════════════════════════
+diff --git a/backend/app/services/chat_pipeline/web_search.py b/backend/app/services/chat_pipeline/web_search.py
+index f449c382..de258f23 100644
+--- a/backend/app/services/chat_pipeline/web_search.py
++++ b/backend/app/services/chat_pipeline/web_search.py
+@@ -4,6 +4,16 @@ import re
+ import logging
+ import time
+ from app.core import netguard
++
++# The mode of a question about the world that the web answers. The rules for documents ("the user is asking about their
++# documents", deadlines, letters) had stood here too, for a user without one document.
++ANSWER_MODE = """
++═══════════════════════════════════════
++WEB ANSWER MODE
++═══════════════════════════════════════
++- The user asks a general question. Answer it from the web search results above and name the web site a fact comes from.
++- Do not mention documents: the question is not about the user's files.
++"""
+ try:
+     from ddgs import DDGS
+ except ImportError:

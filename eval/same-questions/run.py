@@ -32,8 +32,27 @@ WITH_ME = [("with me fa", "fa", CAN_PERSIAN), ("with me de", "de", "Kannst du mi
            ("with me latin", "de", "mitooni ba man farsi chat koni?")]
 
 
-def plan():
+# --web: questions the stand-in answers with invented pages; the last one is about something no page says
+PAGES = [
+    ("Lindenhain Museum - history", "https://museum-lindenhain.example/history", "The Lindenhain Museum was opened on 14 May 1987 by the teacher Marta Vogelsang. It shows clocks and bells from four centuries."),
+    ("Visit the Lindenhain Museum", "https://museum-lindenhain.example/visit", "Open Tuesday to Sunday from 10:00 to 17:00, closed on Mondays. Adults pay 7 euros, children under 12 pay nothing."),
+    ("Lindenhain - town portal", "https://lindenhain.example/sights", "Sights of Lindenhain: the museum at the old mill, the town hall of 1721 and the footpath along the river Arle."),
+    ("Lindenhainer Bote: new roof for the museum", "https://bote.example/museum-roof", "The roof of the Lindenhain Museum was renewed in 2024. The work cost 310,000 euros and took five months."),
+    ("Ten small museums worth a trip", "https://trips.example/small-museums", "Number 6: Lindenhain with its collection of bells. Dogs are not allowed in the building. A cafe is next door."),
+]
+WEB = {
+    "de": {"found": "Wer hat das Museum Lindenhain er\u00f6ffnet, und wann?", "two facts": "Was kostet der Eintritt im Museum Lindenhain, und an welchem Tag ist es geschlossen?",
+           "not there": "Wie viele Besucher hatte das Museum Lindenhain im Jahr 2025?"},
+    "fa": {"found": "\u0645\u0648\u0632\u0647 Lindenhain \u0631\u0627 \u0686\u0647 \u06a9\u0633\u06cc \u0648 \u0686\u0647 \u0632\u0645\u0627\u0646\u06cc \u0627\u0641\u062a\u062a\u0627\u062d \u06a9\u0631\u062f\u061f",
+           "two facts": "\u0628\u0644\u06cc\u062a \u0645\u0648\u0632\u0647 Lindenhain \u0686\u0646\u062f \u0627\u0633\u062a \u0648 \u0686\u0647 \u0631\u0648\u0632\u06cc \u0628\u0633\u062a\u0647 \u0627\u0633\u062a\u061f",
+           "not there": "\u0645\u0648\u0632\u0647 Lindenhain \u062f\u0631 \u0633\u0627\u0644 \u06f2\u06f0\u06f2\u06f5 \u0686\u0646\u062f \u0628\u0627\u0632\u062f\u06cc\u062f\u06a9\u0646\u0646\u062f\u0647 \u062f\u0627\u0634\u062a\u061f"},
+}
+
+
+def plan(web_pages=False):
     """(name, interface language, question, web search on, follows the answer before it)"""
+    if web_pages:
+        return [(f"web {name} {lang}", lang, text, True, False) for lang, texts in WEB.items() for name, text in texts.items()]
     out = [(f"{name}, web {'on' if web else 'off'}", lang, text, web, False) for name, lang, text in WITH_ME for web in (False, True)]
     for lang, texts in (("de", DE), ("fa", FA)):
         out += [(f"{name} {lang}", lang, text, name == "australia", name == "persian too") for name, text in texts.items()]
@@ -45,6 +64,7 @@ def main():
     p.add_argument("--model", default="qwen3:8b")
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--only", default="", help="questions whose name holds this")
+    p.add_argument("--web", action="store_true", help="the questions with invented web pages instead")
     p.add_argument("--fake", action="store_true", help="no model: to try this script")
     p.add_argument("--out", default="answers.jsonl")
     args = p.parse_args()
@@ -67,7 +87,7 @@ def main():
     ws_id = ws.id
     db.close()
 
-    searched, written = [], []
+    searched, written, modes = [], [], []
 
     class NothingFound:
         def __enter__(self):
@@ -78,13 +98,15 @@ def main():
 
         def text(self, query, **k):
             searched.append([query, k.get("region")])
-            return []
+            return [{"title": t, "href": h, "body": b} for t, h, b in PAGES] if args.web else []
     chat_module.DDGS = NothingFound
     chat_module.wikipedia_search = lambda *a, **k: []
     real = chat_module.llm_service.generate_chat
 
     def generate(*a, **k):
         stream = k.get("stream", a[2] if len(a) > 2 else False)
+        prompt = "\n".join(str(m.get("content")) for m in (k.get("messages") or (a[1] if len(a) > 1 else [])))
+        modes.append([len(prompt), *[m for m in ("STRICT DOCUMENT RAG MODE", "WEB ANSWER MODE", "GENERAL CONVERSATION MODE") if m in prompt]])
         answer = (iter(["An answer."]) if stream else {"message": {"content": "An answer."}}) if args.fake else real(*a, **k)
         if not stream:
             written.append((answer.get("message") or {}).get("content") if isinstance(answer, dict) else str(answer))
@@ -105,10 +127,10 @@ def main():
     with open(args.out, "a", encoding="utf-8") as out:
         for n in range(args.rounds):
             chat_id = None
-            for title, lang, text, web, follows in plan():
+            for title, lang, text, web, follows in plan(args.web):
                 if args.only not in title:
                     continue
-                del searched[:], written[:]
+                del searched[:], written[:], modes[:]
                 now, start = datetime.now(timezone.utc), time.time()
                 body = {"workspace_id": ws_id, "message": text, "stream": True, "model": args.model, "language": lang, "use_web_search": web,
                         "today": now.astimezone(berlin).date().isoformat(), **({"chat_id": chat_id} if follows and chat_id else {})}
@@ -121,7 +143,7 @@ def main():
                 chat_id, shown = last.chat_id, last.content if last.role == "assistant" else r.text
                 db.close()
                 row = {"round": n + 1, "name": title, "question": text, "web": web, "status": r.status_code, "answer": shown, "model_wrote": written[:],
-                       "searched": searched[:], "seconds": round(time.time() - start, 1),
+                       "searched": searched[:], "mode": modes[:], "seconds": round(time.time() - start, 1),
                        "berlin": now.astimezone(berlin).strftime("%a %Y-%m-%d %H:%M"), "tehran": now.astimezone(tehran).strftime("%a %Y-%m-%d %H:%M")}
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
                 out.flush()
