@@ -17,6 +17,7 @@
     <string name="copy">Kopyala</string>
     <string name="sources_title">Bu yanıtın kaynakları</string>
     <string name="sources_note">Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın.</string>
+    <string name="photo_check">Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.</string>
     <string name="copied">Kopyalandı</string>
     <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Telefon ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da telefondan bilgisayara kadar şifrelidir. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.</string>
     <string name="scan_button">QR kodunu tara</string>
@@ -333,4 +334,11 @@
     <string name="documents_unread">Yeni belgeler, bilgisayar yanıt verince burada görünür.</string>
     <string name="chats_unread">Sohbetleriniz, bilgisayar yanıt verince burada görünür.</string>
     <string name="deadlines_unread">Son tarihleriniz, bilgisayar yanıt verince burada görünür.</string>
+    <string name="upload_ready">Bilgisayar okudu. Artık bununla ilgili soru sorabilirsiniz.</string>
+    <string name="upload_unreadable">Bilgisayar bu dosyayı okuyamıyor.</string>
+    <string name="upload_too_large">Bu dosya 100 MB\'tan büyük; bilgisayar kabul etmiyor.</string>
+    <string name="no_chat_found">Bu çalışma alanında bu başlıkta bir sohbet yok.</string>
+    <string name="answer_stopping">Durduruluyor…</string>
+    <string name="share_ask">Yeni bir sohbette bununla ilgili soru sor</string>
+    <string name="share_as_document">Bilgisayara belge olarak gönder</string>
 </resources>

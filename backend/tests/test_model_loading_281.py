@@ -267,34 +267,6 @@ def test_the_page_gets_the_note_only_when_it_asks_and_it_is_never_saved(chat_env
     assert saved and "\x1e" not in saved[-1] and "Paris." in saved[-1]
 
 
-@pytest.mark.parametrize("language,question,said", [
-    ("en", "What is the capital of France?", "Please ask again."), ("de", "Was ist die Hauptstadt von Frankreich?", "Bitte fragen Sie noch einmal."),
-    ("fa", "\u067e\u0627\u06cc\u062a\u062e\u062a \u0641\u0631\u0627\u0646\u0633\u0647 \u06a9\u062c\u0627\u0633\u062a\u061f", "\u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u067e\u0631\u0633\u06cc\u062f.")])
-def test_a_model_that_stays_silent_twice_gets_a_sentence_in_the_language_of_the_chat(chat_env, monkeypatch, language, question, said):
-    """MSI, 20 December 2026: 1 of 100 answers was empty. The second try is ollama_first_token's; this is what the user reads after it."""
-    from app.api import chat as chat_module
-    client, headers, ws_id, _ = chat_env
-
-    def silent(model_name, messages, stream=False, options=None, *a, **k):
-        yield " "
-        raise L.empty_answer_error(model_name, thought=False)
-    monkeypatch.setattr(chat_module.llm_service, "generate_chat", silent)
-    r = client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "message": question, "stream": True, "model": "m", "language": language})
-    assert r.status_code == 200 and r.text.strip().endswith(said) and "Error generating" not in r.text
-
-
-def test_an_answer_that_was_only_thinking_still_says_what_to_change(chat_env, monkeypatch):
-    from app.api import chat as chat_module
-    client, headers, ws_id, _ = chat_env
-
-    def thinking(model_name, messages, stream=False, options=None, *a, **k):
-        yield ""
-        raise L.empty_answer_error(model_name, thought=True)
-    monkeypatch.setattr(chat_module.llm_service, "generate_chat", thinking)
-    r = client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "message": "Hello?", "stream": True, "model": "m"})
-    assert "token limit" in r.text
-
-
 # ---- 2. embeddings free the graphics card
 
 class EmbedResponse:

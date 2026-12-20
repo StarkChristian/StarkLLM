@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "无法加载识别语言。",
   "Reading photos and scans": "读取照片和扫描件",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM 在这台电脑上读取信件照片和扫描页面。程序自带英语和德语。其他语言需要先下载；这是唯一一次从互联网获取内容，并且不会发送任何有关您或您文档的信息。",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM 在这台电脑上读取信件照片和扫描页面。程序自带十种语言。其他语言需要先下载；这是唯一一次从互联网获取内容，并且不会发送任何有关您或您文档的信息。",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "此安装中没有文字识别功能。图片将改由图像模型进行描述。",
   "Not installed: {codes}. They are skipped.": "未安装：{codes}。将跳过这些语言。",
   "Remove": "移除",
@@ -2875,7 +2875,8 @@
   "Not recommended for {language} ({n})": "不推荐用于{language}（{n}）",
   "These models make many mistakes in {language}. You can still install them.": "这些模型用{language}书写时错误较多。您仍然可以安装它们。",
   "Look at {model} ({size})": "查看 {model}（{size}）",
-  "{model} writes {language} better than {other}.": "{model} 的{language}比 {other} 写得更好。",
+  "For this, StarkLLM needs the AI model {model}, because {other} cannot use tools.": "这需要 AI 模型 {model}，因为 {other} 无法使用工具。",
+  "For web tasks, project folders and n8n, StarkLLM needs a second AI model, {model} ({size}). It offers it when you ask for such a task and never downloads it by itself.": "网页任务、项目文件夹和 n8n 需要第二个 AI 模型 {model}（{size}）。当您提出这类任务时，StarkLLM 会向您推荐它，绝不会自行下载。",
   "For web tasks, {model} is the better choice.": "网页任务更适合使用 {model}。",
   "Voice download": "语音下载",
   "There is no voice on this PC for the language of this text.": "这台电脑上没有适合这段文字所用语言的语音。",
@@ -2945,5 +2946,6 @@
   "Writing down takes longer with it.": "使用它时，转写需要更长时间。",
   "It still makes many mistakes in {language}.": "听写{language}时，它仍会出很多错误。",
   "Dictate anyway": "仍然听写",
-  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "缺少一个随 StarkLLM 提供的小模型，因此搜索会跳过第二步排序，但仍可使用。重新安装 StarkLLM 即可恢复。"
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "缺少一个随 StarkLLM 提供的小模型，因此搜索会跳过第二步排序，但仍可使用。重新安装 StarkLLM 即可恢复。",
+  "Read from a picture: please check amounts, dates and numbers against the original.": "读取自图片：请对照原件核对金额、日期和号码。"
 }

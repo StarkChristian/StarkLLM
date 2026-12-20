@@ -21,7 +21,17 @@ StarkLLM fragt, bevor es handelt:
 - Bevor es auf einer Website einer Bank, eines Zahlungsdienstes, des Gesundheitswesens oder einer Behörde arbeitet, fragt es: **Für diese Aufgabe erlauben**, **Diese Website immer erlauben**, **Jetzt nicht** oder **Nie auf dieser Website**. Websites für Erwachsene sind gesperrt.
 - Beim ersten Cookie-Banner fragt es einmal, ob Sie Cookies **Annehmen** oder **Nur notwendige** möchten, und merkt sich Ihre Antwort für alle Websites.
 
-Ist die Aufgabe erledigt, bleibt die Antwort im Chat. Mit **Diese Seite im Arbeitsbereich speichern** können Sie die Seite aufheben und später Fragen dazu stellen. **Lucy by StarkLLM öffnen** öffnet den Browser für Ihre eigene Nutzung. Web-Aufgaben funktionieren mit einem größeren lokalen Modell (14B oder mehr) deutlich besser. Die große Schaltfläche **Browser öffnen** über dem Menü öffnet ihn jederzeit und sagt, wenn Lucy Sie braucht.
+Ist die Aufgabe erledigt, bleibt die Antwort im Chat. Mit **Diese Seite im Arbeitsbereich speichern** können Sie die Seite aufheben und später Fragen dazu stellen. **Lucy by StarkLLM öffnen** öffnet den Browser für Ihre eigene Nutzung. Web-Aufgaben funktionieren mit einem größeren lokalen Modell (14B oder mehr) deutlich besser.
+
+## Der Browser für Sie selbst {#browser}
+
+Die große Schaltfläche **Browser öffnen** über dem Menü öffnet das Browserfenster jederzeit. Sie sagt auch, wenn Lucy Sie braucht; ihre Frage steht im Chat.
+
+- Schreiben Sie oben eine Webadresse oder einen Suchbegriff. Gesucht wird mit DuckDuckGo, und erst, wenn Sie `Enter` drücken.
+- Sie können mehrere Tabs öffnen, Seiten unter **Favoriten** aufheben und besuchte Seiten unter **Verlauf** finden. Beides bleibt verschlüsselt und nur auf diesem PC.
+- Die Startseite zeigt **Oft benutzt** und **Dort weitermachen, wo Sie waren**. **Verlauf löschen** leert beides.
+
+Im Modus **Offline** und **Vertraulich** ist der Browser aus.
 
 ## Geplante Web-Aufgaben {#scheduled}
 

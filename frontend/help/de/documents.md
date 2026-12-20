@@ -14,7 +14,7 @@ Sie können Dateien auf mehreren Wegen hinzufügen:
 - Drücken Sie im Chat auf **+** und dann auf **Datei hinzufügen**.
 - Ziehen Sie Dateien an eine beliebige Stelle des StarkLLM-Fensters.
 - Drücken Sie in **Dokumente verwalten** auf **Dateien hochladen**.
-- Klicken Sie in Windows mit der rechten Maustaste auf eine Datei und wählen Sie **Öffnen mit** und dann **StarkLLM**. StarkLLM fragt, ob es die Datei hinzufügen oder nur Fragen dazu beantworten soll.
+- Klicken Sie in Windows mit der rechten Maustaste auf eine Datei und wählen Sie **Öffnen mit** und dann **StarkLLM**. Siehe [Mit StarkLLM öffnen](help:documents#open-with).
 
 Die Dateien kommen in den geöffneten Arbeitsbereich.
 
@@ -40,6 +40,15 @@ Für das ausgewählte Dokument können Sie:
 - **In den Papierkorb** oder **Endgültig löschen**: siehe [Papierkorb](help:documents#trash).
 
 Sie können auch **+ Webseite**, **+ YouTube-Video**, **+ GitHub-Repository** und **+ Neue Notiz** hinzufügen. Die ersten drei brauchen das Internet und funktionieren daher nur, wenn der Datenschutz-Schalter auf **Verbunden** steht.
+
+## Mit StarkLLM öffnen {#open-with}
+
+In der Desktop-App unter Windows können Sie eine Datei direkt aus ihrem Ordner öffnen: Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Öffnen mit** und dann **StarkLLM**. Das geht mit PDF, Word (.docx), Text, Markdown und Bildern bis 100 MB. StarkLLM zeigt den Namen der Datei und fragt; vorher wird nichts gelesen oder hinzugefügt.
+
+- **Hinzufügen und fragen**: Eine Kopie kommt in den Arbeitsbereich, den Sie wählen. Sie finden sie dort und in späteren Antworten wieder.
+- **Nur fragen**: Sie fragen in diesem Fenster nach der Datei. Weder die Datei noch die Antworten werden aufbewahrt, und gelesen wird sie nur auf diesem PC. Von einer langen Datei benutzt StarkLLM den Anfang und die Teile, die zu Ihrer Frage passen; um alles zu durchsuchen, fügen Sie sie hinzu.
+
+Eine Datei von einem anderen Computer oder aus dem Netzwerk kopieren Sie bitte zuerst auf diesen PC.
 
 ## Papierkorb {#trash}
 

@@ -14,7 +14,7 @@ You can add files in several ways:
 - In the chat, press **+** and then **Add a file**.
 - Drop files anywhere on the StarkLLM window.
 - In **Manage Documents**, press **Upload files**.
-- Right-click a file in Windows, choose **Open with** and then **StarkLLM**. StarkLLM asks whether to add the file or only answer questions about it.
+- Right-click a file in Windows, choose **Open with** and then **StarkLLM**. See [Open with StarkLLM](help:documents#open-with).
 
 The files go into the open workspace.
 
@@ -40,6 +40,15 @@ For the selected document you can:
 - **Move to the trash** or **Delete for good**: see [Trash](help:documents#trash).
 
 You can also add **+ Web URL**, **+ YouTube Video**, **+ GitHub Repo** and **+ New Note**. The first three need the internet, so they work only when the privacy switch is set to **Connected**.
+
+## Open with StarkLLM {#open-with}
+
+In the desktop app on Windows you can open a file straight from its folder: right-click it, choose **Open with** and then **StarkLLM**. This works for PDF, Word (.docx), text, Markdown and pictures up to 100 MB. StarkLLM shows the name of the file and asks; before that, nothing is read or added.
+
+- **Add and ask**: a copy goes to the workspace you choose. You find it there again and in later answers.
+- **Only ask**: you ask about the file in this window. Neither the file nor the answers are kept, and it is read on this PC only. Of a long file, StarkLLM uses the beginning and the parts that fit your question; to search all of it, add it.
+
+Copy a file from another computer or a network share to this PC first.
 
 ## Trash {#trash}
 

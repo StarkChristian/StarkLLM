@@ -25,6 +25,16 @@ Jedes gekoppelte Telefon steht unter **Gekoppelte Telefone**. Wählen Sie unter 
 
 **Entfernen** trennt ein Telefon sofort. Es kann StarkLLM erst wieder erreichen, wenn Sie es erneut koppeln.
 
+### Ein Foto oder Dokument senden
+
+Das Telefon sendet ein Dokument oder Foto an diesen PC, und der PC liest es. Die App sagt Ihnen, wie es ausgegangen ist:
+
+- Wenn der PC es gelesen hat: „Der PC hat es gelesen. Sie können jetzt danach fragen.“
+- Wenn der PC es nicht lesen kann: „Der PC kann diese Datei nicht lesen.“ Das bleibt auf dem Bildschirm, bis Sie es schließen, denn keine Frage wird dieses Dokument finden.
+- Eine Datei, die größer als 100 MB ist, wird nicht gesendet. Die App sagt es sofort: „Diese Datei ist größer als 100 MB. Der PC nimmt sie nicht an.“
+
+Fotos werden auf dem PC gelesen, in den Sprachen, die unter [Fotos und Scans lesen](help:letters-in#ocr) eingestellt sind. Wenn die Zahlen einer Antwort aus einem Foto oder Scan stammen könnten, zeigt die App unter der ersten Antwort dazu und auf der Seite mit ihren Quellen eine Zeile: „Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.“
+
 ### Unterwegs
 
 Ist die Telefonverbindung eingeschaltet, können Sie auch **Telefone unterwegs** einschalten. Setzen Sie dann bei jedem Telefon, das es nutzen darf, das Häkchen bei **Auch unterwegs (direkt oder über das Relay)**. Das Telefon erreicht diesen PC dann auch aus anderen Netzen: direkt, wo die Netze es zulassen, sonst über das StarkLLM-Relay. Die Verbindung bleibt vom Telefon bis zu diesem PC verschlüsselt; das Relay leitet nur verschlüsselte Daten weiter und sieht nie eine Frage, eine Antwort oder ein Dokument.

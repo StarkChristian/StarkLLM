@@ -30,7 +30,7 @@ import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.newRequestId
-import com.starkllm.app.data.onDay
+import com.starkllm.app.data.phoneToday
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
@@ -149,8 +149,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
         if ((e as? ApiException)?.problem == Problem.NO_ANSWER) throw e
+        if (keepsForLater(e)) noHello(e)      // the PC cannot be reached: not "Connected" any more
         null
     }
+    fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
     /** a hello that failed: not connected, or (silent) there and busy */
     private fun noHello(e: Exception) {
@@ -326,8 +328,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val count = optional { a.inboxCount() }
         val deadlines = optional { a.deadlines() }
         // counted for today on this phone, as the Today header (#668)
-        _state.update { it.copy(home = home ?: it.home, inboxCount = count ?: it.inboxCount, deadlines = deadlines?.deadlines?.let { d -> onDay(d) } ?: it.deadlines,
-            deadlinesKept = it.deadlinesKept && deadlines == null) }
+        _state.update { it.withDashboard(home, count, deadlines?.deadlines) }
         if (deadlines != null) {
             prefs.cachedDeadlines = openDeadlines(deadlines.deadlines)
             DeadlinesWidget.update(getApplication())
@@ -440,7 +441,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // changes of the chat on the screen, only while it is still the chat of this answer
         fun here(change: (UiState) -> UiState) = _state.update { s -> if ((s.screen as? Screen.Chat)?.nonce == nonce) change(s) else s }
         _state.update {
-            it.copy(answeringFor = nonce, notice = null,
+            it.copy(answeringFor = nonce, stoppingFor = null, notice = null,
                 lines = it.lines + ChatLine("user", question) + ChatLine("assistant", "", streaming = true))
         }
         AnswerService.start(getApplication())
@@ -501,7 +502,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } finally {
                 // (the next PC may have an answer of its own by now)
-                _state.update { if (it.answeringFor == nonce) it.copy(answeringFor = null) else it }
+                _state.update { if (it.answeringFor == nonce) it.copy(answeringFor = null, stoppingFor = null) else it }
                 if (_state.value.answeringFor == null) AnswerService.stop(getApplication())
             }
         }
@@ -509,6 +510,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stop() {
+        _state.update { it.copy(stoppingFor = it.answeringFor) }
         answer?.let { asked?.stop(viewModelScope, it) }
     }
 
@@ -712,7 +714,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- sending documents and photos
 
-    private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope) { a, e ->
+    private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope, watch = { launchForPc(it) }, onRead = { loadDashboard(it) }) { a, e ->
         if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
     }
     fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)
@@ -726,7 +728,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- shared from another app
 
-    /** Text shared to StarkLLM: Today opens a new chat with it in the field, for a question about it (nothing is sent yet) */
+    /** To ask about shared text: Today opens a new chat with it in the field, for a question about it (nothing is sent yet) */
     fun sharedText(text: String) {
         if (_state.value.link == null) {
             _state.update { it.copy(info = Info(R.string.share_not_paired)) }

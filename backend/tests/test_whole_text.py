@@ -234,3 +234,7 @@ def test_in_the_chat(monkeypatch, stream):
     db.commit()
     db.close()
     assert "X-Answer-Kind" not in say(ASK).headers and len(asked) > calls
+
+
+def test_the_note_speaks_to_the_user_politely():
+    assert "Vuole che" in whole_text.NOTE["it"][0] and "Soll ich" in whole_text.NOTE["de"][0] and "Voulez-vous" in whole_text.NOTE["fr"][0]

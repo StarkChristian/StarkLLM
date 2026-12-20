@@ -22,8 +22,8 @@ class DeadlinesTest {
             d("last-week", "2026-12-08", "overdue", -6),
             d("yesterday", "2026-12-13", "overdue", -1),
         )
-        assertEquals(listOf("today", "soon1", "soon2", "yesterday", "last-week", "later", "nov", "feb"), openDeadlines(list).map { it.key })
-        assertEquals(listOf("today", "soon1", "soon2"), openDeadlines(list).take(3).map { it.key })
+        assertEquals(listOf("today", "soon1", "soon2", "yesterday", "last-week", "later", "nov", "feb"), openDeadlines(list, java.time.LocalDate.of(2026, 12, 14)).map { it.key })
+        assertEquals(listOf("today", "soon1", "soon2"), openDeadlines(list, java.time.LocalDate.of(2026, 12, 14)).take(3).map { it.key })
     }
 
     @Test

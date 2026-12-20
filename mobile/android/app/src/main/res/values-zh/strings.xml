@@ -17,6 +17,7 @@
     <string name="copy">复制</string>
     <string name="sources_title">此回答的来源</string>
     <string name="sources_note">此回答根据这些段落撰写。在依赖它之前，请对照原文进行核实。</string>
+    <string name="photo_check">读取自图片：请对照原件核对金额、日期和号码。</string>
     <string name="copied">已复制</string>
     <string name="privacy_note">您的文档和 AI 模型保留在您的电脑上。手机通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从手机到电脑全程加密。此设备还会加密保存您的工作区、截止日期和等待中的问题。</string>
     <string name="scan_button">扫描二维码</string>
@@ -330,4 +331,11 @@
     <string name="documents_unread">电脑响应后，新文档会显示在这里。</string>
     <string name="chats_unread">电脑响应后，您的对话会显示在这里。</string>
     <string name="deadlines_unread">电脑响应后，您的截止日期会显示在这里。</string>
+    <string name="upload_ready">电脑已读取。您现在可以就此提问。</string>
+    <string name="upload_unreadable">电脑无法读取此文件。</string>
+    <string name="upload_too_large">此文件超过 100 MB，电脑不接受。</string>
+    <string name="no_chat_found">此工作区中没有此标题的对话。</string>
+    <string name="answer_stopping">正在停止…</string>
+    <string name="share_ask">在新对话中就此提问</string>
+    <string name="share_as_document">作为文档发送到电脑</string>
 </resources>

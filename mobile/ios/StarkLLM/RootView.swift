@@ -37,6 +37,9 @@ struct RootView: View {
         shell
         // a tap on the widget
         .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { go(.deadlines) } }
+        // the day changes while the app is open, or the clock or the time zone is set: the deadlines are counted again
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in pc?.dayChanged() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in pc?.dayChanged() }
         .onChange(of: scenePhase) { _, phase in
             // started in the background while the device was locked: the PC's token can be read only now
             if phase == .active { store.migrate() }

@@ -51,8 +51,15 @@ abstract class ScreenTest {
     lateinit var activity: ScreensTestActivity
     lateinit var vm: AppViewModel
 
+    /** the demo data is of 28 Nov 2026: its deadlines are counted from that day */
+    @org.junit.Before
+    fun demoDay() {
+        com.starkllm.app.data.phoneClock = java.time.Clock.fixed(java.time.Instant.parse("2026-11-28T10:00:00Z"), java.time.ZoneOffset.UTC)
+    }
+
     @After
     fun close() {
+        com.starkllm.app.data.phoneClock = java.time.Clock.systemDefaultZone()
         scenario?.close()
     }
 

@@ -493,7 +493,7 @@ RULES: Dict[str, Dict[str, str]] = {
     "appointment": {
         "de": r"termin\w*|einladung|eingeladen|kommen sie|erscheinen|vorsprache|vorstellungsgespräch|sprechstunde",
         "en": r"appointment|interview|meeting|please come|attend|(?:is|are) booked|booked (?:in )?for|scheduled for",
-        "fr": rf"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
+        "fr": r"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
         "es": r"cita|citación|entrevista|reunión|comparecer|presentarse|consulta",
         "it": r"appuntamento|convocazione|colloquio|visita|presentarsi|udienza",
         "tr": r"randevu\w*|görüşme\w*|davet\w*|mülakat|duruşma\w*|muayene",
@@ -876,7 +876,7 @@ NOTICE_WORDS = {
     "fr": r"pr[ée]avis|r[ée]sili\w*",
     "es": r"preaviso|rescind\w*|rescis\w*|cancelar|cancelaci[oó]n|dar de baja|baja del",
     "it": r"disdett\w*|recesso|preavviso|recedere",
-    "tr": r"fesih\w*|ihbar\w*|iptal\w*|bildirim\w*",
+    "tr": r"fesih\w*|fesh(?:ed|et|in|i\b)\w*|ihbar\w*|iptal\w*|bildirim\w*",
 }
 # between the period and the date: "30 days BEFORE 31 March", "3 Monate VOR dem Vertragsende am 31.03.", "antes del"
 PERIOD_BEFORE = {

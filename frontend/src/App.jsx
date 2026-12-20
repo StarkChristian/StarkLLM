@@ -37,6 +37,9 @@ import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
 import WebTaskModelHint from './components/WebTaskModelHint';
 import ModelLanguageHint from './components/ModelLanguageHint';
+import ToolModelHint from './components/ToolModelHint';
+import { toolModelOf } from './utils/toolModel';
+import { toolModelText } from './utils/modelLanguageText';
 import OnboardingWizard from './components/OnboardingWizard';
 import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
@@ -71,6 +74,7 @@ import { isolate } from './utils/bidi';
 import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
 import { t, tIn, language, calendar } from './i18n';
+import { tellReadingLanguage } from './utils/readingLanguage';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { moveToTrash, useTrashChanged } from './utils/trash';
@@ -258,6 +262,7 @@ export default function App() {
 
   // the key of an online AI service that an earlier version kept in this window goes to the key store (utils/cloudKey.js)
   useEffect(() => { moveOldKey(token); }, [token]);
+  useEffect(() => { tellReadingLanguage(token, language()); }, [token]); // a first letter is read in it too
 
   const handleLogout = () => {
     savePlace(null);
@@ -562,6 +567,7 @@ export default function App() {
                 sourcesMode: m.sources.mode || null,
                 sourcesUsed: !!m.sources.used,
                 unverifiedQuotes: m.sources.unverified_quotes || [],
+                photoCheck: m.sources.photo_check || [], // figures read from a picture (utils/photoCheck.js)
                 evidence: m.sources.evidence || null,
                 warnings: m.sources.warnings || [],
                 webSources: m.sources.web || [],
@@ -589,12 +595,16 @@ export default function App() {
         // the model's own speed, kept with the answer (utils/speedStats.js), replaces the estimate
         const exact = saved && saved.sources && engineSpeed(saved.sources.speed);
         if (exact) setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : { speedStats: exact })));
+        if (saved && saved.sources && !saved.sources.used && saved.sources.photo_check) { // a question about an image
+          setMessages(prev => patchTurn(prev, turnId, { photoCheck: saved.sources.photo_check }));
+          return;
+        }
         if (saved && saved.sources && saved.sources.used) {
           setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : {
             wsSources: saved.sources.ws || [],
             kbSources: saved.sources.kb || [],
             evidence: saved.sources.evidence || m.evidence || null,
-            sourcesUsed: true,
+            sourcesUsed: true, photoCheck: saved.sources.photo_check || [],
             unverifiedQuotes: saved.sources.unverified_quotes || [], warnings: saved.sources.warnings || m.warnings || [],
           })));
           return;
@@ -1017,7 +1027,8 @@ export default function App() {
         // the user said no to the folder in the desktop app's own question
         if (r && r.error === 'cancelled') { fail(stoppedText); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
-        const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
+        const toolModel = r && r.error === 'model-no-tools' ? await toolModelOf(taskModel, token) : null;
+        const why = toolModel ? toolModelText(taskModel, toolModel) : r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
@@ -1133,6 +1144,7 @@ export default function App() {
       }
       if (answer.stopped) return;
       setAnswer(full || t('The question about the image could not be answered.'), { answerLanguage, ...(used ? { imageModel: used } : {}) });
+      if (full.trim()) refreshAnswerSources(imageChatId, full, turnId);
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
         setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
@@ -1841,8 +1853,11 @@ export default function App() {
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
             )}
             {webTaskBridge() && (
-              <WebTaskModelHint model={currentModel} onUse={chooseModel}
-                active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              <ToolModelHint model={currentModel} token={token} needed={(useWebTask && !offline) || Boolean(useTerminal && terminalFolder)} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
+                active={!offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'}>
+                <WebTaskModelHint model={currentModel} onUse={chooseModel}
+                  active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+              </ToolModelHint>
             )}
             <ModelLanguageHint model={currentModel} messages={messages} token={token} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
               active={(localStorage.getItem('llm_provider') || 'ollama') === 'ollama' && !localStorage.getItem('llm_base_url')} />

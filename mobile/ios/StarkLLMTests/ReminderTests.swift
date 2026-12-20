@@ -106,10 +106,11 @@ struct ReminderTests {
     }
 
     @Test func atMostFive() throws {
-        let many = (0..<9).map { #"{"key":"\#($0)","date":"2026-11-0\#($0)","state":"overdue"}"# }.joined(separator: ",")
+        let many = (0..<9).map { #"{"key":"\#($0)","date":"2026-11-1\#($0)","state":"overdue"}"# }.joined(separator: ",")
         let all = try JSONDecoder().decode(Deadlines.self, from: Data(#"{"today":"t","deadlines":[\#(many)]}"#.utf8))
-        #expect(Reminders.due(all, reminded: [:]).count == 5)
-        #expect(Reminders.due(all, reminded: ["8": "t", "7": "y"]).map(\.key) == ["7", "6", "5", "4"], "the newest overdue ones")
+        let now = noonUTC(2026, 11, 20)
+        #expect(Reminders.due(all, reminded: [:], now: now).count == 5)
+        #expect(Reminders.due(all, reminded: ["8": "t", "7": "y"], now: now).map(\.key) == ["7", "6", "5", "4"], "the newest overdue ones")
     }
 
     @Test func oldOverdueOnesDoNotTakeThePlacesAndTheMostPressingIsOnTop() async throws {
@@ -117,9 +118,10 @@ struct ReminderTests {
         let list = old + [#"{"key":"yesterday","date":"2026-12-13","state":"overdue","days":-1}"#,
                           #"{"key":"soon","date":"2026-12-16","state":"soon","days":2}"#, #"{"key":"today","date":"2026-12-14","state":"today"}"#]
         let all = try JSONDecoder().decode(Deadlines.self, from: Data(#"{"today":"t","deadlines":[\#(list.joined(separator: ","))]}"#.utf8))
-        #expect(Reminders.due(all, reminded: [:]).map(\.key) == ["today", "soon", "yesterday"])
+        let now = noonUTC(2026, 12, 14)
+        #expect(Reminders.due(all, reminded: [:], now: now).map(\.key) == ["today", "soon", "yesterday"])
         let n = FakeNotifier()
-        await reminders(n, FakeDeadlines(all)).set(true)
+        await reminders(n, FakeDeadlines(all), now: now).set(true)
         #expect(n.shown.map(\.id) == ["yesterday", "soon", "today"], "the newest notification is on top")
     }
 
@@ -138,9 +140,11 @@ struct ReminderTests {
         #expect(Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String] == ["fetch"])
     }
 
-    private func reminders(_ n: FakeNotifier, _ pc: FakeDeadlines) -> Reminders {
-        Reminders(prefs: UserDefaults(suiteName: UUID().uuidString)!, notifier: n, read: { await pc.read() },
-                  schedule: { pc.scheduled += 1 }, cancel: { pc.cancelled += 1 })
+    private func reminders(_ n: FakeNotifier, _ pc: FakeDeadlines, now: Date = noonUTC(2026, 11, 30)) -> Reminders {
+        let r = Reminders(prefs: UserDefaults(suiteName: UUID().uuidString)!, notifier: n, read: { await pc.read() },
+                          schedule: { pc.scheduled += 1 }, cancel: { pc.cancelled += 1 })
+        r.now = { now }
+        return r
     }
 }
 

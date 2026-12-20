@@ -21,7 +21,17 @@ StarkLLM chiede prima di agire:
 - Prima di lavorare su un sito di banche, pagamenti, salute o pubblica amministrazione, chiede: **Consenti per questa attività**, **Consenti sempre questo sito**, **Non ora** o **Mai su questo sito**. I siti per adulti sono bloccati.
 - Al primo banner dei cookie, chiede una volta se **Accetta** i cookie o vuole **Solo i necessari**, e ricorda la Sua risposta per tutti i siti web.
 
-Al termine dell'attività, la risposta resta nella chat. Può usare **Salva questa pagina nello spazio di lavoro** e fare domande su di essa in seguito. **Apri Lucy by StarkLLM** apre il browser per il Suo uso personale. Le attività web funzionano molto meglio con un modello locale più grande (14B o più). Il pulsante grande **Apri il browser**, sopra il menu, lo apre in qualsiasi momento e avvisa quando Lucy ha bisogno di Lei.
+Al termine dell'attività, la risposta resta nella chat. Può usare **Salva questa pagina nello spazio di lavoro** e fare domande su di essa in seguito. **Apri Lucy by StarkLLM** apre il browser per il Suo uso personale. Le attività web funzionano molto meglio con un modello locale più grande (14B o più).
+
+## Il browser per Lei {#browser}
+
+Il pulsante grande **Apri il browser**, sopra il menu, apre la finestra del browser in qualsiasi momento. Avvisa anche quando Lucy ha bisogno di Lei; la sua domanda è nella chat.
+
+- Scriva in alto un indirizzo web o una ricerca. Le ricerche vanno a DuckDuckGo, e solo quando preme `Enter`.
+- Può aprire più schede, conservare pagine in **Preferiti** e ritrovare le pagine visitate in **Cronologia**. Entrambi restano cifrati e solo su questo PC.
+- La pagina iniziale mostra **Usati spesso** e **Riprenda da dove era rimasto**. **Cancella la cronologia** svuota entrambi.
+
+Il browser è spento nelle modalità **Offline** e **Riservato**.
 
 ## Attività web pianificate {#scheduled}
 

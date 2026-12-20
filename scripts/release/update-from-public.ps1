@@ -59,7 +59,8 @@ if ($Files) {
   Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 api.github.com`r`n127.0.0.1 github.com`r`n"
   ipconfig.exe /flushdns | Out-Null
   $null = Start-Process node -ArgumentList 'scripts/release/release-stand-in.js', "`"$Files`"", $To, "`"$pfx`"", "`"$asked`"" -WindowStyle Hidden -PassThru -RedirectStandardError "$PWD\shots\stand-in-error.txt"
-  Start-Sleep 4; if (-not (Test-Path $asked)) { Get-Content "$PWD\shots\stand-in-error.txt"; throw 'the stand-in for GitHub did not start' }
+  foreach ($i in 1..60) { if (Test-Path $asked) { break }; Start-Sleep 1 }  # a busy runner needs more than a few seconds
+  if (-not (Test-Path $asked)) { Get-Content "$PWD\shots\stand-in-error.txt"; throw 'the stand-in for GitHub did not start' }
   "offered by the stand-in: $((Invoke-RestMethod 'https://api.github.com/repos/StarkChristian/StarkLLM/releases/latest').tag_name)"
 }
 '{"updateCheck":true}' | Set-Content "$data\settings.json"

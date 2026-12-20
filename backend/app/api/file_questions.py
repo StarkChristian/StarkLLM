@@ -10,9 +10,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 
 from app.api.auth import get_current_user
-from app.api.chat import _chat_model
+from app.api.chat import _chat_model, answer_language_code
 from app.db import models
-from app.services import document_checks, file_question
+from app.services import document_checks, file_question, source_weekdays
 from app.services.answer_sanitizer import AnswerSanitizer
 from app.services.language_detect import language_of
 from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
@@ -62,6 +62,7 @@ def ask_about_file(
     # always the Ollama of this PC, as a side question: the file goes to no online provider
     model_name = _chat_model(SimpleNamespace(model=model, provider="ollama"), current_user.default_model)
     answer_language = language_of(question) or language_name(language)
+    text = source_weekdays.named(text, source_weekdays.answer_code(question, answer_language_code(question, language)))  # for a Persian answer; the file stays
     messages, rules = file_question.messages_for(text, whole, name, question, (previous_question, previous_answer),
                                                  answer_language)
     options = {"temperature": 0.2}

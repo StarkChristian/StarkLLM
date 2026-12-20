@@ -5,7 +5,7 @@ by all accounts of this installation)."""
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.api.auth import get_current_user
 from app.api.system import admin_only, is_admin
@@ -24,6 +24,10 @@ require_admin = admin_only(ADMIN_ONLY)
 
 class LanguagesRequest(BaseModel):
     languages: list[str]
+
+
+class AppLanguageRequest(BaseModel):
+    language: str = Field(max_length=10)
 
 
 def _overview(can_manage: bool = True) -> dict:
@@ -64,6 +68,14 @@ def set_languages(req: LanguagesRequest, current_user: models.User = Depends(req
     ocr_languages.save(codes)
     ocr_service.reset()
     return _overview()
+
+
+@router.put("/app-language")
+def set_app_language(req: AppLanguageRequest, current_user: models.User = Depends(require_admin)):
+    """The app tells its language: until the user chooses, photos are read in it too, beside English and German."""
+    if ocr_languages.follow_app(req.language):
+        ocr_service.reset()
+    return {"wanted": ocr_service.wanted}
 
 
 @router.post("/languages/{code}/install")

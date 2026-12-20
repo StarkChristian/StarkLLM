@@ -21,7 +21,17 @@ StarkLLM harekete geçmeden önce sorar:
 - Bir banka, ödeme, sağlık veya kamu sitesinde çalışmadan önce sorar: **Bu görev için izin ver**, **Bu siteye her zaman izin ver**, **Şimdi değil** veya **Bu sitede asla**. Yetişkinlere yönelik siteler engellenir.
 - İlk çerez bildiriminde çerezleri **Kabul et** mi yoksa **Yalnızca gerekli olanlar** mı istediğinizi bir kez sorar ve yanıtınızı tüm web siteleri için hatırlar.
 
-Görev bitince yanıt sohbette kalır. **Bu sayfayı çalışma alanına kaydet** ile sayfayı kaydedip daha sonra onun hakkında soru sorabilirsiniz. **Lucy by StarkLLM’i aç** tarayıcıyı kendi kullanımınız için açar. Web görevleri daha büyük bir yerel modelle (14B veya üstü) çok daha iyi çalışır. Menünün üstündeki büyük **Tarayıcıyı aç** düğmesi onu her zaman açar ve Lucy'nin size ihtiyacı olduğunda bunu söyler.
+Görev bitince yanıt sohbette kalır. **Bu sayfayı çalışma alanına kaydet** ile sayfayı kaydedip daha sonra onun hakkında soru sorabilirsiniz. **Lucy by StarkLLM’i aç** tarayıcıyı kendi kullanımınız için açar. Web görevleri daha büyük bir yerel modelle (14B veya üstü) çok daha iyi çalışır.
+
+## Kendiniz için tarayıcı {#browser}
+
+Menünün üstündeki büyük **Tarayıcıyı aç** düğmesi tarayıcı penceresini her zaman açar. Lucy'nin size ihtiyacı olduğunu da söyler; sorusu sohbettedir.
+
+- Üste bir web adresi veya aranacak bir şey yazın. Aramalar DuckDuckGo'ya gider, o da yalnızca `Enter` tuşuna bastığınızda.
+- Birkaç sekme açabilir, sayfaları **Sık kullanılanlar** altında saklayabilir ve gezdiğiniz sayfaları **Geçmiş** altında bulabilirsiniz. İkisi de şifreli olarak yalnızca bu bilgisayarda tutulur.
+- Başlangıç sayfası sık açtığınız siteleri ve **Kaldığınız yerden devam edin** listesini gösterir. **Geçmişi temizle** ikisini de boşaltır.
+
+**Çevrimdışı** ve **Gizli** modda tarayıcı kapalıdır.
 
 ## Zamanlanmış web görevleri {#scheduled}
 

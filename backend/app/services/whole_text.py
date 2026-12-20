@@ -158,7 +158,7 @@ NOTE = {
     "de": ("Noch nicht in diesem Text: {}. Soll ich es einarbeiten?", "„“"),
     "fr": ("Pas encore dans ce texte : {}. Voulez-vous que je l'intègre ?", "«»"),
     "es": ("Todavía no está en este texto: {}. ¿Lo incluyo?", "«»"),
-    "it": ("Non ancora in questo testo: {}. Vuoi che lo inserisca?", "«»"),
+    "it": ("Non ancora in questo testo: {}. Vuole che lo inserisca?", "«»"),
     "tr": ("Henüz bu metinde yok: {}. Ekleyeyim mi?", "“”"),
     "zh": ("还没有写进这篇文字：{}。要我加进去吗？", "“”"),
     "ja": ("この文章にはまだ入っていません：{}。反映しましょうか？", "「」"),

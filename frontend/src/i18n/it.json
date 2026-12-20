@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "Impossibile caricare le lingue di lettura.",
   "Reading photos and scans": "Lettura di foto e scansioni",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM legge le foto di lettere e le pagine scansionate su questo PC. Inglese e tedesco sono inclusi nel programma. Per le altre lingue, scarichi prima la lingua: è l'unico momento in cui qualcosa viene scaricato da internet, e non viene inviato nulla su di Lei o sui Suoi documenti.",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM legge le foto di lettere e le pagine scansionate su questo PC. Dieci lingue sono incluse nel programma. Per le altre lingue, scarichi prima la lingua: è l'unico momento in cui qualcosa viene scaricato da internet, e non viene inviato nulla su di Lei o sui Suoi documenti.",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "Il riconoscimento del testo non è disponibile in questa installazione. Le immagini vengono invece descritte dal modello di immagini.",
   "Not installed: {codes}. They are skipped.": "Non installate: {codes}. Vengono ignorate.",
   "Remove": "Rimuovi",
@@ -2875,7 +2875,8 @@
   "Not recommended for {language} ({n})": "Non consigliati per {language} ({n})",
   "These models make many mistakes in {language}. You can still install them.": "Questi modelli fanno molti errori in {language}. Può comunque installarli.",
   "Look at {model} ({size})": "Vedi {model} ({size})",
-  "{model} writes {language} better than {other}.": "{model} scrive meglio in {language} di {other}.",
+  "For this, StarkLLM needs the AI model {model}, because {other} cannot use tools.": "Per questo StarkLLM ha bisogno del modello di IA {model}, perché {other} non può usare strumenti.",
+  "For web tasks, project folders and n8n, StarkLLM needs a second AI model, {model} ({size}). It offers it when you ask for such a task and never downloads it by itself.": "Per le attività web, le cartelle di progetto e n8n, StarkLLM ha bisogno di un secondo modello di IA, {model} ({size}). Lo propone quando Lei chiede un’attività di questo tipo e non lo scarica mai da solo.",
   "For web tasks, {model} is the better choice.": "Per le attività web, {model} è la scelta migliore.",
   "Voice download": "Download di una voce",
   "There is no voice on this PC for the language of this text.": "Su questo PC non c'è una voce per la lingua di questo testo.",
@@ -2945,5 +2946,6 @@
   "Writing down takes longer with it.": "Con questo modello la trascrizione richiede più tempo.",
   "It still makes many mistakes in {language}.": "In {language} fa comunque ancora molti errori.",
   "Dictate anyway": "Detta comunque",
-  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Manca un piccolo modello incluso in StarkLLM, quindi la ricerca funziona senza la seconda fase di ordinamento. Reinstallando StarkLLM torna disponibile."
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Manca un piccolo modello incluso in StarkLLM, quindi la ricerca funziona senza la seconda fase di ordinamento. Reinstallando StarkLLM torna disponibile.",
+  "Read from a picture: please check amounts, dates and numbers against the original.": "Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale."
 }
