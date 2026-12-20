@@ -41,10 +41,12 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
 
 
 def fix(text: str, today: date, language: Optional[str], question: str = "", start: int = 0,
-        passages: str = "") -> str:
+        passages: str = "", mine=None) -> str:
     """The text with every wrong weekday beside its date, or beside "tomorrow", replaced by the right one,
     and a miscounted number of days left; only from start on (the text before it was given out already and is there to
-    be read with it)."""
+    be read with it). mine: the dates of the user (user_dates.py); one given back with another month comes first."""
+    if mine:
+        text = mine.fix(text)
     try:
         if not text or len(normalize_digits(text)) != len(text):
             return text
@@ -70,9 +72,9 @@ class Stream:
     Tuesday. ... 21 January 2027"), and the answer to a question which day of the week (the one weekday may stand far
     from its date), each until the paragraph ends or HOLD characters."""
 
-    def __init__(self, inner, today: date, language: Optional[str], question: str = "", passages: str = ""):
+    def __init__(self, inner, today: date, language: Optional[str], question: str = "", passages: str = "", mine=None):
         self.inner, self.today, self.language, self.question = inner, today, language, question
-        self.passages = passages
+        self.passages, self.mine, self.given = passages, mine, ""
         self.held, self.before = "", ""
         self.asked = bool(date_check.WEEKDAY_ASKED.search(question or ""))
 
@@ -81,6 +83,9 @@ class Stream:
 
     def _let_go(self, upto: int) -> str:
         part, self.held = self.held[:upto], self.held[upto:]
+        if self.mine:
+            part = self.mine.fix(part, self.given)
+            self.given += part
         whole = fix(self.before + part, self.today, self.language, self.question, len(self.before), self.passages)
         out = whole[len(self.before):]
         self.before = (self.before + out)[-CONTEXT:]
@@ -88,7 +93,7 @@ class Stream:
 
     def _waits(self, part: str) -> bool:
         """A weekday without a date yet: the date may come in the next sentence."""
-        if self.asked:
+        if self.asked or (self.mine and self.mine.maybe(part)):
             return True
         text = normalize_digits(part)
         words = [m for m in date_check._WEEKDAY.finditer(text) if date_check._weekday_index(m.group(0)) is not None]
@@ -111,5 +116,5 @@ class Stream:
         return self._let_go(len(self.held))
 
 
-def wrap(sanitizer, today: date, language: Optional[str], question: str = "", passages: str = ""):
-    return Stream(sanitizer, today, language, question, passages)
+def wrap(sanitizer, today: date, language: Optional[str], question: str = "", passages: str = "", mine=None):
+    return Stream(sanitizer, today, language, question, passages, mine)
