@@ -1,4 +1,5 @@
 """The weekdays of web results stand in Persian in the prompt of a Persian answer (services/source_weekdays.py)."""
+import json
 import os
 import sys
 
@@ -40,6 +41,25 @@ def test_what_is_no_weekday_stays(text):
     assert named(text, "fa") == text
 
 
+@pytest.mark.parametrize("text, wanted", [
+    ("Herr Freitag ist am Freitag im Haus.", "Herr Freitag ist am {Fri} im Haus."),
+    ("Sonntag GmbH, sonntags geschlossen", "Sonntag GmbH, {Sun} geschlossen"),
+    ("Hausverwaltung Sonntag & S\u00f6hne GmbH, Frau Dr. Eva Montag", "Hausverwaltung Sonntag & S\u00f6hne GmbH, Frau Dr. Eva Montag"),
+    ("Freitag Haustechnik GmbH: bis sp\u00e4testens Freitag, 10 Uhr", "Freitag Haustechnik GmbH: bis sp\u00e4testens {Fri}, 10 Uhr"),
+    ("Herr Freitag ruft an. Freitag sagt, der Termin am Montag bleibt.", "Herr Freitag ruft an. Freitag sagt, der Termin am {Mon} bleibt."),
+    ("Mit freundlichen Gr\u00fc\u00dfen\n\nPeter Freitag", "Mit freundlichen Gr\u00fc\u00dfen\n\nPeter Freitag"),
+    ("Termin Frau Beispiel Dienstag, den 12. Januar 2027", "Termin Frau Beispiel {Tue}, den 12. Januar 2027"),
+    ("Mr. Friday comes on Friday.", "Mr. Friday comes on {Fri}."),
+    ("Sonntagstra\u00dfe 4, Montagabend, Mittwochskurs, Sonntagszuschlag, info@freitag.example, www.sonntag.example", None),
+    ("[Document: Freitag.pdf (Page 1)]\nAm Freitag", "[Document: Freitag.pdf (Page 1)]\nAm {Fri}"),
+])
+def test_names_of_people_and_firms_stay(text, wanted):
+    wanted = text if wanted is None else wanted
+    for number, short in enumerate("Mon Tue Wed Thu Fri Sat Sun".split()):
+        wanted = wanted.replace("{%s}" % short, weekday_name(number, "fa"))
+    assert named(text, "fa") == wanted
+
+
 def test_only_persian_answers_get_the_names():
     assert named("closed on Mondays", "fa") == "closed on \u062f\u0648\u0634\u0646\u0628\u0647"
     for code in ("en", "de", "fr", "es", "it", "tr", "ar", "zh", "ja", None):
@@ -65,3 +85,63 @@ def test_the_model_reads_the_names(env, monkeypatch):
     assert "closed on \u062f\u0648\u0634\u0646\u0628\u0647." in state["prompts"][-1]
     ask("Wann ist das Museum Lindenhain geschlossen?")
     assert "closed on Mondays." in state["prompts"][-1]
+
+
+LETTER = "Hausverwaltung Sonntag GmbH\nBitte geben Sie den Schl\u00fcssel zum Keller bis sp\u00e4testens Mittwoch, 10:00 Uhr, bei Herrn Freitag ab."
+FA_KEY = "\u06a9\u0644\u06cc\u062f \u0632\u06cc\u0631\u0632\u0645\u06cc\u0646 \u0631\u0627 \u0628\u0631 \u0627\u0633\u0627\u0633 \u0646\u0627\u0645\u0647 \u062a\u0627 \u0686\u0647 \u0631\u0648\u0632\u06cc \u062a\u062d\u0648\u06cc\u0644 \u0628\u062f\u0647\u0645\u061f"
+WEDNESDAY = "\u0686\u0647\u0627\u0631\u0634\u0646\u0628\u0647"
+
+
+@pytest.mark.parametrize("knowledge_base", [False, True])
+def test_a_letter_is_read_with_persian_days_and_shown_with_its_own_words(env, monkeypatch, tmp_path, knowledge_base):
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.services.rag_service import rag_service
+    ask, state = env
+    path = str(tmp_path / "Freitag.txt")
+    with SessionLocal() as db:
+        db.add(models.Document(workspace_id=state["workspace"], filename="Freitag.txt", filepath=path, file_type="txt", status="indexed"))
+        db.commit()
+    found = [{"id": "c1", "content": LETTER, "distance": 0.1, "score": 0.9, "reranker_score": 5.0,
+              "metadata": {"file_name": "Freitag.txt", "source": path, "file_path": path, "page": 0, "chunk": 0}}]
+    monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], [dict(f) for f in found]) if knowledge_base else ([dict(f) for f in found], []))
+    ask(FA_KEY, web=False, use_knowledge_base=knowledge_base)
+    prompt = state["prompts"][-1]
+    assert f"sp\u00e4testens {WEDNESDAY}, 10:00 Uhr, bei Herrn Freitag ab." in prompt and "sp\u00e4testens Mittwoch" not in prompt
+    assert "Hausverwaltung Sonntag GmbH" in prompt and "Freitag.txt" in prompt
+    with SessionLocal() as db:
+        kept = db.query(models.Message).filter(models.Message.role == "assistant").order_by(models.Message.id.desc()).first().sources
+    assert "testens Mittwoch, 10:00 Uhr" in kept and WEDNESDAY not in kept and "\\u0686\\u0647\\u0627\\u0631" not in kept
+    ask("Bis wann muss ich laut dem Brief den Kellerschl\u00fcssel abgeben?", web=False, use_knowledge_base=knowledge_base)
+    assert "sp\u00e4testens Mittwoch, 10:00 Uhr" in state["prompts"][-1]
+
+
+def test_a_quotation_with_the_persian_day_is_no_false_one():
+    from app.services.chat_pipeline.citations import _sources_used
+    persian = "\u062f\u0631 \u0646\u0627\u0645\u0647 \u0622\u0645\u062f\u0647 \u0627\u0633\u062a \u06a9\u0647 \u06a9\u0644\u06cc\u062f \u0631\u0627 \u0628\u0627\u06cc\u062f \u062a\u062d\u0648\u06cc\u0644 \u062f\u0647\u06cc\u062f: "
+
+    def unverified(quote):
+        return json.loads(_sources_used(json.dumps({"ws": [], "evidence": []}), f'{persian}"{quote}"', [LETTER, ""]))["unverified_quotes"]
+    assert unverified(f"den Schl\u00fcssel zum Keller bis sp\u00e4testens {WEDNESDAY}, 10:00 Uhr") == []
+    assert unverified("den Schl\u00fcssel zum Keller bis sp\u00e4testens Mittwoch, 10:00 Uhr") == []
+    assert len(unverified("den Schl\u00fcssel zum Dachboden immer nur dem Hausmeister Beispiel geben")) == 1
+
+
+def test_the_question_about_one_file_reads_them_too(monkeypatch):
+    import uuid
+    from fastapi.testclient import TestClient
+    from app.api.auth import create_access_token, get_password_hash
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.main import app
+    from app.services.llm_service import llm_service
+    name, seen = f"file_{uuid.uuid4().hex[:8]}", []
+    with SessionLocal() as db:
+        db.add(models.User(username=name, hashed_password=get_password_hash("x" * 12)))
+        db.commit()
+    monkeypatch.setattr(llm_service, "generate_chat", lambda m, messages, *a, **k: seen.append(messages[1]["content"]) or iter(["Yes."]))
+    for question in (FA_KEY, "Bis wann muss ich den Kellerschl\u00fcssel abgeben?"):
+        r = TestClient(app).post("/api/v1/chat/file-question", headers={"Authorization": f"Bearer {create_access_token({'sub': name})}"},
+                                 data={"question": question, "model": "m"}, files={"file": ("a.txt", LETTER.encode("utf-8"))})
+        assert r.status_code == 200
+    assert f"sp\u00e4testens {WEDNESDAY}, 10:00 Uhr, bei Herrn Freitag" in seen[0] and "sp\u00e4testens Mittwoch, 10:00 Uhr" in seen[1]
