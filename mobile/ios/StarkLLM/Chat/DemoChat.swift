@@ -96,13 +96,17 @@ struct DemoChatService: ChatService {
         }
         return ChatSession(chatID: 42, title: title, messages: [
             SessionMessage(role: "user", content: question),
-            SessionMessage(role: "assistant", content: full, sources: AnswerSources(
+            SessionMessage(role: "assistant", content: full, sources: Self.photo ? Self.photoSources : AnswerSources(
                 documents: Self.latin ? ["07_rechnung_de.txt", "electricity.pdf"] : ["electricity.pdf", "contract.pdf"],
                 unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [],
                 // the first document with a passage, the other as an older PC sends it: its name only
                 passages: [Self.latin ? "07_rechnung_de.txt" : "electricity.pdf": [Self.passage(of: answer)]])),
         ])
     }
+    /// `-StarkDemoPhoto YES`: the answer was written from a photographed letter, and from the summary of another document
+    private static var photo: Bool { UserDefaults.standard.bool(forKey: "StarkDemoPhoto") }
+    private static let photoSources = AnswerSources(
+        documents: ["letter.jpg (Image (OCR))", "contract.pdf (summary of the whole document)"], unverifiedQuotes: [], photoCheck: ["ws:1"])
     /// the sentence the sample answer quotes from the letter, or its last line
     static func passage(of answer: String) -> String {
         String(answer.split(separator: "\n").last ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "> "))

@@ -69,7 +69,7 @@ final class SideMenuTests: XCTestCase {
         for i in 0..<14 where !(workspace.firstMatch.exists && workspace.firstMatch.isHittable) { shot("12-documents-\(i)"); app.swipeUp(velocity: .slow) }
         app.swipeUp()
         shot("13-documents-end")
-        let last = workspace.element(boundBy: workspace.count - 1), name = last.label
+        let last = workspace.element(boundBy: workspace.count - 1), name = last.label, first = workspace.firstMatch.label
         last.tap()
         XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "no chat")
         shot("14-chat")
@@ -77,6 +77,10 @@ final class SideMenuTests: XCTestCase {
         let chosen = app.descendants(matching: .any)["menu_workspace"].firstMatch
         XCTAssert(chosen.waitForExistence(timeout: 5))
         XCTAssertEqual(chosen.value as? String, name, "the menu is in another workspace")
+        // the app remembers the choice: back to the first one, which has the sample chat other tests open
+        chosen.tap()
+        app.buttons[first].firstMatch.tap()
+        XCTAssert(app.buttons.matching(identifier: "menu_chat").firstMatch.waitForExistence(timeout: 5), "the first workspace has no chat")
     }
 
     func testChatsOfTheMenu() {
