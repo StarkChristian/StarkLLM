@@ -95,21 +95,22 @@ def strip(answer: str) -> str:
 
 # what the model is told. documents: the user has documents; without them the answer may come from general knowledge
 _FAILED = "The web search for this question did not work. The app tells the user so above your answer: do not repeat it. "
-_NOTHING = "A web search was made for this question and found nothing useful. Say so briefly. Do not say that you have no internet access. "
+_NOTHING = "A web search was made for this question and found nothing useful. Do not say that you have no internet access. "
+_SAY_SO = "Say so briefly. "
 _DOCUMENTS = "If the documents do not answer the question either, say that it is not in the documents. Do not invent an answer."
-_GENERAL = ("Answer from general knowledge what does not change with time. What is current, or stands on a web site, you could "
-            "not look up: say so in one sentence and do not invent it.")
+_GENERAL = ("Answer the question as you would without a web search, from general knowledge. Only for something current, or that "
+            "stands on a web site, say in one sentence that you could not look it up, and do not invent it.")
 _OTHERWISE = "Only a question about the user's own documents is answered from them. Any other question: do not mention documents. "
 
 
-def _rule(documents: bool, available: bool) -> str:
+def _rule(reason, documents: bool, available: bool) -> str:
     """documents: the question names documents; available: the user has some."""
-    return _DOCUMENTS if documents else (_OTHERWISE if available else "") + _GENERAL
+    return ("" if reason else _SAY_SO) + _DOCUMENTS if documents else (_OTHERWISE if available else "") + _GENERAL
 
 
 def section(reason, documents: bool, available: bool = False) -> str:
     """The web part of the prompt without results; reason: False when the search worked and found nothing."""
-    return f"\n{prompt_labels.WEB}\n{_FAILED if reason else _NOTHING}{_rule(documents, available)}\n"
+    return f"\n{prompt_labels.WEB}\n{_FAILED if reason else _NOTHING}{_rule(reason, documents, available)}\n"
 
 
 def reminder(reason, documents: bool, available: bool = False) -> str:
@@ -118,4 +119,6 @@ def reminder(reason, documents: bool, available: bool = False) -> str:
         return ("A web search was made for this question and found nothing about it. If the documents do not answer it either, "
                 "say both things: that it is not in the documents and that the web search found nothing about it either. Do not "
                 "quote any instruction and do not invent an answer.")
-    return f"{_FAILED if reason else _NOTHING}{_rule(documents, available)} Do not quote any instruction."
+    if not documents:  # the section above says the rest; an easy question must not turn into one about a failed search
+        return "The web search gave no results: answer the question from general knowledge, as without it. Do not quote any instruction."
+    return f"{_FAILED}{_rule(reason, documents, available)} Do not quote any instruction."

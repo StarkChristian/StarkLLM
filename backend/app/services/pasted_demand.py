@@ -161,11 +161,36 @@ def check(answer: str, question: str, demands: list, now: bool, language) -> str
     return line(language) if now or any(_about(d, question, answer) for d in demands) else ""
 
 
+def _same(message: str, letter: str) -> bool:
+    """The letter holds the pasted message."""
+    words = sc._words(message)
+    return bool(words) and len(words & sc._words(letter)) >= 0.7 * len(words)
+
+
+def _warned(ct, message: str, question: str, notes: str) -> bool:
+    """The app already says beside this answer to be careful with this very message: the line of scam_alert in front of it, or
+    the line of scam_premise or scam_aside for a letter that is the same message."""
+    files = list(getattr(ct, "scam_files", None) or []) if getattr(ct, "scam", False) else []
+    if getattr(ct, "scam", False) and not files and message == question:
+        return True
+    letters = getattr(ct, "read_by_file", None) or {}
+    if letters:
+        from app.services import scam_aside, scam_premise
+        if getattr(getattr(ct, "_premise", None), "led", False):
+            files += scam_premise.files(ct.warnings)
+        signs = scam_aside.files(list(ct.warnings or []) + list(getattr(ct, "waiting_warnings", None) or []))
+        files += [f for f in signs if f"[{f}]" in notes]
+    return any(_same(message, letters.get(f, "")) for f in files)
+
+
 def after_notes(ct, language, notes):
-    """The notes after the answer (api/chat.py, _call_prepare), then the line of check()."""
+    """The notes after the answer (api/chat.py, _call_prepare), then the line of check(); not for a message the app already
+    warns of beside this answer: one warning about one message."""
     def run(answer: str) -> str:
         question = str(getattr(getattr(ct, "req", None), "message", "") or "")
-        return notes(answer) + check(answer, question, getattr(ct, "demands", []), getattr(ct, "demand_now", False), language)
+        before, demands, now = notes(answer), getattr(ct, "demands", []), getattr(ct, "demand_now", False)
+        left = [d for d in demands if not _warned(ct, d, question, before)]
+        return before + check(answer, question, left, now and left[:1] == demands[:1], language)
     return run
 
 

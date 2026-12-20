@@ -445,4 +445,24 @@ def line(found: Optional[Sum], answer: str, language: Optional[str]) -> str:
 
 def after_notes(ct, language: Optional[str], notes):
     """The notes after the answer (api/chat.py, _call_prepare) with the calculation in front of them."""
-    return lambda answer: line(getattr(ct, "_sum", None), answer, language) + notes(answer)
+    def run(answer: str) -> str:
+        shown = line(getattr(ct, "_sum", None), answer, language)
+        return shown + notes(_without_total(answer, ct._sum) if shown else answer)
+    return run
+
+
+def _without_total(answer: str, found: Sum) -> str:
+    """The answer without the model's own total. The calculation stands under it; the note of payment_check would call the same
+    amount badly read and send the user to a paper letter that does not hold it."""
+    known = {found.value} | {s.value for s in found.items}
+
+    def one(sentence: str) -> str:
+        plain = normalize_digits(sentence)
+        if not TOTAL.search(sentence) or len(plain) != len(sentence):
+            return sentence
+        for m in reversed(list(ds.AMOUNT.finditer(plain))):
+            value = ds.amount_parts(m, plain)[1]
+            if value is not None and Decimal(value) not in known:
+                sentence = sentence[:m.start()] + sentence[m.end():]
+        return sentence
+    return "".join(one(s) for s in re.split(r"(?<=[.!?\u061f\u3002\uff01\uff1f])(?=\s|[^\d\s])|(?<=\n)", answer))

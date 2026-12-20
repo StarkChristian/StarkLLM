@@ -87,13 +87,24 @@ def overall(reasons: list):
 
 WIKIPEDIA_AGENT = "StarkLLM/2.6 (https://starkllm.com; local document assistant)"
 _SEARCH_REGIONS = {"German": "de-de", "Spanish": "es-es", "French": "fr-fr", "Italian": "it-it", "Turkish": "tr-tr",
-                   "Portuguese": "pt-pt", "Dutch": "nl-nl", "Polish": "pl-pl", "Russian": "ru-ru"}
+                   "Portuguese": "pt-pt", "Dutch": "nl-nl", "Polish": "pl-pl", "Russian": "ru-ru",
+                   "Arabic": "xa-ar", "Chinese": "cn-zh", "Japanese": "jp-jp"}
+WORLDWIDE = "wt-wt"
 
 
 def search_regions(language):
-    """the results of the question's language first, then without a region (English: only the library's default)"""
+    """The region of the question's language first, then no region. A language without a region of its own (Persian) and an
+    unknown one: no region, never the United States (2.8.1: Persian questions were asked in us-en and uk-en)."""
+    if language == "English":
+        return ["us-en", "uk-en"]
     r = _SEARCH_REGIONS.get(language or "")
-    return [r, "wt-wt"] if r else ["us-en", "uk-en"]
+    return [r, WORLDWIDE] if r else [WORLDWIDE]
+
+
+def region_for(backend: str, region: str) -> str:
+    """The region as the library wants it for this service: DuckDuckGo has codes of its own, the others get the part behind
+    the hyphen as the language, and "jp" is no language."""
+    return "jp-ja" if region == "jp-jp" and backend != "duckduckgo" else region
 
 
 _QUESTION_WORDS = set("""

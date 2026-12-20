@@ -389,6 +389,24 @@ def wrap(sanitizer, ct):
     return Stream(sanitizer, about, lambda: bool(ct.run and ct.run.stopped)) if about else sanitizer
 
 
+def _ready(answer: str, ct) -> bool:
+    """The answer is nothing but the app's own text."""
+    about, said = getattr(ct, "about_turn", None), answer.strip()
+    if about:
+        return said == about.ready()
+    code, model, languages = ct.about_denial
+    return said == about_languages.ready(code, model, [c for c in about_languages.CODES if c in languages], yes=True)
+
+
+def after_notes(ct, notes):
+    """The notes after the answer (_call_prepare): none under a ready answer, nor under any answer to a question that is
+    only about the app."""
+    about = getattr(ct, "about_turn", None)
+    if not about and not getattr(ct, "about_denial", None):
+        return notes
+    return lambda answer: "" if (about and about.found.pure and not about.docs) or _ready(answer, ct) else notes(answer)
+
+
 def fix(text: str, ct) -> str:
     """The chat's whole answer (_call_json)."""
     about = getattr(ct, "about_turn", None)

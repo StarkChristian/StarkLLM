@@ -601,6 +601,9 @@ async def _gather_turn(ct):
     # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
     ct.ext_tools = _external_tools(req.extra_tools)
 
+    if getattr(req, "use_web_search", False) and not ct.tool_result_turn and about_question.only_about_app(req.message):
+        req.use_web_search = False  # "Who made you?": the app knows it, the question is not sent to a search service
+
     # ---- A question about today's news, events, weather, prices or scores (services/current_info.py): a model on
     # this PC knows nothing of today (2.8, owner: qwen3 said "today's important news in the world is about me").
     # With web search on and allowed by the privacy level it is answered from the web; otherwise by rule, with a
@@ -859,7 +862,8 @@ async def _retrieve_web(ct):
             # the question to several search engines at once.
             reasons = []  # why each service gave nothing (web_search.BLOCKED, NOTHING, UNREACHABLE)
             query = search_query(req.message)
-            regions = search_regions(language_of(req.message) or language_name(getattr(req, "language", None)))
+            language = language_of(req.message) or language_name(getattr(req, "language", None))
+            regions = search_regions(language)
             for backend, host in WEB_SEARCH_ENGINES:
                 if web_search.is_paused(host):
                     reasons.append(web_search.BLOCKED)
@@ -870,7 +874,7 @@ async def _retrieve_web(ct):
                         with netguard.external("web_search", host, purpose="Web search the user switched on for this question"):
                             with DDGS() as ddgs:
                                 pages = web_search.watch(ddgs, backend)
-                                for r in ddgs.text(query, max_results=5, backend=backend, region=region):
+                                for r in ddgs.text(query, max_results=5, backend=backend, region=web_search.region_for(backend, region)):
                                     if not str(r.get('href', '')).startswith(('https://', 'http://')):
                                         continue  # an ad's redirect ("/clev?...") is no source
                                     results.append({
@@ -892,7 +896,7 @@ async def _retrieve_web(ct):
             if not results:
                 # no engine answered (they refuse automated requests at times): Wikipedia's own API, in the
                 # question's language first
-                wiki_langs = list(dict.fromkeys([regions[0].split("-")[0] if regions[0] != "us-en" else "en", "en"]))
+                wiki_langs = list(dict.fromkeys([_LANGUAGE_CODES.get(language or "", "en"), "en"]))
                 for lang in wiki_langs:
                     try:
                         results = wikipedia_search(query, lang)
@@ -1409,14 +1413,11 @@ LONG-TERM MEMORY & USER PREFERENCES
 WEB SEARCH RESULTS (LIVE DATA)
 ═══════════════════════════════════════
 {ct.web_section}
-
-{untrusted.UNTRUSTED_RULE}
+{"" if untrusted.UNTRUSTED_RULE in ct.mode_instructions else chr(10) + untrusted.UNTRUSTED_RULE}
 **CRITICAL INSTRUCTIONS FOR WEB SEARCH:**
-- If Web Search Results are present above, you MUST treat them as REAL, LIVE, UP-TO-DATE DATA retrieved from the internet just now specifically for this query.
-- You MUST use this data to answer the user's question. Summarize it naturally, cite source names when relevant.
-- NEVER say "I don't have access to real-time data", "I cannot browse the internet", or "my knowledge cutoff is..." when web search results ARE provided above. That is INCORRECT — the data IS right there.
-- If the user asks about current prices, news, weather, or any real-time topic and web results are provided, extract the relevant information and present it clearly.
-- Example: If the user asks "What is the Bitcoin price?" and the web results contain pricing data, you MUST report that price — do NOT deflect.
+- The results above are REAL, LIVE, UP-TO-DATE DATA retrieved from the internet just now specifically for this query.
+- You MUST use this data to answer the user's question, also for current prices, news, weather or any real-time topic. Summarize it naturally, cite source names when relevant.
+- NEVER say "I don't have access to real-time data", "I cannot browse the internet", or "my knowledge cutoff is...": the data IS right there.
 - If the web results do not contain the answer, say so briefly and give the link of the most relevant result. Do not
   fill in rates, prices, dates or other numbers from your own knowledge.
 
@@ -1706,8 +1707,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
-        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
+    ct._after_notes = about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
+        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
 
 
 async def _call_streamed(ct):
