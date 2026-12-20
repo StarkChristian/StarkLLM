@@ -8,7 +8,7 @@
    "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.",
    "Begin with \"Dear Mr …\" or \"Dear Ms …\" if the name is given, otherwise with \"Dear Sir or Madam\"; to friends and family write warmly and simply.",
    "Write no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.",
-   "End with \"Kind regards\" and the user's name; if it was not given, write [your name]."
+   "End with \"Kind regards\", to friends and family with \"Best wishes\", and the user's name; if it was not given, write [your name]."
   ]
  },
  "German": {
@@ -20,7 +20,7 @@
    "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.",
    "Beginne mit „Sehr geehrter Herr …“ oder „Sehr geehrte Frau …“, wenn der Name genannt ist, sonst mit „Sehr geehrte Damen und Herren“; an Freunde und Familie schreibe herzlich und einfach.",
    "Schreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.",
-   "Schließe mit „Mit freundlichen Grüßen“ und dem Namen des Nutzers; ist er nicht genannt, schreibe [Ihr Name]."
+   "Schließe mit „Mit freundlichen Grüßen“, bei Freunden und Familie mit „Liebe Grüße“, und dem Namen des Nutzers; ist er nicht genannt, schreibe [Ihr Name]."
   ]
  },
  "Spanish": {
@@ -31,7 +31,7 @@
    "Esta carta la escribe el propio usuario: en primera persona, dirigida al destinatario que ha nombrado, no al usuario.",
    "Empieza con «Estimado señor …» o «Estimada señora …» si se da el nombre; si no, con «Estimados señores»; a amigos y familiares escribe con cariño y sencillez.",
    "No escribas ninguna fecha, número o nombre que el usuario no haya dado; deja «mañana» y «lunes» tal cual. Pide exactamente lo que quiere el usuario.",
-   "Termina con «Atentamente» y el nombre del usuario; si no lo ha dado, escribe [su nombre]."
+   "Termina con «Atentamente», a amigos y familiares con «Un abrazo», y el nombre del usuario; si no lo ha dado, escribe [su nombre]."
   ]
  },
  "French": {
@@ -42,7 +42,7 @@
    "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.",
    "Commence par « Monsieur … » ou « Madame … » si le nom est donné, sinon par « Madame, Monsieur » ; aux amis et à la famille, écris simplement et chaleureusement.",
    "N’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.",
-   "Termine par « Cordialement » et le nom de l’utilisateur ; s’il n’est pas donné, écris [votre nom]."
+   "Termine par « Cordialement », pour les amis et la famille par « Amitiés », et le nom de l’utilisateur ; s’il n’est pas donné, écris [votre nom]."
   ]
  },
  "Italian": {
@@ -53,7 +53,7 @@
    "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.",
    "Comincia con «Gentile signor …» o «Gentile signora …» se il nome è indicato, altrimenti con «Gentili signore e signori»; ad amici e familiari scrivi con affetto e semplicità.",
    "Non scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.",
-   "Chiudi con «Cordiali saluti» e il nome dell’utente; se non è indicato, scrivi [il suo nome]."
+   "Chiudi con «Cordiali saluti», ad amici e familiari con «Un abbraccio», e il nome dell’utente; se non è indicato, scrivi [il suo nome]."
   ]
  },
  "Turkish": {
@@ -64,7 +64,7 @@
    "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.",
    "Alıcının adı verilmişse “Sayın … Bey” veya “Sayın … Hanım” ile, verilmemişse “Sayın Yetkili” ile başla; arkadaşlara ve aileye sıcak ve sade yaz.",
    "Kullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.",
-   "“Saygılarımla” ve kullanıcının adıyla bitir; adı verilmemişse [Adınız] yaz."
+   "“Saygılarımla”, arkadaşlara ve aileye “Sevgiler” ve kullanıcının adıyla bitir; adı verilmemişse [Adınız] yaz."
   ]
  },
  "Arabic": {
@@ -75,7 +75,7 @@
    "هذه الرسالة يكتبها المستخدم نفسه: بصيغة المتكلم، إلى المرسَل إليه الذي ذكره، وليس إلى المستخدم.",
    "إذا ذُكر الاسم فابدأ بـ«السيد … المحترم» أو «السيدة … المحترمة»، وإلا فبـ«السادة المحترمون»؛ واكتب للأصدقاء والعائلة بود وبساطة. لا تكتب عبارات دينية.",
    "لا تكتب أي تاريخ أو رقم أو اسم لم يذكره المستخدم؛ واترك «غدًا» و«الاثنين» كما هما. اطلب ما يريده المستخدم بالضبط.",
-   "اختم بـ«مع خالص التحية» واسم المستخدم؛ وإذا لم يُذكر الاسم فاكتب [اسمك]."
+   "اختم بـ«مع خالص التحية»، وللأصدقاء والعائلة بـ«مع المحبة»، واسم المستخدم؛ وإذا لم يُذكر الاسم فاكتب [اسمك]."
   ]
  },
  "Persian": {
@@ -87,7 +87,7 @@
    "این نامه را خود کاربر می‌نویسد، به زبان اول شخص، خطاب به گیرنده‌ای که کاربر گفته است، نه خطاب به خود کاربر.",
    "اگر نام گیرنده گفته شده، با «جناب آقای …» یا «سرکار خانم …» آغاز کن؛ اگر نه، فقط با «با سلام». برای دوستان و خانواده ساده و صمیمی بنویس. عبارت مذهبی ننویس.",
    "هیچ تاریخ، عدد یا نامی ننویس که کاربر نگفته است؛ «فردا» و «دوشنبه» را همان‌طور بنویس. همان چیزی را بخواه که کاربر خواسته است.",
-   "با «با احترام» و نام کاربر تمام کن؛ اگر نامش را نگفته، [نام شما] بنویس."
+   "با «با احترام»، و برای دوستان و خانواده با «با مهر»، و نام کاربر تمام کن؛ اگر نامش را نگفته، [نام شما] بنویس."
   ],
   "months": [
    "فروردین",
@@ -121,7 +121,7 @@
    "这封信由用户本人来写：用第一人称，写给用户所说的收信人，而不是写给用户。",
    "如果给出了姓名，就用“尊敬的……先生”或“尊敬的……女士”开头，否则用“您好”；写给朋友和家人时，要亲切、简单。",
    "不要写用户没有提到的日期、数字或姓名；“明天”“星期一”照原样写。用户想要什么，就请求什么。",
-   "最后写“此致敬礼”和用户的姓名；如果没有给出姓名，就写[您的姓名]。"
+   "最后写“此致敬礼”（写给朋友和家人时写“祝好”）和用户的姓名；如果没有给出姓名，就写[您的姓名]。"
   ]
  },
  "Japanese": {
@@ -132,7 +132,7 @@
    "この手紙は利用者本人が書くものです。利用者に宛ててではなく、利用者が挙げた相手に宛てて、書き手の立場で書いてください。",
    "相手の名前があれば「○○様」で、なければ「ご担当者様」で始めてください。友人や家族には、親しみのある簡単な言葉で書いてください。",
    "利用者が挙げていない日付、数字、名前は書かないでください。「明日」「月曜日」はそのまま書いてください。利用者が望むことだけを、そのとおりにお願いしてください。",
-   "「よろしくお願いいたします。」と利用者の名前で終えてください。名前がなければ［お名前］と書いてください。"
+   "「よろしくお願いいたします。」（友人や家族には「またね」）と利用者の名前で終えてください。名前がなければ［お名前］と書いてください。"
   ]
  }
 }
