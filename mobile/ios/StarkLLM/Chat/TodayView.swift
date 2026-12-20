@@ -10,10 +10,12 @@ struct TodayView: View {
     @Binding var path: [AppRoute]
     /// nil: the menu stands beside the screen, and its New chat button is always there
     @Environment(\.openMenu) private var openMenu
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         List {
             Group {
+                NoticeRow(pc: pc)
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Dates.show(Date())).font(.footnote.weight(.semibold)).foregroundStyle(.tint)
@@ -51,6 +53,7 @@ struct TodayView: View {
         .navigationTitle(Text("home_title"))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { bottom }
+        .modifier(NoticeAtBottom(pc: pc, atBottom: false))
         .task { if !pc.workspacesRead { await pc.refresh() } }
         .onChange(of: pc.workspace?.id) { Task { await pc.chosenWorkspaceChanged() } }
     }
@@ -100,7 +103,7 @@ struct TodayView: View {
 
     private var bottom: some View {
         VStack(alignment: .leading, spacing: 4) {
-            NoticeCard(pc: pc)
+            if !size.isAccessibilitySize { NoticeCard(pc: pc) }
             UploadCard(pc: pc)
             if openMenu != nil { NewChatBar(pc: pc) { path.append(.chat($0)) } }
         }
@@ -150,6 +153,7 @@ struct NewChatBar: View {
         .accessibilityLabel(Text("new_chat"))
         .accessibilityHint(Text("new_chat_hint"))
         .accessibilityIdentifier("new_chat_button")
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         if let workspaces = pc.workspaces, let current = pc.workspace {
             Menu {
                 Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
@@ -171,6 +175,8 @@ struct NewChatBar: View {
             .accessibilityLabel(Text("asks_in"))
             .accessibilityValue(Text(verbatim: L.workspaceName(current.name)))
             .accessibilityIdentifier("asks_in")
+            // always in sight, so it must leave room for the page (as the notice does)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 
