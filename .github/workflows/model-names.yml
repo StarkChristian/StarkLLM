@@ -20,6 +20,10 @@ on:
         required: false
         default: ''
 
+  push:
+    branches: [fix/small-model-answers]
+    paths: ['.github/workflows/model-names.yml']
+
 permissions:
   contents: read
 
@@ -32,11 +36,15 @@ jobs:
       - run: python3 scripts/check-model-names.py
 
   first-answer:
-    if: inputs.models != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        models: ['qwen3:4b,qwen3:4b-instruct', 'qwen3:8b,deepseek-r1:8b', 'qwen3:14b', 'gpt-oss:20b']
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      MODELS: ${{ inputs.models }}
+      MODELS: ${{ matrix.models }}
       PYTHONUTF8: '1'
       OLLAMA_NO_CLOUD: '1'
     steps:
@@ -80,9 +88,12 @@ jobs:
       - name: Log of the engine
         if: always()
         run: tail -120 "$RUNNER_TEMP/engine.log"
+      - name: Probe
+        if: startsWith(matrix.models, 'qwen3:4b')
+        run: python eval/first-answer/probe.py qwen3:4b qwen3:4b-instruct
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: first-answer
+          name: first-answer-${{ strategy.job-index }}
           path: first-answer.jsonl
           retention-days: 30
