@@ -876,7 +876,7 @@ NOTICE_WORDS = {
     "fr": r"pr[ée]avis|r[ée]sili\w*",
     "es": r"preaviso|rescind\w*|rescis\w*|cancelar|cancelaci[oó]n|dar de baja|baja del",
     "it": r"disdett\w*|recesso|preavviso|recedere",
-    "tr": r"fesih\w*|ihbar\w*|iptal\w*|bildirim\w*",
+    "tr": r"fesih\w*|fesh(?:ed|et|in|i\b)\w*|ihbar\w*|iptal\w*|bildirim\w*",
 }
 # between the period and the date: "30 days BEFORE 31 March", "3 Monate VOR dem Vertragsende am 31.03.", "antes del"
 PERIOD_BEFORE = {
