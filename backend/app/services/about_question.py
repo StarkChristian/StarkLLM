@@ -49,6 +49,7 @@ class Grammar:
         self.variants: Dict[str, List[str]] = data.get("variants", {})
         words = {k: letters(v) for k, v in data["words"].items()}
         words["lang"] = about_languages.any_language(code)
+        self.app = re.compile(words["app"])
         words.update(co=f"(?:{_COMPANY}|{_NAME if not self.cjk else _NAME.replace(' ', '')})", bot=f"(?:{_BOTS})")
 
         def full(pattern: str) -> str:
@@ -120,8 +121,18 @@ def _clauses(message: str) -> List[str]:
     return [c for c in (fold(part) for part in _CLAUSE.split(message)) if c]
 
 
-def _in_language(clauses: List[str], code: str, before: bool, speaking: bool) -> Optional[Found]:
+def _addressed(message: str, code: str) -> bool:
+    """The message names the app or speaks to the assistant ("you", "du", "Sie" with its capital letter, ...). "What does
+    she cost?" with a pronoun that may be the kitchen, the offer or the discount does not."""
+    grammar, asked = _grammar(code), fold(message)
+    return bool("starkllm" in asked or grammar.app.search(asked) or re.search(DATA[code]["to_you"], message)
+                or re.search(DATA[code]["to_you"], asked))
+
+
+def _in_language(clauses: List[str], code: str, before: bool, speaking: bool, message: str = "") -> Optional[Found]:
     grammar, kinds, pure, named, asked = _grammar(code), [], True, "", []
+    sure = _addressed(message, code) if message else True
+    followed = direct = False
     parts = []
     for clause in clauses:
         whole = grammar.prepared(clause.replace("+", "e"))
@@ -131,8 +142,13 @@ def _in_language(clauses: List[str], code: str, before: bool, speaking: bool) ->
             parts.append(whole)
     for part in parts:
         kind = next((k for k in KINDS if k in grammar.kinds and grammar.kinds[k].fullmatch(part)), None)
+        if kind == "free" and not sure:
+            kind = None  # "Was kostet sie?" about a kitchen: only a question to the assistant or about the app is one about the app
         if not kind and before and len(part) <= (20 if grammar.cjk else 60):
             kind = next((k for k in ("person", "version", "free", "contact", "model", "maker") if grammar.follow[k].fullmatch(part)), None)
+            followed = followed or bool(kind)
+        elif kind:
+            direct = True
         if not kind and speaking and len(part) <= 60 and grammar.follow["languages"].fullmatch(part):
             kind = "languages"
         if kind:
@@ -143,7 +159,7 @@ def _in_language(clauses: List[str], code: str, before: bool, speaking: bool) ->
                 named = named or (hit.group(0).strip() if hit and kind == "other" else "")
         elif not grammar.filler.fullmatch(part):
             pure = False
-    if not kinds or (not pure and set(kinds) == {"languages"}):
+    if not kinds or (not pure and set(kinds) == {"languages"}) or (followed and not direct and not pure):
         return None  # "Do you speak Persian? Then translate this": a task, and the model does it
     return Found(tuple(dict.fromkeys(kinds)), code, pure, named, tuple(dict.fromkeys(asked)))
 
@@ -158,7 +174,7 @@ def find(message: str, code: Optional[str] = None, before: bool = False, speakin
     if not clauses or len(clauses) > 8:
         return None
     for c in sorted(DATA, key=lambda c: (c != code, c != "en")):
-        found = _in_language(clauses, c, before, speaking)
+        found = _in_language(clauses, c, before, speaking, message)
         if found:
             return found
     return None
