@@ -98,8 +98,14 @@ struct DemoChatService: ChatService {
             SessionMessage(role: "user", content: question),
             SessionMessage(role: "assistant", content: full, sources: AnswerSources(
                 documents: Self.latin ? ["07_rechnung_de.txt", "electricity.pdf"] : ["electricity.pdf", "contract.pdf"],
-                unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [])),
+                unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [],
+                // the first document with a passage, the other as an older PC sends it: its name only
+                passages: [Self.latin ? "07_rechnung_de.txt" : "electricity.pdf": [Self.passage(of: answer)]])),
         ])
+    }
+    /// the sentence the sample answer quotes from the letter, or its last line
+    static func passage(of answer: String) -> String {
+        String(answer.split(separator: "\n").last ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "> "))
     }
     /// `-StarkDemoUnverified YES`: the answer has a quotation that the documents do not hold, to look at its warning.
     /// Off by default, so the demo that a reviewer or a store picture shows has none.

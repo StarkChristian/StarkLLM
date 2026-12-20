@@ -33,6 +33,11 @@ final class RTLLatinTests: XCTestCase {
         XCTAssert(app.navigationBars.staticTexts[title].exists || app.navigationBars[title].exists
                   || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'deadlines'")).firstMatch.exists, "no title")
         shot("2-chat")
+        // a tap on the document shows what the answer was written from
+        app.buttons.matching(identifier: "source").firstMatch.tap()
+        XCTAssert(app.descendants(matching: .any).matching(identifier: "passage").firstMatch.waitForExistence(timeout: 5), "no passage in the sheet")
+        sleep(1)
+        shot("3-sources")
     }
 
     /// the label without the direction marks and isolates the app puts in
