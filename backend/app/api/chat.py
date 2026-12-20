@@ -33,7 +33,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import solar_hijri, user_dates, weekday_calendar, weekday_fix, world_time
+from app.services import solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
 from app.services import injected_names, untrusted
 from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
@@ -41,7 +41,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files
 from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
-from app.services import date_check, date_list
+from app.services import date_check, date_list, endless_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
@@ -1189,7 +1189,7 @@ async def _fit_sections(ct):
     if getattr(req, "use_web_search", False) and ct.web_context:
         ct.web_section = f"""
 {prompt_labels.WEB}
-{untrusted.data_block(ct.web_context)}
+{untrusted.data_block(source_weekdays.named(ct.web_context, answer_language_code(req.message, req.language)))}
 """
     elif ct.web_empty:  # say what happened, not "I cannot reach the internet"
         ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent, ct.docs_available)
@@ -1795,7 +1795,7 @@ async def _call_streamed(ct):
                         put(clean.feed(chunk))
                     put(clean.finish(note=not run.stopped))
                 if not run.stopped:
-                    note = ct._after_notes("".join(said))
+                    note = ct._after_notes("".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
                     if note:
                         run.emit(note)
         except Exception as e:
@@ -1870,6 +1870,7 @@ async def _call_json(ct):
             llm_response = await asyncio.to_thread(_ask, used)
             llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
+        ct.endless = llm_response.get("endless")
         other = ct._language.found_other(ct.content)
         if other or not ct.content.strip():
             logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")
@@ -1892,7 +1893,7 @@ async def _call_json(ct):
 async def _post_json(ct):
     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
     req, response, db = ct.req, ct.response, ct.db
-    ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content)
+    ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content) + endless_answer.note(getattr(ct, "endless", None), ct._answer_code)
     saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else ()),
                                 {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
     if not req.compare:
