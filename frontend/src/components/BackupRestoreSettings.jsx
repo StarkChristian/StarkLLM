@@ -147,11 +147,11 @@ export default function BackupRestoreSettings({ token }) {
           flexDirection: 'column',
           gap: '12px'
         }}>
-          <h4 style={{ margin: 0, fontSize: '1rem', color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h4 style={{ margin: 0, fontSize: '1rem', color: 'var(--danger-text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Upload size={18} /> {t('Restore from Backup')}
           </h4>
           <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-            {t('Upload a previously exported .zip backup.')} <strong style={{ color: 'var(--danger)' }}>{t('Warning: This will permanently overwrite your current data.')}</strong>
+            {t('Upload a previously exported .zip backup.')} <strong style={{ color: 'var(--danger-text)' }}>{t('Warning: This will permanently overwrite your current data.')}</strong>
           </p>
           
           <input
@@ -181,7 +181,7 @@ export default function BackupRestoreSettings({ token }) {
               gap: '10px',
               background: restoreStatus.type === 'success' ? 'rgba(34, 197, 94, 0.1)' : 'rgba(239, 68, 68, 0.1)',
               border: `1px solid ${restoreStatus.type === 'success' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
-              color: restoreStatus.type === 'success' ? '#22c55e' : '#ef4444',
+              color: restoreStatus.type === 'success' ? 'var(--success)' : 'var(--danger-text)',
               fontSize: '0.9rem'
             }}>
               {restoreStatus.type === 'success' ? <CheckCircle size={18} style={{ flexShrink: 0 }} /> : <AlertTriangle size={18} style={{ flexShrink: 0 }} />}
