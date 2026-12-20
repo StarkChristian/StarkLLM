@@ -20,15 +20,18 @@ from app.services.locale_rules import gregorian_to_jalali
 _LANGUAGES = {name: d for name, d in json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8")).items()
               if isinstance(d, dict)}
 _ASKS = [re.compile(p, re.I) for d in _LANGUAGES.values() for p in d["asks"]]
+_FRIENDS = re.compile("|".join(f"(?:{d['friends']})" for d in _LANGUAGES.values()), re.I)
 _PART = 1500  # a longer message holds a pasted text; the request stands at its beginning or its end
 _PERSIAN_DIGITS = str.maketrans("0123456789", "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")
 
 
 def asks_for_letter(message: str) -> bool:
+    """A letter to an office, a landlord, a school ... One to friends or family is not meant: with the lines it opened
+    with "Dear Ms" or ended with "Kind regards"; without them the models write it warmly."""
     text = message or ""
     if len(text) > 2 * _PART:
         text = text[:_PART] + "\n" + text[-_PART:]
-    return any(p.search(text) for p in _ASKS)
+    return any(p.search(text) for p in _ASKS) and not _FRIENDS.search(text)
 
 
 def _language(ct) -> Optional[str]:

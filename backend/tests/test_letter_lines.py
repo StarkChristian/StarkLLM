@@ -27,6 +27,7 @@ def test_a_request_for_a_letter_is_told_from_a_question_about_one(language):
     assert len(REQUESTS[language]["letter"]) >= 4
     assert [m for m in REQUESTS[language]["letter"] if not letter_lines.asks_for_letter(m)] == []
     assert [m for m in REQUESTS[language]["other"] if letter_lines.asks_for_letter(m)] == []
+    assert [m for m in REQUESTS[language]["friends"] if letter_lines.asks_for_letter(m)] == []
 
 
 @pytest.mark.parametrize("language", sorted(REQUESTS))
