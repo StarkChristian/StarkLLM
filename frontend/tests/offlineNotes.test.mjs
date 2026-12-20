@@ -58,7 +58,8 @@ test('both notes are translated into every language', () => {
 
 test('the Model Hub can be closed during a download: the privacy switch lies under it', () => {
   const hub = read('components/ModelHubModal.jsx');
-  assert.match(hub, /if \(e\.key === 'Escape'\) \{\s*onClose\(\);/);
+  assert.match(hub, /if \(e\.key !== 'Escape'\) return;[^}]*else onClose\(\);/);
+  assert.doesNotMatch(hub, /if \([^)]*pullingModel[^)]*\) return;[^}]*onClose/);
   const at = hub.search(/className=\{styles\.closeBtn\} *\r?\n/);
   assert.ok(at > 0);
   assert.doesNotMatch(hub.slice(at, hub.indexOf('</button>', at)), /disabled/);
