@@ -4,7 +4,7 @@
 
 // The chat model part of this rule is also in the engine (backend/app/services/model_choice.py), for a chosen model that
 // is missing later. Its tables are backend/app/core/model_ranking.json; test/models.test.js fails when they differ, and
-// both are tested with the same cases (backend/tests/model_choice_cases.json).
+// both are tested with the same cases (backend/tests/model_choice_cases.json). The picture model: services/picture_model.py.
 
 const { grade } = require('./model-languages');
 
@@ -32,15 +32,25 @@ const EMBED_RANK = [
   [/mxbai-embed/, 65],
   [/nomic-embed/, 60],
 ];
+// How well a model reads pictures of letters; the measurement is in model_ranking.json.
 const VISION_RANK = [
-  [/qwen3\.5|qwen35/, 90],
-  [/qwen3-?vl/, 88],
-  [/qwen2\.5-?vl|qwen2\.5vl/, 80],
-  [/minicpm-v/, 78],
-  [/gemma4|gemma3/, 75],
-  [/llama3\.2-vision|llama4/, 65],
-  [/llava/, 40],
+  [/qwen4/, 95],
+  [/qwen3\.[5-9]|qwen35/, 90],
+  [/gemma4:(?:26|31)b/, 86],
+  [/inkling-2/, 84],
+  [/gemma3:(?:12|27)b/, 80],
+  [/gemma4:12b/, 72],
+  [/gemma4/, 76],
+  [/qwen3-?vl/, 70],
+  [/qwen2\.5-?vl/, 68],
+  [/gemma3/, 60],
+  [/minicpm-v/, 55],
+  [/llama3\.2-vision|llama4|mistral-small/, 50],
+  [/llava/, 1],
 ];
+// read none of 122 letters: only used when no other installed model sees pictures
+const HARDLY_READS = /llava/;
+const hardlyReads = (name) => HARDLY_READS.test(String(name || '').toLowerCase());
 
 const rank = (table, m) => {
   const key = `${m.name} ${m.family || ''}`.toLowerCase();
@@ -100,6 +110,20 @@ function best(candidates, table, hw, { penalizeTiny = false, penalizeVisionOnly 
   return scored[0] || null;
 }
 
+// The installed model that reads pictures best: on the graphics card before the processor, then by VISION_RANK, the larger
+// one of equals. One that hardly reads comes after all others, one that is poor at pictures in the language after the rest.
+function bestPicture(candidates, hw, poor = () => false) {
+  const score = (m) => (hardlyReads(m.name) ? -8000 : 0) - (poor(m) ? POOR_IN_LANGUAGE : 0)
+    + (fit(m, hw) === 'gpu' ? 1000 : 0) + rank(VISION_RANK, m) * 10 + Math.min(paramsB(m), 40) / 5;
+  return candidates.filter((m) => fit(m, hw)).sort((a, b) => score(b) - score(a))[0] || null;
+}
+
+// Names of installed models, the best reader of pictures first, modified ones last (the memory is not looked at).
+const byPictures = (names) => {
+  const score = (name) => rank(VISION_RANK, { name }) - (hardlyReads(name) ? 1000 : 0) - (isModified({ name }) ? 2000 : 0);
+  return [...names].sort((a, b) => score(b) - score(a));
+};
+
 /**
  * installed: [{ name, size, family, parameterSize, capabilities }]
  * hw: { ramBytes, vramBytes }
@@ -152,18 +176,27 @@ function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = f
     }
   }
 
-  // Image model: an installed model that can see; otherwise the one recommended for this PC (without a recommendation
-  // llava), downloaded with the first image (not now).
+  // Image model: the best installed one that can see; otherwise the one recommended for this PC (without a
+  // recommendation llava), downloaded with the first image (not now). It is chosen again at every start, because the app
+  // has no setting for it: what is saved is only the choice of the start before, and it kept llava on PCs that got a
+  // better one later. Only a modified model is kept, which the app never chooses itself.
   let vision;
-  if (saved && saved.vision && has(saved.vision)) {
-    vision = saved.vision;
+  const kept = saved && saved.vision && has(saved.vision) ? saved.vision : '';
+  const seen = bestPicture(official.filter(canSee), hw, (m) => grade(m.name, language, languages, 'pictures') === 'poor');
+  if (kept && isModified({ name: kept })) {
+    vision = kept;
+  } else if (seen && (!kept || hardlyReads(kept) || !hardlyReads(seen.name))) {
+    vision = seen.name;
+    notes.push(`image model ${vision} is installed`);
+  } else if (kept) {
+    vision = kept;
   } else {
-    const v = best(official.filter(canSee), VISION_RANK, hw, { poor });
-    vision = v ? v.m.name : ((recommended && recommended.vision) || DEFAULTS.vision);
-    notes.push(v ? `image model ${vision} is installed` : `no image model installed: ${vision} is downloaded with the first image`);
+    vision = (recommended && recommended.vision) || DEFAULTS.vision;
+    notes.push(`no image model installed: ${vision} is downloaded with the first image`);
   }
+  if (hardlyReads(vision)) notes.push(`image model ${vision} hardly reads writing; ${(recommended && recommended.vision) || 'another one'} is recommended for this PC`);
 
   return { text, embedding, vision, pull, notes, recommendedText };
 }
 
-module.exports = { chooseModels, DEFAULTS, TEXT_RANK, VISION_ONLY };
+module.exports = { chooseModels, byPictures, hardlyReads, DEFAULTS, TEXT_RANK, VISION_RANK, VISION_ONLY, HARDLY_READS };

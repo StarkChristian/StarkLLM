@@ -16,7 +16,11 @@ export function missingLanguages(reason) {
   return m ? { state: 'missing', languages: m[1].split(',') } : null;
 }
 
+/** A picture model that hardly reads writing (llava), and the one that is recommended for this PC (picture_model.py). */
+export const weakPictureModel = (model, better) => t('The picture model {model} can hardly read writing. Please install {better} in the Model Hub; StarkLLM recommends it for this PC. Then choose "Re-index" for this document.', { model, better });
+
 const REASONS = [
+  [/^The picture model (\S+) can hardly read writing, so this picture was not read\. Install (\S+) in the Model Hub/, (m) => weakPictureModel(m[1], m[2])],
   [/^This file could not be opened as ([A-Z0-9]+): it may be damaged, or another kind of file that was renamed to \.([a-z0-9]+)\.$/,
     (m) => t('This file could not be opened as {kind}: it may be damaged, or another kind of file that was renamed to .{ext}.', { kind: m[1], ext: m[2] })],
   [/^This file could not be opened: it is damaged/, () => t('This file could not be opened: it is damaged or incomplete, or another kind of file that was renamed. Please save or download it again.')],

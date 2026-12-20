@@ -306,7 +306,7 @@ async def image_question(
 ):
     """A question about an image (docs/roadmap-2026-12.md, R2): the image goes to a vision model of the local Ollama,
     the answer streams back as text. The image is not stored; the history keeps the question with a note."""
-    from app.services import image_question as iq, photo_check
+    from app.services import image_question as iq, photo_check, picture_model
     ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, household.ws_visible(current_user.id)).first()
     if not ws:
         raise HTTPException(status_code=404, detail="Workspace not found")
@@ -317,9 +317,12 @@ async def image_question(
     except iq.ImageError as e:
         raise HTTPException(status_code=400, detail={"code": e.code, "message": str(e)})
     installed = await run_in_threadpool(llm_service.get_available_models)
-    chosen = await run_in_threadpool(iq.choose_model, (model or "").strip() or None, installed, _ollama_show)
+    chosen = await run_in_threadpool(lambda: iq.choose_model((model or "").strip() or None, installed, _ollama_show,
+                                                             llm_service.get_detailed_models(), language))
+    if not chosen or picture_model.hardly_reads(chosen):
+        better = await run_in_threadpool(picture_model.recommended, language)
     if not chosen:
-        raise HTTPException(status_code=409, detail={"code": "no-vision-model", "suggest": iq.SUGGESTED_MODEL})
+        raise HTTPException(status_code=409, detail={"code": "no-vision-model", "suggest": better["name"], "size_bytes": better["size_bytes"]})
     await run_in_threadpool(chat_settings.use_window, chat_settings.read(current_user), chosen)
     if chat_id:
         chat_obj = db.query(models.Chat).filter(models.Chat.id == chat_id, models.Chat.workspace_id == ws.id, household.chat_owned(ws, current_user.id)).first()
@@ -346,7 +349,7 @@ async def image_question(
     answer_language = ((language_of(message) if message.strip() else None) or language_name(language)
                        or "the language of the question")
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
-    msgs = iq.messages_for(question, image_b64, answer_language, previous)
+    msgs = iq.messages_for(question, image_b64, answer_language, previous, rule=iq.rule_for(chosen))
 
     run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
                                                      request_id=request_id))
@@ -355,6 +358,8 @@ async def image_question(
     def answer(run):
         ready = about_question.beside_image(message, chosen)  # an answer of the app: nothing was read from the picture
         try:
+            if not ready and picture_model.hardly_reads(chosen):
+                run.emit(picture_model.notice(chosen, better["name"], answer_code))
             for chunk in run.read(lambda: ready or llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
                 run.emit(chunk)
         except LLMBackendError as e:
@@ -363,7 +368,7 @@ async def image_question(
                 run.emit(f"\n\n⚠️ {e}")
         finally:
             answer_runs.save(run, run.text.strip(), json.dumps({
-                "language": answer_code, "photo_check": [] if ready or run.failed else photo_check.of_image(run.text, image_b64, name)}))
+                "language": answer_code, "photo_check": [] if ready or run.failed else photo_check.of_image(picture_model.strip(run.text), image_b64, name)}))
 
     if run.stopped:
         answer_runs.save(run, "")

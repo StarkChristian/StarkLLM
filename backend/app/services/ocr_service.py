@@ -430,7 +430,7 @@ class OcrService:
                     pages.append(page)
         except PagesLeftOut as e:     # what was read stays, and the document says that something is missing
             pages.append(PageText(text=str(e), method="ocr", page=number + 1))
-        return pages
+        return pages or self._nothing_read() or []
 
     def text_of_scanned_pdf_page(self, page, page_num: int) -> Optional[PageText]:
         """Text of a PDF page that has no text layer (a scan)."""
@@ -438,7 +438,12 @@ class OcrService:
             return None     # nothing is drawn on it: not worth a picture (a small file can have very many such pages)
         if not page.may_scan():
             return page.scan_note()
-        return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, f"page {page_num + 1}")
+        return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, f"page {page_num + 1}") or self._nothing_read()
+
+    @staticmethod
+    def _nothing_read() -> None:
+        from app.services.vision_service import vision_service
+        vision_service.nothing_read()
 
     def _text_of_frame(self, img: Image.Image, number: int, label: str) -> Optional[PageText]:
         script = missing = reading = None
@@ -462,6 +467,8 @@ class OcrService:
         try:
             description = self._describe(img, TRANSCRIBE_PROMPT if script or garbled else PICTURE_PROMPT)
         except Exception as e:
+            if isinstance(e, garbled_ocr.WeakPictureModel) and not missing:
+                raise
             if missing or garbled:  # without a vision model the reading file is the only way to this letter
                 logger.warning(f"OCR: the vision model could not read {label} either ({e})")
                 raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ())) from e

@@ -63,7 +63,8 @@ import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
-import { list } from './utils/locale';
+import { UI_LOCALE, list } from './utils/locale';
+import { sizeText } from './utils/modelFit';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
 import OpenWith from './components/OpenWith';
@@ -1119,7 +1120,7 @@ export default function App() {
       if (res.status === 401) { handleLogout(); return; }
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
-        setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} (about 6 GB), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b' }));
+        setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} ({size}), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b', size: sizeText((j.detail && j.detail.size_bytes) || 6e9, UI_LOCALE) }));
         return;
       }
       if (res.status === 400) { setAnswer(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return; }
