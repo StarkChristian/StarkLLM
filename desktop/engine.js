@@ -12,7 +12,8 @@ const { spawn } = require('child_process');
 const { probe } = require('./diagnostics');
 const { t, format, language } = require('./i18n');
 const { getShared, FEATURES: NET_FEATURES } = require('./netguard');
-const { chooseModels, modelsWithoutOllama } = require('./models');
+const { chooseModels } = require('./models');
+const { chooseWithoutOllama } = require('./model-start');
 const integratedGpu = require('./igpu');
 const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
@@ -541,21 +542,10 @@ async function ensureOllama(status, progress, warnings) {
   }
   if (models === null) {
     log('Ollama not reachable');
-    const saved = readSavedModels();
-    if (saved) {
-      useModels(saved);
-    } else {
-      // no choice yet: not the fixed default (qwen2.5:7b) but the model for this PC, as when Ollama is there
-      try {
-        const machine = await hardware(null);
-        const languages = loadLanguages(languagesFile(engineDir()));
-        const tier = modelTiers.forLanguage(modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir()))), language(), languages);
-        const mine = modelsWithoutOllama({ hw: hardwareInfo.forModelChoice(machine), existingIndex: hasIndex(userPaths().data), recommended: tier, language: language(), languages });
-        log(`models: Ollama is not there; chat ${mine.text} for this PC (not saved)`);
-        useModels(mine);
-      } catch (e) {
-        log('models: could not choose for this PC without Ollama: ' + e.message);
-      }
+    try {
+      useModels(readSavedModels() || chooseWithoutOllama({ machine: await hardware(null), engineDir: engineDir(), language: language(), existingIndex: hasIndex(userPaths().data) }));
+    } catch (e) {
+      log('models: could not choose for this PC without Ollama: ' + e.message);
     }
     return false;
   }
@@ -611,8 +601,7 @@ async function ensureOllama(status, progress, warnings) {
     // the size is named before the download begins, with the model really chosen
     const big = modelTiers.sizeOf(modelTiers.tiersFile(engineDir()), name);
     if (why && name === choice.text) status(big ? `${why} ${t('The download is about {size}.', { size: big })}` : why);
-    else if (big) status('Downloading AI model {model} (about {size})...', { model: name, size: big });
-    else status('Downloading AI model {model}...', { model: name });
+    else status(big ? 'Downloading AI model {model} (about {size})...' : 'Downloading AI model {model}...', { model: name, size: big });
     try {
       await pullWithRetry(name, progress);
       log(`pulled ${name}`);

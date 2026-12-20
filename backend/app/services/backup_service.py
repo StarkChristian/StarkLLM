@@ -193,11 +193,9 @@ def _walk(root: str):
 
 
 def _counts_as_document(rel: str) -> bool:
-    """What a person names a document: not the small note a document in the trash has beside it ("<file>.trash.json"),
-    and not the parts of a live recording (uploads/meetings/). Those are saved and tested like all files, but not counted."""
-    if rel.startswith("uploads/meetings/"):
-        return False
-    return not rel.endswith((".trash.json", ".trash.json.part"))
+    """Not the note beside a document in the trash ("<file>.trash.json") and not a part of a live recording: saved and
+    tested like all files, but not "documents" (the number the app names)."""
+    return not rel.startswith("uploads/meetings/") and not rel.endswith((".trash.json", ".trash.json.part"))
 
 
 def _not_part_of_the_store(rel: str) -> bool:

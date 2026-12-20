@@ -63,7 +63,7 @@ test('without Ollama and without an earlier choice the model of this PC is named
   }
   assert.equal(modelsWithoutOllama({}).text, 'qwen2.5:7b');     // no table found: the fixed default, as before
   const src = require('fs').readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
-  assert.match(src, /modelsWithoutOllama\(/);
+  assert.match(src, /chooseWithoutOllama\(/);
 });
 
 test('the download size of the chosen model is in the start text, in every language, from the table that matches the model hub', () => {
