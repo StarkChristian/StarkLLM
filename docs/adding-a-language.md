@@ -59,7 +59,7 @@ the English text otherwise. So a missing translation shows English, never a key.
    into a component without `t()`, on a network feature without a name on the privacy page, and on a text of the
    connections catalog (`desktop/connections/catalog.json`) without the new language: add it there and to `LANGS` in
    `desktop/connections-core.js`.
-3. That is all. The language appears in Settings > Language & Locale with its name in English and in itself (the
+3. That is all. The language appears in Settings > Look and language with its name in English and in itself (the
    browser knows the names), and it is chosen automatically when the system language is that language. Right-to-left
    languages (`ar`, `fa`, `he`, `ur`) set the page direction by themselves.
 

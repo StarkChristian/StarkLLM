@@ -11,7 +11,7 @@
    chooses between fetching it and the voice of the computer.
 4. Each language is a package of its own: voice, its configuration, its model card. Nothing is fetched without a click
    on a button that shows the size; the files are pinned to a revision and checked against their SHA-256. They lie in the
-   data folder (`data/models/voices`), so an update keeps them, and can be removed in Settings > Language & Locale.
+   data folder (`data/models/voices`), so an update keeps them, and can be removed in Settings > Look and language.
 5. A voice is offered only when the recordings **and** the voice it was trained on from may be used in a free app and
    commercially. "Unknown", "see the website" and non-commercial licences are a no.
 6. The files come from the places in `PLACES` (`backend/app/services/voice_packages.py`), in that order: the page of the
@@ -30,7 +30,7 @@
    end. Stop ends the sound and the request at once; so do another answer, another chat, another page and a new version
    of the answer. This is the same for every voice of StarkLLM; the voice of the computer gets the whole text at once.
 
-Proposal for later, not built: a speed control (slower, normal, faster) next to the stop button and in Settings > Language
+Proposal for later, not built: a speed control (slower, normal, faster) next to the stop button and in Settings > Look and language
 & Locale, remembered, for every voice. All programs for a voice take Piper's `--length-scale` (about 1.25, 1, 0.8), the
 voice of the computer has `utterance.rate`.
 
