@@ -12,6 +12,10 @@ import threading
 
 NAMES_LOCK = threading.RLock()
 
+# Collections besides those of rag_service that it may rebuild without their deleted passages. The service they belong to
+# puts their name here; the rebuild copies them as they are and reads nothing in them.
+ALSO_REBUILT = set()
+
 
 @contextlib.contextmanager
 def exchanging(*locks):
@@ -36,3 +40,17 @@ def swap(old, new, name: str, aside: str) -> None:
     with NAMES_LOCK:
         old.modify(name=aside)
         new.modify(name=name)
+
+
+def put_back(client, name: str, aside: str) -> None:
+    """Before `name` is opened: when an exchange was cut off between the two renames of swap() (power cut), the old
+    collection, which is complete, gets its name back. Opening would make an empty one otherwise."""
+    with NAMES_LOCK:
+        for wanted in (name, aside):
+            try:
+                found = client.get_collection(wanted)
+            except Exception:
+                continue
+            if wanted == aside:
+                found.modify(name=name)
+            return

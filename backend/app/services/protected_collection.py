@@ -10,7 +10,7 @@ like a normal collection and never sees the difference. What stays readable in t
 """
 import numpy as np
 
-from app.core import chroma_clean, chroma_store
+from app.core import chroma_clean, chroma_store, index_adding
 from app.core.config import settings
 from app.core.protection import protection
 
@@ -51,9 +51,25 @@ class ProtectedCollection:
     def inner(self):
         return self._now()
 
+    def _read(self, action):
+        """action(collection). A rebuild that ends meanwhile deletes the collection that is being read; then it is read
+        from the one in its place."""
+        while True:
+            inner = self._now()
+            try:
+                return action(inner)
+            except Exception:
+                if chroma_store.current(inner) is inner:
+                    raise
+
+    def count(self):
+        return self._read(lambda inner: inner.count())
+
     def _write(self, method, ids, embeddings, metadatas, documents, kwargs):
         sealed = seal_documents(documents)
-        with chroma_store.WRITE_LOCK:
+        # "update" adds nothing to the index
+        new = 0 if method == "update" else 1 if isinstance(ids, str) else len(ids)
+        with index_adding.adding_to(self._now(), new) if new else chroma_store.WRITE_LOCK:
             result = getattr(self._now(), method)(ids=ids, embeddings=embeddings, metadatas=metadatas,
                                                   documents=sealed, **kwargs)
         if protection.enabled:
@@ -87,13 +103,13 @@ class ProtectedCollection:
         chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)
 
     def get(self, *args, **kwargs):
-        result = self._now().get(*args, **kwargs)
+        result = self._read(lambda inner: inner.get(*args, **kwargs))
         if result and result.get("documents") is not None:
             result["documents"] = open_documents(result["documents"])
         return result
 
     def query(self, *args, **kwargs):
-        result = search(self._now(), *args, **kwargs)
+        result = self._read(lambda inner: search(inner, *args, **kwargs))
         if result and result.get("documents") is not None:
             result["documents"] = open_documents(result["documents"])
         return result

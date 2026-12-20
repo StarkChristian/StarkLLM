@@ -840,16 +840,21 @@ class RAGService :
                     self ._moves_checked =client
         return client
 
-    def compact_collection (self ,name :str )->bool :
+    def compact_collection (self ,name :str ,of :Optional [str ]=None )->bool :
         """Rebuild a collection whose search index is mostly deleted passages (chroma_store measures that while the
         engine is released): ChromaDB never gives the place of a deleted passage to a new one, so the index files only
         grow. The passages are copied as they are stored (vectors and sealed text; nothing is embedded again) into a new
         collection, which takes the place of the old one the way a move to another embedding model does: the old one is
         deleted only when the new one is complete and has its name (_finish_moves completes an exchange that was cut
         off). Objects that still hold the old collection use the new one (chroma_store.current). Writes wait meanwhile;
-        searches go on. Returns whether it was rebuilt."""
-        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name ):
+        searches go on. of: the id of the collection that is meant; nothing is done when another one has the name by now.
+        Returns whether it was rebuilt."""
+        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name )and name not in collection_names .ALSO_REBUILT :
             return False
+        with self ._index_lock :# one after the other: the lock below then only fails while protection changes
+            return self ._compact_unless_protecting (name ,of )
+
+    def _compact_unless_protecting (self ,name :str ,of :Optional [str ])->bool :
         # never while protection is turned on or off (it moves the collections); that run holds this lock throughout
         from app .services import protection_migration
         if not protection_migration ._RUN_LOCK .acquire (blocking =False ):
@@ -858,7 +863,7 @@ class RAGService :
             migration =(protection .state ()or {}).get ("migration")or {}
             if protection .vector_mode ()=="secure"or migration .get ("state")=="running"or migration .get ("vector_swaps"):
                 return False
-            done =self ._compact (name )
+            done =self ._compact (name ,of )
         finally :
             protection_migration ._RUN_LOCK .release ()
         if done and protection .enabled :
@@ -866,12 +871,14 @@ class RAGService :
             chroma_store .scrub_soon (settings .CHROMA_PERSIST_DIRECTORY )
         return done
 
-    def _compact (self ,name :str )->bool :
+    def _compact (self ,name :str ,of :Optional [str ]=None )->bool :
         client =self .chroma_client
         with self ._index_lock ,chroma_store .WRITE_LOCK :
             try :
                 old =client .get_collection (name )
             except Exception :
+                return False
+            if of is not None and str (old .id )!=of :
                 return False
             try :
                 client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off

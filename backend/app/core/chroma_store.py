@@ -327,6 +327,7 @@ _release_timers = {}
 _release_timers_lock = threading.Lock()
 _measured = {}                # segment folder -> size of its data_level0.bin when it was last found not worth rebuilding
 _replaced = {}                # id of a rebuilt collection -> the collection that took its place
+_dead = {}                    # collection id -> how many places of its index belong to deleted passages (index_adding.py)
 _compactor = None
 _original_start = None
 
@@ -417,7 +418,10 @@ class _GatedBindings:
                     target = self.target
                     if target is None:
                         raise RuntimeError("The search index could not be opened again; restart StarkLLM.")
-                    return getattr(target, name)(*args, **kwargs)
+                    result = getattr(target, name)(*args, **kwargs)
+                if name == "delete" and args and args[0] in _dead and isinstance(result, int):
+                    _dead[args[0]] += result
+                return result
             finally:
                 self.space.after(name, _gates)
         call.__name__ = name
@@ -444,6 +448,7 @@ def _gate_the_engine() -> None:
         self._stark_gate = gate
         path = _path_of(self)
         self.bindings = _GatedBindings(self.bindings, gate, path)
+        _dead.clear()                                # the files may be others than before (a restored backup)
         if path:
             with _engines_lock:
                 _engines[:] = [(p, ref) for p, ref in _engines if ref() is not None and ref() is not self]
@@ -476,7 +481,8 @@ def _open_engines(real: str) -> list:
 
 
 def set_compactor(action) -> None:
-    """action(collection name) rebuilds a collection whose index holds mostly deleted passages (rag_service)."""
+    """action(collection name, its id or None) rebuilds a collection whose index holds mostly deleted passages
+    (rag_service); with an id only if the name still belongs to that collection."""
     global _compactor
     _compactor = action
 
@@ -484,6 +490,7 @@ def set_compactor(action) -> None:
 def replaced(old, new) -> None:
     """`new` took the place of the collection `old` (a rebuild): objects that still hold `old` use `new` (current())."""
     _replaced[str(old.id)] = new
+    _dead.pop(str(old.id), None)
 
 
 def current(collection):
