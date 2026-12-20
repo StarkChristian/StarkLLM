@@ -45,6 +45,7 @@ TRANSLATIONS = re.compile(
     # the scam test bank: invented Arabic and Persian scams and look-alikes (scripts/measure-scam-bank.py)
     r"|backend/tests/fixtures/scam_bank/(ar|fa|ar_tune|holdout\d?(_ar)?)\.json"
     r"|backend/tests/test_deadlines\.py"
+    r"|backend/tests/test_intent_in_my\.py"  # letters and document questions in every app language
     r"|backend/tests/fixtures/context_fa/[\w-]+\.json"  # Persian questions and passages of the context tests (#559-#563)
     r"|backend/tests/fixtures/objection_deadline/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's tax notices (#589)
     r"|backend/tests/fixtures/return_window/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's receipts (#590)
