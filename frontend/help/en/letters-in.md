@@ -8,13 +8,15 @@ StarkLLM can read letters you photograph or scan, and it can collect new letters
 
 ## Reading photos and scans {#ocr}
 
-Open **Reading photos and scans**. StarkLLM reads photos and scans on this PC. English and German come with the program.
+Open **Reading photos and scans**. StarkLLM reads photos and scans on this PC. Ten languages come with the program: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian and Italian. At first, English and German are ticked.
 
-1. For another language, choose **Download** next to it. Only this download uses the internet, and nothing about you or your documents is sent.
-2. Tick the languages of your letters. The page shows how many can be on at once; more make reading slower.
+1. Tick the languages of your letters, up to four at once. More make reading slower and less sure.
+2. If a language is not installed, choose **Download** next to it first. Only this download uses the internet, and nothing about you or your documents is sent.
 3. Choose **Save languages**.
 
-A document that was already read is read again only after **Re-index**. If a letter seems to be in a language that is not turned on, the document shows a button such as **Download Spanish** or **Turn on Spanish**.
+A document that was already read is read again only after **Re-index**. If a letter seems to be in a language that is not turned on, the document shows a button such as **Turn on Spanish** or **Download Polish**.
+
+A sharp, straight photo in good light is read best. Arabic and Persian letters are read less reliably than English and German ones: please compare names, amounts and dates with the letter.
 
 If the text cannot be recognized, an AI model reads the picture, and StarkLLM takes no dates, amounts or deadlines from it.
 

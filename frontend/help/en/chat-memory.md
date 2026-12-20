@@ -15,7 +15,9 @@ Below the AI model in the side bar, a small bar shows how much of the current mo
 When the memory gets full, StarkLLM writes a short summary of the older part of the chat for the AI: what you asked it to keep to, facts you gave, goals, decisions, documents and open questions. Your messages stay in the chat; only what the AI reads changes. A line in the chat shows where the summary ends.
 
 - Under an answer, choose **Summarize everything up to here** to do it yourself.
-- In the summary window you can read and correct the summary, undo it, or **start a new chat with this summary**.
+- In the summary window you can read and correct the summary, take it back with **Undo summary**, or choose **Start a new chat with this summary**.
+
+StarkLLM compares the figures and dates in the summary with your messages. "(?)" after a figure means that it was not found there: please check it. If a message in the chat looked like a scam, the summary keeps that under **Warnings**. A summary can still leave something out, so pin what is important.
 
 ## Pin what must stay {#pins}
 
@@ -23,9 +25,8 @@ Some things must reach the AI word for word, such as a contract clause or an exa
 
 ## Settings for chats {#settings}
 
-Under **Settings › Answers and AI model** you choose:
+Open **Settings** > **Answers and AI model**. There you choose whether to **Summarize long chats automatically**. The other choices are in the part **For experts**:
 
-- whether long chats are summarized automatically;
-- at which fill level of the memory (75 % by default);
-- how many of the newest turns (a question and its answer) always stay word for word (3 by default);
-- the context size of the current model. StarkLLM never goes above what this PC allows for it. Larger means the AI reads more at once, but needs more memory and answers more slowly.
+- **When a long chat is summarized**: how full the memory must be (75 % by default).
+- **Newest questions kept word for word**: so many questions with their answers are never summarized (3 by default).
+- **How much the AI reads at once**: the context size of the current model. StarkLLM never goes above what this PC allows for it. Larger means the AI reads more at once, but needs more memory and answers more slowly.

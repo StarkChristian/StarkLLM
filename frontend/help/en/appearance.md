@@ -20,7 +20,7 @@ A new installation starts with the theme **Doodle Night**.
 
 ## Language and calendar {#language}
 
-Open **Settings** > **Look and language** > **Languages**.
+Open **Settings** > **Look and language** > **Languages**. This is about the app itself; the languages of your letters on paper are under [Reading photos and scans](help:letters-in#ocr).
 
 Choose your language from the list. The languages are ordered by how many people speak them, the largest first. Each entry shows the language's own name and its name in your current language. The page reloads when you change it.
 

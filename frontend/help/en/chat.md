@@ -19,7 +19,17 @@ Dates and weekdays in an answer are checked: if the AI model names a wrong deadl
 
 Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
 
+Under the message box a line always reminds you that answers come from an AI and can contain mistakes.
+
 From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
+
+## Find something in a chat {#find}
+
+Press `Ctrl+F` and type a word in **Find in this chat**. It searches your questions and the answers; the arrows lead to the **Next match** and the **Previous match**, and `Esc` closes the search.
+
+When you have scrolled up, **To the newest** brings you back to the end.
+
+You do not have to wait for a long answer: in the desktop app, a short notice of your computer tells you when an answer that took longer than 10 seconds is ready and StarkLLM is not in front. It shows neither your question nor the answer. You can turn it off with **Tell me when an answer is ready** in **Settings** > **Answers and AI model**.
 
 ## Options for your question {#options}
 
