@@ -55,6 +55,8 @@ function phoneRequest(relayPort, id, pin, { method = 'GET', path: p = '/', heade
 test('a phone allowed away from home reaches its PC through the relay; others do not', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-'));
   const engine = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, url: req.url, auth: req.headers.authorization || '' })); });
+  const questions = [];
+  engine.prependListener('request', (req) => { let body = ''; req.on('data', (c) => { body += c; }); req.on('end', () => { if (req.method === 'POST') questions.push(JSON.parse(body)); }); });
   await new Promise((r) => engine.listen(0, '127.0.0.1', r));
   const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay') });
   await new Promise((r) => relayServer.listen(0, '127.0.0.1', r));
@@ -99,6 +101,19 @@ test('a phone allowed away from home reaches its PC through the relay; others do
   assert.strictEqual(hello.json.away, true);
   const ws = await phoneRequest(relayPort, id, q.get('f'), { path: '/api/v1/workspaces/', headers });
   assert.strictEqual(ws.json.url, '/api/v1/workspaces/');
+
+  // a question with a web search: the same rules as at home
+  const ask = (web) => phoneRequest(relayPort, id, q.get('f'), { method: 'POST', path: '/api/v1/chat/', headers: { ...headers, 'content-type': 'application/json' }, body: { workspace_id: 1, message: 'x', use_web_search: web } });
+  assert.deepStrictEqual(hello.json.features, ['web_search']);
+  await ask(true);
+  assert.deepStrictEqual(questions.at(-1), { workspace_id: 1, message: 'x', use_web_search: true });
+  await ask('yes');
+  assert.deepStrictEqual(questions.at(-1), { workspace_id: 1, message: 'x' });
+  link.setLevel(paired.device_id, 'ask');
+  await ask(true);
+  assert.deepStrictEqual(questions.at(-1), { workspace_id: 1, message: 'x' });
+  assert.deepStrictEqual((await phoneRequest(relayPort, id, q.get('f'), { path: '/phone/v1/hello', headers })).json.features, []);
+  link.setLevel(paired.device_id, 'work');
 
   // pairing never through the relay
   const pair = await phoneRequest(relayPort, id, q.get('f'), { method: 'POST', path: '/phone/v1/pair', body: { code: 'x', name: 'y' } });

@@ -386,7 +386,7 @@ const ChatMessageRenderer = React.memo(({
                 </div>
               )}
 
-              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.cloudHost || (msg.memorySources && msg.memorySources.length > 0)) && (
+              {msg.role === 'assistant' && ((shown.ws && shown.ws.length > 0) || (shown.kb && shown.kb.length > 0) || (msg.webSources && msg.webSources.length > 0) || msg.webByPhone || msg.cloudHost || (msg.memorySources && msg.memorySources.length > 0)) && (
                 <div className={styles.sourcesContainer}>
                   {msg.memorySources && msg.memorySources.length > 0 && (
                     <button
@@ -426,6 +426,12 @@ const ChatMessageRenderer = React.memo(({
                       <Database size={11} className={styles.sourceIcon} />
                       <SourceChip label={tIn(lang, 'Knowledge base')} labels={shown.kb} lang={lang} />
                     </button>
+                  )}
+                  {msg.webByPhone && (
+                    <div className={styles.sourceGroup}>
+                      <Globe size={11} className={styles.sourceIcon} />
+                      <span>{t('Web search, asked for on the phone')}</span>
+                    </div>
                   )}
                   {msg.webSources && msg.webSources.length > 0 && (
                     msg.webSources.map((src, si) => {

@@ -71,6 +71,11 @@ const PHONE_ACTIONS = ['backup-now', 'go-offline'];
 const CHAT = /^\/api\/v1\/chat\/?$/;
 // the fields of a chat request a phone may set (the apps send these); every other one is dropped, also one the engine learns later
 const CHAT_FIELDS = new Set(['workspace_id', 'chat_id', 'message', 'stream', 'language', 'model', 'use_knowledge_base', 'today']);
+// "use_web_search" (a question with a web search, which runs on this PC) is passed on only as exactly true or false, for a
+// phone of this level, while the app is connected: offline and confidential always win. The engine checks it once more.
+const WEB_SEARCH = 'use_web_search';
+const WEB_SEARCH_LEVEL = 'work';
+const webSearchFor = (level, guard) => atLeast(level, WEB_SEARCH_LEVEL) && guard.getLevel() === 'connected';
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
@@ -563,7 +568,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       try {
         const data = JSON.parse((await readBody(req, SMALL_BODY)).toString('utf8'));
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
-        for (const f of Object.keys(data)) if (!CHAT_FIELDS.has(f)) delete data[f];
+        const web = typeof data[WEB_SEARCH] === 'boolean' && webSearchFor(levelOf(device), guard);
+        for (const f of Object.keys(data)) if (!CHAT_FIELDS.has(f) && !(web && f === WEB_SEARCH)) delete data[f];
         model = data.model;
         body = Buffer.from(JSON.stringify(data));
       } catch (e) {
@@ -683,7 +689,9 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
-        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
+        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away),
+        // what this PC does for this phone now; the phone apps show their Web switch only with "web_search"
+        features: api.token && webSearchFor(level, guard) ? ['web_search'] : [] });
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key

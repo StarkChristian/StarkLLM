@@ -38,7 +38,7 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    against the fingerprint it scanned (`Pinning.kt`, `RelaySocket.kt`). The relay therefore sees encrypted bytes only:
    no question, answer, document, device token or account. It stores no content and logs no content.
 4. **Rules on the PC.** A connection that came through the relay is accepted only for a phone with "Also away from
-   home"; everything else (device token, level, account, cloud models never, web search never) is as at home. Pairing is
+   home"; everything else (device token, level, account, cloud models never, web search only for the levels `work` and `manage` while the PC is Connected) is as at home. Pairing is
    never possible through the relay (`pair-at-home`). Wrong tokens through the relay are counted for the relay together.
    Fully offline closes the relay connection.
 5. **Limits on the relay** (`relay/server.js`, after the independent review of 23 Nov 2026): per PC 16 phone connections,

@@ -550,6 +550,7 @@ export default function App() {
                 evidence: m.sources.evidence || null,
                 warnings: m.sources.warnings || [],
                 webSources: m.sources.web || [],
+                webByPhone: m.sources.web_by_phone === true,
                 cloudHost: m.sources.cloud || null,
                 memorySources: memorySources(m.sources.memory),
                 answerLanguage: m.sources.language || null, // the language of its notices (api/chat.py, notice_language)
