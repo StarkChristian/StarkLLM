@@ -11,6 +11,19 @@ function createAnswerNotice({ Notification, getWindow, openWindow, log = () => {
   const shown = new Map(); // chat -> its notice; kept, or a click on it would be lost when memory is cleaned up
   const usable = (win) => Boolean(win && !win.isDestroyed());
   return {
+    // The user said yes in the app (frontend/src/utils/answerReady.js). macOS asks for permission at the first notice and
+    // does not show that one: this is the notice that may be lost.
+    allow() {
+      if (!Notification.isSupported()) return false;
+      try {
+        shown.set(0, new Notification({ title: t('StarkLLM tells you here'), body: t('You hear from it when a long answer is ready.') }));
+        shown.get(0).show();
+        return true;
+      } catch (e) {
+        log(`first notice: ${e.message}`);
+        return false;
+      }
+    },
     // -> true when a notice was shown
     ready(place) {
       const workspaceId = Number(place && place.workspaceId);
@@ -43,6 +56,7 @@ function register(ipcMain, { app, fromApp, platform = process.platform, ...parts
   // Windows shows notices only for an app it knows from the Start menu
   if (platform === 'win32') app.setAppUserModelId(APP_ID);
   const notice = createAnswerNotice(parts);
+  ipcMain.on('answer:allow', (event) => { if (fromApp(event)) notice.allow(); });
   ipcMain.on('answer:ready', (event, place) => { if (fromApp(event)) notice.ready(place); });
 }
 

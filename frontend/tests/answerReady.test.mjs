@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LONG_MS, noticeFor, noticeOn, setNoticeOn, tellReady } from '../src/utils/answerReady.js';
+import { ASK_MS, LONG_MS, answerNotice, noticeAsked, noticeFor, noticeOn, noticeQuestion, setNoticeOn, tellReady } from '../src/utils/answerReady.js';
 import { createAnswers } from '../src/utils/chatTurn.js';
 
 const done = (extra = {}) => ({ workspaceId: 2, chatId: 7, text: 'Die Frist ist am 3. Mai.', startedAt: 1000, stopped: false, ...extra });
@@ -59,4 +59,38 @@ test('the app tells it, marks failed answers, and a click opens the chat also in
   // the workspace opens the chat that was asked for, not its newest one
   assert.match(app, /placeRef\.current = \{ workspaceId: ws\.id, chatId: item\.id \};\n\s*handleSelectWorkspace\(ws\);/);
   assert.match(read('components/SettingsAnswers.jsx'), /\{noticeBridge\(\) && \(\s*<Card>\s*<SettingRow id="answer-notice"/);
+});
+
+test('on a Mac the user is asked in the app first, once, after an answer that took long; only "Yes" lets macOS ask', () => {
+  const store = () => { const kept = {}; return { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } }; };
+  const calls = [];
+  const bridge = { ready: () => calls.push('ready'), allow: () => calls.push('allow') };
+  const end = (ms, storage) => tellReady(done(), { bridge, on: noticeOn(storage), now: 1000 + ms, mac: true, asked: noticeAsked(storage) });
+  const yes = store();
+  assert.equal(end(ASK_MS - 1, yes), false);
+  assert.equal(noticeQuestion.get(), null);
+  assert.equal(end(ASK_MS, yes), false);
+  assert.deepEqual(noticeQuestion.get(), { workspaceId: 2, chatId: 7 });
+  assert.deepEqual(calls, []);                       // nothing was sent: macOS has not asked
+  answerNotice(true, { bridge, storage: yes, mac: true });
+  assert.deepEqual(calls, ['allow']);
+  assert.equal(noticeQuestion.get(), null);
+  assert.equal(end(LONG_MS, yes), true);
+  answerNotice(true, { bridge, storage: yes, mac: true }); // the switch in Settings later: macOS is not asked again
+  assert.deepEqual(calls, ['allow', 'ready']);
+
+  const no = store();
+  end(ASK_MS, no);
+  answerNotice(false, { bridge, storage: no, mac: true });
+  assert.equal(end(ASK_MS * 2, no), false);
+  assert.equal(noticeQuestion.get(), null);
+  assert.deepEqual(calls, ['allow', 'ready']);
+  answerNotice(true, { bridge, storage: no, mac: true });  // changed their mind in Settings: macOS asks now
+  assert.equal(noticeOn(no), true);
+  assert.deepEqual(calls, ['allow', 'ready', 'allow']);
+  // Windows: as before, without a question
+  const win = store();
+  assert.equal(tellReady(done(), { bridge, on: true, now: LATER, mac: false, asked: noticeAsked(win) }), true);
+  answerNotice(true, { bridge, storage: win, mac: false });
+  assert.equal(calls.filter((c) => c === 'allow').length, 2);
 });

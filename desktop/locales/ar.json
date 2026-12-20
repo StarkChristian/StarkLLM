@@ -423,5 +423,7 @@
   "StarkLLM backup": "النسخة الاحتياطية لـ StarkLLM",
   "StarkLLM backup failed": "فشلت النسخة الاحتياطية لـ StarkLLM",
   "Downloading AI model {model} (about {size})...": "جارٍ تنزيل نموذج الذكاء الاصطناعي {model} (حوالي {size})...",
-  "The download is about {size}.": "حجم التنزيل حوالي {size}."
+  "The download is about {size}.": "حجم التنزيل حوالي {size}.",
+  "StarkLLM tells you here": "يخبرك StarkLLM هنا",
+  "You hear from it when a long answer is ready.": "ستتلقى إشعارًا عندما تصبح إجابة طويلة جاهزة."
 }

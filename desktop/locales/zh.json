@@ -423,5 +423,7 @@
   "StarkLLM backup": "StarkLLM 备份",
   "StarkLLM backup failed": "StarkLLM 备份失败",
   "Downloading AI model {model} (about {size})...": "正在下载 AI 模型 {model}（约 {size}）...",
-  "The download is about {size}.": "下载大小约为 {size}。"
+  "The download is about {size}.": "下载大小约为 {size}。",
+  "StarkLLM tells you here": "StarkLLM 会在这里通知您",
+  "You hear from it when a long answer is ready.": "较长的回答准备好时，您会收到通知。"
 }

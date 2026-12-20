@@ -2961,5 +2961,8 @@
   "If the account “local” in the backup has no password yet, please set one first.": "اگر حساب «local» در نسخهٔ پشتیبان هنوز رمز عبور ندارد، لطفاً ابتدا یک رمز عبور تعیین کنید.",
   "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM نتوانست شما را وارد کند. لطفاً با نام و رمز عبور خود وارد شوید، یا StarkLLM را کاملاً ببندید و دوباره باز کنید.",
   "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "پرسش شما فرستاده نشد، چون نشست شما پایان یافته بود. همین که وارد شوید، پرسش دوباره در کادر پیام خواهد بود.",
-  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} بارگذاری نشد، چون نشست شما پایان یافته بود. لطفاً پس از ورود، فایل را دوباره اضافه کنید."
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} بارگذاری نشد، چون نشست شما پایان یافته بود. لطفاً پس از ورود، فایل را دوباره اضافه کنید.",
+  "Shall StarkLLM tell you when an answer is ready?": "می‌خواهید StarkLLM وقتی پاسخ آماده شد به شما خبر بدهد؟",
+  "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "این پاسخ کمی طول کشید. با اعلان می‌توانید تا رسیدن پاسخ بعدی کار دیگری انجام دهید. مک شما یک بار برای این کار اجازه می‌خواهد.",
+  "Yes, tell me": "بله، خبر بده"
 }

@@ -2961,5 +2961,8 @@
   "If the account “local” in the backup has no password yet, please set one first.": "Wenn das Konto „local“ in der Sicherung noch kein Passwort hat, legen Sie bitte zuerst eines fest.",
   "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM konnte Sie nicht anmelden. Bitte melden Sie sich mit Ihrem Namen und Passwort an oder schließen Sie StarkLLM vollständig und öffnen Sie es erneut.",
   "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Ihre Frage wurde nicht gesendet, weil Ihre Sitzung beendet war. Sobald Sie angemeldet sind, steht sie wieder im Nachrichtenfeld.",
-  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} wurde nicht hochgeladen, weil Ihre Sitzung beendet war. Bitte fügen Sie die Datei erneut hinzu, sobald Sie angemeldet sind."
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} wurde nicht hochgeladen, weil Ihre Sitzung beendet war. Bitte fügen Sie die Datei erneut hinzu, sobald Sie angemeldet sind.",
+  "Shall StarkLLM tell you when an answer is ready?": "Soll StarkLLM Ihnen sagen, wenn eine Antwort fertig ist?",
+  "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "Diese Antwort hat etwas gedauert. Mit einer Mitteilung können Sie etwas anderes tun, bis die nächste da ist. Ihr Mac fragt dann einmal um Erlaubnis.",
+  "Yes, tell me": "Ja, bitte"
 }

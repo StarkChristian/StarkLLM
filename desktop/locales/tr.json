@@ -423,5 +423,7 @@
   "StarkLLM backup": "StarkLLM yedeği",
   "StarkLLM backup failed": "StarkLLM yedeği başarısız oldu",
   "Downloading AI model {model} (about {size})...": "Yapay zeka modeli indiriliyor: {model} (yaklaşık {size})...",
-  "The download is about {size}.": "İndirme yaklaşık {size} boyutundadır."
+  "The download is about {size}.": "İndirme yaklaşık {size} boyutundadır.",
+  "StarkLLM tells you here": "StarkLLM size burada haber verir",
+  "You hear from it when a long answer is ready.": "Uzun bir yanıt hazır olduğunda bildirim alırsınız."
 }
