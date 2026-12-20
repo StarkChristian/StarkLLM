@@ -14,7 +14,7 @@ Può aggiungere file in diversi modi:
 - Nella chat, prema **+** e poi **Aggiungi un file**.
 - Trascini i file in un punto qualsiasi della finestra di StarkLLM.
 - In **Gestisci documenti**, prema **Carica file**.
-- In Windows faccia clic con il pulsante destro su un file, scelga **Apri con** e poi **StarkLLM**. StarkLLM chiede se aggiungere il file o solo rispondere a domande su di esso.
+- In Windows faccia clic con il pulsante destro su un file, scelga **Apri con** e poi **StarkLLM**. Veda [Aprire con StarkLLM](help:documents#open-with).
 
 I file vengono aggiunti all'area di lavoro aperta.
 
@@ -40,6 +40,15 @@ Per il documento selezionato può:
 - **Sposta nel cestino** o **Elimina per sempre**: vedere [Cestino](help:documents#trash).
 
 Può anche aggiungere **+ URL web**, **+ Video YouTube**, **+ Repository GitHub** e **+ Nuova nota**. I primi tre richiedono Internet, quindi funzionano solo quando l'interruttore della privacy è su **Connesso**.
+
+## Aprire con StarkLLM {#open-with}
+
+Nell'app desktop su Windows può aprire un file direttamente dalla sua cartella: ci faccia clic con il pulsante destro, scelga **Apri con** e poi **StarkLLM**. Funziona con PDF, Word (.docx), testo, Markdown e immagini fino a 100 MB. StarkLLM mostra il nome del file e chiede che cosa fare; prima non viene letto né aggiunto nulla.
+
+- **Aggiungi e chiedi**: una copia va nello spazio di lavoro che sceglie. La ritrova lì e nelle risposte successive.
+- **Chiedi soltanto**: fa domande sul file in questa finestra. Non vengono conservati né il file né le risposte, e il file viene letto solo su questo PC. Di un file lungo StarkLLM usa l'inizio e le parti adatte alla Sua domanda; per cercare in tutto il file, lo aggiunga.
+
+Copi prima su questo PC un file che si trova su un altro computer o in rete.
 
 ## Cestino {#trash}
 

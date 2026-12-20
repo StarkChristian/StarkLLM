@@ -25,6 +25,16 @@ Cada teléfono vinculado aparece en **Teléfonos vinculados**. En **Este teléfo
 
 **Quitar** desconecta un teléfono al instante. Ya no puede acceder a StarkLLM hasta que lo vuelva a vincular.
 
+### Enviar una foto o un documento
+
+El teléfono envía un documento o una foto a este PC, y el PC lo lee. La aplicación le dice cómo ha ido:
+
+- Cuando el PC lo ha leído: «El PC lo ha leído. Ya puede preguntar sobre ello.»
+- Cuando el PC no puede leerlo: «El PC no puede leer este archivo.» Este aviso permanece en la pantalla hasta que lo cierre, porque ninguna pregunta encontrará ese documento.
+- Un archivo de más de 100 MB no se envía. La aplicación lo dice enseguida: «Este archivo supera los 100 MB; el PC no lo acepta.»
+
+Las fotos se leen en el PC, en los idiomas configurados en [Lectura de fotos y escaneos](help:letters-in#ocr). Cuando las cifras de una respuesta pueden proceder de una foto o un escaneo, la aplicación muestra una línea bajo la primera respuesta sobre ello y en la página de sus fuentes: «Leído de una imagen: compruebe los importes, las fechas y los números en el original.»
+
 ### Fuera de casa
 
 Cuando la conexión con el teléfono está activada, también puede activar **Teléfonos fuera de casa**. Después, marque **También fuera de casa (directamente o a través del relé)** en cada teléfono que pueda usarlo. El teléfono llega entonces a este PC desde otras redes: directamente donde las redes lo permiten y, si no, a través del relé de StarkLLM. La conexión sigue cifrada desde el teléfono hasta este PC; el relé solo transmite datos cifrados y nunca ve una pregunta, una respuesta ni un documento.

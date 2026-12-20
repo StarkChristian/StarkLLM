@@ -23,7 +23,7 @@ Elija **Preguntar al soporte** o **Sugerir una mejora** en la parte inferior del
 1. Elija **Una pregunta al soporte** o **Una sugerencia para mejorar StarkLLM**.
 2. Escriba su mensaje. No escriba contraseñas ni el contenido de sus documentos.
 3. Introduzca su dirección de correo. Respondemos por correo electrónico, así que una pregunta la necesita; para una sugerencia es opcional.
-4. Si quiere, marque **Añadir datos técnicos (nos ayuda a encontrar la causa)**. El formulario los muestra antes de enviar nada: la versión de StarkLLM, el sistema operativo, aplicación de escritorio o navegador, el idioma de la interfaz, el modo de privacidad y el nombre de su modelo de IA. Están desactivados hasta que los marque.
+4. Si lo desea, marque **Añadir datos técnicos (nos ayuda a encontrar la causa)**. El formulario los muestra antes de enviar nada: la versión de StarkLLM, el sistema operativo, aplicación de escritorio o navegador, el idioma de la interfaz, el modo de privacidad y el nombre de su modelo de IA. Están desactivados hasta que los marque.
 5. Revise el cuadro bajo **Se enviará exactamente esto:**. Muestra el mensaje tal como sale; no se añade nada más.
 6. Pulse **Enviar**.
 
@@ -33,6 +33,6 @@ Puede enviar un mensaje cada 30 segundos.
 
 El formulario es la única parte de la ayuda que envía algo, y solo cuando usted pulsa **Enviar**. El mensaje va al sitio web de StarkLLM (www.starkllm.com), que lo reenvía a nuestro buzón de soporte. No se envían documentos, conversaciones, archivos ni ajustes. Guardamos su mensaje y su dirección de correo electrónico 90 días y después los borramos.
 
-En los modos **Sin conexión** y **Confidencial** el formulario no puede enviar: lo indica, y el motor de StarkLLM también rechaza la conexión. Para enviar un mensaje, cambia primero a **Conectado** en la barra superior. Cada mensaje enviado aparece en **Ajustes** > **Privacidad y permisos** como una conexión a www.starkllm.com; consulta [Interruptor de privacidad y red](help:privacy#settings).
+En los modos **Sin conexión** y **Confidencial** el formulario no puede enviar: lo indica, y el motor de StarkLLM también rechaza la conexión. Para enviar un mensaje, cambie primero a **Conectado** en la barra superior. Cada mensaje enviado aparece en **Ajustes** > **Privacidad y permisos** como una conexión a www.starkllm.com; consulte [Interruptor de privacidad y red](help:privacy#settings).
 
 > **Nota:** Como cualquier sitio web, el nuestro ve su dirección de internet cuando llega el mensaje. Solo la usa para evitar el abuso del formulario y no la guarda con su mensaje.

@@ -19,7 +19,13 @@ Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. 
 
 Le date e i giorni della settimana in una risposta vengono controllati: se il modello di IA indica una data di scadenza o un giorno della settimana sbagliati, StarkLLM aggiunge una riga con quello corretto. Quando Lei chiede se deve pagare una lettera o un messaggio di testo incollato che mostra segni di truffa, la risposta inizia con l'avvertimento e non ripete il numero di conto né il beneficiario che vi compaiono.
 
+C'è un contratto tra i Suoi documenti? Allora può chiedere: «Entro quando posso dare disdetta?» Se il contratto richiede la disdetta un certo tempo prima della fine, StarkLLM conta all'indietro dalla data di fine scritta nel contratto, non da oggi. Se il contratto non indica una data di fine chiara, StarkLLM non calcola alcun giorno: in tal caso controlli Lei il contratto.
+
+Se una risposta scrive un giorno nel calendario persiano e in quello gregoriano e i due non coincidono, StarkLLM omette la data gregoriana quando quella persiana si trova nei Suoi messaggi o documenti. La data persiana non viene mai modificata.
+
 Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Passi con il puntatore su uno di questi pulsanti, o lo raggiunga con `Tab`, per leggere che cosa fa. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
+
+Sotto la casella del messaggio una riga ricorda sempre che le risposte vengono da un'IA e possono contenere errori.
 
 Da tre domande in poi, accanto alla conversazione ci sono piccoli punti, uno per ogni domanda. Punti il mouse su un punto per vedere la domanda e l’inizio della risposta, e faccia clic per andarci. Il pulsante sopra i punti, **Domande di questa chat**, apre un elenco di tutte le domande con una ricerca. In una finestra stretta si vede solo questo pulsante.
 
@@ -31,6 +37,14 @@ La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB)
 - I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo PC.
 - Su un PC abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
 - Persiano e arabo: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un PC potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
+
+## Trovare qualcosa in una chat {#find}
+
+Prema `Ctrl+F` e scriva una parola in **Cerca in questa chat**. La ricerca riguarda le Sue domande e le risposte; le frecce portano al **Risultato successivo** e al **Risultato precedente**, ed `Esc` chiude la ricerca.
+
+Se ha fatto scorrere la chat verso l'alto, **Vai al più recente** La riporta alla fine.
+
+Non deve aspettare una risposta lunga: nell'app desktop, un breve avviso del Suo computer Le dice quando è pronta una risposta che ha richiesto più di 10 secondi, se StarkLLM non è in primo piano. Non mostra né la Sua domanda né la risposta. Può disattivarlo con **Avvisami quando una risposta è pronta** in **Impostazioni** > **Risposte e modello di IA**.
 
 ## Opzioni per la Sua domanda {#options}
 
