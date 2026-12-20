@@ -1,5 +1,8 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,6 +36,13 @@ internal val RoomForLucy = 400.dp
 internal fun EmptyChat(modifier: Modifier, onAsk: (String) -> Unit) {
     val examples = listOf(stringResource(R.string.suggestion_1), stringResource(R.string.suggestion_2), stringResource(R.string.suggestion_3))
     BoxWithConstraints(modifier.fillMaxWidth()) {
+        // large text with the keyboard open: not even the hint fits, so it scrolls instead of going on under the field
+        if (maxHeight < 150.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+            Text(stringResource(R.string.empty_chat_hint), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp).testTag("empty-chat-hint"))
+            return@BoxWithConstraints
+        }
         val withLucy = !isCompactHeight() && maxHeight >= RoomForLucy
         WholeItemsColumn(Modifier.fillMaxWidth().fillMaxHeight().padding(24.dp), fixed = if (withLucy) 2 else 1) {
             if (withLucy) Lucy(Modifier.width(120.dp), description = stringResource(R.string.lucy))

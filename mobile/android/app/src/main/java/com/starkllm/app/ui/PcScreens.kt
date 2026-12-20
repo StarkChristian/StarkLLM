@@ -478,7 +478,8 @@ private fun ThemePicker(selected: String, onSelect: (String) -> Unit) {
     val systemDark = isSystemInDarkTheme()
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = 10.dp
-        val tile = (maxWidth - gap * 2) / 3
+        // half a dp less: the three widths, each rounded up to whole pixels, must not push the third tile to the next row
+        val tile = (maxWidth - gap * 2) / 3 - 0.5.dp
         FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeTile(themeFor(SYSTEM_THEME, systemDark), stringResource(R.string.theme_system), selected == SYSTEM_THEME, split = true, width = tile) { onSelect(SYSTEM_THEME) }
             THEMES.forEach { t ->
