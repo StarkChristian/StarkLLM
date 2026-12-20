@@ -166,8 +166,7 @@ function heading(d) {
   return t('StarkLLM is running, but an AI model is missing');
 }
 
-// platform: where updates are off (platform-features.js), the page has no "Check for updates"
-function buildErrorPage(d, { platform = process.platform } = {}) {
+function buildErrorPage(d) {
   const rows = buildRows(d)
     .map((r) => {
       const code = r.code ? '<pre>' + r.code.map(esc).join('\n') + '</pre>' : '';

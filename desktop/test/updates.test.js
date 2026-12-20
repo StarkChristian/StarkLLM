@@ -807,9 +807,8 @@ test('without the user\'s yes to update checks a failed engine sends nothing', a
   assert.strictEqual(calls.fetch, 0);
 });
 
-test('the engine-problem page has "Check for updates", on a Mac too', () => {
+test('the engine-problem page has "Check for updates" on every system', () => {
   const { buildErrorPage } = require('../diagnostics');
   const d = { docker: 'running', ollama: false, ollamaInstalled: true, missingModels: [], backend: false, engine: { ok: false, stage: 'engine', logFile: 'engine.log' } };
-  assert.match(buildErrorPage(d, { platform: 'win32' }), /href="starkllm-update:">Check for updates</);
-  assert.match(buildErrorPage(d, { platform: 'darwin' }), /href="starkllm-update:">Check for updates</);
+  assert.match(buildErrorPage(d), /href="starkllm-update:">Check for updates</);
 });

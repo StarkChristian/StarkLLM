@@ -101,7 +101,7 @@ function decide(release, current, settings, { now = Date.now(), minAgeMs = 0 } =
 }
 
 // A release may be for Windows only: a Mac is offered one only with its signed disk image.
-const hasMacFile = (release) => (release.assets || []).some((a) => /-mac-arm64\.dmg$/.test(String(a && a.name)));
+const hasMacFile = (release) => (release.assets || []).some((a) => String(a && a.name).endsWith('-mac-arm64.dmg'));
 
 const BACKUP_NAME = /^starkllm-.*\.db$/;
 const BACKUP_STAMP = /-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db$/;
