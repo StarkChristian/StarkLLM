@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLevel, canSummariseAt, modelSettings, formatTokens, meterView, withContextSize, isPinned, unpinnedDocuments } from '../src/utils/chatMemory.js';
+import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLevel, canSummariseAt, modelSettings, formatTokens, meterView, withContextSize, isPinned, unpinnedDocuments, everyFewMinutes, STILL_OPEN_MS } from '../src/utils/chatMemory.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
 const de = JSON.parse(read('i18n', 'de.json'));
-const SHOWN = ['How you want answers', 'Facts you gave', 'Goals', 'Decisions and agreements', 'Documents and files', 'Open questions'];
+const SHOWN = ['How you want answers', 'Warnings', 'Facts you gave', 'Goals', 'Decisions and agreements', 'Documents and files', 'Open questions'];
 const deShown = SHOWN.map((s) => de[s]);
 
 const SUMMARY = 'STANDING INSTRUCTIONS:\n- Sie-Form\n**FACTS THE USER GAVE:**\n- Kennzeichen K-SL 4711\nOPEN QUESTIONS:\n- none';
@@ -70,7 +70,7 @@ test('"summarize up to here" is offered under older answers that are saved, not 
 test('a summary made by hand uses the model of the chat', () => {
   const store = { default_model: 'qwen3:8b', llm_provider: 'ollama' };
   const storage = { getItem: (k) => store[k] ?? null };
-  assert.deepEqual(modelSettings(storage), { model: 'qwen3:8b', provider: 'ollama', base_url: undefined, api_key: undefined });
+  assert.deepEqual(modelSettings(storage), { model: 'qwen3:8b', provider: 'ollama', base_url: undefined });
   assert.equal(modelSettings({ getItem: () => { throw new Error('private'); } }).provider, 'ollama');
 });
 
@@ -78,7 +78,7 @@ test('the chat window shows the meter, the divider, the button and the dialog; t
   const area = read('components', 'ChatArea.jsx');
   assert.match(area, /<ChatMemoryMeter memory=\{memory\} \/>/);
   assert.match(area, /\{i === dividerAt && <SummaryDivider memory=\{memory\} \/>\}/);
-  assert.match(area, /onSummariseUpTo=\{canSummariseAt\(messages, i, isGenerating\) \? memory\.summariseUpTo : null\}/);
+  assert.match(area, /onSummariseUpTo=\{canSummariseAt\(messages, i, isGenerating\) \? steady\.summariseUpTo : null\}/);
   assert.match(area, /<SummaryDialog memory=\{memory\} \/>/);
   assert.match(read('App.jsx'), /onOpenChat=\{\(id\) => \{.*loadChat\(id\)/);
   const memory = read('components', 'ChatMemory.jsx');
@@ -104,19 +104,17 @@ test('the token meter beside the model picker: tokens used of the current model 
   assert.equal(meterView(null, null), null);
 });
 
-test('Settings > Chat: context sizes per model, the page, the meter and help are wired', () => {
+test('Settings, long chats: context sizes per model, the page, the meter and help are wired', () => {
   assert.deepEqual(withContextSize({ a: 8192 }, 'b', '16384'), { a: 8192, b: 16384 });
   assert.deepEqual(withContextSize({ a: 8192, b: 1 }, 'b', ''), { a: 8192 });
   assert.deepEqual(withContextSize({ a: 8192 }, 'a', null), {});
   assert.deepEqual(withContextSize(null, '', 4096), {});
-  const settings = read('components', 'Settings.jsx');
-  assert.match(settings, /\{ id: 'chat', label: t\('Chat'\) \}/);
-  assert.match(settings, /shown === 'chat' && <ChatSettings token=\{token\} currentModel=\{currentModel\} \/>/);
-  assert.match(read('utils', 'settingsGroups.js'), /'model', 'chat'/);
+  assert.match(read('components', 'Settings.jsx'), /place\.page === 'answers' && !shown && <SettingsAnswers token=\{token\} currentModel=\{currentModel\}/);
+  assert.match(read('utils', 'settingsPages.js'), /id: 'answers', here: \[[^\]]*'chat'/);
   assert.match(read('components', 'Sidebar.jsx'), /<SidebarTokenMeter token=\{token\} chatId=\{activeChatId\} model=\{currentModel\}/);
-  assert.match(read('components', 'ChatSettings.jsx'), /<HelpButton topic="chat-memory#settings" \/>/);
+  assert.match(read('components', 'SettingsAnswers.jsx'), /<HelpButton topic="chat-memory#settings" \/>/);
   // every text of the page and the meter is translated in every language, with its place holders
-  const code = read('components', 'ChatSettings.jsx') + read('components', 'ChatMemory.jsx');
+  const code = read('components', 'SettingsAnswers.jsx') + read('components', 'ChatMemory.jsx');
   const texts = [...code.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]);
   assert.ok(texts.length >= 30, String(texts.length));
   for (const file of fs.readdirSync(path.join(src, 'i18n')).filter((f) => f.endsWith('.json'))) {
@@ -143,6 +141,18 @@ test('pins: which message is pinned, which documents can still be pinned, and ev
     for (const s of texts) assert.ok(dict[s], `${file}: ${s}`);
   }
   // the pin sits under each message of the chat, and the dialog lists the pins
-  assert.match(read('components', 'ChatArea.jsx'), /pinButton=\{msg\.id && !isGenerating \? <PinButton/);
+  assert.match(read('components', 'ChatArea.jsx'), /onPin=\{msg\.id && !isGenerating \? steady\.setPin : null\}/);
   assert.match(comp, /<PinnedSection memory=\{memory\} \/>/);
+});
+
+test('an open chat says so in time for the engine to keep its model, and stops when it is left', () => {
+  let told = 0, run = null, stopped = null;
+  const clock = { setInterval: (f, ms) => { run = f; assert.equal(ms, STILL_OPEN_MS); return 7; }, clearInterval: (id) => { stopped = id; } };
+  const leave = everyFewMinutes(() => { told += 1; }, clock);
+  run();
+  assert.equal(told, 2);
+  assert.ok(STILL_OPEN_MS < 5 * 60 * 1000, 'Ollama unloads a model after 5 minutes');
+  leave();
+  assert.equal(stopped, 7);
+  assert.match(read('components', 'ChatMemory.jsx'), /everyFewMinutes\(\(\) => fetch\(`\/api\/v1\/chat\/\$\{chatId\}\/open`/);
 });

@@ -11,7 +11,7 @@ Quand vous ne savez pas comment quelque chose fonctionne, demandez d'abord à Lu
 Ouvrez le **Centre d'aide** avec le bouton **?** ou `F1`. Tant qu'aucun article n'est ouvert, tapez votre question sous **Demander à Lucy**, par exemple « Comment faire une sauvegarde ? », puis appuyez sur **Demander**.
 
 - Lucy cherche les passages de l'aide qui répondent à votre question et les liste sous **Dans l'aide :**. Cliquez sur l'un d'eux pour ouvrir l'article à cet endroit.
-- Si votre modèle d'IA fonctionne sur ce PC, elle rédige aussi une réponse courte à partir de ces passages. Elle n'utilise rien d'autre que l'aide : si celle-ci ne répond pas à la question, elle affiche le texte de l'aide lui-même.
+- Si votre modèle d'IA fonctionne sur ce PC, elle rédige aussi une réponse courte à partir de ces passages. Elle n'utilise que l'aide et ce que l'application sait d'elle-même (par exemple, qui l'a créée) : si l'aide ne répond pas à la question, elle affiche le texte de l'aide lui-même.
 - Si l'aide ne dit rien à ce sujet, elle répond **Je n'ai rien trouvé à ce sujet dans l'aide.** et propose **Contacter l'assistance** et **Proposer une amélioration**.
 
 Votre question ne quitte jamais ce PC. Lucy fonctionne dans tous les modes de confidentialité, y compris Hors ligne et Confidentiel, et n'utilise jamais de fournisseur d'IA en ligne ni de modèle cloud.
@@ -33,6 +33,6 @@ Vous pouvez envoyer un message toutes les 30 secondes.
 
 Le formulaire est la seule partie de l'aide qui envoie quelque chose, et seulement quand vous appuyez sur **Envoyer**. Le message est envoyé au site web de StarkLLM (www.starkllm.com), qui le transmet à notre boîte d'assistance. Aucun document, aucune discussion, aucun fichier ni réglage n'est envoyé. Nous conservons votre message et votre adresse e-mail 90 jours, puis nous les supprimons.
 
-Dans les modes **Hors ligne** et **Confidentiel**, le formulaire ne peut pas envoyer : il l'indique, et le moteur de StarkLLM refuse aussi la connexion. Pour envoyer un message, passez d'abord à **Connecté** dans la barre du haut. Chaque message envoyé figure dans **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau** comme une connexion à www.starkllm.com ; voir [Sélecteur de confidentialité et réseau](help:privacy#settings).
+Dans les modes **Hors ligne** et **Confidentiel**, le formulaire ne peut pas envoyer : il l'indique, et le moteur de StarkLLM refuse aussi la connexion. Pour envoyer un message, passez d'abord à **Connecté** dans la barre du haut. Chaque message envoyé figure dans **Paramètres** > **Confidentialité et autorisations** comme une connexion à www.starkllm.com ; voir [Sélecteur de confidentialité et réseau](help:privacy#settings).
 
 > **Remarque :** Comme tout site web, le nôtre voit votre adresse internet quand le message arrive. Il ne l'utilise que pour empêcher l'abus du formulaire et ne la conserve pas avec votre message.

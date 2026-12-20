@@ -23,7 +23,7 @@ Algunas cosas deben llegar a la IA palabra por palabra, como una cláusula de un
 
 ## Ajustes de los chats {#settings}
 
-En **Ajustes › IA y respuestas › Conversación** usted elige:
+En **Ajustes › Respuestas y modelo de IA** usted elige:
 
 - si los chats largos se resumen automáticamente;
 - con qué nivel de llenado de la memoria (75 % por defecto);

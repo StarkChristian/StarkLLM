@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useRef, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
 import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
@@ -13,11 +13,14 @@ import { boxDirection, isolate, pageDirection, withLineMarks, withoutLineMarks, 
 import { sendButtonAction } from '../utils/sendButton';
 import { webToggle, terminalToggle } from '../utils/privacyToggles';
 import { terminalEnabled } from '../utils/terminalSetting';
+import { useDraft } from '../hooks/useDraft';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
   const toast = useToast();
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
-  const [text, setText] = useState('');
+  // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
+  // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
+  const { text, setText, typeText: keepTyped, textNow, image: pendingImage, setImage: setPendingImage } = useDraft(activeWorkspace?.id, chatId);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -33,29 +36,18 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       const j = await res.json();
       // chat models only: no embedding models
       setInstalledModels((j.models || []).filter(m => !/embed|bge-|nomic|clip/i.test(m)));
-    } catch (e) {
+    } catch {
       setInstalledModels([]);
     }
   };
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
-  // an image for the next question (docs/roadmap-2026-12.md, R2): pasted, or chosen with the image button
-  const [pendingImage, setPendingImage] = useState(null); // { file, url }
   const textareaRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const recordingTimerRef = useRef(null);
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
-
-  // Auto-resize textarea
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
-    setMultiline(el.scrollHeight > 44);
-  }, [text]);
 
   const estimatedTokens = Math.max(1, Math.round(text.length / 4));
   // the direction of what is typed: most of its words decide, not the first letter (utils/bidi.js, boxDirection);
@@ -66,40 +58,58 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   // an English line in Persian) gets an invisible mark in front, so each line reads in its own direction
   // (utils/bidi.js, withLineMarks); text itself never holds the marks
   const shown = withLineMarks(text, uiDir);
+  // The box keeps its own value (defaultValue) and the page follows it: keys without a pause between them never wait for
+  // the page to be drawn, so none is lost (utils/drafts.js, typeText). drawn: what the box held after the last key.
   const caretRef = useRef(null);
+  const drawn = useRef('');
   const typeText = (e) => {
     const el = e.target;
     const raw = el.value;
+    const before = textNow();
     let next = withoutLineMarks(raw);
     let caret = plainIndex(raw, el.selectionStart);
-    if (next === text && raw !== shown) {
+    if (next === before && raw !== drawn.current) {
       // only a mark went away: Backspace at the start of a line joins it to the line above, Delete takes the next letter
       const input = e.nativeEvent && e.nativeEvent.inputType;
       if (input === 'deleteContentBackward' && caret > 0) {
-        next = text.slice(0, caret - 1) + text.slice(caret);
+        next = before.slice(0, caret - 1) + before.slice(caret);
         caret -= 1;
-      } else if (input === 'deleteContentForward' && caret < text.length) {
-        next = text.slice(0, caret) + text.slice(caret + 1);
+      } else if (input === 'deleteContentForward' && caret < before.length) {
+        next = before.slice(0, caret) + before.slice(caret + 1);
       }
     }
-    if (next === text) {
+    if (next === before) {
       // nothing changed in the text: the box gets its marks back, the caret stays
-      el.value = shown;
-      const at = shownIndex(text, uiDir, caret);
+      el.value = drawn.current = withLineMarks(before, uiDir);
+      const at = shownIndex(before, uiDir, caret);
       el.setSelectionRange(at, at);
       return;
     }
+    drawn.current = raw;
     caretRef.current = caret;
-    setText(next);
+    keepTyped(next);
   };
-  // the caret after a change: where it was in the text, past the marks of the box
+  // after every drawing: the text of the chat is in the box, and after a key the caret is where it was in the text, past
+  // the marks of the box
   useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    if (el.value !== shown) el.value = shown;
+    drawn.current = shown;
     const caret = caretRef.current;
     caretRef.current = null;
-    const el = textareaRef.current;
-    if (caret === null || !el || document.activeElement !== el) return;
-    const at = shownIndex(text, pageDirection(), caret);
+    if (caret === null || document.activeElement !== el) return;
+    const at = shownIndex(text, uiDir, caret);
     if (el.selectionStart !== at || el.selectionEnd !== at) el.setSelectionRange(at, at);
+  });
+
+  // Auto-resize textarea
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+    setMultiline(el.scrollHeight > 44);
   }, [text]);
 
   const formatDuration = (sec) => {
@@ -111,22 +121,23 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const takeImage = (file) => {
     if (!file || !/^image\//.test(file.type)) return false;
     if (file.size > 20 * 1024 * 1024) { toast.error(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return true; }
-    setPendingImage(prev => { if (prev) URL.revokeObjectURL(prev.url); return { file, url: URL.createObjectURL(file) }; });
+    setPendingImage({ file, url: URL.createObjectURL(file) });
     return true;
   };
 
-  const clearImage = () => setPendingImage(prev => { if (prev) URL.revokeObjectURL(prev.url); return null; });
+  const clearImage = () => setPendingImage(null);
 
   const handleSend = () => {
     if (isGenerating) return;
+    const written = textNow();
     if (pendingImage && onSendImage) {
-      onSendImage(text, pendingImage.file);
+      onSendImage(written, pendingImage.file);
       setText('');
       clearImage();
       return;
     }
-    if (text.trim()) {
-      onSendMessage(text);
+    if (written.trim()) {
+      onSendMessage(written);
       setText('');
     }
   };
@@ -363,7 +374,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             dir={typed.dir || undefined}
             ref={textareaRef}
             className={`${styles.textarea} ${typed.dir ? styles.perLine : ''}`}
-            value={shown}
+            defaultValue=""
             onChange={typeText}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}

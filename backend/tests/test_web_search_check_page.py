@@ -166,9 +166,9 @@ def env(monkeypatch, tmp_path):
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
 
-    def ask(message, web=True, stream=False):
+    def ask(message, web=True, stream=False, **more):
         r = client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "message": message, "stream": stream,
-                                                                "model": "m", "use_web_search": web})
+                                                                "model": "m", "use_web_search": web, **more})
         assert r.status_code == 200, r.text
         return r.text if stream else r.json()["response"]
     yield ask, state
@@ -230,3 +230,83 @@ def test_with_documents_a_failed_search_does_not_speak_of_them_unasked(env):
     assert "DOCUMENT-AWARE MODE" in general and "STRICT DOCUMENT RAG MODE" not in general
     assert "do not mention documents" in general and "do not answer the question either" not in general
     assert "STRICT DOCUMENT RAG MODE" in about_documents and "do not answer the question either" in about_documents
+
+
+CAPITAL = "\u067e\u0627\u06cc\u062a\u062e\u062a \u0627\u0633\u062a\u0631\u0627\u0644\u06cc\u0627 \u06a9\u062c\u0627\u0633\u062a\u061f"       # "What is the capital of Australia?" in Persian
+
+
+def _with_document(workspace):
+    from app.db import models
+    from app.db.session import SessionLocal
+    db = SessionLocal()
+    try:
+        db.add(models.Document(workspace_id=workspace, filename="electricity.pdf", filepath="electricity.pdf", file_type="pdf"))
+        db.commit()
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("documents", [False, True])
+@pytest.mark.parametrize("pages", ["asks for a human", "found nothing"])
+def test_an_easy_question_is_asked_as_without_a_search(env, documents, pages):
+    """qwen3:8b knew the capital of Australia without web search and not with an empty one: the prompt then spoke of missing
+    information. Everything of the prompt without a search is still there, in the same order; what is added sends the model to
+    its own knowledge and names nothing as missing."""
+    ask, state = env
+    if documents:
+        _with_document(state["workspace"])
+    if pages == "found nothing":
+        state["pages"] = {b: (200, EMPTY) for b in CHECKS}
+    ask(CAPITAL, web=False)
+    ask(CAPITAL)
+    plain, web = (p.splitlines() for p in state["prompts"])
+    import difflib
+    parts = difflib.SequenceMatcher(None, plain, web, False).get_opcodes()
+    gone = [line for tag, i, j, _, _ in parts if tag in ("delete", "replace") for line in plain[i:j] if line.strip()]
+    added = "\n".join(line for tag, _, _, i, j in parts if tag in ("insert", "replace") for line in web[i:j])
+    assert all(line.strip("()") in added for line in gone), gone                 # only the line behind the question grew
+    assert "Answer the question as you would without a web search, from general knowledge." in added
+    for words in ("not in the documents", "Say so briefly", "could not find", "do not answer the question", "do not invent an answer"):
+        assert words.lower() not in added.lower(), words
+    assert added.count("did not work") + added.count("found nothing useful") == 1, "the failed search is named once"
+    assert len(added) < 1300, len(added)
+
+
+def test_a_persian_question_is_asked_worldwide(env):
+    ask, state = env
+    state["pages"] = {b: (200, EMPTY) for b in CHECKS}
+    ask(CAPITAL)
+    assert {region for _, region in state["asked"]} == {"wt-wt"}
+
+
+@pytest.mark.parametrize("question", ["Who made you?", "Which languages do you speak?", "What time is it in Tokyo?",
+                                      "Kannst du mit mir auf Persisch schreiben?", "mitooni ba man farsi chat koni?"])
+def test_a_question_the_app_answers_itself_is_not_sent_to_a_service(env, question):
+    ask, state = env
+    answer = ask(question)
+    assert state["asked"] == [] and not answer.startswith("**"), answer
+    assert "web search for this" not in state["prompts"][-1] and "web search gave" not in state["prompts"][-1], "no word about a search that was not made"
+
+
+def test_a_short_follow_up_about_the_time_is_not_sent_to_a_service_either(env):
+    from app.db import models
+    from app.db.session import SessionLocal
+    ask, state = env
+    ask("What time is it in Tehran?")
+    db = SessionLocal()
+    try:
+        chat = db.query(models.Chat).filter(models.Chat.workspace_id == state["workspace"]).one().id
+    finally:
+        db.close()
+    ask("And in Tokyo?", chat_id=chat)
+    assert state["asked"] == []
+
+
+def test_the_rule_about_copied_text_stands_once(env, monkeypatch):
+    from app.api import chat as chat_module
+    from app.services import untrusted
+    ask, state = env
+    result = {"title": "Example Museum", "href": "https://museum.example", "body": "The Example Museum in Sampletown was founded by Ada Example."}
+    monkeypatch.setattr(chat_module.DDGS, "text", lambda self, *a, **k: [result])
+    ask("Who founded the Example Museum in Sampletown?")
+    assert "museum.example" in state["prompts"][-1] and state["prompts"][-1].count(untrusted.UNTRUSTED_RULE) == 1

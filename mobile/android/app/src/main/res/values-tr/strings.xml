@@ -40,7 +40,7 @@
     <string name="new_chat">Yeni sohbet</string>
     <string name="no_chats">Bu çalışma alanında henüz sohbet yok.</string>
     <string name="delete_chat">Sohbeti sil</string>
-    <string name="delete_chat_confirm">\"%1$s\" bilgisayarda da silinsin mi? Bu geri alınamaz.</string>
+    <string name="delete_chat_confirm">\"%1$s\" bilgisayarda da silinsin mi? Bilgisayardaki StarkLLM\'de çöp kutusu varsa önce oraya gider. Daha eski bir sürümde bu geri alınamaz.</string>
     <string name="delete">Sil</string>
     <string name="empty_chat_hint">Bu çalışma alanındaki belgeler hakkında her şeyi sorun.</string>
     <string name="message_hint">Belgelerinize soru sorun…</string>
@@ -90,12 +90,25 @@
     <string name="model_default">Bilgisayarın varsayılanı</string>
     <string name="use_kb">Bilgi tabanı</string>
     <string name="use_kb_hint">Bilgi tabanı klasörlerinde de ara</string>
+    <string name="switch_kb_short">Belge</string>
+    <string name="web_search">Web araması</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Sohbetlerde ara</string>
+    <string name="chats_pinned">Sabitlenenler</string>
+    <string name="chats_today">Bugün</string>
+    <string name="chats_yesterday">Dün</string>
+    <string name="chats_earlier">Daha önce</string>
+    <string name="manage_workspaces">Çalışma alanlarını yönet</string>
+    <string name="home_title">Bugün</string>
+    <string name="new_chat_hint">Bir mektup ya da başka bir şey hakkında sorun</string>
+    <string name="asks_in">Şurada sorar:</string>
+    <string name="recent_chats">Son sohbetler</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>
     <string name="action_backup_failed">Bilgisayardaki yedekleme olmadı. Bilgisayarda Ayarlar &gt; Yedekleme\'ye bakın.</string>
     <string name="action_offline_started">Bilgisayar StarkLLM\'i tamamen çevrimdışı yapıyor. Lütfen bilgisayarda kontrol edin.</string>
-    <string name="action_offline_failed">Bilgisayardaki StarkLLM çevrimdışı yapılamadı. Bilgisayarda Ayarlar &gt; Gizlilik ve ağ bölümüne bakın.</string>
+    <string name="action_offline_failed">Bilgisayardaki StarkLLM çevrimdışı yapılamadı. Bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümüne bakın.</string>
     <string name="state_overdue">Gecikmiş</string>
     <string name="state_today">Bugün</string>
     <string name="state_soon">Bu hafta</string>
@@ -126,7 +139,7 @@
     <string name="actions">Bilgisayarda işlemler</string>
     <string name="action_backup">Şimdi yedekle</string>
     <string name="action_offline">Tamamen çevrimdışı yap</string>
-    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve ağ).</string>
+    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve izinler).</string>
     <string name="action_offline_go">Çevrimdışı yap</string>
     <string name="actions_not_allowed">Bu telefondan yedekleme başlatmak veya StarkLLM\'i çevrimdışı yapmak için bilgisayarda Ayarlar &gt; Telefon bölümünden \"yönetme\" izni verin.</string>
     <string name="paired_pcs">Eşlenen bilgisayarlar</string>
@@ -169,6 +182,8 @@
     <string name="theme_rose">Gül Alacakaranlığı</string>
     <string name="theme_mist">Sis</string>
     <string name="theme_doodle_plus">Karalama</string>
+    <string name="theme_warm_light">Sıcak kâğıt</string>
+    <string name="theme_warm_dark">Sıcak kahverengi</string>
     <string name="theme_system">Otomatik</string>
     <string name="calendar">Takvim</string>
     <string name="calendar_auto">Otomatik, dile göre</string>
@@ -211,7 +226,7 @@
     <string name="help_privacy_title">Gizlilik ve güvenlik</string>
     <string name="help_privacy">• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz; telefon yalnızca yanıtları gösterir.\n• Bağlantı şifrelidir ve telefon yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Telefonun anahtarı Android Keystore\'da kilitlidir; uygulamada bulut yedeği, reklam ve izleme yoktur.\n• Ayarlar &gt; Uygulama kilidi, uygulama açılırken parmak izinizi ister.</string>
     <string name="help_trouble_title">Bir şey çalışmazsa</string>
-    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve ağ bölümünden geri açın.</string>
+    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden geri açın.</string>
     <string name="camera_unavailable">Kamera şu anda kullanılamıyor (bu telefonda kamera yok veya başka bir uygulama kullanıyor). Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
     <string name="permission_title">İzin gerekli</string>
     <string name="open_settings">Ayarları aç</string>
@@ -239,6 +254,10 @@
     <string name="src_photo">Fotoğraf</string>
     <string name="src_part">Bölüm %1$s</string>
     <string name="src_at">%1$s anında</string>
+    <string name="src_slide">Slayt %1$s</string>
+    <string name="src_sheet">Çalışma sayfası “%1$s”</string>
+    <string name="src_section">Bölüm “%1$s”</string>
+    <string name="src_chapter">Kitap bölümü “%1$s”</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>
@@ -262,7 +281,7 @@
     <string name="kind_fine">Para cezası</string>
     <string name="kind_tax_notice">Vergi bildirimi</string>
     <string name="kind_payslip">Maaş bordrosu</string>
-    <string name="kind_termination">İptal bildirimi</string>
+    <string name="kind_termination">Fesih bildirimi</string>
     <string name="kind_statement">Hesap ekstresi</string>
     <string name="kind_invoice">Fatura</string>
     <string name="kind_job_offer">İş teklifi</string>
@@ -294,4 +313,11 @@
     <string name="documents_none">Yeni belge yok.</string>
     <string name="language">Dil</string>
     <string name="language_system">Telefonun dili</string>
+    <string name="pc_checking">Bağlanıyor…</string>
+    <string name="pc_unreachable">Ulaşılamıyor</string>
+    <string name="deadlines_kept">Bu telefonda kayıtlı. Güncel olmayabilir.</string>
+    <string name="workspaces_unread">Çalışma alanlarınız, bilgisayar yanıt verince burada görünür. O zaman sohbet başlatabilirsiniz.</string>
+    <string name="documents_unread">Yeni belgeler, bilgisayar yanıt verince burada görünür.</string>
+    <string name="chats_unread">Sohbetleriniz, bilgisayar yanıt verince burada görünür.</string>
+    <string name="deadlines_unread">Son tarihleriniz, bilgisayar yanıt verince burada görünür.</string>
 </resources>

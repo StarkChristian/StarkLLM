@@ -4,13 +4,13 @@ summary: Evde veya dışarıdayken belgeleriniz hakkında soru sormak ve mektup 
 keywords: telefon, android, mobil, cep telefonu, telefonu bağla, bağlan, uygulama, eşle, eşleştir, QR kodu, ev ağı, wifi, evden uzakta, aktarıcı, relay, fotoğraf, kamera, yardımcı uygulama
 ---
 
-Android için StarkLLM uygulamasıyla telefonunuzdan belgeleriniz hakkında soru sorabilir ve mektup fotoğrafları gönderebilirsiniz. Belgeleriniz ve yapay zekâ modeli bu bilgisayarda kalır: telefon bu bilgisayara şifreli olarak ve yalnızca siz eşledikten sonra bağlanır. Telefon bağlantısı masaüstü uygulamasında, **Ayarlar** > **Uygulamalar ve bağlantılar** > **Telefon** altında kurulur.
+Android için StarkLLM uygulamasıyla telefonunuzdan belgeleriniz hakkında soru sorabilir ve mektup fotoğrafları gönderebilirsiniz. Belgeleriniz ve yapay zekâ modeli bu bilgisayarda kalır: telefon bu bilgisayara şifreli olarak ve yalnızca siz eşledikten sonra bağlanır. Telefon bağlantısı masaüstü uygulamasında, **Ayarlar** > **Telefon** altında kurulur.
 
 ## Telefonunuzu eşleyin {#phone}
 
 1. StarkLLM uygulamasını Android telefonunuza yükleyin. Uygulama şimdilik Google Play'de kapalı testtedir; **Telefon** sayfası teste nasıl katılacağınızı anlatır.
 2. Telefonu bu bilgisayarla aynı Wi-Fi ağına bağlayın.
-3. Bilgisayarda **Ayarlar** > **Uygulamalar ve bağlantılar** > **Telefon** bölümünü açın. **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Aç** düğmesine tıklayın. Windows, StarkLLM'e ağlardan erişilip erişilemeyeceğini sorarsa yalnızca özel ağlar (eviniz) için izin verin.
+3. Bilgisayarda **Ayarlar** > **Telefon** bölümünü açın. **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Aç** düğmesine tıklayın. Windows, StarkLLM'e ağlardan erişilip erişilemeyeceğini sorarsa yalnızca özel ağlar (eviniz) için izin verin.
 4. **Telefon eşle** bölümünde **QR kodunu göster** düğmesine tıklayın ve kodu StarkLLM uygulamasıyla tarayın. Kod yalnızca bir kez ve kısa bir süre için geçerlidir; süresi dolduysa yenisini gösterin.
 
 QR kodunu yalnızca kendi telefonunuza gösterin: onu tarayan herkes ev ağınızdan StarkLLM'i kullanabilir. En fazla on telefon eşlenebilir.

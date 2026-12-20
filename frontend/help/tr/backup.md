@@ -4,7 +4,7 @@ summary: Tüm belgelerinizin, sohbetlerinizin ve ayarlarınızın şifreli bir y
 keywords: yedek, yedekleme, yedekle, geri yükleme, şifreli yedek, otomatik yedekleme, parola, USB bellek, NAS, bulut klasörü, starkbackup, zip, kopya, verileri kurtarma
 ---
 
-Yedek, tüm belgelerinizi, sohbetlerinizi ve ayarlarınızı içeren tek bir dosyadır. Onu bu bilgisayardan uzakta, bir USB bellekte, bir NAS'ta veya bir bulut klasöründe saklayın. Yedekler **Ayarlar** > **Gizlilik ve güvenlik** > **Yedekleme ve Geri Yükleme** bölümünde alınır. Yedekleri yalnızca bu StarkLLM'in yöneticisi oluşturabilir veya geri yükleyebilir.
+Yedek, tüm belgelerinizi, sohbetlerinizi ve ayarlarınızı içeren tek bir dosyadır. Onu bu bilgisayardan uzakta, bir USB bellekte, bir NAS'ta veya bir bulut klasöründe saklayın. Yedekler **Ayarlar** > **Koruma ve yedekleme** > **Yedekleme ve Geri Yükleme** bölümünde alınır. Yedekleri yalnızca bu StarkLLM'in yöneticisi oluşturabilir veya geri yükleyebilir.
 
 ## Yedek alma ve geri yükleme {#backup}
 

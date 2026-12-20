@@ -91,7 +91,9 @@ def test_a_nonce_of_another_challenge_or_an_earlier_start_or_an_old_one_does_not
 
 @pytest.mark.parametrize("path,method", [("/api/v1/auth/desktop-session", "POST"), ("/api/v1/auth/phone-session", "POST"), (URL, "PUT"),
                                          ("/api/v1/system/protection/unlock", "POST"), ("/api/v1/system/protection/lock", "POST"),
-                                         ("/api/v1/mail/internal/passwords", "POST"), ("/api/v1/mail/internal/forget", "POST")])
+                                         ("/api/v1/mail/internal/passwords", "POST"), ("/api/v1/mail/internal/forget", "POST"),
+                                         ("/api/v1/cloud-key/internal/set", "POST"), ("/api/v1/cloud-key/internal/forget", "POST"),
+                                         ("/api/v1/cloud-key/internal/accounts", "POST")])
 def test_the_values_of_older_versions_are_refused(client, path, method):
     """No downgrade: the static keys that were sent up to 2.7.0."""
     import hashlib

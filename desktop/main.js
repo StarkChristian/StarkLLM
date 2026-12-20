@@ -14,6 +14,8 @@ const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, loc
 const { createUnlockFlow } = require('./unlock-flow');
 const { recoverWith } = require('./key-recovery');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
+const { CloudKeys, createCloudKey, once, register: registerCloudKey } = require('./cloud-key'); // the key of an online AI service
+const { createAccountOf } = require('./account-of');
 const { pathToFileURL } = require('url');
 const { BackupScheduler } = require('./backup-schedule');
 const { createUpdater } = require('./updates');
@@ -21,6 +23,7 @@ const { macNativeUpdater } = require('./mac-update');
 const { installOllama } = require('./ollama-install');
 const { autoUpdater } = require('electron-updater');
 const i18n = require('./i18n');
+const { attachPageMenu } = require('./page-menu');
 const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
@@ -34,6 +37,7 @@ const exportPdf = require('./export-pdf');
 const { pageAddress, resolverRules, onThisPc } = require('./local-address');
 const mcp = require('./mcp');
 const connections = require('./connections');
+const openWith = require('./open-with');
 const { macMenuTemplate } = require('./mac-menu');
 const { createConfirm } = require('./native-confirm');
 const { showText } = require('./long-text');
@@ -73,14 +77,9 @@ if (!gotTheLock) {
   app.on('second-instance', (_event, argv, folder) => {
     // StarkLLM still runs without its main window (another window kept it open): starting it again brings the main
     // window back instead of showing nothing (2.7.0 rc2 §51)
-    if ((!mainWindow || mainWindow.isDestroyed()) && app.isReady()) createMainWindow();
-    // a .mcpb bundle opened while StarkLLM runs: Settings › Connections shows it and asks first (connections.js)
-    for (const a of argv || []) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(folder || startFolder, a), mainWindow);
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.show();
-      mainWindow.focus();
-    }
+    if (app.isReady()) openMainWindow();
+    // a file opened with StarkLLM while it runs: the window shows it and asks first (open-with.js, connections.js)
+    openWith.take(argv, folder || startFolder, mainWindow);
   });
 
   // macOS hands over an opened .mcpb file this way (Windows: argv), also before the app is ready
@@ -232,7 +231,8 @@ function initApp() {
     auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl'), taintFile: path.join(app.getPath('userData'), 'connections-taint.json') });
   // Settings › Connections: the catalog, installations through the bundled runtimes, .mcpb bundles (docs/connections.md)
   connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, confirm });
-  for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(startFolder, a), null);
+  openWith.register(ipcMain, { fromApp, log: logLine, openBundle: connections.openBundleFile });
+  openWith.take(process.argv, startFolder, null);
   app.on('will-quit', () => mcp.stopAll());
   const privacyState = () => ({ offline: guard.isOffline(), level: guard.getLevel(), localCounts: guard.localCounts() });
   ipcMain.handle('privacy:get', (event) => (fromApp(event) ? privacyState() : { error: 'not allowed' }));
@@ -269,10 +269,12 @@ function initApp() {
     return ports.filter(Boolean);
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
+  require('./answer-notice').register(ipcMain, { app, Notification, fromApp, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
   require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
   registerMailHandlers();
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine });
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -348,6 +350,7 @@ function createMainWindow() {
   });
   // a scheduled web task runs in a hidden window: it ends with the main window, so StarkLLM does not stay open unseen
   mainWindow.on('closed', () => webtask.shutdown());
+  attachPageMenu(mainWindow, { Menu, isOffline: () => guard.isOffline() }); // right mouse button
   // Windows is shutting down or the user signs out: no 'before-quit' then, the engine is asked to end here
   mainWindow.on('session-end', () => stopNativeEngine());
 
@@ -494,17 +497,8 @@ const localSession = () => localPasswordSession || localToken;
 // paired while an account was signed in here uses that account (Settings > Phone; several accounts on one PC).
 const phoneSessions = new Map();
 
-async function accountOf(token) {
-  if (!token || !(await trust.current(apiUrl()))) return '';
-  try {
-    const res = await guard.wrapFetch(localFetch, 'local_engine', 'Which account is signed in, for the phone link')(`${apiUrl()}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return '';
-    const me = await res.json();
-    return typeof me.username === 'string' ? me.username : '';
-  } catch {
-    return '';
-  }
-}
+const whoIs = (token, purpose) => createAccountOf({ trust, guard, apiUrl })(token, purpose);
+const accountOf = async (token) => ((await whoIs(token, 'Which account is signed in, for the phone link')) || { name: '' }).name;
 
 async function keepPhoneSession(token) {
   const user = await accountOf(String(token || ''));
@@ -667,6 +661,9 @@ function mailSecrets() {
   return mailStore;
 }
 
+const cloudKey = once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine,
+  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) }) }));
+
 function engineFetch(purpose) {
   return guard.wrapFetch(localFetch, 'local_engine', purpose);
 }
@@ -713,12 +710,13 @@ let quitLocked = false;
 function lockEngineOnQuit() {
   app.on('before-quit', (event) => {
     const lock = keyManager().status().passphrase;
-    if (quitLocked || (!lock && !mailDelivered)) return;
-    event.preventDefault();                       // wait (briefly) until the engine has forgotten the key and the mail passwords
+    if (quitLocked || (!lock && !mailDelivered && !cloudKey().pending())) return;
+    event.preventDefault();                       // wait (briefly) until the engine has forgotten the keys and the mail passwords
     quitLocked = true;
     Promise.allSettled([
       lock ? lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }) : null,
-      mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null
+      mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null,
+      cloudKey().end()
     ]).finally(() => app.quit());
   });
 }
@@ -911,6 +909,7 @@ async function showApp() {
   }
   await fetchLocalSession();
   deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
+  cloudKey().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);
   if (rest > 0) await wait(rest);
   if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -968,12 +967,7 @@ function createTray() {
     refreshTrayMenu();
 
     // on macOS a click opens the menu
-    if (!mac) tray.on('double-click', () => {
-      if (mainWindow) {
-        mainWindow.show();
-        mainWindow.focus();
-      }
-    });
+    if (!mac) tray.on('double-click', openMainWindow);
   } catch (err) {
     console.warn('System tray creation non-fatal error:', err.message);
   }

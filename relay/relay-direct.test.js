@@ -25,7 +25,7 @@ test('relay-direct off|on: the relay says so in the hello and, when it changes, 
   ws.on('message', (d) => messages.push(JSON.parse(String(d))));
   const until = async (fn) => { for (let i = 0; i < 100 && !fn(); i += 1) await new Promise((r) => setTimeout(r, 20)); return fn(); };
   assert.ok(await until(() => messages.length >= 1), 'hello');
-  assert.deepStrictEqual(messages[0], { type: 'hello', direct: true });
+  assert.deepStrictEqual(messages[0], { type: 'hello', direct: true, pong: true });
 
   assert.match(run(dir, 'off'), /^direct connections: off/);
   assert.strictEqual(run(dir, 'status'), 'direct connections: off');
@@ -39,7 +39,7 @@ test('relay-direct off|on: the relay says so in the hello and, when it changes, 
   ws2.on('open', () => ws2.send(JSON.stringify({ type: 'auth', key: 'm'.repeat(43) })));
   ws2.on('message', (d) => late.push(JSON.parse(String(d))));
   assert.ok(await until(() => late.length >= 1));
-  assert.deepStrictEqual(late[0], { type: 'hello', direct: false });
+  assert.deepStrictEqual(late[0], { type: 'hello', direct: false, pong: true });
 
   assert.strictEqual(run(dir, 'on'), 'direct connections: on');
   assert.ok(await until(() => messages.length >= 3), 'config after on');

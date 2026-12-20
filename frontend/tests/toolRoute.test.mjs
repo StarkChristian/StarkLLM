@@ -52,7 +52,7 @@ test('the tool card speaks the chat\'s language: ChatArea passes the answer lang
   const card = readFileSync(new URL('../src/components/ToolCallCard.jsx', import.meta.url), 'utf8');
   const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   const servers = readFileSync(new URL('../src/components/McpServers.jsx', import.meta.url), 'utf8');
-  assert.match(area, /toolRuns=\{toolRuns\}\s*asked=\{asked\}\s*lang=\{lang\}/);
+  assert.match(area, /toolRuns=\{toolRuns\}\s*asked=\{asked\}\s*malformed=\{malformed\}\s*lang=\{lang\}/);
   assert.match(area, /const lang = answerLanguage\(msg\);/);
   assert.match(card, /import \{ tIn \} from '\.\.\/i18n';/);
   assert.doesNotMatch(card, /import \{[^}]*\bt\b[^}]*\} from '\.\.\/i18n'/, 'no interface-language t in the card');

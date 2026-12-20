@@ -95,6 +95,18 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       return () => ipcRenderer.removeListener('connections:open-mcpb', handler);
     },
   },
+  // files opened with StarkLLM in Explorer (open-with.js): the page sees a name and a token, never a path; the content
+  // only after the user chose what to do with the file
+  openWith: {
+    files: () => ipcRenderer.invoke('open-with:files'),
+    read: (token) => ipcRenderer.invoke('open-with:read', String(token || '')),
+    dismiss: (token) => ipcRenderer.invoke('open-with:dismiss', String(token || '')),
+    onFile: (cb) => {
+      const handler = () => cb();
+      ipcRenderer.on('open-with:file', handler);
+      return () => ipcRenderer.removeListener('open-with:file', handler);
+    },
+  },
   openKnowledgeFolder: () => ipcRenderer.invoke('kb:open-folder'),
   // Settings > Letters from a folder: the folder dialog; the page gets the chosen path ({ folder } or { canceled })
   chooseFolder: () => ipcRenderer.invoke('watch:choose-folder'),
@@ -137,6 +149,15 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     forgetPassword: (id) => ipcRenderer.invoke('mail:forget-password', Number(id) || 0),
     deliver: () => ipcRenderer.invoke('mail:deliver'),
   },
+  // Settings > Model, an online AI service: its key goes to the key store of the computer (cloud-key.js) and from there to
+  // the engine's memory; the page learns that one is saved and for which address, never the key
+  cloudKey: {
+    status: (session) => ipcRenderer.invoke('cloud-key:status', String(session || '')),
+    save: (session, key, address) => ipcRenderer.invoke('cloud-key:save', String(session || ''), String(key || ''), String(address || '')),
+    remove: (session) => ipcRenderer.invoke('cloud-key:remove', String(session || '')),
+    deliver: (session) => ipcRenderer.invoke('cloud-key:deliver', String(session || '')),
+    signedOut: (session) => ipcRenderer.invoke('cloud-key:signed-out', String(session || '')),
+  },
   // Settings > Backup: automatic weekly backup into a folder the user chooses (backup-schedule.js)
   backup: {
     status: () => ipcRenderer.invoke('backup:status'),
@@ -166,6 +187,15 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       const handler = () => cb();
       ipcRenderer.on('phone:changed', handler);
       return () => ipcRenderer.removeListener('phone:changed', handler);
+    },
+  },
+  // "Your answer is ready" (answer-notice.js): the page names the chat, a click on the notice opens it
+  answers: {
+    ready: (place) => ipcRenderer.send('answer:ready', { workspaceId: Number(place && place.workspaceId) || 0, chatId: Number(place && place.chatId) || 0 }),
+    onOpen: (cb) => {
+      const handler = (_event, place) => cb(place);
+      ipcRenderer.on('answer:open', handler);
+      return () => ipcRenderer.removeListener('answer:open', handler);
     },
   },
   // Web tasks (docs/web-tasks.md): StarkLLM does a task on websites in its own browser window. Each step, each
@@ -212,6 +242,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     pageText: () => ipcRenderer.invoke('webtask:page'),
     showWindow: () => ipcRenderer.invoke('webtask:show'),
     openBrowser: () => ipcRenderer.invoke('webtask:open-browser'),
+    // the colours of the chosen theme for the browser window (checked in webtask-titlebar.js)
+    theme: (colours) => ipcRenderer.invoke('webtask:theme', colours && typeof colours === 'object' ? { ...colours } : null),
     // scheduled web tasks (docs/roadmap-2026-12.md, R5): looking only, run by the desktop app
     schedules: {
       list: () => ipcRenderer.invoke('webtask:schedules'),

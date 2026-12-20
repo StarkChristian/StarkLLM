@@ -14,7 +14,7 @@ import Vision
         let pc = PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: FakeChat(),
                          prefs: UserDefaults(suiteName: UUID().uuidString)!)
         let window = UIWindow(windowScene: scene)
-        window.frame = CGRect(x: 0, y: 0, width: 390, height: 600)
+        window.frame = CGRect(x: 0, y: 0, width: 375, height: 600)
         let host = UIHostingController(rootView: AnyView(InputBar(pc: pc, workspace: nil, text: .constant(""), answering: false, send: {}, stop: {})
             .environment(\.locale, Locale(identifier: language.0))))
         host.traitOverrides.preferredContentSizeCategory = category

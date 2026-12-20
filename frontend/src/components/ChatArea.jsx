@@ -5,10 +5,17 @@ import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
   Edit2, Download, FileText, AlertTriangle,
-  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
+  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers, Search
 } from 'lucide-react';
+import { useChatFollow } from '../hooks/useChatFollow';
+import { useSteady } from '../hooks/useSteady';
+import NewestButton from './NewestButton';
+import RenderedText from './RenderedText';
+import ChatDots from './ChatDots';
+import ChatFind from './ChatFind';
+import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
-import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
+import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
@@ -17,7 +24,8 @@ import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
-import { toolResultOf } from '../utils/toolResult';
+import HintButton from './HoverHint';
+import { TOOL_RESULT_HEADINGS, lastAskedOf, malformedOf, toolResultAt, toolRunsOf } from '../utils/toolTurns';
 import { parseToolCallJson } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
@@ -29,7 +37,7 @@ import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
 import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
 import { answerDirections } from '../utils/answerBidi';
-import { t, tIn, answerLanguage, language, translationsOf } from '../i18n';
+import { t, tIn, answerLanguage, language } from '../i18n';
 import { directionOf } from '../i18n/locales.js';
 import { pickVoice } from '../utils/speech';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
@@ -114,10 +122,6 @@ async function voicesFor(token) {
   return voiceList;
 }
 
-// "Result of the tool {tool}:" in every UI language: a tool result written while the interface had another language
-// is still shown as a tool result (§53)
-const TOOL_RESULT_HEADINGS = translationsOf('Result of the tool {tool}:');
-
 // a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
 function isRTL(text) {
   if (!text) return false;
@@ -182,44 +186,25 @@ function isFresh(msg) {
   return !Number.isFinite(ms) || Date.now() - ms < 5 * 60 * 1000;
 }
 
-// results of tools since the user's last own question
-function toolRunsOf(messages) {
-  let n = 0;
-  for (let k = messages.length - 1; k >= 0; k--) {
-    if (messages[k].role !== 'user') continue;
-    if (!toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) break;
-    n++;
-  }
-  return n;
-}
-
-// the user's latest own question (not a tool result): an n8n create fills what the call left out from it
-function lastAskedOf(messages) {
-  for (let k = messages.length - 1; k >= 0; k--) {
-    if (messages[k].role !== 'user' || toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) continue;
-    return String(messages[k].content || '').slice(0, 2000);
-  }
-  return '';
-}
-
 // documents, mails or web pages were read for an answer of this chat
 const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && m.sources && (Array.isArray(m.sources) ? m.sources.length > 0 : Object.keys(m.sources).length > 0));
 
+// One message. It is drawn again only when one of its props changed, so hand on nothing that is new with every drawing of
+// the chat: no object or function made on the spot (useSteady), no state of another message.
 const ChatMessageRenderer = React.memo(({
   msg,
   i,
-  isRTL,
-  editingIndex,
+  editing,
   editText,
   setEditText,
   handleCancelEdit,
   handleSaveEdit,
-  copiedIndex,
+  copied,
   handleCopy,
   handleStartEdit,
   onEdit,
   onRegenerate,
-  playingIndex,
+  playing,
   playAudio,
   onRetryMessage,
   workspaceId,
@@ -233,12 +218,14 @@ const ChatMessageRenderer = React.memo(({
   onRemember,
   onOpenMemory,
   onSummariseUpTo,
-  pinButton,
+  pinned,
+  onPin,
   chatId,
   isLatest,
   toolResult,
   chatContent,
   toolRuns,
+  malformed = 0,
   asked = ''
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
@@ -293,7 +280,7 @@ const ChatMessageRenderer = React.memo(({
       >
         {msg.role !== 'system' && <span className="sr-only">{msg.role === 'user' ? t('You wrote:') : t('StarkLLM answered:')}</span>}
         {msg.isError ? null : msg.role !== 'system' ? (
-          editingIndex === i ? (
+          editing ? (
             <div className={styles.editContainer}>
               <textarea 
                 className={styles.editInput} 
@@ -346,16 +333,17 @@ const ChatMessageRenderer = React.memo(({
                         fresh={isFresh(msg)}
                         toolRuns={toolRuns}
                         asked={asked}
+                        malformed={malformed}
                         lang={lang}
                       />
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <RenderedText key={sIdx} dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} md={md} text={seg.text} />
                   ) : null;
                 })
               ) : (
-                <div dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <RenderedText dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} md={md} text={msg.content} />
               )}
               {msg.webTaskOffer && webTaskActions && webTaskActions.onRunAsTask && <div className={styles.compareButtons}><button type="button" className={styles.comparePrimary} onClick={() => webTaskActions.onRunAsTask(msg.webTaskOffer)}>{t('Run as a web task')}</button></div>}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
@@ -368,7 +356,7 @@ const ChatMessageRenderer = React.memo(({
                     {msg.compare.status === 'error' && <span>{t('The second model did not answer.')}</span>}
                     {msg.compare.status === 'stopped' && <span>{t('Stopped')}</span>}
                   </div>
-                  {msg.compare.content && <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.compare.content) }} />}
+                  {msg.compare.content && <RenderedText dir="auto" md={md} text={msg.compare.content} />}
                   {msg.compare.status !== 'running' && onKeepCompared && (
                     <div className={styles.compareButtons}>
                       <button type="button" onClick={() => onKeepCompared(i, false)}>
@@ -505,83 +493,83 @@ const ChatMessageRenderer = React.memo(({
         
         {msg.role !== 'system' && !msg.isError && msg.content.length > 0 && (
           <div className={styles.messageActions}>
-              <button 
-                className={`${styles.actionBtn} ${copiedIndex === i ? styles.success : ''}`}
+              <HintButton 
+                className={`${styles.actionBtn} ${copied ? styles.success : ''}`}
                 onClick={() => handleCopy(msg.content, i)}
-                title={t('Copy to clipboard')}
+                name={t('Copy to clipboard')}
               >
-                {copiedIndex === i ? <Check size={14} /> : <Copy size={14} />}
-              </button>
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+              </HintButton>
               
               {onRemember && !msg.greeting && (
-                <button
+                <HintButton
                   className={styles.actionBtn}
                   onClick={() => onRemember(msg)}
-                  title={t('Remember this')}
+                  name={t('Remember this')} text={t('StarkLLM keeps this text and uses it in later chats. You can shorten it first.')}
                 >
                   <BrainCircuit size={14} />
-                </button>
+                </HintButton>
               )}
 
-              {msg.role === 'user' && editingIndex !== i && onEdit && (
-                <button 
+              {msg.role === 'user' && !editing && onEdit && (
+                <HintButton 
                   className={styles.actionBtn} 
                   onClick={() => handleStartEdit(i, msg.content)}
-                  title={t('Edit message')}
+                  name={t('Edit message')}
                 >
                   <Edit2 size={14} />
-                </button>
+                </HintButton>
               )}
 
               {onSummariseUpTo && (
-                <button className={styles.actionBtn} onClick={() => onSummariseUpTo(msg.id)} title={t('Summarize everything up to here')}>
+                <HintButton className={styles.actionBtn} onClick={() => onSummariseUpTo(msg.id)} name={t('Summarize everything up to here')} text={t('From then on, the AI reads a short summary of the older messages. They all stay here for you.')}>
                   <Layers size={14} />
-                </button>
+                </HintButton>
               )}
-              {pinButton}
+              {onPin && <PinButton pinned={pinned} onPin={onPin} id={msg.id} className={styles.actionBtn} />}
 
               {msg.role === 'assistant' && onRegenerate && (
-                <button 
+                <HintButton 
                   className={styles.actionBtn} 
                   onClick={() => onRegenerate(i)}
-                  title={t('Regenerate response')}
+                  name={t('Regenerate response')} text={t('The AI answers the same question once more.')}
                 >
                   <RefreshCw size={14} />
-                </button>
+                </HintButton>
               )}
 
               {msg.role === 'assistant' && msg.content.length > 0 && (
                 <>
-                  <button
+                  <HintButton
                     className={`${styles.actionBtn} ${localFeedback === 'positive' ? styles.feedbackActive : ''}`}
                     onClick={() => handleFeedback('positive')}
-                    title={t('Good response')}
+                    name={t('Good response')}
                     style={localFeedback === 'positive' ? { color: 'var(--success)', background: 'rgba(16,185,129,0.12)' } : {}}
                   >
                     <ThumbsUp size={14} />
-                  </button>
-                  <button
+                  </HintButton>
+                  <HintButton
                     className={`${styles.actionBtn} ${localFeedback === 'negative' ? styles.feedbackActive : ''}`}
                     onClick={() => handleFeedback('negative')}
-                    title={t('Bad response')}
+                    name={t('Bad response')}
                     style={localFeedback === 'negative' ? { color: 'var(--danger)', background: 'rgba(239,68,68,0.12)' } : {}}
                   >
                     <ThumbsDown size={14} />
-                  </button>
+                  </HintButton>
                 </>
               )}
               
               {msg.role === 'assistant' && onExportAnswer && (
                 <span style={{ position: 'relative', display: 'inline-flex' }}>
-                  <button
+                  <HintButton
                     className={styles.actionBtn}
                     onClick={() => setExportOpen(!exportOpen)}
-                    title={t('Save this answer as Word or PDF')}
+                    name={t('Save this answer as Word or PDF')}
                     aria-haspopup="menu"
                     aria-expanded={exportOpen}
                   >
                     <FileDown size={14} />
-                  </button>
+                  </HintButton>
                   {exportOpen && (
                     <span className={styles.answerExportMenu} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx'); }}>{t('Word document (.docx)')}</button>
@@ -592,19 +580,19 @@ const ChatMessageRenderer = React.memo(({
               )}
 
               {msg.role === 'assistant' && !isRTL(msg.content) && (
-                <button 
-                  className={`${styles.actionBtn} ${playingIndex === i ? styles.playing : ''}`} 
+                <HintButton 
+                  className={`${styles.actionBtn} ${playing ? styles.playing : ''}`} 
                   onClick={() => playAudio(msg.content, i)}
-                  title={playingIndex === i ? t('Stop audio') : t('Play audio')}
+                  name={playing ? t('Stop audio') : t('Play audio')}
                 >
-                  {playingIndex === i ? <Square size={14} fill="currentColor" /> : <Volume2 size={14} />}
-                </button>
+                  {playing ? <Square size={14} fill="currentColor" /> : <Volume2 size={14} />}
+                </HintButton>
               )}
             </div>
           )}
         </div>
       {msg.role !== 'system' && (
-        <div className={styles.metaRow}>
+        <div className={styles.metaRow} data-find-skip>
           {msg.timestamp && (
             <span className={styles.timestamp}>
               {serverDate(msg.timestamp).toLocaleTimeString(UI_LOCALE, { hour: '2-digit', minute: '2-digit' })}
@@ -668,9 +656,13 @@ export default function ChatArea({
     wasGenerating.current = isGenerating;
     if (said) setAnnouncement(said);
   }, [isGenerating, messages]);
-  const scrollContainerRef = useRef(null);
-  const messagesEndRef = useRef(null);
+  // the end stays in view while an answer grows, until the reader scrolls up; follow.goTo(key) goes to one message
+  const follow = useChatFollow({ messages, chatId });
+  const [finding, setFinding] = useState(false); // find in this chat (Ctrl+F, ChatFind.jsx)
+  const openFind = useCallback(() => setFinding(true), []);
+  const closeFind = useCallback(() => setFinding(false), []);
   
+  const [buttons, setButtons] = useState(null); // the column of the chat buttons: the dots fold into it (ChatDots.jsx)
   const [playingIndex, setPlayingIndex] = useState(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -679,6 +671,7 @@ export default function ChatArea({
   const chatContent = hasContent(messages);
   const toolRuns = toolRunsOf(messages);
   const asked = lastAskedOf(messages);
+  const malformed = malformedOf(messages);
   const [editText, setEditText] = useState("");
   const [inspectingSource, setInspectingSource] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -841,17 +834,6 @@ export default function ChatArea({
   };
 
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      container.scrollTop = container.scrollHeight;
-      const timer = setTimeout(() => {
-        container.scrollTop = container.scrollHeight;
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [messages]);
-
-  useEffect(() => {
     return () => {
       if (currentAudioRef.current) {
         currentAudioRef.current.pause();
@@ -921,9 +903,17 @@ export default function ChatArea({
     }
   };
 
+  // what the messages can do, as functions that stay the same: a new word draws the growing answer, not the whole chat
+  const steady = useSteady({
+    onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
+    summariseUpTo: memory.summariseUpTo, setPin: memory.setPin, inspect: (source, labels) => setInspectingSource({ msg: source, labels }),
+  });
+  const taskActions = useSteady(webTaskActions);
+
   // The start page stays until the first question: upload notes ("… is ready") are shown on it, above the
   // suggestions, so "What does this letter want from me?" is one click away after adding a letter.
   const isWelcomeState = messages.every((m) => m.role === 'system');
+  useEffect(() => { if (isWelcomeState) setFinding(false); }, [isWelcomeState]); // a new chat: the bar would come back with its first question and take the keyboard
   const notices = isWelcomeState ? messages : [];
 
   return (
@@ -934,37 +924,39 @@ export default function ChatArea({
       ) : (
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
-            <div className={styles.exportFloating}>
+            <div className={styles.exportFloating} ref={setButtons}>
               <ChatMemoryMeter memory={memory} />
+              <HintButton beside className={styles.exportBtn} onClick={openFind} name={t('Find in this chat')} shortcut={shortcutText(t('Ctrl+F'))} text={t('Searches for words in your questions and in the answers.')}>
+                <Search size={18} />
+              </HintButton>
               {/* side questions about a selected text (components/SideQuestion.jsx): the panel, also by keyboard */}
-              <button
+              <HintButton beside
                 className={styles.exportBtn}
                 onClick={openSideQuestions}
-                title={t('Side questions')}
-                aria-label={t('Side questions')}
+                name={t('Side questions')} text={t('Ask something in between without changing the chat. The answer opens in its own small window.')}
               >
                 <MessageCircleQuestion size={18} />
-              </button>
+              </HintButton>
               {onSummarize && messages.length >= 3 && (
-                <button
+                <HintButton beside
                   className={styles.exportBtn}
                   onClick={onSummarize}
-                  title={t('Summarize this chat')}
+                  name={t('Summarize this chat')} text={t('The AI writes down the most important points of this chat in short.')}
                 >
                   <FileText size={18} />
-                </button>
+                </HintButton>
               )}
               {onExport && (
                 <>
-                  <button
+                  <HintButton beside
                     className={styles.exportBtn}
                     onClick={() => setShowExportMenu(!showExportMenu)}
-                    title={t('Export chat')}
+                    name={t('Export chat')} text={t('Saves this chat as Word, PDF or another file.')}
                     aria-haspopup="menu"
                     aria-expanded={showExportMenu}
                   >
                     <Download size={18} />
-                  </button>
+                  </HintButton>
                   {showExportMenu && (
                     <div className={styles.exportMenu} role="menu" aria-label={t('Export chat')} onKeyDown={(e) => menuKeys(e, () => setShowExportMenu(false))}>
                       <button role="menuitem" onClick={() => { onExport('docx'); setShowExportMenu(false); }}>
@@ -994,7 +986,8 @@ export default function ChatArea({
           <h1 className="sr-only">{t('Chat')}</h1>
           <div
             className={styles.messages}
-            ref={scrollContainerRef}
+            ref={follow.boxRef}
+            onScroll={follow.onScroll}
             role="log"
             aria-live="off"
             aria-busy={isGenerating}
@@ -1002,48 +995,52 @@ export default function ChatArea({
             tabIndex={0}
           >
           {messages.map((msg, i) => (
-            <React.Fragment key={messageKey(msg, i)}>
+            <div key={messageKey(msg, i)} className={styles.messageAnchor} data-message-key={messageKey(msg, i)}>
             <ChatMessageRenderer
               msg={msg}
               i={i}
-              isRTL={isRTL}
-              editingIndex={editingIndex}
-              editText={editText}
+              editing={editingIndex === i}
+              editText={editingIndex === i ? editText : ''}
               setEditText={setEditText}
-              handleCancelEdit={handleCancelEdit}
-              handleSaveEdit={handleSaveEdit}
-              copiedIndex={copiedIndex}
-              handleCopy={handleCopy}
-              handleStartEdit={handleStartEdit}
-              onEdit={onEdit}
-              onRegenerate={onRegenerate}
-              playingIndex={playingIndex}
-              playAudio={playAudio}
-              onRetryMessage={onRetryMessage}
+              handleCancelEdit={steady.handleCancelEdit}
+              handleSaveEdit={steady.handleSaveEdit}
+              copied={copiedIndex === i}
+              handleCopy={steady.handleCopy}
+              handleStartEdit={steady.handleStartEdit}
+              onEdit={steady.onEdit}
+              onRegenerate={steady.onRegenerate}
+              playing={playingIndex === i}
+              playAudio={steady.playAudio}
+              onRetryMessage={steady.onRetryMessage}
               workspaceId={workspaceId}
               token={token}
-              onSendToolResult={onRetryMessage}
+              onSendToolResult={steady.onRetryMessage}
               onFeedback={null}
-              onInspectSources={(source, labels) => setInspectingSource({ msg: source, labels })}
-              webTaskActions={webTaskActions}
-              onExportAnswer={onExportAnswer}
-              onKeepCompared={onKeepCompared}
+              onInspectSources={steady.inspect}
+              webTaskActions={taskActions}
+              onExportAnswer={steady.onExportAnswer}
+              onKeepCompared={steady.onKeepCompared}
               onRemember={workspaceId && token ? setRemembering : null}
-              onOpenMemory={onOpenMemory}
+              onOpenMemory={steady.onOpenMemory}
               chatId={chatId}
               isLatest={i === messages.length - 1}
               chatContent={chatContent}
               toolRuns={i === messages.length - 1 ? toolRuns : 0}
               asked={i === messages.length - 1 ? asked : ''}
-              toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
-              onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? memory.summariseUpTo : null}
-              pinButton={msg.id && !isGenerating ? <PinButton memory={memory} id={msg.id} className={styles.actionBtn} /> : null}
+              malformed={i === messages.length - 1 ? malformed : 0}
+              toolResult={toolResultAt(messages, i)}
+              onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? steady.summariseUpTo : null}
+              pinned={Boolean(msg.id) && isPinned(memory.ctx, msg.id)}
+              onPin={msg.id && !isGenerating ? steady.setPin : null}
             />
             {i === dividerAt && <SummaryDivider memory={memory} />}
-            </React.Fragment>
+            </div>
           ))}
-          <div ref={messagesEndRef} />
         </div>
+        <ChatDots key={chatId ?? 'new'} messages={messages} headings={TOOL_RESULT_HEADINGS} pinned={memory.ctx && memory.ctx.pins} box={follow.box} goTo={follow.goTo}
+          isGenerating={isGenerating} buttons={buttons} />
+        <ChatFind follow={follow} messages={messages} chatId={chatId} open={finding} onOpen={openFind} onClose={closeFind} />
+        {follow.away && <NewestButton onClick={follow.toNewest} />}
         </>
       )}
 

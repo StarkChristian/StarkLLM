@@ -69,7 +69,8 @@ final class NewChatTests: XCTestCase {
         app.buttons["arrow.up"].tapWhenStill(in: app)
         // the chat shows that it waits for the PC while it tries; then it closes and Home lists the question
         XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15), "not back on Home")
-        let waiting = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Waiting' OR label CONTAINS[c] 'stays on this device'")).firstMatch
+        // the question itself, so that the test holds in every language
+        let waiting = app.staticTexts["Is my rent paid?"].firstMatch
         XCTAssert(waiting.waitForExistence(timeout: 5), "the question does not wait visibly on Home")
         shot("offline-waiting-on-home")
     }

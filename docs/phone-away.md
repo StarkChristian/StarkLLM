@@ -46,8 +46,10 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    ids per minute; 500 connections that have not shown their secret; 1 MB per message, 8 MB buffered for a slow
    receiver; a stream without traffic or pings is closed after 6 minutes; a PC has 10 s to answer a phone. A phone of an
    unknown or offline PC is refused before anything is stored; the key file is written atomically and a damaged one
-   stops the relay; a ping every 30 s finds dead connections. On the PC, wrong tokens through the relay are counted per
-   token, and a connection is marked as relayed once at its TLS handshake (`relay/limits.test.js`, `relay/e2e.test.js`).
+   stops the relay; a ping every 30 s finds dead connections. The PC finds them too: the relay (1.2.0) answers its ping
+   every 25 s, and a PC without that answer, or without a hello within 20 s, connects again. On the PC, wrong tokens
+   through the relay are counted per token, and a connection is marked as relayed once at its TLS handshake
+   (`relay/limits.test.js`, `relay/e2e.test.js`).
 
 ## Direct connection (option 15)
 
@@ -113,7 +115,7 @@ forgets the direct way, clears the connection pool and tries the home addresses 
 through the direct way before it expires.
 
 **Privacy.** The PC keeps keys, nonces and the router mapping in memory only; nothing is written about a phone's
-addresses. The network log (Settings › Privacy & network) lists `phone_direct` with the host "paired phone (direct)"
+addresses. The network log (Settings › Privacy and permissions) lists `phone_direct` with the host "paired phone (direct)"
 (incoming) and "paired phone (IPv6, direct)" (the PC's outgoing attempt), never the phone's address, and `port_mapping`
 for the requests to the router (its home-network address). Connections without a valid key are listed at most once
 per 10 minutes, without their address. `docs/privacy-network.md` rows D14b and D14c.

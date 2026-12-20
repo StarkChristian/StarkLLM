@@ -71,10 +71,10 @@ test('the text that is kept and sent has no marks; the caret keeps its place', (
 test('the message box shows the marked text and keeps only the plain one', () => {
   const bar = read('components/InputBar.jsx');
   assert.match(bar, /const shown = withLineMarks\(text, uiDir\)/);
-  assert.match(bar, /value=\{shown\}/);
+  assert.match(bar, /if \(el\.value !== shown\) el\.value = shown;/);
   assert.match(bar, /onChange=\{typeText\}/);
   assert.match(bar, /let next = withoutLineMarks\(raw\)/);
-  assert.doesNotMatch(bar, /value=\{text\}/);
+  assert.doesNotMatch(bar, /value=\{(text|shown)\}/, 'the box keeps its own value: keys without a pause do not wait for React');
   // with text every line keeps its own direction; the placeholder takes the direction of its first letter, one line
   assert.match(bar, /\$\{typed\.dir \? styles\.perLine : ''\}/);
   const css = read('components/InputBar.module.css');
