@@ -25,6 +25,7 @@ letters to understand). Modes:
   solar    app, and today's date also in the calendar of Iran (only fa)
   letters2 solar, and four other lines for a letter (only fa)
   letters3 the same in all languages, with a word on letters to friends and family
+  letters4 what the app sends (services/letter_lines.py): opening and name already decided, nothing for friends and family
 Options as the app uses them: thinking off, a window of 4096, the model's own temperature; a fixed seed.
 
 An answer gets 1 point, 0.5 or 0 (score_answer): the right language and script, no other language mixed in, no endless
@@ -55,7 +56,7 @@ NATIVE = {"ja": "日本語で回答してください。中国語や英語では
           "ar": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
           "fa": "\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."}
 THIS_YEAR = {"2026", "1405"}  # the instructions name today: the right year behind "31 December" is no invention
-VARIANTS = ("nodate", "noreminder", "short", "native", "letters", "next", "solar", "letters2", "letters3")  # the instructions of the app without one part, or shorter ones
+VARIANTS = ("nodate", "noreminder", "short", "native", "letters", "next", "solar", "letters2", "letters3", "letters4")  # the instructions of the app without one part, or shorter ones
 OPTIONS = {"num_ctx": 4096, "num_predict": 600, "seed": 11}
 
 # frequent little words: which of the Latin-script languages a text is in
@@ -271,9 +272,9 @@ def messages(lang, mode, prompt, image=None):
         first = []
         last = []
     else:
-        file = {"docs": "documents", "app": "chat", "noreminder": "chat", "letters": "chat", "solar": "chat", "letters2": "chat", "letters3": "chat"}.get(mode, mode)
+        file = {"docs": "documents", "app": "chat", "noreminder": "chat", "letters": "chat", "solar": "chat", "letters2": "chat", "letters3": "chat", "letters4": "chat"}.get(mode, mode)
         template = load(lang)["system"] if mode == "native" else (HERE / "prompts" / f"{file}.txt").read_text(encoding="utf-8")
-        if mode in ("solar", "letters2", "letters3") and lang == "fa":  # today in the calendar of the language, behind the line that names today
+        if mode in ("solar", "letters2", "letters3", "letters4") and lang == "fa":  # today in the calendar of the language, behind the line that names today
             day = template.index("- Today is ")
             end = template.index("\n\n", day)
             template = template[:end] + "\n" + load(lang)["solar"] + template[end:]
@@ -285,7 +286,8 @@ def messages(lang, mode, prompt, image=None):
         first, last = [{"role": "system", "content": system}], []
         if mode not in ("noreminder", "native"):
             user = f"{user}\n\n({reminder})"
-            last = [{"role": "system", "content": (load(lang)[mode] + "\n" if mode in ("letters", "letters2", "letters3") else "") + reminder}]
+            last = [{"role": "system", "content": (load(lang)[mode] + "\n" if mode in ("letters", "letters2", "letters3") else
+                                                   load(lang)["letters4"][prompt["id"]] + "\n" if mode == "letters4" and prompt["id"] in load(lang)["letters4"] else "") + reminder}]
     message = {"role": "user", "content": user}
     if image:
         message["images"] = [image]
@@ -440,7 +442,7 @@ def main():
     split = lambda s: [x.strip() for x in s.split(",") if x.strip()]  # noqa: E731
     a.add_argument("--models", type=split, default=[])
     a.add_argument("--langs", type=split, default=LANGS)
-    a.add_argument("--mode", type=split, default=["app"], help="app, docs, bare, nodate, noreminder, short, native, letters, next, solar, letters2, letters3")
+    a.add_argument("--mode", type=split, default=["app"], help="app, docs, bare, nodate, noreminder, short, native, letters, next, solar, letters2, letters3, letters4")
     a.add_argument("--parts", type=split, default=["chat"], help="chat, picture, search")
     a.add_argument("--only", type=split, default=[], help="only these prompts, e.g. cancel,school")
     a.add_argument("--repeat", type=int, default=1, help="ask each prompt so often, each time with another seed")
