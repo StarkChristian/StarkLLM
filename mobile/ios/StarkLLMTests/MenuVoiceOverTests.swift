@@ -6,13 +6,15 @@ import UIKit
 /// Deleting a chat in the menu is behind a long press. VoiceOver gets it as an action of the row; a UI test cannot see
 /// those actions.
 @MainActor
+@Suite(.enabled(if: MenuVoiceOverTests.switchAccessibility != nil, "this iOS has no _AXSSetAutomationEnabled: check the menu with VoiceOver by hand"))
 struct MenuVoiceOverTests {
-    /// SwiftUI builds its accessibility elements only while something asks for them, as a UI test or VoiceOver does.
-    init() throws {
-        let library = try #require(dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW))
-        let symbol = try #require(dlsym(library, "_AXSSetAutomationEnabled"))
-        unsafeBitCast(symbol, to: (@convention(c) (Int32) -> Void).self)(1)
-    }
+    /// Private system function, in this test target only: SwiftUI builds its accessibility elements only while it is on.
+    nonisolated static let switchAccessibility: (@convention(c) (Int32) -> Void)? = {
+        guard let library = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW), let symbol = dlsym(library, "_AXSSetAutomationEnabled") else { return nil }
+        return unsafeBitCast(symbol, to: (@convention(c) (Int32) -> Void).self)
+    }()
+
+    init() { Self.switchAccessibility?(1) }
 
     private func elements(of object: NSObject) -> [NSObject] {
         var below = (object.accessibilityElements ?? []).compactMap { $0 as? NSObject }
