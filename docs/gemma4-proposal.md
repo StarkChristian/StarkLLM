@@ -71,7 +71,43 @@ tilted and dim), read on the test laptop on 20 December 2026, right values of 21
 - `gemma4:e4b` named another weekday for the Persian appointment in 3 of 3 answers, and once the sum before the payment
   already made, in German.
 - In Arabic `gemma4:e4b` and `gemma4:12b` get sums, dates and reference numbers wrong; `gemma4:26b-a4b` had all of them right.
-- The models of today were not asked the same photos, so this does not say whether gemma4 is better or worse than they are.
+- The models of today were asked the same photos too, see the next part.
+
+### The same 24 photos with the models of today
+
+`gemma3:12b` and `qwen2.5vl:7b`, asked as the app asks (same questions, same scoring, same photos, window 8192), run 20 December
+2026 on a GitHub machine without a graphics card (run 50597003383). Each answer was read by a person where the scoring
+could be doubtful. Right values of 21 in each language; "wrong" is a value that looks normal but is not the one in the
+letter, "missing" is a value that is not named at all:
+
+| | `gemma3:12b` right / wrong / missing | `qwen2.5vl:7b` right / wrong / missing | `gemma4:e4b` right | `gemma4:12b` right | `gemma4:26b-a4b` right |
+| --- | --- | --- | --- | --- | --- |
+| Persian | 14 / 6 / 1 | 8 / 12 / 1 | 12 | 15 | 18 |
+| Arabic | 17 / 4 / 0 | 19 / 2 / 0 | 12 | 16 | 21 |
+| German | 21 / 0 / 0 | 21 / 0 / 0 | 20 | 21 | 21 |
+| English | 21 / 0 / 0 | 21 / 0 / 0 | 21 | 21 | 21 |
+| **All, of 84** | **73 / 10 / 1** | **69 / 14 / 1** | **65** | **73** | **81** |
+| Persian bills with every value right, of 3 | 0 | 0 | 0 | 0 | 1 |
+| Seconds per photo (no graphics card) | 190 | 295 | not recorded | not recorded | not recorded |
+
+- Persian: the date of the bill is wrong in 3 of 3 answers for both (25 Azar, 5 Dey, 14 Dey; 20 Dey, 20 Azar 1399, nonsense).
+  `qwen2.5vl:7b` gave a wrong amount in all 3 (1,875,000, 182,500, 282,000) and in one answer a name written backwards. For the
+  appointment it named Saturday or left out the day number in 3 of 3; `gemma3:12b` was right twice and said Monday once.
+- Arabic: `gemma3:12b` gave 10 January instead of 15 January 3 times, and a reference number with a digit missing once.
+  `qwen2.5vl:7b` had "Mansour Mansour" for the name twice.
+- German and English: no error in 12 of 12 answers for each model.
+- Doubtful: in one Persian answer `gemma3:12b` named only "Mrs Hosseini" (counted as missing, not wrong); `qwen2.5vl:7b` once
+  told the patient to go to a hospital instead of bringing the insurance booklet (counted as wrong). One Arabic answer of
+  `qwen2.5vl:7b` names the second amount (2130) as a bill that was paid already, which is garbled but not given as the sum to pay.
+- The seconds are from a machine without a graphics card, the gemma4 photos were read on the test laptop: they cannot be compared
+  with each other, and the gemma4 seconds were not recorded. gemma4 was also not asked wrong-or-missing; only "right" is comparable.
+
+What it means for the choice of the picture model: for Persian photos `gemma4:12b` (15) and `gemma4:26b-a4b` (18) read better than
+`gemma3:12b` (14) and clearly better than `qwen2.5vl:7b` (8), and `gemma4:e4b` (12) is not better than `gemma3:12b`; no model, old or
+new, reads the Persian date of a bill safely. In Arabic only `gemma4:26b-a4b` (21) is better than the models of today (17 and 19),
+while `gemma4:12b` (16) is not; in German and English all models are good. So gemma4 is a gain for pictures only from
+`gemma4:12b` upwards and mostly in Persian, and the warning "check sums, dates and numbers in the letter itself" is needed for
+every model.
 
 If gemma4 is offered for pictures, its text has to say: check sums, dates and numbers in the letter itself.
 
@@ -99,7 +135,7 @@ the model fits.
 ## Open before a change
 
 1. `gemma4:e4b` with tools and the reminder line of the app: does it stay in the language of the user?
-2. Pictures: the same 24 photos with `qwen2.5vl:7b` and `gemma3:12b`, the models of today.
+2. Pictures: the same 24 photos with `qwen2.5vl:7b` and `gemma3:12b` are done (see above), on a machine without a graphics card; once more on the test laptop, with seconds, for a fair comparison with gemma4.
 3. A really full window, and a picture, on a card with 8 GB. Measured on a larger card, `gemma4:e4b` takes 4.6 to 4.9 GB, far
    less than the 7.1 GB the app calculates from the file; a larger window costs little. `gemma4:12b` needs more than 8 GB.
 4. `gemma4:26b` is another file than the measured one (it brings its own part for pictures). Read its letters once more.
