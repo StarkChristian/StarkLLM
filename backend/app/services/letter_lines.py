@@ -17,6 +17,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional
 
+from app.services import contract_end
 from app.services.locale_rules import gregorian_to_jalali
 
 _LANGUAGES = {name: d for name, d in json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8")).items()
@@ -65,20 +66,31 @@ def _landlord(words: dict, text: str, passages: str) -> str:
     return _one(m.expand(to) for p, to in found for m in re.finditer(p, passages or "", re.I | re.M))
 
 
+def _self(words: dict, text: str, passages: str) -> str:
+    """The user's name from "Tenant: ..." or "Member: ..." in their documents, for the end; "" without one name, and when
+    the request speaks of tenants or customers: then the user may be the other side."""
+    other, found = words.get("self") or ("", "")
+    return "" if not found or re.search(other, text, re.I) else _one(m.group(1) for m in re.finditer(found, passages or "", re.I | re.M))
+
+
 def lines(name: str, message: str, known: str = "", documents: bool = False, passages: str = "") -> str:
     """The lines for one request. What depends on the request is decided here: a line with "if the name is given" in it
     was printed in a letter. known: what the user told before (the memory, earlier messages). documents: passages of documents are in the prompt.
     passages: their text."""
     words, text = _LANGUAGES[name], (message or "").strip()
     greeting = _one(m.expand(to) for p, to in words["open"] for m in _pattern(p).finditer(text)) or _landlord(words, text, passages)
-    own = _one(next(g for g in m.groups() if g) for m in _pattern(words["name"]).finditer(text))
+    own = _one(next(g for g in m.groups() if g) for m in _pattern(words["name"]).finditer(text)) or _self(words, text, passages)
     if not own:
         told = documents or re.search(words["named"], text, re.I) or any(re.search(d["named"], known, re.I) for d in _LANGUAGES.values())
         own = words["own"] if told else words["blank"]
+    moving, sentence = words.get("moving") or ("", "")
+    # only a letter that ends a contract, with a day next to the words; a day of the lease only in a letter about the home
+    home = words.get("landlord") and re.search(words["landlord"][0], text, re.I)
+    moves = moving and documents and contract_end.asked(text) and re.search(moving, f"{text}\n{passages}" if home else text, re.I)
     child = words.get("child")
     child = child and re.search(child[0], text)
     return "\n".join([words["who"], words["greet"].format(greeting=greeting) if greeting else words["polite"],
-                      words["facts_documents" if documents else "facts"] + (child.expand(words["child"][1]) if child else ""), words["end"].format(name=own)])
+                      words["facts_documents" if documents else "facts"] + (child.expand(words["child"][1]) if child else "") + (sentence if moves else ""), words["end"].format(name=own)])
 
 
 def for_chat(ct) -> str:
