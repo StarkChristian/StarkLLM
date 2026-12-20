@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import always_thinks, endless_answer, ollama_first_token
+from app.services import always_thinks, embed_job, endless_answer, ollama_first_token
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -739,11 +739,19 @@ class LLMService:
         the MSI test of 17 Nov 2026 it answered 400 twice and every passage of the book was then embedded alone)."""
         self._check_embedding_model(model)
         out: List[List[float]] = []
+        embed_job.note_model(model)
         for i in range(0, len(prompts), EMBED_BATCH):
-            last = i + EMBED_BATCH >= len(prompts)
+            # inside a reading job (embed_job.py) the model stays loaded until the job ends; else after the last group
+            last = i + EMBED_BATCH >= len(prompts) and not embed_job.active()
             out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH],
                                          BULK_EMBED_KEEP_ALIVE if last else None))
         return out
+
+    def release_embedding_model(self, model: str) -> None:
+        """Ollama unloads the embedding model now (the end of a reading job). One tiny request with "keep_alive": 0."""
+        response = netguard.post(f"{self.base_url}/api/embed", feature="ollama",
+                                 json={"model": model, "input": ["."], "keep_alive": BULK_EMBED_KEEP_ALIVE}, timeout=(5, 60))
+        response.raise_for_status()
 
     def _embed_group(self, model: str, group: List[str], keep_alive=None) -> List[List[float]]:
         """keep_alive: sent with the request when not None (BULK_EMBED_KEEP_ALIVE with the last group of a batch)."""
