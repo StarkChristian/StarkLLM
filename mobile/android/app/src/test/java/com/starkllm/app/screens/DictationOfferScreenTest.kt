@@ -9,9 +9,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The line above the question field after a dictation the PC was not sure about: "Written down as ...", "Change to ...", "Keep" */
+/** The line above the question field after a dictation the PC had more than one language for: "Written down as ...", "Change to ...", "Keep" */
 class DictationOfferScreenTest : ScreenTest() {
-    private val said = Transcription("Wann ist die Rechnung f\u00E4llig?", "de", uncertain = true, alternatives = listOf("fa", "en"), id = "a")
+    private val said = Transcription("Wann ist die Rechnung f\u00E4llig?", "de", alternatives = listOf("fa", "en"), id = "a")
 
     private fun chat(device: String, fontScale: Float, dictation: Transcription?, inField: String? = said.text) {
         val state = Demo.state().copy(screen = Demo.chat, lines = Demo.chatLines, dictated = inField, dictation = dictation)
@@ -44,8 +44,8 @@ class DictationOfferScreenTest : ScreenTest() {
     }
 
     @Test
-    fun noOfferWhenThePcWasSureOrTheTextIsNotInThisField() {
-        chat(FLIP5, 1.0f, said.copy(uncertain = false))
+    fun noOfferWithOneLanguageOnlyOrWhenTheTextIsNotInThisField() {
+        chat(FLIP5, 1.0f, said.copy(alternatives = emptyList()))
         compose.onNodeWithTag("dictation-offer").assertDoesNotExist()
         close()
         // another chat, or the text was deleted

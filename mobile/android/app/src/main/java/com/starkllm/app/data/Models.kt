@@ -164,8 +164,8 @@ data class Transcription(
     /** why there is no text: "no_speech" or "unclear" */
     val reason: String? = null,
 ) {
-    /** whether the other language is offered above the question field */
-    val offersOther: Boolean get() = id != null && language != null && (uncertain || outside) && alternatives.isNotEmpty()
+    /** whether another language is offered above the question field: whenever the PC had more than one to choose from */
+    val offersOther: Boolean get() = id != null && language != null && alternatives.isNotEmpty()
 }
 
 @Serializable

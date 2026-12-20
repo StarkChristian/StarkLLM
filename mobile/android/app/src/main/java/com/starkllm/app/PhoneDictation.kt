@@ -14,12 +14,13 @@ import java.util.Locale
 
 /**
  * Dictation, the part of [AppViewModel] for it: the PC writes a recording down in one of the languages the user speaks,
- * and once more in another one when it was not sure (docs/dictation-languages.md). The phone keeps no recording.
+ * and once more in another one when the user asks for it (docs/dictation-languages.md). The phone keeps no recording.
  * [launch] runs something for the PC in use: it ends when the phone changes to another PC.
  */
 internal class PhoneDictation(
     private val state: MutableStateFlow<UiState>,
     private val api: () -> StarkApi?,
+    private val phoneLanguages: () -> List<String>,
     private val launch: (suspend CoroutineScope.() -> Unit) -> Job,
     private val failed: (Exception) -> Unit,
 ) {
@@ -28,7 +29,7 @@ internal class PhoneDictation(
         launch {
             state.update { it.copy(transcribing = true, notice = null) }
             try {
-                val heard = a.transcribe(audio, fileName, mime, Locale.getDefault().language).let { it.copy(text = it.text.trim()) }
+                val heard = a.transcribe(audio, fileName, mime, Locale.getDefault().language, phoneLanguages()).let { it.copy(text = it.text.trim()) }
                 if (heard.text.isEmpty()) {
                     state.update { it.copy(info = Info(if (heard.reason == "unclear") R.string.dictation_unclear else R.string.dictation_empty)) }
                 } else {
@@ -80,7 +81,7 @@ internal class PhoneDictation(
     fun againTaken() = state.update { it.copy(redictated = null) }
 
     /** "Keep": the offer goes; the PC is still told when the text is sent */
-    fun keep() = state.update { it.copy(dictation = it.dictation?.copy(uncertain = false, outside = false)) }
+    fun keep() = state.update { it.copy(dictation = it.dictation?.copy(alternatives = emptyList())) }
 
     /** The question goes out: the PC may drop the recording */
     fun sent(question: String) {
@@ -109,5 +110,5 @@ internal fun UiState.writtenAgain(id: String, language: String, text: String): U
     val said = dictation?.takeIf { it.id == id } ?: return this
     val others = (listOfNotNull(said.language) + said.alternatives).distinct().filter { it != language }
     return copy(redictated = said.text to text,
-        dictation = said.copy(text = text, language = language, uncertain = true, alternatives = others))
+        dictation = said.copy(text = text, language = language, alternatives = others))
 }

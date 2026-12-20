@@ -771,6 +771,10 @@ class RealPcTest {
     fun s38_persianSpokenOnAGermanPhoneIsWrittenInPersian() {
         val before = Locale.getDefault()
         Locale.setDefault(Locale.GERMANY)
+        // German first, Persian second in Android's list of languages; the configuration is the live one
+        val phone = android.content.res.Resources.getSystem().configuration
+        val locales = phone.locales
+        phone.setLocales(android.os.LocaleList.forLanguageTags("de-DE,fa-IR"))
         try {
             val pc = pc()
             paired(pc)
@@ -783,7 +787,13 @@ class RealPcTest {
             assertNull("no forced language", sent["language"])
             assertEquals("auto", sent.getValue("languages").jsonPrimitive.content)
             assertEquals("de", sent.getValue("ui_language").jsonPrimitive.content)
+            assertEquals("de,fa", sent.getValue("phone_languages").jsonPrimitive.content)
+            // the PC was sure; "Change to German" is there all the same until "Keep"
+            assertEquals(true, vm.state.value.dictation?.offersOther)
+            vm.dictation.keep()
+            assertEquals(false, vm.state.value.dictation?.offersOther)
         } finally {
+            phone.setLocales(locales)
             Locale.setDefault(before)
         }
     }

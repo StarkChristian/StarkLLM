@@ -539,15 +539,16 @@ class StarkApi(
 
     /**
      * Dictation: the recording is turned into text by the speech model on the PC, not by an online service. The PC
-     * chooses among the languages the user speaks ("auto": they are stored on the PC); the language of this app only
-     * counts until the user chose there, and is never forced on the recording (docs/dictation-languages.md). A PC from
-     * before ignores both fields and finds the language by itself.
+     * chooses among the languages the user speaks ("auto": they are stored on the PC); the language of this app and
+     * [phoneLanguages] only count until the user chose there, and none is forced on the recording
+     * (docs/dictation-languages.md). A PC from before ignores these fields and finds the language by itself.
      */
-    suspend fun transcribe(audio: ByteArray, fileName: String, mime: String, appLanguage: String): Transcription = withContext(Dispatchers.IO) {
+    suspend fun transcribe(audio: ByteArray, fileName: String, mime: String, appLanguage: String, phoneLanguages: List<String>): Transcription = withContext(Dispatchers.IO) {
         val form = MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart("file", fileName, audio.toRequestBody(mime.toMediaType()))
             .addFormDataPart("languages", "auto")
             .addFormDataPart("ui_language", appLanguage)
+            .apply { if (phoneLanguages.isNotEmpty()) addFormDataPart("phone_languages", phoneLanguages.joinToString(",")) }
             .build()
         check(execute("POST", "/api/v1/voice/transcribe", form)).use { afterSent { json.decodeFromString(Transcription.serializer(), it.body.string()) } }
     }

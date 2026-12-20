@@ -706,7 +706,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- dictation (PhoneDictation.kt)
 
-    internal val dictation = PhoneDictation(_state, api = { api }, launch = { launchForPc(it) }, failed = { failed(it) })
+    internal val dictation = PhoneDictation(_state, api = { api }, phoneLanguages = { PhoneLanguages.of(getApplication()) }, launch = { launchForPc(it) }, failed = { failed(it) })
 
     fun transcribe(audio: ByteArray, fileName: String, mime: String) = dictation.transcribe(audio, fileName, mime)
 

@@ -40,7 +40,7 @@ class DictationTest {
     @Test
     fun theRecordingGoesWithTheUsersLanguagesAndWithoutAForcedLanguage() = runBlocking {
         reply("""{"text":" salam ","language":"fa","uncertain":true,"outside":false,"alternatives":["de"],"id":"abc","empty":false,"reason":null,"hold_seconds":120,"model":"base","parts":[],"seconds":2.1}""")
-        val heard = api().transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg", "de")
+        val heard = api().transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg", "de", listOf("de", "fa"))
         assertEquals(" salam ", heard.text)
         assertEquals("fa", heard.language)
         assertEquals(listOf("de"), heard.alternatives)
@@ -50,14 +50,22 @@ class DictationTest {
         val sent = request.body!!.utf8()
         assertTrue(sent, Regex("name=\"languages\"[^-]*auto").containsMatchIn(sent))
         assertTrue(sent, Regex("name=\"ui_language\"[^-]*de").containsMatchIn(sent))
+        assertTrue(sent, Regex("name=\"phone_languages\"[^-]*de,fa").containsMatchIn(sent))
         // "language" alone made the PC write a Persian sentence down as German on a German phone
         assertFalse(sent, sent.contains("name=\"language\""))
     }
 
     @Test
+    fun aPhoneThatKnowsNoLanguagesLeavesTheFieldOut() = runBlocking {
+        reply("""{"text":"Guten Tag"}""")
+        api().transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg", "de", emptyList())
+        assertFalse(server.takeRequest().body!!.utf8().contains("phone_languages"))
+    }
+
+    @Test
     fun aPcFromBeforeStillGivesItsText() = runBlocking {
         reply("""{"text":"Guten Tag"}""")
-        val heard = api().transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg", "de")
+        val heard = api().transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg", "de", listOf("de", "fa"))
         assertEquals("Guten Tag", heard.text)
         assertNull(heard.id)
         assertFalse(heard.offersOther)
@@ -66,7 +74,7 @@ class DictationTest {
     @Test
     fun silenceComesBackWithItsReason() = runBlocking {
         reply("""{"text":"","empty":true,"reason":"unclear","language":null,"alternatives":[]}""")
-        val heard = api().transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg", "de")
+        val heard = api().transcribe(ByteArray(2000) { 1 }, "dictation.ogg", "audio/ogg", "de", listOf("de", "fa"))
         assertTrue(heard.text.isBlank() && heard.empty)
         assertEquals("unclear", heard.reason)
     }
@@ -93,10 +101,11 @@ class DictationTest {
     }
 
     @Test
-    fun theOtherLanguageIsOfferedOnlyWhenThePcWasUnsure() {
+    fun theOtherLanguageIsOfferedWheneverThePcHadMoreThanOne() {
         assertTrue(Transcription("x", "fa", uncertain = true, alternatives = listOf("de"), id = "a").offersOther)
         assertTrue(Transcription("x", "tr", outside = true, alternatives = listOf("de"), id = "a").offersOther)
-        assertFalse(Transcription("x", "de", alternatives = listOf("fa"), id = "a").offersOther)
+        // sure, but wrong all the same: the user can still change it
+        assertTrue(Transcription("x", "de", alternatives = listOf("fa"), id = "a").offersOther)
         assertFalse(Transcription("x", "de", uncertain = true, id = "a").offersOther)
         assertFalse(Transcription("x", "de", uncertain = true, alternatives = listOf("fa")).offersOther)
     }
