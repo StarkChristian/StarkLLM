@@ -92,7 +92,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     from app.core.protection import ProtectionLocked
     name, later = f"user_{user_id}_workspace_{ws.id}", False
     try:
-        retry_locked(lambda: rag_service.vector_client().delete_collection(name))
+        retry_locked(lambda: rag_service.delete_collection(name))
     except ProtectionLocked:
         raise                                           # 423: unlock first, nothing was deleted
     except Exception as e:

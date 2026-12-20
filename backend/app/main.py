@@ -314,7 +314,7 @@ def _settle_index_deletions():
     from app.services.rag_service import rag_service
     try:
         with SessionLocal() as db:
-            index_deletions.settle(settings.CHROMA_PERSIST_DIRECTORY, rag_service.vector_client(), db)
+            index_deletions.settle(settings.CHROMA_PERSIST_DIRECTORY, rag_service._index_client(), db)
     except Exception as e:
         logger.error("What is left in the search index could not be deleted: %s", e)
 

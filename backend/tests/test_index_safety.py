@@ -106,7 +106,7 @@ def test_reindex_moves_the_whole_workspace_to_the_new_model(tmp_path, index):
     assert sources() == ["a.txt", "b.txt", "c.txt"] and {len(v) for v in after["embeddings"]} == {16}
     assert dict(zip(before["ids"], before["documents"])) == dict(zip(after["ids"], after["documents"]))
     assert {m["file_name"] for m in after["metadatas"]} == {"my a.txt", "my b.txt", "my c.txt"}
-    assert col.metadata == metadata and names(index) == ["user_1_workspace_1"]
+    assert col.metadata == {**(metadata or {}), "starkllm:whole": 1} and names(index) == ["user_1_workspace_1"]
     rag_service.add_document(1, 1, letter(tmp_path, "d.txt"))        # from now on everything fits again
     assert sources() == ["a.txt", "b.txt", "c.txt", "d.txt"]
     assert rag_service._raw_query(col, "pay", 5)                     # and the search finds it

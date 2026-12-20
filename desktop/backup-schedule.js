@@ -11,6 +11,7 @@
 // "-no-index" in the name: made without the damaged search index, so without the saved memories. While there are only such
 // copies among the newest, the newest complete one stays as well, beyond "keep" (see prune()).
 // The backup passphrase is kept wrapped by the Windows key store (the same KeyStore as the data key), never in plain text.
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream/promises');
@@ -22,6 +23,7 @@ const MIN_PASSPHRASE = 12;
 const BACKUP_NAME = /^starkllm-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d+)?(-no-index)?\.starkbackup$/;
 const NO_INDEX = '-no-index';            // the engine gives a backup saved by hand the same mark (backend/app/api/backup.py)
 const MAGIC = 'SLLMBKP';                 // the first bytes of every encrypted backup
+const CANNOT_WRITE = ['EACCES', 'EPERM', 'EROFS', 'EBUSY', 'ENOENT', 'ENOTDIR', 'EIO'];
 const HOUR = 3600 * 1000;
 const RETRY_AFTER_FAILURE_MS = 6 * HOUR;
 const DEFAULTS = { enabled: false, folder: '', keep: 4, intervalDays: 7 };
@@ -231,7 +233,9 @@ class BackupScheduler {
         // no body
       }
       const code = detail && detail.code;
-      throw new BackupError(MESSAGES[code] ? code : 'failed', (code && MESSAGES[code]) || (detail && detail.message) || `${MESSAGES.failed} (${res.status})`, code || null);
+      const error = new BackupError(MESSAGES[code] ? code : 'failed', (code && MESSAGES[code]) || (detail && detail.message) || `${MESSAGES.failed} (${res.status})`, code || null);
+      error.status = res.status;
+      throw error;
     }
     return res;
   }
@@ -272,6 +276,31 @@ class BackupScheduler {
     }
     await this.prune(cfg.folder, this.keepIn(cfg), name);
     return { file: name, report };
+  }
+
+  // A backup the user made by hand, saved where the Windows dialog said. The page cannot write it: the app allows its page
+  // no files, and the attempt left an empty file (until 2.8.4). The file gets its name only when all of it was written,
+  // so an older backup under this name stays when saving fails, and the engine keeps its copy for another try.
+  async saveByHand(id, file, token) {
+    if (!/^[0-9a-f]{32}$/.test(String(id))) throw new BackupError('failed', MESSAGES.failed);
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};   // the account that made it
+    const part = `${file}.${crypto.randomBytes(4).toString('hex')}.part`;   // never a file of the user
+    try {
+      const res = await this.engine(`/api/v1/system/backup/download/${id}?keep=true`, { headers });
+      await pipeline(Readable.fromWeb(res.body), this.fs.createWriteStream(part, { flags: 'wx' }));
+      const { size } = await this.fs.promises.stat(part);
+      const expected = Number(res.headers.get('content-length'));
+      if (!size || (expected && size !== expected) || !(await this.hasMagic(part))) throw new BackupError('failed', MESSAGES.failed);
+      await this.fs.promises.rename(part, file);
+      await this.engine(`/api/v1/system/backup/download/${id}`, { method: 'DELETE', headers }).catch(() => {});
+      return { ok: true, name: path.basename(file), size };
+    } catch (e) {
+      await this.fs.promises.rm(part, { force: true }).catch(() => {});
+      if (e.status === 404) e.code = 'gone';                  // the page says that a new one is needed
+      if (e instanceof BackupError) throw e;
+      const code = e.code === 'ENOSPC' ? 'disk-full' : CANNOT_WRITE.includes(e.code) ? 'folder-not-writable' : 'failed';
+      throw new BackupError(code, MESSAGES[code]);
+    }
   }
 
   // The number of copies to keep, as it is set now (the user may have raised it during the run).
@@ -326,9 +355,13 @@ class BackupScheduler {
   async isComplete(folder, name) {
     const { untested } = this.load();
     if (name.includes(NO_INDEX) || (untested && untested.folder === folder && untested.file === name)) return false;
+    return this.hasMagic(path.join(folder, name));
+  }
+
+  async hasMagic(full) {
     let file;
     try {
-      file = await this.fs.promises.open(path.join(folder, name), 'r');
+      file = await this.fs.promises.open(full, 'r');
       const { buffer, bytesRead } = await file.read(Buffer.alloc(MAGIC.length), 0, MAGIC.length, 0);
       return buffer.toString('latin1', 0, bytesRead) === MAGIC;
     } catch {
