@@ -1,6 +1,6 @@
 // First start: ask once whether StarkLLM should be fully offline (roadmap phase 3). The default is online: the first
 // start needs the internet once, to download the engine and an AI model. The choice can be changed at any time with the
-// privacy switch of the top bar, in Settings > Privacy & network and in the tray menu. Going offline here is the
+// privacy switch of the top bar, in Settings > Privacy and permissions and in the tray menu. Going offline here is the
 // "offline" level of the switch (privacy-level.js). No Electron here: dialog and guard are passed in, for tests.
 // The texts are in locales/*.json like every other text of the desktop app, so the question is in every interface
 // language (i18n.js).
@@ -12,7 +12,7 @@ const question = () => ({
   detail: [
     t('Fully offline: StarkLLM refuses new connections to the internet and to other devices. No update check, no downloads, no web search, no online AI providers, no phone; only the AI engine on this PC is used. Other programs and the operating system are not controlled by this switch.'),
     t('The first start needs the internet once to download the engine and an AI model. Stay online for now and switch to fully offline afterwards, unless the engine and a model are already on this PC.'),
-    t('You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.')
+    t('You can change this at any time in Settings > Privacy and permissions. Everything StarkLLM connects to is listed there.')
   ].join('\n\n'),
   online: t('Stay online (recommended for the first start)'),
   offline: t('Go fully offline')

@@ -33,6 +33,6 @@ Her 30 saniyede bir mesaj gönderebilirsiniz.
 
 Form, yardımın bir şey gönderen tek bölümüdür ve yalnızca **Gönder** düğmesine bastığınızda gönderir. Mesaj StarkLLM web sitesine (www.starkllm.com) gider ve oradan destek posta kutumuza iletilir. Belge, sohbet, dosya veya ayar gönderilmez. Mesajınızı ve e-posta adresinizi 90 gün saklarız, ardından sileriz.
 
-**Çevrimdışı** ve **Gizli** modlarda form gönderemez: bunu belirtir ve StarkLLM motoru da bağlantıyı reddeder. Mesaj göndermek için önce üst çubukta **Bağlı** moduna geçin. Gönderdiğiniz her mesaj **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** altında www.starkllm.com'a bir bağlantı olarak listelenir; bkz. [Gizlilik anahtarı ve ağ](help:privacy#settings).
+**Çevrimdışı** ve **Gizli** modlarda form gönderemez: bunu belirtir ve StarkLLM motoru da bağlantıyı reddeder. Mesaj göndermek için önce üst çubukta **Bağlı** moduna geçin. Gönderdiğiniz her mesaj **Ayarlar** > **Gizlilik ve izinler** altında www.starkllm.com'a bir bağlantı olarak listelenir; bkz. [Gizlilik anahtarı ve ağ](help:privacy#settings).
 
 > **Not:** Her web sitesi gibi bizimki de mesaj geldiğinde internet adresinizi görür. Bunu yalnızca formun kötüye kullanılmasını önlemek için kullanır ve mesajınızla birlikte saklamaz.

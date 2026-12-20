@@ -4,7 +4,7 @@ summary: Wählen Sie Verbunden, Offline oder Vertraulich, sehen Sie, was jeder M
 keywords: Datenschutz, Privatsphäre, offline, vollständig offline, vertraulich, verbunden, Internet, Netzwerk, Verbindungen, Telemetrie, Cookies, Website-Regeln, lokale Werkzeuge, Netzwerkprotokoll, Export
 ---
 
-StarkLLM stellt keine Verbindung zum Internet her, solange Sie keine Funktion einschalten, die eine braucht. Mit dem Datenschutz-Schalter in der oberen Leiste trennen Sie alle Verbindungen auf einmal, und **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk** zeigt jede Verbindung, die die App hergestellt hat.
+StarkLLM stellt keine Verbindung zum Internet her, solange Sie keine Funktion einschalten, die eine braucht. Mit dem Datenschutz-Schalter in der oberen Leiste trennen Sie alle Verbindungen auf einmal, und **Einstellungen** > **Datenschutz und Erlaubnisse** zeigt jede Verbindung, die die App hergestellt hat.
 
 ## Die drei Datenschutz-Modi {#levels}
 
@@ -22,9 +22,9 @@ Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Eng
 
 In der Desktop-App zeigt auch das Menü im Infobereich der Taskleiste den aktuellen Modus.
 
-## Die Seite Datenschutz & Netzwerk {#settings}
+## Die Seite Datenschutz und Erlaubnisse {#settings}
 
-Öffnen Sie **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk**. Dort finden Sie:
+Öffnen Sie **Einstellungen** > **Datenschutz und Erlaubnisse**. Dort finden Sie:
 
 - **Datenschutz-Modus**: denselben Schalter wie in der oberen Leiste, mit einer kurzen Erklärung.
 - **Was jeder Modus blockiert**: eine Tabelle, die Funktion für Funktion zeigt, was in jedem Modus **Erlaubt** und was **Ausgeschaltet** ist.

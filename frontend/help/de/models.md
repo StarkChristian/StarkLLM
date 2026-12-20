@@ -27,17 +27,19 @@ In der Desktop-App zeigen installierte Modelle außerdem, wie gut sie sich für 
 
 ## Modelleinstellungen {#settings}
 
-Öffnen Sie **Einstellungen** > **KI und Antworten** > **Modell**.
+Öffnen Sie **Einstellungen** > **Antworten und KI-Modell**.
 
-Unter **Wo die KI rechnet** wählen Sie:
+Das Modell wählen Sie unter **KI-Modell**; die Liste zeigt, wie gut jedes Modell zu diesem PC passt.
 
-- **Lokal mit Ollama**: Das Modell läuft auf diesem PC. Wählen Sie es unter **Lokales Ollama-Modell** aus; die Liste zeigt, wie gut jedes Modell zu diesem PC passt.
-- **Eigene oder Cloud-API**: ein Onlinedienst oder ein anderes Programm, das dieselbe Schnittstelle spricht. Geben Sie **Basis-URL**, **API-Schlüssel** und **Modell-ID** ein, oder beginnen Sie mit einer der **Vorgaben**. Liegt die Adresse nicht auf diesem PC, warnt StarkLLM, dass Ihre Fragen und die dafür gefundenen Textstellen aus Ihren Dokumenten an diesen Dienst gesendet werden, und der Chat zeigt das an, solange er aktiv ist. Onlinedienste funktionieren nicht, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht.
+Alles Weitere steht im Teil **Für Fachleute**, der zuerst zugeklappt ist. Wählen Sie unter **Wo die KI läuft**:
+
+- **Auf diesem PC**: Das Modell läuft auf diesem PC.
+- **Online oder andere**: ein Onlinedienst oder ein anderes Programm, das dieselbe Schnittstelle spricht. Geben Sie **Adresse**, **Schlüssel** und **Modell** ein, oder beginnen Sie mit einer der **Vorgaben**. Liegt die Adresse nicht auf diesem PC, warnt StarkLLM, dass Ihre Fragen und die dafür gefundenen Textstellen aus Ihren Dokumenten an diesen Dienst gesendet werden, und der Chat zeigt das an, solange er aktiv ist. Onlinedienste funktionieren nicht, solange der [Datenschutz-Schalter](help:privacy#levels) auf Offline oder Vertraulich steht. Die Desktop-App bewahrt den Schlüssel im geschützten Schlüsselspeicher dieses Computers auf und zeigt ihn nie wieder an; er ist nicht Teil einer Sicherung. Nichts ändert sich, bevor Sie **Speichern und diese KI nutzen** wählen.
 
 Darunter können Sie die Antworten feiner einstellen:
 
-- **Temperatur**: Höhere Werte machen Antworten kreativer, niedrigere vorhersehbarer.
-- **Top P**: bestimmt, wie abwechslungsreich die Wortwahl ist.
-- **Maximale Tokens**: die längste erlaubte Antwort. Lassen Sie das Feld leer, um die eigene Grenze des Modells zu verwenden.
+- **Kreativität**: Höhere Werte machen Antworten kreativer, niedrigere vorhersehbarer.
+- **Wortvielfalt**: bestimmt, wie abwechslungsreich die Wortwahl ist.
+- **Längste Antwort**: die längste erlaubte Antwort. Lassen Sie das Feld leer, um die eigene Grenze des Modells zu verwenden.
 
-Wählen Sie **Einstellungen speichern**, um Ihre Änderungen zu behalten, oder **Auf Standard zurücksetzen**, um zu den Standardwerten zurückzukehren.
+Eine Änderung dieser Werte wird sofort gespeichert. **Zurücksetzen** stellt die üblichen Werte wieder her.
