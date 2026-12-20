@@ -90,6 +90,19 @@
     <string name="model_default">电脑的默认模型</string>
     <string name="use_kb">知识库</string>
     <string name="use_kb_hint">同时搜索知识库文件夹</string>
+    <string name="switch_kb_short">文档</string>
+    <string name="web_search">网页搜索</string>
+    <string name="switch_web_short">网页</string>
+    <string name="search_chats">搜索对话</string>
+    <string name="chats_pinned">已置顶</string>
+    <string name="chats_today">今天</string>
+    <string name="chats_yesterday">昨天</string>
+    <string name="chats_earlier">更早</string>
+    <string name="manage_workspaces">管理工作区</string>
+    <string name="home_title">今天</string>
+    <string name="new_chat_hint">询问一封信件或其他任何事情</string>
+    <string name="asks_in">提问于</string>
+    <string name="recent_chats">最近的对话</string>
     <string name="uploaded">已发送到“%1$s”。电脑正在读取。</string>
     <string name="dictation_empty">没有听清。请在说话时按住按钮。</string>
     <string name="action_backup_done">电脑上的备份已完成并通过测试。</string>
@@ -169,6 +182,8 @@
     <string name="theme_rose">玫瑰暮色</string>
     <string name="theme_mist">薄雾</string>
     <string name="theme_doodle_plus">涂鸦</string>
+    <string name="theme_warm_light">暖色纸张</string>
+    <string name="theme_warm_dark">暖棕色</string>
     <string name="theme_system">自动</string>
     <string name="calendar">日历</string>
     <string name="calendar_auto">自动（按语言）</string>
@@ -237,6 +252,10 @@
     <string name="src_photo">照片</string>
     <string name="src_part">第 %1$s 部分</string>
     <string name="src_at">位于 %1$s</string>
+    <string name="src_slide">第 %1$s 张幻灯片</string>
+    <string name="src_sheet">工作表“%1$s”</string>
+    <string name="src_section">章节“%1$s”</string>
+    <string name="src_chapter">章“%1$s”</string>
     <string name="src_ocr">从图片中读取</string>
     <string name="src_vision">由图像模型描述</string>
     <string name="home_photo">拍摄信件</string>
@@ -281,7 +300,7 @@
     <string name="nav_documents">文档</string>
     <string name="nav_privacy">隐私</string>
     <string name="privacy_open_hint">电脑上 StarkLLM 的隐私程度</string>
-    <string name="privacy_intro">你电脑上的 StarkLLM 现在的隐私程度。你的文档和 AI 模型从不离开电脑。</string>
+    <string name="privacy_intro">您电脑上的 StarkLLM 现在的隐私程度。您的文档和 AI 模型从不离开电脑。</string>
     <string name="mode_connected_hint">电脑在家中回应这部手机；如果您允许，在外也会回应。</string>
     <string name="mode_offline">完全离线</string>
     <string name="mode_offline_hint">电脑上的 StarkLLM 拒绝所有连接，包括这部手机的连接。</string>
@@ -292,4 +311,11 @@
     <string name="documents_none">没有新文档。</string>
     <string name="language">语言</string>
     <string name="language_system">手机语言</string>
+    <string name="pc_checking">正在连接…</string>
+    <string name="pc_unreachable">无法连接</string>
+    <string name="deadlines_kept">保存在此手机上，可能不是最新的。</string>
+    <string name="workspaces_unread">电脑响应后，您的工作区会显示在这里。然后您就可以开始对话。</string>
+    <string name="documents_unread">电脑响应后，新文档会显示在这里。</string>
+    <string name="chats_unread">电脑响应后，您的对话会显示在这里。</string>
+    <string name="deadlines_unread">电脑响应后，您的截止日期会显示在这里。</string>
 </resources>
