@@ -1,6 +1,9 @@
 package com.starkllm.app
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import java.time.Duration
+import java.time.ZonedDateTime
 import kotlinx.coroutines.withTimeoutOrNull
 
 // Whether the PC can still be reached, while the app is open and nobody touches it (#645)
@@ -40,5 +43,20 @@ internal suspend fun AppViewModel.watchConnection() {
         val now = state.value.reach
         pause = nextPause(pause, now != seen)
         if (now != Reach.CHECKING) seen = now
+    }
+}
+
+/** how long until the phone's next midnight (its own time zone, summer time included), and a second more */
+internal fun untilNextDay(now: ZonedDateTime = com.starkllm.app.data.phoneNow()): Long =
+    Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(now.zone)).toMillis() + 1_000L
+
+/**
+ * Counts the deadlines again from their dates when the day changes, also when the app stays open over midnight (and
+ * after every return to the foreground, as the phone's clock or time zone may have changed meanwhile).
+ */
+internal suspend fun AppViewModel.watchDay() {
+    while (true) {
+        dayChanged()
+        delay(untilNextDay().coerceAtMost(RECHECK_MAX_MS * 12))
     }
 }

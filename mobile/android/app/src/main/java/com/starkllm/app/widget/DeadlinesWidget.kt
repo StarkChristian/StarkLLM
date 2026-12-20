@@ -30,12 +30,18 @@ import com.starkllm.app.ui.Dates
  * launcher that shows the widget has only its layout, with the same words.
  */
 class DeadlinesWidget : AppWidgetProvider() {
+    /** a new day (or a changed clock or time zone): the days left are counted again, also when the app is not running */
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action in CLOCK_ACTIONS) update(context) else super.onReceive(context, intent)
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context, manager, ids)
 
     // made larger or smaller: more or fewer deadlines fit
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = render(context, manager, intArrayOf(id))
 
     companion object {
+        private val CLOCK_ACTIONS = setOf(Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
         private val ROWS = listOf(R.id.widget_row1, R.id.widget_row2, R.id.widget_row3)
 
         fun update(context: Context) {

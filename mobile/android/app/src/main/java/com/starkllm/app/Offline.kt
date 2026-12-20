@@ -1,6 +1,10 @@
 package com.starkllm.app
 
 import com.starkllm.app.data.ApiException
+import com.starkllm.app.data.Deadline
+import com.starkllm.app.data.Home
+import com.starkllm.app.data.onDay
+import java.time.LocalDate
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.QuestionQueue
@@ -23,6 +27,18 @@ internal fun UiState.withKept(prefs: AppPrefs, pcId: String): UiState {
         deadlines = deadlines ?: keptDeadlines, deadlinesKept = deadlinesKept || keptDeadlines != null,
     )
 }
+
+/**
+ * What a read of the home card, the inbox count and the deadlines brought. A deadline list that could not be read stays,
+ * but it is marked as kept (it may be out of date); one that was read is counted for today on this phone (#668).
+ */
+internal fun UiState.withDashboard(home: Home?, count: Int?, read: List<Deadline>?): UiState = copy(
+    home = home ?: this.home, inboxCount = count ?: inboxCount,
+    deadlines = read?.let { onDay(it) } ?: deadlines, deadlinesKept = read == null && deadlines != null,
+)
+
+/** The same list on a new day (the app stayed open over midnight): days and states counted again from the dates */
+internal fun UiState.onToday(today: LocalDate): UiState = copy(deadlines = deadlines?.map { it.onDay(today) })
 
 /** why a question for a PC that cannot be reached was not kept */
 internal fun notKept(added: QuestionQueue.Added, locale: Locale = Locale.getDefault()): Notice =

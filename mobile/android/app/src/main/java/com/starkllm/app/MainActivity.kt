@@ -52,7 +52,7 @@ class MainActivity : FragmentActivity() {
             handle(intent)
         }
         // only while the app is in the foreground; ended in the background (no battery use there)
-        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { vm.watchConnection() } }
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { launch { vm.watchConnection() }; launch { vm.watchDay() } } }
         setContent {
             val ui by vm.state.collectAsStateWithLifecycle()
             LaunchedEffect(ui.appLock) { secure(ui.appLock) }
