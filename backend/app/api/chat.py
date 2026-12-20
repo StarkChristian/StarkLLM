@@ -23,7 +23,7 @@ from app.services.payments_overview import (
 from app.services.locale_rules import language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, genuine_claim, pasted_scam, scam_aside, scam_contacts, scam_premise
+from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise
 from app.services import answer_facts, answer_runs, prompt_labels
 from app.services import answer_reminders, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
@@ -1485,7 +1485,7 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct)  # #586
+    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + pasted_demand.prepare(ct)  # #586
     ct.system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
@@ -1740,8 +1740,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = scam_aside.after_notes(ct, _pay_code, date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account,
-        ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))  # + a scam letter used (#586)
+    ct._after_notes = pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(ct.messages, _pay_read, _pay_code, ct.unreadable_account,
+        ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))  # + a scam letter used (#586)
 
 
 async def _call_streamed(ct):
