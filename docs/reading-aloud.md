@@ -14,10 +14,21 @@
    data folder (`data/models/voices`), so an update keeps them, and can be removed in Settings > Language & Locale.
 5. A voice is offered only when the recordings **and** the voice it was trained on from may be used in a free app and
    commercially. "Unknown", "see the website" and non-commercial licences are a no.
+6. The files come from the places in `PLACES` (`backend/app/services/voice_packages.py`), in that order: the page of the
+   voice's maker, then a release of StarkLLM with the tag `voices` (it does not exist yet). To make our own release the
+   first place, change the order there.
+7. The German and the English voice come with the setup. 20 seconds after the start the engine copies them to the data
+   folder, once; from then on an update without them takes nobody's voice away. `IN_THE_SETUP` in
+   `packaging/bundled_voices.py` is the one switch for both builds (126 MB on the disk).
+8. Where StarkLLM has no voice for a language, the note says what the system itself offers and where
+   (`systemVoicePlace` in `speech.js`): Windows has no Persian voice (Microsoft, "Supported languages and voices"); macOS
+   has one to download, "Dariush" (Apple's list of voices, System Settings > Accessibility > Read & Speak, before macOS
+   26 Spoken Content).
 
 ## Voices
 
-Every package is one voice of about 63 MB from https://huggingface.co/rhasspy/piper-voices.
+Every package is one voice of about 63 MB from https://huggingface.co/rhasspy/piper-voices, the Turkish one from
+https://huggingface.co/ozgurguler/piper-tr-antalia-medium.
 
 | Language | Voice | Recordings | Trained on from |
 |---|---|---|---|
@@ -30,7 +41,7 @@ Every package is one voice of about 63 MB from https://huggingface.co/rhasspy/pi
 | Chinese | zh_CN-chaowen-medium | CC0 | Hi-Fi TTS 92, CC BY 4.0 |
 | Persian | not offered yet: fa_IR-reza_ibrahim-medium says CC0 in its model card, the page of the recordings names no licence | - | rdh, CC0 |
 | Japanese | none of our own: the voice needs OpenJTalk, a native library the setup does not have | - | - |
-| Turkish | none of our own: the only Piper voice is not for commercial use | - | - |
+| Turkish | tr_TR-antalia-medium (the one in Piper's collection, dfki, is not for commercial use) | CC BY 4.0, the speaker agreed in writing | LJ Speech, public domain |
 
 Chinese characters are turned into syllables by pypinyin (`backend/app/services/speak_chinese.py`). Piper's own way
 would fetch another 113 MB by itself.
@@ -53,7 +64,34 @@ Run 50558186075, 20 December 2026, wrong words (wrong letters) in %, one paragra
 | ja_JP-kokoro | 6 (6) |
 | ar_JO-clartts | 8 (2) |
 | fa_IR-reza_ibrahim | 32 (7) |
+| tr_TR-antalia, run 50561757241: as its maker sets it, and calmer, as StarkLLM uses it | 14 (5), 6 (3) |
 
 Persian: Whisper splits words that are written together and gets 26 of 100 words of real people wrong, so the letters
 say more here. Reading takes about a tenth of the length of the sound. Japanese is left to the computer's voice: what its
 voice needs to find out how a word is read takes 338 MB (OpenJTalk with two dictionaries).
+
+## Persian, waiting for a choice
+
+Run 50561757241 (20 December 2026, `backend/tools/persian_samples.py`): three everyday sentences with a date, an amount and
+a name, read by every voice whose licences are clear. The sound files are the artifact `persian-samples`.
+
+| Voice | Licence | Recordings | Trained on from | Wrong words (letters) |
+|---|---|---|---|---|
+| tiny-ava v2, voice "mana", 36 MB | CC BY 4.0 | Mana-TTS, CC0 | nothing, from scratch | 16 (3) |
+| Ava 82M, 327 MB and PyTorch | Apache-2.0 | Mana-TTS, CC0 | Kokoro-82M, Apache-2.0 | 22 (6) |
+| alifthi/persian-TTS, 76 MB, seven speakers, a Piper voice | CC BY 4.0 | Mana-TTS, GPTInformal CC0; FLEURS CC BY 4.0; SeyedAli MIT | LibriTTS-R, CC BY 4.0 | 25 to 47 (6 to 11) |
+| for comparison: reza_ibrahim, a Piper voice | open | no licence on their page | rdh, CC0 | 29 (5) |
+
+Persian does not write its short vowels, nor the ezafe (the -e that joins "ghabz-e bargh"). Seven sentences with 27
+places for it:
+
+| Read by | Ezafe said | Wrong sounds |
+|---|---|---|
+| espeak-ng, as in every Piper voice | 6 of 27 | 6 % |
+| espeak-ng, after persian-g2p-tiny (8.8 MB, MIT) has written the ezafe into the text | 21 of 27 | 2 % |
+| persian-g2p-tiny alone, as tiny-ava needs it | 25 of 27 | 2 % |
+
+Not possible: Mana-Persian-Piper and Gooya RizehPizeh (trained on from a podcast voice without proven consent; clean
+only when trained again from a free voice of the same shape: rdh CC0, lj-med_1000 public domain), Khadijah and Musa (CC0,
+but the page names a "reader" and not whose voice it is), every voice made from F5, Chatterbox Persian, OmniVoice or
+MMS (not for commercial use).

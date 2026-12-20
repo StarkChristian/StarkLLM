@@ -97,6 +97,8 @@ def speak_command(model_path: str) -> list:
     return piper_command()
 
 
+# how evenly a voice speaks, where the maker's own setting is worse to understand (docs/reading-aloud.md, "Measuring")
+VOICE_SETTINGS = {"tr_TR-antalia-medium": ["--noise-scale", "0.5", "--noise-w-scale", "0.333"]}
 MAX_DICTATION_HOURS = 2
 MAX_SPOKEN, SPEAK_SECONDS = 200_000, 1800     # characters read aloud at once (about three hours), and how long that may take
 
@@ -161,6 +163,7 @@ class VoiceService:
         cmd = speak_command(model_path) + [
             "--model", model_path,
             "--output_file", output_path,
+            *VOICE_SETTINGS.get(voice, []),
         ]
         subprocess.run(cmd, input=text[:MAX_SPOKEN].encode("utf-8"), check=True, timeout=SPEAK_SECONDS)
 

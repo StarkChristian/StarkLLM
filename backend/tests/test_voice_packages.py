@@ -278,3 +278,14 @@ def test_one_switch_decides_whether_the_setup_has_the_voices(tmp_path):
         switch.apply(tmp_path, True)
     for build in (".github/workflows/native-engine-package.yml", "packaging/macos/build-engine.sh"):
         assert "packaging/bundled_voices.py" in (root / build).read_text(encoding="utf-8"), build
+
+
+def test_the_turkish_voice_speaks_with_the_calmer_setting(folder, monkeypatch, tmp_path):
+    P.download("tr", fetch=fetcher(folder.content))
+    P.download("it", fetch=fetcher(folder.content))
+    asked = {}
+    monkeypatch.setattr(V.subprocess, "run", lambda cmd, **kw: asked.update({Path(cmd[cmd.index("--model") + 1]).stem: cmd}))
+    for voice in ("tr_TR-antalia-medium", "it_IT-paola-medium"):
+        V.voice_service.synthesize("Merhaba", str(tmp_path / "a.wav"), voice=voice)
+    assert asked["tr_TR-antalia-medium"][-4:] == ["--noise-scale", "0.5", "--noise-w-scale", "0.333"]
+    assert "--noise-scale" not in asked["it_IT-paola-medium"]
