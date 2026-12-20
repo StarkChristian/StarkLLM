@@ -30,7 +30,7 @@ class PhoneLanguagesTest {
 
     @Test
     fun theGuideSaysWhatIsSentInEveryLanguage() {
-        for (dir in listOf("", "-de", "-es", "-fr", "-it", "-tr", "-ar", "-fa", "-zh", "-ja")) {
+        for (dir in listOf("", "-de", "-es", "-fr", "-it", "-tr", "-ar", "-fa", "-zh", "-ja").flatMap { listOf(it, "$it-sw600dp") }) {
             val xml = File("src/main/res/values$dir/strings.xml").readText()
             val said = listOf("help_dictate" to 4, "help_privacy" to 5).map { (name, points) ->
                 val text = Regex("<string name=\"$name\">(.*?)</string>").find(xml)!!.groupValues[1]
