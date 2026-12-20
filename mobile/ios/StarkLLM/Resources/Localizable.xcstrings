@@ -9461,6 +9461,137 @@
         }
       }
     },
+    "language": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اللغة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏زبان"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dil"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言"
+          }
+        }
+      }
+    },
+    "language_hint_ios": {
+      "comment": "Where the language is found when the row above does not open the app's page. The names are those of the iPhone's own settings; iOS has none in Persian, so that path is in English. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏إذا فُتحت صفحة أخرى: الإعدادات > التطبيقات > StarkLLM > اللغة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falls eine andere Seite aufgeht: Einstellungen > Apps > StarkLLM > Sprache."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If another page opens: Settings > Apps > StarkLLM > Language."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si se abre otra página: Ajustes > Apps > StarkLLM > Idioma."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏اگر صفحهٔ دیگری باز شد: ⁦Settings > Apps > StarkLLM > Language⁩"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si une autre page s’ouvre : Réglages > Apps > StarkLLM > Langue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se si apre un’altra pagina: Impostazioni > App > StarkLLM > Lingua."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "別のページが開いた場合：設定 > アプリ > StarkLLM > 言語"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Başka bir sayfa açılırsa: Ayarlar > Uygulamalar > StarkLLM > Dil."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "如果打开的是其他页面：设置 > App > StarkLLM > 语言。"
+          }
+        }
+      }
+    },
     "level_ask": {
       "extractionState": "manual",
       "localizations": {

@@ -58,7 +58,7 @@ KEYS = [
     "reminders", "reminder_public_title", "reminder_public_text",
     "asks_in", "calendar", "calendar_auto", "calendar_gregory", "calendar_hint", "calendar_islamic",
     "calendar_persian", "chats_earlier", "chats_pinned", "chats_today", "chats_yesterday", "connection_busy",
-    "dictation_unavailable", "error_no_answer", "home_title", "menu", "new_chat_hint", "recent_chats",
+    "dictation_unavailable", "error_no_answer", "home_title", "language", "menu", "new_chat_hint", "recent_chats",
     "search_chats", "try_again", "upload_no_space",
 ]
 
