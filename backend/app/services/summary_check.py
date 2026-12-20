@@ -22,7 +22,7 @@ from datetime import date
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_tidy
+from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_people, summary_tidy
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -579,6 +579,7 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
     sections.update({section: list(dict.fromkeys(lines)) for section, lines in sections.items()})
     _keep_warnings(sections, old, said_in)
     _keep_wishes(sections, said_in)
+    back += summary_people.keep(sections, old, said_in, [c.old for c in corrected])
     summary_tidy.tidy(sections, old, said_in, told)
     gone = sec.shorten(sections, sec.room(window), max_chars)
     if fixed or back or gone:
