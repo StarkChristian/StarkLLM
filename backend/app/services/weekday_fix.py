@@ -24,6 +24,10 @@ _PREFIX = re.compile("^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\\s+")  # "day" 
 # "today is 20 December 2026 and is which-day": the Persian question word given back as if it were the weekday (qwen3:8b,
 # 20 Dec 2026). Only in a sentence that begins with "today" and asks nothing.
 _WHICH_DAY = re.compile("((?:^|[.!\\n])\\s*\u0627\u0645\u0631\u0648\u0632\\b[^.!?\\n\u061f]*?)\u0686\u0646\u062f[\\s\u200c]?\u0634\u0646\u0628\u0647(?=\\s+\u0627\u0633\u062a\\s*(?:[.!\\n]|$))")
+# "today is 20 Dey 2026": a month of the Persian calendar beside the year of the other one; the day of the month and the
+# year are today's, so the month is meant as today's too. A real Persian date has another year (1405).
+_FA_MONTHS = ("\u0698\u0627\u0646\u0648\u06cc\u0647", "\u0641\u0648\u0631\u06cc\u0647", "\u0645\u0627\u0631\u0633", "\u0622\u0648\u0631\u06cc\u0644", "\u0645\u0647", "\u0698\u0648\u0626\u0646", "\u0698\u0648\u0626\u06cc\u0647", "\u0627\u0648\u062a", "\u0633\u067e\u062a\u0627\u0645\u0628\u0631", "\u0627\u06a9\u062a\u0628\u0631", "\u0646\u0648\u0627\u0645\u0628\u0631", "\u062f\u0633\u0627\u0645\u0628\u0631")
+_MIXED_MONTH = re.compile("((?:^|[.!\\n])\\s*\u0627\u0645\u0631\u0648\u0632\\b[^.!?\\n\u061f]{0,40}?([0-9\u06f0-\u06f9]{1,2})\\s+)(?:\u0641\u0631\u0648\u0631\u062f\u06cc\u0646|\u0627\u0631\u062f\u06cc\u0628\u0647\u0634\u062a|\u062e\u0631\u062f\u0627\u062f|\u062a\u06cc\u0631|\u0645\u0631\u062f\u0627\u062f|\u0634\u0647\u0631\u06cc\u0648\u0631|\u0645\u0647\u0631|\u0622\u0628\u0627\u0646|\u0622\u0630\u0631|\u062f\u06cc|\u0628\u0647\u0645\u0646|\u0627\u0633\u0641\u0646\u062f)(?=\\s+([0-9\u06f0-\u06f9]{4})\\b)")
 _EN = [d.lower() for d in date_check._EN_DAYS]
 
 
@@ -67,6 +71,9 @@ def fix(text: str, today: date, language: Optional[str], question: str = "", sta
             return text
         day = date_facts.stated_today(question or "") or today
         out = text
+        mixed = _MIXED_MONTH.search(text)
+        if mixed and mixed.start(1) >= start and (int(mixed.group(2)), int(mixed.group(3))) == (day.day, day.year):
+            return fix(text[:mixed.end(1)] + _FA_MONTHS[day.month - 1] + text[mixed.end():], today, language, question, start, passages)
         which = _WHICH_DAY.search(text)
         if which and which.start(1) >= start and all(day in d[2] for d in date_check._all_dates(which.group(1), day)):
             return fix(text[:which.end(1)] + date_check.weekday_name(day.weekday(), "fa") + text[which.end():], today, language, question, start, passages)
