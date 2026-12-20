@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
 import { keyForRequest } from '../utils/cloudKey';
-import { everyFewMinutes, formatTokens, isPinned, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
+import { everyFewMinutes, formatTokens, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
 export const headings = () => [t('How you want answers'), t('Warnings'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),

@@ -122,7 +122,7 @@ struct SideMenu: View {
     @ViewBuilder private func chats(_ pc: PCModel, in workspace: Workspace) -> some View {
         if let all = pc.chats[workspace.id] {
             let groups = chatGroups(all, query: query)
-            if groups.isEmpty { Text("no_chats").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
+            if groups.isEmpty { Text(all.isEmpty ? "no_chats" : "no_chat_found").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
             ForEach(groups, id: \.day) { group in
                 Text(LocalizedStringKey("chats_" + group.day.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(Brand.quiet)
                     .padding(.horizontal, 12).padding(.top, 10)
@@ -134,6 +134,8 @@ struct SideMenu: View {
                     .contextMenu {
                         if pc.canSend { Button("delete_chat", systemImage: "trash", role: .destructive) { toDelete = chat } }
                     }
+                    // VoiceOver reads no menu behind a long press as actions of the row, so it gets one of its own
+                    .accessibilityActions { if pc.canSend { Button("delete_chat") { toDelete = chat } } }
                     .accessibilityIdentifier("menu_chat")
                 }
             }

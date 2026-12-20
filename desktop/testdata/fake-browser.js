@@ -14,7 +14,7 @@ function contents() {
   let destroyed = false;
   const wc = Object.assign(new EventEmitter(), {
     id: ++ids, sent: [], loads: [],
-    isDestroyed: () => destroyed, close() { destroyed = true; }, getURL: () => pages.at(-1), getTitle: () => (/^about:/.test(pages.at(-1)) ? pages.at(-1) : pages.at(-1) ? `Page ${pages.at(-1)}` : ''), isLoading: () => false,
+    isDestroyed: () => destroyed, close() { destroyed = true; }, getURL: () => pages.at(-1), getTitle: () => (String(pages.at(-1)).startsWith('about:') ? pages.at(-1) : pages.at(-1) ? `Page ${pages.at(-1)}` : ''), isLoading: () => false,
     loadURL: async (u) => { wc.loads.push(u); const href = new URL(u).href; pages.push(href); wc.emit('did-navigate', {}, href); wc.emit('did-stop-loading'); }, loadFile: async (f) => { pages.push(f); },
     capturePage: async () => ({ toBitmap: () => Buffer.alloc(8) }),
     navigationHistory: { canGoBack: () => pages.length > 2, canGoForward: () => false }, getZoomFactor: () => 1, focus() {}, stopFindInPage() {},
