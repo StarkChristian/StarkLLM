@@ -16,7 +16,6 @@ import com.starkllm.app.ui.SettingsScreen
 import com.starkllm.app.ui.ThisPcScreen
 import com.starkllm.app.ui.Mode
 import com.starkllm.app.ui.Words
-import com.starkllm.app.ui.shownModes
 import androidx.compose.ui.test.onNodeWithContentDescription
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,17 +100,16 @@ class DesignBTest : ScreenTest() {
         assertEveryTapTargetIsLabelled()
     }
 
-    /** "Confidential" is shown only while the PC is in it (owner, 8 Dec): not in Connected or Offline */
+    /** The track has the two modes a phone can know; a PC in "Confidential" answers no phone, so it is no stop here */
     @Test
-    fun confidentialIsShownOnlyWhileItIsOn() {
-        for (now in listOf(null, Mode.CONNECTED, Mode.OFFLINE)) assertEquals("$now", listOf(Mode.CONNECTED, Mode.OFFLINE), shownModes(now))
-        assertEquals(Mode.entries.toList(), shownModes(Mode.CONFIDENTIAL))
+    fun thePrivacyTrackHasConnectedAndOffline() {
+        assertEquals(listOf(Mode.CONNECTED, Mode.OFFLINE), Mode.entries.toList())
         show(device = device("en"), fontScale = 1.0f, theme = "paper") { a, vm ->
             PrivacyScreen(Demo.state(level = "manage").copy(screen = Screen.Privacy), vm, a, openDrawer = {})
         }
         assertTrue(nodesWithText(activity.getString(R.string.mode_offline)).isNotEmpty())
-        assertTrue(nodesWithText(activity.getString(R.string.mode_confidential)).isEmpty())
-        assertTrue(nodesWithText(activity.getString(R.string.mode_confidential_hint)).isEmpty())
+        assertTrue(nodesWithText("Confidential").isEmpty())
+        assertTrue(nodesWithText("This device also keeps your workspaces, deadlines and waiting questions; the questions are encrypted.").isNotEmpty())
     }
 
     /** The app's own counts in the Arabic interface are in Eastern Arabic digits: "in 3 days", "New: 2" */

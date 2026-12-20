@@ -16,7 +16,7 @@ WAS DIE APP KANN
 • App-Sperre, Themes, Sprachen: App-Sperre mit Fingerabdruck, 13 Themes und die sechs Sprachen von StarkLLM: Englisch, Deutsch, Spanisch, Französisch, Italienisch und Türkisch.
 
 IHRE DOKUMENTE BLEIBEN AUF IHREM PC
-• Dokumente, Suchindex und KI-Modell bleiben auf dem PC. Das Handy behält nur, was es anzeigt (die Chatliste, den offenen Chat, die nächsten Fristen), und seine Einstellungen.
+• Dokumente, Suchindex und KI-Modell bleiben auf dem PC. Das Handy behält auch Arbeitsbereiche, Fristen und wartende Fragen (die Fragen sind verschlüsselt), die gekoppelten PCs und seine Einstellungen.
 • Kein Konto, keine Cloud, kein Push-Dienst, keine Analyse.
 • Eine Frage vom Handy geht nie ins Internet: keine Websuche und keine Cloud-Modelle.
 

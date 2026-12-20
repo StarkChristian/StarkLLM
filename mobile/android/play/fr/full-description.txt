@@ -16,7 +16,7 @@ CE QUE FAIT L’APPLICATION
 • Verrouillage, thèmes, langues: Verrouillage de l’application par empreinte, 13 thèmes et les six langues de StarkLLM : anglais, allemand, espagnol, français, italien et turc.
 
 VOS DOCUMENTS RESTENT SUR VOTRE PC
-• Les documents, l’index de recherche et le modèle d’IA restent sur le PC. Le téléphone ne garde que ce qu’il affiche (la liste des discussions, la discussion ouverte, les prochaines échéances) et ses réglages.
+• Les documents, l’index de recherche et le modèle d’IA restent sur le PC. Le téléphone garde aussi les espaces de travail, les échéances et les questions en attente (les questions sont chiffrées), les PC associés et ses réglages.
 • Pas de compte, pas de cloud, pas de service de notifications push, pas de mesure d’audience.
 • Une question posée depuis le téléphone ne part jamais sur Internet : ni recherche web ni modèles dans le cloud.
 

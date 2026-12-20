@@ -16,7 +16,7 @@
     <string name="suggestion_3">Quanto devo pagare, ed entro quando?</string>
     <string name="copy">Copia</string>
     <string name="copied">Copiato</string>
-    <string name="privacy_note">I Suoi documenti e il modello di IA restano sul Suo PC. Il telefono si collega tramite la rete di casa o, se Lei lo consente sul PC, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato dal telefono al PC, e mostra solo le risposte.</string>
+    <string name="privacy_note">I Suoi documenti e il modello di IA restano sul Suo PC. Il telefono si collega tramite la rete di casa o, se Lei lo consente sul PC, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato dal telefono al PC. Questo dispositivo conserva anche le Sue aree di lavoro, le scadenze e le domande in attesa; le domande sono cifrate.</string>
     <string name="scan_button">Scansiona codice QR</string>
     <string name="choose_qr_picture">Scelga un\'immagine del codice</string>
     <string name="paste_pairing_link">Oppure incolli il link copiato da StarkLLM sul Suo PC:</string>
@@ -234,7 +234,7 @@
     <string name="help_pcs_title">PC e permessi del telefono</string>
     <string name="help_pcs">• Sul PC, Impostazioni &gt; Telefono stabilisce per ogni telefono: solo domande, domande e invio di documenti, oppure anche gestione del PC.\n• «Questo PC» mostra modello, backup e protezione e con «gestire» offre Esegui backup ora e Passa completamente offline, ogni volta dopo la Sua impronta.\n• Più PC: cambi dal menu.</string>
     <string name="help_privacy_title">Privacy e sicurezza</string>
-    <string name="help_privacy">• Documenti e modello di IA non lasciano mai il PC; il telefono mostra solo le risposte.\n• La connessione è cifrata e il telefono si fida solo del PC di cui ha scansionato il codice QR.\n• La chiave del telefono è custodita nell\'Android Keystore; l\'app non ha backup nel cloud, pubblicità né tracciamento.\n• Impostazioni &gt; Blocco dell\'app chiede l\'impronta all\'apertura.\n• L\'elenco delle lingue impostate sul Suo telefono va al PC insieme alla registrazione, in modo che riconosca la Sua lingua. Il PC non salva l\'elenco.</string>
+    <string name="help_privacy">• Documenti e modello di IA non lasciano mai il PC. Questo dispositivo conserva anche le Sue aree di lavoro, le scadenze e le domande in attesa; le domande sono cifrate.\n• La connessione è cifrata e il telefono si fida solo del PC di cui ha scansionato il codice QR.\n• La chiave del telefono è custodita nell\'Android Keystore; l\'app non ha backup nel cloud, pubblicità né tracciamento.\n• Impostazioni &gt; Blocco dell\'app chiede l\'impronta all\'apertura.\n• L\'elenco delle lingue impostate sul Suo telefono va al PC insieme alla registrazione, in modo che riconosca la Sua lingua. Il PC non salva l\'elenco.</string>
     <string name="help_trouble_title">Se qualcosa non funziona</string>
     <string name="help_trouble">• «PC non raggiungibile»: il PC è acceso, StarkLLM è in funzione, il telefono è sulla stessa Wi-Fi e Windows ha consentito le reti private?\n• «Non è il PC associato»: StarkLLM è stato reinstallato o ha un nuovo certificato; associ di nuovo con un nuovo codice QR.\n• «Il PC non lo consente»: cambi il livello sul PC in Impostazioni &gt; Telefono.\n• «Completamente offline»: lo riattivi sul PC in Impostazioni &gt; Privacy e permessi.</string>
     <string name="camera_unavailable">Al momento la fotocamera non si può usare (il telefono non ne ha una, oppure la sta usando un\'altra app). Chiuda le altre app della fotocamera e riprovi.</string>
@@ -317,8 +317,6 @@
     <string name="mode_connected_hint">Il PC risponde a questo telefono a casa e, se Lei l\'ha consentito, fuori casa.</string>
     <string name="mode_offline">Completamente offline</string>
     <string name="mode_offline_hint">StarkLLM sul PC rifiuta ogni connessione, anche quella di questo telefono.</string>
-    <string name="mode_confidential">Riservato</string>
-    <string name="mode_confidential_hint">La modalità più rigorosa. Si imposta solo sul PC.</string>
     <string name="privacy_switch_note">Il telefono può solo renderlo più privato. Per tornare indietro, lo cambi sul PC.</string>
     <string name="mode_now">ora</string>
     <string name="documents_none">Nessun nuovo documento.</string>

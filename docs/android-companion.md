@@ -23,9 +23,27 @@ user paired it in Settings > Phone on the PC.
 | Tablets | On a large window (tablet, unfolded foldable) the content is at most 680 dp wide and centred with the theme's background at both sides, instead of stretching over the whole screen; a phone is narrower and does not change. On a smallest width of 600 dp or more the app says "device" instead of "phone" (resource folders `values-<language>-sw600dp`; "Settings > Phone" is the name of the PC's menu and stays). Chinese is `values-zh` (simplified), so "zh", "zh-Hans" and "zh-CN" all get it; before, only "zh-CN" did (`values-zh-rCN`) and a plain "zh" fell back. Traditional Chinese (zh-TW, zh-HK) is not translated and shows English. The Arabic and Persian texts have no tablet wording yet and keep "phone". |
 | Accessibility | Every button has a label for TalkBack (tested on each main screen); switches are one row with title and state; section titles are headings; the theme tiles are one group of choices. |
 
-The phone keeps only what it shows (chat list, the open chat, the next deadlines for the widget), the questions that wait
-for the PC (encrypted) and settings. No
-analytics, no crash reporting service, no Firebase, no Google Play services: the app can also be offered outside
+### Stored on the phone
+
+Everything is in the app's own storage: Android closes it to other apps and, on phones that came with Android 10 or later,
+encrypts it (file-based encryption). Nothing is in a cloud backup or goes to a new phone (`allowBackup="false"`, `data_extraction_rules.xml`).
+
+| What | Where | Protection |
+|---|---|---|
+| Device token of each paired PC | `link` (`LinkStore`) | encrypted by the app: AES-256-GCM, key in the Android Keystore; the key is deleted with the last PC |
+| Name, addresses, port, certificate fingerprint, device id and relay of each paired PC | `link` | Android's |
+| Waiting questions, at most 20, with their workspace and chat | `queue` (`QuestionQueue`) | encrypted by the app: AES-256-GCM, a Keystore key of its own |
+| All open deadlines of the PC in use, as last read (sender, amount and the text quoted from the letter) | `app` (`AppPrefs`) | Android's; deleted when the PC is changed or unpaired |
+| Names of the workspaces of each paired PC | `app` | Android's; deleted when the PC is unpaired |
+| Settings, the chosen workspace and model, which permissions were asked for, which reminders were shown | `app` | Android's |
+| A photo for the PC, a dictation | cache | Android's; deleted after sending or cancelling, leftover photos at the next start |
+
+Chats, answers and documents are not stored; they are in memory while they are shown. Text shared from another app goes
+straight into the question field and is not stored by the app; a question being typed is part of the state Android keeps
+while the app is in the background. The widget has no storage of its own: it shows the next three of the deadlines
+above, with the app lock on only how many are open (the app itself still keeps them all).
+
+No analytics, no crash reporting service, no Firebase, no Google Play services: the app can also be offered outside
 Google Play.
 
 Permissions: internet (the home network), camera (QR code and photos, only after a tap), microphone (only while the
@@ -117,7 +135,7 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
   Galaxy Z Flip5's size and 130 % text, at the largest text and display size, half folded and on the cover screen.
   They check the TalkBack labels, cut texts and the layout, and write screenshots to `app/build/outputs/screens`
   (in CI: the `android-reports` artifact). The screens' test activity (`ScreensTestActivity`) is in debug builds only.
-- Google Play "Data safety": no data collected, none shared.
+- Google Play "Data safety": no data collected, none shared; what the app keeps stays on the phone (see "Stored on the phone").
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
 

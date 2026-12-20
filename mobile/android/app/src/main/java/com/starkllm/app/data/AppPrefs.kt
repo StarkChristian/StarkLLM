@@ -7,8 +7,9 @@ import kotlinx.serialization.builtins.ListSerializer
 
 /**
  * The phone's own settings and small caches: app lock, reminders, the chosen workspace and model, the deadlines the
- * home-screen widget shows, the workspaces of each PC, and which reminders were already shown. Nothing here is secret;
- * nothing leaves the phone.
+ * home-screen widget shows, the workspaces of each PC, and which reminders were already shown. The deadlines quote
+ * letters. All of it is in the app's own storage, without the app's encryption (that is for LinkStore's tokens and
+ * QuestionQueue), and in no backup. What is kept here is listed in docs/android-companion.md, "Stored on the phone".
  */
 class AppPrefs(context: Context) {
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
