@@ -25,6 +25,11 @@
    has one to download, "Dariush" (Apple's list of voices, System Settings > Accessibility > Read & Speak, before macOS
    26 Spoken Content).
 
+9. A long answer is read part by part (`speechParts`, `playParts.js`): the first part is a sentence or two, so that it is
+   heard soon; while one part is heard the next one is made. Stop ends the sound and the request at once. This is the
+   same for every voice. There is no speed control for read-aloud yet; every program for a voice understands Piper's
+   `--length-scale`, so one control can serve all of them.
+
 ## Voices
 
 Every package is one voice of about 63 MB from https://huggingface.co/rhasspy/piper-voices, the Turkish one from
@@ -39,12 +44,26 @@ https://huggingface.co/ozgurguler/piper-tr-antalia-medium.
 | Italian | it_IT-paola-medium | CC0 | Hi-Fi TTS 92, CC BY 4.0 |
 | Arabic | ar_JO-clartts-medium: classical Arabic, every ending spoken | CC BY 4.0 (ClArTTS) | rdh, CC0 |
 | Chinese | zh_CN-chaowen-medium | CC0 | Hi-Fi TTS 92, CC BY 4.0 |
-| Persian | not offered yet: fa_IR-reza_ibrahim-medium says CC0 in its model card, the page of the recordings names no licence | - | rdh, CC0 |
+| Persian | fa_IR-mana-tinyava (tiny-ava v2, voice "mana", 69 MB with its reader): built, **not offered** until the owner has chosen | CC0 (Mana-TTS); the voice is CC BY 4.0, the reader MIT | nothing, from scratch |
 | Japanese | none of our own: the voice needs OpenJTalk, a native library the setup does not have | - | - |
-| Turkish | tr_TR-antalia-medium (the one in Piper's collection, dfki, is not for commercial use) | CC BY 4.0, the speaker agreed in writing | LJ Speech, public domain |
+| Turkish | tr_TR-antalia-medium, **not yet heard by a native speaker** (the one in Piper's collection, dfki, is not for commercial use) | CC BY 4.0, the speaker agreed in writing | LJ Speech, public domain |
 
 Chinese characters are turned into syllables by pypinyin (`backend/app/services/speak_chinese.py`). Piper's own way
 would fetch another 113 MB by itself.
+
+## How Persian is read
+
+`backend/app/services/speak_persian.py` takes Piper's arguments and needs onnxruntime and numpy:
+
+1. `persian_text.py` writes the text as a person says it: numbers, dates (Persian and Gregorian months, 1405/10/15),
+   amounts, times, phone numbers and IBAN digit by digit, abbreviations, addresses, without the marks of the formatting
+   and emoji. Its words are in `persian_words.json`. 18 made-up everyday answers are the test
+   (`tests/fixtures/spoken_fa/answers.json`).
+2. `persian_reader.py` turns letters into sounds and adds the ezafe: persian-g2p-tiny, computed with numpy from
+   `model.safetensors` on the model's own page. Nothing had to be converted, so no file of ours has to be published.
+   Words of numbers, months and weekdays have fixed sounds.
+3. Latin words: known names from the list, capitals letter by letter, the rest by espeak-ng, all said with Persian sounds.
+4. tiny-ava speaks, sentence by sentence, with the voice "mana" only.
 
 ## Measuring
 

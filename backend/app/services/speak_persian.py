@@ -2,8 +2,8 @@
 
 Run as a file of its own by voice_service.speak_command (through onnx_quiet.RUN_QUIET), with Piper's arguments:
 the text comes in on stdin, the sound goes to --output_file, sentence by sentence. Three steps: the text as it is said
-(persian_text.py), its sounds with the ezafe (persian_reader.py), the voice. Latin words are turned into sounds by the
-espeak-ng that Piper brings, and the same voice speaks them.
+(persian_text.py), its sounds with the ezafe (persian_reader.py), the voice. Latin words are read by the espeak-ng
+that Piper brings and said with Persian sounds.
 """
 import argparse
 import json
@@ -78,41 +78,44 @@ def persian_signs(word):
             for i, c in enumerate(stem + joined) if c in SOUNDS]
 
 
-def latin_signs(word, signs):
-    """A Latin word -> the same, in German when it looks German, else in English."""
-    from piper_tts.phonemize_espeak import EspeakPhonemizer
-    word = re.sub(r"(?<=[a-z])(?=[A-Z]{2,})", " ", word)          # StarkLLM: Stark, L L M
-    said = "".join("".join(s) for s in EspeakPhonemizer().phonemize("de" if GERMAN.search(word) else "en-us", word))
-    return ipa_signs(said, signs)
-
-
-_LIKE = {"\u0281": "\u027e", "\u0250\u032f": "\u0250", "y": "u\u02d0", "\u00f8": "\u025c\u02d0", "\u0153": "\u025b", "\u00e7": "\u0283",
-         "\u028f": "\u028a", "\u0252": "\u0251\u02d0", "g": "\u0261", "\u02d0": "", "\u027b": "\u0279", "\u026b": "l", "\u0254\u00f8": "\u0254\u026a"}
-
-
-def ipa_signs(said, signs):
-    """Sounds as espeak-ng writes them -> [(sign of the voice, stress)]; the longest sign that fits is taken."""
-    out, stress, i = [], 0, 0
-    while i < len(said):
-        if said[i] in "\u02c8\u02cc":
-            stress = 1 if said[i] == "\u02c8" else 2
-        elif said[i] == " ":
-            out.append(("<sp>", 0))
+def latin_signs(word):
+    """A Latin word as a Persian speaker says it, in Persian sounds: the voice was trained on them, and says the English
+    ones badly. Known names from the list, capitals letter by letter, the rest as espeak-ng reads German or English."""
+    names, letters, out = persian_text.WORDS["names"], persian_text.WORDS["letters"], []
+    parts = [word] if word.lower() in names else re.findall(r"[A-Z]{2,}(?![a-z])|[A-Z]?[^A-Z]+|[A-Z]", word)       # Stark, LLM
+    for part in parts:
+        if part.lower() in names:
+            out += names[part.lower()].split()
+        elif len(part) == 1 or part.isupper() and (len(part) < 5 or not re.search("[AEIOU]", part)):
+            out += [letters[c] for c in part.lower() if c in letters]
         else:
-            found = next((said[i:i + n] for n in (3, 2, 1) if said[i:i + n] in signs and said[i:i + n] not in MARKS), None)
-            like = next((said[i:i + n] for n in (2, 1) if said[i:i + n] in _LIKE), None) if not found else None
-            found, length = (found, len(found)) if found else (_LIKE[like], len(like)) if like else ("", 1)
-            if found in signs:
-                vowel = found[0] in "\u0259\u0250\u025a\u1d7bi\u026a\u025b\u00e6\u028c\u0251\u0254\u028au\u025ceao"
-                out.append((found, stress if vowel else 0))
-                stress = 0 if vowel else stress
-            i += length
-            continue
-        i += 1
-    return out
+            from piper_tts.phonemize_espeak import EspeakPhonemizer
+            said = "".join("".join(s) for s in EspeakPhonemizer().phonemize("de" if GERMAN.search(part) else "en-us", part))
+            out += in_persian_sounds(said).split()
+    return [persian_signs(w) for w in out]
 
 
-def sentence_signs(sentence, reader, signs, latin=latin_signs):
+# sounds as espeak-ng writes them -> Persian ones, the longest first
+_AS = {"t\u0283": "C", "d\u0292": "j", "ts": "ts", "e\u026a": "ey", "a\u026a": "Ay", "\u0254\u026a": "oy", "\u0254\u00f8": "oy", "o\u028a": "o",
+       "a\u028a": "Ao", "i\u0259": "iye", "j": "y", "w": "v", "\u03b8": "s", "\u00f0": "z", "\u0283": "S", "\u0292": "Z", "\u014b\u0261": "ng",
+       "\u014bk": "nk", "\u014b": "ng", "\u0261": "g", "g": "g", "\u0279": "r", "\u0281": "r", "\u027e": "r", "\u00e7": "S", "\u025a": "er",
+       "\u025c": "er", "\u0250": "A", "\u0259": "e", "\u1d7b": "i", "\u026a": "i", "y": "u", "\u028f": "u", "\u025b": "e", "\u00e6": "a",
+       "\u028c": "A", "\u0251": "A", "\u0252": "A", "a": "A", "\u0254": "o", "\u028a": "u", "\u00f8": "o", "\u0153": "o", "\u0294": "",
+       **{c: c for c in "pbtdkfvszhmnlreiou"}, "x": "x"}
+
+
+def in_persian_sounds(said):
+    out, i = "", 0
+    said = re.sub("[\u02c8\u02cc\u02d0\u032f\u0329]", "", said)
+    while i < len(said):
+        length = 2 if said[i:i + 2] in _AS else 1
+        out += " " if said[i] == " " else _AS.get(said[i:i + length], "")
+        i += length
+    # no word begins with two consonants: "estArk", "keris"
+    return " ".join(re.sub("^s(?=[^aAeoiu])", "?es", re.sub("^([pbtdkgf])(?=[rl])", r"\1e", w)) for w in re.sub("er(?=r)", "e", out).split())
+
+
+def sentence_signs(sentence, reader, latin=latin_signs):
     """One sentence -> a list of pieces the voice can speak at once, each [(sign, stress)]."""
     pieces, now = [], []
     for part in clauses(sentence):
@@ -125,7 +128,7 @@ def sentence_signs(sentence, reader, signs, latin=latin_signs):
         words = []
         for run in re.findall(r"[A-Za-z\u00c0-\u024f'][\w']*|[^A-Za-z\u00c0-\u024f']+", part):
             if run[0].isalpha() and run[0] < "\u0250" or run[0] == "'":
-                words.append(latin(run, signs))
+                words += latin(run)
             elif re.search(r"\w", run):
                 words += [persian_signs(w) for w in persian_sounds(run.split(), reader)]
         for word in filter(None, words):
@@ -159,7 +162,7 @@ class Mana:
 def speak(text, reader, voice, write, speed=1.0):
     """write() gets the sound of one piece after the other: what is ready can be heard before the rest is."""
     for line in persian_text.spoken(text).split("\n"):
-        for piece in sentence_signs(line, reader, voice.signs):
+        for piece in sentence_signs(line, reader):
             write(voice(piece, speed).tobytes())
         write(bytes(2 * int(RATE * PAUSE / speed)))
 

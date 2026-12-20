@@ -48,7 +48,18 @@
  "signs": {
   "&": "و", "×": "ضربدر", "=": "مساوی است با", "+": "به‌علاوهٔ", "/": "یا"
  },
+ "letters": {
+  "a": "?ey", "b": "bi", "c": "si", "d": "di", "e": "?i", "f": "?ef", "g": "ji", "h": "?eC", "i": "?Ay",
+  "j": "jey", "k": "key", "l": "?el", "m": "?em", "n": "?en", "o": "?o", "p": "pi", "q": "kiyu", "r": "?Ar",
+  "s": "?es", "t": "ti", "u": "yu", "v": "vi", "w": "dAbelyu", "x": "?eks", "y": "vAy", "z": "zed"
+ },
+ "names": {
+  "christian": "keristiyAn", "stark": "?estArk", "lucy": "lusi", "iban": "?ibAn", "gmbh": "ge ?em be hA", "info": "?info", "com": "kAm",
+  "windows": "vindoz", "google": "gugel", "ollama": "?olAmA", "email": "?imeyl", "whatsapp": "vAts?ap"
+ },
  "sounds": {
+  "شنبه": "Sanbe", "یکشنبه": "yekSanbe", "یک‌شنبه": "yekSanbe", "دوشنبه": "doSanbe", "سه‌شنبه": "seSanbe", "چهارشنبه": "CahArSanbe",
+  "پنجشنبه": "panjSanbe", "پنج‌شنبه": "panjSanbe", "جمعه": "jom?e", "ساعت": "sA?at",
   "صفر": "sefr", "یک": "yek", "دو": "do", "سه": "se", "چهار": "CahAr", "پنج": "panj", "شش": "SeS", "هفت": "haft",
   "هشت": "haSt", "نُه": "noh", "ده": "dah", "یازده": "yAzdah", "دوازده": "davAzdah", "سیزده": "sizdah", "چهارده": "CahArdah", "پانزده": "pAnzdah",
   "شانزده": "SAnzdah", "هفده": "hefdah", "هجده": "hejdah", "نوزده": "nuzdah", "بیست": "bist", "سی": "si", "چهل": "Cehel", "پنجاه": "panjAh",

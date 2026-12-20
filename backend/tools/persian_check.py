@@ -83,6 +83,9 @@ def main():
         tell(f"| {i} | {r['wrong_sounds']} | {r['ezafe']} | {', '.join(r['missing'])} | {heard} |")
     tell(f"\n**Ezafe: {said_all} of {total}**\n")
 
+    tell("Latin words: " + "; ".join(f"{w} = {' '.join(''.join(x for x, _ in p) for p in S.latin_signs(w))}" for w in (
+        "StarkLLM", "Christian", "starkllm", "GmbH", "IBAN", "Rechnung", "Finanzamt", "Microsoft", "Berlin", "Qwen", "Excel", "invoice", "Wi")) + "\n")
+
     from faster_whisper import WhisperModel
     ear = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
     tell("| answer | seconds to make | seconds of sound | wrong letters % | heard |\n|---|---|---|---|---|")

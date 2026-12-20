@@ -22,7 +22,7 @@ ANSWERS = json.loads((Path(__file__).parent / "fixtures" / "spoken_fa" / "answer
 AND = f" {W['and']} "
 DEY, KASRA = W["solar_months"][9], "\u0650"
 ARABIC_DIGITS = str.maketrans("0123456789", "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")
-SIGNS = {s: i for i, s in enumerate(["<bos>", "<eos>", "<sp>", *S.MARKS, *sorted(set(S.SOUNDS.values())), "\u025b", "\u0251\u02d0\u0279"])}
+SIGNS = {s: i for i, s in enumerate(["<bos>", "<eos>", "<sp>", *S.MARKS, *sorted(set(S.SOUNDS.values()))])}
 
 
 @pytest.mark.parametrize("answer", ANSWERS, ids=range(1, len(ANSWERS) + 1))
@@ -135,17 +135,23 @@ def test_stress_is_on_the_last_vowel_of_the_word_not_on_the_joining_e():
 
 def test_latin_words_inside_a_sentence_keep_their_place():
     asked = []
-    pieces = S.sentence_signs("StarkLLM \u0633\u0644\u0627\u0645 Chris, \u0633\u0644\u0627\u0645.", lambda t: "salAm", SIGNS,
-                              latin=lambda w, _: asked.append(w) or [("\u025b", 1)])
+    pieces = S.sentence_signs("StarkLLM \u0633\u0644\u0627\u0645 Chris, \u0633\u0644\u0627\u0645.", lambda t: "salAm",
+                              latin=lambda w: asked.append(w) or [[("z", 0)]])
     line = "".join(s for s, _ in pieces[0])
-    assert asked == ["StarkLLM", "Chris"] and line == "\u025b<sp>sal\u0251m<sp>\u025b,sal\u0251m."
-    assert S.ipa_signs("st\u02c8\u0251\u02d0\u0279k", SIGNS) == [("s", 0), ("t", 0), ("\u0251\u02d0\u0279", 1), ("k", 0)]
+    assert asked == ["StarkLLM", "Chris"] and line == "z<sp>sal\u0251m<sp>z,sal\u0251m."
+
+
+def test_latin_words_are_said_with_persian_sounds():
+    said = lambda word: "".join(s for w in S.latin_signs(word) for s, _ in [*w, (" ", 0)]).split()
+    assert said("StarkLLM") == ["est\u0251rk", "el", "el", "em"] and said("IBAN") == ["ib\u0251n"] and said("PDF") == ["pi", "di", "ef"]
+    assert S.in_persian_sounds("st\u02c8\u0251\u02d0\u0279t") == "?estArt" and S.in_persian_sounds("\u0281\u02c8\u025b\u00e7n\u028a\u014b") == "reSnung"
+    assert S.in_persian_sounds("kl\u02c8a\u028ad st\u02c8o\u028a\u0279") == "kelAod ?estor"
 
 
 def test_a_very_long_sentence_is_cut_for_the_voice_and_loses_nothing():
     reader = lambda text: " ".join("salAm" for _ in text.split())
     for sentence in ("\u0633\u0644\u0627\u0645 " * 400, "\u0633\u0644\u0627\u0645, " * 400):
-        pieces = S.sentence_signs(sentence, reader, SIGNS)
+        pieces = S.sentence_signs(sentence, reader)
         assert all(len(p) <= S.TOO_MANY for p in pieces)
         assert sum(s == "m" for p in pieces for s, _ in p) == 400
 
