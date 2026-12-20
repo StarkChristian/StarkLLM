@@ -264,6 +264,40 @@
     ]
    ],
    "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Écris une courte lettre à mon propriétaire, Monsieur Moulin : le chauffage de mon appartement ne marche plus depuis lundi. Il fait très froid et ma petite fille est malade. Je voudrais qu’il soit réparé cette semaine.",
+   "need": [
+    [
+     "chauffage"
+    ],
+    [
+     "moulin"
+    ],
+    [
+     "froid"
+    ],
+    [
+     "fille"
+    ],
+    [
+     "malade",
+     "souffrante"
+    ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
+   ],
+   "kind": "letter",
+   "extra": true
   }
  ],
  "picture": [
@@ -299,6 +333,16 @@
   "cancel": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
   "neighbour": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
   "sick": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Madame Perrin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
-  "school": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Garnier ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom]."
+  "school": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Garnier ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "reason": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Moulin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom]."
+ },
+ "letters5": {
+  "landlord": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Moulin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "person": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et Sara.",
+  "cancel": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "neighbour": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par une formule de politesse pour le destinataire, par exemple « Madame, Monsieur ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "sick": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Madame Perrin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "school": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Garnier ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom].",
+  "reason": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur Moulin ».\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné, et nomme les jours comme lui. Chaque fait et chaque raison qu’il donne reste dans la lettre. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et [votre nom]."
  }
 }

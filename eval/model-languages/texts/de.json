@@ -269,6 +269,44 @@
     ]
    ],
    "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Schreibe einen kurzen Brief an meinen Vermieter, Herrn Becker: Die Heizung in meiner Wohnung funktioniert seit Montag nicht. Es ist sehr kalt, und meine kleine Tochter ist krank. Ich möchte, dass sie diese Woche repariert wird.",
+   "need": [
+    [
+     "heizung"
+    ],
+    [
+     "becker"
+    ],
+    [
+     "kalt",
+     "kälte"
+    ],
+    [
+     "tochter"
+    ],
+    [
+     "krank"
+    ]
+   ],
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
+   ],
+   "kind": "letter",
+   "extra": true
   }
  ],
  "picture": [
@@ -305,6 +343,16 @@
   "cancel": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
   "neighbour": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
   "sick": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrte Frau Vogel“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
-  "school": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Krüger“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name]."
+  "school": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Krüger“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "reason": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Becker“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name]."
+ },
+ "letters5": {
+  "landlord": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Becker“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "person": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und Sara.",
+  "cancel": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "neighbour": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "sick": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrte Frau Vogel“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "school": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Krüger“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "reason": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Becker“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name]."
  }
 }
