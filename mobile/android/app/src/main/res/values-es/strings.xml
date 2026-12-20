@@ -284,7 +284,7 @@
     <string name="kind_fine">Multa</string>
     <string name="kind_tax_notice">Aviso de impuestos</string>
     <string name="kind_payslip">Recibo de nómina</string>
-    <string name="kind_termination">Rescisión</string>
+    <string name="kind_termination">Rescisión del contrato</string>
     <string name="kind_statement">Estado de cuenta</string>
     <string name="kind_invoice">Factura</string>
     <string name="kind_job_offer">Oferta de empleo</string>

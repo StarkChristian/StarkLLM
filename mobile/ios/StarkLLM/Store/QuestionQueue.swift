@@ -15,6 +15,8 @@ struct QueuedQuestion: Codable, Equatable, Identifiable, Sendable {
     var text: String
     var model: String?
     var useKnowledgeBase = false
+    /// Optional: a question that an earlier version stored has none
+    var useWebSearch: Bool?
     var language: String?
     var askedAt = Date()
     /// the PC refused it (the workspace is gone, the phone may no longer ask), or it is not known whether the PC got it:

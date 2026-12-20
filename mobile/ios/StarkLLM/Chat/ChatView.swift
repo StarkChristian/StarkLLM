@@ -10,6 +10,7 @@ struct ChatView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var height
+    @Environment(\.dynamicTypeSize) private var size
     /// the end is shown as an answer grows, until the user scrolls up to read
     @State private var follows = true
 
@@ -60,6 +61,7 @@ struct ChatView: View {
                 NoticeCard(pc: pc)
                 UploadCard(pc: pc)
                 WaitingInChat(pc: pc, chat: model)
+                if switchesAtField { SearchSwitches(pc: pc) }
                 InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping,
                          typesAtOnce: model.chatID == nil && model.lines.isEmpty, send: { model.send() }, stop: model.stop)
             }
@@ -75,8 +77,9 @@ struct ChatView: View {
                         .accessibilityIdentifier("new_chat_in_chat")
                 }
             }
-            AskOptions(pc: pc)
+            AskOptions(pc: pc, withSwitches: !switchesAtField)
         }
+        .menuButton()
         .task { await model.appear() }
         .onAppear { pc.shownChat = model }
         .onDisappear {
@@ -92,6 +95,9 @@ struct ChatView: View {
             if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
         }
     }
+
+    /// a low screen and very large text have no room for the switches above the field: there they are in the menu of the model
+    private var switchesAtField: Bool { height != .compact && !size.isAccessibilitySize }
 
     /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
     /// of everything else, and a chat with large text on a low screen stayed empty.
@@ -402,9 +408,40 @@ struct InputBar: View {
     }
 }
 
-/// The model and the knowledge base for the next questions
+/// What the next questions search besides the workspace, in sight above the question field
+private struct SearchSwitches: View {
+    @Bindable var pc: PCModel
+
+    var body: some View {
+        // side by side while they fit, else one under the other, each name in full
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { switches }
+            VStack(alignment: .leading, spacing: 0) { switches }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var switches: some View {
+        one("use_kb", image: "books.vertical", id: "switch_kb", on: $pc.useKnowledgeBase).accessibilityHint(Text("use_kb_hint"))
+        if pc.offersWebSearch { one("web_search", image: "globe", id: "switch_web", on: $pc.useWebSearch) }
+    }
+
+    private func one(_ name: LocalizedStringKey, image: String, id: String, on: Binding<Bool>) -> some View {
+        Toggle(isOn: on) { Label(name, systemImage: on.wrappedValue ? "checkmark" : image).font(.footnote).lineLimit(1) }
+            .toggleStyle(.button)
+            .buttonBorderShape(.capsule)
+            .fixedSize()
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+            .accessibilityLabel(Text(name))
+            .accessibilityIdentifier(id)
+    }
+}
+
+/// The model for the next questions, and the switches where they have no room at the field
 struct AskOptions: ToolbarContent {
     @Bindable var pc: PCModel
+    var withSwitches = true
     /// in landscape on an iPhone the workspace is chosen here
     var withWorkspace = false
 
@@ -420,9 +457,12 @@ struct AskOptions: ToolbarContent {
                     Text("model_default").tag(String?.none)
                     ForEach(pc.models, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
                 }
-                Toggle(isOn: $pc.useKnowledgeBase) {
-                    Text("use_kb")
-                    Text("use_kb_hint")
+                if withSwitches {
+                    Toggle(isOn: $pc.useKnowledgeBase) {
+                        Text("use_kb")
+                        Text("use_kb_hint")
+                    }
+                    if pc.offersWebSearch { Toggle("web_search", isOn: $pc.useWebSearch) }
                 }
             } label: {
                 Image(systemName: "slider.horizontal.3").accessibilityLabel(Text("model"))
