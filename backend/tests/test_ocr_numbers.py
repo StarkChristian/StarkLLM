@@ -1,5 +1,6 @@
-"""The numbers of a scan or photo: their order, the account number read once more, and the ones that were hard to read."""
+"""The numbers of a scan or photo: their order, and the ones that were hard to read."""
 import json
+import random
 
 import pytest
 from PIL import Image
@@ -55,44 +56,118 @@ def test_the_label_in_brackets_stays_in_front_of_the_account_number():
     assert N.text_of(page(seen)) == NUMBER + " :(IBAN) EG38 2631 8"
 
 
-# ---------------------------------------------------------------- account numbers
+# ---------------------------------------------------------------- beside other numbers: nothing disappears or joins
 
 GOOD = "EG38 0019 0005 0000 0000 2631 8000 2"
+DE = "DE89 3704 0044 0532 0130 00"
+DE2 = "DE44 5001 0517 5407 3249 31"
+IR = "IR05 0170 0000 0012 3456 7890 12"
 
 
-def test_an_account_number_with_a_wrong_begin_is_read_once_more():
-    asked = []
-
-    def reread(box, languages, scale):
-        asked.append((box, languages, scale))
-        return page(line(*GOOD.split()))
-    lines = page(line(NUMBER, "2", "8000", "2631", "0000", "0000", "0005", "0019", "\u06f4638", rtl=True))
-    assert N.check(lines, reread) == []
-    assert N.text_of(lines) == f"{NUMBER} {GOOD}"
-    assert len(asked) == 1 and asked[0][1] == ["eng"]
-
-
-def test_it_is_only_taken_when_its_check_digits_are_right():
-    lines = page(line(NUMBER, "2", "8000", "2631", "0000", "0000", "0005", "0019", "\u06f4638", rtl=True))
-    unsure = N.check(lines, lambda *a: page(line(*GOOD.replace("2631", "2681").split())))
-    assert GOOD not in N.text_of(lines)
-    assert unsure == ["\u06f4638 0019 0005 0000 0000 2631 8000 2"] and unsure[0] in N.text_of(lines)
+def placed(text, rtl=False, gap=10, conf=95.0, confs=()):
+    """A line as it is printed, from the left edge; " | " is the wide gap between two columns. rtl: as Tesseract lists it."""
+    out, x = [], 100
+    for word in text.split():
+        if word == "|":
+            x += 300
+            continue
+        width = 12 * len(word)
+        out.append(N.Word(word, dict(confs).get(word, conf), x, 50, width, 20))
+        x += width + gap
+    return out[::-1] if rtl else out
 
 
-def test_a_letter_that_looks_like_a_digit_needs_no_second_look():
-    def never(*a):
+def read(words):
+    """(text, unsure numbers); nothing is read once more here."""
+    lines = [((1, 1), words)]
+    unsure = N.check(lines, lambda *a: [])
+    text = N.text_of(lines)
+    assert all(N.meta([n], text) for n in unsure), (text, unsure)      # every mark finds its number in the text
+    return text, unsure
+
+
+@pytest.mark.parametrize("printed", [
+    f"{DE} 500 EUR", f"{DE}, 500 EUR", f"2 {DE}", f"4711 {DE}", f"{DE} 12.50", f"{DE} 15.01.", DE, f"IBAN: {DE}",
+    f"{DE} | {DE2}", "GB29 NWBK 6016 1331 9268 19 250", "IBAN:DE89 3704 0044 0532 0130 00 250",
+])
+def test_what_stands_beside_a_right_account_number_stays_and_nothing_is_doubted(printed):
+    assert read(placed(printed)) == (printed.replace(" |", ""), [])
+
+
+def test_two_account_numbers_side_by_side():
+    assert read(placed(f"{DE} {DE2}", gap=30)) == (f"{DE} {DE2}", [])
+
+
+@pytest.mark.parametrize("printed, text", [
+    (f"{IR} {PHONE}", f"{PHONE} {IR}"),
+    (f"4711 {IR} {PHONE}", f"{PHONE} {IR} 4711"),
+    (f"500 | {IR} {PHONE}", f"{PHONE} {IR} 500"),
+    (f"{IR} 500 {PHONE}", f"{PHONE} {IR} 500"),
+])
+def test_the_same_in_a_right_to_left_line(printed, text):
+    assert read(placed(printed, rtl=True)) == (text, [])
+
+
+@pytest.mark.parametrize("printed, named", [
+    ("DE89 3704 0044 0532 0130 01", "DE89 3704 0044 0532 0130 01"),
+    ("DE89 37O4 0044 0532 0130 00 500 EUR", "DE89 37O4 0044 0532 0130 00"),      # also a letter that looks like a digit
+    ("7 DE89 3704 0044 0532 013 00 500", "DE89 3704 0044 0532 013 00"),
+    ("GB54 LOYD 8381 1248 4684 32", "GB54 LOYD 8381 1248 4684 32"),
+    ("DE89370400440532013001", "DE89370400440532013001"),
+    (f"{DE} DE44 5001 0517 5407 3249 37", "DE44 5001 0517 5407 3249 37"),
+])
+def test_a_wrong_account_number_stays_as_it_was_read_and_is_named(printed, named):
+    def another(*a):        # what a second look would say is never asked for or taken
         raise AssertionError("read again")
-    lines = page(line("IBAN", "DE45", "37O4", "0044", "0000", "0123", "45"))
-    assert N.check(lines, never) == []
-    assert N.text_of(lines) == "IBAN DE45 3704 0044 0000 0123 45"
+    lines = [((1, 1), placed(printed))]
+    assert N.check(lines, another) == [named] and N.text_of(lines) == printed
 
 
-@pytest.mark.parametrize("right", ["DE45 3704 0044 0000 0123 45", "GB29 NWBK 6016 1331 9268 19"])
-def test_a_right_account_number_is_left_alone(right):
-    def never(*a):
-        raise AssertionError("read again")
-    lines = page(line("IBAN:", *right.split()))
-    assert N.check(lines, never) == [] and N.text_of(lines) == "IBAN: " + right
+def test_an_account_number_whose_country_was_not_read():
+    text, unsure = read(line(NUMBER, "2", "8000", "2631", "0000", "0000", "0005", "0019", "\u06f4638", rtl=True))
+    assert unsure == ["\u06f4638 0019 0005 0000 0000 2631 8000 2"] and text == f"{NUMBER} {unsure[0]}"
+    assert read(placed("IBAN 0689 3704 2044 1532 1130 12"))[1] == ["0689 3704 2044 1532 1130 12"]
+
+
+@pytest.mark.parametrize("printed, text", [
+    ("2 | 250", "250 2"), ("2 | 350 | 700", "700 350 2"), ("\u06f2 | \u06f3\u06f5\u06f0 | \u06f7\u06f0\u06f0", "\u06f7\u06f0\u06f0 \u06f3\u06f5\u06f0 \u06f2"),
+    ("12 | 400 | 000", "000 400 12"), ("1200 | 1300 | 1450 | 12", "12 1450 1300 1200"), ("0123456 | 2024", "2024 0123456"),
+    ("2021 | 2022 | 2023 | 98", "98 2023 2022 2021"), ("25 | 0912 345 6789", "0912 345 6789 25"), ("0912 345 6789 | 25", "25 0912 345 6789"),
+    ("Nokia | 2 | 250", "Nokia 2 250"),         # a table with Latin names: as before
+    ("2 | Nokia | 250", "250 Nokia 2"), ("6789 345 0912", "0912 345 6789"), ("12 400 000", "12 400 000"),
+])
+def test_columns_never_join_or_change_places(printed, text):
+    assert read(placed(f"{printed} {PHONE}", rtl=True)) == (f"{PHONE} {text}", [])
+
+
+def test_an_order_that_loses_a_word_is_not_taken(monkeypatch):
+    words = placed(f"500 {IR} {PHONE}", rtl=True)
+    given = " ".join(w.text for w in words)
+    monkeypatch.setattr(N, "_ordered", lambda seen: seen[:-1])
+    text, unsure = read(words)
+    assert text == given and "500" in unsure and "0170" in unsure
+
+
+def test_any_line_keeps_its_letters_and_every_mark_finds_its_number():
+    rng = random.Random(840)
+    some = ["0912", "345", "6789", "12", "|", "000", "M1", "IBAN", "2024-01-12", "12.50", PHONE, "(BIC)", "IR05", "0170", "1234", "DE89",
+            "\u06f3\u06f5\u06f0", "+49", "\u200e250", IR, DE]
+    for _ in range(3000):
+        rtl = rng.random() < 0.6
+        words = placed(" ".join(w for w in rng.choices(some, k=7) if rtl or w != PHONE), rtl=rtl, conf=rng.choice([60, 95]))
+        before = sorted("".join(w.text for w in words))
+        assert sorted("".join(read(words)[0].split())) == before
+
+
+@pytest.mark.parametrize("printed", ["1200 1300 1450 1980 1100", "100 1200 1300 1400", "12 2021 2022 2023", "1200 1300 1450 1980 1100 12",
+                                     "2021 2022 2023 2024 2025 2026", "6037 9975 1234 5678"])
+def test_a_sharp_list_of_numbers_is_not_doubted(printed):
+    assert read(placed(printed)) == (printed, []) == read(placed(printed, gap=25))
+
+
+def test_of_a_list_only_the_number_that_was_hard_to_read_is_named():
+    assert read(placed("1200 1300 1450 1980 1100", confs={"1450": 50}))[1] == ["1450"]
+    assert read(placed("0170 123 45 67", confs={"45": 50}))[1] == ["0170 123 45 67"]      # of a phone number all of it
 
 
 def test_a_full_stop_read_as_the_first_digit_of_a_phone_number():
@@ -160,6 +235,7 @@ def test_a_passage_keeps_its_own_unsure_numbers():
     unsure = ["2.850,00", "EG38 0019"]
     assert N.meta(unsure, "Betrag 2.850,00 EUR") == {"unsure_numbers": "2.850,00"}
     assert N.meta(unsure, "Konto EG38\n0019") == {"unsure_numbers": "EG38 0019"}
+    assert N.meta(["123"], "Betrag 51234 EUR, 5.123,00 oder 123,50") == {} and N.meta(["123"], "Nr. (123).") == {"unsure_numbers": "123"}
     assert N.meta(unsure, "nichts") == {} and N.meta(None, "2.850,00") == {}
 
 
@@ -194,3 +270,25 @@ def test_other_digits_and_spaces_in_the_answer():
     assert photo_check.unsure("Pay to " + GOOD.replace(" ", ""), one) == [GOOD]
     assert photo_check.unsure("Call 02-5550-1420", one) == ["02 5550 1420"]
     assert photo_check.unsure("a.jpg", one) == [] == photo_check.unsure("1405/11/06", [{"file": "a.jpg"}])
+
+
+@pytest.mark.parametrize("number, answer", [
+    ("1.200,00", "Sie zahlen 1200 \u20ac."), ("1.200,00", "You pay \u20ac1,200."), ("1 200,00", "1200.00"), ("12.50", "12,5 EUR"),
+    ("\u06f1\u066c\u06f2\u06f0\u06f0", "1.200 EUR"), ("1200", "1 200,00 EUR"), ("12 400 000", "12.400.000"),
+    ("+49 170 1234567", "Rufen Sie 0170 1234567 an."), ("0170 1234567", "Call +49 (0)170 123 45 67."), ("0170 1234567", "0049 170 1234567"),
+    ("+98 21 5550 1420", "021-5550-1420"), ("+49 170 1234567", "+491701234567"),
+    ("26.01.2027", "am 26. Januar 2027"), ("26.01.2027", "January 26, 2027"), ("26.01.2027", "2027\u5e741\u670826\u65e5"), ("26.01.2027", "bis 26.1."),
+    (DE, "IBAN " + DE.replace(" ", "")), ("GB54 LOYD 8381 1248 4684 32", "GB54LOYD83811248468432"), ("RE-2024-0815", "Rechnung RE-2024-0815"),
+    ("0019 0005 0000 0000 2631 500", "Konto 0005 0000 0000 2631"), ("6037 9975 1234 5678", "the card ending in 5678"),
+])
+def test_an_answer_gives_the_number_in_another_form(number, answer):
+    assert photo_check.unsure(answer, [{"file": "a.jpg", "unsure": [number]}]) == [number]
+
+
+@pytest.mark.parametrize("number, answer", [
+    ("123", "Im Jahr 2024: 5 123 St\u00fcck, 51234 und 5.123,00 EUR"), ("12.36.2024", "Im Jahr 2024 sind es 12 Monate."), ("1.200,00", "1.200,50 oder 11200"),
+    ("0170 1234567", "0171 1234567 oder 90170 12345678"), ("+49 170 1234567", "5170 12345679"), ("26.01.2027", "26.01.2026"), (DE, DE2),
+    ("1200", "1. 200 EUR"),
+])
+def test_not_a_number_that_only_has_it_inside(number, answer):
+    assert photo_check.unsure(answer, [{"file": "a.jpg", "unsure": [number]}]) == []

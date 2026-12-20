@@ -31,12 +31,17 @@ def _figures(text: str) -> set:
     return {str(int(re.sub(r"\D", "", m))) for m in NUMBER.findall(text or "")}
 
 
-def answer_figures(answer: str, files: Iterable[str] = ()) -> set:
-    """The amounts, dates and numbers an answer gives; digits in the names of its documents are none."""
+def _own_text(answer: str, files: Iterable[str]) -> str:
+    """The answer without the names of its documents, the places of its sources and the numbers of its lists."""
     text = answer or ""
     for name in sorted({f for f in files if f}, key=len, reverse=True):
         text = text.replace(name, " ")
-    return _figures(_LIST_NUMBER.sub(" ", _PLACE.sub(" ", text)))
+    return _LIST_NUMBER.sub(" ", _PLACE.sub(" ", text))
+
+
+def answer_figures(answer: str, files: Iterable[str] = ()) -> set:
+    """The amounts, dates and numbers an answer gives; digits in the names of its documents are none."""
+    return _figures(_own_text(answer, files))
 
 
 def _label(e: Dict) -> str:
@@ -66,31 +71,76 @@ def of_documents(answer: str, evidence: List[Dict], used: Iterable[str]) -> List
     return pictures if answer_figures(answer, files) - clear else []
 
 
-def _is_in(number: str, answer: str, figures: set) -> bool:
-    """Whether an answer gives this number, also a date in its own words ("26 January 2027" for "26.01.2027")."""
-    if _figures(re.sub(r"[\s/-]", "", number)) & (figures | _figures(re.sub(r"(?<=\d)[\s/-]+(?=\d)", "", answer))):
-        return True
-    parts = re.findall(r"\d+", normalize_digits(number))
-    if len(parts) != 3 or not any(len(p) == 4 for p in parts) or not all(len(p) in (1, 2, 4) for p in parts):
+# a number as it stands in a text: "1.200,00", "5 123", "26.01.2027"
+_WRITTEN = re.compile(r"(?<!\d)(?:\d{1,3}(?:[ \u00a0\u202f'\u2019]\d{3})+(?:[.,]\d{1,2})?(?![\d.,]\d|\d)|\d+(?:[.,'\u2019/-]\d+)*)")
+# what may stand between two digits of a longer number, written in any way
+_BETWEEN = r"[\s.,'\u2019/()\u2010-\u2013\u200e\u200f\u2066-\u2069-]{0,3}"
+
+
+def _value(written: str) -> tuple:
+    """(1200, "") for "1.200,00", "1 200" and "1200", (12, "5") for "12.50"."""
+    m = re.fullmatch(r"([^/-]*\d)[.,](\d{1,2})", written)
+    whole, cents = m.groups() if m else (written, "")
+    return int(re.sub(r"\D", "", whole)), cents.rstrip("0")
+
+
+def _stands(digits: str, text: str, before: str = r"(?<!\d)") -> bool:
+    return bool(re.search(before + _BETWEEN.join(digits) + r"(?!\d)", text))
+
+
+def _date_in(number: str, answer: str) -> bool:
+    """A date also in other words: "26 January 2027", "2027-01-26" or "26.1." for "26.01.2027"."""
+    parts = re.findall(r"\d+", number)
+    if [len(p) for p in parts] not in ([1, 1, 4], [1, 2, 4], [2, 1, 4], [2, 2, 4], [4, 1, 1], [4, 1, 2], [4, 2, 1], [4, 2, 2]):
         return False
-    year = next(p for p in parts if len(p) == 4)
-    plain = {str(int(n)) for n in re.findall(r"\d+", normalize_digits(answer))}
-    day = parts[0] if parts[2] == year else parts[2]
-    return year in plain and str(int(day)) in plain
+    year, month, day = parts if len(parts[0]) == 4 else parts[::-1]
+    d, m = (rf"(?<!\d)0?{int(p)}(?!\d)" for p in (day, month))
+    return any(re.search(form, answer) for form in (
+        rf"{d}[^\d\n]{{1,30}}(?<!\d){year}(?!\d)",
+        rf"(?<!\d){year}\D{{1,3}}{m}\D{{1,3}}{d}",
+        rf"{d}[./-]{m}(?![./-]?\d)", rf"{d}[./-]{m}[./-]{year[2:]}(?!\d)"))
+
+
+def _phone_in(number: str, answer: str) -> bool:
+    """A phone number with or without the code of its country: "0170 1234567" for "+49 170 1234567" and the other way."""
+    digits = re.sub(r"\D", "", number.replace("(0)", ""))
+    if not 7 <= len(digits) <= 15:
+        return False
+    abroad = "+" in number[:2] or digits.startswith("00")
+    if abroad:
+        digits = digits.lstrip("0")
+        own = [digits[n:].lstrip("0") for n in (1, 2, 3)]
+        return any(len(n) >= 6 and _stands(n, answer, r"(?<!\d)0?" + _BETWEEN) for n in own)
+    return digits[0] == "0" and _stands(digits[1:], answer, r"(?:(?:\+|(?<!\d)00)\d{1,3}" + _BETWEEN + r"(?:\(0\))?|(?<!\d))" + _BETWEEN)
+
+
+def _is_in(number: str, answer: str) -> bool:
+    """Whether an answer gives this number, written in its way or another. Not a number that only has it inside."""
+    number, answer = normalize_digits(number), normalize_digits(answer)
+    digits, groups = re.sub(r"\D", "", number), _WRITTEN.findall(number)
+    given = _WRITTEN.findall(answer)
+    values = {_value(g) for g in given}
+    # up to four groups may also be numbers of a list, or the end of a card: one of them is enough, but not of a phone number
+    some = groups if len(groups) == 1 else [g for g in groups if len(re.sub(r"\D", "", g)) >= 3] if (
+        len(number.split()) <= 4 and not re.match(r"\(?[+0]", number)) else []
+    if any(_value(g) in values for g in some):
+        return True
+    if len(groups) > 1 or len(digits) >= 7:
+        code = re.sub(r"[\W_]", "", number).upper()
+        if _stands(digits, answer) or _stands(code, answer.upper(), r"(?<!\w)"):
+            return True
+        # a long number of the answer that is a part of it: an account number with other groups beside it
+        if any(len(n) >= 8 and n in digits for n in (re.sub(r"\D", "", m) for m in re.findall(r"\d[\d\s-]{6,}\d", answer))):
+            return True
+    return _date_in(number, answer) or _phone_in(number, answer)
 
 
 def unsure(answer: str, evidence: List[Dict]) -> List[str]:
     """The numbers of an answer that were hard to read on the scan or photo (ocr_numbers.py), as the letter's text has
     them. The app names them under the answer, every time."""
     doubted = list(dict.fromkeys(n for e in evidence or [] for n in e.get("unsure") or []))
-    if not doubted:
-        return []
-    files = [e.get("file") for e in evidence]
-    figures = answer_figures(answer, files)
-    text = answer or ""
-    for name in files:
-        text = text.replace(name or "\0", " ")
-    return [n for n in doubted if _is_in(n, text, figures)]
+    text = _own_text(answer, [e.get("file") for e in evidence]) if doubted else ""
+    return [n for n in doubted if _is_in(n, text)]
 
 
 def of_image(answer: str, image_b64: str, name: str = "") -> List[str]:

@@ -16,12 +16,13 @@ Measured on 20 Dec 2026 with invented letters in 27 states of damage (eval/readi
   of the number alone doubted three times as many right ones. The doubted numbers go with the passage ("unsure_numbers"):
   the model is told (note), and the app names them under an answer that uses them (photo_check.py).
 """
+import itertools
 import logging
 import re
 from dataclasses import dataclass
-from typing import Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
-from app.services.document_checks import iban_valid
+from app.services.document_checks import IBAN_LENGTH, iban_valid
 from app.services.locale_rules import normalize_digits
 
 logger = logging.getLogger(__name__)
@@ -30,7 +31,8 @@ logger = logging.getLogger(__name__)
 UNSURE = 80.0
 MIN_DIGITS = 3             # shorter numbers (a house number, a list) are not looked at
 MAX_LISTED = 30            # of one page
-REREAD_LINES = 4           # numbers read once more per page, at most (of each kind)
+REREAD_LINES = 4           # numbers read once more per page, at most
+WIDE_GAP = 1.5             # in heights of the words: farther apart they are columns, not groups of one number
 
 _NATIVE = "\u0660-\u0669\u06f0-\u06f9"
 _RTL_LETTER = re.compile(r"[\u0590-\u05ff\u0620-\u065f\u066e-\u06d3\u06fa-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]")
@@ -41,8 +43,8 @@ _LABEL = re.compile(r"\W*\([A-Za-z .]+\)\W*")     # "(IBAN):" in front of a numb
 _DIGIT_GROUP = re.compile(r"[(+]{0,2}\d[\d()-]*[.,:;)]?")
 _N = f"[{_NATIVE}]"
 _DATE = re.compile(r"(?<!\d)(?:(\d{4})[./-](\d{1,2})[./-](\d{1,2})|(\d{1,2})([./-])(\d{1,2})\5(\d{4}))(?!\d)")
-_GROUP = re.compile(r"[A-Za-z0-9]{1,5}")
-_LOOKS_LIKE = str.maketrans("OoQDIlSBZ", "000011582")
+# the first group of an account number, also glued to its label ("IBAN:DE89"), also with a misread check digit ("DEB9")
+_IBAN_START = re.compile(r"(?:.*\W)?((?:%s)(?=[A-Z]?\d)[A-Z0-9]{2}[A-Z0-9]*)" % "|".join(sorted(IBAN_LENGTH)))
 _PERSIAN_TO_ARABIC = str.maketrans("\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9",
                                    "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")
 
@@ -108,39 +110,79 @@ def number_order(groups: List[str]) -> bool:
     return not last.startswith("0") or sizes[0] < sizes[-1]
 
 
-def in_reading_order(words: List[tuple]) -> List[str]:
-    """The words of a line [(word, left edge)] as they are read. Tesseract gives the words of an Arabic or Persian line from
-    right to left, also the Latin ones in it, so an account number in groups came out backwards ("3 8900 4567 ... IR58" for
-    "IR58 ... 4567 8900 3"): in all 28 drawn pages of the test of 20 Dec 2026. Words that begin with a Latin one are read
-    from left to right there, and groups of digits that say where their number begins (number_order); an amount with its
-    currency stays as it is."""
-    texts = [w for w, _ in words]
-    if any(left is None for _, left in words) or not any(_RTL_LETTER.search(w) for w in texts):
-        return texts
-    out, run = [], []
+def _gap(a: Word, b: Word) -> bool:
+    """Whether two words stand as far apart as columns do."""
+    a, b = sorted((a, b), key=lambda w: w.left)
+    return b.left - a.right > WIDE_GAP * max(a.height, b.height, 12)
+
+
+def _is_group(word: Word) -> bool:
+    plain = normalize_digits(_MARKS.sub("", word.text))
+    return bool(_DIGIT_GROUP.fullmatch(plain)) and not _DATE.search(plain)
+
+
+def _turn(line: Line, part: Line) -> None:
+    """Puts these words of a line from left to right, in the places they have in it."""
+    at = [i for i, w in enumerate(line) if any(w is p for p in part)]
+    for i, word in zip(at, sorted(part, key=lambda w: w.left)):
+        line[i] = word
+
+
+def _ordered(words: Line) -> Line:
+    out, run, done = [], [], set()     # done: words that stand beside a Latin name and are in order
 
     def close():
-        seen = sorted(run, key=lambda w: w[1])
-        money = len(seen) == 2 and sum(w.isalpha() for w, _ in seen) == 1 and any(c.isdigit() for w, _ in seen for c in w)
-        latin = len(seen) > 1 and _LATIN_LETTER.search(seen[0][0]) and not money
-        out.extend(w for w, _ in (seen if latin or number_order([w for w, _ in seen]) else run))
+        seen = sorted(run, key=lambda w: w.left)
+        money = len(seen) == 2 and sum(w.text.isalpha() for w in seen) == 1 and any(c.isdigit() for w in seen for c in w.text)
+        if len(seen) > 1 and _LATIN_LETTER.search(seen[0].text) and not money:
+            done.update(map(id, seen))
+            run[:] = seen
+        else:     # an account number behind another number ("500 DE89 ..."): only its own groups
+            for _, part in _accounts(seen):
+                _turn(run, part)
+                done.update(map(id, part))
+        out.extend(run)
         run.clear()
-    for word in words:
-        own_digits = not _LATIN_WORD.search(word[0]) and bool(_digits(word[0]))     # digits of the script
-        if (_LATIN_WORD.search(word[0]) or own_digits) and not _RTL_LETTER.search(word[0]):
-            if any(_LATIN_LETTER.search(w) for w, _ in run) if own_digits else (
-                    _LATIN_LETTER.search(word[0]) and run and not any(_LATIN_WORD.search(w) for w, _ in run)):
-                close()     # they belong to no Latin name beside them
-            run.append(word)
-            if _LABEL.fullmatch(word[0]):
-                label = run.pop()
-                close()
-                out.append(label[0])
-        else:
+    for i, word in enumerate(words):
+        if not _LATIN_WORD.search(word.text) or _RTL_LETTER.search(word.text):
             close()
-            out.append(word[0])
+            out.append(word)
+        elif _LABEL.fullmatch(word.text) and i + 1 < len(words) and not _gap(word, words[i + 1]):
+            close()     # the label of what follows stays in front of it
+            out.append(word)
+        else:
+            run.append(word)
     close()
+    groups = []
+    for word in out + [None]:
+        if groups and (word is None or id(word) in done or not _is_group(word) or _gap(groups[-1], word)):
+            if number_order([w.text for w in sorted(groups, key=lambda w: w.left)]):
+                _turn(out, groups)
+            groups = []
+        if word is not None and id(word) not in done and _is_group(word):
+            groups.append(word)
     return out
+
+
+def _letters(words: Line) -> List[str]:
+    return sorted(c for w in words for c in w.text if not c.isspace())
+
+
+def _reading_order(words: Line) -> Tuple[Line, bool]:
+    """The words as they are read, and whether that worked: an order that loses or adds a letter is not taken."""
+    if any(w.left is None for w in words) or not any(_RTL_LETTER.search(w.text) for w in words):
+        return list(words), True
+    out = _ordered(words)
+    return (out, True) if _letters(out) == _letters(words) else (list(words), False)
+
+
+def in_reading_order(words: Line) -> Line:
+    """The words of a line as they are read. Tesseract gives the words of an Arabic or Persian line from
+    right to left, also the Latin ones in it, so an account number in groups came out backwards ("3 8900 4567 ... IR58" for
+    "IR58 ... 4567 8900 3"): in all 28 drawn pages of the test of 20 Dec 2026. Words that begin with a Latin one are read
+    from left to right there, and groups of digits beside each other that say where their number begins (number_order);
+    columns and an amount with its currency stay as they are. Only the order changes, never a word."""
+    return _reading_order(words)[0]
 
 
 def text_of(lines: Lines) -> str:
@@ -148,7 +190,7 @@ def text_of(lines: Lines) -> str:
     for paragraph, words in lines:
         if last is not None and paragraph != last:
             parts.append("")
-        parts.append(" ".join(in_reading_order([(w.text, w.left) for w in words])))
+        parts.append(" ".join(w.text for w in in_reading_order(words)))
         last = paragraph
     return "\n".join(parts).strip()
 
@@ -160,9 +202,9 @@ def _number_runs(words: Line) -> List[Line]:
     runs, run = [], []
     for word in sorted(words, key=lambda w: w.left):
         # the bank code of a British or Dutch account number ("GB29 NWBK 6016") is letters only
-        inside = bool(_digits(word.text) or (len(run) == 1 and re.fullmatch(r"[A-Z]{4}", word.text)
-                                             and re.fullmatch(r"[A-Z]{2}\w{2}", run[0].text)))
-        if not inside or (run and word.left - run[-1].right > 3 * max(word.height, 12)):
+        inside = bool(_digits(word.text) or (run and re.fullmatch(r"[A-Z]{4}", word.text)
+                                             and _IBAN_START.fullmatch(_bare(run[-1].text))))
+        if not inside or (run and _gap(run[-1], word)):
             runs.append(run)
             run = []
         if inside:
@@ -170,49 +212,43 @@ def _number_runs(words: Line) -> List[Line]:
     return [r for r in runs + [run] if r]
 
 
-def _account_run(run: Line) -> bool:
-    """Groups as an account number has them: at least three of four digits, side by side."""
-    return sum(len(_digits(w.text)) == 4 for w in run) >= 3 and all(len(w.text) <= 8 for w in run)
+def _accounts(run: Line) -> List[Tuple[bool, Line]]:
+    """The IBANs among words that stand beside each other: (its check digits are right, its words). What stands beside
+    one is not part of it. An account number is never corrected: 3 of 100 wrong ones would become another valid one."""
+    found, i = [], 0
+    while i < len(run):
+        start = _IBAN_START.fullmatch(_bare(run[i].text))
+        code, sizes, right = "", [], False
+        for word in run[i:] if start else ():
+            group = _bare(word.text) if code else start.group(1)
+            if not re.fullmatch(r"[A-Za-z0-9]{1,34}", group):
+                break
+            code += group
+            sizes.append(len(code))
+            right = iban_valid(code)
+            if right or len(code) > IBAN_LENGTH[code[:2]] + 4:
+                break
+        if not right and sizes:     # check digits are wrong: as many groups as come nearest to its country's length
+            length = IBAN_LENGTH[code[:2]]
+            best = min(sizes, key=lambda size: abs(size - length))
+            sizes = sizes[:sizes.index(best) + 1] if best > 0.6 * length else []
+        if sizes:
+            found.append((right, run[i:i + len(sizes)]))
+        i += len(sizes) or 1
+    return found
 
 
-def _as_account(texts: Iterable[str]) -> Optional[str]:
-    """The IBAN that groups stand for, when its check digits are right: as read, or with letters that look like a digit
-    ("IRO5") taken for it. Never guessed beyond that."""
-    groups = [g for t in texts for g in _GROUP.findall(_MARKS.sub("", t))]
-    for start in range(len(groups)):
-        if not re.match(r"[A-Z]{2}", groups[start]):
-            continue
-        whole = "".join(groups[start:])
-        for code in (whole, whole[:2] + whole[2:].translate(_LOOKS_LIKE)):
-            for cut in (code, code[:-len(groups[-1])]):
-                if iban_valid(cut):
-                    return cut
-    return None
-
-
-def _repair_accounts(lines: Lines, reread: Callable) -> None:
-    """An account number whose check digits are wrong is read once more, its line alone and with the Latin file only. It is
-    taken when its check digits are right then, and stands in one order."""
-    left = REREAD_LINES
-    for _, words in lines:
-        if any(w.left is None for w in words):
-            return
-        for run in _number_runs(words):
-            if not _account_run(run):
-                continue
-            code = _as_account(w.text for w in run)
-            if code and code == "".join(_MARKS.sub("", w.text) for w in run):
-                continue
-            box = (run[0].left, min(w.top for w in run), run[-1].right, max(w.bottom for w in run))
-            wide = box[3] - box[1]
-            for scale in () if code or not left else (1.0, 0.67):
-                left -= scale == 1.0
-                seen = reread((box[0] - 3 * wide, box[1], box[2] + wide, box[3]), ["eng"], scale)
-                code = _as_account(w.text for _, line in seen for w in sorted(line, key=lambda w: w.left))
-                if code:
-                    break
-            if code:
-                _replace(words, run, [code[i:i + 4] for i in range(0, len(code), 4)], 100.0)
+def _unknown_account(run: Line, label: bool) -> bool:
+    """Groups of an account number whose first one, the country, was not read as such: at least three of four digits, and
+    something a list of amounts or years does not have."""
+    texts = [_bare(w.text) for w in run]
+    if sum(len(_digits(t)) == 4 for t in texts) < 3 or any(len(t) > 8 for t in texts):
+        return False
+    if label or any(_two_kinds_of_digits(t) for t in texts) or (len(texts[0]) == 4 and _LATIN_LETTER.search(texts[0])):
+        return True
+    zero = any(len(_digits(t)) == 4 and _digits(t)[0] == "0" for t in texts[1:])
+    # a card has 16 to 19 digits
+    return zero and (len(_digits(texts[0])) != 4 or len(_digits("".join(texts))) > 19)
 
 
 def _repair_begin(lines: Lines, reread: Callable) -> None:
@@ -226,7 +262,7 @@ def _repair_begin(lines: Lines, reread: Callable) -> None:
         for run in _number_runs(words):
             first = run[0]
             if len(run) < 2 or first.conf >= UNSURE or not left or number_order([w.text for w in run]) or not all(
-                    _DIGIT_GROUP.fullmatch(normalize_digits(_MARKS.sub("", w.text))) for w in run):
+                    map(_is_group, run)):
                 continue
             left -= 1
             high = max(w.height for w in run)
@@ -236,17 +272,6 @@ def _repair_begin(lines: Lines, reread: Callable) -> None:
             if [_digits(w.text) for w in again[1:]] == [_digits(w.text) for w in run[1:]] and _digits(
                     again[0].text) == _digits(first.text)[1:] and number_order([_bare(w.text) for w in again]):
                 first.text = _bare(again[0].text)
-
-
-def _replace(words: Line, old: Line, texts: List[str], conf: float) -> None:
-    """Puts texts (from the left edge) in the place of old words; the line keeps its direction."""
-    old = sorted(old, key=lambda w: w.left)
-    step = max(1, (old[-1].right - old[0].left) // len(texts))
-    new = [Word(t, conf, old[0].left + i * step, old[0].top, step, old[0].height) for i, t in enumerate(texts)]
-    at = min(i for i, w in enumerate(words) if any(w is o for o in old))
-    if len(words) > 1 and words[0].left > words[-1].left:
-        new.reverse()
-    words[:] = [w for w in words[:at]] + new + [w for w in words[at:] if not any(w is o for o in old)]
 
 
 # ---------------------------------------------------------------- unsure numbers
@@ -283,32 +308,51 @@ def unsure_numbers(lines: Lines, arabic: bool = False) -> List[str]:
             word.conf < UNSURE or _two_kinds_of_digits(word.text) or _impossible_date(word.text)
             or (arabic and bool(re.search(_N, word.text))))
     for _, words in lines:
-        if any(w.left is None for w in words):
-            out += [_bare(w.text) for w in words if doubted(w)]
+        read, kept = _reading_order(words)
+        if not kept or any(w.left is None for w in words):
+            out += [_bare(w.text) for w in words if len(_digits(w.text)) >= MIN_DIGITS and (not kept or doubted(w))]
             continue
+        label = any("IBAN" in w.text.upper() for w in words)
         for run in _number_runs(words):
-            whole = [w.text for w in run]
-            if _account_run(run):
-                code = _as_account(whole)
-                # four clean groups without a country in front may be a card or a reference: their confidence says it;
-                # more digits than a card has, or a first group that is no four digits: an account number read wrongly
-                clean = re.fullmatch(r"\W?\d{4}\W?", whole[0]) and len(_digits("".join(whole))) <= 19
-                if not code and (not clean or any(doubted(w) for w in run)):
-                    out.append(_order(words, run))
-            elif len(run) > 1 and all(_DIGIT_GROUP.fullmatch(normalize_digits(_MARKS.sub("", t))) for t in whole):
-                if any(doubted(w, 1) for w in run) and len(_digits("".join(whole))) >= MIN_DIGITS:     # a phone number in groups: named whole
-                    out.append(_order(words, run))
-            else:
-                out += [_bare(w.text) for w in run if doubted(w)]
+            # printed from right to left by a program that does not know better: its first group is the last one seen
+            accounts = [a for a in _accounts(run[::-1]) if a[0]] or _accounts(run)
+            of = {id(w): n for n, (_, part) in enumerate(accounts) for w in part}
+            for n, part in itertools.groupby(run, key=lambda w: of.get(id(w))):
+                if n is None:
+                    out += _doubted_of(list(part), read, doubted, label and not accounts)
+                elif not accounts[n][0]:
+                    out += _as_read(read, accounts[n][1])
     return list(dict.fromkeys(n for n in out if n))[:MAX_LISTED]
 
 
-def _order(words: Line, run: Line) -> str:
-    """The words of a run as they stand in the text of their line."""
-    inside = [w for w in words if any(w is r for r in run)]
-    rtl = any(_RTL_LETTER.search(w.text) for w in words)
-    seen = [("\u0627\u0644", 10 ** 6)] * rtl + [(w.text, w.left) for w in inside]
-    return _bare(" ".join(in_reading_order(seen)[rtl:]))
+def _doubted_of(run: Line, read: Line, doubted: Callable, label: bool) -> List[str]:
+    """The doubted numbers among words that stand beside each other, without an account number between them."""
+    if _unknown_account(run, label):
+        return _as_read(read, run)
+    out = []
+    for groups, part in itertools.groupby(run, key=_is_group):
+        part = list(part)
+        plain = [_digits(w.text) for w in part]
+        whole = "".join(plain)
+        # a phone number, an amount or a card in groups is named whole, of a list of numbers only the doubted ones
+        one = groups and (len(part) == 2 or set(map(len, plain[1:])) == {3} or [len(p) for p in plain] == [4] * 4
+                          or ("+" in part[0].text or whole[0] == "0") and 7 <= len(whole) <= 15)
+        if len(part) > 1 and one:
+            if len(whole) >= MIN_DIGITS and any(doubted(w, 1) for w in part):
+                out += _as_read(read, part)
+        else:
+            out += [_bare(w.text) for w in part if doubted(w)]
+    return out
+
+
+def _as_read(read: Line, part: Line) -> List[str]:
+    """The words of a number as they stand in the text of their line; words that another one parts there stand alone."""
+    out = []
+    for inside, words in itertools.groupby(read, key=lambda w: any(w is p for p in part)):
+        text = _bare(" ".join(w.text for w in words)) if inside else ""
+        if len(_digits(text)) >= MIN_DIGITS:
+            out.append(text)
+    return out
 
 
 def check(lines: Lines, reread: Optional[Callable] = None) -> List[str]:
@@ -316,7 +360,6 @@ def check(lines: Lines, reread: Optional[Callable] = None) -> List[str]:
     lines: reads a part of the page once more. It never stops the reading of the page."""
     if reread:
         try:
-            _repair_accounts(lines, reread)
             _repair_begin(lines, reread)
         except Exception as e:
             logger.warning(f"OCR: the numbers of a page were not read once more ({e})")
@@ -334,9 +377,9 @@ KEY = "unsure_numbers"
 
 
 def meta(unsure: Optional[List[str]], passage: str) -> Dict[str, str]:
-    """The metadata of a passage: the unsure numbers that stand in it."""
-    flat = " ".join((passage or "").split())
-    inside = [n for n in unsure or [] if n in flat]
+    """The metadata of a passage: the unsure numbers that stand in it, not those that are a part of another number."""
+    flat = _MARKS.sub("", " ".join((passage or "").split()))
+    inside = [n for n in unsure or [] if re.search(rf"(?<!\w)(?<!\d[^\w\s]){re.escape(n)}(?!\w)(?![^\w\s]\d)", flat)]
     return {KEY: " | ".join(inside)} if inside else {}
 
 
