@@ -86,8 +86,9 @@ in other letters. A person has not listened to them yet. Known mistakes: "sham-e
 40 more words have a fixed reading (`sounds_of_the_dictionary`). `backend/tools/persian_words_check.py` lets the reader read every
 Persian text of the app and the made-up letters of the tests (5,397 pieces; 22,489 of their 30,056 words are in the dictionary) and
 lists the words it says in another way than English Wiktionary marks for Iran (read through kaikki.org). Each reading in our list
-is given there and was picked by hand: "sanad" was "sand", "menu" was "meno" or "manvi". Left out: words whose marked reading belongs to
-another word. The known mistakes above stay: "gharardad" and "ejare" alone agree with the dictionary; the joining -e between
+is given there (apart from sounds that only change beside their neighbour, "mamba?" for "manba?") and was picked by hand: "sanad" was "sand", "menu" was "meno" or "manvi". Left out: words whose marked reading belongs to
+another word. One more is known: the word for "no" is written like "nine" without its vowel sign, and the reader says "noh" in
+24 of 54 places; which one is meant only the sentence tells. The known mistakes above stay: "gharardad" and "ejare" alone agree with the dictionary; the joining -e between
 two words is in no dictionary entry.
 
 ## Measuring
