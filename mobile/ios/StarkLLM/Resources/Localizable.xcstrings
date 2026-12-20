@@ -4543,7 +4543,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer « %1$@ » aussi sur le PC ? Si StarkLLM sur le PC a une corbeille, il y va d’abord. Avec une version plus ancienne, cette action est définitive."
+            "value": "Supprimer « %1$@ » aussi sur le PC ? Si StarkLLM sur le PC a une corbeille, elle y va d’abord. Avec une version plus ancienne, cette action est définitive."
           }
         },
         "it": {
