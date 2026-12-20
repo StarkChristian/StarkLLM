@@ -113,8 +113,9 @@ def header(r, name):
 
 
 def everything_stored():
+    """The rows as they lie in the database: other tests leave encrypted ones behind, which cannot be opened here."""
     with engine.connect() as c:
-        return "".join(repr(c.execute(table.select()).fetchall()) for table in models.Base.metadata.sorted_tables)
+        return "".join(repr(c.exec_driver_sql(f'SELECT * FROM "{table.name}"').fetchall()) for table in models.Base.metadata.sorted_tables)
 
 
 def test_only_the_desktop_app_hands_a_key_over_and_nobody_gets_it_back(env):
@@ -154,6 +155,7 @@ def test_the_service_of_the_key_is_asked_first_and_its_pages_are_not_kept(env, c
     assert header(r, "X-Web-Service") == {"service": service, "reason": "", "found": 1}
     assert saved["web"] == [] and saved["web_service"] == {"service": service, "reason": "", "found": 1}
     stored = everything_stored()
+    assert QUESTION in stored, "the question itself is kept, so a page kept beside it would be seen here"
     assert "library.example" not in stored and "Riverside library fees" not in stored and KEY not in stored
     assert KEY not in caplog.text and "library.example" not in caplog.text
     log = netguard.entries()
