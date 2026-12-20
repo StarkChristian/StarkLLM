@@ -41,6 +41,7 @@ final class DictationModel {
             return
         }
         state = .transcribing
+        pc.transcribing = true
         pc.notice = nil
         pc.info = nil
         Task {
@@ -60,6 +61,7 @@ final class DictationModel {
             } catch {
                 pc.failed(error)
             }
+            pc.transcribing = false
             state = .idle
         }
     }

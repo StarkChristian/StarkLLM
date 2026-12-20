@@ -8,7 +8,6 @@ struct ChatView: View {
     /// a new chat in the same workspace, in place of this one (one tap from every chat)
     var newChat: ((Workspace) -> Void)?
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var height
     @Environment(\.dynamicTypeSize) private var size
     /// the end is shown as an answer grows, until the user scrolls up to read
@@ -105,7 +104,7 @@ struct ChatView: View {
             if let newChat {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("new_chat", systemImage: "square.and.pencil") { newChat(model.workspace) }
-                        .disabled(model.lines.isEmpty)
+                        .disabled(model.lines.isEmpty && !model.waits)
                         .accessibilityIdentifier("new_chat_in_chat")
                 }
             }
@@ -122,7 +121,6 @@ struct ChatView: View {
         .onChange(of: model.stopping) { _, on in
             if on, model.isWriting { AccessibilityNotification.Announcement(String(localized: "answer_stopping")).post() }
         }
-        .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
         }
@@ -131,9 +129,7 @@ struct ChatView: View {
     /// a low screen and very large text have no room for the switches above the field: there they are in the menu of the model
     private var switchesAtField: Bool { height != .compact && !size.isAccessibilitySize }
 
-    private var waitsHere: Bool {
-        pc.waiting.contains { model.chatID != nil && $0.chatID == model.chatID && $0.workspaceID == model.workspace.id }
-    }
+    private var waitsHere: Bool { model.waits }
 
     /// With very large text the notice, the upload, a waiting question and the languages of a dictation stand after the last message: above the field
     /// they pushed the field itself behind the keyboard of a small iPhone.

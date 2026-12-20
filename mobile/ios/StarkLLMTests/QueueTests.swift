@@ -98,13 +98,42 @@ struct QueueTests {
         chat.input = "How much?"
         chat.send()
         await until { !chat.isAnswering && !chat.settling }
-        #expect(chat.lines.isEmpty && chat.input.isEmpty && chat.closes)
+        #expect(chat.lines.isEmpty && chat.input.isEmpty && chat.waits, "the new chat stays open and shows its question (#572)")
         #expect(pc.waiting.map(\.text) == ["How much?"] && pc.info == String(localized: "queue_saved_ios") && pc.notice == nil)
         service.mode = .answer
         await until { pc.waiting.isEmpty && !pc.answered.isEmpty }
         #expect(pc.answered.map(\.chatID) == [42] && pc.answered[0].question == "How much?")
         #expect(service.asked.count == 2 && service.asked[1].language == PCModel.language)
         #expect(queue.forPC("f").isEmpty && pc.queueSending == nil)
+    }
+
+    /// as on Android (#572): the new chat becomes the chat its waiting question was asked in, and shows the answer
+    @Test func theNewChatStaysAndShowsTheAnswer() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue)
+        let chat = pc.newChat(in: letters), other = pc.newChat(in: letters)
+        pc.shownChat = chat
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && chat.waits }
+        #expect(chat.chatID == nil && pc.waiting.contains(where: chat.shows) && !other.waits, "only in the chat it was asked in")
+        service.mode = .answer
+        await until { chat.lines.count == 2 }
+        #expect(chat.chatID == 42 && chat.title == "Bill" && chat.lines.last?.text == "52 euros" && !chat.waits && chat.kept.isEmpty)
+        #expect(other.chatID == nil && other.lines.isEmpty)
+    }
+
+    @Test func aCancelledQuestionLeavesTheNewChatEmpty() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service, queue, every: .seconds(60))
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && chat.waits }
+        pc.cancelWaiting(pc.waiting[0].id)
+        #expect(!chat.waits && chat.lines.isEmpty && chat.chatID == nil)
     }
 
     /// M08: the app ends while a question waits; after the next start it is shown again and sent once
@@ -142,7 +171,7 @@ struct QueueTests {
             chat.input = "How much?"
             chat.send()
             await until { !chat.isAnswering && !chat.settling }
-            #expect(pc.notice == why && chat.input == "How much?" && chat.lines.isEmpty && pc.waiting.isEmpty && !chat.closes)
+            #expect(pc.notice == why && chat.input == "How much?" && chat.lines.isEmpty && pc.waiting.isEmpty && !chat.waits)
         }
         #expect(L.format("queue_full_ios", QuestionQueue.max).contains(QuestionQueue.max.formatted(.number.grouping(.never))))
     }
