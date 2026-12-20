@@ -15,9 +15,14 @@
     <string name="suggestion_2">لخّص أحدث مستند.</string>
     <string name="suggestion_3">كم عليّ أن أدفع، وما الموعد النهائي؟</string>
     <string name="copy">نسخ</string>
+    <string name="sources_title">مصادر هذه الإجابة</string>
+    <string name="sources_note">كُتبت الإجابة استنادًا إلى هذه المقاطع. قارنها بالأصل قبل أن تعتمد عليها.</string>
     <string name="copied">تم النسخ</string>
-    <string name="privacy_note">تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. يتصل الهاتف عبر شبكتك المنزلية، أو من خارج المنزل، مباشرةً أو عبر مرحّل StarkLLM، إذا سمحت بذلك على الكمبيوتر؛ وفي الحالتين يكون الاتصال مشفّرًا من الهاتف إلى الكمبيوتر، ولا يعرض الهاتف سوى الإجابات.</string>
+    <string name="privacy_note">تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. يتصل الهاتف عبر شبكتك المنزلية، أو من خارج المنزل، مباشرةً أو عبر مرحّل StarkLLM، إذا سمحت بذلك على الكمبيوتر؛ وفي الحالتين يكون الاتصال مشفّرًا من الهاتف إلى الكمبيوتر. يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك التي في الانتظار، وكلها مشفّرة.</string>
     <string name="scan_button">مسح رمز QR</string>
+    <string name="choose_qr_picture">اختر صورة للرمز</string>
+    <string name="paste_pairing_link">أو الصق الرابط الذي نسخه StarkLLM على جهاز الكمبيوتر:</string>
+    <string name="paste_link">لصق الرابط</string>
     <string name="scan_hint">وجّه الكاميرا نحو رمز QR على شاشة الكمبيوتر.</string>
     <string name="camera_permission_needed">لا يستخدم StarkLLM الكاميرا إلا عندما تنقر: لقراءة رمز QR الخاص بالكمبيوتر أو لتصوير خطاب لإرساله إلى الكمبيوتر. لا يُسجَّل أي شيء في الخلفية.</string>
     <string name="not_a_starkllm_code">هذا ليس رمز إقران من StarkLLM.</string>
@@ -76,6 +81,7 @@
     <string name="home_subtitle">ماذا تريد أن تعرف عن مستنداتك؟</string>
     <string name="loading">جارٍ التحميل…</string>
     <string name="no_deadlines">لا توجد مواعيد نهائية مفتوحة.</string>
+    <string name="widget_unread">افتح StarkLLM لرؤية مواعيدك النهائية.</string>
     <string name="recent_documents">مستندات جديدة</string>
     <string name="inbox_new">جديد: %1$d</string>
     <string name="attach">إضافة</string>
@@ -103,10 +109,16 @@
     <string name="manage_workspaces">إدارة مساحات العمل</string>
     <string name="home_title">اليوم</string>
     <string name="new_chat_hint">اسأل عن خطاب أو عن أي شيء آخر</string>
-    <string name="asks_in">يسأل في</string>
+    <!-- for a native reader to check: the label before the workspace a new chat goes to ("Asks in [Letters]"); the same words as on the iPhone -->
+    <string name="asks_in">السؤال في</string>
     <string name="recent_chats">المحادثات الأخيرة</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
     <string name="dictation_empty">لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث.</string>
+    <string name="dictation_written_as">كُتب على أنه: %1$s.</string>
+    <string name="dictation_change_to">غيّر إلى: %1$s</string>
+    <string name="dictation_keep">إبقاء</string>
+    <string name="dictation_unclear">تعذّر فهم التسجيل. يُرجى المحاولة مرة أخرى.</string>
+    <string name="dictation_gone">لم يعد التسجيل موجودًا على الكمبيوتر. يُرجى الإملاء من جديد.</string>
     <string name="action_backup_done">اكتمل النسخ الاحتياطي على الكمبيوتر وتم اختباره.</string>
     <string name="action_backup_failed">لم ينجح النسخ الاحتياطي على الكمبيوتر. راجع الإعدادات ← النسخ الاحتياطي على الكمبيوتر.</string>
     <string name="action_offline_started">يحوّل الكمبيوتر StarkLLM إلى وضع دون اتصال بالكامل. يُرجى التحقق من ذلك على الكمبيوتر.</string>
@@ -220,13 +232,13 @@
     <string name="help_add_title">إرسال الخطابات والملفات</string>
     <string name="help_add">• «+» ← الكاميرا: صوّر خطابًا؛ يقرأ الكمبيوتر النص (OCR).\n• «+» ← الصور أو الملفات: PDF وEPUB وWord وPowerPoint ونصوص وصور.\n• من التطبيقات الأخرى: مشاركة ← StarkLLM، ثم اختر مساحة العمل.\n• يفهرسه الكمبيوتر؛ وبعد لحظة يمكنك السؤال عنه.</string>
     <string name="help_dictate_title">الإملاء</string>
-    <string name="help_dictate">• اضغط مطولًا على زر الميكروفون أثناء التحدث، ثم ارفع إصبعك.\n• يذهب التسجيل إلى الكمبيوتر؛ ويكتب نموذج الكلام فيه النص في حقل السؤال. بدون أي خدمة عبر الإنترنت.\n• في المرة الأولى، ينزّل الكمبيوتر نموذج الكلام الخاص به مرة واحدة.</string>
+    <string name="help_dictate">• اضغط مطولًا على زر الميكروفون أثناء التحدث، ثم ارفع إصبعك.\n• يذهب التسجيل إلى الكمبيوتر؛ ويكتب نموذج الكلام فيه النص في حقل السؤال. بدون أي خدمة عبر الإنترنت.\n• في المرة الأولى، ينزّل الكمبيوتر نموذج الكلام الخاص به مرة واحدة.\n• تُرسَل قائمة اللغات المضبوطة على هاتفك مع التسجيل إلى الكمبيوتر ليتعرّف على لغتك. ولا يحفظ الكمبيوتر هذه القائمة.</string>
     <string name="help_deadlines_title">المواعيد النهائية والتذكيرات</string>
     <string name="help_deadlines">• يقرأ الكمبيوتر تواريخ الاستحقاق والمبالغ من خطاباتك وفق قواعد ثابتة (بدون تخمين من الذكاء الاصطناعي).\n• يحدد «تم» الموعد النهائي كمدفوع أو منجز، على الكمبيوتر أيضًا.\n• الإعدادات ← تذكيرات المواعيد النهائية: عندما يكون الهاتف في المنزل، يتحقق من الكمبيوتر كل بضع ساعات.\n• الأداة «مواعيد StarkLLM النهائية»: اضغط مطولًا على الشاشة الرئيسية ← الأدوات.</string>
     <string name="help_pcs_title">أجهزة الكمبيوتر وما يمكن للهاتف فعله</string>
     <string name="help_pcs">• على الكمبيوتر، تحدد الإعدادات ← الهاتف لكل هاتف: السؤال فقط، أو السؤال وإرسال المستندات، أو إدارة الكمبيوتر أيضًا.\n• يعرض «هذا الكمبيوتر» النموذج والنسخ الاحتياطي والحماية، وعند مستوى «الإدارة» يقدّم «نسخ احتياطي الآن» و«التحويل إلى وضع دون اتصال بالكامل»، كل منهما بعد بصمة إصبعك.\n• عدة أجهزة كمبيوتر: بدّل بينها من القائمة.</string>
     <string name="help_privacy_title">الخصوصية والأمان</string>
-    <string name="help_privacy">• لا تغادر المستندات ونموذج الذكاء الاصطناعي جهاز الكمبيوتر أبدًا؛ ولا يعرض الهاتف سوى الإجابات.\n• الاتصال مشفّر، ولا يثق الهاتف إلا بالكمبيوتر الذي مسح رمز QR الخاص به.\n• مفتاح الهاتف مقفل في Android Keystore؛ ولا يحتوي التطبيق على نسخ احتياطي سحابي ولا إعلانات ولا تتبع.\n• الإعدادات ← قفل التطبيق يطلب بصمة إصبعك عند فتح التطبيق.</string>
+    <string name="help_privacy">• لا تغادر المستندات ونموذج الذكاء الاصطناعي جهاز الكمبيوتر أبدًا. يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك التي في الانتظار، وكلها مشفّرة.\n• الاتصال مشفّر، ولا يثق الهاتف إلا بالكمبيوتر الذي مسح رمز QR الخاص به.\n• مفتاح الهاتف مقفل في Android Keystore؛ ولا يحتوي التطبيق على نسخ احتياطي سحابي ولا إعلانات ولا تتبع.\n• الإعدادات ← قفل التطبيق يطلب بصمة إصبعك عند فتح التطبيق.\n• تُرسَل قائمة اللغات المضبوطة على هاتفك مع التسجيل إلى الكمبيوتر ليتعرّف على لغتك. ولا يحفظ الكمبيوتر هذه القائمة.</string>
     <string name="help_trouble_title">إذا لم يعمل شيء ما</string>
     <string name="help_trouble">• «تعذّر الوصول إلى الكمبيوتر»: هل الكمبيوتر قيد التشغيل، وهل StarkLLM يعمل، وهل الهاتف على شبكة Wi-Fi نفسها، وهل سمح Windows بالشبكات الخاصة؟\n• «ليس الكمبيوتر المقترن»: أُعيد تثبيت StarkLLM أو أن شهادته جديدة؛ أعد الإقران برمز QR جديد.\n• «لا يسمح الكمبيوتر بهذا»: غيّر المستوى على الكمبيوتر من الإعدادات ← الهاتف.\n• «دون اتصال بالكامل»: أعد تشغيل الاتصال على الكمبيوتر من الإعدادات ← الخصوصية والأذونات.</string>
     <string name="camera_unavailable">لا يمكن استخدام الكاميرا حاليًا (لا يحتوي هذا الهاتف على كاميرا، أو يستخدمها تطبيق آخر). أغلق تطبيقات الكاميرا الأخرى وحاول مرة أخرى.</string>
@@ -270,6 +282,7 @@
     <string name="src_chapter">الفصل «%1$s»</string>
     <string name="src_ocr">مقروء من الصورة</string>
     <string name="src_vision">وصفه نموذج الصور</string>
+    <string name="src_summary">ملخص المستند كاملًا</string>
     <string name="home_photo">تصوير خطاب</string>
     <string name="home_photo_hint">يذهب إلى «%1$s» على جهاز الكمبيوتر</string>
     <string name="add_to_calendar">إضافة إلى التقويم</string>
@@ -316,8 +329,6 @@
     <string name="mode_connected_hint">يجيب الكمبيوتر هذا الهاتف في المنزل، وخارجه إذا سمحت بذلك.</string>
     <string name="mode_offline">دون اتصال بالكامل</string>
     <string name="mode_offline_hint">يرفض StarkLLM على الكمبيوتر كل اتصال، ومنه اتصال هذا الهاتف.</string>
-    <string name="mode_confidential">سرّي</string>
-    <string name="mode_confidential_hint">أشد الأوضاع صرامة. يُضبط على الكمبيوتر فقط.</string>
     <string name="privacy_switch_note">لا يستطيع الهاتف إلا أن يجعله أكثر خصوصية. للرجوع، غيّره على الكمبيوتر.</string>
     <string name="mode_now">الآن</string>
     <string name="documents_none">لا توجد مستندات جديدة.</string>

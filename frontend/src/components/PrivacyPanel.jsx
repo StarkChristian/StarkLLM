@@ -34,6 +34,7 @@ function featureLabel(key) {
     case 'speech_model_download': return t('Speech model download');
     case 'ocr_language_pack': return t('OCR language download');
     case 'reranker_model_download': return t('Reranker model download');
+    case 'voice_download': return t('Voice download');
     case 'mail_import': return t('Letters from e-mail');
     case 'update_check': return t('Update check');
     case 'update_download': return t('Update download');
@@ -279,7 +280,7 @@ export default function PrivacyPanel({ token }) {
             <ul className={styles.siteRules}>
               {Object.entries(siteRules).sort(([a], [b]) => a.localeCompare(b)).map(([host, rule]) => (
                 <li key={host}>
-                  <code>{host}</code> <span className={styles.muted}>{rule === 'allow' ? t('always allowed') : t('never')}</span>
+                  <code>{host}</code> <span className={styles.muted}>{rule === 'allow' ? t('always allowed') : t('never allowed')}</span>
                   <button type="button" className={styles.btn} onClick={() => removeSiteRule(host)}>{t('Remove')}</button>
                 </li>
               ))}

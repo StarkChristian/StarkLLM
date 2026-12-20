@@ -27,7 +27,7 @@ final class AuditTests: XCTestCase {
         check("home-end")
         app.openMenu()
         check("menu")
-        for (place, name) in [(XCUIApplication.Place.deadlines, "deadlines"), (.pc, "this-pc"), (.privacy, "privacy"), (.settings, "settings")] {
+        for (place, name) in [(XCUIApplication.Place.documents, "documents"), (.deadlines, "deadlines"), (.pc, "this-pc"), (.privacy, "privacy"), (.settings, "settings")] {
             app.go(to: place)
             check(name)
             app.swipeUp()
@@ -142,6 +142,12 @@ final class AuditTests: XCTestCase {
         sleep(1)
         check("home-notice")
         if let i = app.launchArguments.firstIndex(of: "-StarkDemo") { app.launchArguments[i + 1] = "NO" }
+        // the pages of the first start, then how to pair
+        app.launchArguments += ["-introSeen", "NO"]
+        app.launch()
+        sleep(2)
+        check("first-start")
+        app.launchArguments[app.launchArguments.count - 1] = "YES"
         app.launch()
         sleep(2)
         check("intro")

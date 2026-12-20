@@ -24,7 +24,7 @@ Cada recuerdo muestra de dónde procede, por ejemplo «Guardado por usted a part
 
 - **Editar recuerdo**: cambiar el texto.
 - **Fijar: usar este recuerdo en cada respuesta**: un recuerdo fijado siempre acompaña a su pregunta. Pulse **Dejar de fijar** para deshacerlo.
-- **Eliminar memoria**: borrarlo. Pulse **Deshacer** enseguida si ha sido un error.
+- **Eliminar recuerdo**: borrarlo. Pulse **Deshacer** enseguida si ha sido un error.
 
 Los recuerdos que no están fijados se usan cuando encajan con la pregunta.
 

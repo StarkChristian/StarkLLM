@@ -13,7 +13,7 @@ from app.services import injected_names
 from app.services.llm_service import take_stream_stats
 from app.services.document_checks import fact_block, note
 from app.services.locale_rules import LANGUAGE_NAMES
-from app.services.language_detect import language_of
+from app.services.language_detect import MIN_POINTS, hint_scores, language_of
 from app.services import answer_runs
 from app.services.memory_service import is_tool_result
 from app.core import netguard
@@ -70,6 +70,8 @@ def _measured(chunks, speed: dict):
         speed["seconds"] += got["seconds"]
         if got.get("cut"):  # Ollama stopped because the window was full (ollama_first_token.window_full)
             speed["cut"] = True
+        if got.get("endless"):  # it repeated itself or ran past the window (endless_answer.py)
+            speed["endless"] = got["endless"]
         if got.get("prompt_tokens"):  # the engine's real prompt size of the last request (#561)
             speed["prompt_tokens"] = got["prompt_tokens"]
 
@@ -349,8 +351,14 @@ def _question_before_tool_result(db, chat_id: int) -> str:
 def message_language(message: str, chat_lang: Optional[str]) -> Optional[str]:
     """The language of this message; the chat's one only for a message too short to tell. A longer unclear one gives None
     ("answer in the language of the user's message"): a French question of twelve words after a Spanish one, which hints
-    at French and Dutch alike, was answered in Spanish (2.8.2)."""
-    return language_of(message or "") or (chat_lang if len((message or "").split()) <= 6 else None)
+    at French and Dutch alike, was answered in Spanish (2.8.2). Unless the chat's language is the one it fits best: "My
+    hourly rate is £52, without VAT. VAT is 20 per cent." in an English chat (long chat L07) is nearly Dutch as well."""
+    told = language_of(message or "")
+    if told or not chat_lang or len((message or "").split()) <= 6:
+        return told or chat_lang
+    scores = hint_scores(message or "")
+    best = max(scores.values(), default=0)
+    return chat_lang if scores.get(chat_lang, 0) == best >= MIN_POINTS and list(scores.values()).count(best) == 1 else None
 
 
 def chat_language(db, chat_id: int, message: str = "") -> Optional[str]:

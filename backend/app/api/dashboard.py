@@ -171,6 +171,7 @@ async def get_system_status(
     This endpoint is NOT auth-gated for health data but IS token-gated to prevent abuse.
     """
     from app.core.config import settings as app_settings
+    from app.services.rag_service import rag_service
 
     result = {
         "backend": {"status": "online", "latency_ms": 0, "error": None},
@@ -186,6 +187,7 @@ async def get_system_status(
             "error": None
         },
         "available_models": [],
+        "small_search_model": rag_service.ranker is not None,      # small_reranker.py; without it search still works
         # protection at rest: locked = the key has not reached the engine, protected data cannot be read
         "protection": {"enabled": protection.enabled, "locked": protection.locked},
     }
@@ -249,7 +251,6 @@ async def get_system_status(
         result["embedding_model"]["status"] = "unknown"
 
     return result
-
 
 
 # ---------------------------------------------------------------- the document home (overview page)

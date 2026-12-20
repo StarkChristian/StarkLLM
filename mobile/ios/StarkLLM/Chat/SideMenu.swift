@@ -29,11 +29,15 @@ struct SideMenu: View {
                 Divider().padding(.vertical, 8)
                 place("home_title", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
                 if let pc {
+                    place("nav_documents", id: "documents", on: current == .documents, count: pc.inboxCount, route: .documents) {
+                        Image(systemName: "doc.text")
+                    }
                     place("nav_deadlines", id: "deadlines", on: current == .deadlines, count: pc.deadlines.map { openDeadlines($0).count },
                           route: .deadlines) { Image(systemName: "calendar") }
                     place("nav_this_pc", id: "pc", on: current == .pc, route: .pc) { Brand.lucyIcon(size: 22, reachable: pc.reachable) }
                     place("nav_privacy", id: "privacy", on: current == .privacy, route: .privacy) { Image(systemName: "lock.shield") }
                 }
+                place("nav_guide", id: "help", on: current == .help, route: .help) { Image(systemName: "questionmark.circle") }
                 place("nav_settings", id: "settings", on: current == .settings, route: .settings) { Image(systemName: "gearshape") }
             }
             .padding(.horizontal, 12)
@@ -150,6 +154,9 @@ struct SideMenu: View {
             }
         } else if pc.busy {
             Text("loading").font(.footnote).foregroundStyle(Brand.quiet).padding(12)
+        } else {
+            // never "no chats", which the app cannot know before the PC has answered
+            Text("chats_unread").font(.footnote).foregroundStyle(Brand.quiet).padding(12).accessibilityIdentifier("chats_unread")
         }
     }
 

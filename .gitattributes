@@ -1,3 +1,7 @@
 # Windows batch files must use CRLF; LF-only breaks label lookup (goto/call :label) in cmd.exe
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# the files of the voices are compared with their SHA-256: the same bytes on every system
+*.onnx.json -text
+*.MODEL_CARD -text

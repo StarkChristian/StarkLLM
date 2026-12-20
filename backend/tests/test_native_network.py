@@ -83,14 +83,15 @@ os.chdir(tempfile.mkdtemp())
 os.makedirs("data", exist_ok=True)
 from app.core import config                      # the first module every entry loads
 shipped = os.environ.get("STARKLLM_RERANKER_DIR") or ""
-assert os.path.isdir(os.path.join(shipped, "ms-marco-TinyBERT-L-2-v2")), "the search reranker's model is not in this engine: it would be downloaded"
+assert os.path.isdir(os.path.join(shipped, "ms-marco-TinyBERT-L-2-v2")), "the search reranker's model is not in this engine"
 from app.core.chroma_store import open_chroma
 c = open_chroma("data/chroma").get_or_create_collection("check")
 c.add(ids=["1", "2"], documents=["Rechnung", "invoice"], embeddings=[[0.1, 0.2], [0.2, 0.1]])
 assert c.query(query_embeddings=[[0.1, 0.2]], n_results=1)["ids"][0] == ["1"]
 from app.services import rag_service as R
 from flashrank import Ranker, RerankRequest
-folder = R.reranker_dir()
+from app.services import small_reranker
+folder = small_reranker.model_folder()
 assert os.path.isdir(os.path.join(folder, "ms-marco-TinyBERT-L-2-v2")), folder
 Ranker(model_name="ms-marco-TinyBERT-L-2-v2", cache_dir=folder).rerank(RerankRequest(query="Rechnung", passages=[{{"text": "Rechnung 4711"}}, {{"text": "Wetter"}}]))
 from app.services.voice_service import VoiceService
@@ -172,6 +173,12 @@ def test_onnxruntime_is_pinned_and_every_import_in_the_engine_is_quiet():
     for path in (BACKEND_DIR / "app").rglob("*.py"):
         text = path.read_text(encoding="utf-8")
         for m in re.finditer(r"^\s*(?:import onnxruntime|from (?:onnxruntime|flashrank|faster_whisper|piper(?:_tts)?) ?\S* import|import (?:piper|flashrank|faster_whisper))", text, re.M):
-            if path.name != "onnx_quiet.py" and "quiet()" not in text[max(0, m.start() - 260):m.start()]:
+            # speak_chinese.py and speak_persian.py only ever run inside RUN_QUIET (asserted below)
+            if path.name not in ("onnx_quiet.py", "speak_chinese.py", "speak_persian.py") and "quiet()" not in text[max(0, m.start() - 260):m.start()]:
                 loose.append(f"{path.name}: {m.group(0).strip()}")
     assert not loose, loose
+    from app.core import onnx_quiet
+    from app.services import voice_service
+    for voice, program in (("zh_CN-chaowen-medium", "speak_chinese.py"), ("fa_IR-mana-tinyava", "speak_persian.py")):
+        command = voice_service.speak_command(voice + ".onnx")
+        assert command[2] == onnx_quiet.RUN_QUIET and command[3].endswith(program)

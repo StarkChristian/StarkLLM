@@ -1,0 +1,123 @@
+"""A letter the user asks the chat for gets four lines in its language, in front of the last line the model reads
+(services/letter_lines.py); nothing else does, and nothing the model copies from them is taken out of the letter."""
+import json
+import re
+from datetime import date
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from app.services import letter_lines
+from test_chat_pipeline_characterization import env  # noqa: F401 (the fixture)
+
+REQUESTS = json.loads((Path(__file__).parent / "fixtures" / "letter_lines" / "requests.json").read_text(encoding="utf-8"))
+LINES = {name: d["who"] for name, d in letter_lines._LANGUAGES.items()}  # the first line is always the same
+# the words for "if" and "otherwise" of the ten languages: a line with a condition was printed in a letter
+CONDITIONS = re.compile(r"\b(?:if|otherwise|wenn|falls|sonst|si|sinon|se|altrimenti|verilmemi\u015fse|verilmi\u015fse|\u0625\u0630\u0627|\u0648\u0625\u0644\u0627\w*"
+                        r"|\u0627\u06af\u0631)\b|\u5982\u679c|\u5426\u5219|\u306a\u3051\u308c\u3070|\u3042\u308c\u3070", re.I)
+GERMAN = "Schreibe einen kurzen Brief an meinen Vermieter, Herrn Becker: Die Heizung in meiner Wohnung funktioniert seit Montag nicht."
+
+
+def _sent(env, message, **kw):
+    """What the model gets first (a second request may follow: the fake answer is in English)."""
+    before = len(env["model"].calls)
+    env["ask"](message, **kw)
+    return env["model"].calls[before]["messages"]
+
+
+@pytest.mark.parametrize("language", sorted(REQUESTS))
+def test_a_request_for_a_letter_is_told_from_a_question_about_one(language):
+    assert len(REQUESTS[language]["letter"]) >= 4
+    assert [m for m in REQUESTS[language]["letter"] if not letter_lines.asks_for_letter(m)] == []
+    assert [m for m in REQUESTS[language]["other"] if letter_lines.asks_for_letter(m)] == []
+    assert [m for m in REQUESTS[language]["friends"] if letter_lines.asks_for_letter(m)] == []
+
+
+@pytest.mark.parametrize("language", sorted(REQUESTS))
+def test_a_persian_or_turkish_letter_gets_its_lines_in_the_last_message(env, language):
+    asked = REQUESTS[language]["letter"][0]
+    messages = _sent(env, asked)
+    if language not in ("Persian", "Turkish"):
+        assert not any(line in m["content"] for m in messages for line in LINES.values())
+        return
+    assert messages[-1]["role"] == "system" and messages[-1]["content"].startswith(letter_lines.lines(language, asked) + "\n")
+    assert all(LINES[language] not in m["content"] for m in messages[:-1])
+
+
+@pytest.mark.parametrize("language", sorted(REQUESTS))
+def test_in_the_other_eight_languages_the_whole_prompt_is_as_without_the_lines(env, monkeypatch, language):
+    for asked in REQUESTS[language]["letter"]:
+        with_lines = _sent(env, asked)
+        with monkeypatch.context() as m:
+            m.setattr(letter_lines, "for_chat", lambda ct: "")
+            m.setattr(letter_lines, "today_for_chat", lambda ct: "")
+            without = _sent(env, asked)
+        assert (with_lines == without) == (language not in ("Persian", "Turkish")), asked
+
+
+@pytest.mark.parametrize("language", sorted(REQUESTS))
+def test_the_app_decides_how_a_letter_opens_and_the_model_gets_no_condition(language):
+    words = letter_lines._LANGUAGES[language]
+    for asked, opening in REQUESTS[language]["opening"]:
+        second = letter_lines.lines(language, asked).split("\n")[1]
+        assert second == (words["greet"].format(greeting=opening) if opening else words["polite"]), asked
+    assert letter_lines._one(["a", "a "]) == "a" and letter_lines._one(["a", "b"]) == ""
+    everything = REQUESTS[language]["letter"] + [asked for asked, _ in REQUESTS[language]["opening"]]
+    for asked in everything:
+        assert not CONDITIONS.search(letter_lines.lines(language, asked)), asked
+    first = letter_lines.lines(language, REQUESTS[language]["letter"][0])
+    assert words["greet"].split("{")[0] in first and words["blank"] in first
+
+
+def test_the_name_of_the_user():
+    end = lambda *a: letter_lines.lines("English", *a).split("\n")[3]
+    asked = "Write a letter to my landlord."
+    assert end(asked + " My name is Reza Karimi.").endswith("and Reza Karimi.")
+    assert end(asked).endswith("[your name].")
+    assert end(asked, "The user's name is Reza.").endswith("the user's name.")
+    assert end(asked + " Please sign it Reza.").endswith("the user's name.")
+
+
+def test_a_chinese_letter_names_the_child_as_the_parent_does():
+    teacher, landlord = REQUESTS["Chinese"]["letter"][2], REQUESTS["Chinese"]["letter"][0]
+    assert "\u4fe1\u91cc\u5199\u201c\u6211\u513f\u5b50\u201d" in letter_lines.lines("Chinese", teacher)
+    assert "\u513f\u5b50" not in letter_lines.lines("Chinese", landlord)
+
+
+def test_the_language_the_user_wishes_counts(env):
+    messages = _sent(env, "Please write a letter in Turkish to my landlord: the heating does not work.")
+    assert messages[-1]["content"].startswith(LINES["Turkish"])
+    messages = _sent(env, "Please write a letter in French to my landlord: the heating does not work.")
+    assert not any(line in m["content"] for m in messages for line in LINES.values())
+
+
+def test_other_questions_and_letters_from_documents_or_the_web_are_as_before(env):
+    for kw in ({"message": "Erkl\u00e4re mir bitte, was eine Heizung ist."},
+               {"message": "Please write a letter in Turkish about the invoice.", "workspace": "letters"},
+               {"message": "Please write a letter in Turkish about the capital of France.", "use_web_search": True}):
+        messages = _sent(env, **kw)
+        assert not any(lines in m["content"] for m in messages for lines in LINES.values()), kw
+
+
+def test_a_persian_letter_gets_today_in_the_calendar_of_iran(env):
+    system = _sent(env, REQUESTS["Persian"]["letter"][0])[0]["content"]
+    assert letter_lines._solar(date(2026, 12, 14)) in system and "Solar Hijri) today is" in system
+    assert "Solar Hijri) today is" not in _sent(env, GERMAN)[0]["content"]
+
+
+def test_the_calendar_of_iran():
+    ct = SimpleNamespace(tool_result_turn=False, ws_context="", kb_context="", web_section="", web_empty=False, _wished=[],
+                         _lang="Persian", _today=date(2026, 12, 20), req=SimpleNamespace(message=REQUESTS["Persian"]["letter"][0]))
+    line = letter_lines.today_for_chat(ct)
+    assert "\u06f2\u06f9 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5" in line   # 29 Azar 1405
+    assert "\u06f3\u06f0 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5" in line   # 30 Azar 1405
+
+
+@pytest.mark.parametrize("stream", [True, False])
+def test_the_opening_and_the_end_the_lines_name_stay_in_the_letter(env, monkeypatch, stream):
+    letter = ("Sehr geehrter Herr Becker,\n\ndie Heizung in meiner Wohnung funktioniert seit Montag nicht.\n\n"
+              "Mit freundlichen Gr\u00fc\u00dfen\n[Ihr Name]")
+    monkeypatch.setattr(env["model"], "answer", lambda messages: letter)
+    r = env["ask"](GERMAN, stream=stream)
+    assert letter in (r.text if stream else r.json()["response"])

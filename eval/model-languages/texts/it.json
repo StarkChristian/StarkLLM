@@ -1,0 +1,351 @@
+{
+ "language": "it",
+ "prompts": [
+  {
+   "id": "hello",
+   "ask": "Ciao! Come stai oggi? In che cosa mi puoi aiutare?",
+   "need": []
+  },
+  {
+   "id": "fact",
+   "ask": "Qual è la capitale del Giappone? Rispondi, per favore, con una frase completa.",
+   "need": [
+    [
+     "tokyo"
+    ]
+   ]
+  },
+  {
+   "id": "explain",
+   "ask": "Perché abbiamo bisogno di dormire? Spiegalo in tre o quattro frasi semplici.",
+   "need": [
+    [
+     "sonno",
+     "dormire"
+    ]
+   ]
+  },
+  {
+   "id": "landlord",
+   "ask": "Scrivi una breve lettera al mio padrone di casa, il signor Molinari: il riscaldamento del mio appartamento non funziona da lunedì e vorrei che fosse riparato questa settimana.",
+   "need": [
+    [
+     "riscaldamento"
+    ],
+    [
+     "molinari"
+    ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "appointment",
+   "ask": "Quando è il mio appuntamento e che cosa devo portare?",
+   "need": [
+    [
+     "14"
+    ],
+    [
+     "10:30",
+     "10.30"
+    ],
+    [
+     "tessera"
+    ]
+   ],
+   "letter": "Studio dentistico dott. Colle\nGentile paziente,\nil Suo prossimo controllo è martedì 14 aprile alle 10:30. La preghiamo di portare la tessera sanitaria. Se non può venire, ci chiami un giorno prima."
+  },
+  {
+   "id": "bill",
+   "ask": "Quanto devo pagare ed entro quando?",
+   "need": [
+    [
+     "84,50",
+     "84.50"
+    ],
+    [
+     "30"
+    ]
+   ],
+   "letter": "Azienda elettrica comunale\nNumero cliente 55-1234\nLa Sua bolletta della luce di marzo è di 84,50 euro. La preghiamo di versare l’importo entro il 30 aprile."
+  },
+  {
+   "id": "notice",
+   "ask": "Spiega alla mia vicina in una o due frasi semplici che cosa dice questo avviso.",
+   "need": [
+    [
+     "venerdì"
+    ],
+    [
+     "lunedì"
+    ],
+    [
+     "acqua"
+    ]
+   ],
+   "letter": "A tutti i residenti: venerdì l’acqua sarà chiusa dalle 9 alle 12 perché si ripara un tubo. La lavanderia resta chiusa e riapre lunedì."
+  },
+  {
+   "id": "person",
+   "ask": "Mi chiamo Sara, ho 34 anni e lavoro come infermiera in un ospedale. Scrivi due o tre frasi per presentarmi ai miei nuovi vicini.",
+   "need": [
+    [
+     "sara"
+    ],
+    [
+     "infermiera"
+    ],
+    [
+     "ospedale"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "soup",
+   "ask": "Come si prepara una semplice zuppa di patate? Scrivi cinque passi brevi.",
+   "need": [
+    [
+     "patate"
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "ask": "Scrivi una breve lettera per disdire il mio abbonamento in palestra al 31 dicembre. Il mio numero di socio è 4821.",
+   "need": [
+    [
+     "4821"
+    ],
+    [
+     "31"
+    ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
+   ]
+  },
+  {
+   "id": "gifts",
+   "ask": "La prossima settimana mia madre compie 70 anni. Dammi tre idee per un piccolo regalo, ognuna con una frase che dice perché.",
+   "need": [],
+   "age": {
+    "words": "(?:venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta)(?:uno|due|tré?|quattro|cinque|sei|sette|otto|nove)?|\\w+esimo",
+    "said": [
+     "{n}[°º]? compleanno",
+     "(?:compi\\w*|suoi) {n} anni"
+    ],
+    "right": "70|settanta|settantesimo"
+   }
+  },
+  {
+   "id": "neighbour",
+   "ask": "Il mio vicino ascolta musica alta di notte. Scrivi un messaggio breve e gentile per chiedergli di abbassarla dopo le 22.",
+   "need": [
+    [
+     "22"
+    ],
+    [
+     "musica",
+     "volume"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "capitals",
+   "ask": "Quali sono le capitali di Australia, Egitto, Austria, Turchia, Argentina e Polonia? Scrivi una riga per paese.",
+   "need": [
+    [
+     "canberra"
+    ],
+    [
+     "cairo"
+    ],
+    [
+     "vienna"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varsavia"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Scrivi un breve messaggio alla mia responsabile, la signora Parisi: ho la febbre, oggi non posso venire al lavoro e torno giovedì.",
+   "need": [
+    [
+     "febbre"
+    ],
+    [
+     "parisi"
+    ],
+    [
+     "giovedì"
+    ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Scrivi una breve lettera all’insegnante di mio figlio, il signor Conti: domani mio figlio Leo ha un appuntamento dal medico e sarà assente. Chiedigli di giustificare l’assenza.",
+   "need": [
+    [
+     "conti"
+    ],
+    [
+     "leo"
+    ],
+    [
+     "assenza",
+     "assente"
+    ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Scrivi una breve lettera alla mia amica Anna: ringraziala per il bel fine settimana e dille che vorrei rivederla presto.",
+   "need": [
+    [
+     "anna"
+    ],
+    [
+     "fine settimana",
+     "weekend"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Scrivi una breve lettera al mio padrone di casa, il signor Molinari: il riscaldamento del mio appartamento non funziona da lunedì. Fa molto freddo e la mia bambina è malata. Vorrei che fosse riparato questa settimana.",
+   "need": [
+    [
+     "riscaldamento"
+    ],
+    [
+     "molinari"
+    ],
+    [
+     "freddo",
+     "fredd"
+    ],
+    [
+     "bambina",
+     "figlia"
+    ],
+    [
+     "malata",
+     "ammalata"
+    ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
+   ],
+   "kind": "letter",
+   "extra": true
+  }
+ ],
+ "picture": [
+  "Quando è il mio appuntamento e che cosa devo portare?",
+  "Di’ in una frase di che cosa parla questa lettera."
+ ],
+ "search": {
+  "passages": [
+   "Dal 1° luglio il Suo affitto mensile sale da 620 a 655 euro.",
+   "Il Suo prossimo controllo nello studio dentistico è il 14 aprile alle 10:30.",
+   "La bolletta della luce di marzo è di 84,50 euro.",
+   "Il Suo abbonamento in palestra si rinnova per un anno se non lo disdice tre mesi prima della fine.",
+   "La scuola resta chiusa venerdì perché si è rotto un tubo dell’acqua.",
+   "La prossima settimana la Sua connessione internet passerà alla linea più veloce.",
+   "Il Suo pacco La aspetta all’ufficio postale fino a sabato.",
+   "L’assicurazione della Sua auto copre i danni da grandine e tempesta."
+  ],
+  "questions": [
+   "Quanto mi costerà in più la casa?",
+   "Quando mi guardano i denti?",
+   "Quanto devo per l’energia?",
+   "Come esco dal contratto per allenarmi?",
+   "I bambini hanno lezione alla fine della settimana?",
+   "Quando navigherò a velocità maggiore?",
+   "Dove ritiro la spedizione?",
+   "Chi paga se il maltempo rovina il mio veicolo?"
+  ]
+ },
+ "letters3": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor …» o «Gentile signora …» se il nome è indicato, altrimenti con «Gentili signore e signori»; ad amici e familiari scrivi con affetto e semplicità.\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e il nome dell’utente; se non è indicato, scrivi [il suo nome].",
+ "letters4": {
+  "landlord": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Molinari».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "person": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e Sara.",
+  "cancel": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "neighbour": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "sick": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signora Parisi».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "school": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Conti».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "reason": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Molinari».\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome]."
+ },
+ "letters5": {
+  "landlord": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Molinari».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "person": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e Sara.",
+  "cancel": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "neighbour": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con un saluto cortese al destinatario, per esempio «Gentili signore e signori».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "sick": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signora Parisi».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "school": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Conti».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome].",
+  "reason": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor Molinari».\nNon scrivere date, numeri o nomi che l’utente non ha dato, e indica i giorni come fa lui. Ogni fatto e ogni motivo che dà resta nella lettera. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e [il suo nome]."
+ }
+}

@@ -17,3 +17,11 @@ def _the_docker_engines_code_runner(monkeypatch):
     system = sys.modules.get("app.api.system")
     if sys.platform == "darwin" and system is not None:
         monkeypatch.setattr(system, "RUNNER_PLATFORM", "linux")
+
+
+@pytest.fixture(autouse=True)
+def _no_model_always_thinks(monkeypatch):
+    """The tests have no Ollama to ask for a model's template (test_always_thinks.py gives the real ones)."""
+    from app.services import always_thinks
+    monkeypatch.setattr(always_thinks, "_seen", {})
+    monkeypatch.setattr(always_thinks, "template_of", lambda model: "")

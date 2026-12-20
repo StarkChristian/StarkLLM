@@ -35,7 +35,7 @@ import { settingsHere } from '../utils/settingsRegister';
 import { SETTING_TEXT } from '../utils/settingsTexts';
 import { jumpToSetting } from '../utils/settingsJump';
 import { webTaskBridge } from '../utils/webTask';
-import { languagePartsHere } from '../utils/languageParts';
+import { languagePartsHere } from './languageParts';
 
 // the pages of the list (utils/settingsPages.js), with one line under the title
 const PAGES = [

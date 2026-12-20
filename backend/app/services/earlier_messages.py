@@ -161,20 +161,53 @@ def find(db, chat, question_row) -> list:
         return []
 
 
+def _fitting(found: list, window: int) -> list:
+    """The found lines as far as their share of the window goes."""
+    out, used = [], 0
+    for piece, line in found:
+        used += context_budget.estimate_tokens(line)
+        if used <= window * WINDOW_SHARE:
+            out.append((piece, line))
+    return out
+
+
+def _note(lines: list) -> dict:
+    return {"role": "system", "content": f"{HEAD}\n{untrusted.data_block(chr(10).join(f'- {line}' for line in lines))}"}
+
+
 def room(found: list, window: int) -> int:
-    return min(TOKENS + 100, int(window * WINDOW_SHARE) + 100) if found else 0
+    """What the note takes, no more: a flat 500 tokens pushed the end of the user's own letter out of the prompt."""
+    lines = [line for _, line in _fitting(found, window)]
+    return context_budget.estimate_messages([_note(lines)]) + 8 if lines else 0
+
+
+def give_way(found: list, messages: list, fitted, fresh: int = 0) -> tuple:
+    """(the lines that stay, fitted(them)). What belongs to this very question comes before a line looked up in the chat:
+    the passages of the user's documents, the exchange before the question and the newest `fresh` messages, which no
+    summary covers. The lines with the fewest words of the question go while one of these would be left out for them. A
+    passage that still stands there a second time is not missed. When the fresh messages do not all fit anyway, only the
+    last exchange counts: the lines are what is left of those that went."""
+    if not found:
+        return found, fitted(found)
+
+    def turns(out):
+        return sum(m.get("role") != "system" for m in out)
+    without, out = fitted([]), fitted(found)
+    passages, room_for = context_budget.passages(without), turns(without)
+    newest = min(fresh if fresh and room_for >= fresh else 3, room_for)
+    asked = _words(next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), ""))
+    while found and not (passages <= context_budget.passages(out) and turns(out) >= newest):
+        weakest = min(range(len(found)), key=lambda i: len(asked & _words(found[i][0])))
+        found = found[:weakest] + found[weakest + 1:]
+        out = fitted(found)
+    return found, out
 
 
 def add(messages: list, found: list, window: int) -> list:
     """messages with the found lines the prompt does not show anyway, in front of the question."""
     shown = " ".join(" ".join(str(m.get("content") or "").split()) for m in messages if m.get("role") == "user")
-    lines, used = [], 0
-    for piece, line in found:
-        used += context_budget.estimate_tokens(line)
-        if piece not in shown and used <= window * WINDOW_SHARE:
-            lines.append(f"- {line}")
+    lines = [line for piece, line in _fitting(found, window) if piece not in shown]
     ask = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=None)
     if not lines or ask is None:
         return messages
-    note = {"role": "system", "content": f"{HEAD}\n{untrusted.data_block(chr(10).join(lines))}"}
-    return messages[:ask] + [note] + messages[ask:]
+    return messages[:ask] + [_note(lines)] + messages[ask:]

@@ -543,6 +543,13 @@ def _data_blocks(text: str) -> list:
     return list(re.finditer(rf"<<<{BEGIN_DATA}>>>\n(.*?)\n<<<{END_DATA}>>>", text, re.S))
 
 
+def passages(messages: list) -> set:
+    """The different document passages of the system messages."""
+    return {p.strip() for m in messages if m.get("role") == "system" and isinstance(m.get("content"), str)
+            for block in _data_blocks(m["content"]) for p in _PASSAGE_START.split("\n\n" + block.group(1))
+            if p.strip().startswith(("[Document: ", "[Personal KB Document: "))}
+
+
 def trim_documents(head: list, over: int) -> tuple:
     """The leading system messages with the document passages shortened by at least `over` tokens: the last passages of
     the last block first (the search's lowest ranked; the knowledge base after the workspace), the first passage of

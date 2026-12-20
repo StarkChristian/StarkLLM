@@ -12,7 +12,7 @@ user paired it in Settings > Phone on the PC.
 | Home | A greeting, a large "Photograph a letter" button (the camera app takes the photo into the chosen workspace), the next deadlines, new documents and example questions; a question asked here starts a chat in the chosen workspace. New documents show sender · kind · amount as the PC read them (`dashboard/home`: `sender`, `letter_kind`, `asked_amount`, else the amount of the letter's deadline); the file name only when the PC found neither sender nor kind. The PC's flags are shown as they are: a letter with signs of a scam (`suspicious`) gets a red "Possible scam" tag and no amount; a letter with a hidden note to AI (`ai_note`, ignored by the PC) gets a calm, neutral "Check before paying" tag and keeps its amount. TalkBack reads what each tag means. |
 | Waiting questions | A question asked while the PC cannot be reached (`UNREACHABLE`, `UNREACHABLE_AWAY`, fully offline) waits on the phone, encrypted with its own Android Keystore key (`QuestionQueue`, `KeystoreBox`, at most 20). Home lists them ("Waiting for the PC", Cancel); a chat shows its own. While the app is open it asks the paired PC every 30 seconds (only the hello), then sends them one after the other to the same PC and workspace; answered ones can be opened from home. A question the PC refuses is marked and not tried again. Nothing is sent while the app is closed, and nothing goes anywhere but the paired PC. |
 | Drawer | Home, workspaces, deadlines, This PC, settings, and the latest chats of all workspaces. |
-| Ask about documents | Workspaces, chats, answers that stream in, formatted (headings, lists, bold, code), with the documents used as chips, the warning for quotations that are not in the documents, and Copy. Choice of the AI model (the PC's local chat models; Ollama's cloud models are not offered) and of the knowledge base. An answer goes on when the chat or the app is left (a short foreground service while it comes in). |
+| Ask about documents | Workspaces, chats, answers that stream in, formatted (headings, lists, bold, code), with the documents used as chips, the page "Sources of this answer" behind them (per document its places and the passages word for word, from the `evidence` the PC saves with the answer; an older PC without it: the names only), the warning for quotations that are not in the documents, and Copy. Choice of the AI model (the PC's local chat models; Ollama's cloud models are not offered) and of the knowledge base. An answer goes on when the chat or the app is left (a short foreground service while it comes in). |
 | Add | Camera (photo of a letter), photos, files (PDF, EPUB, Word, PowerPoint, text, images) into a workspace; the PC reads them, also the text in photos. "Share" from other apps does the same (only `content://` files of other apps); shared text goes into the question field. Photos are deleted on the phone after sending. |
 | Dictation | Hold the microphone button; the recording is turned into text by the speech model on the PC (not an online service) and lands in the question field. |
 | Deadlines | Overdue, today, this week, later, done; "Done" marks it on the PC. Colours by urgency from the PC's state (overdue red, today and this week amber, later neutral); the phone never counts days itself. "Add to calendar" opens the phone's calendar app with an all-day event filled in (Android's insert intent; no calendar permission, the app reads no calendar); the user saves it there, and a synced calendar then has it in its account. Reminders (off by default) check the PC every few hours while the phone is at home; no cloud push. A home-screen widget shows the next three. |
@@ -23,9 +23,33 @@ user paired it in Settings > Phone on the PC.
 | Tablets | On a large window (tablet, unfolded foldable) the content is at most 680 dp wide and centred with the theme's background at both sides, instead of stretching over the whole screen; a phone is narrower and does not change. On a smallest width of 600 dp or more the app says "device" instead of "phone" (resource folders `values-<language>-sw600dp`; "Settings > Phone" is the name of the PC's menu and stays). Chinese is `values-zh` (simplified), so "zh", "zh-Hans" and "zh-CN" all get it; before, only "zh-CN" did (`values-zh-rCN`) and a plain "zh" fell back. Traditional Chinese (zh-TW, zh-HK) is not translated and shows English. The Arabic and Persian texts have no tablet wording yet and keep "phone". |
 | Accessibility | Every button has a label for TalkBack (tested on each main screen); switches are one row with title and state; section titles are headings; the theme tiles are one group of choices. |
 
-The phone keeps only what it shows (chat list, the open chat, the next deadlines for the widget), the questions that wait
-for the PC (encrypted) and settings. No
-analytics, no crash reporting service, no Firebase, no Google Play services: the app can also be offered outside
+### Stored on the phone
+
+Everything is in the app's own storage: Android closes it to other apps and, on phones that came with Android 10 or later,
+encrypts it (file-based encryption). Nothing is in a cloud backup or goes to a new phone (`allowBackup="false"`, `data_extraction_rules.xml`).
+
+| What | Where | Protection |
+|---|---|---|
+| Device token of each paired PC | `link` (`LinkStore`) | encrypted by the app: AES-256-GCM, key in the Android Keystore; the key is deleted with the last PC |
+| Name, addresses, port, certificate fingerprint, device id and relay of each paired PC | `link` | Android's |
+| Waiting questions, at most 20, with their workspace and chat | `queue` (`QuestionQueue`) | encrypted by the app: AES-256-GCM, a Keystore key of its own |
+| All open deadlines of the PC in use, as last read (sender, amount and the text quoted from the letter) | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app: AES-256-GCM, a Keystore key of its own; deleted when the PC is changed or unpaired |
+| Names of the workspaces of each paired PC | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app with the same key; deleted when the PC is unpaired |
+| Settings, the chosen workspace and model, which permissions were asked for, which reminders were shown | `app` | Android's |
+| A photo for the PC, a dictation | cache | Android's; deleted after sending or cancelling, leftover photos at the next start |
+
+Chats, answers, the passages of "Sources of this answer" and documents are not stored; they are in memory while they are shown. Text shared from another app goes
+straight into the question field and is not stored by the app; a question being typed is part of the state Android keeps
+while the app is in the background. The widget has no storage of its own: it shows the next three of the deadlines
+above, with the app lock on only how many are open (the app itself still keeps them all).
+
+Deadlines and workspaces that an earlier version stored without its own encryption are encrypted at the first start
+after the update; the old copy is deleted last. When the Keystore key is gone, they count as never read: the app reads
+them from the PC again, and until then the widget says "Open StarkLLM to see your deadlines." It says the same before
+the first read. After a restart of the phone, Android starts the app, the widget's updates and the reminders only once
+the phone was unlocked (the app is not direct-boot aware); reminders that were due follow after that.
+
+No analytics, no crash reporting service, no Firebase, no Google Play services: the app can also be offered outside
 Google Play.
 
 Permissions: internet (the home network), camera (QR code and photos, only after a tap), microphone (only while the
@@ -58,7 +82,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|
    | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status` |
-   | ask | POST | `auth/login`, `chat/`, `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model) |
+   | ask | POST | `auth/login`, `chat/`, `chat/stop` (the phone's own answers only, see below), `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model), `voice/again` and `voice/done` (the same recording in another of the user's languages; the text was sent) |
    | work | POST, PUT, DELETE | `documents/{ws}/upload`, `dashboard/deadlines/done`, `chat/session/{id}`, `chat/save-partial` |
    | manage | POST | `/phone/v1/actions/backup-now`, `/phone/v1/actions/go-offline`: actions of the desktop app, not of the engine; the phone app asks for the fingerprint first (checked on the phone, not on the PC) |
 
@@ -70,6 +94,15 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    cloud models. The phone app therefore shows no Web switch. A PC whose phone link lets a phone's question search the
    web says so in its hello: `"features": ["web_search"]`; the switch then appears without a new phone app. No PC up to
    2.8.3 sends `features`.
+   Stop: the phone sends `"request_id"` with its question (`POST chat/`), an id it makes up: 1 to 36 letters, digits and
+   dashes, for example a UUID, a new one for every question. `POST chat/stop` with `{"request_id": "<the same id>"}` ends
+   that answer; the PC saves what there is with the status `stopped` and ends the stream of the question. The answer is
+   `{"stopped", "ended", "chat_id", "question_id", "message_id", "content"}`. In both calls the phone link puts
+   `phone:<device>:` in front of the id, so a phone never stops an answer of another phone or of the PC. An odd id gets 400
+   in `chat/stop` and is dropped from a question (it is answered). The stop may come before the question or after the
+   closed connection, and may be repeated. Only closing the connection ends the model too, but the answer is then saved as
+   `incomplete`. A PC up to 2.8.3 answers `chat/stop` with 404 and drops `request_id`: the app then closes the connection.
+   An answer that was stopped before its first word is saved as `*[Generation stopped]*`; the app shows its own words.
    Limits: request bodies up to 1 MB (documents 110 MB, dictation 25 MB); 20 wrong pairing codes or 5 wrong passwords
    block the address for 10 minutes; wrong codes do not close the pairing of the person at the PC. A device without a
    pairing that tries the port is listed as refused in Settings > Privacy and permissions (once per 10 minutes).
@@ -108,7 +141,7 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
   Galaxy Z Flip5's size and 130 % text, at the largest text and display size, half folded and on the cover screen.
   They check the TalkBack labels, cut texts and the layout, and write screenshots to `app/build/outputs/screens`
   (in CI: the `android-reports` artifact). The screens' test activity (`ScreensTestActivity`) is in debug builds only.
-- Google Play "Data safety": no data collected, none shared.
+- Google Play "Data safety": no data collected, none shared; what the app keeps stays on the phone (see "Stored on the phone").
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
 

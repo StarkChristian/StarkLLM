@@ -64,7 +64,8 @@ WORDS = {
         choose address try account run runs running phone network ask allow window yet saved question changed
         connection password own click sent stopped failed back tools while once stay same yourself see used
         reads reading found keep keeps shows available image colour color far away home server base
-        good""",
+        good
+        son die war pan fin""",
     "Turkish": """
         ben sen biz siz onlar bana sana ona bize size onlara beni seni onu bizi sizi onları benim senin onun bizim sizin
         onların kendi bu şu o bunu şunu bunun şunun buna şuna bunlar şunlar burada şurada orada bunda bundan ondan
@@ -122,7 +123,8 @@ WORDS = {
         ci file mis pu tâche tâches réponse recherche travail veuillez espace paramètres connexion hors adresse
         question cours compte compté fois clé données téléphone fenêtre base local entièrement choisissez
         demande abord cliquez utiliser vérifier réessayer message lu seul envoyé enregistré démarrage arrêté
-        accès exemple numéro image échec couleur automne nommé voisin notes erreur""",
+        accès exemple numéro image échec couleur automne nommé voisin notes erreur
+        grande carte""",
     "Spanish": """
         yo tú él ella nosotros vosotros ellos ellas usted ustedes me te se nos os le les lo la los las mi mis tu tus su
         sus mío mía nuestro nuestra el un una unos unas este esta esto estos estas ese esa eso esos esas aquel aquella al
@@ -154,7 +156,8 @@ WORDS = {
         conexión respuesta espacio búsqueda datos ajustes contraseña pregunta cuenta dirección clave local
         sesión ventana teléfono red usar vez así elija totalmente mensaje servidor descarga correo necesita
         vuelva haga acceso imagen sitio permitir aplicación volver pulse paso número ejemplo momento modo
-        intente color otoño vecino distancia alquiler taller mujer ejecuta clic memoria parte usa separados""",
+        intente color otoño vecino distancia alquiler taller mujer ejecuta clic memoria parte usa separados
+        come hijo hija pan casa grande""",
     "Italian": """
         io tu lui lei noi voi loro mi ti si ci vi me te se ne lo la li le gli il i l' un uno una un' mio mia miei mie tuo
         tua tuoi tue suo sua suoi sue nostro nostra vostro questo questa questi queste quest' quello quella quelli quelle
@@ -189,7 +192,8 @@ WORDS = {
         completamente accesso vengono usare usa messaggio corso volta clic versione riprova richiede scelga
         finché errore chiede codice salvato porta memoria immagine inserisca esempio parte momento carta base
         color colore autunno size foglio server
-        tengo""",
+        tengo
+        casa grande figlio figlia""",
     "Dutch": """
         ik jij je hij zij ze wij we jullie u mij me jou hem haar ons hen hun zich mijn jouw uw zijn onze
         de het een 't deze dit die dat geen elke elk alle alles veel meer minder weinig andere ander
@@ -213,7 +217,8 @@ WORDS = {
         maandag dinsdag woensdag donderdag vrijdag zaterdag zondag
         date size mis server taak taken antwoord zoekt instellingen opnieuw gelezen bericht sleutel
         wachtwoord venster vraag fout tijd zelf naast meeste kleur herfst blad bladeren buurman adres telefoon
-         vorige""",
+         vorige
+        son""",
     "Polish": """
         ja ty on ona ono my wy oni one mnie mi cię ci go mu jej ją nas nam was wam ich im się siebie mój moja moje moich
         moją moim mojego mojej twój twoja jego swój ten ta to te ci tego tej tym tych tę tą temu który która które
@@ -266,7 +271,8 @@ WORDS = {
         segunda terça quarta quinta sexta sábado domingo
         marca base ver tarefa tarefas resposta espaço pesquisa dados configurações senha pergunta endereço chave
         local sessão janela telefone rede usar vez assim escolha mensagem servidor volte acesso imagem permitir
-        voltar passo número exemplo momento modo tente cor outono vizinho distância erro""",
+        voltar passo número exemplo momento modo tente cor outono vizinho distância erro
+        come casa grande""",
 }
 
 # Endings of longer words (at least ENDING_FROM letters) that are in no list: one point, like a word; again for every

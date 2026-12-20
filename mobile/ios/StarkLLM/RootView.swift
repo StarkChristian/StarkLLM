@@ -19,6 +19,8 @@ struct RootView: View {
     @State private var unpairedNotice: String?
     /// the demo is shown (sample data, no PC)
     @State private var demo = false
+    /// the pages of the first start were read or skipped, or a PC was paired
+    @AppStorage(IntroView.key) private var introSeen = false
 
     init(store: LinkStore, reminders: Reminders, queue: @autoclosure () -> QuestionQueue = .live(),
          kept: @autoclosure () -> KeptData = .live(),
@@ -104,6 +106,8 @@ struct RootView: View {
     @ViewBuilder private var home: some View {
         if let pc {
             TodayView(pc: pc, path: $path).id(ObjectIdentifier(pc))
+        } else if !introSeen {
+            IntroView { introSeen = true }.themedScreen()
         } else {
             PairIntroView(store: store, onPaired: connect, onDemo: startDemo).themedScreen()
         }
@@ -115,17 +119,27 @@ struct RootView: View {
                 if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
             })
             .menuButton()
+        } else if case .help = route {
+            GuideView().menuButton()
         } else if let pc {
             switch route {
             case .chat(let chat):
                 // the new chat takes the place of the open one: Back leads where it led before
                 ChatView(model: chat, pc: pc) { path = path.dropLast() + [.chat(pc.newChat(in: $0))] }.id(ObjectIdentifier(chat))
+            case .documents:
+                DocumentsView(pc: pc) {
+                    // also the one the menu lists and later questions ask in, as after choosing it there
+                    pc.workspaceID = $0.id
+                    path.append(.chat(pc.newChat(in: $0)))
+                }
+                .menuButton()
             case .deadlines:
                 DeadlinesView(pc: pc).menuButton()
             case .privacy:
                 PrivacyView(pc: pc).menuButton()
-            case .pc, .settings:
-                ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) }).menuButton()
+            case .pc, .settings, .help:
+                ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) },
+                           privacy: { path.append(.privacy) }).menuButton()
             }
         }
     }
@@ -172,7 +186,7 @@ struct RootView: View {
 
     private func connect() {
         // what is open belongs to the PC that was shown before; Settings belongs to none
-        if path != [.settings] { path = [] }
+        if path != [.settings], path != [.help] { path = [] }
         // the share extension shows the same demo
         AppGroup.defaults?.set(DemoChatService.isOn, forKey: DemoChatService.key)
         demo = DemoChatService.isOn
@@ -185,6 +199,7 @@ struct RootView: View {
             return
         }
         guard let current = store.current else { pc = nil; return }
+        introSeen = true
         let token = store.token(for: current)
         pc = PCModel.live(current, store: store, queue: queue, kept: kept) {
             // only the PC in use: a late answer of one that was used before does not unpair this one

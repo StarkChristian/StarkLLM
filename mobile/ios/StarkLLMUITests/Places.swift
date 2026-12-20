@@ -16,7 +16,7 @@ extension XCUIApplication {
         return textViews.firstMatch.exists ? textViews.firstMatch : textFields.matching(NSPredicate(format: "identifier != 'menu_search'")).firstMatch
     }
 
-    enum Place: String { case home, deadlines, pc, privacy, settings }
+    enum Place: String { case home, documents, deadlines, pc, privacy, settings, help }
 
     /// the side menu: opened by its button, or beside the screens on a wide window
     @MainActor

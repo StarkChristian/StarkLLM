@@ -140,10 +140,11 @@ export default function StudioModal({
     const voice = pageVoice(voices, utterance.lang, offlineRef.current);
     if (voice === null) {
       setIsPlaying(false);
-      setError(t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.'));
+      setError(offlineRef.current ? t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.')
+        : t('There is no voice on this PC for the language of this text.'));
       return;
     }
-    if (voice) utterance.voice = voice;
+    utterance.voice = voice;
 
     // Use distinct pitch for Alex vs Taylor
     if (turn.speaker === 'Taylor') {
@@ -419,7 +420,7 @@ export default function StudioModal({
                     {results.study_guide.quiz.map((q, idx) => (
                       <div key={idx} className={styles.quizCard}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>Question {idx + 1}</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>{t('Question {number}', { number: idx + 1 })}</span>
                           <button
                             className={styles.revealBtn}
                             onClick={() => setRevealedQuiz(prev => ({ ...prev, [idx]: !prev[idx] }))}

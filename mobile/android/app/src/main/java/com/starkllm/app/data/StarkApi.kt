@@ -11,7 +11,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -531,19 +533,40 @@ class StarkApi(
 
     suspend fun action(name: String): ActionResult = post("/phone/v1/actions/$name", "{}", ActionResult.serializer())
 
-    /** A photo or document into a workspace; the PC reads it (OCR for photos) like any other upload. */
-    suspend fun upload(workspaceId: Int, fileName: String, file: RequestBody): UploadResult = withContext(Dispatchers.IO) {
+    /**
+     * A photo or document into a workspace; the PC reads it (OCR for photos) like any other upload. onSent: how much is out.
+     * Cancelling the coroutine closes the connection; the PC throws away a file that did not arrive whole.
+     */
+    suspend fun upload(workspaceId: Int, fileName: String, file: RequestBody, onSent: (Float) -> Unit = {}): UploadResult = stoppable { register ->
         val form = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("file", fileName, file).build()
-        check(execute("POST", "/api/v1/documents/$workspaceId/upload", form)).use { afterSent { json.decodeFromString(UploadResult.serializer(), it.body.string()) } }
+        check(execute("POST", "/api/v1/documents/$workspaceId/upload", CountedBody(form, onSent), register = register))
+            .use { json.decodeFromString(UploadResult.serializer(), it.body.string()) }
     }
 
-    /** Dictation: the recording is turned into text by the speech model on the PC, not by an online service. */
-    suspend fun transcribe(audio: ByteArray, fileName: String, mime: String, language: String?): String = withContext(Dispatchers.IO) {
+    /**
+     * Dictation: the recording is turned into text by the speech model on the PC, not by an online service. The PC
+     * chooses among the languages the user speaks ("auto": they are stored on the PC); the language of this app and
+     * [phoneLanguages] only count until the user chose there, and none is forced on the recording
+     * (docs/dictation-languages.md). A PC from before ignores these fields and finds the language by itself.
+     */
+    suspend fun transcribe(audio: ByteArray, fileName: String, mime: String, appLanguage: String, phoneLanguages: List<String>): Transcription = withContext(Dispatchers.IO) {
         val form = MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart("file", fileName, audio.toRequestBody(mime.toMediaType()))
-            .apply { if (language != null) addFormDataPart("language", language) }
+            .addFormDataPart("languages", "auto")
+            .addFormDataPart("ui_language", appLanguage)
+            .apply { if (phoneLanguages.isNotEmpty()) addFormDataPart("phone_languages", phoneLanguages.joinToString(",")) }
             .build()
-        check(execute("POST", "/api/v1/voice/transcribe", form)).use { afterSent { json.decodeFromString(Transcription.serializer(), it.body.string()).text.trim() } }
+        check(execute("POST", "/api/v1/voice/transcribe", form)).use { afterSent { json.decodeFromString(Transcription.serializer(), it.body.string()) } }
+    }
+
+    /** The same recording written down in another of the user's languages, while the PC still has it in memory */
+    suspend fun transcribeAgain(id: String, language: String): Transcription =
+        post("/api/v1/voice/again", json.encodeToString(DictationAgain.serializer(), DictationAgain(id, language)), Transcription.serializer())
+
+    /** The dictated text went out (kept) or not: the PC drops the recording, and counts the language when it was kept */
+    suspend fun dictationDone(id: String, kept: Boolean) = withContext(Dispatchers.IO) {
+        val body = json.encodeToString(DictationDone.serializer(), DictationDone(id, kept)).toRequestBody(JSON_TYPE)
+        check(execute("POST", "/api/v1/voice/done", body)).close()
     }
 
     /**
@@ -551,12 +574,32 @@ class StarkApi(
      * id (new chats get one from the PC). Cancelling the coroutine stops the answer. A connection that breaks after the
      * question went out throws SENT: the question is not sent again.
      */
-    suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
+    suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = stoppable { register ->
+        val body = json.encodeToString(ChatRequest.serializer(), request).toRequestBody(JSON_TYPE)
+        check(execute("POST", "/api/v1/chat/", body, register = register)).use { res ->
+            val chatId = res.header("X-Chat-ID")?.toIntOrNull() ?: request.chatId ?: 0
+            onChat(chatId)
+            val text = StringBuilder()
+            InputStreamReader(res.body.byteStream(), Charsets.UTF_8).use { reader ->
+                val buf = CharArray(1024)
+                while (true) {
+                    val n = reader.read(buf)
+                    if (n < 0) break
+                    text.appendRange(buf, 0, n)
+                    onText(text.toString())
+                }
+            }
+            chatId
+        }
+    }
+
+    /** A question or an upload that can be stopped: cancelling the coroutine closes its calls ([block] registers them) */
+    private suspend fun <T> stoppable(block: (register: (Call) -> Unit) -> T): T = coroutineScope {
         val scope = this
         val calls = Calls()
-        // "Stop": the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion
-        // handler of the job runs only after the read ended). This watcher is cancelled with it at once and closes the
-        // connection, which ends the read with an IOException.
+        // the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion handler of
+        // the job runs only after the read ended). This watcher is cancelled with it at once and closes the connection,
+        // which ends the read with an IOException.
         val watcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
@@ -566,39 +609,33 @@ class StarkApi(
         }
         try {
             withContext(Dispatchers.IO) {
-                val body = json.encodeToString(ChatRequest.serializer(), request).toRequestBody(JSON_TYPE)
                 try {
-                    check(execute("POST", "/api/v1/chat/", body, register = calls::add)).use { res ->
-                        val chatId = res.header("X-Chat-ID")?.toIntOrNull() ?: request.chatId ?: 0
-                        onChat(chatId)
-                        val text = StringBuilder()
-                        InputStreamReader(res.body.byteStream(), Charsets.UTF_8).use { reader ->
-                            val buf = CharArray(1024)
-                            while (true) {
-                                val n = reader.read(buf)
-                                if (n < 0) break
-                                text.appendRange(buf, 0, n)
-                                onText(text.toString())
-                            }
-                        }
-                        chatId
-                    }
+                    block(calls::add)
                 } catch (e: IOException) {
                     // stopped: a CancellationException, not an error. The outer scope is asked: it is cancelled before
                     // its children are, so also when the watcher closed the connection before this child was cancelled
                     scope.ensureActive()
-                    // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
-                    // and saves the answer on its own, the app fetches it later; never asked a second time
+                    // it went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes and saves
+                    // the answer on its own, the app fetches it later; never sent a second time
                     throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())
                 }
             }
         } finally {
-            calls.done()            // a complete answer: nothing left to close (a finished call is not touched)
+            calls.done()            // complete: nothing left to close (a finished call is not touched)
             watcher.cancel()
         }
     }
 
-    /** The calls of one answer, so that "Stop" can close them from another thread */
+    /**
+     * "Stop" on the PC: the model ends, and what it wrote is saved as stopped. Closing the connection ends the model as
+     * well, but the PC then takes the answer for a broken one. A PC up to 2.8.3 refuses this call.
+     */
+    suspend fun stopAnswer(requestId: String) = withContext(Dispatchers.IO) {
+        val body = buildJsonObject { put("request_id", requestId) }.toString().toRequestBody(JSON_TYPE)
+        check(execute("POST", "/api/v1/chat/stop", body)).close()
+    }
+
+    /** The calls of one answer or upload, so that "Stop" can close them from another thread */
     internal class Calls {
         private val calls = mutableListOf<Call>()
         private var closed = false

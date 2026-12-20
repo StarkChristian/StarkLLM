@@ -15,11 +15,22 @@ Ask StarkLLM about your documents in your own words. Each chat belongs to a work
 
 Under an answer, **Documents** or **Knowledge base** names the files it used. Click it to see the passages and open the page. Use the buttons under a message to **Copy to clipboard**, **Edit message**, **Regenerate response**, **Remember this**, **Play audio** or **Save this answer as Word or PDF**.
 
+**Play audio** reads the answer in the language it is written in. If this PC has no voice for that language, StarkLLM says so under the answer and, if there is one, offers it with its size. All voices are under **Settings** > **Look and language** > **Languages**; there you can also remove them.
+
 Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
 
 Above the conversation you find **Side questions**, **Summarize this chat** and **Export chat**. Point at one of these buttons, or reach it with `Tab`, to read what it does. To rename, pin, move or delete a chat, point at it in the sidebar.
 
 From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
+
+## Dictate {#dictation}
+
+The first time, StarkLLM fetches a speech model once (about 150 MB) and shows how far it is. After that your words stay on this PC and no internet is needed. The model starts while you are still speaking.
+
+- Before your first dictation StarkLLM asks once which languages you speak. The languages of the app, of this computer with its keyboards and of your recent chats are already ticked; one click is enough. You can change this in **Settings** > **Look and language** > **Languages** under **Languages I speak**. With several languages, buttons after each dictation offer the same recording in the others.
+- The names of your open workspace and its documents help it to write names correctly. They stay on this PC.
+- On a fast enough PC, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
+- Persian and Arabic: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong PC that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
 
 ## Options for your question {#options}
 

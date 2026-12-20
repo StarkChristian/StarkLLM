@@ -96,13 +96,17 @@ struct DemoChatService: ChatService {
         }
         return ChatSession(chatID: 42, title: title, messages: [
             SessionMessage(role: "user", content: question),
-            SessionMessage(role: "assistant", content: full, sources: AnswerSources(
+            SessionMessage(role: "assistant", content: full, sources: Self.photo ? Self.photoSources : AnswerSources(
                 documents: Self.latin ? ["07_rechnung_de.txt", "electricity.pdf"] : ["electricity.pdf", "contract.pdf"],
                 unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [],
                 // the first document with a passage, the other as an older PC sends it: its name only
                 passages: [Self.latin ? "07_rechnung_de.txt" : "electricity.pdf": [Self.passage(of: answer)]])),
         ])
     }
+    /// `-StarkDemoPhoto YES`: the answer was written from a photographed letter, and from the summary of another document
+    private static var photo: Bool { UserDefaults.standard.bool(forKey: "StarkDemoPhoto") }
+    private static let photoSources = AnswerSources(
+        documents: ["letter.jpg (Image (OCR))", "contract.pdf (summary of the whole document)"], unverifiedQuotes: [], photoCheck: ["ws:1"])
     /// the sentence the sample answer quotes from the letter, or its last line
     static func passage(of answer: String) -> String {
         String(answer.split(separator: "\n").last ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "> "))
@@ -175,7 +179,7 @@ struct DemoChatService: ChatService {
         return UploadResult(id: 7, status: "extracting")
     }
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult { UploadResult(id: 7, status: "indexed") }
-    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription {
         try await Task.sleep(for: .seconds(2))
         // unsure of the language: the line "Written down as English." with "Change to German" shows in the demo
         return Transcription(text: String(localized: "demo_dictation"), language: L.language ?? "en", id: "demo")
@@ -186,7 +190,7 @@ struct DemoChatService: ChatService {
     }
     func dictationDone(id: String, kept: Bool) async throws {}
     func setDeadlineDone(key: String, done: Bool) async throws {}
-    func stopAnswer(chatID: Int) async throws {}
+    func stopAnswer(requestID: String) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         // `-StarkDemoSlowAnswer <seconds>`: the PC takes long until its first sign

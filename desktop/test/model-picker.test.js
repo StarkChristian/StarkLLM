@@ -87,7 +87,7 @@ test('the tiers of Macs go by memory and the models fit into the one pool', asyn
   // without Mac tiers in the file the processor tier applies, never a graphics card tier
   assert.strictEqual(tiers.chooseTier(await fakeMac(64, 'Apple M2'), TIERS.filter((t) => t.kind !== 'unified')).id, 'cpu');
   // sizes on disk in GB (llm_service.py RECOMMENDED_MODELS)
-  const size = { 'qwen3:4b': 2.5, 'qwen3:8b': 5.2, 'qwen3:14b': 9.3 };
+  const size = { 'qwen3:4b-instruct': 2.5, 'qwen3:8b': 5.2, 'qwen3:14b': 9.3 };
   for (const gb of [8, 16, 24, 32, 64]) {
     const m = await fakeMac(gb, 'Apple M2');
     assert.ok(size[(await tier(gb)).text] * 1e9 * 1.25 <= hardware.forModelChoice(m).vramBytes, `${gb} GB`);
@@ -109,7 +109,7 @@ test('on a new PC the recommended model of its tier is preselected and downloade
 test('a PC without a graphics card gets a small model', () => {
   const hw = profile(16);
   const c = chooseModels({ installed: [], hw: hardware.forModelChoice(hw), recommended: tiers.chooseTier(hw, TIERS) });
-  assert.strictEqual(c.text, 'qwen3:4b');
+  assert.strictEqual(c.text, 'qwen3:4b-instruct');
   assert.strictEqual(c.vision, 'gemma3:4b');
 });
 

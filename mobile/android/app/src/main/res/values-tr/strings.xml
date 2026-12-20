@@ -15,9 +15,14 @@
     <string name="suggestion_2">En yeni belgeyi özetleyin.</string>
     <string name="suggestion_3">Ne kadar ödemem gerekiyor ve ne zamana kadar?</string>
     <string name="copy">Kopyala</string>
+    <string name="sources_title">Bu yanıtın kaynakları</string>
+    <string name="sources_note">Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın.</string>
     <string name="copied">Kopyalandı</string>
-    <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Telefon ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da telefondan bilgisayara kadar şifrelidir ve yalnızca yanıtları gösterir.</string>
+    <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Telefon ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da telefondan bilgisayara kadar şifrelidir. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.</string>
     <string name="scan_button">QR kodunu tara</string>
+    <string name="choose_qr_picture">Kodun bir resmini seçin</string>
+    <string name="paste_pairing_link">Ya da bilgisayarınızdaki StarkLLM\'in kopyaladığı bağlantıyı yapıştırın:</string>
+    <string name="paste_link">Bağlantıyı yapıştır</string>
     <string name="scan_hint">Kamerayı bilgisayarınızın ekranındaki QR koduna doğrultun.</string>
     <string name="camera_permission_needed">StarkLLM kamerayı yalnızca siz dokunduğunuzda kullanır: bilgisayarınızın QR kodunu okumak ya da bilgisayarınız için bir mektubu fotoğraflamak için. Arka planda hiçbir şey kaydedilmez.</string>
     <string name="not_a_starkllm_code">Bu bir StarkLLM eşleme kodu değil.</string>
@@ -76,6 +81,7 @@
     <string name="home_subtitle">Belgeleriniz hakkında ne öğrenmek istersiniz?</string>
     <string name="loading">Yükleniyor…</string>
     <string name="no_deadlines">Açık son tarih yok.</string>
+    <string name="widget_unread">Son tarihlerinizi görmek için StarkLLM’i açın.</string>
     <string name="recent_documents">Yeni belgeler</string>
     <string name="inbox_new">Yeni: %1$d</string>
     <string name="attach">Ekle</string>
@@ -103,10 +109,16 @@
     <string name="manage_workspaces">Çalışma alanlarını yönet</string>
     <string name="home_title">Bugün</string>
     <string name="new_chat_hint">Bir mektup ya da başka bir şey hakkında sorun</string>
-    <string name="asks_in">Şurada sorar:</string>
+    <!-- for a native reader to check: the label before the workspace a new chat goes to ("Asks in [Letters]"); the same words as on the iPhone -->
+    <string name="asks_in">Soru yeri:</string>
     <string name="recent_chats">Son sohbetler</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
+    <string name="dictation_written_as">Şu dilde yazıldı: %1$s.</string>
+    <string name="dictation_change_to">Şuna değiştir: %1$s</string>
+    <string name="dictation_keep">Kalsın</string>
+    <string name="dictation_unclear">Kayıt anlaşılamadı. Lütfen yeniden deneyin.</string>
+    <string name="dictation_gone">Kayıt artık bilgisayarda değil. Lütfen yeniden dikte edin.</string>
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>
     <string name="action_backup_failed">Bilgisayardaki yedekleme olmadı. Bilgisayarda Ayarlar &gt; Yedekleme\'ye bakın.</string>
     <string name="action_offline_started">Bilgisayar StarkLLM\'i tamamen çevrimdışı yapıyor. Lütfen bilgisayarda kontrol edin.</string>
@@ -141,7 +153,7 @@
     <string name="actions">Bilgisayarda işlemler</string>
     <string name="action_backup">Şimdi yedekle</string>
     <string name="action_offline">Tamamen çevrimdışı yap</string>
-    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve izinler).</string>
+    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar &gt; Gizlilik ve izinler).</string>
     <string name="action_offline_go">Çevrimdışı yap</string>
     <string name="actions_not_allowed">Bu telefondan yedekleme başlatmak veya StarkLLM\'i çevrimdışı yapmak için bilgisayarda Ayarlar &gt; Telefon bölümünden \"yönetme\" izni verin.</string>
     <string name="paired_pcs">Eşlenen bilgisayarlar</string>
@@ -220,15 +232,15 @@
     <string name="help_add_title">Mektup ve dosya gönderme</string>
     <string name="help_add">• \"+\" &gt; Kamera: bir mektubu fotoğraflayın; bilgisayar metni okur (OCR).\n• \"+\" &gt; Fotoğraflar veya Dosyalar: PDF, EPUB, Word, PowerPoint, metin, görseller.\n• Diğer uygulamalardan: Paylaş &gt; StarkLLM, ardından çalışma alanını seçin.\n• Bilgisayar onu dizinler; kısa süre sonra soru sorabilirsiniz.</string>
     <string name="help_dictate_title">Dikte etme</string>
-    <string name="help_dictate">• Konuşurken mikrofon düğmesini basılı tutun, sonra bırakın.\n• Kayıt bilgisayarınıza gider; onun konuşma modeli metni soru alanına yazar. Çevrim içi hizmet yok.\n• İlk seferde bilgisayar konuşma modelini bir kez indirir.</string>
+    <string name="help_dictate">• Konuşurken mikrofon düğmesini basılı tutun, sonra bırakın.\n• Kayıt bilgisayarınıza gider; onun konuşma modeli metni soru alanına yazar. Çevrim içi hizmet yok.\n• İlk seferde bilgisayar konuşma modelini bir kez indirir.\n• Telefonunuzda ayarlı dillerin listesi, dilinizi tanıması için kayıtla birlikte bilgisayarınıza gider. Bilgisayarınız bu listeyi saklamaz.</string>
     <string name="help_deadlines_title">Son tarihler ve hatırlatmalar</string>
     <string name="help_deadlines">• Bilgisayar vade tarihlerini ve tutarları mektuplarınızdan sabit kurallarla okur (yapay zekâ tahmini yok).\n• \"Tamamlandı\" bir son tarihi ödendi ya da halledildi olarak işaretler, bilgisayarda da.\n• Ayarlar &gt; Son tarih hatırlatıcıları: telefon evdeyken birkaç saatte bir bilgisayara bakar.\n• \"StarkLLM son tarihleri\" widget\'ı: ana ekrana uzun basın &gt; Widget\'lar.</string>
     <string name="help_pcs_title">Bilgisayarlar ve telefon izinleri</string>
     <string name="help_pcs">• Bilgisayarda Ayarlar &gt; Telefon her telefon için belirler: yalnızca sormak, sormak ve belge göndermek ya da bilgisayarı da yönetmek.\n• \"Bu bilgisayar\" modeli, yedeklemeyi ve korumayı gösterir; \"yönetme\" izninde parmak izinizden sonra Şimdi yedekle ve Tamamen çevrimdışı yap sunar.\n• Birden çok bilgisayar: menüden geçin.</string>
     <string name="help_privacy_title">Gizlilik ve güvenlik</string>
-    <string name="help_privacy">• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz; telefon yalnızca yanıtları gösterir.\n• Bağlantı şifrelidir ve telefon yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Telefonun anahtarı Android Keystore\'da kilitlidir; uygulamada bulut yedeği, reklam ve izleme yoktur.\n• Ayarlar &gt; Uygulama kilidi, uygulama açılırken parmak izinizi ister.</string>
+    <string name="help_privacy">• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.\n• Bağlantı şifrelidir ve telefon yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Telefonun anahtarı Android Keystore\'da kilitlidir; uygulamada bulut yedeği, reklam ve izleme yoktur.\n• Ayarlar &gt; Uygulama kilidi, uygulama açılırken parmak izinizi ister.\n• Telefonunuzda ayarlı dillerin listesi, dilinizi tanıması için kayıtla birlikte bilgisayarınıza gider. Bilgisayarınız bu listeyi saklamaz.</string>
     <string name="help_trouble_title">Bir şey çalışmazsa</string>
-    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden geri açın.</string>
+    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bağlantıyı bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden yeniden açın.</string>
     <string name="camera_unavailable">Kamera şu anda kullanılamıyor (bu telefonda kamera yok veya başka bir uygulama kullanıyor). Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
     <string name="permission_title">İzin gerekli</string>
     <string name="open_settings">Ayarları aç</string>
@@ -262,6 +274,7 @@
     <string name="src_chapter">Kitap bölümü “%1$s”</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
+    <string name="src_summary">Belgenin tamamının özeti</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>
     <string name="home_photo_hint">Bilgisayarınızdaki \"%1$s\" alanına gider</string>
     <string name="add_to_calendar">Takvime ekleyin</string>
@@ -308,8 +321,6 @@
     <string name="mode_connected_hint">PC bu telefona evde ve izin verdiyseniz ev dışında yanıt verir.</string>
     <string name="mode_offline">Tamamen çevrimdışı</string>
     <string name="mode_offline_hint">PC\'deki StarkLLM bu telefonunki dahil her bağlantıyı reddeder.</string>
-    <string name="mode_confidential">Gizli</string>
-    <string name="mode_confidential_hint">En sıkı mod. Yalnızca PC\'de ayarlanır.</string>
     <string name="privacy_switch_note">Telefon yalnızca daha gizli hâle getirebilir. Geri almak için PC\'de değiştirin.</string>
     <string name="mode_now">şimdi</string>
     <string name="documents_none">Yeni belge yok.</string>
