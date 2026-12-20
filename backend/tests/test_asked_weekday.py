@@ -96,3 +96,20 @@ def test_the_whole_chat(env, stream):  # noqa: F811
     said = text_of(ask("An welchem Wochentag beginnt die Dachreparatur?", stream, chat_id, tools=[]), stream)
     assert said.strip() == "An einem Mittwoch."
     assert "14 April 2027 = Mittwoch" in asked[1]["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("question,code,answer", [
+    ("Which weekday is Christmas?", "en", "Friday"), ("Which weekday is the Christmas party?", "en", "On a Friday."),
+    ("Welcher Wochentag ist Heiligabend?", "de", "Donnerstag"), ("\u5723\u8bde\u8282\u662f\u661f\u671f\u51e0?", "zh", "\u661f\u671f\u4e94"),
+    ("\u06a9\u0631\u06cc\u0633\u0645\u0633 \u0686\u0646\u062f\u0634\u0646\u0628\u0647 \u0627\u0633\u062a\u061f", "fa", "\u062c\u0645\u0639\u0647")])
+def test_a_question_about_something_else_leaves_the_answer(question, code, answer):
+    """An unrelated date in the chat made "Friday" for Christmas 2026 a "Wednesday" (review, 20 December 2026)."""
+    meant = asked_weekday.find(question, ["Please remind me about 5 May 2027.", "The party for Ali is on 6 May 2027."], TODAY)
+    assert meant.sure is None and weekday_fix.fix(answer, TODAY, code, question, meant=meant.sure) == answer
+
+
+@pytest.mark.parametrize("question", [
+    "And which weekday is that?", "Und welcher Wochentag ist das?", "\u90a3\u5929\u662f\u661f\u671f\u51e0?",
+    "\u305d\u308c\u306f\u4f55\u66dc\u65e5\u3067\u3059\u304b?", "\u0622\u0646 \u0631\u0648\u0632 \u0686\u0647 \u0631\u0648\u0632\u06cc \u0627\u0632 \u0647\u0641\u062a\u0647 \u0627\u0633\u062a\u061f", "\u0648\u0623\u064a \u064a\u0648\u0645 \u0645\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0647\u0630\u0627\u061f"])
+def test_a_question_that_names_nothing_means_the_date_before(question):
+    assert asked_weekday.find(question, ["The roof repair starts on 14 April 2027."], TODAY).sure == DAY

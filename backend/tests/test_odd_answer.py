@@ -88,3 +88,19 @@ def test_the_chat_asks_once_more(env, stream):  # noqa: F811
     assert text_of(r, stream).strip() == "Der Kessel kostet mit Steuer 4.760 Euro."
     assert len(asked) == 2 and asked[1]["messages"][-1]["content"] == odd_answer.NUDGE and asked[0]["messages"] == asked[1]["messages"][:-1]
     assert saved(int(r.headers["X-Chat-ID"]) if stream else r.json()["chat_id"])[-1].strip().startswith("Der Kessel")
+
+
+@pytest.mark.parametrize("question,answers", [
+    ("How many days? When?", "Twelve|Fifteen|Twenty-eight|Tomorrow|Next week|Done"), ("Wie viele? Wann?", "Zw\u00f6lf|Achtundzwanzig|Drei\u00dfig|Morgen|N\u00e4chste Woche"),
+    ("Quand ?", "Demain|Douze"), ("\u00bfCu\u00e1ndo?", "Ma\u00f1ana|Veintiocho"), ("Quando?", "Domani|Ventotto"), ("Ne zaman?", "Yar\u0131n|Yirmi"),
+    ("\u4ec0\u4e48\u65f6\u5019?", "\u660e\u5929|\u5341\u4e8c"), ("\u3044\u3064?", "\u660e\u65e5|\u6765\u9031"),
+    ("\u0645\u062a\u0649\u061f \u0643\u0645\u061f", "\u063a\u062f\u0627\u064b|\u0639\u0634\u0631\u0648\u0646"), ("\u0686\u0646\u062f \u0646\u0641\u0631\u061f \u0686\u0647 \u0648\u0642\u062a\u061f", "\u062f\u0648\u0627\u0632\u062f\u0647|\u0641\u0631\u062f\u0627|\u0628\u06cc\u0633\u062a|\u0633\u0627\u0644 \u0622\u06cc\u0646\u062f\u0647")])
+def test_numbers_and_days_in_words_are_answers(question, answers):
+    for answer in answers.split("|"):
+        assert not odd_answer.is_odd(answer, question), answer
+
+
+def test_the_second_thoughts_are_not_shown_again():
+    ct = SimpleNamespace(req=SimpleNamespace(message=ASK["en"]), model_name="m", tool_result_turn=False)
+    left = [["<think>hm</think>", "Archive"], ["<thi", "nk>again", "</think>It ", "costs 4,760."]]
+    assert "".join(odd_answer.streamed(lambda m: iter(left.pop(0)), ct)([])) == "<think>hm</think>It costs 4,760."
