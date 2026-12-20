@@ -44,14 +44,18 @@ public struct SessionMessage: Decodable, Equatable, Sendable {
     public var role: String
     public var content: String
     public var sources: AnswerSources
-    /// complete, generating (being written now, not saved yet), stopped or error (docs/phone-answer-api.md); older PCs
-    /// send none
+    /// complete, generating (being written now), stopped, error, or incomplete (the PC was closed, or the connection
+    /// ended, while it was written); the PC sends null for a whole one
     public var status: String
+    /// the PC says how its answers ended; older ones send no status at all
+    public var saysHowItEnded: Bool
 
     enum CodingKeys: String, CodingKey { case role, content, sources, status }
 
-    public init(role: String, content: String, sources: AnswerSources = .none, status: String = "complete") {
+    public init(role: String, content: String, sources: AnswerSources = .none, status: String = "complete",
+                saysHowItEnded: Bool = true) {
         (self.role, self.content, self.sources, self.status) = (role, content, sources, status)
+        self.saysHowItEnded = saysHowItEnded
     }
 
     public init(from decoder: Decoder) throws {
@@ -60,6 +64,7 @@ public struct SessionMessage: Decodable, Equatable, Sendable {
         content = try c.value(.content, "")
         sources = (try? c.decodeIfPresent(AnswerSources.self, forKey: .sources)) ?? .none
         status = try c.value(.status, "complete")
+        saysHowItEnded = c.contains(.status)
     }
 }
 
@@ -72,7 +77,8 @@ public struct ChatSession: Decodable, Equatable, Sendable {
     public var generating: Bool
     /// the chat's latest answer: generating, complete, stopped, error; nil: the PC knows of no recent one
     public var answerStatus: String?
-    /// the PC finishes and saves an answer by itself when the connection breaks; older PCs save what there was
+    /// the PC says how an answer ended, so one that was cut off on the way may be whole there; older PCs save what there
+    /// was and do not say that it is not all
     public var finishesAnswers: Bool
 
     enum CodingKeys: String, CodingKey { case chatID = "chat_id", title, messages, generating, answerStatus = "answer_status" }
@@ -88,18 +94,30 @@ public struct ChatSession: Decodable, Equatable, Sendable {
         chatID = try c.decode(Int.self, forKey: .chatID)
         title = try c.value(.title, "")
         messages = try c.value(.messages, [])
-        generating = try c.value(.generating, false)
+        // today's PC says it only with the message itself
+        generating = try c.value(.generating, messages.last?.status == "generating")
         answerStatus = try c.decodeIfPresent(String.self, forKey: .answerStatus)
-        finishesAnswers = c.contains(.generating)
+        finishesAnswers = c.contains(.generating) || messages.last?.saysHowItEnded == true
+    }
+
+    /// how the chat's newest answer stands; a question without an answer has failed (Android: `statusOf`)
+    public var ending: AnswerEnding {
+        if generating { return .writing }
+        guard let last = lines.last else { return .whole }
+        if last.isQuestion { return answerStatus == "stopped" ? .stopped : .failed }
+        return last.streaming ? .writing : last.failed ? .failed : last.stopped ? .stopped : last.incomplete ? .incomplete : .whole
     }
 
     /// the questions and answers (not the system's and the tools' messages)
     public var lines: [ChatLine] {
         messages.filter { $0.role == "user" || $0.role == "assistant" }
             .map { ChatLine(role: $0.role, text: $0.content, sources: $0.sources, streaming: $0.status == "generating",
-                            failed: $0.status == "error", stopped: $0.status == "stopped") }
+                            failed: $0.status == "error", stopped: $0.status == "stopped", incomplete: $0.status == "incomplete") }
     }
 }
+
+/// How an answer ended, or that it is still being written
+public enum AnswerEnding: Equatable, Sendable { case whole, writing, stopped, failed, incomplete }
 
 /// One line of the chat as the app shows it
 public struct ChatLine: Equatable, Sendable {
@@ -109,11 +127,13 @@ public struct ChatLine: Equatable, Sendable {
     public var streaming: Bool
     public var failed: Bool
     public var stopped: Bool
+    /// the PC was closed, or the connection ended, while it was written
+    public var incomplete: Bool
 
     public init(role: String, text: String, sources: AnswerSources = .none, streaming: Bool = false, failed: Bool = false,
-                stopped: Bool = false) {
+                stopped: Bool = false, incomplete: Bool = false) {
         (self.role, self.text, self.sources, self.streaming, self.failed) = (role, text, sources, streaming, failed)
-        self.stopped = stopped
+        (self.stopped, self.incomplete) = (stopped, incomplete)
     }
 
     public var isQuestion: Bool { role == "user" }
@@ -122,7 +142,7 @@ public struct ChatLine: Equatable, Sendable {
 /// The engine names a source "file (locator)" in English: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (OCR))",
 /// "notes.md (Chunk 3)", "talk.m4a (Time 00:01:05)". The app shows the locator in its own language (as on the PC).
 public struct SourceLabel: Equatable, Sendable {
-    public enum Place: Equatable, Sendable { case page(String), photo, part(String), time(String), other(String) }
+    public enum Place: Equatable, Sendable { case page(String), photo, part(String), time(String), slide(String), sheet(String), section(String), chapter(String), other(String) }
     public enum How: Equatable, Sendable { case ocr, vision }
 
     public var file: String
@@ -145,7 +165,12 @@ public struct SourceLabel: Equatable, Sendable {
         else if rest == "Image" { place = .photo }
         else if let c = rest.wholeMatch(of: #/Chunk (\d+)/#) { place = .part(String(c.1)) }
         else if let t = rest.wholeMatch(of: #/Time (\d{2}:\d{2}:\d{2})/#) { place = .time(String(t.1)) }
-        else { place = .other(rest) }
+        else if let s = rest.wholeMatch(of: #/Slide (\d+)/#) { place = .slide(String(s.1)) }
+        // the heading of the document, then the number of the piece, which says nothing to a person
+        else if let n = rest.wholeMatch(of: #/(Sheet|Section|Chapter):? '(.*)'(?: \(chunk \d+\)|,? Chunk \d+)?/#) {
+            let name = String(n.2)
+            place = n.1 == "Sheet" ? .sheet(name) : n.1 == "Section" ? .section(name) : .chapter(name)
+        } else { place = .other(rest) }
     }
 }
 

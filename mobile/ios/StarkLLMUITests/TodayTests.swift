@@ -48,7 +48,8 @@ final class TodayTests: XCTestCase {
         app.questionField().tap()
         app.typeText("Is my rent paid?")
         app.buttons["arrow.up"].tapWhenStill(in: app)
-        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 20) || app.buttons["menu_new_chat"].exists, "not back on Today")
+        XCTAssert(app.buttons["waiting_cancel"].firstMatch.waitForExistence(timeout: 20), "the question does not wait in the chat")
+        app.go(to: .home)
         sleep(2)
         shot("4-notice")
         let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Is my rent paid?'")).firstMatch
