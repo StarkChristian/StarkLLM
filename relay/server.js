@@ -346,10 +346,17 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     if (url.pathname === '/v1/pc') {
       if (p.control) { try { p.control.close(4000, 'replaced'); } catch (e) { /* closed */ } }
       p.control = ws;
-      ws.on('close', () => { if (p.control === ws) p.control = null; dropIfUnused(id); });
-      ws.on('message', () => {}); // keep-alive pings of the PC
+      ws.on('close', () => {
+        if (p.control === ws) { p.control = null; log(`pc offline (${id.slice(0, 6)}…)`); }
+        dropIfUnused(id);
+      });
+      // a PC's ping is answered: so it notices a connection that died without closing (its WebSocket does not show the
+      // relay's own pings to the app)
+      ws.on('message', (data, binary) => {
+        if (!binary && ws.readyState === 1 && ws.bufferedAmount < 4096 && String(data) === '{"type":"ping"}') ws.send('{"type":"pong"}');
+      });
       directNow = directAllowed();
-      ws.send(JSON.stringify({ type: 'hello', direct: directNow }));
+      ws.send(JSON.stringify({ type: 'hello', direct: directNow, pong: true }));
       log(`pc online (${id.slice(0, 6)}…)`);
       return undefined;
     }

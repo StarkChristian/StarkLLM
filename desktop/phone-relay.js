@@ -6,6 +6,7 @@
 const net = require('net');
 
 const PING_MS = 25000;
+const HELLO_MS = 20000;              // a relay that takes the connection and says nothing: given up after this, and tried again
 const REFUSED_MS = 15 * 60 * 1000;   // a refused id is tried again after this (an older relay says the same for "too many today")
 
 /**
@@ -15,12 +16,13 @@ const REFUSED_MS = 15 * 60 * 1000;   // a refused id is tried again after this (
  * connections ("direct" in its hello and config messages; an older relay sends none); WebSocketImpl: for tests.
  */
 function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onRelayed = () => {}, onState = () => {}, onDirect = () => {},
-  WebSocketImpl = globalThis.WebSocket, setTimer = setTimeout, clearTimer = clearTimeout }) {
+  WebSocketImpl = globalThis.WebSocket, setTimer = setTimeout, clearTimer = clearTimeout, pingMs = PING_MS, helloMs = HELLO_MS }) {
   let control = null;
   let stopped = true;
   let retry = 1000;
   let retryTimer = null;
   let pingTimer = null;
+  let helloTimer = null;
   let state = 'off';
   const streams = new Set();
   const host = (() => { try { return new URL(url).hostname; } catch (e) { return ''; } })();
@@ -47,11 +49,17 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
     setState('connecting');
     const ws = open('/v1/pc');
     control = ws;
+    // A connection can die without a word (a tunnel, a proxy or a network change in between): the PC would stay "online"
+    // for good while the relay has dropped it. So the relay must say hello in time, and a relay whose hello says that
+    // it answers pings ("pong", from 1.2.0 on) must answer each one. Nothing more is expected of an older relay.
+    let answers = false;
+    let waiting = false;
     ws.addEventListener('message', (ev) => {
-      if (typeof ev.data !== 'string') return;
+      if (control !== ws || typeof ev.data !== 'string') return;   // a late word of a connection already given up
+      waiting = false;
       let m = null;
       try { m = JSON.parse(ev.data); } catch (e) { return; }
-      if (m.type === 'hello') { retry = 1000; setState('online'); log('phone relay: online'); }
+      if (m.type === 'hello') { clearTimeout(helloTimer); answers = m.pong === true; retry = 1000; setState('online'); log('phone relay: online'); }
       if ((m.type === 'hello' || m.type === 'config') && typeof m.direct === 'boolean') onDirect(m.direct);
       if (m.type === 'open' && typeof m.sid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(m.sid)) stream(m.sid);
     });
@@ -59,6 +67,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       if (control !== ws) return;
       control = null;
       clearInterval(pingTimer);
+      clearTimeout(helloTimer);
       if (stopped) return;
       if (ev && ev.code === 4403) {
         setState('refused');
@@ -73,8 +82,19 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
     };
     ws.addEventListener('close', closed);
     ws.addEventListener('error', () => { try { ws.close(); } catch (e) { /* closed */ } });
+    const giveUp = (why) => {
+      if (control !== ws) return;
+      log(`phone relay: ${why}; connecting again`);
+      closed();                          // not left to the close event: a dead connection may not give one
+      try { ws.close(); } catch (e) { /* closed */ }
+    };
+    clearTimeout(helloTimer);
+    helloTimer = setTimeout(() => giveUp('no answer from the relay'), helloMs);
     clearInterval(pingTimer);
-    pingTimer = setInterval(() => { try { if (ws.readyState === 1) ws.send('{"type":"ping"}'); } catch (e) { /* closed */ } }, PING_MS);
+    pingTimer = setInterval(() => {
+      if (answers && waiting) { giveUp('the connection went silent'); return; }
+      try { if (ws.readyState === 1) { ws.send('{"type":"ping"}'); waiting = true; } } catch (e) { /* closed */ }
+    }, pingMs);
   }
 
   // one phone connection: relay <-> the phone link's TLS server on this PC
@@ -115,6 +135,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       stopped = true;
       clearTimer(retryTimer);
       clearInterval(pingTimer);
+      clearTimeout(helloTimer);
       if (control) { try { control.close(); } catch (e) { /* closed */ } control = null; }
       for (const ws of [...streams]) { try { ws.close(); } catch (e) { /* closed */ } }
       streams.clear();
