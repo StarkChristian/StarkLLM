@@ -236,6 +236,19 @@
     "sayın hasta"
    ],
    "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Arkadaşım Ayşe’ye kısa bir mektup yaz: Güzel hafta sonu için ona teşekkür et ve onu yakında tekrar görmek istediğimi söyle.",
+   "need": [
+    [
+     "ayşe"
+    ],
+    [
+     "hafta son"
+    ]
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [
@@ -264,5 +277,6 @@
    "Kötü hava aracıma zarar verirse kim öder?"
   ]
  },
- "letters": "Mektubu kullanıcının kendisi, birinci tekil şahısla, adı geçen kişiye yazıyor.\n“Sayın Yetkili,” ile, ad verilmişse “Sayın … Bey,” ya da “Sayın … Hanım,” ile başla.\nYalnızca kullanıcının verdiği tarihleri, sayıları ve adları kullan; eksik olanın yerine […] yaz. “Saygılarımla” ve kullanıcının adıyla bitir."
+ "letters": "Mektubu kullanıcının kendisi, birinci tekil şahısla, adı geçen kişiye yazıyor.\n“Sayın Yetkili,” ile, ad verilmişse “Sayın … Bey,” ya da “Sayın … Hanım,” ile başla.\nYalnızca kullanıcının verdiği tarihleri, sayıları ve adları kullan; eksik olanın yerine […] yaz. “Saygılarımla” ve kullanıcının adıyla bitir.",
+ "letters3": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.\nAlıcının adı verilmişse “Sayın … Bey” veya “Sayın … Hanım” ile, verilmemişse “Sayın Yetkili” ile başla; arkadaşlara ve aileye sıcak ve sade yaz.\nKullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.\n“Saygılarımla” ve kullanıcının adıyla bitir; adı verilmemişse [Adınız] yaz."
 }

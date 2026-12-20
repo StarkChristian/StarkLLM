@@ -246,6 +246,19 @@
     "lieber patient"
    ],
    "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Schreibe einen kurzen Brief an meine Freundin Anna: Danke ihr für das schöne Wochenende und sage, dass ich sie bald wiedersehen möchte.",
+   "need": [
+    [
+     "anna"
+    ],
+    [
+     "wochenende"
+    ]
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [
@@ -274,5 +287,6 @@
    "Wer zahlt, wenn das Wetter mein Fahrzeug beschädigt?"
   ]
  },
- "letters": "Den Brief schreibt der Nutzer selbst, in der Ich-Form, an den genannten Empfänger.\nBeginne mit „Sehr geehrte Damen und Herren“ oder, wenn der Name genannt ist, mit „Sehr geehrter Herr …“ oder „Sehr geehrte Frau …“.\nVerwende nur Daten, Zahlen und Namen, die der Nutzer genannt hat; was fehlt, steht als […]. Schließe mit „Mit freundlichen Grüßen“ und dem Namen."
+ "letters": "Den Brief schreibt der Nutzer selbst, in der Ich-Form, an den genannten Empfänger.\nBeginne mit „Sehr geehrte Damen und Herren“ oder, wenn der Name genannt ist, mit „Sehr geehrter Herr …“ oder „Sehr geehrte Frau …“.\nVerwende nur Daten, Zahlen und Namen, die der Nutzer genannt hat; was fehlt, steht als […]. Schließe mit „Mit freundlichen Grüßen“ und dem Namen.",
+ "letters3": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr …“ oder „Sehr geehrte Frau …“, wenn der Name genannt ist, sonst mit „Sehr geehrte Damen und Herren“; an Freunde und Familie schreibe herzlich und einfach.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und dem Namen des Nutzers; ist er nicht genannt, schreibe [Ihr Name]."
 }

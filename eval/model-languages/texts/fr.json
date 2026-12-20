@@ -237,6 +237,20 @@
     "cher patient"
    ],
    "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Écris une courte lettre à mon amie Anna : remercie-la pour le beau week-end et dis-lui que j’aimerais la revoir bientôt.",
+   "need": [
+    [
+     "anna"
+    ],
+    [
+     "week-end",
+     "weekend"
+    ]
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [
@@ -264,5 +278,6 @@
    "Où puis-je récupérer la livraison ?",
    "Qui paie si le mauvais temps abîme mon véhicule ?"
   ]
- }
+ },
+ "letters3": "C’est l’utilisateur lui-même qui écrit cette lettre : à la première personne, au destinataire qu’il a nommé, pas à l’utilisateur.\nCommence par « Monsieur … » ou « Madame … » si le nom est donné, sinon par « Madame, Monsieur » ; aux amis et à la famille, écris simplement et chaleureusement.\nN’écris aucune date, aucun nombre ni aucun nom que l’utilisateur n’a pas donné ; laisse « demain » et « lundi » tels quels. Demande exactement ce que veut l’utilisateur.\nTermine par « Cordialement » et le nom de l’utilisateur ; s’il n’est pas donné, écris [votre nom]."
 }

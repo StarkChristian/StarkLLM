@@ -239,6 +239,20 @@
     "gentile paziente"
    ],
    "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Scrivi una breve lettera alla mia amica Anna: ringraziala per il bel fine settimana e dille che vorrei rivederla presto.",
+   "need": [
+    [
+     "anna"
+    ],
+    [
+     "fine settimana",
+     "weekend"
+    ]
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [
@@ -266,5 +280,6 @@
    "Dove ritiro la spedizione?",
    "Chi paga se il maltempo rovina il mio veicolo?"
   ]
- }
+ },
+ "letters3": "Questa lettera la scrive l’utente stesso: in prima persona, al destinatario che ha nominato, non all’utente.\nComincia con «Gentile signor …» o «Gentile signora …» se il nome è indicato, altrimenti con «Gentili signore e signori»; ad amici e familiari scrivi con affetto e semplicità.\nNon scrivere date, numeri o nomi che l’utente non ha dato; lascia «domani» e «lunedì» così come sono. Chiedi esattamente ciò che vuole l’utente.\nChiudi con «Cordiali saluti» e il nome dell’utente; se non è indicato, scrivi [il suo nome]."
 }
