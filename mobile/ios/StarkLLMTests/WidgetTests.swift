@@ -67,7 +67,7 @@ struct WidgetTests {
 
     @Test func nothingMoreThanItShowsAndNotInBackups() throws {
         let feed = WidgetFeed(file: file) {}
-        feed.update(try deadlines(), locked: false)
+        feed.update(try deadlines(), locked: false, now: noonUTC(2026, 12, 1))       // the 24th is the fourth
         let url = try #require(file.url)
         let raw = try String(contentsOf: url, encoding: .utf8)
         #expect(!raw.contains("secret text") && !raw.contains("2026-12-24"))
