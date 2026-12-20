@@ -168,9 +168,10 @@ def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, que
     from app.api.chat import NATIVE_REMINDERS
     ask, model, _ = env
     _, chat_id = ask(question)
+    first = len(model.prompts)  # the request of the turn; its English answer is asked for again (language_guard)
     ask("Result of the tool list_directory:\n\n[FILE] a.pdf\n[FILE] notes.txt", chat_id=chat_id)
-    prompt = model.prompts[-1]
-    messages = model.messages[-1]
+    prompt = model.prompts[first]
+    messages = model.messages[first]
     assert "TOOL RESULT" in prompt
     assert f"in the language of that question ({language})" in prompt
     assert f"The user's question was: \"{question}\" ({language})" in prompt

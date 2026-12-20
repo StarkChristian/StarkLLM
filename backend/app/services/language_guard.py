@@ -11,7 +11,8 @@ did not follow it. A prompt alone cannot rule that out, so the answer itself is 
   as it is. Quotations, code, file names and sentences that stand in the documents word for word do not count.
 - repeated() says so for an answer that repeats, word for word, one given before the user changed the language.
 - expected() is None, so nothing is checked, when another language may be what the user wants: the message (or the
-  user's own instructions) names another language or asks for a translation, or an earlier message asked for answers in
+  user's own instructions) names another language, speaks of one ("in her own language") or asks for a
+  translation, or an earlier message asked for answers in
   one and the user has not gone back since ("OK, back to English please", long chat L03). A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
 
 Rules only; the ten languages of the app. Text from documents never decides anything but "does not count".
@@ -31,7 +32,7 @@ LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish")
 LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese")
 
 MIN_HINTS = 5         # common words (and letters, counted twice) of the other language before an answer is called wrong
-MIN_HINTS_WHOLE = 4   # ... for a whole short answer, when not one word is of the expected language
+MIN_HINTS_WHOLE = 3   # ... for a whole short answer, when not one word is of the expected language
 LEAD = 3.0            # ... and this many times those of the expected language
 CLEAR_HINTS = 2       # this many of the expected language, and no other one ahead: the answer may be shown
 REPEATED_FROM = 40    # letters of an answer still being written that repeat an earlier one, before it is called a repetition
@@ -47,6 +48,10 @@ _WORD = re.compile(r"[^\W_]+")
 
 _TRANSLATE = re.compile("translat|\u00fcbersetz|tradu[icz]|traduz|\u00e7evir|terc\u00fcme|\u062a\u0631\u062c\u0645|"
                         "\u7ffb\u8bd1|\u7ffb\u8b6f|\u8bd1\u6210|\u7ffb\u8a33|\u8a33\u3057|\u8a33\u3059", re.I)
+
+# "answer her in her own language": another language without its name
+_A_LANGUAGE = re.compile(r"\blanguages?\b|\bmother tongue\b|\b\w*sprachen?\b|\blangues?\b|\bidiomas?\b|\blenguas?\b|\blingu[ae]\b|\b(?:ana)?dil(?:i|in|ini|inde|de|den|inden|ler\w*)?\b|"
+                         "\u0644\u063a\u0629|\u0644\u063a\u062a|\u0632\u0628\u0627\u0646|\u8bed\u8a00|\u8a9e\u8a00|\u6bcd\u8bed|\u8a00\u8a9e|\u6bcd\u8a9e|\u6bcd\u56fd\u8a9e", re.I)
 
 
 def _name_rules():
@@ -98,7 +103,7 @@ def expected(language: Optional[str], message: str, wished: Iterable[str] = (), 
     earlier: the user's earlier messages of the chat."""
     if language not in LANGUAGES or list(wished or []):
         return None
-    if names_other_language(message or "", language) or any(names_other_language(t or "", language) for t in own_texts):
+    if _A_LANGUAGE.search(message or "") or names_other_language(message or "", language) or any(names_other_language(t or "", language) for t in own_texts):
         return None
     return None if wish_holds(earlier, message, language) else language
 
