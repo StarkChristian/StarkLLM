@@ -312,13 +312,14 @@ def test_no_backup_rather_than_one_with_unused_space(saved, tmp_path, monkeypatc
     assert before == {f: open(f, "rb").read() for f in before}, "the index itself is not touched"
 
 
-def test_the_settings_page_is_told_why_there_is_no_backup(monkeypatch):
+def test_the_settings_page_is_told_why_there_is_no_backup(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from app.api import backup
 
     def no_copy(*a, **k):
         raise index_space.StoreBusy("No backup was made.")
     monkeypatch.setattr(backup.backups, "create_and_test", no_copy)
+    monkeypatch.setattr(backup, "_backup_dir", lambda: str(tmp_path))      # no folder is left for the tests after this one
     monkeypatch.setitem(sys.modules, "app.services.rag_service", SimpleNamespace(rag_service=SimpleNamespace(chroma_client=None)))
     with pytest.raises(backup.HTTPException) as e:
         backup.create(backup.CreateRequest(passphrase=PASS), current_user=None)
