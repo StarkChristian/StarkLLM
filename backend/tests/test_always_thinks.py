@@ -84,12 +84,9 @@ def test_the_thought_of_another_model_is_never_cut(monkeypatch):
     assert text == "Hello." and len(seen) == 1
 
 
-@pytest.mark.parametrize("stream", [True, False])
-def test_an_answer_that_was_only_a_thought_goes_on_from_it(monkeypatch, stream):
-    only = [{"message": {"thinking": "Hi means hello."}, "done": True}]
-    seen, _ = _ask(monkeypatch, "qwen3:4b", [only, HELLO], stream)
-    assert seen[1]["messages"][-1]["thinking"].startswith("Hi means hello.")
-    seen, _ = _ask(monkeypatch, "qwen3:8b", [only, HELLO], stream)  # as before
+def test_only_a_thought_is_asked_once_more_and_stays_apart(monkeypatch):
+    seen, text = _ask(monkeypatch, "qwen3:4b", [THOUGHT[:2], HELLO], True)
+    assert text == "Hello." and [s["think"] for s in seen] == [True, True]
     assert seen[1]["messages"][-1]["content"] == ollama_first_token.ANSWER_NOW
 
 

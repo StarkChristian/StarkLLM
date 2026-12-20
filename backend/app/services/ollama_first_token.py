@@ -71,11 +71,8 @@ def once_more(payload: dict) -> Optional[dict]:
     return dict(payload, options=options)
 
 
-def ask_again(payload: dict, thought) -> Optional[dict]:
-    """The second request after an answer without a word of text, or None. thought: what the model only thought."""
-    ended = always_thinks.ended_thought(payload, thought) if isinstance(thought, str) and thought else None
-    if ended:
-        return ended
+def ask_again(payload: dict, thought: bool) -> Optional[dict]:
+    """The second request after an answer without a word of text, or None."""
     again = without_thinking(payload) if thought else once_more(payload)
     if again:
         logger.warning(f"Model '{payload.get('model')}' " + ("wrote only thinking and no answer; asked once more without thinking"
@@ -152,8 +149,8 @@ def stream(url: str, payload: dict, on_status=None):
 
 
 def _once(url: str, payload: dict, on_status=None):
-    """One request to Ollama: yields the pieces of the answer, returns (wrote, its thought). A thought that takes too
-    long is given up (always_thinks.too_long). Raises NoFirstWord."""
+    """One request to Ollama: yields the pieces of the answer, returns (wrote, thought). The thought of a model that
+    always thinks is ended when it takes too long (always_thinks.py). Raises NoFirstWord."""
     from app.services import llm_service as L
     response, lines, first = first_line(url, payload, on_status)
     with response:
@@ -161,7 +158,7 @@ def _once(url: str, payload: dict, on_status=None):
             raise L.ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
         if response.status_code >= 400:
             raise L.explain_ollama_error(payload.get("model"), L._ollama_error_text(response), response.status_code)
-        wrote, thought, began = False, "", time.monotonic()
+        wrote, thought, began, ended = False, "", time.monotonic(), None
         L._stream_stats.value = None
         for line in (itertools.chain((first,), lines) if first is not None else ()):
             if line:
@@ -189,11 +186,14 @@ def _once(url: str, payload: dict, on_status=None):
                         on_status(FASTER_MODEL + better)
                     thought += message["thinking"]
                     if not wrote and always_thinks.too_long(payload, time.monotonic() - began):
-                        return wrote, thought
+                        ended = always_thinks.ended_thought(payload, thought)
+                        break
                 if message.get("content"):
                     wrote = wrote or bool(message["content"].strip())
                     yield message["content"]
-        return wrote, thought
+    if ended is not None:  # behind the "with": Ollama has stopped, the connection is closed
+        return (yield from _once(url, ended, on_status))
+    return wrote, bool(thought)
 
 
 def first_line(url: str, payload: dict, on_status=None):

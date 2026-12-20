@@ -33,10 +33,8 @@ def think(model: str, wanted: bool) -> bool:
     return bool(wanted) or always_thinks(model)
 
 
-def ended_thought(payload: dict, thought: str) -> Optional[dict]:
-    """The same request with the thought so far, ended: the model goes on with its answer. None for other models."""
-    if not always_thinks(payload.get("model")):
-        return None
+def ended_thought(payload: dict, thought: str) -> dict:
+    """The same request with the thought so far, ended: the model goes on with its answer."""
     ended = {"role": "assistant", "content": "", "thinking": f"{thought.strip()}\n\n{END}\n"}
     return dict(payload, messages=[*(payload.get("messages") or []), ended])
 
