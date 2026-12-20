@@ -70,6 +70,11 @@ test('Lucy\'s answer: the local model\'s text, or the help itself when the model
   assert.deepEqual(answerState({ found: true, passages }, 'NO_ANSWER'), { kind: 'passages', text: '', passages });
   assert.deepEqual(answerState({ found: true, passages }, ''), { kind: 'passages', text: '', passages });
   assert.deepEqual(answerState({ found: false, passages }, 'Open it.'), { kind: 'none', text: '', passages });
+  // a question about the app itself ("Who made you?") is answered from its facts, also without a section of the help
+  assert.deepEqual(answerState({ found: false, passages: [] }, 'StarkLLM was made by Christian Stark.'),
+    { kind: 'answer', text: 'StarkLLM was made by Christian Stark.', passages: [] });
+  assert.deepEqual(answerState({ found: false, passages: [] }, 'NO_ANSWER'), { kind: 'none', text: '', passages: [] });
+  assert.deepEqual(answerState({ found: false, passages: [] }, ''), { kind: 'none', text: '', passages: [] });
 });
 
 test('support form: exactly what is sent, technical details only when ticked, nothing in Offline or Confidential', () => {

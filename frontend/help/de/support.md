@@ -11,7 +11,7 @@ Wenn Sie nicht wissen, wie etwas funktioniert, fragen Sie zuerst Lucy. Sie antwo
 Öffnen Sie das **Hilfe-Center** mit der Schaltfläche **?** oder `F1`. Solange kein Artikel geöffnet ist, tippen Sie Ihre Frage unter **Lucy fragen** ein, zum Beispiel „Wie erstelle ich eine Sicherung?“, und drücken Sie **Fragen**.
 
 - Lucy sucht die Stellen der Hilfe, die Ihre Frage beantworten, und listet sie unter **Aus der Hilfe:** auf. Ein Klick öffnet den Artikel an dieser Stelle.
-- Wenn Ihr KI-Modell auf diesem PC läuft, schreibt sie aus diesen Stellen außerdem eine kurze Antwort. Sie verwendet nichts außer der Hilfe: Beantwortet die Hilfe die Frage nicht, zeigt sie den Hilfetext selbst.
+- Wenn Ihr KI-Modell auf diesem PC läuft, schreibt sie aus diesen Stellen außerdem eine kurze Antwort. Sie verwendet nur die Hilfe und das, was die App über sich selbst weiß (zum Beispiel, wer sie gemacht hat): Beantwortet die Hilfe die Frage nicht, zeigt sie den Hilfetext selbst.
 - Steht in der Hilfe nichts dazu, sagt sie **Dazu habe ich in der Hilfe nichts gefunden.** und bietet **Support fragen** und **Verbesserung vorschlagen** an.
 
 Ihre Frage verlässt diesen PC nie. Lucy funktioniert in jedem Datenschutz-Modus, auch in Offline und Vertraulich, und verwendet nie einen Online-KI-Anbieter oder ein Cloud-Modell.

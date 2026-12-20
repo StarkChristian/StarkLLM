@@ -28,7 +28,7 @@ import threading
 from collections import OrderedDict
 from typing import Callable, Iterable, Optional
 
-from app.services.language_detect import hint_scores, language_of, main_script, script_language
+from app.services.language_detect import apart, language_of, main_script, script_language
 
 logger = logging.getLogger(__name__)
 
@@ -91,11 +91,13 @@ def target_language(question: str, profile: Optional[dict]) -> Optional[str]:
         docs = profile.get("language")
         if q_script != "Latin" or not docs:
             return None
-        asked, hints = language_of(question), hint_scores(question)
-        # sure of it: two common words of the question's language, and three times as many as of the documents'
-        # ("Alice was tired?" has the German "was" and stays English; a Turkish "mi" is also a Spanish word)
-        if (asked and asked != docs and hints.get(asked, 0) >= LATIN_MIN_HINTS
-                and hints[asked] > 3 * hints.get(docs, 0)):
+        asked = language_of(question)
+        if not asked or asked == docs:
+            return None
+        # sure of it: two common words of the question's language alone, and three times as many as of the documents'
+        # alone ("Alice was tired?" has the German "was" and stays English; a Turkish "mi" is also a Spanish word)
+        own, its = apart(question, asked, docs)
+        if own >= LATIN_MIN_HINTS and own > 3 * its:
             return docs
         return None
     return profile.get("language")

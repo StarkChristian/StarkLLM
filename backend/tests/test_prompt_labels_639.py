@@ -7,8 +7,9 @@ import os
 
 import pytest
 
-from app.services import prompt_labels
+from app.services import prompt_labels, web_failed_notice
 from app.services.answer_sanitizer import AnswerSanitizer, sanitize_answer
+from app.services.chat_pipeline import web_search
 
 
 def streamed(text, language=None, step=5):
@@ -76,10 +77,15 @@ def test_ordinary_words_stay():
 
 def test_the_prompt_has_no_english_heading_for_the_files_and_passages():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(here, "app", "api", "chat.py"), encoding="utf-8") as f:
-        code = f.read()
+    code = ""
+    for part in (("api", "chat.py"), ("services", "web_failed_notice.py")):  # the web part without results stands there
+        with open(os.path.join(here, "app", *part), encoding="utf-8") as f:
+            code += f.read()
     for old in ("--- Available files", "--- Passages from", "--- Personal Knowledge Base ---", "--- Web Search Results ---"):
         assert old not in code
-    assert "[web results]" in code and prompt_labels.WEB == "[web results]"
+    assert prompt_labels.WEB == "[web results]" and "{prompt_labels.WEB}" in code
+    for reason in (False, web_search.BLOCKED, web_search.UNREACHABLE):
+        for documents in (True, False):
+            assert web_failed_notice.section(reason, documents).strip().startswith("[web results]\n")
     # the rule not to name a marker comes right before the first one
     assert prompt_labels.FILES.startswith(prompt_labels.RULE) and "Never name a marker" in prompt_labels.RULE

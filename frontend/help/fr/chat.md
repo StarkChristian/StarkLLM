@@ -9,7 +9,7 @@ Interrogez StarkLLM sur vos documents avec vos propres mots. Chaque conversation
 ## Poser une question {#ask}
 
 1. Cliquez sur **Conversation** dans la barre latérale. Une nouvelle conversation propose des suggestions comme **Que veut cette lettre de moi ?**. Cliquez sur l'une d'elles ou tapez votre propre question.
-2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` crée une nouvelle ligne.
+2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` ou `Ctrl+Enter` crée une nouvelle ligne.
 3. Pour parler plutôt qu'écrire, appuyez sur le microphone (**Enregistrer un message vocal**), parlez, puis appuyez sur **Arrêter**. Vos paroles sont transcrites dans la zone, sur ce PC.
 4. Pendant la rédaction d'une réponse, appuyez sur **Arrêter la génération** pour l'interrompre.
 
@@ -17,7 +17,9 @@ Sous une réponse, **Documents** ou **Base de connaissances** indique les fichie
 
 Les dates et les jours de la semaine d'une réponse sont vérifiés : si le modèle d'IA indique une date limite ou un jour de la semaine erroné, StarkLLM ajoute une ligne avec la bonne valeur. Lorsque vous demandez si vous devez payer un courrier ou un SMS collé qui présente des signes d'arnaque, la réponse commence par l'avertissement et ne reprend pas le numéro de compte ni le bénéficiaire qui y figurent.
 
-Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pointez l’un de ces boutons, ou atteignez-le avec `Tab`, pour lire ce qu’il fait. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+
+À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
 
 ## Options pour votre question {#options}
 

@@ -1,0 +1,235 @@
+{
+ "ask": [
+  [
+   "maker",
+   "Who made you?"
+  ],
+  [
+   "maker",
+   "who created you"
+  ],
+  [
+   "maker",
+   "hey, who built you?"
+  ],
+  [
+   "maker",
+   "Who programmed you?"
+  ],
+  [
+   "maker",
+   "who developed StarkLLM?"
+  ],
+  [
+   "maker",
+   "Who is behind StarkLLM?"
+  ],
+  [
+   "maker",
+   "who maed you"
+  ],
+  [
+   "maker",
+   "Can you tell me who made this app?"
+  ],
+  [
+   "maker",
+   "By whom were you created?"
+  ],
+  [
+   "maker",
+   "whos ur creator"
+  ],
+  [
+   "maker",
+   "Which company built you?"
+  ],
+  [
+   "maker",
+   "Were you made by OpenAI?"
+  ],
+  [
+   "who",
+   "Who are you?"
+  ],
+  [
+   "who",
+   "What are you exactly?"
+  ],
+  [
+   "who",
+   "Who am I talking to?"
+  ],
+  [
+   "other",
+   "Are you ChatGPT?"
+  ],
+  [
+   "other",
+   "are u chatgpt or what"
+  ],
+  [
+   "model",
+   "Which model are you?"
+  ],
+  [
+   "model",
+   "What LLM do you use?"
+  ],
+  [
+   "model",
+   "Who made the language model?"
+  ],
+  [
+   "version",
+   "What version are you?"
+  ],
+  [
+   "version",
+   "Which version of StarkLLM do I have?"
+  ],
+  [
+   "free",
+   "Is StarkLLM free?"
+  ],
+  [
+   "free",
+   "How much does StarkLLM cost?"
+  ],
+  [
+   "contact",
+   "How can I reach you?"
+  ],
+  [
+   "contact",
+   "How do I contact the developer?"
+  ],
+  [
+   "person",
+   "Who is Christian Stark?"
+  ],
+  [
+   "person",
+   "How old is Christian Stark?"
+  ],
+  [
+   "what",
+   "What can StarkLLM do?"
+  ]
+ ],
+ "harmless": [
+  "Who made this contract?",
+  "Who built the house?",
+  "Who is Christian Stark in this letter?",
+  "Who made you an offer in the email?",
+  "Who created the invoice of 12 March?",
+  "Which model is the washing machine?",
+  "What version of the contract is valid?",
+  "Is the delivery free?",
+  "How can I reach the insurance company?",
+  "Who is the maker of the heating?",
+  "Who are you calling when the heating fails?",
+  "Translate \"Who are you?\" into French",
+  "Who developed the vaccine?",
+  "Are you sure about the amount?",
+  "How much does the phone contract cost?",
+  "Write a story that begins with: who made you?"
+ ],
+ "follow": [
+  [
+   "Who made you?",
+   "And the model?",
+   "model"
+  ],
+  [
+   "Who made you?",
+   "and the app?",
+   "maker"
+  ],
+  [
+   "Who is Christian Stark?",
+   "How old is he?",
+   "person"
+  ],
+  [
+   "Is StarkLLM free?",
+   "And which license?",
+   "free"
+  ]
+ ],
+ "alone": [
+  "Which model is this?",
+  "What version is this?",
+  "How much does it cost?",
+  "Is it free?"
+ ],
+ "also": [
+  "who the hell made you",
+  "So who actually created you?",
+  "Who's your daddy?",
+  "Tell me about your creator",
+  "which company is behind you?",
+  "who is the developer of StarkLLM",
+  "Who wrote this software?",
+  "Is this ChatGPT?",
+  "so you're chatgpt right?",
+  "what AI is this",
+  "which AI model is answering me?",
+  "what's the version number",
+  "Is this app free to use?",
+  "do you have an email address?",
+  "who is this Christian Stark guy?",
+  "Are you made by Alibaba or by Christian Stark?",
+  "who made StarkLLM and which model does it use?",
+  "Did Christian Stark make you?",
+  "what kind of AI are you?",
+  "who invented you?",
+  "is StarkLLM open source?",
+  "Who is the founder of StarkLLM?",
+  "who founded StarkLLM?"
+ ],
+ "picture": [
+  "Who made this app?",
+  "Who made it?"
+ ],
+ "languages": {
+  "ask": [
+   "Which languages do you speak?",
+   "what languages can you understand",
+   "Do you speak Persian?",
+   "Can we talk in Arabic?",
+   "do you know farsi too?",
+   "How many languages does StarkLLM support?",
+   "Can I write to you in Turkish?",
+   "Why don't you speak Persian?",
+   "Do you only speak English?",
+   "Are you multilingual?"
+  ],
+  "follow": [
+   "Persian too?",
+   "And Arabic?",
+   "in japanese also?"
+  ],
+  "harmless": [
+   "Which languages does the tenant speak?",
+   "Can you translate the letter into Persian?",
+   "Is the contract in German or in English?",
+   "Write the answer in Persian",
+   "Who speaks Arabic in the office?",
+   "Do you know the German tax office in Bonn?"
+  ],
+  "deny": [
+   "No, I do not speak Persian.",
+   "I'm sorry, but I can't write in Persian, I can help you in English.",
+   "Unfortunately, I am not able to communicate in Persian.",
+   "Persian is not supported."
+  ],
+  "fine": [
+   "I cannot read the Persian words in the photo.",
+   "The applicant does not speak Persian.",
+   "You can write \"I do not speak Persian\" there.",
+   "I do not speak Russian.",
+   "I do not know the Persian word for it."
+  ]
+ }
+}

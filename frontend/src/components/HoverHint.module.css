@@ -1,0 +1,41 @@
+/* The hint of a button (HoverHint.jsx): the same card as the window beside the dots (ChatDots.module.css). */
+.hint {
+  position: fixed;
+  z-index: 12000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 8px 12px 9px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--bg-card));
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: calc(1.45 * var(--lh-scale, 1));
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: default;
+  animation: appear 0.12s ease-out;
+}
+.hint::before {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: inherit;
+  border-bottom: 0;
+  border-right: 0;
+  background: var(--bg-card);
+}
+.hint[data-side="right"]::before { left: -5.5px; top: var(--arrow); transform: translateY(-50%) rotate(-45deg); }
+.hint[data-side="left"]::before { right: -5.5px; top: var(--arrow); transform: translateY(-50%) rotate(135deg); }
+.hint[data-side="top"]::before { bottom: -5.5px; left: var(--arrow); transform: translateX(-50%) rotate(225deg); }
+.hint[data-side="bottom"]::before { top: -5.5px; left: var(--arrow); transform: translateX(-50%) rotate(45deg); }
+.name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-weight: 650; }
+.name kbd { padding: 0 6px; border: 1px solid var(--border-color); border-radius: 5px; font: inherit; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
+.text { margin-top: 2px; color: var(--text-secondary); }
+@keyframes appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hint { animation: none; } }

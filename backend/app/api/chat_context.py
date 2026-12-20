@@ -15,7 +15,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys
+from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_stay, model_window
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -76,14 +76,25 @@ def context_size(model: str, provider: str = "ollama", base_url: Optional[str] =
                  current_user: models.User = Depends(get_current_user)):
     """What the engine allows for this model on this PC, and the size the user chose for it (null: the engine decides)."""
     out = chat_settings.engine_limit(model[:200], provider, base_url)
-    out["chosen"] = chat_settings.context_size(chat_settings.read(current_user), model)
+    prefs = chat_settings.read(current_user)
+    out["chosen"] = chat_settings.window(prefs, model, out["max"]) if chat_settings.context_size(prefs, model) else None
     return out
 
 
 @router.get("/{chat_id:int}/context")
-def chat_context(chat_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+def chat_context(chat_id: int, calls_after: Optional[int] = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """The summary of the chat and how full the conversation memory of its last answer was."""
-    return chat_compaction.state(db, get_chat_or_404(db, chat_id, current_user.id))
+    out = chat_compaction.state(db, get_chat_or_404(db, chat_id, current_user.id))
+    if calls_after is not None:      # the test programs: the window and the loading time of every request to the model
+        out["model_calls"] = model_window.calls_since(calls_after)
+    return out
+
+
+@router.post("/{chat_id:int}/open")
+def chat_is_open(chat_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """This chat is open in the app's window: its model stays loaded a little longer (services/model_stay.py)."""
+    get_chat_or_404(db, chat_id, current_user.id)
+    return {"kept": model_stay.keep()}
 
 
 @router.put("/{chat_id:int}/summary")

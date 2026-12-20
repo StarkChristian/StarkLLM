@@ -27,6 +27,7 @@ export const SETTING_TEXT = {
   instructions: [t('How StarkLLM should answer'), t('tone, style, short answers, polite, how to answer'), 'prompt'],
   'workspace-instructions': [t('Instructions for this workspace'), t('role, only this workspace'), 'system prompt'],
   'long-chats': [t('Summarize long chats automatically'), t('conversation memory, summary, forgets')],
+  'answer-notice': [t('Tell me when an answer is ready'), t('notification, message, finished, done')],
   provider: [t('AI provider'), t('online AI, cloud, address, key, where the AI runs'), 'API key Base URL Model ID OpenAI DeepSeek OpenRouter Groq LM Studio'],
   temperature: [t('Creativity'), t('creative, exact, random'), 'temperature'],
   'top-p': [t('Variety of words'), t('variety of words, random'), 'top_p nucleus sampling'],

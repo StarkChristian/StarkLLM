@@ -59,7 +59,7 @@ class NoDoubleSendTest {
         @Synchronized fun always(host: String, fault: Fault) { always[host] = fault }
         @Synchronized private fun fault(host: String) = once[host]?.removeFirstOrNull() ?: always[host] ?: Fault.NONE
 
-        fun reachedWith(path: String) = reached.filter { it.endsWith(" $path") }
+        fun reachedWith(path: String) = synchronized(reached) { reached.filter { it.endsWith(" $path") } }   // another call may still add to it
 
         override fun intercept(chain: Interceptor.Chain): Response {
             val r = chain.request()

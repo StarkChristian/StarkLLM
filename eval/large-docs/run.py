@@ -1,10 +1,13 @@
 """Large-document evaluation (roadmap phase 2): asks a running StarkLLM the pre-registered questions about three books
 and scores the answers. Run make_corpus.py first.
 
-    python run.py --user NAME            (password from the STARK_PASSWORD environment variable)
-    python run.py --token TOKEN          (an access token of the app)
-    python run.py --desktop-key-file %APPDATA%\\StarkLLM\\secret.key   (the local user of the desktop app on this PC)
-  options: --base http://127.0.0.1:5173  --only M1,A2  --workspace ID (reuse one with the books)  --out results
+Only for a separate test copy of the app with its own data folder and its own port, never for the app a person uses:
+
+    python run.py --base http://127.0.0.1:PORT --user NAME     (the test copy's own test account; its password from the
+                                                                STARK_PASSWORD environment variable)
+    python run.py --base http://127.0.0.1:PORT --token TOKEN   (a session of the test copy you already have)
+    python run.py --base http://127.0.0.1:PORT --desktop-key-file FILE   (the key in the test copy's own data folder)
+  options: --only M1,A2  --workspace ID (reuse one with the books)  --out results
 
 It creates a workspace "Large documents <date>", uploads the PDFs, waits until they are indexed, then asks every
 question in a new chat. Results: <out>/results.jsonl (every answer in full) and <out>/summary.md. Uses StarkLLM's
@@ -64,10 +67,21 @@ class Api:
             return "unknown"
 
 
+def personal_key(path: str) -> bool:
+    """The key file lies in the profile of the app a person uses on this PC (also through .. or a link)."""
+    def plain(p):
+        return pathlib.Path(os.path.normcase(os.path.realpath(p)))
+    file = plain(path)
+    return any(plain(pathlib.Path(os.environ[v]) / "StarkLLM") in file.parents for v in ("APPDATA", "LOCALAPPDATA") if os.environ.get(v))
+
+
 def sign_in(a, args):
     if args.token:
         return args.token
     if args.desktop_key_file:
+        if personal_key(args.desktop_key_file):
+            sys.exit("This key belongs to the StarkLLM a person uses on this PC. The runner only works with a separate test "
+                     "copy that has its own data folder and port: use --user with the test account of that copy.")
         secret = pathlib.Path(args.desktop_key_file).read_text(encoding="utf-8").strip()
         # a request of the desktop app (backend/app/core/app_auth.py): the engine's nonce, then one HMAC for this request
         challenge = os.urandom(32).hex()
@@ -148,7 +162,7 @@ def citation_check(q, sources, corpus):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="http://127.0.0.1:5173")
+    ap.add_argument("--base", required=True, help="the address of the test copy")
     ap.add_argument("--user")
     ap.add_argument("--token")
     ap.add_argument("--desktop-key-file")
