@@ -1460,7 +1460,7 @@
   "Open Lucy by StarkLLM": "Abrir Lucy by StarkLLM",
   "Open the browser": "Abrir el navegador",
   "Needs you": "Le espera",
-  "Lucy needs you. Her question is in the chat.": "Lucy le necesita. Su pregunta está en el chat.",
+  "Lucy needs you. Her question is in the chat.": "Lucy le necesita. Su pregunta está en la conversación.",
   "The browser is off because StarkLLM is fully offline. To use it, choose “{mode}” at the top of the window.": "El navegador está apagado porque StarkLLM está totalmente sin conexión. Para usarlo, elija «{mode}» en la parte superior de la ventana.",
   "The browser window did not open. Please try again.": "La ventana del navegador no se abrió. Inténtelo de nuevo.",
   "Open Lucy by StarkLLM and use it yourself, with its own address bar": "Abrir Lucy by StarkLLM y usarlo usted mismo, con su propia barra de direcciones",
