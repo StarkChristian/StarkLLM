@@ -2767,6 +2767,7 @@
   "This file is larger than 100 MB, which is too large for StarkLLM.": "此文件超过 100 MB，对 StarkLLM 来说太大。",
   "StarkLLM cannot open this kind of file.": "StarkLLM 无法打开这种文件。",
   "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM 无法从此文件中读取任何文字。文件可能已损坏或受密码保护。",
+  "This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.": "此连接还没有文件夹，因此无法打开文件。请选择它可以使用的文件夹：它只能看到这个文件夹及其中的子文件夹。",
   "Dates": "日期",
   "Network log": "网络日志",
   "Backup": "备份",

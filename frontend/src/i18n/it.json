@@ -2767,6 +2767,7 @@
   "This file is larger than 100 MB, which is too large for StarkLLM.": "Questo file supera i 100 MB ed è troppo grande per StarkLLM.",
   "StarkLLM cannot open this kind of file.": "StarkLLM non può aprire questo tipo di file.",
   "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM non è riuscito a leggere testo in questo file. Forse è danneggiato o protetto da una password.",
+  "This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.": "Questa connessione non ha ancora una cartella e quindi non può aprire file. Scegli la cartella che può usare: vede solo questa cartella e le cartelle al suo interno.",
   "Dates": "Date",
   "Network log": "Registro di rete",
   "Backup": "Backup",

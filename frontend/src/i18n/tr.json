@@ -2767,6 +2767,7 @@
   "This file is larger than 100 MB, which is too large for StarkLLM.": "Bu dosya 100 MB'tan büyük; StarkLLM için çok büyük.",
   "StarkLLM cannot open this kind of file.": "StarkLLM bu tür dosyaları açamaz.",
   "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM bu dosyada metin okuyamadı. Dosya bozuk ya da parola korumalı olabilir.",
+  "This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.": "Bu bağlantının henüz bir klasörü yok, bu yüzden dosya açamaz. Kullanabileceği klasörü seçin: yalnızca bu klasörü ve içindeki klasörleri görür.",
   "Dates": "Tarihler",
   "Network log": "Ağ günlüğü",
   "Backup": "Yedek",

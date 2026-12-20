@@ -78,6 +78,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     pickFolder: () => ipcRenderer.invoke('connections:pick-folder'),
     install: (id, values, opts) => ipcRenderer.invoke('connections:install', String(id || ''), JSON.parse(JSON.stringify(values || {})), { acknowledged: Boolean(opts && opts.acknowledged), lang: String((opts && opts.lang) || 'en') }),
     uninstall: (serverId) => ipcRenderer.invoke('connections:uninstall', String(serverId || '')),
+    giveFolder: (serverId) => ipcRenderer.invoke('connections:give-folder', String(serverId || '')),
     chooseBundle: () => ipcRenderer.invoke('connections:choose-bundle'),
     // a dropped file: its path comes from Electron (webUtils), never from the page
     previewDroppedBundle: (file) => ipcRenderer.invoke('connections:preview-bundle', webUtils.getPathForFile(file)),

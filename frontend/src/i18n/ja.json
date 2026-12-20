@@ -2767,6 +2767,7 @@
   "This file is larger than 100 MB, which is too large for StarkLLM.": "このファイルは 100 MB を超えており、StarkLLM には大きすぎます。",
   "StarkLLM cannot open this kind of file.": "StarkLLM はこの種類のファイルを開けません。",
   "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "このファイルから文字を読み取れませんでした。壊れているか、パスワードで保護されている可能性があります。",
+  "This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.": "この接続にはまだフォルダーがないため、ファイルを開けません。使ってよいフォルダーを選んでください。接続から見えるのは、このフォルダーとその中のフォルダーだけです。",
   "Dates": "日程",
   "Network log": "ネットワークログ",
   "Backup": "バックアップ",

@@ -159,6 +159,13 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: `${folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
       button: t('Allow')
     }),
+    // a connection of an older version, which did not ask for its folder (connection-folder.js)
+    chooseFolder: ({ name, writes }) => ask({
+      message: t('Choose the folder for {name}', { name: oneLine(name) }),
+      intro: t('This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.'),
+      body: writes ? t('You allowed this connection to change things: it may also change files in this folder.') : '',
+      button: t('Choose folder…')
+    }),
     acceptTools: ({ server, tools }) => ask({
       message: t('Use the changed tools of {server}?', { server: oneLine(server) }),
       intro: t('These tools changed since you last looked at them. They stay off until you turn them on.'),

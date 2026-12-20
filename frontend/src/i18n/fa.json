@@ -2767,6 +2767,7 @@
   "This file is larger than 100 MB, which is too large for StarkLLM.": "این فایل بزرگ‌تر از ۱۰۰ مگابایت است و برای StarkLLM خیلی بزرگ است.",
   "StarkLLM cannot open this kind of file.": "StarkLLM نمی‌تواند این نوع فایل را باز کند.",
   "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM نتوانست متنی از این فایل بخواند. شاید خراب باشد یا رمز داشته باشد.",
+  "This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.": "این اتصال هنوز پوشه‌ای ندارد و برای همین نمی‌تواند فایلی را باز کند. پوشه‌ای را که اجازه دارد استفاده کند انتخاب کنید: فقط همین پوشه و پوشه‌های درون آن را می‌بیند.",
   "Dates": "تاریخ‌ها",
   "Network log": "گزارش شبکه",
   "Backup": "نسخه پشتیبان",

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Play, Square, Trash2, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Plus, Play, Square, Trash2, AlertTriangle, CheckCircle, FolderOpen } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t, tIn } from '../i18n';
 import { list } from '../utils/locale';
@@ -110,6 +110,14 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
             </div>
           </div>
           {s.error && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', margin: '0.4rem 0 0' }}>{webTaskErrorText(s.error)}</p>}
+          {s.needsFolder && (
+            <div className={styles.infoBox} style={{ margin: '0.5rem 0' }}>
+              <AlertTriangle size={14} /> {t('This connection has no folder yet, so it cannot open files. Choose the folder it may use: it sees only this folder and the folders inside it.')}
+              <div style={{ marginTop: 6 }}>
+                <button type="button" className="btn-secondary" onClick={async () => after(await connectionsBridge().giveFolder(s.id))}><FolderOpen size={14} /> {t('Choose folder…')}</button>
+              </div>
+            </div>
+          )}
           {s.changedTools.length > 0 && (
             <div className={styles.infoBox} style={{ margin: '0.5rem 0' }}>
               <AlertTriangle size={14} /> {t('Some tools of this connection changed since it was installed: {tools}. They are off until you have looked at them.', { tools: list(s.changedTools) })}
