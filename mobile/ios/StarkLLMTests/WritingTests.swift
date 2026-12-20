@@ -29,16 +29,18 @@ struct WritingTests {
         #expect(!chat.send() && chat.input == "And when?" && service.asked.isEmpty)
     }
 
-    @Test func anOpenedChatShowsTheGrowingAnswerAndStopEndsIt() async {
+    /// an answer that was asked for elsewhere (the PC, another phone) is followed; it is not this app's to stop
+    @Test func anOpenedChatShowsTheGrowingAnswer() async {
         let service = FakeChat()
         service.sessions = [FakeChat.chat("52", "generating")]
         let pc = model(service), chat = pc.open(ChatSummary(id: 42, title: "Bill"), in: letters)
         await chat.appear()
         #expect(chat.isWriting)
-        service.sessions = [FakeChat.chat("52", "stopped")]
         chat.stop()
-        await until { !chat.isWriting && !chat.stopping }
-        #expect(service.stops == [42] && chat.lines.last?.stopped == true)
+        #expect(service.stops.isEmpty && !chat.stopping)
+        service.sessions = [FakeChat.chat("52 euros", "complete")]
+        await until { !chat.isWriting }
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "52 euros"))
     }
 
     @Test func pollingEndsWhenNothingChangesAndWhenTheChatIsLeft() async {
@@ -92,7 +94,7 @@ struct WritingTests {
         chat.stop()
         #expect(chat.stopping && service.stops.isEmpty)
         await until { pc.answering == nil }
-        #expect(service.stops == [42])
+        #expect(service.stops.count == 1 && service.stops == service.asked.map(\.requestID))
         await until { chat.lines.last?.stopped == true && !chat.stopping }
     }
 
@@ -192,6 +194,29 @@ struct WritingTests {
         chat.stop()
         await until { !chat.isWriting && chat.lines.last?.stopped == true }
         #expect(chat.lines.last?.incomplete == false)
+    }
+
+    @Test func everyQuestionHasItsOwnID() async throws {
+        let service = FakeChat()
+        let pc = model(service), chat = ask(pc)
+        await until { pc.answering == nil && !chat.settling }
+        chat.input = "And when?"
+        chat.send()
+        await until { pc.answering == nil }
+        let ids = service.asked.compactMap(\.requestID)
+        #expect(ids.count == 2 && Set(ids).count == 2)
+        #expect(ids.allSatisfy { $0.wholeMatch(of: #/[A-Za-z0-9-]{1,36}/#) != nil }, "what the PC takes")
+    }
+
+    @Test func stoppedBeforeTheFirstWord() async {
+        let service = FakeChat()
+        service.mode = .hang
+        service.sessions = [FakeChat.chat("*[Generation stopped]*", "stopped")]
+        let pc = model(service), chat = ask(pc)
+        await until { chat.chatID == 42 }
+        chat.stop()
+        await until { pc.answering == nil && !chat.stopping }
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "", stopped: true), "the PC's English words are not shown")
     }
 
     private func ask(_ pc: PCModel) -> ChatModel {
