@@ -279,13 +279,14 @@ def known_name(db, user_id: int) -> str:
 
 
 def signature_rule(language: Optional[str], name: str = "") -> str:
-    """One line for a letter or message written for the user: who signs it. Hossein asked for letters, wrote
-    "call me Hossein Agha", and both models signed "Hossein Agha"; gemma signed a letter to the energy company with the
+    """One line for a letter or message written for the user: who signs it. A tester set a form of address
+    with an honorific ("call me <name> Agha"), and both models signed letters with it; gemma signed a letter to the energy company with the
     sender of an uploaded test letter. language: the letter's language ("German"), for the gap; name: the real name."""
     gap = letter_lines.placeholder(language)
     sign = (f'Sign with the user\'s real name "{name}".' if name else
-            f"Sign only with the user's real name if the user's own text gives it (\"my name is ...\"; leave out an honorific "
-            f"such as Agha, Khanum, Herr, Frau, Dr., Mr, Mrs); if it is not known, write the gap {gap} and no name.")
+            f"Sign only with the user's real name if the user's own text gives it (\"my name is ...\"; leave out any title or "
+            f"honorific in any language, e.g. Mr, Mrs, Herr, Frau, Dr., Bey, Hanim, Agha, Khanum, Sayyid, Señor, Signora, "
+            f"Monsieur, -san, xiansheng); if it is not known, write the gap {gap} and no name.")
     return (f"SIGNATURE: in a letter or message you write for the user, the user is the sender. {sign} The form of address "
             f'("call me ...") is never the signature. A name found in a document belongs to another person (sender, '
             f"recipient, signer): never use it as the user's name or signature.")
