@@ -11,7 +11,8 @@ class AddressTest {
         "-de" to "\\b(du|dir|dich|dein\\p{L}*)\\b",
         "-fr" to "\\b(tu|te|toi|ton|ta|tes)\\b",
         "-es" to "\\b(t\u00fa|tu|tus|te|ti|contigo)\\b",
-        "-it" to "\\b(tu|ti|te|tuo|tua|tuoi|tue)\\b",
+        // "Lei", as in the PC and iPhone apps (owner, 20 Dec 2026), and not "voi"
+        "-it" to "\\b(tu|ti|te|tuo|tua|tuoi|tue|voi|vostr[oaie]|avete|siete|potete|volete|aprite|fate|chiedete|scegliete|tenete|toccate|riprovate)\\b",
         "-zh" to "\u4f60",
     )
 
@@ -34,7 +35,7 @@ class AddressTest {
         "-de" to "\\b(Unterhaltung|Konversation)",
         "-es" to "\\b(chats?|misiva)\\b",
         "-fr" to "\\b(discussions?|chats?|lettres?)\\b",
-        "-it" to "\\b(conversazion|chieda\\b)",
+        "-it" to "\\bconversazion",
         "-ar" to "\u062F\u0631\u062F\u0634|\u0639\u0646 \u0631\u0633\u0627\u0644\u0629",
         "-zh" to "\u804A\u5929|\u4F1A\u8BDD|\u4E00\u5C01\u4FE1(?!\u4EF6)",
         "-ja" to "\u4F1A\u8A71",
