@@ -178,12 +178,18 @@ def group_pages(texts, metas, ids, key) -> Dict:
 
 
 def describe(pages: Dict) -> Dict:
-    """What the app shows about a document's pictures: {"read_by_model": {"pages", "all"}, "reading_hint": {...}}, each
-    only when there is something to say."""
+    """What the app shows about a document's pictures: {"read_by_model": {"pages", "all"}, "reading_hint": {...},
+    "picture_model": {"name", "better"}}, each only when there is something to say. picture_model: the model that reads
+    pictures here hardly reads writing (picture_model.py)."""
     out: Dict = {}
     model = getattr(pages, "model", None)
     if model:
         out["read_by_model"] = {"pages": sorted(model), "all": not any((t or "").strip() for t in pages.values())}
+        from app.core.config import settings
+        from app.services import picture_model
+        weak = picture_model.weak_here(settings.DEFAULT_VISION_MODEL)
+        if weak:
+            out["picture_model"] = weak
     hint = reading_hint(getattr(pages, "metas", None) or [])
     if hint:
         out["reading_hint"] = hint

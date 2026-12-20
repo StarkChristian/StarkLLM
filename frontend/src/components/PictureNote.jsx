@@ -4,6 +4,7 @@ import { t, locale } from '../i18n';
 import { UI_LOCALE, list } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { pageList } from '../utils/documentHealth';
+import { weakPictureModel } from '../utils/indexingError';
 import { ocrLanguageName } from '../utils/ocrLanguages';
 import AddReadingLanguage from './AddReadingLanguage';
 import styles from './PictureNote.module.css';
@@ -41,7 +42,7 @@ export function ReadingHint({ hint, token = null, onOpenSettings = null }) {
   const [added, setAdded] = useState([]);
   const now = added.length > 0 ? { ...hint, languages: added, state: 'read_again' } : hint;
   const openLanguages = () => {
-    try { sessionStorage.setItem('starkllm_settings_section', 'ocr'); } catch (_) { /* private mode */ }
+    try { sessionStorage.setItem('starkllm_settings_section', 'ocr'); } catch { /* private mode */ }
     onOpenSettings();
   };
   return (
@@ -64,6 +65,7 @@ export default function PictureNote({ doc, token = null, onOpenSettings = null }
       <ScanText size={15} className={styles.icon} aria-hidden="true" />
       <div>
         {read && <p>{readByModelText(read.all ? [] : read.pages)}</p>}
+        {doc.picture_model && <p>{weakPictureModel(doc.picture_model.name, doc.picture_model.better)}</p>}
         {hint && <ReadingHint hint={hint} token={token} onOpenSettings={onOpenSettings} />}
       </div>
     </div>
