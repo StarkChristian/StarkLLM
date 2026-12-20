@@ -36,6 +36,9 @@ final class ChatModel {
     /// an answer of this chat comes in, over the connection or because the PC goes on writing it
     var isWriting: Bool { isAnswering || lines.last?.streaming == true }
 
+    /// the number of lines when the user stopped the last answer: the PC may have seen only a connection that ended
+    private var stoppedAt: Int?
+
     /// an answer this app has not seen the end of
     private var unfinished: Bool { !isAnswering && (lines.last?.streaming == true || lines.last?.failed == true) }
 
@@ -96,6 +99,7 @@ final class ChatModel {
         // a chat that is behind what is shown (the question is not saved yet) does not replace it
         if open != nil, session.lines.count < lines.count - 1 { return }
         lines = session.lines
+        if stoppedAt == lines.count, lines.last?.incomplete == true { changeLast { $0.stopped = true; $0.incomplete = false } }
         if !session.title.isEmpty { title = session.title }
         if session.generating { return }
         if let open, lines.last?.isQuestion == true {
@@ -254,6 +258,7 @@ final class ChatModel {
     /// The stream ended, by itself or not: the PC says how the answer stands. `error`: why it was cut off.
     private func finish(stopped: Bool, error: Error?) async {
         if stopped || error == nil { changeLast { $0.streaming = false } }
+        stoppedAt = stopped ? lines.count : nil
         if error is CancellationError { return }
         guard let chatID else {
             changeLast { $0.streaming = false; $0.failed = !stopped }

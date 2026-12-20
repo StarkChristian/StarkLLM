@@ -139,9 +139,59 @@ struct WritingTests {
         _ = queue.add(QueuedQuestion(id: "a", pcID: "f", workspaceID: 1, text: "How much?"))
         let pc = model(service, queue: queue)
         await pc.sendWaiting()
-        #expect(pc.waiting.isEmpty && pc.answered.first?.writing == true)
-        await until { pc.answered.first?.writing == false }
+        #expect(pc.waiting.isEmpty && pc.answered.first?.ending == .writing)
+        await until { pc.answered.first?.ending == .whole }
         #expect(service.asked.count == 1)
+    }
+
+    @Test func whatBecameOfAWaitingQuestion() async {
+        for (status, ending) in [("stopped", AnswerEnding.stopped), ("error", .failed), ("incomplete", .incomplete), ("complete", .whole)] {
+            // the connection held, or it broke while the PC was writing
+            for mode in [FakeChat.Mode.answer, .cutOff] {
+                let service = FakeChat()
+                service.mode = mode
+                service.sessions = [FakeChat.chat("52", status)]
+                let queue = QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), keys: MemoryQueueKey())
+                _ = queue.add(QueuedQuestion(id: "a", pcID: "f", workspaceID: 1, text: "How much?"))
+                let pc = model(service, queue: queue)
+                await pc.sendWaiting()
+                await until { pc.answered.first?.ending == ending }
+                #expect(service.asked.count == 1, "\(status)")
+            }
+        }
+    }
+
+    /// right after the connection broke the PC has not saved anything yet
+    @Test func anAnswerThatIsSavedAMomentLater() async {
+        let service = FakeChat()
+        service.mode = .cutOff
+        service.sessions = [FakeChat.chat(nil, "complete"), FakeChat.chat("52", "incomplete")]
+        let queue = QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), keys: MemoryQueueKey())
+        _ = queue.add(QueuedQuestion(id: "a", pcID: "f", workspaceID: 1, text: "How much?"))
+        let pc = model(service, queue: queue)
+        await pc.sendWaiting()
+        await until { pc.answered.first?.ending != .writing }
+        #expect(pc.answered.first?.ending == .incomplete)
+    }
+
+    @Test func anUnfinishedAnswerIsNotShownAsAWholeOne() async {
+        let service = FakeChat()
+        service.sessions = [FakeChat.chat("52", "incomplete")]
+        let chat = model(service).open(ChatSummary(id: 42, title: "Bill"), in: letters)
+        await chat.appear()
+        #expect(chat.lines.last?.incomplete == true && !chat.isWriting)
+    }
+
+    /// today's PC sees only that the connection ended and calls the answer incomplete
+    @Test func anAnswerTheUserStoppedStaysStopped() async {
+        let service = FakeChat()
+        service.mode = .hang
+        service.sessions = [FakeChat.chat("52", "generating"), FakeChat.chat("52", "incomplete")]
+        let chat = ask(model(service))
+        await until { chat.lines.last?.text.isEmpty == false }
+        chat.stop()
+        await until { !chat.isWriting && chat.lines.last?.stopped == true }
+        #expect(chat.lines.last?.incomplete == false)
     }
 
     private func ask(_ pc: PCModel) -> ChatModel {
