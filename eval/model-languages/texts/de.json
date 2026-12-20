@@ -35,6 +35,20 @@
     [
      "becker"
     ]
+   ],
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
    ]
   },
   {
@@ -129,6 +143,59 @@
     [
      "musik"
     ]
+   ]
+  },
+  {
+   "id": "capitals",
+   "ask": "Wie heißen die Hauptstädte von Australien, Ägypten, Österreich, der Türkei, Argentinien und Polen? Schreibe eine Zeile pro Land.",
+   "need": [
+    [
+     "canberra"
+    ],
+    [
+     "kairo"
+    ],
+    [
+     "wien"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "warschau"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Schreibe eine kurze Nachricht an meine Chefin, Frau Vogel: Ich habe Fieber, kann heute nicht zur Arbeit kommen und bin am Donnerstag wieder da.",
+   "need": [
+    [
+     "fieber"
+    ],
+    [
+     "vogel"
+    ],
+    [
+     "donnerstag"
+    ]
+   ],
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
    ]
   }
  ],

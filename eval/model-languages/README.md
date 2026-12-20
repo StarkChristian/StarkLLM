@@ -20,19 +20,23 @@ On GitHub: the workflow "Model languages (measurement)", started by hand, for mo
 
 ## What is measured
 
-Twelve short everyday prompts per language: a greeting, a fact, an explanation, letters to write, pasted letters to
+Fourteen short everyday prompts per language: a greeting, capitals, an explanation, letters to write, pasted letters to
 understand. An answer gets 1, 0.5 or 0 points: right language and script, no other language mixed in, no endless
 repeats, long enough, the facts it must hold. `app` sends the instructions of the app, `bare` only the question, `docs`
 the letters as documents. Options as in the app: no thinking, a window of 4096, a fixed seed.
 
-A program does not see clumsy or invented words. So somebody reads samples, and a grade can be lower than its number,
-never higher.
+Two prompts are there to catch words that look right and are not: the capitals of six countries, and letters to a named
+person (one that opens with "Dear employee" gets 0).
+
+A program still does not see clumsy or invented words. So no model is "good" from its number alone: somebody reads its
+answers in that language (`reading.json`: how many, what was found, the grade). A grade can be lower than its number,
+never higher. High numbers that nobody read count as "usable".
 
 ## From numbers to grades
 
 | Grade | Points (`app`) | What the app does |
 | --- | --- | --- |
-| good | 85 % or more | nothing to say |
+| good | 85 % or more, and read: a letter could be sent as it is | nothing to say |
 | usable | 65 % or more | may be chosen by itself; the Model Hub says "with some mistakes" |
 | poor | less, or the reader found it hard to understand | not recommended, not chosen by itself while something better fits |
 | unknown | not measured | treated as before: no warning, no praise |

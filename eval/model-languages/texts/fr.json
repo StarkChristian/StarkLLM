@@ -35,6 +35,16 @@
     [
      "moulin"
     ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
    ]
   },
   {
@@ -135,6 +145,55 @@
      "musique",
      "volume"
     ]
+   ]
+  },
+  {
+   "id": "capitals",
+   "ask": "Quelles sont les capitales de l’Australie, de l’Égypte, de l’Autriche, de la Turquie, de l’Argentine et de la Pologne ? Écris une ligne par pays.",
+   "need": [
+    [
+     "canberra"
+    ],
+    [
+     "caire"
+    ],
+    [
+     "vienne"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varsovie"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Écris un court message à ma cheffe, Madame Perrin : j’ai de la fièvre, je ne peux pas venir travailler aujourd’hui et je serai de retour jeudi.",
+   "need": [
+    [
+     "fièvre"
+    ],
+    [
+     "perrin"
+    ],
+    [
+     "jeudi"
+    ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
    ]
   }
  ],

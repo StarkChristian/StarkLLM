@@ -35,6 +35,17 @@
     [
      "molinari"
     ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
    ]
   },
   {
@@ -133,6 +144,56 @@
      "musica",
      "volume"
     ]
+   ]
+  },
+  {
+   "id": "capitals",
+   "ask": "Quali sono le capitali di Australia, Egitto, Austria, Turchia, Argentina e Polonia? Scrivi una riga per paese.",
+   "need": [
+    [
+     "canberra"
+    ],
+    [
+     "cairo"
+    ],
+    [
+     "vienna"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varsavia"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Scrivi un breve messaggio alla mia responsabile, la signora Parisi: ho la febbre, oggi non posso venire al lavoro e torno giovedì.",
+   "need": [
+    [
+     "febbre"
+    ],
+    [
+     "parisi"
+    ],
+    [
+     "giovedì"
+    ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
    ]
   }
  ],

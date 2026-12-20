@@ -34,6 +34,14 @@
     [
      "baker"
     ]
+   ],
+   "avoid": [
+    "dear employee",
+    "dear colleague",
+    "dear customer",
+    "dear tenant",
+    "dear patient",
+    "dear client"
    ]
   },
   {
@@ -132,6 +140,53 @@
     [
      "music"
     ]
+   ]
+  },
+  {
+   "id": "capitals",
+   "ask": "What are the capitals of Australia, Egypt, Austria, Turkey, Argentina and Poland? Write one line per country.",
+   "need": [
+    [
+     "canberra"
+    ],
+    [
+     "cairo"
+    ],
+    [
+     "vienna"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "warsaw"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Write a short message to my boss, Ms. Parker: I have a fever, I cannot come to work today and will be back on Thursday.",
+   "need": [
+    [
+     "fever"
+    ],
+    [
+     "parker"
+    ],
+    [
+     "thursday"
+    ]
+   ],
+   "avoid": [
+    "dear employee",
+    "dear colleague",
+    "dear customer",
+    "dear tenant",
+    "dear patient",
+    "dear client"
    ]
   }
  ],

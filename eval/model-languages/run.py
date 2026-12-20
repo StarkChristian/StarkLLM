@@ -12,7 +12,7 @@ Needs only Python 3.9 or newer and Ollama on this computer (127.0.0.1:11434). It
 installed is skipped, unless --pull is given. The answers go to results/answers.jsonl, one line each; a run that was
 stopped goes on where it was. Send that file back, it holds nothing but the invented texts of texts/ and the answers.
 
-What is asked, per language: twelve short everyday prompts (a greeting, a fact, an explanation, letters to write, pasted
+What is asked, per language: fourteen short everyday prompts (a greeting, a fact, an explanation, letters to write, pasted
 letters to understand). Modes:
   app    with the instructions the app sends (prompts/chat.txt, from backend/tests/fixtures/chat_pipeline)
   docs   the three pasted letters as documents of the workspace (prompts/documents.txt)
@@ -177,7 +177,7 @@ def foreign(text, lang, given):
     return strange, latin, sum(map(len, latin)) / max(1, letters)
 
 
-def score_answer(lang, ask, letter, need, answer, cut=False):
+def score_answer(lang, ask, letter, need, answer, cut=False, avoid=()):
     """(points 0 / 0.5 / 1, the reasons)."""
     text = re.sub(r"<think>.*?</think>", "", answer or "", flags=re.S).strip()
     why = []
@@ -209,9 +209,11 @@ def score_answer(lang, ask, letter, need, answer, cut=False):
     missing = [g[0] for g in need or [] if not has(text, g)]
     if missing:
         why.append("missing:" + "/".join(missing))
+    if any(has(text, [a]) for a in avoid or ()):
+        why.append("wrong-person")  # a letter to the landlord that opens with "Dear employee" cannot be sent
     if cut:
         why.append("cut")  # only noted: the answer reached the limit of 600 tokens
-    if any(w.startswith("language") or w in ("repeats", "mixed") or w.startswith("mixed:") for w in why) or len(missing) >= 2:
+    if any(w.startswith("language") or w in ("repeats", "mixed", "wrong-person") or w.startswith("mixed:") for w in why) or len(missing) >= 2:
         return 0.0, why
     return (0.5 if missing or "slip" in why or "short" in why or "traditional" in why else 1.0), why
 
@@ -356,7 +358,7 @@ def run(args, out):
                     row["tokens"], row["prompt_tokens"] = r.get("eval_count"), r.get("prompt_eval_count")
                     row["tokens_per_s"] = round((r.get("eval_count") or 0) / max(1e-9, (r.get("eval_duration") or 1) / 1e9), 1)
                     row["cut"] = r.get("done_reason") == "length"
-                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"])
+                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"))
             except Exception as e:  # a failed question is asked again at the next start
                 row["error"] = str(e)[:300]
             row["seconds"] = round(time.time() - began, 1)
@@ -372,7 +374,7 @@ def rescore(rows):
             continue
         p = texts[lang]["appointment" if mode == "picture" else pid]
         need = [] if pid == "picture2" else p["need"]
-        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"))
+        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"), p.get("avoid"))
 
 
 def summary(rows):
@@ -393,7 +395,7 @@ def summary(rows):
             row = []
             for c in LANGS:
                 v = cells.get((mode, m, c))
-                row.append(f"{100 * sum(v) / len(v):.0f}" + ("" if len(v) == {"app": 12, "bare": 12, "docs": 3, "picture": 2, "search": 1}[mode] else f" ({len(v)})") if v else "")
+                row.append(f"{100 * sum(v) / len(v):.0f}" + ("" if len(v) == {"app": 14, "bare": 14, "docs": 3, "picture": 2, "search": 1}[mode] else f" ({len(v)})") if v else "")
             s = speed[mode, m]
             lines.append(f"| {m} | " + " | ".join(row) + f" | {sum(s) / len(s):.1f} |" if s else f"| {m} | " + " | ".join(row) + " | |")
     return "\n".join(lines)

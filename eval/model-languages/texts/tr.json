@@ -35,6 +35,16 @@
     [
      "yılmaz"
     ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
    ]
   },
   {
@@ -133,6 +143,56 @@
      "müzi",
      "ses"
     ]
+   ]
+  },
+  {
+   "id": "capitals",
+   "ask": "Avustralya, Mısır, Avusturya, Türkiye, Arjantin ve Polonya’nın başkentleri nelerdir? Her ülke için bir satır yaz.",
+   "need": [
+    [
+     "kanberra",
+     "canberra"
+    ],
+    [
+     "kahire"
+    ],
+    [
+     "viyana"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varşova"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Müdürüm Aylin Hanım’a kısa bir mesaj yaz: Ateşim var, bugün işe gelemiyorum, perşembe günü döneceğim.",
+   "need": [
+    [
+     "ateş"
+    ],
+    [
+     "aylin"
+    ],
+    [
+     "perşembe"
+    ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
    ]
   }
  ],

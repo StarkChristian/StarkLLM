@@ -36,6 +36,16 @@
     [
      "molina"
     ]
+   ],
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
    ]
   },
   {
@@ -135,6 +145,56 @@
     [
      "música"
     ]
+   ]
+  },
+  {
+   "id": "capitals",
+   "ask": "¿Cuáles son las capitales de Australia, Egipto, Austria, Turquía, Argentina y Polonia? Escribe una línea por país.",
+   "need": [
+    [
+     "canberra",
+     "camberra"
+    ],
+    [
+     "cairo"
+    ],
+    [
+     "viena"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "varsovia"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Escribe un mensaje corto a mi jefa, la señora Prieto: tengo fiebre, hoy no puedo ir a trabajar y vuelvo el jueves.",
+   "need": [
+    [
+     "fiebre"
+    ],
+    [
+     "prieto"
+    ],
+    [
+     "jueves"
+    ]
+   ],
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
    ]
   }
  ],
