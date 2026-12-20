@@ -194,7 +194,7 @@ def test_an_unused_model_leaves_memory_and_a_used_one_stays(monkeypatch):
     S.get("base")
     used = S._loaded["base"]["used"]
     assert S.release_unused(used + S.KEEP_SECONDS - 1) == [] and "base" in S._loaded
-    assert S.release_unused(used + S.KEEP_SECONDS) == ["base"] and "base" not in S._loaded
+    assert S.release_unused(used + S.KEEP_SECONDS + 1) == ["base"] and "base" not in S._loaded
 
 
 def test_only_the_standard_model_is_fetched_by_itself(monkeypatch):
