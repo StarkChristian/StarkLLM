@@ -3013,5 +3013,9 @@
   "If the account “local” in the backup has no password yet, please set one first.": "Si la cuenta «local» de la copia aún no tiene contraseña, establezca una primero.",
   "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM no pudo iniciar su sesión. Inicie sesión con su nombre y contraseña, o cierre StarkLLM por completo y ábralo de nuevo.",
   "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Su pregunta no se envió porque su sesión había terminado. En cuanto haya iniciado sesión, volverá a estar en el cuadro de mensaje.",
-  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} no se subió porque su sesión había terminado. Añada el archivo de nuevo en cuanto haya iniciado sesión."
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} no se subió porque su sesión había terminado. Añada el archivo de nuevo en cuanto haya iniciado sesión.",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "Este escaneo era difícil de leer, así que las fechas, los importes y otras cifras pueden ser incorrectos o faltar. Compruébelos en el original.",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "Estos escaneos eran difíciles de leer, así que en esta lista puede faltar una fecha o un importe, o ser incorrectos: {files}. Compruébelos en el original.",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "Este escaneo era difícil de leer, así que puede faltar un plazo. Compruebe el original antes de escribir.",
+  "Hard-to-read scan, please check": "Escaneo difícil de leer, compruébelo"
 }

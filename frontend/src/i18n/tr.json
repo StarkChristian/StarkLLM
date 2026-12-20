@@ -3013,5 +3013,9 @@
   "If the account “local” in the backup has no password yet, please set one first.": "Yedekteki “local” hesabının henüz şifresi yoksa lütfen önce bir şifre belirleyin.",
   "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM oturumunuzu açamadı. Lütfen adınız ve şifrenizle giriş yapın ya da StarkLLM'i tamamen kapatıp yeniden açın.",
   "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Oturumunuz sona erdiği için sorunuz gönderilmedi. Giriş yaptığınızda sorunuz yeniden mesaj kutusunda olacaktır.",
-  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "Oturumunuz sona erdiği için {name} yüklenmedi. Lütfen giriş yaptıktan sonra dosyayı yeniden ekleyin."
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "Oturumunuz sona erdiği için {name} yüklenmedi. Lütfen giriş yaptıktan sonra dosyayı yeniden ekleyin.",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "Bu tarama okunması zor olduğundan tarihler, tutarlar ve diğer rakamlar yanlış olabilir veya eksik kalabilir. Lütfen bunları aslında kontrol edin.",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "Bu taramalar okunması zor olduğundan bu listede bir tarih veya tutar eksik ya da yanlış olabilir: {files}. Lütfen bunları aslında kontrol edin.",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "Bu tarama okunması zor olduğundan bir süre eksik olabilir. Lütfen yazmadan önce aslını kontrol edin.",
+  "Hard-to-read scan, please check": "Okunması zor tarama, lütfen kontrol edin"
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2 } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
-import { replyActionFor, replyModalKey } from '../utils/replyLetter';
+import { dueAmounts, replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
 import Deadlines from './Deadlines';
@@ -160,7 +160,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
     const f = doc.facts || {};
     const key = `${doc.scope}-${doc.id}`;
     const isEditing = editing?.key === key;
-    const due = (f.amounts || []).filter((a) => !a.role).slice(0, 3);
+    const due = dueAmounts(f);
     const datesShown = (f.dates || []).filter((d) => d.value >= data.today || (d.ambiguous && Object.values(d.readings).some((v) => v >= data.today))).sort((a, b) => a.value.localeCompare(b.value)).slice(0, 3);
     return (
       <li key={key} className={`${styles.doc} ${doc.status === 'done' ? styles.docDone : ''}`}>
