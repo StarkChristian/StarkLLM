@@ -12466,13 +12466,13 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك المنتظرة، مشفّرةً. والنص الذي تشاركه من تطبيق آخر ينتظر عليه حتى تفتح StarkLLM. وتحتفظ الأداة بالمواعيد النهائية الثلاثة التالية، أو بعددها فقط عند تفعيل قفل التطبيق. وللاتصال بجهاز الكمبيوتر يحتفظ باسم الكمبيوتر وعنوانه، وبمفتاح في سلسلة مفاتيح هذا الجهاز."
+            "value": "‏يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك التي في الانتظار، وكلها مشفّرة. والنص الذي تشاركه من تطبيق آخر ينتظر عليه حتى تفتح StarkLLM. وتحتفظ الأداة بالمواعيد النهائية الثلاثة التالية، أو بعددها فقط عند تفعيل قفل التطبيق. وللاتصال بجهاز الكمبيوتر يحتفظ باسم الكمبيوتر وعنوانه، وبمفتاح في سلسلة مفاتيح هذا الجهاز."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät bewahrt auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen auf, verschlüsselt. Text, den Sie aus einer anderen App teilen, wartet darauf, bis Sie StarkLLM öffnen. Das Widget behält die nächsten drei Fristen, bei eingeschalteter App-Sperre nur ihre Anzahl. Für die Verbindung zu Ihrem PC bewahrt es dessen Namen und Adresse auf und einen Schlüssel im Schlüsselbund dieses Geräts."
+            "value": "Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt. Text, den Sie aus einer anderen App teilen, wartet darauf, bis Sie StarkLLM öffnen. Das Widget behält die nächsten drei Fristen, bei eingeschalteter App-Sperre nur ihre Anzahl. Für die Verbindung zu Ihrem PC bewahrt es dessen Namen und Adresse auf und einen Schlüssel im Schlüsselbund dieses Geräts."
           }
         },
         "en": {
@@ -12484,25 +12484,25 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Este dispositivo también guarda, cifrados, sus espacios de trabajo, sus plazos y las preguntas en espera. El texto que comparte desde otra app espera en él hasta que abra StarkLLM. El widget conserva los tres próximos plazos, o solo su número mientras el bloqueo de la app está activado. Para la conexión con su PC guarda el nombre y la dirección del PC, y una clave en el llavero de este dispositivo."
+            "value": "Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado. El texto que comparte desde otra app espera en él hasta que abra StarkLLM. El widget conserva los tres próximos plazos, o solo su número mientras el bloqueo de la app está activado. Para la conexión con su PC guarda el nombre y la dirección del PC, y una clave en el llavero de este dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏این دستگاه فضاهای کاری، مهلت‌ها و پرسش‌های در انتظار شما را هم رمزگذاری‌شده نگه می‌دارد. متنی که از برنامهٔ دیگری هم‌رسانی می‌کنید، تا وقتی StarkLLM را باز کنید روی آن منتظر می‌ماند. ابزارک سه مهلت بعدی را نگه می‌دارد، یا وقتی قفل برنامه روشن است فقط تعدادشان را. برای اتصال به رایانه شما، نام و نشانی رایانه را نگه می‌دارد و یک کلید را در جاکلیدی این دستگاه."
+            "value": "‏این دستگاه فضاهای کاری، مهلت‌ها و پرسش‌های در انتظار شما را هم به‌صورت رمزگذاری‌شده نگه می‌دارد. متنی که از برنامهٔ دیگری هم‌رسانی می‌کنید، تا وقتی StarkLLM را باز کنید روی آن منتظر می‌ماند. ابزارک سه مهلت بعدی را نگه می‌دارد، یا وقتی قفل برنامه روشن است فقط تعدادشان را. برای اتصال به رایانه شما، نام و نشانی رایانه را نگه می‌دارد و یک کلید را در جاکلیدی این دستگاه."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cet appareil conserve aussi, chiffrés, vos espaces de travail, vos échéances et les questions en attente. Un texte partagé depuis une autre app y attend que vous ouvriez StarkLLM. Le widget garde les trois prochaines échéances, ou seulement leur nombre quand le verrouillage de l’app est activé. Pour la connexion à votre PC, il conserve le nom et l’adresse du PC, et une clé dans le trousseau de cet appareil."
+            "value": "Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré. Un texte partagé depuis une autre app y attend que vous ouvriez StarkLLM. Le widget garde les trois prochaines échéances, ou seulement leur nombre quand le verrouillage de l’app est activé. Pour la connexion à votre PC, il conserve le nom et l’adresse du PC, et une clé dans le trousseau de cet appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Questo dispositivo conserva anche, cifrati, le Sue aree di lavoro, le scadenze e le domande in attesa. Il testo che condivide da un'altra app vi resta in attesa finché non apre StarkLLM. Il widget conserva le prossime tre scadenze, o solo il loro numero quando il blocco dell'app è attivo. Per la connessione al Suo PC conserva il nome e l'indirizzo del PC, e una chiave nel portachiavi di questo dispositivo."
+            "value": "Questo dispositivo conserva anche le Sue aree di lavoro, le scadenze e le domande in attesa, tutto cifrato. Il testo che condivide da un'altra app vi resta in attesa finché non apre StarkLLM. Il widget conserva le prossime tre scadenze, o solo il loro numero quando il blocco dell'app è attivo. Per la connessione al Suo PC conserva il nome e l'indirizzo del PC, e una chiave nel portachiavi di questo dispositivo."
           }
         },
         "ja": {
@@ -12514,7 +12514,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu cihaz çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı da şifreli olarak saklar. Başka bir uygulamadan paylaştığınız metin, siz StarkLLM'i açana kadar burada bekler. Widget sıradaki üç son tarihi, uygulama kilidi açıkken ise yalnızca sayılarını saklar. Bilgisayarınızla bağlantı için bilgisayarın adını ve adresini, ayrıca bu cihazın Anahtar Zinciri'nde bir anahtar saklar."
+            "value": "Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar. Başka bir uygulamadan paylaştığınız metin, siz StarkLLM'i açana kadar burada bekler. Widget sıradaki üç son tarihi, uygulama kilidi açıkken ise yalnızca sayılarını saklar. Bilgisayarınızla bağlantı için bilgisayarın adını ve adresini, ayrıca bu cihazın Anahtar Zinciri'nde bir anahtar saklar."
           }
         },
         "zh-Hans": {
