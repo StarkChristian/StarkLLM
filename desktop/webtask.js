@@ -1545,7 +1545,7 @@ function ollamaChat(model, run, { cloud = false } = {}) {
       }
       const j = await res.json();
       if (!cloud && remoteOf(j)) throw new Error('The AI model does not run on this PC.');
-      return j.message || {};
+      return require('./webtask-replies').withoutThought(j.message, !call.format && contextSizer().alwaysThinks(model));
     } finally {
       if (run.abort) run.abort.signal.removeEventListener('abort', stop);
       if (run.abortCall === stop) run.abortCall = null;

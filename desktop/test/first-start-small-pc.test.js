@@ -45,7 +45,8 @@ test('every model a first start can download is in the library and does not alwa
 });
 
 test('who has qwen3:4b keeps it, chosen or not, and nothing is downloaded in its place', () => {
-  for (const saved of [null, { text: 'qwen3:4b' }]) {
+  // also with the new name chosen and its download never finished
+  for (const saved of [null, { text: 'qwen3:4b' }, { text: 'qwen3:4b-instruct' }]) {
     const c = start(pc(16), { installed: [onDisk('qwen3:4b')], saved });
     assert.equal(c.text, 'qwen3:4b');
     assert.ok(!c.pull.some((name) => name.startsWith('qwen3')), String(c.pull));

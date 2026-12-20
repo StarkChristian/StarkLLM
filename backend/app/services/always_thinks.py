@@ -12,7 +12,7 @@ then thinks in the answer. "think": true makes Ollama read this thought, and kee
 Which models these are is read from their template, not from their name. A request with a schema for the answer ("format")
 stays as it is: there Ollama keeps the thought out by itself, and with a given thought it forgot the schema. Web tasks
 (desktop/webtask.js) do not come through here: their tool calls and schemas work with such a model, a tool call after 17
-to 41 seconds on that processor. New PCs get "qwen3:4b-instruct" (core/model_tiers.json); who has "qwen3:4b" keeps it.
+to 41 seconds on that processor, and the thought is taken out of a reply without one. New PCs get "qwen3:4b-instruct" (core/model_tiers.json); who has "qwen3:4b" keeps it.
 """
 import re
 import time

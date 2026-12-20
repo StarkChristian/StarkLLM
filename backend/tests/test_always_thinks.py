@@ -133,3 +133,11 @@ def test_the_check_tells_a_switch_from_a_thought_that_is_always_open():
 def test_the_small_tiers_recommend_the_version_that_answers_directly():
     small = {t["id"]: t["text"] for t in model_fit.load_tiers() if t["id"] in ("cpu", "gpu_8", "unified")}
     assert small == dict.fromkeys(("cpu", "gpu_8", "unified"), "qwen3:4b-instruct")
+
+
+def test_the_chosen_new_model_is_not_there_yet_the_installed_one_answers():
+    from app.services import model_choice
+    old = {"name": "qwen3:4b", "size": 2497293931, "details": {"family": "qwen3", "parameter_size": "4.0B"}}
+    pc = {"ram_total": 16 * 1024 ** 3, "gpus": []}
+    assert model_choice.for_request("qwen3:4b-instruct", [old], pc) == "qwen3:4b"
+    assert model_choice.for_request("qwen3:4b", [old], pc) == "qwen3:4b"
