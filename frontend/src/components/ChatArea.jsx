@@ -119,6 +119,14 @@ async function voicesFor(token) {
 const TOOL_RESULT_HEADINGS = translationsOf('Result of the tool {tool}:');
 
 // a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
+// what the engine does before the first word of the answer (utils/streamStatus.js); null: it is only writing
+function waitingFor(msg, t) {
+  if (msg.streamStatus === 'model_loading') return t('The model is loading…');
+  // the older messages are summarised first, when they would leave what the model reads (long chats)
+  if (msg.streamStatus === 'summarizing') return t('Summarizing… This takes about as long as an answer.');
+  return null;
+}
+
 function isRTL(text) {
   if (!text) return false;
   return textDirection(text, pageDirection()) === 'rtl';
@@ -313,12 +321,12 @@ const ChatMessageRenderer = React.memo(({
             <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img"
-              aria-label={msg.streamStatus === 'model_loading' ? t('The model is loading…') : t('StarkLLM is writing the answer…')}>
+              aria-label={waitingFor(msg, t) || t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
               {/* the engine waited 20 s for the model's first word (utils/streamStatus.js, 2.8.1) */}
-              {msg.streamStatus === 'model_loading' && <span className={styles.loadingNote} aria-hidden="true">{t('The model is loading…')}</span>}
+              {waitingFor(msg, t) && <span className={styles.loadingNote} aria-hidden="true">{waitingFor(msg, t)}</span>}
             </div>
           ) : (
             <>

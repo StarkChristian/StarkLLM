@@ -7,15 +7,15 @@ put next to it: nothing has to be guessed beforehand, and a longer chat loses no
 
 The search is done by the program, by words and by the dates and numbers of the question (no model call, nothing to load):
 shortened words, pairs of characters in Chinese and Japanese, rare ones count more. A line of a list comes with the title of its list. It reads only what the user wrote, never a message the app called a scam nor a
-line that speaks to an AI, and leaves out what the user replaced later. A question in other words than the text finds
-nothing; then the prompt is as before."""
+line that speaks to an AI, and leaves out what the user replaced later. A question in other words or another language than
+a pasted letter is answered by the kind of detail it asks for (pasted_details.py)."""
 import logging
 import math
 import re
 from collections import Counter
 
 from app.services import chat_values as cv
-from app.services import context_budget, untrusted
+from app.services import context_budget, pasted_details, untrusted
 from app.services import summary_check as sc
 
 logger = logging.getLogger(__name__)
@@ -85,11 +85,31 @@ def _still_true(piece: str, order: int, said: list):
 
 
 def search(rows: list, question: str, tokens: int = TOKENS) -> list:
-    """The lines of the user's messages among rows (the chat before this question) that fit the question, oldest first."""
+    """[(the piece as it stands there, the line for the prompt)] of the user's messages among rows (the chat before this
+    question) that fit the question, oldest first; a line of a pasted letter comes with the heading of the letter."""
+    from app.services.language_detect import language_of
+    turns = sc.turns(rows)
+    found, missing = _by_words(turns, question, tokens)
+    spoken = language_of(question)
+    others = [t for t in turns if t.pasted and not t.scam and language_of(" ".join(t.pasted)) != spoken]
+    if not found or (spoken and others) or missing:
+        seen, left = {p for _, p, _ in found}, tokens - sum(context_budget.estimate_tokens(line) for _, _, line in found)
+        more = pasted_details.lines(turns if not found or missing else [t if t in others else t._replace(pasted=()) for t in turns], question, left)
+        found += [m for m in more if not any(m[1] in p or p in m[1] for p in seen)]
+    heads = {i: pasted_details.heading(t.pasted) for i, t in enumerate(turns, 1)}
+    out = []
+    for i, piece, line in sorted(found, key=lambda f: f[0]):
+        head = heads.get(i)
+        out.append((piece, line if not head or line.startswith(head) else f"{head} | {line}"))
+    return out
+
+
+def _by_words(turns: list, question: str, tokens: int) -> tuple:
+    """([(message number, piece, line)] by the words and figures of the question, True when most of its words are nowhere)"""
     from app.services.memory_service import addresses_ai
     asked, figures = _words(question), [v for v in cv.values(question) if cv.worth_keeping(v)]
     asked |= {f"#{k}" for k in range(len(figures))}
-    turns, pieces, titles = sc.turns(rows), [], {}
+    pieces, titles = [], {}
     for i, t in enumerate(turns, 1):
         for p, title in _pieces(t.text) if t.user and not t.scam else ():
             # "It is from my grandfather Anton. Can I do something with it?": the question is left out, not what was said with it
@@ -103,7 +123,7 @@ def search(rows: list, question: str, tokens: int = TOKENS) -> list:
             titles[p] = title
     often = Counter(w for _, _, words in pieces for w in words & asked)
     if not often:
-        return []
+        return [], True
     weight = {w: math.log(1 + len(pieces) / n) for w, n in often.items()}
     least = MIN_SHARE * sum(weight.values())
     scored = [(sum(weight[w] for w in words & asked), i, p, at, words & asked) for at, (i, p, words) in enumerate(pieces) if words & asked]
@@ -116,7 +136,7 @@ def search(rows: list, question: str, tokens: int = TOKENS) -> list:
         score, i, piece, at, words = best
         if score < least and not any(often[w] <= RARE and len(w) != 3 for w in words):
             continue
-        if any(piece == p for _, p, _ in out):
+        if any(piece == p for _, _, p, _ in out):
             continue
         said = sc._sources({}, turns) if said is None else said
         # a line of a list says nothing about another line with the same words
@@ -125,8 +145,8 @@ def search(rows: list, question: str, tokens: int = TOKENS) -> list:
         if line and used + size <= tokens:
             used += size
             open_ -= words
-            out.append((at, piece, line))
-    return [(piece, line) for _, piece, line in sorted(out, key=lambda o: o[0])]
+            out.append((at, i, piece, line))
+    return [o[1:] for o in sorted(out, key=lambda o: o[0])], len(often) < len(asked) / 3
 
 
 def find(db, chat, question_row) -> list:
