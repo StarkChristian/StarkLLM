@@ -2996,6 +2996,7 @@
   "Good for: {things}": "向いている用途：{things}",
   "Not for pictures and scans": "画像やスキャンには向きません",
   "Not measured yet": "まだ測定していません",
+  "There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.": "グラフィックカードがない、またはグラフィックメモリが 8 GB 未満の PC 向けには、このようなモデルを用意していません。テストした小型モデルが、命にかかわるおそれのある回答をしたためです。",
   "long texts": "長い文章",
   "languages": "各国語",
   "pictures and scans": "画像とスキャン",

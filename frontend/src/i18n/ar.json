@@ -2996,6 +2996,7 @@
   "Good for: {things}": "جيد لـ: {things}",
   "Not for pictures and scans": "غير مناسب للصور والمسح الضوئي",
   "Not measured yet": "لم يُقَس بعد",
+  "There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.": "لا يوجد هنا نموذج من هذا النوع لأجهزة الكمبيوتر التي ليس فيها بطاقة رسومات أو التي تقل ذاكرة رسوماتها عن 8 غيغابايت: فالنموذج الصغير الذي اختبرناه أعطى إجابات قد تعرّض الحياة للخطر.",
   "long texts": "النصوص الطويلة",
   "languages": "اللغات",
   "pictures and scans": "الصور والمسح الضوئي",

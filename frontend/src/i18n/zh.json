@@ -2996,6 +2996,7 @@
   "Good for: {things}": "适合：{things}",
   "Not for pictures and scans": "不适合图片和扫描件",
   "Not measured yet": "尚未测量",
+  "There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.": "对于没有显卡或显存不足 8 GB 的电脑，这里不提供此类模型：我们测试的小模型给出了可能危及生命的回答。",
   "long texts": "长文本",
   "languages": "多语言",
   "pictures and scans": "图片和扫描件",

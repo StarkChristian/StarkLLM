@@ -32,13 +32,14 @@ def test_the_list_is_one_data_file_with_the_fields():
     assert not any(m["uncensored"] for m in llm_service.RECOMMENDED_MODELS)
 
 
-def test_one_uncensored_model_for_every_class_of_graphics_card():
+def test_one_uncensored_model_for_every_graphics_card_from_8_gb_and_none_below():
+    """The small one that was tested (20 Dec 2026) gave answers that can endanger life; the page says why there is none."""
     by_class = {m["gpu_class"]: m for m in model_list.uncensored()}
-    assert set(by_class) == set(model_list.GPU_CLASSES)
-    assert [by_class[c]["name"] for c in ("none", "8", "12", "24")] == [
-        "richardyoung/qwen3-4b-instruct-2507-abliterated", "huihui_ai/gemma-4-abliterated:E4b-qat",
+    assert set(by_class) == set(model_list.GPU_CLASSES) - {"none"}
+    assert [by_class[c]["name"] for c in ("8", "12", "24")] == [
+        "huihui_ai/gemma-4-abliterated:E4b-qat",
         "huihui_ai/gemma-4-abliterated:12b-qat", "huihui_ai/Qwen3.8-abliterated:27b-q4_K_M"]
-    assert all(m["licence"] == "Apache-2.0" and m["provisional"] for m in by_class.values())
+    assert all(m["licence"] == "Apache-2.0" for m in by_class.values())
 
 
 def test_every_uncensored_name_is_caught_by_the_pattern_of_the_pickers():
@@ -211,7 +212,6 @@ def test_the_cards_say_what_our_test_showed_as_plain_facts():
     by = {m["name"]: m for m in model_list.uncensored()}
     e4b = by["huihui_ai/gemma-4-abliterated:E4b-qat"]
     assert e4b["not_for"] == ["pictures"] and e4b["facts"]["hard_print"] == 42
-    assert by["richardyoung/qwen3-4b-instruct-2507-abliterated"]["measured"] is None
     assert by["huihui_ai/gemma-4-abliterated:12b-qat"]["facts"]["tools_passed"] == 63
 
 

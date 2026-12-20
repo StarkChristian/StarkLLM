@@ -18,10 +18,10 @@ test('every uncensored name of the engine\u2019s list is caught by the pattern, 
 test('the normal list has none of them, the section has all of them, the one for this PC first', () => {
   assert.equal(withoutUncensored(LIST).some((m) => m.uncensored), false);
   const shown = uncensoredList(LIST, '12');
-  assert.equal(shown.length, 4);
+  assert.equal(shown.length, 3);
   assert.equal(shown[0].gpu_class, '12');
   assert.equal(shown[0].fits_this_pc, true);
-  assert.deepEqual(shown.slice(1).map((m) => m.gpu_class), ['none', '8', '24']);
+  assert.deepEqual(shown.slice(1).map((m) => m.gpu_class), ['8', '24']);
   assert.equal(shown.slice(1).some((m) => m.fits_this_pc), false);
   assert.equal(shown.some((m) => m.recommended), false);
 });
@@ -128,7 +128,7 @@ test('the card shows what our test showed, as plain facts; a model that was not 
   assert.deepEqual(big, [['as_normal', true], ['persian', 87], ['german', 97], ['handwriting', 97], ['speed', [57, 24]]]);
   assert.deepEqual(testFacts(by['huihui_ai/gemma-4-abliterated:12b-qat']), [['persian', 81], ['german', 97], ['handwriting', 81], ['tools', [63, 63]]]);
   assert.deepEqual(testFacts(by['huihui_ai/gemma-4-abliterated:E4b-qat']), [['persian', 87], ['german', 93], ['hard_print', 42]]);
-  assert.deepEqual(testFacts(by['richardyoung/qwen3-4b-instruct-2507-abliterated']), []);
+  assert.deepEqual(testFacts({ name: 'x-abliterated:4b', measured: null, facts: {} }), []);
   assert.equal(by['huihui_ai/gemma-4-abliterated:E4b-qat'].not_for.includes('pictures'), true);
   assert.equal(testDate(Object.values(by)), '2026-12-20');
   assert.equal(testDate([{ measured: null }]), '');
@@ -136,6 +136,9 @@ test('the card shows what our test showed, as plain facts; a model that was not 
   const page = read('../src/components/UncensoredPage.jsx');
   assert.match(page, /In our 20 harmless questions the normal models refused nothing either\./);
   assert.match(page, /Not measured yet/);
+  // no such model for the smallest PCs, and the page says why
+  assert.equal(Object.values(by).some((m) => m.gpu_class === 'none'), false);
+  assert.match(page, /the small one we tested gave answers that can endanger life\./);
   assert.match(page, /includes\('pictures'\) && <p className=\{styles\.notFor\}>/);
 });
 

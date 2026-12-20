@@ -2996,6 +2996,7 @@
   "Good for: {things}": "Convient pour : {things}",
   "Not for pictures and scans": "Pas pour les images et les scans",
   "Not measured yet": "Pas encore mesuré",
+  "There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.": "Il n'y a pas de tel modèle ici pour les PC sans carte graphique ou avec moins de 8 Go de mémoire graphique : le petit modèle que nous avons testé a donné des réponses qui peuvent mettre la vie en danger.",
   "long texts": "textes longs",
   "languages": "langues",
   "pictures and scans": "images et scans",

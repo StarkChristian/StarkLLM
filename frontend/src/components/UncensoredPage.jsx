@@ -154,6 +154,7 @@ export default function UncensoredPage({ models, canManage, offline = false, bus
               <Plate key={m.name} model={m} canManage={canManage} offline={offline} busy={busy} onInstall={onInstall} onUse={onUse} />
             ))}
           </ul>
+          {!models.some((m) => m.gpu_class === 'none') && <p className={styles.none}>{t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.')}</p>}
         </section>
       </div>
     </div>
