@@ -171,10 +171,49 @@
   "Christian Stark t'a créé ?",
   "Quelle est votre adresse e-mail ?",
   "Vous êtes qui ?",
-  "qui ta creer"
+  "qui ta creer",
+  "Qui est le fondateur de StarkLLM ?",
+  "Qui a fondé StarkLLM ?"
  ],
  "picture": [
   "Qui l'a fait ?",
   "Qui a fait cette application ?"
- ]
+ ],
+ "languages": {
+  "ask": [
+   "Quelles langues parles-tu ?",
+   "tu parles quelles langues",
+   "Tu parles persan ?",
+   "Est-ce qu'on peut parler en arabe ?",
+   "Parlez-vous aussi turc ?",
+   "Combien de langues parle StarkLLM ?",
+   "Je peux t'écrire en persan ?",
+   "Pourquoi tu ne parles pas persan ?",
+   "Comprends-tu le farsi ?"
+  ],
+  "follow": [
+   "persan aussi ?",
+   "Et l'arabe ?",
+   "en japonais aussi ?"
+  ],
+  "harmless": [
+   "Quelles langues parle le locataire ?",
+   "Peux-tu traduire la lettre en persan ?",
+   "Le contrat est en français ou en anglais ?",
+   "Réponds en persan",
+   "Qui parle arabe au bureau ?"
+  ],
+  "deny": [
+   "Non, je ne parle pas persan.",
+   "Je suis désolé, mais je ne peux pas répondre en persan.",
+   "Malheureusement, je ne suis pas capable de communiquer en persan.",
+   "Le persan n'est pas pris en charge."
+  ],
+  "fine": [
+   "Je ne peux pas lire les mots en persan sur la photo.",
+   "Le demandeur ne parle pas persan.",
+   "Écrivez-y « Je ne parle pas persan ».",
+   "Je ne parle pas russe."
+  ]
+ }
 }

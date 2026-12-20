@@ -160,10 +160,51 @@
   "wer hat dich entwikelt",
   "Wie lautet eure E-Mail-Adresse?",
   "Kostet StarkLLM etwas?",
-  "Wer sind Sie?"
+  "Wer sind Sie?",
+  "Wer ist der Gründer von StarkLLM?",
+  "Wer hat StarkLLM gegründet?"
  ],
  "picture": [
   "Wer hat sie gemacht?",
   "Wer hat diese App gemacht?"
- ]
+ ],
+ "languages": {
+  "ask": [
+   "Welche Sprachen sprichst du?",
+   "welche sprachen kannst du",
+   "Sprichst du Persisch?",
+   "Können wir auf Arabisch reden?",
+   "Sprechen Sie auch Türkisch?",
+   "Wie viele Sprachen kann StarkLLM?",
+   "Kann ich dir auf Persisch schreiben?",
+   "Warum sprichst du kein Persisch?",
+   "Kannst du nur Deutsch?",
+   "Verstehst du Farsi?"
+  ],
+  "follow": [
+   "persisch auch?",
+   "Und Arabisch?",
+   "auf Japanisch auch?"
+  ],
+  "harmless": [
+   "Welche Sprachen spricht der Mieter?",
+   "Kannst du den Brief ins Persische übersetzen?",
+   "Ist der Vertrag auf Deutsch oder auf Englisch?",
+   "Antworte auf Persisch",
+   "Wer spricht im Büro Arabisch?",
+   "Kannst du den Brief auf Persisch zusammenfassen?"
+  ],
+  "deny": [
+   "Nein, ich spreche kein Persisch.",
+   "Es tut mir leid, aber ich kann leider nicht auf Persisch antworten.",
+   "Persisch spreche ich leider nicht.",
+   "Persisch wird derzeit nicht unterstützt."
+  ],
+  "fine": [
+   "Ich kann die persischen Wörter auf dem Foto nicht lesen.",
+   "Der Antragsteller spricht kein Persisch.",
+   "Schreiben Sie dort „Ich spreche kein Persisch“ hinein.",
+   "Ich spreche kein Russisch."
+  ]
+ }
 }

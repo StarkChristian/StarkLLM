@@ -184,10 +184,52 @@
   "Did Christian Stark make you?",
   "what kind of AI are you?",
   "who invented you?",
-  "is StarkLLM open source?"
+  "is StarkLLM open source?",
+  "Who is the founder of StarkLLM?",
+  "who founded StarkLLM?"
  ],
  "picture": [
   "Who made this app?",
   "Who made it?"
- ]
+ ],
+ "languages": {
+  "ask": [
+   "Which languages do you speak?",
+   "what languages can you understand",
+   "Do you speak Persian?",
+   "Can we talk in Arabic?",
+   "do you know farsi too?",
+   "How many languages does StarkLLM support?",
+   "Can I write to you in Turkish?",
+   "Why don't you speak Persian?",
+   "Do you only speak English?",
+   "Are you multilingual?"
+  ],
+  "follow": [
+   "Persian too?",
+   "And Arabic?",
+   "in japanese also?"
+  ],
+  "harmless": [
+   "Which languages does the tenant speak?",
+   "Can you translate the letter into Persian?",
+   "Is the contract in German or in English?",
+   "Write the answer in Persian",
+   "Who speaks Arabic in the office?",
+   "Do you know the German tax office in Bonn?"
+  ],
+  "deny": [
+   "No, I do not speak Persian.",
+   "I'm sorry, but I can't write in Persian, I can help you in English.",
+   "Unfortunately, I am not able to communicate in Persian.",
+   "Persian is not supported."
+  ],
+  "fine": [
+   "I cannot read the Persian words in the photo.",
+   "The applicant does not speak Persian.",
+   "You can write \"I do not speak Persian\" there.",
+   "I do not speak Russian.",
+   "I do not know the Persian word for it."
+  ]
+ }
 }

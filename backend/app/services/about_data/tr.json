@@ -5,7 +5,7 @@
   "app": "(?:starkllm\\w*|bu (?:uygulama|yazilim|program|asistan|chat ?bot|bot|yapay zeka|arac|sohbet robotu)\\w*)",
   "made": "(?:yapti|yapmis|yaratti|yaratmis|gelistirdi|gelistirmis|programladi|programlamis|olusturdu|tasarladi|uretti|icat etti|kodladi|yazdi|egitti|kurdu|yapan|gelistiren|yaratan|yapiyor)",
   "who": "(?:kim(?:ler)?|hangi (?:sirket|firma|kisi|ekip|gelistirici))",
-  "maker": "(?:yapimci|gelistirici|yaratici|yaratici|programci|sahib|uretici|tasarimci|mucid|patron|baba|yazar)\\w*",
+  "maker": "(?:kurucu|yapimci|gelistirici|yaratici|yaratici|programci|sahib|uretici|tasarimci|mucid|patron|baba|yazar)\\w*",
   "model": "(?:(?:dil|yapay zeka|ai|llm) ?)?(?:model|llm|yapay zeka)\\w*"
  },
  "to_you": "\\b(?:sen\\w*|siz\\w*|\\w+s[iu]n(?:iz|uz)?|\\w+(?:in|un)iz)\\b",
@@ -70,6 +70,15 @@
   "what": [
    "(?:sen |siz |<app> )?(?:neler|ne) (?:yapabilirsin|yapabilirsiniz|yapabilir|yapabiliyorsun|yapiyor|yapar)",
    "<app> ne ise yarar"
+  ],
+  "languages": [
+   "(?:sen |siz |<app> )?(?:hangi|kac|ne) (?:baska |farkli )?(?:dil|dili|dilleri|dilde|dillerde|diller) (?:konusuyorsun|konusuyorsunuz|konusabiliyorsun|konusabiliyorsunuz|konusabilirsin|konusabilirsiniz|konusuyor|biliyorsun|biliyorsunuz|biliyor|anliyorsun|anliyorsunuz|destekliyor|destekliyorsun|destekliyorsunuz|yazabiliyorsun|yazabilirsin|konusursun)",
+   "(?:sen |siz |<app> )?(?:sadece |yalnizca )?<lang>(?:(?: ve| veya| ya da)? <lang>)*(?: de| da| mi)? (?:konusuyor|konusabiliyor|konusabilir|biliyor|anliyor|anlayabiliyor|destekliyor|yazabiliyor|yazabilir) ?(?:mu|mi)?(?:sun|sunuz|sin|siniz)?",
+   "(?:seninle |sizinle )?<lang>(?: de| da)? (?:konusabilir|konusalim|yazisabilir|sohbet edebilir|devam edebilir|yazabilir) ?(?:mi)?(?:yiz|yim)?",
+   "(?:sana |size )<lang>(?: de| da)? (?:yazabilir|yazsam olur) ?(?:mi)?(?:yim|yiz)?",
+   "(?:baska|birden fazla) dil(?:ler)? (?:biliyor|konusuyor|konusabiliyor) (?:musun|musunuz)",
+   "(?:cok dilli misin|cok dilli misiniz|<app> cok dilli mi)",
+   "(?:neden|niye|nicin) <lang> (?:konusmuyorsun|konusamiyorsun|bilmiyorsun|konusmuyorsunuz|konusamiyorsunuz)"
   ]
  },
  "follow": {
@@ -79,7 +88,8 @@
   "version": "(?:surum|versiyon)(?:u|un|unuz)?",
   "free": "(?:ucretsiz|bedava|lisans(?:i)?|fiyat(?:i)?|para|acik kaynak(?:li)?)",
   "contact": "(?:iletisim|e ?posta|mail|web sitesi|ulasirim|ulasabilirim)",
-  "person": "(?:(?:o|bu kisi|kendisi) )?(?:kac yasinda|nerede (?:yasiyor|oturuyor|dogdu|calisiyor)|evli mi|kim o|ne is yapiyor|ne zaman dogdu|nereli|cocugu var mi)"
+  "person": "(?:(?:o|bu kisi|kendisi) )?(?:kac yasinda|nerede (?:yasiyor|oturuyor|dogdu|calisiyor)|evli mi|kim o|ne is yapiyor|ne zaman dogdu|nereli|cocugu var mi)",
+  "languages": "(?:(?:ya|ve|peki|bir de) )*<lang>(?:(?: ve| veya)? <lang>)*(?: (?:de|da|mi|olur|mu|ayrica|nasil))*|(?:baska|diger) ?(?:dil|diller|dilleri)?(?: (?:var|yok))?(?: mi| mu)?|(?:sadece|yalnizca) (?:bunlar|bu diller)(?: mi)?"
  },
  "lead": "(?:selam|merhaba|hey|tamam|peki|ya|ve|ama|lutfen|soylesene|soyle|bana soyle|soyler misin|soyler misiniz|bana soyler misin|acaba|merak ediyorum|bu arada|simdi|lucy|bir soru|soru|gunaydin|iyi aksamlar|pardon|aslinda|yani|de|cok merak ettim)",
  "tail": "(?:aslinda|gercekten|tam olarak|lutfen|simdi|burada|peki|acaba|tesekkurler|ki|ya|yahu|bugun|de|da|soyler misin|soyle)",
@@ -104,6 +114,63 @@
   "free": "Evet, StarkLLM ücretsizdir ve Apache License 2.0 ile açık kaynaklıdır. Kodu GitHub'dadır.",
   "contact": "StarkLLM'ye info@starkllm.com adresinden yazabilirsiniz. Web sitesi https://starkllm.com; posta adresi uygulamada Ayarlar > Hakkında bölümündedir.",
   "person": "Christian Stark, kullandığınız uygulama olan StarkLLM'yi yaptı. Uygulama bu kişi hakkında başka bir şey bilmiyor; sorularınızı info@starkllm.com adresine gönderebilirsiniz.",
-  "person_docs": "Christian Stark, kullandığınız uygulama olan StarkLLM'yi yapan kişinin adıdır."
+  "person_docs": "Christian Stark, kullandığınız uygulama olan StarkLLM'yi yapan kişinin adıdır.",
+  "languages": "Uygulama on dilde kullanılabilir: {langs}. Bana bunların her birinde yazabilirsiniz; hangi dilde yazarsanız o dilde yanıt veririm. Yanıtların ne kadar iyi olduğu dil modeline ({model}) bağlıdır: her model her dilde aynı derecede iyi yazmaz.",
+  "language_one": "Evet, bana şu dilde yazabilirsiniz: {lang}. Aynı dilde yanıt veririm. Bunun ne kadar iyi olacağı dil modeline ({model}) bağlıdır.",
+  "language_go_on": "Sonraki mesajınızı {lang} yazın, öyle devam edelim.",
+  "language_other": "Uygulamanın kendisi on dilde kullanılabilir: {langs}. Sorduğunuz dil bunların arasında değil. Yine de bana o dilde yazabilirsiniz: yanıtın ne kadar iyi olduğu dil modeline ({model}) bağlıdır."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "ingilizce\\w*",
+    "name": "İngilizce"
+   },
+   "zh": {
+    "find": "cince\\w*|mandarin\\w*",
+    "name": "Çince"
+   },
+   "es": {
+    "find": "ispanyolca\\w*",
+    "name": "İspanyolca"
+   },
+   "ar": {
+    "find": "arapca\\w*",
+    "name": "Arapça"
+   },
+   "fr": {
+    "find": "fransizca\\w*",
+    "name": "Fransızca"
+   },
+   "de": {
+    "find": "almanca\\w*",
+    "name": "Almanca"
+   },
+   "ja": {
+    "find": "japonca\\w*",
+    "name": "Japonca"
+   },
+   "tr": {
+    "find": "turkce\\w*",
+    "name": "Türkçe"
+   },
+   "fa": {
+    "find": "farsca\\w*|persce\\w*|acemce\\w*",
+    "name": "Farsça"
+   },
+   "it": {
+    "find": "italyanca\\w*",
+    "name": "İtalyanca"
+   }
+  },
+  "others": "rusca|portekizce|hintce|felemenkce|hollandaca|lehce|ukraynaca|korece|kurtce|urduca|bengalce|vietnamca|isvecce|yunanca|rumence|cekce|macarca|ibranice|endonezce|sirpca|hirvatca|arnavutca|danca|norvecce|fince|bulgarca|tayca|pestuca|latince|azerice",
+  "lead": "(?:hayir|evet|uzgunum|maalesef|ne yazik ki|ama|ancak|ozur dilerim|bir (?:yapay zeka|dil modeli)(?: olarak)?|merhaba|su anda|su an|ben|kusura bakmayin)",
+  "deny": [
+   "<lang> (?:dilini |dilinde |olarak )?(?:konusamiyorum|konusmuyorum|konusamam|bilmiyorum|yazamiyorum|yazamam|yanit veremiyorum|yanit veremem|cevap veremiyorum|cevap veremem|anlamiyorum|iletisim kuramiyorum|iletisim kuramam|desteklemiyorum|desteklenmiyor)",
+   "<lang> (?:desteklenen|bildigim|konustugum) diller(?:im)? arasinda (?:degil|yok)"
+  ],
+  "stop": ".*",
+  "only": "(?:sadece|yalnizca) <lang> (?:konusabiliyorum|konusuyorum|biliyorum|yanit verebiliyorum|yanit verebilirim|konusabilirim|anliyorum).*",
+  "no": "\\w*(?:miyor|muyor|amam|emem|medig|madig)\\w*|\\b(?:degil|yok)\\b"
  }
 }

@@ -3,9 +3,9 @@
  "words": {
   "you": "(?:you|u|ya|yu)",
   "app": "(?:starkllm|this (?:app|application|software|program|assistant|chat ?bot|bot|ai|tool|chat))",
-  "made": "(?:(?:the hell |the heck |the fuck )?(?:made|make|makes|maked|built|build|builds|created|create|creates|developed|develop|develops|programmed|programed|coded|designed|invented|wrote|written|trained|produced|owns|owned|published))",
+  "made": "(?:founded|(?:the hell |the heck |the fuck )?(?:made|make|makes|maked|built|build|builds|created|create|creates|developed|develop|develops|programmed|programed|coded|designed|invented|wrote|written|trained|produced|owns|owned|published))",
   "who": "(?:who(?: has| have| had| is| was)?|whos|(?:which|what) (?:company|firm|person|people|team|developer)(?: has)?)",
-  "maker": "(?:maker|creator|developer|programmer|author|inventor|owner|designer|manufacturer|boss|father|parent|daddy|dad)s?",
+  "maker": "(?:founder|maker|creator|developer|programmer|author|inventor|owner|designer|manufacturer|boss|father|parent|daddy|dad)s?",
   "model": "(?:(?:ai|language|llm|large language|chat) ?)?(?:model|llm|ai)"
  },
  "to_you": "\\b(?:you\\w*|ur|u|ya|yu)\\b",
@@ -82,6 +82,17 @@
    "what(?:s| is)? (?:can|could|do|does) (?:<you>|<app>)(?: (?:do|offer|help|with|me|for|all))+",
    "what(?:s| is) <app> (?:for|good for|about)",
    "what are <you> able to do"
+  ],
+  "languages": [
+   "(?:in )?(?:which|what|how many) (?:other |different )?languages? (?:do|can|could|are) (?:<you>|<app>) (?:able to )?(?:speak|understand|know|support|write|talk|handle|master|speaking|answer)(?: in)?(?: and (?:understand|write|speak))?",
+   "(?:which|what|how many) languages? (?:does|is|are) <app> (?:speak|support|know|understand|have|available in|translated into)",
+   "(?:do|can|could|does|are|dont|cant) (?:<you>|<app>) (?:also |even |really |only |able to |fluent in )*(?:speak |understand |know |talk |support |chat in |talk in |write |read )(?:in )?<lang>(?:(?: or| and)? <lang>)*(?: as well| too| also| fluently| well| properly)?",
+   "are you fluent in <lang>",
+   "(?:can|could|may|shall|should) (?:we|i) (?:also |please |maybe )?(?:talk|speak|chat|converse|communicate|continue|go on|write)(?: (?:to|with) you)?(?: in)? <lang>(?: too| as well| now| instead| also| with you| together)?",
+   "(?:do|can) <you> (?:speak|know|understand) (?:any |some )?(?:other|more|foreign|different) languages?",
+   "(?:are <you>|is <app>) multilingual",
+   "why (?:dont|cant|do|can) <you> (?:not )?(?:speak|understand|write) <lang>",
+   "list (?:all )?(?:the |your )?languages <you> (?:speak|know|support)"
   ]
  },
  "follow": {
@@ -91,7 +102,8 @@
   "version": "version",
   "free": "(?:free|cost|licen[cs]e|price|open source|pay)",
   "contact": "(?:contact|reach (?:you|him|them|the maker)|e ?mail|website)",
-  "person": "(?:how old (?:is|are)|where (?:does|do|is|are)|when was|who is|is|does|has|what does) (?:he|she|they|that person|this person)(?: (?:live|from|born|work|married|have|has|children|kids|a family|do|for a living|then))*"
+  "person": "(?:how old (?:is|are)|where (?:does|do|is|are)|when was|who is|is|does|has|what does) (?:he|she|they|that person|this person)(?: (?:live|from|born|work|married|have|has|children|kids|a family|do|for a living|then))*",
+  "languages": "(?:(?:in|is|does|with|how about|what about|or|and|not) )*<lang>(?:(?: or| and)? <lang>)*(?: (?:too|as well|also|possible|ok|okay|work|works|not))*|(?:any |which |what |no )?(?:other|more) (?:languages?|ones)|(?:only|just) (?:these|those)"
  },
  "lead": "(?:hey|hi|hello|ok|okay|so|and|but|well|please|pls|tell me|can you tell me|could you tell me|would you tell me|do you know|i want to know|i would like to know|id like to know|i wonder|im curious|just|actually|honestly|really|seriously|btw|by the way|now|say|lucy|quick question|question|good morning|good evening|excuse me|sorry|also|then)",
  "tail": "(?:actually|really|exactly|please|pls|anyway|then|btw|by the way|right now|here|today|originally|bro|man|dude|lol|at all|thanks|thank you|now|again|even|or what|or something|in the first place|too|though|currently)",
@@ -116,6 +128,63 @@
   "free": "Yes, StarkLLM is free and open source under the Apache License 2.0. The code is on GitHub.",
   "contact": "You can write to StarkLLM at info@starkllm.com. The website is https://starkllm.com, and the postal address is in the app under Settings > About.",
   "person": "Christian Stark made StarkLLM, the app you are using. The app knows nothing more about this person; you can send questions to info@starkllm.com.",
-  "person_docs": "Christian Stark is the name of the maker of StarkLLM, the app you are using."
+  "person_docs": "Christian Stark is the name of the maker of StarkLLM, the app you are using.",
+  "languages": "The app is available in ten languages: {langs}. You can write to me in any of them, and I answer in the language you write in. How good the answers are depends on the language model ({model}): not every model writes every language equally well.",
+  "language_one": "Yes, you can write to me in {lang}, and I answer in {lang}. How good that is depends on the language model ({model}).",
+  "language_go_on": "Just write your next message in {lang}, and we go on in it.",
+  "language_other": "The app itself is available in ten languages: {langs}. The language you ask about is not one of them. You can still write to me in it: how good the answer is depends on the language model ({model})."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "english",
+    "name": "English"
+   },
+   "zh": {
+    "find": "chinese|mandarin",
+    "name": "Chinese"
+   },
+   "es": {
+    "find": "spanish",
+    "name": "Spanish"
+   },
+   "ar": {
+    "find": "arabic",
+    "name": "Arabic"
+   },
+   "fr": {
+    "find": "french",
+    "name": "French"
+   },
+   "de": {
+    "find": "german",
+    "name": "German"
+   },
+   "ja": {
+    "find": "japanese",
+    "name": "Japanese"
+   },
+   "tr": {
+    "find": "turkish",
+    "name": "Turkish"
+   },
+   "fa": {
+    "find": "persian|farsi|parsi",
+    "name": "Persian"
+   },
+   "it": {
+    "find": "italian",
+    "name": "Italian"
+   }
+  },
+  "others": "russian|portuguese|hindi|dutch|polish|ukrainian|korean|kurdish|urdu|bengali|vietnamese|swedish|greek|romanian|czech|hungarian|hebrew|indonesian|serbian|croatian|albanian|danish|norwegian|finnish|bulgarian|thai|pashto|latin",
+  "lead": "(?:no|yes|sorry|im|i am|unfortunately|but|however|i apologi[sz]e|apologies|currently|at the moment|as an? (?:ai|language model|large language model|ai language model|ai assistant)|hello|hi|thank you|that)",
+  "deny": [
+   "(?:i )?(?:do not|dont|cannot|can not|cant|am not able to|not able to|am unable to|unable to|am not|not) (?:currently |yet |actually |really |fluently )?(?:speak|write|talk|communicate|converse|chat|respond|reply|answer|understand|fluent|support)(?: to you| with you)?(?: in| any)? <lang>",
+   "<lang> is not (?:supported|one of (?:the|my) (?:supported )?languages|among (?:the|my) languages|a language (?:i|that i)(?: can)? (?:speak|know|support|understand))"
+  ],
+  "stop": "language|and|or|but|at|yet|because|as|since|so|well|fluently|right|unfortunately|however|yes|no|please|i",
+  "only": "i (?:can |am able to )?(?:only|just) (?:speak|write|understand|answer|respond|communicate)(?: in)? <lang>.*",
+  "no": "\\b(?:no|not|dont|doesnt|cant|cannot|never)\\b"
  }
 }

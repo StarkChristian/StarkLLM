@@ -158,10 +158,49 @@
   "Lei chi è?",
   "chi sei tu?",
   "Che modello usi?",
-  "Chi è il creatore di StarkLLM?"
+  "Chi è il creatore di StarkLLM?",
+  "Chi è il fondatore di StarkLLM?",
+  "Chi ha fondato StarkLLM?"
  ],
  "picture": [
   "Chi lo ha fatto?",
   "Chi ha fatto questa app?"
- ]
+ ],
+ "languages": {
+  "ask": [
+   "Che lingue parli?",
+   "quali lingue conosci",
+   "Parli persiano?",
+   "Possiamo parlare in arabo?",
+   "Parla anche turco?",
+   "Quante lingue parla StarkLLM?",
+   "Posso scriverti in persiano?",
+   "Perché non parli persiano?",
+   "Capisci il farsi?"
+  ],
+  "follow": [
+   "anche persiano?",
+   "E l'arabo?",
+   "in giapponese?"
+  ],
+  "harmless": [
+   "Che lingue parla l'inquilino?",
+   "Puoi tradurre la lettera in persiano?",
+   "Il contratto è in italiano o in inglese?",
+   "Rispondi in persiano",
+   "Chi parla arabo in ufficio?"
+  ],
+  "deny": [
+   "No, non parlo persiano.",
+   "Mi dispiace, ma non posso rispondere in persiano.",
+   "Purtroppo non sono in grado di comunicare in persiano.",
+   "Il persiano non è supportato."
+  ],
+  "fine": [
+   "Non posso leggere le parole in persiano nella foto.",
+   "Il richiedente non parla persiano.",
+   "Scriva lì «Non parlo persiano».",
+   "Non parlo russo."
+  ]
+ }
 }

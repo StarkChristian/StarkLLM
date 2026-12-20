@@ -16,20 +16,20 @@ Never raises: when something fails, the answer goes on as the model wrote it.
 """
 import logging
 import re
-import unicodedata
 from functools import lru_cache
 from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
-from app.services import about_facts
+from app.services import about_facts, about_languages
 from app.services.about_facts import DATA, Model
+from app.services.about_text import QUOTED, SENTENCE, fold, letters
 
 logger = logging.getLogger(__name__)
 
 MAX_MESSAGE = 300   # a longer message is a text or a task, not this question
 HOLD = 1500         # characters of an answer that are held back and checked
-MAX_SENTENCES = 6   # more than this is no short answer (2 to 4 sentences are asked for)
+MAXSENTENCES = 6   # more than this is no short answer (2 to 4 sentences are asked for)
 CJK = ("zh", "ja")
-KINDS = ("person", "other", "maker", "model", "version", "free", "contact", "who", "what")
+KINDS = ("person", "other", "maker", "model", "version", "free", "contact", "who", "what", "languages")
 _NAME = about_facts.MAKER.lower()
 _COMPANY = ("openai|open ai|alibaba(?: cloud)?|google(?: deepmind)?|deepmind|meta(?: ai)?|facebook|microsoft|mistral ai|"
             "mistralai|deepseek|anthropic|nvidia|ibm|cohere|baidu|xai|amazon|apple|tongyi lab|eric hartford|"
@@ -38,42 +38,7 @@ _BOTS = ("chat ?gpt(?: ?[\\d.]+o?)?|gpt ?[\\d.]*o?|openai|claude|gemini|bard|cop
          "gemma ?[\\d.]*|deepseek|mistral|grok|perplexity|alibaba|google(?: assistant)?")
 _CONTRACT = ("contra",)  # a contract is one letter from "contact" in four languages
 _SHOWN = {"chatgpt": "ChatGPT", "gpt": "GPT", "openai": "OpenAI", "deepseek": "DeepSeek"}
-# a word that gives the sentence to something else of the user: a document, a letter
-_QUOTED = re.compile("[\"\u201c\u201d\u201e\u00ab\u00bb\u300c\u300d\u300e\u300f][^\"\u201c\u201d\u201e\u00ab\u00bb\u300c\u300d\u300e\u300f]*"
-                     "[\"\u201c\u201d\u201e\u00ab\u00bb\u300c\u300d\u300e\u300f]")
 _CLAUSE = re.compile("(?<!\\d)[.](?!\\w)|[?!;\\n\u061f\u061b\u3002\uff1f\uff01]+")
-_SENTENCE = re.compile("(?<=[.!?\u061f])\\s+|(?<=[\u3002\uff01\uff1f])\\s*|\\n+")
-_FOLD = {0x064a: "\u06cc", 0x0649: "\u06cc", 0x0643: "\u06a9", 0x0623: "\u0627", 0x0625: "\u0627", 0x0622: "\u0627",
-         0x0671: "\u0627", 0x0629: "\u0647", 0x06c0: "\u0647", 0x0640: "", 0x200c: "", 0x200d: "", 0x200e: "", 0x200f: "",
-         0x0131: "i", 0xdf: "ss", 0x2019: "", 0x2018: "", 0x27: "", 0x60: "", 0xb4: "", 0x2bc: ""}
-# a name in Arabic script as a word of its own, or behind "and", "by", "to", which are written together with it
-_WORD = "(?:(?<![\u0600-\u06ff])|(?<=[\u0648\u0628\u0644]))(?:{})(?![\u0600-\u06ff])"
-_MARKS = re.compile("[\u0300-\u036f\u064b-\u0655\u0670]")
-
-
-def _letters(text: str) -> str:
-    """Small letters without accents, apostrophes and joiners; Arabic letters that are typed in two ways made one."""
-    text = unicodedata.normalize("NFKC", text or "").lower().translate(_FOLD)
-    return unicodedata.normalize("NFC", _MARKS.sub("", unicodedata.normalize("NFD", text)).translate(_FOLD))
-
-
-@lru_cache(maxsize=1)
-def _aliases() -> List[Tuple[re.Pattern, str]]:
-    out = [(re.compile(r"\bstark[ -]?l[ .]?l[ .]?m\b\.?"), "starkllm")]
-    for data in DATA.values():
-        for name, written in data["aliases"].items():
-            out += [(re.compile(_WORD.format(_letters(w)) if "\u0600" <= w[0] <= "\u06ff" else _letters(w)), name)
-                    for w in written]
-    return out
-
-
-def fold(text: str) -> str:
-    text = re.sub("[-_/,:()\xa1\xbf\u060c\u3001\uff0c\uff1a*\u2026\u2013\u2014]+", " ", _letters(text))
-    # the Persian verb prefix typed apart ("mi tooni") joined to its verb
-    text = re.sub("(?<!\\S)(\u0646?\u0645\u06cc) (?=[\u0600-\u06ff])", "\\1", text)
-    for pattern, name in _aliases():
-        text = pattern.sub(name, text)
-    return re.sub(r"\s+", " ", text).strip()
 
 
 class Grammar:
@@ -82,23 +47,24 @@ class Grammar:
     def __init__(self, code: str):
         data, self.cjk = DATA[code], code in CJK
         self.variants: Dict[str, List[str]] = data.get("variants", {})
-        words = {k: _letters(v) for k, v in data["words"].items()}
+        words = {k: letters(v) for k, v in data["words"].items()}
+        words["lang"] = about_languages.any_language(code)
         words.update(co=f"(?:{_COMPANY}|{_NAME if not self.cjk else _NAME.replace(' ', '')})", bot=f"(?:{_BOTS})")
 
         def full(pattern: str) -> str:
-            pattern = _letters(pattern)
+            pattern = letters(pattern)
             for _ in range(3):
                 pattern = re.sub(r"<(\w+)>", lambda m: words[m.group(1)], pattern)
             return pattern
         gap = "" if self.cjk else " "
-        lead, tail = _letters(data["lead"]), _letters(data["tail"])
+        lead, tail = letters(data["lead"]), letters(data["tail"])
         start = "\\u0648?" if code == "ar" else ""  # "and", written together with the next word
         source = {kind: "|".join(full(p) for p in patterns) for kind, patterns in data["patterns"].items()}
         self.kinds = {kind: re.compile(f"{start}(?:{lead}{gap})*(?:{p})(?:{gap}{tail})*") for kind, p in source.items()}
         # a follow-up: the one thing it asks about, with question words, articles and nothing else around it
-        follow = {k: _letters(v) for k, v in data["follow"].items()}
+        follow = {k: letters(v).replace("<lang>", words["lang"]) for k, v in data["follow"].items()}
         glue = follow.pop("glue")
-        self.follow = {kind: re.compile(f"(?:{lead}{gap})*(?:{p})(?:{gap}{tail})*" if kind == "person" else
+        self.follow = {kind: re.compile(f"(?:{lead}{gap})*(?:{p})(?:{gap}{tail})*" if kind in ("person", "languages") else
                                         f"{start}(?:(?:{lead}|{glue}){gap})*(?:{p})(?:{gap}(?:{glue}|{tail}))*")
                        for kind, p in follow.items()}
         self.filler = re.compile(f"(?:{lead}|{tail})(?:{gap}(?:{lead}|{tail}))*")
@@ -145,16 +111,17 @@ class Found(NamedTuple):
     code: str                # the language it is asked in
     pure: bool               # the message asks nothing else
     named: str = ""          # "Are you ChatGPT?": the name it asks about
+    asked: Tuple[str, ...] = ()  # "Do you speak Persian?": the languages it asks about (about_languages.named)
 
 
 def _clauses(message: str) -> List[str]:
     # the Italian "e" (and) is marked: without its accent "\xe8" (is) would be the same word
-    message = re.sub(r"(?<=\S )[eE](?= \S)", "+", _QUOTED.sub(" \u25a1 ", message.replace("+", " ")))
+    message = re.sub(r"(?<=\S )[eE](?= \S)", "+", QUOTED.sub(" \u25a1 ", message.replace("+", " ")))
     return [c for c in (fold(part) for part in _CLAUSE.split(message)) if c]
 
 
-def _in_language(clauses: List[str], code: str, before: bool) -> Optional[Found]:
-    grammar, kinds, pure, named = _grammar(code), [], True, ""
+def _in_language(clauses: List[str], code: str, before: bool, speaking: bool) -> Optional[Found]:
+    grammar, kinds, pure, named, asked = _grammar(code), [], True, "", []
     parts = []
     for clause in clauses:
         whole = grammar.prepared(clause.replace("+", "e"))
@@ -166,26 +133,32 @@ def _in_language(clauses: List[str], code: str, before: bool) -> Optional[Found]
         kind = next((k for k in KINDS if k in grammar.kinds and grammar.kinds[k].fullmatch(part)), None)
         if not kind and before and len(part) <= (20 if grammar.cjk else 60):
             kind = next((k for k in ("person", "version", "free", "contact", "model", "maker") if grammar.follow[k].fullmatch(part)), None)
+        if not kind and speaking and len(part) <= 60 and grammar.follow["languages"].fullmatch(part):
+            kind = "languages"
         if kind:
             kinds.append(kind)
+            asked += about_languages.named(part, code) if kind == "languages" else ()
             if kind in ("other", "maker"):
                 hit = re.search(_BOTS if kind == "other" else _COMPANY, part)
                 named = named or (hit.group(0).strip() if hit and kind == "other" else "")
         elif not grammar.filler.fullmatch(part):
             pure = False
-    return Found(tuple(dict.fromkeys(kinds)), code, pure, named) if kinds else None
+    if not kinds or (not pure and set(kinds) == {"languages"}):
+        return None  # "Do you speak Persian? Then translate this": a task, and the model does it
+    return Found(tuple(dict.fromkeys(kinds)), code, pure, named, tuple(dict.fromkeys(asked)))
 
 
-def find(message: str, code: Optional[str] = None, before: bool = False) -> Optional[Found]:
+def find(message: str, code: Optional[str] = None, before: bool = False, speaking: bool = False) -> Optional[Found]:
     """What the message asks about the app, or None. code: the language of the message, tried first; before: the
-    question before this one was about the app, so "and the model?" is about it too."""
+    question before this one was about the app, so "and the model?" is about it too; speaking: it was about the
+    languages, so "Persian too?" is."""
     if not message or len(message) > MAX_MESSAGE:
         return None
     clauses = _clauses(message)
     if not clauses or len(clauses) > 8:
         return None
     for c in sorted(DATA, key=lambda c: (c != code, c != "en")):
-        found = _in_language(clauses, c, before)
+        found = _in_language(clauses, c, before, speaking)
         if found:
             return found
     return None
@@ -213,10 +186,10 @@ def beside_image(message: str, model_name: str) -> List[str]:
 
 def find_in_chat(message: str, earlier: Iterable[str], code: Optional[str] = None) -> Optional[Found]:
     """find() with the questions before this one, oldest first: a follow-up of a follow-up counts as well."""
-    before = False
+    before = None
     for question in earlier:
-        before = bool(find(question, before=before))
-    return find(message, code, before)
+        before = find(question, None, bool(before), bool(before and "languages" in before.kinds))
+    return find(message, code, bool(before), bool(before and "languages" in before.kinds))
 
 
 class Turn(NamedTuple):
@@ -237,10 +210,14 @@ class Turn(NamedTuple):
         if kind == "other" and (not name or self._is_model(name)):
             name = ""
         shown = _SHOWN.get(name.replace(" ", ""), name[:1].upper() + name[1:])
+        if kind == "languages":
+            return about_languages.ready(self.code, self.model, self.found.asked)
         parts = [about_facts.ready("person_docs" if kind == "person" and self.docs else kind, self.code, self.model, shown)]
         # "Who made you, and which version is this?": one sentence for each other thing that is asked
         parts += [about_facts.ready(k, self.code, self.model) for k in ("version", "free", "contact", "person")
                   if k in kinds and k != kind]
+        if "languages" in kinds:
+            parts.append(about_languages.ready(self.code, self.model, self.found.asked))
         return ("" if self.code in CJK else " ").join(parts)
 
     def _is_model(self, name: str) -> bool:
@@ -254,7 +231,9 @@ class Turn(NamedTuple):
         return fold(" ".join(x for x in (self.model.name, self.model.maker, self.model.base, self.model.provider) if x))
 
     def _wrong(self, sentence: str) -> bool:
-        s, words = fold(sentence), {k: re.compile(_letters(v)) for k, v in DATA[self.code]["check"].items()}
+        if about_languages.denied(sentence):
+            return True
+        s, words = fold(sentence), {k: re.compile(letters(v)) for k, v in DATA[self.code]["check"].items()}
         companies = [m.group(0) for m in re.finditer(rf"(?<![a-z])(?:{_COMPANY})(?![a-z])", s)]
         stark, app = _NAME in s, "starkllm" in s or bool(words["app"].search(s))
         model = bool(words["model"].search(s.replace("starkllm", ""))) or bool(
@@ -279,6 +258,10 @@ class Turn(NamedTuple):
             return False
         if "free" in kinds and "apache" not in s:
             return False
+        if "languages" in kinds:
+            named = {c for code in DATA for c in about_languages.named(s.replace(" ", "") if code in CJK else s, code)}
+            if not set(self.found.asked or about_languages.CODES) - {about_languages.OTHER} <= named:
+                return False
         if "person" in kinds and not (_NAME in s and "starkllm" in s):
             return False
         if kinds & {"maker", "who", "other", "model"}:
@@ -299,14 +282,14 @@ class Turn(NamedTuple):
             pure = self.found.pure and not self.docs
             if pure and ("```tool_call" in answer or "<tool_call>" in answer or "ABOUT THIS APP" in answer):
                 return self.ready()
-            if pure and self.found.kinds == ("person",):
-                return self.ready()  # the app knows one thing about the maker: nothing can be invented
-            parts = _SENTENCE.split(answer)
-            gaps = [m.group(0) for m in _SENTENCE.finditer(answer)] + [""]
+            if pure and self.found.kinds in (("person",), ("languages",)):
+                return self.ready()  # the app knows one thing about the maker, and its languages: nothing can be invented
+            parts = SENTENCE.split(answer)
+            gaps = [m.group(0) for m in SENTENCE.finditer(answer)] + [""]
             kept = [(p, g) for p, g in zip(parts, gaps) if not (p.strip() and self._wrong(p))]
             text = answer if len(kept) == len(parts) else "".join(p + g for p, g in kept).rstrip()
             good = text.strip() and (self._right(text) or (self.persona and text == answer))
-            if good and not (pure and self.found.kinds != ("what",) and sum(1 for p in parts if p.strip()) > MAX_SENTENCES):
+            if good and not (pure and self.found.kinds != ("what",) and sum(1 for p in parts if p.strip()) > MAXSENTENCES):
                 return text
             if pure:
                 logger.info("Question about the app: the ready answer is used instead of the model's")
@@ -342,7 +325,7 @@ def _earlier(ct) -> List[str]:
 def prepare(ct) -> str:
     """When the prompt is made (_fit_prompt): sets ct.about_turn and returns the facts for the instructions, "" for every
     question that is not about the app."""
-    ct.about_turn = None
+    ct.about_turn, ct.about_denial = None, None
     if ct.tool_result_turn:
         return ""
     try:
@@ -356,6 +339,12 @@ def prepare(ct) -> str:
             codes.get(language_of(message) or "") or (ct.req.language or "").lower().split("-")[0],
             _earlier(ct) if ct.req.chat_id and len(message) <= MAX_MESSAGE else (), wished,
             f"{ct.ws_context or ''}\n{ct.kb_context or ''}", bool((ct.ws.system_prompt or "").strip()))
+        if not ct.about_turn and not (ct.ws.system_prompt or "").strip():
+            spoken, menus = codes.get(language_of(message) or "") or "", (ct.req.language or "").lower().split("-")[0]
+            languages = about_languages.wanted(message, spoken or menus, menus)
+            if languages:
+                ct.about_denial = (next((c for c in (wished, spoken, menus) if c in DATA), "en"),
+                                   about_facts.model_info(ct.model_name, ct.req.provider, ct.req.base_url), languages)
     except Exception as e:
         logger.warning(f"question about the app not recognised: {type(e).__name__}")
     return ct.about_turn.section() if ct.about_turn else ""
@@ -379,7 +368,7 @@ class Stream:
         if len(self.held) <= HOLD:
             return ""
         self.open = True
-        end = [m.end() for m in _SENTENCE.finditer(self.held)]
+        end = [m.end() for m in SENTENCE.finditer(self.held)]
         cut = end[-1] if end else len(self.held)
         return self.about.check(self.held[:cut]) + ("\n\n" if end else "") + self.held[cut:]
 
@@ -393,12 +382,16 @@ class Stream:
 
 
 def wrap(sanitizer, ct):
-    """The chat's answer stream (_call_prepare); the same object when the question is not about the app."""
+    """The chat's answer stream (_call_prepare); the same object when the question is not about the app or a language."""
     about = getattr(ct, "about_turn", None)
+    if not about and getattr(ct, "about_denial", None):
+        return about_languages.Guard(sanitizer, *ct.about_denial)
     return Stream(sanitizer, about, lambda: bool(ct.run and ct.run.stopped)) if about else sanitizer
 
 
 def fix(text: str, ct) -> str:
     """The chat's whole answer (_call_json)."""
     about = getattr(ct, "about_turn", None)
+    if not about and getattr(ct, "about_denial", None):
+        return about_languages.fix(text, *ct.about_denial)
     return about.check(text) if about else text

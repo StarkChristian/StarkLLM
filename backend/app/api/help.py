@@ -51,7 +51,7 @@ async def help_answer(req: HelpQuestion, current_user: models.User = Depends(get
     "Who made you?" is answered from the facts of the app (services/about_question.py), without the model."""
     about = about_question.turn(req.question, about_facts.model_info(current_user.default_model or settings.DEFAULT_TEXT_MODEL),
                                 req.language.lower().split("-")[0])
-    if about and about.found.pure and set(about.found.kinds) & {"maker", "who", "other", "model", "person"}:
+    if about and about.found.pure and set(about.found.kinds) & {"maker", "who", "other", "model", "person", "languages"}:
         return StreamingResponse(iter([about.ready()]), media_type="text/plain; charset=utf-8")
     if not req.passages:
         return StreamingResponse(iter([help_support.NO_ANSWER]), media_type="text/plain; charset=utf-8")

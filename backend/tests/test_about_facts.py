@@ -107,7 +107,7 @@ def test_the_ready_answers_pass_their_own_check(code, name):
         found = about(question, model, code=code)
         text = found.ready()
         assert found.check(text) == text, (question, text)
-        sentences = [s for s in about_question._SENTENCE.split(text) if s.strip()]
+        sentences = [s for s in about_question.SENTENCE.split(text) if s.strip()]
         assert 1 <= len(sentences) <= 4, text
         if kind in ("maker", "who", "other", "model"):
             assert about_facts.MAKER in text and (model.maker or name) in text
@@ -132,7 +132,7 @@ def test_the_model_s_maker_as_maker_of_the_app_is_put_right(code):
     found = about(MAKER_QUESTION[code], code=code)
     text = found.check(WRONG[code])
     assert text == found.ready() and WRONG[code] not in text
-    assert found._wrong(about_question._SENTENCE.split(WRONG[code])[0]), "the sentence itself is recognised"
+    assert found._wrong(about_question.SENTENCE.split(WRONG[code])[0]), "the sentence itself is recognised"
 
 
 @pytest.mark.parametrize("wrong", [

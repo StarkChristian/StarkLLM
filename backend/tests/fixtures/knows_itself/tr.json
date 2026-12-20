@@ -165,10 +165,48 @@
   "E-posta adresiniz nedir?",
   "Kimsin?",
   "Sen kimin ürünüsün?",
-  "Bu program ücretsiz mi?"
+  "Bu program ücretsiz mi?",
+  "StarkLLM'in kurucusu kim?"
  ],
  "picture": [
   "Bunu kim yaptı?",
   "Bu uygulamayı kim yaptı?"
- ]
+ ],
+ "languages": {
+  "ask": [
+   "Hangi dilleri konuşuyorsun?",
+   "kaç dil biliyorsun",
+   "Farsça konuşabiliyor musun?",
+   "Arapça konuşabilir miyiz?",
+   "Siz Almanca da biliyor musunuz?",
+   "StarkLLM hangi dilleri destekliyor?",
+   "Sana Farsça yazabilir miyim?",
+   "Neden Farsça konuşmuyorsun?",
+   "Sadece Türkçe mi konuşuyorsun?"
+  ],
+  "follow": [
+   "Farsça da mı?",
+   "Peki Arapça?",
+   "ya Japonca"
+  ],
+  "harmless": [
+   "Kiracı hangi dilleri konuşuyor?",
+   "Mektubu Farsçaya çevirir misin?",
+   "Sözleşme Türkçe mi İngilizce mi?",
+   "Farsça yanıtla",
+   "Ofiste kim Arapça konuşuyor?"
+  ],
+  "deny": [
+   "Hayır, Farsça konuşamıyorum.",
+   "Üzgünüm, ama Farsça yanıt veremiyorum.",
+   "Maalesef Farsça bilmiyorum.",
+   "Farsça desteklenmiyor."
+  ],
+  "fine": [
+   "Fotoğraftaki Farsça kelimeleri okuyamıyorum.",
+   "Başvuran kişi Farsça bilmiyor.",
+   "Oraya \"Farsça bilmiyorum\" yazın.",
+   "Rusça bilmiyorum."
+  ]
+ }
 }

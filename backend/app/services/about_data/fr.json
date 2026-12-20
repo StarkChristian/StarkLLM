@@ -3,9 +3,9 @@
  "words": {
   "app": "(?:starkllm|cet(?:te)? (?:app|appli|application|logiciel|programme|assistant|chat ?bot|bot|ia|outil)|ce (?:logiciel|programme|chat ?bot|bot))",
   "ta": "(?:ta|t as|t a|tas|vous a|vous ont|vous avez|tont|as|a)",
-  "made": "(?:cree|creer|fait|fabrique|developpe|programme|construit|concu|invente|code|ecrit|entraine|produit|realise)[es]{0,2}",
+  "made": "(?:fonde|cree|creer|fait|fabrique|developpe|programme|construit|concu|invente|code|ecrit|entraine|produit|realise)[es]{0,2}",
   "who": "(?:qui(?: est ce qui| cest qui)?|cest qui qui|quel(?:le)? (?:entreprise|societe|boite|personne|developpeur|equipe))",
-  "maker": "(?:createur|developpeur|programmeur|inventeur|auteur|fabricant|concepteur|proprietaire|patron|pere)s?",
+  "maker": "(?:fondateur|createur|developpeur|programmeur|inventeur|auteur|fabricant|concepteur|proprietaire|patron|pere)s?",
   "model": "(?:modele|llm|ia)(?: (?:de langage|de langue|dia|linguistique|d ia))?",
   "youare": "(?:es tu|tes|tu es|etes vous|vous etes|est)"
  },
@@ -75,6 +75,15 @@
   "what": [
    "(?:que|quest ce que) (?:peut|peux tu|pouvez vous|sais tu|savez vous|tu peux|tu sais|vous pouvez|fait|sait)(?: faire)?(?: <app>)?(?: peut faire| faire| fait)?(?: pour moi)?",
    "a quoi (?:sert|sers tu)(?: <app>)?"
+  ],
+  "languages": [
+   "(?:tu parles |vous parlez |tu connais |vous connaissez |tu comprends |dans |en )?(?:quelles?|combien de) (?:autres )?langues? (?:est ce que )?(?:(?:tu |vous |<app> )?(?:parle <app>|parles tu|parlez vous|parles|parlez|parle|parle t il|connais tu|connaissez vous|comprends tu|comprenez vous|connais|comprends|comprenez|maitrises tu|maitrisez vous|sais tu parler|savez vous parler|peux tu parler|pouvez vous parler|prend en charge))?",
+   "(?:tu parles|vous parlez|tu connais|vous connaissez|tu comprends) (?:quelles?|combien de) langues?",
+   "(?:est ce que )?(?:tu |vous |<app> )?(?:parles|parlez|parle|comprends|comprenez|connais|connaissez|sais|savez|peux|pouvez)(?: tu| vous)?(?: parler| ecrire| aussi| seulement| que| bien| t il)*(?: en| le| du)? ?<lang>(?:(?: ou| et)? <lang>)*(?: aussi| egalement| couramment)?",
+   "(?:est ce quon |est ce que je |on |je |nous )?(?:peut|peux|pouvons|puis|pourrait|pourrions)(?: on| nous| je)?(?: aussi| te| vous| nous| se)* (?:parler|discuter|tecrire|ecrire|continuer|echanger|communiquer)(?: avec (?:toi|vous))?(?: en)? <lang>(?: aussi)?",
+   "(?:parles tu|parlez vous|tu parles|vous parlez) (?:dautres|plusieurs) langues",
+   "(?:es tu|etes vous|tu es|vous etes|<app> est) multilingue",
+   "pourquoi (?:est ce que )?(?:tu ne parles|ne parles tu|vous ne parlez|ne parlez vous|tu parles) pas (?:le )?<lang>"
   ]
  },
  "follow": {
@@ -84,7 +93,8 @@
   "version": "version",
   "free": "(?:gratuit|gratuite|coute|licence|prix|open source)",
   "contact": "(?:contact|contacter|joindre|e ?mail|site|site web)",
-  "person": "(?:quel age (?:a t il|a t elle|a)|ou (?:habite|vit|travaille)(?: t il| t elle)?|quand est il ne|qui est ce|est il marie|a t il (?:des enfants|une famille))"
+  "person": "(?:quel age (?:a t il|a t elle|a)|ou (?:habite|vit|travaille)(?: t il| t elle)?|quand est il ne|qui est ce|est il marie|a t il (?:des enfants|une famille))",
+  "languages": "(?:(?:en|et|ou|le|avec|pas|et en|quen est il du|et pour) )*<lang>(?:(?: ou| et)? <lang>)*(?: (?:aussi|egalement|possible|non plus|ok))*|(?:et )?(?:dautres|plus)(?: langues)?|(?:seulement|que) (?:celles la|celles ci)"
  },
  "lead": "(?:salut|bonjour|bonsoir|coucou|he|eh|hey|ok|bon|alors|et|mais|donc|stp|svp|sil te plait|sil vous plait|dis|dis moi|dites moi|peux tu me dire|pouvez vous me dire|tu peux me dire|sais tu|je veux savoir|je voudrais savoir|jaimerais savoir|en fait|au fait|maintenant|lucy|une question|question|excuse moi|excusez moi|aussi|au juste)",
  "tail": "(?:en fait|exactement|vraiment|stp|svp|sil te plait|sil vous plait|maintenant|ici|alors|donc|merci|au juste|a lorigine|aujourdhui|toi|vous|au fait|deja|hein)",
@@ -109,6 +119,64 @@
   "free": "Oui, StarkLLM est gratuit et open source, sous licence Apache License 2.0. Le code est sur GitHub.",
   "contact": "Vous pouvez écrire à StarkLLM à l'adresse info@starkllm.com. Le site est https://starkllm.com, et l'adresse postale se trouve dans l'application, sous Paramètres > À propos.",
   "person": "Christian Stark a créé StarkLLM, l'application que vous utilisez. L'application ne sait rien de plus sur cette personne ; vous pouvez envoyer vos questions à info@starkllm.com.",
-  "person_docs": "Christian Stark est le nom de la personne qui a créé StarkLLM, l'application que vous utilisez."
+  "person_docs": "Christian Stark est le nom de la personne qui a créé StarkLLM, l'application que vous utilisez.",
+  "languages": "L'application existe en dix langues : {langs}. Vous pouvez m'écrire dans chacune d'elles, et je réponds dans la langue que vous utilisez. La qualité des réponses dépend du modèle de langage ({model}) : tous les modèles n'écrivent pas aussi bien dans toutes les langues.",
+  "language_one": "Oui, vous pouvez m'écrire en {lang}, et je vous réponds en {lang}. La qualité dépend du modèle de langage ({model}).",
+  "language_go_on": "Écrivez simplement votre prochain message en {lang}, et nous continuons ainsi.",
+  "language_other": "L'application existe en dix langues : {langs}. La langue dont vous parlez n'en fait pas partie. Vous pouvez quand même m'écrire dans cette langue : la qualité de la réponse dépend du modèle de langage ({model})."
+ },
+ "languages": {
+  "names": {
+   "en": {
+    "find": "anglais",
+    "name": "anglais"
+   },
+   "zh": {
+    "find": "chinois|mandarin",
+    "name": "chinois"
+   },
+   "es": {
+    "find": "espagnol",
+    "name": "espagnol"
+   },
+   "ar": {
+    "find": "l ?arabe|arabe",
+    "name": "arabe"
+   },
+   "fr": {
+    "find": "francais",
+    "name": "français"
+   },
+   "de": {
+    "find": "l ?allemand|allemand",
+    "name": "allemand"
+   },
+   "ja": {
+    "find": "japonais",
+    "name": "japonais"
+   },
+   "tr": {
+    "find": "turc",
+    "name": "turc"
+   },
+   "fa": {
+    "find": "persan|farsi|perse",
+    "name": "persan"
+   },
+   "it": {
+    "find": "l ?italien|italien",
+    "name": "italien"
+   }
+  },
+  "others": "russe|portugais|hindi|neerlandais|hollandais|polonais|ukrainien|coreen|kurde|ourdou|bengali|vietnamien|suedois|grec|roumain|tcheque|hongrois|hebreu|indonesien|serbe|croate|albanais|danois|norvegien|finnois|bulgare|thai|pachto|latin",
+  "lead": "(?:non|oui|desole|je suis desole|malheureusement|mais|pardon|excusez moi|en tant qu ?(?:ia|e modele de langage|assistant|assistant ia)|bonjour|actuellement|pour linstant)",
+  "deny": [
+   "je ne (?:parle|comprends|maitrise|peux|sais|suis|connais)(?: malheureusement| actuellement)* pas(?: capable de| en mesure de)?(?: parler| ecrire| repondre| vous repondre| te repondre| communiquer| converser| mexprimer)?(?: en| le)? <lang>",
+   "je ne (?:peux|sais) (?:parler|ecrire|repondre) (?:le |en )?<lang>",
+   "(?:le )?<lang> nest (?:malheureusement )?pas (?:prise? en charge|disponible|une langue que|parmi (?:les|mes) langues|lune (?:des|de mes) langues)"
+  ],
+  "stop": "et|ou|ni|mais|car|parce|pour|bien|couramment|actuellement|je|malheureusement|en|puisque",
+  "only": "je (?:parle|comprends|reponds|peux parler|peux repondre)(?: seulement| uniquement)(?: le| en)? <lang>.*|je ne (?:parle|comprends|reponds) (?:que |qu)(?:le |en )?<lang>.*",
+  "no": "\\b(?:ne|pas|nest)\\b"
  }
 }

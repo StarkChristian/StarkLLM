@@ -36,6 +36,8 @@ FACTS = (
     "question), imports from the web, live prices and the update check. Settings > Privacy & network lists every "
     "connection.",
     "It is out for Windows 10 and 11 (64-bit). The companion app for Android is in a closed test on Google Play.",
+    "The app is available in ten languages: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian "
+    "and Italian. The answer is in the language the user writes in; how good it is depends on the language model.",
 )
 
 
