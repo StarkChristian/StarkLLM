@@ -21,6 +21,9 @@ from app.services.locale_rules import normalize_digits
 HOLD = 1200  # characters without the end of a paragraph: let go up to the last sentence end
 CONTEXT = 300  # characters given out before, read with the next sentence
 _PREFIX = re.compile("^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\\s+")  # "day" in front of an Arabic or Persian weekday
+# "today is 20 December 2026 and is which-day": the Persian question word given back as if it were the weekday (qwen3:8b,
+# 20 Dec 2026). Only in a sentence that begins with "today" and asks nothing.
+_WHICH_DAY = re.compile("((?:^|[.!\\n])\\s*\u0627\u0645\u0631\u0648\u0632\\b[^.!?\\n\u061f]*?)\u0686\u0646\u062f[\\s\u200c]?\u0634\u0646\u0628\u0647(?=\\s+\u0627\u0633\u062a\\s*(?:[.!\\n]|$))")
 _EN = [d.lower() for d in date_check._EN_DAYS]
 
 
@@ -64,6 +67,9 @@ def fix(text: str, today: date, language: Optional[str], question: str = "", sta
             return text
         day = date_facts.stated_today(question or "") or today
         out = text
+        which = _WHICH_DAY.search(text)
+        if which and which.start(1) >= start and all(day in d[2] for d in date_check._all_dates(which.group(1), day)):
+            return fix(text[:which.end(1)] + date_check.weekday_name(day.weekday(), "fa") + text[which.end():], today, language, question, start, passages)
         wrong = {place: right for _, right, place in date_check.wrong_weekday_words(text, day, question)}
         for right, s, e in relative_weekday.wrong(text, day, language, question, passages):
             wrong.setdefault((s, e), right)
