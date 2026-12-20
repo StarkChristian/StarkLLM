@@ -4,7 +4,7 @@ summary: Erstellen Sie eine verschlüsselte Sicherung aller Dokumente, Chats und
 keywords: Sicherung, sichern, Backup, wiederherstellen, Wiederherstellung, verschlüsselte Sicherung, automatische Sicherung, Passphrase, USB-Stick, USB-Laufwerk, NAS, Cloud-Ordner, starkbackup, zip, Kopie, Daten retten
 ---
 
-Eine Sicherung ist eine einzige Datei mit all Ihren Dokumenten, Chats und Einstellungen. Bewahren Sie sie auf einem USB-Laufwerk, einem NAS oder in einem Cloud-Ordner auf, getrennt von diesem PC. Sicherungen erstellen Sie unter **Einstellungen** > **Datenschutz und Sicherheit** > **Sicherung und Wiederherstellung**. Nur der Administrator dieses StarkLLM kann Sicherungen erstellen oder wiederherstellen.
+Eine Sicherung ist eine einzige Datei mit all Ihren Dokumenten, Chats und Einstellungen. Bewahren Sie sie auf einem USB-Laufwerk, einem NAS oder in einem Cloud-Ordner auf, getrennt von diesem PC. Sicherungen erstellen Sie unter **Einstellungen** > **Schutz und Sicherung** > **Sicherung und Wiederherstellung**. Nur der Administrator dieses StarkLLM kann Sicherungen erstellen oder wiederherstellen.
 
 ## Sicherungen erstellen und wiederherstellen {#backup}
 

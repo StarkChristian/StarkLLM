@@ -87,10 +87,10 @@ export function unpinnedDocuments(docs, ctx) {
   return (Array.isArray(docs) ? docs : []).filter((d) => d && d.id && !pinned.has(d.id));
 }
 
-// the settings of the model the chat uses (the same as a question sends)
+// the settings of the model the chat uses (the same as a question sends; the key comes from utils/cloudKey.js)
 export function modelSettings(storage) {
   const get = (k) => { try { return storage.getItem(k) || undefined; } catch { return undefined; } };
-  return { model: get('default_model'), provider: get('llm_provider') || 'ollama', base_url: get('llm_base_url'), api_key: get('llm_api_key') };
+  return { model: get('default_model'), provider: get('llm_provider') || 'ollama', base_url: get('llm_base_url') };
 }
 
 // calls tell() now and every 4 minutes until the returned function is called (the engine keeps the model for 6)

@@ -1,0 +1,194 @@
+/* The dots at the side of the chat (ChatDots.jsx, issue #711). They stand where the reading starts: left, right in Arabic
+   and Persian; the other side has the buttons of the chat and the scroll bar. */
+.strip {
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: 6px;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.strip > * { pointer-events: auto; }
+
+.listButton {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  margin-bottom: 8px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.listButton:hover, .listButton[aria-expanded="true"] { color: var(--text-primary); border-color: var(--accent-bright); background: var(--bg-hover); }
+
+/* the one button instead of the dots: first in the column of the chat buttons, or in the bar of a very narrow window */
+.folded { order: -1; width: 36px; height: 36px; margin: 0; }
+.inBar { order: 0; margin-inline-start: auto; }
+
+.dots { list-style: none; margin: 0; padding: 0; width: 100%; flex: none; touch-action: manipulation; }
+.dots li { height: 24px; }
+.dot {
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.dot:focus-visible { outline-offset: -2px; }
+.dot[aria-current], .dot.hot { color: var(--accent-bright); }
+.dot span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: scale(var(--dot, 1));
+  transition: transform 0.16s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.15s ease;
+}
+/* pinned (the AI keeps this message whole): a ring */
+.dot.pinned span { box-shadow: 0 0 0 1.5px var(--bg-primary), 0 0 0 2.7px currentColor; }
+
+.more {
+  width: 100%;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.more:hover { color: var(--text-primary); }
+.more:disabled { visibility: hidden; }
+
+/* the small window beside a dot */
+.preview {
+  position: absolute;
+  z-index: 11;
+  inset-inline-start: 60px;
+  top: 0;
+  width: min(330px, calc(100% - 76px));
+  padding: 10px 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--bg-card));
+  border-radius: 14px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  text-align: start;
+}
+.preview::before {
+  content: "";
+  position: absolute;
+  top: var(--arrow, 24px);
+  inset-inline-start: -6px;
+  width: 10px;
+  height: 10px;
+  border: inherit;
+  border-top: 0;
+  border-right: 0;
+  background: var(--bg-card);
+  transform: translateY(-50%) rotate(45deg);
+}
+:global([dir="rtl"]) .preview::before { transform: translateY(-50%) rotate(-135deg); }
+.head { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 3px; font-size: 0.78rem; color: var(--text-muted); }
+.pin { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; color: var(--accent-bright); }
+.question, .answer { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.question { -webkit-line-clamp: 2; font-weight: 650; font-size: 1rem; line-height: calc(1.45 * var(--lh-scale, 1)); }
+.answer { -webkit-line-clamp: 3; margin-top: 3px; font-size: 0.9rem; line-height: calc(1.5 * var(--lh-scale, 1)); color: var(--text-secondary); }
+.again { margin-top: 6px; font-size: 0.8rem; font-weight: 600; color: var(--accent-bright); }
+
+/* the list with the search */
+.panel {
+  position: absolute;
+  z-index: 12;
+  top: 12px;
+  inset-inline-start: 60px;
+  width: min(380px, calc(100% - 76px));
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--bg-card));
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+}
+/* opened from the column of the chat buttons, which stays in view */
+.panel.fromEnd { inset-inline-start: auto; inset-inline-end: 68px; width: min(380px, calc(100% - 80px)); }
+@media (max-width: 620px) { .panel.fromEnd { inset-inline-end: 12px; width: calc(100% - 24px); } }
+.panelHead { display: flex; align-items: center; gap: 8px; padding: 10px 12px 8px; }
+.panelHead h2 { flex: 1; margin: 0; font-size: 1rem; }
+.panelHead h2 span { font-weight: 400; color: var(--text-muted); }
+.close { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text-secondary); cursor: pointer; }
+.close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 8px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 55%, var(--bg-card));
+  border-radius: 10px;
+  background: var(--bg-primary);
+  color: var(--text-muted);
+}
+.search input { flex: 1; min-width: 0; padding: 9px 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.95rem; }
+.search input::placeholder { color: var(--text-muted); opacity: 1; }
+.search input:focus-visible { outline: none !important; }
+.search:focus-within { outline: 2px solid var(--focus-ring, var(--accent-bright)); }
+.rows { overflow-y: auto; padding: 0 6px 8px; position: relative; }
+.day { position: sticky; top: 0; z-index: 1; margin: 0; padding: 7px 9px 4px; background: var(--bg-card); font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); }
+.row {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  /* a chat with hundreds of questions: rows outside the list's window cost nothing to draw */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+.row:hover, .row:focus-visible { background: var(--bg-hover); }
+.row:focus-visible { outline-offset: -2px; }
+.row .question, .row .answer { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.row .question { font-size: 0.93rem; }
+.row .answer { margin-top: 1px; font-size: 0.82rem; }
+.row[aria-current] .question { color: var(--accent-bright); }
+.row.pinned .question { margin-inline-end: 22px; }
+.row svg { position: absolute; inset-inline-end: 9px; top: 11px; color: var(--accent-bright); }
+.row mark { background: color-mix(in srgb, var(--accent) 35%, transparent); color: inherit; border-radius: 3px; }
+.none { margin: 0; padding: 12px; color: var(--text-secondary); }
+
+/* the question one went to has a ring for a moment */
+.arrived > div[dir] { box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 5px var(--accent-bright) !important; transition: box-shadow 0.3s ease; }

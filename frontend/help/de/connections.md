@@ -4,13 +4,13 @@ summary: Verbinden Sie StarkLLM mit Apps auf diesem PC, fügen Sie eigene Werkze
 keywords: Verbindungen, Apps, Programme, MCP, Werkzeug-Server, Werkzeuge, Tools, lokale Werkzeuge, mcpb, Paket, installieren, Obsidian, Zotero, Blender, andere Programme, API, VS Code, Cursor, Schlüssel, Integration, n8n
 ---
 
-StarkLLM kann mit anderen Programmen auf diesem PC zusammenarbeiten. Dafür gibt es unter **Einstellungen** > **Apps und Verbindungen** drei Seiten: **Verbindungen**, **Lokale Werkzeuge** und **Andere Programme**. Verbindungen und Werkzeug-Server brauchen die Desktop-App, und sie sind gestoppt, solange der Datenschutz-Schalter auf Offline oder Vertraulich steht.
+StarkLLM kann mit anderen Programmen auf diesem PC zusammenarbeiten. Dafür gibt es unter **Einstellungen** > **Apps und Werkzeuge** drei Seiten: **Verbindungen**, **Lokale Werkzeuge** und **Andere Programme**. Verbindungen und Werkzeug-Server brauchen die Desktop-App, und sie sind gestoppt, solange der Datenschutz-Schalter auf Offline oder Vertraulich steht.
 
 ## Eine App verbinden {#connections}
 
 **Verbindungen** listet fertige Verbindungen zu beliebten Apps auf. StarkLLM installiert selbst, was dafür nötig ist.
 
-1. Öffnen Sie **Einstellungen** > **Apps und Verbindungen** > **Verbindungen**.
+1. Öffnen Sie **Einstellungen** > **Apps und Werkzeuge** > **Verbindungen**.
 2. Suchen Sie die App und klicken Sie auf **Installieren**. Lesen Sie **Bevor Sie beginnen**: Bei manchen Apps ist zuerst ein Schritt in der App selbst nötig.
 3. Füllen Sie das Formular aus, wählen Sie zum Beispiel mit **Ordner wählen…** einen Ordner, und klicken Sie dann auf **Installieren und verbinden**.
 4. Nach der Installation ist jedes Werkzeug der Verbindung ausgeschaltet. Schalten Sie nur die Werkzeuge ein, die Sie möchten.
@@ -23,16 +23,16 @@ Sie können auch eine verpackte Verbindung (eine .mcpb-Datei) mit **.mcpb-Datei 
 
 ## Lokale Werkzeuge {#local-tools}
 
-**Einstellungen** > **Apps und Verbindungen** > **Lokale Werkzeuge** ist für Werkzeug-Server (MCP), die Sie selbst hinzufügen.
+**Einstellungen** > **Apps und Werkzeuge** > **Lokale Werkzeuge** ist für Werkzeug-Server (MCP), die Sie selbst hinzufügen.
 
-- **Lokale Werkzeuge erlauben** lässt die KI die eigenen Nur-Lese-Werkzeuge von StarkLLM anfordern, etwa um die Dateien eines Arbeitsbereichs aufzulisten oder die Wissensdatenbank zu durchsuchen. Jeder Aufruf braucht Ihre Bestätigung.
+- **Die KI darf um Werkzeuge bitten** lässt die KI die eigenen Nur-Lese-Werkzeuge von StarkLLM anfordern, etwa um die Dateien eines Arbeitsbereichs aufzulisten oder die Wissensdatenbank zu durchsuchen. Jeder Aufruf braucht Ihre Bestätigung.
 - Klicken Sie unter **Werkzeug-Server (MCP) auf diesem PC** auf **Werkzeug-Server hinzufügen**. Tragen Sie unter **Name** einen Namen ein und wählen Sie entweder **Ein Programm, das StarkLLM startet** oder **Ein Server, der schon auf diesem PC läuft (Adresse)**. Klicken Sie auf **Hinzufügen und starten**.
 
 Ein Werkzeug-Server ist ein eigenständiges Programm: Er läuft mit Ihren Rechten und darf das Internet nutzen. Fügen Sie nur Server hinzu, denen Sie vertrauen. Jeder Server lässt sich mit **Stoppen** anhalten, mit **Starten** starten und mit **Entfernen** löschen. Ändern sich die Werkzeuge eines Servers, werden sie ausgeschaltet, bis Sie auf **Ich habe die Änderungen geprüft** klicken.
 
 ## Andere Programme StarkLLM nutzen lassen {#other-apps}
 
-Mit **Einstellungen** > **Apps und Verbindungen** > **Andere Programme** können Programme auf diesem PC, etwa VS Code, Cursor, KI-Assistenten mit MCP-Unterstützung oder Ihre eigenen Skripte, Ihre Dokumente durchsuchen und Fragen dazu stellen. Sie können nichts ändern oder löschen.
+Mit **Einstellungen** > **Apps und Werkzeuge** > **Andere Programme** können Programme auf diesem PC, etwa VS Code, Cursor, KI-Assistenten mit MCP-Unterstützung oder Ihre eigenen Skripte, Ihre Dokumente durchsuchen und Fragen dazu stellen. Sie können nichts ändern oder löschen.
 
 1. Schalten Sie **Andere Programme erlauben** ein. Nur der Administrator kann das ändern.
 2. Tippen Sie unter **Schlüssel** einen Namen wie „VS Code“ ein und klicken Sie auf **Schlüssel erstellen**. Kopieren Sie den Schlüssel jetzt: StarkLLM kann ihn nicht noch einmal anzeigen.
@@ -44,7 +44,7 @@ Um ein Programm auszusperren, löschen Sie seinen Schlüssel (**Schlüssel lösc
 
 ## Ihr eigenes n8n {#n8n}
 
-**Einstellungen** > **Apps und Verbindungen** > **Lokale Werkzeuge** > **Ihr eigenes n8n** verbindet StarkLLM über den MCP-Zugang von n8n mit Ihrem eigenen n8n. Der Assistent arbeitet dann für Sie in n8n, ohne in der Seite von n8n zu klicken.
+**Einstellungen** > **Apps und Werkzeuge** > **Lokale Werkzeuge** > **Ihr eigenes n8n** verbindet StarkLLM über den MCP-Zugang von n8n mit Ihrem eigenen n8n. Der Assistent arbeitet dann für Sie in n8n, ohne in der Seite von n8n zu klicken.
 
 1. Öffnen Sie in n8n **Settings › AI › Instance level MCP** und klicken Sie auf **Enable**. Wählen Sie unter **Connect a client** das Zugriffstoken (API key), nicht OAuth, und kopieren Sie es. n8n zeigt es nur einmal.
 2. Schalten Sie in jedem Workflow, den der Assistent sehen darf, in den Workflow-Einstellungen **Available in MCP** ein. Neue Workflows, die der Assistent erstellt, haben es. Findet der Assistent keine Workflows, ist noch keiner in MCP verfügbar; kaputt ist nichts.

@@ -1,5 +1,5 @@
 // Chat page F (issue #575): the terminal is in the "+" menu only after "Show the terminal in the + menu" was turned on
-// in Settings › Privacy & network; off (the default) also turns a terminal that is on in the chat off.
+// in Settings › Privacy and permissions; off (the default) also turns a terminal that is on in the chat off.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ test('off forces the terminal of the chat off, and the + menu shows it only when
   assert.match(read('components/InputBar.jsx'), /if \(webTaskAvailable && onChooseTerminalFolder && terminalEnabled\(\)\) \{\s*modes\.terminal = /);
 });
 
-test('the setting is a labelled checkbox in Settings › Privacy & network, translated', () => {
+test('the setting is a labelled checkbox in Settings › Privacy and permissions, translated', () => {
   const panel = read('components/PrivacyPanel.jsx');
   assert.match(panel, /<input type="checkbox" checked=\{terminalShown\} onChange=\{\(e\) => \{ setTerminalEnabled\(e\.target\.checked\); setTerminalShown\(e\.target\.checked\); \}\} \/>\s*\{t\('Show the terminal in the \+ menu'\)\}/);
   const key = 'The terminal works in one project folder you choose and asks before every change of a file and every command. Off: the terminal does not appear in the message box.';

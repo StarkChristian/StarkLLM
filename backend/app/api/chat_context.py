@@ -15,7 +15,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, model_stay, model_window
+from app.services import chat_compaction, chat_pins, chat_settings, chat_trace, cloud_keys, model_stay, model_window
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -30,7 +30,7 @@ class SummaryRequest(BaseModel):
     model: Optional[str] = Field(None, max_length=200)
     provider: Optional[str] = "ollama"
     base_url: Optional[str] = None
-    api_key: Optional[str] = None
+    api_key: Optional[str] = Field(None, repr=False)
 
 
 class PinRequest(BaseModel):
@@ -126,7 +126,7 @@ def make_summary(chat_id: int, req: SummaryRequest, db: Session = Depends(get_db
                                               models.Message.chat_id == chat.id).first()
         if not msg:
             raise HTTPException(status_code=404, detail="Message not found")
-    model = _chat_model(req, current_user.default_model)
+    model = _chat_model(cloud_keys.attach(req, current_user.id), current_user.default_model)
     result = chat_compaction.compact(chat.id, model, req.provider or "ollama", req.base_url, req.api_key,
                                      req.upto_message_id, manual=True)
     if not result.get("ok"):

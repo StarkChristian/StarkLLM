@@ -30,10 +30,10 @@ FACTS = (
     "and amounts, and warns about letters that look like a scam.",
     f"{APP} was made by {MAKER}. About {MAKER} the app knows only this: no age, family, home, job or past.",
     f"{APP} is free and open source under the {LICENCE}; the code is on GitHub.",
-    f"Website: {WEBSITE}. E-mail: {EMAIL}. The postal address is in the app under Settings > About.",
+    f"Website: {WEBSITE}. E-mail: {EMAIL}. The postal address is in the app under Settings > Updates and about.",
     "Documents and chats stay on the PC. The app connects to the internet only for what the user turns on or asks for: "
     "downloads, an online AI model (it receives the question and passages of documents), web search (it receives the "
-    "question), imports from the web, live prices and the update check. Settings > Privacy & network lists every "
+    "question), imports from the web, live prices and the update check. Settings > Privacy and permissions lists every "
     "connection.",
     "It is out for Windows 10 and 11 (64-bit). The companion app for Android is in a closed test on Google Play.",
     "The app is available in ten languages: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian "

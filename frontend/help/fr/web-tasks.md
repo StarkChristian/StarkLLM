@@ -21,17 +21,17 @@ StarkLLM vous demande avant d'agir :
 - Avant de travailler sur un site de banque, de paiement, de santé ou d'administration, il demande : **Autoriser pour cette tâche**, **Toujours autoriser ce site**, **Pas maintenant** ou **Jamais sur ce site**. Les sites pour adultes sont bloqués.
 - Au premier bandeau de cookies, il vous demande une seule fois si vous voulez **Accepter** les cookies ou **Uniquement les nécessaires**, et retient votre réponse pour tous les sites web.
 
-Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouvez choisir **Enregistrer cette page dans l’espace de travail** et poser des questions à son sujet plus tard. **Ouvrir Lucy by StarkLLM** ouvre le navigateur pour votre propre usage. Les tâches web fonctionnent bien mieux avec un modèle local plus grand (14B ou plus).
+Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouvez choisir **Enregistrer cette page dans l’espace de travail** et poser des questions à son sujet plus tard. **Ouvrir Lucy by StarkLLM** ouvre le navigateur pour votre propre usage. Les tâches web fonctionnent bien mieux avec un modèle local plus grand (14B ou plus). Le grand bouton **Ouvrir le navigateur**, au-dessus du menu, l'ouvre à tout moment et indique quand Lucy a besoin de vous.
 
 ## Tâches web planifiées {#scheduled}
 
 Après une tâche web terminée, choisissez **Répéter cette tâche**, sélectionnez **tous les jours** ou **chaque semaine**, un jour et une heure, et cliquez sur **Planifier**. Une tâche planifiée s'exécute d'elle-même tant que StarkLLM fonctionne et est en ligne. Elle se contente de regarder : chaque question reçoit la réponse « non », elle n'achète, ne réserve et n'envoie donc jamais rien. Elle n'utilise vos connexions que si vous cochez **Peut utiliser vos connexions de Lucy by StarkLLM**. Une notification vous prévient quand une réponse a changé.
 
-Gérez-les dans **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau**, sous **Tâches web planifiées** : **Exécuter maintenant**, **Mettre en pause**, **Retirer** et **Dernière réponse**.
+Gérez-les dans **Paramètres** > **Confidentialité et autorisations**, sous **Tâches web planifiées** : **Exécuter maintenant**, **Mettre en pause**, **Retirer** et **Dernière réponse**.
 
 ## Travailler dans un dossier de projet {#project-folder}
 
-Activez d'abord **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau**. Ouvrez ensuite le menu **+** dans la conversation, choisissez **Terminal** sous **Modes** et choisissez un dossier de projet (pas un lecteur entier, ni votre dossier utilisateur, ni un dossier système). StarkLLM peut alors lire et modifier ses fichiers et y exécuter des commandes. Cela fonctionne aussi en mode Hors ligne, mais pas en mode Confidentiel.
+Activez d'abord **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et autorisations**. Ouvrez ensuite le menu **+** dans la conversation, choisissez **Terminal** sous **Modes** et choisissez un dossier de projet (pas un lecteur entier, ni votre dossier utilisateur, ni un dossier système). StarkLLM peut alors lire et modifier ses fichiers et y exécuter des commandes. Cela fonctionne aussi en mode Hors ligne, mais pas en mode Confidentiel.
 
 - Chaque modification de fichier est d'abord présentée : **Appliquer cette modification**, **Appliquer toutes les modifications de cette tâche** ou **Ne pas modifier**.
 - Chaque commande demande : **Exécuter une fois**, **Autoriser cette commande pour la tâche** ou **Ne pas exécuter**. Quelques commandes qui se contentent de consulter s'exécutent sans demander.

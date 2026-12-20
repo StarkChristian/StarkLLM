@@ -72,7 +72,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    2.8.3 sends `features`.
    Limits: request bodies up to 1 MB (documents 110 MB, dictation 25 MB); 20 wrong pairing codes or 5 wrong passwords
    block the address for 10 minutes; wrong codes do not close the pairing of the person at the PC. A device without a
-   pairing that tries the port is listed as refused in Settings > Privacy & network (once per 10 minutes).
+   pairing that tries the port is listed as refused in Settings > Privacy and permissions (once per 10 minutes).
 7. **Who is signed in.** With one user on the PC (the usual case) the phone link adds the local user's session, so the
    phone needs no password. With several accounts, a phone belongs to the account that was signed in in StarkLLM's
    window when its QR code was shown (Settings > Phone lists it as "account <name>"). The desktop app then gets a
@@ -86,7 +86,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    with several accounts), the PC answers `signed_in: false` and the app asks to sign in on the PC, or to pair again
    while the own account is signed in (`Problem.NOT_SIGNED_IN`, text `several_accounts`). The app has no login screen.
 8. **Only the home network.** Connections from addresses that are not private (RFC 1918, link-local, this PC) are
-   closed before TLS. Each connection of a phone is recorded in Settings > Privacy & network as "Paired phone
+   closed before TLS. Each connection of a phone is recorded in Settings > Privacy and permissions as "Paired phone
    (incoming)" (feature `phone_link`, method `IN`); see [privacy-network.md](privacy-network.md), D11.
 9. **Windows Firewall.** Windows may ask once whether StarkLLM may be reached on networks. StarkLLM never changes the
    firewall itself; the settings page tells the user to allow private networks only.

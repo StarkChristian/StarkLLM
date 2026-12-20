@@ -39,6 +39,6 @@ Documents you added to a workspace belong to that workspace anyway; this choice 
 
 ## Knowledge Base settings {#settings}
 
-Open **Settings** > **Documents and letters** > **Knowledge Base**. The page lists the **Supported File Types**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF and TIFF. Other formats are not indexed. The page also has the switch **Auto-index on Upload**; choose **Save KB Settings** after a change.
+Open **Settings** > **Documents and letters** > **Knowledge Base**. The page lists the **Supported File Types**: PDF, TXT, MD, MARKDOWN, CSV, DOCX, XLSX, EPUB, PPTX, HTML, JSON, XML, LOG, PNG, JPG, JPEG, WEBP, TIF and TIFF. Other formats are not indexed.
 
 How documents are searched is set on a separate page: see [Document search](help:document-search#rag).

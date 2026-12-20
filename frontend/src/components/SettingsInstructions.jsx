@@ -1,0 +1,151 @@
+// Settings > Answers and AI model: the texts StarkLLM reads before every answer. What it should know about the user and
+// how it should answer (all workspaces), and the instructions of one workspace. Texts keep a Save button.
+import React, { useEffect, useState } from 'react';
+import { BrainCircuit, CheckCircle, FileText, Save } from 'lucide-react';
+import styles from './Settings.module.css';
+import { t } from '../i18n';
+
+// puts the texts where the engine keeps them; saved: "Saved!" for a moment, failed: the text is still only here
+function useTextSaver(token) {
+  const [state, setState] = useState('');
+  const put = async (url, body) => {
+    setState('saving');
+    try {
+      const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+      setState(r.ok ? 'saved' : 'failed');
+      if (r.ok) setTimeout(() => setState((s) => (s === 'saved' ? '' : s)), 2000);
+    } catch { setState('failed'); }
+  };
+  return { state, put };
+}
+const failedNote = (state) => state === 'failed' && <p className={`${styles.msg} ${styles.msgError}`} role="alert">{t('This could not be saved. Please try again.')}</p>;
+
+export function InstructionsPanel({ token }) {
+  const [profileContext, setProfileContext] = useState('');
+  const [customInstructions, setCustomInstructions] = useState('');
+  const { state, put } = useTextSaver(token);
+  useEffect(() => {
+    fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json())
+      .then((d) => { setProfileContext(d.profile_context || ''); setCustomInstructions(d.custom_instructions || ''); }).catch(() => {});
+  }, [token]);
+  const saveInstructions = () => put('/api/v1/auth/instructions', { profile_context: profileContext, custom_instructions: customInstructions });
+  const instructionsLoading = state === 'saving';
+  const instructionsSaved = state === 'saved';
+  return (
+    <div className={styles.panel}>
+      <div className={styles.panelHeader}>
+        <FileText size={18} />
+        <h2>{t('About you and how to answer')}</h2>
+      </div>
+      <p className={styles.panelDesc}>
+        {t('Personalize how StarkLLM interacts with you globally. These settings shape the AI\'s default behavior and persona.')}
+      </p>
+
+      <div className={styles.formGroup}>
+        <label className={styles.label} htmlFor="set-field-3">{t('About you')}</label>
+        <textarea id="set-field-3"
+          className="input-field"
+          placeholder={t('What would you like StarkLLM to know about you to provide better responses? (e.g. I work as a frontend developer, I live in Berlin...)')}
+          rows={4}
+          value={profileContext}
+          onChange={e => setProfileContext(e.target.value)}
+          style={{ resize: 'vertical' }}
+        />
+      </div>
+
+      <div className={styles.formGroup}>
+        <label className={styles.label} htmlFor="set-field-4">{t('How StarkLLM should answer')}</label>
+        <textarea id="set-field-4"
+          className="input-field"
+          placeholder={t('How would you like StarkLLM to respond? (e.g. Always be concise, use bullet points, adopt a formal tone...)')}
+          rows={4}
+          value={customInstructions}
+          onChange={e => setCustomInstructions(e.target.value)}
+          style={{ resize: 'vertical' }}
+        />
+      </div>
+
+      <button 
+        className="btn-primary" 
+        onClick={saveInstructions} 
+        disabled={instructionsLoading}
+        style={{ width: 'fit-content' }}
+      >
+        {instructionsLoading ? t('Saving…') : instructionsSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Instructions')}</>}
+      </button>
+      {failedNote(state)}
+    </div>
+  );
+}
+
+export function WorkspaceInstructionsPanel({ token, activeWorkspace }) {
+  const [wsSystemPrompt, setWsSystemPrompt] = useState('');
+  const { state, put } = useTextSaver(token);
+  useEffect(() => {
+    if (!activeWorkspace) return;
+    fetch(`/api/v1/workspaces/${activeWorkspace.id}/system-prompt`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json())
+      .then((d) => setWsSystemPrompt(d.system_prompt || '')).catch(() => {});
+  }, [token, activeWorkspace]);
+  // text: what is saved. "Clear" hands over the empty text itself: the state of this render still holds the old one.
+  const saveWsSystemPrompt = (text) => put(`/api/v1/workspaces/${activeWorkspace.id}/system-prompt`, { system_prompt: text });
+  const wsPromptLoading = state === 'saving';
+  const wsPromptSaved = state === 'saved';
+  return (
+    <div className={styles.panel}>
+      <div className={styles.panelHeader}>
+        <BrainCircuit size={18} />
+        <h2>{t('Instructions for this workspace')}</h2>
+      </div>
+      <p className={styles.panelDesc}>
+        {(() => {
+          // the workspace name is shown in bold where the translation puts {name}
+          const [before, after = ''] = t('Instructions for the workspace {name}: they replace StarkLLM\'s default instructions in this workspace only, for example for a coding assistant, a legal analyst or a language tutor.').split('{name}');
+          return <>{before}<strong>{activeWorkspace?.name || t('active workspace')}</strong>{after}</>;
+        })()}
+      </p>
+
+      {!activeWorkspace ? (
+        <div className={styles.msg}>
+          {t('No active workspace selected. Switch to a workspace to configure its AI persona.')}
+        </div>
+      ) : (
+        <>
+          <div className={styles.formGroup}>
+            <label className={styles.label} htmlFor="set-field-5">{t('Workspace System Prompt')}</label>
+            <textarea id="set-field-5"
+              className="input-field"
+              placeholder={t('Example:') + '\n' + t('You are a senior Python software engineer specializing in data pipelines and ML systems. Always provide production-ready code with error handling. Prefer asyncio for I/O-bound tasks. When reviewing code, highlight security issues first.')}
+              rows={10}
+              value={wsSystemPrompt}
+              onChange={e => setWsSystemPrompt(e.target.value)}
+              style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: '0.85rem' }}
+            />
+            <p className={styles.hint}>
+              {t('Leave empty to use the default StarkLLM personality. Changes apply to all new messages in this workspace.')}
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
+            <button
+              className="btn-primary"
+              onClick={() => saveWsSystemPrompt(wsSystemPrompt)}
+              disabled={wsPromptLoading}
+            >
+              {wsPromptLoading ? t('Saving…') : wsPromptSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Instructions')}</>}
+            </button>
+            {wsSystemPrompt && (
+              <button
+                className="btn-secondary"
+                onClick={() => { setWsSystemPrompt(''); saveWsSystemPrompt(''); }}
+                style={{ opacity: 0.7 }}
+              >
+                {t('Clear')}
+              </button>
+            )}
+          </div>
+          {failedNote(state)}
+        </>
+      )}
+    </div>
+  );
+}
