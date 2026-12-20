@@ -528,6 +528,23 @@ prompt grew to about 15,800 tokens for a model with an 8,192-token window. `desk
 
 The prompt itself is built in `desktop/webtask-prompt.js` (moved out of `webtask-core.js`).
 
+## A task that gets nowhere (19 December 2026)
+
+Found on the MSI test laptop with a local model (flight search W17, prices in three shops W09). `desktop/webtask-trail.js`
+only holds steps back; it never presses, sends or allows anything.
+
+- **The same error page twice:** the site is left (not reloaded, not opened again), and the model is sent to another site
+  or a search. When that fails too, it can only finish: what it found, what not, which sites failed. If it does not, the
+  app ends the task and shows the notes of the model. Six steps in a row that only bring back pages already seen count as
+  such a failure. A form that says what is wrong with it is no error page.
+- **One way:** the task asks for one way and the form is set to a round trip: the search waits (twice at most).
+- **Several shops:** while shops and steps are left, "finish" after one of three shops goes back. The answer names every
+  shop: its price, or why there is none.
+- **Claims about a site** (`desktop/webtask-claims.js`): "not open for booking yet", "sold out" and "there are no flights"
+  need a page of the task that says so. Otherwise the model gets one more try; what stays is taken out, with a line of the app.
+- **Everyday answers** (`desktop/webtask-lacks.js`): "not on me", "not by heart", "later" mean that the user does not give
+  the value now. "No objection" and "no problem" do not.
+
 ## Not in this version (next steps)
 
 - **The user's own browser** (with their sign-ins), with permission: planned as a browser extension that the user

@@ -342,10 +342,15 @@
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "لم تقم بتحديد “{label}”، وهذا لا يفعله إلا أنت، لذلك تم إيقاف المهمة.",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "لم يتم البحث عن أي شيء: لم تُفتح أي صفحة في هذه المهمة، لذا فإن الأرقام التي كتبها نموذج الذكاء الاصطناعي ليست من أي موقع.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "توجد علامات تبويب كثيرة جدًا مفتوحة في متصفح StarkLLM – يرجى إغلاق بعضها وبدء المهمة من جديد.",
+  "The task was ended early, because {sites} kept showing an error or the same page. No complete result was found.": "أُنهيت المهمة مبكرًا، لأن {sites} ظل يعرض خطأ أو الصفحة نفسها. لم يتم العثور على نتيجة كاملة.",
+  "Noted until then: {notes}": "ما دُوّن حتى ذلك الحين: {notes}",
+  "The AI model wrote that something is not open yet, sold out or not offered, but no page of this task said so. Please check that on the site.": "كتب نموذج الذكاء الاصطناعي أن شيئًا ما لم يُفتح بعد أو نفد أو غير معروض، لكن لم تذكر ذلك أي صفحة في هذه المهمة. يرجى التحقق من ذلك على الموقع.",
   "The same step failed three times ({step}): {error}": "فشلت الخطوة نفسها ثلاث مرات ({step}): {error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "من مقتطف نتيجة بحث: لم تُفتح الصفحة نفسها، لذا يرجى التحقق من هذه التفاصيل على الموقع قبل الاعتماد عليها.",
   "number removed: no page showed it": "تمت إزالة الرقم: لم تعرضه أي صفحة",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "لم تصل نقرة إلى الصفحة مرتين، لذلك لم يُضغط على أي شيء وانتهت المهمة. يرجى بدء المهمة من جديد.",
   "The AI model asked the same question again and again, so it was stopped.": "ظلّ نموذج الذكاء الاصطناعي يطرح السؤال نفسه مرة بعد مرة، لذا أُوقف.",
-  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "حظر Windows أحد ملفات البرنامج الخاصة بهذا الاتصال. لا يسمح به Smart App Control أو قاعدة أخرى على هذا الكمبيوتر. أزِل الاتصال ثم أضِفه من جديد؛ وإذا لم يفد ذلك، فأبلِغ عنه في صفحة StarkLLM على GitHub."
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "حظر Windows أحد ملفات البرنامج الخاصة بهذا الاتصال. لا يسمح به Smart App Control أو قاعدة أخرى على هذا الكمبيوتر. أزِل الاتصال ثم أضِفه من جديد؛ وإذا لم يفد ذلك، فأبلِغ عنه في صفحة StarkLLM على GitHub.",
+  "The update could not be installed.": "تعذّر تثبيت التحديث.",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "لا يستطيع StarkLLM استبدال نفسه في مكانه الحالي. أغلقه وانقله إلى مجلد «التطبيقات» وافتحه من هناك ثم ابحث عن التحديثات مرة أخرى. تبقى محادثاتك ومستنداتك."
 }

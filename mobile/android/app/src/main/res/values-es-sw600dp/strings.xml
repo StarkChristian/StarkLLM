@@ -39,4 +39,5 @@
     <string name="mode_offline_hint">StarkLLM en el PC rechaza toda conexión, también la de este dispositivo.</string>
     <string name="privacy_switch_note">El dispositivo solo puede hacerlo más privado. Para volver, cámbielo en el PC.</string>
     <string name="language_system">Idioma del dispositivo</string>
+    <string name="deadlines_kept">Guardado en este dispositivo. Puede estar desactualizado.</string>
 </resources>

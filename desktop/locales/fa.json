@@ -342,10 +342,15 @@
   "You did not tick “{label}”, which only you may do, so the task was stopped.": "شما «{label}» را علامت نزدید و این کار فقط با خود شماست، پس کار متوقف شد.",
   "Nothing was looked up: no page was opened in this task, so the figures the AI model wrote are not from any site.": "چیزی جستجو نشد: در این کار هیچ صفحه‌ای باز نشد، پس اعدادی که مدل هوش مصنوعی نوشته از هیچ سایتی نیستند.",
   "Too many tabs are open in the StarkLLM browser – please close some tabs and start the task again.": "تعداد زبانه‌های باز در مرورگر StarkLLM بیش از حد است – لطفاً چند زبانه را ببندید و کار را دوباره شروع کنید.",
+  "The task was ended early, because {sites} kept showing an error or the same page. No complete result was found.": "کار زودتر پایان یافت، چون {sites} پیوسته خطا یا همان صفحه را نشان می‌داد. نتیجهٔ کاملی پیدا نشد.",
+  "Noted until then: {notes}": "یادداشت‌ها تا آن زمان: {notes}",
+  "The AI model wrote that something is not open yet, sold out or not offered, but no page of this task said so. Please check that on the site.": "مدل هوش مصنوعی نوشت که چیزی هنوز باز نشده، تمام شده یا عرضه نمی‌شود، اما هیچ صفحه‌ای در این کار چنین چیزی نگفته بود. لطفاً این را در سایت بررسی کنید.",
   "The same step failed three times ({step}): {error}": "همان مرحله سه بار ناموفق بود ({step}): {error}",
   "From a search result snippet: the page itself was not opened, so please check these details on the site before you rely on them.": "از خلاصهٔ یک نتیجهٔ جستجو: خود صفحه باز نشد، پس لطفاً پیش از اتکا به این جزئیات، آن‌ها را در سایت بررسی کنید.",
   "number removed: no page showed it": "شماره حذف شد: هیچ صفحه‌ای آن را نشان نداد",
   "A click did not reach the page twice, so nothing was pressed and the task was ended. Please start the task again.": "یک کلیک دو بار به صفحه نرسید، بنابراین چیزی فشرده نشد و کار پایان یافت. لطفاً کار را دوباره شروع کنید.",
   "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد.",
-  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows یکی از فایل‌های برنامهٔ این اتصال را مسدود کرد. Smart App Control یا قانون دیگری روی این رایانه آن را مجاز نمی‌داند. اتصال را حذف کنید و دوباره اضافه کنید؛ اگر کمکی نکرد، لطفاً آن را در صفحهٔ StarkLLM در GitHub گزارش دهید."
+  "Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.": "Windows یکی از فایل‌های برنامهٔ این اتصال را مسدود کرد. Smart App Control یا قانون دیگری روی این رایانه آن را مجاز نمی‌داند. اتصال را حذف کنید و دوباره اضافه کنید؛ اگر کمکی نکرد، لطفاً آن را در صفحهٔ StarkLLM در GitHub گزارش دهید.",
+  "The update could not be installed.": "به‌روزرسانی نصب نشد.",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM در جای فعلی‌اش نمی‌تواند خودش را جایگزین کند. از آن خارج شوید، آن را به پوشهٔ «برنامه‌ها» (Applications) ببرید، آنجا باز کنید و دوباره به‌روزرسانی را بررسی کنید. گفتگوها و سندهای شما می‌مانند."
 }
