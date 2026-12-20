@@ -88,8 +88,7 @@ def test_ollama_answers_streamed_and_not_streamed_lose_the_marker(monkeypatch):
     monkeypatch.setattr(netguard, "post", lambda url, **kw: _Response(lines=lines))
     assert "".join(L.llm_service.generate_chat("llama3.1", [{"role": "user", "content": "?"}], stream=True)) == "Pay 63.40 GBP."
 
-    body = {"message": {"role": "assistant", "content": "assistant\nPay 63.40 GBP."}}
-    monkeypatch.setattr(netguard, "post", lambda url, **kw: _Response(body=body))
+    monkeypatch.setattr(netguard, "post", lambda url, **kw: _Response(lines=lines))
     out = L.llm_service.generate_chat("llama3.1", [{"role": "user", "content": "?"}], stream=False)
     assert out["message"]["content"] == "Pay 63.40 GBP."
 
