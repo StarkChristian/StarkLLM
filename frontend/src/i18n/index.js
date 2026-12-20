@@ -27,7 +27,7 @@ function systemLanguages() {
 
 function detect() {
   let saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) { /* private mode */ }
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* private mode */ }
   return pickLanguage(saved, systemLanguages(), CODES);
 }
 
@@ -48,7 +48,7 @@ export function locale() {
 /** The calendar the user chose for dates: 'auto' (the one of the language), 'gregory', 'persian' or 'islamic-umalqura'. */
 export function calendar() {
   let saved = null;
-  try { saved = localStorage.getItem(CALENDAR_KEY); } catch (_) { /* private mode */ }
+  try { saved = localStorage.getItem(CALENDAR_KEY); } catch { /* private mode */ }
   return CALENDARS.includes(saved) ? saved : 'auto';
 }
 
@@ -59,13 +59,13 @@ export function calendarExample(choice, now = new Date()) {
 
 export function setCalendar(choice) {
   if (!CALENDARS.includes(choice) || choice === calendar()) return;
-  try { localStorage.setItem(CALENDAR_KEY, choice); } catch (_) { return; /* private mode: it could not be kept */ }
+  try { localStorage.setItem(CALENDAR_KEY, choice); } catch { return; /* private mode: it could not be kept */ }
   window.location.reload();
 }
 
 export function setLanguage(code) {
   if (!CODES.includes(code) || code === current) return;
-  try { localStorage.setItem(STORAGE_KEY, code); } catch (_) { /* private mode */ }
+  try { localStorage.setItem(STORAGE_KEY, code); } catch { /* private mode */ }
   current = code;
   applyLanguage(document, code);
   window.location.reload();
@@ -118,6 +118,6 @@ if (typeof document !== 'undefined') {
   try {
     window.starkllmDesktop?.setCalendar?.(calendar());
     window.starkllmDesktop?.setLanguage?.(current);
-  } catch (_) { /* not in the desktop app */ }
+  } catch { /* not in the desktop app */ }
   applyLanguage(document, current); // lang and dir="rtl" for Arabic and Persian
 }
