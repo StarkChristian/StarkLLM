@@ -404,5 +404,22 @@
   "You allowed this connection to change things: it may also change files in this folder.": "سمحتَ لهذا الاتصال بإجراء تغييرات: يمكنه أيضًا تغيير الملفات في هذا المجلد.",
   "Choose folder…": "اختيار مجلد…",
   "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "لا يمكن استخدام هذا المجلد. اختر مجلدًا على هذا الحاسوب لا يحتوي مساره على فاصلة أو فاصلة منقوطة.",
-  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "اختار StarkLLM النموذج {model}: فهو يناسب هذا الكمبيوتر ويكتب باللغة {language} أفضل من {other}."
+  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "اختار StarkLLM النموذج {model}: فهو يناسب هذا الكمبيوتر ويكتب باللغة {language} أفضل من {other}.",
+  "Choose a folder for the backups first.": "اختر مجلدًا للنسخ الاحتياطية أولًا.",
+  "The backup folder cannot be found. Is the USB drive or network folder connected?": "تعذّر العثور على مجلد النسخ الاحتياطية. هل محرك USB أو مجلد الشبكة متصل؟",
+  "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "لا يستطيع StarkLLM الكتابة في مجلد النسخ الاحتياطية. اختر مجلدًا آخر أو تحقّق من أذوناته.",
+  "There is not enough free space in the backup folder.": "لا توجد مساحة خالية كافية في مجلد النسخ الاحتياطية.",
+  "Use a passphrase of at least 12 characters.": "استخدم عبارة مرور من 12 حرفًا على الأقل.",
+  "The backup passphrase is not available on this PC. Enter it again in Settings.": "عبارة مرور النسخ الاحتياطي غير متاحة على هذا الكمبيوتر. أدخلها مرة أخرى في الإعدادات.",
+  "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM ليس جاهزًا بعد. ستتم محاولة النسخ الاحتياطي لاحقًا.",
+  "Documents are still being processed. The backup will be tried again later.": "لا تزال المستندات قيد المعالجة. ستتم محاولة النسخ الاحتياطي لاحقًا.",
+  "The search index is in use right now. The backup will be tried again later.": "فهرس البحث قيد الاستخدام الآن. ستتم محاولة النسخ الاحتياطي لاحقًا.",
+  "The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.": "يبدو أن فهرس البحث تالف، لذلك لم تُنشأ نسخة احتياطية. يُرجى إغلاق StarkLLM تمامًا ثم فتحه مرة أخرى: عندها يفحص فهرس البحث ويصلحه. بعد ذلك أنشئ النسخة الاحتياطية من جديد.",
+  "The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.": "فهرس البحث تالف ولم يمكن إصلاحه، لذلك أُنشئت هذه النسخة الاحتياطية من دونه. تحتوي النسخة على جميع المستندات والمحادثات والإعدادات، لكنها لا تحتوي على الذكريات المحفوظة. ليعمل فهرس البحث من جديد، يُرجى استعادة هذه النسخة (الإعدادات > النسخ الاحتياطي والاستعادة): عندها يقرأ StarkLLM جميع المستندات من جديد، وقد يستغرق ذلك بعض الوقت.",
+  "StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.": "StarkLLM مقفل. ألغِ قفله من الإعدادات > الحماية؛ ستتم محاولة النسخ الاحتياطي لاحقًا.",
+  "The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.": "لم تجتز النسخة الاحتياطية في المجلد اختبار الاستعادة. قد يكون المحرك أو المجلد معطوبًا؛ وتم الاحتفاظ بالنسخ الأقدم.",
+  "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "حُفظت النسخة الاحتياطية، لكن StarkLLM لم يتمكن بعد من اختبار النسخة المحفوظة. تُحفظ النسخة وتُختبر لاحقًا.",
+  "The backup could not be made.": "تعذّر إنشاء النسخة الاحتياطية.",
+  "StarkLLM backup": "النسخة الاحتياطية لـ StarkLLM",
+  "StarkLLM backup failed": "فشلت النسخة الاحتياطية لـ StarkLLM"
 }

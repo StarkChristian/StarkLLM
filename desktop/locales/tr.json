@@ -404,5 +404,22 @@
   "You allowed this connection to change things: it may also change files in this folder.": "Bu bağlantının değişiklik yapmasına izin verdiniz: bu klasördeki dosyaları da değiştirebilir.",
   "Choose folder…": "Klasör seç…",
   "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Bu klasör kullanılamaz. Lütfen bu bilgisayarda, yolunda virgül veya noktalı virgül olmayan bir klasör seçin.",
-  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM {model} modelini seçti: Bu bilgisayara uygun ve {language} dilinde {other} modelinden daha iyi yazıyor."
+  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM {model} modelini seçti: Bu bilgisayara uygun ve {language} dilinde {other} modelinden daha iyi yazıyor.",
+  "Choose a folder for the backups first.": "Önce yedekler için bir klasör seçin.",
+  "The backup folder cannot be found. Is the USB drive or network folder connected?": "Yedek klasörü bulunamıyor. USB bellek veya ağ klasörü bağlı mı?",
+  "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM yedek klasörüne yazamıyor. Başka bir klasör seçin veya izinlerini kontrol edin.",
+  "There is not enough free space in the backup folder.": "Yedek klasöründe yeterli boş alan yok.",
+  "Use a passphrase of at least 12 characters.": "En az 12 karakterlik bir parola kullanın.",
+  "The backup passphrase is not available on this PC. Enter it again in Settings.": "Yedek parolası bu PC'de bulunmuyor. Ayarlar'da yeniden girin.",
+  "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM henüz hazır değil. Yedek daha sonra yeniden denenecek.",
+  "Documents are still being processed. The backup will be tried again later.": "Belgeler hâlâ işleniyor. Yedek daha sonra yeniden denenecek.",
+  "The search index is in use right now. The backup will be tried again later.": "Arama dizini şu anda kullanılıyor. Yedek daha sonra yeniden denenecek.",
+  "The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.": "Arama dizini hasarlı görünüyor, bu yüzden yedek alınmadı. Lütfen StarkLLM'i tamamen kapatıp yeniden açın: açılırken arama dizinini denetler ve onarır. Ardından yedeği yeniden alın.",
+  "The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.": "Arama dizini hasarlı ve onarılamadı, bu yüzden bu yedek arama dizini olmadan alındı. Tüm belgeler, sohbetler ve ayarlar yedekte var; kayıtlı anılar yok. Arama dizininin yeniden çalışması için bu yedeği geri yükleyin (Ayarlar > Yedekleme ve Geri Yükleme): StarkLLM o zaman tüm belgeleri yeniden okur, bu biraz sürebilir.",
+  "StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.": "StarkLLM kilitli. Ayarlar > Koruma bölümünden kilidini açın; yedek daha sonra yeniden denenecek.",
+  "The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.": "Klasördeki yedek kopyası geri yükleme testini geçemedi. Sürücü veya klasör arızalı olabilir; eski kopyalar korundu.",
+  "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "Yedek kaydedildi, ancak StarkLLM kaydedilen kopyayı henüz sınayamadı. Kopya saklanır ve daha sonra sınanır.",
+  "The backup could not be made.": "Yedek oluşturulamadı.",
+  "StarkLLM backup": "StarkLLM yedeği",
+  "StarkLLM backup failed": "StarkLLM yedeği başarısız oldu"
 }

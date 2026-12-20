@@ -404,5 +404,22 @@
   "You allowed this connection to change things: it may also change files in this folder.": "Vous avez autorisé cette connexion à faire des modifications : elle peut aussi modifier des fichiers dans ce dossier.",
   "Choose folder…": "Choisir un dossier…",
   "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Ce dossier ne peut pas être utilisé. Veuillez choisir un dossier de ce PC dont le chemin ne contient ni virgule ni point-virgule.",
-  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM a choisi {model} : il convient à ce PC et écrit mieux en {language} que {other}."
+  "StarkLLM chose {model}: it fits on this PC and writes {language} better than {other}.": "StarkLLM a choisi {model} : il convient à ce PC et écrit mieux en {language} que {other}.",
+  "Choose a folder for the backups first.": "Choisissez d'abord un dossier pour les sauvegardes.",
+  "The backup folder cannot be found. Is the USB drive or network folder connected?": "Le dossier de sauvegarde est introuvable. La clé USB ou le dossier réseau est-il connecté ?",
+  "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM ne peut pas écrire dans le dossier de sauvegarde. Choisissez un autre dossier ou vérifiez ses autorisations.",
+  "There is not enough free space in the backup folder.": "Il n'y a pas assez d'espace libre dans le dossier de sauvegarde.",
+  "Use a passphrase of at least 12 characters.": "Utilisez une phrase secrète d'au moins 12 caractères.",
+  "The backup passphrase is not available on this PC. Enter it again in Settings.": "La phrase secrète de la sauvegarde n'est pas disponible sur ce PC. Saisissez-la de nouveau dans les Paramètres.",
+  "StarkLLM is not ready yet. The backup will be tried again later.": "StarkLLM n'est pas encore prêt. La sauvegarde sera retentée plus tard.",
+  "Documents are still being processed. The backup will be tried again later.": "Des documents sont encore en cours de traitement. La sauvegarde sera retentée plus tard.",
+  "The search index is in use right now. The backup will be tried again later.": "L'index de recherche est en cours d'utilisation. La sauvegarde sera retentée plus tard.",
+  "The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.": "L'index de recherche semble endommagé, aucune sauvegarde n'a donc été créée. Veuillez fermer complètement StarkLLM puis le rouvrir : il vérifie et répare alors l'index de recherche. Créez ensuite la sauvegarde à nouveau.",
+  "The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.": "L'index de recherche est endommagé et n'a pas pu être réparé : cette sauvegarde a donc été faite sans lui. Tous les documents, conversations et paramètres y sont ; les souvenirs enregistrés n'y sont pas. Pour retrouver un index de recherche qui fonctionne, restaurez cette sauvegarde (Paramètres > Sauvegarde et restauration) : StarkLLM relit alors tous les documents, ce qui peut prendre un certain temps.",
+  "StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.": "StarkLLM est verrouillé. Déverrouillez-le dans Paramètres > Protection ; la sauvegarde sera retentée plus tard.",
+  "The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.": "La copie de sauvegarde se trouvant dans le dossier n'a pas réussi le test de restauration. Le lecteur ou le dossier est peut-être défectueux ; les copies plus anciennes ont été conservées.",
+  "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "La sauvegarde a été enregistrée, mais StarkLLM n'a pas encore pu tester la copie. La copie est conservée et sera testée plus tard.",
+  "The backup could not be made.": "La sauvegarde n'a pas pu être créée.",
+  "StarkLLM backup": "Sauvegarde de StarkLLM",
+  "StarkLLM backup failed": "Échec de la sauvegarde de StarkLLM"
 }
