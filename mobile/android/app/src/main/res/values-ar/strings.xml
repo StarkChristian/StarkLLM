@@ -90,6 +90,19 @@
     <string name="model_default">الافتراضي في الكمبيوتر</string>
     <string name="use_kb">قاعدة المعرفة</string>
     <string name="use_kb_hint">البحث أيضًا في مجلدات قاعدة المعرفة</string>
+    <string name="switch_kb_short">مستندات</string>
+    <string name="web_search">البحث على الويب</string>
+    <string name="switch_web_short">الويب</string>
+    <string name="search_chats">البحث في المحادثات</string>
+    <string name="chats_pinned">المثبّتة</string>
+    <string name="chats_today">اليوم</string>
+    <string name="chats_yesterday">أمس</string>
+    <string name="chats_earlier">سابقًا</string>
+    <string name="manage_workspaces">إدارة مساحات العمل</string>
+    <string name="home_title">اليوم</string>
+    <string name="new_chat_hint">اسأل عن خطاب أو عن أي شيء آخر</string>
+    <string name="asks_in">يسأل في</string>
+    <string name="recent_chats">المحادثات الأخيرة</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
     <string name="dictation_empty">لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث.</string>
     <string name="action_backup_done">اكتمل النسخ الاحتياطي على الكمبيوتر وتم اختباره.</string>
@@ -169,6 +182,8 @@
     <string name="theme_rose">غسق وردي</string>
     <string name="theme_mist">ضباب</string>
     <string name="theme_doodle_plus">خربشة</string>
+    <string name="theme_warm_light">ورق دافئ</string>
+    <string name="theme_warm_dark">بني دافئ</string>
     <string name="theme_system">تلقائي</string>
     <string name="calendar">التقويم</string>
     <string name="calendar_auto">تلقائي حسب اللغة</string>
@@ -247,6 +262,10 @@
     <string name="src_photo">صورة</string>
     <string name="src_part">الجزء %1$s</string>
     <string name="src_at">عند %1$s</string>
+    <string name="src_slide">الشريحة %1$s</string>
+    <string name="src_sheet">الورقة «%1$s»</string>
+    <string name="src_section">القسم «%1$s»</string>
+    <string name="src_chapter">الفصل «%1$s»</string>
     <string name="src_ocr">مقروء من الصورة</string>
     <string name="src_vision">وصفه نموذج الصور</string>
     <string name="home_photo">تصوير خطاب</string>
@@ -266,11 +285,11 @@
     <string name="queue_hint">تُحفظ الأسئلة مشفّرة على هذا الهاتف فقط، ولا تُرسَل إلا إلى جهاز الكمبيوتر الخاص بك.</string>
     <string name="widget_cover_name">مواعيد StarkLLM النهائية (الشاشة الخارجية)</string>
     <string name="kind_debt_collection">تحصيل ديون</string>
-    <string name="kind_reminder">تذكير</string>
+    <string name="kind_reminder">تذكير بالدفع</string>
     <string name="kind_fine">غرامة</string>
     <string name="kind_tax_notice">إشعار ضريبي</string>
     <string name="kind_payslip">قسيمة راتب</string>
-    <string name="kind_termination">إلغاء</string>
+    <string name="kind_termination">إنهاء العقد</string>
     <string name="kind_statement">كشف حساب</string>
     <string name="kind_invoice">فاتورة</string>
     <string name="kind_job_offer">عرض عمل</string>
@@ -302,4 +321,11 @@
     <string name="documents_none">لا توجد مستندات جديدة.</string>
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>
+    <string name="pc_checking">جارٍ الاتصال…</string>
+    <string name="pc_unreachable">يتعذر الوصول</string>
+    <string name="deadlines_kept">محفوظ على هذا الهاتف. قد لا يكون محدَّثًا.</string>
+    <string name="workspaces_unread">ستظهر مساحات العمل هنا عندما يستجيب الكمبيوتر. عندها يمكنك بدء محادثة.</string>
+    <string name="documents_unread">ستظهر المستندات الجديدة هنا عندما يستجيب الكمبيوتر.</string>
+    <string name="chats_unread">ستظهر محادثاتك هنا عندما يستجيب الكمبيوتر.</string>
+    <string name="deadlines_unread">ستظهر مواعيدك النهائية هنا عندما يستجيب الكمبيوتر.</string>
 </resources>

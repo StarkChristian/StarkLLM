@@ -39,4 +39,5 @@
     <string name="mode_offline_hint">PC の StarkLLM はこの端末を含むすべての接続を拒否します。</string>
     <string name="privacy_switch_note">端末からはプライバシーを高めることしかできません。元に戻すには PC で変更してください。</string>
     <string name="language_system">端末の言語</string>
+    <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
 </resources>

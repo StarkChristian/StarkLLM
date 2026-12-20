@@ -43,11 +43,11 @@ Plain, calm, short sentences; no hype words, no emoji, no prices, no ratings, no
 - Deadlines from letters: a list, a home screen widget, optional reminders.
 - Signs of scam letters are pointed out ("check before paying").
 - Dictation: the user speaks a question, the PC writes it down.
-- Pairing with a QR code shown on the PC. At home over the home network; away from home through StarkLLM's relay, inside an encrypted connection pinned to the PC's own certificate, so the relay cannot read it.
+- Pairing with a QR code shown on the PC. At home over the home network; away from home directly where the networks allow it (docs/phone-away-ios.md), otherwise through StarkLLM's relay; always inside an encrypted connection pinned to the PC's own certificate, so the relay cannot read it.
 - Documents stay on the PC. No account with us, no tracking, no ads, no analytics.
 - App lock with Face ID.
 - Ten app languages: English, German, Spanish, French, Italian, Turkish, Arabic, Persian, Chinese (Simplified), Japanese.
-- A demo with sample letters works without a PC ("Try the demo"): pull request #490 brings it to Release builds. The button names in the descriptions are the app's own labels (`demo_try` in Localizable.xcstrings); upload only after #490 is in the build.
+- A demo with sample letters works without a PC ("Try the demo"): it is in Release builds since #490 (merged 11 Dec 2026). The button names in the descriptions are the app's own labels (`demo_try` in Localizable.xcstrings).
 
 ## Open points before upload
 

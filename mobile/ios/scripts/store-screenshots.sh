@@ -12,7 +12,6 @@ out="$1"; devices="$2"; shift 2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-tabs() { python3 -I -c 'import json,sys; d=json.load(open("StarkLLM/Resources/Localizable.xcstrings")); print("|".join(d["strings"][k]["localizations"][sys.argv[1]]["stringUnit"]["value"].lstrip("\u200f") for k in ("nav_home","nav_deadlines","nav_this_pc")))' "$1"; }
 title() { python3 -I -c 'import json,sys; d=json.load(open("StarkLLM/Resources/Localizable.xcstrings")); print(d["strings"]["demo_chat_title"]["localizations"][sys.argv[1]]["stringUnit"]["value"].lstrip("‏"))' "$1"; }
 
 for dev in $devices; do
@@ -29,7 +28,7 @@ for dev in $devices; do
     xcrun simctl shutdown "$dev"; xcrun simctl boot "$dev"; xcrun simctl bootstatus "$dev" -b >/dev/null
     xcrun simctl status_bar "$dev" override --time "9:41" --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularMode notSupported
     rb="$work/$lang-$dev.xcresult"
-    TEST_RUNNER_STORE_LANG="$lang" TEST_RUNNER_STORE_CHAT="$(title "$lang")" TEST_RUNNER_STORE_TABS="$(tabs "$lang")" \
+    TEST_RUNNER_STORE_LANG="$lang" TEST_RUNNER_STORE_CHAT="$(title "$lang")" \
       xcodebuild test-without-building -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "id=$dev" \
       -derivedDataPath build/StoreShots -only-testing:StarkLLMUITests/StoreScreenshots -resultBundlePath "$rb" -quiet || true
     dir="$out/$lang/$name"; mkdir -p "$dir" "$work/a"

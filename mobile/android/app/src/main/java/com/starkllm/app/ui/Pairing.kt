@@ -221,7 +221,7 @@ private fun ConfirmPair(state: UiState, vm: AppViewModel, pcName: String, addres
             Spacer(Modifier.height(20.dp))
             GlowingMark(56.dp)
             Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.confirm_pair_title, pcName), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.confirm_pair_title, bidi(pcName)), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.confirm_pair_body, addresses), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
