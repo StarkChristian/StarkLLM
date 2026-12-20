@@ -194,6 +194,24 @@ struct WritingTests {
         #expect(chat.lines.last?.incomplete == false)
     }
 
+    /// another workspace chosen in the menu or on the Documents page is for new chats only
+    @Test func anOpenChatKeepsItsWorkspace() async {
+        let service = FakeChat()
+        service.sessions = [FakeChat.chat("52 euros", "complete")]
+        let pc = model(service)
+        pc.workspaceID = 1
+        let old = pc.open(ChatSummary(id: 42, title: "Bill"), in: letters), new = pc.newChat(in: letters)
+        await old.appear()
+        pc.workspaceID = 2
+        for chat in [old, new] {
+            chat.input = "And when?"
+            #expect(chat.send())
+            await until { !chat.isWriting && pc.answering == nil }
+        }
+        #expect(service.asked.map(\.workspaceID) == [1, 1] && service.asked.first?.chatID == 42)
+        #expect(old.workspace == letters && new.workspace == letters && pc.workspaceID == 2)
+    }
+
     private func ask(_ pc: PCModel) -> ChatModel {
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
