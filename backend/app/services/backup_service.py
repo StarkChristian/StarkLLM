@@ -192,6 +192,14 @@ def _walk(root: str):
             yield full, os.path.relpath(full, root).replace(os.sep, "/")
 
 
+def _counts_as_document(rel: str) -> bool:
+    """What a person names a document: not the small note a document in the trash has beside it ("<file>.trash.json"),
+    and not the parts of a live recording (uploads/meetings/). Those are saved and tested like all files, but not counted."""
+    if rel.startswith("uploads/meetings/"):
+        return False
+    return not rel.endswith((".trash.json", ".trash.json.part"))
+
+
 def _not_part_of_the_store(rel: str) -> bool:
     """SQLite's journal and temporary files do not belong to the snapshot beside them (a journal would be played back
     into it), and the note of the last clean-up is about the files on this PC (chroma_clean.py)."""
@@ -410,7 +418,8 @@ def _check_against_manifest(dest: str, manifest: dict, restoring: bool = False) 
             raise BackupError("mismatch", f"A document in the backup cannot be decrypted: {rel}")
         if h.hexdigest() != info["sha256"] or size != info["size"]:
             raise BackupError("mismatch", f"A document in the backup does not match: {rel}")
-        report["documents"] += 1
+        if _counts_as_document(rel):
+            report["documents"] += 1
 
     # database: integrity, row hashes, and every protected value must decrypt
     db = os.path.join(dest, "db", "starkllm.db")
@@ -539,7 +548,7 @@ def create_and_test(out_path: str, passphrase: str, **kwargs) -> dict:
         with contextlib.suppress(OSError):
             os.remove(out_path)
         raise
-    report["manifest"] = {"documents": len(manifest["documents"]), "tables": len(manifest["tables"])}
+    report["manifest"] = {"documents": sum(1 for rel in manifest["documents"] if _counts_as_document(rel)), "tables": len(manifest["tables"])}
     return report
 
 
