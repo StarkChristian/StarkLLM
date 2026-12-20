@@ -3,11 +3,7 @@ package com.starkllm.app.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 
 val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
@@ -293,26 +289,6 @@ fun newRequestId(): String = java.util.UUID.randomUUID().toString()
 
 /** What the PC saves for an answer that was stopped before its first word; the app has its own words for that */
 const val STOPPED_MARK = "*[Generation stopped]*"
-
-/** What an answer says about its sources (backend: chat.py, _sources_used): the documents it used, and quotations that
- * are not in the documents. */
-data class AnswerSources(val documents: List<String>, val unverifiedQuotes: List<String>) {
-    companion object {
-        val NONE = AnswerSources(emptyList(), emptyList())
-
-        fun from(sources: JsonElement?): AnswerSources {
-            val o = sources as? JsonObject ?: return NONE
-            fun strings(key: String) = (o[key] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-            val docs = (strings("ws") + strings("kb")).map(::documentName).filter { it.isNotBlank() }.distinct()
-            return AnswerSources(docs, strings("unverified_quotes"))
-        }
-
-        private val CHUNK = Regex("""\s*\((Chunk|chunk|Abschnitt)\s*\d+\)\s*$""")
-
-        /** "folder/report.pdf (Chunk 3)" -> "report.pdf": the source line names documents, not search passages */
-        fun documentName(label: String): String = CHUNK.replace(label.substringAfterLast('/').substringAfterLast('\\'), "").trim()
-    }
-}
 
 /** One line of the chat as the phone shows it */
 data class ChatLine(

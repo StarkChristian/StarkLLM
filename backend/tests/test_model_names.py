@@ -20,6 +20,6 @@ def test_same_model(a, b, same):
 
 
 def test_only_the_installed_size_is_marked(monkeypatch):
-    monkeypatch.setattr(L.llm_service, "get_available_models", lambda: ["qwen3:4b", "nomic-embed-text:latest"])
+    monkeypatch.setattr(L.llm_service, "get_available_models", lambda: ["qwen3:8b", "nomic-embed-text:latest"])
     installed = {m["name"] for m in L.llm_service.get_recommended_catalog() if m["is_installed"]}
-    assert installed == {"qwen3:4b", "nomic-embed-text:latest"}
+    assert installed == {"qwen3:8b", "nomic-embed-text:latest"}

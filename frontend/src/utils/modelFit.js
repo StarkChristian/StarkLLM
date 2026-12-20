@@ -98,7 +98,8 @@ export const sameModel = (a, b) => Boolean(a && b) && fullName(a) === fullName(b
  */
 export function largerFittingCurrent(recommendation, current) {
   const rec = recommendation?.text;
-  if (!rec?.name || !current?.name || current.fit?.fit !== 'good') return null;
+  // grade: how well it writes the user's language (utils/modelLanguage.js); a poor one is not praised
+  if (!rec?.name || !current?.name || current.fit?.fit !== 'good' || current.grade === 'poor') return null;
   if (sameModel(current.name, rec.name)) return null;
   const mine = current.fit.need_bytes || current.fit.size_bytes || 0;
   const suggested = rec.need_bytes || rec.size_bytes || 0;

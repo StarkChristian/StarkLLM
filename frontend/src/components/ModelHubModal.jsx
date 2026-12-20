@@ -14,15 +14,18 @@ import {
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
+import ModelLanguageNote from './ModelLanguageNote';
 import WebTaskFitBadge from './WebTaskFitBadge';
 import { webTaskBridge } from '../utils/webTask';
 import { engineText } from '../utils/engineTexts';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
 import HelpButton from './HelpButton';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
 import { readPull, PULL_UNFINISHED } from '../utils/modelPull';
+import { splitByLanguage } from '../utils/modelLanguage';
+import { poorGroupTitle, poorGroupReason } from '../utils/modelLanguageText';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import KnotSpinner from './KnotSpinner';
 
@@ -70,9 +73,9 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     setLoading(true);
     try {
       const [catRes, instRes, hwRes] = await Promise.all([
-        fetch('/api/v1/chat/models/catalog', { headers: getHeaders() }),
-        fetch('/api/v1/chat/models/detailed', { headers: getHeaders() }),
-        fetch('/api/v1/chat/models/hardware', { headers: getHeaders() })
+        fetch(`/api/v1/chat/models/catalog?language=${language()}`, { headers: getHeaders() }),
+        fetch(`/api/v1/chat/models/detailed?language=${language()}`, { headers: getHeaders() }),
+        fetch(`/api/v1/chat/models/hardware?language=${language()}`, { headers: getHeaders() })
       ]);
 
       if (catRes.ok) {
@@ -209,7 +212,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
   // the catalog of the engine (llm_service.RECOMMENDED) describes its models in English
   const modelDescription = (m) => ({
-    'qwen3:4b': t('Alibaba’s compact Qwen 3 model: fast on the processor or a small graphics card, good with documents and many languages.'),
+    'qwen3:4b-instruct': t('Alibaba’s compact Qwen 3 model: fast on the processor or a small graphics card, good with documents and many languages.'),
     'qwen3:8b': t('The medium Qwen 3 model: careful answers from documents, for a graphics card with 12 GB or more.'),
     'qwen3:14b': t('The large Qwen 3 model: the most careful answers of the list, for a graphics card with 16 to 24 GB.'),
     'gemma3:4b': t('Google’s small Gemma 3 model: answers questions about photos, scans and screenshots.'),
@@ -219,11 +222,11 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'deepseek-r1:8b': t('An open reasoning model, strong in mathematics, logic and analysis.'),
     'qwen2.5-coder:7b': t('A local model for programming, with Python, JavaScript, Go, Rust and more.'),
     'mistral:7b': t('A popular Mistral model that understands long texts and works well with the knowledge base.'),
-    'phi3.5:mini': t('A small Microsoft model with good reasoning and writing, and fast answers.'),
+    'phi3.5:3.8b': t('A small Microsoft model with good reasoning and writing, and fast answers.'),
     'nomic-embed-text:latest': t('The model that turns document passages into vectors for the search of the knowledge base.'),
   }[m.name] || m.description);
   const modelTagline = (m) => ({
-    'qwen3:4b': t('Small and fast, good answers on every PC'),
+    'qwen3:4b-instruct': t('Small and fast, good answers on every PC'),
     'qwen3:8b': t('Balanced quality and speed'),
     'qwen3:14b': t('Careful answers for a large graphics card'),
     'gemma3:4b': t('Reads images, small and fast'),
@@ -233,19 +236,79 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'deepseek-r1:8b': t('Careful reasoning, step by step'),
     'qwen2.5-coder:7b': t('Writing, fixing and explaining code'),
     'mistral:7b': t('Steady and precise, good with documents'),
-    'phi3.5:mini': t('Small and efficient, from Microsoft'),
+    'phi3.5:3.8b': t('Small and efficient, from Microsoft'),
     'nomic-embed-text:latest': t('Precise search of your documents'),
   }[m.name] || m.tagline);
   const categories = ['All', 'General / Fast', 'Reasoning / Math', 'Coding', 'General / RAG', 'Vision', 'Compact', 'Embedding'];
   const categoryLabel = (c) => ({ All: t('All'), 'General / Fast': t('General / Fast'), 'Reasoning / Math': t('Reasoning / Math'), Coding: t('Coding'),
     'General / RAG': t('General / documents'), Vision: t('Images'), Compact: t('Compact'), Embedding: t('Embedding') }[c] || c);
   const inUse = installedModels.find((m) => sameModel(m.name, currentModel));
-  const recommendedText = recommendationSentence(recommendation, hardware, inUse && { name: inUse.name, fit: inUse.fit });
+  const recommendedText = recommendationSentence(recommendation, hardware, inUse && { name: inUse.name, fit: inUse.fit, grade: inUse.language_grade });
   const pcText = hardwareSummary(hardware);
 
   const filteredCatalog = activeCategory === 'All' 
     ? catalog 
     : catalog.filter(m => m.category === activeCategory);
+  // models that are poor in the user's language stand apart, closed: nobody installs one by mistake
+  const { offered, poor } = splitByLanguage(filteredCatalog);
+
+  const catalogCard = (model) => (
+    <div key={model.name} className={`${styles.card} ${model.recommended ? styles.recommendedCard : ''}`}>
+      <div>
+        {model.recommended && (
+          <span className={styles.recommendedBadge}>
+            <Sparkles size={11} /> {model.recommended === 'vision' ? t('Recommended for images on this PC') : t('Recommended for this PC')}
+          </span>
+        )}
+        <div className={styles.cardTop}>
+          <h3 className={styles.cardName}>{model.title}</h3>
+          {model.is_installed && (
+            <span className={styles.installedBadge}>
+              <Check size={12} /> {t('Installed')}
+            </span>
+          )}
+        </div>
+        <div className={styles.tagline}>{modelTagline(model)}</div>
+        <p className={styles.description}>{modelDescription(model)}</p>
+        
+        <div className={styles.metaRow}>
+          <span className={styles.metaBadge}>
+            <HardDrive size={11} /> {model.is_installed ? model.size : t('Download: {size}', { size: model.size })}
+          </span>
+        </div>
+        <ModelFitBadge fit={model.fit} />
+        <ModelLanguageNote grade={model.language_grade} />
+        <div style={{ height: 12 }} />
+      </div>
+
+      <div className={styles.cardActions}>
+        <span className={styles.metaBadge} style={{ textTransform: 'uppercase' }}>
+          {categoryLabel(model.category)}
+        </span>
+        {model.is_installed ? (
+          <button 
+            className={styles.installBtn}
+            onClick={() => {
+              if (onModelSelect) onModelSelect(model.name);
+              toast.success(t('Now using {model}', { model: model.name }));
+              onClose();
+            }}
+          >
+            <CheckCircle2 size={14} /> {t('Select as Active')}
+          </button>
+        ) : canManage && (
+          <button
+            className={styles.installBtn}
+            onClick={() => handlePullModel(model.name)}
+            disabled={!!pullingModel || offline}
+            aria-describedby={offline ? 'models-offline' : undefined}
+          >
+            <Download size={14} /> {t('Install Model')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -384,63 +447,15 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
               {/* Catalog Grid */}
               <div className={styles.grid}>
-                {filteredCatalog.map(model => (
-                  <div key={model.name} className={`${styles.card} ${model.recommended ? styles.recommendedCard : ''}`}>
-                    <div>
-                      {model.recommended && (
-                        <span className={styles.recommendedBadge}>
-                          <Sparkles size={11} /> {model.recommended === 'vision' ? t('Recommended for images on this PC') : t('Recommended for this PC')}
-                        </span>
-                      )}
-                      <div className={styles.cardTop}>
-                        <h3 className={styles.cardName}>{model.title}</h3>
-                        {model.is_installed && (
-                          <span className={styles.installedBadge}>
-                            <Check size={12} /> {t('Installed')}
-                          </span>
-                        )}
-                      </div>
-                      <div className={styles.tagline}>{modelTagline(model)}</div>
-                      <p className={styles.description}>{modelDescription(model)}</p>
-                      
-                      <div className={styles.metaRow}>
-                        <span className={styles.metaBadge}>
-                          <HardDrive size={11} /> {model.is_installed ? model.size : t('Download: {size}', { size: model.size })}
-                        </span>
-                      </div>
-                      <ModelFitBadge fit={model.fit} />
-                      <div style={{ height: 12 }} />
-                    </div>
-
-                    <div className={styles.cardActions}>
-                      <span className={styles.metaBadge} style={{ textTransform: 'uppercase' }}>
-                        {categoryLabel(model.category)}
-                      </span>
-                      {model.is_installed ? (
-                        <button 
-                          className={styles.installBtn}
-                          onClick={() => {
-                            if (onModelSelect) onModelSelect(model.name);
-                            toast.success(t('Now using {model}', { model: model.name }));
-                            onClose();
-                          }}
-                        >
-                          <CheckCircle2 size={14} /> {t('Select as Active')}
-                        </button>
-                      ) : canManage && (
-                        <button
-                          className={styles.installBtn}
-                          onClick={() => handlePullModel(model.name)}
-                          disabled={!!pullingModel || offline}
-                          aria-describedby={offline ? 'models-offline' : undefined}
-                        >
-                          <Download size={14} /> {t('Install Model')}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                {offered.map(catalogCard)}
               </div>
+              {poor.length > 0 && (
+                <details className={styles.poorGroup}>
+                  <summary>{poorGroupTitle(language(), count(poor.length))}</summary>
+                  <p className={styles.pcHardware}>{poorGroupReason(language())}</p>
+                  <div className={styles.grid}>{poor.map(catalogCard)}</div>
+                </details>
+              )}
             </>
           )}
 
@@ -494,6 +509,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                             )}
                           </div>
                           <ModelFitBadge fit={m.fit} />
+                          <ModelLanguageNote grade={m.language_grade} />
                           <WebTaskFitBadge fit={webTaskFits[m.name]} />
                           <div style={{ height: 12 }} />
                         </div>

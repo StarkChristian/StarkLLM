@@ -28,7 +28,7 @@ Apra una cartella nell'elenco per vederne i documenti. All'apertura, il disco vi
 - **Indicizza tutto**: legge tutti i documenti ancora in attesa.
 - **Elimina cartella**: rimuove la cartella dalla Base di conoscenza. I file sul Suo computer non vengono eliminati.
 
-Ogni documento mostra il suo stato (**Indicizzato**, **In sospeso**, **Indicizzazione** o **Non riuscito**). **Anteprima** ne mostra il testo, **Indici** rilegge quel singolo documento. Usi **Filtra documenti…** per trovare un file e **Cerca cartelle…** in alto per trovare una cartella.
+Ogni documento mostra il suo stato (**Indicizzato**, **In sospeso**, **Indicizzazione** o **Non riuscito**). **Anteprima** ne mostra il testo, **Indicizza** rilegge quel singolo documento. Usi **Filtra documenti…** per trovare un file e **Cerca cartelle…** in alto per trovare una cartella.
 
 ## Usarla nella chat {#use}
 

@@ -24,7 +24,8 @@ of its own (then "length" is the user's own limit, not a full window).
 
 Topol, 19 December 2026 (long chats, qwen3:14b): an answer that was not asked for as a stream ended after 150 s with
 "did not answer" and nothing of it was left. Without a stream Ollama is silent until the last word, so the limit held
-for the whole answer. The limits of an answer, all here: only silence is limited, never the length of an answer.
+for the whole answer. The limits of an answer, all here: only silence is limited, never the length of an answer
+(an answer that repeats itself, or runs past the window, is ended by endless_answer.py).
 - before the first word: first_word_limit(), twice; the page shows that the engine still waits;
 - between two pieces: stream_socket_timeout(); the page keeps and saves what was written (answer_runs);
 - an answer nobody reads while it is written (a summary, minutes, stream=false) is streamed too: whole().
@@ -40,6 +41,7 @@ import requests
 
 from app.core import netguard
 from app.core.config import settings
+from app.services import always_thinks, endless_answer
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +63,7 @@ def without_thinking(payload: dict) -> dict:
     """The same request once more: thinking off, and ANSWER_NOW as the last message."""
     again = dict(payload, think=False)
     again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
-    return again
+    return always_thinks.without_thought(again)
 
 
 def once_more(payload: dict) -> Optional[dict]:
@@ -188,6 +190,7 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
         if response.status_code >= 400:
             raise L.explain_ollama_error(payload.get("model"), L._ollama_error_text(response), response.status_code)
         wrote, thought = False, False
+        watch = endless_answer.Watch(payload)
         L._stream_stats.value = None
         for line in (itertools.chain((first,), lines) if first is not None else ()):
             if line:
@@ -218,6 +221,13 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                 if message.get("content"):
                     wrote = wrote or bool(message["content"].strip())
                     yield message["content"]
+                why = None if data.get("done") else watch.why(message.get("content") or message.get("thinking") or "")
+                if why:  # leaving closes the connection, and Ollama stops writing
+                    if wrote:
+                        L._stream_stats.value = {"tokens": 0, "seconds": 0.0, "cut": True, "endless": why}
+                        if last is not None:
+                            last.update(done=True, done_reason="length", endless=why)
+                    break
         return wrote, thought
 
 

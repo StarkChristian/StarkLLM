@@ -191,6 +191,8 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
             }
         }
     }
+    // a page inside a screen (Sources.kt) has its own Back; an open drawer, opened later, goes first
+    if (drawer.isOpen) BackHandler { scope.launch { drawer.close() } }
     if (shared != null) SharedDialog(state, vm, shared, onSharedDone)
     state.info?.let { info ->
         // a short message at the top of the screen (a system toast sat at the bottom, on top of the button it was about)
