@@ -9,6 +9,7 @@ struct GuideTests {
         let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
         let bundle = try #require(Bundle(path: path))
         for topic in GuideView.Topic.allCases {
+            #expect(bundle.localizedString(forKey: topic.titleKey, value: "", table: nil) != topic.titleKey, "\(language) \(topic): no title")
             let text = bundle.localizedString(forKey: topic.textKey, value: "", table: nil)
             let lines = GuideView.lines(text)
             #expect(lines.count >= 3, "\(language) \(topic)")

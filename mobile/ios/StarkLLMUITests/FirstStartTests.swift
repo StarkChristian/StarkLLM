@@ -13,7 +13,7 @@ final class FirstStartTests: XCTestCase {
         if let size = ProcessInfo.processInfo.environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         app.launch()
         let next = app.buttons["intro_next"]
-        XCTAssert(next.waitForExistence(timeout: 15), "no first-start pages (the app must be freshly installed)")
+        XCTAssert(next.waitForExistence(timeout: 15), "no first-start pages (introSeen must not be stored)")
         shot("1-first")
         next.tap(); sleep(1); shot("2-second")
         next.tap(); sleep(1); shot("3-third")
@@ -21,6 +21,7 @@ final class FirstStartTests: XCTestCase {
         // the help is there before a PC is paired, and the way back leads to the same page
         app.go(to: .help)
         shot("4-help")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'help_'")).firstMatch.exists, "a text is shown as its key")
         let topic = app.buttons.matching(identifier: "help_trouble").firstMatch
         for _ in 0..<14 where !(topic.exists && topic.isHittable) { app.swipeUp(velocity: .slow) }
         topic.tap(); sleep(1); shot("5-help-trouble")
