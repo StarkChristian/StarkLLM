@@ -32,8 +32,8 @@ class AddressTest {
     /** a second word for a chat or a letter, beside the one the app uses */
     private val secondWords = mapOf(
         "-de" to "\\b(Unterhaltung|Konversation)",
-        "-es" to "conversaci",
-        "-fr" to "\\b(discussion|conversation|lettre)",
+        "-es" to "\\b(chats?|misiva)\\b",
+        "-fr" to "\\b(discussions?|chats?|lettres?)\\b",
         "-it" to "\\b(conversazion|chieda\\b)",
         "-ar" to "\u062F\u0631\u062F\u0634|\u0639\u0646 \u0631\u0633\u0627\u0644\u0629",
         "-zh" to "\u804A\u5929|\u4F1A\u8BDD|\u4E00\u5C01\u4FE1(?!\u4EF6)",
@@ -43,7 +43,8 @@ class AddressTest {
     @Test
     fun oneWordForAChatAndOneForALetter() {
         for ((dir, words) in secondWords) for (folder in listOf(dir, "$dir-sw600dp")) {
-            for (line in File("src/main/res/values$folder/strings.xml").readLines()) {
+            // "Doodle Chat" is the name of a colour theme, the same as on the PC
+            for (line in File("src/main/res/values$folder/strings.xml").readLines().filter { "\"theme_doodle\"" !in it }) {
                 assertTrue("$folder: $line", Regex("(?iU)$words").find(line.substringAfter('>').replace(Regex("\\\\."), " ")) == null)
             }
         }
@@ -57,6 +58,8 @@ class AddressTest {
         assertEquals("Recordatorio de pago", text("-es", "kind_reminder"))
         assertEquals("Rappel de paiement", text("-fr", "kind_reminder"))
         assertEquals("\u062A\u0630\u0643\u064A\u0631 \u0628\u0627\u0644\u062F\u0641\u0639", text("-ar", "kind_reminder"))
+        assertEquals("Rescisi\u00F3n", text("-es", "kind_termination"))
+        assertEquals("Fesih bildirimi", text("-tr", "kind_termination"))
         for (dir in listOf("", "-de", "-es", "-fr", "-it", "-tr", "-zh", "-ja", "-ar", "-fa")) {
             assertTrue(dir, text(dir, "kind_termination") != text(dir, "cancel"))
         }
