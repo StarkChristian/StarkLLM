@@ -7,7 +7,8 @@ export async function saveBackup(made, token, { t = (s) => s, win = window, requ
   if (desktop) {
     const r = await desktop({ id: made.id, filename: made.filename, token });
     if (r && r.canceled) return null;
-    if (!r || !r.ok) throw new Error((r && r.message) || t('The backup is no longer here. Make a new one.'));
+    if (r && r.error === 'gone') throw new Error(t('The backup is no longer here. Make a new one.'));
+    if (!r || !r.ok) throw new Error((r && r.message) || t('The file could not be saved.'));
     return r.name;
   }
   let handle = null;
@@ -19,14 +20,16 @@ export async function saveBackup(made, token, { t = (s) => s, win = window, requ
   if (!res.ok) throw new Error(t('The backup is no longer here. Make a new one.'));
   const blob = await res.blob();
   if (handle) {
+    const before = handle.getFile ? await handle.getFile().then((f) => f.size, () => 1) : 1;
     try {
       const w = await handle.createWritable();
       await w.write(blob);
       await w.close();
       return handle.name || made.filename;
     } catch {
-      // not allowed or the drive is full: no empty file stays behind, and the browser downloads it instead
-      if (handle.remove) await handle.remove().catch(() => {});
+      // not allowed or the drive is full: no empty file stays behind (an older backup that was chosen does), and the
+      // browser downloads it instead
+      if (!before && handle.remove) await handle.remove().catch(() => {});
     }
   }
   const url = win.URL.createObjectURL(blob);
