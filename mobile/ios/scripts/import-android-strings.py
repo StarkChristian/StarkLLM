@@ -23,7 +23,7 @@ INFOPLIST_CATALOG = ROOT / "mobile/ios/StarkLLM/Resources/InfoPlist.xcstrings"
 # iOS language code -> Android values folder
 LANGUAGES = {
     "en": "values", "de": "values-de", "es": "values-es", "fr": "values-fr", "it": "values-it", "tr": "values-tr",
-    "ar": "values-ar", "fa": "values-fa", "zh-Hans": "values-zh-rCN", "ja": "values-ja",
+    "ar": "values-ar", "fa": "values-fa", "zh-Hans": "values-zh", "ja": "values-ja",
 }
 
 KEYS = [
@@ -94,7 +94,8 @@ def rtl_start(text: str) -> str:
 def read(folder: str) -> dict:
     path = RES / folder / "strings.xml"
     if not path.exists():
-        return {}
+        # a renamed folder must not pass for "nothing is translated": that would put English over the whole language
+        sys.exit(f"{path.relative_to(ROOT)} is missing: correct LANGUAGES, nothing was written")
     out = {}
     for el in ET.parse(path).getroot().iter("string"):
         out[el.get("name")] = ios_text("".join(el.itertext()))
