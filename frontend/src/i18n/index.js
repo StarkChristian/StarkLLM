@@ -7,6 +7,7 @@
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
 import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues, noticeLanguage } from './locales.js';
 import { macWords } from './thisComputer.js';
+import MAC_TEXTS from './mac/texts.json';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -34,7 +35,13 @@ function detect() {
 let current = detect();
 // the desktop app says that it runs on a Mac; everywhere else the texts stay as they are
 export const ON_MAC = Boolean(typeof window !== 'undefined' && window.starkllmDesktop?.onMac);
-const worded = ON_MAC ? macWords : (text) => text;
+// a text about Windows itself (its key store, BitLocker) has a text of its own for the Mac, in mac/texts.json
+const textIn = (lang, text) => {
+  const own = ON_MAC && Object.hasOwn(MAC_TEXTS, text) && MAC_TEXTS[text];
+  if (own) return own[lang] || own.en;
+  const out = DICTIONARIES[lang]?.[text] || text;
+  return ON_MAC ? macWords(out) : out;
+};
 
 export function language() {
   return current;
@@ -74,8 +81,7 @@ export function setLanguage(code) {
 // numbers in {placeholders} are written in the locale's digits (locales.js, formatCount: the digit rule of §53)
 let valueLocale = null;
 export function t(text, values) {
-  const dict = DICTIONARIES[current];
-  let out = worded((dict && dict[text]) || text);
+  let out = textIn(current, text);
   if (values) {
     const shown = formatValues(values, valueLocale || (valueLocale = locale()));
     out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
@@ -98,8 +104,7 @@ export function localeIn(lang) {
  * interface (2.8: a Persian question in the Arabic interface had Arabic boxes around its Persian answer). */
 export function tIn(lang, text, values) {
   if (!lang || lang === current) return t(text, values);
-  const dict = DICTIONARIES[lang];
-  let out = worded((dict && dict[text]) || text);
+  let out = textIn(lang, text);
   if (values) {
     const shown = formatValues(values, localeIn(lang));
     out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));

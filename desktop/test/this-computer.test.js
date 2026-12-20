@@ -76,6 +76,23 @@ test('the help pages say Mac, except where a line is about Windows', async () =>
   assert.ok(pages > 200);
 });
 
+test('texts about Windows itself have a Mac text in every language', () => {
+  const read = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), 'utf8'));
+  for (const [own, usual] of [[read('desktop', 'locales-mac.json'), read('desktop', 'locales', 'de.json')],
+    [read('frontend', 'src', 'i18n', 'mac', 'texts.json'), read('frontend', 'src', 'i18n', 'de.json')]]) {
+    for (const [key, texts] of Object.entries(own)) {
+      assert.ok(key in usual, `no text of the app any more: ${key}`);
+      assert.deepStrictEqual(Object.keys(texts).sort(), [...i18n.LANGUAGES].sort(), key);
+      for (const text of Object.values(texts)) assert.doesNotMatch(text, /Windows|BitLocker|(?<![A-Za-z])PC(?![A-Za-z])/, key);
+    }
+  }
+  const key = Object.keys(read('desktop', 'locales-mac.json'))[0];
+  assert.match(i18n.tIn('de', key), /Tray-Men/);
+  i18n.setPlatform('darwin');
+  assert.match(i18n.tIn('de', key), /Men\u00fcleiste/);
+  assert.match(i18n.t(key), /menu bar/);
+});
+
 test('the unlock page: its own texts have no endings, so the plain word is enough', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'unlock.html'), 'utf8');
   assert.doesNotMatch(html, /PC'\w/);
