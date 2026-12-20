@@ -91,6 +91,7 @@ class WordsTest {
     fun aLetterLineHasTheDotBetweenAndNoIsolates() {
         assertEquals("Stadtwerke \u00B7 486,00 EUR", Words.letterLine(listOf(" Stadtwerke ", "486,00 EUR")))
         assertEquals("486,00 EUR", Words.letterLine(listOf("", "486,00 EUR")))
+        assertEquals("1.240,00\u00A0EUR", Words.amount(" 1.240,00 EUR "))
         assertTrue(Words.letterLine(listOf("Stadtwerke", "1,00 EUR")).none { it in '\u2066'..'\u2069' })
     }
 

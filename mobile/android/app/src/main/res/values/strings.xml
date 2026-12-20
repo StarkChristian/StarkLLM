@@ -41,7 +41,7 @@
     <string name="new_chat">New chat</string>
     <string name="no_chats">No chats in this workspace yet.</string>
     <string name="delete_chat">Delete chat</string>
-    <string name="delete_chat_confirm">Delete \"%1$s\" on the PC as well? This cannot be undone.</string>
+    <string name="delete_chat_confirm">Delete \"%1$s\" on the PC as well? If StarkLLM on the PC has a trash, it goes there first. On an older version this cannot be undone.</string>
     <string name="delete">Delete</string>
     <string name="empty_chat_hint">Ask anything about the documents in this workspace.</string>
     <string name="message_hint">Ask about your documents…</string>
@@ -91,12 +91,25 @@
     <string name="model_default">The PC\'s default</string>
     <string name="use_kb">Knowledge base</string>
     <string name="use_kb_hint">Also search the knowledge base folders</string>
+    <string name="switch_kb_short">Docs</string>
+    <string name="web_search">Web search</string>
+    <string name="switch_web_short">Web</string>
+    <string name="search_chats">Search chats</string>
+    <string name="chats_pinned">Pinned</string>
+    <string name="chats_today">Today</string>
+    <string name="chats_yesterday">Yesterday</string>
+    <string name="chats_earlier">Earlier</string>
+    <string name="manage_workspaces">Manage workspaces</string>
+    <string name="home_title">Today</string>
+    <string name="new_chat_hint">Ask about a letter or anything else</string>
+    <string name="asks_in">Asks in</string>
+    <string name="recent_chats">Recent chats</string>
     <string name="uploaded">Sent to \"%1$s\". The PC is reading it now.</string>
     <string name="dictation_empty">Nothing was understood. Hold the button while you speak.</string>
     <string name="action_backup_done">The backup on the PC is done and tested.</string>
     <string name="action_backup_failed">The backup on the PC did not work. Look at Settings &gt; Backup on the PC.</string>
     <string name="action_offline_started">The PC is switching StarkLLM fully offline. Please check it on the PC.</string>
-    <string name="action_offline_failed">StarkLLM on the PC was not switched offline. Look at Settings &gt; Privacy &amp; network on the PC.</string>
+    <string name="action_offline_failed">StarkLLM on the PC was not switched offline. Look at Settings &gt; Privacy and permissions on the PC.</string>
     <string name="state_overdue">Overdue</string>
     <string name="state_today">Today</string>
     <string name="state_soon">This week</string>
@@ -127,7 +140,7 @@
     <string name="actions">Actions on the PC</string>
     <string name="action_backup">Back up now</string>
     <string name="action_offline">Switch fully offline</string>
-    <string name="action_offline_confirm">StarkLLM on the PC then refuses new connections and ends the one to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
+    <string name="action_offline_confirm">StarkLLM on the PC then refuses new connections and ends the one to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy and permissions).</string>
     <string name="action_offline_go">Switch offline</string>
     <string name="actions_not_allowed">To start a backup or switch StarkLLM offline from this phone, allow \"manage\" for it on the PC under Settings &gt; Phone.</string>
     <string name="paired_pcs">Paired PCs</string>
@@ -170,6 +183,8 @@
     <string name="theme_rose">Rose Dusk</string>
     <string name="theme_mist">Mist</string>
     <string name="theme_doodle_plus">Doodle</string>
+    <string name="theme_warm_light">Warm paper</string>
+    <string name="theme_warm_dark">Warm brown</string>
     <string name="theme_system">Automatic</string>
     <string name="calendar">Calendar</string>
     <string name="calendar_auto">Automatic, by language</string>
@@ -212,7 +227,7 @@
     <string name="help_privacy_title">Privacy and security</string>
     <string name="help_privacy">• Documents and the AI model never leave your PC; the phone only shows answers.\n• The connection is encrypted, and the phone trusts only the PC whose QR code it scanned.\n• The phone\'s key is locked in the Android Keystore; the app has no cloud backup, no ads and no tracking.\n• Settings &gt; App lock asks for your fingerprint when the app opens.</string>
     <string name="help_trouble_title">If something does not work</string>
-    <string name="help_trouble">• \"PC cannot be reached\": is the PC on, is StarkLLM running, is the phone on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings &gt; Phone.\n• \"Fully offline\": switch it back on the PC under Settings &gt; Privacy &amp; network.</string>
+    <string name="help_trouble">• \"PC cannot be reached\": is the PC on, is StarkLLM running, is the phone on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings &gt; Phone.\n• \"Fully offline\": switch it back on the PC under Settings &gt; Privacy and permissions.</string>
     <string name="camera_unavailable">The camera cannot be used right now (this phone has none, or another app is using it). Close other camera apps and try again.</string>
     <string name="permission_title">Permission needed</string>
     <string name="open_settings">Open settings</string>
@@ -240,6 +255,10 @@
     <string name="src_photo">Photo</string>
     <string name="src_part">Part %1$s</string>
     <string name="src_at">at %1$s</string>
+    <string name="src_slide">Slide %1$s</string>
+    <string name="src_sheet">Sheet “%1$s”</string>
+    <string name="src_section">Section “%1$s”</string>
+    <string name="src_chapter">Chapter “%1$s”</string>
     <string name="src_ocr">read from the image</string>
     <string name="src_vision">described by the image model</string>
     <string name="home_photo">Photograph a letter</string>
@@ -295,4 +314,11 @@
     <string name="documents_none">No new documents.</string>
     <string name="language">Language</string>
     <string name="language_system">Phone language</string>
+    <string name="pc_checking">Connecting…</string>
+    <string name="pc_unreachable">Not reachable</string>
+    <string name="deadlines_kept">Saved on this phone. May be out of date.</string>
+    <string name="workspaces_unread">Your workspaces show here when the PC answers. Then you can start a chat.</string>
+    <string name="documents_unread">New documents show here when the PC answers.</string>
+    <string name="chats_unread">Your chats show here when the PC answers.</string>
+    <string name="deadlines_unread">Your deadlines show here when the PC answers.</string>
 </resources>

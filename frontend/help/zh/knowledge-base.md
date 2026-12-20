@@ -39,6 +39,6 @@ keywords: 知识库, 文件夹, 索引, 建立索引, 同步, 文档, 文件, �
 
 ## 知识库设置 {#settings}
 
-打开**设置** > **文档和信件** > **知识库**。页面列出了**支持的文件类型**：PDF、TXT、MD、MARKDOWN、CSV、DOCX、XLSX、EPUB、PPTX、HTML、JSON、XML、LOG、PNG、JPG、JPEG、WEBP、TIF 和 TIFF。其他格式不会被索引。页面上还有**上传时自动索引**开关；更改后请选择**保存知识库设置**。
+打开**设置** > **文档和信件** > **知识库**。页面列出了**支持的文件类型**：PDF、TXT、MD、MARKDOWN、CSV、DOCX、XLSX、EPUB、PPTX、HTML、JSON、XML、LOG、PNG、JPG、JPEG、WEBP、TIF 和 TIFF。其他格式不会被索引。
 
 文档的搜索方式在另一个页面中设置：请参阅[文档搜索](help:document-search#rag)。

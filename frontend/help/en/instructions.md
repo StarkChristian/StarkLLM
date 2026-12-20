@@ -8,10 +8,10 @@ Instructions change how StarkLLM answers without repeating yourself in every mes
 
 ## Custom instructions {#instructions}
 
-Open **Settings** > **AI and answers** > **Custom Instructions**. There are two fields:
+Open **Settings** > **Answers and AI model** > **About you and how to answer**. There are two fields:
 
-- **Profile Context**: what StarkLLM should know about you, for example your job or the town you live in.
-- **Custom Instructions**: how StarkLLM should answer, for example "Always be concise", "Use bullet points" or "Use a formal tone".
+- **About you**: what StarkLLM should know about you, for example your job or the town you live in.
+- **How StarkLLM should answer**: for example "Always be concise", "Use bullet points" or "Use a formal tone".
 
 Choose **Save Instructions**. They are used for the answers of your account in every workspace.
 
@@ -20,7 +20,7 @@ Choose **Save Instructions**. They are used for the answers of your account in e
 A workspace can have its own role, for example a coding assistant, a legal analyst or a language tutor.
 
 1. Switch to the workspace you want to change. The page always works on the active workspace and shows its name.
-2. Open **Settings** > **AI and answers** > **Instructions for this workspace**.
+2. Open **Settings** > **Answers and AI model** > **Instructions for this workspace**.
 3. Write the instructions in **Workspace System Prompt**.
 4. Choose **Save Instructions**.
 

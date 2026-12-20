@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { LEVELS, isLoosening, morePrivate, BLOCKS, installClipboardGuard } from '../src/utils/privacyLevel.js';
 import { setLevel, readLevel, onLevelChange, OfflineSwitchError } from '../src/utils/privacy.js';
 
-const SRC = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src');
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(SRC, ...p), 'utf8');
 
 function setup({ engine = 'connected', refuse = false, bridge = null } = {}) {

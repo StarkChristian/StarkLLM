@@ -39,7 +39,7 @@ def install(current_user: models.User = Depends(require_owner)):
     if reranker.installed():
         return {**reranker.status(), "offline": netguard.is_offline()}
     if netguard.is_offline():
-        raise HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy & network to download the model.")
+        raise HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy and permissions to download the model.")
     reranker.start_download()
     return {**reranker.status(), "offline": False}
 

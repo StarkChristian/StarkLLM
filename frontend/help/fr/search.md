@@ -55,6 +55,6 @@ Dans **Tout rechercher…** :
 
 Dans le menu **+** à côté de la zone de message, `↑` et `↓` passent d'un élément à l'autre et `Esc` ferme le menu.
 
-Vous pouvez consulter cette liste à tout moment dans **Paramètres** > **Général** > **Raccourcis clavier**.
+Vous pouvez consulter cette liste à tout moment dans **Paramètres** > **Apparence et langue** > **Raccourcis clavier**.
 
 > **Note :** L'aide de la page ouverte est toujours à un clic : appuyez sur le bouton **?**. Voir [Premiers pas](help:getting-started#help).

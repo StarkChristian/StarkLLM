@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** 2.8.1 (owner, 8 Dec): Doodle Night is the default on every device; a theme someone picked stays, "system" included */
+/** Owner, 14 Dec 2026: nothing chosen is "Automatic" with the warm colours (2.8.1: Doodle Night); a picked theme stays */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ThemeDefaultTest {
@@ -22,11 +22,29 @@ class ThemeDefaultTest {
     fun clean() = app.getSharedPreferences("app", Context.MODE_PRIVATE).edit().clear().commit().let { }
 
     @Test
-    fun nothingChosenIsDoodleNightOnADarkAndALightPhone() {
-        assertEquals("doodle-night", DEFAULT_THEME)
+    fun nothingChosenIsTheWarmPaperOnALightAndTheWarmBrownOnADarkPhone() {
+        assertEquals(SYSTEM_THEME, DEFAULT_THEME)
         assertEquals(DEFAULT_THEME, AppPrefs(app).theme)
+        assertEquals("warm-light", themeFor(AppPrefs(app).theme, systemDark = false).id)
+        assertEquals("warm-dark", themeFor(AppPrefs(app).theme, systemDark = true).id)
+    }
+
+    @Test
+    fun aPickedDoodleNightStays() {
+        AppPrefs(app).theme = "doodle-night"
         assertEquals("doodle-night", themeFor(AppPrefs(app).theme, systemDark = false).id)
-        assertEquals("doodle-night", themeFor(AppPrefs(app).theme, systemDark = true).id)
+    }
+
+    /** The layout is its own setting, apart from the colours: standard (F) when nothing or something unknown is saved */
+    @Test
+    fun theLayoutIsStandardAndApartFromTheTheme() {
+        assertEquals(com.starkllm.app.ui.ChatLayout.STANDARD, AppPrefs(app).layout)
+        app.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString("layout", "glass").commit()
+        assertEquals(com.starkllm.app.ui.ChatLayout.STANDARD, AppPrefs(app).layout)
+        AppPrefs(app).theme = "dark"
+        AppPrefs(app).layout = com.starkllm.app.ui.ChatLayout.STANDARD
+        assertEquals("dark", AppPrefs(app).theme)
+        assertEquals("standard", app.getSharedPreferences("app", Context.MODE_PRIVATE).getString("layout", null))
     }
 
     @Test
@@ -34,7 +52,7 @@ class ThemeDefaultTest {
         val prefs = AppPrefs(app)
         prefs.theme = SYSTEM_THEME
         assertEquals(SYSTEM_THEME, AppPrefs(app).theme)
-        assertEquals("paper", themeFor(AppPrefs(app).theme, systemDark = false).id)
+        assertEquals("warm-light", themeFor(AppPrefs(app).theme, systemDark = false).id)
         prefs.theme = "dark"
         assertEquals("dark", AppPrefs(app).theme)
         prefs.theme = "glass"
