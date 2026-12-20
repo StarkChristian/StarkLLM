@@ -2961,5 +2961,9 @@
   "If the account “local” in the backup has no password yet, please set one first.": "如果备份中的“local”账户还没有密码，请先设置一个。",
   "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM 无法让您登录。请使用您的用户名和密码登录，或完全关闭 StarkLLM 并重新打开。",
   "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "您的会话已结束，因此问题没有发送。您登录后，问题会重新出现在消息框中。",
-  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "您的会话已结束，因此 {name} 没有上传。请在登录后重新添加该文件。"
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "您的会话已结束，因此 {name} 没有上传。请在登录后重新添加该文件。",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "这份扫描件难以辨认，其中的日期、金额和其他数字可能有误或缺失。请您对照原件核实。",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "这些扫描件难以辨认，此列表中的日期或金额可能缺失或有误：{files}。请您对照原件核实。",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "这份扫描件难以辨认，可能漏掉了期限。请您在写信前对照原件核实。",
+  "Hard-to-read scan, please check": "扫描件难以辨认，请核实"
 }

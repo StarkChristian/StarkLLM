@@ -217,7 +217,9 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
                 {deadlines.length === 0 ? (
                   <div className={styles.warn}>
                     <strong>{t('Please check the deadline')}</strong>
-                    <span>{t('The letter states no deadline. StarkLLM does not make one up.')}</span>
+                    <span>{draft.hard_scan
+                      ? t('This scan was hard to read, so a deadline may be missing. Please check the original before you write.')
+                      : t('The letter states no deadline. StarkLLM does not make one up.')}</span>
                   </div>
                 ) : (
                   <ul className={styles.deadlines}>

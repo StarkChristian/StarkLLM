@@ -140,3 +140,15 @@ def test_other_types_and_missing_files_are_not_inspected(tmp_path):
 def test_the_endpoint_is_registered():
     from app.api.documents import router
     assert any(getattr(r, "path", "") == "/{workspace_id}/documents/{document_id}/health" for r in router.routes)
+
+
+def test_a_scan_that_was_hard_to_read_gets_a_warning_and_a_good_one_does_not():
+    def warned(*passages, file_type="png"):
+        h = dh.health(status="indexed", error_message=None, file_type=file_type, passages=list(passages))
+        return [w for w in h["warnings"] if w["kind"] == "hard_scan"]
+    assert warned((LONG, {"type": "ocr", "ocr_confidence": 76.0})) == [{"kind": "hard_scan", "confidence": 76}]
+    assert warned((LONG, {"type": "ocr", "ocr_confidence": 79.0}), (LONG, {"type": "ocr", "ocr_confidence": 90.0})) == []  # mean 84.5
+    assert warned((LONG, {"type": "ocr", "ocr_confidence": 91.0, "unsure_numbers": "446.40"}))  # figures marked unsure
+    assert warned((LONG, {"type": "ocr", "ocr_confidence": 88.0})) == []  # a good scan
+    assert warned((LONG, meta(1)), file_type="pdf") == []  # a text PDF has no OCR passages
+    assert warned((LONG, {"type": "vision_fallback"})) == []  # a model's description has no confidence

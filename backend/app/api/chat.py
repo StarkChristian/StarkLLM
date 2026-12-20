@@ -1046,14 +1046,14 @@ async def _retrieve(ct):
         elif ct._current_web and not ct._current_mixed:
             logger.info("Current information asked and the web search found nothing usable: answered by rule")
             ct.handed_over = ct.run is not None
-            _line = (web_failed_notice.text(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+            _line = (web_failed_notice.text(ct.web_failed[0], ct._current_code) if web_failed_notice.broken(ct.web_failed[0])
                      else current_info.notice("empty", ct._current_code))
             return _rule_answer(request, response, ct.run, db, ct.chat_obj, ct.user_msg, ct.question_id,
                                 _line, ct._current_code, ct.chat_renamed,
                                 bool(req.compare))
         else:
             _kind = "empty" if ct._current_web else "off" if ct._current_level == "connected" else "offline"
-            ct._current_notice = (web_failed_notice.notice(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+            ct._current_notice = (web_failed_notice.notice(ct.web_failed[0], ct._current_code) if web_failed_notice.broken(ct.web_failed[0])
                                   else current_info.notice(_kind, ct._current_code, ct._current_level, part=True) + "\n\n")
             ct.missing_section += current_info.NO_LIVE_NOTE
 

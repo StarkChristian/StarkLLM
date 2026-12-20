@@ -2961,5 +2961,9 @@
   "If the account “local” in the backup has no password yet, please set one first.": "Si le compte « local » de la sauvegarde n’a pas encore de mot de passe, veuillez d’abord en définir un.",
   "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM n’a pas pu vous connecter. Veuillez vous connecter avec votre nom et votre mot de passe, ou fermer complètement StarkLLM puis le rouvrir.",
   "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Votre question n’a pas été envoyée, car votre session était terminée. Dès que vous serez connecté, elle sera de nouveau dans la zone de message.",
-  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} n’a pas été envoyé, car votre session était terminée. Veuillez ajouter de nouveau le fichier dès que vous serez connecté."
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} n’a pas été envoyé, car votre session était terminée. Veuillez ajouter de nouveau le fichier dès que vous serez connecté.",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "Ce scan était difficile à lire : les dates, les montants et d'autres chiffres peuvent être faux ou manquer. Veuillez les vérifier dans l'original.",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "Ces scans étaient difficiles à lire : une date ou un montant peut manquer ou être faux dans cette liste : {files}. Veuillez les vérifier dans l'original.",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "Ce scan était difficile à lire : un délai peut manquer. Veuillez vérifier l'original avant d'écrire.",
+  "Hard-to-read scan, please check": "Scan difficile à lire, à vérifier"
 }
