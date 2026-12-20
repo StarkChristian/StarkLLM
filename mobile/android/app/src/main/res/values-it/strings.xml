@@ -42,7 +42,7 @@
     <string name="new_chat">Nuova chat</string>
     <string name="no_chats">Ancora nessuna chat in quest\'area di lavoro.</string>
     <string name="delete_chat">Elimina chat</string>
-    <string name="delete_chat_confirm">Eliminare «%1$s» anche sul PC? Non si può annullare.</string>
+    <string name="delete_chat_confirm">Eliminare «%1$s» anche sul PC? Se StarkLLM sul PC ha un cestino, finisce prima lì. Con una versione precedente non si può annullare.</string>
     <string name="delete">Elimina</string>
     <string name="empty_chat_hint">Chieda qualsiasi cosa sui documenti di quest\'area di lavoro.</string>
     <string name="message_hint">Chieda ai Suoi documenti…</string>
@@ -110,7 +110,7 @@
     <string name="action_backup_done">Il backup sul PC è fatto e verificato.</string>
     <string name="action_backup_failed">Il backup sul PC non è riuscito. Guardi Impostazioni &gt; Backup sul PC.</string>
     <string name="action_offline_started">Il PC sta passando StarkLLM completamente offline. Lo verifichi sul PC.</string>
-    <string name="action_offline_failed">StarkLLM sul PC non è passato offline. Guardi Impostazioni &gt; Privacy e rete sul PC.</string>
+    <string name="action_offline_failed">StarkLLM sul PC non è passato offline. Guardi Impostazioni &gt; Privacy e permessi sul PC.</string>
     <string name="state_overdue">Scadute</string>
     <string name="state_today">Oggi</string>
     <string name="state_soon">Questa settimana</string>
@@ -141,7 +141,7 @@
     <string name="actions">Azioni sul PC</string>
     <string name="action_backup">Esegui backup ora</string>
     <string name="action_offline">Passa completamente offline</string>
-    <string name="action_offline_confirm">StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo telefono. Per usare di nuovo il telefono, lo riattivi sul PC (Impostazioni &gt; Privacy e rete).</string>
+    <string name="action_offline_confirm">StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo telefono. Per usare di nuovo il telefono, lo riattivi sul PC (Impostazioni &gt; Privacy e permessi).</string>
     <string name="action_offline_go">Passa offline</string>
     <string name="actions_not_allowed">Per avviare un backup o mettere StarkLLM offline da questo telefono, consenta «gestire» sul PC in Impostazioni &gt; Telefono.</string>
     <string name="paired_pcs">PC associati</string>
@@ -228,7 +228,7 @@
     <string name="help_privacy_title">Privacy e sicurezza</string>
     <string name="help_privacy">• Documenti e modello di IA non lasciano mai il PC; il telefono mostra solo le risposte.\n• La connessione è cifrata e il telefono si fida solo del PC di cui ha scansionato il codice QR.\n• La chiave del telefono è custodita nell\'Android Keystore; l\'app non ha backup nel cloud, pubblicità né tracciamento.\n• Impostazioni &gt; Blocco dell\'app chiede l\'impronta all\'apertura.</string>
     <string name="help_trouble_title">Se qualcosa non funziona</string>
-    <string name="help_trouble">• «PC non raggiungibile»: il PC è acceso, StarkLLM è in funzione, il telefono è sulla stessa Wi-Fi e Windows ha consentito le reti private?\n• «Non è il PC associato»: StarkLLM è stato reinstallato o ha un nuovo certificato; associ di nuovo con un nuovo codice QR.\n• «Il PC non lo consente»: cambi il livello sul PC in Impostazioni &gt; Telefono.\n• «Completamente offline»: lo riattivi sul PC in Impostazioni &gt; Privacy e rete.</string>
+    <string name="help_trouble">• «PC non raggiungibile»: il PC è acceso, StarkLLM è in funzione, il telefono è sulla stessa Wi-Fi e Windows ha consentito le reti private?\n• «Non è il PC associato»: StarkLLM è stato reinstallato o ha un nuovo certificato; associ di nuovo con un nuovo codice QR.\n• «Il PC non lo consente»: cambi il livello sul PC in Impostazioni &gt; Telefono.\n• «Completamente offline»: lo riattivi sul PC in Impostazioni &gt; Privacy e permessi.</string>
     <string name="camera_unavailable">Al momento la fotocamera non si può usare (il telefono non ne ha una, oppure la sta usando un\'altra app). Chiuda le altre app della fotocamera e riprovi.</string>
     <string name="permission_title">Autorizzazione necessaria</string>
     <string name="open_settings">Apri impostazioni</string>

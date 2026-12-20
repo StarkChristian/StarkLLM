@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Plug, Download, FolderOpen, AlertTriangle, CheckCircle, Loader, OctagonX, Package, ListChecks } from 'lucide-react';
 import styles from './Settings.module.css';
+import parts from './SettingsParts.module.css';
+import { Experts } from './SettingsParts';
 import McpServers, { TierBadge } from './McpServers';
 import { t, language, locale } from '../i18n';
 import { connectionsBridge, initialValues, missingRequired, formatBytes } from '../utils/connections';
@@ -117,7 +119,7 @@ function InstallForm({ entry, onDone, onCancel }) {
       {entry.readOnlyByDefault && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('Read-only until you allow changes.')}</p>}
       {entry.network === 'lan' && (
         <div className={styles.infoBox} style={{ marginBottom: '0.6rem' }}>
-          <AlertTriangle size={14} /> {t('This connection leaves this PC: it talks to a device on your home network. It is listed in Settings › Privacy & network.')}
+          <AlertTriangle size={14} /> {t('This connection leaves this PC: it talks to a device on your home network. It is listed in Settings › Privacy and permissions.')}
         </div>
       )}
       {entry.fields.map((f) => (
@@ -211,7 +213,7 @@ function AuditLog() {
   };
   const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes, UI_LOCALE) }) : e.outcome === 'refused' ? t('refused') : t('error'));
   return (
-    <div style={{ marginTop: '0.8rem' }}>
+    <div>
       <button type="button" className="btn-secondary" onClick={toggle}><ListChecks size={14} /> {rows ? t('Hide the call log') : t('Show the call log')}</button>
       {rows && (rows.length === 0 ? <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('No calls yet.')}</p> : (
         <div style={{ overflowX: 'auto', marginTop: '0.5rem' }}>
@@ -291,6 +293,7 @@ export default function ConnectionsPanel() {
   };
 
   return (
+    <>
     <div className={styles.panel}>
       <div className={styles.panelHeader}>
         <Plug size={18} />
@@ -333,23 +336,6 @@ export default function ConnectionsPanel() {
       </div>
 
       <div className={styles.divider} />
-      <h3 className={styles.h3}>{t('Install from a .mcpb file')}</h3>
-      <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-        {t('A .mcpb file is a packaged connection. StarkLLM shows what it contains and asks before installing it.')}
-      </p>
-      <div
-        onDragOver={(ev) => { ev.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        style={{ border: `2px dashed ${dragging ? '#d4af37' : 'var(--border-color)'}`, borderRadius: 8, padding: '0.8rem', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}
-      >
-        <button type="button" className="btn-secondary" disabled={meta.offline} onClick={async () => preview(await bridge.chooseBundle())}><Package size={14} /> {t('Choose a .mcpb file…')}</button>
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('…or drop a .mcpb file here.')}</span>
-      </div>
-      {bundleError && <p style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{bundleError}</p>}
-      {bundle && <BundlePreview key={bundle.token} preview={bundle} onDone={installed} onCancel={() => setBundle(null)} />}
-
-      <div className={styles.divider} />
       <h3 className={styles.h3}>{t('Your connections')}</h3>
       <McpServers kinds={['catalog', 'bundle']} allowAdd={false} refreshKey={refresh} onChange={() => setRefresh((n) => n + 1)} />
 
@@ -360,7 +346,28 @@ export default function ConnectionsPanel() {
       </p>
       <button type="button" className="btn-secondary" style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={stopAll}><OctagonX size={14} /> {t('Stop all connections')}</button>
       <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 4 }}>{t('Ends every running connection at once and forgets the tools you allowed for this session.')}</span>
-      <AuditLog />
     </div>
+    {/* a .mcpb file that was opened with StarkLLM waits for an answer: the part opens by itself */}
+    <Experts what={t('Connections from a file, and a list of what the tools did')} open={Boolean(bundle || bundleError)}>
+      <div className={parts.wide} data-setting="mcpb-file">
+        <h3 className={styles.h3}>{t('Install from a .mcpb file')}</h3>
+        <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+          {t('A .mcpb file is a packaged connection. StarkLLM shows what it contains and asks before installing it.')}
+        </p>
+        <div
+          onDragOver={(ev) => { ev.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          style={{ border: `2px dashed ${dragging ? '#d4af37' : 'var(--border-color)'}`, borderRadius: 8, padding: '0.8rem', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}
+        >
+          <button type="button" className="btn-secondary" disabled={meta.offline} onClick={async () => preview(await bridge.chooseBundle())}><Package size={14} /> {t('Choose a .mcpb file…')}</button>
+          <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('…or drop a .mcpb file here.')}</span>
+        </div>
+        {bundleError && <p style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{bundleError}</p>}
+        {bundle && <BundlePreview key={bundle.token} preview={bundle} onDone={installed} onCancel={() => setBundle(null)} />}
+      </div>
+      <div className={parts.wide} data-setting="call-log"><AuditLog /></div>
+    </Experts>
+    </>
   );
 }

@@ -4,13 +4,13 @@ summary: StarkLLM'i bu bilgisayardaki uygulamalara bağlayın, kendi araç sunuc
 keywords: bağlantılar, uygulamalar, MCP, araç sunucusu, araçlar, yerel araçlar, mcpb, paket, yükle, kur, Obsidian, Zotero, Blender, diğer uygulamalar, API, VS Code, Cursor, anahtar, entegrasyon, n8n
 ---
 
-StarkLLM bu bilgisayardaki diğer programlarla birlikte çalışabilir. Bunun için **Ayarlar** > **Uygulamalar ve bağlantılar** altında üç sayfa vardır: **Bağlantılar**, **Yerel Araçlar** ve **Diğer uygulamalar**. Bağlantılar ve araç sunucuları masaüstü uygulamasını gerektirir ve gizlilik anahtarı Çevrimdışı veya Gizli konumdayken durdurulur.
+StarkLLM bu bilgisayardaki diğer programlarla birlikte çalışabilir. Bunun için **Ayarlar** > **Uygulamalar ve araçlar** altında üç sayfa vardır: **Bağlantılar**, **Yerel Araçlar** ve **Diğer uygulamalar**. Bağlantılar ve araç sunucuları masaüstü uygulamasını gerektirir ve gizlilik anahtarı Çevrimdışı veya Gizli konumdayken durdurulur.
 
 ## Bir uygulama bağlayın {#connections}
 
 **Bağlantılar**, popüler uygulamalar için hazır bağlantıları listeler. StarkLLM gerekenleri kendisi yükler.
 
-1. **Ayarlar** > **Uygulamalar ve bağlantılar** > **Bağlantılar** bölümünü açın.
+1. **Ayarlar** > **Uygulamalar ve araçlar** > **Bağlantılar** bölümünü açın.
 2. Uygulamayı bulun ve **Yükle** düğmesine tıklayın. **Başlamadan önce** bölümünü okuyun: bazı uygulamalarda önce o uygulamanın tarafında bir adım gerekir.
 3. Formu doldurun, örneğin **Klasör seç…** ile bir klasör seçin, ardından **Yükle ve bağlan** düğmesine tıklayın.
 4. Yüklemeden sonra bağlantının tüm araçları kapalıdır. Yalnızca istediğiniz araçları açın.
@@ -23,16 +23,16 @@ Paketlenmiş bir bağlantıyı (.mcpb dosyası) **.mcpb dosyası seç…** ile v
 
 ## Yerel araçlar {#local-tools}
 
-**Ayarlar** > **Uygulamalar ve bağlantılar** > **Yerel Araçlar**, kendi eklediğiniz araç sunucuları (MCP) içindir.
+**Ayarlar** > **Uygulamalar ve araçlar** > **Yerel Araçlar**, kendi eklediğiniz araç sunucuları (MCP) içindir.
 
-- **Yerel MCP Ana Bilgisayarını Etkinleştir**, yapay zekânın StarkLLM'in kendi salt okunur araçlarını, örneğin bir çalışma alanının dosyalarını listelemeyi veya bilgi tabanında aramayı istemesine olanak tanır. Her çağrı onayınızı gerektirir.
+- **Yapay zekâ araç isteyebilir**, yapay zekânın StarkLLM'in kendi salt okunur araçlarını, örneğin bir çalışma alanının dosyalarını listelemeyi veya bilgi tabanında aramayı istemesine olanak tanır. Her çağrı onayınızı gerektirir.
 - **Bu bilgisayardaki araç sunucuları (MCP)** bölümünde **Araç sunucusu ekle** düğmesine tıklayın. Ona bir **Ad** verin ve **StarkLLM’in başlattığı bir program** ya da **Bu bilgisayarda zaten çalışan bir sunucu (adres)** seçeneğini seçin. **Ekle ve başlat** düğmesine tıklayın.
 
 Araç sunucusu kendi başına bir programdır: sizin yetkilerinizle çalışır ve interneti kullanabilir. Yalnızca güvendiğiniz sunucuları ekleyin. Her sunucu **Durdur** ile durdurulabilir, **Başlat** ile başlatılabilir ve **Kaldır** ile silinebilir. Bir sunucunun araçları değişirse, siz **Değişiklikleri inceledim** düğmesine tıklayana kadar kapalı kalır.
 
 ## Diğer uygulamaların StarkLLM'i kullanmasına izin verin {#other-apps}
 
-**Ayarlar** > **Uygulamalar ve bağlantılar** > **Diğer uygulamalar**, bu bilgisayardaki VS Code, Cursor, MCP destekleyen yapay zekâ asistanları veya kendi betikleriniz gibi programların belgelerinizde arama yapmasına ve onlar hakkında soru sormasına olanak tanır. Bu programlar hiçbir şeyi değiştiremez veya silemez.
+**Ayarlar** > **Uygulamalar ve araçlar** > **Diğer uygulamalar**, bu bilgisayardaki VS Code, Cursor, MCP destekleyen yapay zekâ asistanları veya kendi betikleriniz gibi programların belgelerinizde arama yapmasına ve onlar hakkında soru sormasına olanak tanır. Bu programlar hiçbir şeyi değiştiremez veya silemez.
 
 1. **Diğer uygulamalara izin ver** seçeneğini açın. Bunu yalnızca yönetici değiştirebilir.
 2. **Anahtarlar** bölümünde "VS Code" gibi bir ad yazın ve **Anahtar oluştur** düğmesine tıklayın. Anahtarı hemen kopyalayın: StarkLLM onu bir daha gösteremez.
@@ -44,7 +44,7 @@ Bir programın erişimini kesmek için anahtarını silin (**Anahtarı sil**) ve
 
 ## Kendi n8n'iniz {#n8n}
 
-**Ayarlar** > **Uygulamalar ve bağlantılar** > **Yerel Araçlar** > **Kendi n8n'iniz**, StarkLLM'i n8n'in MCP erişimi üzerinden kendi n8n'inize bağlar. Asistan böylece n8n'in sayfasında tıklamadan sizin için n8n'de çalışır.
+**Ayarlar** > **Uygulamalar ve araçlar** > **Yerel Araçlar** > **Kendi n8n'iniz**, StarkLLM'i n8n'in MCP erişimi üzerinden kendi n8n'inize bağlar. Asistan böylece n8n'in sayfasında tıklamadan sizin için n8n'de çalışır.
 
 1. n8n'de **Settings › AI › Instance level MCP** bölümünü açın ve **Enable**'a tıklayın. **Connect a client** altında OAuth'u değil erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir.
 2. Asistanın görebileceği her iş akışında, iş akışı ayarlarında **Available in MCP** seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır. Asistan hiç iş akışı bulamazsa, henüz hiçbiri MCP'de kullanılabilir değildir; bozuk bir şey yoktur.

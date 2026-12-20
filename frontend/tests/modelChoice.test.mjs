@@ -24,7 +24,7 @@ test('nothing is replaced without a list, without a suitable model, or for the d
 });
 
 test('Settings does not choose a model by itself', () => {
-  const settings = fs.readFileSync(new URL('../src/components/Settings.jsx', import.meta.url), 'utf8');
+  const settings = ['hooks/useGeneration.js', 'components/SettingsAnswers.jsx'].map((f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
   assert.doesNotMatch(settings, /chatModelOf|models\[0\]/);
   assert.match(settings, /installedChoice\(/);
 });

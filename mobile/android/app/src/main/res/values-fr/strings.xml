@@ -42,7 +42,7 @@
     <string name="new_chat">Nouvelle conversation</string>
     <string name="no_chats">Aucune conversation dans cet espace de travail pour l\'instant.</string>
     <string name="delete_chat">Supprimer la conversation</string>
-    <string name="delete_chat_confirm">Supprimer « %1$s » aussi sur le PC ? Cette action est définitive.</string>
+    <string name="delete_chat_confirm">Supprimer « %1$s » aussi sur le PC ? Si StarkLLM sur le PC a une corbeille, elle y va d’abord. Avec une version plus ancienne, cette action est définitive.</string>
     <string name="delete">Supprimer</string>
     <string name="empty_chat_hint">Posez une question sur les documents de cet espace de travail.</string>
     <string name="message_hint">Interrogez vos documents…</string>
@@ -110,7 +110,7 @@
     <string name="action_backup_done">La sauvegarde sur le PC est faite et vérifiée.</string>
     <string name="action_backup_failed">La sauvegarde sur le PC n\'a pas fonctionné. Voyez Paramètres &gt; Sauvegarde sur le PC.</string>
     <string name="action_offline_started">Le PC passe StarkLLM entièrement hors ligne. Veuillez le vérifier sur le PC.</string>
-    <string name="action_offline_failed">StarkLLM sur le PC n\'est pas passé hors ligne. Voyez Paramètres &gt; Confidentialité et réseau sur le PC.</string>
+    <string name="action_offline_failed">StarkLLM sur le PC n\'est pas passé hors ligne. Voyez Paramètres &gt; Confidentialité et autorisations sur le PC.</string>
     <string name="state_overdue">En retard</string>
     <string name="state_today">Aujourd\'hui</string>
     <string name="state_soon">Cette semaine</string>
@@ -141,7 +141,7 @@
     <string name="actions">Actions sur le PC</string>
     <string name="action_backup">Sauvegarder maintenant</string>
     <string name="action_offline">Passer entièrement hors ligne</string>
-    <string name="action_offline_confirm">StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec ce téléphone. Pour réutiliser le téléphone, rétablissez-le sur le PC (Paramètres &gt; Confidentialité et réseau).</string>
+    <string name="action_offline_confirm">StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec ce téléphone. Pour réutiliser le téléphone, rétablissez-le sur le PC (Paramètres &gt; Confidentialité et autorisations).</string>
     <string name="action_offline_go">Passer hors ligne</string>
     <string name="actions_not_allowed">Pour lancer une sauvegarde ou passer StarkLLM hors ligne depuis ce téléphone, autorisez « gérer » sur le PC dans Paramètres &gt; Téléphone.</string>
     <string name="paired_pcs">PC associés</string>
@@ -228,7 +228,7 @@
     <string name="help_privacy_title">Confidentialité et sécurité</string>
     <string name="help_privacy">• Les documents et le modèle d\'IA ne quittent jamais votre PC ; le téléphone n\'affiche que les réponses.\n• La connexion est chiffrée et le téléphone ne fait confiance qu\'au PC dont il a scanné le code QR.\n• La clé du téléphone est enfermée dans l\'Android Keystore ; l\'app n\'a ni sauvegarde cloud, ni publicité, ni pistage.\n• Paramètres &gt; Verrouillage de l\'app demande votre empreinte à l\'ouverture.</string>
     <string name="help_trouble_title">Si quelque chose ne marche pas</string>
-    <string name="help_trouble">• « PC injoignable » : le PC est-il allumé, StarkLLM fonctionne-t-il, le téléphone est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas le PC associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « Le PC ne l\'autorise pas » : changez le niveau sur le PC dans Paramètres &gt; Téléphone.\n• « Entièrement hors ligne » : rétablissez-le sur le PC dans Paramètres &gt; Confidentialité et réseau.</string>
+    <string name="help_trouble">• « PC injoignable » : le PC est-il allumé, StarkLLM fonctionne-t-il, le téléphone est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas le PC associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « Le PC ne l\'autorise pas » : changez le niveau sur le PC dans Paramètres &gt; Téléphone.\n• « Entièrement hors ligne » : rétablissez-le sur le PC dans Paramètres &gt; Confidentialité et autorisations.</string>
     <string name="camera_unavailable">L\'appareil photo n\'est pas utilisable pour l\'instant (ce téléphone n\'en a pas, ou une autre app l\'utilise). Fermez les autres apps photo et réessayez.</string>
     <string name="permission_title">Autorisation nécessaire</string>
     <string name="open_settings">Ouvrir les paramètres</string>

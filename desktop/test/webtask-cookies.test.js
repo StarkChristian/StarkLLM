@@ -1,5 +1,5 @@
 // Web tasks and cookie banners: the user's own choice decides which button of a banner is pressed, not the AI model.
-// The first banner asks once; the answer is stored for all sites and can be changed under Settings > Privacy & network.
+// The first banner asks once; the answer is stored for all sites and can be changed under Settings > Privacy and permissions.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

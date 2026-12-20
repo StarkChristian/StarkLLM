@@ -111,6 +111,7 @@ test('no part of the page shows a stored chat title or workspace list without th
   for (const [name, text] of files) {
     assert.ok(!/\b(chat|c)\??\.title \|\| /.test(text), `${name}: a chat title without shownChatTitle`);
     assert.ok(!/t\('Untitled/.test(text), name);
+    assert.ok(!/\{item\.workspace\}|item\.name \|\|.*Untitled/.test(text), `${name}: a name in the trash without the helper`);
     if (/fetch\('\/api\/v1\/(workspaces\/?|household)'/.test(text)) assert.ok(/withShownNames\(/.test(text), name);
     assert.ok(!/(download = |, )['`][\w-]+\.(ics|md|csv|json|zip)['`]/.test(text), `${name}: an English file name`);
   }
