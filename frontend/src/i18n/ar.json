@@ -2777,7 +2777,7 @@
   "Understands {language}. Check its letters before you send them.": "يفهم اللغة {language}. راجع رسائله قبل إرسالها.",
   "No AI model that fits on this PC writes {language} well. {model} is the best one available, but it makes many mistakes.": "لا يوجد نموذج ذكاء اصطناعي مناسب لهذا الكمبيوتر يكتب جيدًا باللغة {language}. {model} هو أفضل المتاح، لكنه يرتكب أخطاء كثيرة.",
   "StarkLLM recommends {model}: it fits on this PC and writes {language} better than {other}.": "يوصي StarkLLM بالنموذج {model}: فهو يناسب هذا الكمبيوتر ويكتب باللغة {language} أفضل من {other}.",
-  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "مع نموذج الذكاء الاصطناعي {model} يرتكب StarkLLM أخطاء كثيرة باللغة {language}.",
+  "With the AI model {model}, StarkLLM makes many mistakes in {language}.": "يرتكب StarkLLM أخطاء كثيرة باللغة {language} مع النموذج {model}.",
   "{model} writes it better and fits on this PC.": "يكتب {model} بهذه اللغة أفضل ويناسب هذا الكمبيوتر.",
   "No AI model that fits on this PC writes it better.": "لا يوجد نموذج ذكاء اصطناعي مناسب لهذا الكمبيوتر يكتب بهذه اللغة أفضل.",
   "Not recommended for {language} ({n})": "غير موصى بها للغة {language} ({n})",
