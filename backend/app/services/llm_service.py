@@ -234,6 +234,12 @@ _LOCKED_FILE = re.compile(r"document closed or encrypted|password[- ]protected|i
 
 def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     """The model finished without writing any answer text. Never store or show that as an answer."""
+    error = _empty_answer_error(model, thought)
+    error.thought = thought
+    return error
+
+
+def _empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     if thought:
         return LLMBackendError(
             f"Model '{model}' used its whole token limit for thinking and wrote no answer. Raise the token limit "
@@ -508,16 +514,21 @@ class LLMService:
         api_key: str = None,
         base_url: str = None,
         on_status=None,
+        once=None,
     ):
-        """on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
+        """once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
         from the thread that reads the stream; see _stream_response."""
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
             target_base = base_url or "https://api.openai.com/v1"
             if stream:
-                return strip_role_marker_stream(self._stream_openai_compatible(target_base, api_key, model, messages, options))
-            else:
+                return strip_role_marker_stream(self._stream_openai_again(once, target_base, api_key, model, messages, options))
+            try:
                 return self._generate_openai_compatible(target_base, api_key, model, messages, options)
+            except LLMBackendError as e:
+                if once is None or e.kind != "empty_answer":
+                    raise
+                return self._generate_openai_compatible(target_base, api_key, model, once.messages(), options)
 
         # Default: Local Ollama
         try:
@@ -538,10 +549,10 @@ class LLMService:
         payload = always_thinks.without_thought(dict(payload, options=options))
 
         if stream:
-            return strip_role_marker_stream(self._stream_response(url, payload, on_status))
+            return strip_role_marker_stream(self._stream_response(url, payload, on_status, once))
         else:
             # also streamed, and put together here: a limit on the whole answer would cut a long one (ollama_first_token)
-            return ollama_first_token.whole(url, dict(payload, stream=True))
+            return ollama_first_token.whole(url, dict(payload, stream=True), once)
 
     def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
         """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud
@@ -579,6 +590,15 @@ class LLMService:
         except requests.exceptions.Timeout as e:
             raise TimeoutError("the model took too long") from e
         return "".join(out)
+
+    def _stream_openai_again(self, once, base_url, api_key, model, messages, options):
+        """The stream of an online or LM Studio model; after a tool an answer without a word is asked for once more."""
+        try:
+            yield from self._stream_openai_compatible(base_url, api_key, model, messages, options)
+        except LLMBackendError as e:
+            if once is None or e.kind != "empty_answer":
+                raise
+            yield from self._stream_openai_compatible(base_url, api_key, model, once.messages(), options)
 
     def _stream_openai_compatible(
         self,
@@ -629,6 +649,7 @@ class LLMService:
                                     if content:
                                         wrote = wrote or bool(content.strip())
                                         yield content
+                                    thought = thought or (choices[0].get("finish_reason") == "length" and not wrote)
                             except Exception:
                                 pass
                             why = watch.why(piece) if piece else None
@@ -672,7 +693,8 @@ class LLMService:
             data = response.json()
             content = strip_role_marker(data["choices"][0]["message"]["content"])
             if not (content or "").strip():
-                raise empty_answer_error(model, bool(data["choices"][0]["message"].get("reasoning_content")))
+                raise empty_answer_error(model, bool(data["choices"][0]["message"].get("reasoning_content"))
+                                         or data["choices"][0].get("finish_reason") == "length")
             return {"message": {"content": content}}
         except LLMBackendError:
             raise
@@ -680,9 +702,9 @@ class LLMService:
             logger.error(f"OpenAI-Compatible API Error: {e}")
             raise _openai_compatible_error(e) from e
 
-    def _stream_response(self, url: str, payload: dict, on_status=None) -> Generator[str, None, None]:
+    def _stream_response(self, url: str, payload: dict, on_status=None, once=None) -> Generator[str, None, None]:
         # the watch of the first word, one more try for an answer that was only thinking (ollama_first_token.py)
-        return ollama_first_token.stream(url, payload, on_status)
+        return ollama_first_token.stream(url, payload, on_status, once=once)
 
     @staticmethod
     def _check_embedding_model(model: str) -> None:
