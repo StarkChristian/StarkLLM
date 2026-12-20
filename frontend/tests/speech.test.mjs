@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { detectLanguage, textLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices, speechParts, spokenText, systemVoicePlace, UNKNOWN } from '../src/utils/speech.js';
-import { playParts } from '../src/utils/playParts.js';
+import { partsOf, playParts, sameAnswer } from '../src/utils/playParts.js';
 
 const VOICES = [
   { id: 'en_US-mike-medium', language: 'en' },
@@ -189,14 +189,16 @@ test('a long answer is cut where a sentence ends, the first part is short and no
   assert.deepEqual(speechParts('Ja'), ['Ja']);
 });
 
+const list = (...parts) => async (n) => parts[n];
+
 test('the next part is made while one is heard, and a stop ends both at once', async () => {
   const made = [], heard = [];
   const make = async (p) => { made.push(p); return p; };
   const stop = new AbortController();
-  assert.equal(await playParts(['a', 'b', 'c'], make, async (p) => { heard.push([p, made.length]); }, stop.signal), true);
+  assert.equal(await playParts(list('a', 'b', 'c'), make, async (p) => { heard.push([p, made.length]); }, stop.signal), true);
   assert.deepEqual(heard, [['a', 2], ['b', 3], ['c', 3]]);
   made.length = 0;
-  const ended = playParts(['a', 'b', 'c'], make, (p, signal) => new Promise((done) => signal.addEventListener('abort', done)), stop.signal);
+  const ended = playParts(list('a', 'b', 'c'), make, (p, signal) => new Promise((done) => signal.addEventListener('abort', done)), stop.signal);
   await new Promise((r) => setTimeout(r, 5));
   stop.abort();
   assert.equal(await ended, false);
@@ -205,8 +207,33 @@ test('the next part is made while one is heard, and a stop ends both at once', a
 
 test('an error is told, but not after a stop', async () => {
   const fail = async () => { throw new Error('500'); };
-  await assert.rejects(playParts(['a'], fail, async () => {}, new AbortController().signal), /500/);
+  await assert.rejects(playParts(list('a'), fail, async () => {}, new AbortController().signal), /500/);
   const stop = new AbortController();
   stop.abort();
-  assert.equal(await playParts(['a'], fail, async () => {}, stop.signal), false);
+  assert.equal(await playParts(list('a'), fail, async () => {}, stop.signal), false);
+});
+
+test('an answer that is still being written is read along to its end', async () => {
+  const sentence = (n) => `Dies ist der Satz Nummer ${n} der Antwort, die gerade geschrieben wird. `;
+  let content = 'Dies', writing = true, n = 1;
+  const timer = setInterval(() => { if (n <= 12) content = [...Array(n++).keys()].map(sentence).join(''); else writing = false; }, 4);
+  const heard = [];
+  const signal = new AbortController().signal;
+  assert.equal(await playParts(partsOf(() => ({ content, writing }), signal, 1), async (p) => p, async (p) => { heard.push(p); }, signal), true);
+  clearInterval(timer);
+  assert.equal(heard.join(' '), content.trim());
+  assert.ok(heard.length > 2);
+});
+
+test('a reading belongs to its answer, also while that grows', () => {
+  assert.equal(sameAnswer('Guten Tag, hier ist', 'Guten'), true);
+  assert.equal(sameAnswer('Another answer', 'Guten Tag'), false);
+  assert.equal(sameAnswer(undefined, 'Guten Tag'), false);
+});
+
+test('reading aloud ends with another chat, a new version of the answer or a second click', () => {
+  const hook = fs.readFileSync(new URL('../src/hooks/useReadAloud.js', import.meta.url), 'utf8');
+  assert.match(hook, /useEffect\(\(\) => \{ stop\(\);.*\}, \[chatId\]\)/);
+  assert.match(hook, /!sameAnswer\(messages/);
+  assert.doesNotMatch(hook, /active\.current !== index/, 'a click is told by its own object: two clicks have the same index');
 });

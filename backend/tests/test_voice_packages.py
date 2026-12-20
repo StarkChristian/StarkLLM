@@ -63,7 +63,8 @@ def test_every_package_is_pinned_and_has_a_licence_a_free_app_may_use():
 def test_the_german_and_english_packages_are_the_files_of_the_setup():
     for language in ("en", "de"):
         built_in = Path(V.VOICE_MODELS[P.PACKAGES[language]["voice"]])
-        assert pinned_download.sha256(str(built_in)) == P.PACKAGES[language]["files"][2]["sha256"]
+        for f in P.PACKAGES[language]["files"]:      # also the small ones: with other line ends they would not be kept
+            assert pinned_download.is_here(str(built_in.parent / f["name"]), f), f["name"]
 
 
 def test_a_package_is_fetched_used_and_removed(folder):

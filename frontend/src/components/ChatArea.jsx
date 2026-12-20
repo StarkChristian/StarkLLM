@@ -654,7 +654,7 @@ export default function ChatArea({
   const scrollContainerRef = useRef(null);
   const messagesEndRef = useRef(null);
   
-  const { playingIndex, playAudio, voiceOffer, setVoiceOffer } = useReadAloud({ token, toast });
+  const { playingIndex, playAudio, voiceOffer, setVoiceOffer } = useReadAloud({ token, toast, chatId, messages, isGenerating });
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
