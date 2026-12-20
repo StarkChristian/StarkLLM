@@ -18,6 +18,8 @@ A document that was already read is read again only after **Re-index**. If a let
 
 If the text cannot be recognized, an AI model reads the picture, and StarkLLM takes no dates, amounts or deadlines from it.
 
+When the figures of an answer may come from a photo or scan, a line stands under the first answer about it and in the window with its sources: “Read from a picture: please check amounts, dates and numbers against the original.” Please do so for everything that matters: a number that was read wrongly looks no different from a right one.
+
 > **Note:** Only the administrator of this StarkLLM (its first account) can add languages or choose which ones are read.
 
 ## Letters from a folder {#folder}

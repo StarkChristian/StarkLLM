@@ -18,6 +18,8 @@ Ein bereits gelesenes Dokument wird erst nach **Neu indexieren** erneut gelesen.
 
 Lässt sich der Text nicht erkennen, liest ein KI-Modell das Bild, und StarkLLM übernimmt daraus keine Daten, Beträge oder Fristen.
 
+Wenn die Zahlen einer Antwort aus einem Foto oder Scan stammen können, steht unter der ersten Antwort dazu und im Fenster mit den Quellen eine Zeile: „Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.“ Bitte tun Sie das bei allem, was wichtig ist: Eine falsch gelesene Zahl sieht genauso aus wie eine richtige.
+
 > **Hinweis:** Nur der Administrator dieses StarkLLM (sein erstes Konto) kann Sprachen hinzufügen oder auswählen, welche gelesen werden.
 
 ## Briefe aus einem Ordner {#folder}

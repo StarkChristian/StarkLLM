@@ -18,6 +18,8 @@ Un document déjà lu n'est relu qu'après **Réindexer**. Si un courrier semble
 
 Si le texte ne peut pas être reconnu, un modèle d'IA lit l'image, et StarkLLM n'en tire alors ni dates, ni montants, ni échéances.
 
+Quand les chiffres d'une réponse peuvent venir d'une photo ou d'un scan, une ligne figure sous la première réponse à ce sujet et dans la fenêtre des sources : « Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original. » Faites-le pour tout ce qui compte : un chiffre mal lu ne se distingue pas d'un chiffre juste.
+
 > **Note :** Seul l'administrateur de ce StarkLLM (son premier compte) peut ajouter des langues ou choisir celles qui sont lues.
 
 ## Courriers depuis un dossier {#folder}

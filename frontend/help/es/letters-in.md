@@ -18,6 +18,8 @@ Un documento que ya se ha leído solo se vuelve a leer después de **Reindexar**
 
 Si no se puede reconocer el texto, un modelo de IA lee la imagen, y StarkLLM no toma de ella ninguna fecha, importe ni plazo.
 
+Cuando las cifras de una respuesta pueden venir de una foto o de un escaneo, aparece una línea bajo la primera respuesta sobre esa imagen y en la ventana de las fuentes: «Leído de una imagen: compruebe los importes, las fechas y los números en el original.» Hágalo con todo lo importante: una cifra mal leída tiene el mismo aspecto que una correcta.
+
 > **Nota:** Solo el administrador de este StarkLLM (su primera cuenta) puede añadir idiomas o elegir cuáles se leen.
 
 ## Cartas desde una carpeta {#folder}

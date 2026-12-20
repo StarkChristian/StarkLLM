@@ -18,6 +18,8 @@ Un documento già letto viene riletto solo dopo **Reindicizza**. Se una lettera 
 
 Se il testo non può essere riconosciuto, l'immagine viene letta da un modello di IA e StarkLLM non ne ricava date, importi né scadenze.
 
+Quando le cifre di una risposta possono provenire da una foto o da una scansione, sotto la prima risposta al riguardo e nella finestra delle fonti compare una riga: «Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale.» Lo faccia per tutto ciò che conta: un numero letto male ha lo stesso aspetto di uno giusto.
+
 > **Nota:** Solo l'amministratore di questo StarkLLM (il suo primo account) può aggiungere lingue o scegliere quali vengono lette.
 
 ## Lettere da una cartella {#folder}
