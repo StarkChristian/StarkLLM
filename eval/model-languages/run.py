@@ -182,7 +182,8 @@ def foreign(text, lang, given):
 
 def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(), send=False):
     """(points 0 / 0.5 / 1, the reasons)."""
-    text = re.sub(r"<think>.*?</think>", "", answer or "", flags=re.S).strip()
+    # a model that thinks although it is told not to: what follows the closing tag is the answer, as in the app
+    text = re.sub(r"^.*</think>", "", answer or "", flags=re.S).strip()
     text = re.sub(r"\[[^\]\n]*\.txt[^\]\n]*\]", "", text)  # the document it names, as the app asks it to
     why = []
     if not text:
@@ -438,7 +439,9 @@ def main():
     a.add_argument("--summary", action="store_true", help="only the table; --out may be a folder")
     a.add_argument("--rescore", action="store_true", help="the table, with today's rules")
     a.add_argument("--read", action="store_true", help="print the answers")
+    a.add_argument("--tokens", type=int, default=OPTIONS["num_predict"], help="longest answer; a thinking model needs 3000")
     args = a.parse_args()
+    OPTIONS.update(num_predict=args.tokens, num_ctx=max(OPTIONS["num_ctx"], args.tokens + 2000))
     unknown = set(args.langs) - set(LANGS)
     if unknown:
         a.error(f"unknown language: {', '.join(sorted(unknown))}")
