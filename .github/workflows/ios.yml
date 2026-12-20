@@ -17,6 +17,7 @@ on:
       - "desktop/test/fixtures/udp-wire.json"
       - "desktop/udp-direct.js"
       - "desktop/phone-direct.js"
+      - "desktop/phone-question.js"
       - ".github/workflows/ios.yml"
   push:
     branches: [main]

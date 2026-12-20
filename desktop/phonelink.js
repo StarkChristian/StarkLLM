@@ -24,6 +24,7 @@ const https = require('https');
 const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
+const { isCloudModel, onlyAllowedFields, webSearchFor } = require('./phone-question');
 
 const FIRST_PORT = 47615;
 const PORT_TRIES = 10;
@@ -69,13 +70,6 @@ const ALLOWED = [
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>
 const PHONE_ACTIONS = ['backup-now', 'go-offline'];
 const CHAT = /^\/api\/v1\/chat\/?$/;
-// the fields of a chat request a phone may set (the apps send these); every other one is dropped, also one the engine learns later
-const CHAT_FIELDS = new Set(['workspace_id', 'chat_id', 'message', 'stream', 'language', 'model', 'use_knowledge_base', 'today']);
-// "use_web_search" (a question with a web search, which runs on this PC) is passed on only as exactly true or false, for a
-// phone of this level, while the app is connected: offline and confidential always win. The engine checks it once more.
-const WEB_SEARCH = 'use_web_search';
-const WEB_SEARCH_LEVEL = 'work';
-const webSearchFor = (level, guard) => atLeast(level, WEB_SEARCH_LEVEL) && guard.getLevel() === 'connected';
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
@@ -111,13 +105,6 @@ function bodyLimit(pathname) {
   return SMALL_BODY;
 }
 
-// Ollama's cloud models run on Ollama's servers although StarkLLM talks to the local Ollama. The same rule as
-// is_cloud_model in backend/app/core/netguard.py.
-function isCloudModel(name) {
-  const n = String(name || '').toLowerCase();
-  if (!n) return false;
-  return n.endsWith(':cloud') || n.endsWith('-cloud') || n.split('/').pop().includes(':cloud') || n.split(':').pop().includes('-cloud');
-}
 const levelOf = (device) => (LEVELS.includes(device && device.level) ? device.level : DEFAULT_LEVEL);
 
 const plainAddress = (a) => String(a || '').replace(/^::ffff:/i, '');
@@ -568,8 +555,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       try {
         const data = JSON.parse((await readBody(req, SMALL_BODY)).toString('utf8'));
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
-        const web = typeof data[WEB_SEARCH] === 'boolean' && webSearchFor(levelOf(device), guard);
-        for (const f of Object.keys(data)) if (!CHAT_FIELDS.has(f) && !(web && f === WEB_SEARCH)) delete data[f];
+        onlyAllowedFields(data, levelOf(device), guard);
         model = data.model;
         body = Buffer.from(JSON.stringify(data));
       } catch (e) {
