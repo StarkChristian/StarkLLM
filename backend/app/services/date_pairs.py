@@ -16,8 +16,8 @@ from app.services import chat_values as cv
 from app.services.locale_rules import gregorian_to_jalali, jalali_month_number, normalize_digits
 
 UNSURE = "(?)"
-# between the two halves: a bracket or "=", perhaps the Persian or Arabic "equal to", a weekday
-_BETWEEN = re.compile(r"\s*(?:\(\?\)\s*)?[(=\uff08]\s*=?\s*(?:\u0645\u0639\u0627\u062f\u0644|\u0628\u0631\u0627\u0628\u0631 \u0628\u0627|\u0627\u0644\u0645\u0648\u0627\u0641\u0642)?\s*(?:[^\W\d_]+[,\u060c]\s*)?")
+# between the two halves: the end of bold text, a bracket or "=", perhaps the Persian or Arabic "equal to", a weekday
+_BETWEEN = re.compile(r"(\**)\s*(?:\(\?\)\s*)?[(=\uff08]\s*=?\s*(?:\u0645\u0639\u0627\u062f\u0644|\u0628\u0631\u0627\u0628\u0631 \u0628\u0627|\u0627\u0644\u0645\u0648\u0627\u0641\u0642)?\s*(?:[^\W\d_]+[,\u060c]\s*)?")
 _SOLAR_YEAR, _GREGORIAN_YEAR = re.compile(r"(?<!\d)1[34]\d\d(?!\d)"), re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
 _NAME = re.compile(r"[^\W\d_]+")
 
@@ -47,9 +47,10 @@ def _solar(day: date, like: str) -> str:
     return out.translate({ord("0") + i: chr(ord(zero) + i) for i in range(10)}) if zero else out
 
 
-def mend(line: str, known: List[date], texts: List[str] = ()) -> str:
+def mend(line: str, known: List[date], texts: List[str] = (), mark: bool = True) -> str:
     """The line with its pairs of dates put right. known: days something else than an answer gave (the user, a document,
-    the day of a message); texts: the messages, where the same day may stand in a right pair."""
+    the day of a message); texts: the messages, where the same day may stand in a right pair. mark: "(?)" when nothing
+    decides; an answer stays as it is then (user_dates.py)."""
     for a, b in reversed(pairs(line)):
         if a.key == b.key:
             continue
@@ -58,7 +59,7 @@ def mend(line: str, known: List[date], texts: List[str] = ()) -> str:
             right = {x.key[1] for t in texts for x, y in pairs(t) if x.key == y.key}
             sure = [v for v in (a, b) if v.key[1] in right]
         if len(sure) != 1:
-            for v in (b, a):
+            for v in (b, a) if mark else ():
                 if not line[v.end:].lstrip().startswith(UNSURE):
                     line = f"{line[:v.end]} {UNSURE}{line[v.end:]}"
             continue
@@ -68,5 +69,6 @@ def mend(line: str, known: List[date], texts: List[str] = ()) -> str:
             line = line[:bad.start] + _solar(good.key[1], bad.text) + line[bad.end:]
         else:       # the Gregorian date is written in many ways; the solar one is enough
             close = re.match(r"\s*(?:\(\?\)\s*)?[)\uff09]", line[b.end:])
-            line = (line[:a.end] + line[b.end + (close.end() if close else 0):]) if bad is b else line[:a.start] + line[b.start:b.end] + line[b.end + (close.end() if close else 0):]
+            rest, bold = line[b.end + (close.end() if close else 0):], _BETWEEN.match(line[a.end:b.start]).group(1)
+            line = (line[:a.end] if bad is b else line[:a.start] + line[b.start:b.end]) + bold + rest
     return line

@@ -214,7 +214,7 @@ class UserDates:
         self.code = (language or "").lower().split("-")[0]
         self.said = [normalize_digits(t or "") for t in said] if self.code in _OTHER else []
         self._given, self.sources = given, normalize_digits(sources or "")
-        self._known = None
+        self._known = self._days = None
         self.wrong = {}  # a date of the answer -> the user's date it stands for, once it is sure
         self.places = []  # (date, number of the message, what stands around it, its sentence)
         for n, text in enumerate(self.said):
@@ -341,8 +341,23 @@ class UserDates:
             new = "".join(chr(zero + int(c)) if c.isdigit() else c for c in new)
         return text[f.start:s] + new + text[e:f.end]
 
+    def _one_day(self, text: str) -> str:
+        """A day written in two calendars that are two days, "29 Ordibehesht 1404 (26 January 2025)": the half that the
+        user or a document wrote stays, the other one goes (date_pairs.py). Topol, 20 Dec 2026: 3 letters of 5."""
+        from app.services import chat_values, date_pairs
+        try:
+            if not text or not date_pairs.pairs(text):
+                return text
+            if self._days is None:
+                self._days = [v.key[1] for t in (*self.said, self.sources) for v in chat_values.values(t)
+                              if v.kind == "date" and v.key[0] == "day"]
+            return "\n".join(date_pairs.mend(line, self._days, mark=False) for line in text.split("\n"))
+        except Exception:  # a check of its own may never cost the answer
+            return text
+
     def fix(self, text: str, before: str = "") -> str:
         """The text with every such date replaced; before: the answer so far, already given out."""
+        text = self._one_day(text)
         try:
             if not self.places or not text:
                 return text
