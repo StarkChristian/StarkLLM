@@ -26,7 +26,12 @@ struct DocumentsView: View {
                         if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
                         ForEach(workspaces) { ws in
                             Button { ask(ws) } label: {
-                                Label { Text(verbatim: L.workspaceName(ws.name)).foregroundStyle(Color.primary) } icon: { Image(systemName: "folder") }
+                                HStack {
+                                    Label { Text(verbatim: L.workspaceName(ws.name)).foregroundStyle(Color.primary) } icon: { Image(systemName: "folder") }
+                                    Spacer(minLength: 8)
+                                    Image(systemName: "square.and.pencil").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+                                }
+                                .contentShape(.rect)
                             }
                             .accessibilityHint(Text("new_chat"))
                             .accessibilityIdentifier("workspace")

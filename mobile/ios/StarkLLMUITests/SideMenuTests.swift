@@ -60,7 +60,8 @@ final class SideMenuTests: XCTestCase {
     /// the heading on Today leads to all documents; a workspace there starts a chat in it
     func testDocuments() {
         let all = app.buttons["today_documents"]
-        for _ in 0..<10 where !(all.exists && all.isHittable) { app.swipeUp(velocity: .slow) }
+        // clear of the New chat bar, which lies over the end of the list
+        for _ in 0..<14 where !(all.exists && all.isHittable && all.frame.maxY < app.frame.height * 0.7) { app.swipeUp(velocity: .slow) }
         shot("11-home-documents")
         all.tap()
         let workspace = app.buttons.matching(identifier: "workspace")
