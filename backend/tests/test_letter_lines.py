@@ -35,9 +35,12 @@ def test_a_request_for_a_letter_is_told_from_a_question_about_one(language):
 
 
 @pytest.mark.parametrize("language", sorted(REQUESTS))
-def test_every_letter_gets_the_lines_of_its_language_in_the_last_message(env, language):
+def test_a_persian_or_turkish_letter_gets_its_lines_in_the_last_message(env, language):
     asked = REQUESTS[language]["letter"][0]
     messages = _sent(env, asked)
+    if language not in ("Persian", "Turkish"):
+        assert not any(line in m["content"] for m in messages for line in LINES.values())
+        return
     assert messages[-1]["role"] == "system" and messages[-1]["content"].startswith(letter_lines.lines(language, asked) + "\n")
     assert all(LINES[language] not in m["content"] for m in messages[:-1])
 
@@ -72,14 +75,16 @@ def test_a_chinese_letter_names_the_child_as_the_parent_does():
 
 
 def test_the_language_the_user_wishes_counts(env):
+    messages = _sent(env, "Please write a letter in Turkish to my landlord: the heating does not work.")
+    assert messages[-1]["content"].startswith(LINES["Turkish"])
     messages = _sent(env, "Please write a letter in French to my landlord: the heating does not work.")
-    assert messages[-1]["content"].startswith(LINES["French"])
+    assert not any(line in m["content"] for m in messages for line in LINES.values())
 
 
 def test_other_questions_and_letters_from_documents_or_the_web_are_as_before(env):
     for kw in ({"message": "Erkl\u00e4re mir bitte, was eine Heizung ist."},
-               {"message": "Schreibe einen Brief zu der Rechnung.", "workspace": "letters"},
-               {"message": "Write a letter about the capital of France.", "use_web_search": True}):
+               {"message": "Please write a letter in Turkish about the invoice.", "workspace": "letters"},
+               {"message": "Please write a letter in Turkish about the capital of France.", "use_web_search": True}):
         messages = _sent(env, **kw)
         assert not any(lines in m["content"] for m in messages for lines in LINES.values()), kw
 

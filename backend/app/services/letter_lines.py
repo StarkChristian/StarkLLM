@@ -2,9 +2,9 @@
 the model reads (api/chat.py).
 
 Without them the models wrote as the recipient or to the user, put in a date nobody had named (the Gregorian day turned
-into a wrong Persian one) or opened with a religious formula. Read in Persian, 20 Dec 2026, five letters three times each,
-those that could be sent as they were: gemma3:12b 5 of 15, with the lines 14; qwen3:14b 5 and 10; gemma3:4b 7 and 11;
-qwen3:8b no better (eval/model-languages).
+into a wrong Persian one) or opened with a religious formula. Read on 20 Dec 2026 by one reader, letters that could not be
+sent even after one small correction, before and with the lines: Persian gemma3:12b 4 of 15 and 0 of 12, qwen3:14b 3 and 0
+of 12, qwen3:8b 3 and 3 of 12; Turkish qwen3:14b 5 and 0 of 12, qwen3:8b 5 and 0 of 12, gemma3:12b 0 of 4 and 1 of 12.
 
 Only when the prompt holds no passage of a document and no web result: such a letter takes names and dates from there,
 and the rules for that stand in api/chat.py. Words and lines of the ten languages: letter_lines.json.
@@ -19,6 +19,7 @@ from app.services.locale_rules import gregorian_to_jalali
 
 _LANGUAGES = {name: d for name, d in json.loads(Path(__file__).with_suffix(".json").read_text(encoding="utf-8")).items()
               if isinstance(d, dict)}
+_GIVEN = ("Persian", "Turkish")  # in the other eight the letters were as good without the lines, or not enough were read
 _ASKS = [re.compile(p, re.I) for d in _LANGUAGES.values() for p in d["asks"]]
 _FRIENDS = re.compile("|".join(f"(?:{d['friends']})" for d in _LANGUAGES.values()), re.I)
 _WORD = r"(?-i:[A-Z\u00c0-\u00de\u0130\u011e\u015e])[\w'\u2019-]*"  # a word with a capital
@@ -40,7 +41,7 @@ def _language(ct) -> Optional[str]:
     if ct.tool_result_turn or ct.ws_context or ct.kb_context or (ct.web_section and not ct.web_empty) or len(ct._wished) > 1:
         return None
     name = ct._wished[0] if ct._wished else ct._lang
-    return name if name in _LANGUAGES and asks_for_letter(ct.req.message) else None
+    return name if name in _GIVEN and asks_for_letter(ct.req.message) else None
 
 
 def _pattern(text: str):
