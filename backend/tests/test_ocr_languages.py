@@ -442,7 +442,7 @@ LABEL = "\u0634\u0645\u0627\u0631\u0647"     # "number"
     ([LABEL, "service@baran-power.example"], "service@baran-power.example"),
 ])
 def test_latin_words_in_a_right_to_left_line_are_read_from_left_to_right(seen, read):
-    from app.services.ocr_service import in_reading_order
+    from app.services.ocr_numbers import in_reading_order
     words = [(w, 1000 - 90 * i) for i, w in enumerate(seen)]
     assert " ".join(in_reading_order(words)) == LABEL + " " + read
     already = [(LABEL, 900), ("IR58", 100), ("0170", 190), ("0000", 280)]           # given from the left: the same
@@ -450,7 +450,7 @@ def test_latin_words_in_a_right_to_left_line_are_read_from_left_to_right(seen, r
 
 
 def test_a_latin_line_keeps_the_order_tesseract_gives():
-    from app.services.ocr_service import in_reading_order
+    from app.services.ocr_numbers import in_reading_order
     assert in_reading_order([("IBAN", 400), ("DE02", 300), ("1234", 200)]) == ["IBAN", "DE02", "1234"]
     assert in_reading_order([(LABEL, None), ("3", None), ("IR58", None)]) == [LABEL, "3", "IR58"]
 

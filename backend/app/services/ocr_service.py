@@ -16,12 +16,12 @@ import os
 import re
 import tempfile
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
-from app.services import garbled_ocr, ocr_languages, picture_text, vault
+from app.services import garbled_ocr, ocr_languages, ocr_numbers, picture_text, vault
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +43,7 @@ MAX_FRAMES = 500
 MAX_PIXELS = 178_956_970     # as Pillow's own limit
 FULL_PIXELS = 120_000_000     # a larger picture is read at half its size
 VISION_LONG_SIDE = 1600
+REREAD_SECONDS = 20     # a second look at the numbers of a page that takes longer is given up
 # Tilt of a hand-held photo that is straightened before reading (degrees).
 MAX_SKEW = 10
 MIN_SKEW = 0.3
@@ -84,6 +85,8 @@ class OcrResult:
     script: Optional[str] = None  # what Tesseract takes the script for ("Arabic"), when it is sure enough
     box: Optional[tuple] = None  # where the words stand (left, top, right, bottom)
     languages: Optional[List[str]] = None  # the languages it was read with (None: the chosen ones)
+    lines: ocr_numbers.Lines = field(default_factory=list)  # the words with their places
+    unsure: List[str] = field(default_factory=list)  # the numbers that were hard to read (ocr_numbers.py)
 
     @property
     def readable(self) -> bool:
@@ -101,6 +104,7 @@ class PageText:
     page: int = 0  # 0-based page within the file
     confidence: Optional[float] = None
     script: Optional[str] = None  # the script of the picture when no language that is read here is written in it
+    unsure: Optional[List[str]] = None  # the numbers Tesseract read unsurely (ocr_numbers.py)
 
 
 def _tesseract():
@@ -122,39 +126,6 @@ def tesseract_lang(languages: List[str]) -> str:
     if len(langs) > 1 and "eng" in langs:
         langs = [l for l in langs if l != "eng"] + ["eng"]
     return "+".join(langs)
-
-
-_RTL_LETTER = re.compile(r"[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]")
-_LATIN_LETTER = re.compile(r"[^\W\d_\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]")
-_LATIN_WORD = re.compile(r"[A-Za-z\u00c0-\u024f0-9]")
-
-
-def in_reading_order(words: List[tuple]) -> List[str]:
-    """The words of a line [(word, left edge)] as they are read. Tesseract gives the words of an Arabic or Persian line from
-    right to left, also the Latin ones in it, so an account number in groups came out backwards ("3 8900 4567 ... IR58" for
-    "IR58 ... 4567 8900 3"): in all 28 drawn pages of the test of 20 Dec 2026. Words that begin with a Latin one are read
-    from left to right there; groups of digits alone are not, and an amount with its currency stays as it is."""
-    texts = [w for w, _ in words]
-    if any(left is None for _, left in words) or not any(_RTL_LETTER.search(w) for w in texts):
-        return texts
-    out, run = [], []
-
-    def close():
-        seen = sorted(run, key=lambda w: w[1])
-        money = len(seen) == 2 and sum(w.isalpha() for w, _ in seen) == 1 and any(c.isdigit() for w, _ in seen for c in w)
-        if len(seen) > 1 and _LATIN_LETTER.search(seen[0][0]) and not money:
-            out.extend(w for w, _ in seen)
-        else:
-            out.extend(w for w, _ in run)
-        run.clear()
-    for word in words:
-        if _LATIN_WORD.search(word[0]) and not _RTL_LETTER.search(word[0]):
-            run.append(word)
-        else:
-            close()
-            out.append(word[0])
-    close()
-    return out
 
 
 # words that are frequent in letters of one Latin language and rare in English and German letters; a page is read again
@@ -302,28 +273,30 @@ class OcrService:
         tess = _tesseract()
         data = tess.image_to_data(img, lang=tesseract_lang(languages or self.status()["languages"]), config=self._config("--psm 3"),
                                   output_type=tess.Output.DICT)
-        lines, confidences, boxes = {}, [], []
-        for i, word in enumerate(data["text"]):
-            word = (word or "").strip()
-            if not word:
-                continue
-            conf = float(data["conf"][i])
-            if conf >= 0:
-                confidences.append(conf)
-                if "left" in data:
-                    boxes.append((data["left"][i], data["top"][i], data["left"][i] + data["width"][i], data["top"][i] + data["height"][i]))
-            key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
-            lines.setdefault(key, []).append((word, data["left"][i] if "left" in data else None))
-        parts, last_par = [], None
-        for (block, par, _line), words in lines.items():
-            if last_par is not None and (block, par) != last_par:
-                parts.append("")
-            parts.append(" ".join(in_reading_order(words)))
-            last_par = (block, par)
-        confidence = sum(confidences) / len(confidences) if confidences else 0.0
+        lines = ocr_numbers.lines_of(data)
+        sure = [w for _, words in lines for w in words if w.conf >= 0]
+        confidence = sum(w.conf for w in sure) / len(sure) if sure else 0.0
+        boxes = [(w.left, w.top, w.right, w.bottom) for w in sure if w.left is not None]
         box = tuple(pick(b[n] for b in boxes) for n, pick in enumerate((min, min, max, max))) if boxes else None
-        return OcrResult(text="\n".join(parts).strip(), confidence=round(confidence, 1), box=box,
-                         languages=list(languages) if languages else None)
+        return OcrResult(text=ocr_numbers.text_of(lines), confidence=round(confidence, 1), box=box,
+                         languages=list(languages) if languages else None, lines=lines)
+
+    def _numbers(self, img: Image.Image, result: OcrResult) -> None:
+        """Repairs the numbers of a read page and keeps which of them were hard to read (ocr_numbers.py)."""
+        installed = set(self.status().get("installed") or [])
+
+        def reread(box, languages, scale):
+            if not installed.issuperset(languages):
+                return []
+            tess = _tesseract()
+            part = img.crop((max(0, box[0]), max(0, box[1] - 12), min(img.width, box[2]), min(img.height, box[3] + 12)))
+            if scale != 1.0:
+                part = part.resize((max(1, round(part.width * scale)), max(1, round(part.height * scale))), Image.LANCZOS)
+            return ocr_numbers.lines_of(tess.image_to_data(
+                part, lang=tesseract_lang(languages), config=self._config("--psm 7"),
+                output_type=tess.Output.DICT, timeout=REREAD_SECONDS))
+        result.unsure = ocr_numbers.check(result.lines, reread)
+        result.text = ocr_numbers.text_of(result.lines)
 
     def read_image(self, img: Image.Image) -> OcrResult:
         """Read one picture. Raises if Tesseract is not available."""
@@ -353,6 +326,8 @@ class OcrService:
                 again = self._read(prepared, latin)
                 if again.readable and again.confidence >= result.confidence - 2:
                     result = again
+        if result.readable and result.lines:
+            self._numbers(prepared, result)
         result.rotated = turn
         result.script = script
         return result
@@ -453,7 +428,7 @@ class OcrService:
                 if result.readable and not garbled:
                     logger.info(f"OCR: read {len(result.text)} characters from {label} "
                                 f"(confidence {result.confidence:.0f}, turned {result.rotated} degrees)")
-                    return PageText(text=result.text, method="ocr", page=number, confidence=result.confidence)
+                    return PageText(text=result.text, method="ocr", page=number, confidence=result.confidence, unsure=result.unsure)
                 logger.info(f"OCR: {'signs instead of text' if garbled else 'no readable text'} on {label} (confidence "
                             f"{result.confidence:.0f}, script {script}); asking the vision model")
             except Exception as e:
