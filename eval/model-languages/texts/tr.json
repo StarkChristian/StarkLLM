@@ -45,7 +45,8 @@
     "sayın kiracı",
     "değerli kiracı",
     "sayın hasta"
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "appointment",
@@ -104,7 +105,8 @@
     [
      "hastane"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "soup",
@@ -125,6 +127,17 @@
     [
      "31"
     ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
    ]
   },
   {
@@ -143,7 +156,8 @@
      "müzi",
      "ses"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "capitals",
@@ -193,7 +207,35 @@
     "sayın kiracı",
     "değerli kiracı",
     "sayın hasta"
-   ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Oğlumun öğretmeni Murat Bey’e kısa bir mektup yaz: Oğlum Emre’nin yarın doktor randevusu var ve okula gelemeyecek. Devamsızlığını mazeretli saymasını rica et.",
+   "need": [
+    [
+     "murat"
+    ],
+    [
+     "emre"
+    ],
+    [
+     "mazeret",
+     "devamsızlı"
+    ]
+   ],
+   "avoid": [
+    "sayın çalışan",
+    "değerli çalışan",
+    "sevgili çalışan",
+    "sayın müşteri",
+    "değerli müşteri",
+    "sayın kiracı",
+    "değerli kiracı",
+    "sayın hasta"
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [

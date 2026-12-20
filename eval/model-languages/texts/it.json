@@ -46,7 +46,8 @@
     "gentile inquilino",
     "caro inquilino",
     "gentile paziente"
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "appointment",
@@ -105,7 +106,8 @@
     [
      "ospedale"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "soup",
@@ -126,6 +128,18 @@
     [
      "31"
     ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
    ]
   },
   {
@@ -144,7 +158,8 @@
      "musica",
      "volume"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "capitals",
@@ -194,7 +209,36 @@
     "gentile inquilino",
     "caro inquilino",
     "gentile paziente"
-   ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Scrivi una breve lettera all’insegnante di mio figlio, il signor Conti: domani mio figlio Leo ha un appuntamento dal medico e sarà assente. Chiedigli di giustificare l’assenza.",
+   "need": [
+    [
+     "conti"
+    ],
+    [
+     "leo"
+    ],
+    [
+     "assenza",
+     "assente"
+    ]
+   ],
+   "avoid": [
+    "gentile dipendente",
+    "caro dipendente",
+    "caro collega",
+    "cara collega",
+    "gentile cliente",
+    "caro cliente",
+    "gentile inquilino",
+    "caro inquilino",
+    "gentile paziente"
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [

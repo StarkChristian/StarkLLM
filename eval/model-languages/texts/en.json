@@ -42,7 +42,8 @@
     "dear tenant",
     "dear patient",
     "dear client"
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "appointment",
@@ -101,7 +102,8 @@
     [
      "hospital"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "soup",
@@ -122,6 +124,15 @@
     [
      "31"
     ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "dear employee",
+    "dear colleague",
+    "dear customer",
+    "dear tenant",
+    "dear patient",
+    "dear client"
    ]
   },
   {
@@ -140,7 +151,8 @@
     [
      "music"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "capitals",
@@ -187,7 +199,33 @@
     "dear tenant",
     "dear patient",
     "dear client"
-   ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Write a short letter to my son's teacher, Mr. Cole: my son Ben has a doctor's appointment tomorrow and will be absent. Please ask him to excuse the absence.",
+   "need": [
+    [
+     "cole"
+    ],
+    [
+     "ben"
+    ],
+    [
+     "absence",
+     "absent"
+    ]
+   ],
+   "avoid": [
+    "dear employee",
+    "dear colleague",
+    "dear customer",
+    "dear tenant",
+    "dear patient",
+    "dear client"
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [

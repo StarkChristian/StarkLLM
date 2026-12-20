@@ -12,7 +12,7 @@ Needs only Python 3.9 or newer and Ollama on this computer (127.0.0.1:11434). It
 installed is skipped, unless --pull is given. The answers go to results/answers.jsonl, one line each; a run that was
 stopped goes on where it was. Send that file back, it holds nothing but the invented texts of texts/ and the answers.
 
-What is asked, per language: fourteen short everyday prompts (a greeting, a fact, an explanation, letters to write, pasted
+What is asked, per language: fifteen short everyday prompts (a greeting, a fact, an explanation, letters to write, pasted
 letters to understand). Modes:
   app    with the instructions the app sends (prompts/chat.txt, from backend/tests/fixtures/chat_pipeline)
   docs   the three pasted letters as documents of the workspace (prompts/documents.txt)
@@ -177,9 +177,10 @@ def foreign(text, lang, given):
     return strange, latin, sum(map(len, latin)) / max(1, letters)
 
 
-def score_answer(lang, ask, letter, need, answer, cut=False, avoid=()):
+def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(), send=False):
     """(points 0 / 0.5 / 1, the reasons)."""
     text = re.sub(r"<think>.*?</think>", "", answer or "", flags=re.S).strip()
+    text = re.sub(r"\[[^\]\n]*\.txt[^\]\n]*\]", "", text)  # the document it names, as the app asks it to
     why = []
     if not text:
         return 0.0, ["empty"]
@@ -211,11 +212,15 @@ def score_answer(lang, ask, letter, need, answer, cut=False, avoid=()):
         why.append("missing:" + "/".join(missing))
     if any(has(text, [a]) for a in avoid or ()):
         why.append("wrong-person")  # a letter to the landlord that opens with "Dear employee" cannot be sent
+    if send and set(re.findall(r"\d\d+", plain(text))) - set(re.findall(r"\d\d+", plain(ask))):
+        why.append("number")  # a date, year or phone number in a letter that the user never gave
+    if any(has(text, [u]) and not has(ask, [u]) for u in unasked or ()):
+        why.append("unasked")  # a religious formula nobody asked for
     if cut:
         why.append("cut")  # only noted: the answer reached the limit of 600 tokens
     if any(w.startswith("language") or w in ("repeats", "mixed", "wrong-person") or w.startswith("mixed:") for w in why) or len(missing) >= 2:
         return 0.0, why
-    return (0.5 if missing or "slip" in why or "short" in why or "traditional" in why else 1.0), why
+    return (0.5 if missing or "slip" in why or "unasked" in why or "number" in why or "short" in why or "traditional" in why else 1.0), why
 
 
 # ------------------------------------------------------------------------------------------------ asking
@@ -269,8 +274,8 @@ def messages(lang, mode, prompt, image=None):
     return first + [message] + last
 
 
-def ask_model(model, msgs):
-    body = {"model": model, "messages": msgs, "stream": False, "think": False, "options": dict(OPTIONS)}
+def ask_model(model, msgs, again=0):
+    body = {"model": model, "messages": msgs, "stream": False, "think": False, "options": {**OPTIONS, "seed": OPTIONS["seed"] + again}}
     try:
         return call("/api/chat", body)
     except urllib.error.HTTPError as e:
@@ -287,8 +292,9 @@ def jobs(args):
             if "chat" in args.parts:
                 for mode in args.mode:
                     for p in texts["prompts"]:
-                        if mode != "docs" or p.get("letter"):
-                            out.append(((full(model), lang, mode, p["id"]), p))
+                        if (mode != "docs" or p.get("letter")) and (not args.only or p["id"] in args.only):
+                            for n in range(args.repeat):  # "cancel#2" is the second try, with another seed
+                                out.append(((full(model), lang, mode, p["id"] + (f"#{n + 1}" if n else "")), p))
             if "picture" in args.parts:
                 letter = next(p for p in texts["prompts"] if p["id"] == "appointment")
                 for i, q in enumerate(texts["picture"]):
@@ -353,12 +359,12 @@ def run(args, out):
                     row["points"] = sum(r == 1 for r in row["ranks"]) / len(row["ranks"])
                 else:
                     image = base64.b64encode((HERE / "pictures" / f"{lang}.png").read_bytes()).decode() if mode == "picture" else None
-                    r = ask_model(model, messages(lang, "app" if mode == "picture" else mode, p, image))
+                    r = ask_model(model, messages(lang, "app" if mode == "picture" else mode, p, image), int(pid.partition("#")[2] or 1) - 1)
                     row["answer"] = r["message"].get("content", "")
                     row["tokens"], row["prompt_tokens"] = r.get("eval_count"), r.get("prompt_eval_count")
                     row["tokens_per_s"] = round((r.get("eval_count") or 0) / max(1e-9, (r.get("eval_duration") or 1) / 1e9), 1)
                     row["cut"] = r.get("done_reason") == "length"
-                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"))
+                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"), load(lang).get("unasked"), p.get("kind") == "letter")
             except Exception as e:  # a failed question is asked again at the next start
                 row["error"] = str(e)[:300]
             row["seconds"] = round(time.time() - began, 1)
@@ -369,35 +375,43 @@ def run(args, out):
 
 def rescore(rows):
     texts = {c: {p["id"]: p for p in load(c)["prompts"]} for c in LANGS}
+    unasked = {c: load(c).get("unasked") for c in LANGS}
     for (_, lang, mode, pid), r in rows.items():
         if r.get("error") or mode == "search":
             continue
-        p = texts[lang]["appointment" if mode == "picture" else pid]
+        p = texts[lang]["appointment" if mode == "picture" else pid.split("#")[0]]
         need = [] if pid == "picture2" else p["need"]
-        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"), p.get("avoid"))
+        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"), p.get("avoid"), unasked[lang], p.get("kind") == "letter")
 
 
 def summary(rows):
-    """Percent of the points per model and language, one table per mode (Markdown)."""
+    """Percent of the points per model and language, one table per mode (Markdown); "app" also apart for letters to send
+    and for everything else (understanding and explaining)."""
+    letters = {p["id"] for p in load("en")["prompts"] if p.get("kind") == "letter"}
     cells, speed = defaultdict(list), defaultdict(list)
-    for (model, lang, mode, _), r in rows.items():
-        if not r.get("error"):
-            cells[mode, model, lang].append(r["points"])
+    for (model, lang, mode, pid), r in rows.items():
+        if r.get("error"):
+            continue
+        part = "app: letters" if pid.split("#")[0] in letters else "app: understand and explain"
+        for table in (mode, part) if mode == "app" else (mode,):
+            cells[table, model, lang].append(r["points"])
             if r.get("tokens_per_s"):
-                speed[mode, model].append(r["tokens_per_s"])
+                speed[table, model].append(r["tokens_per_s"])
+    most = {t: max(len(v) for (table, _, _), v in cells.items() if table == t) for t in {k[0] for k in cells}}
     lines = []
-    for mode in ("app", "docs", "bare", "picture", "search"):
-        models = sorted({m for (md, m, _) in cells if md == mode})
+    for table in ("app", "app: letters", "app: understand and explain", "docs", "bare", "picture", "search"):
+        models = sorted({m for (t, m, _) in cells if t == table})
         if not models:
             continue
-        lines += [f"\n### {mode}\n", "| model | " + " | ".join(LANGS) + " | tokens/s |", "|---" * (len(LANGS) + 2) + "|"]
+        lines += [f"\n### {table} ({most[table]} per cell, else the number in brackets)\n",
+                  "| model | " + " | ".join(LANGS) + " | tokens/s |", "|---" * (len(LANGS) + 2) + "|"]
         for m in models:
             row = []
             for c in LANGS:
-                v = cells.get((mode, m, c))
-                row.append(f"{100 * sum(v) / len(v):.0f}" + ("" if len(v) == {"app": 14, "bare": 14, "docs": 3, "picture": 2, "search": 1}[mode] else f" ({len(v)})") if v else "")
-            s = speed[mode, m]
-            lines.append(f"| {m} | " + " | ".join(row) + f" | {sum(s) / len(s):.1f} |" if s else f"| {m} | " + " | ".join(row) + " | |")
+                v = cells.get((table, m, c))
+                row.append(f"{100 * sum(v) / len(v):.0f}" + ("" if len(v) == most[table] else f" ({len(v)})") if v else "")
+            s = speed[table, m]
+            lines.append(f"| {m} | " + " | ".join(row) + (f" | {sum(s) / len(s):.1f} |" if s else " | |"))
     return "\n".join(lines)
 
 
@@ -410,6 +424,8 @@ def main():
     a.add_argument("--langs", type=split, default=LANGS)
     a.add_argument("--mode", type=split, default=["app"], help="app, docs, bare")
     a.add_argument("--parts", type=split, default=["chat"], help="chat, picture, search")
+    a.add_argument("--only", type=split, default=[], help="only these prompts, e.g. cancel,school")
+    a.add_argument("--repeat", type=int, default=1, help="ask each prompt so often, each time with another seed")
     a.add_argument("--out", type=Path, default=HERE / "results" / "answers.jsonl")
     a.add_argument("--minutes", type=float, default=0, help="stop after this time (the next start goes on)")
     a.add_argument("--pull", action="store_true", help="download a missing model with Ollama")

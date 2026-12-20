@@ -11,6 +11,7 @@ Needs Python 3.9 or newer and Ollama on the same computer. No packages. From thi
 - A model that is not installed is skipped. `--pull` downloads it.
 - A stopped run goes on where it was. `--minutes 120` stops it after two hours.
 - Image models: add `--parts chat,picture`. Search models: `--parts search`.
+- The same letters several times, to compare two models: `--langs fa --only cancel,school --repeat 3`.
 - The answers are in `results/answers.jsonl`. Send that file back. It holds only the invented texts of `texts/` and the answers.
 - `python run.py --summary` shows the table, `python run.py --read --models qwen3:14b --langs fa` the answers.
 
@@ -20,7 +21,7 @@ On GitHub: the workflow "Model languages (measurement)", started by hand, for mo
 
 ## What is measured
 
-Fourteen short everyday prompts per language: a greeting, capitals, an explanation, letters to write, pasted letters to
+Fifteen short everyday prompts per language: a greeting, capitals, an explanation, six letters to write, pasted letters to
 understand. An answer gets 1, 0.5 or 0 points: right language and script, no other language mixed in, no endless
 repeats, long enough, the facts it must hold. `app` sends the instructions of the app, `bare` only the question, `docs`
 the letters as documents. Options as in the app: no thinking, a window of 4096, a fixed seed.
@@ -36,7 +37,7 @@ never higher. High numbers that nobody read count as "usable".
 
 | Grade | Points (`app`) | What the app does |
 | --- | --- | --- |
-| good | 85 % or more, and read: a letter could be sent as it is | nothing to say |
-| usable | 65 % or more | may be chosen by itself; the Model Hub says "with some mistakes" |
+| good | 85 % or more, and read: understands, explains, and its letters can be sent as they are | nothing to say |
+| usable | 65 % or more: understands and explains, but its letters need checking | may be chosen by itself; the Model Hub says so |
 | poor | less, or the reader found it hard to understand | not recommended, not chosen by itself while something better fits |
 | unknown | not measured | treated as before: no warning, no praise |

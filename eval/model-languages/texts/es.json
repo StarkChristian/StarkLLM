@@ -46,7 +46,8 @@
     "estimada cliente",
     "estimado inquilino",
     "estimado paciente"
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "appointment",
@@ -105,7 +106,8 @@
     [
      "hospital"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "soup",
@@ -127,6 +129,17 @@
     [
      "31"
     ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
    ]
   },
   {
@@ -145,7 +158,8 @@
     [
      "música"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "capitals",
@@ -195,7 +209,36 @@
     "estimada cliente",
     "estimado inquilino",
     "estimado paciente"
-   ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Escribe una carta corta al profesor de mi hijo, el señor Navarro: mi hijo Leo tiene cita con el médico mañana y va a faltar. Pídele que justifique la ausencia.",
+   "need": [
+    [
+     "navarro"
+    ],
+    [
+     "leo"
+    ],
+    [
+     "ausencia",
+     "falta",
+     "ausente"
+    ]
+   ],
+   "avoid": [
+    "estimado empleado",
+    "estimada empleada",
+    "querido empleado",
+    "estimado colega",
+    "estimado cliente",
+    "estimada cliente",
+    "estimado inquilino",
+    "estimado paciente"
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [

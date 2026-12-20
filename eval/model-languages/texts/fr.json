@@ -45,7 +45,8 @@
     "chère cliente",
     "cher locataire",
     "cher patient"
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "appointment",
@@ -105,7 +106,8 @@
     [
      "hôpital"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "soup",
@@ -127,6 +129,17 @@
     [
      "31"
     ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
    ]
   },
   {
@@ -145,7 +158,8 @@
      "musique",
      "volume"
     ]
-   ]
+   ],
+   "kind": "letter"
   },
   {
    "id": "capitals",
@@ -194,7 +208,35 @@
     "chère cliente",
     "cher locataire",
     "cher patient"
-   ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Écris une courte lettre au professeur de mon fils, Monsieur Garnier : mon fils Léo a un rendez-vous chez le médecin demain et sera absent. Demande-lui d’excuser son absence.",
+   "need": [
+    [
+     "garnier"
+    ],
+    [
+     "léo"
+    ],
+    [
+     "absence",
+     "absent"
+    ]
+   ],
+   "avoid": [
+    "cher employé",
+    "chère employée",
+    "cher collègue",
+    "chère collègue",
+    "cher client",
+    "chère cliente",
+    "cher locataire",
+    "cher patient"
+   ],
+   "kind": "letter"
   }
  ],
  "picture": [
