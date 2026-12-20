@@ -421,5 +421,7 @@
   "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "نسخهٔ پشتیبان ذخیره شد، اما StarkLLM هنوز نتوانست نسخهٔ ذخیره‌شده را آزمایش کند. نسخه نگه داشته می‌شود و بعداً آزمایش می‌شود.",
   "The backup could not be made.": "نسخهٔ پشتیبان ساخته نشد.",
   "StarkLLM backup": "پشتیبان‌گیری StarkLLM",
-  "StarkLLM backup failed": "پشتیبان‌گیری StarkLLM ناموفق بود"
+  "StarkLLM backup failed": "پشتیبان‌گیری StarkLLM ناموفق بود",
+  "Downloading AI model {model} (about {size})...": "در حال دانلود مدل هوش مصنوعی {model} (حدود {size})...",
+  "The download is about {size}.": "حجم دانلود حدود {size} است."
 }

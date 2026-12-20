@@ -421,5 +421,7 @@
   "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "Die Sicherung wurde gespeichert, aber StarkLLM konnte die gespeicherte Kopie noch nicht prüfen. Die Kopie bleibt und wird später geprüft.",
   "The backup could not be made.": "Die Sicherung konnte nicht erstellt werden.",
   "StarkLLM backup": "StarkLLM-Sicherung",
-  "StarkLLM backup failed": "StarkLLM-Sicherung fehlgeschlagen"
+  "StarkLLM backup failed": "StarkLLM-Sicherung fehlgeschlagen",
+  "Downloading AI model {model} (about {size})...": "KI-Modell {model} wird heruntergeladen (etwa {size})...",
+  "The download is about {size}.": "Der Download ist etwa {size} groß."
 }

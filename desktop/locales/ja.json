@@ -421,5 +421,7 @@
   "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "バックアップは保存されましたが、StarkLLM は保存したコピーをまだテストできませんでした。コピーは残し、後でテストします。",
   "The backup could not be made.": "バックアップを作成できませんでした。",
   "StarkLLM backup": "StarkLLM のバックアップ",
-  "StarkLLM backup failed": "StarkLLM のバックアップに失敗しました"
+  "StarkLLM backup failed": "StarkLLM のバックアップに失敗しました",
+  "Downloading AI model {model} (about {size})...": "AI モデル {model} をダウンロード中（約 {size}）...",
+  "The download is about {size}.": "ダウンロードのサイズは約 {size} です。"
 }

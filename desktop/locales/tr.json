@@ -421,5 +421,7 @@
   "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "Yedek kaydedildi, ancak StarkLLM kaydedilen kopyayı henüz sınayamadı. Kopya saklanır ve daha sonra sınanır.",
   "The backup could not be made.": "Yedek oluşturulamadı.",
   "StarkLLM backup": "StarkLLM yedeği",
-  "StarkLLM backup failed": "StarkLLM yedeği başarısız oldu"
+  "StarkLLM backup failed": "StarkLLM yedeği başarısız oldu",
+  "Downloading AI model {model} (about {size})...": "Yapay zeka modeli indiriliyor: {model} (yaklaşık {size})...",
+  "The download is about {size}.": "İndirme yaklaşık {size} boyutundadır."
 }

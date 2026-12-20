@@ -608,7 +608,10 @@ async function ensureOllama(status, progress, warnings) {
       warnings.push(t('The AI model {model} is not on this PC, and StarkLLM is fully offline, so it was not downloaded. Turn off "Fully offline" in Settings > Privacy and permissions to download it.', { model: name }));
       continue;
     }
-    if (why && name === choice.text) status(why);
+    // the size is named before the download begins, with the model really chosen
+    const big = modelTiers.sizeOf(modelTiers.tiersFile(engineDir()), name);
+    if (why && name === choice.text) status(big ? `${why} ${t('The download is about {size}.', { size: big })}` : why);
+    else if (big) status('Downloading AI model {model} (about {size})...', { model: name, size: big });
     else status('Downloading AI model {model}...', { model: name });
     try {
       await pullWithRetry(name, progress);

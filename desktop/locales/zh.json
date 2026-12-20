@@ -421,5 +421,7 @@
   "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "备份已保存，但 StarkLLM 还无法测试已保存的副本。副本会保留，稍后再测试。",
   "The backup could not be made.": "无法创建备份。",
   "StarkLLM backup": "StarkLLM 备份",
-  "StarkLLM backup failed": "StarkLLM 备份失败"
+  "StarkLLM backup failed": "StarkLLM 备份失败",
+  "Downloading AI model {model} (about {size})...": "正在下载 AI 模型 {model}（约 {size}）...",
+  "The download is about {size}.": "下载大小约为 {size}。"
 }

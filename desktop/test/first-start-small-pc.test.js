@@ -65,3 +65,23 @@ test('without Ollama and without an earlier choice the model of this PC is named
   const src = require('fs').readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
   assert.match(src, /modelsWithoutOllama\(/);
 });
+
+test('the download size of the chosen model is in the start text, in every language, from the table that matches the model hub', () => {
+  const fs = require('fs');
+  const i18n = require('../i18n');
+  const file = tiers.tiersFile(path.join(__dirname, '..', '..'));
+  for (const tier of TIERS) for (const name of [tier.text, ...(tier.text_also || []), tier.vision]) assert.ok(tiers.sizeOf(file, name), `no size for ${name}`);
+  assert.equal(tiers.sizeOf(file, 'qwen3:4b-instruct'), '2.5 GB');
+  assert.equal(tiers.sizeOf(file, 'nomic-embed-text:latest'), '274 MB');
+  assert.equal(tiers.sizeOf(file, 'unknown:1b'), null);
+  assert.equal(tiers.sizeOf(file, '_about'), null);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
+  assert.match(src, /sizeOf\(modelTiers\.tiersFile\(engineDir\(\)\), name\)/);
+  for (const code of i18n.LANGUAGES.filter((c) => c !== 'en')) {
+    for (const key of ['Downloading AI model {model} (about {size})...', 'The download is about {size}.']) {
+      const text = i18n.tIn(code, key, { model: 'm', size: '2.5 GB' });
+      assert.notEqual(text, i18n.format(key, { model: 'm', size: '2.5 GB' }), `${code}: ${key}`);
+      assert.match(text, /2\.5 GB/, code);
+    }
+  }
+});
