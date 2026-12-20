@@ -225,10 +225,8 @@ struct AnswerView: View {
                         Label(Self.readable(name), systemImage: "doc.text")
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(Text(verbatim: Self.readable(name)))
-                            .font(.footnote)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(.themeCard, in: .rect(cornerRadius: 8))
+                            // no card behind it: it looked like a button, and a tap does nothing
+                            .font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
             }

@@ -1606,14 +1606,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Şurada sorar:"
+            "state": "needs_review",
+            "value": "Soru yeri:"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏يسأل في"
+            "state": "needs_review",
+            "value": "‏السؤال في"
           }
         },
         "fa": {
