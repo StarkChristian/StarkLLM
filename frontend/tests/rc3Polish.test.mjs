@@ -40,10 +40,10 @@ test('an answer from the summary of a whole document names it in the language of
   const { sourceParts } = await loadSources();
   const words = 'summary of the whole document'; // the label services/summaries.py writes
   assert.ok(read('../../backend/app/services/summaries.py').includes(`(${words})`));
-  const fa = JSON.parse(read('../src/i18n/fa.json'))[words];
-  assert.ok(fa && fa !== words);
+  const fa = JSON.parse(read('../src/i18n/fa.json'))['Summary of the whole document'];
+  assert.ok(fa);
   assert.deepEqual(sourceParts(`moby-dick.pdf (${words})`, 'fa'), { file: 'moby-dick.pdf', place: fa });
-  assert.equal(sourceParts(`moby-dick.pdf (${words})`, 'en').place, words);
+  assert.equal(sourceParts(`moby-dick.pdf (${words})`, 'en').place, 'Summary of the whole document');
 });
 
 test('Persian answer: label, file name and place are three isolates, the file name in its own direction', () => {

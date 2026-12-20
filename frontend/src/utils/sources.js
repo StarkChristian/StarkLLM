@@ -22,7 +22,7 @@ export function readableLocator(locator, lang) {
   let p;
   if ((p = rest.match(/^Page (\d+)$/))) where = tr('Page {page}', { page: Number(p[1]) });
   else if (rest === 'Image') where = tr('Photo');
-  else if (rest === 'summary of the whole document') where = tr('summary of the whole document');
+  else if (rest === 'summary of the whole document') where = tr('Summary of the whole document');
   else if ((p = rest.match(/^Chunk (\d+)$/))) where = tr('Part {part}', { part: Number(p[1]) });
   else if ((p = rest.match(/^Time (\d{2}:\d{2}:\d{2})$/))) where = tr('at {time}', { time: p[1] });
   else if ((p = rest.match(/^Sheet '(.+)' \(chunk (\d+)\)$/))) where = tr('Sheet "{sheet}"', { sheet: p[1] });
