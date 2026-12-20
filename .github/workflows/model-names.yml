@@ -74,5 +74,5 @@ jobs:
         if: always()
         with:
           name: same-questions-${{ strategy.job-index }}
-          path: answers.jsonl
+          path: answers.jsonl*
           retention-days: 30

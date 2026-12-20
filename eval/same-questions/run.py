@@ -49,8 +49,21 @@ WEB = {
 }
 
 
-def plan(web_pages=False):
+# weekdays of web pages in the languages that write them quite differently
+POOL = [("Stadtbad Arlefeld", "https://stadtbad-arlefeld.example/zeiten", "Stadtbad Arlefeld: Mo-Fr 6:30-21:00 Uhr, Sa 9:00-18:00 Uhr, sonntags geschlossen. Eintritt 4 Euro."),
+        ("Arlefeld - Freizeit", "https://arlefeld.example/freizeit", "Das Stadtbad Arlefeld hat drei Becken und eine Sauna. Haustiere sind nicht erlaubt.")]
+DAYS = {
+    "fa": {"closed": "\u0628\u0644\u06cc\u062a \u0645\u0648\u0632\u0647 Lindenhain \u0686\u0646\u062f \u0627\u0633\u062a \u0648 \u0686\u0647 \u0631\u0648\u0632\u06cc \u0628\u0633\u062a\u0647 \u0627\u0633\u062a\u061f", "open": "\u0645\u0648\u0632\u0647 Lindenhain \u0627\u0632 \u0686\u0647 \u0631\u0648\u0632\u06cc \u062a\u0627 \u0686\u0647 \u0631\u0648\u0632\u06cc \u0628\u0627\u0632 \u0627\u0633\u062a\u061f", "pool": "Stadtbad Arlefeld \u0686\u0647 \u0631\u0648\u0632\u06cc \u0628\u0633\u062a\u0647 \u0627\u0633\u062a\u061f"},
+    "ar": {"closed": "\u0643\u0645 \u0633\u0639\u0631 \u062a\u0630\u0643\u0631\u0629 \u0645\u062a\u062d\u0641 Lindenhain \u0648\u0641\u064a \u0623\u064a \u064a\u0648\u0645 \u064a\u0643\u0648\u0646 \u0645\u063a\u0644\u0642\u064b\u0627\u061f", "open": "\u0645\u0646 \u0623\u064a \u064a\u0648\u0645 \u0625\u0644\u0649 \u0623\u064a \u064a\u0648\u0645 \u064a\u0641\u062a\u062d \u0645\u062a\u062d\u0641 Lindenhain\u061f", "pool": "\u0641\u064a \u0623\u064a \u064a\u0648\u0645 \u064a\u0643\u0648\u0646 Stadtbad Arlefeld \u0645\u063a\u0644\u0642\u064b\u0627\u061f"},
+    "tr": {"closed": "Lindenhain müzesinin bileti ne kadar ve müze hangi gün kapalı?", "open": "Lindenhain müzesi hangi günden hangi güne kadar açık?", "pool": "Stadtbad Arlefeld hangi gün kapalı?"},
+    "ja": {"closed": "Lindenhain 博物館の入館料はいくらで、何曜日が休みですか？", "open": "Lindenhain 博物館は何曜日から何曜日まで開いていますか？", "pool": "Stadtbad Arlefeld は何曜日が休みですか？"},
+}
+
+
+def plan(web_pages=False, days=False):
     """(name, interface language, question, web search on, follows the answer before it)"""
+    if days:
+        return [(f"days {name} {lang}", lang, text, True, False) for lang, texts in DAYS.items() for name, text in texts.items()]
     if web_pages:
         return [(f"web {name} {lang}", lang, text, True, False) for lang, texts in WEB.items() for name, text in texts.items()]
     out = [(f"{name}, web {'on' if web else 'off'}", lang, text, web, False) for name, lang, text in WITH_ME for web in (False, True)]
@@ -65,6 +78,7 @@ def main():
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--only", default="", help="questions whose name holds this")
     p.add_argument("--web", action="store_true", help="the questions with invented web pages instead")
+    p.add_argument("--days", action="store_true", help="weekdays of web pages in fa, ar, tr and ja instead")
     p.add_argument("--fake", action="store_true", help="no model: to try this script")
     p.add_argument("--out", default="answers.jsonl")
     args = p.parse_args()
@@ -98,10 +112,11 @@ def main():
 
         def text(self, query, **k):
             searched.append([query, k.get("region")])
-            return [{"title": t, "href": h, "body": b} for t, h, b in PAGES] if args.web else []
+            return [{"title": t, "href": h, "body": b} for t, h, b in (POOL if "Arlefeld" in query else PAGES)] if args.web or args.days else []
     chat_module.DDGS = NothingFound
     chat_module.wikipedia_search = lambda *a, **k: []
     real = chat_module.llm_service.generate_chat
+    live = open(args.out + ".live.txt", "a", encoding="utf-8")
 
     def generate(*a, **k):
         stream = k.get("stream", a[2] if len(a) > 2 else False)
@@ -117,6 +132,8 @@ def main():
             written.append("")
             for part in answer:
                 written[at] += str(part)
+                live.write(str(part))  # also what an answer wrote that never ended
+                live.flush()
                 yield part
         return parts()
     chat_module.llm_service.generate_chat = generate
@@ -126,7 +143,7 @@ def main():
     with open(args.out, "a", encoding="utf-8") as out:
         for n in range(args.rounds):
             chat_id = None
-            for title, lang, text, web, follows in plan(args.web):
+            for title, lang, text, web, follows in plan(args.web, args.days):
                 if args.only not in title:
                     continue
                 del searched[:], written[:], modes[:]
