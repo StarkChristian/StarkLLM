@@ -138,7 +138,8 @@ struct RootView: View {
             case .privacy:
                 PrivacyView(pc: pc).menuButton()
             case .pc, .settings, .help:
-                ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) }).menuButton()
+                ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) },
+                           privacy: { path.append(.privacy) }).menuButton()
             }
         }
     }
