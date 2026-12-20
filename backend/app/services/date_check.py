@@ -392,8 +392,9 @@ _GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo)\s+|(?:
 # Chinese also with a subject between (MSI, everyday kit, 13 Dec 2026: "**2027年1月12日** で、その日は **木曜日** です",
 # "令和9年1月21日で、これは**土曜日**です"): "で、その日は", "で、これは", "、この日は", "で、", "，这天是", "，那天是",
 # "这是", "，当天为"; the Turkish "tarihinde, haftanın" before "<weekday> günü" (MSI, 13 Dec 2026: "12 Ocak 2027
-# tarihinde, haftanın Perşembe günü")
-_GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
+# tarihinde, haftanın Perşembe günü"); the Persian "a" ("is a Wednesday"; a bold "a" + Saturday is not Sunday), "equal to"
+# and a bracket with the same day in the other calendar (MSI, 20 Dec 2026: "20 Ordibehesht 1406 (10 May 2027) is a ...")
+_GAP_AFTER = re.compile(r"\s*(?:[)\uff09]\s*(?=(?:is|falls|was|ist|fällt|est|tombe|es|cae|è|cade|\u06cc\u06a9|\u0631\u0648\u0632|\u0645\u0637\u0627\u0628\u0642|\u0628\u0631\u0627\u0628\u0631|\u0645\u0635\u0627\u062f\u0641|\u06cc\u0639\u0646\u06cc|\u064a\u0648\u0627\u0641\u0642|\u0647\u0648)\b))?(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
                         r"tarih(?:inde|i)\s*,?\s*(?:haftanın\s+)?(?=\w+\s+günü)|"
                         r"(?:(?:which|that)\s+)?(?:falls on|is on|is|was|will be|will fall on)\s+(?:a\s+)?|a\s+|"
                         r"(?:(?:welcher|welches|der|das)\s+)?(?:ist|war|fällt auf)\s+(?:ein(?:en)?\s+)?|"
@@ -404,7 +405,9 @@ _GAP_AFTER = re.compile(r"\s*(?:[,\u060c\uff0c\u3001]\s*)?(?:[(\uff08]\s*)?(?:"
                         r"(?:(?:这|那)一?天|当天|这|那|此日|该日)?\s*(?:是|为)|即|也就是|"
                         r"(?:で\s*[、，,]?\s*)?(?:(?:その日|この日|当日|同日|これ|それ)\s*[はが]|は)|で\s*[、，,]|"
                         r"(?:\u0627\u0644\u0630\u064a\s+)?\u064a\u0648\u0627\u0641\u0642\s+|\u0648\u0647\u0648\s+|"
-                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+)?\s*", re.IGNORECASE)
+                        r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+|"
+                        r"(?:\u0645\u0637\u0627\u0628\u0642|\u0628\u0631\u0627\u0628\u0631|\u0645\u0635\u0627\u062f\u0641)\s+(?:\u0627\u0633\u062a\s+)?(?:\u0628\u0627\s+)?(?:\u0631\u0648\u0632\s+)?|"
+                        r"\u06cc\u06a9(?:\s+(?=(?:\u06cc\u06a9|\u062f\u0648|\u0633\u0647|\u0686\u0647\u0627\u0631|\u067e\u0646\u062c|\u062c\u0645\u0639\u0647))|\s{2,}(?=\u0634\u0646\u0628\u0647)))?\s*", re.IGNORECASE)
 # Markdown emphasis around a date or a weekday ("**21 January 2027**", "__Monday__", "*Montag*"): read as blanks of the
 # same length, so the places of the dates stay those of the answer (a "_" inside a word stays)
 _EMPHASIS = re.compile(r"\*+|(?<![^\W_])_+|_+(?![^\W_])")
@@ -522,6 +525,9 @@ WEEKDAY_ASKED = re.compile(
 def _asked_alone(text: str, found) -> Optional[Tuple[int, int, int]]:
     """For a question for a weekday: the weekday said when the answer names one weekday only, and all its dates are one
     and the same day: that weekday is the one of that day, wherever it stands. (weekday, start, end of its first)"""
+    from app.services import relative_days
+    if relative_days.find(text):
+        return None            # "I know that today is Sunday, but for 10 May 2027 ...": the weekday of another day
     words = [m for m in _WEEKDAY.finditer(text) if _weekday_index(m.group(0)) is not None]
     days = {f[2][0] for f in found}
     if len({_weekday_index(m.group(0)) for m in words}) != 1 or len(days) != 1 or any(f[3] for f in found):
