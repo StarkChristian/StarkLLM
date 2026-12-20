@@ -2964,5 +2964,5 @@
   "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} بارگذاری نشد، چون نشست شما پایان یافته بود. لطفاً پس از ورود، فایل را دوباره اضافه کنید.",
   "Shall StarkLLM tell you when an answer is ready?": "می‌خواهید StarkLLM وقتی پاسخ آماده شد به شما خبر بدهد؟",
   "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "این پاسخ کمی طول کشید. با اعلان می‌توانید تا رسیدن پاسخ بعدی کار دیگری انجام دهید. مک شما یک بار برای این کار اجازه می‌خواهد.",
-  "Yes, tell me": "بله، خبر بده"
+  "Yes, tell me": "بله، خبر بدهید"
 }

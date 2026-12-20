@@ -424,6 +424,5 @@
   "StarkLLM backup failed": "StarkLLM のバックアップに失敗しました",
   "Downloading AI model {model} (about {size})...": "AI モデル {model} をダウンロード中（約 {size}）...",
   "The download is about {size}.": "ダウンロードのサイズは約 {size} です。",
-  "StarkLLM tells you here": "StarkLLM はここでお知らせします",
-  "You hear from it when a long answer is ready.": "長い回答ができたときに通知が届きます。"
+  "StarkLLM tells you here": "StarkLLM はここでお知らせします"
 }

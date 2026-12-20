@@ -424,6 +424,5 @@
   "StarkLLM backup failed": "Échec de la sauvegarde de StarkLLM",
   "Downloading AI model {model} (about {size})...": "Téléchargement du modèle d'IA {model} (environ {size})...",
   "The download is about {size}.": "Le téléchargement représente environ {size}.",
-  "StarkLLM tells you here": "StarkLLM vous prévient ici",
-  "You hear from it when a long answer is ready.": "Vous serez prévenu quand une longue réponse sera prête."
+  "StarkLLM tells you here": "StarkLLM vous prévient ici"
 }

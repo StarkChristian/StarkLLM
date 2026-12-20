@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ASK_MS, LONG_MS, answerNotice, noticeAsked, noticeFor, noticeOn, noticeQuestion, setNoticeOn, tellReady } from '../src/utils/answerReady.js';
+import { ASK_MS, LONG_MS, allowNotices, answerNotice, noticeAsked, noticeFor, noticeOn, noticeQuestion, setNoticeOn, tellReady } from '../src/utils/answerReady.js';
 import { createAnswers } from '../src/utils/chatTurn.js';
 
 const done = (extra = {}) => ({ workspaceId: 2, chatId: 7, text: 'Die Frist ist am 3. Mai.', startedAt: 1000, stopped: false, ...extra });
@@ -93,4 +93,24 @@ test('on a Mac the user is asked in the app first, once, after an answer that to
   assert.equal(tellReady(done(), { bridge, on: true, now: LATER, mac: false, asked: noticeAsked(win) }), true);
   answerNotice(true, { bridge, storage: win, mac: false });
   assert.equal(calls.filter((c) => c === 'allow').length, 2);
+});
+
+test('the weekly backup, switched on, lets a Mac ask at once and only once; a "No" to answers stays a no', () => {
+  const store = () => { const kept = {}; return { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } }; };
+  let asked = 0;
+  const bridge = { ready: () => {}, allow: () => { asked += 1; } };
+  const storage = store();
+  allowNotices({ bridge, storage, mac: false });
+  assert.equal(asked, 0);
+  answerNotice(false, { bridge, storage, mac: true });
+  allowNotices({ bridge, storage, mac: true });
+  allowNotices({ bridge, storage, mac: true });
+  assert.equal(asked, 1);
+  assert.equal(noticeOn(storage), false);
+  // macOS has asked: an answer is told without the question of the app
+  const fresh = store();
+  allowNotices({ bridge, storage: fresh, mac: true });
+  assert.equal(tellReady(done(), { bridge, on: noticeOn(fresh), now: 1000 + ASK_MS, mac: true, asked: noticeAsked(fresh) }), true);
+  const page = readFileSync(new URL('../src/components/AutomaticBackupSettings.jsx', import.meta.url), 'utf8');
+  assert.match(page, /fail\(await api\.configure\([^;]*;\n\s*allowNotices\(\);/);   // only after it was saved
 });

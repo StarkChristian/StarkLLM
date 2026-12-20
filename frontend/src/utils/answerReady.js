@@ -41,16 +41,23 @@ export const noticeQuestion = {
   set: (place) => { question = place; listeners.forEach((l) => l()); },
 };
 
+// The user wants to be told something (an answer, the weekly backup): macOS asks for its permission, once
+export function allowNotices({ bridge = noticeBridge(), storage = globalThis.localStorage, mac = onMac() } = {}) {
+  if (!mac) return;
+  try {
+    if (storage.getItem(ASKED) === 'yes') return;
+    storage.setItem(ASKED, 'yes');
+  } catch { /* private window */ }
+  noticeQuestion.set(null);
+  bridge?.allow?.();
+}
+
 // The user's answer, here or with the switch in Settings
 export function answerNotice(yes, { bridge = noticeBridge(), storage = globalThis.localStorage, mac = onMac() } = {}) {
-  let first = mac && yes;
-  try {
-    if (storage.getItem(ASKED) === 'yes') first = false;
-    else storage.setItem(ASKED, yes ? 'yes' : 'no');
-  } catch { /* private window */ }
   setNoticeOn(yes, storage);
   noticeQuestion.set(null);
-  if (first) bridge?.allow?.();
+  if (yes) allowNotices({ bridge, storage, mac });
+  else try { if (!noticeAsked(storage)) storage.setItem(ASKED, 'no'); } catch { /* private window */ }
 }
 
 export function tellReady(answer, { bridge = noticeBridge(), on = noticeOn(), now = Date.now(), mac = onMac(), asked = noticeAsked() } = {}) {

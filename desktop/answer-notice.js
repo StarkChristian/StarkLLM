@@ -16,7 +16,7 @@ function createAnswerNotice({ Notification, getWindow, openWindow, log = () => {
     allow() {
       if (!Notification.isSupported()) return false;
       try {
-        shown.set(0, new Notification({ title: t('StarkLLM tells you here'), body: t('You hear from it when a long answer is ready.') }));
+        shown.set(0, new Notification({ title: t('StarkLLM tells you here') }));
         shown.get(0).show();
         return true;
       } catch (e) {

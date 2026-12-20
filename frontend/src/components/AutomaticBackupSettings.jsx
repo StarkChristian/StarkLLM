@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, CheckCircle, AlertTriangle, Loader, FolderOpen, Cloud } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t, locale } from '../i18n';
+import { allowNotices } from '../utils/answerReady';
 
 // Settings > Backup > Automatic backup. The desktop app makes the backups (it can reach the user's folders, the engine may
 // not): one encrypted file per week into the chosen folder, tested twice, the oldest copies replaced.
@@ -67,6 +68,7 @@ export default function AutomaticBackupSettings() {
   const save = () => run('save', async () => {
     if (pass && pass !== pass2) throw new Error(t('The two passphrases are not the same.'));
     fail(await api.configure({ folder, keep, passphrase: pass || undefined }));
+    allowNotices(); // a failed backup is told with a notice: a Mac asks for its permission now, not at the first failure
     setPass(''); setPass2('');
   });
   const now = () => run('now', async () => {
