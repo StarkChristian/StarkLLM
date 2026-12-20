@@ -124,7 +124,8 @@
  },
  "Turkish": {
   "asks": [
-   "(?<!\\bbu )\\b(?:mektup|e-?posta|mail|dilekçe)\\w*\\s+(?:\\w+\\s+){0,3}(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b"
+   "(?<!\\bbu )\\b(?:mektup|e-?posta|mail|dilekçe)\\w*\\s+(?:\\w+\\s+){0,3}(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b",
+   "(?<!hakkında )(?<!üzerine )(?<!dair )\\b(?:resm[iî]|kibar|nazik)(?:\\s+(?:ve|bir|kısa|resm[iî]|kibar|nazik)){0,4}\\s+yazı\\s+(?:yaz|yazar mısın\\w*|yazın\\w*|hazırla\\w*)\\b"
   ],
   "friends": "\\b(?:arkadaşım(?:a|lara)?|arkadaşlarıma|dostuma?|anneme|babama|aileme|ablama|abime|ağabeyime|kardeşime|oğluma|kızıma|eşime|karıma|kocama|sevgilime|nişanlıma|büyükanneme|anneanneme|babaanneme|dedeme|teyzeme|halama|amcama|dayıma|kuzenime)\\b",
   "who": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.",
