@@ -243,6 +243,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     var level = "work"
     var statusFails: Problem?
     var homeFails = false
+    /// the deadlines cannot be read
+    var deadlinesFail: Problem?
     var messages: [SessionMessage]?
     /// what an answer streams in
     var pieces: [String]?
@@ -309,7 +311,8 @@ class FakeChat: ChatService, @unchecked Sendable {
         ])
     }
     func deadlines() async throws -> Deadlines {
-        try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
+        if let deadlinesFail { throw APIError(deadlinesFail) }
+        return try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
     }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {

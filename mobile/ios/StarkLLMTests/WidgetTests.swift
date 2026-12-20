@@ -17,10 +17,35 @@ struct WidgetTests {
     }
 
     @Test func theNextThreeOpenDeadlines() throws {
-        let data = WidgetData(try deadlines(), locked: false)
+        let data = WidgetData(try deadlines(), locked: false, now: noonUTC(2026, 12, 1), timeZone: .gmt)
         #expect(data.count == 4)
         #expect(data.items?.map { Bidi.plain($0.what) } == ["B · 12 EUR", "c.pdf", "A"])
         #expect(data.items?.map(\.urgent) == [true, false, true])
+    }
+
+    @Test func theLinesAreCountedAgainForEachDay() throws {
+        let data = WidgetData(try deadlines(), locked: false, now: noonUTC(2026, 12, 1), timeZone: .gmt)
+        // "c" (3 December) was not urgent when the file was written
+        #expect(data.items(on: noonUTC(2026, 12, 1), timeZone: .gmt)?.map(\.urgent) == [true, false, true])
+        let later = try #require(data.items(on: noonUTC(2026, 12, 3), timeZone: .gmt))
+        #expect(later.map(\.key) == ["c", "b", "a"] && later.map(\.urgent) == [true, true, true], "c is due today and first")
+        #expect(WidgetData(count: 1, items: nil).items(on: .now) == nil, "the app lock: no lines")
+        let odd = WidgetData(count: 1, items: [.init(key: "k", date: "bald", what: "W", urgent: true)])
+        #expect(odd.items(on: noonUTC(2026, 12, 3))?.first?.urgent == true, "a date that cannot be read keeps what the file says")
+    }
+
+    @Test func theTimelineHasAnEntryJustAfterEachMidnight() throws {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        func at(_ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date { berlin.date(from: DateComponents(year: 2026, month: m, day: d, hour: h, minute: min))! }
+        let now = at(12, 20, 22, 30)
+        let dates = WidgetData.entryDates(from: now, calendar: berlin)
+        #expect(dates.count == 8 && dates[0] == now)
+        #expect(dates[1] == at(12, 21, 0, 0).addingTimeInterval(1), "just after the coming midnight")
+        // over the summer-time change of 29 March (a day of 23 hours) every entry is one second after a midnight
+        let spring = WidgetData.entryDates(from: at(3, 27, 12, 0), calendar: berlin)
+        #expect(spring.dropFirst().allSatisfy { berlin.startOfDay(for: $0).addingTimeInterval(1) == $0 })
+        #expect(berlin.dateComponents([.day], from: spring[2], to: spring[3]).day == 1 && spring[3].timeIntervalSince(spring[2]) == 23 * 3600)
     }
 
     @Test func withTheAppLockOnlyTheCountIsInTheFile() throws {
