@@ -405,55 +405,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC schaltet vollständig offline. Prüfen Sie es auf dem PC; dieses Gerät erreicht ihn wieder, wenn Sie es dort zurückschalten."
+            "value": "Der PC schaltet vollständig offline. Prüfen Sie es auf dem PC; dieses Gerät erreicht ihn wieder, wenn Sie die Verbindung dort wieder einschalten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC is switching fully offline. Check it on the PC; this device can reach it again when you switch it back there."
+            "value": "The PC is switching fully offline. Check it on the PC; this device can reach it again when you turn the connection on again there."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El PC está pasando a estar completamente sin conexión. Compruébelo en el PC; este dispositivo volverá a acceder cuando lo cambie allí."
+            "value": "El PC está pasando a estar completamente sin conexión. Compruébelo en el PC; este dispositivo volverá a acceder cuando vuelva a activar la conexión allí."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏رایانه در حال رفتن به حالت کاملاً آفلاین است. آن را روی رایانه بررسی کنید؛ وقتی آنجا دوباره روشنش کنید، این دستگاه دوباره به آن دسترسی پیدا می‌کند."
+            "value": "‏رایانه در حال رفتن به حالت کاملاً آفلاین است. آن را روی رایانه بررسی کنید؛ وقتی آنجا اتصال را دوباره برقرار کنید، این دستگاه دوباره به آن دسترسی پیدا می‌کند."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC passe entièrement hors ligne. Vérifiez-le sur le PC ; cet appareil pourra le joindre quand vous le rétablirez là-bas."
+            "value": "Le PC passe entièrement hors ligne. Vérifiez-le sur le PC ; cet appareil pourra le joindre quand vous y aurez rétabli la connexion."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC sta passando completamente offline. Lo verifichi sul PC; questo dispositivo lo raggiungerà di nuovo quando Lei lo riattiverà lì."
+            "value": "Il PC sta passando completamente offline. Lo verifichi sul PC; questo dispositivo lo raggiungerà di nuovo quando Lei riattiverà lì la connessione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC は完全オフラインに切り替え中です。PC で確認してください。PC で元に戻すと、このデバイスから再び接続できます。"
+            "value": "PC は完全オフラインに切り替え中です。PC で確認してください。PC で接続をもう一度オンにすると、このデバイスから再び接続できます。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayar tamamen çevrimdışı duruma geçiyor. Bunu bilgisayarda kontrol edin; orada geri açtığınızda bu cihaz yeniden ulaşabilir."
+            "value": "Bilgisayar tamamen çevrimdışı duruma geçiyor. Bunu bilgisayarda kontrol edin; orada bağlantıyı yeniden açtığınızda bu cihaz yeniden ulaşabilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑正在切换为完全离线。请在电脑上确认；在电脑上重新开启后，这台设备即可再次连接。"
+            "value": "电脑正在切换为完全离线。请在电脑上确认；在电脑上重新开启连接后，这台设备即可再次连接。"
           }
         }
       }
@@ -471,55 +471,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz und Erlaubnisse)."
+            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie die Verbindung auf dem PC wieder ein (Einstellungen > Datenschutz und Erlaubnisse)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings > Privacy and permissions)."
+            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, turn the connection on again on the PC (Settings > Privacy and permissions)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y permisos)."
+            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, vuelva a activar la conexión en el PC (Ajustes > Privacidad y permisos)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و اجازه‌ها)."
+            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، اتصال را روی رایانه دوباره برقرار کنید (تنظیمات > حریم خصوصی و اجازه‌ها)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et autorisations)."
+            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez la connexion sur le PC (Paramètres > Confidentialité et autorisations)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, lo riattivi sul PC (Impostazioni > Privacy e permessi)."
+            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivi la connessione sul PC (Impostazioni > Privacy e permessi)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーと許可)。"
+            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で接続をもう一度オンにしてください (設定 > プライバシーと許可)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve izinler)."
+            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar > Gizlilik ve izinler)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私和权限）。"
+            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启连接（设置 > 隐私和权限）。"
           }
         }
       }
@@ -543,7 +543,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC did not switch offline. Try again, or switch it on the PC (Settings > Privacy and permissions)."
+            "value": "The PC did not switch offline. Try again, or change it on the PC (Settings > Privacy and permissions)."
           }
         },
         "es": {
@@ -8903,13 +8903,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist dieses Gerät im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen > Telefon ändern.\n• „Vollständig offline“: auf dem PC unter Einstellungen > Datenschutz und Erlaubnisse zurückschalten."
+            "value": "• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist dieses Gerät im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen > Telefon ändern.\n• „Vollständig offline“: die Verbindung auf dem PC unter Einstellungen > Datenschutz und Erlaubnisse wieder einschalten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "• \"The PC cannot be reached\": is the PC on, is StarkLLM running, is this device on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings > Phone.\n• \"Fully offline\": switch it back on the PC under Settings > Privacy and permissions."
+            "value": "• \"The PC cannot be reached\": is the PC on, is StarkLLM running, is this device on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings > Phone.\n• \"Fully offline\": turn the connection on again on the PC under Settings > Privacy and permissions."
           }
         },
         "es": {
@@ -8939,7 +8939,7 @@
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? このデバイスは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 > スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 > プライバシーと許可」で元に戻してください。"
+            "value": "• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? このデバイスは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 > スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 > プライバシーと許可」で接続をもう一度オンにしてください。"
           }
         },
         "tr": {
@@ -14392,7 +14392,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This device can only make it more private. To go back, switch it on the PC."
+            "value": "This device can only make it more private. To go back, change it on the PC."
           }
         },
         "es": {
