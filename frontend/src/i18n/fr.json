@@ -2633,5 +2633,6 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "le clic n’a pas atteint la page et rien n’a été pressé; la fenêtre du navigateur est réduite ou masquée",
   "Run as a web task": "Exécuter comme tâche web",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "C’est un travail pour une tâche web : StarkLLM ouvre la page lui-même, fait les étapes que vous pouvez suivre et vous demande avant d’envoyer quoi que ce soit.",
-  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté."
+  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté.",
+  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "Ce modèle d’IA réfléchit avant chaque réponse, c’est pourquoi l’attente est plus longue. {model} répond tout de suite ; vous pouvez l’installer dans le hub de modèles."
 }

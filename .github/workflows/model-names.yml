@@ -43,7 +43,7 @@ jobs:
       matrix:
         engine: ${{ fromJSON(github.event_name == 'push' && '["fix/small-model-answers"]' || format('["{0}"]', inputs.engine || github.ref_name)) }}
     env:
-      MODELS: ${{ inputs.models || 'qwen3:4b' }}
+      MODELS: ${{ inputs.models || 'qwen3:4b,deepseek-r1:8b' }}
       PYTHONUTF8: '1'
       OLLAMA_NO_CLOUD: '1'
     steps:

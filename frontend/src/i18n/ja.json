@@ -2633,5 +2633,6 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "クリックがページに届かず、何も押されませんでした；ブラウザーのウィンドウが最小化されているか非表示です",
   "Run as a web task": "Web タスクとして実行",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "これは Web タスクの仕事です。StarkLLM が自分でページを開き、見ている前で手順を進め、何かを送信する前に必ず確認します。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。",
+  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "この AI モデルは回答の前に毎回考えるため、待ち時間が長くなります。{model} ならすぐに回答します。モデルハブでインストールできます。"
 }

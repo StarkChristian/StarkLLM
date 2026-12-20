@@ -44,6 +44,7 @@ ANSWER_NOW = ("Answer now, directly, in the language of the user's question. Do 
 # small JSON object between two ASCII record separators, which a model never writes. The page takes them out of the
 # answer text (frontend utils/streamStatus.js); they are never saved with the answer.
 MODEL_LOADING = "model_loading"
+FASTER_MODEL = "faster_model:"  # and a name: this model thinks before every answer, that one answers at once
 STATUS_MARK = "\x1e"
 
 
@@ -178,7 +179,11 @@ def _once(url: str, payload: dict, on_status=None):
                     L._stream_stats.value = dict(stats, cut=True)
                 message = data.get("message") or {}
                 # thinking ("message.thinking") is only noted, never passed on: the user sees the answer alone
-                thought = thought or bool(message.get("thinking"))
+                if message.get("thinking") and not thought:
+                    thought = True
+                    better = always_thinks.faster(payload.get("model"))
+                    if better and on_status is not None:
+                        on_status(FASTER_MODEL + better)
                 if message.get("content"):
                     wrote = wrote or bool(message["content"].strip())
                     yield message["content"]

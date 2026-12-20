@@ -18,6 +18,7 @@ import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
+import { waitingText } from '../utils/waitingText';
 import { parseToolCallJson, BROKEN_MARK } from '../utils/toolCallJson';
 import { N8N_CLAIM_NOTE, N8N_STEPS_NOTE, N8N_STEP_LABELS } from '../utils/n8nClaim';
 import { serverDate } from '../utils/time';
@@ -325,12 +326,12 @@ const ChatMessageRenderer = React.memo(({
             <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img"
-              aria-label={msg.streamStatus === 'model_loading' ? t('The model is loading…') : t('StarkLLM is writing the answer…')}>
+              aria-label={waitingText(msg.streamStatus) || t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
-              {/* the engine waited 20 s for the model's first word (utils/streamStatus.js, 2.8.1) */}
-              {msg.streamStatus === 'model_loading' && <span className={styles.loadingNote} aria-hidden="true">{t('The model is loading…')}</span>}
+              {/* why the first word takes long (utils/waitingText.js) */}
+              {waitingText(msg.streamStatus) && <span className={styles.loadingNote} aria-hidden="true">{waitingText(msg.streamStatus)}</span>}
             </div>
           ) : (
             <>

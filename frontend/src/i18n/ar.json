@@ -2633,5 +2633,6 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "لم تصل النقرة إلى الصفحة ولم يُضغط على أي شيء؛ نافذة المتصفح مصغّرة أو مخفية",
   "Run as a web task": "شغّلها كمهمة ويب",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "هذا عمل لمهمة ويب: يفتح StarkLLM الصفحة بنفسه، وينفّذ الخطوات أمامك، ويسألك قبل إرسال أي شيء.",
-  "The AI model asked the same question again and again, so it was stopped.": "ظلّ نموذج الذكاء الاصطناعي يطرح السؤال نفسه مرة بعد مرة، لذا أُوقف."
+  "The AI model asked the same question again and again, so it was stopped.": "ظلّ نموذج الذكاء الاصطناعي يطرح السؤال نفسه مرة بعد مرة، لذا أُوقف.",
+  "This AI model thinks before every answer, so you wait longer. {model} answers at once; you can install it in the Model Hub.": "يفكّر نموذج الذكاء الاصطناعي هذا قبل كل إجابة، لذلك يطول الانتظار. أما {model} فيجيب فورًا، ويمكنك تثبيته من مركز النماذج."
 }
