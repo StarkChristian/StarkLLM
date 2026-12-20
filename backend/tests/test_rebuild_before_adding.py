@@ -477,7 +477,9 @@ def test_an_addition_does_not_wait_for_a_long_write_of_the_index(service, monkey
 
 def _leftover(service, name, deleted):
     """Both names were given and the old collection is still there; then passages were deleted."""
-    coll = _filled(service, 40, 0, name)
+    coll = service.chroma_client.create_collection(name + "__newmodel", metadata=collection_names.marked(None))
+    coll.modify(name=name)
+    _add(coll, 0, 40)
     old = service.chroma_client.create_collection(name + "__oldmodel")
     _add(old, 0, 40)
     if deleted:
@@ -507,6 +509,67 @@ def test_a_leftover_goes_before_the_next_rebuild(service):
     coll = service.chroma_client.get_collection(NAME)
     _add(protected_collection.wrap(coll), 1000, 5)
     assert service.rebuilt == [NAME] and _names(service) == [NAME] and service._open_or_create(NAME).count() == 15
+
+
+def test_the_mark_stays_with_the_collection(service, store, tmp_path, monkeypatch):
+    """Renamed, opened again, protected, rebuilt once more, repaired, and moved into the encrypted index and back."""
+    from app.core import crypto, index_repair
+    from app.services import secure_index as si
+    mark = {"starkllm:whole": 1}
+    coll = _filled(service, 40, 60)
+    _add(coll, 1000, 5)
+    assert coll.metadata == service.chroma_client.get_collection(NAME).metadata == mark
+    assert service.compact_collection(NAME) and service._open_or_create(NAME).metadata == mark
+    secure = si.SecureClient(si.SecureStore(str(tmp_path / "s" / "i.db"), state=type("S", (), {"key": crypto.new_key()})()))
+    moved = secure.create_collection(NAME + "__newmodel", metadata=coll.metadata)
+    _add(moved, 0, 3)
+    moved.modify(name=NAME)
+    assert secure.get_collection(NAME).metadata == mark and moved.query(query_embeddings=_vectors(1, 3), n_results=2)["ids"][0]
+    secure.store.close()
+    assert [c["metadata"] for c in index_repair.salvage(store)] == [mark]
+
+
+def _of_an_older_version(service, name=NAME, live=1, old=40):
+    """Up to 2.8.4: the second name could not be written, and opening made a new collection under the free name."""
+    _filled(service, old, 0, name).inner.modify(name=name + "__oldmodel")
+    coll = protected_collection.wrap(service.chroma_client.create_collection(name))
+    if live:
+        _add(coll, 5000, live)
+    service._moves_checked = None
+    return coll
+
+
+def test_the_complete_index_of_an_older_version_stays(service):
+    _of_an_older_version(service)
+    both, count = [NAME, NAME + "__oldmodel"], lambda: service.chroma_client.get_collection(NAME + "__oldmodel").count()
+    coll = service._open_or_create(NAME)                         # start and opening
+    assert coll.count() == 1 and _names(service) == both and count() == 40
+    _add(coll, 1000, 10)
+    coll.delete(ids=[f"p{i}" for i in range(1000, 1010)])
+    _add(coll, 2000, 8)                                          # would be rebuilt: 1 alive, 10 deleted
+    assert not service.rebuilt and coll.count() == 9 and _names(service) == both and count() == 40
+    assert service.compact_collection(NAME) is False and _names(service) == both
+    service.delete_collection(NAME)
+    assert _names(service) == []
+
+
+def test_the_note_of_a_deleted_workspace_takes_both(service, store):
+    from app.core import index_deletions
+    _of_an_older_version(service)
+    index_deletions.note(store, NAME)
+    assert service._open_or_create(NAME).count() == 0 and _names(service) == [NAME]
+
+
+def test_an_exchange_of_an_older_version_that_was_complete_is_finished(service):
+    _of_an_older_version(service, live=40)
+    assert service._open_or_create(NAME).count() == 40 and _names(service) == [NAME]
+
+
+def test_older_versions_never_exchanged_the_memories(service):
+    _of_an_older_version(service, "long_term_memory", live=0)
+    service._open_or_create(NAME)
+    assert _names(service) == ["long_term_memory", NAME]
+    assert service.chroma_client.get_collection("long_term_memory").count() == 0
 
 
 def test_the_old_index_cannot_be_removed_after_the_exchange(service, monkeypatch):

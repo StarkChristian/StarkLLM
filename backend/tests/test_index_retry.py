@@ -85,11 +85,16 @@ def workspace(db, tmp_path):
     return ws, path
 
 
-def client(monkeypatch, delete):
+def store_with(delete):
+    """A store that only deletes."""
     def none(name):
         raise ValueError(f"Collection {name} does not exist.")
-    fake = type("C", (), {"delete_collection": staticmethod(delete), "get_collection": staticmethod(none),
+    return type("C", (), {"delete_collection": staticmethod(delete), "get_collection": staticmethod(none),
                           "list_collections": staticmethod(lambda: [])})()
+
+
+def client(monkeypatch, delete):
+    fake = store_with(delete)
     monkeypatch.setattr(rag_service, "vector_client", lambda: fake)
     monkeypatch.setattr(memory_service, "clear_memories", lambda ws_id: None)
 
@@ -206,12 +211,12 @@ def test_a_workspace_with_a_damaged_index_can_be_deleted_and_nothing_is_forgotte
     name = f"user_{owner}_workspace_{number}"
     assert index_deletions.entries(note_dir) == [{"collection": name}]
     # still damaged at the next start: noted on; a new workspace with the same number never sees the old text
-    broken = type("C", (), {"delete_collection": staticmethod(delete)})()
+    broken = store_with(delete)
     assert index_deletions.settle(note_dir, broken, db) == 1
     with pytest.raises(index_deletions.NotDeletedYet):
         index_deletions.before_use(note_dir, name, broken)
     gone = []
-    good = type("C", (), {"delete_collection": staticmethod(gone.append)})()
+    good = store_with(gone.append)
     index_deletions.before_use(note_dir, name, good)
     assert gone == [name] and index_deletions.entries(note_dir) == [] and not os.path.exists(os.path.join(note_dir, index_deletions.FILE))
     index_deletions.before_use(note_dir, name, good)
@@ -229,7 +234,7 @@ def test_the_next_start_deletes_what_is_noted(db, note_dir):
         if name.endswith("6"):
             raise ValueError("Collection user_1_workspace_6 does not exist.")
         gone.append(name)
-    assert index_deletions.settle(note_dir, type("C", (), {"delete_collection": staticmethod(delete)})(), db) == 0
+    assert index_deletions.settle(note_dir, store_with(delete), db) == 0
     assert gone == ["user_1_workspace_5"]
 
 

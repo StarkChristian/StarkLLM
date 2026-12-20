@@ -23,6 +23,10 @@ NAMES_LOCK = threading.RLock()
 # puts their name here; the rebuild copies them as they are and reads nothing in them.
 ALSO_REBUILT = set()
 
+ASIDE = "__oldmodel"             # the old collection while (and, cut off, after) it is exchanged
+WHOLE = "starkllm:whole"         # metadata, see marked(). A number: the repair of a damaged index reads no true/false
+_told = set()
+
 
 @contextlib.contextmanager
 def exchanging(*locks):
@@ -78,16 +82,44 @@ def drop(client, aside: str) -> bool:
         return False
 
 
+def marked(metadata) -> dict:
+    """The metadata of the new collection of an exchange. It gets the name of the old one only in swap(), after the copy
+    was checked: a collection that has both the mark and the name is complete."""
+    return {**(metadata or {}), WHOLE: 1}
+
+
+def _took_its_place(live, old) -> bool:
+    """Whether `live` is what an exchange put in the place of `old`. Up to 2.8.4 an exchange that failed at the second name
+    could leave the name to a new, empty collection, and then `old` holds the passages. Those versions set no mark, and
+    they never exchanged the collections of ALSO_REBUILT."""
+    return bool((live.metadata or {}).get(WHOLE)) or live.name in ALSO_REBUILT or live.count() >= old.count()
+
+
 def put_back(client, name: str, aside: str) -> bool:
     """Before `name` is opened or exchanged: what an exchange that was cut off has left. Between the two renames of swap()
     the old collection, which is complete, gets its name back; opening would make an empty one otherwise. After them the
-    new one is in its place, and it was complete before it got the name: the old one goes, however many passages were
-    deleted since. Returns whether nothing is left under `aside`."""
+    new one is in its place and the old one goes, however many passages were deleted since. When it cannot be said that it
+    is in its place (an older version), both stay. Returns whether nothing is left under `aside`."""
     with NAMES_LOCK:
         old = find(client, aside)
         if old is None:
             return True
-        if find(client, name) is None:
+        live = find(client, name)
+        if live is None:
             old.modify(name=name)
             return True
-        return drop(client, aside)
+        if _took_its_place(live, old):
+            return drop(client, aside)
+        if aside not in _told:
+            _told.add(aside)
+            logger.warning("Search index: '%s' holds more passages than '%s' (an exchange of an older version that was cut "
+                           "off). Both stay as they are.", aside, name)
+        return False
+
+
+def delete(client, name: str) -> None:
+    """Delete a collection with what an exchange has left of it; the next start would give that the free name back."""
+    with NAMES_LOCK:
+        if find(client, name + ASIDE) is not None:
+            client.delete_collection(name + ASIDE)
+        client.delete_collection(name)

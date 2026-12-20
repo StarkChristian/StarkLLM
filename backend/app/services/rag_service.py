@@ -40,7 +40,7 @@ logger =logging .getLogger (__name__ )
 WRITE_BATCH =5000 # passages per write
 COPY_BATCH =1000 # passages copied at once when a collection is rebuilt without its deleted passages
 MOVE_BATCH =200 # passages embedded at once when a collection moves to another embedding model
-NEW_MODEL ,OLD_MODEL ="__newmodel","__oldmodel"
+NEW_MODEL ,OLD_MODEL ="__newmodel",collection_names .ASIDE
 
 
 class EmbeddingModelChanged (ValueError ):
@@ -271,12 +271,8 @@ class RAGService :
         return client
 
     def delete_collection (self ,name :str ):
-        """Delete a collection, and first what an exchange that was cut off left of it: the next start would give that the
-        free name back."""
-        client =self ._index_client ()
-        if not collection_names .put_back (client ,name ,name +OLD_MODEL ):
-            raise RuntimeError (f"What an earlier exchange of '{name }' left could not be removed.")
-        client .delete_collection (name )
+        """Delete a collection and what an exchange that was cut off left of it."""
+        collection_names .delete (self ._index_client (),name )
 
     def get_kb_collection_name (self ,user_id :int )->str :
         return f"user_{user_id }_knowledge_base"
@@ -795,12 +791,14 @@ class RAGService :
         The old one is exchanged only when the new one is complete, and
         deleted after that; a failure before leaves it as it is."""
         client ,name =self .vector_client (),collection .name
+        if not collection_names .put_back (client ,name ,name +OLD_MODEL ):
+            raise RuntimeError (f"What an earlier exchange of '{name }' left is still there; the search index stays as it is.")
         logger .warning (f"RAG: '{name }' is moved to the embedding model '{self .embedding_model }'")
         try :
             client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
         except Exception :
             pass
-        new =protect_collection (client .create_collection (name =name +NEW_MODEL ,metadata =collection .metadata ))
+        new =protect_collection (client .create_collection (name =name +NEW_MODEL ,metadata =collection_names .marked (collection .metadata )))
         try :
             ids =collection .get (include =[])["ids"]
             for i in range (0 ,len (ids ),MOVE_BATCH ):
@@ -813,7 +811,7 @@ class RAGService :
                 new .delete (ids =gone )
             if new .count ()!=len (ids )-len (gone ):
                 raise RuntimeError (f"The new search index of '{name }' is incomplete; the old one is still in use.")
-            self ._exchange (client ,collection ,new ,name )
+            collection_names .swap (collection ,new ,name ,name +OLD_MODEL )
         except Exception :
             try :
                 client .delete_collection (name +NEW_MODEL )
@@ -822,12 +820,6 @@ class RAGService :
             raise
         collection_names .drop (client ,name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
-
-    @staticmethod
-    def _exchange (client ,old ,new ,name :str ):
-        if not collection_names .put_back (client ,name ,name +OLD_MODEL ):# of an exchange that was cut off
-            raise RuntimeError (f"What an earlier exchange of '{name }' left could not be removed; the index stays as it is.")
-        collection_names .swap (old ,new ,name ,name +OLD_MODEL )
 
     def _finish_moves (self ,client ):
         """Once per start, before the first use: an exchange of two collections that was cut off. The old collection goes
@@ -898,11 +890,13 @@ class RAGService :
                 return False
             if of is not None and str (old .id )!=of :
                 return False
+            if not collection_names .put_back (client ,name ,name +OLD_MODEL ):# of an exchange that was cut off
+                return False
             try :
                 client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
             except Exception :
                 pass
-            new =client .create_collection (name =name +NEW_MODEL ,metadata =old .metadata )
+            new =client .create_collection (name =name +NEW_MODEL ,metadata =collection_names .marked (old .metadata ))
             try :
                 ids =old .get (include =[])["ids"]
                 for i in range (0 ,len (ids ),COPY_BATCH ):
@@ -912,7 +906,7 @@ class RAGService :
                         metadatas =got ["metadatas"])
                 if new .count ()!=old .count ():
                     raise RuntimeError (f"The rebuilt search index of '{name }' is incomplete; the old one stays.")
-                self ._exchange (client ,old ,new ,name )
+                collection_names .swap (old ,new ,name ,name +OLD_MODEL )
             except Exception :
                 try :
                     client .delete_collection (name +NEW_MODEL )

@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from typing import Iterable, List, Optional, Tuple
 
 from app.core.chroma_store import open_chroma
-from app.core.collection_names import ALSO_REBUILT, NAMES_LOCK, put_back
+from app.core.collection_names import ALSO_REBUILT, ASIDE, NAMES_LOCK, put_back
 from app.core import netguard
 from app.core.config import settings
 from app.services import context_budget, model_window, trash
@@ -181,7 +181,7 @@ class MemoryService:
         if self.chroma_client is None:
             raise RuntimeError("The vector store is being replaced.")
         with NAMES_LOCK:                        # not while protection at rest gives a copy this name
-            put_back(self.chroma_client, "long_term_memory", "long_term_memory__oldmodel")   # rag_service.OLD_MODEL
+            put_back(self.chroma_client, "long_term_memory", "long_term_memory" + ASIDE)
             return protect_collection(self.chroma_client.get_or_create_collection(name="long_term_memory"))
 
     @memory_collection.setter
