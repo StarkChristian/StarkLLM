@@ -13,8 +13,8 @@ const UNCENSORED = list.filter((m) => m.uncensored).map((m) => m.name);
 const hw = { ramBytes: 64 * GB, vramBytes: 24 * GB };
 const entry = (name, size = 6) => ({ name, size: size * GB, family: 'x', parameterSize: '8B', capabilities: ['completion', 'vision', 'tools'] });
 
-test('the data file: one uncensored model for every class of graphics card, each caught by the pattern', () => {
-  assert.deepStrictEqual(list.filter((m) => m.uncensored).map((m) => m.gpu_class).sort(), ['12', '24', '8', 'none']);
+test('the data file: one uncensored model for every graphics card from 8 GB and none below, each caught by the pattern', () => {
+  assert.deepStrictEqual(list.filter((m) => m.uncensored).map((m) => m.gpu_class).sort(), ['12', '24', '8']);
   for (const name of UNCENSORED) assert.ok(MODIFIED.test(name), name);
   assert.ok(!MODIFIED.test('dolphin3:8b'));
   for (const m of list) assert.ok(m.name && m.title && m.size && m.licence && m.maker && ['chat', 'pictures', 'search'].includes(m.purpose), m.name);

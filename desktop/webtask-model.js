@@ -45,7 +45,7 @@ function judge(show, model) {
 // "about 9B and less" (docs/web-tasks.md, "Small models"): Ollama reports 8.2B for qwen3:8b; a 9B model is under 10
 const LOOP_SMALL_BELOW = 10;
 // families whose tool-call template in Ollama is known to go wrong with small sizes: these answer with JSON actions
-const TOOL_TEMPLATE_DOUBT = /(^|\/)qwen3\.5([:\-]|$)/i;
+const TOOL_TEMPLATE_DOUBT = /(^|\/)qwen3\.5([:-]|$)/i;
 
 // How a task talks to the model (webtask-small.js): { verdict, size, json, small }.
 //  json: the model answers with one flat JSON object per step instead of a tool call. Always for a model without the
