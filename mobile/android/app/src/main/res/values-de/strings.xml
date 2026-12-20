@@ -15,6 +15,8 @@
     <string name="suggestion_2">Fassen Sie das neueste Dokument zusammen.</string>
     <string name="suggestion_3">Wie viel muss ich bis wann bezahlen?</string>
     <string name="copy">Kopieren</string>
+    <string name="sources_title">Quellen dieser Antwort</string>
+    <string name="sources_note">Die Antwort beruht auf diesen Textstellen. Prüfen Sie sie am Original, bevor Sie sich darauf verlassen.</string>
     <string name="copied">Kopiert</string>
     <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Das Telefon verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Telefon bis zum PC. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.</string>
     <string name="scan_button">QR-Code scannen</string>
@@ -271,6 +273,7 @@
     <string name="src_chapter">Kapitel „%1$s“</string>
     <string name="src_ocr">aus dem Bild gelesen</string>
     <string name="src_vision">vom Bildmodell beschrieben</string>
+    <string name="src_summary">Zusammenfassung des ganzen Dokuments</string>
     <string name="home_photo">Brief fotografieren</string>
     <string name="home_photo_hint">Kommt in „%1$s“ auf Ihrem PC</string>
     <string name="add_to_calendar">In den Kalender eintragen</string>

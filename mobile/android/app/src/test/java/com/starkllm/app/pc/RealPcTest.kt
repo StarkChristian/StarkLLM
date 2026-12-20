@@ -1040,4 +1040,30 @@ class RealPcTest {
             Locale.setDefault(before)
         }
     }
+
+    @Test
+    fun s49_thePassagesOfAnAnswerComeWithItAndAreNotStored() {
+        val pc = pc()
+        paired(pc)
+        val saved = """{"ws":["miete.pdf (Page 2)"],"kb":[],"used":true,"searched":{"ws":["miete.pdf (Page 2)","strom.pdf (Page 1)"]},"evidence":[
+            {"label":"miete.pdf (Page 2)","ui":"miete.pdf (Page 2)","file":"miete.pdf","page":2,"scope":"ws","document_id":1,"passages":["Geheimsatz aus dem Vertrag"]},
+            {"label":"strom.pdf (Page 1)","ui":"strom.pdf (Page 1)","file":"strom.pdf","page":1,"scope":"ws","document_id":2,"passages":["Nicht benutzt"]}]}"""
+        pc.tell("sources/" + java.net.URLEncoder.encode(saved, "UTF-8").replace("+", "%20"))
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Welche Frist?")
+        until("answered") { vm.state.value.lines.lastOrNull()?.sources?.hasPassages == true }
+        val sources = vm.state.value.lines.last().sources
+        assertEquals(listOf("miete.pdf"), sources.used.map { it.name })
+        assertEquals(listOf("Geheimsatz aus dem Vertrag"), sources.used.single().places.single().passages)
+        // nothing of it is in the app's files: settings, cache or anything else
+        until("idle") { !vm.state.value.busy && vm.state.value.answeringFor == null }
+        val files = java.io.File(app.applicationInfo.dataDir).walk().filter { it.isFile }.toList()
+        assertTrue("the app's files are looked at", files.any { it.name == "link.xml" })
+        for (f in files) for (text in listOf("Geheimsatz", "Nicht benutzt")) assertFalse("${f.name}: $text", f.readBytes().toString(Charsets.UTF_8).contains(text))
+        // another chat: gone from the memory too
+        newChat(vm)
+        assertTrue(vm.state.value.lines.isEmpty())
+    }
 }

@@ -15,6 +15,8 @@
     <string name="suggestion_2">Riassuma il documento più recente.</string>
     <string name="suggestion_3">Quanto devo pagare, ed entro quando?</string>
     <string name="copy">Copia</string>
+    <string name="sources_title">Fonti di questa risposta</string>
+    <string name="sources_note">La risposta è stata scritta a partire da questi passaggi. Li confronti con l\'originale prima di fare affidamento su di essa.</string>
     <string name="copied">Copiato</string>
     <string name="privacy_note">I Suoi documenti e il modello di IA restano sul Suo PC. Il telefono si collega tramite la rete di casa o, se Lei lo consente sul PC, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato dal telefono al PC. Questo dispositivo conserva anche le Sue aree di lavoro, le scadenze e le domande in attesa, tutto cifrato.</string>
     <string name="scan_button">Scansiona codice QR</string>
@@ -272,6 +274,7 @@
     <string name="src_chapter">Capitolo “%1$s”</string>
     <string name="src_ocr">letto dall\'immagine</string>
     <string name="src_vision">descritto dal modello di immagini</string>
+    <string name="src_summary">Riassunto dell\'intero documento</string>
     <string name="home_photo">Fotografare una lettera</string>
     <string name="home_photo_hint">Va in «%1$s» sul Suo PC</string>
     <string name="add_to_calendar">Aggiungere al calendario</string>

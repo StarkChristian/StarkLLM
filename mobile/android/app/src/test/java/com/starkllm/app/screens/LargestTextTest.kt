@@ -156,6 +156,9 @@ class LargestTextTest : ScreenTest() {
     @Test fun workspaces() = each("workspaces") { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces), vm, {}) }
     @Test fun documents() = each("documents") { _, vm -> DocumentsScreen(Demo.state().copy(screen = Screen.Documents), vm, {}) }
     @Test fun privacy() = each("privacy") { a, vm -> PrivacyScreen(Demo.state(level = "manage").copy(screen = Screen.Privacy), vm, a, {}) }
+    @Test fun sources() = each("sources") { _, _ ->
+        com.starkllm.app.ui.SourcesPage(com.starkllm.app.data.AnswerSources(listOf("Brief.pdf"), emptyList(), listOf(com.starkllm.app.data.SourceDocument("Brief.pdf",
+            listOf(com.starkllm.app.data.SourcePlace("Page 2 (OCR)", listOf("\u0645\u0647\u0644\u062a 3 \u0645\u0627\u0647 \u0627\u0633\u062a.", "Die Frist ist drei Monate.")))))), "Briefe") {} }
     @Test fun guide() = each("guide") { _, _ -> GuideScreen {} }
     @Test fun pair() = each("pair") { _, vm -> PairScreen(UiState(screen = Screen.Pair, notice = unreachable), vm) }
     @Test fun intro() = each("intro", ::phone) { _, _ -> IntroScreen {} }

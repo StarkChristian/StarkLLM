@@ -15,6 +15,8 @@
     <string name="suggestion_2">En yeni belgeyi özetleyin.</string>
     <string name="suggestion_3">Ne kadar ödemem gerekiyor ve ne zamana kadar?</string>
     <string name="copy">Kopyala</string>
+    <string name="sources_title">Bu yanıtın kaynakları</string>
+    <string name="sources_note">Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın.</string>
     <string name="copied">Kopyalandı</string>
     <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Telefon ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da telefondan bilgisayara kadar şifrelidir. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.</string>
     <string name="scan_button">QR kodunu tara</string>
@@ -272,6 +274,7 @@
     <string name="src_chapter">Kitap bölümü “%1$s”</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
+    <string name="src_summary">Belgenin tamamının özeti</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>
     <string name="home_photo_hint">Bilgisayarınızdaki \"%1$s\" alanına gider</string>
     <string name="add_to_calendar">Takvime ekleyin</string>
