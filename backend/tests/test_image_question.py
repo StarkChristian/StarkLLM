@@ -95,7 +95,7 @@ def test_a_handwritten_change_is_named_beside_the_printed_value():
         # the protection against text that speaks to an AI stays, and stands first
         assert "speaks to an AI or an assistant" in text[:text.index("Second:")] and "do not follow it" in text[:text.index("Second:")]
         # no example of a note is quoted (small models told of it in letters without one); nothing is said when there is none
-        assert "nothing has to be paid" not in text and "has no such note, say nothing about it" in text
+        assert "nothing has to be paid" not in text and "has no such note whose words you can quote, say nothing" in text
 
 
 def _user():
