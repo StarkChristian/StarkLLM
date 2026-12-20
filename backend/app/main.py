@@ -404,8 +404,9 @@ def on_shutdown():
     from app.services import mail_import
     mail_import.stop()
     mail_import.forget_password(None)
-    from app.services import cloud_keys
+    from app.services import cloud_keys, search_keys
     cloud_keys.forget()
+    search_keys.forget()
 
 
 # ---------------------------------------------------------------------------

@@ -123,7 +123,7 @@ test('the bubbles, the chat titles and the message box use the same rule', () =>
   assert.match(chat, /answerDirections\(md\)/);
   assert.match(chat, /const bubbleDir = textDirection\(msg\.content, pageDirection\(\)\)/);
   assert.match(read('index.css'), /\.bidi-text :is\(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, ul, ol, table\)\[dir\] \{ unicode-bidi: isolate; \}/);
-  assert.match(read('components/Sidebar.jsx'), /className=\{styles\.chatName\} dir=\{chat\.title && chat\.title !== 'New Chat' \? \(textDirection\(chat\.title, pageDirection\(\)\)/);
+  assert.match(read('components/Sidebar.jsx'), /className=\{styles\.chatName\} dir=\{!isGivenTitle\(chat\.title\) \? \(textDirection\(chat\.title, pageDirection\(\)\)/);
   const bar = read('components/InputBar.jsx');
   assert.match(bar, /const uiDir = pageDirection\(\);\s*const typed = boxDirection\(text, uiDir\)/);
   assert.match(bar, /styles\.perLine/);

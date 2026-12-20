@@ -40,6 +40,43 @@ final class TodayTests: XCTestCase {
         shot("3-new-chat")
     }
 
+    /// A question that waits for the PC can be reached with the largest text while the notice about it is still open
+    func testWaitingQuestionWithTheLargestText() {
+        app.terminate()
+        app.launchArguments += ["-StarkDemoOffline", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        app.questionField().tap()
+        app.typeText("Is my rent paid?")
+        app.buttons["arrow.up"].tapWhenStill(in: app)
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 20) || app.buttons["menu_new_chat"].exists, "not back on Today")
+        sleep(2)
+        shot("4-notice")
+        let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Is my rent paid?'")).firstMatch
+        for _ in 0..<8 where !(question.exists && question.isHittable) { app.swipeUp(velocity: .slow) }
+        shot("5-waiting-question")
+        XCTAssert(question.exists && question.isHittable, "the waiting question is covered")
+    }
+
+    /// The question field stays above the keyboard with the largest text, also with a notice and a waiting question
+    func testFieldWithTheLargestText() {
+        app.terminate()
+        app.launchArguments += ["-StarkDemoOffline", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        app.openMenu()
+        let chat = app.buttons.matching(identifier: "menu_chat").firstMatch
+        for _ in 0..<5 where !(chat.exists && chat.isHittable) { app.swipeUp(velocity: .slow) }
+        chat.tap()
+        let field = app.questionField()
+        field.tap()
+        field.typeText("Is my rent paid?")
+        app.buttons["arrow.up"].tapWhenStill(in: app)
+        XCTAssert(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Is my rent paid?'")).firstMatch.waitForExistence(timeout: 20))
+        sleep(5)
+        if !app.keyboards.firstMatch.exists { field.tap(); sleep(2) }
+        shot("6-field")
+        XCTAssert(field.isHittable && field.frame.maxY <= app.keyboards.firstMatch.frame.minY, "the keyboard covers the question field")
+    }
+
     private func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = "\(language)-\(name)"

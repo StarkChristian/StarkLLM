@@ -13,7 +13,7 @@ export const hasPhoneLink = () => Boolean(bridge());
 
 const card = { background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 };
 const note = (ok) => ({ padding: 12, borderRadius: 8, fontSize: '0.9rem', lineHeight: 1.5, display: 'flex', gap: 8,
-  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? '#22c55e' : '#ef4444',
+  background: ok ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: ok ? 'var(--success)' : 'var(--danger-text)',
   border: `1px solid ${ok ? 'rgba(34,197,94,0.25)' : 'rgba(239,68,68,0.25)'}` });
 
 const MESSAGES = {
@@ -173,17 +173,13 @@ export default function PhoneSettings() {
   return (
     <>
     <div className={styles.panel}>
-      <div className={styles.panelHeader}>
-        <Smartphone size={18} />
-        <h2>{t('Phone')}</h2>
-        <span className="badge badge-accent">{t('Preview')}</span>
-      </div>
+      <div><span className="badge badge-accent">{t('Preview')}</span></div>
       <p className={styles.panelDesc}>
         {t('Ask about your documents and send photos of letters from your Android phone. The documents and the AI model stay on this PC: the phone connects over your home network, encrypted, and only after you paired it here.')}
       </p>
       <p className={styles.hint}>
         {t('The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:')}{' '}
-        <a href="https://www.starkllm.com/android" target="_blank" rel="noreferrer">www.starkllm.com/android</a>
+        <a href="https://www.starkllm.com/android" style={{ textDecoration: 'underline' }} target="_blank" rel="noreferrer">www.starkllm.com/android</a>
       </p>
 
       {error && <div style={note(false)}><AlertTriangle size={18} style={{ flexShrink: 0 }} />{error}</div>}

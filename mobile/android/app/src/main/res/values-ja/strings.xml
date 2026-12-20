@@ -37,6 +37,8 @@
     <string name="several_accounts">PC の StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。PC で StarkLLM を開いてサインインしてください。PC に複数のアカウントがある場合は、PC であなたのアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。</string>
     <string name="workspaces">ワークスペース</string>
     <string name="no_workspaces">まだワークスペースはありません。PC の StarkLLM で作成してください。</string>
+    <string name="workspace_numbered">ワークスペース %1$s</string>
+    <string name="my_documents">マイドキュメント</string>
     <string name="new_chat">新しいチャット</string>
     <string name="no_chats">このワークスペースにはまだチャットがありません。</string>
     <string name="delete_chat">チャットを削除</string>

@@ -37,6 +37,8 @@
     <string name="several_accounts">لا يوجد في StarkLLM على الكمبيوتر حساب مسجَّل الدخول لهذا الهاتف. افتح StarkLLM على الكمبيوتر وسجّل الدخول. إذا كان على الكمبيوتر عدة حسابات، فأعد إقران هذا الهاتف أثناء تسجيل دخول حسابك على الكمبيوتر.</string>
     <string name="workspaces">مساحات العمل</string>
     <string name="no_workspaces">لا توجد مساحات عمل بعد. أنشئ واحدة في StarkLLM على جهاز الكمبيوتر.</string>
+    <string name="workspace_numbered">مساحة العمل %1$s</string>
+    <string name="my_documents">مستنداتي</string>
     <string name="new_chat">محادثة جديدة</string>
     <string name="no_chats">لا توجد محادثات في مساحة العمل هذه بعد.</string>
     <string name="delete_chat">حذف المحادثة</string>

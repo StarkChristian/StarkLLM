@@ -37,6 +37,8 @@
     <string name="several_accounts">StarkLLM auf dem PC hat für dieses Telefon kein angemeldetes Konto. Öffnen Sie StarkLLM auf dem PC und melden Sie sich an. Hat der PC mehrere Konten, koppeln Sie das Telefon erneut, während Ihr Konto auf dem PC angemeldet ist.</string>
     <string name="workspaces">Arbeitsbereiche</string>
     <string name="no_workspaces">Noch keine Arbeitsbereiche. Legen Sie einen in StarkLLM auf Ihrem PC an.</string>
+    <string name="workspace_numbered">Arbeitsbereich %1$s</string>
+    <string name="my_documents">Meine Dokumente</string>
     <string name="new_chat">Neuer Chat</string>
     <string name="no_chats">Noch keine Chats in diesem Arbeitsbereich.</string>
     <string name="delete_chat">Chat löschen</string>

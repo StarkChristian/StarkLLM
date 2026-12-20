@@ -9,6 +9,21 @@ import Testing
 struct ChatTests {
     let letters = Workspace(id: 1, name: "Letters")
 
+    /// a PC up to 2.8.3 drops the web search of a phone without a word: the switch is hidden and the question does not ask for it
+    @Test(arguments: [[], ["web_search"]]) func theWebIsSearchedOnlyThroughAPCThatOffersIt(features: [String]) async throws {
+        let service = FakeChat()
+        service.features = features
+        let pc = model(service)
+        await pc.refresh()
+        pc.useWebSearch = true      // turned on earlier, with another version of the PC
+        #expect(pc.offersWebSearch == !features.isEmpty)
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        #expect(chat.send())
+        await until { !chat.isAnswering && !chat.settling }
+        #expect(service.asked.first?.useWebSearch == !features.isEmpty)
+    }
+
     @Test func aQuestionGetsItsStreamedAnswerAndThenItsSources() async throws {
         let service = FakeChat()
         let pc = model(service)
@@ -252,6 +267,7 @@ class FakeChat: ChatService, @unchecked Sendable {
     /// takes the connection and says nothing, as a PC that went to sleep
     var helloHangs = false
     var signedIn = true
+    var features: [String] = []
     var askFails: Problem?
     var deleteFails = false
 
@@ -261,7 +277,7 @@ class FakeChat: ChatService, @unchecked Sendable {
         try call("hello")
         if helloHangs { try await Task.sleep(for: .seconds(60)) }
         if let helloFails { throw APIError(helloFails) }
-        return Hello(pcName: "PC", version: "2.7.0", signedIn: signedIn, level: level, via: "home")
+        return Hello(pcName: "PC", version: "2.7.0", signedIn: signedIn, level: level, via: "home", features: features)
     }
     func workspaces() async throws -> [Workspace] {
         try call("workspaces")

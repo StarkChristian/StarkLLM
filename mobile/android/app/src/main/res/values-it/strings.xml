@@ -37,6 +37,8 @@
     <string name="several_accounts">StarkLLM sul PC non ha un account connesso per questo telefono. Apra StarkLLM sul PC e acceda. Se il PC ha più account, associ di nuovo il telefono mentre il Suo account è connesso sul PC.</string>
     <string name="workspaces">Aree di lavoro</string>
     <string name="no_workspaces">Ancora nessuna area di lavoro. Ne crei una in StarkLLM sul Suo PC.</string>
+    <string name="workspace_numbered">Area di lavoro %1$s</string>
+    <string name="my_documents">I miei documenti</string>
     <string name="new_chat">Nuova chat</string>
     <string name="no_chats">Ancora nessuna chat in quest\'area di lavoro.</string>
     <string name="delete_chat">Elimina chat</string>

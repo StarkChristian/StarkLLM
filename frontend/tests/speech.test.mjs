@@ -166,7 +166,7 @@ test('the button is there for every answer, also right-to-left, and a missing vo
   const hook = read('hooks/useReadAloud.js');
   assert.match(hook, /if \(!voice \|\| by === 'system'\)/);
   assert.ok(hook.indexOf('setVoiceOffer({ index') < hook.indexOf('await speakParts('), 'nothing is spoken before a voice of the language is found');
-  assert.match(read('components/Settings.jsx'), /shown === 'voices' && <VoicePackages/);
+  assert.match(read('components/languageParts.js'), /voices: VoicePackages/);
 });
 
 test('the note about the voice of the computer fits the system: Windows has no Persian voice, the Mac has one', () => {

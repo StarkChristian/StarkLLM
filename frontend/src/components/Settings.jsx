@@ -4,9 +4,7 @@ import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
-import VoicePackages from './VoicePackages';
 import LetterProfileSettings from './LetterProfileSettings';
-import DictationLanguages from './DictationLanguages';
 import MailImportSettings from './MailImportSettings';
 import ProtectionSettings from './ProtectionSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
@@ -20,6 +18,7 @@ import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
 import { engineText } from '../utils/engineTexts';
 import { useUpdateCheck, UpdateLines } from './UpdateCheck';
 import SettingsLook from './SettingsLook';
+import SettingsLanguages from './SettingsLanguages';
 import SettingsTopics from './SettingsTopics';
 import SettingsDocumentSearch from './SettingsDocumentSearch';
 import SettingsLocalTools from './SettingsLocalTools';
@@ -36,6 +35,7 @@ import { settingsHere } from '../utils/settingsRegister';
 import { SETTING_TEXT } from '../utils/settingsTexts';
 import { jumpToSetting } from '../utils/settingsJump';
 import { webTaskBridge } from '../utils/webTask';
+import { languagePartsHere } from './languageParts';
 
 // the pages of the list (utils/settingsPages.js), with one line under the title
 const PAGES = [
@@ -53,8 +53,7 @@ const PAGES = [
 
 // the panels a page opens one step below it
 const SECTIONS = [
-  { id: 'dictation', label: t('Languages I speak'), desc: t('For dictation, with its speech model') },
-  { id: 'voices', label: t('Reading aloud'), desc: t('The voice of each language') },
+  { id: 'language', label: t('Languages'), desc: t('Which languages StarkLLM uses, and for what') },
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), desc: t('All shortcuts at a glance') },
   { id: 'instructions', label: t('About you and how to answer'), desc: t('What StarkLLM should know about you, and the tone you like') },
   { id: 'workspace-prompt', label: t('Instructions for this workspace'), desc: t('Only for the workspace you are in') },
@@ -183,7 +182,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
     if (onNavigate) onNavigate();
   };
   const items = searchItems(pages, NAMES, settingsHere({
-    desktop: Boolean(desktop), web: Boolean(webTaskBridge()), connections: hasConnections(), phone: hasPhoneLink(), admin: isAdmin !== false,
+    desktop: Boolean(desktop), web: Boolean(webTaskBridge()), connections: hasConnections(), phone: hasPhoneLink(), admin: isAdmin !== false, ...languagePartsHere(),
   }), SETTING_TEXT);
   const hits = searchSettings(items, query);
   const openHit = (hit) => { open(hit.open, 'row'); if (hit.setting) { setFocus(null); setTarget({ id: hit.setting }); } };
@@ -277,10 +276,6 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {/* ───── Account ───── */}
           {shown === 'account' && (
             <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <User size={18} />
-                <h2>{t('Account Settings')}</h2>
-              </div>
               {exampleKey && (
                 <div className={`${styles.msg} ${styles.msgError}`} role="alert">
                   {t('This StarkLLM runs with the published example key (SECRET_KEY). Set a key of your own before you keep personal documents in it.')}
@@ -394,13 +389,12 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
 
           {/* ───── Look and language, Answers and AI model ───── */}
           {place.page === 'look' && !shown && <SettingsLook onOpen={(id) => open(id, 'row')} />}
+          {shown === 'language' && <SettingsLanguages token={token} />}
           {shown === 'shortcuts' && <SettingsShortcuts />}
           {place.page === 'answers' && !shown && <SettingsAnswers token={token} currentModel={currentModel} onModel={onModel} activeWorkspace={activeWorkspace} onOpen={(id) => open(id, 'row')} />}
           {shown === 'instructions' && <InstructionsPanel token={token} />}
           {shown === 'workspace-prompt' && <WorkspaceInstructionsPanel token={token} activeWorkspace={activeWorkspace} />}
 
-          {shown === 'dictation' && <DictationLanguages token={token} />}
-          {shown === 'voices' && <VoicePackages token={token} />}
           {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
           {/* ───── Watched folders for letters ───── */}
           {shown === 'watch' && <WatchedFolders token={token} />}

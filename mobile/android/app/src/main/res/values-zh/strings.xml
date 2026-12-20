@@ -37,6 +37,8 @@
     <string name="several_accounts">电脑上的 StarkLLM 没有为这部手机登录的账户。请在电脑上打开 StarkLLM 并登录。如果电脑上有多个账户，请在您的账户已登录电脑时重新配对这部手机。</string>
     <string name="workspaces">工作区</string>
     <string name="no_workspaces">还没有工作区。请在电脑上的 StarkLLM 中创建一个。</string>
+    <string name="workspace_numbered">工作区 %1$s</string>
+    <string name="my_documents">我的文档</string>
     <string name="new_chat">新对话</string>
     <string name="no_chats">此工作区中还没有对话。</string>
     <string name="delete_chat">删除对话</string>

@@ -13,6 +13,7 @@ import EmptyState from './EmptyState';
 import { DueReminders } from './Deadlines';
 import { LucyGuide, LucyHelper, LucyWelcome } from './Lucy';
 import { t, language } from '../i18n';
+import { savedFileName, shownChatTitle } from '../utils/givenNames';
 import { isolate } from '../utils/bidi';
 import { serverDate } from '../utils/time';
 import IndexProblem from './IndexProblem';
@@ -160,7 +161,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'StarkLLM-dates.ics';
+    a.download = savedFileName(t('Dates'), 'ics');
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -348,7 +349,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
                 <div className={styles.wsRowIcon} style={{ background: 'var(--bg-active)', color: 'var(--accent-bright)' }}>
                   <MessageCircle size={14} />
                 </div>
-                <span className={styles.wsRowName}>{chat.title || t('Untitled chat')}</span>
+                <span className={styles.wsRowName}>{shownChatTitle(chat.title, t)}</span>
                 <ArrowRight size={13} className={styles.wsRowArrow} />
               </button>
             ))}

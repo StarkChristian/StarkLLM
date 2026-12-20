@@ -275,6 +275,7 @@ function initApp() {
   registerProtectionHandlers();
   registerMailHandlers();
   registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine });
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey: searchKey, log: logLine, channel: 'search-key' });
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -661,8 +662,10 @@ function mailSecrets() {
   return mailStore;
 }
 
-const cloudKey = once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine,
-  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) }) }));
+const serviceKey = (file, more) => once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine, ...more,
+  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage), file }) }));
+const cloudKey = serviceKey('cloud-keys.json');
+const searchKey = serviceKey('search-keys.json', { api: '/api/v1/search-key/internal', subject: 'the search service' }); // docs/search-key.md
 
 function engineFetch(purpose) {
   return guard.wrapFetch(localFetch, 'local_engine', purpose);
@@ -710,13 +713,13 @@ let quitLocked = false;
 function lockEngineOnQuit() {
   app.on('before-quit', (event) => {
     const lock = keyManager().status().passphrase;
-    if (quitLocked || (!lock && !mailDelivered && !cloudKey().pending())) return;
+    if (quitLocked || (!lock && !mailDelivered && !cloudKey().pending() && !searchKey().pending())) return;
     event.preventDefault();                       // wait (briefly) until the engine has forgotten the keys and the mail passwords
     quitLocked = true;
     Promise.allSettled([
       lock ? lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }) : null,
       mailDelivered ? forgetPasswords({ apiUrl: apiUrl(), secret: engineSecret(), fetchImpl: engineFetch('Mail passwords: the engine forgets them') }) : null,
-      cloudKey().end()
+      cloudKey().end(), searchKey().end()
     ]).finally(() => app.quit());
   });
 }
@@ -909,7 +912,7 @@ async function showApp() {
   }
   await fetchLocalSession();
   deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
-  cloudKey().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
+  for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);
   if (rest > 0) await wait(rest);
   if (!mainWindow || mainWindow.isDestroyed()) return;

@@ -7,7 +7,7 @@ Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.
 ## The rules
 
 1. **Among the user's languages.** The speech model gives a probability for each of about 100 languages. Only the
-   user's languages are compared ("Languages I speak" in Settings > Look and language). With one language it is that one.
+   user's languages are compared ("Languages I speak" in Settings > Look and language > Languages). With one language it is that one.
    **Until the user chose** (`dictation_candidates.py`) the candidates are the language of the app, the languages
    set on the phone a dictation comes from, the languages and keyboards set up in this computer (Windows: the
    registry of the user; macOS: AppleLanguages and the input sources; only read), and the languages of the user's own

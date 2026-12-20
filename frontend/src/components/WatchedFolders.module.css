@@ -16,4 +16,4 @@
 .entryFailed { border-inline-start: 3px solid var(--danger, #ef4444); }
 .entryIcon { display: inline-flex; padding-top: 2px; color: var(--text-secondary); }
 .entryText { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.error { font-size: 0.75rem; color: var(--danger, #ef4444); }
+.error { font-size: 0.75rem; color: var(--danger-text, var(--danger)); }

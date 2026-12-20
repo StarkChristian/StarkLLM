@@ -32,7 +32,7 @@ final class UploadModel {
     var text: String {
         switch phase {
         case .sending: String(localized: "uploading")
-        case .reading: L.format("uploaded", workspace.name)
+        case .reading: L.format("uploaded", L.workspaceName(workspace.name))
         case .ready: String(localized: "upload_ready")
         case .failed(let why): why
         }

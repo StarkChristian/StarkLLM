@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Mic, Pause, Play, Square, Loader, AlertTriangle, Trash2, FileText, MonitorSpeaker } from 'lucide-react';
 import { t, locale } from '../i18n';
+import { withShownNames } from '../utils/givenNames';
 import { useEscape } from '../utils/useEscape';
 import { PART_MS, PartQueue, formatClock, levelOf, meetingTitle, pickMime, systemAudioAvailable } from '../utils/meeting';
 import styles from './Meeting.module.css';
@@ -32,11 +33,11 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
     try {
       const res = await fetch('/api/v1/meetings/sessions/unfinished', { headers });
       if (res.ok) setUnfinished(((await res.json()).sessions || []).filter((s) => !s.active));
-    } catch (_) { /* the list stays empty */ }
+    } catch { /* the list stays empty */ }
   };
 
   useEffect(() => {
-    fetch('/api/v1/workspaces/', { headers }).then((r) => (r.ok ? r.json() : [])).then((list) => setWorkspaces(Array.isArray(list) ? list : [])).catch(() => {});
+    fetch('/api/v1/workspaces/', { headers }).then((r) => (r.ok ? r.json() : [])).then((list) => setWorkspaces(withShownNames(list, t))).catch(() => {});
     loadUnfinished();
     return () => cleanup();
   }, []);
@@ -54,7 +55,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
     clearInterval(r.clock);
     cancelAnimationFrame(r.meter);
     (r.streams || []).forEach((s) => s.getTracks().forEach((tr) => tr.stop()));
-    try { r.context && r.context.close(); } catch (_) { /* closed */ }
+    try { if (r.context) r.context.close(); } catch { /* closed */ }
     rec.current = {};
   }
 
@@ -72,7 +73,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
     let mic;
     try {
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    } catch (_) {
+    } catch {
       setError(t('StarkLLM may not use the microphone. Please allow it in the Windows settings (Privacy > Microphone).'));
       return;
     }
@@ -97,7 +98,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
           sys.connect(analyser);
           systemOn = true;
         }
-      } catch (_) { /* the microphone alone */ }
+      } catch { /* the microphone alone */ }
       if (!systemOn) setSystemMissing(true);
     }
     const mimeType = pickMime((m) => MediaRecorder.isTypeSupported(m));

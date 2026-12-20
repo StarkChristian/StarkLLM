@@ -5,6 +5,7 @@ Two halves. end_all() shuts the open connections, so whoever waits for data wake
 like the normal end of an answer, so everything that read something asks Transfer.check() before it believes it: a cut
 download is never taken as complete."""
 import ipaddress
+import re
 import socket
 import threading
 from typing import Dict, Iterator, Optional
@@ -19,6 +20,12 @@ _lock = threading.Lock()
 # connection is shut.
 _open: Dict[int, tuple] = {}
 _closings = 0   # how often the switch closed
+
+
+def without_addresses(text: str) -> str:
+    """The log holds hosts only: an error text of the HTTP library names the path and the query of the address."""
+    text = re.sub(r"(with url: )\S+", r"\1...", text)
+    return re.sub(r"(https?://[^/\s?#'\"]+)[/?#][^\s'\"]*", r"\1/...", text)
 
 
 def remember(sock, address, target: str) -> bool:
@@ -92,7 +99,7 @@ class Transfer:
         """What the network log says about a failure: "cut" is shown as "Ended by the switch"."""
         if self.ended():
             return {"outcome": "cut", "error": "offline mode"}
-        return {"outcome": "error", "error": f"{type(e).__name__}: {e}"[:200]}
+        return {"outcome": "error", "error": f"{type(e).__name__}: {without_addresses(str(e))}"[:200]}
 
 
 def count_stream(resp, entry: Dict, transfer: Transfer) -> None:

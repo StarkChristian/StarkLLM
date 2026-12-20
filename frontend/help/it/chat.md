@@ -15,7 +15,7 @@ Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartien
 
 Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. Ci clicchi sopra per vedere i passaggi e aprire la pagina. Con i pulsanti sotto un messaggio può usare **Copia negli appunti**, **Modifica messaggio**, **Rigenera risposta**, **Ricorda questo**, **Riproduci audio** o **Salva questa risposta come Word o PDF**.
 
-**Riproduci audio** legge la risposta nella lingua in cui è scritta. Se questo PC non ha una voce per quella lingua, StarkLLM lo dice sotto la risposta e, se ce n'è una, la propone con la sua dimensione. Tutte le voci sono in **Impostazioni** > **Aspetto e lingua** > **Lettura ad alta voce**; lì può anche rimuoverle.
+**Riproduci audio** legge la risposta nella lingua in cui è scritta. Se questo PC non ha una voce per quella lingua, StarkLLM lo dice sotto la risposta e, se ce n'è una, la propone con la sua dimensione. Tutte le voci sono in **Impostazioni** > **Aspetto e lingua** > **Lingue**; lì può anche rimuoverle.
 
 Le date e i giorni della settimana in una risposta vengono controllati: se il modello di IA indica una data di scadenza o un giorno della settimana sbagliati, StarkLLM aggiunge una riga con quello corretto. Quando Lei chiede se deve pagare una lettera o un messaggio di testo incollato che mostra segni di truffa, la risposta inizia con l'avvertimento e non ripete il numero di conto né il beneficiario che vi compaiono.
 
@@ -27,7 +27,7 @@ Da tre domande in poi, accanto alla conversazione ci sono piccoli punti, uno per
 
 La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB), e mostra l'avanzamento. Dopo, le Sue parole restano su questo PC e internet non serve più. Il modello si avvia mentre Lei sta ancora parlando.
 
-- Prima della prima dettatura StarkLLM Le chiede una sola volta quali lingue parla. Le lingue dell'app, di questo computer con le sue tastiere e delle Sue ultime chat sono già selezionate; basta un clic. Può cambiare la scelta in **Impostazioni** > **Aspetto e lingua**, alla voce **Lingue che parlo**. Se sono più di una, dopo ogni dettatura dei pulsanti propongono la stessa registrazione nelle altre.
+- Prima della prima dettatura StarkLLM Le chiede una sola volta quali lingue parla. Le lingue dell'app, di questo computer con le sue tastiere e delle Sue ultime chat sono già selezionate; basta un clic. Può cambiare la scelta in **Impostazioni** > **Aspetto e lingua** > **Lingue**, alla voce **Lingue che parlo**. Se sono più di una, dopo ogni dettatura dei pulsanti propongono la stessa registrazione nelle altre.
 - I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo PC.
 - Su un PC abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
 - Persiano e arabo: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un PC potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
@@ -39,7 +39,7 @@ Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiu
 Due piccoli interruttori nella casella dei messaggi scelgono da dove viene la risposta:
 
 - **Base di conoscenza**: cerca anche nelle cartelle della Sua base di conoscenza. Quando è attiva, una piccola rotella accanto mostra in quali cartelle si cerca e Le permette di sceglierle. Veda [Aree di lavoro](help:workspaces#folders).
-- **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels).
+- **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels). Gli utenti esperti possono usare [la propria chiave di un servizio di ricerca](help:models#web-search-key).
 
 In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità attiva appare come un'etichetta colorata nella casella dei messaggi; la sua **x** la disattiva:
 
@@ -47,6 +47,18 @@ In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità 
 - **Confronta modelli**: fa la stessa domanda a un secondo modello su questo PC. Poi sceglie **Tieni la prima risposta** o **Tieni la seconda risposta**.
 
 Se nelle Impostazioni è scelto un fornitore cloud, un avviso indica quale servizio riceve la Sua domanda.
+
+## Aprire o leggere una pagina web {#open-page}
+
+Scriva per esempio «Apri starkllm.com» o «Cosa dice starkllm.com?», anche a voce («stark l l m punto com»).
+
+1. La chat mostra l'indirizzo e il pulsante **Apri starkllm.com**. Per una domanda sul contenuto c'è anche **Leggi starkllm.com e rispondi**.
+2. Non si apre, legge o invia nulla prima del Suo clic. Su Windows la pagina si apre nella finestra del browser di StarkLLM, su un Mac nel Suo browser abituale.
+3. Quando la pagina è aperta nella finestra di StarkLLM, **Usa questa pagina per la risposta** risponde alla Sua domanda in base a ciò che mostra la finestra.
+
+Se una ricerca web non trova nulla, **Cerca nel browser** apre la ricerca con la Sua domanda. Se il servizio di ricerca chiede se Lei è una persona, risponda lì.
+
+StarkLLM non propone un indirizzo che compare in una lettera che sembra una truffa. In modalità **Offline** e **Riservato** non si apre nessuna pagina.
 
 ## Domande a margine {#side-question}
 

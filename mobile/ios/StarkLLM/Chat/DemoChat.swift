@@ -75,7 +75,8 @@ struct DemoChatService: ChatService {
         }
         return answered
     }
-    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home") }
+    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home",
+                                          features: UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : []) }
     func workspaces() async throws -> [Workspace] { sampleWorkspaces }
     var sampleWorkspaces: [Workspace] {
         [Workspace(id: 1, name: Self.mixed ? Self.letters : String(localized: "demo_ws_letters")),

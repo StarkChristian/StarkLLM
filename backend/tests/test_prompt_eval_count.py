@@ -113,8 +113,14 @@ def test_a_whole_answer_records_the_count(monkeypatch):
     class Resp:
         status_code = 200
 
-        def json(self):
-            return {"message": {"content": "Paris"}, "prompt_eval_count": 999, "done": True}
+        def iter_lines(self):
+            yield json.dumps({"message": {"content": "Paris"}, "prompt_eval_count": 999, "done": True}).encode()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
 
     monkeypatch.setattr(L.netguard, "check_model", lambda model: None)
     monkeypatch.setattr(L.netguard, "post", lambda *a, **k: Resp())
