@@ -44,6 +44,21 @@ struct SettingsView: View {
                 } footer: {
                     QuietText("calendar_hint")
                 }
+                Section {
+                    Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: {
+                        Label {
+                            let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                            layout {
+                                Text("language").foregroundStyle(Color.primary)
+                                if !size.isAccessibilitySize { Spacer() }
+                                Text(verbatim: Self.languageName).foregroundStyle(Brand.quiet)
+                            }
+                        } icon: {
+                            Image(systemName: "globe")
+                        }
+                    }
+                    .accessibilityIdentifier("settings_language")
+                }
                 Section(quiet: "about") {
                     let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
                     layout {
@@ -76,6 +91,13 @@ struct SettingsView: View {
         case .persian: "calendar_persian"
         case .islamic: "calendar_islamic"
         }
+    }
+
+    /// the app's language, in that language; it is chosen on the app's page of the iPhone's settings
+    static var languageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let name = Locale(identifier: code).localizedString(forIdentifier: code) ?? code
+        return name.prefix(1).uppercased() + name.dropFirst()
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
