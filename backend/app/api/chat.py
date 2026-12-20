@@ -1019,8 +1019,8 @@ async def _retrieve(ct):
 
     # Unpack Web
     ct.web_sources, ct.web_source_urls, ct.web_context = web_data
-    if getattr(req, "use_web_search", False) and not (ct.web_context or ct.docs_available or names_documents(req.message)):
-        # nothing found and no documents: the long rules for answers from documents have nothing to work on
+    if getattr(req, "use_web_search", False) and not (ct.web_context or names_documents(req.message)):
+        # nothing found: the same rules as without web search, so nobody hears of documents who did not ask about them
         ct.is_rag_intent = False
 
     # a question about current information (see above): the web results answer it, named by their sites; without
@@ -1190,7 +1190,7 @@ async def _fit_sections(ct):
 {untrusted.data_block(ct.web_context)}
 """
     elif ct.web_empty:  # say what happened, not "I cannot reach the internet"
-        ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent)
+        ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent, ct.docs_available)
 
     if ct._current_notice:
         ct.web_section, ct.web_empty = "", False  # NO LIVE INFORMATION says what the model may write instead
@@ -1585,7 +1585,7 @@ async def _fit_messages(ct):
                         f"the question for {by} instead, with its own amount, date, number and deadline as they stand in "
                         f"it. State nothing about the content of {file}.")
     if ct.web_empty:
-        reminder.append(web_failed_notice.reminder(ct.web_failed[0], ct.is_rag_intent))
+        reminder.append(web_failed_notice.reminder(ct.web_failed[0], ct.is_rag_intent, ct.docs_available))
     if reminder:
         ct.messages.append({"role": "system", "content": " ".join(reminder)})
         k = len(ct.messages) - 2

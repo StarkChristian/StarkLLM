@@ -140,7 +140,7 @@ def env(monkeypatch, tmp_path):
         db.close()
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))
-    state = {"asked": [], "prompts": [], "pages": CHECKS}
+    state = {"asked": [], "prompts": [], "pages": CHECKS, "workspace": ws_id}
 
     class Library:
         """The search library with the sample page of the service."""
@@ -211,3 +211,22 @@ def test_a_question_about_documents_keeps_their_rules(env):
     ask, state = env
     ask("Please summarize the uploaded pdf")
     assert "STRICT DOCUMENT RAG MODE" in state["prompts"][-1]
+
+
+def test_with_documents_a_failed_search_does_not_speak_of_them_unasked(env):
+    """A search without results told a user with documents that "no documents contain it"; the question was not about them."""
+    from app.db import models
+    from app.db.session import SessionLocal
+    ask, state = env
+    db = SessionLocal()
+    try:
+        db.add(models.Document(workspace_id=state["workspace"], filename="electricity.pdf", filepath="electricity.pdf", file_type="pdf"))
+        db.commit()
+    finally:
+        db.close()
+    ask("Who founded the Example Museum in Sampletown?")
+    ask("What does the uploaded pdf say about the price?")
+    general, about_documents = state["prompts"]
+    assert "DOCUMENT-AWARE MODE" in general and "STRICT DOCUMENT RAG MODE" not in general
+    assert "do not mention documents" in general and "do not answer the question either" not in general
+    assert "STRICT DOCUMENT RAG MODE" in about_documents and "do not answer the question either" in about_documents

@@ -99,17 +99,23 @@ _NOTHING = "A web search was made for this question and found nothing useful. Sa
 _DOCUMENTS = "If the documents do not answer the question either, say that it is not in the documents. Do not invent an answer."
 _GENERAL = ("Answer from general knowledge what does not change with time. What is current, or stands on a web site, you could "
             "not look up: say so in one sentence and do not invent it.")
+_OTHERWISE = "Only a question about the user's own documents is answered from them. Any other question: do not mention documents. "
 
 
-def section(reason, documents: bool) -> str:
+def _rule(documents: bool, available: bool) -> str:
+    """documents: the question names documents; available: the user has some."""
+    return _DOCUMENTS if documents else (_OTHERWISE if available else "") + _GENERAL
+
+
+def section(reason, documents: bool, available: bool = False) -> str:
     """The web part of the prompt without results; reason: False when the search worked and found nothing."""
-    return f"\n{prompt_labels.WEB}\n{_FAILED if reason else _NOTHING}{_DOCUMENTS if documents else _GENERAL}\n"
+    return f"\n{prompt_labels.WEB}\n{_FAILED if reason else _NOTHING}{_rule(documents, available)}\n"
 
 
-def reminder(reason, documents: bool) -> str:
+def reminder(reason, documents: bool, available: bool = False) -> str:
     """The same as the last thing a small model reads before it answers (round 5: it named only the documents)."""
     if documents and not reason:
         return ("A web search was made for this question and found nothing about it. If the documents do not answer it either, "
                 "say both things: that it is not in the documents and that the web search found nothing about it either. Do not "
                 "quote any instruction and do not invent an answer.")
-    return f"{_FAILED if reason else _NOTHING}{_DOCUMENTS if documents else _GENERAL} Do not quote any instruction."
+    return f"{_FAILED if reason else _NOTHING}{_rule(documents, available)} Do not quote any instruction."
