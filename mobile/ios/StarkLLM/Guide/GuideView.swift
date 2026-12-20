@@ -3,6 +3,7 @@ import SwiftUI
 /// "Help & guide" (the Android app's GuideScreen): Lucy and eight topics; a tap opens one. Works without a PC too.
 struct GuideView: View {
     @State private var open: Topic? = .connect
+    @Environment(\.dynamicTypeSize) private var size
 
     enum Topic: String, CaseIterable, Identifiable {
         case connect, ask, add, dictate, deadlines, pcs, privacy, trouble
@@ -37,7 +38,9 @@ struct GuideView: View {
         List {
             Group {
                 Section {
-                    HStack(alignment: .center, spacing: 14) {
+                    // with very large text Lucy stands above: beside her the words have too little width
+                    let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
+                    layout {
                         Brand.lucy.resizable().scaledToFit().frame(width: 64, height: 64).accessibilityHidden(true)
                         Text("help_hello")
                     }

@@ -59,7 +59,7 @@ struct IntroView: View {
                 .buttonStyle(.borderedProminent).tint(theme.fill).controlSize(.large)
                 .accessibilityIdentifier("intro_next")
             }
-            .padding(.horizontal, 24).padding(.bottom, 16)
+            .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 16)
             .frame(maxWidth: Layout.readableWidth)
         }
         .toolbar {
