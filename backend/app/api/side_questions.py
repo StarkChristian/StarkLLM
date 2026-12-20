@@ -14,7 +14,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import household, side_question
+from app.services import chat_settings, household, side_question
 from app.services.answer_sanitizer import AnswerSanitizer
 from app.services.language_detect import language_of
 from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
@@ -85,10 +85,12 @@ async def ask_side_question(
 
     selection = side_question.clip(req.selection, side_question.MAX_SELECTION, one_line=False)
     source, question = req.source.strip(), req.question.strip()
+    prefs = chat_settings.read(current_user)
 
     def answer():
         parts = []
         clean = AnswerSanitizer(rules, answer_language)
+        chat_settings.use_window(prefs, model_name)
         try:
             for chunk in llm_service.generate_chat(model_name, messages, stream=True, options=options):
                 out = clean.feed(chunk)

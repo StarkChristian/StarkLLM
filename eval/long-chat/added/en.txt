@@ -1,0 +1,19 @@
+cash> Something in between: I keep the books of our garden club. This is our cash book, I have to check it. Does any entry stand out?
+  Cash book of the garden club Lindenhain: date, what for, pounds
+payees: seeds and bulbs; petrol for the mower; coffee for the meeting; sand and gravel; stamps; paint for the fence; screws and nails; hire of the trailer; soil in bags; new watering cans
+vet: vet for the injured hedgehog
+tools> Back to the club for a moment. Here are the rules for borrowing the club's machines. Is anything in them unclear?
+  Rules for borrowing the machines of the garden club Lindenhain
+  1. Every member of the club may borrow the machines. A machine is booked in the shed book at least 10 days before and may be kept for 4 days at most.
+  2. The shredder costs £{a} a day and the tiller £{b} a day. The small tools are free. The money goes into the box in the shed when the machine is fetched.
+  3. Machines are handed out on Saturdays between 9 and 12. Whoever cannot come sends another member, never a child.
+  4. Whoever brings a machine back late pays £{late} for every day of the delay. This also holds when nobody else was waiting for it.
+  5. A machine comes back clean and with a full tank. If the club has to clean it, that costs £{clean}.
+  6. Whoever loses the key of the shed pays £{key} for the new lock and tells the board on the same day.
+  7. Damage is reported at once and is never repaired on one's own. The member pays 35 per cent of the repair, the club pays the rest.
+  8. The machines stay on the club's ground. Lending them on to neighbours or friends is not allowed.
+house> And one more list from the club, the greenhouse in degrees. Is it warm enough for tomatoes?
+  Greenhouse of the garden club Lindenhain: date, morning, noon, evening
+q-late> In the club's rules for the machines: what does one pay for each day a machine comes back late?
+q-vet> How much did the club pay the vet for the hedgehog, according to the cash book?
+q-temp> How warm was it in the club's greenhouse at noon on {date}?

@@ -12,7 +12,7 @@ from app.api.auth import get_current_user
 from app.core import netguard
 from app.core.config import settings
 from app.db import models
-from app.services import help_support
+from app.services import chat_settings, help_support
 from app.services.answer_sanitizer import AnswerSanitizer
 from app.services.llm_service import llm_service, LLMBackendError, ModelNotFoundError
 from app.services.locale_rules import language_name
@@ -51,9 +51,11 @@ async def help_answer(req: HelpQuestion, current_user: models.User = Depends(get
     model_name = await asyncio.to_thread(_local_model, current_user)
     lang = language_name(req.language) or "English"
     messages = help_support.answer_messages(req.question, [p.model_dump() for p in req.passages], lang)
+    prefs = chat_settings.read(current_user)
 
     def answer():
         clean = AnswerSanitizer("", lang)
+        chat_settings.use_window(prefs, model_name)
         try:
             for chunk in llm_service.generate_chat(model_name, messages, stream=True, options={"temperature": 0.1},
                                                    provider="ollama"):

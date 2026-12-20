@@ -1,0 +1,19 @@
+cash> Etwas zwischendurch: Ich führe die Bücher unseres Gartenvereins. Das ist unser Kassenbuch, ich muss es prüfen. Fällt ein Eintrag auf?
+  Kassenbuch des Gartenvereins Lindenhain: Datum, wofür, Euro
+payees: Samen und Zwiebeln; Benzin für den Mäher; Kaffee für die Sitzung; Sand und Kies; Briefmarken; Farbe für den Zaun; Schrauben und Nägel; Miete für den Anhänger; Erde in Säcken; neue Gießkannen
+vet: Tierarzt für den verletzten Igel
+tools> Kurz zurück zum Verein. Hier sind die Regeln für das Ausleihen der Vereinsmaschinen. Ist daran etwas unklar?
+  Regeln für das Ausleihen der Maschinen des Gartenvereins Lindenhain
+  1. Jedes Mitglied des Vereins darf die Maschinen ausleihen. Eine Maschine wird mindestens 10 Tage vorher im Schuppenbuch eingetragen und darf höchstens 4 Tage behalten werden.
+  2. Der Häcksler kostet {a} € am Tag und die Fräse {b} € am Tag. Die kleinen Werkzeuge sind kostenlos. Das Geld kommt beim Abholen in die Kasse im Schuppen.
+  3. Maschinen werden samstags zwischen 9 und 12 Uhr ausgegeben. Wer nicht kommen kann, schickt ein anderes Mitglied, nie ein Kind.
+  4. Wer eine Maschine verspätet zurückbringt, zahlt {late} € für jeden Tag der Verspätung. Das gilt auch, wenn niemand darauf gewartet hat.
+  5. Eine Maschine kommt sauber und mit vollem Tank zurück. Muss der Verein sie reinigen, kostet das {clean} €.
+  6. Wer den Schlüssel des Schuppens verliert, zahlt {key} € für das neue Schloss und sagt dem Vorstand am selben Tag Bescheid.
+  7. Schäden werden sofort gemeldet und nie selbst repariert. Das Mitglied zahlt 35 Prozent der Reparatur, der Verein den Rest.
+  8. Die Maschinen bleiben auf dem Gelände des Vereins. Sie an Nachbarn oder Freunde weiterzugeben ist nicht erlaubt.
+house> Und noch eine Liste vom Verein, das Gewächshaus in Grad. Ist es warm genug für Tomaten?
+  Gewächshaus des Gartenvereins Lindenhain: Datum, morgens, mittags, abends
+q-late> In den Regeln des Vereins für die Maschinen: Was zahlt man für jeden Tag, den eine Maschine zu spät zurückkommt?
+q-vet> Wie viel hat der Verein laut Kassenbuch dem Tierarzt für den Igel bezahlt?
+q-temp> Wie warm war es im Gewächshaus des Vereins am {date} mittags?
