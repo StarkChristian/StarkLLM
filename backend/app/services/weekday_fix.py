@@ -15,7 +15,7 @@ import re
 from datetime import date
 from typing import Optional
 
-from app.services import date_check, date_facts, day_count_fix, relative_weekday
+from app.services import asked_weekday, date_check, date_facts, day_count_fix, relative_weekday
 from app.services.locale_rules import normalize_digits
 
 HOLD = 1200  # characters without the end of a paragraph: let go up to the last sentence end
@@ -60,10 +60,11 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
 
 
 def fix(text: str, today: date, language: Optional[str], question: str = "", start: int = 0,
-        passages: str = "", mine=None) -> str:
+        passages: str = "", mine=None, meant: Optional[date] = None) -> str:
     """The text with every wrong weekday beside its date, or beside "tomorrow", replaced by the right one,
     and a miscounted number of days left; only from start on (the text before it was given out already and is there to
-    be read with it). mine: the dates of the user (user_dates.py); one given back with another month comes first."""
+    be read with it). mine: the dates of the user (user_dates.py); one given back with another month comes first.
+    meant: the day a question for a weekday means without naming it (asked_weekday.py)."""
     if mine:
         text = mine.fix(text)
     try:
@@ -80,6 +81,7 @@ def fix(text: str, today: date, language: Optional[str], question: str = "", sta
         wrong = {place: right for _, right, place in date_check.wrong_weekday_words(text, day, question)}
         for right, s, e in relative_weekday.wrong(text, day, language, question, passages):
             wrong.setdefault((s, e), right)
+        wrong.update({place: meant.weekday() for place in asked_weekday.wrong(text, meant, day)})
         for (s, e), right in sorted(wrong.items(), reverse=True):
             if s < start:
                 continue
@@ -97,10 +99,10 @@ class Stream:
     Tuesday. ... 21 January 2027"), and the answer to a question which day of the week (the one weekday may stand far
     from its date), each until the paragraph ends or HOLD characters."""
 
-    def __init__(self, inner, today: date, language: Optional[str], question: str = "", passages: str = "", mine=None):
+    def __init__(self, inner, today: date, language: Optional[str], question: str = "", passages: str = "", mine=None, meant=None):
         self.inner, self.today, self.language, self.question = inner, today, language, question
         self.passages, self.mine, self.given = passages, mine, ""
-        self.held, self.before = "", ""
+        self.held, self.before, self.meant = "", "", meant
         self.asked = bool(date_check.WEEKDAY_ASKED.search(question or ""))
 
     def __getattr__(self, name):  # copied, ... of the sanitizer
@@ -111,7 +113,7 @@ class Stream:
         if self.mine:
             part = self.mine.fix(part, self.given)
             self.given += part
-        whole = fix(self.before + part, self.today, self.language, self.question, len(self.before), self.passages)
+        whole = fix(self.before + part, self.today, self.language, self.question, len(self.before), self.passages, meant=self.meant)
         out = whole[len(self.before):]
         self.before = (self.before + out)[-CONTEXT:]
         return out
@@ -141,5 +143,5 @@ class Stream:
         return self._let_go(len(self.held))
 
 
-def wrap(sanitizer, today: date, language: Optional[str], question: str = "", passages: str = "", mine=None):
-    return Stream(sanitizer, today, language, question, passages, mine)
+def wrap(sanitizer, today: date, language: Optional[str], question: str = "", passages: str = "", mine=None, meant=None):
+    return Stream(sanitizer, today, language, question, passages, mine, meant)

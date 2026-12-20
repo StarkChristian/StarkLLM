@@ -11,10 +11,14 @@ checked() goes over the text the model wrote:
 3. a value the user gave that the summary lost comes back with the user's own sentence, unless the user replaced it later;
 4. warnings stay: the lines of the WARNINGS section so far, and one line for every scam the app warned about (or the
    answer named) in the folded messages. An account number that stands only in such a message is no fact of the user and moves to the warnings;
-5. what the user asked never to be done ("never tell her about the cat") stands in the standing instructions;
+5. the user's lasting rules ("never tell her about the cat", "always answer in German") stand in the standing instructions
+   until the user takes them back (summary_wishes.py);
 6. a date or an amount only an answer gave, with no document behind it, was worked out by the model and is no fact: it is
-   marked "(?)" and leaves the facts ("six weeks before 31 May", answered as 30 April, stayed in a summary as a deadline);
-7. the text is brought to the room a summary has (summary_sections.shorten).
+   marked "(?)" and leaves the facts ("six weeks before 31 May", answered as 30 April, stayed in a summary as a deadline).
+   Beside a date from the user or a document for the same thing it goes (summary_dates.py), and an amount from before a
+   correction gives way to the one worked out after it (summary_totals.py);
+7. "not yet given" for what the user did tell, an advice taken for a decision and a wrong name of a number go (summary_remarks.py);
+8. the text is brought to the room a summary has (summary_sections.shorten).
 """
 import json
 import logging
@@ -23,7 +27,8 @@ from datetime import date
 from typing import List, NamedTuple, Optional
 
 from app.services import chat_values as cv
-from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_people, summary_tidy
+from app.services import date_pairs, pasted_texts, relative_days, summary_corrections, summary_dates, summary_people, summary_remarks, summary_tidy
+from app.services import summary_totals, summary_wishes
 from app.services import summary_sections as sec
 
 logger = logging.getLogger(__name__)
@@ -56,16 +61,16 @@ _NOT_BEFORE = re.compile(  # right in front of the old value: "not 850", "statt 
     r"(?:\b(?:not|instead of|rather than|nicht(?: mehr)?|statt|anstatt|pas|au lieu d[eu]|non(?: pi\u00f9)?|no|en vez de|en lugar de|invece di|anzich\u00e9)"
     r"|\u4e0d\u662f|\u800c\u4e0d\u662f|\u4e0d\u518d\u662f|\u0644\u064a\u0633|\u0628\u062f\u0644 \u0645\u0646|\u0628\u062f\u0644\u0627 \u0645\u0646|\u0646\u0647|\u0628\u0647 \u062c\u0627\u06cc)[^\d.;\n]{0,14}$", re.IGNORECASE)
 _NOT_AFTER = re.compile(  # right behind it: "850 de\u011fil", "850\u3067\u306f\u306a\u304f"
-    r"^[^\d.;\n]{0,10}(?:de\u011fil|yerine|\u3067\u306f\u306a\u304f|\u3058\u3083\u306a\u304f|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f)"
+    r"^[^\d.;\n]{0,10}(?:de\u011fil|yerine|\u3067\u306f\u306a\u304f|\u3058\u3083\u306a\u304f|\u0646\u06cc\u0633\u062a|\u0646\u0628\u0648\u062f|\u0628\u0644(?!\w))"
     r"|^[^\d.;,\u060c\n]{0,14}(?<!\w)\u0646\u0647\s*[,\u060c]", re.IGNORECASE)       # Persian "31 years no, 33 years"
 # "please never ...", the user's own order; Persian and Arabic escaped
 _NEVER = re.compile(
-    r"\b(?:never(?! (?:been|had|seen|heard|knew|was|were|did))|niemals|unter keinen umst\u00e4nden|auf keinen fall|jamais|nunca|jam\u00e1s|non \w+ mai|mai pi\u00f9|asla)\b"
+    r"\b(?:never(?! (?:been|had|seen|heard|knew|was|were|did))|nie(?:mals)?|unter keinen umst\u00e4nden|auf keinen fall|jamais|nunca|jam\u00e1s|non \w+ mai|mai pi\u00f9|asla)\b"
     r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b"
     r"|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632|\u0644\u0627 [^.\n]{0,40}\u0623\u0628\u062f\u0627", re.IGNORECASE)
 _ORDER = re.compile(   # spoken to the assistant: "please", or the sentence (or what follows a colon) starts with the order
     r"\b(?:please|bitte|s'il te pla\u00eet|s'il vous pla\u00eet|stp|por favor|per favore|l\u00fctfen)\b|\u8bf7|\u304f\u3060\u3055\u3044"
-    r"|\u0644\u0637\u0641\u0627|\u0645\u0646 \u0641\u0636\u0644\u0643|(?:^|[:\uff1a] ?)(?:(?!(?:ich|wir|er|sie|es)\b)\w+ (?:\w+ ){0,4}niemals|never|ne \w+ jamais|jamais|nunca|non \w+ mai|asla|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632"
+    r"|\u0644\u0637\u0641\u0627|\u0645\u0646 \u0641\u0636\u0644\u0643|(?:^|[:\uff1a] ?)(?:(?!(?:ich|wir|er|sie|es)\b)\w+ (?:\w+ ){0,4}niemals|never|(?:erw\u00e4hn|sag|schreib|nenn|verrat|sprich|erz\u00e4hl|gib|mach|verwend|benutz|frag)\w* (?:\w+ ){0,4}nie|ne \w+ jamais|jamais|nunca|non \w+ mai|asla|\u0647\u06cc\u0686 ?\u200c?\u0648\u0642\u062a|\u0647\u0631\u06af\u0632"
     r"|\u5343\u4e07\u4e0d\u8981|\u7edd\u5bf9\u4e0d\u8981|\u6c38\u8fdc\u4e0d\u8981|\u6c7a\u3057\u3066|\u7d76\u5bfe\u306b|\u0644\u0627 )|\bnever mention it\b", re.IGNORECASE)
 MAX_WISH_MESSAGE = 400     # a wish stands in a message the user typed, never in a pasted letter
 _SENTENCE = re.compile(r"(?<=[^\d\s][.!?])\s+|(?<=\d{4}[.!?])\s+|(?<=\d[!?])\s+|(?<=[\u3002\uff01\uff1f\u061f])\s*|\n+")
@@ -462,7 +467,20 @@ def _with_what_it_is_about(s: Said, said: list) -> str:
     return f"{s.before} {s.text}"
 
 
-def _bring_back(sections: dict, said: list, old: dict) -> int:
+def _stands(line: str, lines: list, corrected: list) -> bool:
+    """The old line about a document is there, perhaps with the corrected value or another way to write its figures. One
+    with nothing in it but what an answer worked out is no document and is not missed, nor is a heading without its lines."""
+    strong = [v for v in cv.values(line) if cv.worth_keeping(v)]
+    if line.endswith((":", "\uff1a")) or strong and all(_unsure(line, v) for v in strong):
+        return True
+    says = [line] + [line.replace(fix.old.text, fix.new.text) for fix in corrected]
+    if any(x in ln for ln in lines for x in says):
+        return True
+    alike, here = _skeleton(line.replace(UNSURE, "")), cv.values(line)
+    return any(_skeleton(ln.replace(UNSURE, "")) == alike and len(now := cv.values(ln)) == len(here) and all(map(cv.same, here, now)) for ln in lines)
+
+
+def _bring_back(sections: dict, said: list, old: dict, corrected: list = ()) -> int:
     """Lines for the values of the user (and of the summary so far) that are in no line any more."""
     per_message, back, late = {}, 0, []
     have = [v for lines in sections.values() for ln in lines for v in cv.values(ln)]
@@ -492,7 +510,7 @@ def _bring_back(sections: dict, said: list, old: dict) -> int:
     for name in old.get(DOCUMENTS, []):
         bare = pasted_texts.without_label(name)      # the next model copied what a letter says without its label
         sections[DOCUMENTS] = [ln for ln in sections.get(DOCUMENTS, []) if not bare or ln not in bare]
-        if not any(name in ln for ln in sections.setdefault(DOCUMENTS, [])):
+        if not _stands(name, sections.setdefault(DOCUMENTS, []), corrected):
             sections[DOCUMENTS].append(name)
     return back
 
@@ -548,25 +566,6 @@ def _move_scam_accounts(sections: dict, said: list) -> None:
                 sections.setdefault(sec.WARNINGS, []).append(line)
 
 
-def _keep_wishes(sections: dict, said_in: list) -> None:
-    """What the user asked never to be done, in the user's words, when the model left it out."""
-    from app.services.memory_service import addresses_ai
-    now = sections.setdefault(sec.STANDING, [])
-    for t in said_in:
-        text = t.text.strip()
-        if not t.user or t.scam or "\n" in text or len(text) > MAX_WISH_MESSAGE:
-            continue
-        pieces = _pieces(text)
-        for i, piece in enumerate(pieces):
-            if not _NEVER.search(piece) or not _ORDER.search(piece) or _QUESTION.search(piece):
-                continue
-            # "She hates talk about her divorce. Never mention it": the sentence before says what
-            line = piece if i == 0 or len(_words(_NEVER.sub(" ", piece))) > 4 else f"{pieces[i - 1]} {piece}"
-            words = _words(line)
-            if not addresses_ai(line) and not any(len(words & _words(n)) >= 0.6 * len(words) for n in now):
-                now.append(line)
-
-
 # ------------------------------------------------------------------------------------------------ all of it
 
 def checked(summary: str, old_summary: str, said_in: list, window: int = None, max_chars: int = 6000,
@@ -576,6 +575,8 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
     old, sections = sec.read(old_summary), sec.read(summary)
     if not sections:   # a model that wrote no heading: its lines are facts, nothing is thrown away
         sections = {sec.FACTS: [ln.strip().lstrip("-*\u2022 ").strip() for ln in str(summary or "").splitlines() if ln.strip(" -*\u2022")]}
+    stale = summary_totals.Stale(list(told), said_in, (old, sections))      # amounts from before a correction: also the summary so far gives them
+    fixed = stale.mend(old, unsure=True) + stale.mend(sections)
     said = _sources(old, said_in)
     everything = [v for s in said for v in s.values]
     taken = [v for lines in sections.values() for ln in lines for v in cv.values(ln)]
@@ -583,7 +584,7 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
     days = {t.day for t in said_in} | {v.key[1] for s in said if s.weight == USER for v in s.values if v.kind == "date" and v.key[0] == "day"}
     days |= {v.key[1] for t in said_in for p in t.passages for v in cv.values(p) if v.kind == "date" and v.key[0] == "day"}
     answers = [t.text for t in said_in if not t.user]
-    corrected, fixed = summary_corrections.fixes(said), 0
+    corrected = summary_corrections.fixes(said)
     for section, lines in sections.items():
         out = []
         for line in lines:
@@ -596,14 +597,17 @@ def checked(summary: str, old_summary: str, said_in: list, window: int = None, m
                 out.append(line)
         sections[section] = out
     fixed += summary_corrections.carry(sections, corrected, add=False)
-    _mark_worked_out(sections, _worked_out(said_in, said, told))
+    own = _worked_out(said_in, said, told)
+    _mark_worked_out(sections, own)
     _move_scam_accounts(sections, said)
     _keep_pasted_apart(sections, said, said_in, told)
-    back = _bring_back(sections, said, old)
+    back = _bring_back(sections, said, old, corrected)
     fixed += summary_corrections.carry(sections, corrected)     # a line that came back may hold a corrected value too
+    fixed += summary_dates.mend(sections, old, own, list(told), next((t.day for t in reversed(said_in) if t.day), None))
+    fixed += summary_remarks.mend(sections, list(told) or [t.text for t in said_in if t.user])
     sections.update({section: list(dict.fromkeys(lines)) for section, lines in sections.items()})
     _keep_warnings(sections, old, said_in)
-    _keep_wishes(sections, said_in)
+    back += summary_wishes.keep(sections, old, said_in, told)
     back += summary_people.keep(sections, old, said_in, [c.old for c in corrected])
     summary_tidy.tidy(sections, old, said_in, told)
     gone = sec.shorten(sections, sec.room(window), max_chars)
