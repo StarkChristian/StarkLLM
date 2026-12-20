@@ -47,12 +47,12 @@ def test_a_persian_or_turkish_letter_gets_its_lines_in_the_last_message(env, lan
 
 @pytest.mark.parametrize("language", sorted(REQUESTS))
 def test_in_the_other_eight_languages_the_whole_prompt_is_as_without_the_lines(env, monkeypatch, language):
-    for asked in REQUESTS[language]["letter"]:
-        with_lines = _sent(env, asked)
+    for asked, kw in [(x, {}) for x in REQUESTS[language]["letter"]] + [(REQUESTS[language]["letter"][0] + " (invoice)", {"workspace": "letters"})]:
+        with_lines = _sent(env, asked, **kw)
         with monkeypatch.context() as m:
             m.setattr(letter_lines, "for_chat", lambda ct: "")
             m.setattr(letter_lines, "today_for_chat", lambda ct: "")
-            without = _sent(env, asked)
+            without = _sent(env, asked, **kw)
         assert (with_lines == without) == (language not in ("Persian", "Turkish")), asked
 
 
@@ -92,9 +92,22 @@ def test_the_language_the_user_wishes_counts(env):
     assert not any(line in m["content"] for m in messages for line in LINES.values())
 
 
-def test_other_questions_and_letters_from_documents_or_the_web_are_as_before(env):
+@pytest.mark.parametrize("language", ["Persian", "Turkish"])
+def test_a_letter_next_to_documents_may_use_what_stands_in_them(env, language):
+    """Any passage in the prompt took the lines away, also one that has nothing to do with the letter."""
+    asked = REQUESTS[language]["letter"][0] + " (invoice)"
+    messages = _sent(env, asked, workspace="letters")
+    assert "[Document: " in messages[0]["content"]
+    words = letter_lines._LANGUAGES[language]
+    assert messages[-1]["content"].startswith(letter_lines.lines(language, asked, documents=True) + "\n")
+    assert words["facts_documents"] in messages[-1]["content"] and words["facts"] not in messages[-1]["content"]
+    assert words["own"] in messages[-1]["content"] and words["blank"] not in messages[-1]["content"]
+    assert words["facts"] in letter_lines.lines(language, asked) and not CONDITIONS.search(words["facts_documents"])
+
+
+def test_other_questions_and_letters_from_the_web_are_as_before(env):
     for kw in ({"message": "Erkl\u00e4re mir bitte, was eine Heizung ist."},
-               {"message": "Please write a letter in Turkish about the invoice.", "workspace": "letters"},
+               {"message": "What does the invoice say about a letter in Turkish?", "workspace": "letters"},
                {"message": "Please write a letter in Turkish about the capital of France.", "use_web_search": True}):
         messages = _sent(env, **kw)
         assert not any(lines in m["content"] for m in messages for lines in LINES.values()), kw
@@ -108,10 +121,12 @@ def test_a_persian_letter_gets_today_in_the_calendar_of_iran(env):
 
 def test_the_calendar_of_iran():
     ct = SimpleNamespace(tool_result_turn=False, ws_context="", kb_context="", web_section="", web_empty=False, _wished=[],
-                         _lang="Persian", _today=date(2026, 12, 20), req=SimpleNamespace(message=REQUESTS["Persian"]["letter"][0]))
+                         _lang="Persian", _today=date(2026, 12, 20), calendar_rule="", req=SimpleNamespace(message=REQUESTS["Persian"]["letter"][0]))
     line = letter_lines.today_for_chat(ct)
     assert "\u06f2\u06f9 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5" in line   # 29 Azar 1405
     assert "\u06f3\u06f0 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5" in line   # 30 Azar 1405
+    ct.ws_context, ct.calendar_rule = "a passage", "SOLAR HIJRI DATES (worked out by StarkLLM):"
+    assert letter_lines.today_for_chat(ct) == ""  # today stands in that list already
 
 
 @pytest.mark.parametrize("stream", [True, False])

@@ -6,8 +6,10 @@ into a wrong Persian one) or opened with a religious formula. Read on 20 Dec 202
 sent even after one small correction, before and with the lines: Persian gemma3:12b 4 of 15 and 0 of 12, qwen3:14b 3 and 0
 of 12, qwen3:8b 3 and 3 of 12; Turkish qwen3:14b 5 and 0 of 12, qwen3:8b 5 and 0 of 12, gemma3:12b 0 of 4 and 1 of 12.
 
-Only when the prompt holds no passage of a document and no web result: such a letter takes names and dates from there,
-and the rules for that stand in api/chat.py. Words and lines of the ten languages: letter_lines.json.
+With passages of documents in the prompt the lines allow what stands in them ("facts_documents"), and the name of the user
+is theirs, not a gap: the rules of api/chat.py say what a letter takes from the documents and when it leaves a gap. The
+first version gave no lines then, so nobody with documents had them: a request for a letter is no question, the passages
+are never left out (source_quality.about_documents). Not with web results. Words and lines of the ten languages: letter_lines.json.
 """
 import json
 import re
@@ -38,7 +40,7 @@ def asks_for_letter(message: str) -> bool:
 
 def _language(ct) -> Optional[str]:
     """The language the letter is written in, when these lines are for it."""
-    if ct.tool_result_turn or ct.ws_context or ct.kb_context or (ct.web_section and not ct.web_empty) or len(ct._wished) > 1:
+    if ct.tool_result_turn or (ct.web_section and not ct.web_empty) or len(ct._wished) > 1:
         return None
     name = ct._wished[0] if ct._wished else ct._lang
     return name if name in _GIVEN and asks_for_letter(ct.req.message) else None
@@ -54,19 +56,19 @@ def _one(found) -> str:
     return values.pop() if len(values) == 1 else ""
 
 
-def lines(name: str, message: str, known: str = "") -> str:
+def lines(name: str, message: str, known: str = "", documents: bool = False) -> str:
     """The lines for one request. What depends on the request is decided here: a line with "if the name is given" in it
-    was printed in a letter. known: what the user told before (the memory, earlier messages)."""
+    was printed in a letter. known: what the user told before (the memory, earlier messages). documents: passages of documents are in the prompt."""
     words, text = _LANGUAGES[name], (message or "").strip()
     greeting = _one(m.expand(to) for p, to in words["open"] for m in _pattern(p).finditer(text))
     own = _one(next(g for g in m.groups() if g) for m in _pattern(words["name"]).finditer(text))
     if not own:
-        told = re.search(words["named"], text, re.I) or any(re.search(d["named"], known, re.I) for d in _LANGUAGES.values())
+        told = documents or re.search(words["named"], text, re.I) or any(re.search(d["named"], known, re.I) for d in _LANGUAGES.values())
         own = words["own"] if told else words["blank"]
     child = words.get("child")
     child = child and re.search(child[0], text)
     return "\n".join([words["who"], words["greet"].format(greeting=greeting) if greeting else words["polite"],
-                      words["facts"] + (child.expand(words["child"][1]) if child else ""), words["end"].format(name=own)])
+                      words["facts_documents" if documents else "facts"] + (child.expand(words["child"][1]) if child else ""), words["end"].format(name=own)])
 
 
 def for_chat(ct) -> str:
@@ -75,7 +77,8 @@ def for_chat(ct) -> str:
     if not name:
         return ""
     earlier = [m["content"] for m in ct.messages[1:-1] if m["role"] == "user"]
-    return lines(name, ct.req.message, "\n".join([ct.memory_context or "", *earlier])) + "\n"
+    return lines(name, ct.req.message, "\n".join([ct.memory_context or "", *earlier]),
+                 documents=bool(ct.ws_context or ct.kb_context)) + "\n"
 
 
 def _solar(day: date) -> str:
@@ -85,8 +88,9 @@ def _solar(day: date) -> str:
 
 
 def today_for_chat(ct) -> str:
-    """Behind the line that names today, for a letter in Persian: the same two days in the calendar of Iran."""
-    if _language(ct) != "Persian":
+    """Behind the line that names today, for a letter in Persian: the same two days in the calendar of Iran. Not when
+    the list of weekday_calendar.py, which starts with today, is in the prompt."""
+    if _language(ct) != "Persian" or "SOLAR HIJRI DATES" in ct.calendar_rule:
         return ""
     return (f"- In the calendar of Iran (Solar Hijri) today is {_solar(ct._today)} and tomorrow is "
             f"{_solar(ct._today + timedelta(days=1))}. In a Persian answer use these; never convert a date yourself.\n")

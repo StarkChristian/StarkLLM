@@ -1,5 +1,5 @@
 {
- "about": "Four lines for the model when the user asks for a letter or a mail (letter_lines.py): who writes to whom, how it opens and ends, nothing invented. \"asks\" finds the request, \"friends\" one to friends or family, which gets no lines; \"open\" finds the recipient's title and name (<N>: one to three words with a capital, <1>: one), \"name\" the user's own name, \"named\" a hint that it is given. The lines in fr, es, it, tr, ar, fa, zh and ja are drafts.",
+ "about": "Four lines for the model when the user asks for a letter or a mail (letter_lines.py): who writes to whom, how it opens and ends, nothing invented. \"asks\" finds the request, \"friends\" one to friends or family, which gets no lines; \"open\" finds the recipient's title and name (<N>: one to three words with a capital, <1>: one), \"name\" the user's own name, \"named\" a hint that it is given; \"facts_documents\" stands instead of \"facts\" when passages of documents are in the prompt. The lines in fr, es, it, tr, ar, fa, zh and ja are drafts.",
  "English": {
   "asks": [
    "\\b(?:write|draft|compose)\\s+(?:me\\s+|us\\s+)?(?:an?|my)\\s+(?:(?!of\\b|about\\b)[\\w-]+\\s+){0,3}(?:letter|e-?mail|mail)\\b"
@@ -129,6 +129,7 @@
   "friends": "\\b(?:arkadaşım(?:a|lara)?|arkadaşlarıma|dostuma?|anneme|babama|aileme|ablama|abime|ağabeyime|kardeşime|oğluma|kızıma|eşime|karıma|kocama|sevgilime|nişanlıma|büyükanneme|anneanneme|babaanneme|dedeme|teyzeme|halama|amcama|dayıma|kuzenime)\\b",
   "who": "Bu mektubu kullanıcının kendisi yazıyor: birinci tekil şahısla, kullanıcıya değil, onun belirttiği alıcıya yaz.",
   "facts": "Kullanıcının vermediği hiçbir tarih, sayı veya isim yazma; “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.",
+  "facts_documents": "Kullanıcının mesajında veya yukarıdaki belgelerde yazmayan hiçbir tarih, sayı veya isim yazma; belgelerden yalnızca bu mektupla ilgili olanı al. “yarın” ve “pazartesi” sözlerini olduğu gibi bırak. Kullanıcı ne istiyorsa tam olarak onu iste.",
   "open": [
    [
     "<1>\\s+(Bey|Hanım)['’]?(?:[ea]|y[ea])\\b",
@@ -176,6 +177,7 @@
   "friends": "(?:به|برای)\\s+(?:(?:یک|یکی از)\\s+)?(?:دوست(?:م|ان[‌ ]?م|انم| من| صمیمی\\S*| قدیمی\\S*)|رفیق\\S*|مادرم|مامانم|پدرم|بابام|خواهرم|برادرم|همسرم|شوهرم|زنم|نامزدم|مادربزرگم|پدربزرگم|خاله\\S*|عمه\\S*|عمویم|عموم|دایی\\S*|خانواده[‌ ]?ام)|به\\s+(?:پسرم|دخترم)(?=\\s)",
   "who": "این نامه را خود کاربر می‌نویسد، به زبان اول شخص، خطاب به گیرنده‌ای که کاربر گفته است، نه خطاب به خود کاربر.",
   "facts": "هیچ تاریخ، عدد یا نامی ننویس که کاربر نگفته است؛ «فردا» و «دوشنبه» را همان‌طور بنویس. همان چیزی را بخواه که کاربر خواسته است.",
+  "facts_documents": "هیچ تاریخ، عدد یا نامی ننویس که نه در پیام کاربر آمده است و نه در متن اسناد بالا؛ از اسناد فقط آنچه را به همین نامه مربوط است بیاور. «فردا» و «دوشنبه» را همان‌طور بنویس. همان چیزی را بخواه که کاربر خواسته است.",
   "open": [
    [
     "\\b(?:به|برای)\\s+(?:(?!(?:که|درباره|از)\\b)[\\w‌]+\\s+){0,6}?آقای\\s+((?:دکتر\\s+|مهندس\\s+)?[\\w‌]+(?:\\s+[\\w‌]+)??)(?=\\s*[:،,]|\\s+(?:بنویس|تنظیم|یک|یه|نامه|ایمیل|پیام))",

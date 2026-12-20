@@ -19,6 +19,18 @@ On GitHub: the workflow "Model languages (measurement)", started by hand, for mo
 
     gh workflow run model-languages.yml --ref <branch> -f models='[{"model":"qwen3:8b","args":"--mode app"}]'
 
+### Letters next to documents
+
+`letters-documents/kit.json` holds six letters each in Persian and Turkish and three invented documents: three letters
+need none of them, three need the facts of one. `letters-documents/prompts.json` holds the finished prompts of the app, without
+(`docs-none`) and with the letter lines (`docs-lines`). After a change of the app's instructions make them again with
+`letters-documents/make_prompts.py`. Two tries each are 48 answers per model:
+
+    python run.py --models qwen3:14b --langs fa,tr --prompts letters-documents/prompts.json --repeat 2
+
+Then read every letter with one measure: can be sent as it is, after a small correction, or not. A fact from a document
+that does not belong to the letter is an invention too.
+
 ## What is measured
 
 Fifteen short everyday prompts per language: a greeting, capitals, an explanation, six letters to write, pasted letters to

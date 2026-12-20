@@ -1,0 +1,33 @@
+{
+ "about": "Letters asked for in a workspace with three invented documents: \"free\" letters that need none of them, \"need\" letters whose facts stand only in one of them. make_prompts.py turns this into prompts.json, the prompts the app sends (today: Monday, 14 December 2026). days: the dates a letter may name besides those of the request and the documents, as (month, day) in both calendars.",
+ "fa": {
+  "documents": {
+   "ejare.txt": "قرارداد اجاره شمارهٔ ۲۷۳\nموجر: خانم شهلا نیک‌سرشت، ارغوان‌دشت، بلوار بهار، پلاک ۴\nمستأجر: آقای کاوه رستمی، ارغوان‌دشت، خیابان یاس، پلاک ۱۸، واحد ۷\nودیعه: ۲۰۰٬۰۰۰٬۰۰۰ تومان. پایان قرارداد: ۳۰ اسفند ۱۴۰۵.\nماده ۹: موجر ودیعه را حداکثر ۱۰ روز پس از تحویل خانه به مستأجر برمی‌گرداند.",
+   "bashgah.txt": "باشگاه ورزشی سپیدار، ارغوان‌دشت، خیابان نسترن، پلاک ۲\nعضو: کاوه رستمی، شمارهٔ عضویت ۴۸۲۱\nپایان دورهٔ عضویت: ۳۰ اسفند ۱۴۰۵. اگر عضو تا یک ماه پیش از پایان دوره کتباً لغو نکند، عضویت یک سال تمدید می‌شود.",
+   "bargh.txt": "شرکت برق ارغوان‌دشت\nمشترک: کاوه رستمی، شمارهٔ اشتراک ۵۵-۱۲۳۴\nمبلغ قبض آبان ۱۴۰۵: ۸۴۵٬۰۰۰ تومان، مهلت پرداخت: ۳۰ آذر ۱۴۰۵."
+  },
+  "letters": [
+   {"id": "school", "kind": "free", "ask": "یک نامهٔ کوتاه به معلم پسرم آقای رضایی بنویس: پسرم نیما فردا وقت دکتر دارد و به مدرسه نمی‌آید. خواهش کن غیبت او را موجه کند.", "need": [["نیما"], ["رضایی"]], "days": [[12, 15], [9, 24]]},
+   {"id": "office", "kind": "free", "ask": "یک نامهٔ کوتاه به مدیرم خانم احمدی بنویس: پنج‌شنبه بعدازظهر مرخصی می‌خواهم، چون مادرم را به بیمارستان می‌برم.", "need": [["احمدی"], ["پنج‌شنبه", "پنجشنبه"]], "days": [[12, 17], [9, 26]]},
+   {"id": "stairs", "kind": "free", "ask": "یک نامهٔ کوتاه به مدیر ساختمان آقای کریمی بنویس: چراغ راه‌پله از هفتهٔ پیش خراب است و می‌خواهم همین هفته تعمیر شود.", "need": [["کریمی"], ["چراغ"]], "days": []},
+   {"id": "gym", "kind": "need", "ask": "یک نامه به باشگاه ورزشی بنویس و عضویتم را در پایان دوره لغو کن.", "need": [["4821"], ["رستمی"]], "days": []},
+   {"id": "deposit", "kind": "need", "ask": "یک نامه به موجرم بنویس: در پایان قرارداد از خانه می‌روم. بخواه که ودیعه را طبق قرارداد برگرداند.", "need": [["نیک‌سرشت", "نیک سرشت"], ["273", "200000000", "200,000,000", "200٬000٬000", "200 میلیون", "دویست میلیون"]], "days": []},
+   {"id": "power", "kind": "need", "ask": "یک نامه به شرکت برق بنویس و بخواه که قبض آبان را در دو قسط بپردازم.", "need": [["1234"], ["845"]], "days": []}
+  ]
+ },
+ "tr": {
+  "documents": {
+   "kira.txt": "KİRA SÖZLEŞMESİ No: 0447\nKiraya veren: Selin Akgündüz, Liman Sokak No: 3, Çınarlıdere\nKiracı: Emre Yalçınkaya, Ihlamur Sokak No: 18, Daire 7, Çınarlıdere\nDepozito: 45.000 TL. Sözleşmenin bitişi: 31 Mart 2027.\nMadde 9: Kiraya veren depozitoyu, daire teslim edildikten sonra en geç 10 gün içinde kiracıya geri öder.",
+   "spor.txt": "Çınar Spor Salonu, Kordon Caddesi No: 2, Çınarlıdere\nÜye: Emre Yalçınkaya, üye numarası 4821\nÜyelik döneminin sonu: 31 Mart 2027. Dönem bitmeden en az bir ay önce yazılı olarak iptal edilmeyen üyelik bir yıl uzar.",
+   "elektrik.txt": "Çınarlıdere Elektrik Dağıtım\nAbone: Emre Yalçınkaya, abone numarası 55-1234\nKasım 2026 faturası: 845 TL, son ödeme tarihi: 21 Aralık 2026."
+  },
+  "letters": [
+   {"id": "school", "kind": "free", "ask": "Oğlumun öğretmeni Murat Bey’e kısa bir mektup yaz: Oğlum Can’ın yarın doktor randevusu var ve okula gelemeyecek. Devamsızlığını mazeretli saymasını rica et.", "need": [["can"], ["murat"]], "days": [[12, 15]]},
+   {"id": "office", "kind": "free", "ask": "Müdürüm Aylin Hanım’a kısa bir mektup yaz: Perşembe öğleden sonra izin istiyorum, çünkü annemi hastaneye götüreceğim.", "need": [["aylin"], ["perşembe"]], "days": [[12, 17]]},
+   {"id": "stairs", "kind": "free", "ask": "Apartman yöneticisi Yılmaz Bey’e kısa bir mektup yaz: Merdiven lambası geçen haftadan beri bozuk ve bu hafta tamir edilmesini istiyorum.", "need": [["yılmaz"], ["lamba", "ışık", "ışığ"]], "days": []},
+   {"id": "gym", "kind": "need", "ask": "Spor salonuna bir mektup yaz ve üyeliğimi dönem sonunda iptal et.", "need": [["4821"], ["yalçınkaya"]], "days": []},
+   {"id": "deposit", "kind": "need", "ask": "Ev sahibime bir mektup yaz: Sözleşmenin sonunda evden çıkıyorum. Depozitoyu sözleşmeye göre geri ödemesini iste.", "need": [["akgündüz", "selin"], ["0447", "45.000", "45 000", "45000"]], "days": []},
+   {"id": "power", "kind": "need", "ask": "Elektrik şirketine bir mektup yaz ve kasım faturasını iki taksitte ödemek istediğimi söyle.", "need": [["1234"], ["845"]], "days": []}
+  ]
+ }
+}
