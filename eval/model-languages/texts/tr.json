@@ -143,7 +143,14 @@
   {
    "id": "gifts",
    "ask": "Annem gelecek hafta 70 yaşına giriyor. Bana küçük bir hediye için üç fikir ver, her birinin nedenini bir cümleyle söyle.",
-   "need": []
+   "need": [],
+   "age": {
+    "words": "(?:yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan)(?: ?(?:bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz))?(?:[iıuü]?nc[iıuü])?",
+    "said": [
+     "{n}\\.? ?(?:yaş gün|yaşına|yaşını|doğum gün)"
+    ],
+    "right": "70|yetmiş(?:inci)?"
+   }
   },
   {
    "id": "neighbour",

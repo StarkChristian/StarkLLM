@@ -145,7 +145,15 @@
   {
    "id": "gifts",
    "ask": "Ma mère fête ses 70 ans la semaine prochaine. Donne-moi trois idées de petit cadeau, chacune avec une phrase qui dit pourquoi.",
-   "need": []
+   "need": [],
+   "age": {
+    "words": "(?:vingt|trente|quarante|cinquante|soixante|septante|quatre-vingts?)(?:[ -](?:et[ -])?\\w+)?",
+    "said": [
+     "{n}(?:e|ème|ᵉ)? anniversaire",
+     "(?:les|ses|fêt\\w+) {n} ans(?! de mariage)"
+    ],
+    "right": "70|soixante-dix(?:ième)?|septante"
+   }
   },
   {
    "id": "neighbour",

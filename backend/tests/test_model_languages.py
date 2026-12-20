@@ -1,5 +1,6 @@
 """Which model is chosen and offered for the user's language (owner, 20 Dec 2026: a model that cannot write the user's
 language must not be suggested). The same cases run against desktop/model-languages.js."""
+import importlib.util
 import json
 from pathlib import Path
 
@@ -106,6 +107,21 @@ def test_no_grade_without_a_reader():
     found = {(r["model"], r["lang"]): r["grade"] for r in read}
     table = {(f"{m['family']}:{size}", c): g for m in model_languages.load()["models"] for size in m["sizes"] for c, g in m["grades"].items()}
     assert table == found
+
+
+EVAL = Path(__file__).parents[2] / "eval" / "model-languages"
+SCORES = json.loads((EVAL / "score_cases.json").read_text(encoding="utf-8"))["cases"]
+
+
+@pytest.mark.parametrize("case", SCORES, ids=[f"{c['lang']}-{c['id']}-{c['about'][:30]}" for c in SCORES])
+def test_the_points_of_the_measurement(case):
+    spec = importlib.util.spec_from_file_location("model_languages_run", EVAL / "run.py")
+    run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run)
+    row = {("m", case["lang"], "app", case["id"]): {"answer": case["answer"]}}
+    run.rescore(row)
+    (scored,) = row.values()
+    assert (scored["points"], scored["why"]) == (case["points"], case["why"])
 
 
 SMALL = {"ram_total": 8 * GIB, "gpus": [], "disk_free": None}

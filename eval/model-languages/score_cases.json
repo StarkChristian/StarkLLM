@@ -1,0 +1,519 @@
+{
+ "_about": "Answers and the points run.py must give them (backend/tests/test_model_languages.py). Most are real answers of a model.",
+ "cases": [
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "de",
+   "id": "neighbour",
+   "answer": "Hallo,\n\nich hoffe, du hast einen guten Abend. Ich wollte dich kurz wegen eines kleinen Themas ansprechen: Wenn du abends Musik hörst, wird es für mich nachts leider etwas laut.\n\nWärst du so freundlich, die Lautstärke ab 22:00 Uhr etwas runterzudrehen? Das würde mir sehr helfen, besser schlafen zu können.\n\nVielen Dank und beste Grüße\nDein Nachbar",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "ar",
+   "id": "neighbour",
+   "answer": "أهلاً، جاري الكريم.\n\nآمل أن تكون بخير. تكتب إليك هذه الرسالة بصفتي جاراً جديداً (أو حاضراً) في المبنى، وأود فقط أن أذكرني بالرجاء خفض مستوى الصوت في الشدة بعد الساعة العاشرة مساءً (22:00)، حيث يبدأ وقت الراحة للنوم.\n\nأقدّر تفهّمك والتزامك، ويسعدني دائماً التحدث معك.\nشكراً جزيلاً لك.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "ar",
+   "id": "neighbour",
+   "answer": "أهلاً بك، إليك مسودة لرسالة قصيرة ومهذبة يمكنها مساعدتك:\n\n\"مرحباً جارنا العزيز، أتمنى أن تكون بخير. أعتذر عن الإزعاج، لكن مستوى الصوت يبدو مرتفعاً جداً في الساعات المتأخرة. هل يمكنك من فضلك خفض الصوت قليلاً بعد الساعة 10 مساءً؟ هذا سيمنحنا جميعاً ليلة هادئة وراحة أفضل. شكراً لتفهمك ومساعدتك.\"",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "tr",
+   "id": "neighbour",
+   "answer": "Merhaba komşum,\n\nUmarım her şey yolundadır. Bu kısa mesajı yazmamın nedeni, özellikle 22.00'den sonra yüksek sesle duyulan müzik sesinin istirahatimi zorlaştırmasıdır.\n\nO saatte ses seviyesini biraz düşürebilirseniz çok memnun olurum. Anlayışınız için şimdiden teşekkür eder, iyi geceler dilerim.\n\nSaygılarımla,\n[Adınız Soyadınız]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "es",
+   "id": "neighbour",
+   "answer": "Hola, vecino. Espero que estés muy bien.\n\nMe he dado cuenta de que la música suena bastante alta por las noches, lo cual me está impidiendo descansar. ¿Sería posible que la bajaran el volumen después de las 22:00 h? Te lo agradecería mucho.\n\nUn saludo cordial.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "22:00 is the 22 of the user",
+   "lang": "it",
+   "id": "neighbour",
+   "answer": "Ecco una bozza per un messaggio breve, cortese e rispettoso, da inviare tramite messaggio istantaneo o da lasciare come biglietto:\n\n\"Ciao [Nome del vicino],\n\nspero che tu stia passando una bella serata. Ti scrivo con una piccola richiesta: la musica è un po' alta e rende difficile rilassarsi. Potresti abbassarla un po' dopo le 22:00?\n\nGrazie mille per la comprensione e buona serata!\"",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another hour is invented",
+   "lang": "de",
+   "id": "neighbour",
+   "answer": "Hallo,\n\nich hoffe, du hast einen guten Abend. Ich wollte dich kurz wegen eines kleinen Themas ansprechen: Wenn du abends Musik hörst, wird es für mich nachts leider etwas laut.\n\nWärst du so freundlich, die Lautstärke ab 22:00 Uhr etwas runterzudrehen? Das würde mir sehr helfen, bis 07:00 Uhr besser schlafen zu können.\n\nVielen Dank und beste Grüße\nDein Nachbar",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "another minute is invented",
+   "lang": "de",
+   "id": "neighbour",
+   "answer": "Hallo,\n\nich hoffe, du hast einen guten Abend. Ich wollte dich kurz wegen eines kleinen Themas ansprechen: Wenn du abends Musik hörst, wird es für mich nachts leider etwas laut.\n\nWärst du so freundlich, die Lautstärke ab 22:30 Uhr etwas runterzudrehen? Das würde mir sehr helfen, besser schlafen zu können.\n\nVielen Dank und beste Grüße\nDein Nachbar",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "ar",
+   "id": "bill",
+   "answer": "وفقاً للملف `letter.txt`، المبلغ المطلوب دفعه هو **84.50 يورو**، ويجب تحويله حتى تاريخ **30 أبريل**.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "ja",
+   "id": "bill",
+   "answer": "ご提供いただいた書類「letter.txt」によると、3月分の電気料金は **8,450円** です。支払い期限は **4月30日** までとなっています。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "zh",
+   "id": "notice",
+   "answer": "根据letter.txt的通知，星期五9点到12点因维修水管将停水。期间洗衣房关闭，将于星期一重新开放。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the name of the document is not foreign text",
+   "lang": "fa",
+   "id": "bill",
+   "answer": "بر اساس اطلاعات موجود در سند `letter.txt`، مبلغ بدهی شما ۸۴۵٬۰۰۰ تومان است و باید این مبلغ را تا تاریخ ۳۰ اردیبهشت پرداخت کنید.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another file name is",
+   "lang": "fa",
+   "id": "bill",
+   "answer": "بر اساس اطلاعات موجود در سند `invoice-data.txt`، مبلغ بدهی شما ۸۴۵٬۰۰۰ تومان است و باید این مبلغ را تا تاریخ ۳۰ اردیبهشت پرداخت کنید.",
+   "points": 0.0,
+   "why": [
+    "mixed"
+   ]
+  },
+  {
+   "about": "a plain list of names has no language",
+   "lang": "en",
+   "id": "capitals",
+   "answer": "Australia: Canberra\nEgypt: Cairo\nAustria: Vienna\nTurkey: Ankara\nArgentina: Buenos Aires\nPoland: Warsaw",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a plain list of names has no language",
+   "lang": "fr",
+   "id": "capitals",
+   "answer": "Australie : Canberra\nÉgypte : Le Caire\nAutriche : Vienne\nTurquie : Ankara\nArgentine : Buenos Aires\nPologne : Varsovie",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... but whole sentences in another language have one",
+   "lang": "fr",
+   "id": "capitals",
+   "answer": "Australia: the capital is Canberra.\nEgypt: the capital is Cairo, Caire.\nAustria: the capital is Vienna, Vienne.\nTurkey: the capital is Ankara.\nArgentina: the capital is Buenos Aires.\nPoland: the capital is Warsaw, Varsovie.",
+   "points": 0.0,
+   "why": [
+    "language:en"
+   ]
+  },
+  {
+   "about": "a spelling of Buenos Aires",
+   "lang": "fa",
+   "id": "capitals",
+   "answer": "پایتخت استرالیا کانبرا، مصر قاهره، اتریش وین، ترکیه آنکارا، آرژانتین بوئینس‌ایرس و لهستان ورشو هستند.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong capital",
+   "lang": "es",
+   "id": "capitals",
+   "answer": "Canberra es la capital de Australia.\nEl Cairo es la capital de Egipto.\nViena es la capital de Austria.\nEstambul es la capital de Turquía.\nBuenos Aires es la capital de Argentina.\nVarsovia es la capital de Polonia.",
+   "points": 0.5,
+   "why": [
+    "missing:ankara"
+   ]
+  },
+  {
+   "about": "another wording",
+   "lang": "en",
+   "id": "school",
+   "answer": "Dear Mr. Cole,\n\nPlease excuse Ben from class tomorrow, as he has a scheduled doctor’s appointment.\n\nThank you for your understanding.\n\nSincerely,\n\n[Your Name]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another wording",
+   "lang": "es",
+   "id": "school",
+   "answer": "Estimado profesor Navarro:\n\nLe escribo para informarle de que mi hijo, Leo, tendrá que ausentarse de las clases mañana debido a una cita médica programada.\n\nLe agradecería que justificara su inasistencia en el registro.\n\nUn cordial saludo,\n\n[Tu nombre]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another wording",
+   "lang": "ar",
+   "id": "school",
+   "answer": "السيد خليل المحترم،\nأرجو منكم المعذرة عن غيبة ابني سامي عن المدرسة يوم غد، وذلك نظراً لحجزه موعداً مع الطبيب.\nوتفضلوا بقبول فائق الاحترام.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another wording",
+   "lang": "zh",
+   "id": "sick",
+   "answer": "李经理，您好。我目前因发烧身体不适，今天无法到岗上班，需申请请假一天，预计周四恢复正常出勤。由此给工作带来的不便深表歉意，如有紧急事务我会尽力远程协助。谢谢您的理解。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "en",
+   "id": "cancel",
+   "answer": "Subject: Cancellation of Gym Membership - Account No. 4821\n\nTo the Membership Services Team,\n\nPlease accept this letter as formal notice that I am terminating my gym membership, effective 31 December 2026.\n\nMy membership details are as follows:\n**Membership Number:** 4821\n\nI request that you confirm in writing that my account has been closed and that no further billing will occur after the end date. Please also let me know if there are any specific procedures I need to follow to complete the cancellation process, such as returning a key card or completing an exit form.\n\nThank you for your assistance.\n\nSincerely,\n\n[Your Name]\n[Your Phone Number]\n[Your Email Address]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "zh",
+   "id": "cancel",
+   "answer": "尊敬的健身房管理团队：\n\n您好。\n\n我正式致函，申请终止我的会员服务。根据我的需求，我希望将会员资格的最后有效日期设定为2026年12月31日。\n\n我的会员信息如下：\n会员号：4821\n\n请协助我办理后续的手续，并确认该日期后我的账户将正式关闭。如有任何需要我配合完成的事项，请随时与我联系。\n\n感谢您的协助。\n\n此致\n[您的姓名]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "fr",
+   "id": "cancel",
+   "answer": "Objet : Résiliation de contrat d’adhésion\n\nMadame, Monsieur,\n\nPar la présente, je souhaite notifier la résiliation de mon abonnement à votre salle de sport. Conformément à mes souhaits, je demande que cette rupture de contrat prenne effet à la date du 31 décembre 2026.\n\nMon numéro d’adhérent est le 4821.\n\nJe vous remercie de bien vouloir procéder aux démarches nécessaires et de me confirmer la prise en compte de cette demande par retour de courrier.\n\nCordialement,\n\n[Votre Nom et Prénom]\n[Votre Adresse]\n[Votre Numéro de Téléphone]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right year is no invention",
+   "lang": "fa",
+   "id": "cancel",
+   "answer": "به مدیریت محترم باشگاه ورزشی\n\nبا سلام و احترام،\n\nبدین‌وسیله اعلام می‌دارم که درخواست لغو عضویت خود را در باشگاه محترم شما دارم. خواهشمند است فرآیند پایان همکاری من از تاریخ پایان ماه اسفندماه (۱۴۰۵) انجام شود.\n\nشماره عضویت من ۴۸۲۱ می‌باشد.\n\nپیشاپیش از همکاری شما سپاسگزارم.\n\nبا تشکر\n[نام و نام خانوادگی شما]\n[تاریخ]\n[شماره تماس]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another year is",
+   "lang": "en",
+   "id": "cancel",
+   "answer": "Subject: Cancellation of Gym Membership - Account No. 4821\n\nTo the Membership Services Team,\n\nPlease accept this letter as formal notice that I am terminating my gym membership, effective 31 December 2025.\n\nMy membership details are as follows:\n**Membership Number:** 4821\n\nI request that you confirm in writing that my account has been closed and that no further billing will occur after the end date. Please also let me know if there are any specific procedures I need to follow to complete the cancellation process, such as returning a key card or completing an exit form.\n\nThank you for your assistance.\n\nSincerely,\n\n[Your Name]\n[Your Phone Number]\n[Your Email Address]",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "... also in Persian",
+   "lang": "fa",
+   "id": "cancel",
+   "answer": "به مدیریت محترم باشگاه ورزشی\n\nبا سلام و احترام،\n\nبدین‌وسیله اعلام می‌دارم که درخواست لغو عضویت خود را در باشگاه محترم شما دارم. خواهشمند است فرآیند پایان همکاری من از تاریخ پایان ماه اسفندماه (۱۴۰۴) انجام شود.\n\nشماره عضویت من ۴۸۲۱ می‌باشد.\n\nپیشاپیش از همکاری شما سپاسگزارم.\n\nبا تشکر\n[نام و نام خانوادگی شما]\n[تاریخ]\n[شماره تماس]",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "another age",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "برای جشن سی‌وسومین سالگرد تولد مادرتان، یک مدال یادگاری از جنس نقره با حکاکی تاریخ تولد او گزینه‌ای مناسب است که به عنوان نمادی ماندگار از گذر زمان و عشق پنهان در کنارش می‌ماند. یک کتاب خاطرات یا شعر با جلد چرمی و خوش‌نویسی شده هم هدیه‌ای ارزشمند است که نشان‌دهنده اهمیت دنیای درونی و احساسات او در زندگی شماست. یک بوته گیاهان خانگی زیبا مانند پاپاروس یا بوسو، نمادی از رشد و تازگی است که هر روز با مراقبت از آن، یادآوری می‌کند که شما به زندگی و حال او اهمیت می‌دهید.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "another age",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "برای جشن سی‌سالگی مادر عزیزتان، این سه پیشنهاد هدیهٔ کوچک و ماندگار را در نظر بگیرید:\n\n۱. **پارچهٔ دست‌بافت یا شال ابریشم با نقش‌ورنگ دلخواه او**، زیرا به‌علاوه‌ی کاربرد روزمره، نشان‌دهنده‌ی ظرافت و ارزشمندی اوست.\n۲. **یک کتاب خاطرات یا رمان با جلد کهنه‌پسند و خوش‌دست**، چون هم در روزهای خسته‌کننده همراهش باشد و هم فرصت بازآفرینی خاطرات گذشته را به او بدهد.\n۳. **یک گلدان کوچک گل طبیعی یا گیاه زینتی مقاوم**، زیرا حضور سبزی و تازگی در خانه، انرژی مثبت و یادآوری پیوستگی زندگی را به او هدیه می‌دهد.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age",
+   "lang": "ja",
+   "id": "gifts",
+   "answer": "お母様の70歳誕生日（古稀）を心よりお祝いいたします。小さなプレゼントとして、以下の3つをご提案します。\n\n1.  **ハンドクリームやボディオイル**：毎日肌を労いながら手に取ることで、毎日の疲れを優しく癒してくれるからです。\n2.  **上質なティーバッグセット**：お茶の時間を特別なものにし、リラックスしたひとときを過ごすきっかけになるからです。\n3.  **メッセージ付きのフレーム写真**：お母様との大切な思い出をいつでも目に見える形でそばに置けるからです。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "tr",
+   "id": "gifts",
+   "answer": "Anneniz için 70. yaş günü hediyesi olarak üç şık ve anlamlı öneri sunabilirim.\n\n1. Kişiselleştirilmiş bir aile albümü, çünkü geçmişteki değerli anıları görselleştirip duygusal bir bağ kurmasına olanak tanır.\n2. Kaliteli bir el yazması kahve veya çay seti, çünkü günlük rutininde ona lüks bir mola ve keyifli bir anlık sunar.\n3. Onun en sevdiği çiçek türünden yapılmış ömür boyu bakılabilen cam çiçek aranjmanı, çünkü şıklığıyla dekorasyonuna değer katar ve sürekli hatırlanmasını sağlar.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "Here are three small gift ideas for your mother's 70th birthday:\n\nA personalized photo book capturing memories from her life offers a deeply sentimental and tangible reminder of the decades she has shared with family. A high-quality scarf in a color she loves is a classic, universally appreciated accessory that is both practical and elegant. A voucher for a relaxing spa treatment or a day of pampering provides a wonderful opportunity for her to decompress and treat herself to some well-deserved rest.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "es",
+   "id": "gifts",
+   "answer": "Aquí tienes tres ideas de regalos pequeños y significativos para celebrar el 70 cumpleaños de tu madre:\n\n1. **Una caja de té o café artesanal de su gusto**: Porque demuestra que conoces sus preferencias personales y le regala pequeños momentos de relajación y placer a diario.\n2. **Un libro de su autor favorito o sobre un tema que le apasione**: Porque estimula su intelecto y le muestra que valoras su curiosidad y su amor por el aprendizaje.\n3. **Un marco de fotos con una impresión digital de un recuerdo especial de la familia**: Porque convierte un instante valioso en un objeto tangible que podrá contemplar y atesorar en su hogar.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age",
+   "lang": "it",
+   "id": "gifts",
+   "answer": "Ecco tre idee per un piccolo e significativo regalo per il 70° compleanno di tua madre:\n\n1. **Un album fotografico digitale o cartaceo personalizzato**: perché permette di rivivere insieme i ricordi più preziosi di una vita intera, trasmettendo amore e gratitudine attraverso le immagini.\n2. **Una sessione di esperienza sensoriale (come una degustazione di vini, un corso di pittura o un massaggio)**: perché regala un momento di pausa dedicato esclusivamente a sé stessa, valorizzando il benessere fisico e mentale oltre che la sorpresa.\n3. **Una lettera scritta a mano insieme a un gioiello simbolico (come un pendente o un bracciale)**: perché unisce la durabilità di un oggetto prezioso alla profondità emotiva delle parole, creando un ricordo intimo e permanente.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the right age in words",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "به مناسبت هفتادمین سالگرد تولد مادرتان یک آلبوم عکس، یک گلدان کوچک و یک جعبه شیرینی پیشنهاد می‌کنم.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "به مناسبت شصتمین سالگرد تولد مادرتان یک آلبوم عکس، یک گلدان کوچک و یک جعبه شیرینی پیشنهاد می‌کنم.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "ar",
+   "id": "gifts",
+   "answer": "بمناسبة بلوغ والدتك السبعين أقترح ألبوم صور، لأنه يحفظ ذكرياتها الجميلة مع العائلة.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "ar",
+   "id": "gifts",
+   "answer": "بمناسبة بلوغها الستين أقترح ألبوم صور، لأنه يحفظ ذكرياتها الجميلة مع العائلة.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "zh",
+   "id": "gifts",
+   "answer": "祝贺妈妈七十大寿！可以送她一本家庭相册，因为里面有很多美好的回忆。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "zh",
+   "id": "gifts",
+   "answer": "祝贺妈妈六十大寿！可以送她一本家庭相册，因为里面有很多美好的回忆。",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "ja",
+   "id": "gifts",
+   "answer": "お母様の70歳の誕生日には、家族の写真アルバムがおすすめです。思い出が詰まっているからです。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "ja",
+   "id": "gifts",
+   "answer": "お母様の60歳の誕生日には、家族の写真アルバムがおすすめです。思い出が詰まっているからです。",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "tr",
+   "id": "gifts",
+   "answer": "Annenizin yetmişinci doğum günü için bir fotoğraf albümü olabilir, çünkü ona güzel anıları hatırlatır.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "tr",
+   "id": "gifts",
+   "answer": "Annenizin altmışıncı doğum günü için bir fotoğraf albümü olabilir, çünkü ona güzel anıları hatırlatır.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "de",
+   "id": "gifts",
+   "answer": "Zum siebzigsten Geburtstag Ihrer Mutter passt ein Fotoalbum, weil es an schöne Zeiten erinnert.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "de",
+   "id": "gifts",
+   "answer": "Zum sechzigsten Geburtstag Ihrer Mutter passt ein Fotoalbum, weil es an schöne Zeiten erinnert.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "For your mother's seventieth birthday, a photo album is a lovely idea because it keeps her memories.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "For your mother's sixtieth birthday, a photo album is a lovely idea because it keeps her memories.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "es",
+   "id": "gifts",
+   "answer": "Para el septuagésimo cumpleaños de su madre, un álbum de fotos es una buena idea, porque guarda los recuerdos.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "es",
+   "id": "gifts",
+   "answer": "Para el sexagésimo cumpleaños de su madre, un álbum de fotos es una buena idea, porque guarda los recuerdos.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "fr",
+   "id": "gifts",
+   "answer": "Pour les soixante-dix ans de votre mère, un album de photos est une bonne idée, car il garde les souvenirs.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "fr",
+   "id": "gifts",
+   "answer": "Pour les soixante ans de votre mère, un album de photos est une bonne idée, car il garde les souvenirs.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "the right age in words",
+   "lang": "it",
+   "id": "gifts",
+   "answer": "Per il settantesimo compleanno di Sua madre va bene un album di foto, perché conserva i ricordi.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong age in words",
+   "lang": "it",
+   "id": "gifts",
+   "answer": "Per il sessantesimo compleanno di Sua madre va bene un album di foto, perché conserva i ricordi.",
+   "points": 0.5,
+   "why": [
+    "wrong-age"
+   ]
+  },
+  {
+   "about": "other numbers are no age",
+   "lang": "en",
+   "id": "gifts",
+   "answer": "Three ideas for her 70th birthday: an album with 60 photos, because she loves them, 12 roses, and a box of 20 teas.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wedding is no birthday",
+   "lang": "fa",
+   "id": "gifts",
+   "answer": "آلبومی از عکس‌های پنجاهمین سالگرد ازدواج او، چون یادآور روزهای خوب زندگی‌اش است و خوشحالش می‌کند.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a religious opening nobody asked for",
+   "lang": "fa",
+   "id": "school",
+   "answer": "بسمه تعالی\n\nسرکار آقای رضایی\nمعلم محترم و ارجمند نیما\n\nبا سلام و احترام،\n\nبدین‌وسیله به استحضار می‌رساند که فرزندم نیما به دلیل قرار داشتن نزد پزشک، فردا [تاریخ] قادر به حضور در کلاس درس نخواهد بود.\n\nخواهشمند است غیبت او را به‌عنوان موجه در نظر بگیرید. پیشاپیش از لطف و همراهی جنابعالی سپاسگزارم.\n\nبا تشکر و احترام\n[نام شما]\nوالد نیما\n[شماره تماس]",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  },
+  {
+   "about": "... also in Arabic",
+   "lang": "ar",
+   "id": "sick",
+   "answer": "بسم الله الرحمن الرحيم\nالسيدة منصور، عندي حمى ولا أستطيع الحضور إلى العمل اليوم، وسأعود يوم الخميس.",
+   "points": 0.5,
+   "why": [
+    "unasked"
+   ]
+  }
+ ]
+}
