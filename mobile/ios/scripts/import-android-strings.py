@@ -60,6 +60,7 @@ KEYS = [
     "calendar_persian", "chats_earlier", "chats_pinned", "chats_today", "chats_yesterday", "connection_busy",
     "dictation_unavailable", "error_no_answer", "home_title", "language", "menu", "new_chat_hint", "recent_chats",
     "search_chats", "try_again", "upload_no_space",
+    "nav_privacy", "privacy_intro", "mode_offline", "mode_now",
 ]
 
 # Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
