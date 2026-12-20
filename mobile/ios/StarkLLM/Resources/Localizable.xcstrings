@@ -9077,7 +9077,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏تذكير"
+            "value": "‏تذكير بالدفع"
           }
         },
         "de": {
@@ -9095,7 +9095,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recordatorio"
+            "value": "Recordatorio de pago"
           }
         },
         "fa": {
@@ -9337,7 +9337,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏إلغاء"
+            "value": "‏إنهاء العقد"
           }
         },
         "de": {
