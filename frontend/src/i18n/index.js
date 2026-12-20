@@ -6,6 +6,7 @@
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
 import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues, noticeLanguage } from './locales.js';
+import { macWords } from './thisComputer.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -31,6 +32,8 @@ function detect() {
 }
 
 let current = detect();
+// the desktop app says that it runs on a Mac; everywhere else the texts stay as they are
+const worded = typeof window !== 'undefined' && window.starkllmDesktop?.onMac ? macWords : (text) => text;
 
 export function language() {
   return current;
@@ -71,7 +74,7 @@ export function setLanguage(code) {
 let valueLocale = null;
 export function t(text, values) {
   const dict = DICTIONARIES[current];
-  let out = (dict && dict[text]) || text;
+  let out = worded((dict && dict[text]) || text);
   if (values) {
     const shown = formatValues(values, valueLocale || (valueLocale = locale()));
     out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
@@ -95,7 +98,7 @@ export function localeIn(lang) {
 export function tIn(lang, text, values) {
   if (!lang || lang === current) return t(text, values);
   const dict = DICTIONARIES[lang];
-  let out = (dict && dict[text]) || text;
+  let out = worded((dict && dict[text]) || text);
   if (values) {
     const shown = formatValues(values, localeIn(lang));
     out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));

@@ -229,10 +229,12 @@
     document.documentElement.dir = ['ar', 'fa'].includes(lang) ? 'rtl' : 'ltr';
     const T = TEXT[lang];
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t]; });
+    const onMac = new URLSearchParams(location.search).get('computer') === 'Mac';  // this-computer.js; these texts have no endings
     const $ = (id) => document.getElementById(id);
     $('passInput').placeholder = T.placeholder;
     const say = (el, r, attempts) => {
-      el.textContent = T.errors[r.error] || T.errors.failed;
+      const text = T.errors[r.error] || T.errors.failed;
+      el.textContent = onMac ? text.replace(/\bPC\b/g, 'Mac') : text;
       if (attempts >= 3 && r.error === 'wrong-passphrase') el.textContent += ' ' + T.hint;
     };
     const show = (which) => { $('pass').hidden = which !== 'pass'; $('recover').hidden = which !== 'recover'; (which === 'pass' ? $('passInput') : $('recoverInput')).focus(); };

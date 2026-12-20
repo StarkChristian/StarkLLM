@@ -144,6 +144,7 @@ function applyOffline() {
 }
 
 function initApp() {
+  i18n.setPlatform(process.platform);
   i18n.init(app.getPath('userData'), app.getLocale());  // the language the user chose in Settings, else Windows's
   guard = initShared(app.getPath('userData'));
   guard.attachSession(session.defaultSession, {
@@ -905,7 +906,7 @@ async function showApp() {
   if (!engineUnlocked) {
     if (keyManager().status().passphrase) {
       await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() });
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language() } });
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } });
       return;                                     // the passphrase page calls showApp() again once the key is handed over
     }
     await unlockEngine();
