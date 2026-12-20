@@ -1,0 +1,38 @@
+# How well do the local models speak the ten languages of the app?
+
+The numbers behind `backend/app/core/model_languages.json`: which model the app recommends and chooses for a language.
+
+## Run it
+
+Needs Python 3.9 or newer and Ollama on the same computer. No packages. From this folder:
+
+    python run.py --models qwen3:14b,qwen3.5:27b --mode app,bare,docs
+
+- A model that is not installed is skipped. `--pull` downloads it.
+- A stopped run goes on where it was. `--minutes 120` stops it after two hours.
+- Image models: add `--parts chat,picture`. Search models: `--parts search`.
+- The answers are in `results/answers.jsonl`. Send that file back. It holds only the invented texts of `texts/` and the answers.
+- `python run.py --summary` shows the table, `python run.py --read --models qwen3:14b --langs fa` the answers.
+
+On GitHub: the workflow "Model languages (measurement)", started by hand, for models that fit 16 GB of memory:
+
+    gh workflow run model-languages.yml --ref <branch> -f models='[{"model":"qwen3:8b","args":"--mode app"}]'
+
+## What is measured
+
+Twelve short everyday prompts per language: a greeting, a fact, an explanation, letters to write, pasted letters to
+understand. An answer gets 1, 0.5 or 0 points: right language and script, no other language mixed in, no endless
+repeats, long enough, the facts it must hold. `app` sends the instructions of the app, `bare` only the question, `docs`
+the letters as documents. Options as in the app: no thinking, a window of 4096, a fixed seed.
+
+A program does not see clumsy or invented words. So somebody reads samples, and a grade can be lower than its number,
+never higher.
+
+## From numbers to grades
+
+| Grade | Points (`app`) | What the app does |
+| --- | --- | --- |
+| good | 85 % or more | nothing to say |
+| usable | 65 % or more | may be chosen by itself; the Model Hub says "with some mistakes" |
+| poor | less, or the reader found it hard to understand | not recommended, not chosen by itself while something better fits |
+| unknown | not measured | treated as before: no warning, no praise |
