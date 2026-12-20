@@ -137,7 +137,7 @@ def test_old_tool_results_become_pointers_the_newest_three_stay_whole():
     history = []
     for i in range(6):
         history += [{"role": "user", "content": f"question {i}"},
-                    {"role": "assistant", "content": f"```tool_call\n{{\"name\": \"list_directory\"}}\n```"},
+                    {"role": "assistant", "content": "```tool_call\n{\"name\": \"list_directory\"}\n```"},
                     _tool_result("list_directory", 4000),
                     {"role": "assistant", "content": f"answer {i}"}]
     history.append({"role": "user", "content": "and now?"})

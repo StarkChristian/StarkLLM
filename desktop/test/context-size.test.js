@@ -35,7 +35,7 @@ test('model limit, cache size and memory cap', () => {
 
 function fakeOllama(routes) {
   const calls = [];
-  const post = async (url, init) => {
+  const post = async (url) => {
     calls.push(url);
     const r = routes[url.replace(/^.*\/api\//, '')];
     if (!r) return { ok: false, status: 500, json: async () => ({}) };
