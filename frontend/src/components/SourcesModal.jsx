@@ -23,7 +23,7 @@ export default function SourcesModal({ labels, evidence, loadEvidence, onClose, 
       let found = null;
       try {
         found = loadEvidence ? await loadEvidence() : null;
-      } catch (_) { /* shown as names only */ }
+      } catch { /* shown as names only */ }
       if (alive) {
         setItems(found);
         setLoading(false);

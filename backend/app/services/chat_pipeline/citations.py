@@ -89,7 +89,9 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
             data[key] = [l for l in listed if l in used or l not in known]
         data["used"] = True
         # figures read from a photo or scan: the app asks to check them (services/photo_check.py)
-        data["photo_check"] = photo_check.of_documents(answer, evidence, (data.get("ws") or []) + (data.get("kb") or []))
+        pictures = photo_check.of_documents(answer, evidence, (data.get("ws") or []) + (data.get("kb") or []))
+        if pictures:
+            data["photo_check"] = pictures
         # a warning about a letter that was only listed in the payment overview: shown when the answer used that letter
         # (it names it, or shares its numbers and words), not because the letter came along (kit 2.8.1, ja Q3)
         used_files = {e.get("file") for e in evidence if (e.get("ui") or e.get("label")) in used}

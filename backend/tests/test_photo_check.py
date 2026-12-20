@@ -71,4 +71,4 @@ def test_the_saved_sources_of_an_answer_name_the_photo():
     assert saved["ws"] == ["strom.jpg (Image (OCR))"] and saved["photo_check"] == ["ws:7"]
     # found, but not used by the answer: no line
     other = json.loads(_sources_used(sources, "Heute ist der 5. Mai."))
-    assert other["ws"] == [] and other["photo_check"] == []
+    assert other["ws"] == [] and "photo_check" not in other  # no empty list with every answer
