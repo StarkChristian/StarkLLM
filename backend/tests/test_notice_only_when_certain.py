@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from app.services import answer_facts, contract_end, notice_end, weekday_calendar
+from app.services import answer_facts, contract_end, digit_notes, notice_end, solar_hijri, weekday_calendar
 from test_notice_before_the_end import GYM, UNTIL
 
 TODAY = date(2026, 12, 20)
@@ -399,3 +399,29 @@ def test_no_end_of_a_minimum_term(line):
 ])
 def test_a_written_end_is_still_taken(line):
     assert [end for _, end in contract_end.terms(_doc(line))] == [date(2028, 4, 30)]
+
+
+def _as_the_model_reads(text):
+    """As chat() sends a passage (chat_pipeline/citations.py): a Solar Hijri date and a native number have a note behind them."""
+    return digit_notes.annotate(solar_hijri.annotate(text))
+
+
+def _in_digits(text, zero):
+    return re.sub(r"\d", lambda m: chr(ord(zero) + int(m.group(0))), text)  # \d also finds the native digits
+
+
+NATIVE = [p for p in PAIRS if re.search("[\u0600-\u06ff]", "".join(p[1].values()))]
+
+
+@pytest.mark.parametrize("zero", ["", "0", "\u0660", "\u06f0"], ids=["as written", "latin", "arabic", "persian"])
+@pytest.mark.parametrize("number, documents, question, right, named", NATIVE, ids=[str(p[0]) for p in NATIVE])
+def test_the_notes_for_the_model_do_not_hide_the_day(number, documents, question, right, named, zero):
+    """MSI, 20 Dec 2026: the app named no day for a Persian contract, the notes read as a second number and a second date."""
+    written = {f: _in_digits(t, zero) if zero else t for f, t in documents.items()}
+    plain = "".join(_doc(t, f) for f, t in written.items())
+    noted = "".join(_doc(_as_the_model_reads(t), f) for f, t in written.items())
+    day = notice_end.last_day(question, noted, TODAY)
+    assert day == notice_end.last_day(question, plain, TODAY)
+    assert (day.last.isoformat() if day else "") == named
+    prompt, behind = _both(question, noted)
+    assert ("last day to give notice" in prompt) == bool(named) and ("Worked out by StarkLLM" in behind) == bool(named)
