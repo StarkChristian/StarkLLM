@@ -56,6 +56,11 @@ def tools(name: str, data: dict = None) -> Optional[bool]:
     return (_entry(name, (data or _DATA)["models"]) or {}).get("tools")
 
 
+def min_ollama(name: str, data: dict = None) -> Optional[str]:
+    """The oldest Ollama that can load this model; None: not named."""
+    return (_entry(name, (data or _DATA)["models"]) or {}).get("min_ollama")
+
+
 def rank(name: str, language: Optional[str], data: dict = None, part: str = "grades") -> int:
     return GRADES.index(grade(name, language, data, part))
 

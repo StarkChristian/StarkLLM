@@ -23,7 +23,7 @@ import HelpButton from './HelpButton';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
-import { readPull, PULL_UNFINISHED } from '../utils/modelPull';
+import { readPull, OLLAMA_TOO_OLD, PULL_UNFINISHED } from '../utils/modelPull';
 import { splitByLanguage } from '../utils/modelLanguage';
 import { poorGroupTitle, poorGroupReason } from '../utils/modelLanguageText';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
@@ -176,6 +176,8 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
       // ended by the privacy switch: the sentence of the window in the user's language, not the engine's English one
       if (offlineRef.current || /^Fully offline mode is on:/.test(err.message || '')) {
         toast.error(t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.'));
+      } else if (err.code === OLLAMA_TOO_OLD) {
+        toast.error(t('This model needs a newer Ollama: version {need} or later. This PC has version {have}. Please update Ollama (ollama.com/download), then install the model again.', { need: err.need, have: err.have }));
       } else {
         toast.error(t('Download failed: {error}', { error: reason }));
       }

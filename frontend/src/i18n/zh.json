@@ -2820,5 +2820,6 @@
   "These models make many mistakes in {language}. You can still install them.": "这些模型用{language}书写时错误较多。您仍然可以安装它们。",
   "Look at {model} ({size})": "查看 {model}（{size}）",
   "{model} writes {language} better than {other}.": "{model} 的{language}比 {other} 写得更好。",
-  "For web tasks, {model} is the better choice.": "网页任务更适合使用 {model}。"
+  "For web tasks, {model} is the better choice.": "网页任务更适合使用 {model}。",
+  "This model needs a newer Ollama: version {need} or later. This PC has version {have}. Please update Ollama (ollama.com/download), then install the model again.": "此模型需要更新的 Ollama：{need} 或更高版本。这台电脑上的版本是 {have}。请先更新 Ollama（ollama.com/download），然后重新安装该模型。"
 }

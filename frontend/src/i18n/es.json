@@ -2820,5 +2820,6 @@
   "These models make many mistakes in {language}. You can still install them.": "Estos modelos cometen muchos errores en {language}. Aun así, puede instalarlos.",
   "Look at {model} ({size})": "Ver {model} ({size})",
   "{model} writes {language} better than {other}.": "{model} escribe mejor en {language} que {other}.",
-  "For web tasks, {model} is the better choice.": "Para las tareas web, {model} es la mejor opción."
+  "For web tasks, {model} is the better choice.": "Para las tareas web, {model} es la mejor opción.",
+  "This model needs a newer Ollama: version {need} or later. This PC has version {have}. Please update Ollama (ollama.com/download), then install the model again.": "Este modelo necesita un Ollama más reciente: versión {need} o posterior. Este PC tiene la versión {have}. Actualice Ollama (ollama.com/download) y después instale el modelo de nuevo."
 }

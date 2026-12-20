@@ -2820,5 +2820,6 @@
   "These models make many mistakes in {language}. You can still install them.": "Bu modeller {language} dilinde çok hata yapar. Yine de kurabilirsiniz.",
   "Look at {model} ({size})": "{model} modeline bak ({size})",
   "{model} writes {language} better than {other}.": "{model}, {language} dilinde {other} modelinden daha iyi yazıyor.",
-  "For web tasks, {model} is the better choice.": "Web görevleri için {model} daha iyi bir seçimdir."
+  "For web tasks, {model} is the better choice.": "Web görevleri için {model} daha iyi bir seçimdir.",
+  "This model needs a newer Ollama: version {need} or later. This PC has version {have}. Please update Ollama (ollama.com/download), then install the model again.": "Bu model daha yeni bir Ollama gerektiriyor: {need} veya daha yeni bir sürüm. Bu bilgisayarda {have} sürümü var. Lütfen Ollama'yı güncelleyin (ollama.com/download), ardından modeli yeniden yükleyin."
 }

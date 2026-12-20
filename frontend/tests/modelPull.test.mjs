@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { readPull, PULL_UNFINISHED } from '../src/utils/modelPull.js';
+import { readPull, OLLAMA_TOO_OLD, PULL_UNFINISHED } from '../src/utils/modelPull.js';
 
 // a reader that hands out the given pieces, cut anywhere
 const reader = (...pieces) => {
@@ -24,6 +24,13 @@ test('the success line counts without a line break at the end', async () => {
 test('an error of Ollama is thrown, not logged away', async () => {
   await assert.rejects(readPull(reader('{"status":"pulling manifest"}\n{"error":"pull model manifest: file does not exist"}\n')),
     /file does not exist/);
+});
+
+test('an Ollama that is too old for the model is named with both versions, in the language of the user', async () => {
+  await assert.rejects(readPull(reader('{"error":"needs Ollama 0.30.9","code":"ollama_too_old","have":"0.17.1","need":"0.30.9"}\n')),
+    { code: OLLAMA_TOO_OLD, have: '0.17.1', need: '0.30.9' });
+  const src = fs.readFileSync(new URL('../src/components/ModelHubModal.jsx', import.meta.url), 'utf8');
+  assert.match(src, /err\.code === OLLAMA_TOO_OLD\) \{\s*toast\.error\(t\('This model needs a newer Ollama/);
 });
 
 test('an error in the last line without a line break is thrown too', async () => {

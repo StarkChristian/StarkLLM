@@ -20,7 +20,7 @@ import logging
 import re
 import requests
 from app.core.protection import protection
-from app.services import household, picture_text
+from app.services import household, ollama_version, picture_text
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -147,18 +147,9 @@ import time as _time
 MIN_OLLAMA = "0.17.1"
 
 
-def _version_tuple(v: str):
-    try:
-        parts = tuple(int(p) for p in str(v).lstrip("v").split("-")[0].split(".")[:3])
-        return parts if len(parts) == 3 and parts != (0, 0, 0) else None
-    except ValueError:
-        return None
-
-
 def ollama_outdated(version: str) -> bool:
     """True only for a real version below MIN_OLLAMA; unknown or development versions are not flagged."""
-    have = _version_tuple(version)
-    return bool(have) and have < _version_tuple(MIN_OLLAMA)
+    return ollama_version.older(version, MIN_OLLAMA)
 
 
 @router.get("/system-status")

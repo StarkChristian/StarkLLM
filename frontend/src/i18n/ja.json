@@ -2820,5 +2820,6 @@
   "These models make many mistakes in {language}. You can still install them.": "これらのモデルは{language}では間違いが多くなります。それでもインストールできます。",
   "Look at {model} ({size})": "{model} を見る（{size}）",
   "{model} writes {language} better than {other}.": "{model} は {other} よりも{language}を上手に書けます。",
-  "For web tasks, {model} is the better choice.": "Web タスクには {model} のほうが向いています。"
+  "For web tasks, {model} is the better choice.": "Web タスクには {model} のほうが向いています。",
+  "This model needs a newer Ollama: version {need} or later. This PC has version {have}. Please update Ollama (ollama.com/download), then install the model again.": "このモデルには、より新しい Ollama（バージョン {need} 以降）が必要です。この PC のバージョンは {have} です。Ollama を更新してから（ollama.com/download）、もう一度モデルをインストールしてください。"
 }

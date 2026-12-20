@@ -19,7 +19,7 @@ from app.api.system import is_admin
 from app.db import models as db_models
 from app.db.session import get_db
 from app.services.llm_service import llm_service, RECOMMENDED_MODELS
-from app.services import model_choice, model_fit, model_languages
+from app.services import model_choice, model_fit, model_languages, ollama_version
 
 # Every route here lists, downloads or deletes models on the PC's Ollama, so a logged-in user is required.
 router = APIRouter(dependencies=[Depends(get_current_user)])
@@ -125,11 +125,17 @@ def get_model_language(model: str, language: str):
     return {"grade": grade, "better": None}
 
 
+def model_download(name: str):
+    """The progress lines of a download, or one line that says this PC's Ollama is too old for the model."""
+    refused = ollama_version.refusal(name)
+    return iter([refused]) if refused else llm_service.pull_model_stream(name)
+
+
 @router.post("/models/pull", dependencies=[Depends(models_admin)])
 def pull_model(req: PullModelRequest):
     """Stream model download progress from Ollama."""
     return StreamingResponse(
-        llm_service.pull_model_stream(req.model_name),
+        model_download(req.model_name),
         media_type="application/x-ndjson"
     )
 

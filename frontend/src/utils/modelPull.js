@@ -3,10 +3,11 @@
 // ended in "installed successfully" and the missing model was selected.
 
 export const PULL_UNFINISHED = 'pull_unfinished';
+export const OLLAMA_TOO_OLD = 'ollama_too_old'; // backend/app/services/ollama_version.py; the error carries have and need
 
 /**
  * Reads the whole stream; onMessage(data) for every progress line. Returns when Ollama said "success", throws Ollama's
- * error, or an error with code PULL_UNFINISHED when the stream ended without either.
+ * error (with the engine's code, when it named one), or an error with code PULL_UNFINISHED when the stream ended without either.
  */
 export async function readPull(reader, onMessage = () => {}) {
   const decoder = new TextDecoder();
@@ -22,7 +23,7 @@ export async function readPull(reader, onMessage = () => {}) {
       return; // not a progress line
     }
     if (!data || typeof data !== 'object') return;
-    if (data.error) throw new Error(String(data.error));
+    if (data.error) throw Object.assign(new Error(String(data.error)), data.code ? { code: data.code, have: data.have, need: data.need } : {});
     if (data.status === 'success') success = true;
     onMessage(data);
   };
