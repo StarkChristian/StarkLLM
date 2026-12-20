@@ -138,7 +138,12 @@ jobs:
           assert r['ids'][0] == ['1'], r
           from piper_tts import PiperVoice
           import pypdfium2, faster_whisper, av, pandas, numpy
-          print('local database, piper, PDF, voice input and pandas load without the removed parts')
+          # the time zones of "what time is it in Tehran" (backend/app/services/world_time.py): Windows has none of its own
+          import tzdata, zoneinfo
+          from datetime import datetime, timedelta
+          assert not zoneinfo.TZPATH, zoneinfo.TZPATH
+          assert datetime(2026, 7, 1, tzinfo=zoneinfo.ZoneInfo('Asia/Tehran')).utcoffset() == timedelta(hours=3, minutes=30)
+          print('local database, piper, PDF, voice input, pandas and the time zones load without the removed parts')
           "@
           & $py -c $code
           if ($LASTEXITCODE -ne 0) { throw "a part the engine needs does not load ($LASTEXITCODE)" }
