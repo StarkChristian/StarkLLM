@@ -144,7 +144,7 @@ def main():
         for n in range(args.rounds):
             chat_id = None
             for title, lang, text, web, follows in plan(args.web, args.days):
-                if args.only not in title:
+                if args.only.replace("_", " ") not in title:
                     continue
                 del searched[:], written[:], modes[:]
                 now, start = datetime.now(timezone.utc), time.time()
