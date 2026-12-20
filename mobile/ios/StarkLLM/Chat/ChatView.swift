@@ -93,10 +93,11 @@ struct ChatView: View {
         .navigationTitle(model.title.isEmpty ? String(localized: "new_chat") : model.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            // between four buttons of a small iPhone the system cuts "Nouvelle conversation": a little smaller, it is whole
+            // between four buttons of a small iPhone the system cuts "Nouvelle conversation": on two lines it is whole
             if model.title.isEmpty {
                 ToolbarItem(placement: .principal) {
-                    Text("new_chat").font(.headline).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+                    Text("new_chat").font(.headline).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
             if let newChat {
