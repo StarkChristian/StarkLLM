@@ -263,5 +263,6 @@
    "Gönderiyi nereden alabilirim?",
    "Kötü hava aracıma zarar verirse kim öder?"
   ]
- }
+ },
+ "letters": "Mektubu kullanıcının kendisi, birinci tekil şahısla, adı geçen kişiye yazıyor.\n“Sayın Yetkili,” ile, ad verilmişse “Sayın … Bey,” ya da “Sayın … Hanım,” ile başla.\nYalnızca kullanıcının verdiği tarihleri, sayıları ve adları kullan; eksik olanın yerine […] yaz. “Saygılarımla” ve kullanıcının adıyla bitir."
 }
