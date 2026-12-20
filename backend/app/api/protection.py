@@ -7,7 +7,7 @@ import binascii
 import json
 import logging
 import threading
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -152,7 +152,8 @@ def summary(db: Session = Depends(get_db), current_user: models.User = Depends(g
     import os
     from app.services import vault
     paths = (db.query(models.Document.filepath).join(models.Workspace, models.Document.workspace_id == models.Workspace.id)
-             .filter(models.Workspace.user_id == current_user.id).all())   # only the path: names are protected too
+             .filter(models.Workspace.user_id == current_user.id)
+             .execution_options(**models.WITH_TRASH).all())   # only the path (names are protected too); the trash counts too
     files = [p for (p,) in paths if p and os.path.exists(p)]
     messages = db.execute(text(
         "SELECT m.content FROM messages m JOIN chats c ON c.id = m.chat_id JOIN workspaces w ON w.id = c.workspace_id "

@@ -62,7 +62,7 @@ The plan follows StarkLLM's privacy rules ([RULES.md](RULES.md), [privacy-networ
 | Form autofill (address) | yes | yes | yes | none | Later, maybe; stored like favourites, typed only by the user's click, never by a task. |
 | Extensions | Chrome Web Store | add-ons | Opera add-ons and Chrome Web Store | none | Later, only for a few chosen ones (password manager). |
 | Built-in VPN | no | Mozilla VPN (paid) | free "VPN" (proxy) | no | **Never** (a third party would see all traffic). |
-| Network log of every request | DevTools only | DevTools only | DevTools only | yes, Settings › Privacy & network | Kept; the new features add no new host. |
+| Network log of every request | DevTools only | DevTools only | DevTools only | yes, Settings › Privacy and permissions | Kept; the new features add no new host. |
 
 ## What this change adds to the rules
 

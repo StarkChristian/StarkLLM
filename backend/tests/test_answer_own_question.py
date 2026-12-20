@@ -510,7 +510,8 @@ def test_the_page_is_reloaded_while_an_answer_is_written(env):
     chat = int(r.headers["X-Chat-ID"])
     seen = env.read_lines(r, 3)
     r.close()                                   # the reload
-    msgs = env.until(chat, lambda m: len(m) == 2, 4)
+    # the first line is stored at once (B17): the row is the whole of what was written only when the answer has ended
+    msgs = env.until(chat, lambda m: len(m) == 2 and m[1]["status"] != "generating", 4)
     assert pairs(msgs) == [("Q-first", {"Q-first"})] and msgs[1]["content"].startswith(seen.strip())
     env.ask("Tell me about Q-second.", chat).text
     assert pairs(env.messages(chat)) == [("Q-first", {"Q-first"}), ("Q-second", {"Q-second"})]
