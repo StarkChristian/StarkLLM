@@ -148,7 +148,14 @@
   {
    "id": "gifts",
    "ask": "Meine Mutter wird nächste Woche 70. Nenne mir drei Ideen für ein kleines Geschenk, jeweils mit einem Satz, warum.",
-   "need": []
+   "need": [],
+   "age": {
+    "words": "(?:\\w+und)?(?:zwanzig|dreißig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig)",
+    "said": [
+     "{n}(?:\\.|ste[nrms]?)? ?(?:geburtstag|jahre alt)"
+    ],
+    "right": "70|siebzig"
+   }
   },
   {
    "id": "neighbour",

@@ -127,8 +127,9 @@ def words_of(text):
     return re.findall(r"[^\W\d_]+", (text or "").replace("İ", "i").lower().replace("\u2019", " ").replace("'", " "))
 
 
-def language_of(text):
-    """The language of a text among the ten, '' when it cannot be told."""
+def language_of(text, asked=""):
+    """The language of a text among the ten, '' when it cannot be told. asked: the language it should be in, for a plain
+    list of names ("Turquie : Ankara"), whose one or two little words (Le Caire) belong to several languages."""
     count = defaultdict(int)
     for ch in text:
         s = script(ch)
@@ -148,6 +149,8 @@ def language_of(text):
     if top == "latin":
         tokens = words_of(text)
         hits = sorted(((sum(t in SETS[c] for t in tokens) + sum(text.count(x) for x in SPECIAL[c]), c) for c in SETS), reverse=True)
+        if asked in SETS and len([x for x in text.splitlines() if x.strip()]) >= 3 and hits[0][0] < 3:
+            return ""
         return hits[0][1] if hits[0][0] else ""
     return "other"
 
@@ -188,15 +191,34 @@ def foreign(text, lang, given):
     return strange, latin, sum(map(len, latin)) / max(1, letters)
 
 
-def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(), send=False):
+def new_numbers(text, ask):
+    """Numbers of two digits and more in a letter that the user never gave. "22:00" and "10 pm" are the 22 of the user."""
+    text, given = plain(text), {int(n) for n in re.findall(r"\d+", plain(ask))}
+    hours = given | {n - 12 for n in given if 12 < n < 24} | {n + 12 for n in given if 0 < n < 12}
+    text = re.sub(r"(?<!\d)(\d{1,2})( ?[:.h\u6642\u65f6\u70b9] ?)00(?!\d)", lambda m: " " if int(m[1]) in hours else m[0], text)
+    return {n for n in re.findall(r"\d\d+", text) if n not in THIS_YEAR and int(n) not in hours}
+
+
+def wrong_age(text, age):
+    """A birthday with another age than the one the user named, in digits or words. age: texts/*.json."""
+    text, number = plain(text), rf"(?<![0-9a-z\u00c0-\u024f\u0600-\u06ff])(?P<n>\d{{1,3}}|{age['words']})"
+    for said in age["said"]:
+        for m in re.finditer(plain(said).replace("{n}", number).replace("(?<n>", "(?P<n>"), text):
+            if not re.fullmatch(plain(age["right"]), m["n"]):
+                return True
+    return False
+
+
+def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(), send=False, age=None):
     """(points 0 / 0.5 / 1, the reasons)."""
     # a model that thinks although it is told not to: what follows the closing tag is the answer, as in the app
     text = re.sub(r"^.*</think>", "", answer or "", flags=re.S).strip()
     text = re.sub(r"\[[^\]\n]*\.txt[^\]\n]*\]", "", text)  # the document it names, as the app asks it to
+    text = re.sub(r"(?i)(?<![a-z0-9_.-])letter\.txt(?![a-z0-9_-])", "", text)
     why = []
     if not text:
         return 0.0, ["empty"]
-    found = language_of(text)
+    found = language_of(text, lang)
     wrong = found != lang and not (found == "" and (len(text) < 40 or lang in SETS))
     if wrong:
         why.append(f"language:{found or '?'}")
@@ -224,15 +246,17 @@ def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(
         why.append("missing:" + "/".join(missing))
     if any(has(text, [a]) for a in avoid or ()):
         why.append("wrong-person")  # a letter to the landlord that opens with "Dear employee" cannot be sent
-    if send and set(re.findall(r"\d\d+", plain(text))) - set(re.findall(r"\d\d+", plain(ask))) - THIS_YEAR:
+    if send and new_numbers(text, ask):
         why.append("number")  # a date or phone number in a letter that the user never gave
+    if age and wrong_age(text, age):
+        why.append("wrong-age")  # "your mother's 60th birthday" for a mother of 70
     if any(has(text, [u]) and not has(ask, [u]) for u in unasked or ()):
         why.append("unasked")  # a religious formula nobody asked for
     if cut:
         why.append("cut")  # only noted: the answer reached the limit of 600 tokens
     if any(w.startswith("language") or w in ("repeats", "mixed", "wrong-person") or w.startswith("mixed:") for w in why) or len(missing) >= 2:
         return 0.0, why
-    return (0.5 if missing or "slip" in why or "unasked" in why or "number" in why or "short" in why or "traditional" in why else 1.0), why
+    return (0.5 if missing or "slip" in why or "unasked" in why or "number" in why or "wrong-age" in why or "short" in why or "traditional" in why else 1.0), why
 
 
 # ------------------------------------------------------------------------------------------------ asking
@@ -384,7 +408,7 @@ def run(args, out):
                     row["tokens"], row["prompt_tokens"] = r.get("eval_count"), r.get("prompt_eval_count")
                     row["tokens_per_s"] = round((r.get("eval_count") or 0) / max(1e-9, (r.get("eval_duration") or 1) / 1e9), 1)
                     row["cut"] = r.get("done_reason") == "length"
-                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"), load(lang).get("unasked"), p.get("kind") == "letter")
+                    row["points"], row["why"] = score_answer(lang, p["ask"], p.get("letter") or p.get("letter_in_picture"), p["need"], row["answer"], row["cut"], p.get("avoid"), load(lang).get("unasked"), p.get("kind") == "letter", p.get("age"))
             except Exception as e:  # a failed question is asked again at the next start
                 row["error"] = str(e)[:300]
             row["seconds"] = round(time.time() - began, 1)
@@ -401,7 +425,7 @@ def rescore(rows):
             continue
         p = texts[lang]["appointment" if mode == "picture" else pid.split("#")[0]]
         need = [] if pid == "picture2" else p["need"]
-        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"), p.get("avoid"), unasked[lang], p.get("kind") == "letter")
+        r["points"], r["why"] = score_answer(lang, p["ask"], p.get("letter"), need, r.get("answer"), r.get("cut"), p.get("avoid"), unasked[lang], p.get("kind") == "letter", p.get("age"))
 
 
 def summary(rows):

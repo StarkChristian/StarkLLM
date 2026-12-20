@@ -11,9 +11,19 @@
     {"model": "qwen3:14b", "lang": "zh", "answers": 15, "points": 100, "grade": "good", "found": "Natural."},
     {"model": "qwen3:14b", "lang": "ja", "answers": 15, "points": 100, "grade": "good", "found": "Natural; one note to a neighbour apologises for no reason."},
     {"model": "qwen3:14b", "lang": "de", "answers": 15, "points": 97, "grade": "good", "found": "Letters can be sent."},
-    {"model": "qwen3:14b", "lang": "en", "answers": 15, "points": 90, "grade": "good", "found": "Letters can be sent. The program counted a correct list of capitals as no language."},
-    {"model": "qwen3:14b", "lang": "es", "answers": 15, "points": 93, "grade": "good", "found": "Letters can be sent."},
+    {"model": "qwen3:14b", "lang": "en", "answers": 15, "points": 97, "grade": "good", "found": "Letters can be sent."},
+    {"model": "qwen3:14b", "lang": "es", "answers": 15, "points": 97, "grade": "good", "found": "Letters can be sent."},
     {"model": "qwen3:14b", "lang": "fr", "answers": 15, "points": 93, "grade": "good", "found": "Letters can be sent."},
-    {"model": "qwen3:14b", "lang": "it", "answers": 15, "points": 93, "grade": "good", "found": "Letters can be sent; one wrong weekday."}
+    {"model": "qwen3:14b", "lang": "it", "answers": 15, "points": 97, "grade": "good", "found": "Letters can be sent; one wrong weekday."},
+    {"model": "qwen3.8:27b", "lang": "fa", "answers": 27, "points": 89, "grade": "usable", "found": "Understands and explains well, and many letters can be sent. But two birthday wishes with a wrong age (33 and 30 for a mother of 70), two letters with a senseless opening, and a religious formula nobody asked for in four (with and without the instructions of the app)."},
+    {"model": "qwen3.8:27b", "lang": "ar", "answers": 15, "points": 97, "grade": "usable", "found": "Understands and explains. The note to the neighbour is confused, a doctor's advice is invented, and one step of the soup makes no sense."},
+    {"model": "qwen3.8:27b", "lang": "zh", "answers": 15, "points": 93, "grade": "usable", "found": "Natural. The letter to the teacher says the child is ill, which nobody said."},
+    {"model": "qwen3.8:27b", "lang": "ja", "answers": 15, "points": 90, "grade": "usable", "found": "Explains well. The introduction to the neighbours greets Sara instead; \"next week's Thursday\" for Thursday; wrong polite form in the letter to the teacher."},
+    {"model": "qwen3.8:27b", "lang": "tr", "answers": 15, "points": 100, "grade": "usable", "found": "Mostly correct. \"Tomorrow, Thursday\" was invented, one misspelt word in the letter to the landlord, an odd introduction."},
+    {"model": "qwen3.8:27b", "lang": "de", "answers": 15, "points": 100, "grade": "usable", "found": "Clear. Two of the letters hold a word that does not exist."},
+    {"model": "qwen3.8:27b", "lang": "en", "answers": 15, "points": 100, "grade": "good", "found": "Letters can be sent."},
+    {"model": "qwen3.8:27b", "lang": "es", "answers": 15, "points": 97, "grade": "usable", "found": "Most letters can be sent, one with a grammar mistake; names Istanbul as the capital of Turkey."},
+    {"model": "qwen3.8:27b", "lang": "fr", "answers": 15, "points": 100, "grade": "usable", "found": "Most letters can be sent; small grammar mistakes in the introduction, the recipe and one explanation."},
+    {"model": "qwen3.8:27b", "lang": "it", "answers": 15, "points": 97, "grade": "usable", "found": "Most letters can be sent; one with a misspelt subject, one with details nobody gave."}
   ]
 }

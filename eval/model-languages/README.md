@@ -27,7 +27,10 @@ repeats, long enough, the facts it must hold. `app` sends the instructions of th
 the letters as documents. Options as in the app: no thinking, a window of 4096, a fixed seed.
 
 Two prompts are there to catch words that look right and are not: the capitals of six countries, and letters to a named
-person (one that opens with "Dear employee" gets 0).
+person (one that opens with "Dear employee" gets 0). A number nobody gave, another age in a birthday wish and a religious
+opening nobody asked for cost half a point. The right year added to a date costs nothing.
+
+The rules are tested with the answers in `score_cases.json`. After a change: `python run.py --rescore`.
 
 A program still does not see clumsy or invented words. So no model is "good" from its number alone: somebody reads its
 answers in that language (`reading.json`: how many, what was found, the grade). A grade can be lower than its number,
@@ -44,8 +47,8 @@ never higher. High numbers that nobody read count as "usable".
 
 ## Where it stands (20 Dec 2026)
 
-`reading.json` holds the numbers and what the reader found. Read so far: five models in Persian, `qwen3:14b` in all ten
-languages. Everything else is "unknown", and the app treats it as before.
+`reading.json` holds the numbers and what the reader found. Read so far: six models in Persian, `qwen3:14b` and
+`qwen3.8:27b` in all ten languages. Everything else is "unknown", and the app treats it as before.
 
 - PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian. It stays the usual choice because it has tools.
   The app names `gemma3:4b` next to it: better Persian, no tools. Nothing is chosen or downloaded by itself.
