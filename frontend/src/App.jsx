@@ -2039,6 +2039,7 @@ export default function App() {
           workspace={activeWorkspace}
           token={token}
           onClose={() => setShowMemoryManager(false)}
+          onOpenChat={(id) => { setShowMemoryManager(false); loadChat(id); }}
         />
       )}
 
