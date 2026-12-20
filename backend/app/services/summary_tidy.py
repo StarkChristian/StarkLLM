@@ -215,6 +215,6 @@ def tidy(sections: dict, old: dict, said_in: list, told: List[str]) -> None:
         words = sc._words(line)
         carried = any(len(words & b) >= 0.7 * max(1, len(words)) for b in before)
         return carried and not any(len(words & n) >= min(TOUCHED, len(words)) for n in new)
-    sections[OPEN] = [ln for ln in sections.get(OPEN) or [] if not moved_on(ln)]
+    sections[OPEN] = [ln for ln in sections.get(OPEN) or [] if "(?)" in ln or not moved_on(ln)]     # a doubtful figure is no question
     named = set().union(*(weekdays(t) for t in told), *(weekdays(t.text) for t in said_in), *(weekdays(ln) for lines in old.values() for ln in lines))
     sections[DECISIONS] = [ln for ln in sections[DECISIONS] if weekdays(ln, whole=True) <= named]
