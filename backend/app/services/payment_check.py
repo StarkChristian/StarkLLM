@@ -190,6 +190,15 @@ def _money(text: str, spans: bool = False):
                     (v * _SCALE[scale.group(1).lower()], True, False)
 
 
+def gives_money(text: str) -> bool:
+    """Whether the text gives an amount of money: a number with a currency beside it, of any length, also in Persian or
+    Arabic digits. A date, a page number or a phone number is none. Never raises."""
+    try:
+        return any(currency for _, currency, _ in _money(_plain(text)))
+    except Exception:
+        return False
+
+
 def _explained(x: int, rounded: bool, every: Set[int], money: List[int], percents: List[float]) -> bool:
     """Is the amount one of the text read, or one worked out of its amounts?"""
     if x in every:

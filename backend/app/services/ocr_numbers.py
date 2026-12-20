@@ -12,8 +12,9 @@ references. So a number is marked instead, and the person compares it with the o
   UNSURE). Two kinds of digits in one number, a month 36 and wrong check digits are signs too. The Arabic reading file
   knows no Arabic-Indic digits and the Persian one takes 4, 5 and 6 for others: on an Arabic page they are all unsure.
 
-The doubted numbers go with the passage ("unsure_numbers"): the model is told (note), and the app names them under an
-answer that uses them (photo_check.py).
+The doubted numbers go with the passage ("unsure_numbers"); the app names them under an answer that uses them
+(photo_check.py). The model is not told: measured, a note in its passage did not help and made it say that right numbers were not
+in the document.
 """
 import itertools
 import logging
@@ -344,15 +345,3 @@ def meta(unsure: Optional[List[str]], passage: str) -> Dict[str, str]:
 def of_meta(metadata: Optional[Dict]) -> List[str]:
     return [n for n in str((metadata or {}).get(KEY) or "").split(" | ") if n]
 
-
-def note(metadata: Optional[Dict]) -> str:
-    """In front of such a passage in the chat's prompt; "" when every number was read surely."""
-    numbers = of_meta(metadata)
-    if not numbers:
-        return ""
-    if MANY in numbers:
-        return ("(MANY NUMBERS on this page of the scan or photo are HARD TO READ: digits or the order of their groups may be wrong. If "
-                "your answer gives a number of this page, say in the answer that it has to be compared with the original.)\n")
-    return ("(HARD TO READ on the scan or photo, a digit or the order of the groups may be wrong: " + "; ".join(numbers) + ". If your "
-            "answer gives one of these numbers, say in the answer that it was hard to read and has to be compared with the "
-            "original.)\n")

@@ -23,6 +23,7 @@ from app.services.locale_rules import (
     gregorian_to_jalali, jalali_month_number, jalali_to_gregorian, month_number, normalize_digits,
 )
 from app.services.ocr_numbers import MANY
+from app.services.payment_check import gives_money
 
 PICTURE_LABEL = re.compile(r"\((?:OCR|Vision)\)\)?$")
 PICTURE_FILE = re.compile(r"\.(?:png|jpe?g|webp|tiff?|bmp|gif|heic)$", re.IGNORECASE)
@@ -172,12 +173,14 @@ def _whole_in(number: str, answer: str) -> bool:
 def unsure(answer: str, evidence: List[Dict]) -> List[str]:
     """The numbers of an answer that were hard to read on the scan or photo (ocr_numbers.py), as the letter's text has
     them, and MANY when the answer gives figures from a page with many such numbers. The app names them under the answer,
-    every time."""
+    every time. An answer that gives an amount of money also gets them, whatever its digits: a wrong amount of one or two
+    digits ("0", "70") is none of the doubted numbers, which have three or more."""
     doubted = list(dict.fromkeys(n for e in evidence or [] for n in e.get("unsure") or []))
     files = [e.get("file") for e in evidence or []] if doubted else []
     text = _own_text(answer, files)
     dates = normalize_digits(_without(answer, files))       # "26. Januar" at the begin of a line is no item of a list
-    return [n for n in doubted if (_figures(text) if n == MANY else _is_in(n, text) or _date_in(normalize_digits(n), dates))]
+    named = [n for n in doubted if (_figures(text) if n == MANY else _is_in(n, text) or _date_in(normalize_digits(n), dates))]
+    return named or (doubted if gives_money(text) else [])
 
 
 def of_image(answer: str, image_b64: str, name: str = "") -> List[str]:

@@ -10,7 +10,7 @@ from typing import Dict, List
 
 from app.db import models
 from app.db.session import SessionLocal
-from app.services import digit_notes, ocr_numbers, picture_text
+from app.services import digit_notes, picture_text
 from app.services.rag_service import rag_service
 from app.services.household import ws_visible   # own workspaces and the shared ones the account joined
 
@@ -58,8 +58,6 @@ def search(user_id: int, query: str, limit: int = 6, status: dict = None) -> Lis
                 meta = r.get("metadata") or {}
                 out.append({"file": _citation_filename(meta), "where": meta.get("locator") or "",
                             "workspace": r["_workspace"], "text": (r.get("content") or "").strip(), "_raw": r,
-                            # numbers that were hard to read on a scan (ocr_numbers.note)
-                            **{k: v for k, v in meta.items() if k == ocr_numbers.KEY},
                             # not the letter's own words: an AI model described a picture
                             **({"read_by_model": True} if picture_text.read_by_model(meta, r.get("id")) else {})})
     return out[:limit]
@@ -122,7 +120,7 @@ def prepare(user_id: int, question: str) -> Dict:
     context = untrusted.data_block("\n\n".join(
         f"[Document: {one_line(p['file'])}, {one_line(p['where'])}]\n"
         + (f"{picture_text.MODEL_NOTE}\n" if p.get("read_by_model") else "")
-        + digit_notes.annotate(ocr_numbers.note(p) + solar_hijri.annotate(p["text"], letter_date(p["text"]))) for p in passages) or "No passages found.")
+        + digit_notes.annotate(solar_hijri.annotate(p["text"], letter_date(p["text"]))) for p in passages) or "No passages found.")
     system = (
         "You are StarkLLM, a private assistant for the user's letters and documents, answering a request from another "
         f"program on the user's PC. Today is {today:%A, %d %B %Y} ({today.isoformat()}).\n"

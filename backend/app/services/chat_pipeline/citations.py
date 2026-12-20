@@ -207,9 +207,9 @@ def _answers_whole(summary_sources, ws_results, message: str) -> bool:
 def _passage_text(r, written: dict) -> str:
     """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py). What a
     vision model wrote about a picture says so first (services/picture_text.py). Numbers in Arabic-Indic and Persian
-    digits get their Latin form next to them. Numbers that were hard to read on a scan are named in front (ocr_numbers.py)."""
+    digits get their Latin form next to them."""
     text = solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
-    text = digit_notes.annotate(ocr_numbers.note(r.get("metadata")) + text)  # "\u0661\u0662\u0660\u0660 (1200)": small models misread these digits (services/digit_notes.py)
+    text = digit_notes.annotate(text)  # "\u0661\u0662\u0660\u0660 (1200)": small models misread these digits (services/digit_notes.py)
     if picture_text.read_by_model(r.get("metadata"), r.get("id")):
         return f"{picture_text.MODEL_NOTE}\n{text}"
     return text

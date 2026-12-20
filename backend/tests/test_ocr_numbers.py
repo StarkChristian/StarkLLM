@@ -219,7 +219,7 @@ def test_more_than_thirty_numbers_are_all_kept_and_the_page_is_named():
     unsure = N.check(lines)
     assert len(unsure) == 32 and unsure[-1] == "5678 1234 102"
     last = N.meta(unsure, f"{PHONE} 5678 1234 102")
-    assert N.of_meta(last) == ["5678 1234 102", N.MANY] and N.note(last).startswith("(MANY NUMBERS on this page")
+    assert N.of_meta(last) == ["5678 1234 102", N.MANY]
     assert N.MANY not in N.of_meta(N.meta(unsure[:30], "Nr. 1000")) and N.meta(unsure, "nothing") == {}
     one = [{"file": "a.jpg", "unsure": N.of_meta(last)}]
     assert photo_check.unsure("Call 102 1234 5678.", one) == ["5678 1234 102", N.MANY]
@@ -260,11 +260,11 @@ META = {"source": "/d/strom.jpg", "file_name": "strom.jpg", "type": "ocr", "loca
 TEXT = "Stadtwerke Musterstadt, Betrag 2.850,00 EUR bis 26.01.2027"
 
 
-def test_the_model_reads_which_numbers_were_hard_to_read():
+def test_the_model_reads_the_passage_as_without_the_numbers_check():
+    # measured 20 Dec 2026: a note for the model made it say that right numbers were not in the document
     r = {"id": "x_ocr_0", "content": TEXT, "metadata": {**META, "unsure_numbers": "2.850,00"}}
-    told = _passage_text(r, {})
-    assert told.endswith(TEXT) and "HARD TO READ" in told and "2.850,00. If" in told
-    assert _passage_text({**r, "metadata": META}, {}) == TEXT
+    assert _passage_text(r, {}) == TEXT == _passage_text({**r, "metadata": META}, {})
+    assert not hasattr(N, "note")
 
 
 @pytest.mark.parametrize("answer, named", [
@@ -308,9 +308,23 @@ def test_an_answer_gives_the_number_in_another_form(number, answer):
 
 
 @pytest.mark.parametrize("number, answer", [
-    ("123", "Im Jahr 2024: 5 123 St\u00fcck, 51234 und 5.123,00 EUR"), ("12.36.2024", "Im Jahr 2024 sind es 12 Monate."), ("1.200,00", "1.200,50 oder 11200"),
+    ("123", "Im Jahr 2024: 5 123 St\u00fcck, 51234 und 5.123,00 Stück"), ("12.36.2024", "Im Jahr 2024 sind es 12 Monate."), ("1.200,00", "1.200,50 oder 11200"),
     ("0170 1234567", "0171 1234567 oder 90170 12345678"), ("+49 170 1234567", "5170 12345679"), ("26.01.2027", "26.01.2026"), ("26.01.2027", "26. Januar 2026"), ("26.01.2027", "am 26. Februar"), (DE, "ending in 3001"), (DE, DE2),
-    ("1200", "1. 200 EUR"),
+    ("1200", "1. 200 Stück"),
 ])
 def test_not_a_number_that_only_has_it_inside(number, answer):
     assert photo_check.unsure(answer, [{"file": "a.jpg", "unsure": [number]}]) == []
+
+
+@pytest.mark.parametrize("answer, shown", [
+    ("You owe 0 EUR.", True), ("Der Betrag ist 70 \u20ac.", True), ("Pay $5 now.", True), ("Total: 3 TL.", True),
+    ("\u0645\u0628\u0644\u063a \u06f7\u06f0 \u062a\u0648\u0645\u0627\u0646 \u0627\u0633\u062a.", True),
+    ("\u0627\u0644\u0645\u0628\u0644\u063a \u0667\u0660 \u062f\u0631\u0647\u0645.", True),
+    ("The letter is dated 26.01.2027.", False), ("See page 70 of the letter.", False), ("The call is 70 minutes long.", False),
+    ("No amount is named.", False), ("a.jpg, 70 EUR", True),
+])
+def test_a_short_wrong_amount_gets_the_line_when_the_page_has_unsure_numbers(answer, shown):
+    page = [{"file": "a.jpg", "unsure": ["2.850,00"]}]
+    assert photo_check.unsure(answer, page) == (["2.850,00"] if shown else [])
+    assert photo_check.unsure(answer, [{"file": "a.jpg"}]) == []        # a page without unsure numbers: no line
+    assert photo_check.unsure(answer, []) == []
