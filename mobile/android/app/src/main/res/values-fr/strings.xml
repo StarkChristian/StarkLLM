@@ -17,6 +17,7 @@
     <string name="copy">Copier</string>
     <string name="sources_title">Sources de cette réponse</string>
     <string name="sources_note">La réponse a été rédigée à partir de ces passages. Vérifiez-les dans l\'original avant de vous y fier.</string>
+    <string name="photo_check">Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l\'original.</string>
     <string name="copied">Copié</string>
     <string name="privacy_note">Vos documents et le modèle d’IA restent sur votre PC. Le téléphone se connecte via votre réseau domestique ou, si vous l’autorisez sur le PC, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré du téléphone jusqu’au PC. Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré.</string>
     <string name="scan_button">Scanner le code QR</string>

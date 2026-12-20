@@ -17,6 +17,7 @@
     <string name="copy">Kopyala</string>
     <string name="sources_title">Bu yanıtın kaynakları</string>
     <string name="sources_note">Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın.</string>
+    <string name="photo_check">Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.</string>
     <string name="copied">Kopyalandı</string>
     <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Telefon ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da telefondan bilgisayara kadar şifrelidir. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.</string>
     <string name="scan_button">QR kodunu tara</string>

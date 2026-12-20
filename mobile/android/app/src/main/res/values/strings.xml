@@ -18,6 +18,7 @@
     <string name="copy">Copy</string>
     <string name="sources_title">Sources of this answer</string>
     <string name="sources_note">The answer was written from these passages. Check them against the original before you rely on it.</string>
+    <string name="photo_check">Read from a picture: please check amounts, dates and numbers against the original.</string>
     <string name="copied">Copied</string>
     <string name="privacy_note">Your documents and the AI model stay on your PC. The phone connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from the phone to the PC either way. This device also keeps your workspaces, deadlines and waiting questions, encrypted.</string>
     <string name="scan_button">Scan QR code</string>

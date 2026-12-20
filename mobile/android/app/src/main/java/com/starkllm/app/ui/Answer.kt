@@ -178,7 +178,7 @@ internal fun Question(line: ChatLine) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Answer(line: ChatLine, onSources: (AnswerSources) -> Unit = {}) {
+internal fun Answer(line: ChatLine, photoCheck: Boolean = false, onSources: (AnswerSources) -> Unit = {}) {
     val context = LocalContext.current
     // chat page F (owner, 14 Dec 2026): Lucy and her name above the answer, the answer as plain text on the page, the
     // whole width of the column, no bubble
@@ -226,6 +226,7 @@ internal fun Answer(line: ChatLine, onSources: (AnswerSources) -> Unit = {}) {
                     }
                 }
             }
+            if (photoCheck) PhotoCheckNote()
             if (line.sources.unverifiedQuotes.isNotEmpty()) {
                 Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(AmberBackground).padding(10.dp)) {
                     Row(verticalAlignment = Alignment.Top) {

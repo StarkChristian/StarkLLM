@@ -17,6 +17,7 @@
     <string name="copy">Copiar</string>
     <string name="sources_title">Fuentes de esta respuesta</string>
     <string name="sources_note">La respuesta se redactó a partir de estos pasajes. Compárelos con el original antes de fiarse de ella.</string>
+    <string name="photo_check">Leído de una imagen: compruebe los importes, las fechas y los números en el original.</string>
     <string name="copied">Copiado</string>
     <string name="privacy_note">Sus documentos y el modelo de IA se quedan en su PC. El teléfono se conecta por su red doméstica o, si lo permite en el PC, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado del teléfono al PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado.</string>
     <string name="scan_button">Escanear código QR</string>

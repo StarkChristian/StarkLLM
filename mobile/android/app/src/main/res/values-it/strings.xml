@@ -17,6 +17,7 @@
     <string name="copy">Copia</string>
     <string name="sources_title">Fonti di questa risposta</string>
     <string name="sources_note">La risposta è stata scritta a partire da questi passaggi. Li confronti con l\'originale prima di fare affidamento su di essa.</string>
+    <string name="photo_check">Letto da un\'immagine: controlli gli importi, le date e i numeri sull\'originale.</string>
     <string name="copied">Copiato</string>
     <string name="privacy_note">I Suoi documenti e il modello di IA restano sul Suo PC. Il telefono si collega tramite la rete di casa o, se Lei lo consente sul PC, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato dal telefono al PC. Questo dispositivo conserva anche le Sue aree di lavoro, le scadenze e le domande in attesa, tutto cifrato.</string>
     <string name="scan_button">Scansiona codice QR</string>

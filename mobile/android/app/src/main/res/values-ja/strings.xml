@@ -17,6 +17,7 @@
     <string name="copy">コピー</string>
     <string name="sources_title">この回答の出典</string>
     <string name="sources_note">この回答は、これらの箇所をもとに作成されました。頼る前に元のドキュメントと照らし合わせてください。</string>
+    <string name="photo_check">画像から読み取った内容です。金額・日付・番号を原本と照らし合わせてご確認ください。</string>
     <string name="copied">コピーしました</string>
     <string name="privacy_note">ドキュメントと AI モデルは PC に残ります。スマートフォンはホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もスマートフォンから PC まで暗号化されます。この端末には、ワークスペース、期限、待機中の質問も暗号化して保存されます。</string>
     <string name="scan_button">QR コードを読み取る</string>

@@ -17,6 +17,7 @@
     <string name="copy">Kopieren</string>
     <string name="sources_title">Quellen dieser Antwort</string>
     <string name="sources_note">Die Antwort beruht auf diesen Textstellen. Prüfen Sie sie am Original, bevor Sie sich darauf verlassen.</string>
+    <string name="photo_check">Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.</string>
     <string name="copied">Kopiert</string>
     <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Das Telefon verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Telefon bis zum PC. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.</string>
     <string name="scan_button">QR-Code scannen</string>
