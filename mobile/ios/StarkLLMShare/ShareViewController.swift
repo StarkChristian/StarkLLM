@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// The share sheet's entry: one file or photo to the paired PC
+/// The share sheet's entry: one file or photo to the paired PC, or a passage of text for a question about it
 @objc(ShareViewController)
 final class ShareViewController: UIViewController {
     private var model: ShareModel?
@@ -24,9 +24,12 @@ final class ShareViewController: UIViewController {
         var service: ChatService? = pc.flatMap { store?.link(to: $0, readsOnly: true, onRoute: { _ in }) }
         // the demo (sample data): the file goes nowhere
         if AppGroup.defaults?.bool(forKey: DemoChatService.key) == true { (name, service) = (DemoChatService.pc.pcName, DemoChatService()) }
-        let model = ShareModel(pcName: name, service: service, lockIsOn: AppGroup.lockIsOn()) { await box.file() }
+        let model = ShareModel(pcName: name, service: service, lockIsOn: AppGroup.lockIsOn(), text: { await box.text() }) { await box.file() }
         self.model = model
-        let host = UIHostingController(rootView: ShareView(model: model) { [weak self] in self?.close() }.themed(.doodleNight))
+        let theme = AppTheme.doodleNight
+        // the theme's own light or dark does not reach a sheet that another app shows: its text was black on dark
+        overrideUserInterfaceStyle = theme.light ? .light : .dark
+        let host = UIHostingController(rootView: ShareView(model: model) { [weak self] in self?.close() }.themed(theme))
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -58,6 +61,20 @@ private struct ProviderBox: @unchecked Sendable {
             guard let t = UTType(id), !t.conforms(to: .url) else { return false }
             return UploadFile.types.contains { t.conforms(to: $0) }
         }
+    }
+
+    /// A passage marked in another app; nil for a text file, which is a document
+    func text() async -> String? {
+        guard let provider, let type = Self.fileType(of: provider), UTType(type)?.conforms(to: .plainText) == true,
+              !provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier), provider.suggestedName == nil else { return nil }
+        let text: String? = await withCheckedContinuation { done in
+            provider.loadItem(forTypeIdentifier: type) { item, _ in
+                // a file comes as its address
+                done.resume(returning: item as? String ?? (item as? Data).flatMap { String(data: $0, encoding: .utf8) })
+            }
+        }
+        let passage = text?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return passage?.isEmpty == false ? passage : nil
     }
 
     func file() async -> Result<UploadFile, UploadFile.Refused> {
