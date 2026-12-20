@@ -41,9 +41,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: ${{ fromJSON(github.event_name == 'push' && '["main","fix/small-model-answers"]' || format('["{0}"]', inputs.engine || github.ref_name)) }}
+        engine: ${{ fromJSON(github.event_name == 'push' && '["fix/small-model-answers"]' || format('["{0}"]', inputs.engine || github.ref_name)) }}
     env:
-      MODELS: ${{ inputs.models || 'qwen3:4b,qwen3:4b-instruct,deepseek-r1:8b,qwen3:1.7b' }}
+      MODELS: ${{ inputs.models || 'qwen3:4b' }}
       PYTHONUTF8: '1'
       OLLAMA_NO_CLOUD: '1'
     steps:

@@ -33,7 +33,7 @@ import requests
 
 from app.core import netguard
 from app.core.config import settings
-from app.services import closed_thought
+from app.services import always_thinks
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +53,8 @@ def status_marker(status: str) -> str:
 
 def without_thinking(payload: dict) -> dict:
     """The same request once more: thinking off, and ANSWER_NOW as the last message."""
-    again = dict(payload, think=False)
-    again["messages"] = closed_thought.add_before(list(payload.get("messages") or []), {"role": "system", "content": ANSWER_NOW})
+    again = dict(payload, think=always_thinks.think(payload.get("model"), False))
+    again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
     return again
 
 

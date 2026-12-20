@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import closed_thought, context_budget
+from app.services import always_thinks, context_budget
 from app.services import ollama_first_token
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker  # noqa: F401
 
@@ -547,9 +547,9 @@ class LLMService:
         url = f"{self.base_url}/api/chat"
         payload = {
             "model": model,
-            "messages": closed_thought.close(model, messages, settings.OLLAMA_THINK),
+            "messages": messages,
             "stream": stream,
-            "think": settings.OLLAMA_THINK,  # Ollama ignores it for models without a thinking mode
+            "think": always_thinks.think(model, settings.OLLAMA_THINK),  # Ollama ignores it for models without a thinking mode
         }
         options = dict(options or {})
         if "num_ctx" not in options:
