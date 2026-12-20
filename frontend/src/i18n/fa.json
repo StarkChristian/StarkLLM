@@ -1353,6 +1353,8 @@
   "PDF (.pdf)": "PDF (.pdf)",
   "Only the letter, Word (.docx)": "فقط نامه، Word (.docx)",
   "Only the letter, PDF (.pdf)": "فقط نامه، PDF (.pdf)",
+  "1 result found": "یک نتیجه یافت شد",
+  "{count} results found": "{count} نتیجه یافت شد",
   "You": "شما",
   "Sources": "منابع",
   "Exported from StarkLLM": "خروجی گرفته‌شده از StarkLLM",

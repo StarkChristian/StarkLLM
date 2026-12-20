@@ -1353,6 +1353,8 @@
   "PDF (.pdf)": "PDF (.pdf)",
   "Only the letter, Word (.docx)": "Yalnızca mektup, Word (.docx)",
   "Only the letter, PDF (.pdf)": "Yalnızca mektup, PDF (.pdf)",
+  "1 result found": "1 sonuç bulundu",
+  "{count} results found": "{count} sonuç bulundu",
   "You": "Siz",
   "Sources": "Kaynaklar",
   "Exported from StarkLLM": "StarkLLM’den dışa aktarıldı",

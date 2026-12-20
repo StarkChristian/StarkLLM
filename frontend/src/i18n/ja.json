@@ -1353,6 +1353,8 @@
   "PDF (.pdf)": "PDF (.pdf)",
   "Only the letter, Word (.docx)": "手紙のみ、Word (.docx)",
   "Only the letter, PDF (.pdf)": "手紙のみ、PDF (.pdf)",
+  "1 result found": "1 件の結果が見つかりました",
+  "{count} results found": "{count} 件の結果が見つかりました",
   "You": "あなた",
   "Sources": "出典",
   "Exported from StarkLLM": "StarkLLM からエクスポート",

@@ -1353,6 +1353,8 @@
   "PDF (.pdf)": "PDF (.pdf)",
   "Only the letter, Word (.docx)": "Solo la carta, Word (.docx)",
   "Only the letter, PDF (.pdf)": "Solo la carta, PDF (.pdf)",
+  "1 result found": "1 resultado encontrado",
+  "{count} results found": "{count} resultados encontrados",
   "You": "Usted",
   "Sources": "Fuentes",
   "Exported from StarkLLM": "Exportado de StarkLLM",

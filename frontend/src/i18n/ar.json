@@ -1353,6 +1353,8 @@
   "PDF (.pdf)": "PDF (.pdf)",
   "Only the letter, Word (.docx)": "الرسالة فقط، Word (.docx)",
   "Only the letter, PDF (.pdf)": "الرسالة فقط، PDF (.pdf)",
+  "1 result found": "تم العثور على نتيجة واحدة",
+  "{count} results found": "تم العثور على {count} من النتائج",
   "You": "أنت",
   "Sources": "المصادر",
   "Exported from StarkLLM": "مُصدَّر من StarkLLM",
