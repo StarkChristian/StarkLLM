@@ -18,6 +18,9 @@
     <string name="copied">کپی شد</string>
     <string name="privacy_note">اسناد شما و مدل هوش مصنوعی روی رایانه شما می‌مانند. گوشی از راه شبکهٔ خانگی شما وصل می‌شود، یا بیرون از خانه، مستقیم یا از راه سرور واسط StarkLLM، اگر روی رایانه اجازه دهید؛ در هر دو حالت ارتباط از گوشی تا رایانه رمزگذاری‌شده است و گوشی فقط پاسخ‌ها را نشان می‌دهد.</string>
     <string name="scan_button">اسکن کد QR</string>
+    <string name="choose_qr_picture">انتخاب تصویری از کد</string>
+    <string name="paste_pairing_link">یا پیوندی را که StarkLLM روی رایانه کپی کرده است، جای‌گذاری کنید:</string>
+    <string name="paste_link">جای‌گذاری پیوند</string>
     <string name="scan_hint">دوربین را به سمت کد QR روی صفحهٔ رایانه‌تان بگیرید.</string>
     <string name="camera_permission_needed">StarkLLM فقط وقتی از دوربین استفاده می‌کند که شما ضربه بزنید: برای خواندن کد QR رایانه‌تان یا عکس گرفتن از یک نامه برای رایانه‌تان. هیچ چیزی در پس‌زمینه ضبط نمی‌شود.</string>
     <string name="not_a_starkllm_code">این کد جفت‌سازی StarkLLM نیست.</string>

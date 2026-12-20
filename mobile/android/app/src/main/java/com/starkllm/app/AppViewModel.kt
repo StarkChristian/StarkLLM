@@ -228,7 +228,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- pairing and PCs
 
     fun scanned(text: String) {
-        val info = PairingInfo.parse(text)
+        val info = PairingInfo.parse(PairingInfo.linkIn(text))
         _state.update { it.copy(scanned = info, notice = if (info == null) Notice(null, notACode = true) else null) }
     }
 
@@ -688,24 +688,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- sending documents and photos
 
-    /** onDone: after the upload, sent or not (a photo taken for it is deleted then) */
-    fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) {
-        val a = api ?: return onDone()
-        viewModelScope.launch {
-            _state.update { it.copy(uploading = true, notice = null, info = null) }
-            try {
-                a.upload(ws.id, fileName, body)
-                _state.update { it.copy(info = Info(R.string.uploaded, ws.name)) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
-            } finally {
-                _state.update { it.copy(uploading = false) }
-                onDone()
-            }
-        }
+    private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope) { a, e ->
+        if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
     }
+    fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)
+    fun cancelUpload() = uploads.cancel()
 
     // ---- dictation (PhoneDictation.kt)
 

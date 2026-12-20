@@ -19,6 +19,9 @@
     <string name="copied">Copied</string>
     <string name="privacy_note">Your documents and the AI model stay on your PC. The phone connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from the phone to the PC either way, and the phone only shows the answers.</string>
     <string name="scan_button">Scan QR code</string>
+    <string name="choose_qr_picture">Choose a picture of the code</string>
+    <string name="paste_pairing_link">Or paste the link that StarkLLM on your PC copied:</string>
+    <string name="paste_link">Paste link</string>
     <string name="scan_hint">Point the camera at the QR code on your PC\'s screen.</string>
     <string name="camera_permission_needed">StarkLLM uses the camera only when you tap: to read your PC\'s QR code or to photograph a letter for your PC. Nothing is recorded in the background.</string>
     <string name="not_a_starkllm_code">This is not a StarkLLM pairing code.</string>

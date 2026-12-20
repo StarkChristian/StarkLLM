@@ -204,11 +204,7 @@ internal fun InputBar(
         // only beside the field that has the dictated text: not in another chat, not after it was deleted
         state.dictation?.takeIf { it.offersOther && dictationKept(value, it.text) }?.let { DictationOffer(it, state.rewriting, vm) }
         if (state.uploading || state.transcribing) {
-            Row(Modifier.padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp)
-                Text(stringResource(if (state.uploading) R.string.uploading else R.string.transcribing), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
-            }
+            SendingLine(state, vm)
         }
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -317,6 +313,21 @@ internal fun InputBar(
     }
     if (sheet) AttachSheet(state, vm, target, onClose = { sheet = false })
     if (micDenied) PermissionDialog(stringResource(R.string.permission_mic)) { micDenied = false }
+}
+
+/** "Sending to the PC... 42 %" with Cancel; while a dictation is written down: that */
+@Composable
+internal fun SendingLine(state: UiState, vm: AppViewModel) {
+    val part = state.uploadPart.takeIf { state.uploading }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp).testTag("sending"), verticalAlignment = Alignment.CenterVertically) {
+        if (part == null) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+        else CircularProgressIndicator(progress = { part }, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+        val percent = part?.let { " " + Words.percent(it, LocalConfiguration.current.locales[0]) }.orEmpty()
+        Text(stringResource(if (state.uploading) R.string.uploading else R.string.transcribing) + percent, style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(start = 8.dp))
+        // all of it is out: the PC has the document, there is nothing left to cancel
+        if (state.uploading && part != 1f) TextButton(onClick = vm::cancelUpload) { Text(stringResource(R.string.cancel)) }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

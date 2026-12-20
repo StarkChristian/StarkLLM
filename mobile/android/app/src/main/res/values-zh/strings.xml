@@ -18,6 +18,9 @@
     <string name="copied">已复制</string>
     <string name="privacy_note">您的文档和 AI 模型保留在您的电脑上。手机通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从手机到电脑全程加密，手机只显示回答。</string>
     <string name="scan_button">扫描二维码</string>
+    <string name="choose_qr_picture">选择二维码图片</string>
+    <string name="paste_pairing_link">或粘贴电脑上的 StarkLLM 复制的链接：</string>
+    <string name="paste_link">粘贴链接</string>
     <string name="scan_hint">将摄像头对准电脑屏幕上的二维码。</string>
     <string name="camera_permission_needed">StarkLLM 只在您点按时使用摄像头：用于读取电脑的二维码，或为电脑拍摄信件。不会在后台录制任何内容。</string>
     <string name="not_a_starkllm_code">这不是 StarkLLM 配对码。</string>

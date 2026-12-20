@@ -26,7 +26,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.BufferedSink
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +42,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** The whole app model against the real phone link of the PC (desktop/phonelink.js): roles, waiting questions, switching */
 @RunWith(AndroidJUnit4::class)
@@ -477,6 +481,78 @@ class RealPcTest {
         until("told") { pc.stops == listOf(pc.asked.single().getValue("request_id").jsonPrimitive.content) }
         assertNull("no error", vm.state.value.notice)
         assertTrue("nothing waits", vm.state.value.queue.isEmpty())
+    }
+
+    /** a document that waits in the middle until it may go on */
+    private class SlowFile(private val goOn: CountDownLatch) : RequestBody() {
+        private val half = ByteArray(200_000)
+        override fun contentType() = "application/pdf".toMediaType()
+        override fun contentLength() = 2L * half.size
+        override fun writeTo(sink: BufferedSink) {
+            sink.write(half)
+            sink.flush()
+            goOn.await(8, TimeUnit.SECONDS)
+            sink.write(half)
+        }
+    }
+
+    @Test
+    fun s41_aDocumentOnItsWayCanBeCancelled() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        val goOn = CountDownLatch(1)
+        var done = 0
+        vm.upload(vm.state.value.workspaces!!.first(), "brief.pdf", SlowFile(goOn)) { done++ }
+        assertTrue(vm.state.value.uploading)
+        until("half of it is out") { (vm.state.value.uploadPart ?: 0f) in 0.4f..0.6f }
+        vm.cancelUpload()
+        goOn.countDown()
+        until("cancelled") { !vm.state.value.uploading }
+        assertNull(vm.state.value.uploadPart)
+        assertNull("nothing says that it was sent", vm.state.value.info)
+        assertNull("and it is no error", vm.state.value.notice)
+        assertEquals("the photo can be deleted", 1, done)
+        Thread.sleep(300)
+        assertEquals("the PC got nothing", 0, pc.uploads.size)
+        // the next one goes through
+        vm.upload(vm.state.value.workspaces!!.first(), "zwei.pdf", ByteArray(100_000).toRequestBody("application/pdf".toMediaType())) { done++ }
+        until("sent") { !vm.state.value.uploading }
+        assertEquals(R.string.uploaded, vm.state.value.info?.text)
+        assertEquals("zwei.pdf", pc.uploads.single().getValue("name").jsonPrimitive.content)
+        assertEquals(2, done)
+    }
+
+    @Test
+    fun s42_twoDocumentsGoOneAfterTheOtherAndCancelMeansBoth() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        val ws = vm.state.value.workspaces!!.first()
+        val goOn = CountDownLatch(1)
+        var done = 0
+        vm.upload(ws, "eins.pdf", SlowFile(goOn)) { done++ }
+        vm.upload(ws, "zwei.pdf", ByteArray(10).toRequestBody("application/pdf".toMediaType())) { done++ }
+        until("half of the first is out") { (vm.state.value.uploadPart ?: 0f) in 0.4f..0.6f }
+        assertEquals("the second waits", 0, pc.uploads.size)
+        vm.cancelUpload()
+        goOn.countDown()
+        until("cancelled") { !vm.state.value.uploading && done == 2 }
+        Thread.sleep(300)
+        assertEquals(0, pc.uploads.size)
+    }
+
+    @Test
+    fun s43_pairingWithThePastedLink() {
+        val pc = pc()
+        val vm = startApp()
+        vm.scanned("no link")
+        assertTrue(vm.state.value.notice?.notACode == true)
+        vm.scanned("From the PC:\nstarkllm://pair?v=1&n=PC-A&a=192.168.0.47&p=${pc.port}&f=${pc.fingerprint}&c=${pc.code}\n")
+        assertEquals(pc.code, vm.state.value.scanned?.code)
+        assertNull(vm.state.value.notice)
     }
 
     @Test

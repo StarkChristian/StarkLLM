@@ -153,6 +153,8 @@ data class UiState(
     val engine: EngineStatus? = null,
     val actionRunning: String? = null,
     val uploading: Boolean = false,
+    /** how much of the document is out (0 to 1); null: not known */
+    val uploadPart: Float? = null,
     val transcribing: Boolean = false,
     /** dictated text waiting to go into the input field (taken once) */
     val dictated: String? = null,

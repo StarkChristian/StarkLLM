@@ -18,6 +18,9 @@
     <string name="copied">Kopyalandı</string>
     <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Telefon ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da telefondan bilgisayara kadar şifrelidir ve yalnızca yanıtları gösterir.</string>
     <string name="scan_button">QR kodunu tara</string>
+    <string name="choose_qr_picture">Kodun bir resmini seçin</string>
+    <string name="paste_pairing_link">Ya da bilgisayarınızdaki StarkLLM\'in kopyaladığı bağlantıyı yapıştırın:</string>
+    <string name="paste_link">Bağlantıyı yapıştır</string>
     <string name="scan_hint">Kamerayı bilgisayarınızın ekranındaki QR koduna doğrultun.</string>
     <string name="camera_permission_needed">StarkLLM kamerayı yalnızca siz dokunduğunuzda kullanır: bilgisayarınızın QR kodunu okumak ya da bilgisayarınız için bir mektubu fotoğraflamak için. Arka planda hiçbir şey kaydedilmez.</string>
     <string name="not_a_starkllm_code">Bu bir StarkLLM eşleme kodu değil.</string>

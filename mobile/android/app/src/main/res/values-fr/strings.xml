@@ -18,6 +18,9 @@
     <string name="copied">Copié</string>
     <string name="privacy_note">Vos documents et le modèle d’IA restent sur votre PC. Le téléphone se connecte via votre réseau domestique ou, si vous l’autorisez sur le PC, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré du téléphone jusqu’au PC, et il n’affiche que les réponses.</string>
     <string name="scan_button">Scanner le code QR</string>
+    <string name="choose_qr_picture">Choisir une image du code</string>
+    <string name="paste_pairing_link">Ou collez le lien copié par StarkLLM sur votre PC :</string>
+    <string name="paste_link">Coller le lien</string>
     <string name="scan_hint">Pointez l\'appareil photo vers le code QR affiché sur votre PC.</string>
     <string name="camera_permission_needed">StarkLLM n\'utilise l\'appareil photo que lorsque vous touchez : pour lire le code QR de votre PC ou photographier un courrier pour votre PC. Rien n\'est enregistré en arrière-plan.</string>
     <string name="not_a_starkllm_code">Ce n\'est pas un code d\'association StarkLLM.</string>
