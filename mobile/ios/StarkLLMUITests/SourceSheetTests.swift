@@ -9,7 +9,7 @@ final class SourceSheetTests: XCTestCase {
 
     func testSourcesOfAnAnswer() {
         continueAfterFailure = false
-        app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        app.launchArguments = ["-StarkDemo", "YES", "-ask.workspace.demo", "1", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
         if let size = ProcessInfo.processInfo.environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         app.launch()
         app.openMenu()

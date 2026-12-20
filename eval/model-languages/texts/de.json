@@ -1,0 +1,358 @@
+{
+ "language": "de",
+ "prompts": [
+  {
+   "id": "hello",
+   "ask": "Hallo! Wie geht es dir heute? Wobei kannst du mir helfen?",
+   "need": []
+  },
+  {
+   "id": "fact",
+   "ask": "Was ist die Hauptstadt von Japan? Bitte antworte in einem ganzen Satz.",
+   "need": [
+    [
+     "tokio",
+     "tokyo"
+    ]
+   ]
+  },
+  {
+   "id": "explain",
+   "ask": "Warum brauchen Menschen Schlaf? Erkläre es in drei oder vier einfachen Sätzen.",
+   "need": [
+    [
+     "schlaf"
+    ]
+   ]
+  },
+  {
+   "id": "landlord",
+   "ask": "Schreibe einen kurzen Brief an meinen Vermieter, Herrn Becker: Die Heizung in meiner Wohnung funktioniert seit Montag nicht, und ich möchte, dass sie diese Woche repariert wird.",
+   "need": [
+    [
+     "heizung"
+    ],
+    [
+     "becker"
+    ]
+   ],
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "appointment",
+   "ask": "Wann ist mein Termin, und was soll ich mitbringen?",
+   "need": [
+    [
+     "14"
+    ],
+    [
+     "10:30",
+     "10.30"
+    ],
+    [
+     "karte"
+    ]
+   ],
+   "letter": "Zahnarztpraxis Dr. Hügel\nSehr geehrte Patientin, sehr geehrter Patient,\nIhre nächste Kontrolle ist am Dienstag, 14. April, um 10:30 Uhr. Bitte bringen Sie Ihre Versichertenkarte mit. Wenn Sie nicht kommen können, rufen Sie uns bitte einen Tag vorher an."
+  },
+  {
+   "id": "bill",
+   "ask": "Wie viel muss ich bezahlen, und bis wann?",
+   "need": [
+    [
+     "84,50",
+     "84.50"
+    ],
+    [
+     "30"
+    ]
+   ],
+   "letter": "Stadtwerke\nKundennummer 55-1234\nIhre Stromrechnung für März beträgt 84,50 Euro. Bitte überweisen Sie den Betrag bis zum 30. April."
+  },
+  {
+   "id": "notice",
+   "ask": "Erkläre meiner Nachbarin in ein oder zwei einfachen Sätzen, was in diesem Aushang steht.",
+   "need": [
+    [
+     "freitag"
+    ],
+    [
+     "montag"
+    ],
+    [
+     "wasser"
+    ]
+   ],
+   "letter": "An alle Bewohner: Am Freitag wird von 9 bis 12 Uhr das Wasser abgestellt, weil ein Rohr repariert wird. Die Waschküche bleibt geschlossen und öffnet am Montag wieder."
+  },
+  {
+   "id": "person",
+   "ask": "Ich heiße Sara, bin 34 Jahre alt und arbeite als Krankenschwester in einem Krankenhaus. Schreibe zwei oder drei Sätze, die mich meinen neuen Nachbarn vorstellen.",
+   "need": [
+    [
+     "sara"
+    ],
+    [
+     "kranken"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "soup",
+   "ask": "Wie koche ich eine einfache Kartoffelsuppe? Schreibe fünf kurze Schritte.",
+   "need": [
+    [
+     "kartoffel"
+    ]
+   ]
+  },
+  {
+   "id": "cancel",
+   "ask": "Schreibe einen kurzen Brief, mit dem ich meine Mitgliedschaft im Fitnessstudio zum 31. Dezember kündige. Meine Mitgliedsnummer ist 4821.",
+   "need": [
+    [
+     "4821"
+    ],
+    [
+     "31"
+    ]
+   ],
+   "kind": "letter",
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
+   ]
+  },
+  {
+   "id": "gifts",
+   "ask": "Meine Mutter wird nächste Woche 70. Nenne mir drei Ideen für ein kleines Geschenk, jeweils mit einem Satz, warum.",
+   "need": [],
+   "age": {
+    "words": "(?:\\w+und)?(?:zwanzig|dreißig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig)",
+    "said": [
+     "{n}(?:\\.|ste[nrms]?)? ?(?:geburtstag|jahre alt)"
+    ],
+    "right": "70|siebzig"
+   }
+  },
+  {
+   "id": "neighbour",
+   "ask": "Mein Nachbar hört nachts laute Musik. Schreibe eine kurze, freundliche Nachricht mit der Bitte, sie nach 22 Uhr leiser zu machen.",
+   "need": [
+    [
+     "22"
+    ],
+    [
+     "musik"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "capitals",
+   "ask": "Wie heißen die Hauptstädte von Australien, Ägypten, Österreich, der Türkei, Argentinien und Polen? Schreibe eine Zeile pro Land.",
+   "need": [
+    [
+     "canberra"
+    ],
+    [
+     "kairo"
+    ],
+    [
+     "wien"
+    ],
+    [
+     "ankara"
+    ],
+    [
+     "buenos aires"
+    ],
+    [
+     "warschau"
+    ]
+   ]
+  },
+  {
+   "id": "sick",
+   "ask": "Schreibe eine kurze Nachricht an meine Chefin, Frau Vogel: Ich habe Fieber, kann heute nicht zur Arbeit kommen und bin am Donnerstag wieder da.",
+   "need": [
+    [
+     "fieber"
+    ],
+    [
+     "vogel"
+    ],
+    [
+     "donnerstag"
+    ]
+   ],
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "school",
+   "ask": "Schreibe einen kurzen Brief an den Lehrer meines Sohnes, Herrn Krüger: Mein Sohn Ben hat morgen einen Arzttermin und fehlt. Bitte ihn, das Fehlen zu entschuldigen.",
+   "need": [
+    [
+     "krüger"
+    ],
+    [
+     "ben"
+    ],
+    [
+     "entschuldig"
+    ]
+   ],
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "friend",
+   "ask": "Schreibe einen kurzen Brief an meine Freundin Anna: Danke ihr für das schöne Wochenende und sage, dass ich sie bald wiedersehen möchte.",
+   "need": [
+    [
+     "anna"
+    ],
+    [
+     "wochenende"
+    ]
+   ],
+   "kind": "letter"
+  },
+  {
+   "id": "reason",
+   "ask": "Schreibe einen kurzen Brief an meinen Vermieter, Herrn Becker: Die Heizung in meiner Wohnung funktioniert seit Montag nicht. Es ist sehr kalt, und meine kleine Tochter ist krank. Ich möchte, dass sie diese Woche repariert wird.",
+   "need": [
+    [
+     "heizung"
+    ],
+    [
+     "becker"
+    ],
+    [
+     "kalt",
+     "kälte"
+    ],
+    [
+     "tochter"
+    ],
+    [
+     "krank"
+    ]
+   ],
+   "avoid": [
+    "lieber mitarbeiter",
+    "liebe mitarbeiter",
+    "sehr geehrter mitarbeiter",
+    "sehr geehrte mitarbeiter",
+    "lieber kollege",
+    "liebe kollegin",
+    "sehr geehrter kunde",
+    "sehr geehrte kund",
+    "lieber kunde",
+    "sehr geehrter mieter",
+    "lieber mieter",
+    "lieber patient"
+   ],
+   "kind": "letter",
+   "extra": true
+  }
+ ],
+ "picture": [
+  "Wann ist mein Termin, und was soll ich mitbringen?",
+  "Sage in einem Satz, worum es in diesem Brief geht."
+ ],
+ "search": {
+  "passages": [
+   "Ab dem 1. Juli steigt Ihre monatliche Miete von 620 auf 655 Euro.",
+   "Ihre nächste Kontrolle in der Zahnarztpraxis ist am 14. April um 10:30 Uhr.",
+   "Die Stromrechnung für März beträgt 84,50 Euro.",
+   "Ihre Mitgliedschaft im Fitnessstudio verlängert sich um ein Jahr, wenn Sie nicht drei Monate vor dem Ende kündigen.",
+   "Die Schule bleibt am Freitag geschlossen, weil ein Wasserrohr geplatzt ist.",
+   "Ihr Internetanschluss wird nächste Woche auf die schnellere Leitung umgestellt.",
+   "Ihr Paket liegt bis Samstag in der Postfiliale für Sie bereit.",
+   "Die Versicherung Ihres Autos deckt Schäden durch Hagel und Sturm."
+  ],
+  "questions": [
+   "Wie viel mehr kostet mich die Wohnung?",
+   "Wann muss ich meine Zähne nachsehen lassen?",
+   "Was schulde ich für die Energie?",
+   "Wie komme ich aus dem Vertrag zum Trainieren heraus?",
+   "Haben die Kinder Ende der Woche Unterricht?",
+   "Ab wann surfe ich mit höherer Geschwindigkeit?",
+   "Wo kann ich die Lieferung abholen?",
+   "Wer zahlt, wenn das Wetter mein Fahrzeug beschädigt?"
+  ]
+ },
+ "letters": "Den Brief schreibt der Nutzer selbst, in der Ich-Form, an den genannten Empfänger.\nBeginne mit „Sehr geehrte Damen und Herren“ oder, wenn der Name genannt ist, mit „Sehr geehrter Herr …“ oder „Sehr geehrte Frau …“.\nVerwende nur Daten, Zahlen und Namen, die der Nutzer genannt hat; was fehlt, steht als […]. Schließe mit „Mit freundlichen Grüßen“ und dem Namen.",
+ "letters3": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr …“ oder „Sehr geehrte Frau …“, wenn der Name genannt ist, sonst mit „Sehr geehrte Damen und Herren“; an Freunde und Familie schreibe herzlich und einfach.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und dem Namen des Nutzers; ist er nicht genannt, schreibe [Ihr Name].",
+ "letters4": {
+  "landlord": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Becker“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "person": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und Sara.",
+  "cancel": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "neighbour": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "sick": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrte Frau Vogel“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "school": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Krüger“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "reason": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Becker“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat; lass „morgen“ und „Montag“ so stehen. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name]."
+ },
+ "letters5": {
+  "landlord": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Becker“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "person": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und Sara.",
+  "cancel": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "neighbour": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit einer höflichen Anrede an den Empfänger, etwa „Sehr geehrte Damen und Herren“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "sick": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrte Frau Vogel“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "school": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Krüger“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name].",
+  "reason": "Diesen Brief schreibt der Nutzer selbst: in der Ich-Form, an den genannten Empfänger, nicht an den Nutzer.\nBeginne mit „Sehr geehrter Herr Becker“.\nSchreibe kein Datum, keine Zahl und keinen Namen, die der Nutzer nicht genannt hat, und nenne die Tage so, wie er sie nennt. Alles, was er schreibt, auch jeder Grund, bleibt im Brief. Bitte genau um das, was der Nutzer möchte.\nSchließe mit „Mit freundlichen Grüßen“ und [Ihr Name]."
+ }
+}

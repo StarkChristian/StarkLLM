@@ -154,6 +154,9 @@ struct SideMenu: View {
             }
         } else if pc.busy {
             Text("loading").font(.footnote).foregroundStyle(Brand.quiet).padding(12)
+        } else {
+            // never "no chats", which the app cannot know before the PC has answered
+            Text("chats_unread").font(.footnote).foregroundStyle(Brand.quiet).padding(12).accessibilityIdentifier("chats_unread")
         }
     }
 

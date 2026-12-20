@@ -24,7 +24,7 @@ Bei vielen Briefen erscheint die Schaltfläche **Antwortbrief**. Wählen Sie, wa
 
 ### Export für Ihre Steuerberatung
 
-**Export für meine Steuerberatung** legt die Schreiben über Geld und die Belege eines Jahres in eine ZIP-Datei, umbenannt und in Ordner sortiert, mit einer Übersichtstabelle. Wählen Sie das Jahr und die Arbeitsbereiche, prüfen Sie die Liste und wählen Sie dann **ZIP speichern…**. Sie können optional ein Passwort für die ZIP-Datei festlegen. Es wird nichts irgendwohin gesendet.
+**Export für meine Steuerberatung** legt die Briefe über Geld und die Belege eines Jahres in eine ZIP-Datei, umbenannt und in Ordner sortiert, mit einer Übersichtstabelle. Wählen Sie das Jahr und die Arbeitsbereiche, prüfen Sie die Liste und wählen Sie dann **ZIP speichern…**. Sie können optional ein Passwort für die ZIP-Datei festlegen. Es wird nichts irgendwohin gesendet.
 
 ## Fristen und Erinnerungen {#deadlines}
 

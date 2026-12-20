@@ -3,7 +3,7 @@
  "words": {
   "you": "(?:you|u|ya|yu)",
   "app": "(?:starkllm|this (?:app|application|software|program|assistant|chat ?bot|bot|ai|tool|chat))",
-  "made": "(?:founded|(?:the hell |the heck |the fuck )?(?:made|make|makes|maked|built|build|builds|created|create|creates|developed|develop|develops|programmed|programed|coded|designed|invented|wrote|written|trained|produced|owns|owned|published))",
+  "made": "(?:founded|started|(?:the hell |the heck |the fuck )?(?:made|make|makes|maked|built|build|builds|created|create|creates|developed|develop|develops|programmed|programed|coded|designed|invented|wrote|written|trained|produced|owns|owned|published))",
   "who": "(?:who(?: has| have| had| is| was)?|whos|(?:which|what) (?:company|firm|person|people|team|developer)(?: has)?)",
   "maker": "(?:founder|maker|creator|developer|programmer|author|inventor|owner|designer|manufacturer|boss|father|parent|daddy|dad)s?",
   "model": "(?:(?:ai|language|llm|large language|chat) ?)?(?:model|llm|ai)"

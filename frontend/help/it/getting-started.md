@@ -36,7 +36,7 @@ Il centro assistenza spiega ogni parte di StarkLLM. Può aprirlo in tre modi:
 
 Il centro assistenza fa parte dell'app e funziona senza connessione a Internet. Usi la casella di ricerca per trovare un articolo: scriva alcune parole, per esempio "scadenza" o "backup".
 
-Puoi anche [chiedere a Lucy](help:support#ask-lucy) «Come faccio a…?» o [inviare una domanda al supporto](help:support#support).
+Può anche [chiedere a Lucy](help:support#ask-lucy) «Come faccio a…?» o [inviare una domanda al supporto](help:support#support).
 
 ## Lucy, il robot assistente {#lucy}
 

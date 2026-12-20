@@ -15,6 +15,8 @@
     <string name="suggestion_2">En yeni belgeyi özetleyin.</string>
     <string name="suggestion_3">Ne kadar ödemem gerekiyor ve ne zamana kadar?</string>
     <string name="copy">Kopyala</string>
+    <string name="sources_title">Bu yanıtın kaynakları</string>
+    <string name="sources_note">Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın.</string>
     <string name="copied">Kopyalandı</string>
     <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Telefon ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da telefondan bilgisayara kadar şifrelidir. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.</string>
     <string name="scan_button">QR kodunu tara</string>
@@ -107,7 +109,8 @@
     <string name="manage_workspaces">Çalışma alanlarını yönet</string>
     <string name="home_title">Bugün</string>
     <string name="new_chat_hint">Bir mektup ya da başka bir şey hakkında sorun</string>
-    <string name="asks_in">Şurada sorar:</string>
+    <!-- for a native reader to check: the label before the workspace a new chat goes to ("Asks in [Letters]"); the same words as on the iPhone -->
+    <string name="asks_in">Soru yeri:</string>
     <string name="recent_chats">Son sohbetler</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
@@ -150,7 +153,7 @@
     <string name="actions">Bilgisayarda işlemler</string>
     <string name="action_backup">Şimdi yedekle</string>
     <string name="action_offline">Tamamen çevrimdışı yap</string>
-    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve izinler).</string>
+    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar &gt; Gizlilik ve izinler).</string>
     <string name="action_offline_go">Çevrimdışı yap</string>
     <string name="actions_not_allowed">Bu telefondan yedekleme başlatmak veya StarkLLM\'i çevrimdışı yapmak için bilgisayarda Ayarlar &gt; Telefon bölümünden \"yönetme\" izni verin.</string>
     <string name="paired_pcs">Eşlenen bilgisayarlar</string>
@@ -237,7 +240,7 @@
     <string name="help_privacy_title">Gizlilik ve güvenlik</string>
     <string name="help_privacy">• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.\n• Bağlantı şifrelidir ve telefon yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Telefonun anahtarı Android Keystore\'da kilitlidir; uygulamada bulut yedeği, reklam ve izleme yoktur.\n• Ayarlar &gt; Uygulama kilidi, uygulama açılırken parmak izinizi ister.\n• Telefonunuzda ayarlı dillerin listesi, dilinizi tanıması için kayıtla birlikte bilgisayarınıza gider. Bilgisayarınız bu listeyi saklamaz.</string>
     <string name="help_trouble_title">Bir şey çalışmazsa</string>
-    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden geri açın.</string>
+    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bağlantıyı bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden yeniden açın.</string>
     <string name="camera_unavailable">Kamera şu anda kullanılamıyor (bu telefonda kamera yok veya başka bir uygulama kullanıyor). Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
     <string name="permission_title">İzin gerekli</string>
     <string name="open_settings">Ayarları aç</string>
@@ -271,6 +274,7 @@
     <string name="src_chapter">Kitap bölümü “%1$s”</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
+    <string name="src_summary">Belgenin tamamının özeti</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>
     <string name="home_photo_hint">Bilgisayarınızdaki \"%1$s\" alanına gider</string>
     <string name="add_to_calendar">Takvime ekleyin</string>

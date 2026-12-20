@@ -67,9 +67,9 @@ def test_every_language_has_every_text(code):
 def test_every_model_the_app_offers_has_a_known_maker():
     makers = {m["name"]: about_facts.model_info(m["name"]).maker for m in RECOMMENDED_MODELS}
     assert makers == {
-        "qwen3:4b": "Alibaba", "qwen3:8b": "Alibaba", "qwen3:14b": "Alibaba", "qwen2.5vl:7b": "Alibaba",
+        "qwen3:4b-instruct": "Alibaba", "qwen3:8b": "Alibaba", "qwen3:14b": "Alibaba", "qwen2.5vl:7b": "Alibaba",
         "qwen2.5-coder:7b": "Alibaba", "gemma3:4b": "Google", "gemma3:12b": "Google", "llama3.2:3b": "Meta",
-        "deepseek-r1:8b": "DeepSeek", "mistral:7b": "Mistral AI", "phi3.5:mini": "Microsoft",
+        "deepseek-r1:8b": "DeepSeek", "mistral:7b": "Mistral AI", "phi3.5:3.8b": "Microsoft",
         "nomic-embed-text:latest": "Nomic AI"}
 
 

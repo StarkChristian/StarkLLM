@@ -1,6 +1,6 @@
 ---
 title: Courriers, scans et e-mail
-summary: Faites lire des photos et des scans dans votre langue, importez des courriers depuis un dossier de scanner ou depuis vos e-mails, et saisissez vos coordonnées pour les lettres de réponse.
+summary: Faites lire des photos et des scans dans votre langue, importez des courriers depuis un dossier de scanner ou depuis vos e-mails, et saisissez vos coordonnées pour les courriers de réponse.
 keywords: OCR, scan, numérisation, scanner, photo, image, reconnaissance de texte, langue de lecture, dossier surveillé, dossier du scanner, e-mail, courriel, IMAP, Gmail, mot de passe d'application, pièces jointes, courriers, lettre de réponse, adresse, expéditeur
 ---
 
@@ -44,6 +44,6 @@ Ouvrez **Courriers reçus par e-mail**. StarkLLM prend les pièces jointes (PDF,
 
 Seuls les e-mails arrivés après l'ajout du compte sont importés. **Importer des messages plus anciens** récupère les précédents à partir d'un jour de votre choix. **Vérifier maintenant** lance une vérification immédiate. **Marquer les e-mails importés comme lus** est désactivé par défaut : rien ne change donc dans votre boîte aux lettres. Lorsque le mode entièrement hors ligne est activé, aucun e-mail n'est vérifié.
 
-## Vos coordonnées pour les lettres {#details}
+## Vos coordonnées pour les courriers {#details}
 
-Ouvrez **Vos coordonnées pour les lettres** et renseignez **Nom et prénom**, **Rue et numéro**, **Code postal**, **Ville** et, si vous le souhaitez, **Pays (facultatif)**. Choisissez **Enregistrer**. Les lettres de réponse de la [boîte de réception](help:inbox-deadlines#inbox) les utilisent comme expéditeur. Elles sont conservées uniquement sur ce PC, chiffrées lorsque la protection est activée. StarkLLM n'envoie jamais de lettres.
+Ouvrez **Vos coordonnées pour les courriers** et renseignez **Nom et prénom**, **Rue et numéro**, **Code postal**, **Ville** et, si vous le souhaitez, **Pays (facultatif)**. Choisissez **Enregistrer**. Les courriers de réponse de la [boîte de réception](help:inbox-deadlines#inbox) les utilisent comme expéditeur. Elles sont conservées uniquement sur ce PC, chiffrées lorsque la protection est activée. StarkLLM n'envoie jamais de courriers.

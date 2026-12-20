@@ -14,15 +14,31 @@ public struct AnswerSources: Decodable, Equatable, Sendable {
     }
     public var documents: [Document]
     public var unverifiedQuotes: [String]
+    /// the pictures the figures of the answer may come from, as the PC names them (backend: photo_check.py); an older PC sends none
+    public var photoCheck: [String] = []
+    /// one of its documents was read from a photo or a scan: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (Vision))"
+    public var fromPicture: Bool { documents.contains { $0.name.contains(#/\((OCR|Vision)\)\)?$/#) } }
     public var hasPassages: Bool { documents.contains { !$0.passages.isEmpty } }
 
     public static let none = AnswerSources(documents: [], unverifiedQuotes: [])
 
-    enum CodingKeys: String, CodingKey { case ws, kb, evidence, unverifiedQuotes = "unverified_quotes" }
+    enum CodingKeys: String, CodingKey { case ws, kb, evidence, unverifiedQuotes = "unverified_quotes", photoCheck = "photo_check" }
 
-    public init(documents: [String], unverifiedQuotes: [String], passages: [String: [String]] = [:]) {
+    public init(documents: [String], unverifiedQuotes: [String], passages: [String: [String]] = [:], photoCheck: [String] = []) {
         self.documents = documents.enumerated().map { Document(id: $0, name: $1, passages: passages[$1] ?? []) }
         self.unverifiedQuotes = unverifiedQuotes
+        self.photoCheck = photoCheck
+    }
+
+    /// The answers of a chat that show "Read from a picture: please check ...": the first one about a picture, not every
+    /// further one, as on the PC (frontend/src/utils/photoCheck.js). One line stands for all pictures of its answer.
+    public static func photoCheckRows(_ lines: [ChatLine]) -> Set<Int> {
+        var told: Set<String> = []
+        return Set(lines.indices.filter { i in
+            let new = lines[i].isQuestion ? [] : Set(lines[i].sources.photoCheck).subtracting(told)
+            told.formUnion(new)
+            return !new.isEmpty
+        })
     }
 
     public init(from decoder: Decoder) throws {
@@ -32,6 +48,7 @@ public struct AnswerSources: Decodable, Equatable, Sendable {
         }
         documents = []
         unverifiedQuotes = strings(.unverifiedQuotes)
+        photoCheck = strings(.photoCheck).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         // the PC lists everything it searched; only what belongs to a document the answer used is kept. Its passages
         // have the label of one place ("report.pdf (Chunk 3)"): those of another place of the same file are not shown
         let evidence = (try? c.decodeIfPresent([Evidence].self, forKey: .evidence)) ?? []
@@ -195,7 +212,7 @@ public struct ChatLine: Equatable, Sendable {
 /// The engine names a source "file (locator)" in English: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (OCR))",
 /// "notes.md (Chunk 3)", "talk.m4a (Time 00:01:05)". The app shows the locator in its own language (as on the PC).
 public struct SourceLabel: Equatable, Sendable {
-    public enum Place: Equatable, Sendable { case page(String), photo, part(String), time(String), slide(String), sheet(String), section(String), chapter(String), other(String) }
+    public enum Place: Equatable, Sendable { case page(String), photo, part(String), time(String), slide(String), sheet(String), section(String), chapter(String), summary, other(String) }
     public enum How: Equatable, Sendable { case ocr, vision }
 
     public var file: String
@@ -216,6 +233,7 @@ public struct SourceLabel: Equatable, Sendable {
         }
         if let p = rest.wholeMatch(of: #/Page (\d+)/#) { place = .page(String(p.1)) }
         else if rest == "Image" { place = .photo }
+        else if rest == "summary of the whole document" { place = .summary }
         else if let c = rest.wholeMatch(of: #/Chunk (\d+)/#) { place = .part(String(c.1)) }
         else if let t = rest.wholeMatch(of: #/Time (\d{2}:\d{2}:\d{2})/#) { place = .time(String(t.1)) }
         else if let s = rest.wholeMatch(of: #/Slide (\d+)/#) { place = .slide(String(s.1)) }

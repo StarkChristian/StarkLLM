@@ -380,7 +380,7 @@ def test_a_mixed_question_answers_the_other_part_and_says_what_is_missing(env):
                 "\u062f\u0646\u06cc\u0627 \u0647\u0633\u062a\u061f \u0627\u0632 \u0648\u0628 \u062c\u0633\u062a\u062c\u0648 "
                 "\u06a9\u0646.")
     r, _ = ask(question, use_web_search=True, language="fa")
-    assert seen["model"] == 1
+    assert seen["model"] == 2  # the fake model answers Persian in English: asked once more (language_guard)
     assert "NO LIVE INFORMATION" in seen["prompt"] and "huggingface" not in seen["prompt"]
     assert r.text.startswith(notice("empty", "fa", part=True))
     assert r.text.endswith("Tokyo is the capital of Japan.")
@@ -450,6 +450,7 @@ def test_a_persian_dollar_question_with_english_results_is_answered_from_the_web
     ask, seen, _ = env
     seen["web"] = DOLLAR_EN
     r, _ = ask(DOLLAR_FA, use_web_search=True, language="fa")
-    assert seen["model"] == 1 and "CURRENT INFORMATION" in seen["prompt"]
+    assert seen["model"] == 2  # the fake model answers Persian in English: asked once more (language_guard)
+    assert "CURRENT INFORMATION" in seen["prompt"]
     web = json.loads(urllib.parse.unquote(r.headers["X-Web-Sources-Json"]))
     assert [w["url"] for w in web] == ["https://rates.example.com/usd-irr"]

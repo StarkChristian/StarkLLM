@@ -18,9 +18,9 @@ Ouvrez **Boîte de réception** dans la barre latérale. Elle comporte quatre on
 
 Certains courriers portent une étiquette d'avertissement, par exemple **Arnaque possible : ne payez pas avant d'avoir vérifié auprès de l'expéditeur**. Ne contactez un tel expéditeur qu'au moyen d'une adresse ou d'un numéro de téléphone que vous connaissez déjà.
 
-### Rédiger une lettre de réponse
+### Rédiger un courrier de réponse
 
-Pour de nombreux courriers, le bouton **Lettre de réponse** apparaît. Choisissez ce que la lettre doit faire, par exemple **Résilier un contrat ou un abonnement** ou **Demander un délai de paiement ou un échéancier**. Le modèle d'IA local rédige un brouillon à partir des faits du courrier et de vos informations saisies dans **Vos coordonnées pour les lettres**. Complétez les parties entre crochets, vérifiez les échéances affichées à côté, puis utilisez **Copier**, **Word** ou **PDF**. StarkLLM n'envoie jamais de lettres : imprimez-la ou enregistrez-la, signez-la et envoyez-la vous-même. Le brouillon ne constitue pas un conseil juridique.
+Pour de nombreux courriers, le bouton **Courrier de réponse** apparaît. Choisissez ce que le courrier doit faire, par exemple **Résilier un contrat ou un abonnement** ou **Demander un délai de paiement ou un échéancier**. Le modèle d'IA local rédige un brouillon à partir des faits du courrier et de vos informations saisies dans **Vos coordonnées pour les courriers**. Complétez les parties entre crochets, vérifiez les échéances affichées à côté, puis utilisez **Copier**, **Word** ou **PDF**. StarkLLM n'envoie jamais de courriers : imprimez-la ou enregistrez-la, signez-la et envoyez-la vous-même. Le brouillon ne constitue pas un conseil juridique.
 
 ### Exporter pour votre conseiller fiscal
 

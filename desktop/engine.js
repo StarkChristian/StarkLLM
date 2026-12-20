@@ -10,12 +10,14 @@ const http = require('http');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { probe } = require('./diagnostics');
-const { t, format } = require('./i18n');
+const { t, format, language } = require('./i18n');
 const { getShared, FEATURES: NET_FEATURES } = require('./netguard');
 const { chooseModels } = require('./models');
 const integratedGpu = require('./igpu');
 const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
+const { languagesFile, loadLanguages } = require('./model-languages');
+const { whyThisModel } = require('./model-why');
 const { createPullProgress, createModelProgress, createSpeedMeter, durationParts, throttle, formatBytes } = require('./progress');
 const native = require('./native-engine');
 const ollamaMac = require('./ollama-mac');
@@ -360,16 +362,6 @@ function duration(seconds) {
   return t('{h} h {m} min', d.values);
 }
 
-// The one sentence that explains the model chosen at the first start, by hardware tier (model_tiers.json).
-function whyThisModel(tier, model, hw) {
-  const card = modelTiers.graphicsCard(hw);
-  if (tier.kind === 'unified') return t('StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: `${Math.round(hw.ram_total / 1024 ** 3)} GB` });
-  const vram = card ? `${Math.round(card.vram_total / 1024 ** 3)} GB` : ''; // video memory as the card is sold: 12 GB
-  if (tier.kind === 'gpu' && tier.gpu_gb >= 20) return t('StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
-  if (tier.kind === 'gpu') return t('StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
-  return t('StarkLLM chose {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.', { model });
-}
-
 // Ollama's own log (the per-user install writes it to %LOCALAPPDATA%\Ollama\server.log): the last 512 KB
 function ollamaServerLog() {
   const file = path.join(LOCAL_APP_DATA, 'Ollama', 'server.log');
@@ -577,8 +569,10 @@ async function ensureOllama(status, progress, warnings) {
   const machine = await hardware(gpu.used);
   const hw = hardwareInfo.forModelChoice(machine);
   // one recommended chat and image model per hardware tier (model_tiers.json), for a PC without a suitable model
-  const tier = modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir())));
-  const choice = chooseModels({ installed, hw, saved: readSavedModels(), existingIndex: hasIndex(userPaths().data), recommended: tier });
+  // ... and a model that is good enough in the user's language, when the tier has one
+  const languages = loadLanguages(languagesFile(engineDir()));
+  const tier = modelTiers.forLanguage(modelTiers.chooseTier(machine, modelTiers.loadTiers(modelTiers.tiersFile(engineDir()))), language(), languages);
+  const choice = chooseModels({ installed, hw, saved: readSavedModels(), existingIndex: hasIndex(userPaths().data), recommended: tier, language: language(), languages });
   log(`models: ${installed.length} installed; RAM ${size(hw.ramBytes)}, video memory ${hw.vramBytes ? size(hw.vramBytes) : 'unknown'}${gpu.used ? ` (integrated graphics: ${gpu.used.name})` : ''}; hardware tier ${tier ? `${tier.id} (${tier.text}, images ${tier.vision})` : 'unknown (model_tiers.json not found)'}`);
   choice.notes.forEach((n) => log('models: ' + n));
   // the first start on this PC: the recommended model is preselected and explained in one sentence on the start

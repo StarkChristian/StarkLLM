@@ -15,6 +15,8 @@
     <string name="suggestion_2">Resuma el documento más reciente.</string>
     <string name="suggestion_3">¿Cuánto tengo que pagar y hasta cuándo?</string>
     <string name="copy">Copiar</string>
+    <string name="sources_title">Fuentes de esta respuesta</string>
+    <string name="sources_note">La respuesta se redactó a partir de estos pasajes. Compárelos con el original antes de fiarse de ella.</string>
     <string name="copied">Copiado</string>
     <string name="privacy_note">Sus documentos y el modelo de IA se quedan en su PC. El teléfono se conecta por su red doméstica o, si lo permite en el PC, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado del teléfono al PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado.</string>
     <string name="scan_button">Escanear código QR</string>
@@ -150,7 +152,7 @@
     <string name="actions">Acciones en el PC</string>
     <string name="action_backup">Hacer copia ahora</string>
     <string name="action_offline">Pasar completamente sin conexión</string>
-    <string name="action_offline_confirm">StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este teléfono. Para volver a usar el teléfono, cámbielo de nuevo en el PC (Ajustes &gt; Privacidad y permisos).</string>
+    <string name="action_offline_confirm">StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este teléfono. Para volver a usar el teléfono, vuelva a activar la conexión en el PC (Ajustes &gt; Privacidad y permisos).</string>
     <string name="action_offline_go">Desconectar</string>
     <string name="actions_not_allowed">Para iniciar una copia o desconectar StarkLLM desde este teléfono, permita «gestionar» en el PC, en Ajustes &gt; Teléfono.</string>
     <string name="paired_pcs">PC vinculados</string>
@@ -237,7 +239,7 @@
     <string name="help_privacy_title">Privacidad y seguridad</string>
     <string name="help_privacy">• Los documentos y el modelo de IA nunca salen de su PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado.\n• La conexión está cifrada y el teléfono solo confía en el PC cuyo código QR escaneó.\n• La clave del teléfono está guardada en el Android Keystore; la app no tiene copia en la nube, ni anuncios, ni rastreo.\n• Ajustes &gt; Bloqueo de la app pide su huella al abrirla.\n• La lista de idiomas configurados en su teléfono se envía a su PC junto con la grabación, para que reconozca su idioma. Su PC no guarda la lista.</string>
     <string name="help_trouble_title">Si algo no funciona</string>
-    <string name="help_trouble">• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está el teléfono en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes &gt; Teléfono.\n• «Completamente sin conexión»: vuelva a activarlo en el PC, en Ajustes &gt; Privacidad y permisos.</string>
+    <string name="help_trouble">• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está el teléfono en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes &gt; Teléfono.\n• «Completamente sin conexión»: vuelva a activar la conexión en el PC, en Ajustes &gt; Privacidad y permisos.</string>
     <string name="camera_unavailable">Ahora no se puede usar la cámara (este teléfono no tiene o la está usando otra app). Cierre otras apps de cámara e inténtelo de nuevo.</string>
     <string name="permission_title">Permiso necesario</string>
     <string name="open_settings">Abrir ajustes</string>
@@ -272,6 +274,7 @@
     <string name="src_chapter">Capítulo «%1$s»</string>
     <string name="src_ocr">leído de la imagen</string>
     <string name="src_vision">descrito por el modelo de imágenes</string>
+    <string name="src_summary">Resumen del documento completo</string>
     <string name="home_photo">Fotografiar una carta</string>
     <string name="home_photo_hint">Va a «%1$s» en su PC</string>
     <string name="add_to_calendar">Añadir al calendario</string>
