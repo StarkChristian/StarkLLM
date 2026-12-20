@@ -21,6 +21,15 @@ Above the conversation you find **Side questions**, **Summarize this chat** and 
 
 From three questions on, small dots stand at the side of the conversation, one for each question. Point at a dot to see the question and the start of the answer, and click it to go there. The button above the dots, **Questions in this chat**, opens a list of all questions with a search. In a narrow window only this button is shown.
 
+## Dictate {#dictation}
+
+The first time, StarkLLM fetches a speech model once (about 150 MB) and shows how far it is. After that your words stay on this PC and no internet is needed. The model starts while you are still speaking.
+
+- Before your first dictation StarkLLM asks once which languages you speak. The languages of the app, of this computer with its keyboards and of your recent chats are already ticked; one click is enough. You can change this in **Settings** > **Language & Locale** under **Languages I speak**. With several languages, buttons after each dictation offer the same recording in the others.
+- The names of your open workspace and its documents help it to write names correctly. They stay on this PC.
+- On a fast enough PC, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
+- Persian and Arabic: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong PC that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
+
 ## Options for your question {#options}
 
 The **+** button in the message box offers **Add a file**, **Add an image** and **Add a prompt template**. You can also drop files on the window or paste a screenshot into the box. An image goes to a vision model on this PC.

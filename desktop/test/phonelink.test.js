@@ -549,6 +549,11 @@ test('levels of the allow-list', () => {
   assert.deepStrictEqual(LEVELS, ['ask', 'work', 'manage']);
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/'), 'ask');
   assert.strictEqual(neededLevel('POST', '/api/v1/voice/transcribe'), 'ask');
+  assert.strictEqual(neededLevel('POST', '/api/v1/voice/again'), 'ask');
+  assert.strictEqual(neededLevel('POST', '/api/v1/voice/done'), 'ask');
+  // the languages a user speaks are changed on the PC only
+  assert.strictEqual(neededLevel('PUT', '/api/v1/voice/languages'), null);
+  assert.strictEqual(neededLevel('DELETE', '/api/v1/voice/languages'), null);
   assert.strictEqual(neededLevel('POST', '/api/v1/documents/3/upload'), 'work');
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/save-partial'), 'work');
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/models/pull'), null);

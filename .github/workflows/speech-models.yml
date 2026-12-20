@@ -1,0 +1,62 @@
+name: Speech models (measurement)
+
+# Compares the speech models dictation could use (backend/tools/measure_speech_models.py): word error rate in the ten
+# languages, time, memory and size, on Linux, Windows and a Mac. A measurement, not a test: nothing depends on it. The
+# recordings are FLEURS (Google, CC BY 4.0); the models and recordings are only on GitHub's machine and go with it.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speech-models-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          # what is heard: Linux, all languages, also with noise
+          - { os: ubuntu-latest, model: base, clips: 12, more: '--full' }
+          - { os: ubuntu-latest, model: small, clips: 12, more: '--full' }
+          - { os: ubuntu-latest, model: large-v3-turbo, clips: 12, more: '--full' }
+          - { os: ubuntu-latest, model: medium, clips: 8, more: '' }
+          # how fast: the same models on Windows and on a Mac, fewer recordings
+          - { os: windows-latest, model: base, clips: 5, more: '--languages en,de,fa' }
+          - { os: windows-latest, model: small, clips: 5, more: '--languages en,de,fa' }
+          - { os: windows-latest, model: large-v3-turbo, clips: 5, more: '--languages en,de,fa' }
+          - { os: macos-latest, model: base, clips: 5, more: '--languages en,de,fa' }
+          - { os: macos-latest, model: small, clips: 5, more: '--languages en,de,fa' }
+          - { os: macos-latest, model: large-v3-turbo, clips: 5, more: '--languages en,de,fa' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 170
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - name: The same versions as the engine
+        run: |
+          grep -E '^(faster-whisper|piper-tts|onnxruntime|requests|httpx|pydantic|pydantic-settings|sqlalchemy|cryptography)==' requirements.txt > wanted.txt
+          pip install -q -r wanted.txt psutil numpy
+      - name: Measure
+        run: python -m tools.measure_speech_models --model ${{ matrix.model }} --clips ${{ matrix.clips }} ${{ matrix.more }} --out "speech-${{ matrix.os }}-${{ matrix.model }}.json"
+      - name: Table
+        run: python -m tools.measure_speech_models --table speech-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: speech-${{ matrix.os }}-${{ matrix.model }}
+          path: backend/speech-*.json
+          retention-days: 30

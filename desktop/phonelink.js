@@ -57,7 +57,7 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/chat\/messages\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/chat\/models$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/?$/, 'ask'],
-  ['POST', /^\/api\/v1\/voice\/transcribe$/, 'ask'],
+  ['POST', /^\/api\/v1\/voice\/(transcribe|again|done)$/, 'ask'], // again: in another language; done: the engine drops the sound
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],

@@ -21,6 +21,15 @@ Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein f
 
 Ab drei Fragen stehen am Rand des Gesprächs kleine Punkte, einer für jede Frage. Zeigen Sie auf einen Punkt, um die Frage und den Anfang der Antwort zu sehen, und klicken Sie darauf, um dorthin zu gehen. Die Schaltfläche über den Punkten, **Fragen in diesem Chat**, öffnet eine Liste aller Fragen mit einer Suche. In einem schmalen Fenster wird nur diese Schaltfläche angezeigt.
 
+## Diktieren {#dictation}
+
+Beim ersten Mal lädt StarkLLM einmalig eine Spracherkennung (etwa 150 MB) und zeigt, wie weit sie ist. Danach bleiben Ihre Worte auf diesem PC, und es ist kein Internet nötig. Die Spracherkennung startet, während Sie noch sprechen.
+
+- Vor dem ersten Diktat fragt StarkLLM einmal, welche Sprachen Sie sprechen. Die Sprachen der App, dieses Computers mit seinen Tastaturen und Ihrer letzten Chats sind schon angekreuzt; ein Klick genügt. Ändern können Sie das unter **Einstellungen** > **Sprache** bei **Sprachen, die ich spreche**. Bei mehreren Sprachen bieten Schaltflächen nach jedem Diktat dieselbe Aufnahme in den anderen an.
+- Die Namen Ihres geöffneten Arbeitsbereichs und seiner Dokumente helfen, Namen richtig zu schreiben. Sie bleiben auf diesem PC.
+- Auf einem schnellen PC kann StarkLLM eine größere Spracherkennung anbieten, die weniger Fehler macht. Sie wird nur geladen, wenn Sie zustimmen; die Größe wird genannt. In denselben Einstellungen können Sie auch selbst wählen.
+- Persisch und Arabisch: In diesen Sprachen macht die Standard-Spracherkennung viele Fehler. StarkLLM sagt das vor dem ersten Diktat und bietet eine bessere an. Auf einem starken PC ist das die große: Sie macht am wenigsten Fehler, das Aufschreiben dauert aber länger. Mit der mittleren hat Persisch noch viele Fehler.
+
 ## Optionen für Ihre Frage {#options}
 
 Die Schaltfläche **+** im Eingabefeld bietet **Datei hinzufügen**, **Bild hinzufügen** und **Vorlage hinzufügen**. Sie können auch Dateien ins Fenster ziehen oder einen Screenshot ins Feld einfügen. Ein Bild geht an ein Bildmodell auf diesem PC.

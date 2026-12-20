@@ -21,6 +21,15 @@ Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cett
 
 À partir de trois questions, de petits points apparaissent à côté de la conversation, un par question. Placez le pointeur sur un point pour voir la question et le début de la réponse, et cliquez dessus pour y aller. Le bouton au-dessus des points, **Questions de cette discussion**, ouvre la liste de toutes les questions avec une recherche. Dans une fenêtre étroite, seul ce bouton est affiché.
 
+## Dicter {#dictation}
+
+La première fois, StarkLLM télécharge un modèle vocal, une seule fois (environ 150 Mo), et affiche la progression. Ensuite, vos paroles restent sur ce PC et Internet n'est plus nécessaire. Le modèle démarre pendant que vous parlez encore.
+
+- Avant la première dictée, StarkLLM vous demande une seule fois quelles langues vous parlez. Les langues de l'application, de cet ordinateur avec ses claviers et de vos derniers chats sont déjà cochées ; un clic suffit. Vous pouvez modifier ce choix dans **Paramètres** > **Langue et région**, sous **Langues que je parle**. S'il y en a plusieurs, des boutons proposent après chaque dictée le même enregistrement dans les autres.
+- Les noms de l'espace de travail ouvert et de ses documents aident à bien écrire les noms. Ils restent sur ce PC.
+- Sur un PC assez rapide, StarkLLM peut proposer un modèle vocal plus grand qui fait moins d'erreurs. Il n'est téléchargé que si vous acceptez ; sa taille est indiquée. Vous pouvez aussi choisir le modèle dans ces mêmes paramètres.
+- Persan et arabe : le modèle vocal standard fait beaucoup d'erreurs dans ces langues. StarkLLM le dit avant la première dictée et en propose un meilleur. Sur un PC puissant, c'est le grand modèle : il fait le moins d'erreurs, mais la transcription prend plus de temps. Avec le modèle moyen, il reste beaucoup d'erreurs en persan.
+
 ## Options pour votre question {#options}
 
 Le bouton **+** de la zone de message propose **Ajouter un fichier**, **Ajouter une image** et **Ajouter un modèle de prompt**. Vous pouvez aussi déposer des fichiers sur la fenêtre ou coller une capture d'écran dans la zone. Une image est transmise à un modèle de vision sur ce PC.

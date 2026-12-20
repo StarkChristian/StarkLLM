@@ -21,6 +21,15 @@ Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed 
 
 Da tre domande in poi, accanto alla conversazione ci sono piccoli punti, uno per ogni domanda. Punti il mouse su un punto per vedere la domanda e l’inizio della risposta, e faccia clic per andarci. Il pulsante sopra i punti, **Domande di questa chat**, apre un elenco di tutte le domande con una ricerca. In una finestra stretta si vede solo questo pulsante.
 
+## Dettare {#dictation}
+
+La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB), e mostra l'avanzamento. Dopo, le Sue parole restano su questo PC e internet non serve più. Il modello si avvia mentre Lei sta ancora parlando.
+
+- Prima della prima dettatura StarkLLM Le chiede una sola volta quali lingue parla. Le lingue dell'app, di questo computer con le sue tastiere e delle Sue ultime chat sono già selezionate; basta un clic. Può cambiare la scelta in **Impostazioni** > **Lingua e formati**, alla voce **Lingue che parlo**. Se sono più di una, dopo ogni dettatura dei pulsanti propongono la stessa registrazione nelle altre.
+- I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo PC.
+- Su un PC abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
+- Persiano e arabo: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un PC potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
+
 ## Opzioni per la Sua domanda {#options}
 
 Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiungi un’immagine** e **Aggiungi un modello di prompt**. Può anche trascinare file sulla finestra o incollare uno screenshot nella casella. Un'immagine viene passata a un modello visivo su questo PC.

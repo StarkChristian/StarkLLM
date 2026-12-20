@@ -70,7 +70,7 @@ not started; the code has no analytics library.
 | E4 | GitHub import | `api.github.com`, `raw.githubusercontent.com` | only after "+ GitHub Repo" | read a repository | yes | off | refused | `github_import` |
 | E5 | Online AI provider | the base URL the user entered (presets: `api.openai.com`, `api.deepseek.com`, `openrouter.ai`, `api.groq.com`) | every chat while such a provider is selected in Settings; the question, the retrieved passages and the API key are sent (where the key is kept: [cloud-key.md](cloud-key.md)) | use an online model | yes (choose a local model) | **off** (provider "ollama") | refused with a message that says why; the chat page shows a badge while one is used | `cloud_llm` |
 | E6 | Live prices widget | `query1.finance.yahoo.com`, `api.coingecko.com` | only after the user switches the widget on (the browser used to ask CoinGecko directly: now it goes through the engine) | prices on the home page | yes | **off** | refused | `market_prices` |
-| E7 | Speech models | `huggingface.co` | the first time voice input is used (Whisper base, about 140 MB), and the first time a recording is uploaded (Whisper large-v3-turbo, about 1.6 GB), if the model is not on the PC | speech to text | yes (do not use voice input or recordings) | off until used | refused (recordings then use the smaller model if it is on the PC) | `speech_model_download` |
+| E7 | Speech models | `huggingface.co` | the first time voice input is used, or before when the user clicks "Fetch it" (Whisper base, about 150 MB); a larger model for dictation (Whisper small, about 490 MB, or large-v3-turbo) only after the user said yes to its size; and the first time a recording is uploaded (Whisper large-v3-turbo, about 1.6 GB), if the model is not on the PC | speech to text | yes (do not use voice input or recordings) | off until used | refused (recordings then use the smaller model if it is on the PC) | `speech_model_download` |
 | E7b | OCR language pack | `github.com` (`raw.githubusercontent.com`, the Tesseract project's `tessdata_fast`; `OCR_PACK_URL` can point to a mirror) | only after "Download" in Settings > Reading photos and scans | one language file (a few MB) so photos and scans can be read in that language | yes | off | refused (the button shows the error) | `ocr_language_pack` |
 | E7c | Search reranker model | `huggingface.co` (the `onnx-community/gte-multilingual-reranker-base` files of one pinned revision), then the file host it redirects to; `RERANKER_URL` can point to a mirror | only after "Download (358 MB)" in Settings > Document search (administrator) | the optional second search step (`services/reranker.py`): a multilingual model on this PC that reorders the found passages; each file is checked against its SHA-256 before use. Nothing about the user or the documents is sent, and at question time it uses no network | yes | **off** (not downloaded; search works as before without it) | refused before anything is sent (the button says why) | `reranker_model_download` |
 | E8 | Ollama cloud models | `ollama.com` (through the local Ollama) | only when the user picks a model whose name ends in `:cloud` or `-cloud` | run a model on Ollama's servers | yes | off | refused (`models.js` never picks one automatically) | `ollama_cloud_model` |
@@ -92,6 +92,26 @@ Any new online feature must use `app/core/netguard.py` (the backend test then co
 | **Connections** the user installed (Settings › Connections: Blender, ComfyUI, Zotero, GIMP, DaVinci Resolve ...) | the server programs are third-party code that runs with the user's rights; StarkLLM starts them with telemetry switched off where the program allows it (`DISABLE_TELEMETRY`, `ANONYMIZED_TELEMETRY=false`), keeps their online tools switched off (ComfyUI partner tools, Blender asset and 3D generation, Zotero's scite) and gives them none of the user's secrets | Not controlled by StarkLLM beyond that: what such a program connects to by itself is not in StarkLLM's network log. "Fully offline" stops them all. See [connections.md](connections.md). |
 | **Build of the installer** (not the user's PC) | `desktop/build/fetch-runtimes.js` downloads uv (`github.com`, astral-sh/uv release) and Node.js (`nodejs.org`) once per release, each checked against a pinned SHA-256 | Happens on the build PC only; the installed app contains them and downloads no runtime. |
 | **Windows** | its own services | out of scope |
+
+### Dictation: what is kept
+
+Dictation (the record button in the app and on the phone) never opens a connection: the speech model on this PC writes
+the text (E7 is only its one-time download). What the engine keeps for it (`backend/app/services/dictation.py`):
+
+- **In the database on this PC, per account:** the languages the user speaks (Settings > Language & Locale >
+  "Languages I speak"): language codes the user chose, counters of how often each was used lately and of a language
+  that was heard but not named, the speech model chosen, and that the question for the languages was asked (this note
+  stays). Protected at rest while protection is on. Never sound,
+  never dictated text. "Forget my languages" removes all of it.
+- **In memory only:** the last recording of each account, for at most two minutes or until the text is sent, so that
+  it can be written down again in another language. It is never written to disk.
+- Until the user chose, the engine reads which languages and keyboards are set up in this computer and which languages
+  the account's last chat messages are written in, and a phone names its own with a dictation. Only to choose among them,
+  on this PC; none of it is stored or sent (`backend/app/services/dictation_candidates.py`).
+- A language is added to the list only by the user: one that was heard clearly several times is proposed, not added.
+- Names of the open workspace and its newest documents (at most 160 characters) are given to the speech model on this
+  PC as a hint. They are read for each dictation, and neither stored nor sent.
+- A larger speech model (E7) is fetched for dictation only after the user's click, with its size shown.
 
 ## What "Fully offline" does
 

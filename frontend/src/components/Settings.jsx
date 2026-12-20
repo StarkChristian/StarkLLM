@@ -5,6 +5,7 @@ import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
 import LetterProfileSettings from './LetterProfileSettings';
+import DictationLanguages from './DictationLanguages';
 import MailImportSettings from './MailImportSettings';
 import ProtectionSettings from './ProtectionSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
@@ -395,6 +396,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {shown === 'instructions' && <InstructionsPanel token={token} />}
           {shown === 'workspace-prompt' && <WorkspaceInstructionsPanel token={token} activeWorkspace={activeWorkspace} />}
 
+          {shown === 'language' && <DictationLanguages token={token} />}
           {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
           {/* ───── Watched folders for letters ───── */}
           {shown === 'watch' && <WatchedFolders token={token} />}

@@ -4,6 +4,7 @@ import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, Im
 import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
+import DictationNotes from './DictationNotes';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
@@ -14,6 +15,9 @@ import { sendButtonAction } from '../utils/sendButton';
 import { webToggle, terminalToggle } from '../utils/privacyToggles';
 import { terminalEnabled } from '../utils/terminalSetting';
 import { useDraft } from '../hooks/useDraft';
+import { draftKey } from '../utils/drafts';
+import { workingText } from '../utils/dictation';
+import useDictation from '../hooks/useDictation';
 
 export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
   const toast = useToast();
@@ -21,9 +25,6 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
   // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
   const { text, setText, typeText: keepTyped, textNow, image: pendingImage, setImage: setPendingImage } = useDraft(activeWorkspace?.id, chatId);
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingDuration, setRecordingDuration] = useState(0);
-  const [isTranscribing, setIsTranscribing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
@@ -43,9 +44,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const textareaRef = useRef(null);
-  const mediaRecorderRef = useRef(null);
-  const audioChunksRef = useRef([]);
-  const recordingTimerRef = useRef(null);
+  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, notes: dictationNotes } =
+    useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
 
@@ -131,12 +131,14 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
     if (isGenerating) return;
     const written = textNow();
     if (pendingImage && onSendImage) {
+      dictationSent(written);
       onSendImage(written, pendingImage.file);
       setText('');
       clearImage();
       return;
     }
     if (written.trim()) {
+      dictationSent(written);
       onSendMessage(written);
       setText('');
     }
@@ -192,64 +194,6 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
     } finally {
       setIsUploading(false);
       e.target.value = null; // reset
-    }
-  };
-
-  const toggleRecording = async () => {
-    if (isRecording) {
-      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
-      mediaRecorderRef.current?.stop();
-      setIsRecording(false);
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) audioChunksRef.current.push(e.data);
-      };
-
-      mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        stream.getTracks().forEach(track => track.stop());
-
-        const formData = new FormData();
-        formData.append('file', audioBlob, 'recording.webm');
-
-        setIsTranscribing(true);
-        try {
-          const response = await fetch('/api/v1/voice/transcribe', {
-            method: 'POST',
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-            body: formData,
-          });
-          if (!response.ok) throw new Error("Transcription failed");
-
-          const data = await response.json();
-          if (data.text) {
-            setText(prev => prev + (prev ? ' ' : '') + data.text);
-          }
-        } catch (error) {
-          console.error(error);
-          toast.error(t('Transcription failed: ') + error.message);
-        } finally {
-          setIsTranscribing(false);
-        }
-      };
-
-      setRecordingDuration(0);
-      recordingTimerRef.current = setInterval(() => {
-        setRecordingDuration(prev => prev + 1);
-      }, 1000);
-      mediaRecorder.start();
-      setIsRecording(true);
-    } catch (error) {
-      console.error("Microphone access denied", error);
-      toast.error(t('Microphone access denied'));
     }
   };
 
@@ -327,6 +271,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           )}
         </div>
       )}
+      <DictationNotes {...dictationNotes} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips
           useWebTask={useWebTask} onToggleWebTask={onToggleWebTask}
@@ -365,7 +310,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         ) : isTranscribing ? (
           <div className={styles.transcribingIndicator} role="status">
             <Loader size={16} className={styles.spinnerIcon} />
-            <span>{t('Transcribing audio with Whisper...')}</span>
+            <span>{t(...workingText(dictationNotes.progress))}</span>
           </div>
         ) : (
           <textarea
@@ -438,12 +383,18 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </button>
           <span className={styles.grow} />
           <div className={styles.actions}>
+            {(isRecording || isTranscribing) && (
+              <button type="button" className={styles.iconBtn} onClick={cancelRecording} title={t('Cancel recording')} aria-label={t('Cancel recording')}>
+                <X size={20} />
+              </button>
+            )}
             {/* while recording, the button says "Stop" in words (2.5.0 acceptance test: a tester recorded 35 s before
                 finding how to end it) */}
             <button
               type="button"
               className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
-              onClick={toggleRecording}
+              onPointerEnter={lookForModel} onFocus={lookForModel} onClick={toggleRecording}
+              disabled={isTranscribing}
               title={isRecording ? t('Stop recording') : t('Record voice message')}
               aria-label={isRecording ? t('Stop recording') : t('Record voice message')}
             >
