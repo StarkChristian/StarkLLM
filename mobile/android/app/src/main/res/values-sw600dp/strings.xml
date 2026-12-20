@@ -39,4 +39,5 @@
     <string name="mode_offline_hint">StarkLLM on the PC refuses every connection, this device\'s too.</string>
     <string name="privacy_switch_note">The device can only make it more private. To go back, switch it on the PC.</string>
     <string name="language_system">Device language</string>
+    <string name="deadlines_kept">Saved on this device. May be out of date.</string>
 </resources>
