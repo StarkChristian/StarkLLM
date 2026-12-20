@@ -123,3 +123,24 @@ def test_the_notice_is_stripped_from_history_and_has_all_ten_languages():
             n = web_off_notice.notice(level, code)
             assert replaced_notice.strip(n + "Answer.") == "Answer."
     assert web_off_notice.notice("confidential", "xx").startswith("Web search is off in Confidential mode")
+
+
+def test_a_web_search_asked_for_on_the_phone_is_made_and_marked_in_the_saved_answer(env, monkeypatch):
+    """The PC's chat says that the web was asked for on the phone; an own question and an offline one are not marked."""
+    client, headers, ws_id, calls, seen = env
+    monkeypatch.setattr(netguard, "model_host", lambda name: None)  # the test model runs "on this PC"
+    phone = {**headers, "x-starkllm-phone": "1"}
+
+    def saved(h, web, level="connected"):
+        netguard.set_level(level)
+        calls["web"] = 0
+        r = client.post("/api/v1/chat/", headers=h, json={"workspace_id": ws_id, "message": "Tell me about Paris", "stream": False,
+                                                           "model": "m", "use_web_search": web})
+        assert r.status_code == 200, r.text
+        session = client.get(f"/api/v1/chat/session/{r.headers['X-Chat-ID']}", headers=h).json()
+        return bool(calls["web"]), session["messages"][-1]["sources"].get("web_by_phone")
+
+    assert saved(phone, True) == (True, True)
+    assert saved(phone, False) == (False, None)
+    assert saved(headers, True) == (True, None)
+    assert saved(phone, True, "offline") == (False, None)

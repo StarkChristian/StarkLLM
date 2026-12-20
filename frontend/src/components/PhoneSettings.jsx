@@ -36,7 +36,7 @@ const LEVELS = [
 ];
 const LEVEL_HINTS = {
   ask: t('Reads workspaces, chats, the inbox and deadlines, and asks questions. Changes nothing.'),
-  work: t('Also sends photos and documents, deletes chats and marks deadlines as done.'),
+  work: t('Also sends photos and documents, deletes chats, marks deadlines as done and can ask with a web search while this PC is set to Connected.'),
   manage: t('Also starts a backup now and can switch StarkLLM fully offline. The phone asks for your fingerprint first.'),
 };
 

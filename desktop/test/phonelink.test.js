@@ -205,7 +205,7 @@ test('wrong codes block the address that sent them, not the pairing; the pairing
 test('a paired phone reaches the allowed engine calls with the local session; the device token stays here', async (t) => {
   const s = await paired(t);
   const hello = await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
-  assert.deepStrictEqual(hello.json, { pc_name: 'GEEKOM', version: '2.4.0', device_id: s.deviceId, signed_in: true, level: 'work', away: false, via_relay: false, via: 'home', direct: false });
+  assert.deepStrictEqual(hello.json, { pc_name: 'GEEKOM', version: '2.4.0', device_id: s.deviceId, signed_in: true, level: 'work', away: false, via_relay: false, via: 'home', direct: false, features: ['web_search'] });
   const r = await request(s.port, { path: '/api/v1/workspaces/?x=1', headers: { [DEVICE_HEADER]: s.token, accept: 'application/json', cookie: 'a=b', 'x-starkllm-calendar': 'gregory' } });
   assert.strictEqual(r.status, 200);
   const seen = s.engine.seen.at(-1);
@@ -574,7 +574,7 @@ test('cloud models: the same rule as the engine', () => {
   for (const n of ['qwen2.5:7b', 'nomic-embed-text', 'llama3.2:3b', '', null, 'cloudy-model:7b']) assert.strictEqual(isCloudModel(n), false, String(n));
 });
 
-test('a phone question cannot use web search or a cloud model, and the phone sees no cloud models', async (t) => {
+test('a phone question cannot use a cloud model or a field the phone may not set, and the phone sees no cloud models', async (t) => {
   const s = await paired(t, {
     engine: (r, res) => {
       res.writeHead(200, { 'content-type': 'application/json' });
@@ -583,7 +583,7 @@ test('a phone question cannot use web search or a cloud model, and the phone see
     }
   });
   const h = { [DEVICE_HEADER]: s.token, 'content-type': 'application/json' };
-  await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: h, body: { workspace_id: 1, message: 'x', use_web_search: true, provider: 'openai', api_key: 'k', base_url: 'https://x.invalid', extra_tools: [{ name: 'x' }], a_field_of_tomorrow: 1, model: 'qwen2.5:7b' } });
+  await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: h, body: { workspace_id: 1, message: 'x', provider: 'openai', api_key: 'k', base_url: 'https://x.invalid', extra_tools: [{ name: 'x' }], a_field_of_tomorrow: 1, model: 'qwen2.5:7b' } });
   assert.deepStrictEqual(JSON.parse(s.engine.seen.at(-1).body), { workspace_id: 1, message: 'x', model: 'qwen2.5:7b' });
   const before = s.engine.seen.length;
   const cloud = await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: h, body: { workspace_id: 1, message: 'x', model: 'gpt-oss:120b-cloud' } });
@@ -593,6 +593,71 @@ test('a phone question cannot use web search or a cloud model, and the phone see
   const list = await request(s.port, { path: '/api/v1/chat/models', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(list.status, 200);
   assert.deepStrictEqual(list.json, { models: ['qwen2.5:7b', 'nomic-embed-text'] });
+});
+
+// ---- web search from the phone: the PC decides
+
+async function askWeb(s, fields) {
+  const r = await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: { [DEVICE_HEADER]: s.token, 'content-type': 'application/json' }, body: { workspace_id: 1, message: 'x', ...fields } });
+  return { status: r.status, sent: r.status === 200 ? JSON.parse(s.engine.seen.at(-1).body) : null };
+}
+const helloOf = async (s) => (await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token } })).json;
+
+test('web search from the phone: passed on as true or false while the PC is connected, and announced', async (t) => {
+  const s = await paired(t);
+  assert.deepStrictEqual((await helloOf(s)).features, ['web_search']);
+  for (const on of [true, false]) assert.deepStrictEqual((await askWeb(s, { use_web_search: on })).sent, { workspace_id: 1, message: 'x', use_web_search: on });
+  // an older phone app does not send the field: nothing is added
+  assert.deepStrictEqual((await askWeb(s, {})).sent, { workspace_id: 1, message: 'x' });
+  // signed out on the PC: no question is possible, so nothing is announced
+  s.api.token = null;
+  assert.deepStrictEqual((await helloOf(s)).features, []);
+});
+
+test('web search from the phone: any other type is dropped, the question is still asked', async (t) => {
+  const s = await paired(t);
+  for (const v of ['true', 'false', 1, 0, null, [true], { on: true }, '']) {
+    const r = await askWeb(s, { use_web_search: v });
+    assert.strictEqual(r.status, 200);
+    assert.deepStrictEqual(r.sent, { workspace_id: 1, message: 'x' }, JSON.stringify(v));
+  }
+});
+
+test('web search from the phone: a phone that may only ask does not get it, and gets it back with more rights', async (t) => {
+  const s = await paired(t);
+  for (const [level, may] of [['ask', false], ['work', true], ['manage', true], ['ask', false]]) {
+    s.link.setLevel(s.deviceId, level);
+    assert.deepStrictEqual((await helloOf(s)).features, may ? ['web_search'] : [], level);
+    assert.strictEqual('use_web_search' in (await askWeb(s, { use_web_search: true })).sent, may, level);
+  }
+});
+
+test('web search from the phone: offline and confidential on the PC always win', async (t) => {
+  const s = await paired(t);
+  for (const level of ['offline', 'confidential']) {
+    s.guard.setLevel(level);
+    const before = s.engine.seen.length;
+    // the phone link is closed there: the question does not even reach the engine
+    await assert.rejects(askWeb(s, { use_web_search: true }).then((r) => { if (r.status !== 200) throw new Error(String(r.status)); }), level);
+    assert.strictEqual(s.engine.seen.length, before, level);
+  }
+});
+
+test('web search from the phone: the level counts when the question is sent on, not when the connection began', async (t) => {
+  const s = await paired(t);
+  // the switch moves while the request is already accepted (the phone link asks for the engine first)
+  const gate = {};
+  s.link.stop();
+  const again = createPhoneLink({ dir: s.dir, guard: { ...s.guard, isOffline: () => false, getLevel: () => gate.level }, getApi: () => s.api, version: '1', pcName: 'PC',
+    interfaces: () => ({}), firstPort: 0, listenHost: '127.0.0.1' });
+  t.after(() => again.stop());
+  await again.start();
+  const moved = { ...s, port: again.status().port };
+  for (const [level, may] of [['connected', true], ['offline', false], ['confidential', false]]) {
+    gate.level = level;
+    assert.deepStrictEqual((await helloOf(moved)).features, may ? ['web_search'] : [], level);
+    assert.strictEqual('use_web_search' in (await askWeb(moved, { use_web_search: true })).sent, may, level);
+  }
 });
 
 test('the engine is told that a request comes from a phone; the phone cannot take that back', async (t) => {

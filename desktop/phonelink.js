@@ -24,6 +24,7 @@ const https = require('https');
 const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
+const { CHAT_FIELDS, isCloudModel, onlyAllowedFields, webSearchFor } = require('./phone-question');
 
 const FIRST_PORT = 47615;
 const PORT_TRIES = 10;
@@ -69,8 +70,6 @@ const ALLOWED = [
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>
 const PHONE_ACTIONS = ['backup-now', 'go-offline'];
 const CHAT = /^\/api\/v1\/chat\/?$/;
-// the fields of a chat request a phone may set (the apps send these); every other one is dropped, also one the engine learns later
-const CHAT_FIELDS = new Set(['workspace_id', 'chat_id', 'message', 'stream', 'language', 'model', 'use_knowledge_base', 'today']);
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
@@ -106,13 +105,6 @@ function bodyLimit(pathname) {
   return SMALL_BODY;
 }
 
-// Ollama's cloud models run on Ollama's servers although StarkLLM talks to the local Ollama. The same rule as
-// is_cloud_model in backend/app/core/netguard.py.
-function isCloudModel(name) {
-  const n = String(name || '').toLowerCase();
-  if (!n) return false;
-  return n.endsWith(':cloud') || n.endsWith('-cloud') || n.split('/').pop().includes(':cloud') || n.split(':').pop().includes('-cloud');
-}
 const levelOf = (device) => (LEVELS.includes(device && device.level) ? device.level : DEFAULT_LEVEL);
 
 const plainAddress = (a) => String(a || '').replace(/^::ffff:/i, '');
@@ -563,7 +555,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       try {
         const data = JSON.parse((await readBody(req, SMALL_BODY)).toString('utf8'));
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
-        for (const f of Object.keys(data)) if (!CHAT_FIELDS.has(f)) delete data[f];
+        onlyAllowedFields(data, levelOf(device), guard);
         model = data.model;
         body = Buffer.from(JSON.stringify(data));
       } catch (e) {
@@ -683,7 +675,9 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
-        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
+        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away),
+        // what this PC does for this phone now; the phone apps show their Web switch only with "web_search"
+        features: api.token && webSearchFor(level, guard) ? ['web_search'] : [] });
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key

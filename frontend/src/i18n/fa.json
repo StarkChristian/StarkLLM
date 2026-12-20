@@ -1217,7 +1217,6 @@
   "Ask and send documents": "پرسیدن و فرستادن سند",
   "Ask, send and manage this PC": "پرسیدن، فرستادن و مدیریت این رایانه",
   "Reads workspaces, chats, the inbox and deadlines, and asks questions. Changes nothing.": "فضاهای کاری، گفتگوها، صندوق ورودی و مهلت‌ها را می‌خواند و پرسش می‌کند. چیزی را تغییر نمی‌دهد.",
-  "Also sends photos and documents, deletes chats and marks deadlines as done.": "همچنین عکس و سند می‌فرستد، گفتگوها را حذف می‌کند و مهلت‌ها را انجام‌شده علامت می‌زند.",
   "Also starts a backup now and can switch StarkLLM fully offline. The phone asks for your fingerprint first.": "همچنین همین حالا پشتیبان‌گیری را شروع می‌کند و می‌تواند StarkLLM را کاملاً آفلاین کند. گوشی پیش از آن اثر انگشت شما را می‌خواهد.",
   "The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:": "برنامهٔ StarkLLM برای Android پیش از اینکه همه بتوانند دانلودش کنند، در یک آزمایش بسته در Google Play است. روش شرکت کردن:",
   "Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.": "کارهای وب از یک مدل هوش مصنوعی محلی روی این رایانه استفاده می‌کنند. در فهرست مدل‌ها یک مدل محلی (Ollama) انتخاب کنید.",
@@ -2772,5 +2771,7 @@
   "This file is empty.": "این فایل خالی است.",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "این فایل بزرگ‌تر از ۱۰۰ مگابایت است و برای StarkLLM خیلی بزرگ است.",
   "StarkLLM cannot open this kind of file.": "StarkLLM نمی‌تواند این نوع فایل را باز کند.",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM نتوانست متنی از این فایل بخواند. شاید خراب باشد یا رمز داشته باشد."
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM نتوانست متنی از این فایل بخواند. شاید خراب باشد یا رمز داشته باشد.",
+  "Also sends photos and documents, deletes chats, marks deadlines as done and can ask with a web search while this PC is set to Connected.": "همچنین عکس و سند می‌فرستد، گفتگوها را حذف می‌کند، مهلت‌ها را انجام‌شده علامت می‌زند و تا وقتی این رایانه روی «متصل» است می‌تواند با جستجوی وب سؤال بپرسد.",
+  "Web search, asked for on the phone": "جستجوی وب، درخواست‌شده از تلفن"
 }

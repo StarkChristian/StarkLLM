@@ -1217,7 +1217,6 @@
   "Ask and send documents": "السؤال وإرسال المستندات",
   "Ask, send and manage this PC": "السؤال والإرسال وإدارة هذا الكمبيوتر",
   "Reads workspaces, chats, the inbox and deadlines, and asks questions. Changes nothing.": "يقرأ مساحات العمل والمحادثات وصندوق الوارد والمواعيد النهائية، ويطرح الأسئلة. لا يغيّر شيئًا.",
-  "Also sends photos and documents, deletes chats and marks deadlines as done.": "يرسل أيضًا الصور والمستندات، ويحذف المحادثات، ويحدد المواعيد النهائية كمنجزة.",
   "Also starts a backup now and can switch StarkLLM fully offline. The phone asks for your fingerprint first.": "يبدأ أيضًا نسخًا احتياطيًا الآن ويمكنه تحويل StarkLLM إلى وضع دون اتصال بالكامل. يطلب الهاتف بصمة إصبعك أولًا.",
   "The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:": "تطبيق StarkLLM لنظام Android في مرحلة اختبار مغلق على Google Play قبل أن يتمكن الجميع من تنزيله. طريقة المشاركة:",
   "Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.": "تستخدم مهام الويب نموذج ذكاء اصطناعي محليًا على هذا الكمبيوتر. اختر نموذجًا محليًا (Ollama) من قائمة النماذج.",
@@ -2772,5 +2771,7 @@
   "This file is empty.": "هذا الملف فارغ.",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "حجم هذا الملف أكبر من 100 ميغابايت، وهو كبير جدًا على StarkLLM.",
   "StarkLLM cannot open this kind of file.": "لا يستطيع StarkLLM فتح هذا النوع من الملفات.",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "لم يتمكن StarkLLM من قراءة أي نص في هذا الملف. ربما يكون تالفًا أو محميًا بكلمة مرور."
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "لم يتمكن StarkLLM من قراءة أي نص في هذا الملف. ربما يكون تالفًا أو محميًا بكلمة مرور.",
+  "Also sends photos and documents, deletes chats, marks deadlines as done and can ask with a web search while this PC is set to Connected.": "يرسل أيضًا الصور والمستندات، ويحذف المحادثات، ويحدد المواعيد النهائية كمنجزة، ويمكنه السؤال مع بحث على الويب ما دام هذا الكمبيوتر على وضع «متصل».",
+  "Web search, asked for on the phone": "بحث على الويب، طُلب من الهاتف"
 }

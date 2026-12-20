@@ -1217,7 +1217,6 @@
   "Ask and send documents": "提问和发送文档",
   "Ask, send and manage this PC": "提问、发送和管理这台电脑",
   "Reads workspaces, chats, the inbox and deadlines, and asks questions. Changes nothing.": "读取工作区、对话、收件箱和截止日期，并提出问题。不做任何更改。",
-  "Also sends photos and documents, deletes chats and marks deadlines as done.": "还可以发送照片和文档、删除对话以及将截止日期标记为已完成。",
   "Also starts a backup now and can switch StarkLLM fully offline. The phone asks for your fingerprint first.": "还可以立即开始备份，并能将 StarkLLM 切换为完全离线。手机会先要求验证您的指纹。",
   "The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:": "适用于 Android 的 StarkLLM 应用正在 Google Play 上进行封闭测试，之后才会向所有人开放下载。参与方式：",
   "Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.": "网页任务使用这台电脑上的本地 AI 模型。请在模型列表中选择一个本地模型 (Ollama)。",
@@ -2772,5 +2771,7 @@
   "This file is empty.": "此文件是空的。",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "此文件超过 100 MB，对 StarkLLM 来说太大。",
   "StarkLLM cannot open this kind of file.": "StarkLLM 无法打开这种文件。",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM 无法从此文件中读取任何文字。文件可能已损坏或受密码保护。"
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM 无法从此文件中读取任何文字。文件可能已损坏或受密码保护。",
+  "Also sends photos and documents, deletes chats, marks deadlines as done and can ask with a web search while this PC is set to Connected.": "还可以发送照片和文档、删除对话、将截止日期标记为已完成，并可在此电脑处于“已联网”时使用网页搜索提问。",
+  "Web search, asked for on the phone": "网页搜索（由手机提出）"
 }

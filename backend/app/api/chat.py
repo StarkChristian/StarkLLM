@@ -1134,6 +1134,7 @@ async def _retrieve_checks(ct):
         "web": [{"title": t, "url": (ct.web_source_urls[i] if i < len(ct.web_source_urls) else "")} for i, t in enumerate(ct.web_sources)],
         "cloud": cloud_host(req.provider or "ollama", req.base_url),
         "memory": ct.memory_sources,
+        **({"web_by_phone": True} if getattr(req, "use_web_search", False) and netguard.is_phone_request() else {}),  # the PC's chat says so
     })
     ct.cloud = cloud_host(req.provider or "ollama", req.base_url) or ""
 

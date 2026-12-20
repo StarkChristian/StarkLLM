@@ -65,11 +65,14 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    `GET /phone/v1/status` tells every paired phone its level and what the desktop app knows about the PC (backup,
    protection; no paths, keys or file names). Not reachable from the phone: engine settings, model downloads,
    backup files, protection keys, knowledge base, tools (MCP), the OpenAI compatible API, imports from the web, and
-   everything of the system. A phone question stays on the PC: a chat request loses `provider`, `api_key`,
-   `base_url` and `use_web_search`, a request for one of Ollama's cloud models is refused, and `chat/models` lists no
-   cloud models. The phone app therefore shows no Web switch. A PC whose phone link lets a phone's question search the
-   web says so in its hello: `"features": ["web_search"]`; the switch then appears without a new phone app. No PC up to
-   2.8.3 sends `features`.
+   everything of the system. A phone question is answered on the PC: a chat request loses `provider`, `api_key` and
+   `base_url`, a request for one of Ollama's cloud models is refused, and `chat/models` lists no cloud models.
+   **Web search.** `use_web_search` is passed on only when it is exactly `true` or `false`, the phone's level is `work`
+   or `manage`, and the PC is set to Connected; otherwise it is dropped and the question is answered without the web.
+   Offline and Confidential on the PC close the phone link, and the engine checks the level again. `GET
+   /phone/v1/hello` says `"features": ["web_search"]` only while this holds for that phone; the apps show their Web
+   switch only then (a PC up to 2.8.3 sends no `features`). The search runs on the PC like one of its own (`web_search` in Settings > Privacy and permissions), and
+   the chat on the PC marks the answer with "Web search, asked for on the phone".
    Limits: request bodies up to 1 MB (documents 110 MB, dictation 25 MB); 20 wrong pairing codes or 5 wrong passwords
    block the address for 10 minutes; wrong codes do not close the pairing of the person at the PC. A device without a
    pairing that tries the port is listed as refused in Settings > Privacy and permissions (once per 10 minutes).

@@ -1217,7 +1217,6 @@
   "Ask and send documents": "Preguntar y enviar documentos",
   "Ask, send and manage this PC": "Preguntar, enviar y gestionar este PC",
   "Reads workspaces, chats, the inbox and deadlines, and asks questions. Changes nothing.": "Lee espacios de trabajo, chats, la bandeja de entrada y los plazos, y hace preguntas. No cambia nada.",
-  "Also sends photos and documents, deletes chats and marks deadlines as done.": "Además envía fotos y documentos, elimina chats y marca plazos como hechos.",
   "Also starts a backup now and can switch StarkLLM fully offline. The phone asks for your fingerprint first.": "Además inicia una copia de seguridad ahora y puede poner StarkLLM completamente sin conexión. El teléfono pide antes su huella.",
   "The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:": "La app de StarkLLM para Android está en una prueba cerrada en Google Play antes de que todos puedan descargarla. Cómo participar:",
   "Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.": "Las tareas web usan un modelo de IA local en este PC. Elige un modelo local (Ollama) en la lista de modelos.",
@@ -2772,5 +2771,7 @@
   "This file is empty.": "Este archivo está vacío.",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "Este archivo ocupa más de 100 MB, demasiado para StarkLLM.",
   "StarkLLM cannot open this kind of file.": "StarkLLM no puede abrir este tipo de archivo.",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM no pudo leer texto en este archivo. Puede estar dañado o protegido con una contraseña."
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM no pudo leer texto en este archivo. Puede estar dañado o protegido con una contraseña.",
+  "Also sends photos and documents, deletes chats, marks deadlines as done and can ask with a web search while this PC is set to Connected.": "Además envía fotos y documentos, elimina chats, marca plazos como hechos y puede preguntar con una búsqueda web mientras este PC esté en «Conectado».",
+  "Web search, asked for on the phone": "Búsqueda web, pedida en el teléfono"
 }

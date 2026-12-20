@@ -1217,7 +1217,6 @@
   "Ask and send documents": "Soru sormak ve belge göndermek",
   "Ask, send and manage this PC": "Soru sormak, göndermek ve bu bilgisayarı yönetmek",
   "Reads workspaces, chats, the inbox and deadlines, and asks questions. Changes nothing.": "Çalışma alanlarını, sohbetleri, gelen kutusunu ve son tarihleri okur, soru sorar. Hiçbir şeyi değiştirmez.",
-  "Also sends photos and documents, deletes chats and marks deadlines as done.": "Ayrıca fotoğraf ve belge gönderir, sohbetleri siler ve son tarihleri tamamlandı olarak işaretler.",
   "Also starts a backup now and can switch StarkLLM fully offline. The phone asks for your fingerprint first.": "Ayrıca hemen bir yedekleme başlatır ve StarkLLM'i tamamen çevrimdışı yapabilir. Telefon önce parmak izinizi ister.",
   "The StarkLLM app for Android is in a closed test on Google Play before everyone can download it. How to take part:": "Android için StarkLLM uygulaması, herkes indirmeden önce Google Play'de kapalı testte. Nasıl katılabilirsiniz:",
   "Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.": "Web görevleri bu bilgisayardaki yerel bir yapay zekâ modelini kullanır. Model listesinden yerel bir model (Ollama) seçin.",
@@ -2772,5 +2771,7 @@
   "This file is empty.": "Bu dosya boş.",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "Bu dosya 100 MB'tan büyük; StarkLLM için çok büyük.",
   "StarkLLM cannot open this kind of file.": "StarkLLM bu tür dosyaları açamaz.",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM bu dosyada metin okuyamadı. Dosya bozuk ya da parola korumalı olabilir."
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM bu dosyada metin okuyamadı. Dosya bozuk ya da parola korumalı olabilir.",
+  "Also sends photos and documents, deletes chats, marks deadlines as done and can ask with a web search while this PC is set to Connected.": "Ayrıca fotoğraf ve belge gönderir, sohbetleri siler, son tarihleri tamamlandı olarak işaretler ve bu bilgisayar “Bağlı” durumdayken web aramasıyla soru sorabilir.",
+  "Web search, asked for on the phone": "Web araması, telefonda istendi"
 }
