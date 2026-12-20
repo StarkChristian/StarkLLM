@@ -1,6 +1,7 @@
 """A letter the user asks the chat for gets four lines in its language, in front of the last line the model reads
 (services/letter_lines.py); nothing else does, and nothing the model copies from them is taken out of the letter."""
 import json
+import re
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,7 +12,10 @@ from app.services import letter_lines
 from test_chat_pipeline_characterization import env  # noqa: F401 (the fixture)
 
 REQUESTS = json.loads((Path(__file__).parent / "fixtures" / "letter_lines" / "requests.json").read_text(encoding="utf-8"))
-LINES = {name: "\n".join(d["lines"]) for name, d in letter_lines._LANGUAGES.items()}
+LINES = {name: d["who"] for name, d in letter_lines._LANGUAGES.items()}  # the first line is always the same
+# the words for "if" and "otherwise" of the ten languages: a line with a condition was printed in a letter
+CONDITIONS = re.compile(r"\b(?:if|otherwise|wenn|falls|sonst|si|sinon|se|altrimenti|verilmemi\u015fse|verilmi\u015fse|\u0625\u0630\u0627|\u0648\u0625\u0644\u0627\w*"
+                        r"|\u0627\u06af\u0631)\b|\u5982\u679c|\u5426\u5219|\u306a\u3051\u308c\u3070|\u3042\u308c\u3070", re.I)
 GERMAN = "Schreibe einen kurzen Brief an meinen Vermieter, Herrn Becker: Die Heizung in meiner Wohnung funktioniert seit Montag nicht."
 
 
@@ -32,9 +36,39 @@ def test_a_request_for_a_letter_is_told_from_a_question_about_one(language):
 
 @pytest.mark.parametrize("language", sorted(REQUESTS))
 def test_every_letter_gets_the_lines_of_its_language_in_the_last_message(env, language):
-    messages = _sent(env, REQUESTS[language]["letter"][0])
-    assert messages[-1]["role"] == "system" and messages[-1]["content"].startswith(LINES[language] + "\n")
+    asked = REQUESTS[language]["letter"][0]
+    messages = _sent(env, asked)
+    assert messages[-1]["role"] == "system" and messages[-1]["content"].startswith(letter_lines.lines(language, asked) + "\n")
     assert all(LINES[language] not in m["content"] for m in messages[:-1])
+
+
+@pytest.mark.parametrize("language", sorted(REQUESTS))
+def test_the_app_decides_how_a_letter_opens_and_the_model_gets_no_condition(language):
+    words = letter_lines._LANGUAGES[language]
+    for asked, opening in REQUESTS[language]["opening"]:
+        second = letter_lines.lines(language, asked).split("\n")[1]
+        assert second == (words["greet"].format(greeting=opening) if opening else words["polite"]), asked
+    assert letter_lines._one(["a", "a "]) == "a" and letter_lines._one(["a", "b"]) == ""
+    everything = REQUESTS[language]["letter"] + [asked for asked, _ in REQUESTS[language]["opening"]]
+    for asked in everything:
+        assert not CONDITIONS.search(letter_lines.lines(language, asked)), asked
+    first = letter_lines.lines(language, REQUESTS[language]["letter"][0])
+    assert words["greet"].split("{")[0] in first and words["blank"] in first
+
+
+def test_the_name_of_the_user():
+    end = lambda *a: letter_lines.lines("English", *a).split("\n")[3]
+    asked = "Write a letter to my landlord."
+    assert end(asked + " My name is Reza Karimi.").endswith("and Reza Karimi.")
+    assert end(asked).endswith("[your name].")
+    assert end(asked, "The user's name is Reza.").endswith("the user's name.")
+    assert end(asked + " Please sign it Reza.").endswith("the user's name.")
+
+
+def test_a_chinese_letter_names_the_child_as_the_parent_does():
+    teacher, landlord = REQUESTS["Chinese"]["letter"][2], REQUESTS["Chinese"]["letter"][0]
+    assert "\u4fe1\u91cc\u5199\u201c\u6211\u513f\u5b50\u201d" in letter_lines.lines("Chinese", teacher)
+    assert "\u513f\u5b50" not in letter_lines.lines("Chinese", landlord)
 
 
 def test_the_language_the_user_wishes_counts(env):

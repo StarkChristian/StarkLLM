@@ -19,6 +19,24 @@
    "Write a short letter to my friend Anna: thank her for the lovely weekend, and say that I would like to see her again soon.",
    "Write a letter to my mother for her birthday.",
    "Please draft an email to a good friend of mine about our trip."
+  ],
+  "opening": [
+   [
+    "Write a letter to my landlord that Mr. Smith upstairs is too loud.",
+    ""
+   ],
+   [
+    "Write a letter to Ms. Parker and one to Mr. Baker.",
+    ""
+   ],
+   [
+    "Write an email to Anna Baker about the invoice.",
+    ""
+   ],
+   [
+    "Write a letter to Dr. Cole. My name is Reza Karimi.",
+    "Dear Dr Cole"
+   ]
   ]
  },
  "German": {
@@ -41,6 +59,20 @@
    "Schreibe einen kurzen Brief an meine Freundin Anna: Danke ihr für das schöne Wochenende und sage, dass ich sie bald wiedersehen möchte.",
    "Schreib mir bitte einen Brief an meine Oma zum Geburtstag.",
    "Schreibe eine E-Mail an einen alten Freund."
+  ],
+  "opening": [
+   [
+    "Schreibe einen Brief an meinen Vermieter, dass Herr Schulz über mir zu laut ist.",
+    ""
+   ],
+   [
+    "Schreibe Frau Dr. Vogel eine kurze E-Mail: Ich komme morgen nicht.",
+    "Sehr geehrte Frau Dr. Vogel"
+   ],
+   [
+    "Schreibe einen Brief an Herrn Becker und Frau Vogel.",
+    ""
+   ]
   ]
  },
  "Spanish": {
@@ -61,6 +93,16 @@
   "friends": [
    "Escribe una carta corta a mi amiga Ana: dale las gracias por el bonito fin de semana y dile que me gustaría volver a verla pronto.",
    "Escribe una carta a mi abuela por su cumpleaños."
+  ],
+  "opening": [
+   [
+    "Escribe una carta a la señora Prieto: hoy no puedo ir.",
+    "Estimada señora Prieto"
+   ],
+   [
+    "Escribe una carta a mi casero: el señor Ruiz hace ruido.",
+    ""
+   ]
   ]
  },
  "French": {
@@ -81,6 +123,16 @@
   "friends": [
    "Écris une courte lettre à mon amie Anna : remercie-la pour le beau week-end et dis-lui que j’aimerais la revoir bientôt.",
    "Écris une lettre à ma mère pour son anniversaire."
+  ],
+  "opening": [
+   [
+    "Écris une lettre à Madame Perrin : je suis malade.",
+    "Madame Perrin"
+   ],
+   [
+    "Écris une lettre à mon propriétaire : Monsieur Petit fait trop de bruit.",
+    ""
+   ]
   ]
  },
  "Italian": {
@@ -101,6 +153,16 @@
   "friends": [
    "Scrivi una breve lettera alla mia amica Anna: ringraziala per il bel fine settimana e dille che vorrei rivederla presto.",
    "Scrivi una lettera a mia madre per il suo compleanno."
+  ],
+  "opening": [
+   [
+    "Scrivi una lettera alla signora Parisi: oggi ho la febbre.",
+    "Gentile signora Parisi"
+   ],
+   [
+    "Scrivi una lettera al mio padrone di casa: il signor Russo fa rumore.",
+    ""
+   ]
   ]
  },
  "Turkish": {
@@ -121,6 +183,16 @@
   "friends": [
    "Arkadaşım Ayşe’ye kısa bir mektup yaz: Güzel hafta sonu için ona teşekkür et ve onu yakında tekrar görmek istediğimi söyle.",
    "Anneme doğum günü için bir mektup yaz."
+  ],
+  "opening": [
+   [
+    "Aylin Hanım’a bir mektup yaz: bugün gelemiyorum.",
+    "Sayın Aylin Hanım"
+   ],
+   [
+    "Ev sahibime bir mektup yaz: Murat Bey çok gürültü yapıyor.",
+    ""
+   ]
   ]
  },
  "Arabic": {
@@ -141,6 +213,16 @@
   "friends": [
    "اكتب رسالة قصيرة إلى صديقتي ليلى: اشكرها على عطلة نهاية الأسبوع الجميلة، وقل لها إنني أود رؤيتها مرة أخرى قريبًا.",
    "اكتب رسالة لأمي بمناسبة عيد ميلادها."
+  ],
+  "opening": [
+   [
+    "اكتب رسالة إلى السيدة منصور: عندي حمى اليوم.",
+    "السيدة منصور المحترمة"
+   ],
+   [
+    "اكتب رسالة إلى صاحب البيت: السيد خليل يسبب ضوضاء.",
+    ""
+   ]
   ]
  },
  "Persian": {
@@ -163,6 +245,16 @@
   "friends": [
    "یک نامهٔ کوتاه به دوستم لیلا بنویس: از او برای آخر هفتهٔ خوبمان تشکر کن و بگو که دوست دارم به‌زودی دوباره ببینمش.",
    "یک نامه برای مادرم بنویس و تولدش را تبریک بگو."
+  ],
+  "opening": [
+   [
+    "یک نامه به خانم احمدی بنویس: امروز تب دارم.",
+    "سرکار خانم احمدی"
+   ],
+   [
+    "یک نامه به صاحب‌خانه‌ام بنویس که آقای رضایی سروصدا می‌کند.",
+    ""
+   ]
   ]
  },
  "Chinese": {
@@ -183,6 +275,16 @@
   "friends": [
    "请给我的朋友小丽写一封短信：感谢她陪我度过了愉快的周末，并说我希望很快能再见到她。",
    "请给妈妈写一封生日信。"
+  ],
+  "opening": [
+   [
+    "请给李女士写一封信：我今天发烧了。",
+    "尊敬的李女士"
+   ],
+   [
+    "请给我的房东写一封信：楼上的王先生太吵了。",
+    ""
+   ]
   ]
  },
  "Japanese": {
@@ -203,6 +305,16 @@
   "friends": [
    "友人のあかりさんに短い手紙を書いてください。楽しい週末のお礼と、近いうちにまた会いたいという内容です。",
    "母に誕生日の手紙を書いてください。"
+  ],
+  "opening": [
+   [
+    "佐藤さんに手紙を書いてください。今日は熱があります。",
+    "佐藤様"
+   ],
+   [
+    "大家さんに手紙を書いてください。上の階の田中さんがうるさいです。",
+    ""
+   ]
   ]
  }
 }

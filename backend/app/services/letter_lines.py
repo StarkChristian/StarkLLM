@@ -21,6 +21,7 @@ _LANGUAGES = {name: d for name, d in json.loads(Path(__file__).with_suffix(".jso
               if isinstance(d, dict)}
 _ASKS = [re.compile(p, re.I) for d in _LANGUAGES.values() for p in d["asks"]]
 _FRIENDS = re.compile("|".join(f"(?:{d['friends']})" for d in _LANGUAGES.values()), re.I)
+_WORD = r"(?-i:[A-Z\u00c0-\u00de\u0130\u011e\u015e])[\w'\u2019-]*"  # a word with a capital
 _PART = 1500  # a longer message holds a pasted text; the request stands at its beginning or its end
 _PERSIAN_DIGITS = str.maketrans("0123456789", "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")
 
@@ -42,10 +43,38 @@ def _language(ct) -> Optional[str]:
     return name if name in _LANGUAGES and asks_for_letter(ct.req.message) else None
 
 
+def _pattern(text: str):
+    return re.compile(text.replace("<N>", f"({_WORD}(?:\\s+{_WORD}){{0,2}})").replace("<1>", f"({_WORD})"), re.I)
+
+
+def _one(found) -> str:
+    """The only value found; "" for none and for two different ones: the app does not guess who is meant."""
+    values = {" ".join(x.split()) for x in found}
+    return values.pop() if len(values) == 1 else ""
+
+
+def lines(name: str, message: str, known: str = "") -> str:
+    """The lines for one request. What depends on the request is decided here: a line with "if the name is given" in it
+    was printed in a letter. known: what the user told before (the memory, earlier messages)."""
+    words, text = _LANGUAGES[name], (message or "").strip()
+    greeting = _one(m.expand(to) for p, to in words["open"] for m in _pattern(p).finditer(text))
+    own = _one(next(g for g in m.groups() if g) for m in _pattern(words["name"]).finditer(text))
+    if not own:
+        told = re.search(words["named"], text, re.I) or any(re.search(d["named"], known, re.I) for d in _LANGUAGES.values())
+        own = words["own"] if told else words["blank"]
+    child = words.get("child")
+    child = child and re.search(child[0], text)
+    return "\n".join([words["who"], words["greet"].format(greeting=greeting) if greeting else words["polite"],
+                      words["facts"] + (child.expand(words["child"][1]) if child else ""), words["end"].format(name=own)])
+
+
 def for_chat(ct) -> str:
     """The lines, with a line break behind them; "" when the user asks for no letter."""
     name = _language(ct)
-    return "\n".join(_LANGUAGES[name]["lines"]) + "\n" if name else ""
+    if not name:
+        return ""
+    earlier = [m["content"] for m in ct.messages[1:-1] if m["role"] == "user"]
+    return lines(name, ct.req.message, "\n".join([ct.memory_context or "", *earlier])) + "\n"
 
 
 def _solar(day: date) -> str:
