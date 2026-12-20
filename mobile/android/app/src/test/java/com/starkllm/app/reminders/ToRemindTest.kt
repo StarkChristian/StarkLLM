@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ToRemindTest {
-    private fun d(key: String, state: String, days: Int) = Deadline(key = key, date = "2026-12-14", state = state, days = days)
+    private fun d(key: String, state: String, days: Int) = Deadline(key = key, date = java.time.LocalDate.now().plusDays(days.toLong()).toString(), state = state, days = days)
 
     @Test
     fun todayComesFirstThenSoonThenRecentOverdueAndOldOverdueIsLeftOut() {
