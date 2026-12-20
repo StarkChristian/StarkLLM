@@ -5,6 +5,7 @@ import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
 import DictationNotes from './DictationNotes';
+import NoticeQuestion from './NoticeQuestion';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
@@ -272,6 +273,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
       <DictationNotes {...dictationNotes} />
+      <NoticeQuestion chatId={chatId} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips
           useWebTask={useWebTask} onToggleWebTask={onToggleWebTask}
