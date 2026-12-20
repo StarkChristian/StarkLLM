@@ -28,7 +28,7 @@ from app .services import untrusted
 from app .services import named_files 
 from app .services import exact_codes 
 from app .services import search_words
-from app .services import ocr_words
+from app .services import ocr_numbers ,ocr_words
 from app .services import date_words
 from app .services import keyword_search
 from app .services .query_bridge import question_script as query_bridge_script
@@ -696,7 +696,7 @@ class RAGService :
                 chunks .append (chunk .strip ())
                 metadatas .append ({**base ,"type":"ocr","ocr_confidence":picture .confidence ,
                 "ocr_languages":ocr_languages_used (),
-                "locator":f"{place } (OCR)","chunk":idx +1 })
+                "locator":f"{place } (OCR)","chunk":idx +1 ,**ocr_numbers .meta (getattr (picture ,"unsure",None ),chunk )})
                 ids .append (f"{id_base }_ocr_{idx }")
                 added +=1
         return added

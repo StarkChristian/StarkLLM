@@ -5,7 +5,7 @@ import re
 import json
 import logging
 from app.services.rag_service import rag_service
-from app.services import digit_notes, injected_names, picture_text, solar_hijri
+from app.services import digit_notes, injected_names, ocr_numbers, picture_text, solar_hijri
 from app.services import untrusted
 from app.services import whole_question
 from app.services import named_files
@@ -92,6 +92,7 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
         pictures = photo_check.of_documents(answer, evidence, (data.get("ws") or []) + (data.get("kb") or []))
         if pictures:
             data["photo_check"] = pictures
+            data["photo_unsure"] = photo_check.unsure(answer, [e for e in evidence if (e.get("ui") or e.get("label")) in used])
         # a warning about a letter that was only listed in the payment overview: shown when the answer used that letter
         # (it names it, or shares its numbers and words), not because the letter came along (kit 2.8.1, ja Q3)
         used_files = {e.get("file") for e in evidence if (e.get("ui") or e.get("label")) in used}
@@ -136,6 +137,9 @@ def _citation_evidence(results, scope: str, doc_ids: dict) -> list:
                 "passages": [],
                 **({"read_by_model": True} if picture_text.read_by_model(meta, r.get("id")) else {}),
             }
+        doubted = [n for n in ocr_numbers.of_meta(meta) if n not in entry.get("unsure", ())]
+        if doubted:  # numbers that were hard to read on the scan or photo
+            entry["unsure"] = entry.get("unsure", []) + doubted
         text = _strip_tool_fences(r.get("content") or "").strip()
         if text and len(entry["passages"]) < EVIDENCE_PER_SOURCE and text[:EVIDENCE_CHARS] not in entry["passages"]:
             entry["passages"].append(text[:EVIDENCE_CHARS])
@@ -203,9 +207,9 @@ def _answers_whole(summary_sources, ws_results, message: str) -> bool:
 def _passage_text(r, written: dict) -> str:
     """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py). What a
     vision model wrote about a picture says so first (services/picture_text.py). Numbers in Arabic-Indic and Persian
-    digits get their Latin form next to them."""
+    digits get their Latin form next to them. Numbers that were hard to read on a scan are named in front (ocr_numbers.py)."""
     text = solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
-    text = digit_notes.annotate(text)  # "\u0661\u0662\u0660\u0660 (1200)": small models misread these digits (services/digit_notes.py)
+    text = digit_notes.annotate(ocr_numbers.note(r.get("metadata")) + text)  # "\u0661\u0662\u0660\u0660 (1200)": small models misread these digits (services/digit_notes.py)
     if picture_text.read_by_model(r.get("metadata"), r.get("id")):
         return f"{picture_text.MODEL_NOTE}\n{text}"
     return text

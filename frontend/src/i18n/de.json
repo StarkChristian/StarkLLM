@@ -2946,5 +2946,6 @@
   "It still makes many mistakes in {language}.": "Auf {language} macht auch sie noch viele Fehler.",
   "Dictate anyway": "Trotzdem diktieren",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Ein kleines Modell, das zu StarkLLM gehört, fehlt. Die Suche funktioniert deshalb ohne ihren zweiten Sortierschritt. Eine erneute Installation von StarkLLM bringt es zurück.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.",
+  "Hard to read in the picture: {numbers}. A digit may be wrong.": "Im Bild schwer zu lesen: {numbers}. Eine Ziffer kann falsch sein."
 }

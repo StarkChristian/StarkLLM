@@ -9,13 +9,15 @@ How a picture reaches an answer (December 2026):
 Either reader can take an amount or a date wrongly, and the answer says it with full confidence (measured with gemma4 on
 drawn bills: German and English right, one of nine Persian ones). So the answer keeps "photo_check": the pictures its
 figures may come from. The app shows its line at the first answer of a chat that names a picture
-(frontend/src/utils/photoCheck.js), not under every answer about the same one. Rules only, no model call.
+(frontend/src/utils/photoCheck.js), not under every answer about the same one. Numbers that were hard to
+read are named under every answer that gives them ("photo_unsure"). Rules only, no model call.
 """
 import hashlib
 import re
 from typing import Dict, Iterable, List
 
 from app.services.answer_sources import NUMBER
+from app.services.locale_rules import normalize_digits
 
 PICTURE_LABEL = re.compile(r"\((?:OCR|Vision)\)\)?$")
 PICTURE_FILE = re.compile(r"\.(?:png|jpe?g|webp|tiff?|bmp|gif|heic)$", re.IGNORECASE)
@@ -62,6 +64,33 @@ def of_documents(answer: str, evidence: List[Dict], used: Iterable[str]) -> List
         return []
     files = [e.get("file") for e in evidence or []] + [label.split(" (")[0] for label in used]
     return pictures if answer_figures(answer, files) - clear else []
+
+
+def _is_in(number: str, answer: str, figures: set) -> bool:
+    """Whether an answer gives this number, also a date in its own words ("26 January 2027" for "26.01.2027")."""
+    if _figures(re.sub(r"[\s/-]", "", number)) & (figures | _figures(re.sub(r"(?<=\d)[\s/-]+(?=\d)", "", answer))):
+        return True
+    parts = re.findall(r"\d+", normalize_digits(number))
+    if len(parts) != 3 or not any(len(p) == 4 for p in parts) or not all(len(p) in (1, 2, 4) for p in parts):
+        return False
+    year = next(p for p in parts if len(p) == 4)
+    plain = {str(int(n)) for n in re.findall(r"\d+", normalize_digits(answer))}
+    day = parts[0] if parts[2] == year else parts[2]
+    return year in plain and str(int(day)) in plain
+
+
+def unsure(answer: str, evidence: List[Dict]) -> List[str]:
+    """The numbers of an answer that were hard to read on the scan or photo (ocr_numbers.py), as the letter's text has
+    them. The app names them under the answer, every time."""
+    doubted = list(dict.fromkeys(n for e in evidence or [] for n in e.get("unsure") or []))
+    if not doubted:
+        return []
+    files = [e.get("file") for e in evidence]
+    figures = answer_figures(answer, files)
+    text = answer or ""
+    for name in files:
+        text = text.replace(name or "\0", " ")
+    return [n for n in doubted if _is_in(n, text, figures)]
 
 
 def of_image(answer: str, image_b64: str, name: str = "") -> List[str]:
