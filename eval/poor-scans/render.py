@@ -388,7 +388,6 @@ def degrade(state, page, boxes, L, tag):
         return fold_lines(page, 1.0, rng), png, extra
     if state in ("coffee_mild", "coffee_hard"):
         hard = state.endswith("hard")
-        col = boxes["column"]
         if hard:    # a large stain over the amount and the deadline
             a, b = boxes["amount"], boxes["deadline"]
             c = ((a[0] + a[2]) / 2, (a[1] + b[3]) / 2)

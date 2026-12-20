@@ -54,3 +54,8 @@ picture, then ask its letter's questions in new chats (knowledge switch off, as 
 (A) the normal import (Tesseract text), (B) the picture given to a picture-capable model directly in the chat. Results go in the
 `results.jsonl` format of the everyday bank with the picture's file name in `sources`. The everyday `score.py` reads
 `<kit>/<lang>/questions.json`; whether it accepts these ids was not tried.
+
+## Results (20 Dec 2026)
+
+See `results/SUMMARY.md` (headline, tables, what was not tested), `results/table.md`, `results/scored.json` (every fact of
+every picture) and `results/ocr-results.jsonl` (the text Tesseract gave). `manifest.json` holds the facts of each picture.

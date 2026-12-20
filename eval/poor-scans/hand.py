@@ -6,7 +6,6 @@ handwriting. Real photos can be added to real/ (see real/README.md).
 No handwriting font for Persian or Arabic is installed in Windows, so there are no handwritten Persian or Arabic
 pictures: this is a gap, not a pass.
 """
-import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import render as R
