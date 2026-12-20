@@ -772,6 +772,15 @@ function registerBackupHandlers() {
     return backupScheduler().configure({ folder, keep, intervalDays, passphrase });
   }));
   ipcMain.handle('backup:run-now', guard(() => backupScheduler().runNow()));
+  ipcMain.handle('backup:save', guard(async ({ id, filename, token } = {}) => {
+    const name = String(filename || '').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 120);
+    const r = await dialog.showSaveDialog(mainWindow, {
+      defaultPath: path.join(app.getPath('documents'), name.endsWith('.starkbackup') ? name : 'starkllm.starkbackup'),
+      filters: [{ name: 'StarkLLM', extensions: ['starkbackup'] }],
+    });
+    if (r.canceled || !r.filePath) return { canceled: true };
+    return backupScheduler().saveByHand(id, r.filePath, typeof token === 'string' ? token : '');
+  }));
   ipcMain.handle('backup:disable', guard(() => backupScheduler().disable()));
 }
 

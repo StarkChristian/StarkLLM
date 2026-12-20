@@ -272,6 +272,30 @@ class BackupScheduler {
     return { file: name, report };
   }
 
+  // A backup the user made by hand, saved where the Windows dialog said. The page cannot write it: the app allows its page
+  // no files, and the attempt left an empty file (until 2.8.4). The file gets its name only when all of it was written,
+  // so an older backup under this name stays when saving fails, and the engine keeps its copy for another try.
+  async saveByHand(id, file, token) {
+    if (!/^[0-9a-f]{32}$/.test(String(id))) throw new BackupError('failed', MESSAGES.failed);
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};   // the account that made it
+    const part = `${file}.part`;
+    try {
+      const res = await this.engine(`/api/v1/system/backup/download/${id}?keep=true`, { headers });
+      await pipeline(Readable.fromWeb(res.body), this.fs.createWriteStream(part));
+      const { size } = await this.fs.promises.stat(part);
+      const expected = Number(res.headers.get('content-length'));
+      if (!size || (expected && size !== expected) || !(await this.hasMagic(part))) throw new BackupError('failed', MESSAGES.failed);
+      await this.fs.promises.rename(part, file);
+      await this.engine(`/api/v1/system/backup/download/${id}`, { method: 'DELETE', headers }).catch(() => {});
+      return { ok: true, name: path.basename(file), size };
+    } catch (e) {
+      await this.fs.promises.rm(part, { force: true }).catch(() => {});
+      if (e instanceof BackupError) throw e;
+      const code = e.code === 'ENOSPC' ? 'disk-full' : e.code ? 'folder-not-writable' : 'failed';
+      throw new BackupError(code, MESSAGES[code]);
+    }
+  }
+
   // The number of copies to keep, as it is set now (the user may have raised it during the run).
   keepIn(cfg) {
     const now = this.load();
@@ -324,9 +348,13 @@ class BackupScheduler {
   async isComplete(folder, name) {
     const { untested } = this.load();
     if (name.includes(NO_INDEX) || (untested && untested.folder === folder && untested.file === name)) return false;
+    return this.hasMagic(path.join(folder, name));
+  }
+
+  async hasMagic(full) {
     let file;
     try {
-      file = await this.fs.promises.open(path.join(folder, name), 'r');
+      file = await this.fs.promises.open(full, 'r');
       const { buffer, bytesRead } = await file.read(Buffer.alloc(MAGIC.length), 0, MAGIC.length, 0);
       return buffer.toString('latin1', 0, bytesRead) === MAGIC;
     } catch {

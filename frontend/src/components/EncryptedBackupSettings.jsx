@@ -3,6 +3,7 @@ import { Archive, CheckCircle, AlertTriangle, Loader, Download, Upload, ShieldCh
 import styles from './Settings.module.css';
 import { engineText } from '../utils/engineTexts';
 import { takeRestoredKey } from '../utils/restoredKey';
+import { saveBackup } from '../utils/saveBackup';
 import { t } from '../i18n';
 
 // Settings > Backup (B7). One encrypted file, tested right after it is made: the engine restores it into a temporary folder
@@ -66,6 +67,7 @@ export default function EncryptedBackupSettings({ token }) {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [made, setMade] = useState(null);          // { id, filename, report }
+  const [saved, setSaved] = useState('');           // the name of the file that was just saved
   const [verifyReport, setVerifyReport] = useState(null);
   const [restoreInfo, setRestoreInfo] = useState(null);
   const [undo, setUndo] = useState(false);
@@ -95,32 +97,15 @@ export default function EncryptedBackupSettings({ token }) {
 
   const create = () => run('create', async () => {
     if (pass !== pass2) throw new Error(t('The two passphrases are not the same.'));
-    setMade(null);
+    setMade(null); setSaved('');
     setMade(await request(token, '/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passphrase: pass }) }));
   });
 
-  // Choose where to save (a folder, a USB drive, a NAS) when the browser can; else the normal download.
+  // The app asks where (a folder, a USB drive, a NAS) and writes the file itself; a browser does both, or downloads it.
   const save = () => run('save', async () => {
-    let handle = null;
-    if (window.showSaveFilePicker) {
-      try { handle = await window.showSaveFilePicker({ suggestedName: made.filename, types: [{ description: 'StarkLLM backup', accept: { 'application/octet-stream': ['.starkbackup'] } }] }); }
-      catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const res = await fetch(`/api/v1/system/backup/download/${made.id}?filename=${encodeURIComponent(made.filename)}`, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) throw new Error(t('The backup is no longer here. Make a new one.'));
-    const blob = await res.blob();
-    if (handle) {
-      const w = await handle.createWritable();
-      await w.write(blob);
-      await w.close();
-    } else {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = made.filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-    setMade(null); setPass(''); setPass2('');
+    const name = await saveBackup(made, token, { t });
+    if (!name) return;                              // the window was closed: the backup can still be saved
+    setSaved(name); setMade(null); setPass(''); setPass2('');
   });
 
   const verify = () => run('verify', async () => {
@@ -179,6 +164,7 @@ export default function EncryptedBackupSettings({ token }) {
             <button className="btn-primary" disabled={busy === 'save'} onClick={save} style={{ width: 'fit-content' }}>{t('Save the backup file…')}</button>
           </>
         )}
+        {saved && <div style={note(true)} role="status"><CheckCircle size={18} style={{ flexShrink: 0 }} /><span>{t('Saved')}: <bdi dir="ltr">{saved}</bdi></span></div>}
       </div>
 
       <div style={card}>
