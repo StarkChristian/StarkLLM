@@ -122,7 +122,6 @@ def main():
     chat_module.llm_service.generate_chat = generate
 
     client = TestClient(app, base_url="http://localhost")
-    head = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
     berlin, tehran = ZoneInfo("Europe/Berlin"), ZoneInfo("Asia/Tehran")
     with open(args.out, "a", encoding="utf-8") as out:
         for n in range(args.rounds):
@@ -134,6 +133,7 @@ def main():
                 now, start = datetime.now(timezone.utc), time.time()
                 body = {"workspace_id": ws_id, "message": text, "stream": True, "model": args.model, "language": lang, "use_web_search": web,
                         "today": now.astimezone(berlin).date().isoformat(), **({"chat_id": chat_id} if follows and chat_id else {})}
+                head = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}  # a new one each time: it ends after some minutes
                 r = client.post("/api/v1/chat/", headers=head, json=body)
                 if r.status_code != 200:
                     sys.exit(f"{title}: {r.status_code} {r.text[:500]}")

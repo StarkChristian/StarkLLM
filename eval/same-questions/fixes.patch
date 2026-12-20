@@ -1,0 +1,130 @@
+diff --git a/backend/app/services/about_data/en.json b/backend/app/services/about_data/en.json
+index c5247c17..29b6823b 100644
+--- a/backend/app/services/about_data/en.json
++++ b/backend/app/services/about_data/en.json
+@@ -3,7 +3,7 @@
+  "words": {
+   "you": "(?:you|u|ya|yu)",
+   "app": "(?:starkllm|this (?:app|application|software|program|assistant|chat ?bot|bot|ai|tool|chat))",
+-  "made": "(?:founded|(?:the hell |the heck |the fuck )?(?:made|make|makes|maked|built|build|builds|created|create|creates|developed|develop|develops|programmed|programed|coded|designed|invented|wrote|written|trained|produced|owns|owned|published))",
++  "made": "(?:founded|started|(?:the hell |the heck |the fuck )?(?:made|make|makes|maked|built|build|builds|created|create|creates|developed|develop|develops|programmed|programed|coded|designed|invented|wrote|written|trained|produced|owns|owned|published))",
+   "who": "(?:who(?: has| have| had| is| was)?|whos|(?:which|what) (?:company|firm|person|people|team|developer)(?: has)?)",
+   "maker": "(?:founder|maker|creator|developer|programmer|author|inventor|owner|designer|manufacturer|boss|father|parent|daddy|dad)s?",
+   "model": "(?:(?:ai|language|llm|large language|chat) ?)?(?:model|llm|ai)"
+diff --git a/backend/app/services/about_data/fa.json b/backend/app/services/about_data/fa.json
+index 3d40eaab..85866cff 100644
+--- a/backend/app/services/about_data/fa.json
++++ b/backend/app/services/about_data/fa.json
+@@ -45,7 +45,7 @@
+   "you": "(?:تو|شما|تورو|شمارو|ت|خودت|خودتون)",
+   "ra": "(?: ?(?:را|رو|و))?",
+   "who": "(?:چه کسی|چه کسانی|کی|کیا|کدام شخص|کدوم آدم|کدوم ادم|(?:کدام|کدوم|چه) (?:شرکت|شرکتی|تیم|تیمی|برنامه ?نویس))",
+-  "made": "(?:ساخت|ساخته|درست ?کرد|درست ?کرده|طراحی ?کرد|طراحی ?کرده|برنامه ?نویسی ?کرد|برنامه ?نویسی ?کرده|توسعه ?داد|توسعه ?داده|خلق ?کرد|خلق ?کرده|ایجاد ?کرد|ایجاد ?کرده|نوشت|نوشته|تولید ?کرد|تولید ?کرده|اموزش ?داده|اختراع ?کرده|بوجود ?اورده)(?: ?(?:است|اند|ه))?",
++  "made": "(?:ساخت|ساخته|درست ?کرد|درست ?کرده|طراحی ?کرد|طراحی ?کرده|برنامه ?نویسی ?کرد|برنامه ?نویسی ?کرده|توسعه ?داد|توسعه ?داده|خلق ?کرد|خلق ?کرده|ایجاد ?کرد|ایجاد ?کرده|نوشت|نوشته|تولید ?کرد|تولید ?کرده|اموزش ?داده|اختراع ?کرده|بوجود ?اورده|تاسیس ?کرد|تاسیس ?کرده|پایه ?گذاری ?کرد|پایه ?گذاری ?کرده|بنیان ?گذاشت|بنیان ?گذاشته|بنیان ?گذاری ?کرد|بنیان ?گذاری ?کرده|راه ?انداخت|راه ?انداخته|راه ?اندازی ?کرد|راه ?اندازی ?کرده)(?: ?(?:است|اند|ه))?",
+   "madeyou": "(?:ساختت|ساخت تت|ساختتت|ساختتون|ساختهت|ساخته ?ت|ساخته ?تت|ساختهتون|درستت ?کرد|درستت ?کرده|طراحیت ?کرد|طراحیت ?کرده|برنامه ?نویسیت ?کرد|برنامه ?نویسیت ?کرده|خلقت ?کرده|خلقت ?کرد|درستتون ?کرده|توسعهت ?داده)(?: است)?",
+   "maker": "(?:مؤسس|موسس|بنیان گذار|بنیانگذار|سازنده|سازند|خالق|توسعه ?دهنده|برنامه ?نویس|طراح|مالک|صاحب|تولید ?کننده|مخترع|رییس|رئیس)",
+   "is": "(?: ?(?:کیه|کیست|کی است|کی هست|چه کسی است|کیا هستن|کیا هستند|کی|چه کسیست|چیه|چیست|کدومه|کدام است))",
+diff --git a/backend/app/services/about_data/ja.json b/backend/app/services/about_data/ja.json
+index a6f5a338..24d72e1a 100644
+--- a/backend/app/services/about_data/ja.json
++++ b/backend/app/services/about_data/ja.json
+@@ -29,7 +29,7 @@
+  "words": {
+   "you": "(?:あなた|貴方|君|きみ|お前|おまえ|あんた|そちら)",
+   "app": "(?:starkllm|この(?:アプリ|ソフト|ソフトウェア|プログラム|アシスタント|チャットボット|ボット|ai|ツール))",
+-  "made": "(?:作っ|つくっ|開発し|製作し|制作し|創っ|造っ|設計し|プログラムし|プログラミングし|生み出し|書い|発明し)た",
++  "made": "(?:設立し|創業し|創設し|立ち上げ|作っ|つくっ|開発し|製作し|制作し|創っ|造っ|設計し|プログラムし|プログラミングし|生み出し|書い|発明し)た",
+   "mades": "(?:作り|つくり|開発し|製作し|制作し|設計し|プログラムし|生み出し)ました",
+   "passive": "(?:作ら|つくら|開発さ|製作さ|制作さ|設計さ|プログラムさ|生み出さ|創ら)れ(?:た|ました|ている|てい?る|ています)",
+   "who": "(?:誰|だれ|どなた|どこの誰|どこ|どの(?:会社|企業|人|チーム)|何という会社)",
+diff --git a/backend/app/services/about_data/zh.json b/backend/app/services/about_data/zh.json
+index 5bad6462..336928d8 100644
+--- a/backend/app/services/about_data/zh.json
++++ b/backend/app/services/about_data/zh.json
+@@ -112,7 +112,7 @@
+  "words": {
+   "you": "(?:你|您|妳|你们)",
+   "app": "(?:starkllm|这(?:个|款)?(?:应用|软件|程序|app|助手|聊天机器人|机器人|ai|工具))",
+-  "made": "(?:创造|制造|开发|研发|设计|编写|编程|制作|打造|创建|训练|做|造|发明|写|搞|弄)(?:出来|出)?",
++  "made": "(?:创立|创办|创建|成立|创造|制造|开发|研发|设计|编写|编程|制作|打造|创建|训练|做|造|发明|写|搞|弄)(?:出来|出)?",
+   "who": "(?:谁|哪(?:家|个)?(?:公司|团队|人|企业|机构)|什么(?:人|公司)|哪家)",
+   "maker": "(?:开发者|开发商|作者|创造者|创始人|制造商|制作者|主人|老板|设计者|程序员|发明者|创作者)",
+   "model": "(?:(?:ai|语言|大语言|人工智能|大)?模型|llm)"
+diff --git a/backend/app/services/about_question.py b/backend/app/services/about_question.py
+index eefe37e5..c500cbfb 100644
+--- a/backend/app/services/about_question.py
++++ b/backend/app/services/about_question.py
+@@ -211,13 +211,13 @@ class Turn(NamedTuple):
+             name = ""
+         shown = _SHOWN.get(name.replace(" ", ""), name[:1].upper() + name[1:])
+         if kind == "languages":
+-            return about_languages.ready(self.code, self.model, self.found.asked)
++            return about_languages.ready(self.code, self.model, self.found.asked, yes=True)
+         parts = [about_facts.ready("person_docs" if kind == "person" and self.docs else kind, self.code, self.model, shown)]
+         # "Who made you, and which version is this?": one sentence for each other thing that is asked
+         parts += [about_facts.ready(k, self.code, self.model) for k in ("version", "free", "contact", "person")
+                   if k in kinds and k != kind]
+         if "languages" in kinds:
+-            parts.append(about_languages.ready(self.code, self.model, self.found.asked))
++            parts.append(about_languages.ready(self.code, self.model, self.found.asked, yes=True))
+         return ("" if self.code in CJK else " ").join(parts)
+ 
+     def _is_model(self, name: str) -> bool:
+diff --git a/backend/app/services/language_detect.py b/backend/app/services/language_detect.py
+index 946d4f74..6136034f 100644
+--- a/backend/app/services/language_detect.py
++++ b/backend/app/services/language_detect.py
+@@ -42,7 +42,11 @@ _SCRIPT_RE = {name: re.compile(pattern) for name, (pattern, _) in SCRIPTS.items(
+ # (ta marbuta, Arabic kaf U+0643 and yeh U+064A, alif maqsura, the article al-);
+ # Urdu has its own (tteh, ddal, rreh, noon ghunna, yeh barree, heh doachashmee)
+ _PERSIAN = re.compile(r"[\u067e\u0686\u0698\u06af\u06a9\u06cc]")
+-_ARABIC = re.compile(r"[\u0629\u0643\u064a\u0649]|(?<!\w)\u0627\u0644")
++_ARABIC = re.compile(r"[\u0629\u0643\u064a\u0649]|(?<!\w)\u0627\u0644(?!\u0627\u0646|\u0628\u062a\u0647\b)")
++# common Persian words Arabic does not have: is, in, from, with, this, for, how many, hour, today, you ... "What time is
++# it in Tehran now?" begins with "now", in both languages written like a word with the Arabic article, and holds one
++# Persian letter: it was taken for Arabic and answered in Arabic (qwen3:8b, 20 Dec 2026)
++_PERSIAN_WORDS = re.compile(r"(?<!\w)(?:\u0627\u0633\u062a|\u0647\u0633\u062a|\u0646\u06cc\u0633\u062a|\u062f\u0631|\u0631\u0627|\u0627\u0632|\u0628\u0627|\u0627\u06cc\u0646|\u0628\u0631\u0627\u06cc|\u0686\u0646\u062f|\u0686\u0646\u062f\u0647|\u0686\u0647|\u0633\u0627\u0639\u062a|\u0627\u0645\u0631\u0648\u0632|\u0641\u0631\u062f\u0627|\u062f\u06cc\u0631\u0648\u0632|\u0634\u0645\u0627)(?!\w)")
+ _URDU = re.compile(r"[\u0679\u0688\u0691\u06ba\u06d2\u06be]")
+ _UKRAINIAN = re.compile(r"[іїєґ]")
+ # kana proper: hiragana and katakana without the middle dot (U+30FB) and the long-vowel mark (U+30FC), which Chinese
+@@ -93,7 +97,7 @@ def script_language(message: str) -> Optional[str]:
+         persian, arabic, urdu = len(_PERSIAN.findall(text)), len(_ARABIC.findall(text)), len(_URDU.findall(text))
+         if urdu > max(persian, arabic) / 2 and urdu >= 2:
+             return "Urdu"
+-        return "Persian" if persian > arabic else "Arabic"
++        return "Persian" if persian + len(_PERSIAN_WORDS.findall(text)) > arabic else "Arabic"
+     if script == "Cyrillic":
+         return "Ukrainian" if _UKRAINIAN.search(text.lower()) else None  # Russian: by its words below
+     return {"Han": "Chinese", "Hangul": "Korean", "Hebrew": "Hebrew", "Greek": "Greek", "Thai": "Thai",
+diff --git a/backend/app/services/weekday_fix.py b/backend/app/services/weekday_fix.py
+index 32e2b92f..509b1068 100644
+--- a/backend/app/services/weekday_fix.py
++++ b/backend/app/services/weekday_fix.py
+@@ -24,6 +24,18 @@ _PREFIX = re.compile("^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\\s+")  # "day"
+ _EN = [d.lower() for d in date_check._EN_DAYS]
+ 
+ 
++def _language_of_word(word: str, language: Optional[str]) -> Optional[str]:
++    """The language the wrong weekday is written in: a Persian answer taken for an Arabic one got an Arabic weekday
++    (qwen3:8b, 20 Dec 2026). language when the word is one of its own, or of none."""
++    def has(code):
++        return any(fold(word) == fold(date_check.weekday_name(i, code)) for i in range(7))
++    return language if has(language) else next((c for c in date_check.TEXTS if has(c)), language)
++
++
++def fold(word: str) -> str:
++    return re.sub("[\u200c\\s]+", "", word).lower()
++
++
+ def _right_word(written: str, right: int, language: Optional[str]) -> str:
+     prefix = _PREFIX.match(written)
+     base = written[prefix.end():] if prefix else written
+@@ -32,7 +44,7 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
+     elif base.lower() in _EN:
+         new = date_check._EN_DAYS[right]
+     else:
+-        new = date_check.weekday_name(right, language)
++        new = date_check.weekday_name(right, _language_of_word(base, language))
+     if base[:1].isupper():
+         new = new[:1].upper() + new[1:]
+     elif base[:1].islower() and date_check._code(language) != "de":

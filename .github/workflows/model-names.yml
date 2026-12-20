@@ -7,15 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       engines:
-        description: 'JSON list of {engine: tag or commit, patch: a file of eval/same-questions or empty}'
+        description: 'JSON list of {engine: tag or commit, patch: a file of eval/same-questions or empty, args: of run.py}'
         required: true
-        default: '[{"engine":"v2.8.1","patch":""},{"engine":"next/answers","patch":""}]'
+        default: '[{"engine":"v2.8.1","patch":"","args":"--rounds 3"},{"engine":"next/answers","patch":"","args":"--rounds 3"}]'
       model:
         required: false
         default: 'qwen3:8b'
-      args:
-        required: false
-        default: '--rounds 3'
 
 permissions:
   contents: read
@@ -30,7 +27,7 @@ jobs:
         include: ${{ fromJSON(inputs.engines) }}
     env:
       MODEL: ${{ inputs.model }}
-      ARGS: ${{ inputs.args }}
+      ARGS: ${{ matrix.args }}
       PYTHONUTF8: '1'
       OLLAMA_NO_CLOUD: '1'
     steps:
