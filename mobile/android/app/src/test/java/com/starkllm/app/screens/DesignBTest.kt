@@ -109,7 +109,7 @@ class DesignBTest : ScreenTest() {
         }
         assertTrue(nodesWithText(activity.getString(R.string.mode_offline)).isNotEmpty())
         assertTrue(nodesWithText("Confidential").isEmpty())
-        assertTrue(nodesWithText("This device also keeps your workspaces, deadlines and waiting questions; the questions are encrypted.").isNotEmpty())
+        assertTrue(nodesWithText("This device also keeps your workspaces, deadlines and waiting questions, encrypted.").isNotEmpty())
     }
 
     /** The app's own counts in the Arabic interface are in Eastern Arabic digits: "in 3 days", "New: 2" */

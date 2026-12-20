@@ -8,13 +8,18 @@ import kotlinx.serialization.builtins.ListSerializer
 /**
  * The phone's own settings and small caches: app lock, reminders, the chosen workspace and model, the deadlines the
  * home-screen widget shows, the workspaces of each PC, and which reminders were already shown. The deadlines quote
- * letters. All of it is in the app's own storage, without the app's encryption (that is for LinkStore's tokens and
- * QuestionQueue), and in no backup. What is kept here is listed in docs/android-companion.md, "Stored on the phone".
+ * letters: they and the workspaces are encrypted (KeptTexts). Nothing here is in a backup. What is kept is listed in
+ * docs/android-companion.md, "Stored on the phone".
  */
-class AppPrefs(context: Context) {
+class AppPrefs(context: Context, box: Box = KeystoreBox("starkllm_kept")) {
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+    private val kept = KeptTexts(prefs, box)
     private val deadlines = ListSerializer(Deadline.serializer())
     private val workspaces = ListSerializer(Workspace.serializer())
+
+    init {
+        kept.moveOld { it == DEADLINES || it.startsWith(WORKSPACES) }
+    }
 
     var appLock: Boolean
         get() = prefs.getBoolean("appLock", false)
@@ -78,16 +83,21 @@ class AppPrefs(context: Context) {
      * first, their states counted for today on this phone ([onDay])
      */
     var cachedDeadlines: List<Deadline>
-        get() = prefs.getString("deadlines", null)?.let { runCatching { json.decodeFromString(deadlines, it) }.getOrNull() }.orEmpty()
-            .let { openDeadlines(onDay(it)) }
-        set(v) { prefs.edit().putString("deadlines", json.encodeToString(deadlines, v)).apply() }
+        get() = readDeadlines().orEmpty().let { openDeadlines(onDay(it)) }
+        set(v) = kept.put(DEADLINES, json.encodeToString(deadlines, v))
 
-    /** deadlines of the PC in use were read and kept ([cachedDeadlines]; an empty list then means none are open) */
-    val deadlinesKept: Boolean get() = prefs.contains("deadlines")
+    /**
+     * deadlines of the PC in use were read and kept, and can still be read ([cachedDeadlines]; an empty list then means
+     * none are open)
+     */
+    val deadlinesKept: Boolean get() = readDeadlines() != null
+
+    private fun readDeadlines(): List<Deadline>? =
+        kept.get(DEADLINES)?.let { runCatching { json.decodeFromString(deadlines, it) }.getOrNull() }
 
     /** another PC is used now: its deadlines are not the ones of the PC in use */
     fun forgetDeadlines() {
-        prefs.edit().remove("deadlines").apply()
+        kept.remove(DEADLINES)
     }
 
     /**
@@ -95,14 +105,14 @@ class AppPrefs(context: Context) {
      * the workspace used last, and its question waits on the phone. null: never read.
      */
     fun workspacesOf(pcId: String): List<Workspace>? =
-        prefs.getString("workspaces:$pcId", null)?.let { runCatching { json.decodeFromString(workspaces, it) }.getOrNull() }
+        kept.get(WORKSPACES + pcId)?.let { runCatching { json.decodeFromString(workspaces, it) }.getOrNull() }
 
     fun keepWorkspaces(pcId: String, list: List<Workspace>) {
-        prefs.edit().putString("workspaces:$pcId", json.encodeToString(workspaces, list)).apply()
+        kept.put(WORKSPACES + pcId, json.encodeToString(workspaces, list))
     }
 
     fun forgetWorkspaces(pcId: String) {
-        prefs.edit().remove("workspaces:$pcId").apply()
+        kept.remove(WORKSPACES + pcId)
     }
 
     /** the app has asked for this permission before (Android then no longer shows its prompt after "don't ask again") */
@@ -117,6 +127,11 @@ class AppPrefs(context: Context) {
 
     fun markReminded(key: String, today: String) {
         prefs.edit().putString("reminded:$key", today).apply()
+    }
+
+    private companion object {
+        const val DEADLINES = "deadlines"
+        const val WORKSPACES = "workspaces:"
     }
 }
 

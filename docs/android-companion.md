@@ -33,8 +33,8 @@ encrypts it (file-based encryption). Nothing is in a cloud backup or goes to a n
 | Device token of each paired PC | `link` (`LinkStore`) | encrypted by the app: AES-256-GCM, key in the Android Keystore; the key is deleted with the last PC |
 | Name, addresses, port, certificate fingerprint, device id and relay of each paired PC | `link` | Android's |
 | Waiting questions, at most 20, with their workspace and chat | `queue` (`QuestionQueue`) | encrypted by the app: AES-256-GCM, a Keystore key of its own |
-| All open deadlines of the PC in use, as last read (sender, amount and the text quoted from the letter) | `app` (`AppPrefs`) | Android's; deleted when the PC is changed or unpaired |
-| Names of the workspaces of each paired PC | `app` | Android's; deleted when the PC is unpaired |
+| All open deadlines of the PC in use, as last read (sender, amount and the text quoted from the letter) | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app: AES-256-GCM, a Keystore key of its own; deleted when the PC is changed or unpaired |
+| Names of the workspaces of each paired PC | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app with the same key; deleted when the PC is unpaired |
 | Settings, the chosen workspace and model, which permissions were asked for, which reminders were shown | `app` | Android's |
 | A photo for the PC, a dictation | cache | Android's; deleted after sending or cancelling, leftover photos at the next start |
 
@@ -42,6 +42,12 @@ Chats, answers and documents are not stored; they are in memory while they are s
 straight into the question field and is not stored by the app; a question being typed is part of the state Android keeps
 while the app is in the background. The widget has no storage of its own: it shows the next three of the deadlines
 above, with the app lock on only how many are open (the app itself still keeps them all).
+
+Deadlines and workspaces that an earlier version stored without its own encryption are encrypted at the first start
+after the update; the old copy is deleted last. When the Keystore key is gone, they count as never read: the app reads
+them from the PC again, and until then the widget says "Open StarkLLM to see your deadlines." It says the same before
+the first read. After a restart of the phone, Android starts the app, the widget's updates and the reminders only once
+the phone was unlocked (the app is not direct-boot aware); reminders that were due follow after that.
 
 No analytics, no crash reporting service, no Firebase, no Google Play services: the app can also be offered outside
 Google Play.

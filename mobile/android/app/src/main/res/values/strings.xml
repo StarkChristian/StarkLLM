@@ -17,7 +17,7 @@
     <string name="suggestion_3">How much do I have to pay, and by when?</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
-    <string name="privacy_note">Your documents and the AI model stay on your PC. The phone connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from the phone to the PC either way. This device also keeps your workspaces, deadlines and waiting questions; the questions are encrypted.</string>
+    <string name="privacy_note">Your documents and the AI model stay on your PC. The phone connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the PC; it is encrypted from the phone to the PC either way. This device also keeps your workspaces, deadlines and waiting questions, encrypted.</string>
     <string name="scan_button">Scan QR code</string>
     <string name="choose_qr_picture">Choose a picture of the code</string>
     <string name="paste_pairing_link">Or paste the link that StarkLLM on your PC copied:</string>
@@ -80,6 +80,7 @@
     <string name="home_subtitle">What would you like to know about your documents?</string>
     <string name="loading">Loading…</string>
     <string name="no_deadlines">No open deadlines.</string>
+    <string name="widget_unread">Open StarkLLM to see your deadlines.</string>
     <string name="recent_documents">New documents</string>
     <string name="inbox_new">New: %1$d</string>
     <string name="attach">Add</string>
@@ -235,7 +236,7 @@
     <string name="help_pcs_title">PCs and what a phone may do</string>
     <string name="help_pcs">• On the PC, Settings &gt; Phone sets for each phone: ask only, ask and send documents, or also manage the PC.\n• \"This PC\" shows the model, backup and protection, and at \"manage\" offers Back up now and Switch fully offline, each after your fingerprint.\n• Several PCs: switch in the menu.</string>
     <string name="help_privacy_title">Privacy and security</string>
-    <string name="help_privacy">• Documents and the AI model never leave your PC. This device also keeps your workspaces, deadlines and waiting questions; the questions are encrypted.\n• The connection is encrypted, and the phone trusts only the PC whose QR code it scanned.\n• The phone\'s key is locked in the Android Keystore; the app has no cloud backup, no ads and no tracking.\n• Settings &gt; App lock asks for your fingerprint when the app opens.\n• The list of languages set on your phone goes with the recording to your PC, so that it recognises your language. Your PC does not store the list.</string>
+    <string name="help_privacy">• Documents and the AI model never leave your PC. This device also keeps your workspaces, deadlines and waiting questions, encrypted.\n• The connection is encrypted, and the phone trusts only the PC whose QR code it scanned.\n• The phone\'s key is locked in the Android Keystore; the app has no cloud backup, no ads and no tracking.\n• Settings &gt; App lock asks for your fingerprint when the app opens.\n• The list of languages set on your phone goes with the recording to your PC, so that it recognises your language. Your PC does not store the list.</string>
     <string name="help_trouble_title">If something does not work</string>
     <string name="help_trouble">• \"PC cannot be reached\": is the PC on, is StarkLLM running, is the phone on the same Wi-Fi, and did Windows allow private networks?\n• \"Not the paired PC\": StarkLLM was reinstalled or its certificate is new; pair again with a new QR code.\n• \"The PC does not allow this\": change the level on the PC under Settings &gt; Phone.\n• \"Fully offline\": switch it back on the PC under Settings &gt; Privacy and permissions.</string>
     <string name="camera_unavailable">The camera cannot be used right now (this phone has none, or another app is using it). Close other camera apps and try again.</string>

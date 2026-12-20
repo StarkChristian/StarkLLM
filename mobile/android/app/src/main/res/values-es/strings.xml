@@ -16,7 +16,7 @@
     <string name="suggestion_3">¿Cuánto tengo que pagar y hasta cuándo?</string>
     <string name="copy">Copiar</string>
     <string name="copied">Copiado</string>
-    <string name="privacy_note">Sus documentos y el modelo de IA se quedan en su PC. El teléfono se conecta por su red doméstica o, si lo permite en el PC, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado del teléfono al PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera; las preguntas están cifradas.</string>
+    <string name="privacy_note">Sus documentos y el modelo de IA se quedan en su PC. El teléfono se conecta por su red doméstica o, si lo permite en el PC, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado del teléfono al PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado.</string>
     <string name="scan_button">Escanear código QR</string>
     <string name="choose_qr_picture">Elegir una imagen del código</string>
     <string name="paste_pairing_link">O pegue el enlace que copió StarkLLM en su PC:</string>
@@ -79,6 +79,7 @@
     <string name="home_subtitle">¿Qué quiere saber de sus documentos?</string>
     <string name="loading">Cargando…</string>
     <string name="no_deadlines">No hay plazos abiertos.</string>
+    <string name="widget_unread">Abra StarkLLM para ver sus plazos.</string>
     <string name="recent_documents">Documentos nuevos</string>
     <string name="inbox_new">Nuevos: %1$d</string>
     <string name="attach">Añadir</string>
@@ -234,7 +235,7 @@
     <string name="help_pcs_title">PC y lo que puede hacer un teléfono</string>
     <string name="help_pcs">• En el PC, Ajustes &gt; Teléfono fija para cada teléfono: solo preguntar, preguntar y enviar documentos, o también gestionar el PC.\n• «Este PC» muestra modelo, copia de seguridad y protección, y con «gestionar» ofrece Hacer copia ahora y Pasar completamente sin conexión, cada vez tras su huella.\n• Varios PC: cambie en el menú.</string>
     <string name="help_privacy_title">Privacidad y seguridad</string>
-    <string name="help_privacy">• Los documentos y el modelo de IA nunca salen de su PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera; las preguntas están cifradas.\n• La conexión está cifrada y el teléfono solo confía en el PC cuyo código QR escaneó.\n• La clave del teléfono está guardada en el Android Keystore; la app no tiene copia en la nube, ni anuncios, ni rastreo.\n• Ajustes &gt; Bloqueo de la app pide su huella al abrirla.\n• La lista de idiomas configurados en su teléfono se envía a su PC junto con la grabación, para que reconozca su idioma. Su PC no guarda la lista.</string>
+    <string name="help_privacy">• Los documentos y el modelo de IA nunca salen de su PC. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado.\n• La conexión está cifrada y el teléfono solo confía en el PC cuyo código QR escaneó.\n• La clave del teléfono está guardada en el Android Keystore; la app no tiene copia en la nube, ni anuncios, ni rastreo.\n• Ajustes &gt; Bloqueo de la app pide su huella al abrirla.\n• La lista de idiomas configurados en su teléfono se envía a su PC junto con la grabación, para que reconozca su idioma. Su PC no guarda la lista.</string>
     <string name="help_trouble_title">Si algo no funciona</string>
     <string name="help_trouble">• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está el teléfono en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes &gt; Teléfono.\n• «Completamente sin conexión»: vuelva a activarlo en el PC, en Ajustes &gt; Privacidad y permisos.</string>
     <string name="camera_unavailable">Ahora no se puede usar la cámara (este teléfono no tiene o la está usando otra app). Cierre otras apps de cámara e inténtelo de nuevo.</string>
