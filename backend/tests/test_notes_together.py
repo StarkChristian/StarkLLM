@@ -105,4 +105,5 @@ def test_the_day_in_another_place_is_not_made_the_day_here():
     from app.services import weekday_fix
     there, today = "It is 00:29 today, Sunday, in Tehran.", date(2026, 12, 19)
     assert weekday_fix.fix(there, today, "en", "What time is it in Tehran?") == there
+    assert weekday_fix.fix(there, today, "en", "and in Tehran?") == there
     assert weekday_fix.fix(there, today, "en", "Is the shop open?") != there

@@ -166,9 +166,9 @@ def env(monkeypatch, tmp_path):
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
 
-    def ask(message, web=True, stream=False):
+    def ask(message, web=True, stream=False, **more):
         r = client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "message": message, "stream": stream,
-                                                                "model": "m", "use_web_search": web})
+                                                                "model": "m", "use_web_search": web, **more})
         assert r.status_code == 200, r.text
         return r.text if stream else r.json()["response"]
     yield ask, state
@@ -286,6 +286,20 @@ def test_a_question_the_app_answers_itself_is_not_sent_to_a_service(env, questio
     answer = ask(question)
     assert state["asked"] == [] and not answer.startswith("**"), answer
     assert "web search for this" not in state["prompts"][-1] and "web search gave" not in state["prompts"][-1], "no word about a search that was not made"
+
+
+def test_a_short_follow_up_about_the_time_is_not_sent_to_a_service_either(env):
+    from app.db import models
+    from app.db.session import SessionLocal
+    ask, state = env
+    ask("What time is it in Tehran?")
+    db = SessionLocal()
+    try:
+        chat = db.query(models.Chat).filter(models.Chat.workspace_id == state["workspace"]).one().id
+    finally:
+        db.close()
+    ask("And in Tokyo?", chat_id=chat)
+    assert state["asked"] == []
 
 
 def test_the_rule_about_copied_text_stands_once(env, monkeypatch):

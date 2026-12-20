@@ -602,7 +602,7 @@ async def _gather_turn(ct):
     ct.ext_tools = _external_tools(req.extra_tools)
 
     if getattr(req, "use_web_search", False) and not ct.tool_result_turn and (
-            about_question.only_about_app(req.message) or world_time.known(req.message)):
+            about_question.only_about_app(req.message) or world_time.known_in_chat(ct)):
         req.use_web_search = False  # "Who made you?", "What time is it in Tokyo?": the app knows it, no search service is asked
 
     # ---- A question about today's news, events, weather, prices or scores (services/current_info.py): a model on
@@ -650,7 +650,8 @@ async def _gather_documents(ct):
     # ---- Intent Classification (Routing)
     ct.is_rag_intent = False
     # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
-    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or about_question.only_about_app(req.message) or world_time.asked(req.message))
+    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or about_question.only_about_app(req.message)
+                                                   or world_time.asked_in_chat(ct))
     if ct.tool_result_turn:
         logger.info("Intent Classification: TOOL RESULT")
     elif ct.no_documents and not getattr(req, "use_web_search", False):

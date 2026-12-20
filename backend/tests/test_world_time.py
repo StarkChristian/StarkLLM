@@ -331,3 +331,97 @@ def test_the_chat_gives_the_model_the_time_and_nothing_to_other_questions(env): 
     assert "WORLD TIME (worked out by StarkLLM" in sent and "Tehran (Iran), now: " in sent and world_time.REMINDER in sent
     env["ask"]("What time does the shop open in Paris?", workspace="letters")
     assert "WORLD TIME" not in str(env["model"].calls[-1]["messages"])
+
+
+# a short follow-up directly after a question about the time
+FOLLOW_UPS = [
+    ("What time is it in Tehran?", "And in Tokyo?"),
+    ("What time is it in Tehran?", "and what about Tokyo?"),
+    ("What time is it in Tehran?", "Tokyo?"),
+    ("What time is it in Tehran?", "ok, and in Tokyo right now?"),
+    ("Wie spät ist es in Teheran?", "Und in Tokio?"),
+    ("Wie spät ist es in Teheran?", "und wie ist es in Tokio?"),
+    ("Wie spät ist es in Teheran?", "Und wie sieht es in Tokio aus?"),
+    ("Quelle heure est-il à Téhéran ?", "Et à Tokyo ?"),
+    ("Quelle heure est-il à Téhéran ?", "et pour Tokyo alors ?"),
+    ("Quelle heure est-il à Téhéran ?", "Qu'en est-il de Tokyo ?"),
+    ("¿Qué hora es en Teherán?", "¿Y en Tokio?"),
+    ("¿Qué hora es en Teherán?", "¿Y en Tokio ahora?"),
+    ("Che ore sono a Teheran?", "E a Tokyo?"),
+    ("Che ore sono a Teheran?", "E invece a Tokyo?"),
+    ("Tahran'da saat kaç?", "Peki Tokyo'da?"),
+    ("Tahran'da saat kaç?", "Ya Tokyo?"),
+    ("Tahran'da saat kaç?", "Tokyo'da peki?"),
+    ("\u0643\u0645 \u0627\u0644\u0633\u0627\u0639\u0629 \u0641\u064a \u0637\u0647\u0631\u0627\u0646\u061f", "\u0648\u0641\u064a \u0637\u0648\u0643\u064a\u0648\u061f"),
+    ("\u0643\u0645 \u0627\u0644\u0633\u0627\u0639\u0629 \u0641\u064a \u0637\u0647\u0631\u0627\u0646\u061f", "\u0648\u0645\u0627\u0630\u0627 \u0639\u0646 \u0637\u0648\u0643\u064a\u0648\u061f"),
+    ("\u0643\u0645 \u0627\u0644\u0633\u0627\u0639\u0629 \u0641\u064a \u0637\u0647\u0631\u0627\u0646\u061f", "\u0648 \u0641\u064a \u0637\u0648\u0643\u064a\u0648 \u0627\u0644\u0622\u0646\u061f"),
+    ("\u0633\u0627\u0639\u062a \u062f\u0631 \u062a\u0647\u0631\u0627\u0646 \u0686\u0646\u062f \u0627\u0633\u062a\u061f", "\u0648 \u062f\u0631 \u062a\u0648\u06a9\u06cc\u0648\u061f"),
+    ("\u0633\u0627\u0639\u062a \u062f\u0631 \u062a\u0647\u0631\u0627\u0646 \u0686\u0646\u062f \u0627\u0633\u062a\u061f", "\u062a\u0648\u06a9\u06cc\u0648 \u0686\u06cc\u061f"),
+    ("\u0633\u0627\u0639\u062a \u062f\u0631 \u062a\u0647\u0631\u0627\u0646 \u0686\u0646\u062f \u0627\u0633\u062a\u061f", "\u0648 \u062a\u0648\u06cc \u062a\u0648\u06a9\u06cc\u0648 \u0686\u0637\u0648\u0631\u061f"),
+    ("德黑兰现在几点？", "那东京呢？"),
+    ("德黑兰现在几点？", "东京呢？"),
+    ("德黑兰现在几点？", "那在东京呢？"),
+    ("テヘランは今何時ですか？", "東京は？"),
+    ("テヘランは今何時ですか？", "では、東京は？"),
+    ("テヘランは今何時ですか？", "じゃあ東京はどうですか？"),
+]
+
+
+@pytest.mark.parametrize("question, follow_up", FOLLOW_UPS)
+def test_a_short_follow_up_asks_for_the_time_in_another_place(question, follow_up):
+    text = section(follow_up, "English", EVENING, BERLIN, before=["Hello", question])
+    assert "- Tokyo (Japan), now: 05:59 on Sunday, 20 December 2026, already the next day" in text and "Tehran" not in text
+    assert asked(follow_up, [question]) and current_info.detect(follow_up) is None
+    assert not section(follow_up, "English", EVENING, BERLIN)
+    assert not section(follow_up, "English", EVENING, BERLIN, before=[question, "Where is the cheapest flight?"])
+
+
+NO_FOLLOW_UP = [
+    "And in Tokyo, what can I visit?",
+    "And the hotel in Tokyo?",
+    "Is Tokyo big?",
+    "What is Tokyo?",
+    "And tomorrow in Tokyo?",
+    "And why?",
+    "And in the contract?",
+    "Und das Wetter in Tokio?",
+    "Wie ist Tokio?",
+    "Et le vol pour Tokyo ?",
+    "¿Y cuánto cuesta en Tokio?",
+    "E il tempo a Tokyo?",
+    "Peki Tokyo'da hava nasıl?",
+    "\u0648 \u0647\u062a\u0644 \u062f\u0631 \u062a\u0648\u06a9\u06cc\u0648\u061f",
+    "\u0648\u0627\u0644\u0641\u0646\u062f\u0642 \u0641\u064a \u0637\u0648\u0643\u064a\u0648\u061f",
+    "那东京的天气呢？",
+    "東京の天気は？",
+]
+
+
+@pytest.mark.parametrize("message", NO_FOLLOW_UP)
+def test_a_new_question_after_the_time_is_no_follow_up(message):
+    assert section(message, "English", EVENING, BERLIN, before=["What time is it in Tehran?"]) == ""
+
+
+def test_a_follow_up_keeps_what_was_asked():
+    def after(message, *before):
+        return section(message, "English", EVENING, BERLIN, before=before)
+    ahead = after("and in New York?", "When it is 3 pm here, what time is it in Tokyo?")
+    assert "When it is 15:00 on Saturday, 19 December 2026 here: New York (United States) 09:00 on Saturday" in ahead and "Tokyo" not in ahead
+    other = after("and in London?", "When it is 9 am in New York, what time is it in Tokyo?")
+    assert "in New York (United States): London (United Kingdom) 14:00 on Saturday" in other
+    assert "here 12:00" in after("and here?", "When it is 15:00 in Dubai, what time is it in Tokyo?")
+    assert "Tokyo (Japan) is 14 hours ahead of New York (United States)" in after("and Tokyo?", "What is the time difference between New York and London?")
+    row = after("and in Paris?", "What time is it in Tehran?", "and in Tokyo?", "and in Sydney?")
+    assert "Paris (France), now: 21:59" in row and "Sydney" not in row
+    both = after("and in Tokyo and London?", "What time is it in Tehran?")
+    assert "Tokyo (Japan), now" in both and "London (United Kingdom), now" in both
+
+
+def test_the_chat_knows_the_question_before_the_follow_up(env):  # noqa: F811
+    chat = env["ask"]("What time is it in Tehran?", workspace="letters").json()["chat_id"]
+    env["ask"]("And in Tokyo?", workspace="letters", chat_id=chat)
+    sent = str(env["model"].calls[-1]["messages"])
+    assert "Tokyo (Japan), now: " in sent and world_time.REMINDER in sent
+    env["ask"]("Who wrote the last letter?", workspace="letters", chat_id=chat)
+    env["ask"]("And in Tokyo?", workspace="letters", chat_id=chat)
+    assert "WORLD TIME" not in str(env["model"].calls[-1]["messages"])
