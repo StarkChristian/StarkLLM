@@ -38,6 +38,7 @@ from app.services import vault
 logger = logging.getLogger(__name__)
 BATCH = 200
 _RUN_LOCK = threading.Lock()
+RUN_WAIT = 10.0          # seconds: a search index that is being rebuilt (rag_service.compact_collection) holds the lock too
 
 
 class MigrationError(Exception):
@@ -422,12 +423,20 @@ def damaged_copy_path(state: ProtectionState) -> str:
     return os.path.join(state.directory, "damaged-database.db.enc")
 
 
+def busy() -> bool:
+    """Whether another run is under way. The rebuild of a search index is short and is waited for."""
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
+        return True
+    _RUN_LOCK.release()
+    return False
+
+
 def run(targets: Targets, direction: str, *, rollback_on_error: bool = True,
         on_done: Optional[Callable[[dict], None]] = None) -> dict:
     """Run the migration. Returns the report; raises MigrationError if it could not even start."""
     if direction not in ("enable", "disable"):
         raise ValueError("direction must be 'enable' or 'disable'")
-    if not _RUN_LOCK.acquire(blocking=False):
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
         raise MigrationError("A migration is already running.")
     state = targets.state
     to_protected = direction == "enable"
@@ -604,7 +613,7 @@ def _vectors_to_chroma(targets: Targets, counts: dict):
 
 def run_vectors(targets: Targets, to_secure: bool) -> dict:
     """Move the search index to the encrypted index (or back). Raises MigrationError; leaves a working state."""
-    if not _RUN_LOCK.acquire(blocking=False):
+    if not _RUN_LOCK.acquire(timeout=RUN_WAIT):
         raise MigrationError("A migration is already running.")
     state = targets.state
     counts = {"database": 0, "files": 0, "vectors": 0}

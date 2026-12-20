@@ -715,11 +715,12 @@ def finish(chroma_dir: str, client, embed, wrap=lambda c: c, lock=contextlib.nul
 
 def _add_texts(col, ids, texts, embed) -> None:
     """Passages that are in the note only. Their text is as ChromaDB had it, sealed while protection is on."""
+    from app.core import index_adding
     from app.services.protected_collection import open_documents
     stored = [texts[i][0] or "" for i in ids]
-    inner = getattr(col, "inner", col)
-    inner.add(ids=ids, documents=stored, metadatas=[texts[i][1] or {"repaired": True} for i in ids],
-              embeddings=embed([d or " " for d in open_documents(stored)]))
+    vectors = embed([d or " " for d in open_documents(stored)])
+    with index_adding.adding_to(getattr(col, "inner", col), len(ids)) as inner:
+        inner.add(ids=ids, documents=stored, metadatas=[texts[i][1] or {"repaired": True} for i in ids], embeddings=vectors)
 
 
 def finish_in_background(chroma_dir: str, pause: float = 300) -> None:
