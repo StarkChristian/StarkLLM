@@ -8,6 +8,7 @@ const path = require('path');
 const { diagnose, buildErrorPage } = require('./diagnostics');
 const { startEngine, userPaths, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile, engineSecret, trust, ours, notOurs, runsWithoutDocker } = require('./engine');
 const { localFetch, appRequest, createEngineGate, PAGE_MS } = require('./engine-trust');
+const { createLocalSession } = require('./local-session');
 const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
 const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
@@ -171,8 +172,9 @@ function initApp() {
   });
   // Settings > About in the web UI (only the app's own page may ask)
   ipcMain.on('desktop:local-token', (event) => {
-    event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? localToken : null;
+    event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? local.token : null;
   });
+  ipcMain.handle('desktop:renew-session', (event, refused) => (fromAppPage(event) ? local.renew(refused) : { error: 'not-allowed' }));
   // Knowledge Base > "Open folder": only the app's own page, and only the knowledge-base folder (no path from the page)
   ipcMain.handle('kb:open-folder', async (event) => {
     if (!event.senderFrame || !sameOrigin(event.senderFrame.url, APP_URL)) return { error: 'not allowed' };
@@ -485,15 +487,13 @@ const SPLASH_FADE_MS = 350;
 let splashShownAt = 0;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Single user on this PC: the backend signs in a "local" user for a request only this app can make (engine-trust.js,
-// backend/app/api/auth.py, desktop-session). Refused (409) once other accounts exist.
-let localToken = null;
+// The session of the account "local" of this PC (local-session.js)
+const local = createLocalSession({
+  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') }),
+  log: logLine
+});
 let questions = null; // native-confirm.js; without it nothing that needs a yes is done
 const notDone = () => ({ error: 'cancelled', message: t('Nothing was changed.') });
-// The session of "local" that was signed in with its password in this window: for backups and the phones of that account
-// while it is signed in. It is never given to a page (desktop:local-token): after signing out, the password is asked for.
-let localPasswordSession = null;
-const localSession = () => localPasswordSession || localToken;
 // The phone link: the session of each account signed in in this window (account -> session), in memory only. A phone
 // paired while an account was signed in here uses that account (Settings > Phone; several accounts on one PC).
 const phoneSessions = new Map();
@@ -525,21 +525,6 @@ function phoneSealAvailable() {
       && !(typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text');
   } catch {
     return false;
-  }
-}
-
-async function fetchLocalSession() {
-  try {
-    const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') });
-    if (res.ok) {
-      localToken = (await res.json()).access_token || null;
-      logLine('signed in as the local user');
-    } else {
-      localToken = null;
-      logLine(`local session not used (${res.status}): accounts exist, the login is shown`);
-    }
-  } catch (e) {
-    logLine(`local session failed: ${e.message}`);
   }
 }
 
@@ -609,7 +594,7 @@ function registerProtectionHandlers() {
     },
     engineStatus: async () => {
       try {
-        const res = await engineFetch('Is protection on, for a recovery key')(`${apiUrl()}/api/v1/system/protection/status`, { headers: { authorization: `Bearer ${localToken}` }, signal: AbortSignal.timeout(8000) });
+        const res = await engineFetch('Is protection on, for a recovery key')(`${apiUrl()}/api/v1/system/protection/status`, { headers: { authorization: `Bearer ${local.token}` }, signal: AbortSignal.timeout(8000) });
         return res.ok ? await res.json() : null;
       } catch {
         return null;
@@ -732,7 +717,7 @@ function backupScheduler() {
       dir: path.join(app.getPath('userData'), 'protection'),
       keyStore: keyManager().keyStore,
       getApi: async () => {
-        const token = localSession();
+        const token = local.current();
         return token && (await trust.current(apiUrl())) ? { url: apiUrl(), token } : null;
       },
       notify: (title, body) => {
@@ -785,11 +770,11 @@ function phone() {
     phoneLink = createPhoneLink({
       dir: path.join(app.getPath('userData'), 'phone'),
       guard,
-      getApi: () => ({ url: apiUrl(), token: localSession() }),
+      getApi: () => ({ url: apiUrl(), token: local.current() }),
       engineReady: () => trust.current(apiUrl()),
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
-      refreshToken: fetchLocalSession,
+      refreshToken: () => local.fetch(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
@@ -849,9 +834,9 @@ function registerPhoneLinkHandlers() {
   // the account signed in in the window: also the owner of the browser window's favourites, history and downloads list
   ipcMain.handle('phone:user-session', allowed(async (token) => {
     const user = await keepPhoneSession(token);
-    if (user === 'local' && String(token) !== localToken) {
-      localPasswordSession = String(token);       // its newest session: a new password ends the one before
-      if (localToken) await fetchLocalSession();  // still without a password, or not any more
+    if (user === 'local' && String(token) !== local.token) {
+      local.withPassword = String(token);       // its newest session: a new password ends the one before
+      if (local.token) await local.fetch();  // still without a password, or not any more
     }
     browserOwner = accountAfter(browserOwner, { user, token: String(token || '') });
     webtask.setAccount(browserOwner.account);
@@ -861,10 +846,10 @@ function registerPhoneLinkHandlers() {
   ipcMain.handle('phone:signed-out', allowed(async (token) => {
     browserOwner = { account: '', session: '' };
     webtask.setAccount('');
-    const own = localPasswordSession !== null && localPasswordSession === String(token || '');
-    if (own) localPasswordSession = null;
+    const own = local.withPassword !== null && local.withPassword === String(token || '');
+    if (own) local.withPassword = null;
     const user = await accountOf(String(token || ''));
-    if (user === 'local' || !user) localPasswordSession = null;   // also when the engine could not say whose it was
+    if (user === 'local' || !user) local.withPassword = null;   // also when the engine could not say whose it was
     if (!user) return { ok: false };
     phoneSessions.delete(user);
     phone().removeDevicesOf(user);
@@ -910,7 +895,7 @@ async function showApp() {
     }
     await unlockEngine();
   }
-  await fetchLocalSession();
+  await local.fetch();
   deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
   for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);

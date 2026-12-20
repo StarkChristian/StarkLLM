@@ -2954,5 +2954,11 @@
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Falta un pequeño modelo que viene con StarkLLM, por lo que la búsqueda funciona sin su segundo paso de ordenación. Al volver a instalar StarkLLM se recupera.",
   "Read from a picture: please check amounts, dates and numbers against the original.": "Leído de una imagen: compruebe los importes, las fechas y los números en el original.",
   "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "Difícil de leer en la imagen: {numbers}. Puede haber una cifra equivocada o las cifras pueden estar en otro orden.",
-  "Many numbers on this page are uncertain.": "Muchos números de esta página son dudosos."
+  "Many numbers on this page are uncertain.": "Muchos números de esta página son dudosos.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "La copia de seguridad está restaurada. Inicie sesión con el nombre y la contraseña de la copia.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "Si nunca eligió una contraseña, cierre StarkLLM por completo y ábralo de nuevo.",
+  "If the account “local” in the backup has no password yet, please set one first.": "Si la cuenta «local» de la copia aún no tiene contraseña, establezca una primero.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM no pudo iniciar su sesión. Inicie sesión con su nombre y contraseña, o cierre StarkLLM por completo y ábralo de nuevo.",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Su pregunta no se envió porque su sesión había terminado. En cuanto haya iniciado sesión, volverá a estar en el cuadro de mensaje.",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} no se subió porque su sesión había terminado. Añada el archivo de nuevo en cuanto haya iniciado sesión."
 }

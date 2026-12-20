@@ -2954,5 +2954,11 @@
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Manca un piccolo modello incluso in StarkLLM, quindi la ricerca funziona senza la seconda fase di ordinamento. Reinstallando StarkLLM torna disponibile.",
   "Read from a picture: please check amounts, dates and numbers against the original.": "Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale.",
   "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "Difficile da leggere nell'immagine: {numbers}. Una cifra o l'ordine delle cifre può essere sbagliato.",
-  "Many numbers on this page are uncertain.": "Molti numeri di questa pagina sono incerti."
+  "Many numbers on this page are uncertain.": "Molti numeri di questa pagina sono incerti.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "Il backup è stato ripristinato. Acceda con il nome e la password del backup.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "Se non ha mai scelto una password, chiuda completamente StarkLLM e lo riapra.",
+  "If the account “local” in the backup has no password yet, please set one first.": "Se l’account «local» del backup non ha ancora una password, ne imposti prima una.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM non è riuscito a farLa accedere. Acceda con il Suo nome e la Sua password, oppure chiuda completamente StarkLLM e lo riapra.",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "La Sua domanda non è stata inviata perché la Sua sessione era terminata. Appena avrà effettuato l’accesso, la troverà di nuovo nella casella del messaggio.",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} non è stato caricato perché la Sua sessione era terminata. Aggiunga di nuovo il file appena avrà effettuato l’accesso."
 }
