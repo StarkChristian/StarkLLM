@@ -1,6 +1,10 @@
 package com.starkllm.app.ui
 
 import com.starkllm.app.Notice
+import androidx.compose.ui.text.style.TextDirection
+import com.starkllm.app.data.SharedFiles
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -273,6 +277,7 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.NO_ANSWER, Problem.NOT_READY -> R.string.error_no_answer
         Problem.FILE_UNREADABLE -> R.string.share_refused
         Problem.NO_SPACE -> R.string.upload_no_space
+        Problem.TOO_LARGE -> R.string.upload_too_large
         Problem.SERVER, null -> R.string.error_server
     }
 )
@@ -406,22 +411,31 @@ internal fun EmptyHint(text: String) {
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
 }
 
-// ---- a file shared from another app
+// ---- a file or a passage of text shared from another app
 
 @Composable
 private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDone: () -> Unit) {
     val context = LocalContext.current
     val workspaces = state.workspaces.orEmpty()
+    var asDocument by remember(shared) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 val fallback = stringResource(R.string.document_fallback)
-                val name = remember(shared, fallback) { nameOf(context, shared.uri) ?: fallback }
-                Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val name = remember(shared, fallback) {
+                    if (shared.text != null) SharedFiles.nameOfText(shared.text, fallback) else shared.uri?.let { nameOf(context, it) } ?: fallback
+                }
+                Text(if (shared.text != null && !asDocument) shared.text else name, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 when {
                     state.link == null -> Text(stringResource(R.string.share_not_paired), style = MaterialTheme.typography.bodyMedium)
+                    // a passage of text: to ask about it, or to keep it on the PC
+                    shared.text != null && !asDocument -> {
+                        TextButton(onClick = { vm.sharedText(shared.text); onDone() }) { Text(stringResource(R.string.share_ask)) }
+                        TextButton(onClick = { asDocument = true }) { Text(stringResource(R.string.share_as_document)) }
+                    }
                     !state.canSend -> Text(problemText(Problem.NOT_ALLOWED), style = MaterialTheme.typography.bodyMedium)
                     // the PC was not asked yet, or is not there
                     state.workspaces == null -> Text(if (state.busy || state.notice == null) stringResource(R.string.loading) else problemText(state.notice.problem),
@@ -429,7 +443,8 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
                     workspaces.isEmpty() -> Text(stringResource(R.string.no_workspaces), style = MaterialTheme.typography.bodyMedium)
                     else -> workspaces.forEach { ws ->
                         TextButton(onClick = {
-                            vm.upload(ws, name, UriBody(context, shared.uri, shared.mime))
+                            val body = shared.text?.toRequestBody("text/plain; charset=utf-8".toMediaType()) ?: shared.uri?.let { UriBody(context, it, shared.mime) }
+                            if (body != null) vm.upload(ws, name, body)
                             onDone()
                         }) { Text(workspaceName(ws.name)) }
                     }

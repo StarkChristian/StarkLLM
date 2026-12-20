@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "No se pudieron cargar los idiomas de lectura.",
   "Reading photos and scans": "Lectura de fotos y escaneos",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM lee en este PC las fotos de cartas y las páginas escaneadas. El inglés y el alemán vienen con el programa. Para otros idiomas, descargue primero el idioma; es el único momento en que se obtiene algo de internet, y no se envía nada sobre usted ni sobre sus documentos.",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM lee en este PC las fotos de cartas y las páginas escaneadas. Diez idiomas vienen con el programa. Para otros idiomas, descargue primero el idioma; es el único momento en que se obtiene algo de internet, y no se envía nada sobre usted ni sobre sus documentos.",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "El reconocimiento de texto no está disponible en esta instalación. En su lugar, el modelo de imágenes describe las imágenes.",
   "Not installed: {codes}. They are skipped.": "No instalados: {codes}. Se omiten.",
   "Remove": "Quitar",
@@ -2946,5 +2946,6 @@
   "Writing down takes longer with it.": "Con él, la transcripción tarda más.",
   "It still makes many mistakes in {language}.": "En {language} también comete todavía muchos errores.",
   "Dictate anyway": "Dictar de todos modos",
-  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Falta un pequeño modelo que viene con StarkLLM, por lo que la búsqueda funciona sin su segundo paso de ordenación. Al volver a instalar StarkLLM se recupera."
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Falta un pequeño modelo que viene con StarkLLM, por lo que la búsqueda funciona sin su segundo paso de ordenación. Al volver a instalar StarkLLM se recupera.",
+  "Read from a picture: please check amounts, dates and numbers against the original.": "Leído de una imagen: compruebe los importes, las fechas y los números en el original."
 }

@@ -299,7 +299,7 @@
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "بارگیری زبان‌های خواندن ممکن نشد.",
   "Reading photos and scans": "خواندن عکس‌ها و اسکن‌ها",
-  "StarkLLM reads photos of letters and scanned pages on this PC. English and German come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM عکس نامه‌ها و صفحه‌های اسکن‌شده را روی همین رایانه می‌خواند. انگلیسی و آلمانی همراه برنامه هستند. برای زبان‌های دیگر، ابتدا آن زبان را دانلود کنید؛ این تنها زمانی است که چیزی از اینترنت دریافت می‌شود و هیچ اطلاعاتی دربارهٔ شما یا اسنادتان فرستاده نمی‌شود.",
+  "StarkLLM reads photos of letters and scanned pages on this PC. Ten languages come with the program. For other languages, download the language first; this is the only time something is fetched from the internet, and nothing about you or your documents is sent.": "StarkLLM عکس نامه‌ها و صفحه‌های اسکن‌شده را روی همین رایانه می‌خواند. ده زبان همراه برنامه هستند. برای زبان‌های دیگر، ابتدا آن زبان را دانلود کنید؛ این تنها زمانی است که چیزی از اینترنت دریافت می‌شود و هیچ اطلاعاتی دربارهٔ شما یا اسنادتان فرستاده نمی‌شود.",
   "Text recognition is not available on this installation. Pictures are described by the image model instead.": "تشخیص متن در این نصب در دسترس نیست. به‌جای آن، تصاویر توسط مدل تصویر توصیف می‌شوند.",
   "Not installed: {codes}. They are skipped.": "نصب نشده: {codes}. از آن‌ها صرف‌نظر می‌شود.",
   "Remove": "برداشتن",
@@ -2946,5 +2946,6 @@
   "Writing down takes longer with it.": "نوشتن با آن بیشتر طول می‌کشد.",
   "It still makes many mistakes in {language}.": "این مدل هم در زبان {language} هنوز اشتباه‌های زیادی دارد.",
   "Dictate anyway": "نوشتن با همین مدل",
-  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "یک مدل کوچک که همراه StarkLLM می‌آید پیدا نشد؛ به همین دلیل جستجو بدون مرحلهٔ دوم مرتب‌سازی کار می‌کند. نصب دوبارهٔ StarkLLM آن را برمی‌گرداند."
+  "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "یک مدل کوچک که همراه StarkLLM می‌آید پیدا نشد؛ به همین دلیل جستجو بدون مرحلهٔ دوم مرتب‌سازی کار می‌کند. نصب دوبارهٔ StarkLLM آن را برمی‌گرداند.",
+  "Read from a picture: please check amounts, dates and numbers against the original.": "خوانده‌شده از تصویر: لطفاً مبلغ‌ها، تاریخ‌ها و شماره‌ها را با اصل آن مقایسه کنید."
 }

@@ -41,6 +41,10 @@ final class PCModel {
     }
     /// the deadlines shown are the ones kept on this device, not the PC's answer
     private(set) var deadlinesKept = false
+    /// the clock and the time zone of this phone (a test sets others)
+    var now: () -> Date = { Date() }
+    /// asked for every time: the user may travel while the app is open
+    var timeZone: () -> TimeZone = { .current }
     /// the deadlines were read or changed (the widget)
     var onDeadlines: (([Deadline]) -> Void)?
     /// the newest documents, and how many the user has not seen on the PC
@@ -164,10 +168,24 @@ final class PCModel {
         guard !workspacesRead, workspaces == nil || deadlines == nil, let old = kept?.read(pc.id) else { return }
         if workspaces == nil, let list = old.workspaces, !list.isEmpty { workspaces = list }
         if deadlines == nil, let list = old.deadlines {
-            let today = dayHere()
-            deadlines = list.map { $0.onDay(today) }
+            deadlines = counted(list)
             deadlinesKept = true
         }
+    }
+
+    /// The deadlines with their days and states counted from their dates and the phone's date, not the PC's number from an
+    /// earlier day
+    private func counted(_ list: [Deadline]) -> [Deadline] {
+        let today = dayHere(now(), timeZone: timeZone())
+        return list.map { $0.onDay(today) }
+    }
+
+    /// A new day (the app stayed open over midnight, came back, or the clock or time zone changed): counted again
+    func dayChanged() {
+        guard let list = deadlines else { return }
+        let old = deadlinesKept
+        deadlines = counted(list)
+        deadlinesKept = old
     }
 
     /// the PC answers: how it is reached, for the line under its name
@@ -228,7 +246,11 @@ final class PCModel {
 
     /// nil when the PC refuses or fails it: the screen goes on without it. A PC that is silent is not asked for the next.
     private func optional<T: Sendable>(_ read: () async throws -> T) async throws -> T? {
-        do { return try await read() } catch let error as APIError where error.problem == .noAnswer { throw error } catch { return nil }
+        do { return try await read() } catch let error as APIError where error.problem == .noAnswer { throw error } catch {
+            // not there: not "Connected" any more
+            if let error = error as? APIError, error.keepsForLater { noAnswer(error.problem) }
+            return nil
+        }
     }
 
     func failed(_ error: Error, again: (@MainActor () async -> Void)? = nil) {
@@ -245,11 +267,21 @@ final class PCModel {
     /// what a failed request says about the PC: not there, or (silent) there and busy
     private func noAnswer(_ problem: Problem) {
         silent = problem == .noAnswer
-        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) { hello = nil }
+        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) {
+            hello = nil
+            // what is shown is old now
+            deadlinesOld()
+        }
         if problem == .pcOffline { pcOffline = true }
     }
 
+    /// they could not be read again: the list says so
+    private func deadlinesOld() {
+        if deadlines != nil { deadlinesKept = true }
+    }
+
     func refresh() async {
+        var read = false
         await request(again: { [weak self] in await self?.refresh() }) {
             let h = try await askHello()
             guard h.signedIn else {
@@ -259,15 +291,19 @@ final class PCModel {
             let list = try await service.workspaces()
             workspaces = list
             workspacesRead = true
-            readOn = dayHere()
+            readOn = dayHere(now(), timeZone: timeZone())
             kept?.update(pc.id) { $0.workspaces = list }
             if let m = try await optional(service.models) { models = m }
             if let h = try await optional(service.home) { home = h }
             if let n = try await optional(service.inboxCount) { inboxCount = n }
-            if let d = try await optional(service.deadlines) { deadlines = d.deadlines }
+            if let d = try await optional(service.deadlines) {
+                deadlines = counted(d.deadlines)
+                read = true
+            }
             await loadRecent()
             Task { await sendWaiting() }
         }
+        if !read, !Task.isCancelled { deadlinesOld() }       // also when the PC is there but silent
     }
 
     /// Asks the PC whether it answers, for at most `helloLimit` over all ways together; meanwhile it is "Connecting…"
@@ -284,7 +320,7 @@ final class PCModel {
     /// its hello; everything is read when it was away before, or on another day (the PC counts the deadlines).
     func checkConnection() async {
         guard !gone, !checking, !busy else { return }
-        guard hello != nil, workspacesRead, readOn == dayHere() else { return await refresh() }
+        guard hello != nil, workspacesRead, readOn == dayHere(now(), timeZone: timeZone()) else { return await refresh() }
         do { _ = try await askHello() } catch {
             let shown = notice
             failed(error, again: { [weak self] in await self?.refresh() })
@@ -463,6 +499,7 @@ final class PCModel {
         readWaiting()
         waitForPC()
         showKept()      // the device was locked when the app started
+        dayChanged()    // it may be another day
         if waiting.contains(where: { !$0.failed }), hello == nil { Task { await tryWaiting() } } else { Task { await checkConnection(); await sendWaiting() } }
     }
 
@@ -631,7 +668,12 @@ final class PCModel {
     // MARK: deadlines
 
     func loadDeadlines() async {
-        await request(again: { [weak self] in await self?.loadDeadlines() }) { deadlines = try await service.deadlines().deadlines }
+        var read = false
+        await request(again: { [weak self] in await self?.loadDeadlines() }) {
+            deadlines = counted(try await service.deadlines().deadlines)
+            read = true
+        }
+        if !read, !Task.isCancelled { deadlinesOld() }
     }
 
     /// the deadline moves only after the PC agreed
@@ -640,7 +682,7 @@ final class PCModel {
             do {
                 try await service.setDeadlineDone(key: d.key, done: done)
             } catch {
-                if let now = try? await service.deadlines() { deadlines = now.deadlines }     // the PC is the authority
+                if let now = try? await service.deadlines() { deadlines = counted(now.deadlines) }     // the PC is the authority
                 throw error
             }
             if let i = deadlines?.firstIndex(where: { $0.key == d.key }) { deadlines?[i].done = done }
@@ -651,7 +693,7 @@ final class PCModel {
     func refreshDeadlines() async {
         if let h = try? await service.home() { home = h }
         if let n = try? await service.inboxCount() { inboxCount = n }
-        if let d = try? await service.deadlines() { deadlines = d.deadlines }
+        if let d = try? await service.deadlines() { deadlines = counted(d.deadlines) } else { deadlinesOld() }
     }
 
     // MARK: sending documents and photos

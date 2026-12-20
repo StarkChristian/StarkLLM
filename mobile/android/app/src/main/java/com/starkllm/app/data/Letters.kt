@@ -8,14 +8,17 @@ import java.time.temporal.ChronoUnit
 /** "soon" in the list: due within a week (deadlines_service.py SOON_DAYS) */
 const val SOON_DAYS = 7
 
+/** the phone's clock; only the screen tests replace it, to show the demo data on its own day */
+internal var phoneClock: Clock = Clock.systemDefaultZone()
+
 /**
  * The phone's clock in its own time zone: the one source of "today" for the Today header (date and greeting) and the
  * deadlines' states (#668: near midnight in UTC the header said 15 Dec, "Good evening", while the deadlines, counted in
  * the PC's time zone, said "due today" for 16 Dec).
  */
-fun phoneNow(clock: Clock = Clock.systemDefaultZone()): ZonedDateTime = ZonedDateTime.now(clock)
+fun phoneNow(clock: Clock = phoneClock): ZonedDateTime = ZonedDateTime.now(clock)
 
-fun phoneToday(clock: Clock = Clock.systemDefaultZone()): LocalDate = phoneNow(clock).toLocalDate()
+fun phoneToday(clock: Clock = phoneClock): LocalDate = phoneNow(clock).toLocalDate()
 
 /** overdue, today, soon or upcoming, [days] after today (deadlines_service.py _state) */
 fun stateOf(days: Int): String = when {

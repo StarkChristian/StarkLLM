@@ -164,14 +164,15 @@ two-digit year is read as 20xx; the Turkish "replaces the letter of ..." has no 
 
 ## 3. Photos and scans (OCR languages)
 
-The program brings Tesseract with English and German. In Settings > Reading photos and scans the administrator picks up
+The program brings Tesseract with the ten languages of the app (`BUNDLED`). In Settings > Reading photos and scans the administrator picks up
 to four languages. A language that is not installed has a Download button: it fetches that one language file (a few MB,
 from the official `tessdata_fast` data of the Tesseract project; `OCR_PACK_URL` can point to a mirror) into
 `data/tessdata`. Only the language file is requested, nothing about the user or the documents is sent. The bundled
-English and German data are never replaced: when a downloaded language is used, Tesseract reads from the data folder,
+data are never replaced: when a downloaded language is used, Tesseract reads from the data folder,
 which also holds links to the bundled files.
 
-The choice is stored in `data/ocr_settings.json`. Without a choice, `OCR_LANGUAGES` (default `eng+deu`) applies. A
+The choice is stored in `data/ocr_settings.json`. Without a choice, `OCR_LANGUAGES` (default `eng+deu`) applies; when
+the environment does not set it, the language of the app is read too (`OF_APP`, told by the app after the sign-in). A
 page is read again only when it is added again; documents that were read before keep their text. The list of offered
 languages is `CATALOG` in `backend/app/services/ocr_languages.py` (Tesseract codes such as `fra`, `spa`, `chi_sim`).
 

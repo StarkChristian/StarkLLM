@@ -19,7 +19,13 @@ Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandı�
 
 Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
 
+Belgeleriniz arasında bir sözleşme mi var? O zaman “En geç ne zamana kadar iptal edebilirim?” diye sorabilirsiniz. Sözleşme, bitiminden belirli bir süre önce bildirim istiyorsa StarkLLM bugünden değil, sözleşmedeki bitiş tarihinden geriye doğru sayar. Sözleşmede açık bir bitiş tarihi yoksa StarkLLM bir gün hesaplamaz: lütfen sözleşmeye kendiniz bakın.
+
+Bir yanıt aynı günü hem İran takvimine hem de miladi takvime göre yazıyor ve ikisi birbirini tutmuyorsa, İran takvimindeki tarih mesajlarınızda veya belgelerinizde geçiyorsa StarkLLM miladi tarihi çıkarır. İran takvimindeki tarihi hiçbir zaman değiştirmez.
+
 Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bu düğmelerden birinin ne yaptığını okumak için işaretçiyi üzerine getirin veya `Tab` ile ona gidin. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+
+Mesaj kutusunun altındaki bir satır, yanıtların yapay zekâdan geldiğini ve hata içerebileceğini her zaman hatırlatır.
 
 Üç sorudan itibaren konuşmanın yanında her soru için küçük bir nokta durur. Soruyu ve yanıtın başını görmek için bir noktanın üzerine gelin, oraya gitmek için noktaya tıklayın. Noktaların üstündeki **Bu sohbetteki sorular** düğmesi, bütün soruların aranabilir listesini açar. Dar bir pencerede yalnızca bu düğme görünür.
 
@@ -31,6 +37,14 @@ Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dı�
 - Açık çalışma alanınızın ve belgelerinin adları, adların doğru yazılmasına yardımcı olur. Bunlar bu bilgisayarda kalır.
 - Yeterince hızlı bir bilgisayarda StarkLLM daha az hata yapan daha büyük bir konuşma modeli önerebilir. Yalnızca siz kabul ederseniz indirilir; boyutu gösterilir. Modeli aynı ayarlardan kendiniz de seçebilirsiniz.
 - Farsça ve Arapça: Standart konuşma modeli bu dillerde çok hata yapar. StarkLLM bunu ilk dikteden önce söyler ve daha iyi bir model önerir. Güçlü bir bilgisayarda bu, büyük modeldir: En az hatayı o yapar, ama yazıya dökmek daha uzun sürer. Orta modelle Farsçada hâlâ çok hata olur.
+
+## Sohbette bir şey bulun {#find}
+
+`Ctrl+F` tuşlarına basın ve **Bu sohbette bul** kutusuna bir kelime yazın. Sorularınız ve yanıtlar aranır; oklar **Sonraki eşleşme** ve **Önceki eşleşme** arasında gezdirir, `Esc` aramayı kapatır.
+
+Yukarı kaydırdıysanız **En yeniye git** sizi sona geri götürür.
+
+Uzun bir yanıtı beklemeniz gerekmez: masaüstü uygulamasında, 10 saniyeden uzun süren bir yanıt hazır olduğunda ve StarkLLM önde değilken bilgisayarınızın kısa bir bildirimi size haber verir. Bildirimde ne sorunuz ne de yanıt görünür. **Ayarlar** > **Yanıtlar ve yapay zekâ modeli** içindeki **Bir yanıt hazır olduğunda bana haber ver** ile kapatabilirsiniz.
 
 ## Sorunuz için seçenekler {#options}
 

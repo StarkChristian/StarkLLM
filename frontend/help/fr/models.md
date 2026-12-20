@@ -48,8 +48,8 @@ Une modification de ces valeurs est enregistrée aussitôt. **Réinitialiser** r
 
 Pour les utilisateurs expérimentés, également dans la partie **Pour les experts** et seulement dans l'application de bureau. Vous pouvez confier vos [recherches web](help:chat#options) à un service de recherche officiel : **Brave Search** ou **Mojeek**. Il vous faut une clé de ce service ; le lien vers sa page se trouve dans les paramètres.
 
-- Quand la **Recherche web** est activée, StarkLLM interroge d'abord ce service. Si la clé est fausse ou épuisée, ou si le service ne répond pas, le chat le dit et StarkLLM cherche sur le web sans votre clé, comme avant.
-- Le service reçoit votre question et votre clé, mais aucun document ni rien d'autre du chat. Il peut vous la facturer. StarkLLM n'y gagne rien.
-- Les pages trouvées figurent sous la réponse. Les services ne permettent pas de les conserver : quand vous rouvrirez le chat plus tard, seule la réponse sera là. Un export du chat ne les contient pas non plus.
+- Quand la **Recherche web** est activée, StarkLLM interroge d'abord ce service. Si la clé est fausse ou épuisée, ou si le service ne répond pas, la conversation le dit et StarkLLM cherche sur le web sans votre clé, comme avant.
+- Le service reçoit votre question et votre clé, mais aucun document ni rien d'autre de la conversation. Il peut vous la facturer. StarkLLM n'y gagne rien.
+- Les pages trouvées figurent sous la réponse. Les services ne permettent pas de les conserver : quand vous rouvrirez la conversation plus tard, seule la réponse sera là. Un export de la conversation ne les contient pas non plus.
 - La clé est conservée dans le magasin de clés protégé de cet ordinateur. Elle n'est plus jamais affichée et ne fait pas partie d'une sauvegarde. **Supprimer la clé** l'efface.
 - **Tester la clé** fait une recherche du mot « test ». Rien n'est envoyé tant que le [commutateur de confidentialité](help:privacy#levels) est sur Hors ligne ou Confidentiel.

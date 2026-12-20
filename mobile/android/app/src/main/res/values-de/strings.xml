@@ -17,6 +17,7 @@
     <string name="copy">Kopieren</string>
     <string name="sources_title">Quellen dieser Antwort</string>
     <string name="sources_note">Die Antwort beruht auf diesen Textstellen. Prüfen Sie sie am Original, bevor Sie sich darauf verlassen.</string>
+    <string name="photo_check">Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.</string>
     <string name="copied">Kopiert</string>
     <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Das Telefon verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Telefon bis zum PC. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.</string>
     <string name="scan_button">QR-Code scannen</string>
@@ -332,4 +333,11 @@
     <string name="documents_unread">Neue Dokumente erscheinen hier, wenn der PC antwortet.</string>
     <string name="chats_unread">Ihre Chats erscheinen hier, wenn der PC antwortet.</string>
     <string name="deadlines_unread">Ihre Fristen erscheinen hier, wenn der PC antwortet.</string>
+    <string name="upload_ready">Der PC hat es gelesen. Sie können jetzt danach fragen.</string>
+    <string name="upload_unreadable">Der PC kann diese Datei nicht lesen.</string>
+    <string name="upload_too_large">Diese Datei ist größer als 100 MB. Der PC nimmt sie nicht an.</string>
+    <string name="no_chat_found">Kein Chat mit diesem Titel in diesem Arbeitsbereich.</string>
+    <string name="answer_stopping">Wird angehalten…</string>
+    <string name="share_ask">In einem neuen Chat dazu fragen</string>
+    <string name="share_as_document">Als Dokument an den PC senden</string>
 </resources>

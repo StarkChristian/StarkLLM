@@ -48,8 +48,8 @@ Los cambios de estos valores se guardan enseguida. **Restablecer** vuelve a los 
 
 Para usuarios con experiencia, también en la parte **Para expertos** y solo en la aplicación de escritorio. Puede hacer que un servicio de búsqueda oficial responda a sus [búsquedas web](help:chat#options): **Brave Search** o **Mojeek**. Necesita una clave de ese servicio; el enlace a su página está en los ajustes.
 
-- Cuando la **Búsqueda web** está activada, StarkLLM pregunta primero a este servicio. Si la clave es incorrecta o está agotada, o el servicio no responde, el chat lo dice y StarkLLM busca en la web sin su clave, como antes.
-- El servicio recibe su pregunta y su clave, pero ningún documento ni nada más del chat. Puede cobrarle por ello. StarkLLM no gana nada con eso.
-- Las páginas encontradas aparecen debajo de la respuesta. Los servicios no permiten guardarlas: cuando vuelva a abrir el chat más tarde, solo estará la respuesta. Una exportación del chat tampoco las contiene.
+- Cuando la **Búsqueda web** está activada, StarkLLM pregunta primero a este servicio. Si la clave es incorrecta o está agotada, o el servicio no responde, la conversación lo dice y StarkLLM busca en la web sin su clave, como antes.
+- El servicio recibe su pregunta y su clave, pero ningún documento ni nada más de la conversación. Puede cobrarle por ello. StarkLLM no gana nada con eso.
+- Las páginas encontradas aparecen debajo de la respuesta. Los servicios no permiten guardarlas: cuando vuelva a abrir la conversación más tarde, solo estará la respuesta. Una exportación de la conversación tampoco las contiene.
 - La clave se guarda en el almacén de claves protegido de este equipo. No se vuelve a mostrar y no forma parte de una copia de seguridad. **Quitar la clave** la borra.
 - **Probar la clave** hace una búsqueda de la palabra «test». No se envía nada mientras el [interruptor de privacidad](help:privacy#levels) está en Sin conexión o Confidencial.

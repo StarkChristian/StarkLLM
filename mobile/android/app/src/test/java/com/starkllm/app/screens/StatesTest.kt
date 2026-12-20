@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -154,6 +155,26 @@ class StatesTest : ScreenTest() {
     }
 
     @Test
+    fun t10b_sharedTextIsAskedAboutOrSentAsADocument() {
+        paired()
+        launch(share(null, "Die Miete steigt im Januar.", "text/plain")).use { s ->
+            withWorkspaces(s)
+            seen(app.getString(R.string.share_as_document))
+            screenshotOfWindow("t-shared-text", 1)
+            compose.onNodeWithText(app.getString(R.string.share_as_document)).performClick()
+            settle { nodesWithText("Briefe").isNotEmpty() }
+            assertTrue("now the workspace", nodesWithText(app.getString(R.string.share_ask)).isEmpty())
+        }
+        launch(share(null, "Die Miete steigt im Januar.", "text/plain")).use { s ->
+            withWorkspaces(s)
+            seen(app.getString(R.string.share_ask))
+            compose.onNodeWithText(app.getString(R.string.share_ask)).performClick()
+            settle { inField("Die Miete steigt im Januar.") }
+            assertTrue(nodesWithText(app.getString(R.string.share_title)).isEmpty())
+        }
+    }
+
+    @Test
     fun t11_aSharedFileOfTheAppItselfOrAPathIsRefused() {
         paired()
         for (uri in listOf("file:///data/data/${app.packageName}/shared_prefs/link.xml", "content://${app.packageName}.files/photos/a.jpg")) {
@@ -195,6 +216,8 @@ class StatesTest : ScreenTest() {
         launch(share(null, "Was steht hier? " + "x".repeat(30_000), "text/plain")).use { s ->
             // a new chat takes the text once the workspaces are known (Today has no field since chat page F)
             withWorkspaces(s)
+            seen(app.getString(R.string.share_ask))
+            compose.onNodeWithText(app.getString(R.string.share_ask)).performClick()
             settle { inField("Was steht hier?") }
             assertTrue(field().first().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].length <= 20_000)
         }

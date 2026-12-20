@@ -21,7 +21,17 @@ StarkLLM vous demande avant d'agir :
 - Avant de travailler sur un site de banque, de paiement, de santé ou d'administration, il demande : **Autoriser pour cette tâche**, **Toujours autoriser ce site**, **Pas maintenant** ou **Jamais sur ce site**. Les sites pour adultes sont bloqués.
 - Au premier bandeau de cookies, il vous demande une seule fois si vous voulez **Accepter** les cookies ou **Uniquement les nécessaires**, et retient votre réponse pour tous les sites web.
 
-Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouvez choisir **Enregistrer cette page dans l’espace de travail** et poser des questions à son sujet plus tard. **Ouvrir Lucy by StarkLLM** ouvre le navigateur pour votre propre usage. Les tâches web fonctionnent bien mieux avec un modèle local plus grand (14B ou plus). Le grand bouton **Ouvrir le navigateur**, au-dessus du menu, l'ouvre à tout moment et indique quand Lucy a besoin de vous.
+Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouvez choisir **Enregistrer cette page dans l’espace de travail** et poser des questions à son sujet plus tard. **Ouvrir Lucy by StarkLLM** ouvre le navigateur pour votre propre usage. Les tâches web fonctionnent bien mieux avec un modèle local plus grand (14B ou plus).
+
+## Le navigateur pour vous-même {#browser}
+
+Le grand bouton **Ouvrir le navigateur**, au-dessus du menu, ouvre la fenêtre du navigateur à tout moment. Il indique aussi quand Lucy a besoin de vous ; sa question se trouve dans la conversation.
+
+- Écrivez en haut une adresse web ou une recherche. Les recherches vont à DuckDuckGo, et seulement quand vous appuyez sur `Enter`.
+- Vous pouvez ouvrir plusieurs onglets, garder des pages dans **Favoris** et retrouver les pages visitées dans **Historique**. Les deux restent chiffrés, uniquement sur ce PC.
+- La page de démarrage montre **Souvent utilisés** et **Reprendre où vous en étiez**. **Effacer l’historique** vide les deux.
+
+Le navigateur est désactivé en mode **Hors ligne** et **Confidentiel**.
 
 ## Tâches web planifiées {#scheduled}
 

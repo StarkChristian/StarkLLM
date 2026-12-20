@@ -25,6 +25,16 @@ Eşlenen her telefon **Eşlenen telefonlar** altında listelenir. **Bu telefon �
 
 **Kaldır** bir telefonun bağlantısını hemen keser. Telefon, siz yeniden eşleyene kadar StarkLLM'e erişemez.
 
+### Fotoğraf veya belge göndermek
+
+Telefon bu bilgisayara bir belge veya fotoğraf gönderir, bilgisayar da onu okur. Uygulama size nasıl sonuçlandığını söyler:
+
+- Bilgisayar okuduğunda: “Bilgisayar okudu. Artık bununla ilgili soru sorabilirsiniz.”
+- Bilgisayar okuyamadığında: “Bilgisayar bu dosyayı okuyamıyor.” Bu ileti siz kapatana kadar ekranda kalır, çünkü hiçbir soru bu belgeyi bulamaz.
+- 100 MB'tan büyük bir dosya gönderilmez. Uygulama bunu hemen söyler: “Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor.”
+
+Fotoğraflar bilgisayarda, [Fotoğrafları ve taramaları okuma](help:letters-in#ocr) altında ayarlanan dillerde okunur. Bir yanıttaki rakamlar bir fotoğraftan veya taramadan gelmiş olabilirse, uygulama bununla ilgili ilk yanıtın altında ve kaynaklarının sayfasında bir satır gösterir: “Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.”
+
 ### Evden uzaktayken
 
 Telefon bağlantısı açıkken **Evden uzaktaki telefonlar** seçeneğini de açabilirsiniz. Ardından bunu kullanabilecek her telefon için **Evden uzaktayken de (doğrudan veya aktarıcı üzerinden)** kutusunu işaretleyin. Telefon bu durumda bu bilgisayara başka ağlardan da ulaşır: ağlar izin veriyorsa doğrudan, vermiyorsa StarkLLM aktarıcısı üzerinden. Bağlantı telefondan bu bilgisayara kadar şifreli kalır; aktarıcı yalnızca şifreli verileri iletir ve hiçbir soruyu, yanıtı veya belgeyi asla görmez.
