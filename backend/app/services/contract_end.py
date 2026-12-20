@@ -15,8 +15,7 @@ import re
 from datetime import date
 from typing import List, Optional, Tuple
 
-from app.services import date_facts
-from app.services.dates_service import minus_period
+from app.services import date_facts, notice_end
 from app.services.locale_rules import bounded, normalize_digits
 
 # the label of the minimum term on its line: "Minimum term: 24 months (until 31 July 2027)"
@@ -54,8 +53,9 @@ def _blocks(passages: str) -> List[Tuple[str, str]]:
     return [(re.sub(r"\s*\((?:Page|Seite|Chunk)[^)]*\)\s*$", "", parts[i]).strip(), parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
 
 
-def terms(passages: str) -> List[Tuple[str, date, Optional[Tuple[int, str]]]]:
-    """(file, end of the minimum term, notice period or None) of the passages, each document once."""
+def terms(passages: str) -> List[Tuple[str, date, Optional[Tuple[int, str]], str]]:
+    """(file, end of the minimum term, notice period or None, the line that gives the end) of the passages, each document
+    once."""
     out, seen = [], set()
     for name, text in _blocks(passages):
         for line in normalize_digits(text).splitlines():
@@ -69,7 +69,7 @@ def terms(passages: str) -> List[Tuple[str, date, Optional[Tuple[int, str]]]]:
                 break
             seen.add((name, end))
             found = date_facts.notice_periods_in(text)
-            out.append((name, end, found[0] if found else None))
+            out.append((name, end, found[0] if found else None, line))
             break
     return out
 
@@ -83,7 +83,7 @@ def section(today: date, question: str, passages: str, cal: str = "gregorian") -
     if not asked(question):
         return ""
     lines = []
-    for name, end, period in terms(passages)[:3]:
+    for name, end, period, written in terms(passages)[:3]:
         who = f"[{name}]" if name else "The contract"
         say = lambda d: date_facts.say(d, cal)
         if end < today:
@@ -93,7 +93,7 @@ def section(today: date, question: str, passages: str, cal: str = "gregorian") -
         line = f"- {who}: the minimum term ends on {say(end)}."
         if period:
             n, unit = period
-            last = minus_period(end, n, unit)
+            last = notice_end.back(end, n, unit, written)
             line += (f" Notice period: {_unit(n, unit)}. To end the contract when the minimum term ends, the notice must "
                      f"reach them by {say(last)} ({say(end)} minus {_unit(n, unit)}).")
             if today <= last:
