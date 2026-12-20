@@ -18,6 +18,7 @@ export const NEW_CHAT = new Set([
   '\u65b0\u3057\u3044\u30c1\u30e3\u30c3\u30c8',
 ]);
 const WORKSPACE = /^Workspace (\d{1,4})$/;
+const ONLY_A_NUMBER = '{n}'; // t() writes a number in the digits of the language, as every count of the app
 
 /** Whether a chat has no title of its own yet. */
 export const isGivenTitle = (title) => !title || NEW_CHAT.has(title) || title === 'Untitled Chat';
@@ -31,14 +32,16 @@ export function shownChatTitle(title, t) {
 export function shownWorkspaceName(name, t) {
   if (MY_DOCUMENTS.has(name)) return t('My documents');
   const given = WORKSPACE.exec(name || '');
-  return given ? `${t('Workspace')} ${given[1]}` : name;
+  return given ? `${t('Workspace')} ${t(ONLY_A_NUMBER, { n: Number(given[1]) })}` : name;
 }
 
 /** Workspaces of the engine with the names the user sees. */
 export const withShownNames = (workspaces, t) => (Array.isArray(workspaces) ? workspaces : [])
   .map((w) => ({ ...w, name: shownWorkspaceName(w.name, t) }));
 
-const plain = (s) => String(s || '').normalize('NFKC').toLocaleLowerCase();
+// for a comparison: Persian and Arabic digits as Latin ones, the user may type either
+const plain = (s) => String(s || '').normalize('NFKC').toLocaleLowerCase()
+  .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 15));
 const has = (text, q) => plain(text).includes(plain(q).trim());
 
 /** The English names to look for as well when the user searches for a name as it is shown ("Neuer Chat"). */
@@ -48,7 +51,7 @@ export function storedNames(query, t) {
   const found = ['New Chat'].filter((name) => t(name) !== name && has(t(name), q));
   const word = t('Workspace');
   if (word !== 'Workspace') {
-    const number = plain(q).startsWith(`${plain(word)} `) ? q.slice(word.length).trim() : '';
+    const number = plain(q).startsWith(`${plain(word)} `) ? plain(q).slice(plain(word).length).trim() : '';
     if (/^\d{1,4}$/.test(number)) found.push(`Workspace ${number}`);
     else if (has(word, q)) found.push('Workspace');
   }

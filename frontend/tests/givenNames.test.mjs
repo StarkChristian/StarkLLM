@@ -6,13 +6,18 @@ import {
 } from '../src/utils/givenNames.js';
 import { freeWorkspaceName } from '../src/utils/workspaceNames.js';
 import { buildChatExport } from '../src/utils/chatExport.js';
+import { formatCount, formatValues, localeFor } from '../src/i18n/locales.js';
 import { fileBase } from '../src/utils/exportDocs.js';
 
 const dict = (code) => JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
 const CODES = ['de', 'fr', 'es', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
-const tr = (code) => { const d = dict(code); return (key) => d[key] ?? key; };
+// as t() of the app: the words of the language, and a number in its digits
+const tr = (code) => {
+  const d = code === 'en' ? {} : dict(code);
+  return (key, values) => Object.entries(formatValues(values || {}, localeFor(code, [], 'auto'))).reduce((text, [k, v]) => text.replace(`{${k}}`, v), d[key] ?? key);
+};
 const de = tr('de');
-const en = (key) => key;
+const en = tr('en');
 
 test('names the app gave are shown in every language, names of the user as they are', () => {
   for (const code of CODES) {
@@ -20,7 +25,7 @@ test('names the app gave are shown in every language, names of the user as they 
     assert.notEqual(shownChatTitle('New Chat', t), 'New Chat', code);
     assert.notEqual(shownChatTitle('Untitled Chat', t), 'Untitled Chat', code);
     assert.equal(shownChatTitle(null, t), shownChatTitle('Untitled Chat', t), code);
-    assert.ok(!/Workspace/.test(shownWorkspaceName('Workspace 3', t)) && / 3$/.test(shownWorkspaceName('Workspace 3', t)), code);
+    assert.ok(!/Workspace/.test(shownWorkspaceName('Workspace 3', t)) && / [3\u06F3\u0663]$/.test(shownWorkspaceName('Workspace 3', t)), code);
     for (const own of ['New chat', 'New Chat about taxes', 'Steuer 2026', 'new chat']) assert.equal(shownChatTitle(own, t), own);
     for (const own of ['Workspace', 'My Workspace 3', 'Workspace 3b', 'workspace 3', 'Workspace Berlin']) assert.equal(shownWorkspaceName(own, t), own);
   }
@@ -56,6 +61,23 @@ test('the phones know the same stored forms, and have the same words for them', 
     assert.ok(read(`android/app/src/main/res/values-${code}/strings.xml`).includes(`<string name="my_documents">${dict(code)['My documents']}</string>`), code);
     assert.equal(ios[code === 'zh' ? 'zh-Hans' : code].stringUnit.value, dict(code)['My documents'], code);
   }
+});
+
+test('the number of a workspace is written like the other counts of the app, in all three apps', async () => {
+  const fa = tr('fa');
+  const word = fa('Workspace');
+  assert.equal(shownWorkspaceName('Workspace 13', fa), `${word} \u06F1\u06F3`);
+  assert.equal(shownWorkspaceName('Workspace 13', de), 'Arbeitsbereich 13');
+  for (const code of CODES) assert.equal(shownWorkspaceName('Workspace 4', tr(code)), `${dict(code).Workspace} ${formatCount(4, localeFor(code, [], 'auto'))}`, code);
+  // found with either digits
+  for (const typed of [`${word} \u06F1\u06F3`, `${word} 13`]) {
+    assert.deepEqual(storedNames(typed, fa), ['Workspace 13']);
+    const all = await searchEverything(typed, fa, async (q) => ({ workspaces: q === 'Workspace 13' ? [{ id: 2, name: q }] : [] }));
+    assert.deepEqual(all.workspaces, [{ id: 2, name: `${word} \u06F1\u06F3` }]);
+  }
+  const read = (f) => readFileSync(new URL(`../../mobile/${f}`, import.meta.url), 'utf8');
+  assert.match(read('android/app/src/main/java/com/starkllm/app/ui/Names.kt'), /workspace_numbered, Words\.number\(it, /);
+  assert.match(read('ios/StarkLLM/L.swift'), /format\("workspace_numbered", number\(\$0\)\)/);
 });
 
 test('an unnamed workspace gets a name that is free also as it is shown', () => {

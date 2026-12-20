@@ -29,7 +29,7 @@ enum L {
     /// the name of a workspace as it is shown: one the PC gave ("Workspace 3", "My documents") in the language of the app
     static func workspaceName(_ name: String) -> String {
         if GivenNames.isMyDocuments(name) { return String(localized: "my_documents") }
-        return GivenNames.workspaceNumber(name).map { format("workspace_numbered", $0) } ?? name
+        return GivenNames.workspaceNumber(name).map { format("workspace_numbered", number($0)) } ?? name
     }
 
     /// A file name to show: after an Arabic letter the numbers of a date would be laid out in reverse order
