@@ -25,7 +25,7 @@ struct DaysLeftTests {
 
     private func model(_ service: FakeChat) -> PCModel {
         let pc = PCModel(pc: paired, service: service, prefs: UserDefaults(suiteName: UUID().uuidString)!)
-        pc.timeZone = berlin
+        pc.timeZone = { self.berlin }
         return pc
     }
 
@@ -79,6 +79,33 @@ struct DaysLeftTests {
         service.deadlinesFail = .unreachable
         await pc.loadDeadlines()
         #expect(pc.deadlinesKept && pc.connectionText == String(localized: "not_connected"))
+    }
+
+    @Test func aSilentPCOrAFailedQuietReadLeavesAListThatSaysItIsOld() async {
+        let service = FakeChat()
+        let pc = model(service)
+        await pc.refresh()
+        service.deadlinesFail = .noAnswer
+        await pc.refresh()
+        #expect(pc.deadlinesKept && pc.connectionText == String(localized: "connection_busy"))
+        service.deadlinesFail = nil
+        await pc.loadDeadlines()
+        #expect(!pc.deadlinesKept)
+        service.deadlinesFail = .server
+        await pc.refreshDeadlines()
+        #expect(pc.deadlinesKept)
+    }
+
+    @Test func aNewTimeZoneCountsFromTheDateThere() async {
+        let service = FakeChat()
+        service.deadlineList = #"{"deadlines":[{"key":"a","date":"2026-12-22","state":"soon","days":2}]}"#
+        let pc = model(service)
+        pc.now = { self.at(12, 20, 23, 0) }
+        await pc.refresh()
+        #expect(pc.deadlines?.first?.days == 2)
+        pc.timeZone = { TimeZone(identifier: "Asia/Tokyo")! }      // there it is the 21st already
+        pc.dayChanged()
+        #expect(pc.deadlines?.first?.days == 1)
     }
 
     @Test func theDayChangingKeepsTheOldListMarked() async {
