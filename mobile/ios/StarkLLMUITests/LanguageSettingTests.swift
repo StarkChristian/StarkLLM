@@ -19,7 +19,7 @@ final class LanguageSettingTests: XCTestCase {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         XCTAssert(settings.wait(for: .runningForeground, timeout: 10), "the iPhone's settings did not open")
         sleep(3)
-        // the Simulator (27.3) stays on the page where the settings were last, so only a real iPhone shows the app's page
+        // the Simulator (27.3) stays on the page where the settings were last; the way to the app's page is to be seen on an iPhone
         shot("iphone-settings", of: settings)
         settings.terminate()
     }
