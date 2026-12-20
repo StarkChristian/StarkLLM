@@ -322,6 +322,129 @@ class RealPcTest {
         assertEquals(listOf("Wartet"), pc.questions)
     }
 
+    private val chatsAsked get() = pcs.last().asked.map { it.getValue("message").jsonPrimitive.content to it.getValue("chat").jsonPrimitive.content.toInt() }
+
+    /** the PC is there again: the app sees it at its next try */
+    private fun back(vm: AppViewModel, pc: RealPc) {
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("all sent") { vm.state.value.queueSending == null && vm.state.value.queue.none { !it.failed } }
+    }
+
+    private fun askOffline(vm: AppViewModel, vararg texts: String) = texts.forEach { text ->
+        val before = vm.state.value.queue.size
+        assertTrue(vm.ask(text))
+        until("$text waits") { vm.state.value.queue.size == before + 1 && vm.state.value.answeringFor == null }
+    }
+
+    @Test
+    fun s44_questionsOfOneNewChatGoIntoOneChat() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Eins", "Zwei", "Drei")
+        // the new chat stays open and shows all three as waiting
+        val open = vm.state.value.screen as Screen.Chat
+        assertNull(open.chatId)
+        assertEquals(vm.state.value.queue.map { it.id }, open.kept)
+        // another new chat stays a chat of its own
+        newChat(vm)
+        assertTrue((vm.state.value.screen as Screen.Chat).kept.isEmpty())
+        askOffline(vm, "Anders", "Auch anders")
+        back(vm, pc)
+        assertEquals(listOf("Eins", "Zwei", "Drei", "Anders", "Auch anders"), pc.questions)
+        val chats = chatsAsked.map { it.second }
+        assertEquals("two new chats are two chats on the PC: $chats", listOf(chats[0], chats[0], chats[0], chats[3], chats[3]), chats)
+        assertTrue(chats[0] != chats[3])
+        // the open one shows its questions with their answers
+        val now = vm.state.value.screen as Screen.Chat
+        assertEquals(chats[3], now.chatId)
+        until("shown") { vm.state.value.lines.filter { it.role == "user" }.map { it.text } == listOf("Anders", "Auch anders") }
+        assertTrue(now.kept.isEmpty())
+    }
+
+    @Test
+    fun s45_theQuestionsStayTogetherAfterTheAppEnded() {
+        val pc = pc()
+        paired(pc)
+        val first = startApp()
+        home(first)
+        pc.tell("offline/on")
+        newChat(first)
+        askOffline(first, "Eins", "Zwei")
+        end(first)
+        pc.tell("offline/off")
+        val vm = startApp()
+        home(vm)
+        until("sent") { vm.state.value.queue.isEmpty() && vm.state.value.queueSending == null && pc.questions.size == 2 }
+        assertEquals(1, chatsAsked.map { it.second }.distinct().size)
+    }
+
+    @Test
+    fun s46_theFirstOneCancelledTheNextMakesTheChatAndAFailedOneFollows() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Weg", "Fehler", "Zwei", "Drei")
+        vm.cancelQueued(vm.state.value.queue.first { it.text == "Weg" }.id)
+        // one the PC refused before
+        val failed = vm.state.value.queue.first { it.text == "Fehler" }.id
+        QuestionQueue.of(app).markFailed(failed)
+        change(vm) { it.copy(queue = QuestionQueue.of(app).forPc(it.link!!.id)) }
+        back(vm, pc)
+        assertEquals(listOf("Zwei", "Drei"), pc.questions)
+        vm.sendAgain(failed)
+        until("sent again") { pc.questions == listOf("Zwei", "Drei", "Fehler") && vm.state.value.queue.isEmpty() }
+        assertEquals("all in one chat: $chatsAsked", 1, chatsAsked.map { it.second }.distinct().size)
+    }
+
+    @Test
+    fun s47_aQuestionAskedDirectlyTakesTheWaitingOnesWithIt() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Wartet")
+        pc.tell("offline/off")
+        // the PC is back, the app has not looked for it yet: the next question goes out at once
+        assertTrue(vm.ask("Direkt"))
+        until("direct") { pc.questions.firstOrNull() == "Direkt" && vm.state.value.answeringFor == null }
+        val chat = (vm.state.value.screen as Screen.Chat).chatId
+        assertNotNull(chat)
+        assertEquals("the waiting one knows its chat", listOf(chat), vm.state.value.queue.map { it.chatId }.ifEmpty { listOf(chat) })
+        pass(31); pass(31)
+        until("sent") { vm.state.value.queue.isEmpty() && pc.questions == listOf("Direkt", "Wartet") }
+        assertEquals(listOf(chat, chat), chatsAsked.map { it.second })
+    }
+
+    @Test
+    fun s48_askedWhileTheFirstOneIsOnItsWayWithoutANumber() {
+        val pc = pc()
+        paired(pc)
+        val vm = startApp()
+        home(vm)
+        pc.tell("offline/on")
+        newChat(vm)
+        askOffline(vm, "Eins")
+        pc.tell("hold/on")
+        pc.tell("offline/off")
+        pass(31); pass(31)
+        until("on its way") { vm.state.value.queueSending != null && pc.questions == listOf("Eins") }
+        assertTrue(vm.ask("Zwei"))
+        assertEquals("it waits behind the first", listOf("Eins", "Zwei"), vm.state.value.queue.map { it.text })
+        assertNull(vm.state.value.answeringFor)
+        Thread.sleep(200)
+        assertEquals(listOf("Eins"), pc.questions)
+    }
+
     @Test
     fun s13_aPcThatIsStillStartingIsWaitedFor() {
         val pc = pc()

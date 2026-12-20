@@ -105,8 +105,8 @@ sealed interface Screen {
     data object Home : Screen
     data object Workspaces : Screen
     data class Chats(val workspace: Workspace) : Screen
-    // nonce: this opening of the chat (an answer still coming in belongs to it); kept: questions waiting from it while new (#572)
-    data class Chat(val workspace: Workspace, val chatId: Int?, val title: String, val from: Screen, val nonce: Long = System.nanoTime(), val kept: List<String> = emptyList()) : Screen
+    // nonce: this opening of the chat (an answer still coming in belongs to it), random because waiting questions store it; kept: questions waiting from it while new (#572)
+    data class Chat(val workspace: Workspace, val chatId: Int?, val title: String, val from: Screen, val nonce: Long = kotlin.random.Random.nextLong(), val kept: List<String> = emptyList()) : Screen
     data object Deadlines : Screen
     data object ThisPc : Screen
     data object Settings : Screen
