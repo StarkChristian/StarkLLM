@@ -47,6 +47,15 @@ class UnreadPicture(ValueError):
                              "Reading photos and scans, or add a clearer photo.")
 
 
+class WeakPictureModel(UnreadPicture):
+    """The reason of a picture that only a model could read which hardly reads writing (picture_model.py), with the one
+    that is recommended for this PC."""
+
+    def __init__(self, model: str, better: str):
+        ValueError.__init__(self, f"The picture model {model} can hardly read writing, so this picture was not read. Install "
+                                  f"{better} in the Model Hub (recommended for this PC), then re-index the document.")
+
+
 def _uncased(word: str) -> bool:
     """A word of a script without capitals (Arabic, Persian, Chinese, Japanese): its shape says nothing of nonsense."""
     return word.lower() == word.upper()
