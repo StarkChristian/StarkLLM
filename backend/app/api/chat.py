@@ -646,7 +646,7 @@ async def _gather_documents(ct):
     # ---- Intent Classification (Routing)
     ct.is_rag_intent = False
     # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
-    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or world_time.asked(req.message))
+    ct.no_documents = not ct.tool_result_turn and (asked_without_documents(req.message) or world_time.asked_in_chat(ct))
     if ct.tool_result_turn:
         logger.info("Intent Classification: TOOL RESULT")
     elif ct.no_documents and not getattr(req, "use_web_search", False):

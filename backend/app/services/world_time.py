@@ -4,7 +4,8 @@
 It was 00:29 of the next day, UTC+3:30, and Iran has had no summer time since 2022. A clock and the time zone data know
 that, so for a question about the time (asked(): now, "when it is 3 pm here", "how many hours ahead") section() puts the
 time, the date with its weekday and the difference to this PC into the prompt. Any other question adds nothing: "what time
-does the shop open in Paris" asks for no time zone.
+does the shop open in Paris" asks for no time zone. A short follow-up ("and in Tokyo?", "and here?") is the same question
+about another place, but only when the question right before it, or the one before a row of such follow-ups, asked for the time.
 
 "Here" is the zone of this PC (in Docker the one the app passes on, STARKLLM_TZ). The zones come from the time zone data of
 the system, on Windows, which has none of this kind, from the tzdata package (requirements.txt); no network is needed. The places are in world_places.json: every
@@ -18,7 +19,7 @@ import unicodedata
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from functools import lru_cache
 from pathlib import Path
-from typing import List, NamedTuple, Optional, Tuple
+from typing import List, NamedTuple, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 from app.services.locale_rules import normalize_digits
@@ -137,6 +138,23 @@ _HAN["两"] = 2
 _HAN_HOUR = re.compile(r"(十[一二]|[一二两三四五六七八九十])(?=[点點時时](?!间|間))")
 
 
+# "and in Tokyo?": the whole message is a place or "here" with nothing but these words around it (_plain)
+_LEAD = (r"and|but|so|then|ok(?:ay)?|also|now|what about|how about|what is it|"
+         r"und|aber|dann|jetzt|was ist mit|wie ist (?:es|das)|wie sieht es|et|mais|alors|maintenant|qu'en est-il|"
+         r"y|pero|entonces|ahora|que tal|e|ed|ma|allora|adesso|invece|peki|ya|ve|simdi|"
+         r"\u0648|\u0641|\u0637\u06cc\u0628|\u0648?\u0645\u0627\u0630\u0627 \u0639\u0646|\u0648?\u0627\u0644\u0627\u0646|\u067e\u0633|\u062e\u0628|\u062e\u0648\u0628|\u0627\u06a9\u0646\u0648\u0646")
+_PREPOSITION = (r"in|at|for|im|fur|auf|bei|a|en|au|aux|pour|de|du|des|para|ad|al|alla|ai|agli|negli|nel|nella|nei|per|di|"
+                r"[\u0648\u0641]?\u0641\u06cc|\u0648?\u062f\u0631|\u062a\u0648|\u062a\u0648\u06cc|\u0628\u0631\u0627\u06cc|\u0648?\u0628|\u0639\u0646")
+_ARTICLE = r"the|der|die|das|den|dem|le|la|les|el|los|las|il|lo|gli|i"
+_TAIL = (r"(?:right )?now|then|there|jetzt|gerade|dann|dort|aus|maintenant|alors|la-bas|ahora|entonces|alli|ora|adesso|invece|simdi|"
+         r"su an(?:da)?|orada|peki|ne|nasil|ise|icin|\u0627\u0644\u0627\u0646|\u0627\u06a9\u0646\u0648\u0646|\u0647\u0646\u0627\u06a9|\u0686\u06cc|\u0686\u0647|\u0686\u0637\u0648\u0631|\u0686\u0637\u0648\u0631\u0647|\u0647\u0645|\u0627\u0648\u0646\u062c\u0627|\u0627\u0646\u062c\u0627")
+_WHERE = rf"(?:(?:{_PREPOSITION}) )?(?:(?:{_ARTICLE}) |[ld]')?[\x02\x03](?:'?n?[dt][ae]\b)?"
+_FOLLOW_UP = re.compile(
+    rf"[^\w\x02\x03]*(?:(?:{_LEAD})[ ,]+)*{_WHERE}(?:(?:,? (?:and|or|und|oder|et|ou|y|o|e|ve|\u0648|\u06cc\u0627|\u0627\u0648) |, ?){_WHERE})*(?:[ ,]+(?:{_TAIL}))*[^\w\x02\x03]*|"
+    r"(?:那么|那|然后|可是|それでは|それじゃあ?|では|じゃあ?|でも|あと)*[、, ]*(?:在|现在|今)*[\x02\x03](?:(?:[、, ]|和|跟|と)+[\x02\x03])*"
+    r"(?:现在|那边|那里|呢|怎么样|的话|の場合|は|では|だと|なら|今|どうですか|どう|ですか|でしょうか|[、, ])*[?.!。 ]*")
+
+
 def _with_figures(text: str) -> str:
     text = _SPOKEN.sub(lambda m: (m.group("lead") or "") + str(_NUMBERS[m.group("a") or m.group("b")]), text)
     return _HAN_HOUR.sub(lambda m: str(10 + _HAN[m.group(1)[1]] if len(m.group(1)) == 2 else _HAN[m.group(1)]), text)
@@ -173,12 +191,11 @@ class Asked(NamedTuple):
     here: List[int]
     text: str                                # the question, places and "here" as one character each
     clock: Optional[tuple]
+    message: str = ""                        # as it was written; for a follow-up the question it goes back to
 
 
-def read(message: str) -> Optional[Asked]:
-    """What a question about the time in the world asks, None for every other message."""
-    if not message or len(message) > 600:
-        return None
+def _marked(message: str) -> Tuple[str, List[Tuple[Place, int]]]:
+    """The message in plain letters with one character for each place and "here", and the places with their position."""
     rule, by_name = _places()
     text = _with_figures(_plain(re.sub(r"(?<![\w.])US(?![\w.])", "\x04", re.sub(r"\b([Ii]n) (?:LA|L\.A\.)(?!\w)", r"\1 Los Angeles", message))))
     found = []
@@ -190,17 +207,42 @@ def read(message: str) -> Optional[Asked]:
     text = re.sub(r"\s+", " ", _HERE.sub(HERE, rule.sub(place, text))).strip()
     at = [m.start() for m in re.finditer(PLACE, text)]
     places = [(p, i) for several, i in zip(found, at) for p in several]
-    now, difference = bool(_NOW.search(text)), bool(_DIFFERENCE.search(text)) and bool(places)
-    if not (now or difference):
-        return None
     in_cities = {p.country for p, _ in places if p.city}
-    places = [(p, i) for p, i in places if p.city or p.country not in in_cities]
-    return Asked(now, difference, places[:MAX_PLACES], [m.start() for m in re.finditer(HERE, text)], text, _clock(text))
+    return text, [(p, i) for p, i in places if p.city or p.country not in in_cities]
 
 
-def asked(message: str) -> bool:
+def is_short(message: str) -> bool:
+    """Nothing but a place or "here": a question about the time only when one stands right before it."""
+    return bool(message) and len(message) <= 80 and bool(_FOLLOW_UP.fullmatch(_marked(message)[0]))
+
+
+def read(message: str, before: Sequence[str] = ()) -> Optional[Asked]:
+    """What a question about the time in the world asks, None for every other message. before: what the user wrote before
+    it in this chat, the oldest first; only a short follow-up looks at it."""
+    if not message or len(message) > 600:
+        return None
+    text, places = _marked(message)
+    now, difference = bool(_NOW.search(text)), bool(_DIFFERENCE.search(text)) and bool(places)
+    here = [m.start() for m in re.finditer(HERE, text)]
+    if now or difference:
+        return Asked(now, difference, places[:MAX_PLACES], here, text, _clock(text), message)
+    if not before or not is_short(message):
+        return None
+    earlier = next((m for m in reversed(before) if not is_short(m)), "")
+    question = read(earlier)
+    if not question:
+        return None
+    # the same question with the new places; the place whose clock shows the named time, or the first of two compared, stays
+    source = _source(question) if question.clock else question.places[0][0] if question.difference and len(question.places) > 1 else None
+    kept = [(p, i) for p, i in question.places if p == source][:1]
+    start = len(question.text) + 200  # far from the named time, so that it stays the time of its own place
+    places = kept + [(p, i + start) for p, i in places if p != source]
+    return question._replace(places=places[:MAX_PLACES], here=question.here + [i + start for i in here], text=question.text + " " * 200 + text)
+
+
+def asked(message: str, before: Sequence[str] = ()) -> bool:
     """The message asks for nothing but the time somewhere: no document is searched for it."""
-    question = read(message)
+    question = read(message, before)
     return bool(question) and len(re.findall(r"\w+", question.text)) <= 25 and not re.search(
         r"document|dokument|letter|brief|\bmail|lettre|carta|lettera|belge|mektup|termin|appointment|meeting|\u0646\u0627\u0645\u0647|\u0633\u0646\u062f|\u0631\u0633\u0627\u0644|\u0648\u062b\u06cc\u0642|文件|信件|書類|手紙|\.(?:pdf|txt|docx?)", question.text)
 
@@ -293,12 +335,13 @@ UNKNOWN = ("- The question names no place StarkLLM knows. If it asks about anoth
            "and ask for the country or a large city nearby; never guess.\n")
 
 
-def section(message: str, language: Optional[str] = None, now: Optional[datetime] = None, here: Optional[tzinfo] = None) -> str:
+def section(message: str, language: Optional[str] = None, now: Optional[datetime] = None, here: Optional[tzinfo] = None,
+            before: Sequence[str] = ()) -> str:
     """The lines for the prompt, "" when the message asks for no time. now: an aware datetime; here: the zone of the PC
     (both only for tests). Never raises."""
     try:
-        question = read(message)
-        return _lines(question, message, language, now or datetime.now(timezone.utc), here) if question else ""
+        question = read(message, before)
+        return _lines(question, question.message, language, now or datetime.now(timezone.utc), here) if question else ""
     except Exception:  # a fact of its own may never cost the answer
         return ""
 
@@ -364,8 +407,21 @@ def _converted(question: Asked, message: str, language: Optional[str], now: date
 REMINDER = "The times for this question stand under WORLD TIME: copy the one that answers it, with its weekday and date, and work none out yourself."
 
 
+def asked_in_chat(ct) -> bool:
+    """asked() for a chat turn. Keeps in ct.world_before what the user wrote before a short follow-up."""
+    ct.world_before = []
+    if is_short(ct.req.message) and ct.req.chat_id:
+        from app.db import models
+        rows = [m for (m,) in ct.db.query(models.Message.content).filter(models.Message.chat_id == ct.chat_obj.id, models.Message.role == "user")
+                .order_by(models.Message.created_at.desc(), models.Message.id.desc()).limit(12).all()][::-1]
+        # the message being answered is the last one of its wording
+        ct.world_before = rows[:next((i for i in range(len(rows) - 1, -1, -1) if rows[i] == ct.req.message), len(rows))]
+    return asked(ct.req.message, ct.world_before)
+
+
 def for_chat(ct) -> str:
     """The part for the prompt of a chat turn (api/chat.py); kept in ct.world_time, since an answer may quote it."""
     from app.services.chat_pipeline.answer_text import answer_language_code
-    ct.world_time = "" if ct.tool_result_turn else section(ct.req.message, answer_language_code(ct.req.message, ct.req.language))
+    ct.world_time = "" if ct.tool_result_turn else section(ct.req.message, answer_language_code(ct.req.message, ct.req.language),
+                                                           before=getattr(ct, "world_before", ()))
     return ct.world_time
