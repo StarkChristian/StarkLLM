@@ -433,6 +433,50 @@ class RealPcTest {
         assertTrue("nothing waits", vm.state.value.queue.isEmpty())
         Thread.sleep(300)
         assertEquals(1, pc.questions.size)
+        // the PC was told, with the id of this question and this phone in front of it
+        assertEquals(listOf(pc.asked.single().getValue("request_id").jsonPrimitive.content), pc.stops)
+        assertTrue(pc.stops.single().startsWith("phone:"))
+        assertEquals("saved as stopped, not as a broken connection", "stopped", pc.lastAnswer?.second)
+        assertEquals("the chat says so too", "stopped", vm.state.value.lines.last().status)
+        assertTrue(vm.state.value.lines.last().text.contains("Wort2"))
+    }
+
+    @Test
+    fun s39_stopWithAPcUpTo283EndsTheAnswerAsBefore() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("old")
+        pc.tell("answer/300/20")
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Lang")
+        until("streams") { vm.state.value.lines.lastOrNull()?.text?.contains("Wort2") == true }
+        vm.stop()
+        until("stopped") { vm.state.value.answeringFor == null }
+        until("the PC saw the closed connection") { pc.lastAnswer?.second == "incomplete" }
+        assertNull("no error", vm.state.value.notice)
+        assertTrue("nothing waits", vm.state.value.queue.isEmpty())
+        assertTrue("the old PC was not told", pc.stops.isEmpty())
+        assertFalse(vm.state.value.lines.last().streaming)
+        assertTrue(vm.state.value.lines.last().text.contains("Wort2"))
+    }
+
+    @Test
+    fun s40_stopBeforeTheFirstWordClosesAtOnceAndThePcIsTold() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("hold/on")
+        val vm = startApp()
+        home(vm)
+        newChat(vm)
+        vm.ask("Lang")
+        until("asked") { pc.questions.size == 1 }
+        vm.stop()
+        until("stopped", 1_000) { vm.state.value.answeringFor == null }
+        until("told") { pc.stops == listOf(pc.asked.single().getValue("request_id").jsonPrimitive.content) }
+        assertNull("no error", vm.state.value.notice)
+        assertTrue("nothing waits", vm.state.value.queue.isEmpty())
     }
 
     @Test

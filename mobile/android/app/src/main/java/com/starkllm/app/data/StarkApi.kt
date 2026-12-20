@@ -11,7 +11,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -613,6 +615,15 @@ class StarkApi(
             calls.done()            // a complete answer: nothing left to close (a finished call is not touched)
             watcher.cancel()
         }
+    }
+
+    /**
+     * "Stop" on the PC: the model ends, and what it wrote is saved as stopped. Closing the connection ends the model as
+     * well, but the PC then takes the answer for a broken one. A PC up to 2.8.3 refuses this call.
+     */
+    suspend fun stopAnswer(requestId: String) = withContext(Dispatchers.IO) {
+        val body = buildJsonObject { put("request_id", requestId) }.toString().toRequestBody(JSON_TYPE)
+        check(execute("POST", "/api/v1/chat/stop", body)).close()
     }
 
     /** The calls of one answer, so that "Stop" can close them from another thread */

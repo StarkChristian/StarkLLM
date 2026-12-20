@@ -25,9 +25,11 @@ import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.Route
 import com.starkllm.app.data.Session
+import com.starkllm.app.data.STOPPED_MARK
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
+import com.starkllm.app.data.newRequestId
 import com.starkllm.app.data.onDay
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
@@ -67,6 +69,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = _state
     private var api: StarkApi? = null
     private var answer: Job? = null
+    private var asked: Asked? = null
     /** what runs for the PC in use; ended when another PC is used or it is unpaired, so that nothing late of it arrives */
     private var ofThisPc: Job = SupervisorJob(viewModelScope.coroutineContext[Job])
     private fun launchForPc(block: suspend CoroutineScope.() -> Unit): Job = viewModelScope.launch(ofThisPc, block = block)
@@ -379,7 +382,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadChat(a: StarkApi, chatId: Int) {
         val session = a.session(chatId)
         val lines = session.messages.filter { it.role == "user" || it.role == "assistant" }
-            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources), status = it.status) }
+            .map { ChatLine(it.role, if (it.content.trim() == STOPPED_MARK) "" else it.content, AnswerSources.from(it.sources), status = it.status) }
         _state.update { s ->
             val screen = s.screen
             if (screen is Screen.Chat && screen.chatId == chatId) s.copy(lines = lines, screen = screen.copy(title = session.title)) else s
@@ -440,20 +443,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 lines = it.lines + ChatLine("user", question) + ChatLine("assistant", "", streaming = true))
         }
         AnswerService.start(getApplication())
-        // the PC answered at all: a failure after this is a cut-off answer, not a question to keep for later
-        var reached = false
+        val requestId = newRequestId()
+        val now = Asked(a, requestId).also { asked = it }
         // the chat of this question (a new chat gets its number from the PC with the first answer)
         var askedIn: Int? = screen.chatId
         val request = ChatRequest(screen.workspace.id, screen.chatId, question, language = Locale.getDefault().language,
-            model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase, useWebSearch = s0.useWebSearch && s0.offersWebSearch)
+            model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase, useWebSearch = s0.useWebSearch && s0.offersWebSearch, requestId = requestId)
         answer = launchForPc {
             try {
                 val chatId = a.ask(request, onChat = { id ->
-                    reached = true
+                    now.reached = true
                     askedIn = id
                     here { s -> s.copy(screen = (s.screen as Screen.Chat).let { sc -> if (sc.chatId == null) sc.copy(chatId = id) else sc }) }
                 }) { sofar ->
-                    reached = true
+                    now.reached = true
                     here { s -> s.copy(lines = s.lines.dropLast(1) + ChatLine("assistant", sofar, streaming = true)) }
                 }
                 // the source line and the quotation check are saved with the answer once it is complete
@@ -478,7 +481,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     _state.update { it.copy(hello = null) }
                     waitForPc()
-                } else if (!reached && keepsForLater(e)) {
+                } else if (!now.reached && keepsForLater(e)) {
                     val kept = keep(screen, request)
                     // the question waits on the phone (keep); the chat stays open and shows it as waiting (#572)
                     here { s -> s.copy(lines = s.lines.dropLast(2)) }
@@ -506,7 +509,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stop() {
-        answer?.cancel()
+        answer?.let { asked?.stop(viewModelScope, it) }
     }
 
     // ---- questions that wait for the PC
