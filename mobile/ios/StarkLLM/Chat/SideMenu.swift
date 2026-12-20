@@ -1,0 +1,176 @@
+import StarkCore
+import SwiftUI
+
+/// The side menu (the Android app's `ui/Drawer.kt`): the PC and its state, the big New chat button, search and the
+/// workspace, the chats of that workspace by day (held long, one can be deleted), then the places.
+struct SideMenu: View {
+    let pc: PCModel?
+    let pcs: [PairedPC]
+    /// the top of the stack: its row is marked
+    let current: AppRoute?
+    /// nil: Home
+    let go: (AppRoute?) -> Void
+    let select: (PairedPC) -> Void
+    let add: () -> Void
+    @Environment(\.appTheme) private var theme
+    @State private var query = ""
+    @State private var toDelete: ChatSummary?
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 10) {
+                    Brand.logo.resizable().scaledToFit().frame(width: 30, height: 30).accessibilityHidden(true)
+                    Text(verbatim: "StarkLLM").font(.title3.weight(.heavy)).accessibilityAddTraits(.isHeader)
+                }
+                .padding(.horizontal, 8).padding(.vertical, 10)
+                if let pc { paired(pc) }
+                Divider().padding(.vertical, 8)
+                place("nav_home", id: "home", on: current == nil, route: nil) { Image(systemName: "house") }
+                if let pc {
+                    place("nav_deadlines", id: "deadlines", on: current == .deadlines, count: pc.deadlines.map { openDeadlines($0).count },
+                          route: .deadlines) { Image(systemName: "calendar") }
+                    place("nav_this_pc", id: "pc", on: current == .pc, route: .pc) { Brand.lucyIcon(size: 22, reachable: pc.reachable) }
+                }
+                place("nav_settings", id: "settings", on: current == .settings, route: .settings) { Image(systemName: "gearshape") }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .task(id: pc?.workspace?.id) {
+            if let pc, pc.workspacesRead, let ws = pc.workspace { await pc.loadChats(ws) }
+        }
+        .alert("delete_chat", isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }), presenting: toDelete) { chat in
+            Button("delete", role: .destructive) {
+                guard let pc, let ws = pc.workspace else { return }
+                Task {
+                    await pc.delete(chat, in: ws)
+                    // the open chat is gone: Home, not an empty page
+                    if pc.chats[ws.id]?.contains(where: { $0.id == chat.id }) == false, openChat == chat.id { go(nil) }
+                }
+            }
+            Button("cancel", role: .cancel) {}
+        } message: { chat in
+            Text(L.format("delete_chat_confirm", title(chat)))
+        }
+    }
+
+    @ViewBuilder private func paired(_ pc: PCModel) -> some View {
+        Menu {
+            ForEach(pcs) { p in
+                Button { if p.id != pc.pc.id { select(p) } } label: {
+                    if p.id == pc.pc.id { Label(p.pcName, systemImage: "checkmark") } else { Text(verbatim: p.pcName) }
+                }
+            }
+            Button("add_pc", systemImage: "plus", action: add)
+        } label: {
+            HStack(spacing: 10) {
+                Brand.lucyIcon(reachable: pc.reachable)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: pc.pc.pcName).font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
+                    Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.down").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(theme.bg, in: .rect(cornerRadius: 14))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("menu_pcs")
+        // the first thing in the menu that does something (owner, 14 December: it must be easy to find)
+        Button { if let ws = pc.workspace { go(.chat(pc.newChat(in: ws))) } } label: {
+            Label("new_chat", systemImage: "square.and.pencil").font(.headline).foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(theme.fill, in: .rect(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .opacity(pc.workspace == nil ? 0.5 : 1)
+        .disabled(pc.workspace == nil)
+        .accessibilityIdentifier("menu_new_chat")
+        .padding(.vertical, 8)
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).accessibilityHidden(true)
+            TextField("search_chats", text: $query, prompt: Text("search_chats").foregroundStyle(Brand.quiet))
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("menu_search")
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 44)
+        .background(theme.bg, in: .rect(cornerRadius: 12))
+        if let workspaces = pc.workspaces, let workspace = pc.workspace {
+            Menu {
+                Picker("workspaces", selection: Binding(get: { workspace.id }, set: { pc.workspaceID = $0 })) {
+                    ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                }
+            } label: {
+                Label(workspace.name, systemImage: "folder").font(.footnote).lineLimit(1)
+                    .padding(.horizontal, 12).frame(minHeight: 44)
+            }
+            .accessibilityLabel(Text("workspaces"))
+            .accessibilityValue(Text(verbatim: workspace.name))
+            .accessibilityIdentifier("menu_workspace")
+            chats(pc, in: workspace)
+        }
+    }
+
+    @ViewBuilder private func chats(_ pc: PCModel, in workspace: Workspace) -> some View {
+        if let all = pc.chats[workspace.id] {
+            let groups = chatGroups(all, query: query)
+            if groups.isEmpty { Text("no_chats").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
+            ForEach(groups, id: \.day) { group in
+                Text(LocalizedStringKey("chats_" + group.day.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(Brand.quiet)
+                    .padding(.horizontal, 12).padding(.top, 10)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(group.chats) { chat in
+                    row(on: openChat == chat.id) { go(.chat(pc.open(chat, in: workspace))) } label: {
+                        Text(verbatim: title(chat)).font(.subheadline).lineLimit(2).multilineTextAlignment(.leading)
+                    }
+                    .contextMenu {
+                        if pc.canSend { Button("delete_chat", systemImage: "trash", role: .destructive) { toDelete = chat } }
+                    }
+                    .accessibilityIdentifier("menu_chat")
+                }
+            }
+        } else if pc.busy {
+            Text("loading").font(.footnote).foregroundStyle(Brand.quiet).padding(12)
+        }
+    }
+
+    private var openChat: Int? { if case .chat(let chat) = current { chat.chatID } else { nil } }
+
+    private func title(_ chat: ChatSummary) -> String { chat.title.isEmpty ? String(localized: "new_chat") : chat.title }
+
+    private func place(_ name: LocalizedStringKey, id: String, on: Bool, count: Int? = nil, route: AppRoute?,
+                       @ViewBuilder icon: () -> some View) -> some View {
+        let icon = icon()
+        return row(on: on) { go(route) } label: {
+            HStack(spacing: 12) {
+                icon.foregroundStyle(theme.tint).frame(width: 26)
+                Text(name)
+                Spacer(minLength: 4)
+                if let count, count > 0 { Text(count, format: .number).font(.footnote).foregroundStyle(Brand.quiet) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("menu_" + id)
+    }
+
+    private func row(on: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
+        Button(action: action) {
+            label()
+                .foregroundStyle(Color.primary)
+                .fontWeight(on ? .semibold : nil)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(on ? theme.tint.opacity(0.18) : .clear, in: .rect(cornerRadius: 12))
+                .contentShape(.rect(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}

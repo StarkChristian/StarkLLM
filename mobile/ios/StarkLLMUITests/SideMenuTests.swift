@@ -1,0 +1,107 @@
+import XCTest
+
+/// The side menu in the demo (chat page F, step I1): every place and a chat is reached through it. MENU_LANG takes the
+/// pictures in another language (fa: the menu comes from the right). Not part of CI.
+@MainActor
+final class SideMenuTests: XCTestCase {
+    private let app = XCUIApplication()
+    private var language: String { ProcessInfo.processInfo.environment["MENU_LANG"] ?? "en" }
+    private var menuShown: Bool { app.buttons["menu_home"].exists && app.buttons["menu_home"].isHittable }
+
+    override func setUp() {
+        continueAfterFailure = false
+        app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        // MENU_SIZE: a UIContentSizeCategory name
+        if let size = ProcessInfo.processInfo.environment["MENU_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 15))
+    }
+
+    override func tearDown() { XCUIDevice.shared.orientation = .portrait }
+
+    func testPlaces() {
+        sleep(2)
+        shot("1-home")
+        app.openMenu()
+        XCTAssert(app.buttons["menu_home"].isSelected)
+        shot("2-menu")
+        let side = app.buttons["menu_home"].frame.midX < app.frame.midX
+        XCTAssertEqual(side, !["ar", "fa"].contains(language), "the menu is on the wrong side")
+        app.go(to: .deadlines)
+        shot("3-deadlines")
+        app.openMenu()
+        XCTAssert(app.buttons["menu_deadlines"].isSelected)
+        app.go(to: .pc)
+        app.go(to: .settings)
+        shot("4-settings")
+        app.go(to: .home)
+        XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 5))
+        // an iPad sideways: the menu stands beside Home and has no button; a phone is too low for that
+        let beside = UIDevice.current.userInterfaceIdiom == .pad
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        XCTAssertEqual(menuShown, beside)
+        XCTAssertNotEqual(app.buttons["menu_button"].exists, beside)
+        shot("7-home-landscape")
+    }
+
+    func testChatsOfTheMenu() {
+        app.openMenu()
+        let chat = app.buttons.matching(identifier: "menu_chat").firstMatch
+        XCTAssert(chat.waitForExistence(timeout: 10), "no chats in the menu")
+        let search = app.textFields["menu_search"]
+        search.tap()
+        search.typeText("zzz")
+        XCTAssert(chat.waitForNonExistence(timeout: 3), "the search keeps chats without the text")
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        XCTAssert(chat.waitForExistence(timeout: 3))
+        chat.tap()
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5), "the chat did not open")
+        shot("5-chat")
+        app.openMenu()
+        app.buttons["menu_new_chat"].tap()
+        let again = app.buttons["new_chat_in_chat"]
+        XCTAssert(again.waitForExistence(timeout: 5), "no new chat from the menu")
+        expectation(for: NSPredicate(format: "isEnabled == false"), evaluatedWith: again)
+        waitForExpectations(timeout: 5)
+    }
+
+    /// closed by a tap beside it and by a swipe; opened by a swipe from the edge of Home
+    func testGestures() throws {
+        app.openMenu()
+        try XCTSkipUnless(app.buttons["menu_button"].exists || app.buttons["menu_close"].exists, "the menu stands beside the screens here")
+        let rtl = ["ar", "fa"].contains(language)
+        let at = { (x: Double) in self.app.coordinate(withNormalizedOffset: CGVector(dx: rtl ? 1 - x : x, dy: 0.6)) }
+        at(0.97).tap()
+        XCTAssert(app.buttons["menu_home"].waitForNonExistence(timeout: 3), "a tap beside the menu does not close it")
+        at(0.01).press(forDuration: 0.05, thenDragTo: at(0.7))
+        XCTAssert(app.buttons["menu_home"].waitForExistence(timeout: 3), "a swipe from the edge does not open the menu")
+        at(0.6).press(forDuration: 0.05, thenDragTo: at(0.05))
+        XCTAssert(app.buttons["menu_home"].waitForNonExistence(timeout: 3), "a swipe does not close the menu")
+    }
+
+    /// turned to landscape and back: the same chat and the text in its field are still there
+    func testTurning() {
+        app.buttons["new_chat_button"].tap()
+        XCTAssert(app.buttons["new_chat_in_chat"].waitForExistence(timeout: 5))
+        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        field.tap()
+        field.typeText("Is my rent paid?")
+        for (name, turn) in [("landscape", UIDeviceOrientation.landscapeLeft), ("portrait", .portrait)] {
+            XCUIDevice.shared.orientation = turn
+            sleep(2)
+            shot("6-\(name)")
+            XCTAssert(app.buttons["new_chat_in_chat"].exists, "the chat is gone after turning to \(name)")
+            XCTAssert(app.descendants(matching: .any).matching(NSPredicate(format: "value == 'Is my rent paid?'")).firstMatch.exists,
+                      "the text is gone after turning to \(name)")
+        }
+    }
+
+    private func shot(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())   // of the app alone, landscape is cut off
+        picture.name = "\(language)-\(name)"
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+}

@@ -209,8 +209,7 @@ final class ScenarioTests: XCTestCase {
     }
 
     private func tab(_ index: Int) {
-        let bar = app.tabBars.buttons
-        if bar.count > index { bar.element(boundBy: index).tap() }
+        app.go(to: [.home, .deadlines, .pc, .settings][index])
     }
 
     /// M08 (demo only): the PC cannot be reached; the question waits visibly and is not lost

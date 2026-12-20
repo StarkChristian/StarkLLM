@@ -70,7 +70,7 @@ col.add(ids=["1", "2"], documents=["Rechnung Stadtwerke", "invoice"], embeddings
 assert col.count() == 2
 r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
 assert r["ids"][0] == ["1"], r
-from piper import PiperVoice
+from piper_tts import PiperVoice
 import pypdfium2, faster_whisper, av, pandas, numpy
 print("ok")
 PY

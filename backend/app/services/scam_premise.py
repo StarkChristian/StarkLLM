@@ -136,9 +136,15 @@ def top_file(results) -> Optional[str]:
     return _citation_filename(first.get("metadata") or {}) if isinstance(first, dict) and first.get("metadata") else None
 
 
-def asked_files(found: Iterable[str], message: str, top: Optional[str] = None) -> List[str]:
+def meant(warnings: Iterable[dict]) -> List[str]:
+    """The scam document the question clearly means, by its words and not by the search's order (meant_letter.py, #667;
+    marked in letter_checks._document_warnings)."""
+    return [w["file"] for w in warnings or [] if isinstance(w, dict) and w.get("meant") and w.get("file")]
+
+
+def asked_files(found: Iterable[str], message: str, top: Optional[str] = None, meant: Iterable[str] = ()) -> List[str]:
     """Of the documents with scam signs (found), those a question whether a letter is genuine asks about: the ones it
-    names, else the best match of the search when it is one of them; else none. Topol, #624 (15 Dec 2026, qwen3:14b,
+    names, else the one it clearly means (meant), else the best match of the search when it is one of them; else none. Topol, #624 (15 Dec 2026, qwen3:14b,
     de Q23 "Ist der Steuerbescheid echt oder Betrug?"): the search brought the phishing mail and the fake reminder
     beside the genuine tax notice, and the warning in front and the caution (genuine_claim) named them as if the
     answer were about them: the genuine notice read as "not genuine". A message pasted into the question has its own
@@ -150,6 +156,8 @@ def asked_files(found: Iterable[str], message: str, top: Optional[str] = None) -
     named = named_files.named(message, set(found) | ({top} if top else set()))
     if named:
         return [f for f in found if f in named]
+    if any(f in found for f in meant):
+        return [f for f in found if f in meant]
     return [top] if top in found else []
 
 
@@ -222,7 +230,7 @@ class Front:
         # says after it (#617, Topol 15 Dec 2026, es Q21: "¿Es auténtico el correo ...?" was answered "genuine"), but
         # only about the document the question is about (asked_files, #624: de Q23); the scam documents the search
         # merely brought along never turn a genuine letter into "not genuine", also when the answer begins "Ja, ...".
-        self.asked = asked_files(self.found, message, top)
+        self.asked = asked_files(self.found, message, top, meant(warnings))
         if asks_genuine(message):
             self.found = list(self.asked)
         elif whole_question.is_summary_question(message):
