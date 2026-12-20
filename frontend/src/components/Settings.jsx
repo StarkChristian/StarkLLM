@@ -55,7 +55,7 @@ const PAGES = [
 const SECTIONS = [
   { id: 'language', label: t('Languages'), desc: t('Which languages StarkLLM uses, and for what') },
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), desc: t('All shortcuts at a glance') },
-  { id: 'instructions', label: t('About you and how to answer'), desc: t('What StarkLLM should know about you, and the tone you like') },
+  { id: 'instructions', label: t('About you and how to answer'), desc: t('Answer language, how StarkLLM calls you, and what it should know about you') },
   { id: 'workspace-prompt', label: t('Instructions for this workspace'), desc: t('Only for the workspace you are in') },
   { id: 'ocr', label: t('Reading photos and scans'), desc: t('Which languages StarkLLM can read on paper') },
   { id: 'kb', label: t('Knowledge Base'), desc: t('Which files StarkLLM can read') },

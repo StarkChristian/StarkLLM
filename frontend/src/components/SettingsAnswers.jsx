@@ -19,7 +19,8 @@ import { modelSettings, withContextSize } from '../utils/chatMemory';
 import { cloudHostFor } from '../utils/cloud';
 import { isolate } from '../utils/bidi';
 import { count, list } from '../utils/locale';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
+import { personaSummary } from '../utils/answerPersona';
 
 const USUAL_CHAT = { trigger_percent: 75, keep_turns: 3 };   // DEFAULTS in services/chat_settings.py
 
@@ -172,7 +173,7 @@ export default function SettingsAnswers({ token, currentModel, onModel, activeWo
     <>
       <Card><ModelRow gen={gen} /></Card>
       <Card title={t('How StarkLLM answers you')}>
-        <Row id="panel-instructions" label={t('About you and how to answer')} hint={t('What StarkLLM should know about you, and the tone you like')} state={me && stateOf(me.profile_context || me.custom_instructions)} onOpen={() => onOpen('instructions')} />
+        <Row id="panel-instructions" label={t('About you and how to answer')} hint={t('Answer language, how StarkLLM calls you, and what it should know about you')} state={me && personaSummary(me, t, language())} onOpen={() => onOpen('instructions')} />
         <Row id="panel-workspace-prompt" label={nameOf('workspace-instructions')} state={hasWsText !== null && stateOf(hasWsText)} onOpen={() => onOpen('workspace-prompt')}
           hint={activeWorkspace ? t('Only for the workspace you are in: {name}', { name: isolate(activeWorkspace.name) }) : t('Only for the workspace you are in')} />
       </Card>
