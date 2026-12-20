@@ -25,7 +25,7 @@ Algunas cosas deben llegar a la IA palabra por palabra, como una cláusula de un
 
 ## Ajustes de las conversaciones {#settings}
 
-Abra **Ajustes** > **Respuestas y modelo de IA**. Allí decide con **Resumir automáticamente los chats largos** si StarkLLM lo hace por sí mismo. Las demás opciones están en la parte **Para expertos**:
+Abra **Ajustes** > **Respuestas y modelo de IA**. Allí decide con **Resumir automáticamente las conversaciones largas** si StarkLLM lo hace por sí mismo. Las demás opciones están en la parte **Para expertos**:
 
 - **Cuándo se resume un chat largo**: cuánto debe haberse llenado la memoria (75 % por defecto).
 - **Últimas preguntas que se guardan palabra por palabra**: ese número de preguntas con sus respuestas no se resume nunca (3 por defecto).
