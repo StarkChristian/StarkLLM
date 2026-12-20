@@ -355,5 +355,7 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "Bu bağlantı StarkLLM'in eski bir sürümünden geliyor ve henüz bir klasörü yok. Yalnızca şimdi seçtiğiniz klasörü ve içindeki klasörleri görür.",
   "You allowed this connection to change things: it may also change files in this folder.": "Bu bağlantının değişiklik yapmasına izin verdiniz: bu klasördeki dosyaları da değiştirebilir.",
   "Choose folder…": "Klasör seç…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Bu klasör kullanılamaz. Lütfen bu bilgisayarda, yolunda virgül veya noktalı virgül olmayan bir klasör seçin."
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Bu klasör kullanılamaz. Lütfen bu bilgisayarda, yolunda virgül veya noktalı virgül olmayan bir klasör seçin.",
+  "The update could not be installed.": "Güncelleme yüklenemedi.",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM şu anki konumunda kendini değiştiremez. StarkLLM'den çıkın, onu Uygulamalar klasörüne taşıyın, oradan açın ve güncellemeleri yeniden denetleyin. Sohbetleriniz ve belgeleriniz kalır."
 }

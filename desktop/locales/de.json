@@ -355,5 +355,7 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "Diese Verbindung stammt aus einer älteren Version von StarkLLM und hat noch keinen Ordner. Sie sieht nur den Ordner, den Sie jetzt wählen, und die Ordner darin.",
   "You allowed this connection to change things: it may also change files in this folder.": "Sie haben dieser Verbindung Änderungen erlaubt: Sie darf auch Dateien in diesem Ordner ändern.",
   "Choose folder…": "Ordner wählen…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Dieser Ordner kann nicht verwendet werden. Bitte wählen Sie einen Ordner auf diesem PC, dessen Pfad kein Komma und kein Semikolon enthält."
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Dieser Ordner kann nicht verwendet werden. Bitte wählen Sie einen Ordner auf diesem PC, dessen Pfad kein Komma und kein Semikolon enthält.",
+  "The update could not be installed.": "Das Update konnte nicht installiert werden.",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM kann sich an seinem jetzigen Ort nicht selbst ersetzen. Beenden Sie es, bewegen Sie es in den Ordner „Programme“, öffnen Sie es dort und suchen Sie noch einmal nach Updates. Ihre Chats und Dokumente bleiben erhalten."
 }

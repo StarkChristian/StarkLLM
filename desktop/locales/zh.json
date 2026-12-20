@@ -355,5 +355,7 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "此连接来自旧版本的 StarkLLM，还没有文件夹。它只能看到您现在选择的文件夹及其中的子文件夹。",
   "You allowed this connection to change things: it may also change files in this folder.": "您已允许此连接进行更改：它也可以更改此文件夹中的文件。",
   "Choose folder…": "选择文件夹…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "无法使用此文件夹。请选择本机上路径中不含逗号或分号的文件夹。"
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "无法使用此文件夹。请选择本机上路径中不含逗号或分号的文件夹。",
+  "The update could not be installed.": "无法安装更新。",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM 无法在当前位置替换自身。请退出 StarkLLM，将其移到“应用程序”文件夹，从那里打开，然后再次检查更新。您的聊天和文档会保留。"
 }

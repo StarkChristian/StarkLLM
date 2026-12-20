@@ -98,6 +98,14 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
 
 * **Off by default.** Every tool of every connection starts off. Tools in `blockedTools` cannot be turned on; with
   `readOnly`, only read tools can.
+* **Search inside files.** The Files server finds names only, so StarkLLM adds one reading tool of its own to that
+  connection, `search_file_contents` (`file-search-core.js`): plain text files in the chosen folders only, no links
+  followed, with limits on number, size and time, and it says what it did not search. It asks like every reading tool. It
+  is on together with the tool that reads text files, until the user switches it.
+* **What ran decides.** A tool that reports an error (`isError`) is shown as an error, logged as one, and its result starts
+  with "Error:" for the model. When an answer claims a change and no tool that can change something ran successfully, the
+  engine writes "Nothing was changed" behind it (`backend/app/services/change_claims.py`; the tier of each tool comes from
+  here with `mcp:enabled-tools`).
 * **Risk tiers.** *Read* tools may be "allowed for this session" (until StarkLLM closes or "Stop all connections"):
   then they run without asking. *Write* tools ask every time. *Exec / send / delete* tools ask every time, show the full
   arguments in red and **never** offer "allow for the session". Tools of `.mcpb` bundles and of servers added by hand have

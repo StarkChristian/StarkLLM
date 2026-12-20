@@ -3,6 +3,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const { onThisPc } = require('./local-address');
 const { findProgram } = require('./programs');
+const { featureOn } = require('./platform-features');
 
 const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false }) + '/api/tags';
 const HEALTH_URL = `http://127.0.0.1:${process.env.STARKLLM_API_PORT || 8000}/health`;
@@ -51,7 +52,7 @@ async function diagnose(engine = {}) {
   let models = [];
   try {
     models = (JSON.parse(ollama.body).models || []).map((m) => m.name);
-  } catch (e) {
+  } catch {
     // Ollama not reachable or not JSON: handled via ollama.ok below
   }
   // The same two models the engine start downloads (DEFAULT_TEXT_MODEL / DEFAULT_EMBEDDING_MODEL).
@@ -166,7 +167,7 @@ function heading(d) {
   return t('StarkLLM is running, but an AI model is missing');
 }
 
-// platform: a Mac gets no updates yet (updates.js), so its page has no "Check for updates"
+// platform: where updates are off (platform-features.js), the page has no "Check for updates"
 function buildErrorPage(d, { platform = process.platform } = {}) {
   const rows = buildRows(d)
     .map((r) => {
@@ -217,7 +218,7 @@ function buildErrorPage(d, { platform = process.platform } = {}) {
   <div class="actions">
     <a class="btn" href="starkllm-retry:">${esc(t('Retry'))}</a>
     ${d.engine.ok ? '<a class="link" href="starkllm-continue:">' + esc(t('Open StarkLLM anyway')) + '</a>' : ''}
-    ${platform === 'darwin' ? '' : '<a class="link" href="starkllm-update:">' + esc(t('Check for updates')) + '</a>'}
+    ${!featureOn('appUpdates', platform) ? '' : '<a class="link" href="starkllm-update:">' + esc(t('Check for updates')) + '</a>'}
     <a class="link" href="${LINKS.guide}" target="_blank">${esc(t('Setup guide'))}</a>
   </div>
 </div>

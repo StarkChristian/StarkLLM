@@ -355,5 +355,7 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "この接続は古いバージョンの StarkLLM で作られたもので、まだフォルダーがありません。接続から見えるのは、今選ぶフォルダーとその中のフォルダーだけです。",
   "You allowed this connection to change things: it may also change files in this folder.": "この接続には変更が許可されています。このフォルダーのファイルも変更できます。",
   "Choose folder…": "フォルダーを選択…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "このフォルダーは使えません。パスにカンマやセミコロンを含まない、この PC 上のフォルダーを選んでください。"
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "このフォルダーは使えません。パスにカンマやセミコロンを含まない、この PC 上のフォルダーを選んでください。",
+  "The update could not be installed.": "更新をインストールできませんでした。",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM は現在の場所では自分自身を置き換えられません。終了して「アプリケーション」フォルダに移動し、そこから開いて、もう一度更新を確認してください。チャットと文書はそのまま残ります。"
 }

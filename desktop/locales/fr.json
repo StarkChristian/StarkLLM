@@ -355,5 +355,7 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "Cette connexion vient d'une version plus ancienne de StarkLLM et n'a pas encore de dossier. Elle ne voit que le dossier que vous choisissez maintenant et ses sous-dossiers.",
   "You allowed this connection to change things: it may also change files in this folder.": "Vous avez autorisé cette connexion à faire des modifications : elle peut aussi modifier des fichiers dans ce dossier.",
   "Choose folder…": "Choisir un dossier…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Ce dossier ne peut pas être utilisé. Veuillez choisir un dossier de ce PC dont le chemin ne contient ni virgule ni point-virgule."
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "Ce dossier ne peut pas être utilisé. Veuillez choisir un dossier de ce PC dont le chemin ne contient ni virgule ni point-virgule.",
+  "The update could not be installed.": "La mise à jour n'a pas pu être installée.",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM ne peut pas se remplacer lui-même à son emplacement actuel. Quittez-le, déplacez-le dans le dossier Applications, ouvrez-le à cet endroit et recherchez à nouveau les mises à jour. Vos discussions et documents sont conservés."
 }

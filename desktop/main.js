@@ -17,6 +17,7 @@ const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secre
 const { pathToFileURL } = require('url');
 const { BackupScheduler } = require('./backup-schedule');
 const { createUpdater } = require('./updates');
+const { macNativeUpdater } = require('./mac-update');
 const { installOllama } = require('./ollama-install');
 const { autoUpdater } = require('electron-updater');
 const i18n = require('./i18n');
@@ -152,7 +153,7 @@ function initApp() {
     failed: (d) => { if (/ERR_(CONNECTION|SOCKET|EMPTY_RESPONSE|ADDRESS)/.test(String(d.error)) && sameOrigin(onThisPc(d.url), onThisPc(APP_URL))) trust.forget(); }
   });
   applyOffline();
-  updater = createUpdater({ app, dialog, shell, net, autoUpdater, getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
+  updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }, { log: logLine }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
     onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
   // The web UI tells the desktop app which language the user chose (Settings > Language), for dialogs and the tray menu
   ipcMain.on('desktop:set-language', (event, code) => {
@@ -1107,8 +1108,7 @@ function refreshTrayMenu() {
       checked: integratedGpu.readSetting(engineSettingsFile()).mode !== 'off',
       click: (item) => chooseIntegratedGpu(item.checked).catch((e) => logLine(`integrated graphics: ${e.message}`))
     }] : []),
-    // no Mac release to update to yet (docs/macos-port-plan.md, P3)
-    ...(process.platform === 'darwin' ? [] : [{
+    ...(!updater.available ? [] : [{
       label: t('Check for Updates...'),
       enabled: !(guard && guard.isOffline()),
       click: () => updater.check({ manual: true }).catch((e) => logLine(`update check: ${e.message}`))

@@ -355,5 +355,7 @@
   "This connection comes from an older version of StarkLLM and has no folder yet. It sees only the folder you choose now and the folders inside it.": "این اتصال از نسخهٔ قدیمی‌تر StarkLLM است و هنوز پوشه‌ای ندارد. فقط پوشه‌ای را که اکنون انتخاب می‌کنید و پوشه‌های درون آن را می‌بیند.",
   "You allowed this connection to change things: it may also change files in this folder.": "شما به این اتصال اجازهٔ تغییر داده‌اید: می‌تواند فایل‌های این پوشه را هم تغییر دهد.",
   "Choose folder…": "انتخاب پوشه…",
-  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "از این پوشه نمی‌توان استفاده کرد. لطفاً پوشه‌ای روی این رایانه انتخاب کنید که در مسیر آن ویرگول یا نقطه‌ویرگول نباشد."
+  "This folder cannot be used. Please choose a folder on this PC whose path has no comma or semicolon.": "از این پوشه نمی‌توان استفاده کرد. لطفاً پوشه‌ای روی این رایانه انتخاب کنید که در مسیر آن ویرگول یا نقطه‌ویرگول نباشد.",
+  "The update could not be installed.": "به‌روزرسانی نصب نشد.",
+  "StarkLLM cannot replace itself where it is now. Quit it, move it to the Applications folder, open it there and look for updates again. Your chats and documents stay.": "StarkLLM در جای فعلی‌اش نمی‌تواند خودش را جایگزین کند. از آن خارج شوید، آن را به پوشهٔ «برنامه‌ها» (Applications) ببرید، آنجا باز کنید و دوباره به‌روزرسانی را بررسی کنید. گفتگوها و سندهای شما می‌مانند."
 }
