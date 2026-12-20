@@ -6,9 +6,11 @@ until the window had moved past the question; another answer had not ended after
 
 Two checks on the text as it comes; what was written stays, with a line under it:
 - REPEATS: the end of the answer is one piece, letter by letter the same, TIMES times or more and over LENGTH characters.
-  A counted list, a table with values or a song with a chorus never does that. A question with a number of 20 or more
-  ("write it 100 times") may want it: there MORE times as much is let through.
-- LONG: more pieces (about a token each) than the window has, and at least SMALLEST, some 12,000 words. By then the
+  A counted list, a table with values or a song with a chorus never does that. MORE times as much is let through where
+  the same again may be wanted: the question names a number of 20 or more ("write 200 rows"), the piece is in a code
+  block, it is rows of a table or a CSV file, or it has no letters (the zeros of a matrix, lines to fill in). Every provider: a loop of a cloud model
+  costs money too.
+- LONG (Ollama): more pieces (about a token each) than the window has, and at least SMALLEST, some 12,000 words. By then the
   question itself has fallen out of the window. Not when the request has a limit of its own (num_predict).
 """
 import logging
@@ -19,8 +21,9 @@ logger = logging.getLogger(__name__)
 
 REPEATS, LONG = "repeats", "long"
 LENGTH, TIMES, MORE, EVERY, SMALLEST = 2500, 8, 10, 200, 16384
-KEPT = 8 * LENGTH  # characters of the end of the answer that are looked at: a repeated piece of up to 2500
-_MANY = re.compile(r"(?<!\d)\d{2,}(?!\d)")
+KEPT = 8 * LENGTH * MORE  # characters of the end of the answer that are looked at: a repeated piece of up to 2500
+_MANY = re.compile(r"(?<!\d)(?:[2-9]\d|\d{3,})(?!\d)|hundred|thousand|dozen|hundert|tausend|dutzend|\bcent(?:aine)?s?\b|\bmill?e?s?\b"
+                   r"|\bcien(?:to)?s?\b|\bcento\b|\byüz\b|\bbin\b|[百千]|\u0645\u0626\u0629|\u0645\u0627\u0626\u0629|\u0623\u0644\u0641|\b\u0635\u062f\b|\u0647\u0632\u0627\u0631", re.I)
 
 # under the answer, in its language. The texts in fr, es, it, tr, ar, fa, zh and ja are drafts.
 TEXTS = {
@@ -54,10 +57,10 @@ def note(why: Optional[str], language: Optional[str]) -> str:
     return "\n\n" + TEXTS.get((language or "en").lower()[:2], TEXTS["en"])[why]
 
 
-def repeats(text: str, length: int = LENGTH, times: int = TIMES) -> bool:
-    """Whether the text ends with one piece that stands there times times or more, over length characters or more."""
+def repeats(text: str, length: int = LENGTH, times: int = TIMES) -> int:
+    """The length of the piece the text ends with times times or more, over length characters or more, else 0."""
     if len(text) < length:
-        return False
+        return 0
     # the last characters stand one piece earlier too; every such place gives a piece to try, the shortest first
     probe, at = text[-40:], len(text) - 40
     while True:
@@ -65,33 +68,48 @@ def repeats(text: str, length: int = LENGTH, times: int = TIMES) -> bool:
         piece = len(text) - 40 - at
         span = max(length, piece * times)
         if at < 0 or span > len(text):
-            return False
+            return 0
         if text.endswith(text[-span:-piece]):
-            return True
+            return piece
+
+
+def _rows(piece: str) -> bool:
+    """Whether the piece is rows with columns: lines with two separators or more each."""
+    return bool(piece.strip()) and "\n" in piece and all(len(re.findall(r"[,;|\t]", line)) > 1 for line in (piece + piece).split("\n")[1:-1] if line.strip())
 
 
 class Watch:
-    """Reads the pieces of an answer as they come: why() says when it has to end."""
+    """Reads the pieces of an answer as they come: why() says when it has to end. window: also LONG is watched."""
 
-    def __init__(self, payload: dict):
-        options = (payload or {}).get("options") or {}
-        self.most = None if options.get("num_predict") is not None else max(int(options.get("num_ctx") or 0), SMALLEST)
-        asked = next((str(m.get("content") or "") for m in reversed((payload or {}).get("messages") or []) if m.get("role") == "user"), "")
-        self.more = MORE if any(int(n) >= 20 for n in _MANY.findall(asked)) else 1
-        self.model, self.text, self.pieces, self.looked = (payload or {}).get("model"), "", 0, 0
+    def __init__(self, payload: dict, window: bool = True):
+        payload = payload or {}
+        options = payload.get("options") or {}
+        self.most = max(int(options.get("num_ctx") or 0), SMALLEST) if window and options.get("num_predict") is None else None
+        asked = next((str(m.get("content") or "") for m in reversed(payload.get("messages") or []) if m.get("role") == "user"), "")
+        self.many, self.model = bool(_MANY.search(asked)), payload.get("model")
+        self.text, self.new, self.fresh, self.pieces, self.fences = "", [], 0, 0, 0
 
     def why(self, piece: str) -> Optional[str]:
         """REPEATS or LONG when the answer has to end after this piece, else None. Thinking counts as a piece too."""
         self.pieces += 1
-        self.text = (self.text + piece)[-KEPT * self.more:]
-        self.looked += len(piece)
+        self.new.append(piece)
+        self.fresh += len(piece)
         found = None
         if self.most is not None and self.pieces > self.most:
             found = LONG
-        elif self.looked >= EVERY:
-            self.looked = 0
-            if repeats(self.text, LENGTH * self.more, TIMES * self.more):
-                found = REPEATS
+        elif self.fresh >= EVERY and self._again():
+            found = REPEATS
         if found:
             logger.warning(f"Model '{self.model}' was stopped after {self.pieces} pieces of an answer ({found})")
         return found
+
+    def _again(self) -> bool:
+        new = "".join(self.new)
+        self.fences += (self.text[-2:] + new).count("```")
+        self.text, self.new, self.fresh = (self.text + new)[-KEPT:], [], 0
+        piece = repeats(self.text)
+        if not piece:
+            return False
+        same = self.text[-piece:]
+        wanted = self.many or self.fences % 2 or _rows(same) or (same.strip() and not any(c.isalpha() for c in same))
+        return not wanted or bool(repeats(self.text, LENGTH * MORE, TIMES * MORE))

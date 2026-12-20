@@ -48,6 +48,14 @@ def test_honest_long_answers_are_never_stopped():
     table = "| Month | Rent |\n|---|---|\n" + "".join(f"| {m % 12 + 1}/{2026 + m // 12} | 650.00 EUR |\n" for m in range(600))
     song = "".join(" ".join(rnd.choice("sun moon river road night home".split()) for _ in range(40)) + "\n" + "Oh, come home with me tonight. " * 4 + "\n" for _ in range(60))
     zeros = "0, " * 700 + "1, " + "0, " * 700
+    code = "```python\n" + "".join(f"    self.button_{i}.clicked.connect(self.on_button_{i})\n" for i in range(400)) + "```\n"
+    same_code = "Here it is:\n```c\n" + "    0x00, 0x00, 0x00, 0x00, 0xff, 0xff,\n" * 300 + "```\nDone."
+    sheet = "".join(f"Day {d}: warm up, 3 x 10 squats, 3 x 10 push-ups, 60 seconds plank, stretch\n" for d in range(1, 91))
+    lines_to_fill = "Name: ______________________\n" * 60
+    table_to_fill = "| Date | Place | Amount |\n|---|---|---|\n" + "|      |       |        |\n" * 300
+    csv = "date,city,value\n" + "".join(f"2026-12-{d % 28 + 1:02d},Berlin,0\n" for d in range(2000))
+    for text in (code, same_code, sheet, lines_to_fill, table_to_fill, csv):
+        assert stopped_at(text)[0] is None, text[:60]
     line = "Text above\n" + "-" * 2000 + "\nText below"
     for text in (numbered, table, song, zeros, line):
         assert stopped_at(text)[0] is None, text[:60]
@@ -67,6 +75,14 @@ def test_asked_for_a_hundred_times_the_same_it_may():
     text = "I must not talk in class today, not even quietly.\n" * 100
     assert stopped_at(text, asked)[0] is None and stopped_at(text)[0] == REPEATS
     assert stopped_at(text * 10, asked)[0] == REPEATS, "but not for ever"
+
+
+@pytest.mark.parametrize("asked", ["Write 200 rows of sample data", "Write it two hundred times", "Schreib das hundert Mal",
+                                   "200 satır yaz", "\u5199\u4e00\u767e\u904d", "\u0627\u06cc\u0646 \u0631\u0627 \u0635\u062f \u0628\u0627\u0631 \u0628\u0646\u0648\u06cc\u0633", "\u0627\u06cc\u0646 \u0631\u0627 \u06f1\u06f0\u06f0 \u0628\u0627\u0631 \u0628\u0646\u0648\u06cc\u0633", "\u0627\u0643\u062a\u0628\u0647\u0627 \u0645\u0626\u0629 \u0645\u0631\u0629"])
+def test_rows_that_were_asked_for_are_written(asked):
+    assert stopped_at("Berlin,0,0,open,none\n" * 1000, [{"role": "user", "content": asked}])[0] is None
+    assert stopped_at("Berlin is a city.\n" * 1000, [{"role": "user", "content": asked}])[0] is None
+    assert stopped_at("Berlin is a city.\n" * 1000)[0] == REPEATS
 
 
 def test_an_answer_past_the_window_ends_and_one_with_a_limit_of_its_own_does_not():
@@ -109,6 +125,37 @@ def test_the_connection_is_closed_and_the_text_kept(monkeypatch):
     assert L.take_stream_stats()["endless"] == REPEATS
     whole = L.LLMService().generate_chat("m", QUESTION, options={"num_ctx": 4096})
     assert whole["endless"] == REPEATS and whole["message"]["content"] == text
+
+
+class Cloud(Model):
+    """The same stream as an OpenAI-compatible service (LM Studio, a cloud model) sends it."""
+
+    def raise_for_status(self):
+        pass
+
+    def iter_lines(self):
+        for at in range(0, len(self.text), 4):
+            self.given += 1
+            key = "reasoning_content" if self.thinking else "content"
+            yield b"data: " + json.dumps({"choices": [{"delta": {key: self.text[at:at + 4]}}]}).encode()
+        yield b"data: [DONE]"
+
+
+def test_every_provider_is_watched_for_repetition(monkeypatch):
+    def ask(model):
+        monkeypatch.setattr(L.netguard, "post", lambda *a, **k: model)
+        return "".join(L.LLMService().generate_chat("m", QUESTION, stream=True, provider="openai", base_url="http://127.0.0.1:1234/v1"))
+    L.take_stream_stats()
+    loop = Cloud(LOOP)
+    text = ask(loop)
+    assert LOOP.startswith(text) and 2500 <= len(text) < 3500 and loop.closed and loop.given * 4 < 3500
+    assert L.take_stream_stats()["endless"] == REPEATS
+    long = "".join(f"{i:05d} " for i in range(20000))
+    assert ask(Cloud(long)) == long and L.take_stream_stats() is None, "no limit of the size there"
+    thinking = Cloud("Hmm, let me see. " * 2000, thinking=True)
+    with pytest.raises(L.LLMBackendError):
+        ask(thinking)
+    assert thinking.closed and thinking.given < 1000
 
 
 def test_endless_thinking_is_asked_again_without_it(monkeypatch):
