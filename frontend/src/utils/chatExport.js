@@ -6,6 +6,7 @@
  * No import of the i18n module here: the page passes the locale, the note and the words, so node can test this file.
  */
 import { fileBase } from './exportDocs.js';
+import { keptWebSources } from './searchKey.js';
 
 export const AI_NOTE = 'Created with AI assistance (StarkLLM)';
 export const GENERATOR = 'StarkLLM';
@@ -35,7 +36,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
       ai_generated: true,
       generator: GENERATOR,
       ai_note: aiNote,
-      messages: messages.filter(m => m.role !== 'system')
+      messages: messages.filter(m => m.role !== 'system').map(m => (m.webService ? { ...m, webSources: keptWebSources(m) } : m))
     }, null, 2);
   } else if (format === 'html') {
     ext = 'html';
@@ -173,8 +174,8 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
         const sources = [];
         if (msg.wsSources?.length) sources.push(`📂 ${words.workspace}: ${msg.wsSources.join(', ')}`);
         if (msg.kbSources?.length) sources.push(`📚 ${words.knowledge}: ${msg.kbSources.join(', ')}`);
-        if (msg.webSources?.length) {
-          msg.webSources.forEach(src => {
+        if (keptWebSources(msg).length) {
+          keptWebSources(msg).forEach(src => {
             const title = typeof src === 'string' ? src : src.title;
             const url = typeof src === 'string' ? '' : src.url;
             sources.push(url ? `🌐 [${title}](${url})` : `🌐 ${title}`);
@@ -214,8 +215,8 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
         const sources = [];
         if (msg.wsSources?.length) sources.push(`${words.workspace}: ${msg.wsSources.join(', ')}`);
         if (msg.kbSources?.length) sources.push(`${words.knowledge}: ${msg.kbSources.join(', ')}`);
-        if (msg.webSources?.length) {
-          msg.webSources.forEach(src => {
+        if (keptWebSources(msg).length) {
+          keptWebSources(msg).forEach(src => {
             const title = typeof src === 'string' ? src : src.title;
             const url = typeof src === 'string' ? '' : src.url;
             sources.push(url ? `${title} (${url})` : title);

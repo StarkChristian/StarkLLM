@@ -32,6 +32,7 @@ export const SETTING_TEXT = {
   'long-chats': [t('Summarize long chats automatically'), t('conversation memory, summary, forgets')],
   'answer-notice': [t('Tell me when an answer is ready'), t('notification, message, finished, done')],
   provider: [t('AI provider'), t('online AI, cloud, address, key, where the AI runs'), 'API key Base URL Model ID OpenAI DeepSeek OpenRouter Groq LM Studio'],
+  'search-key': [t('Web search with your own key'), t('web search, search service, own key, internet'), 'API key Brave Search Mojeek'],
   temperature: [t('Creativity'), t('creative, exact, random'), 'temperature'],
   'top-p': [t('Variety of words'), t('variety of words, random'), 'top_p nucleus sampling'],
   'max-tokens': [t('Longest answer'), t('length of the answer, longest answer, cut off'), 'max_tokens'],

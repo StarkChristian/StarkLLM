@@ -28,6 +28,7 @@ export const SETTINGS = [
   { id: 'long-chats', page: 'answers', old: 'chat' },
   { id: 'answer-notice', page: 'answers', old: 'chat', needs: 'desktop' },
   { id: 'provider', page: 'answers', old: 'model', expert: true },
+  { id: 'search-key', page: 'answers', old: 'model', expert: true, needs: 'desktop' },
   { id: 'temperature', page: 'answers', old: 'model', expert: true },
   { id: 'top-p', page: 'answers', old: 'model', expert: true },
   { id: 'max-tokens', page: 'answers', old: 'model', expert: true },

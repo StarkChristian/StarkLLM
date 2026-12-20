@@ -56,6 +56,7 @@ import { useSiteOffers } from './hooks/useSiteOffers';
 import { searchProblem } from './utils/openSite';
 import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { webSourcesOf } from './utils/citedSources';
+import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
 import { list } from './utils/locale';
@@ -263,7 +264,7 @@ export default function App() {
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     let old = null;
     try { old = localStorage.getItem('token'); } catch { /* no storage */ }
-    if (old) { forgetSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
+    if (old) { forgetSession(old); forgetSearchSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
     unsentRef.current.clear();
     answers.all().forEach((a) => answers.stop(a));
     leaveChat();
@@ -563,6 +564,7 @@ export default function App() {
                 evidence: m.sources.evidence || null,
                 warnings: m.sources.warnings || [],
                 webSources: m.sources.web || [],
+                webService: m.sources.web_service || null,
                 cloudHost: m.sources.cloud || null,
                 memorySources: memorySources(m.sources.memory),
                 answerLanguage: m.sources.language || null, // the language of its notices (api/chat.py, notice_language)
@@ -1261,6 +1263,7 @@ export default function App() {
         const savedProvider = localStorage.getItem('llm_provider') || 'ollama';
         const savedBaseUrl = localStorage.getItem('llm_base_url') || undefined;
         const savedApiKey = await keyForRequest(token); // undefined in the desktop app: the engine has it from there
+        if (useWebSearch && !offline && !page) await deliverSearchKey(token); // the user's own key of a search service
         const savedCustomModel = localStorage.getItem('llm_custom_model') || undefined;
 
         const effectiveModel = savedProvider === 'openai_compatible'
@@ -1348,6 +1351,7 @@ export default function App() {
           wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
           sourcesMode: sourcesModeHeader,
           webSources: webSourcesData,
+          webService: webServiceOf(response.headers),
           cloudHost: cloudHostHeader,
           memorySources: memoryUsed,
           warnings: docWarnings,

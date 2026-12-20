@@ -138,14 +138,39 @@ test('only the app page may ask; errors have a code and no text', async () => {
 test('the bridge of the page has no way to read a key; the app uses the key store and forgets at the end', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const preload = read('preload.js');
-  const start = preload.indexOf('cloudKey: {');
-  const bridge = preload.slice(start, preload.indexOf('\n  },', start));
-  assert.deepEqual([...bridge.matchAll(/^ {4}(\w+):/gm)].map((m) => m[1]), ['status', 'save', 'remove', 'deliver', 'signedOut']);
+  for (const name of ['cloudKey: {', 'searchKey: {']) {
+    const start = preload.indexOf(name);
+    const bridge = preload.slice(start, preload.indexOf('\n  },', start));
+    assert.deepEqual([...bridge.matchAll(/^ {4}(\w+):/gm)].map((m) => m[1]), ['status', 'save', 'remove', 'deliver', 'signedOut']);
+  }
   const main = read('main.js');
   assert.match(main, /registerCloudKey\(ipcMain, \{ fromApp: fromAppPage/);
-  assert.match(main, /new CloudKeys\(\{ dir: path\.join\(app\.getPath\('userData'\), 'protection'\), keyStore: createSafeStorageKeyStore\(safeStorage\) \}\)/);
-  assert.match(main, /cloudKey\(\)\.pending\(\)/);
-  assert.match(main, /cloudKey\(\)\.end\(\)/);
+  assert.match(main, /new CloudKeys\(\{ dir: path\.join\(app\.getPath\('userData'\), 'protection'\), keyStore: createSafeStorageKeyStore\(safeStorage\), file \}\)/);
+  for (const key of ['cloudKey', 'searchKey']) for (const what of ['pending', 'end']) assert.ok(main.includes(`${key}().${what}()`), `${key} ${what}`);
+  assert.match(main, /for \(const key of \[cloudKey, searchKey\]\) key\(\)\.tidy\(\)/);
+});
+
+test('the key of a search service has its own file, its own endpoints and its own channel (docs/search-key.md)', async () => {
+  const dir = tmpDir();
+  const keyStore = createMemoryKeyStore();
+  const s = setUp({ dir, keyStore });
+  await s.cloudKey.save('session-anna', OTHER, ADDRESS);
+  const engine = fakeEngine({ secret: 's3cret', answer: () => ({ status: 200, body: { known: true, taken: true } }) });
+  const purposes = [];
+  const searchKey = createCloudKey({ store: new CloudKeys({ dir, keyStore, file: 'search-keys.json' }), apiUrl: () => 'http://127.0.0.1:8000', engineSecret: () => 's3cret',
+    engineFetch: (p) => { purposes.push(p); return engine.fetchImpl; }, accountOf: async () => ANNA, api: '/api/v1/search-key/internal', subject: 'the search service' });
+  const handlers = {};
+  register({ handle: (n, fn) => { handlers[n] = fn; } }, { fromApp: () => true, cloudKey: () => searchKey, channel: 'search-key' });
+  const answer = await handlers['search-key:save']({}, 'session-anna', KEY, 'brave');
+  assert.deepEqual(answer, { ok: true, available: true, saved: 'store', address: 'brave' });
+  const sent = engine.seen.find((r) => r.path.endsWith('/set'));
+  assert.equal(sent.path, '/api/v1/search-key/internal/set');
+  assert.deepEqual(sent.value, { user: 1, name: 'anna', address: 'brave', key: KEY });
+  assert.ok(purposes.every((p) => /search service/.test(p)));
+  const raw = fs.readFileSync(path.join(dir, 'search-keys.json'), 'utf8');
+  for (const form of [KEY, Buffer.from(KEY).toString('base64')]) assert.ok(!raw.includes(form));
+  await handlers['search-key:remove']({}, 'session-anna');
+  assert.equal(s.store.entry(ANNA).key, OTHER, 'the other key stays');
 });
 
 test('whose session it is comes from the own engine only', async () => {

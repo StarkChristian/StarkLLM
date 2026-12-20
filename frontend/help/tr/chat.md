@@ -28,7 +28,7 @@ Mesaj kutusundaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İ
 Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 
 - **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken yanındaki küçük bir dişli hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
-- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels).
+- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels). Deneyimli kullanıcılar [bir arama hizmetinin kendilerine ait anahtarını](help:models#web-search-key) kullanabilir.
 
 **+** menüsü **Modlar** altında çalışma biçimleri de sunar. Açık olan bir mod, mesaj kutusunda renkli bir etiket olarak görünür; etiketin **x** düğmesi onu kapatır:
 

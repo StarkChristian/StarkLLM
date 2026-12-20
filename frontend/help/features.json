@@ -23,6 +23,7 @@
     { "id": "chat-summary", "help": "chat-memory#summary" },
     { "id": "chat-pins", "help": "chat-memory#pins" },
     { "id": "settings.chat", "help": "chat-memory#settings" },
+    {"id": "web-search-key", "help": "models#web-search-key"},
     { "id": "add-documents", "help": "documents#add" },
     { "id": "document-manager", "help": "documents#manage" },
     { "id": "trash", "help": "documents#trash" },

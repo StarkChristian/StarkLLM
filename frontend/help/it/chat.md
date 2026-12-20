@@ -28,7 +28,7 @@ Il pulsante **+** nella casella dei messaggi offre **Aggiungi un file**, **Aggiu
 Due piccoli interruttori nella casella dei messaggi scelgono da dove viene la risposta:
 
 - **Base di conoscenza**: cerca anche nelle cartelle della Sua base di conoscenza. Quando è attiva, una piccola rotella accanto mostra in quali cartelle si cerca e Le permette di sceglierle. Veda [Aree di lavoro](help:workspaces#folders).
-- **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels).
+- **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels). Gli utenti esperti possono usare [la propria chiave di un servizio di ricerca](help:models#web-search-key).
 
 In **Modalità**, il menu **+** offre anche dei modi di lavorare. Una modalità attiva appare come un'etichetta colorata nella casella dei messaggi; la sua **x** la disattiva:
 

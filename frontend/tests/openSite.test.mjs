@@ -84,3 +84,14 @@ test('the chat asks the engine before it offers, and only the buttons open, read
   assert.match(app, /if \(!page && !busy && await sites\.offer\(text\)\) return;/);
   assert.ok(app.indexOf('asksForWebTask(text)) {') < app.indexOf('sites.offer(text)'), 'a job on a site is a web task first');
 });
+
+test('Offline and Confidential win at the three places of the web: the buttons, the own key, the web search', () => {
+  const hook = read('../src/hooks/useSiteOffers.js');
+  assert.match(hook, /const refused = offline \? \{ error: privacyLevel === 'confidential' \? 'confidential' : 'offline' \} : null;/);
+  for (const start of ['open: (url) => (refused ?', 'read: async (o) => {\n      if (refused) return refused;', 'usePage: async (question) => {\n      if (refused) return refused;']) {
+    assert.ok(hook.replaceAll('\r\n', '\n').includes(start), start);
+  }
+  const app = read('../src/App.jsx');
+  assert.match(app, /if \(useWebSearch && !offline && !page\) await deliverSearchKey\(token\);/); // a page was read: no search, no key
+  assert.match(app, /use_web_search: useWebSearch && !offline, page/);
+});

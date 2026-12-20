@@ -28,7 +28,7 @@ El botón **+** del cuadro de mensaje ofrece **Añadir un archivo**, **Añadir u
 Dos pequeños interruptores en el cuadro de mensaje eligen de dónde sale la respuesta:
 
 - **Base de conocimiento**: busca también en las carpetas de su base de conocimiento. Cuando está activada, un pequeño engranaje a su lado muestra en qué carpetas se busca y le permite elegirlas. Consulte [Espacios de trabajo](help:workspaces#folders).
-- **Búsqueda web**: su pregunta se envía a DuckDuckGo (o, si no responde, a Startpage, Mojeek o Wikipedia). La búsqueda web y las tareas web están desactivadas mientras el interruptor de privacidad está en **Sin conexión** o **Confidencial**. Consulte [Interruptor de privacidad](help:privacy#levels).
+- **Búsqueda web**: su pregunta se envía a DuckDuckGo (o, si no responde, a Startpage, Mojeek o Wikipedia). La búsqueda web y las tareas web están desactivadas mientras el interruptor de privacidad está en **Sin conexión** o **Confidencial**. Consulte [Interruptor de privacidad](help:privacy#levels). Los usuarios con experiencia pueden usar [su propia clave de un servicio de búsqueda](help:models#web-search-key).
 
 En **Modos**, el menú **+** ofrece además formas de trabajar. Un modo activado aparece como una etiqueta de color en el cuadro de mensaje; su **x** lo desactiva:
 

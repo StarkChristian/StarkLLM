@@ -147,6 +147,32 @@ def test_the_page_is_read_and_the_answer_comes_from_it_with_its_source(env):
     assert "search" not in env.calls and not [c for c in env.calls[1:] if "example.com" in c]  # no search, no second visit
 
 
+def test_a_page_the_user_gave_is_used_also_for_a_question_the_app_can_answer_itself(env):
+    # without a page "What is StarkLLM?" and "What time is it in Tokyo?" switch the web search off
+    for question in ("What is StarkLLM?", "Who made you?", "What time is it in Tokyo?"):
+        ask(env, question, page={"url": "https://example.com/", "title": "Bakery", "text": "On Saturday until noon."})
+        assert env.seen and "On Saturday until noon." in env.seen[-1], question
+        env.seen.clear()
+
+
+def test_a_page_is_answered_without_a_search_also_with_an_own_key(env, monkeypatch):
+    from app.services import search_keys, search_service
+    monkeypatch.setattr(search_service, "search", lambda *a, **k: env.calls.append("own key") or [])
+    assert search_keys.remember(env.user_id, "brave", "made-up-key")
+    try:
+        page = {"url": "https://example.com/", "title": "Bakery", "text": "On Saturday until noon."}
+        r = ask(env, "Until when on Saturday?", page=page, use_web_search=True)
+        assert env.calls == [] and "X-Web-Service" not in r.headers
+        r = ask(env, "Who founded the bakery?", use_web_search=True)
+        assert env.calls == ["own key"] and r.headers["X-Web-Failed"] == "no_results"
+        for level in ("offline", "confidential"):
+            netguard.set_level(level)
+            ask(env, "Who founded the bakery?", use_web_search=True)
+        assert env.calls == ["own key"]
+    finally:
+        search_keys.forget(env.user_id)
+
+
 def test_a_page_without_text_and_a_server_that_does_not_answer(env, monkeypatch):
     monkeypatch.setattr(netguard.transfers, "blocks", lambda resp: iter([b"<html><script>run()</script></html>"]))
     r = env.post("/web-pages/read", {"url": "https://example.com/"})

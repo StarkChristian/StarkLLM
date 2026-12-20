@@ -136,7 +136,8 @@ test('no entry of the old Settings is lost: each has its place, and its text is 
     assert.ok(missing(id) || PANELS.includes(`t('${now}'`) || (SETTING_NAMES[id] === now && drawn(id)), `"${now}" is not shown anywhere any more`);
   }
   const mapped = new Set(OLD.map((o) => o[2]));
-  assert.deepEqual(SETTINGS.filter((s) => !mapped.has(s.id)).map((s) => s.id), [], 'a setting without an entry in the list above');
+  const added = ['search-key'];   // settings that came after 2.8.2
+  assert.deepEqual(SETTINGS.filter((s) => !mapped.has(s.id) && !added.includes(s.id)).map((s) => s.id), [], 'a setting without an entry in the list above');
 });
 
 test('the register is sound: ids once, known pages, and a name with search words for each', () => {

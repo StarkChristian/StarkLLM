@@ -63,11 +63,14 @@ export function useSiteOffers({ offline, privacyLevel, workspaceId, chatId, getH
     return true;
   };
 
+  // Offline and Confidential win over every button, also over one that was shown before the switch was changed
+  const refused = offline ? { error: privacyLevel === 'confidential' ? 'confidential' : 'offline' } : null;
   const actions = {
-    open: (url) => (offline ? Promise.resolve({ error: privacyLevel === 'confidential' ? 'confidential' : 'offline' }) : openAddress(url, webTaskBridge())),
+    open: (url) => (refused ? Promise.resolve(refused) : openAddress(url, webTaskBridge())),
     searchUrl: searchAddress,
     // "Read ... and answer": the engine reads the page, then the question goes to the model with its text
     read: async (o) => {
+      if (refused) return refused;
       let r = null;
       try { r = await post('read', { url: o.url, message: o.question }); } catch { return { error: 'failed' }; }
       const body = await r.json().catch(() => null);
@@ -78,6 +81,7 @@ export function useSiteOffers({ offline, privacyLevel, workspaceId, chatId, getH
     },
     // "Use this page for the answer": the text of the page that StarkLLM's own browser window shows now
     usePage: async (question) => {
+      if (refused) return refused; // the engine would leave the page out of the answer without a word
       const bridge = webTaskBridge();
       const page = bridge && bridge.pageText ? await bridge.pageText() : { error: 'no-window' };
       if (!page || page.error) return { error: (page && page.error) || 'failed' };

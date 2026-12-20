@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.api import (
-    cloud_key,
+    cloud_key, search_key,
     workspaces, documents, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, mail, household, engine_proof,
@@ -38,6 +38,7 @@ api_router.include_router(meetings.router, prefix="/meetings", tags=["meetings"]
 api_router.include_router(letters.router, prefix="/letters", tags=["letters"])
 api_router.include_router(mail.router, prefix="/mail", tags=["mail"])
 api_router.include_router(cloud_key.router, prefix="/cloud-key", tags=["cloud-key"])
+api_router.include_router(search_key.router, prefix="/search-key", tags=["search-key"])
 api_router.include_router(household.router, prefix="/household", tags=["household"])
 api_router.include_router(help.router, prefix="/help", tags=["help"])
 api_router.include_router(trash.router, prefix="/trash", tags=["trash"])
