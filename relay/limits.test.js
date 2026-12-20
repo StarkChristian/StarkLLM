@@ -5,6 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const net = require('net');
 const WebSocket = require('ws');
 const { createRelay, LIMITS, addressOf, proxySettings } = require('./server');
 const { createRelayClient } = require('../desktop/phone-relay');
@@ -200,6 +201,96 @@ test('a PC that answers pings stays connected across heartbeats', async (t) => {
   assert.strictEqual(closed, false, 'the heartbeat must not close a living connection');
   assert.strictEqual(r.stats().pcs, 1);
   ws.close();
+});
+
+// a connection that nobody closes but that carries nothing any more (a tunnel or a proxy in between, a network change)
+async function silentNetwork(t, relayPort) {
+  const pairs = [];
+  const n = { silent: false, connections: 0 };
+  const server = net.createServer((a) => {
+    n.connections += 1;
+    a.on('error', () => {});
+    if (n.silent) { a.resume(); pairs.push({ a }); return; }
+    const b = net.connect(relayPort, '127.0.0.1');
+    const p = { a, b, dead: false };
+    pairs.push(p);
+    b.on('error', () => {});
+    a.on('data', (d) => { if (!p.dead) b.write(d); });
+    b.on('data', (d) => { if (!p.dead) a.write(d); });
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  t.after(() => { for (const p of pairs) { p.a.destroy(); if (p.b) p.b.destroy(); } server.close(); });
+  n.port = server.address().port;
+  n.goSilent = () => { n.silent = true; for (const p of pairs) p.dead = true; };
+  n.comeBack = () => { n.silent = false; };   // only for new connections, as in a real network
+  return n;
+}
+
+const within = async (fn, ms) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (fn()) return true; await new Promise((ok) => setTimeout(ok, 20)); }
+  return false;
+};
+
+const pcSide = (t, port, more = {}) => {
+  const states = [];
+  const c = createRelayClient({ url: `ws://127.0.0.1:${port}`, id: 'N'.repeat(22), key: 'k'.repeat(40), localPort: () => 1, guard: null,
+    onState: (s) => states.push(s), WebSocketImpl: WebSocket, setTimer: (fn, ms) => setTimeout(fn, Math.min(ms, 50)), ...more });
+  t.after(() => c.stop());
+  c.start();
+  return { c, states };
+};
+
+test('a connection that goes silent: the PC notices it and comes back', async (t) => {
+  const r = await relay(t);
+  const n = await silentNetwork(t, r.port);
+  const { c, states } = pcSide(t, n.port, { pingMs: 100, helloMs: 300 });
+  assert.ok(await within(() => c.state() === 'online', 3000));
+  await new Promise((ok) => setTimeout(ok, 500));
+  assert.strictEqual(n.connections, 1, 'a living connection is kept');
+  n.goSilent();
+  assert.ok(await within(() => c.state() !== 'online', 3000), 'the PC does not stay "online"');
+  // while the network is silent, new connections get no hello: given up and tried again, each time
+  const before = n.connections;
+  assert.ok(await within(() => n.connections >= before + 2, 5000), 'it keeps trying');
+  n.comeBack();
+  assert.ok(await within(() => c.state() === 'online', 5000), 'online again');
+  assert.ok(states.includes('retrying'));
+});
+
+test('a hello that comes after the PC gave up changes nothing', () => {
+  const sockets = [];
+  class Fake extends EventTarget {
+    constructor() { super(); this.readyState = 1; sockets.push(this); }
+    send() {}
+    close() {}
+  }
+  const timers = [];
+  const c = createRelayClient({ url: 'wss://relay.test', id: 'i', key: 'k', localPort: () => 1, guard: null,
+    WebSocketImpl: Fake, setTimer: (fn) => { timers.push(fn); return timers.length; }, clearTimer: () => {} });
+  const event = (type, more) => Object.assign(new Event(type), more);
+  c.start();
+  sockets[0].dispatchEvent(event('close', { code: 1006 }));
+  timers.at(-1)();
+  assert.strictEqual(sockets.length, 2);
+  sockets[0].dispatchEvent(event('message', { data: '{"type":"hello","direct":true}' }));
+  assert.strictEqual(c.state(), 'connecting');
+  sockets[1].dispatchEvent(event('message', { data: '{"type":"hello","direct":true}' }));
+  assert.strictEqual(c.state(), 'online');
+  c.stop();
+});
+
+test('an older relay answers no ping: the PC keeps the connection', async (t) => {
+  let connections = 0;
+  const wss = new WebSocket.Server({ port: 0, host: '127.0.0.1' });
+  t.after(() => { for (const ws of wss.clients) ws.terminate(); wss.close(); });
+  await new Promise((ok) => wss.on('listening', ok));
+  wss.on('connection', (ws) => { connections += 1; ws.once('message', () => ws.send(JSON.stringify({ type: 'hello', direct: true }))); });
+  const { c } = pcSide(t, wss.address().port, { pingMs: 50, helloMs: 200 });
+  assert.ok(await within(() => c.state() === 'online', 3000));
+  await new Promise((ok) => setTimeout(ok, 600));
+  assert.strictEqual(c.state(), 'online');
+  assert.strictEqual(connections, 1);
 });
 
 test('a damaged key file stops the relay instead of freeing every id', () => {

@@ -66,14 +66,15 @@ struct SideMenu: View {
             }
             Button("add_pc", systemImage: "plus", action: add)
         } label: {
-            HStack(spacing: 10) {
+            withIcon(spacing: 10) {
                 Brand.lucyIcon(reachable: pc.reachable)
+            } text: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: pc.pc.pcName).font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
                     Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                 }
                 .multilineTextAlignment(.leading)
-                Spacer(minLength: 4)
+            } end: {
                 Image(systemName: "chevron.down").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
@@ -94,8 +95,15 @@ struct SideMenu: View {
         .accessibilityIdentifier("menu_new_chat")
         .padding(.vertical, 8)
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).accessibilityHidden(true)
-            TextField("search_chats", text: $query, prompt: Text("search_chats").foregroundStyle(Brand.quiet))
+            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).dynamicTypeSize(...DynamicTypeSize.accessibility1).accessibilityHidden(true)
+            TextField("search_chats", text: $query, prompt: Text(verbatim: ""))
+                .accessibilityLabel(Text("search_chats"))
+                // the system keeps the hint on one line: tiny with the largest text
+                .overlay(alignment: .leading) {
+                    if query.isEmpty {
+                        Text("search_chats").foregroundStyle(Brand.quiet).lineLimit(2).minimumScaleFactor(0.4).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .accessibilityIdentifier("menu_search")
@@ -122,7 +130,7 @@ struct SideMenu: View {
     @ViewBuilder private func chats(_ pc: PCModel, in workspace: Workspace) -> some View {
         if let all = pc.chats[workspace.id] {
             let groups = chatGroups(all, query: query)
-            if groups.isEmpty { Text("no_chats").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
+            if groups.isEmpty { Text(all.isEmpty ? "no_chats" : "no_chat_found").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
             ForEach(groups, id: \.day) { group in
                 Text(LocalizedStringKey("chats_" + group.day.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(Brand.quiet)
                     .padding(.horizontal, 12).padding(.top, 10)
@@ -134,6 +142,8 @@ struct SideMenu: View {
                     .contextMenu {
                         if pc.canSend { Button("delete_chat", systemImage: "trash", role: .destructive) { toDelete = chat } }
                     }
+                    // VoiceOver reads no menu behind a long press as actions of the row, so it gets one of its own
+                    .accessibilityActions { if pc.canSend { Button("delete_chat") { toDelete = chat } } }
                     .accessibilityIdentifier("menu_chat")
                 }
             }
@@ -146,14 +156,29 @@ struct SideMenu: View {
 
     private func title(_ chat: ChatSummary) -> String { chat.title.isEmpty ? String(localized: "new_chat") : chat.title }
 
+    /// a row: with very large text the icon and what ends the row stand above, so that the text has the whole width
+    /// (a word that does not fit is broken anywhere)
+    @ViewBuilder private func withIcon(spacing: CGFloat, @ViewBuilder _ icon: () -> some View, @ViewBuilder text: () -> some View,
+                                       @ViewBuilder end: () -> some View) -> some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack { icon(); Spacer(minLength: 4); end() }
+                text()
+            }
+        } else {
+            HStack(spacing: spacing) { icon(); text(); Spacer(minLength: 4); end() }
+        }
+    }
+
     private func place(_ name: LocalizedStringKey, id: String, on: Bool, count: Int? = nil, route: AppRoute?,
                        @ViewBuilder icon: () -> some View) -> some View {
         let icon = icon()
         return row(on: on) { go(route) } label: {
-            HStack(spacing: 12) {
-                icon.foregroundStyle(theme.tint).frame(width: 26)
-                Text(name)
-                Spacer(minLength: 4)
+            withIcon(spacing: 12) {
+                icon.foregroundStyle(theme.tint).frame(minWidth: 26).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            } text: {
+                Text(name).multilineTextAlignment(.leading)
+            } end: {
                 if let count, count > 0 { Text(count, format: .number).font(.footnote).foregroundStyle(Brand.quiet) }
             }
         }
