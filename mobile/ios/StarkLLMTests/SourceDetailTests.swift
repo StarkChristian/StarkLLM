@@ -16,6 +16,15 @@ import Testing
         }
     }
 
+    @Test func noPlaceIsShownInThePcsEnglishWord() {
+        for (label, word, name) in [("a.pptx (Slide 3)", "Slide", ""), ("a.xlsx (Sheet 'Miete' (chunk 2))", "Sheet", "Miete"),
+                                    ("a.docx (Section: 'Miete' (chunk 1))", "Section", "Miete"), ("a.epub (Chapter: 'Miete')", "Chapter", "Miete")] {
+            let text = AnswerView.readable(label)
+            #expect(text.contains(name.isEmpty ? L.number("3") : name) && !text.contains("chunk") && !text.contains("'"))
+            if !["en", "fr"].contains(Bundle.main.preferredLocalizations.first ?? "en") { #expect(!text.contains(word), "\(text)") }
+        }
+    }
+
     @Test func oneDetailHasNoSeparator() {
         let text = AnswerView.readable("letter.pdf (Page 2)")
         #expect(!text.contains(",") && !text.contains("\u{060C}"))

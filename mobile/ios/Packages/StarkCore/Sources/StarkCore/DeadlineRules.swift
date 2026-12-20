@@ -70,10 +70,33 @@ public func isoDay(_ iso: String) -> DateComponents? {
 
 private let states = ["overdue", "today", "soon", "upcoming"]
 
-/// what is still open: overdue first, then today, this week, later; each by date
+/// overdue for at most this many days: still pressing (reminders, first lines of Today and the widget)
+public let recentOverdueDays = 14
+
+extension Deadline {
+    /// due today or within a week, or overdue for at most two weeks: what reminders are about
+    public var isPressing: Bool { pressing < 3 }
+
+    fileprivate var pressing: Int {
+        switch state {
+        case "today": 0
+        case "soon": 1
+        case "overdue": abs(days) <= recentOverdueDays ? 2 : 4
+        case "upcoming": 3
+        default: 5
+        }
+    }
+}
+
+/// What is still open, most pressing first: due today, then this week (nearest first), then overdue for at most two
+/// weeks (newest first), then later ones, then older overdue ones (newest first). Today and the widget show the first
+/// lines, the reminders follow the same order. (Android: `PRESSING_FIRST`, #573)
 public func openDeadlines(_ all: [Deadline]) -> [Deadline] {
-    func rank(_ d: Deadline) -> Int { states.firstIndex(of: d.state) ?? states.count }
-    return all.filter { !$0.done }.sorted { (rank($0), $0.date) < (rank($1), $1.date) }
+    all.filter { !$0.done }.sorted { a, b in
+        if a.pressing != b.pressing { return a.pressing < b.pressing }
+        if a.state == "overdue" { return (abs(a.days), b.date) < (abs(b.days), a.date) }
+        return (a.date, a.days) < (b.date, b.days)
+    }
 }
 
 /// the groups of the deadlines screen, in this order; an unknown state of a newer PC counts as "upcoming"

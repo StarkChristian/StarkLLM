@@ -7,8 +7,18 @@ struct Answered: Identifiable, Equatable {
     let workspace: Workspace
     let chatID: Int
     let question: String
-    /// the PC has it and is still writing the answer
-    var writing = false
+    /// how its answer stands on the PC
+    var ending = AnswerEnding.whole
+
+    var state: LocalizedStringKey {
+        switch ending {
+        case .whole: "queue_answered"
+        case .writing: "answer_writing"
+        case .stopped: "answer_stopped"
+        case .failed: "answer_failed"
+        case .incomplete: "answer_incomplete"
+        }
+    }
 }
 
 /// On Home: the questions that wait for the PC, and the ones it answered meanwhile
@@ -27,7 +37,7 @@ struct WaitingSection: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: a.question).lineLimit(2).foregroundStyle(Color.primary)
-                                (Text(a.writing ? "answer_writing" : "queue_answered") + Text(verbatim: " · ") + Text("queue_open")).font(.footnote)
+                                (Text(a.state) + Text(verbatim: " · ") + Text("queue_open")).font(.footnote)
                             }
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)

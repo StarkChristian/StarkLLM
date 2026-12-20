@@ -19,8 +19,8 @@ struct WidgetTests {
     @Test func theNextThreeOpenDeadlines() throws {
         let data = WidgetData(try deadlines(), locked: false)
         #expect(data.count == 4)
-        #expect(data.items?.map { Bidi.plain($0.what) } == ["A", "B · 12 EUR", "c.pdf"])
-        #expect(data.items?.map(\.urgent) == [true, true, false])
+        #expect(data.items?.map { Bidi.plain($0.what) } == ["B · 12 EUR", "c.pdf", "A"])
+        #expect(data.items?.map(\.urgent) == [true, false, true])
     }
 
     @Test func withTheAppLockOnlyTheCountIsInTheFile() throws {

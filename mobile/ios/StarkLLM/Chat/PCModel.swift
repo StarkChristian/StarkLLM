@@ -443,19 +443,29 @@ final class PCModel {
         guard !gone else { return }
         queue?.remove(q.id)
         let ws = workspaces?.first { $0.id == q.workspaceID } ?? Workspace(id: q.workspaceID, name: q.workspaceName)
-        answered.append(Answered(id: q.id, workspace: ws, chatID: chatID, question: q.text, writing: !complete))
-        if !complete { Task { await followUp(q.id, chatID: chatID) } }
+        // a stream that ended is not yet a whole answer: the PC says what it saved
+        let ending = complete ? (try? await service.session(chatID: chatID))?.ending ?? .whole : .writing
+        guard !gone else { return }
+        answered.append(Answered(id: q.id, workspace: ws, chatID: chatID, question: q.text, ending: ending))
+        if ending == .writing || ending == .failed { Task { await followUp(q.id, chatID: chatID) } }
         if let shownChat, shownChat.chatID == chatID { await shownChat.reload() }
         await loadRecent()
     }
 
-    /// the PC goes on writing the answer to a waiting question: Home says so until it is done
+    /// The PC goes on writing the answer to a waiting question: Home says so until it is done. An answer that is not
+    /// there (yet) is asked for twice: after a broken connection the PC needs a moment to save what it has.
     private func followUp(_ id: String, chatID: Int) async {
         var waited = Duration.zero
+        var missing = false
         while waited < pollLimit, !gone, answered.contains(where: { $0.id == id }) {
-            if active, let s = try? await service.session(chatID: chatID), !s.generating {
-                if let i = answered.firstIndex(where: { $0.id == id }) { answered[i].writing = false }
-                return
+            if active, let s = try? await service.session(chatID: chatID), s.ending != .writing {
+                if s.ending != .failed || missing {
+                    // an older PC saves what there was and does not say whether that is all
+                    let ending = s.ending == .whole && !s.finishesAnswers ? .failed : s.ending
+                    if let i = answered.firstIndex(where: { $0.id == id }) { answered[i].ending = ending }
+                    return
+                }
+                missing = true
             }
             try? await Task.sleep(for: pollEvery)
             if active { waited += pollEvery }
