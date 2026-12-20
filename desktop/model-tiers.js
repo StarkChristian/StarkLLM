@@ -18,7 +18,7 @@ function loadTiers(file) {
   try {
     const tiers = JSON.parse(fs.readFileSync(file, 'utf8')).tiers;
     return Array.isArray(tiers) && tiers.length && tiers.every((t) => t.id && t.text && t.vision) ? tiers : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }

@@ -22,12 +22,12 @@ export const TOUR_EVENT = 'starkllm-tour';
 
 /** Opens the help centre at an article ("chat", "chat#ask"; nothing: the list of articles). */
 export function openHelp(topic = '', target = globalThis) {
-  try { target.dispatchEvent?.(new CustomEvent(HELP_EVENT, { detail: { topic } })); } catch (_) { /* not in a browser */ }
+  try { target.dispatchEvent?.(new CustomEvent(HELP_EVENT, { detail: { topic } })); } catch { /* not in a browser */ }
 }
 
 /** Starts the guided tour (from the help centre). */
 export function startTour(target = globalThis) {
-  try { target.dispatchEvent?.(new CustomEvent(TOUR_EVENT)); } catch (_) { /* not in a browser */ }
+  try { target.dispatchEvent?.(new CustomEvent(TOUR_EVENT)); } catch { /* not in a browser */ }
 }
 
 /** "chat#ask" -> { id: 'chat', anchor: 'ask' } */

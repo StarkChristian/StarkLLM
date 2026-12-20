@@ -14,7 +14,7 @@ export default function ModelIntro({ token }) {
 
   useEffect(() => {
     let seen = false;
-    try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch (_) { /* private mode */ }
+    try { seen = localStorage.getItem(SEEN_KEY) === '1'; } catch { /* private mode */ }
     if (seen || !token) return undefined;
     let alive = true;
     const headers = { Authorization: `Bearer ${token}` };
@@ -32,7 +32,7 @@ export default function ModelIntro({ token }) {
 
   if (!text) return null;
   const close = () => {
-    try { localStorage.setItem(SEEN_KEY, '1'); } catch (_) { /* private mode */ }
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
     setText('');
   };
   return (
