@@ -197,6 +197,8 @@ struct AnswerView: View {
     /// Stop was tapped; before the PC's first sign it can take a while until the answer ends
     var stopping = false
     @State private var copied = false
+    @State private var shownSource: ShownSource?
+    private struct ShownSource: Identifiable { let id: String }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -220,15 +222,21 @@ struct AnswerView: View {
             if line.incomplete { Text("answer_incomplete").font(.footnote).foregroundStyle(.secondary) }
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(line.sources.documents, id: \.self) { name in
-                        Label(Self.readable(name), systemImage: "doc.text")
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(Text(verbatim: Self.readable(name)))
-                            // no card behind it: it looked like a button, and a tap does nothing
-                            .font(.footnote).foregroundStyle(Brand.quiet)
+                        Button { shownSource = ShownSource(id: name) } label: {
+                            Label(Self.readable(name), systemImage: "doc.text")
+                                .font(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.leading)
+                                .padding(.horizontal, 8).padding(.vertical, 5)
+                                .background(.themeCard, in: .rect(cornerRadius: 8))
+                                .frame(minHeight: 44).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: Self.readable(name)))
+                        .accessibilityIdentifier("source")
                     }
                 }
+                .sheet(item: $shownSource) { SourceSheet(sources: line.sources, first: $0.id) }
             }
             if !line.sources.unverifiedQuotes.isEmpty { UnverifiedQuotes(quotes: line.sources.unverifiedQuotes) }
             if !line.streaming && !line.text.isEmpty {
