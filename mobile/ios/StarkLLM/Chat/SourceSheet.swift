@@ -22,8 +22,12 @@ struct SourceSheet: View {
                                 .id(document.id)
                             ForEach(document.passages, id: \.self) { passage($0) }
                         } header: {
-                            if document.id == sources.documents.first?.id, sources.hasPassages {
-                                Text("sources_hint").font(.subheadline).foregroundStyle(Brand.quiet).textCase(nil).padding(.bottom, 6)
+                            if document.id == sources.documents.first?.id, sources.hasPassages || sources.fromPicture {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    if sources.hasPassages { Text("sources_hint").font(.subheadline).foregroundStyle(Brand.quiet) }
+                                    if sources.fromPicture { PhotoCheckNote() }
+                                }
+                                .textCase(nil).padding(.bottom, 6)
                             }
                         }
                         .themedRows()

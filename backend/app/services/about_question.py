@@ -211,13 +211,13 @@ class Turn(NamedTuple):
             name = ""
         shown = _SHOWN.get(name.replace(" ", ""), name[:1].upper() + name[1:])
         if kind == "languages":
-            return about_languages.ready(self.code, self.model, self.found.asked)
+            return about_languages.ready(self.code, self.model, self.found.asked, yes=True)
         parts = [about_facts.ready("person_docs" if kind == "person" and self.docs else kind, self.code, self.model, shown)]
         # "Who made you, and which version is this?": one sentence for each other thing that is asked
         parts += [about_facts.ready(k, self.code, self.model) for k in ("version", "free", "contact", "person")
                   if k in kinds and k != kind]
         if "languages" in kinds:
-            parts.append(about_languages.ready(self.code, self.model, self.found.asked))
+            parts.append(about_languages.ready(self.code, self.model, self.found.asked, yes=True))
         return ("" if self.code in CJK else " ").join(parts)
 
     def _is_model(self, name: str) -> bool:

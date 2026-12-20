@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.QueuedQuestion
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.Button
@@ -611,6 +612,11 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed, interrupted = q.interrupted, modifier = modifier,
             onSendAgain = { vm.sendAgain(q.id) }) { vm.cancelQueued(q.id) }
     }
+    // "Sources of this answer" instead of the chat; what the chat was scrolled to last is kept, so Back returns to the same line
+    var sources by remember(screen.nonce) { mutableStateOf<AnswerSources?>(null) }
+    val scrolled = remember(screen.nonce) { mutableStateOf<List<Any?>>(emptyList()) }
+    val shown = sources
+    if (shown != null) return SourcesPage(shown, chatTitle(screen.title)) { sources = null }
     StarkScaffold(topBar = {
         // chat page F: the menu opens the drawer (the chats, the places); the system's Back returns to where the chat was opened
         Bar(chatTitle(screen.title), subtitle = workspaceName(screen.workspace.name).ifEmpty { null },
@@ -627,6 +633,9 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         val notice = state.notice.takeIf { tight }
         val rows = state.lines.size + if (tight) waiting.size + (if (notice != null) 1 else 0) else 0
         LaunchedEffect(state.lines.size, state.lines.lastOrNull()?.text?.length, rows, notice) {
+            val now = listOf(state.lines.size, state.lines.lastOrNull()?.text?.length, rows, notice)
+            if (scrolled.value == now) return@LaunchedEffect
+            scrolled.value = now
             // a notice alone is read from its start; a waiting question stays in sight, the notice is above it
             if (notice != null && waiting.isEmpty()) listState.scrollToItem(state.lines.size)
             else if (rows > 0) listState.scrollToItem(rows - 1, Int.MAX_VALUE / 2)
@@ -647,7 +656,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
-                        itemsIndexed(state.lines) { _, line -> if (line.role == "user") Question(line) else Answer(line) }
+                        itemsIndexed(state.lines) { _, line -> if (line.role == "user") Question(line) else Answer(line) { sources = it } }
                         if (notice != null) item { NoticeCard(state, vm, Modifier, whole = true, say = false) }
                         if (tight) items(waiting) { waitingQuestion(it, Modifier) }
                     }

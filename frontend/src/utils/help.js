@@ -22,12 +22,12 @@ export const TOUR_EVENT = 'starkllm-tour';
 
 /** Opens the help centre at an article ("chat", "chat#ask"; nothing: the list of articles). */
 export function openHelp(topic = '', target = globalThis) {
-  try { target.dispatchEvent?.(new CustomEvent(HELP_EVENT, { detail: { topic } })); } catch (_) { /* not in a browser */ }
+  try { target.dispatchEvent?.(new CustomEvent(HELP_EVENT, { detail: { topic } })); } catch { /* not in a browser */ }
 }
 
 /** Starts the guided tour (from the help centre). */
 export function startTour(target = globalThis) {
-  try { target.dispatchEvent?.(new CustomEvent(TOUR_EVENT)); } catch (_) { /* not in a browser */ }
+  try { target.dispatchEvent?.(new CustomEvent(TOUR_EVENT)); } catch { /* not in a browser */ }
 }
 
 /** "chat#ask" -> { id: 'chat', anchor: 'ask' } */
@@ -294,6 +294,8 @@ export function lucyFind(articles, question, { limit = 3 } = {}) {
       const inHead = has(s, w.term, 'head', w.whole);
       if (inHead || has(s, w.term, 'hay', w.whole)) { got += w.idf; words += 1; }
       if (inHead) bonus += w.idf;
+      // the very word before one that only begins like it: Persian "poshtiban" (backup), not "poshtibani" (support)
+      if (!w.cjk && s.headWords.includes(w.word)) bonus += w.idf / 10;
       if (has(s, w.term, 'name', w.whole)) bonus += w.idf;     // the article is about it
     }
     if (got) scored.push({ section: s, share: got / total, score: got + bonus, words });

@@ -3137,6 +3137,71 @@
         }
       }
     },
+    "chats_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ستظهر محادثاتك هنا عندما يستجيب الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Chats erscheinen hier, wenn der PC antwortet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chats show here when the PC answers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus conversaciones aparecerán aquí cuando el PC responda."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏گفتگوهای شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos conversations s'afficheront ici quand le PC répondra."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Sue chat compariranno qui quando il PC risponderà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC が応答すると、チャットがここに表示されます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbetleriniz, bilgisayar yanıt verince burada görünür."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑响应后，您的对话会显示在这里。"
+          }
+        }
+      }
+    },
     "chats_yesterday": {
       "extractionState": "manual",
       "localizations": {
@@ -14240,6 +14305,71 @@
         }
       }
     },
+    "photo_check": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏مقروء من صورة: يُرجى مقارنة المبالغ والتواريخ والأرقام بالأصل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read from a picture: please check amounts, dates and numbers against the original."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leído de una imagen: compruebe los importes, las fechas y los números en el original."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏خوانده‌شده از تصویر: لطفاً مبلغ‌ها، تاریخ‌ها و شماره‌ها را با اصل آن مقایسه کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像から読み取った内容です。金額・日付・番号を原本と照らし合わせてご確認ください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "读取自图片：请对照原件核对金额、日期和号码。"
+          }
+        }
+      }
+    },
     "photo_file_prefix": {
       "extractionState": "manual",
       "localizations": {
@@ -14498,6 +14628,71 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "您的文档和 AI 模型保留在您的电脑上。这台设备通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从这台设备到电脑全程加密。"
+          }
+        }
+      }
+    },
+    "privacy_open_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏مدى خصوصية StarkLLM على الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie privat StarkLLM auf dem PC ist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How private StarkLLM on the PC is"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué tan privado es StarkLLM en el PC"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏StarkLLM روی رایانه چقدر خصوصی است"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le niveau de confidentialité de StarkLLM sur le PC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto è privato StarkLLM sul PC"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC の StarkLLM のプライバシー"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC'deki StarkLLM ne kadar gizli"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上 StarkLLM 的隐私程度"
           }
         }
       }
@@ -17633,6 +17828,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "第 %1$@ 张幻灯片"
+          }
+        }
+      }
+    },
+    "src_summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ملخص المستند كاملًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusammenfassung des ganzen Dokuments"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary of the whole document"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen del documento completo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏خلاصهٔ کل سند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résumé du document entier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riassunto dell'intero documento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドキュメント全体の要約"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belgenin tamamının özeti"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整个文档的摘要"
           }
         }
       }

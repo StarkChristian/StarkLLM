@@ -36,6 +36,7 @@ import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
 import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
 import WebTaskModelHint from './components/WebTaskModelHint';
+import ModelLanguageHint from './components/ModelLanguageHint';
 import OnboardingWizard from './components/OnboardingWizard';
 import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
@@ -1845,6 +1846,8 @@ export default function App() {
               <WebTaskModelHint model={currentModel} onUse={chooseModel}
                 active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
             )}
+            <ModelLanguageHint model={currentModel} messages={messages} token={token} onUse={chooseModel} onOpenHub={() => setShowModelHub(true)}
+              active={(localStorage.getItem('llm_provider') || 'ollama') === 'ollama' && !localStorage.getItem('llm_base_url')} />
             <HealthBanner token={token} />
             <ChatArea 
               messages={messages} 

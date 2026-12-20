@@ -168,9 +168,10 @@ def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, que
     from app.api.chat import NATIVE_REMINDERS
     ask, model, _ = env
     _, chat_id = ask(question)
+    first = len(model.prompts)  # the request of the turn; its English answer is asked for again (language_guard)
     ask("Result of the tool list_directory:\n\n[FILE] a.pdf\n[FILE] notes.txt", chat_id=chat_id)
-    prompt = model.prompts[-1]
-    messages = model.messages[-1]
+    prompt = model.prompts[first]
+    messages = model.messages[first]
     assert "TOOL RESULT" in prompt
     assert f"in the language of that question ({language})" in prompt
     assert f"The user's question was: \"{question}\" ({language})" in prompt
@@ -181,6 +182,18 @@ def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, que
     assert native in messages[-1]["content"]
     assert messages[-2]["role"] == "user" and messages[-2]["content"].startswith("Result of the tool")
     assert native in messages[-2]["content"]
+
+
+@pytest.mark.parametrize("question, kept", [
+    ("Wann muss ich die Rechnung bezahlen?", "Names, amounts, dates and reference numbers"),
+    ("\u06a9\u06cc \u0628\u0627\u06cc\u062f \u0642\u0628\u0636 \u0631\u0627 \u0628\u067e\u0631\u062f\u0627\u0632\u0645\u061f", "Names, amounts and reference numbers")])
+def test_the_prompt_says_one_thing_about_dates(env, question, kept):
+    """Persian: "dates from a document stay exactly as written" stood behind the rule that gives them in the Solar Hijri
+    calendar."""
+    ask, model, _ = env
+    ask(question)
+    assert f"{kept} from a document stay exactly as written in it." in model.prompts[0]
+    assert ("PERSIAN DATES" in model.prompts[0]) == ("dates and" not in kept)
 
 
 def test_a_short_message_in_an_english_chat_on_a_german_interface_stays_english(env):

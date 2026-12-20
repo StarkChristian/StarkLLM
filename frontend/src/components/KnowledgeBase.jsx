@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { FolderOpen, FolderPlus, RefreshCw, Zap, ChevronDown, ChevronRight, File, AlertCircle, CheckCircle, Clock, Loader, X, Database, Search, Eye, Info, Trash2, Copy, Check, ExternalLink, AlertTriangle } from 'lucide-react';
+import { FolderOpen, FolderPlus, RefreshCw, Zap, ChevronDown, ChevronRight, File, AlertCircle, CheckCircle, Clock, Loader, X, Database, Search, Eye, Trash2, Copy, Check, ExternalLink, AlertTriangle } from 'lucide-react';
 import styles from './KnowledgeBase.module.css';
 import EmptyState from './EmptyState';
 import { serverDate } from '../utils/time';
@@ -626,7 +626,7 @@ function FolderRow({ folder, token, onRefresh }) {
             </div>
           ))}
           {!docsLoading && docSearch && docs.filter(d => d.file_name.toLowerCase().includes(docSearch.toLowerCase())).length === 0 && (
-            <div className={styles.emptyDocs}>No documents match "{docSearch}"</div>
+            <div className={styles.emptyDocs}>{t('No documents match “{text}”', { text: docSearch })}</div>
           )}
         </div>
       )}
@@ -724,11 +724,11 @@ export default function KnowledgeBase({ token }) {
     const root = kbConfig && kbConfig.container_kb_path;
     if (autoAdded.current || loading || error || !root || folders.some(f => f.folder_path === root)) return;
     let done = false;
-    try { done = localStorage.getItem('starkllm_kb_root_added') === '1'; } catch (_) { /* private mode */ }
+    try { done = localStorage.getItem('starkllm_kb_root_added') === '1'; } catch { /* private mode */ }
     if (done) return;
     autoAdded.current = true;
     handleAddFolder(root, t('My knowledge base folder')).then((ok) => {
-      if (ok) { try { localStorage.setItem('starkllm_kb_root_added', '1'); } catch (_) { /* private mode */ } }
+      if (ok) { try { localStorage.setItem('starkllm_kb_root_added', '1'); } catch { /* private mode */ } }
     });
   }, [kbConfig, loading, error, folders]);
 
@@ -744,7 +744,7 @@ export default function KnowledgeBase({ token }) {
         if (!res.ok) throw new Error('Failed to load preview');
         const data = await res.json();
         setPreviewText(data.preview || t('No text preview available.'));
-      } catch (err) {
+      } catch {
         setPreviewText(t('Error loading preview.'));
       } finally {
         setPreviewLoading(false);
@@ -864,7 +864,7 @@ export default function KnowledgeBase({ token }) {
         <div className={styles.folderList}>
           {filteredFolders.length === 0 ? (
             <div className={styles.emptyDocs} style={{ padding: '2rem', textAlign: 'center' }}>
-              No folders match "{search}"
+              {t('No folders match “{text}”', { text: search })}
             </div>
           ) : (
             filteredFolders.map(folder => (
@@ -896,7 +896,7 @@ export default function KnowledgeBase({ token }) {
           <DialogBox className={styles.modalContent} onClick={e => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }} onClose={() => setPreviewDoc(null)} labelledBy="dlg-kbpreview-title">
             <div className={styles.modalHeader}>
               <h2 id="dlg-kbpreview-title" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '1.17em' }}>
-                Preview: {previewDoc.file_name}
+                {t('Preview: {name}', { name: previewDoc.file_name })}
               </h2>
               <button className={styles.modalClose} onClick={() => setPreviewDoc(null)} aria-label={t('Close')}>
                 <X size={16} />

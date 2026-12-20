@@ -10,6 +10,7 @@ struct ThisPCView: View {
     let select: (PairedPC) -> Void
     let add: () -> Void
     let unpair: () -> Void
+    let privacy: () -> Void
     @State private var confirmOffline = false
     @State private var confirmUnpair = false
 
@@ -42,6 +43,24 @@ struct ThisPCView: View {
                         row("protection", String(localized: p.enabled ? "protection_on" : "protection_off"), image: "lock.shield")
                     }
                     row("this_device_may_ios", Self.level(pc.hello?.level), image: "hand.raised")
+                }
+                Section {
+                    Button(action: privacy) {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("nav_privacy").foregroundStyle(Color.primary)
+                                    Text("privacy_open_hint").font(.footnote).foregroundStyle(Brand.quiet)
+                                }
+                            } icon: {
+                                Image(systemName: "lock.shield")
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .accessibilityIdentifier("pc_privacy")
                 }
                 // nothing reaches a PC that is fully offline: no actions offered
                 if !pc.pcOffline { actions }

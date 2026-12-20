@@ -24,7 +24,7 @@ Chaque souvenir indique son origine, par exemple « Enregistré par vous à part
 
 - **Modifier le souvenir** : changer le texte.
 - **Épingler : utiliser ce souvenir dans chaque réponse** : un souvenir épinglé accompagne toujours votre question. Appuyez sur **Désépingler** pour annuler.
-- **Supprimer la mémoire** : le supprimer. Appuyez aussitôt sur **Annuler** s'il s'agit d'une erreur.
+- **Supprimer ce souvenir** : le supprimer. Appuyez aussitôt sur **Annuler** s'il s'agit d'une erreur.
 
 Les souvenirs non épinglés sont utilisés lorsqu'ils correspondent à la question.
 

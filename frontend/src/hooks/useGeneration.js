@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { installedChoice } from '../utils/modelChoice';
 import { saveKey } from '../utils/cloudKey';
+import { language } from '../i18n';
 
 // Embedding models only turn text into numbers for the search; they cannot answer, so the list leaves them out
 // (image models like llava stay: they can chat).
@@ -30,11 +31,11 @@ export function useGeneration(token, currentModel, onModel) {
       setMe({ ...d, ...values.current });
     });
     get('/api/v1/chat/models').then((d) => { if (d?.models) setModels(d.models); });
-    get('/api/v1/chat/models/detailed').then((d) => {
+    get(`/api/v1/chat/models/detailed?language=${language()}`).then((d) => {
       setBest(d?.best_chat || null);
-      if (d?.models) setFits(Object.fromEntries(d.models.filter((m) => m?.name && m.fit).map((m) => [m.name, m.fit])));
+      if (d?.models) setFits(Object.fromEntries(d.models.filter((m) => m?.name && m.fit).map((m) => [m.name, { ...m.fit, grade: m.language_grade }])));
     });
-    get('/api/v1/chat/models/hardware').then((d) => { if (d) setPc(d); });
+    get(`/api/v1/chat/models/hardware?language=${language()}`).then((d) => { if (d) setPc(d); });
   }, [headers]);
 
   /** Saves some of default_model, temperature, top_p, max_tokens; the others stay as they are on screen. */
