@@ -40,6 +40,7 @@ import requests
 
 from app.core import netguard
 from app.core.config import settings
+from app.services import always_thinks
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,7 @@ def without_thinking(payload: dict) -> dict:
     """The same request once more: thinking off, and ANSWER_NOW as the last message."""
     again = dict(payload, think=False)
     again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
-    return again
+    return always_thinks.without_thought(again)
 
 
 def once_more(payload: dict) -> Optional[dict]:

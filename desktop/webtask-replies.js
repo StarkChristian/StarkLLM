@@ -37,6 +37,16 @@ function parseCall(reply) {
   return null;
 }
 
+// A model that always thinks writes its thought into the reply, up to "</think>". The thought is never the answer: what
+// follows it counts, and a reply that ended inside the thought is empty, so the model is asked again.
+function withoutThought(message, alwaysThinks) {
+  const m = message || {};
+  if (!alwaysThinks || (m.tool_calls || []).length) return m;
+  const text = String(m.content || '');
+  const end = text.lastIndexOf('</think>');
+  return { ...m, content: end < 0 ? '' : text.slice(end + 8).trim() };
+}
+
 function webUrl(u) {
   try {
     const url = new URL(String(u || '').trim());
@@ -236,4 +246,4 @@ function stepOf(c, page) {
 
 // host and path of an address, without query and fragment: what a declined link leads to (ar W15)
 const targetOf = (url) => { try { const u = new URL(url); return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/+$/, '')}`; } catch { return String(url || ''); } };
-module.exports = { URL_RE, withoutEmptyBrackets, targetOf, short, inEnglish, parseCall, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf, keyOf, SEARCH_HOST };
+module.exports = { URL_RE, withoutEmptyBrackets, targetOf, short, inEnglish, parseCall, withoutThought, webUrl, sawPage, judge, fix, sitesNotOpened, linksNotSeen, madeUp, madeUpNote, snippetOnly, stepOf, keyOf, SEARCH_HOST };
