@@ -4,7 +4,8 @@ a model: a summary stands in for what the user said, so one wrong figure in it b
 checked() goes over the text the model wrote:
 1. every account number, date, time, code, amount and number in it must stand in the messages or in the summary before.
    One that does not is marked "(?)" and never replaced: it may be worked out. Only an account number or a code is put
-   right, when it is a copy of one of the messages with a wrong figure, and else taken out;
+   right, when it is a copy of one of the messages with a wrong figure, and else taken out; and a figure in a line that is
+   the user's own sentence word for word;
 2. a correction of the user in plain words ("not 850 but 870") is carried into a line that still has the old value for the
    same thing in the same unit, and else stands in a line of its own (summary_corrections.py);
 3. a value the user gave that the summary lost comes back with the user's own sentence, unless the user replaced it later;
@@ -35,6 +36,7 @@ SENTENCE_CHARS = 240
 UNSURE = "(?)"
 OPEN = "OPEN QUESTIONS"
 EXCERPT_CHARS = 80
+SLIP_WORDS = 3              # words a sentence needs to be known as the user's own
 ASKED_AGAIN = 1            # messages after a pasted text that are still about it
 FEW_WORDS = 5              # a sentence with so few words of its own may need the one in front of it
 
@@ -365,6 +367,27 @@ def _copied_wrong(value, said: list, taken: list):
     return alike[0] if len(alike) == 1 else None
 
 
+def _skeleton(text: str) -> str:
+    """A sentence without its figures, capitals, signs and spaces."""
+    return re.sub(r"[\W_]+", " ", re.sub(r"\d[\d.,:/\u066b\u066c\u066a-]*", "#", text)).strip().lower().lstrip("# ")
+
+
+def _slip(value, line: str, said: list):
+    """The figure of the user's own sentence when the line is that sentence word for word and only this figure differs:
+    a slip in copying, not something worked out. None else."""
+    piece = next((p for p in _pieces(line) if value.text in p), "")
+    if len(_words(piece)) < SLIP_WORDS:
+        return None
+    here, found = cv.values(piece), []
+    for s in said:
+        if s.weight != USER or s.scam or len(s.values) != len(here) or _skeleton(s.text) != _skeleton(piece):
+            continue
+        other = [(a, b) for a, b in zip(here, s.values) if not cv.same(a, b)]
+        if len(other) == 1 and cv.same(other[0][0], value) and other[0][1].kind == value.kind and not cv.find(other[0][1], found):
+            found.append(other[0][1])
+    return found[0] if len(found) == 1 else None
+
+
 # "300-word", "600-750": read as a code, but plain numbers
 _NUMBERS = re.compile(r"\d+\s?[-\u2013]\s?(?:\d{1,4}|[^\W\d_A-Z]+)")
 
@@ -380,6 +403,8 @@ def _right_line(line: str, said: list, everything: list, taken: list) -> tuple:
                 continue
             good = _copied_wrong(v, said, taken)
             new = good.text if good else UNSURE
+        elif good := _slip(v, line, said):
+            new = good.text
         elif v.strong and not _unsure(line, v):
             new = f"{v.text} {UNSURE}"
         else:
