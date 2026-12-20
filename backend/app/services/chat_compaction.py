@@ -150,10 +150,10 @@ def for_prompt(db, chat, history: list) -> tuple:
     budget leaves out the oldest when they do not fit); the chat object notes how many of them no summary covers yet
     (fit() decides by it). Without a summary: (history, [], []). Never raises."""
     chat._fresh_messages, chat._has_summary, chat._history_ids = len(history), False, None
-    chat._earlier = []   # what the user wrote earlier and fits the question (earlier_messages.py)
+    chat._earlier, chat._whole_text = [], ""   # what the user wrote earlier (earlier_messages.py), the text being written (whole_text.py)
     msgs, reminder = [], []
     try:
-        from app.services import chat_pins, chat_settings, earlier_messages, summaries
+        from app.services import chat_pins, chat_settings, earlier_messages, summaries, whole_text
         chat._chat_settings = chat_settings.for_user(db, chat.user_id)   # Settings > Chat
         summaries.note_chat()   # a summary being written for this chat gives way to the question (_ask_model)
         # pinned messages older than the loaded rows come along; pinned documents are named (step 3, P6)
@@ -164,6 +164,7 @@ def for_prompt(db, chat, history: list) -> tuple:
         reminder = chat_pins.reminder(chat, history)
         # also without a summary: turns may leave the prompt all the same (fit() adds the lines only then)
         chat._earlier = earlier_messages.find(db, chat, question) if question is not None and question.role == "user" else []
+        chat._whole_text = whole_text.find(db, chat, question) if question is not None and question.role == "user" else ""
         if not _summary_valid(db, chat):
             return history, docs, reminder
         upto = chat.summary_upto or 0
@@ -185,8 +186,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     """The chat prompt made to fit the model's window (context_budget: the system part is never cut; old bulky messages
     are shortened first, then the oldest left out; on any error: unchanged). With background_tasks and the chat: a
     summary of the older turns is made after the answer when the history is getting full."""
-    from app.services import chat_pins, chat_settings, earlier_messages, model_window, prompt_cache
-    found = getattr(chat, "_earlier", None) or []
+    from app.services import chat_pins, chat_settings, earlier_messages, model_window, prompt_cache, whole_text
+    found, whole = getattr(chat, "_earlier", None) or [], getattr(chat, "_whole_text", "")
     numbers, prefs = {}, getattr(chat, "_chat_settings", None) or chat_settings.clean({})
     try:
         window = options.get("num_ctx")
@@ -201,7 +202,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
         window = int(int(window) / context_budget.correction(model, messages))
 
         def fitted(lines):
-            return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window), options.get("num_predict"), numbers,
+            return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window) - whole_text.room(whole, window), options.get("num_predict"), numbers,
                                                     getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE)
         out = fitted(found if getattr(chat, "_has_summary", False) else [])
         if found and not getattr(chat, "_has_summary", False) and numbers.get("dropped"):
@@ -212,7 +213,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
         logger.warning(f"Chat context budget skipped: {e}")
         return prompt_cache.arrange(messages, getattr(chat, "id", None))
     out = prompt_cache.arrange(out, getattr(chat, "id", None))
-    out = earlier_messages.add(out, found, window)
+    out = whole_text.add(earlier_messages.add(out, found, window), whole, window)
     if chat is not None:
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
         if background_tasks is not None:
