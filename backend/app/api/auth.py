@@ -21,6 +21,7 @@ from app.core import app_auth, netguard
 from app.core.names import may_be_new, name_key, stored_form
 from app.core.app_auth import require_app
 from app.core.config import settings
+from app.core.protection import ProtectionLocked, protection
 from app.db.session import get_db
 from app.db.models import EndedSession, User, Workspace
 
@@ -246,13 +247,24 @@ def is_phone_session(authorization: str) -> bool:
         return False
 
 
+class DesktopSession(BaseModel):
+    again: bool = False   # the app is running and its session was refused (a restored backup), not the start of the app
+
+
 @router.post("/desktop-session", response_model=Token)
-def desktop_session(_app=Depends(require_app), db: Session = Depends(get_db)):
+def desktop_session(req: Optional[DesktopSession] = None, _app=Depends(require_app), db: Session = Depends(get_db)):
     with _accounts:
-        return _desktop_session(db)
+        return _desktop_session(db, again=bool(req and req.again))
 
 
-def _desktop_session(db: Session):
+def _desktop_session(db: Session, again: bool = False):
+    if again:
+        # only an account that is known to have no password: one with a password, or one that was signed out of, signs in
+        if protection.locked:
+            raise ProtectionLocked("StarkLLM is locked: the key for your protected data has not been unlocked.")
+        local = db.query(User).filter(User.username == LOCAL_USERNAME).first()
+        if local is None or password_state(local) != 0:
+            raise HTTPException(status_code=409, detail="This account has a password; sign in.")
     users = db.query(User).limit(2).all()
     if not users:
         hashed = get_password_hash(secrets.token_urlsafe(32))

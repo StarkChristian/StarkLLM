@@ -10,6 +10,16 @@
     "The highest tier that applies wins. Macs with Apple Silicon (one memory for processor and graphics) use only the",
     "unified tiers, by their memory; these are not measured on Macs yet (docs/macos-port-plan.md)."
   ],
+  "sizes": {
+    "_about": "The download size of every model a first start can fetch, as the start screen names it before the download begins. Same figures as RECOMMENDED_MODELS (the tests compare them).",
+    "qwen3:4b-instruct": "2.5 GB",
+    "qwen3:8b": "5.2 GB",
+    "qwen3:14b": "9.3 GB",
+    "gemma3:4b": "3.3 GB",
+    "gemma3:12b": "8.1 GB",
+    "qwen2.5vl:7b": "6.0 GB",
+    "nomic-embed-text": "274 MB"
+  },
   "tiers": [
     { "id": "cpu",    "kind": "cpu", "ram_gb": 0,  "text": "qwen3:4b-instruct", "text_also": ["gemma3:4b"], "vision": "gemma3:4b" },
     { "id": "gpu_8",  "kind": "gpu", "gpu_gb": 6,  "text": "qwen3:4b-instruct", "text_also": ["gemma3:4b"], "vision": "gemma3:4b" },

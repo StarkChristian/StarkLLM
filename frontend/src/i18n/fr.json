@@ -2953,5 +2953,13 @@
   "It still makes many mistakes in {language}.": "En {language}, il fait encore beaucoup d'erreurs.",
   "Dictate anyway": "Dicter quand même",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "Un petit modèle fourni avec StarkLLM est absent : la recherche fonctionne donc sans sa deuxième étape de tri. Réinstaller StarkLLM le remet en place.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original.",
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "Difficile à lire sur l'image : {numbers}. Un chiffre ou l'ordre des chiffres peut être faux.",
+  "Many numbers on this page are uncertain.": "Beaucoup de numéros de cette page sont incertains.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "La sauvegarde est restaurée. Veuillez vous connecter avec le nom et le mot de passe de la sauvegarde.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "Si vous n’avez jamais choisi de mot de passe, veuillez fermer complètement StarkLLM puis le rouvrir.",
+  "If the account “local” in the backup has no password yet, please set one first.": "Si le compte « local » de la sauvegarde n’a pas encore de mot de passe, veuillez d’abord en définir un.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM n’a pas pu vous connecter. Veuillez vous connecter avec votre nom et votre mot de passe, ou fermer complètement StarkLLM puis le rouvrir.",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Votre question n’a pas été envoyée, car votre session était terminée. Dès que vous serez connecté, elle sera de nouveau dans la zone de message.",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "{name} n’a pas été envoyé, car votre session était terminée. Veuillez ajouter de nouveau le fichier dès que vous serez connecté."
 }

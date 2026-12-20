@@ -140,6 +140,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   getNetworkLog: (limit) => ipcRenderer.invoke('privacy:log', limit),
   clearNetworkLog: () => ipcRenderer.invoke('privacy:clear-log'),
   localToken,
+  // after a restored backup: a new session of the account "local" for the one the engine refused ({ token } or { error })
+  renewSession: (refused) => ipcRenderer.invoke('desktop:renew-session', String(refused || '')),
   // Settings > Protection: the key is created, wrapped and handed to the engine by the desktop app; the page only
   // gets the recovery key (once, to show it) and answers.
   // Settings > Letters from e-mail: the password goes to the Windows key store of the desktop app (mail-secrets.js) and

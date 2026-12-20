@@ -2953,5 +2953,13 @@
   "It still makes many mistakes in {language}.": "Şu dilde o da hâlâ çok hata yapıyor: {language}.",
   "Dictate anyway": "Yine de dikte et",
   "A small model that comes with StarkLLM is missing, so search works without its second sorting step. Installing StarkLLM again brings it back.": "StarkLLM ile birlikte gelen küçük bir model eksik; bu yüzden arama ikinci sıralama adımı olmadan çalışıyor. StarkLLM'i yeniden kurmak onu geri getirir.",
-  "Read from a picture: please check amounts, dates and numbers against the original.": "Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın."
+  "Read from a picture: please check amounts, dates and numbers against the original.": "Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.",
+  "Hard to read in the picture: {numbers}. A digit or the order of the digits may be wrong.": "Görselde zor okunuyor: {numbers}. Bir rakam veya rakamların sırası yanlış olabilir.",
+  "Many numbers on this page are uncertain.": "Bu sayfadaki birçok sayı kesin değil.",
+  "The backup is restored. Please sign in with the name and password from the backup.": "Yedek geri yüklendi. Lütfen yedekteki ad ve şifreyle giriş yapın.",
+  "If you never chose a password, please close StarkLLM completely and open it again.": "Hiç şifre seçmediyseniz lütfen StarkLLM'i tamamen kapatıp yeniden açın.",
+  "If the account “local” in the backup has no password yet, please set one first.": "Yedekteki “local” hesabının henüz şifresi yoksa lütfen önce bir şifre belirleyin.",
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM oturumunuzu açamadı. Lütfen adınız ve şifrenizle giriş yapın ya da StarkLLM'i tamamen kapatıp yeniden açın.",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "Oturumunuz sona erdiği için sorunuz gönderilmedi. Giriş yaptığınızda sorunuz yeniden mesaj kutusunda olacaktır.",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "Oturumunuz sona erdiği için {name} yüklenmedi. Lütfen giriş yaptıktan sonra dosyayı yeniden ekleyin."
 }

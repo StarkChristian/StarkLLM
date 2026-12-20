@@ -16,6 +16,7 @@ const path = require('path');
 const { pipeline } = require('stream/promises');
 const { Readable } = require('stream');
 const { cloudSync } = require('./cloud-folder');
+const { t } = require('./i18n');
 
 const MIN_PASSPHRASE = 12;
 const BACKUP_NAME = /^starkllm-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d+)?(-no-index)?\.starkbackup$/;
@@ -37,22 +38,23 @@ class BackupError extends Error {
 // is old, the disk of the test is full) says nothing about the copy.
 const BAD_COPY = ['damaged', 'mismatch', 'wrong_passphrase', 'not_a_backup'];
 
+// Getters: the text is looked up in the language of the app each time it is read (desktop/locales/<code>.json).
 const MESSAGES = {
-  'no-folder': 'Choose a folder for the backups first.',
-  'folder-missing': 'The backup folder cannot be found. Is the USB drive or network folder connected?',
-  'folder-not-writable': 'StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.',
-  'disk-full': 'There is not enough free space in the backup folder.',
-  'weak-passphrase': 'Use a passphrase of at least 12 characters.',
-  'no-passphrase': 'The backup passphrase is not available on this PC. Enter it again in Settings.',
-  'engine-not-ready': 'StarkLLM is not ready yet. The backup will be tried again later.',
-  busy: 'Documents are still being processed. The backup will be tried again later.',
-  index_busy: 'The search index is in use right now. The backup will be tried again later.',
-  index_not_whole: 'The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.',
-  index_left_out: 'The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.',
-  locked: 'StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.',
-  'copy-failed': 'The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.',
-  'copy-not-tested': 'The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.',
-  failed: 'The backup could not be made.'
+  get 'no-folder'() { return t('Choose a folder for the backups first.'); },
+  get 'folder-missing'() { return t('The backup folder cannot be found. Is the USB drive or network folder connected?'); },
+  get 'folder-not-writable'() { return t('StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.'); },
+  get 'disk-full'() { return t('There is not enough free space in the backup folder.'); },
+  get 'weak-passphrase'() { return t('Use a passphrase of at least 12 characters.'); },
+  get 'no-passphrase'() { return t('The backup passphrase is not available on this PC. Enter it again in Settings.'); },
+  get 'engine-not-ready'() { return t('StarkLLM is not ready yet. The backup will be tried again later.'); },
+  get busy() { return t('Documents are still being processed. The backup will be tried again later.'); },
+  get index_busy() { return t('The search index is in use right now. The backup will be tried again later.'); },
+  get index_not_whole() { return t('The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.'); },
+  get index_left_out() { return t('The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.'); },
+  get locked() { return t('StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.'); },
+  get 'copy-failed'() { return t('The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.'); },
+  get 'copy-not-tested'() { return t('The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.'); },
+  get failed() { return t('The backup could not be made.'); }
 };
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -180,7 +182,7 @@ class BackupScheduler {
       const result = tested || await this.backup(c);
       this.record({ lastSuccess: attempt, lastAttempt: attempt, lastError: null, nextTry: 0, lastFile: result.file, lastReport: result.report });
       this.log(`backup: ${result.file} saved and tested`);
-      if (result.report && result.report.index_left_out) this.notify('StarkLLM backup', MESSAGES.index_left_out);
+      if (result.report && result.report.index_left_out) this.notify(t('StarkLLM backup'), MESSAGES.index_left_out);
       return { ok: true, ...result };
     } catch (e) {
       const code = e.code || 'failed';
@@ -189,7 +191,7 @@ class BackupScheduler {
       else this.record({ lastAttempt: attempt, lastError: { code, message, at: attempt }, nextTry: attempt + (['folder-missing', 'copy-not-tested'].includes(code) ? HOUR : RETRY_AFTER_FAILURE_MS) });
       this.log(`backup failed (${code}): ${message}`);
       // a missing drive is normal for a while; a real failure is shown to the user
-      if (settings === this.settingsChanged && !['busy', 'index_busy', 'engine-not-ready', 'folder-missing', 'copy-not-tested'].includes(code)) this.notify('StarkLLM backup failed', message);
+      if (settings === this.settingsChanged && !['busy', 'index_busy', 'engine-not-ready', 'folder-missing', 'copy-not-tested'].includes(code)) this.notify(t('StarkLLM backup failed'), message);
       return { ok: false, code, message };
     } finally {
       this.running = false;
