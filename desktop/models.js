@@ -12,8 +12,10 @@ const DEFAULTS = { text: 'qwen2.5:7b', embedding: 'nomic-embed-text', vision: 'l
 
 // Higher is better. Matched against the model name and its Ollama family, first match wins.
 const TEXT_RANK = [
+  [/qwen3\.8|qwen38/, 95],
   [/qwen3\.5|qwen35/, 90],
-  [/qwen3(?!-?embed)/, 80],
+  [/qwen3\.[0-9]/, 85],
+  [/qwen3(?![.0-9]|-?embed)/, 80],
   [/gemma4/, 78],
   [/gemma3/, 70],
   [/llama3\.3|llama4/, 68],
@@ -62,7 +64,8 @@ const rank = (table, m) => {
 // Community copies whose safety training was removed or changed ("abliterated", "uncensored" ...) are never chosen
 // automatically: the user can still pick one in the Model Hub, and a saved choice is kept. Found on the MSI test PC
 // (16 Nov 2026): a fresh profile chose huihui_ai/Qwen3.8-abliterated although the official qwen3.8:27b was installed.
-const isModified = (m) => /abliterat|uncensor|jailbreak|nsfw|unfiltered|unaligned/i.test(m.name);
+const MODIFIED = /abliterat|uncensor|jailbreak|nsfw|unfiltered|unaligned/i; // the same pattern as services/model_list.py
+const isModified = (m) => MODIFIED.test(m.name);
 // Image models describe pictures and do not hold a conversation about documents: never the chat model.
 const VISION_ONLY = /llava|moondream|minicpm-v|vision|clip|ocr/i;
 const isCloud = (m) => /(^|[:-])cloud(\b|$)/i.test(m.name) || /-cloud$/i.test(m.name.split(':')[1] || '');
@@ -209,4 +212,4 @@ function modelsWithoutOllama({ hw = {}, existingIndex = false, recommended = nul
   return { text, embedding, vision };
 }
 
-module.exports = { chooseModels, modelsWithoutOllama, byPictures, hardlyReads, DEFAULTS, TEXT_RANK, VISION_RANK, VISION_ONLY, HARDLY_READS };
+module.exports = { chooseModels, modelsWithoutOllama, byPictures, hardlyReads, DEFAULTS, TEXT_RANK, VISION_RANK, VISION_ONLY, HARDLY_READS, MODIFIED, isModified };

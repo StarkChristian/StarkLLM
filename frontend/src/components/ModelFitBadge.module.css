@@ -30,7 +30,7 @@
 }
 
 .no {
-  color: #dc2626;
+  color: var(--danger-text, #dc2626); /* 4.5:1 on the dark Model Hub (#f87171) and on the light surfaces (#9f1239) */
   background: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.3);
 }
