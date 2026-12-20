@@ -65,7 +65,8 @@ def gpu_temperature():
         return None
     try:
         out = subprocess.run([exe, "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=10)
-        return max(int(x) for x in out.stdout.split() if x.strip().isdigit())
+        # some drivers write "38.19"; "[N/A]" is a card that does not say
+        return max(int(float(x)) for x in out.stdout.split() if re.fullmatch(r"\d+(?:\.\d+)?", x))
     except Exception:
         return None
 

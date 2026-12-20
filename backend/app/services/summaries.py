@@ -126,6 +126,17 @@ def _power():
         return "none"
 
 
+def degrees(text: str):
+    """The highest temperature in what nvidia-smi prints, or None. Some drivers write "38.19" instead of "38" (MSI, 20 Dec 2026)."""
+    temps = []
+    for word in str(text or "").split():
+        try:
+            temps.append(int(float(word)))
+        except (ValueError, OverflowError):
+            pass      # "[N/A]": a card that does not say
+    return max(temps, default=None)
+
+
 def _gpu_temperature():
     """The hottest NVIDIA graphics card in degrees Celsius, or None (no NVIDIA card, no driver tool, no answer)."""
     exe = shutil.which("nvidia-smi")
@@ -135,8 +146,7 @@ def _gpu_temperature():
         out = subprocess.run([exe, "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, timeout=10,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        temps = [int(x) for x in out.stdout.split() if x.strip().isdigit()]
-        return max(temps) if temps else None
+        return degrees(out.stdout)
     except Exception:
         return None
 

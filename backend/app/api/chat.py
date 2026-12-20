@@ -41,7 +41,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, whole_text
 from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
-from app.services import date_check, date_list, endless_answer
+from app.services import date_check, date_list, empty_answer, endless_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
@@ -1183,7 +1183,7 @@ async def _fit_sections(ct):
     if req.use_knowledge_base:
         ct.kb_section = f"""
 {prompt_labels.KB_PASSAGES}
-{untrusted.data_block(ct.kb_context) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
+{untrusted.data_block(source_weekdays.named(ct.kb_context, source_weekdays.answer_code(ct._tool_question or req.message, answer_language_code(ct._tool_question or req.message, req.language)))) if ct.kb_context else "No relevant content found in your Knowledge Base for this query."}
 """
         if ct.kb_file_list:
             ct.kb_file_list_section = f"""
@@ -1196,7 +1196,7 @@ async def _fit_sections(ct):
     if getattr(req, "use_web_search", False) and ct.web_context:
         ct.web_section = f"""
 {prompt_labels.WEB}
-{untrusted.data_block(source_weekdays.named(ct.web_context, answer_language_code(req.message, req.language)))}
+{untrusted.data_block(source_weekdays.named(ct.web_context, source_weekdays.answer_code(req.message, answer_language_code(req.message, req.language))))}
 """
     elif ct.web_empty:  # say what happened, not "I cannot reach the internet"
         ct.web_section = web_failed_notice.section(ct.web_failed[0], ct.is_rag_intent, ct.docs_available)
@@ -1218,7 +1218,8 @@ USER CUSTOM INSTRUCTIONS & PERSONA
 {custom_content}
 """
     # the retrieved text is data between markers; the prompt says so (services/untrusted.py)
-    ct.ws_block = untrusted.data_block(ct.ws_context) if ct.ws_context else ""
+    # only the model reads the weekdays in Persian: ct.ws_context, the sources and the checks keep the letter's own words
+    ct.ws_block = untrusted.data_block(source_weekdays.named(ct.ws_context, source_weekdays.answer_code(ct._tool_question or req.message, answer_language_code(ct._tool_question or req.message, req.language)))) if ct.ws_context else ""
     ct.no_passages = "(none: no passage of the user's documents is about this question)"
     # the user's own tools come first for what they reach (2.7.0 rc2: "the context does not contain the local file system")
     ct.own_tools, ct.tools_first = tool_scope.own_tools_first(ct)
@@ -1684,6 +1685,8 @@ async def _call_prepare(ct):
             another language (other): no tools, a plain nudge at the end"""
         return _no_tools(msgs) + [{"role": "system", "content": ct._language.nudge(other) if other else refused_calls.ECHO_NUDGE}]
     ct._without_tools = _without_tools
+    ct._once = lambda msgs: empty_answer.once_for(ct, lambda: _no_tools(msgs))  # no word after a tool
+    ct._steps = empty_answer.steps(ct)
 
     # the notices, warnings and tips of this answer: in the language of the answer (2.8: they were in the interface
     # language, so a Persian question in the Arabic interface read as Arabic and Persian mixed). Kept with the answer,
@@ -1722,8 +1725,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
-        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
+    ct._after_notes = empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
+        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
 
 
 async def _call_streamed(ct):
@@ -1764,7 +1767,8 @@ async def _call_streamed(ct):
                 run.emit(status_marker(status), keep=False)
 
         def ask(msgs):
-            return run.read(lambda: _measured(llm_service.generate_chat(
+            once = ct._once(msgs)
+            return run.read(lambda: empty_answer.only_text(_measured(llm_service.generate_chat(
                 ct.model_name,
                 msgs,
                 stream=True,
@@ -1773,7 +1777,8 @@ async def _call_streamed(ct):
                 api_key=req.api_key,
                 base_url=req.base_url,
                 **({"on_status": loading} if req.stream_status else {}),
-            ), speed))
+                **({"once": once} if once else {}),
+            ), speed), once, ct.model_name))
         try:
             used = ct.messages = chat_compaction.in_time(ct, loading if req.stream_status else None)
             hold = refused_calls.LeadingCall([t.get("name") for t in ct.active_tools])  # held until checked
@@ -1800,7 +1805,9 @@ async def _call_streamed(ct):
                     other, clean = language_guard.wrong(clean), ct._answer_stream(again=True)
                     for chunk in ask(ct._without_tools(used, other)):
                         put(clean.feed(chunk))
-                    put(clean.finish(note=not run.stopped))
+                    put(clean.finish(note=not run.stopped and not ct._steps))
+                    if ct._steps and not clean.shown.strip() and not run.stopped:
+                        put(empty_answer.note(ct._answer_code, ct._steps))
                 if not run.stopped:
                     note = ct._after_notes("".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
                     if note:
@@ -1808,8 +1815,12 @@ async def _call_streamed(ct):
         except Exception as e:
             put_rest()
             if not run.stopped:  # a stop closes the model's connection: that is no error
-                run.failed = True
-                run.emit(f"\n\nError generating response: {str(e)}", keep=False)
+                text = empty_answer.note(ct._answer_code, ct._steps, getattr(e, "thought", False)) if empty_answer.is_empty(e) else None
+                if text and ct._steps:  # what was done is part of the chat
+                    run.emit(("\n\n" if said else "") + text)
+                else:
+                    run.failed = True
+                    run.emit(f"\n\n{text or f'Error generating response: {e}'}", keep=False)
         finally:
             save_answer()
 
@@ -1847,26 +1858,19 @@ async def _call_streamed(ct):
 async def _call_json(ct):
     """Call: the model's whole answer at once, checked, asked again without tools when nothing is left."""
     req, ct.messages = ct.req, await asyncio.to_thread(chat_compaction.in_time, ct)
+    def _ask(msgs):
+        once = ct._once(msgs)
+        return empty_answer.checked(llm_service.generate_chat(ct.model_name, msgs, False, ct.options, req.provider or "ollama",
+                                                              req.api_key, req.base_url, **({"once": once} if once else {})), once, ct.model_name)
     try:
-        llm_response = await asyncio.to_thread(
-            llm_service.generate_chat,
-            ct.model_name,
-            ct.messages,
-            False,
-            ct.options,
-            req.provider or "ollama",
-            req.api_key,
-            req.base_url
-        )
+        llm_response = await asyncio.to_thread(_ask, ct.messages)
+
         def _clean(resp):
             text = about_question.fix(genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
                                               ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
-        def _ask(msgs):
-            return llm_service.generate_chat(ct.model_name, msgs, False, ct.options, req.provider or "ollama",
-                                             req.api_key, req.base_url)
         used = ct.messages
         llm_response = refused_calls.as_response(llm_response, [t.get("name") for t in ct.active_tools])
         llm_response = await asyncio.to_thread(date_list.checked, _ask, used, llm_response, ct.dates_section, req.message, ct._today)
@@ -1884,7 +1888,7 @@ async def _call_json(ct):
             ct.content = _clean(await asyncio.to_thread(_ask, ct._without_tools(used, other))) or ct.content
         if not ct.content.strip():
             # nothing of the answer is left (empty, or only a raw copy of a passage, §54)
-            ct.content = answer_guard.no_answer_message(ct._answer_code, ct._top_source)
+            ct.content = empty_answer.note(ct._answer_code, ct._steps) if ct._steps else answer_guard.no_answer_message(ct._answer_code, ct._top_source)
             logger.warning("answer guard: no answer left; the note is shown instead")
     except Exception as e:
         # An error must not be stored as the assistant's answer (it would be replayed into later prompts)
@@ -1892,6 +1896,11 @@ async def _call_json(ct):
         logger.error(f"LLM error: {e}")
         if isinstance(e, ModelNotFoundError):
             raise HTTPException(status_code=404, detail=str(e))
+        if empty_answer.is_empty(e):
+            ct.content = empty_answer.note(ct._answer_code, ct._steps, getattr(e, "thought", False))
+            if ct._steps:
+                return  # what was done is part of the chat
+            raise HTTPException(status_code=e.http_status, detail=ct.content)
         if isinstance(e, LLMBackendError):
             raise HTTPException(status_code=e.http_status, detail=str(e))
         raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")

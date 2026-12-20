@@ -5,7 +5,7 @@ import re
 import json
 import logging
 from app.services.rag_service import rag_service
-from app.services import digit_notes, injected_names, ocr_numbers, picture_text, solar_hijri
+from app.services import digit_notes, injected_names, ocr_numbers, picture_text, solar_hijri, source_weekdays
 from app.services import untrusted
 from app.services import whole_question
 from app.services import named_files
@@ -101,9 +101,11 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=(), know
             data["warnings"] = list(data.get("warnings") or []) + waiting
         if passages is not None:
             # a quotation may carry the Gregorian date written behind a Solar Hijri one, or the Latin digits written
-            # behind Arabic-Indic ones, for the model
+            # behind Arabic-Indic ones, for the model; or the weekday the model read in Persian (source_weekdays.py)
+            passages = [p for p in passages if p]
+            passages += [source_weekdays.named(p, "fa") for p in passages] if solar_hijri.is_persian(answer) else []
             data["unverified_quotes"] = quote_check.unverified(
-                digit_notes.strip(solar_hijri.strip(answer)), [digit_notes.strip(solar_hijri.strip(p)) for p in passages if p], known)
+                digit_notes.strip(solar_hijri.strip(answer)), [digit_notes.strip(solar_hijri.strip(p)) for p in passages], known)
         return json.dumps(data)
     except Exception as e:  # the sources line must never cost the answer
         logger.warning(f"sources of the answer not reduced: {e}")
