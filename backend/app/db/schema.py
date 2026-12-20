@@ -52,6 +52,7 @@ ADDED_COLUMNS = (
     ("documents", "trashed_at", "DATETIME"),
     ("documents", "trashed_by", "INTEGER"),
     ("documents", "trashed_status", "TEXT"),
+    ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

@@ -5,18 +5,52 @@
 export function parseMemoryHeader(value) {
   if (!value) return [];
   try {
-    return memorySources(JSON.parse(decodeURIComponent(value)));
+    return memorySources(JSON.parse(decodeURIComponent(value)), true);
   } catch {
     return [];
   }
 }
 
-/** The memories of a saved answer (sources.memory) or of the header, cleaned: [{ id, text, pinned }]. */
-export function memorySources(list) {
+/** The memories of a saved answer (sources.memory) or of the header, cleaned: [{ id, text, pinned }]; the earlier
+ * chats it quoted as { kind: 'chat', id, chatId, title, date, text }; and, only in a live answer (the header), the
+ * one-time offer to look into earlier chats as { kind: 'recall_offer', id }. */
+export function memorySources(list, live = false) {
   if (!Array.isArray(list)) return [];
-  return list
-    .filter((m) => m && typeof m.id === 'string' && typeof m.text === 'string' && m.text.trim())
-    .map((m) => ({ id: m.id, text: m.text, pinned: Boolean(m.pinned) }));
+  const out = [];
+  for (const m of list) {
+    if (!m || typeof m.id !== 'string') continue;
+    if (m.kind === 'chat') {
+      if (Number.isInteger(m.chat_id) && m.chat_id > 0) {
+        out.push({ kind: 'chat', id: m.id, chatId: m.chat_id, title: String(m.title || ''), date: String(m.date || ''), text: String(m.text || '') });
+      }
+    } else if (m.kind === 'recall_offer') {
+      if (live) out.push({ kind: 'recall_offer', id: m.id });
+    } else if (!m.kind && typeof m.text === 'string' && m.text.trim()) {
+      out.push({ id: m.id, text: m.text, pinned: Boolean(m.pinned) });
+    }
+  }
+  return out;
+}
+
+/** The sources of an answer split for the chips: { memories, chats, offer }. */
+export function splitMemorySources(list) {
+  const all = Array.isArray(list) ? list : [];
+  return {
+    memories: all.filter((m) => m && !m.kind),
+    chats: all.filter((m) => m && m.kind === 'chat'),
+    offer: all.some((m) => m && m.kind === 'recall_offer'),
+  };
+}
+
+/** The memory switches of a workspace from the engine, with the defaults for anything missing: memory on, the look into
+ * earlier chats off. */
+export function memorySwitches(data) {
+  const d = data && typeof data === 'object' ? data : {};
+  return {
+    memory: typeof d.memory === 'boolean' ? d.memory : true,
+    recall: typeof d.recall === 'boolean' ? d.recall : false,
+    indexed: Number.isInteger(d.indexed) && d.indexed > 0 ? d.indexed : 0,
+  };
 }
 
 /** Which provenance line an entry gets. kind: typed | userMessage | answer | chat | deletedChat | accepted |

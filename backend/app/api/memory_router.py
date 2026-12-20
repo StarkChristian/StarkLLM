@@ -208,3 +208,60 @@ def clear_memories(
     scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
     memory_service.clear_memories(scope)
     return {"status": "cleared"}
+
+
+# ------------------------------------------------------------------------------------------------ the switches
+class MemorySettingsRequest(BaseModel):
+    memory: Optional[bool] = None       # "Use memory": the saved memories go with the questions
+    recall: Optional[bool] = None       # "Look into earlier chats"
+    hint_shown: Optional[bool] = None   # the offer to turn it on was answered
+
+
+def _settings(db, ws, user):
+    from app.services import chat_recall
+    return {**chat_recall.settings_for(user, ws.id), "indexed": chat_recall.count(user.id, ws.id)}
+
+
+@router.get("/memory/{workspace_id}/settings")
+def get_memory_settings(
+    workspace_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """The memory switches of the workspace for this account, and how many pieces of earlier chats are indexed."""
+    return _settings(db, get_workspace_or_404(db, workspace_id, current_user.id), current_user)
+
+
+@router.put("/memory/{workspace_id}/settings")
+def save_memory_settings(
+    workspace_id: int,
+    req: MemorySettingsRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Turns "Use memory" or "Look into earlier chats" on or off for this workspace. Off works from the next question;
+    turning the look into earlier chats on starts indexing them in the background."""
+    from app.services import chat_recall
+    ws = get_workspace_or_404(db, workspace_id, current_user.id)
+    user = db.get(models.User, current_user.id)
+    before = chat_recall.settings_for(user, ws.id)
+    after = chat_recall.save(db, user, ws.id, req.model_dump())
+    if after["recall"] and not before["recall"]:
+        chat_recall.start_sync(current_user.id, ws.id)
+    return _settings(db, ws, user)
+
+
+@router.delete("/memory/{workspace_id}/settings/recall-index")
+def delete_recall_index(
+    workspace_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Deletes what was indexed of this account's earlier chats in the workspace (the chats themselves stay). Only with
+    the look into earlier chats off: otherwise the next answer would index them again."""
+    from app.services import chat_recall
+    ws = get_workspace_or_404(db, workspace_id, current_user.id)
+    if chat_recall.settings_for(db.get(models.User, current_user.id), ws.id)["recall"]:
+        raise HTTPException(status_code=409, detail="Turn off \"Look into earlier chats\" first")
+    chat_recall.clear(ws.id, current_user.id)
+    return {"status": "deleted"}

@@ -37,4 +37,25 @@ Hat eine Antwort einen Gedächtniseintrag verwendet, erscheint darunter eine Zei
 - **Gedächtnis exportieren (JSON)** speichert alle Einträge dieses Arbeitsbereichs als Datei.
 - **Gesamtes Gedächtnis löschen** entfernt alle Einträge und Vorschläge dieses Arbeitsbereichs. Sie werden um Bestätigung gebeten, und das lässt sich nicht rückgängig machen.
 
+### Was die Liste zeigt
+
+Ein Satz oben sagt, was das Gedächtnis ist. Angeheftete Einträge stehen zuerst, dann die anderen. Unter jedem Eintrag sehen Sie, warum er da ist (zum Beispiel „Sie haben „Merken“ an einer Antwort in ... gewählt.“), wie viele Antworten ihn verwendet haben und wann zuletzt. **Chat öffnen** bringt Sie zu dem Chat, aus dem er stammt.
+
+## Gedächtnis ein- oder ausschalten {#memory-switches}
+
+Jeder Arbeitsbereich hat zwei Schalter. Sie finden sie oben im Gedächtnis und unter **Einstellungen > Anweisungen für diesen Arbeitsbereich**. Sie gelten nur für Sie, auch in einem geteilten Arbeitsbereich.
+
+- **Gedächtnis verwenden** (eingeschaltet, solange Sie es nicht ausschalten): Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. Ist es aus, wird ab der nächsten Frage keiner verwendet. Die Liste bleibt, und Sie können es wieder einschalten.
+- **In früheren Chats nachsehen** (ausgeschaltet, solange Sie es nicht einschalten): siehe unten.
+
+## In früheren Chats nachsehen {#earlier-chats}
+
+Ist das eingeschaltet, durchsucht StarkLLM Ihre eigenen früheren Chats im selben Arbeitsbereich nach Ihrer Frage, zum Beispiel „Was haben wir letztes Mal über den Vermieter gesagt?“. Es fügt der Antwort bis zu drei kurze Abschnitte hinzu und zeigt darunter jeden Chat an, zum Beispiel „Aus dem Chat „Brief an den Vermieter“, 3. Nov. 2026“. Ein Klick öffnet diesen Chat.
+
+- Durchsucht werden nur Ihre eigenen Chats in diesem Arbeitsbereich: keine anderen Arbeitsbereiche, nicht die Chats anderer Personen in einem geteilten Arbeitsbereich, keine Chats im Papierkorb und nicht der Chat, in dem Sie gerade sind.
+- Dabei wird nichts ins Gedächtnis übernommen. Abschnitte aus älteren Chats können veraltet sein; prüfen Sie, worauf es ankommt.
+- Ein Chat oder eine Nachricht, die Sie löschen, wird nicht mehr durchsucht.
+- Fragen Sie nach einem früheren Chat, während das ausgeschaltet ist, bietet StarkLLM einmal an, es einzuschalten.
+- Schalten Sie es aus, hört StarkLLM sofort auf und fragt, ob der Suchindex Ihrer früheren Chats gelöscht werden soll. Ihre Chats bleiben erhalten.
+
 > **Hinweis:** Das Gedächtnis wird auf diesem PC gespeichert. Ist der Schutz eingeschaltet, wird der Text Ihrer Einträge verschlüsselt gespeichert. Siehe [Konto und Schutz](help:account-protection#protection).

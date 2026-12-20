@@ -30,11 +30,11 @@ from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
 from app.services.language_wish import asked_languages
-from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
+from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import injected_names, untrusted
+from app.services import chat_recall, injected_names, untrusted
 from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
@@ -970,11 +970,9 @@ async def _retrieve(ct):
 
     async def fetch_memory():
         try:
-            # the memories used go with the answer as a source chip (2.8: memory the user can see)
-            return memory_context_and_sources(await asyncio.to_thread(
-                memory_service.retrieve_memory_context, req.message, household.memory_scope(ct.ws, current_user.id),
-                entries=True
-            ))
+            # the memories used, and with "Look into earlier chats" on dated quotes of them: source chips (2.8: memory the user can see)
+            return await asyncio.to_thread(chat_recall.for_answer, req.message, ct.ws.id if ct.ws else 0, household.memory_scope(ct.ws, current_user.id),
+                                           current_user.id, ct.chat_obj.id, ct.model_name, req.provider, req.base_url)
         except Exception as e:
             logger.error(f"Error querying memory: {e}", exc_info=True)
             return "", []
@@ -2459,6 +2457,7 @@ def truncate_chat(
     if keep < len(messages):
         msgs_to_delete = messages[keep:]
         answer_runs.discard(chat_obj.id, {m.id for m in msgs_to_delete})
+        chat_recall.forget_messages([m.id for m in msgs_to_delete])     # never quoted again in another chat
         for msg in msgs_to_delete:
             db.delete(msg)
         db.commit()

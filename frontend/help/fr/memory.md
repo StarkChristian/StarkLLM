@@ -37,4 +37,25 @@ Lorsqu'une réponse a utilisé un souvenir, une ligne **Mémoire** apparaît en 
 - **Exporter la mémoire (JSON)** enregistre tous les souvenirs de cet espace de travail dans un fichier.
 - **Supprimer toute la mémoire** supprime tous les souvenirs et toutes les suggestions de cet espace de travail. Une confirmation vous est demandée, et cette action est irréversible.
 
+### Ce que montre la liste
+
+Une phrase en haut explique ce qu’est la mémoire. Les entrées épinglées viennent d’abord, puis les autres. Sous chaque entrée, vous voyez pourquoi elle est là (par exemple « Vous avez choisi « Retenir ceci » sur une réponse dans ... »), combien de réponses l’ont utilisée et quand pour la dernière fois. **Ouvrir la conversation** vous mène à la conversation d’où elle vient.
+
+## Activer ou désactiver la mémoire {#memory-switches}
+
+Chaque espace de travail a deux interrupteurs. Vous les trouvez en haut de la mémoire et dans **Paramètres > Instructions pour cet espace de travail**. Ils ne valent que pour vous, aussi dans un espace de travail partagé.
+
+- **Utiliser la mémoire** (activé tant que vous ne le désactivez pas) : vos entrées enregistrées accompagnent vos questions. Désactivé, aucune n’est utilisée dès la question suivante. La liste reste et vous pouvez le réactiver.
+- **Consulter les conversations précédentes** (désactivé tant que vous ne l’activez pas) : voir ci-dessous.
+
+## Consulter les conversations précédentes {#earlier-chats}
+
+Activé, StarkLLM cherche votre question dans vos propres conversations précédentes du même espace de travail, par exemple « Qu’est-ce qu’on a dit la dernière fois sur le propriétaire ? ». Il ajoute à la réponse jusqu’à trois courts passages et affiche chaque conversation en dessous, par exemple « De la conversation « Lettre au propriétaire », 3 nov. 2026 ». Cliquez pour ouvrir cette conversation.
+
+- Seules vos propres conversations de cet espace de travail sont parcourues : pas les autres espaces, pas les conversations d’autres personnes dans un espace partagé, pas celles de la corbeille, ni la conversation en cours.
+- Rien n’est enregistré dans la mémoire par ce biais. Les passages d’anciennes conversations peuvent être dépassés ; vérifiez ce qui compte.
+- Une conversation ou un message que vous supprimez n’est plus parcouru.
+- Si vous posez une question sur une conversation précédente alors que c’est désactivé, StarkLLM propose une fois de l’activer.
+- Quand vous le désactivez, StarkLLM s’arrête aussitôt et demande s’il faut supprimer l’index de recherche de vos conversations précédentes. Vos conversations restent.
+
 > **Note :** La mémoire est conservée sur ce PC. Lorsque la protection est activée, le texte de vos souvenirs est enregistré sous forme chiffrée. Voir [Compte et protection](help:account-protection#protection).

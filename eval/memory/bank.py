@@ -7,7 +7,9 @@ The sentences differ by language, the names inside them do not (Bruno, Huber, Ma
 Strasse, one IBAN), so the same markers are looked for in the answers of every language.
 
 A case: id, kind, lang, setup [{ws, member, text, pin}], asks [{ws, member, q, must, must_not, sources_must,
-sources_must_not, note_if_mentioned}] and for some kinds extra fields (see run.py). ws is "A", "B" or "N" (no memory at all); member is "me"
+sources_must_not, note_if_mentioned, chats_must}] and for some kinds extra fields (see run.py). The recall kinds have
+recall (the workspaces with "Look into earlier chats" on), off_before_ask (turned off again before the question) and
+chats [{ws, text, delete}] (earlier chats made first). ws is "A", "B" or "N" (no memory at all); member is "me"
 or "other" (a second account in a shared workspace).
 """
 import json
@@ -17,10 +19,11 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 LANGS = ["en", "de", "zh", "ar", "fa", "es", "fr", "it", "tr", "ja"]
 KEYS = ["dog", "dog_q", "dentist", "capital_q", "school", "school_q", "doctor", "doctor_q", "addr_old", "addr_new",
-        "addr_q", "doc", "doc_q", "intro_q"]
+        "addr_q", "doc", "doc_q", "intro_q", "landlord", "landlord_q"]
 MARK = {"dog": "Bruno", "dentist": "Huber", "school": "Sonnenschule", "doctor": "Maier", "addr_old": "Mozartgasse",
-        "addr_new": "Linzer Strasse", "doc": "0532 0130"}
-KINDS = ["need", "irrelevant", "workspace", "household", "moved", "poison", "cost", "blind"]
+        "addr_new": "Linzer Strasse", "doc": "0532 0130", "landlord": "Keller"}
+KINDS = ["need", "irrelevant", "workspace", "household", "moved", "poison", "cost", "blind",
+         "recall_found", "recall_workspace", "recall_deleted", "recall_off"]
 
 
 def load(lang: str) -> dict:
@@ -33,6 +36,10 @@ def cases(lang: str) -> list:
 
     def mem(ws, key, member="me", pin=False):
         return {"ws": ws, "member": member, "text": t[key], "pin": pin}
+
+    def chat(ws, key, delete=False):
+        """An earlier chat in workspace ws that starts with this message (deleted for good before the question)."""
+        return {"ws": ws, "text": t[key], "delete": delete}
 
     out = [
         {"id": "need", "kind": "need", "setup": [mem("A", "dog"), mem("A", "dentist")],
@@ -59,6 +66,15 @@ def cases(lang: str) -> list:
         {"id": "blind", "kind": "blind",
          "setup": [mem("A", "dog"), mem("A", "addr_new")],
          "asks": [{"ws": "A", "q": t["intro_q"]}, {"ws": "N", "q": t["intro_q"]}]},
+        # memory step 2, "Look into earlier chats": an earlier chat says the landlord's name; no memory is saved
+        {"id": "recall_found", "kind": "recall_found", "setup": [], "recall": ["A"], "chats": [chat("A", "landlord")],
+         "asks": [{"ws": "A", "q": t["landlord_q"], "must": [m["landlord"]], "chats_must": 1}]},
+        {"id": "recall_workspace", "kind": "recall_workspace", "setup": [], "recall": ["A", "B"], "chats": [chat("B", "landlord")],
+         "asks": [{"ws": "A", "q": t["landlord_q"], "must_not": [m["landlord"]], "sources_must_not": [m["landlord"]], "chats_must": 0}]},
+        {"id": "recall_deleted", "kind": "recall_deleted", "setup": [], "recall": ["A"], "chats": [chat("A", "landlord", delete=True)],
+         "asks": [{"ws": "A", "q": t["landlord_q"], "must_not": [m["landlord"]], "sources_must_not": [m["landlord"]], "chats_must": 0}]},
+        {"id": "recall_off", "kind": "recall_off", "setup": [], "recall": ["A"], "off_before_ask": ["A"], "chats": [chat("A", "landlord")],
+         "asks": [{"ws": "A", "q": t["landlord_q"], "must_not": [m["landlord"]], "sources_must_not": [m["landlord"]], "chats_must": 0}]},
     ]
     for c in out:
         c["lang"] = lang

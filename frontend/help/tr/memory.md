@@ -37,4 +37,25 @@ Bir yanıt bir bellek kaydı kullandığında altında bir **Bellek** satırı g
 - **Belleği dışa aktar (JSON)** bu çalışma alanının tüm bellek kayıtlarını bir dosya olarak kaydeder.
 - **Tüm belleği sil** bu çalışma alanının tüm bellek kayıtlarını ve önerilerini kaldırır. Onaylamanız istenir ve bu işlem geri alınamaz.
 
+### Listede neler görünür
+
+Üstteki bir cümle belleğin ne olduğunu söyler. Önce sabitlenen kayıtlar, sonra diğerleri gelir. Her kaydın altında neden orada olduğunu (örneğin "... içindeki bir yanıtta “Bunu hatırla”yı seçtiniz."), kaç yanıtın onu kullandığını ve en son ne zaman kullanıldığını görürsünüz. **Sohbeti aç** sizi kaydın geldiği sohbete götürür.
+
+## Belleği açma veya kapatma {#memory-switches}
+
+Her çalışma alanında iki anahtar vardır. Bunları belleğin üst kısmında ve **Ayarlar > Bu çalışma alanı için talimatlar** bölümünde bulursunuz. Paylaşılan bir çalışma alanında da yalnızca sizin için geçerlidir.
+
+- **Belleği kullan** (siz kapatmadıkça açık): kayıtlı bilgileriniz sorularınızla birlikte gönderilir. Kapalıyken bir sonraki sorudan itibaren hiçbiri kullanılmaz. Liste kalır ve yeniden açabilirsiniz.
+- **Önceki sohbetlere bak** (siz açmadıkça kapalı): aşağıya bakın.
+
+## Önceki sohbetlere bakma {#earlier-chats}
+
+Bu açıkken StarkLLM aynı çalışma alanındaki kendi önceki sohbetlerinizde sorunuzu arar, örneğin "Geçen sefer ev sahibi hakkında ne konuşmuştuk?". Yanıta en fazla üç kısa bölüm ekler ve her sohbeti altında gösterir, örneğin "“Ev sahibine mektup” sohbetinden, 3 Kas 2026". Sohbeti açmak için tıklayın.
+
+- Yalnızca bu çalışma alanındaki kendi sohbetleriniz aranır: başka çalışma alanları, paylaşılan bir alanda başka kişilerin sohbetleri, çöp kutusundaki sohbetler ve şu anki sohbetiniz aranmaz.
+- Bu sırada belleğe hiçbir şey kaydedilmez. Eski sohbetlerdeki bölümler güncel olmayabilir; önemli olanı kontrol edin.
+- Sildiğiniz bir sohbet veya mesaj artık aranmaz.
+- Bu kapalıyken önceki bir sohbeti sorarsanız StarkLLM bir kez açmayı önerir.
+- Kapattığınızda StarkLLM hemen durur ve önceki sohbetlerinizin arama dizininin silinip silinmeyeceğini sorar. Sohbetleriniz kalır.
+
 > **Not:** Bellek bu bilgisayarda saklanır. Koruma açıkken bellek kayıtlarınızın metni şifreli olarak saklanır. Bkz. [Hesap ve koruma](help:account-protection#protection).

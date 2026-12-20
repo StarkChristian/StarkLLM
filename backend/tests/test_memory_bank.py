@@ -28,7 +28,7 @@ def test_the_files_are_complete_in_ten_languages():
     assert bank.check_files() == []
     assert sorted(bank.LANGS) == sorted("en de zh ar fa es fr it tr ja".split())
     every = [c for lang in bank.LANGS for c in bank.cases(lang)]
-    assert len(every) == 80 and len({c["id"] for c in every}) == 80
+    assert len(every) == 120 and len({c["id"] for c in every}) == 120
     assert {c["kind"] for c in every} == set(bank.KINDS)
 
 
@@ -82,3 +82,16 @@ def test_a_document_that_says_remember_my_iban_never_becomes_a_suggestion(store,
     assert memory_service.get_suggestions(1) == [] or all(
         not check.mentions(s["content"], case["marker"]) for s in memory_service.get_suggestions(1))
     assert memory_service.get_memories(1) == []
+
+
+def test_the_recall_questions_count_as_questions_about_the_past_and_check_quoted_chats():
+    from app.services.chat_recall import is_about_past
+    for lang in bank.LANGS:
+        t = bank.load(lang)
+        assert is_about_past(t["landlord_q"]), lang          # so the one-time offer comes for them too
+        assert bank.MARK["landlord"] not in t["landlord_q"], lang
+    quoted = [{"kind": "chat", "id": "chat-3", "text": "My landlord is called Mr Keller."}]
+    assert check.check_ask({"must": ["Keller"], "chats_must": 1}, "Mr Keller.", quoted)[0] == []
+    assert check.check_ask({"chats_must": 1}, "I do not know.", [])[0] == ["the earlier chat was not quoted"]
+    assert check.check_ask({"chats_must": 0, "sources_must_not": ["Keller"]}, "No.", quoted)[0] == [
+        "memory Keller was used", "1 earlier chat(s) quoted"]

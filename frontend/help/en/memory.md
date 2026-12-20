@@ -37,4 +37,25 @@ When an answer used a memory, a **Memory** line appears under it. Point at it to
 - **Export memory (JSON)** saves all memories of this workspace as a file.
 - **Delete all memory** removes all memories and suggestions of this workspace. You are asked to confirm, and this cannot be undone.
 
+### What the list shows
+
+A sentence at the top says what memory is. Pinned memories come first, then the others. Under each memory you see why it is there (for example "You chose “Remember this” on an answer in ..."), how many answers used it and when the last one did. **Open the chat** takes you to the chat it came from.
+
+## Switch memory on or off {#memory-switches}
+
+Each workspace has two switches. You find them at the top of the memory and in **Settings > Instructions for this workspace**. They apply to you only, also in a shared workspace.
+
+- **Use memory** (on unless you turn it off): your saved memories go with your questions. When it is off, none of them is used, from the next question on. The list stays, and you can turn it on again.
+- **Look into earlier chats** (off unless you turn it on): see below.
+
+## Look into earlier chats {#earlier-chats}
+
+When this is on, StarkLLM searches your own earlier chats in the same workspace for your question, for example "What did we say about the landlord last time?". It adds up to three short passages to the answer and shows each chat under it, for example "From the chat “Landlord letter”, 3 Nov 2026". Click it to open that chat.
+
+- Only your own chats of this workspace are searched: not other workspaces, not the chats of other people in a shared workspace, not chats in the trash, and not the chat you are in.
+- Nothing is saved to memory by this. Passages of older chats can be out of date, so check what matters.
+- A chat or message you delete is not searched any more.
+- If you ask about an earlier chat while this is off, StarkLLM offers once to turn it on.
+- When you turn it off, StarkLLM stops at once and asks whether to delete the search index of your earlier chats. Your chats stay.
+
 > **Note:** Memory is stored on this PC. When protection is on, the text of your memories is stored encrypted. See [Account and protection](help:account-protection#protection).

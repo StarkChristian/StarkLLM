@@ -17,6 +17,7 @@ class User(Base):
     name_key = Column(String, nullable=True)
     hashed_password = Column(String)
     chat_settings = Column(String, nullable=True)   # Settings > Chat as JSON (services/chat_settings.py)
+    memory_settings = Column(String, nullable=True)   # memory switches per workspace as JSON (services/chat_recall.py)
     own_password = Column(Integer, nullable=True)   # 1: chosen by the person; 0: none yet ("local"); empty: before 2.7.1
     # with 0: the password it says that about (auth.py, password_state). An older version changes the password only.
     own_password_for = Column(String, nullable=True)
