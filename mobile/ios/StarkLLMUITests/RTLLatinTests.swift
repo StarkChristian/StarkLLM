@@ -14,6 +14,7 @@ final class RTLLatinTests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoLatin", "YES",
                                "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        if let size = ProcessInfo.processInfo.environment["RTL_SIZE"], !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
     }
 
     func testEnglishChatInARightToLeftApp() {
