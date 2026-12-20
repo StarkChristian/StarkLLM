@@ -1,5 +1,7 @@
 package com.starkllm.app.ui
 
+import com.starkllm.app.Notice
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
@@ -274,17 +276,29 @@ internal fun problemText(problem: Problem?): String = stringResource(
 )
 
 @Composable
-internal fun NoticeCard(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+private fun noticeText(notice: Notice): String = when {
+    notice.notACode -> stringResource(R.string.not_a_starkllm_code)
+    notice.text != null -> stringResource(notice.text, notice.arg)
+    else -> problemText(notice.problem)
+}
+
+/** A notice appears without a touch: TalkBack says it (infos are toasts, which TalkBack reads on its own) */
+@Composable
+internal fun SayNotice(state: UiState) {
     val notice = state.notice ?: return
-    val text = when {
-        notice.notACode -> stringResource(R.string.not_a_starkllm_code)
-        notice.text != null -> stringResource(notice.text, notice.arg)
-        else -> problemText(notice.problem)
-    }
-    // it appears without a touch: TalkBack says it (infos are toasts, which TalkBack reads on its own)
+    val text = noticeText(notice)
     val view = LocalView.current
     @Suppress("DEPRECATION")        // a live region is announced when its text changes, not when it appears
     LaunchedEffect(notice) { view.announceForAccessibility(text) }
+}
+
+/** [whole]: in a list that scrolls itself, so the notice does not; [say]: false where the screen calls [SayNotice] */
+@Composable
+internal fun NoticeCard(state: UiState, vm: AppViewModel, modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        whole: Boolean = false, say: Boolean = true) {
+    val notice = state.notice ?: return
+    if (say) SayNotice(state)
+    val text = noticeText(notice)
     val compact = isCompactHeight()
     Surface(
         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.92f),
@@ -295,10 +309,13 @@ internal fun NoticeCard(state: UiState, vm: AppViewModel, modifier: Modifier = M
     ) {
         Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
-            // in a low window (a phone held sideways) a long notice scrolls and leaves room for the screen
-            Column(Modifier.weight(1f).let { m -> if (compact) m.heightIn(max = 88.dp).verticalScroll(rememberScrollState()) else m }
+            // a long notice scrolls and leaves room for the screen: in a low window (a phone held sideways) all of it, else
+            // its text (large text: it filled the whole screen)
+            Column(Modifier.weight(1f).let { m -> if (compact && !whole) m.heightIn(max = 88.dp).verticalScroll(rememberScrollState()) else m }
                 .padding(horizontal = 10.dp, vertical = 8.dp)) {
-                Text(text, style = MaterialTheme.typography.bodyMedium)
+                val third = (LocalConfiguration.current.screenHeightDp / 3).dp
+                Text(text, style = MaterialTheme.typography.bodyMedium,
+                    modifier = if (compact || whole) Modifier else Modifier.heightIn(max = third).verticalScroll(rememberScrollState()))
                 notice.again?.let { again ->
                     TextButton(onClick = { vm.dismissNotice(); again() }, contentPadding = PaddingValues(0.dp)) {
                         Text(stringResource(R.string.try_again), color = MaterialTheme.colorScheme.onErrorContainer)

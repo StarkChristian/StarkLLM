@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.withFrameNanos
@@ -177,6 +178,7 @@ internal fun InputBar(
     target: Workspace?,
     onSend: () -> Unit,
     focus: FocusRequester? = null,
+    maxLines: Int = 6,
 ) {
     val context = LocalContext.current
     var sheet by remember { mutableStateOf(false) }
@@ -226,7 +228,7 @@ internal fun InputBar(
                     },
                     // a question in another script reads in its own direction: "... bills?" keeps its "?" at the end in Persian
                     textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-                    maxLines = if (isCompactHeight()) 2 else 6,
+                    maxLines = maxLines,
                     modifier = Modifier.fillMaxWidth().let { m -> if (focus != null) m.focusRequester(focus) else m },
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
@@ -335,7 +337,7 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) send(uri, null, documentFallback) }
 
     ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.attach_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val enabled = state.canSend && target != null
@@ -414,7 +416,7 @@ internal fun SheetRow(icon: ImageVector, title: String, value: String, onClick: 
             Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
