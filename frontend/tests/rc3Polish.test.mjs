@@ -36,6 +36,16 @@ test('a source label in two parts: the file name and the place', async () => {
   assert.equal(readableSource('plain', 'en'), 'plain');
 });
 
+test('an answer from the summary of a whole document names it in the language of the answer', async () => {
+  const { sourceParts } = await loadSources();
+  const words = 'summary of the whole document'; // the label services/summaries.py writes
+  assert.ok(read('../../backend/app/services/summaries.py').includes(`(${words})`));
+  const fa = JSON.parse(read('../src/i18n/fa.json'))[words];
+  assert.ok(fa && fa !== words);
+  assert.deepEqual(sourceParts(`moby-dick.pdf (${words})`, 'fa'), { file: 'moby-dick.pdf', place: fa });
+  assert.equal(sourceParts(`moby-dick.pdf (${words})`, 'en').place, words);
+});
+
 test('Persian answer: label, file name and place are three isolates, the file name in its own direction', () => {
   const html = chip({ label: '\u0627\u0633\u0646\u0627\u062f', sources: [{ file: 'rc2-test-anbar.txt', place: '\u0628\u062e\u0634 \u06f1' }], lang: 'fa', dir: 'rtl' });
   assert.equal(html,
