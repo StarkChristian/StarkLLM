@@ -281,7 +281,7 @@ index d174ae2ea..7f2e3e8ba 100644
  
 diff --git a/backend/app/services/source_weekdays.py b/backend/app/services/source_weekdays.py
 new file mode 100644
-index 000000000..3828e719d
+index 000000000..d93237d3c
 --- /dev/null
 +++ b/backend/app/services/source_weekdays.py
 @@ -0,0 +1,62 @@
@@ -315,7 +315,7 @@ index 000000000..3828e719d
 +}
 +
 +
-+_PLAIN = [(re.compile(rf"(?<![\w/(])(?:{day})(?!\w| \()"), number) for days in _FULL.values() for number, day in enumerate(days)]
++_PLAIN = [(re.compile(rf"(?<![\w/])(?<!Black )(?<!Good )(?<!Cyber )(?:{day})(?!\w)"), number) for days in _FULL.values() for number, day in enumerate(days)]
 +# a short form counts only in a range of days ("Mon-Fri", "Di - So") or in front of a time ("Sat 10:00", "Sa. 10 Uhr")
 +_RANGES, _TIMED = [], []
 +for _days in _SHORT.values():
