@@ -52,7 +52,9 @@ def test_every_package_is_pinned_and_has_a_licence_a_free_app_may_use():
     for language, package in P.PACKAGES.items():
         assert package["voice"].startswith(language + "_") and len(package["revision"]) == 40
         assert package["licence"].startswith(("CC0-1.0", "CC BY 4.0")) and package["credit"]
-        assert [f["name"].split(".", 1)[1] for f in package["files"]] == ["onnx.json", "MODEL_CARD", "onnx"]
+        assert [f["name"].split(".", 1)[1] for f in package["files"]] == [
+            "onnx.json", "MODEL_CARD", *(["reader.safetensors", "reader.MODEL_CARD"] if language == "fa" else []), "onnx"]
+        assert all(len(f.get("revision", "0" * 40)) == 40 for f in package["files"])
         assert all(len(f["sha256"]) == 64 and f["size"] > 0 for f in package["files"])
     assert "{revision}" in P.PLACES[0] and "ja" not in P.PACKAGES and len(P.PLACES) == 2
     assert not P.PACKAGES["fa"]["offered"]

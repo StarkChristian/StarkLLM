@@ -91,10 +91,11 @@ def piper_command() -> list:
 
 
 def speak_command(model_path: str) -> list:
-    """Piper for this voice. Chinese is read through speak_chinese.py, which knows how the characters are spoken."""
-    if _voice_language(os.path.basename(model_path)) == "zh":
-        return piper_command()[:-1] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "speak_chinese.py")]
-    return piper_command()
+    """Piper for this voice. Chinese is read through speak_chinese.py, which knows how the characters are spoken; the
+    Persian voice is another kind of model with a program of its own (speak_persian.py). Both take Piper's arguments."""
+    name = os.path.basename(model_path)
+    own = "speak_chinese.py" if _voice_language(name) == "zh" else "speak_persian.py" if name.endswith("-tinyava.onnx") else ""
+    return piper_command()[:-1] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), own)] if own else piper_command()
 
 
 # how evenly a voice speaks, where the maker's own setting is worse to understand (docs/reading-aloud.md, "Measuring")

@@ -31,6 +31,8 @@ TRANSLATIONS = re.compile(
     # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
     # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
     r"|backend/app/services/locale_data/(ar|fa)\.json"
+    r"|backend/app/services/persian_words\.json"  # the words for numbers, dates and signs when Persian is read aloud
+    r"|backend/tests/fixtures/spoken_fa/answers\.json"  # Persian answers and how they are read aloud (test_persian_voice.py)
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     # the genuine energy bill and the fake reminder of the everyday kit, and its questions (tests/test_fake_reminder_586.py)
     r"|backend/tests/fixtures/fake_reminder/((ar|fa)-[\w-]+\.txt|questions\.json)"

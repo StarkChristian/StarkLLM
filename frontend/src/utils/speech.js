@@ -160,6 +160,23 @@ export function spokenText(markdown) {
     .replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/** The text in parts that are fetched one after the other: the first is short, so that it is heard soon; the others are
+ *  long enough to be spoken before the next one is ready. Parts end where a sentence or a line ends. */
+export function speechParts(text, first = 60, others = 320) {
+  const parts = [];
+  let now = '';
+  // not after "z. B.", "Dr." or "3.": one or two letters or digits before the point
+  for (const piece of String(text || '').split(/(?<=[^\s.]{3}[.]["'\u00bb\u201d)]?\s)|(?<=[!?\u061f]["'\u00bb\u201d)]?\s)|(?<=[\u3002\uff01\uff1f])|(?<=\n)/u)) {
+    now += piece;
+    if (now.length >= (parts.length ? others : first) && /[\p{L}\p{N}]/u.test(now)) {
+      parts.push(now.trim());
+      now = '';
+    }
+  }
+  if (/[\p{L}\p{N}]/u.test(now)) parts.push(now.trim());
+  return parts;
+}
+
 /** The voices of the page's speech output; a browser may need a moment to list them (at most wait ms). */
 export function listVoices(synth, wait = 1500) {
   const now = synth && synth.getVoices ? synth.getVoices() : [];

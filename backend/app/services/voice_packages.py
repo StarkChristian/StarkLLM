@@ -43,11 +43,13 @@ def _package(voice: str, licence: str, credit: str, model: str, config: tuple, c
 
 
 def _from_its_maker(voice: str, licence: str, credit: str, repo: str, revision: str, files: tuple,
-                    offered: bool = True) -> Dict:
-    """A Piper voice that is not in Piper's own collection. files: (path, size, sha256) of the settings, the card, the voice."""
+                    offered: bool = True, more: tuple = ()) -> Dict:
+    """A voice that is not in Piper's own collection. files: (path, size, sha256) of the settings, the card, the voice.
+    more: further files it needs, each with the page it comes from; they are fetched before the voice, which comes last."""
     names = (voice + ".onnx.json", voice + ".MODEL_CARD", voice + ".onnx")
+    found = [{"name": n, "path": path, "size": size, "sha256": digest} for n, (path, size, digest) in zip(names, files)]
     return {"voice": voice, "licence": licence, "credit": credit, "repo": repo, "revision": revision, "offered": offered,
-            "files": [{"name": n, "path": path, "size": size, "sha256": digest} for n, (path, size, digest) in zip(names, files)]}
+            "files": [*found[:2], *more, found[2]]}
 
 
 PACKAGES: Dict[str, Dict] = {
@@ -84,12 +86,20 @@ PACKAGES: Dict[str, Dict] = {
                               ("tr_TR-antalia-medium.onnx.json", 5259, "e6ff7446c60e0f7e62fc972bd99f3c68a9f0a45ee48d3f508dcde764e8501f3f"),
                               ("MODEL_CARD.md", 5030, "954eb246bb8e6e53b39af88537a5e6d568ca90abacd8f92c901aace888bad4ab"),
                               ("tr_TR-antalia-medium.onnx", 63516050, "8da26b23b8855ce9fcd600a8756dc2cbeed6f9014e899d90df637c899e03cdf4"))),
-    # Persian waits for a decision: the model card says CC0, the page of the recordings names no licence. Not offered
-    # until that is settled (docs/reading-aloud.md).
-    "fa": _package("fa_IR-reza_ibrahim-medium", "CC0-1.0 (model card)", "Reza Hedayatfar, Ibrahim Walk, Ali Mahmoudi",
-                   "2651a4faf8cd2ccc3c66d2bfee165a3513e7ad65aabea99773bb756aab7b51ec",
-                   (6481, "cf082030ba08b2fa75feab74fdcd924f3a3d17e48dbfd4a47b56db645245a6ad"),
-                   (777, "2ee5845a1a56dfb7d417f8bd45f79e8c0e57a1644dd94960ecde396b5d105cc0"), offered=False),
+    # The Persian voice "mana" of tiny-ava with its reader of the letters (services/speak_persian.py). Not offered until
+    # the choice of the voice is made (docs/reading-aloud.md).
+    "fa": _from_its_maker("fa_IR-mana-tinyava", "CC BY 4.0", "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)", "mehdi-hf/tiny-ava",
+                          "3640815e1b1b428421b48f4a4b760e678f27dd39", (
+                              ("onnx/tiny-ava-v2.json", 1146, "a7dbdd2752ca4052431d2bd4bfb710f0decc8095b435c78893f8a0f64e70ea8c"),
+                              ("README.md", 7351, "623da48a174ae4733e9361e0090e50c74e5f0245092e9353c55bae6a63c466b5"),
+                              ("onnx/tiny-ava-v2.onnx", 36034045, "ee49d4f51882cd7acbcd28ce7ace570e47897018d03db410b6b883bcc818bed2")),
+                          offered=False, more=(
+                              {"name": "fa_IR-mana-tinyava.reader.safetensors", "path": "model.safetensors", "size": 33062296,
+                               "sha256": "ae2161d5062610ad9d12071cb6fc98c54c92703c31944fce04e0a3cea0a8158f",
+                               "repo": "mehdi-hf/persian-g2p-tiny", "revision": "3f6994c82e52628fe948102a7009d281fc9aa99d"},
+                              {"name": "fa_IR-mana-tinyava.reader.MODEL_CARD", "path": "README.md", "size": 7101,
+                               "sha256": "381f0e4c8c6478a5a0b86efb755a6e2456d6570b3ace86894afc68a7858ce44d",
+                               "repo": "mehdi-hf/persian-g2p-tiny", "revision": "3f6994c82e52628fe948102a7009d281fc9aa99d"})),
 }
 # Japanese needs a native library the setup does not have (OpenJTalk): the voice of the computer reads it, if there is one.
 
@@ -142,7 +152,7 @@ def _fetch_from_a_place(package: Dict, file: Dict, fetch: Callable, progress: Ca
             came.append(n)
             progress(n)
         try:
-            return fetch(place.format(repo=package["repo"], revision=package["revision"], path=file["path"], name=file["name"]),
+            return fetch(place.format(repo=file.get("repo", package["repo"]), revision=file.get("revision", package["revision"]), path=file["path"], name=file["name"]),
                          _path(file), file, count, FEATURE, "StarkLLM-voices")
         except Exception as e:
             progress(-sum(came))

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { detectLanguage, textLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices, spokenText, systemVoicePlace, UNKNOWN } from '../src/utils/speech.js';
+import { detectLanguage, textLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices, speechParts, spokenText, systemVoicePlace, UNKNOWN } from '../src/utils/speech.js';
+import { playParts } from '../src/utils/playParts.js';
 
 const VOICES = [
   { id: 'en_US-mike-medium', language: 'en' },
@@ -164,7 +165,7 @@ test('the button is there for every answer, also right-to-left, and a missing vo
   assert.match(chat, /<VoiceOffer offer=\{voiceOffer\}/);
   const hook = read('hooks/useReadAloud.js');
   assert.match(hook, /if \(!voice \|\| by === 'system'\)/);
-  assert.ok(hook.indexOf('setVoiceOffer({ index') < hook.indexOf('/voice/synthesize'), 'nothing is spoken before a voice of the language is found');
+  assert.ok(hook.indexOf('setVoiceOffer({ index') < hook.indexOf('await speakParts('), 'nothing is spoken before a voice of the language is found');
   assert.match(read('components/Settings.jsx'), /shown === 'language' && <VoicePackages/);
 });
 
@@ -175,4 +176,37 @@ test('the note about the voice of the computer fits the system: Windows has no P
   assert.equal(systemVoicePlace('ja', windows), 'windows');
   assert.equal(systemVoicePlace('ja', { userAgentData: { platform: 'macOS' } }), 'mac');
   assert.equal(systemVoicePlace('fa', linux), '');
+});
+
+test('a long answer is cut where a sentence ends, the first part is short and nothing is lost', () => {
+  const text = `${'Das ist ein Satz mit genug Worten, z. B. f\u00fcr Dr. Meier am 3. Mai. '.repeat(20)}Ende!`;
+  const parts = speechParts(text);
+  assert.ok(parts.length > 3 && parts[0].length < 160 && parts.every((p) => p.length < 480));
+  assert.equal(parts.join(' '), text);
+  assert.ok(parts.slice(0, -1).every((p) => p.endsWith('Mai.')), 'not after "z. B.", "Dr." or "3."');
+  assert.equal(speechParts('\u4eca\u5929\u5929\u6c14\u5f88\u597d\u3002'.repeat(30)).length, 2);
+  assert.deepEqual(speechParts('***\n \n'), []);
+  assert.deepEqual(speechParts('Ja'), ['Ja']);
+});
+
+test('the next part is made while one is heard, and a stop ends both at once', async () => {
+  const made = [], heard = [];
+  const make = async (p) => { made.push(p); return p; };
+  const stop = new AbortController();
+  assert.equal(await playParts(['a', 'b', 'c'], make, async (p) => { heard.push([p, made.length]); }, stop.signal), true);
+  assert.deepEqual(heard, [['a', 2], ['b', 3], ['c', 3]]);
+  made.length = 0;
+  const ended = playParts(['a', 'b', 'c'], make, (p, signal) => new Promise((done) => signal.addEventListener('abort', done)), stop.signal);
+  await new Promise((r) => setTimeout(r, 5));
+  stop.abort();
+  assert.equal(await ended, false);
+  assert.deepEqual(made, ['a', 'b']);
+});
+
+test('an error is told, but not after a stop', async () => {
+  const fail = async () => { throw new Error('500'); };
+  await assert.rejects(playParts(['a'], fail, async () => {}, new AbortController().signal), /500/);
+  const stop = new AbortController();
+  stop.abort();
+  assert.equal(await playParts(['a'], fail, async () => {}, stop.signal), false);
 });
