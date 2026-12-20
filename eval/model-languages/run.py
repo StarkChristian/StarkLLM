@@ -53,6 +53,7 @@ POLITE = {"de": "Sie", "fr": "vous", "es": "usted", "it": "Lei", "tr": "siz"}
 NATIVE = {"ja": "日本語で回答してください。中国語や英語では回答しないでください。", "zh": "请用中文回答，不要用英文回答。",
           "ar": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
           "fa": "\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."}
+THIS_YEAR = {"2026", "1405"}  # the instructions name today: the right year behind "31 December" is no invention
 VARIANTS = ("nodate", "noreminder", "short", "native", "letters", "next", "solar", "letters2")  # the instructions of the app without one part, or shorter ones
 OPTIONS = {"num_ctx": 4096, "num_predict": 600, "seed": 11}
 
@@ -221,8 +222,8 @@ def score_answer(lang, ask, letter, need, answer, cut=False, avoid=(), unasked=(
         why.append("missing:" + "/".join(missing))
     if any(has(text, [a]) for a in avoid or ()):
         why.append("wrong-person")  # a letter to the landlord that opens with "Dear employee" cannot be sent
-    if send and set(re.findall(r"\d\d+", plain(text))) - set(re.findall(r"\d\d+", plain(ask))):
-        why.append("number")  # a date, year or phone number in a letter that the user never gave
+    if send and set(re.findall(r"\d\d+", plain(text))) - set(re.findall(r"\d\d+", plain(ask))) - THIS_YEAR:
+        why.append("number")  # a date or phone number in a letter that the user never gave
     if any(has(text, [u]) and not has(ask, [u]) for u in unasked or ()):
         why.append("unasked")  # a religious formula nobody asked for
     if cut:
