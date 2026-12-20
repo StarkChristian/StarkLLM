@@ -7,6 +7,7 @@ import './themes-extra.css'
 import './chatLayout.css'
 import { savedTheme, schemeOf } from './utils/themeIds'
 import { savedChatLayout, applyChatLayout } from './utils/chatLayout'
+import { installLineBreakKey } from './utils/lineBreakKey'
 import App from './App.jsx'
 
 // Apply saved theme before first render to avoid flash
@@ -17,6 +18,9 @@ document.documentElement.setAttribute('data-scheme', schemeOf(startTheme));
 followTheme(); // the browser window of the desktop app wears the same colours
 // the layout of the chat page (utils/chatLayout.js), apart from the colours: also before the first render
 applyChatLayout(document.documentElement, savedChatLayout(localStorage));
+
+// Ctrl+Enter starts a new line, and choosing a Japanese or Chinese word sends nothing: in every text field
+installLineBreakKey();
 
 import { ToastProvider } from './components/Toast';
 

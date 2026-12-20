@@ -60,7 +60,8 @@ struct ChatView: View {
                 NoticeCard(pc: pc)
                 UploadCard(pc: pc)
                 WaitingInChat(pc: pc, chat: model)
-                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping, send: { model.send() }, stop: model.stop)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping,
+                         typesAtOnce: model.chatID == nil && model.lines.isEmpty, send: { model.send() }, stop: model.stop)
             }
             .bottomBar()
         }
@@ -76,7 +77,6 @@ struct ChatView: View {
             }
             AskOptions(pc: pc)
         }
-        .toolbar(.hidden, for: .tabBar)
         .task { await model.appear() }
         .onAppear { pc.shownChat = model }
         .onDisappear {
@@ -272,6 +272,8 @@ struct InputBar: View {
     @Binding var text: String
     let answering: Bool
     var stopping = false
+    /// a new chat opens with the keyboard (scenario M03)
+    var typesAtOnce = false
     let send: () -> Void
     let stop: () -> Void
     /// given only to draw the bar with a dictation under way
@@ -281,6 +283,8 @@ struct InputBar: View {
     @Environment(\.dynamicTypeSize) private var size
     // not private: a private property would make the memberwise initializer private on older compilers
     var scale = BarScale()
+
+    @FocusState private var typing: Bool
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -305,16 +309,28 @@ struct InputBar: View {
         }
     }
 
+    /// The system's field keeps its hint on one line and cuts it ("Fragen S…" with the largest text). With larger text than
+    /// usual the hint is drawn here instead: on two lines, smaller if needed, in the height the field has anyway.
+    private var largeText: Bool { size > .large }
+    private var hint: Text { Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet) }
+
     private var field: some View {
         HStack(alignment: .bottom, spacing: 2) {
             AttachMenu(pc: pc, workspace: workspace)
             TextField("message_hint", text: $text,
-                      prompt: Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet), axis: .vertical)
+                      prompt: largeText ? Text(verbatim: "") : hint, axis: .vertical)
                 .accessibilityLabel(Text("message_hint"))
+                .focused($typing)
+                .onAppear { if typesAtOnce { typing = true } }
                 // an iPhone in landscape has no room for more
                 .lineLimit(1...(height == .compact ? 2 : 6))
                 // the field keeps the height of the old text size when the size changes while the app is open: a new one is measured afresh (the text stays)
                 .id(size)
+                .overlay(alignment: .leading) {
+                    if largeText, text.isEmpty {
+                        hint.lineLimit(2).minimumScaleFactor(0.4).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
                 .padding(.vertical, 11)
             if answering {
                 round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)

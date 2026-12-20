@@ -22,6 +22,7 @@ const FIXED = () => ({
   'Another PDF file is being read and takes very long. Please try again later.': t('Another PDF file is being read and takes very long. Please try again later.'),
   'Accounts exist on this PC; sign in.': t('Accounts exist on this PC; sign in.'),
   'This PDF file is incomplete or damaged: its end is missing. Please get the file again.': t('This PDF file is incomplete or damaged: its end is missing. Please get the file again.'),
+  'The API key has characters that no key has. Enter it again in the model settings.': t('The API key has characters that no key has. Enter it again in the model settings.'),
   'This can only be done in the StarkLLM window on this PC.': t('This can only be done in the StarkLLM window on this PC.'),
 });
 const PATTERNS = [

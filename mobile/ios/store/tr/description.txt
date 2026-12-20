@@ -7,7 +7,7 @@ StarkLLM, kendi PC'nizde çalışan bir yapay zekâ asistanıdır. Bu uygulama, 
 – Bir mektupta dolandırıcılık belirtileri varsa uygulama bunu gösterir: ödemeden önce kontrol edin.
 – Sorunuzu sesli söyleyin. PC'niz onu yazıya döker.
 
-Eşleştirmek için PC'nizde gösterilen QR kodunu okutun. Evde uygulama ev ağınız üzerinden bağlanır. Ev dışında StarkLLM'in aktarma sunucusundan geçer; bağlantı, kendi PC'nizin sertifikasına sabitlenmiş şifreli bir bağlantının içindedir, bu yüzden aktarma sunucusu onu okuyamaz.
+Eşleştirmek için PC'nizde gösterilen QR kodunu okutun. Evde uygulama ev ağınız üzerinden bağlanır. Ev dışında ağlar izin verdiğinde doğrudan, aksi halde StarkLLM'in aktarma sunucusu üzerinden bağlanır. Bağlantı her zaman şifrelidir ve kendi PC'nizin sertifikasına sabitlenmiştir, bu yüzden aktarma sunucusu onu okuyamaz.
 
 Belgeleriniz PC'nizde kalır. Bizde hesap açmanız gerekmez; izleme yok, reklam yok, analiz yok. Uygulamayı Face ID ile kilitleyebilirsiniz.
 

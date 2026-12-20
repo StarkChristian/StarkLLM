@@ -41,7 +41,12 @@ data class Hello(
     @SerialName("via_relay") val viaRelay: Boolean = false,
     /** the way this answer came: "home", "direct" or "relay" (2.7; older PCs send only via_relay) */
     val via: String = "",
+    /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
+    val features: List<String> = emptyList(),
 )
+
+/** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */
+const val FEATURE_WEB_SEARCH = "web_search"
 
 /** the way the last answer came, for the top bar ("Connected · away · direct") */
 val Hello.route: Route
@@ -234,6 +239,8 @@ data class ChatRequest(
     val language: String? = null,
     val model: String? = null,
     @SerialName("use_knowledge_base") val useKnowledgeBase: Boolean = false,
+    /** the PC also searches the web; it ignores this while it is offline (backend chat.py) */
+    @SerialName("use_web_search") val useWebSearch: Boolean = false,
 )
 
 /** What an answer says about its sources (backend: chat.py, _sources_used): the documents it used, and quotations that

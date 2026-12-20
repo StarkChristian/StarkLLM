@@ -1,9 +1,10 @@
 from fastapi import APIRouter
 from app.api import (
+    cloud_key,
     workspaces, documents, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, mail, household, engine_proof,
-    side_questions, help, chat_context,
+    side_questions, help, chat_context, trash, file_questions,
 )
 
 api_router = APIRouter()
@@ -15,6 +16,7 @@ api_router.include_router(studio.router, prefix="/studio", tags=["studio"])
 api_router.include_router(chat.router, prefix="/chat", tags=["chat"])
 api_router.include_router(models_router.router, prefix="/chat", tags=["models"])
 api_router.include_router(side_questions.router, prefix="/chat", tags=["side questions"])
+api_router.include_router(file_questions.router, prefix="/chat", tags=["file questions"])
 api_router.include_router(chat_context.router, prefix="/chat", tags=["chat summary"])
 api_router.include_router(memory_router.router, prefix="/chat", tags=["memory"])
 api_router.include_router(voice.router, prefix="/voice", tags=["voice"])
@@ -35,6 +37,8 @@ api_router.include_router(tax_pack.router, prefix="/taxpack", tags=["tax package
 api_router.include_router(meetings.router, prefix="/meetings", tags=["meetings"])
 api_router.include_router(letters.router, prefix="/letters", tags=["letters"])
 api_router.include_router(mail.router, prefix="/mail", tags=["mail"])
+api_router.include_router(cloud_key.router, prefix="/cloud-key", tags=["cloud-key"])
 api_router.include_router(household.router, prefix="/household", tags=["household"])
 api_router.include_router(help.router, prefix="/help", tags=["help"])
+api_router.include_router(trash.router, prefix="/trash", tags=["trash"])
 api_router.include_router(engine_proof.router, prefix="/engine", tags=["engine"])

@@ -7,14 +7,14 @@ struct NewDocumentsSection: View {
     let pc: PCModel
 
     var body: some View {
-        let recent = Array((pc.home?.recent ?? []).prefix(3))
+        let recent = Array((pc.home?.recent ?? []).prefix(2))
         if !recent.isEmpty || pc.inboxCount != nil {
             Section {
                 ForEach(recent) { doc in
                     VStack(alignment: .leading, spacing: 6) {
                         if let warning = doc.warning { WarningTag(warning: warning) }
                         Label {
-                            Text(verbatim: L.line(L.fileName(doc.summary(kind: Self.kind(doc.letterKind), deadlines: pc.deadlines ?? [])))).lineLimit(2)
+                            Text(verbatim: L.line(L.fileName(doc.summary(kind: Self.kind(doc.letterKind), deadlines: pc.deadlines ?? [])))).lines(2)
                         } icon: {
                             Image(systemName: "doc.text").foregroundStyle(Brand.quiet)
                         }

@@ -27,11 +27,11 @@ Al termine dell'attività, la risposta resta nella chat. Può usare **Salva ques
 
 Dopo un'attività web conclusa, scelga **Ripeti questa attività**, selezioni **ogni giorno** o **ogni settimana**, un giorno e un orario, e clicchi su **Pianifica**. Un'attività pianificata si esegue da sola mentre StarkLLM è in esecuzione e online. Si limita a guardare: a ogni domanda risponde "no", quindi non acquista, non prenota e non invia mai nulla. Usa i Suoi accessi solo se spunta **Può usare i Suoi accessi di Lucy by StarkLLM**. Una notifica La avvisa quando una risposta è cambiata.
 
-Le gestisce in **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete**, in **Attività web pianificate**: **Esegui ora**, **Pausa**, **Rimuovi** e **Ultima risposta**.
+Le gestisce in **Impostazioni** > **Privacy e permessi**, in **Attività web pianificate**: **Esegui ora**, **Pausa**, **Rimuovi** e **Ultima risposta**.
 
 ## Lavorare in una cartella di progetto {#project-folder}
 
-Prima attivi **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete**. Poi apra il menu **+** nella chat, scelga **Terminale** in **Modalità** e scelga una cartella di progetto (non un'intera unità, la Sua cartella utente o una cartella di sistema). StarkLLM può quindi leggerne e modificarne i file ed eseguire comandi al suo interno. Funziona anche in modalità Offline, ma non in modalità Riservato.
+Prima attivi **Mostra il terminale nel menu +** in **Impostazioni** > **Privacy e permessi**. Poi apra il menu **+** nella chat, scelga **Terminale** in **Modalità** e scelga una cartella di progetto (non un'intera unità, la Sua cartella utente o una cartella di sistema). StarkLLM può quindi leggerne e modificarne i file ed eseguire comandi al suo interno. Funziona anche in modalità Offline, ma non in modalità Riservato.
 
 - Ogni modifica a un file viene mostrata prima: **Applica questa modifica**, **Applica tutte le modifiche di questa attività** o **Non modificare**.
 - Ogni comando chiede: **Esegui una volta**, **Consenti questo comando per l’attività** o **Non eseguire**. Alcuni comandi che si limitano a guardare vengono eseguiti senza chiedere.

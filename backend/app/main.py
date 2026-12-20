@@ -386,8 +386,13 @@ def on_startup():
         from app.services import mail_import
         mail_import.start()
 
+    from app.services import trash
+    trash.start()   # sorts out what an interrupted deletion or an older version left; it empties nothing
+
 @app.on_event("shutdown")
 def on_shutdown():
+    from app.services import trash
+    trash.stop()
     kb_service.stop_background_watcher()
     from app.services.watch_service import watcher as _folder_watcher
     _folder_watcher.stop()
@@ -396,6 +401,8 @@ def on_shutdown():
     from app.services import mail_import
     mail_import.stop()
     mail_import.forget_password(None)
+    from app.services import cloud_keys
+    cloud_keys.forget()
 
 
 # ---------------------------------------------------------------------------
@@ -410,12 +417,10 @@ def on_shutdown():
 # the allowlist. Combined with the 127.0.0.1 port binding in docker-compose,
 # only the local machine can reach this port.
 # ---------------------------------------------------------------------------
-import socket as _socket
 import logging as _logging
 
 _logger = _logging.getLogger(__name__)
 
-from fastapi import Header
 from pydantic import BaseModel as _BM
 from app.db.session import SessionLocal as _SL
 from app.db.models import User as _User

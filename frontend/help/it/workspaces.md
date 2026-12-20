@@ -18,7 +18,7 @@ Se esiste già un'area di lavoro con lo stesso nome, StarkLLM La avvisa, perché
 
 Per cambiare area di lavoro, apra l'elenco delle aree di lavoro sotto **Area di lavoro** nella barra laterale e clicchi su un nome. Può anche premere `Ctrl+K` e scegliere un'area di lavoro in **Cambia area di lavoro**. Veda [Ricerca](help:search#search).
 
-Ogni area di lavoro può avere istruzioni proprie per l'assistente: **Impostazioni** > **IA e risposte** > **Istruzioni per questa area di lavoro**. Veda [Istruzioni](help:instructions#workspace).
+Ogni area di lavoro può avere istruzioni proprie per l'assistente: **Impostazioni** > **Risposte e modello di IA** > **Istruzioni per questa area di lavoro**. Veda [Istruzioni](help:instructions#workspace).
 
 ## Cartelle {#folders}
 

@@ -15,7 +15,7 @@
     <string name="error_not_allowed">PC はこの端末にこの操作を許可していません。PC の「設定 &gt; スマートフォン」で変更できます。</string>
     <string name="share_not_paired">先にこの端末を PC とペアリングしてください。</string>
     <string name="this_phone_may">この端末でできること</string>
-    <string name="action_offline_confirm">PC の StarkLLM は、以後新しい接続を拒否し、この端末との接続を終了します。端末を再び使うには、PC で元に戻してください (設定 &gt; プライバシーとネットワーク)。</string>
+    <string name="action_offline_confirm">PC の StarkLLM は、以後新しい接続を拒否し、この端末との接続を終了します。端末を再び使うには、PC で元に戻してください (設定 &gt; プライバシーと許可)。</string>
     <string name="actions_not_allowed">この端末からバックアップを開始したり StarkLLM をオフラインに切り替えたりするには、PC の「設定 &gt; スマートフォン」で「管理」を許可してください。</string>
     <string name="app_lock_unavailable">先に端末で画面ロックを設定してください</string>
     <string name="reminders_hint">端末が自宅にあるとき、数時間ごとに PC を確認します。クラウドサービスは使いません。</string>
@@ -27,7 +27,7 @@
     <string name="help_pcs_title">PC と端末でできること</string>
     <string name="help_pcs">• PC の「設定 &gt; スマートフォン」で、端末ごとに設定します: 質問のみ、質問とドキュメント送信、または PC の管理まで。\n• 「この PC」にはモデル、バックアップ、保護が表示され、「管理」では「今すぐバックアップ」と「完全オフラインに切り替え」を、それぞれ指紋認証の後に実行できます。\n• 複数の PC: メニューで切り替えます。</string>
     <string name="help_privacy">• ドキュメントと AI モデルが PC の外に出ることはありません。端末は回答を表示するだけです。\n• 接続は暗号化され、端末は QR コードを読み取った PC だけを信頼します。\n• 端末のキーは Android Keystore にロックされています。アプリにはクラウドバックアップ、広告、トラッキングはありません。\n• 設定 &gt; アプリのロック で、アプリを開くときに指紋を求めます。</string>
-    <string name="help_trouble">• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? 端末は同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 &gt; スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 &gt; プライバシーとネットワーク」で元に戻してください。</string>
+    <string name="help_trouble">• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? 端末は同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 &gt; スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 &gt; プライバシーと許可」で元に戻してください。</string>
     <string name="camera_unavailable">現在カメラを使えません (この端末にカメラがないか、別のアプリが使用中です)。他のカメラアプリを閉じてから、もう一度お試しください。</string>
     <string name="error_away_off">この端末は、ホームネットワーク内でのみ PC に接続できます。外出先で使うには、PC の「設定 &gt; スマートフォン」で許可してください。</string>
     <string name="error_pair_at_home">ホームネットワーク内で、PC と同じ Wi-Fi に接続して端末をペアリングしてください。</string>
@@ -39,4 +39,5 @@
     <string name="mode_offline_hint">PC の StarkLLM はこの端末を含むすべての接続を拒否します。</string>
     <string name="privacy_switch_note">端末からはプライバシーを高めることしかできません。元に戻すには PC で変更してください。</string>
     <string name="language_system">端末の言語</string>
+    <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
 </resources>

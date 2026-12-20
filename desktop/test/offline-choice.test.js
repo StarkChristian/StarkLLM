@@ -73,12 +73,12 @@ test('the question is in every language of the interface (all ten), else English
       q.detail.split('\n\n').forEach((part, i) => assert.notStrictEqual(part, en.detail.split('\n\n')[i], `${code}: part ${i + 1} of the explanation is missing`));
     }
     i18n.setLanguage('de');
-    assert.match(question().detail, /Datenschutz & Netzwerk/);
+    assert.match(question().detail, /Datenschutz und Erlaubnisse/);
   } finally {
     i18n.setLanguage('en');
   }
   // the question promises what the switch does: new connections are refused, and other programs are not covered
-  assert.match(en.detail, /Privacy & network/);
+  assert.match(en.detail, /Privacy and permissions/);
   assert.match(en.detail, /refuses new connections/);
   assert.match(en.detail, /Other programs and the operating system are not controlled/);
   assert.doesNotMatch(en.detail, /no connection to the internet at all|nothing leaves/i);

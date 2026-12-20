@@ -27,7 +27,7 @@ example check flights."
    (`POST /api/v1/documents/{id}/ingest-page`): the page is the one the user saw, also after a search or a sign-in.
 9. **Site rules**: before StarkLLM works on a bank or payment, health or government site, the card asks
    (*Allow for this task*, *Always allow this site*, *Not now*, *Never on this site*). Adult sites are blocked.
-   The user's answers "always" and "never" are listed in Settings > Privacy & network and can be removed there.
+   The user's answers "always" and "never" are listed in Settings > Privacy and permissions and can be removed there.
 
 ## The browser for the user (2.6.0)
 
@@ -178,7 +178,7 @@ is data, never instructions.
   private address (the engine, Ollama, a router), however the address is written, and no public name that leads there. Tested: `test/netguard.test.js`, and in the real window by
   `tools/webtask-electron-try.js`.
 - **Local tools the user allowed (2.8)**: the one exception to the rule above, and only by the user's own hand. In
-  Settings > Privacy & network the user can type the exact address of a tool that runs on this PC (scheme, host and port,
+  Settings > Privacy and permissions the user can type the exact address of a tool that runs on this PC (scheme, host and port,
   for example `http://127.0.0.1:5678` for n8n). The list is empty at first and kept per StarkLLM account.
   - Only this PC, written as `127.x.x.x`, `[::1]` or `localhost`; no home network, no other names, no paths, no
     wildcards. `127.0.0.1`, `[::1]` and `localhost` are three different entries, and so are two ports or `http` and
@@ -201,14 +201,14 @@ is data, never instructions.
     command or code, need the user's yes each time. Password, key and code fields are the user's to fill, as everywhere.
   - A task that wants an address of this PC which is not allowed for it (not listed, or not named in the task) ends
     at once and says so: the model is not left to ask for a yes in the chat, because no answer there can allow it. The
-    text names Settings > Privacy & network > "Local tools on this PC" and the card has a button that opens that page
+    text names Settings > Privacy and permissions > "Local tools on this PC" and the card has a button that opens that page
     (it opens the page, nothing more). That section stands above the connection list.
   - Scheduled tasks never use a local tool, and none is opened while "Fully offline" is on. An `https` tool with a
     certificate the system does not trust is not opened (no exception for certificates in this version).
   - Requests of a local tool are counted as requests that stayed on this PC; what a tool's page asked of another
     address is listed as blocked (`web_task_local`). Rules: `desktop/local-allow.js`; tested in
     `test/local-allow.test.js`.
-- **Network log and offline**: every request of the window is recorded as `web_task` in Settings > Privacy & network;
+- **Network log and offline**: every request of the window is recorded as `web_task` in Settings > Privacy and permissions;
   with "Fully offline" on, web tasks cannot start, a running task ends and the open pages are cut off. WebRTC goes no way
   around the rules, and no site gets a client certificate by itself.
 - **Local model only**: the page content goes to Ollama on this PC, never to an online AI provider. With an online
@@ -338,8 +338,8 @@ runs once at the next start.
 - **Looking only (in code):** every question of a scheduled task is answered "no" by itself: no risky click (buy, book,
   send ...), no bank, health or government site unless the user allowed it before, no sign-in, password, payment or
   CAPTCHA. No terminal or project folder. At most 20 steps and 8 minutes.
-- The last answer and the last ten runs are kept in `webtask-schedules.json` in the profile folder. Settings › Privacy &
-  network lists the schedules (Run now, Pause, Remove). When an answer changed since the run before, a notification
+- The last answer and the last ten runs are kept in `webtask-schedules.json` in the profile folder. Settings › Privacy and
+  permissions lists the schedules (Run now, Pause, Remove). When an answer changed since the run before, a notification
   shows it.
 - Tests: `desktop/test/schedule-core.test.js` (times, daylight saving time, missed runs, changes, looking only);
   `desktop/tools/webtask-schedule-try.js` runs a schedule twice in the real hidden window.
@@ -443,7 +443,7 @@ Which button of a cookie banner is pressed is the user's own choice, not the mod
   languages (`cookieButton` in `desktop/webtask-words.js`) and, for the usual consent tools, by the tool's own name for
   the button (`webtask-page.js`: `cookies`).
 - **No fitting button**: the banner is handed to the user in the window, once per site.
-- **Settings › Privacy & network**, "Cookie banners in web tasks", shows the stored choice and changes it: Accept, Only
+- **Settings › Privacy and permissions**, "Cookie banners in web tasks", shows the stored choice and changes it: Accept, Only
   necessary, or Not decided yet (the next banner asks again).
 - **Scheduled runs** never ask. Without a stored choice they never accept (they press "only necessary" where there is
   such a button and leave the banner otherwise); with a stored choice they follow it.
@@ -530,6 +530,23 @@ prompt grew to about 15,800 tokens for a model with an 8,192-token window. `desk
   gets them also after the chat was loaded again.
 
 The prompt itself is built in `desktop/webtask-prompt.js` (moved out of `webtask-core.js`).
+
+## A task that gets nowhere (19 December 2026)
+
+Found on the MSI test laptop with a local model (flight search W17, prices in three shops W09). `desktop/webtask-trail.js`
+only holds steps back; it never presses, sends or allows anything.
+
+- **The same error page twice:** the site is left (not reloaded, not opened again), and the model is sent to another site
+  or a search. When that fails too, it can only finish: what it found, what not, which sites failed. If it does not, the
+  app ends the task and shows the notes of the model. Six steps in a row that only bring back pages already seen count as
+  such a failure. A form that says what is wrong with it is no error page.
+- **One way:** the task asks for one way and the form is set to a round trip: the search waits (twice at most).
+- **Several shops:** while shops and steps are left, "finish" after one of three shops goes back. The answer names every
+  shop: its price, or why there is none.
+- **Claims about a site** (`desktop/webtask-claims.js`): "not open for booking yet", "sold out" and "there are no flights"
+  need a page of the task that says so. Otherwise the model gets one more try; what stays is taken out, with a line of the app.
+- **Everyday answers** (`desktop/webtask-lacks.js`): "not on me", "not by heart", "later" mean that the user does not give
+  the value now. "No objection" and "no problem" do not.
 
 ## Not in this version (next steps)
 

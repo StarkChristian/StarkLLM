@@ -338,7 +338,9 @@ test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check
 test('the page and the menus of a Mac follow the updater', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
   assert.match(main, /note: r && r\.note,\s+upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
-  assert.match(main, /process\.platform === 'darwin' \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
+  assert.match(main, /!updater\.available \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
+  assert.strictEqual(harness({ platform: 'darwin' }).u.available, false);
+  assert.strictEqual(harness({ platform: 'win32' }).u.available, true);
 });
 
 test('the installer is checked again right before it starts: a file changed after the download is not started', async () => {
@@ -351,12 +353,16 @@ test('the installer is checked again right before it starts: a file changed afte
     const sha512 = crypto.createHash('sha512').update('the installer').digest('base64');
     au.checkForUpdates = async () => ({ updateInfo: { version: '2.1.0', files: [{ url: 'Setup.exe', sha512 }], sha512 } });
     const sp = fakeSpawn();
-    const { u } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au, spawn: sp.spawn });
+    const logged = [];
+    const { u } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au, spawn: sp.spawn, more: { log: (m) => logged.push(m) } });
     await u.onStart(); // "When I quit"
     if (changed) fs.writeFileSync(au.installerPath, 'another program');
     u.installOnQuit();
-    await new Promise((r) => setTimeout(r, 100));
-    assert.strictEqual(sp.runs.length, changed ? 0 : 1);
+    // until it has decided, however slow the disk is: the file is read first
+    const refused = () => logged.includes('the installer is not the file that was downloaded; not started');
+    for (const end = Date.now() + 10000; !sp.runs.length && !refused() && Date.now() < end;) await new Promise((r) => setTimeout(r, 10));
+    await flush();
+    assert.deepStrictEqual([sp.runs.length, refused()], changed ? [0, true] : [1, false]);
   }
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -540,7 +546,7 @@ test('a failed check from the tray menu offers "Try again" and the download page
 test('Windows refuses the installer: the page hears it, and "Try again" starts it once more', async () => {
   const au = fakeUpdater();
   let starts = 0;
-  const spawn = (file, args) => {
+  const spawn = (file) => {
     if (/powershell\.exe$/i.test(file)) { const h = new EventEmitter(); h.unref = () => {}; process.nextTick(() => h.emit('spawn')); return h; }
     starts++;
     const p = new EventEmitter();
@@ -637,7 +643,7 @@ test('GitHubProvider: a 2.8.0-rc4 build found "No published versions" with allow
   let ok = true;
   try {
     require.resolve('electron-updater/out/providers/GitHubProvider');
-  } catch (e) {
+  } catch {
     ok = false;
   }
   if (!ok) return; // node_modules not installed
