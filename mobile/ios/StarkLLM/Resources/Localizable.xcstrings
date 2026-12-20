@@ -8915,25 +8915,25 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está este dispositivo en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes > Teléfono.\n• «Completamente sin conexión»: vuelva a activarlo en el PC, en Ajustes > Privacidad y permisos."
+            "value": "• «No se puede acceder al PC»: ¿está encendido, funciona StarkLLM, está este dispositivo en la misma wifi y permitió Windows las redes privadas?\n• «No es el PC vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El PC no lo permite»: cambie el nivel en el PC, en Ajustes > Teléfono.\n• «Completamente sin conexión»: vuelva a activar la conexión en el PC, en Ajustes > Privacidad y permisos."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏• «دسترسی به رایانه ممکن نیست»: آیا رایانه روشن است، StarkLLM اجرا می‌شود، این دستگاه به همان Wi-Fi وصل است و Windows شبکه‌های خصوصی را مجاز کرده است؟\n‏• «رایانه جفت‌شده نیست»: StarkLLM دوباره نصب شده یا گواهی آن جدید است؛ با یک کد QR جدید دوباره جفت کنید.\n‏• «رایانه این کار را مجاز نمی‌داند»: سطح را روی رایانه در تنظیمات > گوشی تغییر دهید.\n‏• «کاملاً آفلاین»: آن را روی رایانه در تنظیمات > حریم خصوصی و اجازه‌ها دوباره روشن کنید."
+            "value": "‏• «دسترسی به رایانه ممکن نیست»: آیا رایانه روشن است، StarkLLM اجرا می‌شود، این دستگاه به همان Wi-Fi وصل است و Windows شبکه‌های خصوصی را مجاز کرده است؟\n‏• «رایانه جفت‌شده نیست»: StarkLLM دوباره نصب شده یا گواهی آن جدید است؛ با یک کد QR جدید دوباره جفت کنید.\n‏• «رایانه این کار را مجاز نمی‌داند»: سطح را روی رایانه در تنظیمات > گوشی تغییر دهید.\n‏• «کاملاً آفلاین»: اتصال را روی رایانه در تنظیمات > حریم خصوصی و اجازه‌ها دوباره برقرار کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• « PC injoignable » : le PC est-il allumé, StarkLLM fonctionne-t-il, cet appareil est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas le PC associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « Le PC ne l'autorise pas » : changez le niveau sur le PC dans Paramètres > Téléphone.\n• « Entièrement hors ligne » : rétablissez-le sur le PC dans Paramètres > Confidentialité et autorisations."
+            "value": "• « PC injoignable » : le PC est-il allumé, StarkLLM fonctionne-t-il, cet appareil est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas le PC associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « Le PC ne l'autorise pas » : changez le niveau sur le PC dans Paramètres > Téléphone.\n• « Entièrement hors ligne » : rétablissez la connexion sur le PC dans Paramètres > Confidentialité et autorisations."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• «PC non raggiungibile»: il PC è acceso, StarkLLM è in funzione, questo dispositivo è sulla stessa Wi-Fi e Windows ha consentito le reti private?\n• «Non è il PC associato»: StarkLLM è stato reinstallato o ha un nuovo certificato; associ di nuovo con un nuovo codice QR.\n• «Il PC non lo consente»: cambi il livello sul PC in Impostazioni > Telefono.\n• «Completamente offline»: lo riattivi sul PC in Impostazioni > Privacy e permessi."
+            "value": "• «PC non raggiungibile»: il PC è acceso, StarkLLM è in funzione, questo dispositivo è sulla stessa Wi-Fi e Windows ha consentito le reti private?\n• «Non è il PC associato»: StarkLLM è stato reinstallato o ha un nuovo certificato; associ di nuovo con un nuovo codice QR.\n• «Il PC non lo consente»: cambi il livello sul PC in Impostazioni > Telefono.\n• «Completamente offline»: riattivi la connessione sul PC in Impostazioni > Privacy e permessi."
           }
         },
         "ja": {
@@ -8945,13 +8945,13 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, bu cihaz aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar > Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar > Gizlilik ve izinler bölümünden geri açın."
+            "value": "• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, bu cihaz aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar > Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bağlantıyı bilgisayarda Ayarlar > Gizlilik ve izinler bölümünden yeniden açın."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "• “无法连接电脑”：电脑是否已开机、StarkLLM 是否正在运行、这台设备是否连接同一个 Wi-Fi，以及 Windows 是否允许了专用网络？\n• “不是已配对的电脑”：StarkLLM 已重新安装或其证书已更新；请使用新的二维码重新配对。\n• “电脑不允许此操作”：在电脑上的“设置 > 手机”中更改级别。\n• “完全离线”：在电脑上的“设置 > 隐私和权限”中重新开启。"
+            "value": "• “无法连接电脑”：电脑是否已开机、StarkLLM 是否正在运行、这台设备是否连接同一个 Wi-Fi，以及 Windows 是否允许了专用网络？\n• “不是已配对的电脑”：StarkLLM 已重新安装或其证书已更新；请使用新的二维码重新配对。\n• “电脑不允许此操作”：在电脑上的“设置 > 手机”中更改级别。\n• “完全离线”：在电脑上的“设置 > 隐私和权限”中重新开启连接。"
           }
         }
       }
