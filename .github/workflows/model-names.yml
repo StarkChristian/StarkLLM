@@ -20,10 +20,6 @@ on:
         required: false
         default: ''
 
-  push:
-    branches: [fix/small-model-answers]
-    paths: ['.github/workflows/model-names.yml']
-
 permissions:
   contents: read
 
@@ -36,11 +32,11 @@ jobs:
       - run: python3 scripts/check-model-names.py
 
   first-answer:
-    if: github.event_name == 'push' || inputs.models != ''
+    if: inputs.models != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      MODELS: ${{ inputs.models || 'qwen3:4b,qwen3:4b-instruct' }}
+      MODELS: ${{ inputs.models }}
       PYTHONUTF8: '1'
       OLLAMA_NO_CLOUD: '1'
     steps:
