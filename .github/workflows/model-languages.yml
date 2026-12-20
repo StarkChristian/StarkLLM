@@ -22,7 +22,7 @@ jobs:
   measure:
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
         include: ${{ fromJSON(inputs.models) }}
     runs-on: ubuntu-latest
