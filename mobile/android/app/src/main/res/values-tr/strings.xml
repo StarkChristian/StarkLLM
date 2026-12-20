@@ -153,7 +153,7 @@
     <string name="actions">Bilgisayarda işlemler</string>
     <string name="action_backup">Şimdi yedekle</string>
     <string name="action_offline">Tamamen çevrimdışı yap</string>
-    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve izinler).</string>
+    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar &gt; Gizlilik ve izinler).</string>
     <string name="action_offline_go">Çevrimdışı yap</string>
     <string name="actions_not_allowed">Bu telefondan yedekleme başlatmak veya StarkLLM\'i çevrimdışı yapmak için bilgisayarda Ayarlar &gt; Telefon bölümünden \"yönetme\" izni verin.</string>
     <string name="paired_pcs">Eşlenen bilgisayarlar</string>
@@ -240,7 +240,7 @@
     <string name="help_privacy_title">Gizlilik ve güvenlik</string>
     <string name="help_privacy">• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.\n• Bağlantı şifrelidir ve telefon yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Telefonun anahtarı Android Keystore\'da kilitlidir; uygulamada bulut yedeği, reklam ve izleme yoktur.\n• Ayarlar &gt; Uygulama kilidi, uygulama açılırken parmak izinizi ister.\n• Telefonunuzda ayarlı dillerin listesi, dilinizi tanıması için kayıtla birlikte bilgisayarınıza gider. Bilgisayarınız bu listeyi saklamaz.</string>
     <string name="help_trouble_title">Bir şey çalışmazsa</string>
-    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden geri açın.</string>
+    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, telefon aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bağlantıyı bilgisayarda Ayarlar &gt; Gizlilik ve izinler bölümünden yeniden açın.</string>
     <string name="camera_unavailable">Kamera şu anda kullanılamıyor (bu telefonda kamera yok veya başka bir uygulama kullanıyor). Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
     <string name="permission_title">İzin gerekli</string>
     <string name="open_settings">Ayarları aç</string>

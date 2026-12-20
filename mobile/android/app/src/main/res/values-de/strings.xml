@@ -152,7 +152,7 @@
     <string name="actions">Aktionen auf dem PC</string>
     <string name="action_backup">Jetzt sichern</string>
     <string name="action_offline">Vollständig offline schalten</string>
-    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz und Erlaubnisse).</string>
+    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie die Verbindung auf dem PC wieder ein (Einstellungen &gt; Datenschutz und Erlaubnisse).</string>
     <string name="action_offline_go">Offline schalten</string>
     <string name="actions_not_allowed">Um vom Telefon aus eine Sicherung zu starten oder StarkLLM offline zu schalten, erlauben Sie auf dem PC unter Einstellungen &gt; Telefon „verwalten“.</string>
     <string name="paired_pcs">Gekoppelte PCs</string>
@@ -239,7 +239,7 @@
     <string name="help_privacy_title">Datenschutz und Sicherheit</string>
     <string name="help_privacy">• Dokumente und KI-Modell verlassen nie Ihren PC. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.\n• Die Verbindung ist verschlüsselt, und das Telefon vertraut nur dem PC, dessen QR-Code es gescannt hat.\n• Der Schlüssel des Telefons liegt verschlossen im Android-Keystore; die App hat kein Cloud-Backup, keine Werbung und kein Tracking.\n• Einstellungen &gt; App-Sperre fragt beim Öffnen nach dem Fingerabdruck.\n• Die Liste der auf Ihrem Telefon eingestellten Sprachen geht mit der Aufnahme an Ihren PC, damit er Ihre Sprache erkennt. Ihr PC speichert die Liste nicht.</string>
     <string name="help_trouble_title">Wenn etwas nicht klappt</string>
-    <string name="help_trouble">• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist das Telefon im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen &gt; Telefon ändern.\n• „Vollständig offline“: auf dem PC unter Einstellungen &gt; Datenschutz und Erlaubnisse zurückschalten.</string>
+    <string name="help_trouble">• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist das Telefon im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen &gt; Telefon ändern.\n• „Vollständig offline“: die Verbindung auf dem PC unter Einstellungen &gt; Datenschutz und Erlaubnisse wieder einschalten.</string>
     <string name="camera_unavailable">Die Kamera lässt sich gerade nicht nutzen (das Telefon hat keine, oder eine andere App verwendet sie). Schließen Sie andere Kamera-Apps und versuchen Sie es erneut.</string>
     <string name="permission_title">Berechtigung nötig</string>
     <string name="open_settings">Einstellungen öffnen</string>
