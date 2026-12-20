@@ -15,6 +15,7 @@ import EmptyState from './EmptyState';
 import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
+import { isGivenTitle, shownChatTitle } from '../utils/givenNames';
 import { t } from '../i18n';
 import { openHelp } from '../utils/help';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
@@ -172,13 +173,13 @@ export default function Sidebar({
   const startRename = (e, chat) => {
     e.stopPropagation();
     setEditingChatId(chat.id);
-    setEditTitle(chat.title || '');
+    setEditTitle(shownChatTitle(chat.title, t));
     setDeletingChatId(null); // cancel any pending delete
   };
 
   const submitRename = (e) => {
     e?.stopPropagation?.();
-    if (editTitle.trim() && editTitle.trim() !== (chats.find(c => c.id === editingChatId)?.title || '')) {
+    if (editTitle.trim() && editTitle.trim() !== shownChatTitle(chats.find(c => c.id === editingChatId)?.title, t)) {
       onRenameChat(editingChatId, editTitle.trim());
     }
     setEditingChatId(null);
@@ -335,9 +336,9 @@ export default function Sidebar({
                 : <MessageCircle size={13} className={styles.chatIcon} />}
               <div className={styles.chatInfo}>
                 {/* the title's direction: most of its words, like the message box and the bubbles (utils/bidi.js) */}
-                <span className={styles.chatName} dir={chat.title && chat.title !== 'New Chat' ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
+                <span className={styles.chatName} dir={!isGivenTitle(chat.title) ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
                   {chat.is_pinned && <Pin size={10} className={styles.pinnedIcon} aria-label={t('Pinned')} role="img" />}
-                  <ChatTitle text={!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title} />
+                  <ChatTitle text={shownChatTitle(chat.title, t)} />
                 </span>
                 <div className={styles.chatMeta}>
                   {chat.content_match && chatSearchQuery.trim() && (

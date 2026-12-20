@@ -8,6 +8,7 @@ import {
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { isolate, inputDirection } from '../utils/bidi';
+import { searchEverything, shownChatTitle } from '../utils/givenNames';
 import { t } from '../i18n';
 import HelpButton from './HelpButton';
 import DialogBox from './DialogBox';
@@ -155,12 +156,11 @@ export default function GlobalSearch({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(
-          `/api/v1/search/global?q=${encodeURIComponent(debouncedQuery.trim())}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (!res.ok) throw new Error(`Search failed (${res.status})`);
-        const data = await res.json();
+        const data = await searchEverything(debouncedQuery.trim(), t, async (q) => {
+          const res = await fetch(`/api/v1/search/global?q=${encodeURIComponent(q)}`, { headers: { Authorization: `Bearer ${token}` } });
+          if (!res.ok) throw new Error(`Search failed (${res.status})`);
+          return res.json();
+        });
         if (isSubscribed) {
           setResults(data);
           setSelectedIndex(0);
@@ -209,7 +209,7 @@ export default function GlobalSearch({
           list.push({
             id: `chat-${c.id}`,
             _type: 'chat_quick',
-            title: c.title || t('Untitled Chat'),
+            title: shownChatTitle(c.title, t),
             icon: MessageCircle,
             badge: t('Recent'),
             chat: c
@@ -418,7 +418,7 @@ export default function GlobalSearch({
                       <MessageCircle size={15} />
                     </div>
                     <div className={styles.resultBody}>
-                      <span className={styles.resultTitle}>{c.title || t('Untitled Conversation')}</span>
+                      <span className={styles.resultTitle}>{shownChatTitle(c.title, t)}</span>
                       {c.updated_at && (
                         <span className={styles.resultMeta}>
                           {serverDate(c.updated_at).toLocaleDateString(UI_LOCALE)}

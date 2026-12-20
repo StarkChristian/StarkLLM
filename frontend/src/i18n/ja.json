@@ -616,9 +616,7 @@
   "Unknown": "不明",
   "Unknown error": "不明なエラー",
   "Unpin chat": "チャットのピン留めを解除",
-  "Untitled": "無題",
   "Untitled Chat": "無題のチャット",
-  "Untitled Conversation": "無題の会話",
   "Updated: {time}": "更新: {time}",
   "Upload a previously exported .zip backup.": "以前にエクスポートした .zip バックアップをアップロードします。",
   "Upload files, add GitHub repositories, web pages, YouTube, notes": "ファイルのアップロード、GitHub リポジトリ、Web ページ、YouTube、メモの追加",
@@ -795,7 +793,6 @@
   "Newest documents": "最新のドキュメント",
   "No deadlines or payment dates found in your documents. When a letter names one, it shows up here.": "ドキュメント内に期限や支払日は見つかりませんでした。手紙に記載があれば、ここに表示されます。",
   "Payment": "支払い",
-  "Untitled chat": "無題のチャット",
   "Upcoming dates": "今後の予定",
   "StarkLLM repaired its search index": "StarkLLM が検索インデックスを修復しました",
   "It was damaged, probably because the PC or StarkLLM was stopped while it was being saved. Your documents and their text are complete.": "保存中に PC または StarkLLM が停止したため、破損したと考えられます。文書とその本文はすべて揃っています。",
@@ -2633,5 +2630,9 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "クリックがページに届かず、何も押されませんでした；ブラウザーのウィンドウが最小化されているか非表示です",
   "Run as a web task": "Web タスクとして実行",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "これは Web タスクの仕事です。StarkLLM が自分でページを開き、見ている前で手順を進め、何かを送信する前に必ず確認します。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI モデルが同じ質問を何度も繰り返したため、停止しました。",
+  "Dates": "日程",
+  "Network log": "ネットワークログ",
+  "Backup": "バックアップ",
+  "Print or save as PDF": "印刷または PDF として保存"
 }

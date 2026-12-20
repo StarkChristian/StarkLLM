@@ -102,7 +102,7 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
             val workspaces = state.workspaces.orEmpty()
             if (state.workspaces != null && workspaces.isEmpty()) item { EmptyHint(stringResource(R.string.no_workspaces)) }
             items(workspaces, key = { "ws-${it.id}" }) { ws ->
-                ListCard(StarkIcons.Folder, ws.name, onClick = { vm.openWorkspace(ws) }) {
+                ListCard(StarkIcons.Folder, workspaceName(ws.name), onClick = { vm.openWorkspace(ws) }) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

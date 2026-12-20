@@ -115,7 +115,7 @@ export function withLiveTask(messages, live, chatId) {
 }
 
 // The title of a chat that holds a web task: the task, at once (not "New Chat" like an empty chat)
-export const isUntitledChat = (title) => !title || title === 'New Chat' || title === 'Untitled Chat';
+export { isGivenTitle as isUntitledChat } from './givenNames.js';
 // The title of a chat: its first question or task in one line, without a list mark in front, cut at a word boundary
 // with an ellipsis; the same rule as the engine's (backend/app/services/chat_title.py)
 const LIST_MARK = /^(?:[\u2022\u25CF\u25E6\u2023\u2043\u00B7\u30FB\u25AA\u25A0]+\s*|(?:[*>#-]+|\d{1,3}[.)])\s+)/;

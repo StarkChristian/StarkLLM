@@ -616,9 +616,7 @@
   "Unknown": "Desconocido",
   "Unknown error": "Error desconocido",
   "Unpin chat": "Dejar de fijar conversación",
-  "Untitled": "Sin título",
   "Untitled Chat": "Conversación sin título",
-  "Untitled Conversation": "Conversación sin título",
   "Updated: {time}": "Actualizado: {time}",
   "Upload a previously exported .zip backup.": "Suba una copia de seguridad .zip exportada anteriormente.",
   "Upload files, add GitHub repositories, web pages, YouTube, notes": "Suba archivos, añada repositorios de GitHub, páginas web, YouTube, notas",
@@ -795,7 +793,6 @@
   "Newest documents": "Documentos más recientes",
   "No deadlines or payment dates found in your documents. When a letter names one, it shows up here.": "No se encontraron plazos ni fechas de pago en sus documentos. Cuando una carta mencione alguno, aparecerá aquí.",
   "Payment": "Pago",
-  "Untitled chat": "Conversación sin título",
   "Upcoming dates": "Próximas fechas",
   "StarkLLM repaired its search index": "StarkLLM ha reparado su índice de búsqueda",
   "It was damaged, probably because the PC or StarkLLM was stopped while it was being saved. Your documents and their text are complete.": "Estaba dañado, probablemente porque el PC o StarkLLM se detuvo mientras se guardaba. Sus documentos y su texto están completos.",
@@ -2633,5 +2630,9 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "el clic no llegó a la página y no se pulsó nada; la ventana del navegador está minimizada u oculta",
   "Run as a web task": "Ejecutar como tarea web",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Esto es un trabajo para una tarea web: StarkLLM abre la página, hace los pasos que puedes ver y te pregunta antes de enviar nada.",
-  "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo."
+  "The AI model asked the same question again and again, so it was stopped.": "El modelo de IA hizo la misma pregunta una y otra vez, así que se detuvo.",
+  "Dates": "Fechas",
+  "Network log": "Registro de red",
+  "Backup": "Copia de seguridad",
+  "Print or save as PDF": "Imprimir o guardar como PDF"
 }

@@ -63,7 +63,7 @@ struct HomeView: View {
                 if !pc.recent.isEmpty {
                     Section(quiet: "recent") {
                         ForEach(pc.recent) { r in
-                            row(r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title, detail: r.workspace.name,
+                            row(L.chatTitle(r.chat.title), detail: L.workspaceName(r.workspace.name),
                                 image: "bubble.left") { path.append(.chat(pc.open(r.chat, in: r.workspace))) }
                         }
                     }
@@ -72,7 +72,7 @@ struct HomeView: View {
                     Section(quiet: "workspaces") {
                         if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
                         ForEach(workspaces) { ws in
-                            NavigationLink(value: AppRoute.workspace(ws)) { Label(ws.name, systemImage: "folder") }
+                            NavigationLink(value: AppRoute.workspace(ws)) { Label(L.workspaceName(ws.name), systemImage: "folder") }
                         }
                     }
                 }
@@ -112,7 +112,7 @@ struct HomeView: View {
             if height != .compact, let workspaces = pc.workspaces, let current = pc.workspace {
                 Menu {
                     Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
-                        ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                        ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                     }
                 } label: {
                     Label(current.name, systemImage: "folder").font(.footnote).lineLimit(1).frame(minHeight: 44)
@@ -205,7 +205,7 @@ struct ChatsView: View {
         }
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadChats(workspace) }
-        .navigationTitle(workspace.name)
+        .navigationTitle(L.workspaceName(workspace.name))
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12) }
         .toolbar {
             Button("new_chat", systemImage: "square.and.pencil") { open(pc.newChat(in: workspace)) }
@@ -220,5 +220,5 @@ struct ChatsView: View {
         }
     }
 
-    private func title(_ chat: ChatSummary) -> String { chat.title.isEmpty ? String(localized: "new_chat") : chat.title }
+    private func title(_ chat: ChatSummary) -> String { L.chatTitle(chat.title) }
 }

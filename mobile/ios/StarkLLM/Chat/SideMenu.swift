@@ -105,14 +105,14 @@ struct SideMenu: View {
         if let workspaces = pc.workspaces, let workspace = pc.workspace {
             Menu {
                 Picker("workspaces", selection: Binding(get: { workspace.id }, set: { pc.workspaceID = $0 })) {
-                    ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    ForEach(workspaces) { Text(verbatim: L.workspaceName($0.name)).tag($0.id) }
                 }
             } label: {
-                Label(workspace.name, systemImage: "folder").font(.footnote).lineLimit(1)
+                Label(L.workspaceName(workspace.name), systemImage: "folder").font(.footnote).lineLimit(1)
                     .padding(.horizontal, 12).frame(minHeight: 44)
             }
             .accessibilityLabel(Text("workspaces"))
-            .accessibilityValue(Text(verbatim: workspace.name))
+            .accessibilityValue(Text(verbatim: L.workspaceName(workspace.name)))
             .accessibilityIdentifier("menu_workspace")
             chats(pc, in: workspace)
         }
@@ -120,7 +120,7 @@ struct SideMenu: View {
 
     @ViewBuilder private func chats(_ pc: PCModel, in workspace: Workspace) -> some View {
         if let all = pc.chats[workspace.id] {
-            let groups = chatGroups(all, query: query)
+            let groups = chatGroups(all, query: query, shown: L.chatTitle)
             if groups.isEmpty { Text("no_chats").font(.footnote).foregroundStyle(Brand.quiet).padding(12) }
             ForEach(groups, id: \.day) { group in
                 Text(LocalizedStringKey("chats_" + group.day.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(Brand.quiet)
@@ -143,7 +143,7 @@ struct SideMenu: View {
 
     private var openChat: Int? { if case .chat(let chat) = current { chat.chatID } else { nil } }
 
-    private func title(_ chat: ChatSummary) -> String { chat.title.isEmpty ? String(localized: "new_chat") : chat.title }
+    private func title(_ chat: ChatSummary) -> String { L.chatTitle(chat.title) }
 
     private func place(_ name: LocalizedStringKey, id: String, on: Bool, count: Int? = nil, route: AppRoute?,
                        @ViewBuilder icon: () -> some View) -> some View {

@@ -178,7 +178,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
     if (shared != null) SharedDialog(state, vm, shared, onSharedDone)
     state.info?.let { info ->
         // a short message at the top of the screen (a system toast sat at the bottom, on top of the button it was about)
-        val text = stringResource(info.text, info.arg)
+        val text = stringResource(info.text, workspaceName(info.arg))
         LaunchedEffect(info) {
             delay(INFO_SHOWN_MS)
             vm.dismissInfo()
@@ -273,8 +273,8 @@ private fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                 NavigationDrawerItem(
                     label = {
                         Column {
-                            Text(r.chat.title.ifBlank { stringResource(R.string.new_chat) }, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(r.workspace.name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            Text(chatTitle(r.chat.title), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(workspaceName(r.workspace.name), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         }
                     },
                     selected = false,
@@ -487,7 +487,7 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
                         TextButton(onClick = {
                             vm.upload(ws, name, UriBody(context, shared.uri, shared.mime))
                             onDone()
-                        }) { Text(ws.name) }
+                        }) { Text(workspaceName(ws.name)) }
                     }
                 }
             }

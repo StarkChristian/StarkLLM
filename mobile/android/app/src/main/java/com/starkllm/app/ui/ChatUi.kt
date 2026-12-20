@@ -276,7 +276,7 @@ internal fun PhotoLetterButton(state: UiState) {
                 Text(stringResource(R.string.home_photo), style = MaterialTheme.typography.titleMedium)
                 val hint = when {
                     !state.canSend -> problemText(com.starkllm.app.data.Problem.NOT_ALLOWED)
-                    target != null -> stringResource(R.string.home_photo_hint, target.name)
+                    target != null -> stringResource(R.string.home_photo_hint, workspaceName(target.name))
                     else -> null
                 }
                 if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f))
@@ -326,7 +326,7 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                             q.failed -> stringResource(R.string.queue_failed)
                             else -> stringResource(R.string.queue_waiting)
                         }
-                        Text(listOf(q.workspaceName, status).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                        Text(listOf(workspaceName(q.workspaceName), status).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
                             color = if (q.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                         // never sent again on its own: only by the user's hand
                         if (q.failed && state.queueSending != q.id) {
@@ -512,7 +512,7 @@ private fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier) 
         Surface(onClick = { open = true }, shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             Row(Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(StarkIcons.Folder, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                Text(state.workspace?.name.orEmpty(), style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                Text(workspaceName(state.workspace?.name.orEmpty()), style = MaterialTheme.typography.labelMedium, maxLines = 1,
                     modifier = Modifier.padding(start = 6.dp).widthIn(max = 220.dp), overflow = TextOverflow.Ellipsis)
                 Icon(StarkIcons.ExpandMore, null, Modifier.size(16.dp))
             }
@@ -520,7 +520,7 @@ private fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier) 
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             workspaces.forEach { ws ->
                 DropdownMenuItem(
-                    text = { Text(ws.name) },
+                    text = { Text(workspaceName(ws.name)) },
                     leadingIcon = { if (ws.id == state.workspace?.id) Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) },
                     onClick = { vm.setWorkspace(ws.id); open = false },
                 )
@@ -548,7 +548,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
             }
             LazyColumn(contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
                 items(list.orEmpty(), key = { it.id }) { ws ->
-                    ListCard(StarkIcons.Folder, ws.name, onClick = { vm.openWorkspace(ws) }) {
+                    ListCard(StarkIcons.Folder, workspaceName(ws.name), onClick = { vm.openWorkspace(ws) }) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -561,7 +561,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(screen.workspace.name, subtitle = state.link?.pcName, onBack = { vm.back() }) },
+        topBar = { Bar(workspaceName(screen.workspace.name), subtitle = state.link?.pcName, onBack = { vm.back() }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },
@@ -579,7 +579,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
             if (list != null && list.isEmpty()) EmptyHint(stringResource(R.string.no_chats))
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list.orEmpty(), key = { it.id }) { chat ->
-                    ListCard(StarkIcons.Chat, chat.title.ifBlank { stringResource(R.string.new_chat) }, onClick = { vm.openChat(screen.workspace, chat) }) {
+                    ListCard(StarkIcons.Chat, chatTitle(chat.title), onClick = { vm.openChat(screen.workspace, chat) }) {
                         if (state.canSend) {
                             IconButton(onClick = { toDelete = chat }) {
                                 Icon(Icons.Filled.Delete, stringResource(R.string.delete_chat), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -594,7 +594,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text(stringResource(R.string.delete_chat), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.delete_chat_confirm, chat.title), style = MaterialTheme.typography.bodyMedium) },
+            text = { Text(stringResource(R.string.delete_chat_confirm, chatTitle(chat.title)), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { vm.deleteChat(screen.workspace, chat); toDelete = null }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
@@ -627,7 +627,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
     }
     StarkScaffold(topBar = {
-        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() }) {
+        Bar(chatTitle(screen.title), subtitle = workspaceName(screen.workspace.name), onBack = { vm.back() }) {
             if (screen.chatId != null || state.lines.isNotEmpty()) IconButton(onClick = { vm.newChat(screen.workspace) }, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
         }
     }) { pad ->
@@ -962,7 +962,7 @@ private fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, on
                 }
             }
             Text(
-                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, target?.name.orEmpty()),
+                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, workspaceName(target?.name.orEmpty())),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
             )

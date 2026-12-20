@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Mic, Pause, Play, Square, Loader, AlertTriangle, Trash2, FileText, MonitorSpeaker } from 'lucide-react';
 import { t, locale } from '../i18n';
+import { withShownNames } from '../utils/givenNames';
 import { useEscape } from '../utils/useEscape';
 import { PART_MS, PartQueue, formatClock, levelOf, meetingTitle, pickMime, systemAudioAvailable } from '../utils/meeting';
 import styles from './Meeting.module.css';
@@ -36,7 +37,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
   };
 
   useEffect(() => {
-    fetch('/api/v1/workspaces/', { headers }).then((r) => (r.ok ? r.json() : [])).then((list) => setWorkspaces(Array.isArray(list) ? list : [])).catch(() => {});
+    fetch('/api/v1/workspaces/', { headers }).then((r) => (r.ok ? r.json() : [])).then((list) => setWorkspaces(withShownNames(list, t))).catch(() => {});
     loadUnfinished();
     return () => cleanup();
   }, []);

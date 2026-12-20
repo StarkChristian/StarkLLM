@@ -616,9 +616,7 @@
   "Unknown": "未知",
   "Unknown error": "未知错误",
   "Unpin chat": "取消置顶对话",
-  "Untitled": "无标题",
   "Untitled Chat": "无标题对话",
-  "Untitled Conversation": "无标题对话",
   "Updated: {time}": "更新时间：{time}",
   "Upload a previously exported .zip backup.": "上传之前导出的 .zip 备份。",
   "Upload files, add GitHub repositories, web pages, YouTube, notes": "上传文件，添加 GitHub 仓库、网页、YouTube、笔记",
@@ -795,7 +793,6 @@
   "Newest documents": "最新文档",
   "No deadlines or payment dates found in your documents. When a letter names one, it shows up here.": "在您的文档中未找到截止日期或付款日期。信件中提到时，会显示在这里。",
   "Payment": "付款",
-  "Untitled chat": "无标题对话",
   "Upcoming dates": "即将到来的日期",
   "StarkLLM repaired its search index": "StarkLLM 已修复其搜索索引",
   "It was damaged, probably because the PC or StarkLLM was stopped while it was being saved. Your documents and their text are complete.": "索引已损坏，可能是因为保存时电脑或 StarkLLM 被关闭。您的文档及其文本是完整的。",
@@ -2633,5 +2630,9 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "点击没有到达页面，没有按下任何内容；浏览器窗口已最小化或隐藏",
   "Run as a web task": "作为网页任务运行",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "这是网页任务的工作：StarkLLM 会自己打开网页，一步步操作（你可以看到），并在发送任何内容之前先问你。",
-  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。"
+  "The AI model asked the same question again and again, so it was stopped.": "AI 模型一再问同一个问题，因此已被停止。",
+  "Dates": "日期",
+  "Network log": "网络日志",
+  "Backup": "备份",
+  "Print or save as PDF": "打印或另存为 PDF"
 }

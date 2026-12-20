@@ -616,9 +616,7 @@
   "Unknown": "Unbekannt",
   "Unknown error": "Unbekannter Fehler",
   "Unpin chat": "Chat lösen",
-  "Untitled": "Ohne Titel",
   "Untitled Chat": "Chat ohne Titel",
-  "Untitled Conversation": "Chat ohne Titel",
   "Updated: {time}": "Aktualisiert: {time}",
   "Upload a previously exported .zip backup.": "Laden Sie eine zuvor erstellte .zip-Sicherung hoch.",
   "Upload files, add GitHub repositories, web pages, YouTube, notes": "Dateien hochladen, GitHub-Repositorys, Webseiten, YouTube, Notizen hinzufügen",
@@ -795,7 +793,6 @@
   "Newest documents": "Neueste Dokumente",
   "No deadlines or payment dates found in your documents. When a letter names one, it shows up here.": "In Ihren Dokumenten wurden keine Fristen oder Zahlungstermine gefunden. Sobald ein Brief einen nennt, erscheint er hier.",
   "Payment": "Zahlung",
-  "Untitled chat": "Chat ohne Titel",
   "Upcoming dates": "Anstehende Termine",
   "StarkLLM repaired its search index": "StarkLLM hat seinen Suchindex repariert",
   "It was damaged, probably because the PC or StarkLLM was stopped while it was being saved. Your documents and their text are complete.": "Er war beschädigt, wahrscheinlich weil der PC oder StarkLLM beim Speichern beendet wurde. Ihre Dokumente und deren Text sind vollständig.",
@@ -2633,5 +2630,9 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "der Klick ist nicht auf der Seite angekommen, es wurde nichts gedrückt; das Browserfenster ist minimiert oder ausgeblendet",
   "Run as a web task": "Als Web-Aufgabe ausführen",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Das geht mit einer Web-Aufgabe: StarkLLM öffnet die Seite selbst, macht die Schritte, denen du zusehen kannst, und fragt dich, bevor etwas gesendet wird.",
-  "The AI model asked the same question again and again, so it was stopped.": "Das KI-Modell hat immer wieder dieselbe Frage gestellt und wurde deshalb gestoppt."
+  "The AI model asked the same question again and again, so it was stopped.": "Das KI-Modell hat immer wieder dieselbe Frage gestellt und wurde deshalb gestoppt.",
+  "Dates": "Termine",
+  "Network log": "Netzwerkprotokoll",
+  "Backup": "Sicherung",
+  "Print or save as PDF": "Drucken oder als PDF speichern"
 }

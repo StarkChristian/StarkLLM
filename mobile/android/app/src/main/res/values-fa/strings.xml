@@ -37,6 +37,7 @@
     <string name="several_accounts">StarkLLM روی رایانه برای این گوشی حساب واردشده‌ای ندارد. StarkLLM را روی رایانه باز کنید و وارد شوید. اگر رایانه چند حساب دارد، وقتی حساب شما روی رایانه وارد شده است، این گوشی را دوباره جفت کنید.</string>
     <string name="workspaces">فضاهای کاری</string>
     <string name="no_workspaces">هنوز فضای کاری‌ای وجود ندارد. یکی در StarkLLM روی رایانه‌تان بسازید.</string>
+    <string name="workspace_numbered">فضای کاری %1$s</string>
     <string name="new_chat">گفتگوی جدید</string>
     <string name="no_chats">هنوز گفتگویی در این فضای کاری نیست.</string>
     <string name="delete_chat">حذف گفتگو</string>

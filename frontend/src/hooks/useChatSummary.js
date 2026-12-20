@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { shownChatTitle } from '../utils/givenNames';
+import { t } from '../i18n';
 
 export function useChatSummary({ getHeaders, handleLogout, chats, activeChatId }) {
   const [showSummaryModal, setShowSummaryModal] = useState(false);
@@ -11,7 +13,7 @@ export function useChatSummary({ getHeaders, handleLogout, chats, activeChatId }
   const handleSummarizeChat = async () => {
     if (!activeChatId) return;
     const activeChat = chats?.find(c => c.id === activeChatId);
-    setSummaryChatTitle(activeChat?.title || 'Chat');
+    setSummaryChatTitle(shownChatTitle(activeChat?.title, t));
     setSummaryText('');
     setSummaryError(null);
     setSummaryCopied(false);

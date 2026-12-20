@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Briefcase, ShieldAlert, Sparkles, Lock } from 'lucide-react';
 import { t, language } from '../i18n';
+import { withShownNames } from '../utils/givenNames';
 import { UI_LOCALE, year as yearText } from '../utils/locale';
 import { kindLabel, CATEGORY_LABEL } from '../utils/letterKinds';
 import { isolate } from '../utils/bidi';
@@ -64,7 +65,7 @@ export default function TaxPackDialog({ token, onClose }) {
       .then((r) => (r.ok ? r.json() : []))
       .then((list) => {
         if (!alive) return;
-        const spaces = (list || []).map((w) => ({ id: w.id, name: w.name }));
+        const spaces = withShownNames(list, t).map((w) => ({ id: w.id, name: w.name }));
         setWorkspaces(spaces);
         setChosen(spaces.map((w) => w.id));
       })

@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import {
+  exportedTitle, isGivenTitle, savedFileName, searchChats, searchEverything, shownChatTitle, shownWorkspaceName, storedNames, withShownNames,
+} from '../src/utils/givenNames.js';
+import { freeWorkspaceName } from '../src/utils/workspaceNames.js';
+import { buildChatExport } from '../src/utils/chatExport.js';
+import { fileBase } from '../src/utils/exportDocs.js';
+
+const dict = (code) => JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+const CODES = ['de', 'fr', 'es', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
+const tr = (code) => { const d = dict(code); return (key) => d[key] ?? key; };
+const de = tr('de');
+const en = (key) => key;
+
+test('names the app gave are shown in every language, names of the user as they are', () => {
+  for (const code of CODES) {
+    const t = tr(code);
+    assert.notEqual(shownChatTitle('New Chat', t), 'New Chat', code);
+    assert.notEqual(shownChatTitle('Untitled Chat', t), 'Untitled Chat', code);
+    assert.equal(shownChatTitle(null, t), shownChatTitle('Untitled Chat', t), code);
+    assert.ok(!/Workspace/.test(shownWorkspaceName('Workspace 3', t)) && / 3$/.test(shownWorkspaceName('Workspace 3', t)), code);
+    for (const own of ['New chat', 'New Chat about taxes', 'Steuer 2026', 'new chat']) assert.equal(shownChatTitle(own, t), own);
+    for (const own of ['Workspace', 'My Workspace 3', 'Workspace 3b', 'workspace 3', 'Workspace Berlin']) assert.equal(shownWorkspaceName(own, t), own);
+  }
+  assert.equal(shownChatTitle('New Chat', en), 'New Chat');
+  assert.ok(isGivenTitle('') && !isGivenTitle('New Chat 2'));
+  assert.deepEqual(withShownNames([{ id: 1, name: 'Workspace 1', shared: 1 }, { id: 2, name: 'Haus' }], de), [{ id: 1, name: 'Arbeitsbereich 1', shared: 1 }, { id: 2, name: 'Haus' }]);
+  assert.deepEqual(withShownNames(undefined, de), []);
+});
+
+test('an unnamed workspace gets a name that is free also as it is shown', () => {
+  const shown = (name) => shownWorkspaceName(name, de);
+  assert.equal(freeWorkspaceName([{ name: 'a' }], shown), 'Workspace 2');
+  assert.equal(freeWorkspaceName([{ name: 'a' }, { name: 'Arbeitsbereich 3' }], shown), 'Workspace 4');
+});
+
+test('a search for the shown name finds the stored one', async () => {
+  assert.deepEqual(storedNames('neuer', de), ['New Chat']);
+  assert.deepEqual(storedNames('Arbeitsbereich 3', de), ['Workspace 3']);
+  assert.deepEqual(storedNames('arbeits', de), ['Workspace']);
+  assert.deepEqual(storedNames('Steuer', de), []);
+  assert.deepEqual(storedNames('new', en), []);
+  const chats = [{ id: 1, title: 'New Chat' }, { id: 2, title: 'Neuer Vertrag' }, { id: 3, title: 'New Chat rules' }];
+  const spaces = [{ id: 7, name: 'Workspace 3' }, { id: 8, name: 'Workspace Berlin' }];
+  const asked = [];
+  const list = (all, key, q) => all.filter((x) => x[key].toLowerCase().includes(q.toLowerCase()));
+  const found = await searchChats('neuer', de, async (q) => { asked.push(q); return list(chats, 'title', q); });
+  assert.deepEqual(found.map((c) => c.id), [2, 1]);
+  assert.deepEqual(asked, ['neuer', 'New Chat']);
+  assert.equal(await searchChats('neuer', de, async () => null), null);
+  const ask = async (q) => ({ chats: list(chats, 'title', q).map((c) => ({ ...c, workspace_name: 'Workspace 3' })), workspaces: list(spaces, 'name', q), documents: [{ id: 1, workspace_name: 'Workspace 3' }] });
+  const all = await searchEverything('Arbeitsbereich', de, ask);
+  assert.deepEqual(all.workspaces, [{ id: 7, name: 'Arbeitsbereich 3' }]);
+  assert.equal(all.documents[0].workspace_name, 'Arbeitsbereich 3');
+  const neu = await searchEverything('neuer chat', de, ask);
+  assert.deepEqual(neu.chats, [{ id: 1, title: 'Neuer Chat', workspace_name: 'Arbeitsbereich 3' }]);
+});
+
+test('an export is named and labelled in the language of the user', () => {
+  const messages = [{ role: 'user', content: '\u0627\u062c\u0627\u0631\u0647  \u0686\u0642\u062f\u0631 \u0627\u0633\u062a\u061f' }, { role: 'assistant', content: 'ok', wsSources: ['a.pdf'] }];
+  assert.equal(exportedTitle('New Chat', [], de), 'Neuer Chat');
+  assert.equal(exportedTitle('Untitled Chat', messages, de), '\u0627\u062c\u0627\u0631\u0647 \u0686\u0642\u062f\u0631 \u0627\u0633\u062a\u061f');
+  assert.equal(exportedTitle('Miete', messages, de), 'Miete');
+  assert.match(fileBase(exportedTitle('', messages, de)), /\u0627\u062c\u0627\u0631\u0647/);
+  const words = { user: de('You'), sources: de('Sources'), workspace: de('Workspace'), knowledge: de('Knowledge Base'), exported: de('Exported from StarkLLM'), print: de('Print or save as PDF') };
+  for (const format of ['md', 'html', 'txt']) {
+    const { content } = buildChatExport(messages, 'Miete', format, { words, lang: 'de', aiNote: 'x' });
+    assert.ok(!/Exported from|Sources:|\bUser\b|Assistant|Workspace|Print/.test(content), format);
+    assert.ok(content.includes('Aus StarkLLM exportiert'), format);
+  }
+  assert.equal(savedFileName(de('Deadlines'), 'ics'), 'StarkLLM Fristen.ics');
+  assert.equal(savedFileName('a/b:c', 'csv', '2026-12-20'), 'StarkLLM abc 2026-12-20.csv');
+});
+
+test('no part of the page shows a stored chat title or workspace list without the helper', () => {
+  const dir = new URL('../src/components/', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.jsx')).map((f) => [f, readFileSync(new URL(f, dir), 'utf8')]);
+  files.push(['App.jsx', readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')]);
+  for (const [name, text] of files) {
+    assert.ok(!/\b(chat|c)\??\.title \|\| /.test(text), `${name}: a chat title without shownChatTitle`);
+    assert.ok(!/t\('Untitled/.test(text), name);
+    if (/fetch\('\/api\/v1\/(workspaces\/?|household)'/.test(text)) assert.ok(/withShownNames\(/.test(text), name);
+    assert.ok(!/(download = |, )['`][\w-]+\.(ics|md|csv|json|zip)['`]/.test(text), `${name}: an English file name`);
+  }
+});

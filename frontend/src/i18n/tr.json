@@ -616,9 +616,7 @@
   "Unknown": "Bilinmiyor",
   "Unknown error": "Bilinmeyen hata",
   "Unpin chat": "Sohbetin sabitlemesini kaldır",
-  "Untitled": "Adsız",
   "Untitled Chat": "Adsız Sohbet",
-  "Untitled Conversation": "Adsız Sohbet",
   "Updated: {time}": "Güncellendi: {time}",
   "Upload a previously exported .zip backup.": "Daha önce dışa aktarılmış bir .zip yedeğini yükleyin.",
   "Upload files, add GitHub repositories, web pages, YouTube, notes": "Dosya yükleyin; GitHub depoları, web sayfaları, YouTube, notlar ekleyin",
@@ -795,7 +793,6 @@
   "Newest documents": "En yeni belgeler",
   "No deadlines or payment dates found in your documents. When a letter names one, it shows up here.": "Belgelerinizde son tarih veya ödeme tarihi bulunamadı. Bir mektupta bunlardan biri geçtiğinde burada görünür.",
   "Payment": "Ödeme",
-  "Untitled chat": "Adsız sohbet",
   "Upcoming dates": "Yaklaşan tarihler",
   "StarkLLM repaired its search index": "StarkLLM arama dizinini onardı",
   "It was damaged, probably because the PC or StarkLLM was stopped while it was being saved. Your documents and their text are complete.": "Dizin hasarlıydı; büyük olasılıkla kaydedilirken bilgisayar veya StarkLLM durduruldu. Belgeleriniz ve metinleri eksiksizdir.",
@@ -2633,5 +2630,9 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "tıklama sayfaya ulaşmadı ve hiçbir şeye basılmadı; tarayıcı penceresi simge durumunda veya gizli",
   "Run as a web task": "Web görevi olarak çalıştır",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "Bu bir web görevi işi: StarkLLM sayfayı kendisi açar, izleyebileceğin adımları yapar ve bir şey göndermeden önce sana sorar.",
-  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu."
+  "The AI model asked the same question again and again, so it was stopped.": "Yapay zekâ modeli aynı soruyu tekrar tekrar sordu, bu yüzden durduruldu.",
+  "Dates": "Tarihler",
+  "Network log": "Ağ günlüğü",
+  "Backup": "Yedek",
+  "Print or save as PDF": "Yazdır veya PDF olarak kaydet"
 }

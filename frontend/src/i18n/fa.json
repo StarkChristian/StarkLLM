@@ -616,9 +616,7 @@
   "Unknown": "نامشخص",
   "Unknown error": "خطای ناشناخته",
   "Unpin chat": "برداشتن سنجاق گفتگو",
-  "Untitled": "بدون عنوان",
   "Untitled Chat": "گفتگوی بدون عنوان",
-  "Untitled Conversation": "گفتگوی بدون عنوان",
   "Updated: {time}": "به‌روزرسانی: {time}",
   "Upload a previously exported .zip backup.": "یک نسخهٔ پشتیبان ‎.zip را که قبلاً خروجی گرفته‌اید بارگذاری کنید.",
   "Upload files, add GitHub repositories, web pages, YouTube, notes": "بارگذاری فایل‌ها، افزودن مخزن‌های GitHub، صفحه‌های وب، YouTube، یادداشت‌ها",
@@ -795,7 +793,6 @@
   "Newest documents": "جدیدترین اسناد",
   "No deadlines or payment dates found in your documents. When a letter names one, it shows up here.": "در اسناد شما مهلت یا تاریخ پرداختی پیدا نشد. هر وقت نامه‌ای به یکی اشاره کند، اینجا نمایش داده می‌شود.",
   "Payment": "پرداخت",
-  "Untitled chat": "گفتگوی بی‌عنوان",
   "Upcoming dates": "تاریخ‌های پیش رو",
   "StarkLLM repaired its search index": "StarkLLM نمایهٔ جست‌وجوی خود را تعمیر کرد",
   "It was damaged, probably because the PC or StarkLLM was stopped while it was being saved. Your documents and their text are complete.": "نمایه آسیب دیده بود، احتمالاً چون رایانه یا StarkLLM هنگام ذخیره‌شدن آن بسته شده است. سندهای شما و متن آن‌ها کامل‌اند.",
@@ -2633,5 +2630,9 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "کلیک به صفحه نرسید و چیزی فشرده نشد؛ پنجره مرورگر کوچک یا پنهان شده است",
   "Run as a web task": "اجرا به‌عنوان کار وب",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "این کار یک کار وب است: StarkLLM خودش صفحه را باز می‌کند، قدم‌ها را جلوی چشم شما انجام می‌دهد و پیش از فرستادن هر چیزی از شما می‌پرسد.",
-  "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد."
+  "The AI model asked the same question again and again, so it was stopped.": "مدل هوش مصنوعی بارها همان سؤال را پرسید، برای همین متوقف شد.",
+  "Dates": "تاریخ‌ها",
+  "Network log": "گزارش شبکه",
+  "Backup": "نسخه پشتیبان",
+  "Print or save as PDF": "چاپ یا ذخیره به صورت PDF"
 }

@@ -616,9 +616,7 @@
   "Unknown": "Inconnu",
   "Unknown error": "Erreur inconnue",
   "Unpin chat": "Désépingler la conversation",
-  "Untitled": "Sans titre",
   "Untitled Chat": "Conversation sans titre",
-  "Untitled Conversation": "Conversation sans titre",
   "Updated: {time}": "Mis à jour : {time}",
   "Upload a previously exported .zip backup.": "Importez une sauvegarde .zip exportée précédemment.",
   "Upload files, add GitHub repositories, web pages, YouTube, notes": "Envoyez des fichiers, ajoutez des dépôts GitHub, des pages web, YouTube, des notes",
@@ -795,7 +793,6 @@
   "Newest documents": "Documents récents",
   "No deadlines or payment dates found in your documents. When a letter names one, it shows up here.": "Aucune échéance ni date de paiement trouvée dans vos documents. Quand un courrier en mentionne une, elle apparaît ici.",
   "Payment": "Paiement",
-  "Untitled chat": "Conversation sans titre",
   "Upcoming dates": "Prochaines dates",
   "StarkLLM repaired its search index": "StarkLLM a réparé son index de recherche",
   "It was damaged, probably because the PC or StarkLLM was stopped while it was being saved. Your documents and their text are complete.": "Il était endommagé, probablement parce que le PC ou StarkLLM a été arrêté pendant son enregistrement. Vos documents et leur texte sont complets.",
@@ -2633,5 +2630,9 @@
   "the click did not reach the page and nothing was pressed; the browser window is minimised or hidden": "le clic n’a pas atteint la page et rien n’a été pressé; la fenêtre du navigateur est réduite ou masquée",
   "Run as a web task": "Exécuter comme tâche web",
   "This is a job for a web task: StarkLLM opens the page itself, does the steps you can watch, and asks you before anything is sent.": "C’est un travail pour une tâche web : StarkLLM ouvre la page lui-même, fait les étapes que vous pouvez suivre et vous demande avant d’envoyer quoi que ce soit.",
-  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté."
+  "The AI model asked the same question again and again, so it was stopped.": "Le modèle d’IA a posé la même question encore et encore, il a donc été arrêté.",
+  "Dates": "Dates",
+  "Network log": "Journal réseau",
+  "Backup": "Sauvegarde",
+  "Print or save as PDF": "Imprimer ou enregistrer en PDF"
 }
