@@ -14,6 +14,8 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from app.services import model_list
+
 logger = logging.getLogger(__name__)
 
 MAX_BYTES = 20 * 1024 * 1024
@@ -93,7 +95,8 @@ def choose_model(wanted: Optional[str], installed: List[str], show: Callable[[st
     that can (larger models first, by the size in the name), else None."""
     if wanted and wanted in installed and "vision" in capabilities(wanted, show):
         return wanted
-    vision = [m for m in installed if "vision" in capabilities(m, show)]
+    # a model whose refusals were removed is used only when the user chose it (the first line), never by itself
+    vision = [m for m in installed if not model_list.is_uncensored(m) and "vision" in capabilities(m, show)]
     if not vision:
         return None
 

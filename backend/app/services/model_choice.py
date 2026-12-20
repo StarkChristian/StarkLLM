@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 from app.core import netguard
-from app.services import model_fit, model_languages
+from app.services import model_fit, model_languages, model_list
 
 GIB = 1024 ** 3
 POOR_IN_LANGUAGE = 2000  # more than the graphics card counts (1000); the same number in desktop/models.js
@@ -25,7 +25,7 @@ _RULES = json.loads((Path(__file__).resolve().parent.parent / "core" / "model_ra
 _RANK = [(re.compile(pattern), score) for pattern, score in _RULES["text_rank"]]
 _VISION_ONLY = re.compile(_RULES["vision_only"], re.I)
 _EMBEDDING = re.compile(r"embed|bge-|bert", re.I)
-_MODIFIED = re.compile(r"abliterat|uncensor|jailbreak|nsfw|unfiltered|unaligned", re.I)
+_MODIFIED = model_list.MODIFIED  # one pattern, also for the uncensored models of core/model_list.json
 _SEES = re.compile(r"vl\b|-vl", re.I)
 
 
@@ -48,7 +48,7 @@ def _details(m: dict) -> dict:
 def _can_chat(m: dict) -> bool:
     name = m["name"]
     capabilities = m.get("capabilities") or []
-    return not (netguard.is_cloud_model(name) or _MODIFIED.search(name) or _VISION_ONLY.search(name)
+    return not (netguard.is_cloud_model(name) or model_list.is_uncensored(name) or _VISION_ONLY.search(name)
                 or _EMBEDDING.search(f"{name} {_details(m).get('family') or ''}")
                 or (capabilities and ("completion" not in capabilities or "embedding" in capabilities)))
 
