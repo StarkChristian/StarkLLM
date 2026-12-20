@@ -85,7 +85,12 @@ class LargestTextTest : ScreenTest() {
     private fun cut(): List<String> = layouts().filter { (_, r) ->
         val line = r.multiParagraph.height / r.lineCount.coerceAtLeast(1)
         r.multiParagraph.didExceedMaxLines || r.multiParagraph.height - r.size.height > line / 3 ||
-            (0 until r.lineCount).any { r.isLineEllipsized(it) || r.getLineRight(it) - r.getLineLeft(it) - r.size.width > line / 4 }
+            (0 until r.lineCount).any {
+                // a line of several words that was wrapped at a space fits: the space itself may stand over the edge
+                val words = r.layoutInput.text.text.substring(r.getLineStart(it), r.getLineEnd(it))
+                val wrapped = it < r.lineCount - 1 && words.last().isWhitespace() && words.trim().any { c -> c.isWhitespace() }
+                r.isLineEllipsized(it) || !wrapped && r.getLineRight(it) - r.getLineLeft(it) - r.size.width > line / 4
+            }
     }.map { (_, r) -> r.layoutInput.text.text }
 
     /** words that go on in the next line because the line is narrower than the word */
