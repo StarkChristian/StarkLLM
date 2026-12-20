@@ -6,7 +6,6 @@ import math
 import hashlib 
 import unicodedata 
 from collections import Counter 
-import tempfile
 import threading
 import logging  
 from typing import List ,Dict ,Any ,Tuple ,Optional 
@@ -22,7 +21,6 @@ from app .services .llm_service import llm_service
 from app .services import vault 
 from app .services .protected_collection import wrap as protect_collection 
 from app .services import readable_text
-from app .services .vision_service import vision_service 
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
 from app .services import garbled_ocr 
