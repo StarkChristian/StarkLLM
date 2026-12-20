@@ -65,6 +65,9 @@ the English text otherwise. So a missing translation shows English, never a key.
    assistant (the example questions) is familiar. The check knows the words that give the familiar form away
    (`frontend/scripts/i18n-address.mjs`); add them for the new language. Look at where a short text stands before you
    translate it: "Change" is a noun in the list of dates, "Reminder" is a demand for payment in the kinds of letters.
+   One word for one thing: "chat" and "letter" have a single word in each language (French "conversation" and "courrier",
+   Spanish "conversación" and "carta", German "Chat" and "Brief"). Giving notice on a contract is not the word of the
+   Cancel button, and the name is always written StarkLLM, in Latin letters.
 4. That is all. The language appears in Settings > Language & Locale with its name in English and in itself (the
    browser knows the names), and it is chosen automatically when the system language is that language. Right-to-left
    languages (`ar`, `fa`, `he`, `ur`) set the page direction by themselves.

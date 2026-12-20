@@ -31,7 +31,7 @@ Puede enviar un mensaje cada 30 segundos.
 
 ## Qué se envía y adónde {#privacy}
 
-El formulario es la única parte de la ayuda que envía algo, y solo cuando usted pulsa **Enviar**. El mensaje va al sitio web de StarkLLM (www.starkllm.com), que lo reenvía a nuestro buzón de soporte. No se envían documentos, chats, archivos ni ajustes. Guardamos su mensaje y su dirección de correo electrónico 90 días y después los borramos.
+El formulario es la única parte de la ayuda que envía algo, y solo cuando usted pulsa **Enviar**. El mensaje va al sitio web de StarkLLM (www.starkllm.com), que lo reenvía a nuestro buzón de soporte. No se envían documentos, conversaciones, archivos ni ajustes. Guardamos su mensaje y su dirección de correo electrónico 90 días y después los borramos.
 
 En los modos **Sin conexión** y **Confidencial** el formulario no puede enviar: lo indica, y el motor de StarkLLM también rechaza la conexión. Para enviar un mensaje, cambia primero a **Conectado** en la barra superior. Cada mensaje enviado aparece en **Ajustes** > **Privacidad y seguridad** > **Privacidad y red** como una conexión a www.starkllm.com; consulta [Interruptor de privacidad y red](help:privacy#settings).
 
