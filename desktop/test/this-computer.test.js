@@ -78,7 +78,7 @@ test('the help pages on a Mac: the word, and lines of their own where they were 
       }
       macHelp(was, edits).split('\n').forEach((line, i) => {
         if (BOTH.includes(`${article}:${i + 1}`)) return;
-        assert.doesNotMatch(line, /Windows|ویندوز|(?<![A-Za-z])PCs?(?![A-Za-z])|Mac'd/, `${lang}/${file}:${i + 1}: ${line}`);
+        assert.doesNotMatch(line, /Windows|\u0648\u06cc\u0646\u062f\u0648\u0632|(?<![A-Za-z])PCs?(?![A-Za-z])|Mac'd/, `${lang}/${file}:${i + 1}: ${line}`);
       });
     }
   }
