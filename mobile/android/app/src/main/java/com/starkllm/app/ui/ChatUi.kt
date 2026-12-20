@@ -2,6 +2,7 @@ package com.starkllm.app.ui
 
 import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.QueuedQuestion
+import com.starkllm.app.data.onDay
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -144,7 +145,6 @@ import com.starkllm.app.data.phoneNow
 import com.starkllm.app.data.urgencyOf
 
 // ---- home
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress("UNUSED_PARAMETER")   // focusAsk: the "Ask" shortcut and tile open a new chat now (MainActivity)
@@ -374,14 +374,14 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     }
 }
 
-/** "Overdue", "Due today", "in 3 days": the PC's own count (Deadline.days), never one made on the phone */
+/** "Overdue", "Due today", "in 3 days": counted on the phone from the deadline's date, never the number the PC once sent */
 @Composable
-internal fun relativeText(d: Deadline): String = when {
+internal fun relativeText(stored: Deadline): String = stored.onDay(com.starkllm.app.data.phoneToday()).let { d -> when {
     d.done -> ""
     d.state == "overdue" -> stringResource(R.string.deadline_overdue)
     d.state == "today" -> stringResource(R.string.deadline_today)
     else -> Words.digits(pluralStringResource(R.plurals.deadline_in_days, d.days, d.days), LocalConfiguration.current.locales[0])
-}
+} }
 
 /** Overdue red, this week amber, later neutral: from the PC's state of the deadline (data/Letters.kt, urgencyOf) */
 @Composable

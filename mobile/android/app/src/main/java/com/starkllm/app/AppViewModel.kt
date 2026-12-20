@@ -30,7 +30,7 @@ import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.newRequestId
-import com.starkllm.app.data.onDay
+import com.starkllm.app.data.phoneToday
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
@@ -149,8 +149,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: Exception) {
         currentCoroutineContext().ensureActive()
         if ((e as? ApiException)?.problem == Problem.NO_ANSWER) throw e
+        if (keepsForLater(e)) noHello(e)      // the PC cannot be reached: not "Connected" any more
         null
     }
+    fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
     /** a hello that failed: not connected, or (silent) there and busy */
     private fun noHello(e: Exception) {
@@ -326,8 +328,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val count = optional { a.inboxCount() }
         val deadlines = optional { a.deadlines() }
         // counted for today on this phone, as the Today header (#668)
-        _state.update { it.copy(home = home ?: it.home, inboxCount = count ?: it.inboxCount, deadlines = deadlines?.deadlines?.let { d -> onDay(d) } ?: it.deadlines,
-            deadlinesKept = it.deadlinesKept && deadlines == null) }
+        _state.update { it.withDashboard(home, count, deadlines?.deadlines) }
         if (deadlines != null) {
             prefs.cachedDeadlines = openDeadlines(deadlines.deadlines)
             DeadlinesWidget.update(getApplication())
