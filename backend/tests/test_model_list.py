@@ -1,8 +1,6 @@
 """The list of the Model Hub (core/model_list.json) and the uncensored models in it: never chosen by the program itself,
 never recommended, installed only after the second question; an Ollama that is too old; the ranking of the families."""
 import json
-from types import SimpleNamespace
-
 import pytest
 from fastapi import HTTPException
 

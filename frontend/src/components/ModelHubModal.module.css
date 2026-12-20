@@ -514,3 +514,15 @@
 
 .poorGroup { margin-top: 18px; }
 .poorGroup > summary { cursor: pointer; font-weight: 600; color: var(--text-muted); padding: 6px 0; }
+
+/* the check box of the second question before an uncensored model is installed (ConfirmDialog, theme tokens) */
+.readIt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.readIt input { width: 18px; height: 18px; accent-color: var(--accent); }
