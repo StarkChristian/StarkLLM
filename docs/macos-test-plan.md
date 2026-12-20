@@ -52,7 +52,7 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Runs on macOS 26 | `mac-suites.yml`, smoke test | CI | partly R3: the backend tests; the frontend and desktop job got no runner, the app was not started there |
 | Intel Mac: says that Apple silicon is needed | unit test | CI | not tested on one (the build is arm64 only) |
 | Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | partly, 19 Dec, signed 2.8.1 on macOS 27.2.1: app and dmg accepted with the download mark set by hand, opened by the owner, engine ready after 8 s. Not from a browser download |
-| Updates | none on macOS until there is a signed release; the app says so | CI | partly R1: unit tests on macOS; not clicked in the app |
+| Updates | a newer version with a file for the Mac is named, with a link to the download page; nothing is loaded or installed; nothing is asked when offline | CI, hand | unit tests only; not clicked in the app |
 
 ## Daily use
 
@@ -115,7 +115,7 @@ Off in the main process, with tests that a direct call is refused and that Windo
 | Connections that download or start a program, `.mcpb`, Local Tools with a program | installation, isolation, stop and removal never shown on a Mac | a run that shows all four |
 | Code runner in the chat | macOS does not enforce the memory limit | a sandbox of its own |
 | System sound of meetings | Electron's loopback is Windows only | P4 |
-| Update check and self-update | no signed Mac release | P3 |
+| Self-update; the notice of a new version, clicked in the app | no published Mac release to find | P3 |
 
 ## Endurance
 
