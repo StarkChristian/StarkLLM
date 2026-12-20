@@ -21,11 +21,14 @@ logger = logging.getLogger(__name__)
 GB = 1024 ** 3
 KEEP_SECONDS = 15 * 60     # a model stays in memory this long after its last use
 AUTOMATIC = ("small", "base")   # the most exact first; "large" only by the user's choice: on a processor it takes many seconds
+# The languages a model writes with many mistakes (measured: docs/dictation-languages.md). For the languages of "base"
+# the large one is worth its time, and the user hears of it before the first dictation.
+POOR = {"base": ("fa", "ar"), "small": ("fa",)}
 # size: the download in MB; memory and cores: what the PC needs so that it is quick and the chat model still fits
 CATALOG: Dict[str, Dict] = {
     "base": {"whisper": "base", "size_mb": 148, "memory_gb": 0, "cores": 0},
     "small": {"whisper": "small", "size_mb": 486, "memory_gb": 7, "cores": 4},
-    "large": {"whisper": "large-v3-turbo", "size_mb": 1620, "memory_gb": 15, "cores": 12},
+    "large": {"whisper": "large-v3-turbo", "size_mb": 1620, "memory_gb": 15, "cores": 8},
 }
 CHOICES = ("auto",) + tuple(CATALOG)
 
@@ -38,7 +41,7 @@ _loaded: Dict[str, Dict] = {}      # name -> {"model", "used"}
 _failed: Dict[str, str] = {}
 _locks: Dict[str, threading.Lock] = {name: threading.Lock() for name in CATALOG}
 _lock = threading.Lock()
-_download: Dict = {}               # the download that runs or ran last: {"model", "state", "error"}
+_download: Dict[str, Dict] = {}    # name -> its last download: {"state", "error", "since"}
 
 
 def whisper_name(name: str) -> str:
@@ -92,31 +95,51 @@ def here(name: str) -> bool:
         return False
 
 
-def pick(choice: str) -> str:
-    """The model a dictation uses. The user's choice when it is here; "auto": the most exact one that is here and that
-    this PC is quick enough for."""
+def poor(name: str, languages=()) -> Optional[str]:
+    """The first of the user's languages this model writes with many mistakes, or None."""
+    return next((c for c in languages if c in POOR.get(name, ())), None)
+
+
+def _wanted(languages=()) -> List[str]:
+    """The models "auto" may use on this PC, the most exact first. With a language "base" is poor at: the large one on
+    a strong PC, and the small one on every PC, because slow is better than wrong."""
+    hard = poor("base", languages)
+    order = ("large",) + AUTOMATIC if hard else AUTOMATIC
+    return [n for n in order if whisper_name(n) and (n == "base" or quick_enough(n) or (hard and n == "small"))]
+
+
+def pick(choice: str, languages=()) -> str:
+    """The model a dictation in these languages uses. The user's choice when it is here; "auto": the most exact one of
+    _wanted that is here."""
     if choice in CATALOG and choice != "base" and here(choice):
         return choice
     if choice == "auto":
-        return next((n for n in AUTOMATIC if n != "base" and quick_enough(n) and here(n)), "base")
+        return next((n for n in _wanted(languages) if n != "base" and here(n)), "base")
     return "base"
 
 
-def offer() -> Optional[Dict]:
-    """The model worth fetching on this PC, with its size: the most exact one of AUTOMATIC it is quick enough for, when
-    it is not here yet. None when there is nothing better, or it is here already."""
-    for name in AUTOMATIC:
-        if name == "base" or not whisper_name(name) or not quick_enough(name):
-            continue
-        return None if here(name) else {"model": name, "size_mb": CATALOG[name]["size_mb"]}
-    return None
+def offers(choice: str, languages=()) -> List[Dict]:
+    """The models worth fetching on this PC, the most exact first: better than the one in use and not here yet. Only
+    while the user has not chosen a model. "slower": writing down takes noticeably longer; "poor": a language of the
+    user even this one writes with many mistakes."""
+    out: List[Dict] = []
+    if choice != "auto":
+        return out
+    for name in _wanted(languages):
+        if name == "base" or here(name) or _download.get(name, {}).get("state") == "running":
+            break       # nothing better is left, or it comes in already
+        out.append({"model": name, "size_mb": CATALOG[name]["size_mb"], "poor": poor(name, languages),
+                    "slower": name == "large" or not quick_enough(name)})
+    return out
 
 
-def summary(choice: str = "auto") -> Dict:
-    """For the settings and the message box: the models with their size, which one is used, what is worth fetching."""
+def summary(choice: str = "auto", languages=()) -> Dict:
+    """For the settings and the message box: the models with their size, which one is used and whether it is poor at a
+    language of the user, what is worth fetching."""
+    using = pick(choice, languages)
     return {"choices": [{"model": n, "size_mb": CATALOG[n]["size_mb"], "here": here(n), "quick": quick_enough(n)}
                         for n in CATALOG if whisper_name(n)],
-            "using": pick(choice), "offer": offer(), "download": downloading()}
+            "using": using, "poor": poor(using, languages), "offers": offers(choice, languages), "download": downloading()}
 
 
 # ------------------------------------------------------------------------------------------------ loading
@@ -169,15 +192,14 @@ def fetch(name: str, purpose: str) -> None:
     from app.core import netguard, onnx_quiet
     onnx_quiet.quiet()
     from faster_whisper.utils import download_model
-    _download.clear()
-    _download.update(model=name, state="running", error=None, since=time.time())
+    mine = _download[name] = {"state": "running", "error": None, "since": time.time()}
     try:
         with netguard.external("speech_model_download", "huggingface.co", purpose=purpose):
             download_model(whisper_name(name))
     except Exception as e:
-        _download.update(state="failed", error="offline" if isinstance(e, netguard.OfflineBlocked) else "failed")
+        mine.update(state="failed", error="offline" if isinstance(e, netguard.OfflineBlocked) else "failed")
         raise
-    _download.update(state="done")
+    mine.update(state="done")
 
 
 def get(name: str = "base"):
@@ -278,10 +300,9 @@ def download(name: str) -> Dict:
     if name not in CATALOG or not whisper_name(name):
         raise NoModel(name)
     with _lock:
-        if _download.get("state") == "running":
+        if _download.get(name, {}).get("state") == "running":
             return downloading()
-        _download.clear()
-        _download.update(model=name, state="running", error=None, since=time.time())
+        _download[name] = {"state": "running", "error": None, "since": time.time()}
 
     def work():
         with _locks[name]:
@@ -296,11 +317,13 @@ def download(name: str) -> Dict:
 
 
 def downloading() -> Optional[Dict]:
-    """{"model", "state": running | done | failed, "error", "received_mb", "size_mb"} of the last download, or None."""
+    """{"model", "state": running | done | failed, "error", "received_mb", "size_mb"} of the last download, or None. Two can run:
+    the standard model for a dictation now, while the user's larger one still comes in. One that runs is told first."""
     if not _download:
         return None
-    out = dict(_download)
-    size, since = CATALOG[out["model"]]["size_mb"], out.pop("since", 0.0)
+    name, last = max(list(_download.items()), key=lambda d: (d[1]["state"] == "running", d[1]["since"]))
+    out = {"model": name, **last}
+    size, since = CATALOG[name]["size_mb"], out.pop("since")
     try:
         got = _cache_bytes(whisper_name(out["model"]), since) // 1_000_000 if out["state"] == "running" else 0
     except Exception:

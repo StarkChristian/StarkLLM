@@ -116,3 +116,16 @@ export function offerDeclined(model, store = globalThis.localStorage) {
 export function declineOffer(model, store = globalThis.localStorage) {
   try { store.setItem(DECLINED, [...new Set([...(store.getItem(DECLINED) || '').split(',').filter(Boolean), model])].join(',')); } catch (_) { /* private window */ }
 }
+
+// What to say before a dictation, from the engine's `models` ({ using, poor, offers, choices }), or null. When the model
+// in use writes the user's language with many mistakes and a better one can be fetched: that, once per model and
+// language (`before`). Else, when the standard model is not on this PC yet: its size.
+export const poorKey = (before) => `poor-${before.using}-${before.language}`;
+export function beforeDictation(models, store = globalThis.localStorage) {
+  if (!models) return null;
+  const better = (models.offers || []).find((o) => !offerDeclined(o.model, store));
+  const before = models.poor ? { using: models.using, language: models.poor } : null;
+  if (before && better && !offerDeclined(poorKey(before), store)) return { ...better, before };
+  const base = models.using === 'base' ? (models.choices || []).find((c) => c.model === 'base') : null;
+  return base && !base.here && !offerDeclined('base', store) ? { model: 'base', size_mb: base.size_mb } : null;
+}

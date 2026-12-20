@@ -116,21 +116,22 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
         sent = [] if (languages or "").strip().lower() in ("", "auto") else dictation.codes_of(languages)
         mine = sent or dictation.languages_of(profile, ui_language or language)
     choice = model if model in dictation.MODELS else profile["model"]
-    name = speech_models.pick(choice)
+    name = speech_models.pick(choice, mine)
     names = dictation_names.hint(dictation_names.workspace_names(db, current_user.id, workspace_id))
     result = _listen(current_user.id, data, mine, profile["used"], fixed=fixed, name=name, names=names)
     if not result["empty"]:
         result["id"] = dictation.hold(current_user.id, data, result, mine, name, names=names)
         result["hold_seconds"] = dictation.HOLD_SECONDS
-        # a better speech model for this PC, with its size: the app asks, nothing is fetched by itself
-        result["offer"] = speech_models.offer() if choice == "auto" else None
+        # better speech models for this PC and these languages, with their size: the app asks, nothing is fetched by itself
+        result["offers"] = speech_models.offers(choice, mine)
     return result
 
 
 @router.post("/prepare")
-def prepare(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+def prepare(ui_language: Optional[str] = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """The microphone button was pressed: the speech model is loaded while the user still speaks."""
-    name = speech_models.pick(dictation.read_profile(db, current_user.id)["model"])
+    profile = dictation.read_profile(db, current_user.id)
+    name = speech_models.pick(profile["model"], dictation.languages_of(profile, ui_language))
     state = "ready" if name == "base" and voice_service._model is not None else speech_models.prepare(name)
     return {"model": name, "state": state, "here": state == "ready" or speech_models.here(name), "size_mb": speech_models.CATALOG[name]["size_mb"],
             "download": speech_models.downloading()}

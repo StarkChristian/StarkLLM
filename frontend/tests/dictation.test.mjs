@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, languageLabel, addDictated,
-  replaceDictated, keptIn, offersOtherLanguage, workingText, offerDeclined, declineOffer } from '../src/utils/dictation.js';
+  replaceDictated, keptIn, offersOtherLanguage, workingText, offerDeclined, declineOffer, beforeDictation, poorKey } from '../src/utils/dictation.js';
 
 const INPUT = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8')
   + fs.readFileSync(new URL('../src/hooks/useDictation.js', import.meta.url), 'utf8');
@@ -122,7 +122,7 @@ test('the settings page shows, changes and forgets the languages and says what i
 test('the microphone button: the speech model is loaded at once, the workspace is named, the progress is asked', () => {
   // the first thing after the click, before the microphone opens: the model loads while the user speaks
   assert.match(INPUT, /discardedRef\.current = false;\s+prepare\(\);/);
-  assert.match(INPUT, /fetch\('\/api\/v1\/voice\/prepare', \{ method: 'POST'/);
+  assert.match(INPUT, /fetch\(`\/api\/v1\/voice\/prepare\?ui_language=\$\{encodeURIComponent\(language\(\)\)\}`, \{ method: 'POST'/);
   assert.match(INPUT, /formData\.append\('workspace_id'/);
   assert.match(INPUT, /\/api\/v1\/voice\/progress/);
 });
@@ -131,7 +131,12 @@ test('the standard speech model can be fetched before the first dictation, after
   const box = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
   assert.match(box, /onPointerEnter=\{lookForModel\} onFocus=\{lookForModel\} onClick=\{toggleRecording\}/);
   const look = INPUT.slice(INPUT.indexOf('const lookForModel'), INPUT.indexOf('const answerOffer'));
-  assert.match(look, /!base\.here/);
+  assert.match(look, /beforeDictation\(now\?\.models\)/);
+  const empty = { getItem: () => null, setItem: () => {} };
+  const models = { using: 'base', poor: null, offers: [{ model: 'small', size_mb: 486 }], choices: [{ model: 'base', size_mb: 148, here: false }] };
+  assert.deepEqual(beforeDictation(models, empty), { model: 'base', size_mb: 148 });
+  assert.equal(beforeDictation({ ...models, choices: [{ model: 'base', size_mb: 148, here: true }] }, empty), null);
+  assert.equal(beforeDictation(null, empty), null);
   assert.doesNotMatch(look, /POST|download/);
 });
 
@@ -160,4 +165,30 @@ test('a larger speech model: offered with its size, fetched only after a click, 
   assert.match(notes, /\{size\} MB\) and works without the internet/);
   assert.match(notes, /answerOffer\(true\)\}>\{t\('Fetch it'\)\}/);
   for (const source of [INPUT, PANEL]) assert.equal((source.match(/voice\/model\/download/g) || []).length, 1);
+});
+
+test('a language the speech model is poor at: said before the first dictation, a no is kept per model', () => {
+  const kept = new Map();
+  const store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+  const large = { model: 'large', size_mb: 1620, slower: true, poor: null };
+  const small = { model: 'small', size_mb: 486, slower: false, poor: 'fa' };
+  const models = { using: 'base', poor: 'fa', offers: [large, small], choices: [{ model: 'base', size_mb: 148, here: false }] };
+  const first = beforeDictation(models, store);
+  assert.deepEqual(first, { ...large, before: { using: 'base', language: 'fa' } });
+  declineOffer(poorKey(first.before), store);
+  declineOffer('large', store);
+  assert.equal(beforeDictation(models, store).before, undefined);           // told once
+  assert.ok(beforeDictation({ ...models, poor: 'ar' }, store).before);      // another language is told
+  assert.equal(beforeDictation({ ...models, poor: 'ar' }, store).model, 'small');
+  // the press of the microphone waits for the answer of the user, and "Dictate anyway" starts
+  const press = INPUT.slice(INPUT.indexOf('const toggleRecording'), INPUT.indexOf('const record ='));
+  assert.match(press, /found\?\.before && !offerDeclined\(poorKey\(found\.before\)\)\) \{ setOffer\(found\); return; \}/);
+  assert.match(INPUT, /if \(wanted\.before\) record\(\);/);
+  const notes = fs.readFileSync(new URL('../src/components/DictationNotes.jsx', import.meta.url), 'utf8');
+  const texts = [...notes.matchAll(/t\('((?:With the current|Writing down takes|It still makes|Dictate anyway)[^']*)'/g)].map((m) => m[1]);
+  assert.equal(texts.length, 4);
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']) {
+    const known = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), 'utf8'));
+    for (const text of texts) assert.ok(known[text], `${lang}: ${text}`);
+  }
 });

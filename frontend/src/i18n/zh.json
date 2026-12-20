@@ -2675,5 +2675,9 @@
   "Medium: fewer mistakes, a little slower": "中等：错误更少，稍慢",
   "Large: the fewest mistakes, slow on most PCs": "大型：错误最少，在多数电脑上较慢",
   "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM 无法使用麦克风。请在 Mac 的“系统设置”中允许（隐私与安全性 > 麦克风）。",
-  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "要把您说的话写成文字，StarkLLM 需要一个语音模型。只需下载一次（{size} MB），之后无需联网即可使用。"
+  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "要把您说的话写成文字，StarkLLM 需要一个语音模型。只需下载一次（{size} MB），之后无需联网即可使用。",
+  "With the current speech model, StarkLLM makes many mistakes in {language}.": "使用当前的语音模型时，StarkLLM 听写{language}会出很多错误。",
+  "Writing down takes longer with it.": "使用它时，转写需要更长时间。",
+  "It still makes many mistakes in {language}.": "听写{language}时，它仍会出很多错误。",
+  "Dictate anyway": "仍然听写"
 }

@@ -26,6 +26,7 @@ Beim ersten Mal lädt StarkLLM einmalig eine Spracherkennung (etwa 150 MB) und z
 - StarkLLM erwartet die Sprache der App. Sprechen Sie noch andere, fügen Sie diese unter **Einstellungen** > **Sprache** bei **Sprachen, die ich spreche** hinzu. Ist StarkLLM unsicher, bietet eine Schaltfläche dieselbe Aufnahme in der anderen Sprache an.
 - Die Namen Ihres geöffneten Arbeitsbereichs und seiner Dokumente helfen, Namen richtig zu schreiben. Sie bleiben auf diesem PC.
 - Auf einem schnellen PC kann StarkLLM eine größere Spracherkennung anbieten, die weniger Fehler macht. Sie wird nur geladen, wenn Sie zustimmen; die Größe wird genannt. In denselben Einstellungen können Sie auch selbst wählen.
+- Persisch und Arabisch: In diesen Sprachen macht die Standard-Spracherkennung viele Fehler. StarkLLM sagt das vor dem ersten Diktat und bietet eine bessere an. Auf einem starken PC ist das die große: Sie macht am wenigsten Fehler, das Aufschreiben dauert aber länger. Mit der mittleren hat Persisch noch viele Fehler.
 
 ## Optionen für Ihre Frage {#options}
 

@@ -366,10 +366,11 @@ def languages_of(profile: Dict, app_language: Optional[str]) -> List[str]:
 
 
 def summary(profile: Dict, app_language: Optional[str] = None) -> Dict:
-    return {"languages": languages_of(profile, app_language), "chosen": bool(profile["chosen"]),
+    mine = languages_of(profile, app_language)
+    return {"languages": mine, "chosen": bool(profile["chosen"]),
             "proposed": [c for c in profile["proposed"] if c not in profile["chosen"]],
             "used": {c: round(n, 2) for c, n in profile["used"].items()},
-            "model": profile["model"], "models": speech_models.summary(profile["model"]), "learn_after": LEARN_AFTER, "hold_seconds": HOLD_SECONDS,
+            "model": profile["model"], "models": speech_models.summary(profile["model"], mine), "learn_after": LEARN_AFTER, "hold_seconds": HOLD_SECONDS,
             "supported": sorted(known_languages())}
 
 

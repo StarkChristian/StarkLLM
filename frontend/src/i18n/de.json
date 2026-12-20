@@ -2675,5 +2675,9 @@
   "Medium: fewer mistakes, a little slower": "Mittel: weniger Fehler, etwas langsamer",
   "Large: the fewest mistakes, slow on most PCs": "Groß: die wenigsten Fehler, auf den meisten PCs langsam",
   "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM darf das Mikrofon nicht verwenden. Bitte erlauben Sie es in den Systemeinstellungen des Macs (Datenschutz & Sicherheit > Mikrofon).",
-  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "Um aufzuschreiben, was Sie sagen, braucht StarkLLM eine Spracherkennung. Sie wird einmalig geladen ({size} MB) und arbeitet dann ohne Internet."
+  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "Um aufzuschreiben, was Sie sagen, braucht StarkLLM eine Spracherkennung. Sie wird einmalig geladen ({size} MB) und arbeitet dann ohne Internet.",
+  "With the current speech model, StarkLLM makes many mistakes in {language}.": "Mit der jetzigen Spracherkennung macht StarkLLM auf {language} viele Fehler.",
+  "Writing down takes longer with it.": "Das Aufschreiben dauert damit länger.",
+  "It still makes many mistakes in {language}.": "Auf {language} macht auch sie noch viele Fehler.",
+  "Dictate anyway": "Trotzdem diktieren"
 }

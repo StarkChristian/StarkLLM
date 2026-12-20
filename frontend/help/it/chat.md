@@ -26,6 +26,7 @@ La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB)
 - StarkLLM si aspetta la lingua dell'app. Se ne parla altre, le aggiunga in **Impostazioni** > **Lingua e formati**, alla voce **Lingue che parlo**. Se StarkLLM non è sicuro, un pulsante propone la stessa registrazione nell'altra lingua.
 - I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo PC.
 - Su un PC abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
+- Persiano e arabo: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un PC potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
 
 ## Opzioni per la Sua domanda {#options}
 

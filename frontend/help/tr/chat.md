@@ -26,6 +26,7 @@ Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dı�
 - StarkLLM uygulamanın dilini bekler. Başka diller de konuşuyorsanız bunları **Ayarlar** > **Dil ve Bölge** bölümünde **Konuştuğum diller** altına ekleyin. StarkLLM emin değilse bir düğme aynı kaydı öteki dilde sunar.
 - Açık çalışma alanınızın ve belgelerinin adları, adların doğru yazılmasına yardımcı olur. Bunlar bu bilgisayarda kalır.
 - Yeterince hızlı bir bilgisayarda StarkLLM daha az hata yapan daha büyük bir konuşma modeli önerebilir. Yalnızca siz kabul ederseniz indirilir; boyutu gösterilir. Modeli aynı ayarlardan kendiniz de seçebilirsiniz.
+- Farsça ve Arapça: Standart konuşma modeli bu dillerde çok hata yapar. StarkLLM bunu ilk dikteden önce söyler ve daha iyi bir model önerir. Güçlü bir bilgisayarda bu, büyük modeldir: En az hatayı o yapar, ama yazıya dökmek daha uzun sürer. Orta modelle Farsçada hâlâ çok hata olur.
 
 ## Sorunuz için seçenekler {#options}
 

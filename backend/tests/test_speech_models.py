@@ -62,27 +62,96 @@ def _pc(monkeypatch, cores, memory, here=("base",)):
     monkeypatch.setattr(S, "here", lambda name: name in here)
 
 
+def _offered(languages=("de",), choice="auto"):
+    return [o["model"] for o in S.offers(choice, languages)]
+
+
 def test_a_small_pc_keeps_the_small_model_and_is_offered_nothing(monkeypatch):
     _pc(monkeypatch, 2, 4)
-    assert S.pick("auto") == "base" and S.offer() is None
+    assert S.pick("auto", ["de"]) == "base" and _offered() == []
 
 
 def test_an_ordinary_pc_is_offered_a_better_model_with_its_size_and_uses_it_once_it_is_here(monkeypatch):
     _pc(monkeypatch, 8, 15.8)
-    assert S.pick("auto") == "base" and S.offer() == {"model": "small", "size_mb": S.CATALOG["small"]["size_mb"]}
+    assert S.pick("auto", ["de"]) == "base"
+    assert S.offers("auto", ["de"]) == [{"model": "small", "size_mb": S.CATALOG["small"]["size_mb"], "poor": None, "slower": False}]
     _pc(monkeypatch, 8, 15.8, here=("base", "small"))
-    assert S.pick("auto") == "small" and S.offer() is None
+    assert S.pick("auto", ["de"]) == "small" and _offered() == []
     # the large one is often here for recordings: on a processor it is too slow to be taken or offered by itself
     _pc(monkeypatch, 24, 64, here=("base", "large"))
-    assert S.pick("auto") == "base" and S.offer()["model"] == "small"
+    assert S.pick("auto", ["de"]) == "base" and _offered() == ["small"]
 
 
 def test_the_choice_of_the_user_counts_and_a_model_that_is_gone_is_replaced(monkeypatch):
     _pc(monkeypatch, 2, 4, here=("base", "large"))
-    assert S.pick("large") == "large" and S.pick("base") == "base"
+    assert S.pick("large") == "large" and S.pick("base", ["fa"]) == "base"
     assert S.pick("auto") == "base"            # here for recordings, but too slow for a dictation on this PC
     _pc(monkeypatch, 8, 16)
     assert S.pick("large") == "base"
+    assert _offered(["fa"], choice="base") == [] and _offered(["fa"], choice="small") == []
+
+
+# what a PC sold with 8, 16 or 32 GB reports, and its processor threads
+@pytest.mark.parametrize("memory, cores, german, persian", [
+    (7.7, 8, ["small"], ["small"]),
+    (15.4, 8, ["small"], ["large", "small"]),
+    (31.2, 16, ["small"], ["large", "small"]),
+    (31.2, 4, ["small"], ["small"]),       # much memory, but too few cores for the large one
+    (7.7, 2, [], ["small"]),               # slow is better than wrong
+    (3.8, 2, [], ["small"]),
+    (0.0, 8, [], ["small"]),               # the memory could not be read
+])
+def test_persian_and_arabic_are_offered_the_best_model_the_pc_can_run(monkeypatch, memory, cores, german, persian):
+    _pc(monkeypatch, cores, memory)
+    assert _offered(["de"]) == german
+    for languages in (["fa"], ["ar"], ["de", "fa"]):
+        assert _offered(languages) == persian, languages
+        assert S.summary("auto", languages)["poor"] == languages[-1]      # said before the first dictation
+        for best in persian:                                             # used by itself once it was fetched
+            _pc(monkeypatch, cores, memory, here=("base", best))
+            assert S.pick("auto", languages) == best
+        _pc(monkeypatch, cores, memory)
+
+
+def test_the_offer_says_that_it_is_slower_and_where_it_still_makes_many_mistakes(monkeypatch):
+    _pc(monkeypatch, 8, 16)
+    large, small = S.offers("auto", ["fa"])
+    assert large["slower"] and large["poor"] is None and large["size_mb"] == 1620
+    assert not small["slower"] and small["poor"] == "fa"
+    assert S.offers("auto", ["ar"])[1]["poor"] is None
+    _pc(monkeypatch, 2, 4)
+    assert S.offers("auto", ["ar"])[0]["slower"]
+
+
+def test_a_better_model_that_is_here_or_comes_in_is_not_offered_again(monkeypatch):
+    _pc(monkeypatch, 8, 16, here=("base", "small"))
+    assert _offered(["fa"]) == ["large"] and S.pick("auto", ["fa"]) == "small"
+    _pc(monkeypatch, 8, 16, here=("base", "large"))
+    assert _offered(["fa"]) == [] and S.summary("auto", ["fa"])["poor"] is None
+    _pc(monkeypatch, 8, 16)
+    S._download["large"] = {"state": "running", "error": None, "since": 1.0}
+    assert _offered(["fa"]) == []
+
+
+def test_two_downloads_are_told_apart():
+    S._download["large"] = {"state": "running", "error": None, "since": 1.0}
+    S._download["base"] = {"state": "done", "error": None, "since": 2.0}       # for the dictation in between
+    assert S.downloading()["model"] == "large" and S.downloading()["state"] == "running"
+    S._download["large"]["state"] = "done"
+    assert S.downloading()["state"] == "done"
+
+
+def test_the_language_of_the_user_reaches_the_choice_of_the_model(monkeypatch):
+    _pc(monkeypatch, 8, 16, here=("base", "large"))
+    monkeypatch.setattr(S, "prepare", lambda name: "loading")
+    _, h = _user()
+
+    def ask(ui):
+        return client.post(f"/api/v1/voice/prepare?ui_language={ui}", headers=h).json()["model"]
+    assert ask("de") == "base" and ask("fa") == "large"
+    assert client.get("/api/v1/voice/languages?ui_language=fa", headers=h).json()["models"]["using"] == "large"
+    client.put("/api/v1/voice/languages?ui_language=de", headers=h, json={"languages": ["de", "ar"]})
+    assert ask("de") == "large"
 
 
 def test_threads_leave_the_pc_usable(monkeypatch):
@@ -171,7 +240,7 @@ def test_a_download_is_started_by_the_user_followed_and_refused_offline(monkeypa
 
     def fetch(name, purpose):
         assert go.wait(5)
-        S._download.update(state="done")
+        S._download[name].update(state="done")
     monkeypatch.setattr(S, "fetch", fetch)
     monkeypatch.setattr(S, "_cache_bytes", lambda whisper, since=0.0: 100_000_000)
     assert client.post("/api/v1/voice/model/download", headers=h, json={"model": "nonsense"}).status_code == 422

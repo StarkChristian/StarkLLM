@@ -300,13 +300,13 @@ def test_api_offers_a_better_speech_model_until_the_user_chose_one(fake, monkeyp
     _, h = _user()
     monkeypatch.setattr(S, "quick_enough", lambda name: True)
     r = _say(h, b"0.1:4", languages="auto", ui_language="de").json()
-    assert r["offer"] == {"model": "small", "size_mb": S.CATALOG["small"]["size_mb"]}
-    assert _say(h, b"0.1:4", languages="auto", ui_language="de", model="base").json()["offer"] is None
+    assert [o["model"] for o in r["offers"]] == ["small"]
+    assert _say(h, b"0.1:4", languages="auto", ui_language="de", model="base").json()["offers"] == []
     client.put("/api/v1/voice/languages", headers=h, json={"model": "base"})
-    assert _say(h, b"0.1:4", languages="auto", ui_language="de").json()["offer"] is None
+    assert _say(h, b"0.1:4", languages="auto", ui_language="de").json()["offers"] == []
     monkeypatch.setattr(S, "quick_enough", lambda name: False)
     client.put("/api/v1/voice/languages", headers=h, json={"model": "auto"})
-    assert _say(h, b"0.1:4", languages="auto", ui_language="de").json()["offer"] is None
+    assert _say(h, b"0.1:4", languages="auto", ui_language="de").json()["offers"] == []
 
 
 def test_api_silence_says_so(fake):

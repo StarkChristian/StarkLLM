@@ -51,6 +51,7 @@ function SpeechModel({ state, busy, headers, onChoose, onFetched }) {
         <option value="auto">{t('Automatic: the best one on this PC that is quick enough')}</option>
         {choices.filter((c) => c.here || c.model === 'base').map((c) => <option key={c.model} value={c.model}>{names[c.model]}</option>)}
       </select>
+      {state.models.poor && <p className={styles.hint}>{t('With the current speech model, StarkLLM makes many mistakes in {language}.', { language: languageLabel(state.models.poor, language()) })}</p>}
       {running ? (
         <p className={styles.hint} role="status">{t('The speech model is being fetched once: {done} of {size} MB', { done: download.received_mb, size: download.size_mb })}</p>
       ) : choices.filter((c) => !c.here).map((c) => (

@@ -26,6 +26,7 @@ The first time, StarkLLM fetches a speech model once (about 150 MB) and shows ho
 - StarkLLM expects the language of the app. If you speak others, add them in **Settings** > **Language & Locale** under **Languages I speak**. If StarkLLM is not sure, a button offers the same recording in the other language.
 - The names of your open workspace and its documents help it to write names correctly. They stay on this PC.
 - On a fast enough PC, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
+- Persian and Arabic: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong PC that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
 
 ## Options for your question {#options}
 

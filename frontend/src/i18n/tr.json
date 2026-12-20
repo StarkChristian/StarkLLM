@@ -2675,5 +2675,9 @@
   "Medium: fewer mistakes, a little slower": "Orta: daha az hata, biraz daha yavaş",
   "Large: the fewest mistakes, slow on most PCs": "Büyük: en az hata, çoğu bilgisayarda yavaş",
   "StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).": "StarkLLM mikrofonu kullanamıyor. Lütfen Mac'in Sistem Ayarları'nda izin verin (Gizlilik ve Güvenlik > Mikrofon).",
-  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "StarkLLM'nin söylediklerinizi yazıya dökmesi için bir konuşma modeli gerekir. Bir kez indirilir ({size} MB) ve sonra internet olmadan çalışır."
+  "To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.": "StarkLLM'nin söylediklerinizi yazıya dökmesi için bir konuşma modeli gerekir. Bir kez indirilir ({size} MB) ve sonra internet olmadan çalışır.",
+  "With the current speech model, StarkLLM makes many mistakes in {language}.": "StarkLLM, şu anki konuşma modeliyle şu dilde çok hata yapıyor: {language}.",
+  "Writing down takes longer with it.": "Bu modelle yazıya dökmek daha uzun sürer.",
+  "It still makes many mistakes in {language}.": "Şu dilde o da hâlâ çok hata yapıyor: {language}.",
+  "Dictate anyway": "Yine de dikte et"
 }

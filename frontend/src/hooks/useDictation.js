@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t, language } from '../i18n';
 import { useToast } from '../components/Toast';
-import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, addDictated, replaceDictated, keptIn, offersOtherLanguage, offerDeclined, declineOffer } from '../utils/dictation';
+import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, addDictated, replaceDictated, keptIn, offersOtherLanguage, offerDeclined, declineOffer, beforeDictation, poorKey } from '../utils/dictation';
 
 // Dictation in the message box (InputBar.jsx). The steps of the record button are in utils/dictation.js (nextStep); the
 // engine chooses the language among the user's languages (Settings, Language) and keeps the recording in memory for
@@ -25,10 +25,12 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   const [rewriting, setRewriting] = useState(false);
   // what the engine does: { dictation: { stage, done, seconds } | null, download: { model, state, received_mb, size_mb } | null }
   const [progress, setProgress] = useState(null);
-  // a larger speech model worth fetching on this PC: { model, size_mb }
+  // a speech model worth fetching on this PC: { model, size_mb, slower, poor }; before: it is asked before the dictation,
+  // { using, language } when the model in use writes this language with many mistakes
   const [offer, setOffer] = useState(null);
   const [following, setFollowing] = useState(false); // a download is watched
-  const chosenRef = useRef(false); // the user asked for this download
+  const chosenRef = useRef(null); // the speech model the user asked for
+  const lookedRef = useRef({ at: 0, answer: null }); // what lookForModel found, and when
   // what the callbacks of a recording see when it ends, not what was there when it began
   const dictationRef = useRef(null);
   dictationRef.current = dictation;
@@ -132,7 +134,7 @@ export default function useDictation({ token, workspaceId, text, setText, textar
       if (before) tellDone(before.id, keptIn(textRef.current, before.text));
       setText(prev => addDictated(prev, body.text));
       setDictation(body.id ? { ...body, text: body.text.trim(), alternatives: body.alternatives || [] } : null);
-      setOffer(body.offer && !offerDeclined(body.offer.model) ? body.offer : null);
+      setOffer((body.offers || []).find(o => !offerDeclined(o.model)) || null);
     } catch (error) {
       if (!discardedRef.current) { console.error('Dictation', error); toast.error(problems().failed); }
     } finally {
@@ -177,7 +179,7 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   // The microphone was pressed: the engine loads its speech model while the user still speaks, and fetches it when it
   // is not on this PC yet (once).
   const prepare = () => {
-    fetch('/api/v1/voice/prepare', { method: 'POST', headers: auth }).then(r => (r.ok ? r.json() : null))
+    fetch(`/api/v1/voice/prepare?ui_language=${encodeURIComponent(language())}`, { method: 'POST', headers: auth }).then(r => (r.ok ? r.json() : null))
       .then(answer => { if (answer && !answer.here) setFollowing(true); }).catch(() => {});
   };
   // How far it is, asked once a second while the text is written or a speech model comes in.
@@ -194,9 +196,11 @@ export default function useDictation({ token, workspaceId, text, setText, textar
         const state = now?.download?.state;
         if (following && state && state !== 'running') {
           setFollowing(false);
-          if (chosenRef.current && state === 'done') toast.success(t('The speech model is here. Your next dictation uses it.'));
-          if (chosenRef.current && state === 'failed') toast.error(t('The speech model could not be fetched. Please try again later.'));
-          chosenRef.current = false;
+          const asked = chosenRef.current && chosenRef.current === now.download.model;
+          if (asked && state === 'done') toast.success(t('The speech model is here. Your next dictation uses it.'));
+          if (asked && state === 'failed') toast.error(t('The speech model could not be fetched. Please try again later.'));
+          chosenRef.current = null;
+          lookedRef.current = { at: 0, answer: null }; // another model may be used now
         }
       } catch (_) { /* asked again in a second */ }
       if (!over) timer = setTimeout(ask, 1000);
@@ -204,26 +208,27 @@ export default function useDictation({ token, workspaceId, text, setText, textar
     timer = setTimeout(ask, 400);
     return () => { over = true; clearTimeout(timer); };
   }, [isTranscribing, following]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The microphone is about to be used for the first time (the pointer or the keyboard is on it): is the speech model
-  // here? If not, it can be fetched now, with its size, instead of while the first dictation waits.
-  const lookedRef = useRef(false);
-  const lookForModel = async () => {
-    if (lookedRef.current || offerDeclined('base')) return;
-    lookedRef.current = true;
-    try {
-      const r = await fetch('/api/v1/voice/languages', { headers: auth });
-      const base = r.ok ? (await r.json()).models?.choices?.find(c => c.model === 'base') : null;
-      if (base && !base.here && stepRef.current === 'idle') setOffer({ model: 'base', size_mb: base.size_mb });
-    } catch (_) { /* the first dictation fetches it */ }
+  // The microphone is about to be used (the pointer or the keyboard is on it): is there something to say before? The
+  // speech model is not here yet, or it is poor at the user's language (beforeDictation). Asked again after half a minute.
+  const lookForModel = () => {
+    if (Date.now() - lookedRef.current.at > 30000) {
+      const answer = fetch(`/api/v1/voice/languages?ui_language=${encodeURIComponent(language())}`, { headers: auth })
+        .then(r => (r.ok ? r.json() : null)).then(now => beforeDictation(now?.models)).catch(() => null);
+      lookedRef.current = { at: Date.now(), answer };
+      answer.then(found => { if (found && stepRef.current === 'idle' && !chosenRef.current) setOffer(found); });
+    }
+    return lookedRef.current.answer;
   };
   const answerOffer = async (accept) => {
     const wanted = offer;
     setOffer(null);
-    if (!accept) { declineOffer(wanted.model); return; }
+    if (wanted.before && !accept) declineOffer(poorKey(wanted.before)); // told once: the user dictates with this model
+    if (!accept) { declineOffer(wanted.model); if (wanted.before) record(); return; }
     try {
       const r = await fetch('/api/v1/voice/model/download', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ model: wanted.model }) });
+      if (r.status === 409) { toast.info(t('StarkLLM is offline. Allow the internet for the download, then try again.')); return; }
       if (!r.ok) throw new Error(String(r.status));
-      chosenRef.current = true;
+      chosenRef.current = wanted.model;
       setFollowing(true);
     } catch (_) {
       toast.error(t('The speech model could not be fetched. Please try again later.'));
@@ -231,8 +236,16 @@ export default function useDictation({ token, workspaceId, text, setText, textar
   };
 
   const toggleRecording = async () => {
+    // before the first dictation in a language the speech model is poor at, the user hears of it and chooses
+    if (stepRef.current === 'idle' && !chosenRef.current) {
+      // an engine that is busy must not hold up the microphone
+      const found = await Promise.race([lookForModel(), new Promise(done => setTimeout(() => done(null), 1500))]);
+      if (found?.before && !offerDeclined(poorKey(found.before))) { setOffer(found); return; }
+    }
+    record();
+  };
+  const record = async () => {
     const action = dictationEvent('click');
-    lookedRef.current = true;
     setOffer(o => (o && o.model === 'base' ? null : o)); // pressed: the model is fetched for this dictation
     if (action === 'stop') {
       if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }

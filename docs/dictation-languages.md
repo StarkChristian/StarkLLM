@@ -24,8 +24,13 @@ Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.
    a short insert in another language, is not found; it is written in the main language of its passage.
 7. **The speech model** ("Speech model for dictation" in the same settings): "Automatic" takes the best of `base` and
    `small` that is on this PC and that the PC is quick enough for. A better one is offered with its size, once, and fetched
-   only after a yes. `large` (Whisper large-v3-turbo, the model for recordings) is never taken or offered by itself:
-   without a graphics card it takes many seconds. The user can choose it.
+   only after a yes. `large` (Whisper large-v3-turbo, the model for recordings) is slow without a graphics card, so it is
+   only taken when the user chooses it, except for Persian and Arabic:
+   - When one of the user's languages is Persian or Arabic, `large` is offered on a PC with 15 GB of memory (what a PC
+     sold with 16 GB reports) and 8 processor threads, and `small` on every other PC, also a slow one. "Automatic" uses
+     what was fetched.
+   - `base` is not used silently for them: before the first dictation the app says that it makes many mistakes, with the
+     better model one click away. "Dictate anyway" starts the dictation and is remembered per model and language.
 8. **Names.** The speech model gets a short hint (160 characters at most): StarkLLM, the open workspace and the names of its
    newest documents. It is made on this PC for each dictation. The own name is also put right afterwards: "stark l l m
    punkt com" and "starken Kom" become StarkLLM.com (`dictation_names.py`). Other words are never changed.
@@ -55,15 +60,15 @@ Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.
 | `workspace_id` | the open workspace, for the hint with its names (only one the account may see) |
 
 Answer: `text` as before, and `language`, `uncertain`, `outside`, `alternatives`, `id`, `hold_seconds`, `empty`,
-`reason` (`no_speech`, `unclear`), `parts` (when the language changed), `model`, `offer` (`{model, size_mb}`: a better speech model for
-this PC, or null). Errors: `413 too_large`,
+`reason` (`no_speech`, `unclear`), `parts` (when the language changed), `model`, `offers` (`[{model, size_mb, slower, poor}]`: better speech
+models for this PC and these languages, the best first). Errors: `413 too_large`,
 `422 unreadable`, `503 no_model`, `500 failed` in `detail`.
 
 - `POST /api/v1/voice/again` `{id, language}`: the same recording in another of the user's languages; `410 gone`
   after two minutes or once the text was sent.
 - `POST /api/v1/voice/done` `{id, kept}`: the text was sent (or thrown away). The recording leaves memory; a kept
   text counts for the user's languages. Answers `{propose}`: a language to offer for the list, or null.
-- `POST /api/v1/voice/prepare`: the microphone was pressed; `{model, state, here, size_mb}`. `GET /api/v1/voice/progress`:
+- `POST /api/v1/voice/prepare?ui_language=de`: the microphone was pressed; `{model, state, here, size_mb}`. `GET /api/v1/voice/progress`:
   `{dictation: {stage, done, seconds}, download: {model, state, received_mb, size_mb}}`. `POST
   /api/v1/voice/model/download` `{model}`: after the user's yes; `409 offline`. Only for the app on the PC.
 - `GET`, `PUT`, `DELETE /api/v1/voice/languages`, `POST /api/v1/voice/languages/proposal`: the list itself. A paired
@@ -133,8 +138,8 @@ back, small 6; with the hint both 14.
   40 percent fewer mistakes over all languages; in Persian more than half of the words are still wrong.
 - `large-v3-turbo` makes the fewest mistakes (Persian 26 percent, Arabic 7) and is quicker than `medium`, but needs 2 GB of
   memory beside the language model. On Linux it took half the speaking time, on Windows and the Mac with few cores 1.2
-  times as long as the speech. The user can choose it.
-  `medium` has no advantage over it and is not in the app.
+  times as long as the speech. It is offered for Persian
+  and Arabic, and can be chosen for every language. `medium` has no advantage over it and is not in the app.
 - The language of a short recording is often not found: of the first two seconds, base found 9 of 12 or more only in
   English (12), Arabic (10) and Chinese (9), and none in Japanese and Persian. So the language of the app is the default.
 - The same time is needed for every short recording, because the model always looks at 30 seconds.
