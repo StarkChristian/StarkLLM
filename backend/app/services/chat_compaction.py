@@ -204,10 +204,12 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
         def fitted(lines, extra=0, into=numbers):
             return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window) - extra, options.get("num_predict"), into,
                                                     getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE)
-        lines = found if getattr(chat, "_has_summary", False) else []
-        out = fitted(lines)
-        if found and not lines and numbers.get("dropped"):
-            lines, out = found, fitted(found)
+        summed = getattr(chat, "_has_summary", False)
+        lines, out = earlier_messages.give_way(found if summed else [], messages, fitted, getattr(chat, "_fresh_messages", None))
+        if found and not summed and numbers.get("dropped"):
+            found, out = earlier_messages.give_way(found, messages, fitted, getattr(chat, "_fresh_messages", None))
+            lines = found
+        found = lines if summed else found
         if whole_text.missing(out, whole):      # only for this question: what it leaves out is no reason for a summary
             out = fitted(lines, whole_text.room(whole, window), {})
         numbers.update(_parts(messages), window=window, fresh_messages=getattr(chat, "_fresh_messages", None) or 0, trigger_percent=prefs["trigger_percent"],

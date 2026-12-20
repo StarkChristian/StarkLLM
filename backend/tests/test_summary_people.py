@@ -66,4 +66,5 @@ def test_the_request_ends_in_the_language_of_the_user():
     for name, line in summary_language.LAST_LINE.items():
         wish = summary_language.wish(name)
         assert name in wish and (name == "English" or wish.endswith(line))
+        assert "do not translate it" in wish       # a translated old line made "view" of binoculars
     assert summary_language.wish(None) == "" and "Russian" in summary_language.wish("Russian")
