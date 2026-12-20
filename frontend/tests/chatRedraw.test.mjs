@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
+import { STILL_OPEN_MS } from '../src/utils/chatMemory.js';
 import { steadyHandlers } from '../src/utils/steady.js';
 import { miniPage } from './ui/miniDom.mjs';
 
@@ -71,4 +72,31 @@ test('steady handlers: the same function, always the newest work; a handler that
   assert.equal(three.send, two.send);
   assert.equal(three.run(), 'ran');
   assert.equal(steady(null), null);
+});
+
+test('the engine hears of an open chat only while it is open: another chat, another workspace, no chat, the page closed', async () => {
+  const other = chatIn(miniPage()); // puts its own fetch into globalThis, so it comes first
+  const real = { set: globalThis.setInterval, clear: globalThis.clearInterval, fetch: globalThis.fetch };
+  const ticking = new Map();
+  const told = [];
+  globalThis.setInterval = (work, ms) => { const timer = real.set(work, ms); if (ms === STILL_OPEN_MS) ticking.set(timer, work); return timer; };
+  globalThis.clearInterval = (timer) => { ticking.delete(timer); real.clear(timer); };
+  globalThis.fetch = (url) => { if (String(url).endsWith('/open')) told.push(String(url)); return Promise.reject(new Error('no engine')); };
+  const tick = async () => { await new Promise((done) => setImmediate(done)); told.length = 0; ticking.forEach((work) => work()); return [...told]; };
+  try {
+    other(old, { chatId: 6 });
+    assert.deepEqual(await tick(), ['/api/v1/chat/6/open']);
+    other(old, { chatId: 7 });
+    assert.deepEqual(await tick(), ['/api/v1/chat/7/open']);
+    other(old, { chatId: 8, workspaceId: 2 });
+    assert.deepEqual(await tick(), ['/api/v1/chat/8/open']);
+    other([], { chatId: null });
+    assert.deepEqual(await tick(), []);
+    other(old, { chatId: 8 });
+    assert.equal((await tick()).length, 1);
+    other.close();
+    assert.deepEqual(await tick(), []);
+  } finally {
+    Object.assign(globalThis, { setInterval: real.set, clearInterval: real.clear, fetch: real.fetch });
+  }
 });

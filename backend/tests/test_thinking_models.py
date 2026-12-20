@@ -17,7 +17,7 @@ class FakeResponse:
         self.status_code = 200
         self._body = body
         self.text = json.dumps(body) if body is not None else ""
-        self._lines = [json.dumps(x).encode() for x in (lines or [])]
+        self._lines = [json.dumps(x).encode() for x in (lines or ([body] if body is not None else []))]
 
     def json(self):
         return self._body
