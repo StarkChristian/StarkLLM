@@ -626,7 +626,7 @@ function FolderRow({ folder, token, onRefresh }) {
             </div>
           ))}
           {!docsLoading && docSearch && docs.filter(d => d.file_name.toLowerCase().includes(docSearch.toLowerCase())).length === 0 && (
-            <div className={styles.emptyDocs}>No documents match "{docSearch}"</div>
+            <div className={styles.emptyDocs}>{t('No documents match “{text}”', { text: docSearch })}</div>
           )}
         </div>
       )}
@@ -864,7 +864,7 @@ export default function KnowledgeBase({ token }) {
         <div className={styles.folderList}>
           {filteredFolders.length === 0 ? (
             <div className={styles.emptyDocs} style={{ padding: '2rem', textAlign: 'center' }}>
-              No folders match "{search}"
+              {t('No folders match “{text}”', { text: search })}
             </div>
           ) : (
             filteredFolders.map(folder => (
@@ -896,7 +896,7 @@ export default function KnowledgeBase({ token }) {
           <DialogBox className={styles.modalContent} onClick={e => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }} onClose={() => setPreviewDoc(null)} labelledBy="dlg-kbpreview-title">
             <div className={styles.modalHeader}>
               <h2 id="dlg-kbpreview-title" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '1.17em' }}>
-                Preview: {previewDoc.file_name}
+                {t('Preview: {name}', { name: previewDoc.file_name })}
               </h2>
               <button className={styles.modalClose} onClick={() => setPreviewDoc(null)} aria-label={t('Close')}>
                 <X size={16} />

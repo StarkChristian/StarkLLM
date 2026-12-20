@@ -298,7 +298,7 @@ export function SidebarStatusDot({ token }) {
     <span
       className={styles.sidebarDot}
       style={{ '--dot-color': color }}
-      title={`System: ${overall}`}
+      title={t('System Status: {status}', { status: (STATUS_META[overall] ?? STATUS_META.unknown).label })}
     />
   );
 }

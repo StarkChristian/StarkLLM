@@ -64,7 +64,7 @@ const ALL_ASSETS = {
     id: 'spx',
     name: 'S&P 500',
     symbol: 'SPX',
-    category: t('Index'),
+    category: t('Stock index'),
     decimals: 2,
     fetchType: 'yahoo',
     yahooSymbol: '^GSPC',
