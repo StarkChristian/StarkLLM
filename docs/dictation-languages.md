@@ -115,17 +115,25 @@ people reading one sentence each (FLEURS), 12 per language, 8 for medium, on Git
 | medium | 1531 | 2027 | 4 | 10 | 11 | 12 | 15 | 17 | 3 | 7 | 38 | 2 | 11.1 | 1.05 | 0.66 |
 | large-v3-turbo | 1622 | 2027 | 4 | 8 | 2 | 7 | 13 | 9 | 4 | 4 | 26 | 2 | 7.6 | 0.97 | 0.51 |
 
-Windows, base, 5 sentences each in en, de, fa: 10, 18 and 84 percent; 0.19 before, 0.12 now.
+On Windows (4 processor cores) and on a Mac (Apple chip, 3 cores), GitHub's machines, 5 sentences each in en, de, fa:
+
+| system | model | en | de | fa | s per s before | s per s now | loading, s |
+|---|---|---|---|---|---|---|---|
+| Windows | base | 10 | 18 | 84 | 0.19 | 0.12 | 0.5 |
+| Windows | small | 9 | 9 | 56 | 0.63 | 0.37 | 1.5 |
+| Windows | large-v3-turbo | 6 | 3 | 37 | 2.41 | 1.25 | 4.3 |
+| Mac | base | 11 | 18 | 81 | 0.19 | 0.12 | 0.4 |
+| Mac | small | 9 | 7 | 57 | 0.66 | 0.38 | 1.7 |
+| Mac | large-v3-turbo | 7 | 3 | 36 | 2.17 | 1.21 | 9.1 |
 
 Names such as StarkLLM and Lindenallee, spoken by the two built-in voices: without the hint base brought 7 of 15 words
 back, small 6; with the hint both 14.
 
-Not finished: small and large-v3-turbo on Windows, and everything on a Mac.
-
 - `base` is not usable for Persian and weak for Arabic, Chinese, French and Turkish. `small` makes about
   40 percent fewer mistakes over all languages; in Persian more than half of the words are still wrong.
 - `large-v3-turbo` makes the fewest mistakes (Persian 26 percent, Arabic 7) and is quicker than `medium`, but needs 2 GB of
-  memory beside the language model and half the speaking time, more for short recordings. The user can choose it.
+  memory beside the language model. On Linux it took half the speaking time, on Windows and the Mac with few cores 1.2
+  times as long as the speech. The user can choose it.
   `medium` has no advantage over it and is not in the app.
 - The language of a short recording is often not found: of the first two seconds, base found 9 of 12 or more only in
   English (12), Arabic (10) and Chinese (9), and none in Japanese and Persian. So the language of the app is the default.
