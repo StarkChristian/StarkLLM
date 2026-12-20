@@ -97,7 +97,7 @@ def test_one_tier_per_hardware_class():
 
 
 def test_the_tier_sizes_follow_the_plan():
-    params = lambda name: float(name.split(":")[1].rstrip("b"))
+    params = lambda name: float(name.split(":")[1].split("-")[0].rstrip("b"))
     assert params(model_fit.choose_tier(DESKTOP_16)["text"]) <= 4        # CPU only: 2-4B
     assert params(model_fit.choose_tier(RTX_8)["text"]) <= 4             # 8 GB: a small 4B
     assert 7 <= params(model_fit.choose_tier(RTX_12)["text"]) <= 9       # 12-16 GB: 8-9B
