@@ -100,6 +100,9 @@ function decide(release, current, settings, { now = Date.now(), minAgeMs = 0 } =
   return { show: true, latest, url: release.html_url || DOWNLOAD_PAGE };
 }
 
+// A release may be for Windows only: a Mac is offered one only with its signed disk image.
+const hasMacFile = (release) => (release.assets || []).some((a) => String(a && a.name).endsWith('-mac-arm64.dmg'));
+
 const BACKUP_NAME = /^starkllm-.*\.db$/;
 const BACKUP_STAMP = /-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db$/;
 const KEEP_BACKUPS = 5;
@@ -246,15 +249,14 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform, cancellation = newCancellation,
   checkTimeoutMs = CHECK_TIMEOUT_MS, stallMs = DOWNLOAD_STALL_MS, appPath = process.execPath,
   updatesOn = featureOn('appUpdates', platform), nativeUpdater = null, canReplace = macUpdate.canReplace, stageTimeoutMs = macUpdate.STAGE_TIMEOUT_MS }) {
-  // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
-  // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
-  const noUpdates = !updatesOn;
   const mac = platform === 'darwin';
+  // Where the app does not replace itself yet (a Mac, docs/mac-update-design.md), it still tells the user about a newer
+  // version and opens the download page; it loads and starts nothing. Only a release that holds a file for the Mac counts.
   let staged = ''; // Mac: the version macOS has accepted; it is installed at the next quit
   let handed = ''; // Mac: the version last given to macOS
   let staging = false; // Mac: stage() waits for the answer
   // Only the installed app can replace itself; the portable exe and runs from source cannot.
-  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && !noUpdates);
+  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && updatesOn);
   if (selfUpdate) {
     autoUpdater.autoDownload = false;
     // StarkLLM starts the installer itself (installNow, installOnQuit), so a refused start never ends in elevate.exe
@@ -323,12 +325,6 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       }
       return { error: 'offline', stage: 'check' };
     }
-    if (noUpdates) {
-      const note = t('There are no StarkLLM updates for Mac yet.');
-      log('update check skipped: there is no Mac release');
-      if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: note }).catch(() => {});
-      return { show: false, note };
-    }
     let release;
     try {
       release = await fetchLatest();
@@ -349,6 +345,12 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     const current = app.getVersion();
     const d = decide(release, current, manual ? {} : readSettings(), { minAgeMs: manual || stuck ? 0 : AUTO_MIN_RELEASE_AGE_MS });
     log(`update check: current ${current}, latest ${d.latest || '?'}${d.show ? ' (newer)' : ''}${d.ahead ? ' (this version is newer than the latest release: nothing to offer)' : ''}${d.tooNew ? ` (published less than a day ago, offered after ${d.offerAfter})` : ''}`);
+    if (d.show && mac && !hasMacFile(release)) {
+      const note = t('There are no StarkLLM updates for Mac yet.');
+      log(`${d.latest} has no file for the Mac: nothing to offer`);
+      if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: note }).catch(() => {});
+      return { show: false, latest: d.latest, note };
+    }
     if (!d.show) {
       if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM {version} is the newest version.', { version: current }) }).catch(() => {});
       return d;
@@ -614,7 +616,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     runInstaller(false).catch((e) => log(`installer on quit: ${e.message}`));
   }
 
-  const autoOff = () => noUpdates || process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline();
+  const autoOff = () => process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline();
 
   // The automatic check; once more at once when the engine failed while a version was held back as too new.
   async function autoCheck() {
@@ -662,7 +664,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   }
 
   return {
-    available: !noUpdates, // false: this system gets no updates (platform-features.js), so no menu entries
+    available: true, // the menu entries; every system is told about new versions
     onStart,
     engineProblem,
     check,
@@ -672,4 +674,4 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   };
 }
 
-module.exports = { createUpdater, startInstaller, startRelauncher, RELAUNCH_SCRIPT, parseVersion, isNewer, decide, backupDatabase, withTimeout, RELEASES_API, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS, CHECK_TIMEOUT_MS, DOWNLOAD_STALL_MS };
+module.exports = { createUpdater, startInstaller, startRelauncher, RELAUNCH_SCRIPT, parseVersion, isNewer, decide, hasMacFile, backupDatabase, withTimeout, RELEASES_API, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS, CHECK_TIMEOUT_MS, DOWNLOAD_STALL_MS };
