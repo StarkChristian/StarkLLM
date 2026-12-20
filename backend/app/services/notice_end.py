@@ -207,8 +207,8 @@ def fact(p: Notice, cal: str, today: date) -> str:
     who = f"last day to give notice{f' ([{p.file}])' if p.file else ''}: "
     rule = f"the document asks for notice {period} before the contract ends"
     if p.kind == "fixed" and p.last:
-        return (f"- {who}{say(p.last)}, that is {say(p.end)} (the next end of a month or a quarter, as the document counts it, "
-                f"that is still in reach) minus {period}. Notice given later runs to the end after that one. Never count this "
+        return (f"- {who}{say(p.last)}, that is {period} before {say(p.end)}, the next end of a month or a quarter, "
+                "as the document counts it, that a notice still reaches. Notice given later runs to the end after that one. Never count this "
                 "period from today.")
     if p.kind == "fixed":
         return (f"- {who}the document counts the notice, {period}, to the end of a month, a quarter or a year: say the period "

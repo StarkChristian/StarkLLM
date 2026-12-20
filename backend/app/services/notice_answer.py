@@ -48,6 +48,22 @@ _ANY_CONTRACT = re.compile(
     "\u5408\u540c|\u5408\u7ea6|\u5951\u7d04|\u5951\u7ea6|\u89e3\u7ea6|\u89e3\u7d04|\u53d6\u6d88|\u7ec8\u6b62", re.IGNORECASE)
 
 
+# the first sentence of the answer, to be copied and not translated: yes, no, too late, still time. MSI, 20 Dec 2026, with
+# an English "No" in the order: qwen3:14b began in Persian with "no, there is not yet time"
+_OPEN = {
+    "English": ("Yes, ", "No, ", "it is too late.", "you still have time."),
+    "German": ("Ja, ", "Nein, ", "daf\u00fcr ist es zu sp\u00e4t.", "Sie haben noch Zeit."),
+    "French": ("Oui, ", "Non, ", "il est trop tard.", "vous avez encore le temps."),
+    "Spanish": ("S\u00ed, ", "No, ", "ya es demasiado tarde.", "todav\u00eda est\u00e1 a tiempo."),
+    "Italian": ("S\u00ec, ", "No, ", "\u00e8 troppo tardi.", "\u00e8 ancora in tempo."),
+    "Turkish": ("Evet, ", "Hay\u0131r, ", "art\u0131k \u00e7ok ge\u00e7.", "h\u00e2l\u00e2 vaktiniz var."),
+    "Arabic": ("\u0646\u0639\u0645\u060c ", "\u0644\u0627\u060c ", "\u0644\u0642\u062f \u0641\u0627\u062a \u0627\u0644\u0623\u0648\u0627\u0646.", "\u0644\u0627 \u064a\u0632\u0627\u0644 \u0644\u062f\u064a\u0643\u0645 \u0648\u0642\u062a."),
+    "Persian": ("\u0628\u0644\u0647\u060c ", "\u062e\u06cc\u0631\u060c ", "\u062f\u06cc\u06af\u0631 \u0648\u0642\u062a \u0646\u062f\u0627\u0631\u06cc\u062f.", "\u0647\u0646\u0648\u0632 \u0648\u0642\u062a \u062f\u0627\u0631\u06cc\u062f."),
+    "Chinese": ("\u662f\u7684\uff0c", "\u4e0d\uff0c", "\u73b0\u5728\u5df2\u7ecf\u592a\u665a\u4e86\u3002", "\u60a8\u8fd8\u6765\u5f97\u53ca\u3002"),
+    "Japanese": ("\u306f\u3044\u3001", "\u3044\u3044\u3048\u3001", "\u3082\u3046\u9593\u306b\u5408\u3044\u307e\u305b\u3093\u3002", "\u307e\u3060\u9593\u306b\u5408\u3044\u307e\u3059\u3002"),
+}
+
+
 def asks_whether(question: str) -> str:
     """"still" for "do I still have time?", "late" for "is it too late?", "" for neither or when a day is asked for."""
     if notice_end.writes(question):
@@ -84,33 +100,39 @@ def _day(p, cal: str, today: date) -> str:
     return f"[{p.file}]: {say(p.last)} ({state}; for the end on {say(p.end)})"
 
 
-def _one(p, asked: str, cal: str, today: date) -> str:
+def _one(p, asked: str, cal: str, today: date, language: str = "") -> str:
     say = lambda d: date_facts.say(d, cal)
     if not p.last:
         return ("No day can be worked out from the document for this question: say the notice period as it is written there, "
                 "and that the day follows from the end it is counted to. Give no example dates and no dates of past periods.")
+    if not asked and p.kind == "fixed":
+        # the end comes first and the day last: with the end behind the day, two German answers named the end
+        return (f"The contract can next end on {say(p.end)}; that is not the last day to give notice. The last day the question asks "
+                f"for, worked out by StarkLLM, is {p.n} {p.unit} before that end. Assume nothing and ask nothing back. Say in the first "
+                f"sentence, with day, month and year, that notice can be given until {say(p.last)}.")
     if not asked:
         day = f"The last day the question asks for, worked out by StarkLLM: {say(p.last)}."
         if p.last < today:
             return (f"{day} It {notice_end.PASSED}: name this exact date, say first that it is too late for this end of the "
                     "contract, and then what the document says happens without a notice. Never name a later day as the last one.")
-        return (day + (f" It belongs to the next end still in reach, {say(p.end)}." if p.kind == "fixed" else "")
-                + " Name this exact date in the answer with day, month and year, never only the period, a vague time such as "
-                  "\"early December\" or \"end of January\", or another day." + (" That day is today: say so." if p.last == today else ""))
+        return (f"{day} Name this exact date in the answer with day, month and year, never only the period, a vague time such as "
+                "\"early December\" or \"end of January\", or another day." + (" That day is today: say so." if p.last == today else ""))
     late = p.last < today
-    word = "Yes" if late == (asked == "late") else "No"
-    start = f"The answer, worked out by StarkLLM from the dates: {word}. Begin the answer with this word in the language of the answer"
+    yes, no, over, left = _OPEN.get(language) or _OPEN["English"]
+    first = (yes if late == (asked == "late") else no) + (over if late else left)
+    how = "exactly this sentence" if language in _OPEN else "this sentence, in the language of the answer"
+    start = f"The question is answered by StarkLLM from the dates. Begin the answer with {how}: \"{first}\""
     if late:
-        return (f"{start}, and say that it is too late for the end of the contract on {say(p.end)}: the last day to give notice was "
-                f"{say(p.last)}, and today is {say(today)}. Then say what the document says happens without a notice. "
+        return (f"{start} Then say that it is too late for the end of the contract on {say(p.end)}: the last day to give notice was "
+                f"{say(p.last)}, and today is {say(today)}. After that say what the document says happens without a notice. "
                 "Do not write that there is still time, and name no later day as the last one.")
     when = f"today, {say(p.last)}, is the last day" if p.last == today else f"there is still time until {say(p.last)}"
-    return (f"{start}, and say that {when}, for the end of the contract on {say(p.end)}. Name this exact date and no other day as "
+    return (f"{start} Then say that {when}, for the end of the contract on {say(p.end)}. Name this exact date and no other day as "
             "the last one.")
 
 
-def order(question: str, passages: str, today: date, cal: str) -> Optional[str]:
-    """The order behind the question, "" when no day may be ordered, None when this module has nothing to say."""
+def order(question: str, passages: str, today: date, cal: str, language: str = "") -> Optional[str]:
+    """The order behind the question (language: the one of the answer), "" when no day may be ordered, None when this module has nothing to say."""
     asked = asks_whether(question)
     if not (asked or notice_end.asks_last_day(question)) or not contract_end.asked(question):
         return None
@@ -137,4 +159,4 @@ def order(question: str, passages: str, today: date, cal: str) -> Optional[str]:
         return ""
     if notices[0].kind == "back" and (not notices[0].end or notices[0].end < today):
         return ""  # the document says what holds then (notice_end.fact)
-    return prefix + _one(notices[0], asked, cal, today) + suffix
+    return prefix + _one(notices[0], asked, cal, today, language) + suffix
