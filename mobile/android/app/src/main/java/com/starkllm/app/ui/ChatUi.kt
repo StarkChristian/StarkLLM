@@ -657,7 +657,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
-                        itemsIndexed(state.lines) { i, line -> if (line.role == "user") Question(line) else Answer(line, photoCheck = i in photoRows) { sources = it } }
+                        itemsIndexed(state.lines) { i, line -> if (line.role == "user") Question(line) else Answer(line, photoCheck = i in photoRows, stopping = state.stopping && i == state.lines.lastIndex) { sources = it } }
                         if (notice != null) item { NoticeCard(state, vm, Modifier, whole = true, say = false) }
                         if (tight) items(waiting) { waitingQuestion(it, Modifier) }
                     }

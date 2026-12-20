@@ -333,4 +333,11 @@
     <string name="documents_unread">اسناد تازه وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
     <string name="chats_unread">گفتگوهای شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
     <string name="deadlines_unread">مهلت‌های شما وقتی رایانه پاسخ دهد اینجا نشان داده می‌شوند.</string>
+    <string name="upload_ready">رایانه آن را خواند. اکنون می‌توانید درباره‌اش بپرسید.</string>
+    <string name="upload_unreadable">رایانه نمی‌تواند این فایل را بخواند.</string>
+    <string name="upload_too_large">این فایل بزرگ‌تر از ۱۰۰ مگابایت است و رایانه آن را نمی‌پذیرد.</string>
+    <string name="no_chat_found">گفتگویی با این عنوان در این فضای کاری نیست.</string>
+    <string name="answer_stopping">در حال توقف…</string>
+    <string name="share_ask">در گفتگوی جدید دربارهٔ آن بپرسید</string>
+    <string name="share_as_document">ارسال به رایانه به‌صورت سند</string>
 </resources>

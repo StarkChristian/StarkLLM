@@ -143,6 +143,17 @@ class ChatFTest : ScreenTest() {
         compose.onNodeWithTag("field").assertIsNotFocused()
     }
 
+    /** up to 2.8.3 nothing showed that Stop was noted, for up to three seconds */
+    @Test
+    fun stopSaysThatItWasNoted() {
+        val lines = listOf(com.starkllm.app.data.ChatLine("user", "Lang"), com.starkllm.app.data.ChatLine("assistant", "Wort1 Wort2", streaming = true))
+        show(fontScale = 1.0f) { a, vm ->
+            ChatScreen(chatState.copy(lines = lines, answeringFor = Demo.chat.nonce, stoppingFor = Demo.chat.nonce), vm, Demo.chat, a, openDrawer = {})
+        }
+        assertTrue(nodesWithText(activity.getString(R.string.answer_stopping)).isNotEmpty())
+        screenshot("f-chat-stopping")
+    }
+
     @Test
     fun theDrawerCallsTheFirstPlaceAsItsPageIsCalled() {
         show(fontScale = 1.0f) { _, vm -> Drawer(Demo.state(), vm) {} }

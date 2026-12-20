@@ -103,7 +103,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.role
@@ -178,7 +180,7 @@ internal fun Question(line: ChatLine) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun Answer(line: ChatLine, photoCheck: Boolean = false, onSources: (AnswerSources) -> Unit = {}) {
+internal fun Answer(line: ChatLine, photoCheck: Boolean = false, stopping: Boolean = false, onSources: (AnswerSources) -> Unit = {}) {
     val context = LocalContext.current
     // chat page F (owner, 14 Dec 2026): Lucy and her name above the answer, the answer as plain text on the page, the
     // whole width of the column, no bubble
@@ -191,7 +193,7 @@ internal fun Answer(line: ChatLine, photoCheck: Boolean = false, onSources: (Ans
             if (line.text.isEmpty() && line.streaming) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
                     TypingDots()
-                    Text(stringResource(R.string.thinking), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium,
+                    Text(stringResource(if (stopping) R.string.answer_stopping else R.string.thinking), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
@@ -201,6 +203,7 @@ internal fun Answer(line: ChatLine, photoCheck: Boolean = false, onSources: (Ans
             val note = when {
                 line.waiting -> R.string.answer_sent_waiting
                 line.failed || line.status == "error" -> R.string.answer_failed
+                stopping && line.streaming && line.text.isNotEmpty() -> R.string.answer_stopping
                 line.streaming || line.status == null || line.status == "complete" -> null
                 line.status == "generating" -> R.string.answer_sent_waiting
                 line.status == "stopped" -> R.string.answer_stopped
@@ -209,7 +212,8 @@ internal fun Answer(line: ChatLine, photoCheck: Boolean = false, onSources: (Ans
             }
             if (note != null) {
                 Text(stringResource(note), color = if (note == R.string.answer_failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+                    // TalkBack says that Stop was noted
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp).semantics { if (note == R.string.answer_stopping) liveRegion = LiveRegionMode.Polite })
             }
             if (line.sources.documents.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = stringResource(R.string.sources_title), role = Role.Button) { onSources(line.sources) }.testTag("source-chips"),

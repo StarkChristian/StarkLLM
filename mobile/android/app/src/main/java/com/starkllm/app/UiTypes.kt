@@ -138,6 +138,8 @@ data class UiState(
     val lines: List<ChatLine> = emptyList(),
     /** the chat (Screen.Chat.nonce) whose answer is coming in; it goes on when the user leaves that chat */
     val answeringFor: Long? = null,
+    /** Stop was pressed for the answer of this chat; the PC is ending it */
+    val stoppingFor: Long? = null,
     val home: Home? = null,
     val inboxCount: Int? = null,
     val deadlines: List<Deadline>? = null,
@@ -183,6 +185,7 @@ data class UiState(
 ) {
     val level: String get() = hello?.level ?: "work"
     val answering: Boolean get() = answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor
+    val stopping: Boolean get() = answering && stoppingFor == answeringFor
     val canSend: Boolean get() = level == "work" || level == "manage"
     val canManage: Boolean get() = level == "manage"
     val workspace: Workspace? get() = workspaces?.firstOrNull { it.id == workspaceId } ?: workspaces?.firstOrNull()

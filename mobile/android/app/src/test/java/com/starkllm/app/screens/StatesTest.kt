@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -150,6 +151,26 @@ class StatesTest : ScreenTest() {
         AppPrefs(app).introSeen = true
         launch(share(Uri.parse("content://com.example.files/a.pdf"))).use {
             seen(app.getString(R.string.share_not_paired))
+        }
+    }
+
+    @Test
+    fun t10b_sharedTextIsAskedAboutOrSentAsADocument() {
+        paired()
+        launch(share(null, "Die Miete steigt im Januar.", "text/plain")).use { s ->
+            withWorkspaces(s)
+            seen(app.getString(R.string.share_as_document))
+            screenshotOfWindow("t-shared-text", 1)
+            compose.onNodeWithText(app.getString(R.string.share_as_document)).performClick()
+            settle { nodesWithText("Briefe").isNotEmpty() }
+            assertTrue("now the workspace", nodesWithText(app.getString(R.string.share_ask)).isEmpty())
+        }
+        launch(share(null, "Die Miete steigt im Januar.", "text/plain")).use { s ->
+            withWorkspaces(s)
+            seen(app.getString(R.string.share_ask))
+            compose.onNodeWithText(app.getString(R.string.share_ask)).performClick()
+            settle { inField("Die Miete steigt im Januar.") }
+            assertTrue(nodesWithText(app.getString(R.string.share_title)).isEmpty())
         }
     }
 

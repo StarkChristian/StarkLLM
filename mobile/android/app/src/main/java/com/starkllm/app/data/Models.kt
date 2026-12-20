@@ -234,7 +234,14 @@ data class ActionResult(val ok: Boolean = false, val action: String = "")
 data class DoneRequest(val key: String, val done: Boolean)
 
 @Serializable
-data class UploadResult(val id: Int = 0, val filename: String = "", val status: String = "")
+data class UploadResult(val id: Int = 0, val filename: String = "", val status: String = "") {
+    /** null while the PC is still reading the document, else whether it could */
+    val readable: Boolean? get() = when (status) {
+        "indexed" -> true
+        "failed", "missing" -> false
+        else -> null
+    }
+}
 
 /**
  * The models the phone offers: not embedding models (they only turn text into numbers for the search and cannot answer),
