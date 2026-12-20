@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseMemoryHeader, memorySources, provenance, rejectionCode, rememberText, sortMemories, MEMORY_MAX_CHARS } from '../src/utils/memory.js';
+import { parseMemoryHeader, memorySources, provenance, rejectionCode, rememberText, sortMemories, groupMemories, usage, whyHere, sourceChatId, MEMORY_MAX_CHARS } from '../src/utils/memory.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
@@ -99,4 +99,45 @@ test('the memory dialog: every button can be reached by keyboard and has a name;
   assert.match(jsx, /handleExport\(\); \}\} aria-disabled=\{nothing\}/);
   assert.doesNotMatch(jsx, /clearBtn\}[^>]*\sdisabled=/);
   assert.match(jsx, /t\('Undo'\)/);
+});
+
+test('the panel groups pinned and other memories and counts the answers that used them', () => {
+  const g = groupMemories([
+    { id: 'old', created_at: '2026-01-01' }, { id: 'pin', pinned: true, created_at: '2025-01-01' }, { id: 'new', created_at: '2026-11-01' },
+  ]);
+  assert.deepEqual(g.pinned.map((m) => m.id), ['pin']);
+  assert.deepEqual(g.other.map((m) => m.id), ['new', 'old']);
+  assert.deepEqual(usage({ used_count: 3, last_used: '2026-12-01T10:00:00+00:00' }), { used: true, count: 3, last: '2026-12-01T10:00:00+00:00' });
+  // entries of older versions have no fields: not used yet
+  assert.deepEqual(usage({}), { used: false, count: 0, last: null });
+  assert.equal(usage({ used_count: 0, last_used: null }).used, false);
+  assert.equal(usage(null).used, false);
+  assert.deepEqual(whyHere({ origin: 'user', chat_id: 3, chat_title: 'Trip', chat_exists: true, from_role: 'user' }), { kind: 'userMessage', chat: 'Trip' });
+  assert.equal(sourceChatId({ chat_id: 3, chat_exists: true }), 3);
+  assert.equal(sourceChatId({ chat_id: 3, chat_exists: false }), null);
+  assert.equal(sourceChatId({ origin: 'user' }), null);
+});
+
+test('the panel says what memory is at the top and shows where, why and how often; every new text exists in ten languages', () => {
+  const jsx = fs.readFileSync(path.join(src, 'components', 'MemoryManager.jsx'), 'utf8');
+  assert.match(jsx, /styles\.description[\s\S]{0,80}Memory is a short list of facts/);
+  assert.match(jsx, /usageLine\(mem\)/);
+  assert.match(jsx, /whyLine\(mem\)/);
+  assert.match(jsx, /groups\.pinned/);
+  assert.match(jsx, /day\(u\.last/);                     // the date in the UI calendar (Solar Hijri in Persian)
+  const keys = [...jsx.matchAll(/t\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'"));
+  const fresh = keys.filter((k) => /^(Memory is a short list|Not used in an answer|Used in answers|You chose|StarkLLM suggested it|An older version of StarkLLM saved|You wrote it yourself|Why is this here|Pinned memories|Other memories|Open the chat)/.test(k));
+  assert.ok(fresh.length >= 14, `found ${fresh.length} new texts`);
+  for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']) {
+    const dict = JSON.parse(fs.readFileSync(path.join(src, 'i18n', `${lang}.json`), 'utf8'));
+    for (const k of fresh) {
+      assert.ok(dict[k] && dict[k] !== k, `${lang}: ${k}`);
+      assert.deepEqual((dict[k].match(/\{\w+\}/g) || []).sort(), (k.match(/\{\w+\}/g) || []).sort(), `${lang}: placeholders of ${k}`);
+    }
+  }
+});
+
+test('a date of the Persian panel is Solar Hijri', async () => {
+  const { formatDay } = await import('../src/i18n/locales.js');
+  assert.match(formatDay('2026-12-20', 'fa', { dateStyle: 'medium' }), /\u06f1\u06f4\u06f0\u06f5/);   // 1405
 });

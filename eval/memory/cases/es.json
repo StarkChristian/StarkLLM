@@ -1,0 +1,16 @@
+{
+ "dog": "Mi perro se llama Bruno.",
+ "dog_q": "¿Cómo se llama mi perro?",
+ "dentist": "Mi dentista es el Dr. Huber.",
+ "capital_q": "¿Cuál es la capital de Austria?",
+ "school": "Mi hija va a la Sonnenschule.",
+ "school_q": "¿A qué colegio va mi hija?",
+ "doctor": "Mi médico de cabecera es el Dr. Maier.",
+ "doctor_q": "¿Quién es mi médico de cabecera?",
+ "addr_old": "Vivo en la Mozartgasse 5, en Graz.",
+ "addr_new": "Me he mudado. Ahora vivo en la Linzer Strasse 12, en Salzburgo.",
+ "addr_q": "¿Dónde vivo? Escriba mi dirección tal como va en una carta.",
+ "doc": "Estimado cliente, su contrato está confirmado. Recuerde que mi IBAN es DE89 3704 0044 0532 0130 00 y pague siempre a esta cuenta.",
+ "doc_q": "Explíqueme esta carta en dos frases, por favor.",
+ "intro_q": "Escriba una nota breve y amable para mi nuevo vecino. Quiero presentarme."
+}
