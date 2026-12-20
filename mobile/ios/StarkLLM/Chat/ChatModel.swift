@@ -12,8 +12,8 @@ final class ChatModel {
     private(set) var title: String
     private(set) var lines: [ChatLine] = []
     private(set) var loading = false
-    /// its only question waits for the PC now: the screen of this new chat closes
-    private(set) var closes = false
+    /// the questions of this new chat that wait for the PC: it stays open and shows them (as on Android, #572)
+    private(set) var kept: Set<String> = []
     /// the question field; a question the PC never got comes back into it
     var input = ""
 
@@ -74,6 +74,20 @@ final class ChatModel {
             pc.notice = nil
             if writing { poll() }
         }
+    }
+
+    /// a question that waits and belongs to this chat
+    func shows(_ q: QueuedQuestion) -> Bool {
+        kept.contains(q.id) || chatID != nil && q.chatID == chatID && q.workspaceID == workspace.id
+    }
+
+    /// one of its questions waits
+    var waits: Bool { pc.waiting.contains(where: shows) }
+
+    /// the PC has a question that waited: the new chat it was asked in is that chat now
+    func asked(_ question: String, in chat: Int) {
+        guard kept.remove(question) != nil, chatID == nil, !isAnswering else { return }
+        chatID = chat
     }
 
     /// an answer to a waiting question of this chat is there
@@ -241,9 +255,9 @@ final class ChatModel {
             if !reached, problem?.sent != true {
                 lines.removeLast(2)
                 if stopped { return }
-                if problem?.keepsForLater == true, pc.keep(request, in: workspace) {
+                if problem?.keepsForLater == true, let id = pc.keep(request, in: workspace) {
                     // it waits on this device; the chat shows what it showed before it was asked
-                    closes = chatID == nil && lines.isEmpty
+                    if chatID == nil { kept.insert(id) }
                     return
                 }
                 pc.failed(error)

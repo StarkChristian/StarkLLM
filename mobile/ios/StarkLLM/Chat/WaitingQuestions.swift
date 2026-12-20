@@ -93,6 +93,7 @@ struct WaitingRow: View {
                 .buttonStyle(.borderless)
                 .tint(Brand.quiet)
                 .accessibilityLabel(Text("queue_cancel"))
+                .accessibilityIdentifier("waiting_cancel")
         }
     }
 
@@ -108,7 +109,7 @@ struct WaitingInChat: View {
     let chat: ChatModel
 
     var body: some View {
-        ForEach(pc.waiting.filter { chat.chatID != nil && $0.chatID == chat.chatID && $0.workspaceID == chat.workspace.id }) { q in
+        ForEach(pc.waiting.filter(chat.shows)) { q in
             WaitingRow(pc: pc, question: q)
                 .padding(.leading, 12)
                 .background(.themeCard, in: .rect(cornerRadius: 12))

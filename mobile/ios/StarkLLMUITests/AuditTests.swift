@@ -137,6 +137,9 @@ final class AuditTests: XCTestCase {
         sleep(3)
         ask()
         sleep(3)
+        check("chat-notice")
+        app.go(to: .home)
+        sleep(1)
         check("home-notice")
         if let i = app.launchArguments.firstIndex(of: "-StarkDemo") { app.launchArguments[i + 1] = "NO" }
         app.launch()
