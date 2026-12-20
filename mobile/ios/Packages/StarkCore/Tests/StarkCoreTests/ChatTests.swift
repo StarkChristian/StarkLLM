@@ -57,6 +57,24 @@ struct ChatTests {
         #expect(s.unverifiedQuotes == ["Call me Ishmael, said he."])
     }
 
+    @Test func thePassagesOfTheDocumentsTheAnswerUsed() throws {
+        let json = #"""
+        {"ws":["letters/strom.pdf (Page 2)","notes.md (Chunk 3)"],"kb":["old.pdf"],"used":true,"evidence":[
+          {"label":"strom.pdf (Page 2)","ui":"letters/strom.pdf (Page 2)","file":"strom.pdf","page":2,"passages":[" Zahlen Sie 52,40 EUR. ",7,"Zahlen Sie 52,40 EUR."]},
+          {"label":"notes.md (Chunk 3)","passages":["Frist 15.12."]},
+          {"label":"notes.md (Chunk 9)","passages":["searched, not used"]},
+          {"label":"other.pdf","passages":["searched, not used"]},"odd",{"label":4}]}
+        """#
+        let s = try JSONDecoder().decode(AnswerSources.self, from: Data(json.utf8))
+        #expect(s.documents == ["strom.pdf (Page 2)", "notes.md", "old.pdf"])
+        #expect(s.passages == ["strom.pdf (Page 2)": ["Zahlen Sie 52,40 EUR."], "notes.md": ["Frist 15.12."]])
+        // an older PC sends none, a broken list costs nothing else
+        for evidence in ["null", "{}", "\"x\""] {
+            let old = try JSONDecoder().decode(AnswerSources.self, from: Data(#"{"ws":["a.pdf"],"evidence":\#(evidence)}"#.utf8))
+            #expect(old.documents == ["a.pdf"] && old.passages.isEmpty)
+        }
+    }
+
     @Test func aChatFromThePc() throws {
         let json = #"""
         {"chat_id":42,"title":"Strom","messages":[

@@ -1606,14 +1606,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Şurada sorar:"
+            "state": "needs_review",
+            "value": "Soru yeri:"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏يسأل في"
+            "state": "needs_review",
+            "value": "‏السؤال في"
           }
         },
         "fa": {
@@ -16849,6 +16849,138 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "此设备无法保留文本，例如因为没有可用空间。"
+          }
+        }
+      }
+    },
+    "sources_hint": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏كُتبت الإجابة استنادًا إلى هذه المقاطع. قارنها بالأصل قبل أن تعتمد عليها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Antwort beruht auf diesen Textstellen. Prüfen Sie sie am Original, bevor Sie sich darauf verlassen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The answer was written from these passages. Check them against the original before you rely on it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La respuesta se redactó a partir de estos pasajes. Compárelos con el original antes de fiarse de ella."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏این پاسخ از روی این بخش‌های متن نوشته شده است. پیش از اینکه به آن تکیه کنید، آن‌ها را با سند اصلی مقایسه کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La réponse a été rédigée à partir de ces passages. Vérifiez-les dans l'original avant de vous y fier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La risposta è stata scritta a partire da questi passaggi. Li confronti con l'originale prima di fare affidamento su di essa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この回答は、これらの箇所をもとに作成されました。頼る前に元のドキュメントと照らし合わせてください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此回答根据这些段落撰写。在依赖它之前，请对照原文进行核实。"
+          }
+        }
+      }
+    },
+    "sources_title": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏مصادر هذه الإجابة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellen dieser Antwort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources of this answer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuentes de esta respuesta"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏منابع این پاسخ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources de cette réponse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonti di questa risposta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この回答の出典"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yanıtın kaynakları"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此回答的来源"
           }
         }
       }

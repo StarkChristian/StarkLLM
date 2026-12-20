@@ -1,0 +1,54 @@
+import StarkCore
+import SwiftUI
+
+/// What an answer was written from (on the PC: "Sources of this answer"): each document with its place and the passages
+/// word for word. A PC that sends no passages leaves the names; nothing is claimed about passages then.
+struct SourceSheet: View {
+    let sources: AnswerSources
+    /// the document that was tapped: the sheet opens at it
+    let first: String
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.layoutDirection) private var appDirection
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { list in
+                List {
+                    ForEach(sources.documents, id: \.self) { name in
+                        Section {
+                            Label(AnswerView.readable(name), systemImage: "doc.text").font(.headline)
+                                .accessibilityAddTraits(.isHeader)
+                                .id(name)
+                            ForEach(sources.passages[name] ?? [], id: \.self) { passage($0) }
+                        } header: {
+                            if name == sources.documents.first, !sources.passages.isEmpty {
+                                Text("sources_hint").font(.subheadline).foregroundStyle(Brand.quiet).textCase(nil).padding(.bottom, 6)
+                            }
+                        }
+                        .themedRows()
+                    }
+                }
+                .labelStyle(RowLabelStyle())
+                .onAppear { if first != sources.documents.first { list.scrollTo(first, anchor: .top) } }
+            }
+            .themedScreen()
+            .navigationTitle(Text("sources_title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("close") { dismiss() } } }
+        }
+        // with very large text the half sheet has room for the hint only
+        .presentationDetents(size.isAccessibilitySize ? [.large] : [.medium, .large])
+    }
+
+    /// in the direction of its own text: a German letter reads from the left in a Persian app
+    private func passage(_ text: String) -> some View {
+        let dir = AnswerDirection.block(text, answer: appDirection == .rightToLeft ? .rtl : .ltr).direction
+        return Text(verbatim: AnswerLayout.isolated(text, block: dir))
+            .font(.callout)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .environment(\.layoutDirection, dir.layout)
+            .accessibilityIdentifier("passage")
+    }
+}

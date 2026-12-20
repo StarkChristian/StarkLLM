@@ -65,7 +65,7 @@ final class AuditTests: XCTestCase {
         check("home-typing", audit: false)
         // the send button comes in with the first letter: at the largest text sizes that takes a moment
         let send = app.buttons["arrow.up"]
-        if send.waitForExistence(timeout: 5) { send.tap() }
+        if send.waitForExistence(timeout: 5) { send.tapWhenStill(in: app) }
     }
 
     /// Pictures of Home and a chat after turning the simulator, there and back
@@ -153,6 +153,13 @@ final class AuditTests: XCTestCase {
         check("intro")
         app.swipeUp()
         check("intro-end")
+        app.launchArguments += ["-appLock", "YES"]
+        app.launch()
+        sleep(4)
+        check("locked")
+        // the extensions read the choice from the app group: off again for what runs next
+        app.launchArguments = ["-StarkDemo", "YES", "-appLock", "NO"]
+        app.launch()
     }
 
     private func check(_ name: String, audit: Bool = true) {
