@@ -258,13 +258,25 @@ class RAGService :
     def _open_or_create (self ,name :str ):
         client =self ._usable (name )
         with self ._names_lock :
-            return protect_collection (client .get_or_create_collection (name =name ))
+            found =collection_names .find (client ,name )
+            if found is None :
+                collection_names .put_back (client ,name ,name +OLD_MODEL )
+                found =client .get_or_create_collection (name =name )
+            return protect_collection (found )
 
     def _usable (self ,name :str ):
         """The index client; a collection that is noted for deletion is deleted before its name is used again."""
         client =self ._index_client ()
         index_deletions .before_use (settings .CHROMA_PERSIST_DIRECTORY ,name ,client )
         return client
+
+    def delete_collection (self ,name :str ):
+        """Delete a collection, and first what an exchange that was cut off left of it: the next start would give that the
+        free name back."""
+        client =self ._index_client ()
+        if not collection_names .put_back (client ,name ,name +OLD_MODEL ):
+            raise RuntimeError (f"What an earlier exchange of '{name }' left could not be removed.")
+        client .delete_collection (name )
 
     def get_kb_collection_name (self ,user_id :int )->str :
         return f"user_{user_id }_knowledge_base"
@@ -801,28 +813,29 @@ class RAGService :
                 new .delete (ids =gone )
             if new .count ()!=len (ids )-len (gone ):
                 raise RuntimeError (f"The new search index of '{name }' is incomplete; the old one is still in use.")
+            self ._exchange (client ,collection ,new ,name )
         except Exception :
             try :
                 client .delete_collection (name +NEW_MODEL )
             except Exception as e :
                 logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
             raise
-        collection_names .swap (collection ,new ,name ,name +OLD_MODEL )
-        chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-        client .delete_collection (name +OLD_MODEL )
+        collection_names .drop (client ,name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
+
+    @staticmethod
+    def _exchange (client ,old ,new ,name :str ):
+        if not collection_names .put_back (client ,name ,name +OLD_MODEL ):# of an exchange that was cut off
+            raise RuntimeError (f"What an earlier exchange of '{name }' left could not be removed; the index stays as it is.")
+        collection_names .swap (old ,new ,name ,name +OLD_MODEL )
 
     def _finish_moves (self ,client ):
         """Once per start, before the first use: an exchange of two collections that was cut off. The old collection goes
-        only when the new one is in its place with at least as many passages; otherwise it gets its name back."""
+        when the new one is in its place; otherwise it gets its name back (collection_names.put_back)."""
         store =getattr (client ,"store",None )# the encrypted index: without decrypting every collection
         names =set (store .list_names ()if store else [getattr (c ,"name",c )for c in client .list_collections ()])
         for old in [n for n in names if n .endswith (OLD_MODEL )]:
-            name =old [:-len (OLD_MODEL )]
-            if name not in names :
-                client .get_collection (old ).modify (name =name )
-            elif client .get_collection (name ).count ()>=client .get_collection (old ).count ():
-                client .delete_collection (old )
+            collection_names .put_back (client ,old [:-len (OLD_MODEL )],old )
         for new in [n for n in names if n .endswith (NEW_MODEL )]:
             client .delete_collection (new )
 
@@ -840,7 +853,7 @@ class RAGService :
                     self ._moves_checked =client
         return client
 
-    def compact_collection (self ,name :str ,of :Optional [str ]=None )->bool :
+    def compact_collection (self ,name :str ,of :Optional [str ]=None ,wait :Optional [float ]=None )->bool :
         """Rebuild a collection whose search index is mostly deleted passages (chroma_store measures that while the
         engine is released): ChromaDB never gives the place of a deleted passage to a new one, so the index files only
         grow. The passages are copied as they are stored (vectors and sealed text; nothing is embedded again) into a new
@@ -848,11 +861,16 @@ class RAGService :
         deleted only when the new one is complete and has its name (_finish_moves completes an exchange that was cut
         off). Objects that still hold the old collection use the new one (chroma_store.current). Writes wait meanwhile;
         searches go on. of: the id of the collection that is meant; nothing is done when another one has the name by now.
-        Returns whether it was rebuilt."""
+        wait: the most seconds to wait for another write (None: as long as it takes). Returns whether it was rebuilt."""
         if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name )and name not in collection_names .ALSO_REBUILT :
             return False
-        with self ._index_lock :# one after the other: the lock below then only fails while protection changes
+        # one after the other: the lock of _compact_unless_protecting then only fails while protection changes
+        if not self ._index_lock .acquire (timeout =-1 if wait is None else wait ):
+            return False
+        try :
             return self ._compact_unless_protecting (name ,of )
+        finally :
+            self ._index_lock .release ()
 
     def _compact_unless_protecting (self ,name :str ,of :Optional [str ])->bool :
         # never while protection is turned on or off (it moves the collections); that run holds this lock throughout
@@ -894,16 +912,15 @@ class RAGService :
                         metadatas =got ["metadatas"])
                 if new .count ()!=old .count ():
                     raise RuntimeError (f"The rebuilt search index of '{name }' is incomplete; the old one stays.")
+                self ._exchange (client ,old ,new ,name )
             except Exception :
                 try :
                     client .delete_collection (name +NEW_MODEL )
                 except Exception as e :
                     logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
                 raise
-            collection_names .swap (old ,new ,name ,name +OLD_MODEL )
             chroma_store .replaced (old ,new )
-            chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
-            client .delete_collection (name +OLD_MODEL )
+            collection_names .drop (client ,name +OLD_MODEL )
         return True
 
             # ------------------------------------------------------------------

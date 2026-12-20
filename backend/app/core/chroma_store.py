@@ -449,6 +449,8 @@ def _gate_the_engine() -> None:
         path = _path_of(self)
         self.bindings = _GatedBindings(self.bindings, gate, path)
         _dead.clear()                                # the files may be others than before (a restored backup)
+        for old in [i for i, new in list(_replaced.items()) if _path_of(getattr(new, "_client", None)) == path]:
+            _replaced.pop(old, None)                 # ... and hold a collection again that was rebuilt since
         if path:
             with _engines_lock:
                 _engines[:] = [(p, ref) for p, ref in _engines if ref() is not None and ref() is not self]
@@ -481,8 +483,8 @@ def _open_engines(real: str) -> list:
 
 
 def set_compactor(action) -> None:
-    """action(collection name, its id or None) rebuilds a collection whose index holds mostly deleted passages
-    (rag_service); with an id only if the name still belongs to that collection."""
+    """action(collection name, its id or None, seconds to wait for other writes or None) rebuilds a collection whose index
+    holds mostly deleted passages (rag_service); with an id only if the name still belongs to that collection."""
     global _compactor
     _compactor = action
 

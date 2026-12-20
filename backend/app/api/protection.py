@@ -77,7 +77,7 @@ def migrate(req: MigrateRequest, current_user: models.User = Depends(require_adm
     checked = migration.plan(targets, req.direction)
     if not checked["ok"]:
         raise HTTPException(status_code=409, detail=" ".join(checked["problems"]))
-    if migration._RUN_LOCK.locked():
+    if migration.busy():
         raise HTTPException(status_code=409, detail="A migration is already running.")
 
     def work():
@@ -115,7 +115,7 @@ def vectors_migrate(req: VectorRequest, current_user: models.User = Depends(requ
     checked = migration.vector_plan(targets, req.mode == "secure")
     if not checked["ok"]:
         raise HTTPException(status_code=409, detail=" ".join(checked["problems"]))
-    if migration._RUN_LOCK.locked():
+    if migration.busy():
         raise HTTPException(status_code=409, detail="A migration is already running.")
 
     def work():

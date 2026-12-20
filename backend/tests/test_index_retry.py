@@ -86,7 +86,11 @@ def workspace(db, tmp_path):
 
 
 def client(monkeypatch, delete):
-    monkeypatch.setattr(rag_service, "vector_client", lambda: type("C", (), {"delete_collection": staticmethod(delete)})())
+    def none(name):
+        raise ValueError(f"Collection {name} does not exist.")
+    fake = type("C", (), {"delete_collection": staticmethod(delete), "get_collection": staticmethod(none),
+                          "list_collections": staticmethod(lambda: [])})()
+    monkeypatch.setattr(rag_service, "vector_client", lambda: fake)
     monkeypatch.setattr(memory_service, "clear_memories", lambda ws_id: None)
 
 

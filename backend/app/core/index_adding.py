@@ -17,6 +17,7 @@ from app.core import chroma_store
 
 logger = logging.getLogger(__name__)
 
+LOCK_WAIT = 3.0               # the longest an addition waits for another write of the index (a "Re-index" takes minutes)
 PAUSE_WAIT = 600.0            # the longest the count of deleted places waits for a backup that is being made
 _not_again = {}               # collection id -> when a rebuild before adding may be tried again (it was not possible)
 
@@ -101,7 +102,7 @@ def mostly_deleted(collection, adding: int) -> bool:
 def adding_to(collection, adding: int):
     """with adding_to(collection, 5) as collection: the collection to add 5 passages to, with WRITE_LOCK held. An index
     that is mostly deleted passages was rebuilt before; if that is not possible now (disk full, protection at rest being
-    turned on or off), the passages are added as they were before this step existed."""
+    turned on or off, a workspace being moved to another embedding model), the passages are added as they were before this step existed."""
     while True:
         with chroma_store.WRITE_LOCK:
             collection = chroma_store.current(collection)
@@ -111,7 +112,7 @@ def adding_to(collection, adding: int):
         # not under WRITE_LOCK: the rebuild takes the lock of rag_service first. What changes meanwhile is seen above.
         key, name, started = str(collection.id), collection.name, time.monotonic()
         try:
-            done = chroma_store._compactor(name, key)
+            done = chroma_store._compactor(name, key, LOCK_WAIT)
         except Exception as e:
             logger.warning("Search index: '%s' could not be rebuilt before adding: %s", name, e)
             done = False

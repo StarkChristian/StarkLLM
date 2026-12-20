@@ -43,6 +43,7 @@ def store(tmp_path, monkeypatch):
     if system is not None:
         system.stop()
     chroma_store._dead.clear()
+    chroma_store._replaced.clear()
     index_adding._not_again.clear()
 
 
@@ -57,8 +58,8 @@ def service(store, monkeypatch):
     svc = _service(store)
     svc.rebuilt = []
 
-    def compact(name, of=None):
-        done = svc.compact_collection(name, of)
+    def compact(name, of=None, wait=None):
+        done = svc.compact_collection(name, of, wait)
         if done:
             svc.rebuilt.append(name)
         return done
@@ -392,3 +393,156 @@ def test_documents_that_come_and_go(service):
             del there[gone]
         assert coll.count() == sum(there.values())
     assert 3 < len(service.rebuilt) < 30 and _names(service) == [NAME]
+
+
+# --- what a rebuild may leave behind -------------------------------------------------------------------------------------
+
+def test_a_restored_backup_with_the_index_of_before_the_rebuild(service, store, tmp_path):
+    """The backup holds the collection under the id it had before; nothing may point that id to the closed store."""
+    import shutil
+    from app.services import backup_service
+    coll = _filled(service, 40, 60)
+    backup_service.close_vector_stores(str(tmp_path))
+    shutil.copytree(store, tmp_path / "backup")
+    service.chroma_client, service._moves_checked = chroma_store.open_chroma(store, maintained=True), None
+    coll = service._open_or_create(NAME)
+    _add(coll, 1000, 5)
+    assert service.rebuilt == [NAME]
+    service.chroma_client = None
+    backup_service.close_vector_stores(str(tmp_path))
+    shutil.rmtree(store)
+    shutil.copytree(tmp_path / "backup", store)
+    service.chroma_client = chroma_store.open_chroma(store, maintained=True)
+    coll = service._open_or_create(NAME)
+    assert coll.count() == 40 and len(coll.query(query_embeddings=_vectors(1, 3), n_results=5)["ids"][0]) == 5
+    _add(coll, 2000, 5)
+    assert coll.count() == 45
+
+
+def _renames_fail(monkeypatch, fails):
+    import chromadb.api.models.Collection as collection_module
+    original = collection_module.Collection.modify
+
+    def modify(self, name=None, **k):
+        if fails(self.name, name):
+            raise OSError(28, "No space left on device")
+        return original(self, name=name, **k)
+    monkeypatch.setattr(collection_module.Collection, "modify", modify)
+    return lambda: monkeypatch.setattr(collection_module.Collection, "modify", original)
+
+
+@pytest.mark.parametrize("name", [NAME, "long_term_memory"])
+def test_the_second_name_cannot_be_written(service, monkeypatch, name):
+    coll = _filled(service, 40, 60, name)
+    _renames_fail(monkeypatch, lambda old, new: old.endswith("__newmodel"))
+    _add(coll, 1000, 5)
+    assert not service.rebuilt and _names(service) == [name]
+    assert coll.count() == service._open_or_create(name).count() == 45
+
+
+def test_neither_name_can_be_written_and_the_workspace_never_opens_empty(service, monkeypatch):
+    coll = _filled(service, 40, 60)
+    again = _renames_fail(monkeypatch, lambda old, new: not new.endswith("__oldmodel"))
+    _add(coll, 1000, 5)
+    assert coll.count() == 45 and _names(service) == [NAME + "__oldmodel"]
+    with pytest.raises(OSError):
+        service._open_or_create(NAME)
+    assert _names(service) == [NAME + "__oldmodel"]
+    again()
+    assert service._open_or_create(NAME).count() == 45 and _names(service) == [NAME]
+
+
+def test_an_addition_does_not_wait_for_a_long_write_of_the_index(service, monkeypatch):
+    """"Re-index" embeds a whole workspace with the lock held; a memory is added meanwhile."""
+    monkeypatch.setattr(index_adding, "LOCK_WAIT", 0.3)
+    coll, held, go_on = _filled(service, 40, 60, "long_term_memory"), threading.Event(), threading.Event()
+
+    def reindex():
+        with service._index_lock:
+            held.set()
+            go_on.wait(60)
+    threads = [threading.Thread(target=reindex), threading.Thread(target=_add, args=(coll, 1000, 5))]
+    threads[0].start()
+    assert held.wait(10)
+    threads[1].start()
+    threads[1].join(10)
+    waited = threads[1].is_alive()
+    go_on.set()
+    [t.join(60) for t in threads]
+    assert not waited and not service.rebuilt and coll.count() == 45
+    index_adding._not_again.clear()
+    _add(coll, 2000, 5)
+    assert service.rebuilt == ["long_term_memory"] and coll.count() == 50
+
+
+def _leftover(service, name, deleted):
+    """Both names were given and the old collection is still there; then passages were deleted."""
+    coll = _filled(service, 40, 0, name)
+    old = service.chroma_client.create_collection(name + "__oldmodel")
+    _add(old, 0, 40)
+    if deleted:
+        coll.delete(ids=[f"p{i}" for i in range(deleted)])
+
+
+@pytest.mark.parametrize("deleted", [0, 30, 40])
+def test_what_was_deleted_after_an_exchange_goes_at_the_next_start(service, deleted):
+    _leftover(service, NAME, deleted)
+    _leftover(service, "long_term_memory", deleted)
+    service._moves_checked = None
+    assert service._open_or_create(NAME).count() == 40 - deleted
+    assert _names(service) == ["long_term_memory", NAME]
+
+
+@pytest.mark.parametrize("deleted", [0, 30, 40])
+def test_memories_opened_before_any_workspace_leave_nothing_behind(service, deleted, monkeypatch):
+    from app.services.memory_service import MemoryService
+    _leftover(service, "long_term_memory", deleted)
+    memory = MemoryService.__new__(MemoryService)
+    memory.chroma_client, memory._memory_collection = service.chroma_client, None
+    assert memory.memory_collection.count() == 40 - deleted and _names(service) == ["long_term_memory"]
+
+
+def test_a_leftover_goes_before_the_next_rebuild(service):
+    _leftover(service, NAME, 30)
+    coll = service.chroma_client.get_collection(NAME)
+    _add(protected_collection.wrap(coll), 1000, 5)
+    assert service.rebuilt == [NAME] and _names(service) == [NAME] and service._open_or_create(NAME).count() == 15
+
+
+def test_the_old_index_cannot_be_removed_after_the_exchange(service, monkeypatch):
+    coll, delete = _filled(service, 40, 60), service.chroma_client.delete_collection
+
+    def busy(name):
+        if name.endswith("__oldmodel"):
+            raise RuntimeError("database is locked")
+        return delete(name)
+    monkeypatch.setattr(service.chroma_client, "delete_collection", busy)
+    _add(coll, 1000, 5)
+    assert service.rebuilt == [NAME] and coll.count() == 45 and len(_names(service)) == 2
+    with pytest.raises(RuntimeError):                            # else the next start would give it the free name
+        service.delete_collection(NAME)
+    assert coll.count() == 45
+    monkeypatch.setattr(service.chroma_client, "delete_collection", delete)
+    service.delete_collection(NAME)
+    assert _names(service) == []
+
+
+def test_a_workspace_deleted_right_after_a_cut_off_exchange_stays_deleted(service):
+    coll = _filled(service, 40, 0)
+    coll.inner.modify(name=NAME + "__oldmodel")                  # cut off between the two names
+    service._moves_checked = None
+    service.delete_collection(NAME)
+    assert _names(service) == []
+
+
+def test_protection_waits_for_a_rebuild(monkeypatch):
+    from app.services import protection_migration as migration
+    monkeypatch.setattr(migration, "RUN_WAIT", 5.0)
+    migration._RUN_LOCK.acquire()
+    timer = threading.Timer(0.3, migration._RUN_LOCK.release)
+    timer.start()
+    assert migration.busy() is False
+    timer.join()
+    monkeypatch.setattr(migration, "RUN_WAIT", 0.1)
+    with migration._RUN_LOCK:
+        assert migration.busy() is True
