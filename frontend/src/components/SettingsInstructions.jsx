@@ -37,6 +37,11 @@ export function InstructionsPanel({ token }) {
   const saveInstructions = () => put('/api/v1/auth/instructions', { profile_context: profileContext, custom_instructions: customInstructions, answer_language: answerLanguage, call_me: callMe });
   const instructionsLoading = state === 'saving';
   const instructionsSaved = state === 'saved';
+  // the short "Saved" note stays under the button until something is changed again (the button label is back after 2 s)
+  const values = JSON.stringify([profileContext, customInstructions, answerLanguage, callMe]);
+  const [savedValues, setSavedValues] = useState(null);
+  useEffect(() => { if (state === 'saved') setSavedValues(values); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
+  const showSavedNote = savedValues === values;
   return (
     <div className={styles.panel}>
       <div className={styles.panelHeader}>
@@ -99,6 +104,7 @@ export function InstructionsPanel({ token }) {
       >
         {instructionsLoading ? t('Saving…') : instructionsSaved ? <><CheckCircle size={14} /> {t('Saved!')}</> : <><Save size={14} /> {t('Save Instructions')}</>}
       </button>
+      {showSavedNote && <p className={`${styles.msg} ${styles.msgSuccess}`} role="status"><CheckCircle size={14} aria-hidden="true" /> {t('Saved')}</p>}
       {failedNote(state)}
     </div>
   );

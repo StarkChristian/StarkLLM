@@ -1258,7 +1258,8 @@ STRICT DOCUMENT RAG MODE
 {_sk["several"]}- When you write a letter for the user (cancellation, objection, request), take from the documents: the recipient's
   name and address, the user's name and address, and every reference number the letter needs (Vertragsnummer,
   Kundennummer, Versichertennummer, Steuernummer, Aktenzeichen, Kennzeichen). Leave a clear placeholder only for what
-  is in no document, such as the date and signature.
+  is in no document, such as the date. The signature is the user's real name or a gap, never the form of address
+  ("call me") and never a name from a document (see SIGNATURE at the end).
 {_sk["disagree"]}- When asked to summarize a document, cover its key terms (parties, duration, amounts, deadlines, liabilities) and add nothing that is not in the passages.
 {_sk["summaries"]}{DEADLINE_RULES}
 {ct.solar_rule}
@@ -1291,7 +1292,8 @@ DOCUMENT-AWARE MODE
 {_sk["several"]}- When you write a letter for the user (cancellation, objection, request), take from the documents: the recipient's
   name and address, the user's name and address, and every reference number the letter needs (Vertragsnummer,
   Kundennummer, Versichertennummer, Steuernummer, Aktenzeichen, Kennzeichen). Leave a clear placeholder only for what
-  is in no document, such as the date and signature.
+  is in no document, such as the date. The signature is the user's real name or a gap, never the form of address
+  ("call me") and never a name from a document (see SIGNATURE at the end).
 {_sk["disagree"]}- When asked to summarize a document, cover its key terms (parties, duration, amounts, deadlines, liabilities) and add nothing that is not in the passages.
 {_sk["summaries"]}{DEADLINE_RULES}
 {ct.solar_rule}- If the message asks for facts about the user's own company, files, people, products, contracts or data that only their documents could contain, and the passages do not contain the answer, reply that you could not find it in the provided documents (in the user's language). Do NOT guess and do NOT answer from general knowledge in that case.
@@ -1495,7 +1497,7 @@ TODAY
 - Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 {letter_lines.today_for_chat(ct)}{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
-{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
+{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.signature_reminder(ct)}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
 """
 
 
