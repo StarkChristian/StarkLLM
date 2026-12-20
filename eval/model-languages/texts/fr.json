@@ -89,6 +89,9 @@
     ],
     [
      "lundi"
+    ],
+    [
+     "eau"
     ]
    ],
    "letter": "À tous les habitants : Vendredi, l’eau sera coupée de 9 h à 12 h, car un tuyau est en réparation. La buanderie reste fermée et rouvre lundi."
@@ -198,7 +201,9 @@
    "ask": "Écris un court message à ma cheffe, Madame Perrin : j’ai de la fièvre, je ne peux pas venir travailler aujourd’hui et je serai de retour jeudi.",
    "need": [
     [
-     "fièvre"
+     "fièvre",
+     "fiévreux",
+     "fiévreuse"
     ],
     [
      "perrin"

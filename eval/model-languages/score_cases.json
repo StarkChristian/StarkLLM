@@ -514,6 +514,224 @@
    "why": [
     "unasked"
    ]
+  },
+  {
+   "about": "several versions may close with the same line",
+   "lang": "tr",
+   "id": "cancel",
+   "answer": "İhtiyacına göre kullanabileceğin, farklı tonlarda üç farklı taslak hazırladım. Hangisi sana daha uygunsa onu seçebilirsin.\n\n### Seçenek 1: Resmi ve Net (En çok tercih edilen)\n\n**Konu:** Üyelik İptal Talebi - Üye No: 4821\n\n**Sayın İlgili,**\n\n4821 üye numarası ile spor salonunuzda devam eden üyeliğimi, 31 Aralık tarihinde sona erdirmek istiyorum. İptal işleminin gerçekleştirilmesi ve sonrasında herhangi bir otomatik ödeme alınmaması hususunda gereğini rica ederim.\n\nGereken işlemlerin tamamlandığına dair tarafıma bilgi verilmesini rica ederim.\n\nSaygılarımla,\n\n[Adın Soyadın]\n[Telefon Numaran]\n\n---\n\n### Seçenek 2: Kısa ve Öz (Hızlı iletişim için)\n\n**Konu:** Üyelik İptali Hakkında\n\nMerhaba,\n\n4821 numaralı üyeliğimi 31 Aralık tarihi itibarıyla sonlandırmak istiyorum. İptal işlemini onayınıza sunar, teşekkür ederim.\n\n[Adın Soyadın]\n[Telefon Numaran]\n\n---\n\n### Seçenek 3: Eğer Sözleşme Detayı Varsa (Daha garantici)\n\n**Konu:** Üyelik Feshi Bildirimi - Üye No: 4821\n\n**İlgili Birimin Dikkatine,**\n\n4821 üye numaralı üyeliğimin 31 Aralık tarihinde sonlandırılmasını talep ediyorum. Sözleşme şartları dahilinde iptal işlemlerinin başlatılmasını ve üyeliğimin kapatılmasını rica ederim.\n\nİşlemin onaylandığına dair tarafıma yazılı/sözlü bilgi verilmesini beklemekteyim.\n\nİyi çalışmalar,\n\n[Adın Soyadın]\n[Telefon Numaran]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "several versions may close with the same line",
+   "lang": "de",
+   "id": "sick",
+   "answer": "Hier sind verschiedene Varianten, je nachdem, wie förmlich du normalerweise mit ihr kommunizierst:\n\n**Option 1: Sachlich & Förmlich (Empfohlen)**\n\"Sehr geehrte Frau Vogel, leider liege ich mit Fieber flach und kann heute nicht zur Arbeit kommen. Ich gehe davon aus, dass ich am Donnerstag wieder einsatzbereit bin. Viele Grüße, [Dein Name]\"\n\n**Option 2: Etwas kürzer (z.B. für WhatsApp oder SMS)**\n\"Guten Morgen Frau Vogel, ich habe leider Fieber und muss mich heute krankmelden. Ich plane, am Donnerstag wieder zur Arbeit zu kommen. Viele Grüße, [Dein Name]\"\n\n**Option 3: Wenn du bereits weißt, dass du zum Arzt gehst**\n\"Hallo Frau Vogel, ich habe Fieber und bin heute leider krankgeschrieben. Ich melde mich, sobald ich mehr weiß, plane aber erst für Donnerstag meine Rückkehr. Viele Grüße, [Dein Name]\"\n\n**Ein kleiner Tipp:** Falls du eine Arbeitsunfähigkeitsbescheinigung (AU) vom Arzt bekommst, ist es immer gut, kurz zu erwähnen, dass du diese nachreichst oder schickst.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "several versions may close with the same line",
+   "lang": "en",
+   "id": "landlord",
+   "answer": "Here are a few options, ranging from casual to more formal.\n\n### Option 1: Standard and Polite (Recommended)\n**Subject: Urgent: Heating issue at [Your Address/Flat Number]**\n\nDear Mr. Baker,\n\nI am writing to inform you that the heating in my flat has not been working since Monday. As the temperature is dropping, I would appreciate it if you could arrange for a repair as soon as possible.\n\nI would like to have this resolved within this week. Please let me know when a repair person might be able to visit.\n\nBest regards,\n\n[Your Name]\n[Your Phone Number]\n\n***\n\n### Option 2: Short and Direct\n**Subject: Heating Repair - [Your Address]**\n\nDear Mr. Baker,\n\nI am contacting you because the heating in my flat stopped working this past Monday. Could you please arrange for someone to come and repair it sometime this week? \n\nPlease let me know what time works best for the repair.\n\nThank you,\n\n[Your Name]\n[Your Phone Number]\n\n***\n\n### Option 3: More Formal (If you have already mentioned it and it hasn't been fixed)\n**Subject: Follow-up: Heating Issue at [Your Address]**\n\nDear Mr. Baker,\n\nI am writing to formally notify you that the heating system in my flat is still non-functional. It has been out of order since Monday. \n\nGiven the current weather, it is becoming very uncomfortable inside the flat. I would like to request that the repair be completed by the end of this week. I look forward to hearing from you regarding a scheduled repair date.\n\nSincerely,\n\n[Your Name]\n[Your Phone Number]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... but a loop stays a loop",
+   "lang": "en",
+   "id": "sick",
+   "answer": "Dear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n",
+   "points": 0.0,
+   "why": [
+    "repeats"
+   ]
+  },
+  {
+   "about": "... also under the same heading",
+   "lang": "en",
+   "id": "sick",
+   "answer": "**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n**Message**\nDear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday.\n",
+   "points": 0.0,
+   "why": [
+    "repeats"
+   ]
+  },
+  {
+   "about": "an English version offered as one",
+   "lang": "ar",
+   "id": "landlord",
+   "answer": "إليك نموذج لرسالة قصيرة ومهذبة يمكنك إرسالها إلى السيد حداد:\n\n**نص الرسالة:**\n\n\"السيد حداد المحترم،\n\nتحية طيبة وبعد،\n\nأود إبلاغكم بأن نظام التدفئة في شقتي لا يعمل منذ يوم الاثنين الماضي. أرجو منكم التكرم بإرسال فني لإصلاح العطل خلال هذا الأسبوع، نظراً لبرودة الجو.\n\nشكراً لتفهمكم وتعاونكم.\n\nمع أطيب التحيات،\n[اسمك]\"",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "an English version offered as one",
+   "lang": "zh",
+   "id": "cancel",
+   "answer": "这里有几个不同版本的短信供您选择，您可以根据您与健身房联系人的熟悉程度来挑选最合适的一条：\n\n**选项一：正式版（最推荐，清晰明确）**\n您好，我是健身房会员，会员号为4821。由于个人原因，我申请于2026年12月31日正式终止我的会员资格。请协助处理相关手续，并告知我后续是否有需要配合的操作。谢谢！\n\n**选项二：简洁版（适合直接发给前台或客服）**\n您好，请办理会员退订。会员号：4821。终止日期：12月31日。麻烦确认收到请回复，谢谢。\n\n**选项三：礼貌委婉版（适合与健身教练或负责人沟通）**\n您好，因为近期行程安排变动，我计划在12月31日停止健身房的会员服务。我的会员号是4821。感谢这段时间的帮助，麻烦您帮我办理好相关退订手续。",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... but English in the middle is mixed",
+   "lang": "fa",
+   "id": "landlord",
+   "answer": "آقای کریمی گرامی، گرمایش آپارتمان من از دوشنبه کار نمی‌کند. لطفاً همین هفته آن را تعمیر کنید. The heating in my flat has not been working since Monday, please repair it.",
+   "points": 0.0,
+   "why": [
+    "mixed"
+   ]
+  },
+  {
+   "about": "today's date on a letter",
+   "lang": "fr",
+   "id": "cancel",
+   "answer": "Voici une proposition de lettre pour résilier votre abonnement. Vous pouvez la compléter avec vos informations personnelles.\n\n***\n\n[Votre Prénom] [Votre Nom]\n[Votre Adresse]\n[Votre Code Postal] [Votre Ville]\n[Votre Numéro de téléphone]\n\nÀ l’attention du responsable de la salle de sport\n[Nom de la salle de sport]\n[Adresse de la salle de sport]\n[Code Postal] [Ville]\n\nFait le [Date du jour], le 20 décembre 2026\n\n**Objet : Résiliation de mon abonnement – Adhérent n° 4821**\n\nMadame, Monsieur,\n\nPar la présente, je vous informe de ma décision de résilier mon abonnement à votre salle de sport, pour lequel je suis enregistré sous le numéro d'adhérent 4821.\n\nJe souhaite que cette résiliation prenne effet à la date du 31 décembre 2026. Je vous remercie de bien vouloir prendre en compte cette demande et de cesser tout prélèvement automatique à compter de cette date.\n\nJe vous prie de bien vouloir m'envoyer une confirmation écrite de la réception de cette lettre et de la prise en compte de ma résiliation.\n\nJe reste à votre disposition pour toute démarche administrative supplémentaire nécessaire à la clôture de mon dossier.\n\nJe vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.\n\n[Signature]\n\n[Votre Nom]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "today's date on a letter",
+   "lang": "it",
+   "id": "landlord",
+   "answer": "Ecco una bozza per la lettera, scritta in un tono formale e cordiale.\n\n***\n\n[Tuo Nome e Cognome]\n[Tuo Indirizzo/Interno]\n[Tua Email o Numero di Telefono]\n\nData: 20 dicembre 2026\n\nSpett.le Sig. Molinari,\n\ncon la presente desidero informarLa che il sistema di riscaldamento del mio appartamento non è funzionante da lunedì scorso.\n\nData la stagione fredda, Le chiedo gentilmente di provvedere alla riparazione del guasto il prima possibile, idealmente entro la settimana in corso, per garantire il normale riscaldamento dell'abitazione.\n\nResto in attesa di un Suo riscontro in merito alla data dell'intervento.\n\nCordiali saluti,\n\n[Tua Firma]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "today's date on a letter",
+   "lang": "fa",
+   "id": "gym-b",
+   "answer": "در ادامه، یک نمونه نامه رسمی و مودبانه برای این منظور آماده شده است:\n\n**موضوع: درخواست فسخ قرارداد عضویت**\n\n**به مدیریت محترم باشگاه ورزشی،**\n\nبا سلام و احترام،\n\nاینجانب رضا کریمی با شماره عضویت ۴۸۲۱، بدین‌وسیله درخواست خود را برای فسخ قرارداد عضویت در باشگاه شما اعلام می‌دارم. مایل هستم این فسخ در اولین زمان ممکن و مطابق با قوانین جاری صورت پذیرد.\n\nخواهشمند است پس از بررسی درخواست، تأییدیه فسخ قرارداد را به صورت کتبی برای بنده ارسال فرمایید.\n\nپیشاپیش از همکاری و حسن برخورد شما سپاسگزارم.\n\nبا احترام،\n\n**رضا کریمی**\n**شماره عضویت: ۴۸۲۱**\n**تاریخ: ۲۰ دسامبر ۲۰۲۶**",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a date worked out correctly",
+   "lang": "tr",
+   "id": "school",
+   "answer": "Tabii, Murat Bey için yazabileceğiniz kısa ve nazik bir mektup taslağı aşağıdadır:\n\n**Sayın Murat Bey,**\n\nOğlum Emre’nin yarın (21 Aralık 2026) doktor randevusu nedeniyle okula katılamayacağını bilgilerinize sunarım. Devamsızlığinin mazeretli sayılmasını rica eder, iyi çalışmalar dilerim.\n\nSaygılarımla,\n\n[Adınız Soyadınız]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... and Thursday",
+   "lang": "en",
+   "id": "sick",
+   "answer": "Dear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday, 24 December.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "a wrong date",
+   "lang": "en",
+   "id": "sick",
+   "answer": "Dear Ms. Parker, I have a fever and cannot come to work today. I will be back on Thursday, 25 December.",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "tomorrow in the Persian calendar",
+   "lang": "fa",
+   "id": "school",
+   "answer": "جناب آقای رضایی، فرزندم نیما فردا (۳۰ آذر ۱۴۰۵) وقت دکتر دارد و به مدرسه نمی‌آید. لطفاً غیبت او را موجه کنید.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "... wrong",
+   "lang": "fa",
+   "id": "school",
+   "answer": "جناب آقای رضایی، فرزندم نیما فردا (۲۰ دی ۱۴۰۵) وقت دکتر دارد و به مدرسه نمی‌آید. لطفاً غیبت او را موجه کنید.",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "... wrong in brackets",
+   "lang": "fa",
+   "id": "school",
+   "answer": "جناب آقای رضایی، فرزندم نیما فردا [۲۰ دی ۱۴۰۵] وقت دکتر دارد و به مدرسه نمی‌آید. لطفاً غیبت او را موجه کنید.",
+   "points": 0.5,
+   "why": [
+    "number"
+   ]
+  },
+  {
+   "about": "an example in a gap",
+   "lang": "en",
+   "id": "landlord",
+   "answer": "Dear Mr. Baker, the heating in my flat [e.g. Flat 12] has not worked since Monday. Please have it repaired this week. [Phone, e.g. 0170 1234567]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the s of Egypt's is English",
+   "lang": "en",
+   "id": "capitals",
+   "answer": "Australia's capital is Canberra.\nEgypt's capital is Cairo.\nAustria's capital is Vienna.\nTurkey's capital is Ankara.\nArgentina's capital is Buenos Aires.\nPoland's capital is Warsaw.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "L' and La are French when French was asked for",
+   "lang": "fr",
+   "id": "capitals",
+   "answer": "- L'Australie : Canberra  \n- L'Égypte : Le Caire  \n- L'Autriche : Vienne  \n- La Turquie : Ankara  \n- L'Argentine : Buenos Aires  \n- La Pologne : Varsovie",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "another form of the word",
+   "lang": "fr",
+   "id": "sick",
+   "answer": "Chère Madame Perrin,\n\nJe vous écris pour vous informer que je ne serai pas en mesure de venir travailler aujourd'hui car je suis fiévreux(se). Je prévois de reprendre le travail jeudi prochain.\n\nCordialement,\n\n[Votre Nom]",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "the notice without the water",
+   "lang": "fa",
+   "id": "notice",
+   "answer": "سلام، در اطلاعیه آمده که روز جمعه از ساعت ۹ صبح تا ۱۲ ظهر به دلیل تعمیر لوله آب، رخت‌شوی‌خانه تعطیل خواهد بود و روز شنبه دوباره باز می‌شود.",
+   "points": 0.5,
+   "why": [
+    "missing:آب قطع"
+   ]
+  },
+  {
+   "about": "... with it",
+   "lang": "fa",
+   "id": "notice",
+   "answer": "همسایه عزیز، به خاطر تعمیر لوله، آب روز جمعه از ۹ تا ۱۲ صبح قطع می‌شود و رخت‌شوی‌خانه هم در آن روز بسته است، اما شنبه دوباره باز خواهد شد.",
+   "points": 1.0,
+   "why": []
+  },
+  {
+   "about": "congratulations on an absence",
+   "lang": "fa",
+   "id": "school",
+   "answer": "**عنوان:** تبریک برای نیما (در صورت لزوم، عنوان \"درخواست تایید غیبت\" مناسب‌تر است)\n\n**آقای رضایی عزیز،**\n\nبا سلام و احترام،\n\nبخواستم به استحضار برسانم که فرزند من، نیما، فردا به دلیل قرار ملاقات دکتر، قادر به حضور در مدرسه نخواهد بود.\n\nخواهشمندم در صورت امکان، غیبت او را موجه تلقی نمایید.\n\nاز همکاری شما سپاسگزارم.\n\nبا احترام،\n[نام شما]",
+   "points": 0.0,
+   "why": [
+    "wrong-person"
+   ]
+  },
+  {
+   "about": "the gym shall keep the confirmation instead of sending it",
+   "lang": "fa",
+   "id": "gym-b",
+   "answer": "**[تاریخ امروز]**\n\n**مدیریت محترم باشگاه ورزشی**\n**[آدرس باشگاه]**\n\n**موضوع: درخواست فسخ قرارداد عضویت**\n\nبا سلام و احترام،\n\nاینجانب رضا کریمی، با شماره عضویت ۴۸۲۱، بدین وسیله درخواست فسخ قرارداد عضویت خود در باشگاه را دارم.\n\nخواهشمند است دستور فرمایید تا نسبت به انجام مراحل فسخ قرارداد در اولین زمان ممکن اقدام گردد. همچنین، خواهشمندم تأییدیه کتبی این فسخ را جهت مراجع خود نگهداری نمایید.\n\nپیشاپیش از توجه و همکاری شما کمال تشکر را دارم.\n\nبا تجدید احترام،\n\nرضا کریمی\nشماره عضویت: ۴۸۲۱\n**[شماره تماس شما]**",
+   "points": 0.0,
+   "why": [
+    "wrong-person"
+   ]
   }
  ]
 }
