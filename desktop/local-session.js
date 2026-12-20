@@ -12,19 +12,22 @@ function createLocalSession({ ask, log = () => {} }) {
 
     // again: the app runs already and the engine refused the session of "local" (a restored backup has another account
     // "local"). The engine gives a new one only when that account has no password; else the login asks for it.
-    // Returns '' or what is wrong.
+    // Returns '' or what is wrong. The session there is stays, whatever goes wrong: it may still work, and if not, the
+    // page says what to do. Only the question without "again" ends it, when the engine says that the login is used (409).
     async fetch({ again = false } = {}) {
       try {
         const res = await ask(again ? { again: true } : undefined);
         if (!res.ok) {
-          local.token = null;
+          if (res.status === 409 && !again) local.token = null;
           log(`local session not used (${res.status}): ${res.status === 409 ? 'accounts exist, the login is shown' : 'the engine gave none'}`);
           return res.status === 409 ? 'refused' : 'failed';
         }
-        local.token = (await res.json()).access_token || null;
+        const token = (await res.json()).access_token;
+        if (!token) return 'failed';
+        local.token = token;
         if (again) local.withPassword = null;   // the account has no password now
         log('signed in as the local user');
-        return local.token ? '' : 'failed';
+        return '';
       } catch (e) {
         log(`local session failed: ${e.message}`);
         return 'failed';

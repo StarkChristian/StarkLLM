@@ -25,13 +25,13 @@ Module._load = function (r, ...a) {
   if (r === './phonelink') return { ...m, createPhoneLink: (o) => { phone = o; return { status: () => ({}), removeDevicesOf() {}, setEnabled() {}, stop() {} }; } };
   return m;
 };
-let mode = 409, down = false, given = 'LOCAL-WITHOUT-PASSWORD'; const asked = [];
+let mode = 409, down = false, gone = false, given = 'LOCAL-WITHOUT-PASSWORD'; const asked = [];
 const mac = (c, ...p) => crypto.createHmac('sha256', process.env.SECRET_KEY).update([c, ...p].join('\\n')).digest('hex');
 const srv = http.createServer((q, s) => { let b = ''; q.on('data', (c) => { b += c; }); q.on('end', () => {
   const port = srv.address().port;
   if (q.url === '/api/v1/engine/proof') { const c = JSON.parse(b).challenge, nonce = 'a'.repeat(96); return s.end(JSON.stringify({ v: 1, nonce, port, proof: mac('starkllm-engine-proof-v1', c, nonce, String(port)) })); }
   if (q.url === '/api/v1/auth/me') { if (down) { s.statusCode = 500; return s.end('{}'); } return s.end(JSON.stringify({ username: (q.headers.authorization || '').includes('LOCAL') ? 'local' : 'second' })); }
-  if (q.url === '/api/v1/auth/desktop-session') { asked.push(b); s.statusCode = mode; return s.end(mode === 200 ? JSON.stringify({ access_token: given }) : '{}'); }
+  if (q.url === '/api/v1/auth/desktop-session') { asked.push(b); if (gone) return q.socket.destroy(); s.statusCode = mode; return s.end(mode === 200 ? JSON.stringify({ access_token: given }) : '{}'); }
   s.end('{}');
 }); });
 srv.listen(0, '127.0.0.1', async () => {
@@ -112,10 +112,18 @@ const RESTORED = `
   out.push(['another page', await renew({ sub: 'local' }, { ...ev, senderFrame: { url: 'http://192.168.0.9:3000/' } })]);
   out.push(['asked for these', asked.length]);
   mode = 423; out.push(['locked', await renew({ sub: 'local' })]); await say('locked');
-  mode = 409; out.push(['with a password', await renew({ sub: 'local' })]); await say('with a password');
+  mode = 500; out.push(['an error', await renew({ sub: 'local' })]); await say('an error');
+  gone = true; out.push(['no answer', await renew({ sub: 'local' })]); await say('no answer'); gone = false;
+  mode = 200; given = undefined; out.push(['no session in it', await renew({ sub: 'local' })]); await say('no session in it');
+  mode = 409; out.push(['refused', await renew({ sub: 'local' })]); await say('refused');
+  out.push(['always as "again"', asked.length === 5 && asked.every((b) => JSON.parse(b).again === true)]);
+  // a phone asks as the start of the app does: an account the engine only signs in then is signed in again too
+  asked.length = 0; mode = 200; given = 'LOCAL-LATER'; await phone.refreshToken(); await say('a phone asked');
+  out.push(['as at the start', asked.map((b) => Boolean(b && JSON.parse(b).again))]);
+  mode = 423; await phone.refreshToken(); await say('a phone asked while locked');
+  mode = 409;
   await H['phone:user-session'](ev, 'LOCAL-PASSWORD'); await H['phone:signed-out'](ev, 'LOCAL-PASSWORD');
   out.push(['signed out', await renew({ sub: 'local' })]); await phone.refreshToken(); await say('signed out');
-  out.push(['always as "again"', asked.every((b) => JSON.parse(b).again === true)]);
 `;
 
 test('after a restored backup only a window of "local" gets a new session, and only when the engine gives one', () => {
@@ -129,12 +137,22 @@ test('after a restored backup only a window of "local" gets a new session, and o
     ['another page', { error: 'not-allowed' }],
     ['asked for these', 0],
     ['locked', { error: 'failed' }],
-    ['locked', null, null, null],
-    ['with a password', { error: 'refused' }],
-    ['with a password', null, null, null],
+    // whatever goes wrong, the session there was stays: it may still work
+    ['locked', 'LOCAL-AFTER', 'LOCAL-AFTER', 'LOCAL-AFTER'],
+    ['an error', { error: 'failed' }],
+    ['an error', 'LOCAL-AFTER', 'LOCAL-AFTER', 'LOCAL-AFTER'],
+    ['no answer', { error: 'failed' }],
+    ['no answer', 'LOCAL-AFTER', 'LOCAL-AFTER', 'LOCAL-AFTER'],
+    ['no session in it', { error: 'failed' }],
+    ['no session in it', 'LOCAL-AFTER', 'LOCAL-AFTER', 'LOCAL-AFTER'],
+    ['refused', { error: 'refused' }],
+    ['refused', 'LOCAL-AFTER', 'LOCAL-AFTER', 'LOCAL-AFTER'],
+    ['always as "again"', true],
+    ['a phone asked', 'LOCAL-LATER', 'LOCAL-LATER', 'LOCAL-LATER'],
+    ['as at the start', [false]],
+    ['a phone asked while locked', 'LOCAL-LATER', 'LOCAL-LATER', 'LOCAL-LATER'],
     ['signed out', { error: 'refused' }],
     ['signed out', null, null, null],
-    ['always as "again"', true],
   ]);
 });
 

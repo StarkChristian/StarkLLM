@@ -2951,5 +2951,7 @@
   "The backup is restored. Please sign in with the name and password from the backup.": "تمت استعادة النسخة الاحتياطية. يُرجى تسجيل الدخول بالاسم وكلمة المرور الموجودين في النسخة الاحتياطية.",
   "If you never chose a password, please close StarkLLM completely and open it again.": "إذا لم تختر كلمة مرور من قبل، فيُرجى إغلاق StarkLLM تمامًا ثم فتحه مرة أخرى.",
   "If the account “local” in the backup has no password yet, please set one first.": "إذا لم تكن للحساب «local» في النسخة الاحتياطية كلمة مرور بعد، فيُرجى تعيين واحدة أولًا.",
-  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "تعذّر على StarkLLM تسجيل دخولك. يُرجى تسجيل الدخول باسمك وكلمة المرور، أو إغلاق StarkLLM تمامًا ثم فتحه مرة أخرى."
+  "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "تعذّر على StarkLLM تسجيل دخولك. يُرجى تسجيل الدخول باسمك وكلمة المرور، أو إغلاق StarkLLM تمامًا ثم فتحه مرة أخرى.",
+  "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "لم يُرسل سؤالك لأن جلستك كانت قد انتهت. بعد تسجيل الدخول ستجده من جديد في مربع الرسالة.",
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "لم يُرفع {name} لأن جلستك كانت قد انتهت. يُرجى إضافة الملف من جديد بعد تسجيل الدخول."
 }

@@ -131,7 +131,7 @@ export default function LoginSignup({ onLoginSuccess: signedIn }) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : t('Failed to change password.'));
       setNewSession(data.access_token);   // the session of before has ended
-      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(data.access_token); } catch (err) { /* not the desktop app */ }
+      try { window.starkllmDesktop?.phoneLink?.setUserSession?.(data.access_token); } catch { /* not the desktop app */ }
       setLocalFirst(false);
       setLocalPassword('');
       setNotice(t('The password is saved. Sign in to this account with the name “local” and this password. Now press Create Account again.'));

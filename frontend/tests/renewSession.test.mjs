@@ -82,9 +82,8 @@ test('a refused request asks for a new session; signing out by hand never does',
   const body = (name) => page.slice(page.indexOf(name), page.indexOf('\n  };', page.indexOf(name)));
   assert.doesNotMatch(body('const handleLogout ='), /renewSession|sessionEnded/);
   assert.match(body('const handleLogout ='), /localStorage\.removeItem\('token'\)/);
-  // what comes back after the sign-out finds no session any more
-  assert.match(body('const sessionEnded ='), /stored\(\) === token \? await renewSession\(token\) : null/);
-  assert.match(body('const sessionEnded ='), /if \(stored\(\) !== token\)[^\n]*return;/);
+  // what comes back after the sign-out finds no session any more (tests/sessionEnd.test.mjs)
+  assert.match(page, /const sessionEnded = \(lost\) => sessionEndRef\.current\.ended\(token, lost\);/);
 });
 
 test('the sign-in page says when the button did not work, and both restores look after the session', () => {

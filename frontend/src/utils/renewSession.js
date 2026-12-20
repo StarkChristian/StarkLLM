@@ -1,6 +1,6 @@
 // A restored backup ends the session of this window: the account in the backup has another password. On the person's own
-// PC the desktop app gets a new session for the account "local" while it has no password (desktop/main.js,
-// renewLocalSession; the engine decides). Everybody else signs in, and the sign-in page says with what.
+// PC the desktop app gets a new session for the account "local" while it has no password (desktop/local-session.js;
+// the engine decides). Everybody else signs in, and the sign-in page says with what.
 import { isolate } from './bidi';
 import { t } from '../i18n';
 

@@ -774,7 +774,7 @@ function phone() {
       engineReady: () => trust.current(apiUrl()),
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
-      refreshToken: () => local.fetch({ again: true }),
+      refreshToken: () => local.fetch(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests

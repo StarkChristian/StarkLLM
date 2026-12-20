@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
-import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
@@ -16,6 +16,7 @@ import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
 import { renewSession } from './utils/renewSession';
+import { createSessionEnd } from './utils/sessionEnd';
 import KnowledgeBase from './components/KnowledgeBase';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
@@ -273,6 +274,7 @@ export default function App() {
     try { old = localStorage.getItem('token'); } catch { /* no storage */ }
     if (old) { forgetSession(old); forgetSearchSession(old); endSession(old, window.starkllmDesktop?.phoneLink); }
     unsentRef.current.clear();
+    sessionEndRef.current.forget();
     answers.all().forEach((a) => answers.stop(a));
     leaveChat();
     setToken(null);
@@ -289,15 +291,25 @@ export default function App() {
     setLoadingWorkspaces(false);
   };
 
-  // The engine refused the session of this page (401): after a restored backup the desktop app may have a new one
-  // (utils/renewSession.js); else the sign-in page. Signing out by hand never comes here.
-  const sessionEnded = async () => {
-    const stored = () => { try { return localStorage.getItem('token'); } catch { return token; } };
-    const next = stored() === token ? await renewSession(token) : null;
-    if (stored() !== token) { if (stored()) setToken(stored()); return; }   // signed out, or signed in again, meanwhile
-    if (next) setToken(next);
-    else handleLogout();
-  };
+  // The engine refused the session of this page (401): a new one, or the sign-in page; a question on its way goes back
+  // into the message box (utils/sessionEnd.js). Signing out by hand never comes here.
+  const sessionEndRef = useRef(null);
+  if (!sessionEndRef.current) {
+    const here = () => ({ workspaceId: activeWorkspaceRef.current?.id, chatId: activeChatIdRef.current });
+    sessionEndRef.current = createSessionEnd({
+      stored: () => { try { return localStorage.getItem('token'); } catch { return null; } },
+      renew: renewSession,
+      signIn: setToken,
+      signOut: () => { const place = here(); handleLogout(); placeRef.current = place; }, // the same chat after signing in
+      waiting: () => answers.all().filter((a) => a.asked && !a.received).map((a) => Object.assign(a.asked, { chatId: a.chatId })),
+      typed: () => { const d = drafts.get(draftKey(here().workspaceId, here().chatId)); return { text: d.text, file: d.image && d.image.file, ...here() }; },
+      tell: ({ upload }) => toast.warning(upload ? notUploaded(upload) : t('Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.'), 20000),
+      drafts,
+      boxOf: draftKey,
+    });
+  }
+  const sessionEnded = (lost) => sessionEndRef.current.ended(token, lost);
+  const notUploaded = (name) => t('{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.', { name: isolate(name) });
 
   // ── The answer being written (utils/chatTurn.js) ──
   const headersRef = useRef(getHeaders);
@@ -501,12 +513,15 @@ export default function App() {
       setChats(data);
       if (data.length > 0) {
         // the chat that was open before a reload, else the most recent one
-        const chatId = chatToOpen(data, workspaceId, placeRef.current);
+        const chatId = chatToOpen(data, workspaceId, placeRef.current.chatId ? placeRef.current : { workspaceId, chatId: activeChatIdRef.current });
         placeRef.current = {};
         await loadChat(chatId);
+        const chatIds = data.map((c) => c.id);
+        sessionEndRef.current.opened({ session: token, workspaceId, chatIds, chatId: chatIds.includes(activeChatIdRef.current) ? activeChatIdRef.current : chatId });
       } else {
         setActiveChatId(null);
         setMessages(withUnsent([], unsentRef.current.get(null, workspaceId), unsentNote()));  // the start page with suggestions
+        sessionEndRef.current.opened({ session: token, workspaceId, chatIds: [], chatId: null });
       }
     } catch (err) {
       console.error('Error fetching chats:', err);
@@ -1085,6 +1100,13 @@ export default function App() {
     }
   };
 
+  // the session had ended when this question came to the engine: it leaves the chat and goes back into the message box
+  const refusedQuestion = async (answer) => {
+    answer.failed = true;
+    setMessages(prev => withoutTurn(prev, answer.turnId));
+    await sessionEnded({ question: answer.stopped ? null : Object.assign(answer.asked, { chatId: answer.chatId }) });
+  };
+
   // ── A question about an image (docs/roadmap-2026-12.md, R2): a vision model of the local Ollama answers ──
   // followUp: a question about the image of the question before ({ question, answer } of that one)
   const handleImageQuestion = async (text, file, followUp = null) => {
@@ -1105,6 +1127,7 @@ export default function App() {
     }
     const answer = answers.begin({ turnId, chatId: activeChatId, view: viewRef.current });
     answer.workspaceId = activeWorkspace.id;
+    answer.asked = { text: question, file, workspaceId: activeWorkspace.id, chatId: activeChatId };
     try {
       await answers.settled(answer);
       if (answer.stopped) return;
@@ -1122,7 +1145,8 @@ export default function App() {
       }
       form.append('image', file, file.name || 'image.png');
       const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: answer.controller.signal });
-      if (res.status === 401) { sessionEnded(); return; }
+      if (res.status === 401) { await refusedQuestion(answer); return; }
+      answer.received = true;
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
         setAnswer(t('None of the installed AI models can see images. Install a vision model, for example {model} (about 6 GB), in the model list, then ask again.', { model: (j.detail && j.detail.suggest) || 'qwen2.5vl:7b' }));
@@ -1260,6 +1284,7 @@ export default function App() {
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
     const answer = answers.begin({ chatId: activeChatId, view: viewRef.current });
     answer.workspaceId = activeWorkspace.id;
+    answer.asked = { text, workspaceId: activeWorkspace.id, chatId: activeChatId };
     setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
 
@@ -1319,7 +1344,8 @@ export default function App() {
           })
         });
 
-      if (response.status === 401) { sessionEnded(); return; }
+      if (response.status === 401) { await refusedQuestion(answer); return; }
+      answer.received = true;
       if (!response.ok) {
         const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
         const why = (refused && typeof refused.detail === 'string' && engineText(refused.detail)) || '';
@@ -1495,7 +1521,8 @@ export default function App() {
   // Deletes the message at this place and all after it, in the chat and on the screen; nothing of it is in the next prompt.
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
-  const handleTruncateChat = async (message) => {
+  // newText: the changed question that is asked after it; it is kept when the session had ended.
+  const handleTruncateChat = async (message, newText = '') => {
     stopAnswer(); // an answer that is still written would come back
     await answers.settled(place());
     const list = messagesRef.current;
@@ -1513,7 +1540,10 @@ export default function App() {
           ...cut,
         })
       });
-      if (res.status === 401) { sessionEnded(); return false; }
+      if (res.status === 401) {
+        await sessionEnded({ question: newText ? { text: newText, file: message.imageFile, workspaceId: activeWorkspace?.id, chatId: activeChatIdRef.current } : null });
+        return false;
+      }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
       setMessages(list.slice(0, index));
       return true;
@@ -1543,7 +1573,7 @@ export default function App() {
   const handleEditMessage = async (index, newText) => {
     const edited = messages[index];
     if (!edited) return;
-    const success = await handleTruncateChat(edited);
+    const success = await handleTruncateChat(edited, newText);
     if (!success) return;
     if (edited && edited.imageFile) { await handleImageQuestion(newText, edited.imageFile); return; }
     await handleSendMessage(newText);
@@ -1579,7 +1609,11 @@ export default function App() {
       throw new Error(errorMsg);
     }
 
-    if (response.status === 401) { sessionEnded(); return; }
+    if (response.status === 401) {
+      setLine({ content: notUploaded(file.name) });
+      await sessionEnded({ upload: file.name });
+      return;
+    }
     if (!response.ok) {
       let errorMsg = t('Upload failed');
       // Determine a human-readable error based on HTTP status

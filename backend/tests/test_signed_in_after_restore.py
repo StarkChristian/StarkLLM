@@ -105,6 +105,21 @@ def test_after_signing_out_of_an_account_with_a_password_there_is_no_new_session
     assert e.value.status_code == 409
 
 
+def test_an_account_of_an_older_version_keeps_its_session_and_the_start_of_the_app(own):
+    from app.api import auth
+    from app.db.models import User
+    first = auth.desktop_session(db=own)["access_token"]
+    local = own.query(User).one()
+    local.own_password = local.own_password_for = None      # 2.7.0 or older: not known whether it has a password
+    own.commit()
+    with pytest.raises(HTTPException) as e:
+        auth.desktop_session(auth.DesktopSession(again=True), db=own)
+    assert e.value.status_code == 409
+    assert auth.get_current_user(token=first, db=own).username == "local"
+    later = auth.desktop_session(db=own)["access_token"]     # what a start and a phone ask
+    assert auth.get_current_user(token=later, db=own).username == "local"
+
+
 def test_while_the_protection_is_locked_there_is_no_session(own, monkeypatch):
     from fastapi.testclient import TestClient
     from app.core.protection import ProtectionState

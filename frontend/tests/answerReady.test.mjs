@@ -54,7 +54,7 @@ test('the app tells it, marks failed answers, and a click opens the chat also in
   const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
   const app = read('App.jsx');
   assert.match(app, /onEnd: \(answer\) => tellReady\(answer\)/);
-  assert.equal(app.match(/answer\.failed = true;/g).length, 2);
+  assert.equal(app.match(/answer\.failed = true;/g).length, 3);   // a question, one about an image, one the engine refused (401)
   assert.match(app, /useAnswerNotice\(\{ workspaces, activeChatId, show: setActiveView, go: handleNavigateFromSearch \}\);/);
   // the workspace opens the chat that was asked for, not its newest one
   assert.match(app, /placeRef\.current = \{ workspaceId: ws\.id, chatId: item\.id \};\n\s*handleSelectWorkspace\(ws\);/);
