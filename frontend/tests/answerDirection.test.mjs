@@ -308,7 +308,8 @@ test('the chat, the summary and the studio use this renderer and the class its C
   const chat = read('components/ChatArea.jsx');
   assert.match(chat, /import \{ answerDirections \} from '\.\.\/utils\/answerBidi';/);
   assert.match(chat, /\nanswerDirections\(md\);/);
-  assert.equal((chat.match(/className="bidi-text" dangerouslySetInnerHTML=\{\{ __html: md\.render\(/g) || []).length, 3);
+  assert.equal((chat.match(/<RenderedText [^\n]*md=\{md\}/g) || []).length, 3);
+  assert.match(read('components/RenderedText.jsx'), /className="bidi-text" dangerouslySetInnerHTML=\{\{ __html: md\.render\(/);
   for (const file of ['components/SummaryModal.jsx', 'components/StudioModal.jsx']) {
     const source = read(file);
     assert.match(source, /const md = answerDirections\(/, file);

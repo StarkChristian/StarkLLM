@@ -10,6 +10,7 @@ const i18n = require('../i18n');
 
 const ROOT = path.join(__dirname, '..');
 const SOURCES = ['main.js', 'privacy-level.js', 'updates.js', 'engine.js', 'diagnostics.js', 'ollama-install.js', 'native-engine.js', 'webtask.js', 'mcp.js', 'export-pdf.js', 'mac-menu.js', 'native-confirm.js', 'offline-choice.js', 'schedule-values.js', 'webtask-texts.js'];
+SOURCES.push('webtask-bar-words.js', 'webtask-line.js');
 const LITERAL = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`;
 // t('...') and status('...') (also the two branches of status(cond ? 'a' : 'b'))
 const CALLS = [new RegExp(String.raw`(?<![\w.])t\(\s*${LITERAL}`, 'g'), new RegExp(String.raw`(?<![\w.])status\(\s*(?:[\w.]+\s*\?\s*)?${LITERAL}(?:\s*:\s*${LITERAL})?`, 'g')];
@@ -26,6 +27,8 @@ function collectKeys() {
   // the languages' own words in the splash screen and tray
   return [...keys];
 }
+
+SOURCES.push('page-menu.js', 'answer-notice.js');
 
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 const CODES = i18n.LANGUAGES.filter((c) => c !== 'en');

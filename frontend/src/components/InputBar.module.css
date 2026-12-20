@@ -57,7 +57,7 @@
 }
 
 .textarea {
-  flex: 1;
+  flex: none;   /* the box is a column: its height comes from the text (InputBar.jsx), flex: 1 kept it at one line */
   background: transparent;
   border: none;
   color: var(--text-primary);

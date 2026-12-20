@@ -189,6 +189,15 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       return () => ipcRenderer.removeListener('phone:changed', handler);
     },
   },
+  // "Your answer is ready" (answer-notice.js): the page names the chat, a click on the notice opens it
+  answers: {
+    ready: (place) => ipcRenderer.send('answer:ready', { workspaceId: Number(place && place.workspaceId) || 0, chatId: Number(place && place.chatId) || 0 }),
+    onOpen: (cb) => {
+      const handler = (_event, place) => cb(place);
+      ipcRenderer.on('answer:open', handler);
+      return () => ipcRenderer.removeListener('answer:open', handler);
+    },
+  },
   // Web tasks (docs/web-tasks.md): StarkLLM does a task on websites in its own browser window. Each step, each
   // question for the user and the answer come as events; the page answers questions with reply().
   webTask: {
@@ -233,6 +242,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     pageText: () => ipcRenderer.invoke('webtask:page'),
     showWindow: () => ipcRenderer.invoke('webtask:show'),
     openBrowser: () => ipcRenderer.invoke('webtask:open-browser'),
+    // the colours of the chosen theme for the browser window (checked in webtask-titlebar.js)
+    theme: (colours) => ipcRenderer.invoke('webtask:theme', colours && typeof colours === 'object' ? { ...colours } : null),
     // scheduled web tasks (docs/roadmap-2026-12.md, R5): looking only, run by the desktop app
     schedules: {
       list: () => ipcRenderer.invoke('webtask:schedules'),

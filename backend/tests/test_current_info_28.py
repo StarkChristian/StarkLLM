@@ -154,8 +154,8 @@ def test_the_notice_language_is_the_one_rule_of_the_chat():
     assert current_info.APP_LANGUAGES == chat.APP_LANGUAGES or set(current_info.APP_LANGUAGES) == set(chat.APP_LANGUAGES)
     for _, text in YES:
         assert notice_language(text, "it") == chat.notice_language(text, "it")
-    assert notice_language("Any breaking news?", "de", "en") == "de"  # the interface before the rule's language
-    assert notice_language("Any breaking news?", None, "en") == "en"
+    assert notice_language("Breaking news?", "de", "en") == "de"  # the interface before the rule's language
+    assert notice_language("Breaking news?", None, "en") == "en"
     assert notice_language("What is the news today?", "de", "en", wished="French") == "fr"
 
 

@@ -3,6 +3,7 @@ import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
+import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
@@ -46,6 +47,8 @@ import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { useDraftKeeper } from './hooks/useDraft';
+import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
 import { chatExportActions } from './utils/chatExportActions';
 import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
@@ -85,6 +88,7 @@ export default function App() {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   useEffect(() => { activeChatIdRef.current = activeChatId; }, [activeChatId]);
+  useDraftKeeper({ token, username, workspaceId: activeWorkspace?.id, chatId: activeChatId }); // unsent text, per chat
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const chatSearchQueryRef = useRef(chatSearchQuery);
   useEffect(() => {
@@ -290,6 +294,7 @@ export default function App() {
         if (stored && stored.chat_id && !answer.chatId) showChatOf(answer, stored.chat_id);
       },
       onChange: () => setAnswersChanged(n => n + 1),
+      onEnd: (answer) => tellReady(answer), // a notice of the computer, when it took long
     });
   }
   const answers = answersRef.current;
@@ -719,7 +724,8 @@ export default function App() {
 
   // a chat or a document went into the trash, was deleted for good, or came back (components/Trash.jsx)
   const openBeforeTrash = useRef(null);
-  useTrashChanged(({ kind, id, workspaceId, gone }) => {
+  useTrashChanged(({ kind, id, workspaceId, gone, forever }) => {
+    if (kind === 'chat' && forever) drafts.forget(draftKey(null, id)); // in the trash the unsent text stays with its chat
     if (!activeWorkspace || (workspaceId && workspaceId !== activeWorkspace.id)) return;
     if (kind === 'document') {
       if (gone) setWorkspaceDocs(prev => prev.filter(d => d.id !== id));
@@ -1126,6 +1132,7 @@ export default function App() {
       }
     } catch (err) {
       if (!answer.stopped) {
+        answer.failed = true;
         console.error('Image question error:', err);
         setAnswer(t('The question about the image could not be answered.'));
       }
@@ -1381,6 +1388,7 @@ export default function App() {
       // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
       if (!answer.stopped) {
         console.error('Error sending message:', err);
+        answer.failed = true;
         const problem = sendProblem(err, answer.text);
         if (problem === 'cut') {
           // what there is of the answer stays, with the note that it is not whole
@@ -1429,34 +1437,28 @@ export default function App() {
 
   // ── Global Search Navigation ──
   const handleNavigateFromSearch = async (item) => {
+    const ws = workspaces.find(w => w.id === (item.type === 'workspace' ? item.id : item.workspace_id));
     if (item.type === 'workspace') {
-      const ws = workspaces.find(w => w.id === item.id);
       if (ws) handleSelectWorkspace(ws);
       return;
     }
     if (item.type === 'document') {
-      if (item.doc_type === 'knowledge_base') {
-        setActiveView('knowledge-base');
-      } else {
-        const ws = workspaces.find(w => w.id === item.workspace_id);
-        if (ws) handleSelectWorkspace(ws);
-      }
+      if (item.doc_type === 'knowledge_base') setActiveView('knowledge-base');
+      else if (ws) handleSelectWorkspace(ws);
       return;
     }
     if (item.type === 'chat') {
-      const ws = workspaces.find(w => w.id === item.workspace_id);
       if (ws && ws.id !== activeWorkspace?.id) {
-        // Switch workspace first, then load the chat
-        setActiveWorkspace(ws);
-        setActiveView('chat');
-        // Load chat after workspace change completes
-        await loadChat(item.id);
+        // the workspace opens this chat (fetchAndLoadInitialChat), not its newest one
+        placeRef.current = { workspaceId: ws.id, chatId: item.id };
+        handleSelectWorkspace(ws);
       } else {
         setActiveView('chat');
         await loadChat(item.id);
       }
     }
   };
+  useAnswerNotice({ workspaces, activeChatId, show: setActiveView, go: handleNavigateFromSearch });
 
   // Deletes the message at this place and all after it, in the chat and on the screen; nothing of it is in the next prompt.
   const messagesRef = useRef(messages);
@@ -1782,6 +1784,7 @@ export default function App() {
         onOpenModelHub={() => setShowModelHub(true)}
         onOpenStudio={() => setShowStudio(true)}
         writingChatIds={answers.all().map((a) => a.chatId).filter(Boolean)}
+        offline={offline} webTask={webTaskBusy}
       />
       </div>
 
@@ -1899,6 +1902,7 @@ export default function App() {
               onStopGeneration={handleStopGeneration}
               token={token}
               activeWorkspace={activeWorkspace}
+              chatId={activeChatId}
               onOpenKbSettings={() => setShowKbModal(true)}
             />
           </div>

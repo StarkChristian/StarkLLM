@@ -16,7 +16,7 @@ Pins live on the chat (Chat.pins, JSON); deleting a message or a document drops 
 import json
 import logging
 
-from app.services import context_budget, untrusted
+from app.services import context_budget, summary_sections, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -194,7 +194,9 @@ def files_of(rows) -> list:
 def with_files(summary: str, files: list) -> str:
     """The summary with the file names the model left out added under DOCUMENTS AND FILES."""
     files = [untrusted.safe_name(f, 120) for f in files]
-    missing = [f for f in files if f and f not in (summary or "")]
+    # a warning that names the file is not the list of files
+    named = "\n".join(ln for name, lines in summary_sections.read(summary).items() if name != summary_sections.WARNINGS for ln in lines)
+    missing = [f for f in files if f and f not in named]
     if not missing:
         return summary
     lines = (summary or "").rstrip().split("\n")

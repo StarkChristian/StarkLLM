@@ -15,7 +15,7 @@ const model = http.createServer((q, r) => {
   q.resume();
   q.on('end', () => {
     // where the model runs (model-host.js): on this PC
-    if (q.url === '/api/show') { r.setHeader('content-type', 'application/json'); return r.end('{}'); }
+    if (q.url === '/api/show' || q.url === '/api/ps') { r.setHeader('content-type', 'application/json'); return r.end('{}'); }
     const next = steps.shift();
     const message = next ? { role: 'assistant', content: '', tool_calls: [{ function: typeof next === 'string' ? { name: 'run_command', arguments: { command: next } } : { name: 'write_file', arguments: next } }] }
       : { role: 'assistant', content: '', tool_calls: [{ function: { name: 'finish', arguments: { answer: 'done' } } }] };
