@@ -45,6 +45,25 @@ def test_a_model_larger_than_the_card_runs_partly_on_the_processor():
     assert 18 * GB < r["need_bytes"] < 19 * GB
 
 
+def test_a_measured_model_is_judged_by_what_it_really_takes_on_the_card():
+    e4b, rtx_6 = int(6.58 * GB), pc(16, 6)
+    r = model_fit.assess(e4b, rtx_6, name="gemma4:e4b")
+    assert (r["fit"], r["reason"], r["need_bytes"]) == ("good", "gpu", int(4.9 * GIB))      # the estimate says 7.1 GB
+    assert model_fit.assess(e4b, pc(16, 4), name="gemma4:e4b")["reason"] == "split"
+    assert model_fit.assess(int(8.02 * GB), pc(32, 9.6), name="gemma4:12b")["reason"] == "split"  # it takes more than estimated
+    # only on a graphics card of its own, and only exactly the measured file: everything else is estimated as before
+    for size, hw, name in [(e4b, pc(16), "gemma4:e4b"), (e4b, RADEON_780M, "gemma4:e4b"), (e4b, rtx_6, "gemma4:e4b-it-fp16"),
+                           (int(18.7 * GB), RTX_24, "gemma4:26b"), (SIZES["qwen3:8b"], RTX_8, "qwen3:8b")]:
+        assert model_fit.assess(size, hw, name=name) == model_fit.assess(size, hw), name
+
+
+def test_the_model_lists_use_the_measured_value(monkeypatch):
+    from app.api import models_router
+    monkeypatch.setattr(models_router.llm_service, "get_detailed_models", lambda: [{"name": "gemma4:e4b", "size": int(6.58 * GB)}])
+    monkeypatch.setattr(models_router.model_fit, "detect_hardware", lambda: pc(16, 6))
+    assert models_router.get_detailed_models()["models"][0]["fit"]["reason"] == "gpu"
+
+
 def test_a_model_larger_than_card_and_memory_will_not_fit():
     r = model_fit.assess(40 * GB, RTX_8)
     assert (r["fit"], r["reason"]) == ("no", "memory")

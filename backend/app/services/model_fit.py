@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 
 GIB = 1024 ** 3
 TIERS_FILE = Path(__file__).resolve().parent.parent / "core" / "model_tiers.json"
+_MEASURED = {name.lower(): m["gpu_gb"] for m in json.loads(TIERS_FILE.with_name("model_memory.json").read_text(encoding="utf-8"))["models"]
+             for name in m["names"]}
 HARDWARE_FILE = "hardware.json"   # in the data folder, written by the desktop app
 
 # A model needs its file in memory plus room for the conversation (the context cache and the work buffers): at least
@@ -43,6 +45,11 @@ def need_bytes(size_bytes: float) -> int:
     """Memory a model needs to run: its size on disk plus the context overhead."""
     size = max(0.0, float(size_bytes or 0))
     return int(size + max(CONTEXT_MIN, CONTEXT_SHARE * size))
+
+
+def measured_gpu_bytes(name: str) -> int:
+    """Video memory measured for exactly this model (core/model_memory.json); 0 when it was not measured."""
+    return int(_MEASURED.get((name or "").strip().lower(), 0) * GIB)
 
 
 def ram_budget(ram_total: float) -> int:
@@ -68,8 +75,8 @@ def unified_graphics(hw: dict):
     return next((g for g in (hw or {}).get("gpus") or [] if g.get("kind") == "unified" and (g.get("vram_total") or 0) > 0), None)
 
 
-def assess(size_bytes: float, hw: dict, installed: bool = False) -> dict:
-    """Whether a model of this size on disk fits the PC.
+def assess(size_bytes: float, hw: dict, installed: bool = False, name: str = "") -> dict:
+    """Whether a model of this size on disk fits the PC. name: for a model whose video memory was measured.
 
     Returns {fit: "good" | "tight" | "no", reason, need_bytes, size_bytes, vram_bytes, ram_bytes, disk_free}.
     reason: gpu (all on the graphics card), igpu (integrated graphics), cpu (small enough for the processor),
@@ -103,7 +110,10 @@ def assess(size_bytes: float, hw: dict, installed: bool = False) -> dict:
         if need <= out["pool_bytes"]:
             return result("good", "unified")
         return result("tight", "unified_split") if need <= budget else result("no", "memory")
-    if card and need <= vram * GPU_USABLE:
+    # all on the card: the measured value counts. Split between card and memory was not measured, so there the estimate stays
+    on_card = measured_gpu_bytes(name) or need
+    if card and on_card <= vram * GPU_USABLE:
+        out["need_bytes"] = on_card
         return result("good", "gpu")
     if not card and igpu and need <= vram:
         return result("good", "igpu")
@@ -316,13 +326,13 @@ def recommendation(hw: dict, sizes: dict, tiers: list = None, language: str = No
     def pick(kind):
         names = [tier[kind], *tier.get(kind + "_also", [])]
         # only models that run on this PC; the first one is the tier's own
-        others = [n for n in names[1:] if assess(sizes.get(n, 0), hw, installed=True)["fit"] != "no"]
+        others = [n for n in names[1:] if assess(sizes.get(n, 0), hw, installed=True, name=n)["fit"] != "no"]
         # a chat model without tools does not take the place of one that has them: it is only named ("for_chat")
         chat_only = [n for n in others if kind == "text" and model_languages.tools(n, languages) is False]
         names = names[:1] + [n for n in others if n not in chat_only]
         part = "pictures" if kind == "vision" else "grades"
         name = model_languages.best(names, language, languages, part)
-        out = {"name": name, **assess(sizes.get(name, 0), hw), "grade": model_languages.grade(name, language, languages, part)}
+        out = {"name": name, **assess(sizes.get(name, 0), hw, name=name), "grade": model_languages.grade(name, language, languages, part)}
         if chat_only and out["grade"] == "poor":
             better = model_languages.best([name, *chat_only], language, languages)
             if model_languages.grade(better, language, languages) in ("usable", "good"):

@@ -70,7 +70,7 @@ def get_detailed_models(language: Optional[str] = None):
     hw = model_fit.detect_hardware()
     for m in models:
         if isinstance(m, dict):
-            m["fit"] = model_fit.assess(m.get("size") or 0, hw, installed=True)
+            m["fit"] = model_fit.assess(m.get("size") or 0, hw, installed=True, name=m.get("name") or "")
             m["language_grade"] = model_languages.grade(m.get("name") or "", language)
     # best_chat: the model used when the chosen one is not installed (one rule for the web UI and the chat)
     return {"models": models, "best_chat": model_choice.best_chat_model(models, hw, language)}
@@ -85,7 +85,7 @@ def get_model_catalog(language: Optional[str] = None):
     rec = model_fit.recommendation(hw, _catalog_sizes(), language=language)
     for item in catalog:
         item["size_bytes"] = model_fit.parse_size(item.get("size"))
-        item["fit"] = model_fit.assess(item["size_bytes"], hw, installed=bool(item.get("is_installed")))
+        item["fit"] = model_fit.assess(item["size_bytes"], hw, installed=bool(item.get("is_installed")), name=item["name"])
         item["language_grade"] = model_languages.grade(item["name"], language, part="pictures" if item["category"] == "Vision" else "grades")
         item["recommended"] = ("text" if item["name"] == rec["text"]["name"]
                                else "vision" if item["name"] == rec["vision"]["name"] else None)

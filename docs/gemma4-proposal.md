@@ -59,6 +59,20 @@ the Model Hub says, in the language of the user: "This model needs a newer Ollam
 version 0.17.1. Please update Ollama (ollama.com/download), then install the model again." `min_ollama` stands in
 `backend/app/core/model_languages.json`. If Ollama does not say its version, the download starts as before.
 
+## Measured video memory instead of the estimate
+
+Built on this branch. The app estimates the memory of a model from its file (file + 15 %, at least 0.6 GB). For
+`gemma4:e4b` that gives 7.1 GB, measured were 4.6 to 4.9. A card with 6 GB would be told "partly on the processor", although
+the model fits.
+
+- `backend/app/core/model_memory.json` names the measured models with the most they took (window 16384).
+- It counts only for exactly these files and only on a graphics card of its own. Without one, on integrated graphics and on
+  a Mac the estimate stays, also when a model is split between card and memory: none of that was measured.
+- All other models are judged as before. `gemma4:26b` too: it is another file than the measured one.
+- Not measured: a picture in the question. `gemma4:e4b` has a part of 1 GB for pictures. If it comes on top, a card with
+  6 GB is too small, so measure this before gemma4 is offered for pictures on such a card.
+- A new model gets a line only after a measurement: the number `nvidia-smi` shows with the model, less the one without it.
+
 ## Open before a change
 
 1. The harder test with tools.

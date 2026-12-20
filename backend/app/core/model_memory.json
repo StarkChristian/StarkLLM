@@ -1,0 +1,14 @@
+{
+  "_about": [
+    "Video memory that models really take, measured: backend/app/services/model_fit.py uses it instead of its estimate from",
+    "the file size, only for a graphics card of its own. A model that is not named here is estimated as before.",
+    "names: the exact names in Ollama (all of them the same file). gpu_gb: the most of the windows 4096, 8192 and 16384,",
+    "alone on the card, text only. Measured on 20 Dec 2026 (docs/gemma4-proposal.md).",
+    "gemma4:26b is another file than the measured 26b-a4b-it-q4_K_M, so it is not named."
+  ],
+  "models": [
+    {"names": ["gemma4:e4b", "gemma4:e4b-it-q4_K_M"], "gpu_gb": 4.9},
+    {"names": ["gemma4:12b", "gemma4:12b-it-q4_K_M"], "gpu_gb": 8.8},
+    {"names": ["gemma4:26b-a4b-it-q4_K_M"], "gpu_gb": 18.1}
+  ]
+}
