@@ -20,10 +20,6 @@ on:
         required: false
         default: ''
 
-  push:
-    branches: [fix/small-model-answers]
-    paths: ['.github/workflows/model-names.yml']
-
 permissions:
   contents: read
 
@@ -36,24 +32,18 @@ jobs:
       - run: python3 scripts/check-model-names.py
 
   first-answer:
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        include:
-          - {models: 'qwen3:4b', engine: 'main'}
-          - {models: 'qwen3:4b,qwen3:4b-instruct', engine: 'fix/small-model-answers'}
+    if: inputs.models != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      MODELS: ${{ matrix.models }}
+      MODELS: ${{ inputs.models }}
       PYTHONUTF8: '1'
       OLLAMA_NO_CLOUD: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ matrix.engine }}
+          ref: ${{ inputs.engine || github.ref }}
           path: engine
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -86,7 +76,13 @@ jobs:
           for i in $(seq 90); do curl -fs http://127.0.0.1:8000/health && break; sleep 2; done
           curl -fsS http://127.0.0.1:8000/health
       - name: First answers
-        run: cd eval/first-answer && python probe.py "$MODELS"
+        run: python eval/first-answer/run.py --models "$MODELS" --out first-answer.jsonl
       - name: Log of the engine
         if: always()
         run: tail -120 "$RUNNER_TEMP/engine.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: first-answer
+          path: first-answer.jsonl
+          retention-days: 30

@@ -6,7 +6,7 @@ it. Asked with "think": false, Ollama hands the thought over as the answer itsel
 notes to itself, and two German sentences took 442 seconds on a processor (20 Dec 2026, eval/first-answer).
 
 The thought is given to the model ready-made and ended, with the sentence Qwen itself names for a limited thought; the
-model then writes its answer at once (the same two sentences: 8 seconds). An empty thought does not do it: the model
+model then writes its answer at once (the same two sentences: 7 seconds). An empty thought does not do it: the model
 then thinks in the answer. "think": true makes Ollama read this thought, and keep any other one apart.
 
 Which models these are is read from their template, not from their name. A request with a schema for the answer ("format")
