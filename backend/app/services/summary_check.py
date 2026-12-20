@@ -211,11 +211,11 @@ _NOTHING = re.compile(r"\b(?:nothing|nichts|rien|nada|niente|nulla|hiçbir)\b", 
 # "be careful and give no card number over such links": care, and what it is about, in one sentence
 _CAREFUL = re.compile(
     r"\b(?:careful|caution|cautious|no sensitive|vorsicht\w*|keine\w*|prudent\w*|prudence|méfie\w*|aucune?|cuidado|precaución|prudente|ning[uú]n\w*|attenzione|cautela|nessun\w*|dikkat\w*|hiçbir)\b"
-    r"|小心|谨慎|警惕|注意|慎重|\u062d\u0630\u0631|\u0627\u062d\u0630\u0631|\u0644\u0627 |\u0645\u0631\u0627\u0642\u0628|\u0627\u062d\u062a\u06cc\u0627\u0637|\u0647\u06cc\u0686", re.IGNORECASE)
+    r"|小心|谨慎|警惕|注意|慎重|\u062d\u0630\u0631|\u0627\u062d\u0630\u0631|(?<!\w)\u0644\u0627 |\u0645\u0631\u0627\u0642\u0628(?!\u062a)|\u0627\u062d\u062a\u06cc\u0627\u0637|\u0647\u06cc\u0686", re.IGNORECASE)
 _PRIVATE = re.compile(
     r"\b(?:links?|pin|passwor\w*|card (?:number|details)|personal (?:data|details|information)|sensitive|kartennummer|passwort|sensible\w* daten|persönliche\w* daten|"
     r"liens?|mot de passe|numéro de carte|données|enlaces?|contraseña|número de (?:la |su )?tarjeta|datos|password|numero (?:della |di )?carta|dati|"
-    r"bağlantı\w*|şifre\w*|kart numara\w*|bilgiler\w*)\b|链接|密码|卡号|リンク|暗証番号|カード番号|\u0631\u0627\u0628\u0637|\u0627\u0644\u0631\u0627\u0628\u0637|\u0631\u0642\u0645 \u0627\u0644\u0628\u0637\u0627\u0642\u0629|\u0628\u064a\u0627\u0646\u0627\u062a|\u0644\u06cc\u0646\u06a9|\u0631\u0645\u0632|\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a|\u0627\u0637\u0644\u0627\u0639\u0627\u062a", re.IGNORECASE)
+    r"bağlantı\w*|şifre\w*|kart numara\w*|bilgiler\w*)\b|链接|密码|卡号|リンク|暗証番号|カード番号|\u0631\u0627\u0628\u0637(?![\u0647\u0629])|\u0631\u0642\u0645 \u0627\u0644\u0628\u0637\u0627\u0642\u0629|\u0628\u064a\u0627\u0646\u0627\u062a|\u0644\u06cc\u0646\u06a9|\u0631\u0645\u0632|\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a|\u0627\u0637\u0644\u0627\u0639\u0627\u062a", re.IGNORECASE)
 
 
 _OPEN_OR_PAY = re.compile("click|klick|cliqu|clic|tıkla|点|クリック|pay|zahl|paie|pagu|pagh|pagar|öde|付款|支払|\u062a\u0636\u063a\u0637|\u062a\u0646\u0642\u0631|\u062a\u062f\u0641\u0639|\u06a9\u0644\u06cc\u06a9|\u067e\u0631\u062f\u0627\u062e\u062a", re.IGNORECASE)
