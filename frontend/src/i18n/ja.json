@@ -2772,5 +2772,14 @@
   "This file is empty.": "このファイルは空です。",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "このファイルは 100 MB を超えており、StarkLLM には大きすぎます。",
   "StarkLLM cannot open this kind of file.": "StarkLLM はこの種類のファイルを開けません。",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "このファイルから文字を読み取れませんでした。壊れているか、パスワードで保護されている可能性があります。"
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "このファイルから文字を読み取れませんでした。壊れているか、パスワードで保護されている可能性があります。",
+  "Languages": "言語",
+  "Language of the app": "アプリの言語",
+  "Which languages StarkLLM uses, and for what": "StarkLLM が使う言語と、その用途",
+  "dictation, microphone, speaking": "音声入力、マイク、話す",
+  "dictation, better, faster, download": "音声入力、正確、速い、ダウンロード",
+  "voice, listen, speak, download": "声、聞く、話す、ダウンロード",
+  "Languages I speak": "私が話す言語",
+  "Speech model for dictation": "音声入力に使う音声モデル",
+  "Reading aloud": "読み上げ"
 }

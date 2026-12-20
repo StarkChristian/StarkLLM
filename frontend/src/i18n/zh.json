@@ -2772,5 +2772,14 @@
   "This file is empty.": "此文件是空的。",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "此文件超过 100 MB，对 StarkLLM 来说太大。",
   "StarkLLM cannot open this kind of file.": "StarkLLM 无法打开这种文件。",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM 无法从此文件中读取任何文字。文件可能已损坏或受密码保护。"
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM 无法从此文件中读取任何文字。文件可能已损坏或受密码保护。",
+  "Languages": "语言",
+  "Language of the app": "应用的语言",
+  "Which languages StarkLLM uses, and for what": "StarkLLM 使用哪些语言，以及用在哪里",
+  "dictation, microphone, speaking": "听写，麦克风，说话",
+  "dictation, better, faster, download": "听写，更好，更快，下载",
+  "voice, listen, speak, download": "语音，声音，收听，下载",
+  "Languages I speak": "我说的语言",
+  "Speech model for dictation": "听写使用的语音模型",
+  "Reading aloud": "朗读"
 }

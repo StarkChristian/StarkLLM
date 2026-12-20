@@ -1,4 +1,5 @@
-// Settings > Look and language (issue #704): every choice applies at once. The rows are also used by the overview.
+// Settings > Look and language (issue #704): every choice applies at once. The rows of the language
+// and the calendar stand on the page Languages (SettingsLanguages.jsx).
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import styles from './SettingsParts.module.css';
@@ -102,8 +103,7 @@ export default function SettingsLook({ onOpen }) {
         </SettingRow>
       </Card>
       <Card title={t('Language')}>
-        <LanguageRow />
-        <CalendarRow />
+        <Row id="panel-language" label={t('Languages')} hint={t('Which languages StarkLLM uses, and for what')} state={languageName(language(), language())} onOpen={() => onOpen('language')} />
       </Card>
       <Card title={t('Keyboard')}>
         <Row id="panel-shortcuts" label={nameOf('shortcuts')} hint={t('All shortcuts at a glance')} onOpen={() => onOpen('shortcuts')} />

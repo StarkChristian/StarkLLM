@@ -2772,5 +2772,14 @@
   "This file is empty.": "Bu dosya boş.",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "Bu dosya 100 MB'tan büyük; StarkLLM için çok büyük.",
   "StarkLLM cannot open this kind of file.": "StarkLLM bu tür dosyaları açamaz.",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM bu dosyada metin okuyamadı. Dosya bozuk ya da parola korumalı olabilir."
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM bu dosyada metin okuyamadı. Dosya bozuk ya da parola korumalı olabilir.",
+  "Languages": "Diller",
+  "Language of the app": "Uygulamanın dili",
+  "Which languages StarkLLM uses, and for what": "StarkLLM hangi dilleri ne için kullanıyor",
+  "dictation, microphone, speaking": "dikte, mikrofon, konuşma",
+  "dictation, better, faster, download": "dikte, daha iyi, daha hızlı, indirme",
+  "voice, listen, speak, download": "ses, dinleme, konuşma, indirme",
+  "Languages I speak": "Konuştuğum diller",
+  "Speech model for dictation": "Dikte için konuşma modeli",
+  "Reading aloud": "Sesli okuma"
 }

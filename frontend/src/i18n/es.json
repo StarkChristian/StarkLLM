@@ -2772,5 +2772,14 @@
   "This file is empty.": "Este archivo está vacío.",
   "This file is larger than 100 MB, which is too large for StarkLLM.": "Este archivo ocupa más de 100 MB, demasiado para StarkLLM.",
   "StarkLLM cannot open this kind of file.": "StarkLLM no puede abrir este tipo de archivo.",
-  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM no pudo leer texto en este archivo. Puede estar dañado o protegido con una contraseña."
+  "StarkLLM could not read any text in this file. It may be damaged or protected with a password.": "StarkLLM no pudo leer texto en este archivo. Puede estar dañado o protegido con una contraseña.",
+  "Languages": "Idiomas",
+  "Language of the app": "Idioma de la aplicación",
+  "Which languages StarkLLM uses, and for what": "Qué idiomas usa StarkLLM y para qué",
+  "dictation, microphone, speaking": "dictado, dictar, micrófono, hablar",
+  "dictation, better, faster, download": "dictado, mejor, más rápido, descargar",
+  "voice, listen, speak, download": "voz, escuchar, hablar, descargar",
+  "Languages I speak": "Idiomas que hablo",
+  "Speech model for dictation": "Modelo de voz para el dictado",
+  "Reading aloud": "Leer en voz alta"
 }
