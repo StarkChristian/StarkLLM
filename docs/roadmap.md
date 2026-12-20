@@ -163,7 +163,6 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - A new page "Models" with a link in the header: which model fits me, a comparison with our own numbers and real answers in ten languages,
   and what uncensored models are, what they can do and what to be careful about. The page explains; installing happens in the app.
   The visitor picks the memory of the graphics card. Uncensored models are shown only with harmless questions.
-- The page that explains the engine and the car in plain language, later with moving 3D pictures.
 - Pictures and films in the language of each page, made from passed tests; the text stands below a film,
   not in it. The film of the doctor's appointment always runs at double speed, then the films about n8n. Layout for wide screens. Texts read by native speakers.
 - Release mails for each language. The site opens in the visitor's language.
