@@ -33,6 +33,8 @@ import { serverDate } from '../utils/time';
 import { citedSources, sourceParts } from '../utils/sources';
 import WebServiceNote from './WebServiceNote';
 import SourceChipText from './SourceChipText';
+import PhotoCheckNote from './PhotoCheckNote';
+import { photoCheckRows } from '../utils/photoCheck';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
@@ -204,6 +206,7 @@ const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && 
 const ChatMessageRenderer = React.memo(({
   msg,
   i,
+  photoCheck,
   editing,
   editText,
   setEditText,
@@ -464,6 +467,7 @@ const ChatMessageRenderer = React.memo(({
           msg.content
         )}
 
+        {photoCheck && <PhotoCheckNote lang={lang} />}
         {msg.role === 'assistant' && msg.unverifiedQuotes?.length > 0 && (
           <div className={styles.chatErrorBox} lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
             <AlertTriangle size={14} className={styles.chatErrorIcon} />
@@ -931,6 +935,7 @@ export default function ChatArea({
   useEffect(() => { if (isWelcomeState) setFinding(false); }, [isWelcomeState]); // a new chat: the bar would come back with its first question and take the keyboard
   const notices = isWelcomeState ? messages : [];
 
+  const photoRows = photoCheckRows(messages);
   return (
     <div className={styles.container}>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
@@ -1014,6 +1019,7 @@ export default function ChatArea({
             <ChatMessageRenderer
               msg={msg}
               i={i}
+              photoCheck={photoRows.has(i)}
               editing={editingIndex === i}
               editText={editingIndex === i ? editText : ''}
               setEditText={setEditText}

@@ -2857,5 +2857,6 @@
   "Dates": "日程",
   "Network log": "ネットワークログ",
   "Backup": "バックアップ",
-  "Print or save as PDF": "印刷または PDF として保存"
+  "Print or save as PDF": "印刷または PDF として保存",
+  "Read from a picture: please check amounts, dates and numbers against the original.": "画像から読み取った内容です。金額・日付・番号を原本と照らし合わせてご確認ください。"
 }
