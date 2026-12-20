@@ -4,7 +4,7 @@ summary: Elija Conectado, Sin conexión o Confidencial, vea qué bloquea cada mo
 keywords: privacidad, sin conexión, offline, totalmente sin conexión, confidencial, conectado, internet, red, conexiones, telemetría, cookies, reglas de sitios, herramientas locales, registro de red, exportar
 ---
 
-StarkLLM no se conecta a internet a menos que usted active una función que lo necesite. El interruptor de privacidad de la barra superior le permite cortar todas las conexiones a la vez, y **Ajustes** > **Privacidad y seguridad** > **Privacidad y red** muestra cada conexión que ha hecho la aplicación.
+StarkLLM no se conecta a internet a menos que usted active una función que lo necesite. El interruptor de privacidad de la barra superior le permite cortar todas las conexiones a la vez, y **Ajustes** > **Privacidad y permisos** muestra cada conexión que ha hecho la aplicación.
 
 ## Los tres modos de privacidad {#levels}
 
@@ -22,9 +22,9 @@ El modo se mantiene después de reiniciar y lo aplican la aplicación y su motor
 
 En la aplicación de escritorio, el menú de la bandeja del sistema también muestra el modo actual.
 
-## La página Privacidad y red {#settings}
+## La página Privacidad y permisos {#settings}
 
-Abra **Ajustes** > **Privacidad y seguridad** > **Privacidad y red**. Allí encontrará:
+Abra **Ajustes** > **Privacidad y permisos**. Allí encontrará:
 
 - **Modo de privacidad**: el mismo interruptor que en la barra superior, con una breve explicación.
 - **Qué bloquea cada modo**: una tabla que muestra, función por función, qué está **Permitido** y qué está **Desactivado** en cada modo.

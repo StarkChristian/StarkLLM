@@ -12,8 +12,8 @@ class UntranslatedTest {
     /** words that are the same in the language, looked at one by one */
     private val sameWord = mapOf(
         "de" to setOf("chats", "switch_web_short", "theme_fjord"),
-        "es" to setOf("chats", "switch_web_short", "switch_kb_short"),
-        "fr" to setOf("chats", "switch_web_short", "switch_kb_short", "theme_fjord", "menu", "attach_photos", "photo_file_prefix", "document_fallback",
+        "es" to setOf("switch_web_short", "switch_kb_short"),
+        "fr" to setOf("switch_web_short", "switch_kb_short", "theme_fjord", "menu", "attach_photos", "photo_file_prefix", "document_fallback",
             "src_page", "src_photo", "kind_invitation", "nav_documents"),
         "it" to setOf("switch_web_short", "menu", "nav_home", "nav_privacy"),
         "tr" to setOf("switch_web_short"),

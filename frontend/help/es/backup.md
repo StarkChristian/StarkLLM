@@ -4,7 +4,7 @@ summary: Haga una copia de seguridad cifrada de todos sus documentos, conversaci
 keywords: copia de seguridad, respaldo, restaurar, copia cifrada, copia automática, frase de contraseña, memoria USB, disco USB, NAS, carpeta en la nube, starkbackup, zip, copiar, recuperar datos
 ---
 
-Una copia de seguridad es un solo archivo con todos sus documentos, conversaciones y ajustes. Guárdela en una unidad USB, un NAS o una carpeta en la nube, lejos de este PC. Las copias de seguridad se hacen en **Ajustes** > **Privacidad y seguridad** > **Copia de seguridad y restauración**. Solo el administrador de este StarkLLM puede crear o restaurar copias de seguridad.
+Una copia de seguridad es un solo archivo con todos sus documentos, conversaciones y ajustes. Guárdela en una unidad USB, un NAS o una carpeta en la nube, lejos de este PC. Las copias de seguridad se hacen en **Ajustes** > **Protección y copia de seguridad** > **Copia de seguridad y restauración**. Solo el administrador de este StarkLLM puede crear o restaurar copias de seguridad.
 
 ## Crear y restaurar copias de seguridad {#backup}
 
