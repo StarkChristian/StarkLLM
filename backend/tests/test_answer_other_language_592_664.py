@@ -268,3 +268,62 @@ def test_the_rest_of_a_wrong_answer_is_not_waited_for(monkeypatch):
     while not closed and time.monotonic() < end:
         time.sleep(0.01)
     assert closed == [True]
+
+
+# ---- long chat L07, turn 19 (MSI and Topol, 2.8.3): a letter asked for in English came in Italian. "per" of "10 per cent"
+# was an Italian word and the only one the old detector knew, so the prompt itself asked for Italian.
+
+LETTER = "Mrs Noll asks for 10 per cent discount. Write her a friendly answer."
+
+
+def test_per_cent_is_no_italian_in_a_chat():
+    from app.services.chat_pipeline.answer_text import message_language
+    from app.services.language_detect import language_of
+    assert language_of(LETTER) == "English" and message_language(LETTER, "English") == "English"
+    # fits English best, but Dutch nearly as well: the chat's language decides, and only when it is the best one
+    unclear = "My hourly rate is \u00a352, without VAT. VAT is 20 per cent."
+    assert message_language(unclear, "English") == "English" and message_language(unclear, "Italian") is None
+    assert message_language(unclear, None) is None
+
+
+def test_no_turn_of_the_long_chats_is_taken_for_another_language():
+    import sys
+    from pathlib import Path
+    folder = Path(__file__).resolve().parents[2] / "eval" / "long-chat"
+    sys.path.insert(0, str(folder))
+    try:
+        import bank
+    finally:
+        sys.path.remove(str(folder))
+    from app.services.chat_pipeline.answer_text import message_language
+    from app.services.language_detect import language_of
+    names = {"en": "English", "de": "German", "fr": "French", "es": "Spanish", "it": "Italian", "tr": "Turkish", "ar": "Arabic",
+             "fa": "Persian", "zh": "Chinese", "ja": "Japanese"}
+    turns = 0
+    for code, name in names.items():
+        for chat in bank.load(folder / "scenarios" / f"{code}.txt"):
+            last = None
+            for turn in chat["turns"]:
+                own = language_of(turn["text"])
+                found = message_language(turn["text"], None if own else last)
+                assert found in (names[turn["lang"] or code], None), (code, chat["id"], turn["n"], found)
+                last, turns = own or last, turns + 1
+    assert turns > 2000
+
+
+def test_a_letter_in_the_wrong_language_is_written_again_unless_it_was_asked_for():
+    letter = ("Gentile Signora Noll,\n\nLa ringrazio per il Suo interesse per i nostri lavori e per la richiesta di uno sconto del 10%.\n\n"
+              "Apprezzo molto la Sua fiducia, ma la politica di Quillon Woodwork prevede uno sconto massimo del 5% sul prezzo di listino.")
+    assert lg.Check(lg.expected("English", LETTER), LETTER).found_other(letter) == "Italian"
+    for wish in ("Write her a friendly answer in Italian.", "Write her a friendly answer in her own language.", "Answer the letter in the language it is written in."):
+        assert lg.expected("English", wish) is None, wish
+    for language, wish in (("German", "Antworte ihr bitte in ihrer Muttersprache."), ("French", "R\u00e9ponds-lui dans sa langue."), ("Spanish", "Resp\u00f3ndele en su idioma."),
+                           ("Italian", "Rispondile nella sua lingua."), ("Turkish", "Ona kendi dilinde cevap yaz."), ("Arabic", "\u0627\u0643\u062a\u0628 \u0644\u0647\u0627 \u0628\u0644\u063a\u062a\u0647\u0627"),
+                           ("Persian", "\u0628\u0647 \u0632\u0628\u0627\u0646 \u062e\u0648\u062f\u0634 \u062c\u0648\u0627\u0628 \u0628\u062f\u0647"), ("Chinese", "\u7528\u5979\u7684\u8bed\u8a00\u56de\u590d"), ("Japanese", "\u5f7c\u5973\u306e\u6bcd\u8a9e\u3067\u8fd4\u4e8b\u3092\u66f8\u3044\u3066")):
+        assert lg.expected(language, wish) is None, ascii(wish)
+
+
+def test_a_very_short_answer_in_the_wrong_language_is_noticed():
+    question = "Wie viel Geld ist von unserem Budget noch \u00fcbrig?"
+    assert lg.Check("German", question).found_other("You have **352 Euro** left in your budget.") == "English"
+    assert lg.Check("German", question).found_other("352 Euro.") is None
