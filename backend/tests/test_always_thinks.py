@@ -6,12 +6,20 @@ from pathlib import Path
 
 import pytest
 
-from app.services import always_thinks, model_fit, ollama_first_token
+from app.services import always_thinks, context_budget, model_fit, ollama_first_token
 from app.services import llm_service as L
-from app.services.llm_service import RECOMMENDED_MODELS
 
 ROOT = Path(__file__).resolve().parents[2]
 USER = [{"role": "user", "content": "hi"}]
+LIBRARY = json.loads((Path(__file__).parent / "always_thinks_templates.json").read_text(encoding="utf-8"))
+MODELS = LIBRARY["models"]
+TEMPLATE_OF = always_thinks.template_of  # conftest.py puts another in its place
+
+
+@pytest.fixture(autouse=True)
+def ollama_shows_its_templates(monkeypatch):
+    monkeypatch.setattr(always_thinks, "template_of", TEMPLATE_OF)
+    monkeypatch.setattr(context_budget, "_show", lambda m: {"template": LIBRARY["templates"][MODELS[m]["template"]]})
 
 
 class Answer:
@@ -50,17 +58,33 @@ ENDED = {"role": "assistant", "content": "", "thinking": always_thinks.ENDED}
 
 
 @pytest.mark.parametrize("stream", [True, False])
-@pytest.mark.parametrize("model", ["qwen3:4b", "qwen3:30b", "qwen3:4b-thinking-2507-q4_K_M"])
+@pytest.mark.parametrize("model", [m for m in MODELS if MODELS[m]["always_thinks"]])
 def test_the_thought_of_a_model_that_always_thinks_is_given_to_it_ended(monkeypatch, model, stream):
     seen, _ = _ask(monkeypatch, model, [HELLO], stream)
     assert seen[0]["messages"] == [*USER, ENDED] and seen[0]["think"] is True
     assert USER == [{"role": "user", "content": "hi"}]  # the list of the caller stays as it was
 
 
-@pytest.mark.parametrize("model", ["qwen3:4b-instruct", "qwen3:8b", "qwen3:14b", "gemma3:4b", "deepseek-r1:8b", "somebody/qwen3:4b"])
+@pytest.mark.parametrize("model", [m for m in MODELS if not MODELS[m]["always_thinks"]])
 def test_every_other_model_is_asked_as_before(monkeypatch, model):
     seen, _ = _ask(monkeypatch, model, [HELLO], True)
     assert seen[0]["messages"] == USER and seen[0]["think"] is False
+
+
+def test_without_an_answer_about_the_template_the_model_is_asked_as_before(monkeypatch):
+    def gone(model):
+        raise ValueError("Ollama is busy")
+    monkeypatch.setattr(context_budget, "_show", gone)
+    seen, _ = _ask(monkeypatch, "qwen3:4b", [HELLO], True)
+    assert seen[0]["messages"] == USER and seen[0]["think"] is False
+
+
+def test_the_template_is_asked_for_once(monkeypatch):
+    asked = []
+    monkeypatch.setattr(context_budget, "_show", lambda m: asked.append(m) or {})
+    _ask(monkeypatch, "qwen3:8b", [HELLO], True)
+    _ask(monkeypatch, "qwen3:8b", [HELLO], True)
+    assert asked == ["qwen3:8b"]
 
 
 def test_thinking_that_is_wanted_is_left_alone(monkeypatch):
@@ -75,10 +99,6 @@ def test_only_a_thought_is_asked_once_more_with_one_ended_thought_at_the_end(mon
     seen, _ = _ask(monkeypatch, "qwen3:4b", [only, HELLO], stream)
     assert seen[1]["messages"] == [*USER, {"role": "system", "content": ollama_first_token.ANSWER_NOW}, ENDED]
     assert seen[1]["think"] is True
-
-
-def test_no_model_of_the_model_hub_always_thinks():
-    assert not any(always_thinks.always_thinks(m["name"]) for m in RECOMMENDED_MODELS)
 
 
 # ---- the names
