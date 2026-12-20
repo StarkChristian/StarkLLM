@@ -16,6 +16,8 @@ Une sauvegarde est un fichier unique qui contient tous vos documents, conversati
 
 Notez la phrase secrète. Si vous la perdez, personne ne pourra ouvrir la sauvegarde, pas même nous.
 
+Vous pouvez faire une sauvegarde pendant que StarkLLM lit encore des documents. Si l'index de recherche est utilisé à ce moment-là, la page indique qu'aucune sauvegarde n'a été créée : réessayez un peu plus tard. Si elle indique que l'index de recherche semble endommagé, fermez complètement StarkLLM et ouvrez-le de nouveau : il vérifie alors l'index de recherche et essaie de le réparer. En cas d'échec, la sauvegarde chiffrée est faite sans l'index de recherche et la page le signale : les documents, conversations et paramètres y sont, les souvenirs enregistrés n'y sont pas. Pour retrouver un index de recherche qui fonctionne, restaurez cette sauvegarde : StarkLLM relit alors tous les documents, ce qui peut prendre un certain temps. Une sauvegarde sans l'index de recherche porte « -no-index » dans le nom du fichier, et la sauvegarde automatique conserve toujours la copie complète la plus récente.
+
 ### Sauvegarder automatiquement
 
 Dans l'application de bureau, la **Sauvegarde automatique** crée une sauvegarde chiffrée une fois par semaine dans un dossier de votre choix, et la teste.
@@ -45,4 +47,4 @@ Vos données d'avant la restauration sont mises de côté sur ce PC. Une fois le
 
 ### Anciennes sauvegardes (.zip)
 
-**Ancienne sauvegarde (.zip)** crée et restaure l'ancien type de sauvegarde, sans phrase secrète, avec **Télécharger la sauvegarde** et **Sélectionner le zip de sauvegarde**. La restauration d'un tel fichier écrase toutes vos données actuelles et ne peut pas être annulée. Préférez la sauvegarde chiffrée.
+**Ancienne sauvegarde (.zip)** crée et restaure l'ancien type de sauvegarde, sans phrase secrète, avec **Télécharger la sauvegarde** et **Sélectionner le zip de sauvegarde**. La restauration d'un tel fichier écrase toutes vos données actuelles et ne peut pas être annulée. Préférez la sauvegarde chiffrée. Gardez un tel fichier aussi confidentiel que vos documents.

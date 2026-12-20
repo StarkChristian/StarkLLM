@@ -23,6 +23,11 @@ const FIXED = () => ({
   'Accounts exist on this PC; sign in.': t('Accounts exist on this PC; sign in.'),
   'This PDF file is incomplete or damaged: its end is missing. Please get the file again.': t('This PDF file is incomplete or damaged: its end is missing. Please get the file again.'),
   'The API key has characters that no key has. Enter it again in the model settings.': t('The API key has characters that no key has. Enter it again in the model settings.'),
+  'The search index is in use right now, so no backup was made. Please try again in a moment.': t('The search index is in use right now, so no backup was made. Please try again in a moment.'),
+  'The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.':
+    t('The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.'),
+  'The search index is damaged and could not be repaired, so this kind of backup is not possible. Please make an encrypted backup (Settings > Backup & Restore): it works without the search index.':
+    t('The search index is damaged and could not be repaired, so this kind of backup is not possible. Please make an encrypted backup (Settings > Backup & Restore): it works without the search index.'),
   'This can only be done in the StarkLLM window on this PC.': t('This can only be done in the StarkLLM window on this PC.'),
 });
 const PATTERNS = [

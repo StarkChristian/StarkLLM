@@ -199,10 +199,11 @@ def _read(sentence: str) -> Sentence:
 
 
 def _documents(passages: str) -> Dict[str, List[Sentence]]:
-    """The sentences of every document, each once (passages can overlap)."""
-    from app.services import contract_end
+    """The sentences of every document, each once (passages can overlap). As written: what StarkLLM adds for the model
+    behind a number or a date ("\u06f2\u06f9 (29)", "(= Saturday, 20 March 2027)") would read as a second one."""
+    from app.services import contract_end, digit_notes, solar_hijri
     out: Dict[str, List[Sentence]] = {}
-    for name, text in contract_end._blocks(passages):
+    for name, text in contract_end._blocks(digit_notes.strip(solar_hijri.strip(passages))):
         held = out.setdefault(name, [])
         for s in notice_question.sentences(normalize_digits(text)):
             if s.strip() not in [x.written for x in held]:

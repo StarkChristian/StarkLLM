@@ -18,7 +18,12 @@ Every step can be cut off:
   <dir>.rebuilding            work; removed and started again
   <dir>.rebuilt (with READY)  complete, checked and on the disk; the next start only exchanges the folders
   <dir>.damaged-<time>        the old store
-The store is built in its own process, so a crash of ChromaDB there does not take the engine with it."""
+  <dir>.check-at-next-start   the next start looks at all of chroma.sqlite3, whatever its size (ask_for_check); it also
+                              counts the repairs that did not come to their end
+The store is built in its own process, so a crash of ChromaDB there does not take the engine with it, and a repair that
+takes too long can be stopped: the desktop app waits 10 minutes for the engine and then ends it. After MAX_TRIES repairs
+that did not come to their end, the engine starts without another try (given_up), and a backup is made without the index
+(services/backup_without_index.py)."""
 import contextlib
 import json
 import logging
@@ -39,7 +44,12 @@ logger = logging.getLogger(__name__)
 NOTE = ".index-repair.json"                # in the new store: what was repaired and what still needs a vector
 KEEP_DAYS = 30                             # then the damaged store is removed (it still holds deleted text)
 SHOW_DAYS = 3                              # the app says that the index was repaired
-QUICK_CHECK_MAX = 256 << 20                # a bigger database is only checked by reading its tables
+QUICK_CHECK_MAX = 256 << 20                # a bigger database is only checked by reading its tables, unless CHECK is there
+CHECK = ".check-at-next-start"
+BUDGET = 480.0                             # seconds from the start of the engine; the desktop app ends it after 600
+MAX_TRIES = 2                              # repairs that did not come to their end; then no further one by itself
+QUICK = 60.0                               # a repair that failed sooner (no free space, ...) does not count: it costs little
+FOUND = "FOUND"                            # what the process of the repair says when the index is damaged
 FAR = 3.0                                  # a passage without a vector gets a random one this many times as long as a real one
 READY = "READY"
 HEADER = struct.Struct("<i6QiI3QdQ")
@@ -99,6 +109,23 @@ def read_level0(folder: str, h: dict):
     return labels, vectors
 
 
+def check_neighbours(folder: str, h: dict) -> None:
+    """Every vector names its neighbours by their place in data_level0.bin. A place behind the last vector belongs to a
+    save whose header did not reach the disk: the counts fit then, and searching fails or ends the engine."""
+    import numpy as np
+    n, m = h["count"], h["maxM0"]
+    if not n:
+        return
+    raw = np.memmap(os.path.join(folder, "data_level0.bin"), dtype=np.uint8, mode="r", shape=(n, h["size"]))
+    for start in range(0, n, 20000):
+        part = np.ascontiguousarray(raw[start:start + 20000, :h["data"]])
+        used = part[:, :2].copy().view("<u2").reshape(-1, 1)
+        places = part[:, 4:].copy().view("<u4")
+        if (used > m).any() or ((places >= n) & (np.arange(m) < used)).any():
+            raise Damaged("a vector names a neighbour the index does not have")
+    del raw
+
+
 def check_links(folder: str, h: dict) -> None:
     """Walk link_lists.bin: one size per element, then that many bytes; the file must end there. Never reads more than the
     file should have (a garbage size makes it terabytes)."""
@@ -135,6 +162,7 @@ def check_index(folder: str) -> Optional[dict]:
     if os.path.getsize(os.path.join(folder, "length.bin")) < h["count"] * 4:
         raise Damaged("length.bin is too short")
     check_links(folder, h)
+    check_neighbours(folder, h)
     m = read_meta(folder)
     labels, vectors = read_level0(folder, h)
     in_file, known = set(int(x) for x in labels), set(m["id_to_label"].values())
@@ -168,8 +196,47 @@ def _num(v):
     return int.from_bytes(v, "big") if isinstance(v, bytes) else v
 
 
-def problems(chroma_dir: str) -> dict:
-    """{} when the store is whole. Otherwise {"sqlite": reason} or {segment id: reason}."""
+def ask_for_check(chroma_dir: str, why: str, restored: bool = False) -> None:
+    """When no whole copy of the database could be made: the next start checks all of it. restored: another store is put in
+    this place, for which no repair has been tried yet."""
+    old = {} if restored else _asked(chroma_dir)
+    try:
+        _write(os.path.abspath(chroma_dir) + CHECK, {**old, "at": time.time(), "why": why, "found": not restored})
+    except OSError as e:
+        logger.warning("The check of the search index at the next start could not be noted: %s", e)
+
+
+def check_asked(chroma_dir: str) -> bool:
+    return os.path.exists(os.path.abspath(chroma_dir) + CHECK)
+
+
+def _asked(chroma_dir: str) -> dict:
+    try:
+        with open(os.path.abspath(chroma_dir) + CHECK, encoding="utf-8") as f:
+            note = json.load(f)
+        return note if isinstance(note, dict) and isinstance(note.get("tries", 0), int) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def given_up(chroma_dir: str) -> bool:
+    """The repair did not come to its end MAX_TRIES times, and is not tried again by itself."""
+    return _asked(chroma_dir).get("tries", 0) >= MAX_TRIES
+
+
+def beyond_repair(chroma_dir: str) -> bool:
+    """given_up, and the index is certainly damaged (not only too big to be checked in time)."""
+    return given_up(chroma_dir) and bool(_asked(chroma_dir).get("found"))
+
+
+def _checked(chroma_dir: str) -> None:
+    with contextlib.suppress(OSError):
+        os.remove(os.path.abspath(chroma_dir) + CHECK)
+
+
+def problems(chroma_dir: str, quick: bool = False) -> dict:
+    """{} when the store is whole. Otherwise {"sqlite": reason} or {segment id: reason}. quick: not all of the database is
+    read, also when that was asked for."""
     path = os.path.join(chroma_dir, "chroma.sqlite3")
     if not os.path.exists(path):                              # an empty store would be made, and look like "no letters"
         left = [e for e in (os.listdir(chroma_dir) if os.path.isdir(chroma_dir) else []) if os.path.isdir(os.path.join(chroma_dir, e))]
@@ -203,7 +270,11 @@ def problems(chroma_dir: str) -> dict:
                 except (Damaged, FileNotFoundError, pickle.UnpicklingError, EOFError, ValueError, KeyError, IndexError,
                         TypeError, AttributeError, struct.error) as e:
                     out[seg] = f"{type(e).__name__}: {e}"     # any other error is raised: the file could not be looked at
-            if not out and os.path.getsize(path) <= QUICK_CHECK_MAX:
+            if check_asked(chroma_dir) and not quick:         # as the check of a copy; quick_check finds less
+                r = con.execute("PRAGMA integrity_check(1)").fetchone()[0]
+                if r != "ok":
+                    out["sqlite"] = r
+            elif not out and os.path.getsize(path) <= QUICK_CHECK_MAX:
                 with contextlib.suppress(sqlite3.OperationalError):
                     r = con.execute("PRAGMA quick_check(1)").fetchone()[0]
                     if r != "ok":
@@ -435,10 +506,11 @@ def repair(chroma_dir: str) -> dict:
         return {"state": "repaired", "resumed": True, "damaged": exchange(chroma_dir)}
     if not os.path.isdir(chroma_dir):
         return {"state": "ok"}
-    found = problems(chroma_dir)
+    found = problems(chroma_dir, quick=bool(_asked(chroma_dir).get("quick")))
     if not found:
         shutil.rmtree(chroma_dir + ".rebuilding", ignore_errors=True)
         return {"state": "ok"}
+    print(FOUND, flush=True)                                  # known also when this process is stopped before its end
     # 1: the damaged files themselves can be terabytes (sparse): only what is read counts
     need = sum(min(os.path.getsize(os.path.join(b, f)), 1 << 31) for b, _d, fs in os.walk(chroma_dir) for f in fs
                if f != "link_lists.bin")
@@ -475,28 +547,68 @@ def repair(chroma_dir: str) -> dict:
     return {"state": "repaired", "damaged": damaged, **{k: report[k] for k in ("why", "collections")}}
 
 
-def repair_at_start(chroma_dir: str, say=print, timeout: float = 900, pause: float = 1.0) -> dict:
-    """Before anything opens the store. Never raises: whatever happens, the engine starts. The check runs here (it reads a
-    few files and needs no ChromaDB), the rebuilding in its own process."""
+def _in_own_process(chroma_dir: str, seconds: float) -> tuple:
+    """repair() in a process of its own, for at most `seconds`: (result, whether damage was found)."""
+    backend = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     try:
+        r = subprocess.run([sys.executable, "-s", "-P", "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
+                            "from app.core.index_repair import main; main(sys.argv[2])", backend, chroma_dir],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=seconds,
+                           env={**os.environ, "PYTHONUTF8": "1"}, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired as e:                    # the process is ended; the old store was only read
+        said = e.stdout or b""
+        found = FOUND in (said.decode("utf-8", "replace") if isinstance(said, bytes) else said).splitlines()
+        if os.path.exists(os.path.join(chroma_dir + ".rebuilt", READY)):      # complete: only the folders are exchanged
+            return {"state": "repaired", "resumed": True, "damaged": exchange(chroma_dir)}, found
+        shutil.rmtree(chroma_dir + ".rebuilding", ignore_errors=True)
+        return {"state": "unfinished", "error": f"stopped after {seconds:.0f} s"}, found
+    lines = r.stdout.splitlines()
+    line = [x for x in lines if x.startswith("RESULT ")]
+    return (json.loads(line[-1][7:]) if line else {"state": "failed", "error": f"exit {r.returncode}: {r.stderr[-300:]}"},
+            FOUND in lines)
+
+
+def repair_at_start(chroma_dir: str, say=print, budget: float = BUDGET, started: Optional[float] = None, pause: float = 1.0) -> dict:
+    """Before anything opens the store. Never raises: whatever happens, the engine starts, and in time: `budget` seconds
+    after `started` (time.monotonic() at the start of the engine) the repair is stopped and the old store is used.
+
+    The quick check runs here (it reads a few files and needs no ChromaDB). What can take long, the check of everything and
+    the rebuilding, runs in its own process and counts as a try in the note (CHECK) from its beginning, so it also counts
+    when the engine itself is ended meanwhile."""
+    began, work = time.monotonic(), chroma_dir + ".rebuilding"
+    try:
+        asked, note = check_asked(chroma_dir), _asked(chroma_dir)
         if not os.path.isdir(chroma_dir + ".rebuilt"):
             if not os.path.isdir(chroma_dir):
                 return {"state": "ok"}
-            first = problems(chroma_dir)
-            if not first:
+            # Given up without any damage found: only the check of everything was cut off. The quick one goes on at every
+            # start, and what it finds is repaired, with tries of its own and without the check that does not end.
+            tired = given_up(chroma_dir)
+            first = problems(chroma_dir, quick=True) if not asked or (tired and not note.get("found")) else {}
+            if tired and not first:
+                shutil.rmtree(work, ignore_errors=True)
+                say(f"Search index: the repair did not come to its end {MAX_TRIES} times. It is not tried again by itself.", flush=True)
+                return {"state": "given_up"}
+            if not asked and not first:
                 _remove_old(chroma_dir)
                 return {"state": "ok"}
-            time.sleep(pause)                                  # not while something else is just writing it
-            if problems(chroma_dir) != first:
-                return {"state": "unknown", "error": "the index is being written"}
-        say("Search index: damaged (the PC or StarkLLM was stopped while it was saved). It is built again ...", flush=True)
-        backend = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        r = subprocess.run([sys.executable, "-s", "-P", "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
-                            "from app.core.index_repair import main; main(sys.argv[2])", backend, chroma_dir],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
-                           env={**os.environ, "PYTHONUTF8": "1"}, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        line = [x for x in r.stdout.splitlines() if x.startswith("RESULT ")]
-        result = json.loads(line[-1][7:]) if line else {"state": "failed", "error": f"exit {r.returncode}: {r.stderr[-300:]}"}
+            if first:
+                time.sleep(pause)                              # not while something else is just writing it
+                if problems(chroma_dir, quick=True) != first:
+                    return {"state": "unknown", "error": "the index is being written"}
+                note = {"at": time.time(), "why": "found at the start", "found": True, **({"quick": True} if tired else {})}
+        say("Search index: damaged (the PC or StarkLLM was stopped while it was saved). It is built again ..." if note.get("found")
+            else "Search index: all of it is checked ...", flush=True)
+        path, tries = os.path.abspath(chroma_dir) + CHECK, note.get("tries", 0)
+        _write(path, {**note, "tries": tries + 1})             # cannot be written: no repair, it could not be counted
+        result, found = _in_own_process(chroma_dir, max(1.0, budget - (time.monotonic() - (started or began))))
+        if result["state"] in ("ok", "repaired"):              # else the note stays, and the next start tries again
+            _checked(chroma_dir)
+            if result["state"] == "ok":
+                _remove_old(chroma_dir)
+        else:
+            quick = result["state"] != "unfinished" and time.monotonic() - began < QUICK
+            _write(path, {**note, "found": bool(note.get("found") or found), "tries": tries if quick else tries + 1})
     except Exception as e:
         result = {"state": "unknown", "error": f"{type(e).__name__}: {e}"}
     shown = {k: v for k, v in result.items() if k != "collections"}
@@ -536,17 +648,28 @@ def state(chroma_dir: str, now: Optional[float] = None) -> Optional[dict]:
     return {"waiting": waiting, "read_again": bool(note.get("reread"))}
 
 
+def to_be_read_again(db, failed_too: bool = False) -> int:
+    """Every document counts as not yet in the search index: it is read again from its file. Returns how many. failed_too:
+    also those whose last reading failed (with a damaged index every reading fails)."""
+    from app.db import models
+    done, kb_done = [models.DocStatus.INDEXED], [models.KBDocStatus.INDEXED]
+    if failed_too:
+        done.append(models.DocStatus.FAILED)
+        kb_done.append(models.KBDocStatus.FAILED)
+    n = db.query(models.Document).filter(models.Document.status.in_(done)) \
+        .update({"status": models.DocStatus.EMBEDDING, "index_attempts": 0}, synchronize_session=False)
+    n += db.query(models.KnowledgeBaseDocument).filter(models.KnowledgeBaseDocument.status.in_(kb_done)) \
+        .update({"status": models.KBDocStatus.PENDING}, synchronize_session=False)
+    db.commit()
+    return n
+
+
 def read_again(chroma_dir: str, db) -> int:
     """Once after a repair in which text was missing: every document is read again from its file. Returns how many."""
     note = _note(chroma_dir)
     if not note or not note.get("reread") or note.get("reread_marked"):
         return 0
-    from app.db import models
-    n = db.query(models.Document).filter(models.Document.status == models.DocStatus.INDEXED) \
-        .update({"status": models.DocStatus.EMBEDDING}, synchronize_session=False)
-    n += db.query(models.KnowledgeBaseDocument).filter(models.KnowledgeBaseDocument.status == models.KBDocStatus.INDEXED) \
-        .update({"status": models.KBDocStatus.PENDING}, synchronize_session=False)
-    db.commit()
+    n = to_be_read_again(db)
     _write(os.path.join(chroma_dir, NOTE), {**note, "reread_marked": True})
     return n
 
@@ -618,4 +741,8 @@ def finish_in_background(chroma_dir: str, pause: float = 300) -> None:
 
 
 def main(chroma_dir: str) -> None:
-    print("RESULT " + json.dumps(repair(chroma_dir)), flush=True)
+    try:
+        result = repair(chroma_dir)
+    except sqlite3.OperationalError as e:                     # in use: that says nothing about the index
+        result = {"state": "unknown", "error": str(e)}
+    print("RESULT " + json.dumps(result), flush=True)

@@ -23,6 +23,9 @@ const MESSAGES = {
   'no-passphrase': t('The backup passphrase is not available on this PC. Enter it again in Settings.'),
   'engine-not-ready': t('StarkLLM is not ready yet. The backup will be tried again later.'),
   busy: t('Documents are still being processed. The backup will be tried again later.'),
+  index_busy: t('The search index is in use right now. The backup will be tried again later.'),
+  index_not_whole: t('The search index seems to be damaged, so no backup was made. Please close StarkLLM completely and open it again: it then checks and repairs the search index. After that, make the backup again.'),
+  index_left_out: t('The search index is damaged and could not be repaired, so this backup was made without it. All documents, chats and settings are in it; saved memories are not. To get a working search index again, restore this backup (Settings > Backup & Restore): StarkLLM then reads all documents again, which can take a while.'),
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.'),
   'copy-failed': t('The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.'),
   'copy-not-tested': t('The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.'),
@@ -95,6 +98,7 @@ export default function AutomaticBackupSettings() {
               <div>
                 {t('Last backup: {time}, tested.', { time: when(status.lastSuccess) })}
                 {status.lastReport && <div className={styles.hint}>{t('{documents} documents, {rows} database rows. File: {file}', { documents: status.lastReport.documents, rows: status.lastReport.rows, file: status.lastFile })}</div>}
+                {status.lastReport && status.lastReport.index_left_out && <div>{MESSAGES.index_left_out}</div>}
               </div>
             </div>
           )}

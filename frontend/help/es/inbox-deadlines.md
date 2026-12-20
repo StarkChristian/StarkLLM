@@ -34,4 +34,6 @@ La pestaña **Plazos** muestra todos los plazos, fechas de pago, fechas de preav
 - **Listo** marca un plazo como resuelto; la carta sigue en la bandeja de entrada. **No completado** lo vuelve a abrir. Marque **Mostrar completados** para volver a verlos.
 - **Añadir al calendario** (el icono del calendario) guarda un plazo como archivo de calendario. Marque varios y use **Añadir la selección al calendario**, o use **Añadir todos al calendario** para todos los plazos a partir de hoy. Abra el archivo con Outlook, Google Calendar o su teléfono.
 
+También puede preguntar en el chat hasta cuándo puede dar de baja un contrato. Si el contrato indica un fin claro y un plazo de preaviso claro, la respuesta muestra el fin, el plazo y el último día, para que usted pueda comprobarlos. Si el contrato deja lugar a dudas, StarkLLM no indica ningún día y remite a la cláusula del contrato. La lista de plazos no muestra el fin de un contrato como último día para avisar. La respuesta puede ser errónea, así que compruebe un plazo importante en el contrato.
+
 Los recordatorios y los archivos de calendario se quedan en este PC hasta que usted mismo los abra o los comparta.

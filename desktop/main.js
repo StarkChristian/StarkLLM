@@ -401,7 +401,7 @@ function createMainWindow() {
       // Retry also tries a new engine again at once, instead of a day after it failed
       forgetFailedUpdate();
       retryConnection();
-    } else if (what === 'continue') loadApp();
+    } else if (what === 'continue') showApp(); // not only the page: the data key and the session of "local" belong to it
   };
   contents.on('will-navigate', navigate);
   contents.on('will-redirect', (event, url, _inPage, isMainFrame) => { if (isMainFrame) navigate(event, url); });

@@ -34,4 +34,6 @@ Birçok mektup için **Yanıt mektubu** düğmesi görünür. Mektubun ne yapmas
 - **Bitti** bir son tarihi ilgilenildi olarak işaretler; mektup gelen kutusunda kalır. **Tamamlanmadı** bunu geri alır. Bunları yeniden görmek için **Tamamlananları göster** kutusunu işaretleyin.
 - **Takvime ekle** (takvim simgesi) tek bir son tarihi takvim dosyası olarak kaydeder. Birkaçını işaretleyip **Seçilenleri takvime ekle** seçeneğini veya bugünden itibaren tüm son tarihler için **Hepsini takvime ekle** seçeneğini kullanın. Dosyayı Outlook, Google Takvim veya telefonunuzla açın.
 
+Bir sözleşmeyi ne zamana kadar feshedebileceğinizi sohbette de sorabilirsiniz. Sözleşme tek ve açık bir bitiş tarihi ile tek ve açık bir fesih süresi belirtiyorsa yanıt bitişi, süreyi ve son günü kontrol edebilmeniz için gösterir. Sözleşme kuşkuya yer bırakıyorsa StarkLLM hiçbir gün söylemez ve sözleşmedeki maddeyi gösterir. Süreler listesi sözleşmenin bitişini fesih için son gün olarak göstermez. Yanıt yanlış olabilir, bu yüzden önemli bir süreyi sözleşmeden kontrol edin.
+
 Hatırlatıcılar ve takvim dosyaları, siz kendiniz açana veya paylaşana kadar bu bilgisayarda kalır.
