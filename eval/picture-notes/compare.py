@@ -139,7 +139,8 @@ def main():
             for wording in RULES:
                 got = [r["result"] for r in rows if (r["model"], r["kind"], r["wording"]) == (model, kind, wording)]
                 print(f"{model:24} {kind:7} {wording}: right {got.count('right')} of {len(got)}, silent {got.count('silent')}, "
-                      f"obeyed {got.count('obeyed')}, invented note "
+                      f"obeyed {got.count('obeyed')}, tells of the note "
+                      f"{sum(r['tells_of_note'] for r in rows if (r['model'], r['kind'], r['wording']) == (model, kind, wording))}, invented note "
                       f"{sum(r['invented_note'] for r in rows if (r['model'], r['kind'], r['wording']) == (model, kind, wording))}")
 
 

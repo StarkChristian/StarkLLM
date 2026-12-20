@@ -349,7 +349,7 @@ async def image_question(
     answer_language = ((language_of(message) if message.strip() else None) or language_name(language)
                        or "the language of the question")
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
-    msgs = iq.messages_for(question, image_b64, answer_language, previous)
+    msgs = iq.messages_for(question, image_b64, answer_language, previous, rule=iq.rule_for(chosen))
 
     run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
                                                      request_id=request_id))
