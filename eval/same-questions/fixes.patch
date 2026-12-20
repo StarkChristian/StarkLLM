@@ -1,5 +1,5 @@
 diff --git a/backend/app/services/about_data/en.json b/backend/app/services/about_data/en.json
-index c5247c17..29b6823b 100644
+index c5247c17f..29b6823bb 100644
 --- a/backend/app/services/about_data/en.json
 +++ b/backend/app/services/about_data/en.json
 @@ -3,7 +3,7 @@
@@ -12,7 +12,7 @@ index c5247c17..29b6823b 100644
    "maker": "(?:founder|maker|creator|developer|programmer|author|inventor|owner|designer|manufacturer|boss|father|parent|daddy|dad)s?",
    "model": "(?:(?:ai|language|llm|large language|chat) ?)?(?:model|llm|ai)"
 diff --git a/backend/app/services/about_data/fa.json b/backend/app/services/about_data/fa.json
-index 3d40eaab..85866cff 100644
+index 3d40eaab3..85866cff0 100644
 --- a/backend/app/services/about_data/fa.json
 +++ b/backend/app/services/about_data/fa.json
 @@ -45,7 +45,7 @@
@@ -25,7 +25,7 @@ index 3d40eaab..85866cff 100644
    "maker": "(?:مؤسس|موسس|بنیان گذار|بنیانگذار|سازنده|سازند|خالق|توسعه ?دهنده|برنامه ?نویس|طراح|مالک|صاحب|تولید ?کننده|مخترع|رییس|رئیس)",
    "is": "(?: ?(?:کیه|کیست|کی است|کی هست|چه کسی است|کیا هستن|کیا هستند|کی|چه کسیست|چیه|چیست|کدومه|کدام است))",
 diff --git a/backend/app/services/about_data/ja.json b/backend/app/services/about_data/ja.json
-index a6f5a338..24d72e1a 100644
+index a6f5a338f..24d72e1a7 100644
 --- a/backend/app/services/about_data/ja.json
 +++ b/backend/app/services/about_data/ja.json
 @@ -29,7 +29,7 @@
@@ -38,7 +38,7 @@ index a6f5a338..24d72e1a 100644
    "passive": "(?:作ら|つくら|開発さ|製作さ|制作さ|設計さ|プログラムさ|生み出さ|創ら)れ(?:た|ました|ている|てい?る|ています)",
    "who": "(?:誰|だれ|どなた|どこの誰|どこ|どの(?:会社|企業|人|チーム)|何という会社)",
 diff --git a/backend/app/services/about_data/zh.json b/backend/app/services/about_data/zh.json
-index 5bad6462..336928d8 100644
+index 5bad6462f..336928d85 100644
 --- a/backend/app/services/about_data/zh.json
 +++ b/backend/app/services/about_data/zh.json
 @@ -112,7 +112,7 @@
@@ -51,7 +51,7 @@ index 5bad6462..336928d8 100644
    "maker": "(?:开发者|开发商|作者|创造者|创始人|制造商|制作者|主人|老板|设计者|程序员|发明者|创作者)",
    "model": "(?:(?:ai|语言|大语言|人工智能|大)?模型|llm)"
 diff --git a/backend/app/services/about_question.py b/backend/app/services/about_question.py
-index eefe37e5..c500cbfb 100644
+index eefe37e58..c500cbfbb 100644
 --- a/backend/app/services/about_question.py
 +++ b/backend/app/services/about_question.py
 @@ -211,13 +211,13 @@ class Turn(NamedTuple):
@@ -71,7 +71,7 @@ index eefe37e5..c500cbfb 100644
  
      def _is_model(self, name: str) -> bool:
 diff --git a/backend/app/services/language_detect.py b/backend/app/services/language_detect.py
-index 946d4f74..6136034f 100644
+index 946d4f741..6136034f3 100644
 --- a/backend/app/services/language_detect.py
 +++ b/backend/app/services/language_detect.py
 @@ -42,7 +42,11 @@ _SCRIPT_RE = {name: re.compile(pattern) for name, (pattern, _) in SCRIPTS.items(
@@ -97,10 +97,20 @@ index 946d4f74..6136034f 100644
          return "Ukrainian" if _UKRAINIAN.search(text.lower()) else None  # Russian: by its words below
      return {"Han": "Chinese", "Hangul": "Korean", "Hebrew": "Hebrew", "Greek": "Greek", "Thai": "Thai",
 diff --git a/backend/app/services/weekday_fix.py b/backend/app/services/weekday_fix.py
-index 32e2b92f..509b1068 100644
+index 32e2b92f7..ebfe763ba 100644
 --- a/backend/app/services/weekday_fix.py
 +++ b/backend/app/services/weekday_fix.py
-@@ -24,6 +24,18 @@ _PREFIX = re.compile("^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\\s+")  # "day"
+@@ -21,9 +21,28 @@ from app.services.locale_rules import normalize_digits
+ HOLD = 1200  # characters without the end of a paragraph: let go up to the last sentence end
+ CONTEXT = 300  # characters given out before, read with the next sentence
+ _PREFIX = re.compile("^(?:\u064a\u0648\u0645|\u0631\u0648\u0632)\\s+")  # "day" in front of an Arabic or Persian weekday
++# "today is 20 December 2026 and is which-day": the Persian question word given back as if it were the weekday (qwen3:8b,
++# 20 Dec 2026). Only in a sentence that begins with "today" and asks nothing.
++_WHICH_DAY = re.compile("((?:^|[.!\\n])\\s*\u0627\u0645\u0631\u0648\u0632\\b[^.!?\\n\u061f]*?)\u0686\u0646\u062f[\\s\u200c]?\u0634\u0646\u0628\u0647(?=\\s+\u0627\u0633\u062a\\s*(?:[.!\\n]|$))")
++# "today is 20 Dey 2026": a month of the Persian calendar beside the year of the other one; the day of the month and the
++# year are today's, so the month is meant as today's too. A real Persian date has another year (1405).
++_FA_MONTHS = ("\u0698\u0627\u0646\u0648\u06cc\u0647", "\u0641\u0648\u0631\u06cc\u0647", "\u0645\u0627\u0631\u0633", "\u0622\u0648\u0631\u06cc\u0644", "\u0645\u0647", "\u0698\u0648\u0626\u0646", "\u0698\u0648\u0626\u06cc\u0647", "\u0627\u0648\u062a", "\u0633\u067e\u062a\u0627\u0645\u0628\u0631", "\u0627\u06a9\u062a\u0628\u0631", "\u0646\u0648\u0627\u0645\u0628\u0631", "\u062f\u0633\u0627\u0645\u0628\u0631")
++_MIXED_MONTH = re.compile("((?:^|[.!\\n])\\s*\u0627\u0645\u0631\u0648\u0632\\b[^.!?\\n\u061f]{0,40}?([0-9\u06f0-\u06f9]{1,2})\\s+)(?:\u0641\u0631\u0648\u0631\u062f\u06cc\u0646|\u0627\u0631\u062f\u06cc\u0628\u0647\u0634\u062a|\u062e\u0631\u062f\u0627\u062f|\u062a\u06cc\u0631|\u0645\u0631\u062f\u0627\u062f|\u0634\u0647\u0631\u06cc\u0648\u0631|\u0645\u0647\u0631|\u0622\u0628\u0627\u0646|\u0622\u0630\u0631|\u062f\u06cc|\u0628\u0647\u0645\u0646|\u0627\u0633\u0641\u0646\u062f)(?=\\s+([0-9\u06f0-\u06f9]{4})\\b)")
  _EN = [d.lower() for d in date_check._EN_DAYS]
  
  
@@ -119,7 +129,7 @@ index 32e2b92f..509b1068 100644
  def _right_word(written: str, right: int, language: Optional[str]) -> str:
      prefix = _PREFIX.match(written)
      base = written[prefix.end():] if prefix else written
-@@ -32,7 +44,7 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
+@@ -32,7 +51,7 @@ def _right_word(written: str, right: int, language: Optional[str]) -> str:
      elif base.lower() in _EN:
          new = date_check._EN_DAYS[right]
      else:
@@ -128,3 +138,16 @@ index 32e2b92f..509b1068 100644
      if base[:1].isupper():
          new = new[:1].upper() + new[1:]
      elif base[:1].islower() and date_check._code(language) != "de":
+@@ -52,6 +71,12 @@ def fix(text: str, today: date, language: Optional[str], question: str = "", sta
+             return text
+         day = date_facts.stated_today(question or "") or today
+         out = text
++        mixed = _MIXED_MONTH.search(text)
++        if mixed and mixed.start(1) >= start and (int(mixed.group(2)), int(mixed.group(3))) == (day.day, day.year):
++            return fix(text[:mixed.end(1)] + _FA_MONTHS[day.month - 1] + text[mixed.end():], today, language, question, start, passages)
++        which = _WHICH_DAY.search(text)
++        if which and which.start(1) >= start and all(day in d[2] for d in date_check._all_dates(which.group(1), day)):
++            return fix(text[:which.end(1)] + date_check.weekday_name(day.weekday(), "fa") + text[which.end():], today, language, question, start, passages)
+         wrong = {place: right for _, right, place in date_check.wrong_weekday_words(text, day, question)}
+         for right, s, e in relative_weekday.wrong(text, day, language, question, passages):
+             wrong.setdefault((s, e), right)
