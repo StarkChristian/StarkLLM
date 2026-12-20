@@ -69,16 +69,28 @@ def create(req: CreateRequest, current_user: models.User = Depends(require_admin
 
 
 @router.get("/download/{token}")
-def download(token: str, background: BackgroundTasks, filename: Optional[str] = None,
+def download(token: str, background: BackgroundTasks, filename: Optional[str] = None, keep: bool = False,
              current_user: models.User = Depends(require_admin)):
+    """The file, once. keep: it stays until DELETE, so that a failed saving (full drive, stick pulled out) can be repeated."""
     if not re.fullmatch(r"[0-9a-f]{32}", token):
         raise HTTPException(status_code=404, detail="No such backup.")
     path = os.path.join(_backup_dir(), token + backups.EXTENSION)
     if not os.path.exists(path):
         raise HTTPException(status_code=404, detail="The backup is no longer here. Make a new one.")
-    background.add_task(lambda: os.path.exists(path) and os.remove(path))
+    if not keep:
+        background.add_task(lambda: os.path.exists(path) and os.remove(path))
     name = re.sub(r"[^A-Za-z0-9._-]", "_", filename or "starkllm" + backups.EXTENSION)
     return FileResponse(path, media_type="application/octet-stream", filename=name, background=background)
+
+
+@router.delete("/download/{token}")
+def forget(token: str, current_user: models.User = Depends(require_admin)):
+    """The backup was saved (download with keep): the engine's own copy goes."""
+    if re.fullmatch(r"[0-9a-f]{32}", token):
+        path = os.path.join(_backup_dir(), token + backups.EXTENSION)
+        if os.path.exists(path):
+            os.remove(path)
+    return {"ok": True}
 
 
 def _save_upload(file: UploadFile) -> str:
