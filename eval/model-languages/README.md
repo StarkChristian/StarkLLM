@@ -66,8 +66,10 @@ never higher. High numbers that nobody read count as "usable".
 4 of them letters), so their grades are less sure than the Persian ones.
 Everything else is "unknown", and the app treats it as before.
 
-- PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian, Turkish and Arabic. It stays the usual choice
-  because it has tools. The app names `gemma3:4b` next to it: it writes these languages better, but has no tools. Nothing is chosen or downloaded by itself.
+- PC without a large graphics card: `qwen3:4b-instruct` is poor in Persian, Turkish and Arabic, and `gemma3:4b` is usable
+  there but has no tools. Since 20 Dec 2026 the first start takes `gemma3:4b` in these three languages; the others keep
+  `qwen3:4b-instruct`. Whoever has a model keeps it. For a web task, a project folder or a connection (n8n) the app names
+  the model with tools and offers it; it is not downloaded by itself.
 - `qwen2.5:7b` is poor in Persian. It is not in the Model Hub and not recommended, but an older version of the app downloaded
   it, and it is the default without the desktop app (`DEFAULT_TEXT_MODEL`). Whoever has it keeps it; the app shows the hint.
 - `dolphin3:8b` is not in the Model Hub and has no grade. An installed one can still be chosen by itself, as before.
