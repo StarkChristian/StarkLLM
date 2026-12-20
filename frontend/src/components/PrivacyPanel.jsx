@@ -277,7 +277,7 @@ export default function PrivacyPanel({ token }) {
             <ul className={styles.siteRules}>
               {Object.entries(siteRules).sort(([a], [b]) => a.localeCompare(b)).map(([host, rule]) => (
                 <li key={host}>
-                  <code>{host}</code> <span className={styles.muted}>{rule === 'allow' ? t('always allowed') : t('never')}</span>
+                  <code>{host}</code> <span className={styles.muted}>{rule === 'allow' ? t('always allowed') : t('never allowed')}</span>
                   <button type="button" className={styles.btn} onClick={() => removeSiteRule(host)}>{t('Remove')}</button>
                 </li>
               ))}

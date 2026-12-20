@@ -28,7 +28,7 @@ Belgelerini görmek için listede bir klasörü açın. Klasörü açmak, diskte
 - **Tümünü Dizinle**: hâlâ bekleyen tüm belgeleri okur.
 - **Klasörü Sil**: klasörü Bilgi Tabanı'ndan kaldırır. Bilgisayarınızdaki dosyalar silinmez.
 
-Her belge durumunu gösterir (**Dizinlendi**, **Beklemede**, **Dizinleniyor** veya **Başarısız**). **Önizleme** metnini gösterir, **Dizin** o tek belgeyi yeniden okur. Bir dosyayı bulmak için **Belgeleri filtrele…** alanını, bir klasörü bulmak için en üstteki **Klasörlerde ara…** alanını kullanın.
+Her belge durumunu gösterir (**Dizinlendi**, **Beklemede**, **Dizinleniyor** veya **Başarısız**). **Önizleme** metnini gösterir, **Dizine ekle** o tek belgeyi yeniden okur. Bir dosyayı bulmak için **Belgeleri filtrele…** alanını, bir klasörü bulmak için en üstteki **Klasörlerde ara…** alanını kullanın.
 
 ## Sohbette kullanma {#use}
 

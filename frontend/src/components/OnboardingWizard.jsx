@@ -225,14 +225,14 @@ export default function OnboardingWizard({ token, onComplete }) {
               <StatusItem
                 icon={Brain}
                 iconColor="#8b5cf6"
-                label={`Text Model (${data?.text_model?.name || 'Required'})`}
+                label={`${t('Text Model')} (${data?.text_model?.name || t('Required')})`}
                 status={data?.text_model?.status}
                 error={data?.text_model?.error}
               />
               <StatusItem
                 icon={Zap}
                 iconColor="#f59e0b"
-                label={`Embedding Model (${data?.embedding_model?.name || 'Required'})`}
+                label={`${t('Embedding Model')} (${data?.embedding_model?.name || t('Required')})`}
                 status={data?.embedding_model?.status}
                 error={data?.embedding_model?.error}
               />

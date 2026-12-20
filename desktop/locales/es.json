@@ -320,7 +320,7 @@
   "Go fully offline": "Trabajar totalmente sin conexión",
   "Try again": "Intentar de nuevo",
   "StarkLLM is being updated": "StarkLLM se está actualizando",
-  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Se está instalando la nueva versión. Tarda unos 2 o 3 minutos. StarkLLM se abrirá solo al terminar; no lo inicies tú.",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Se está instalando la nueva versión. Tarda unos 2 o 3 minutos. StarkLLM se abrirá solo al terminar; no lo inicie usted.",
   "The task took longer than {minutes} minutes and was ended.": "La tarea tardó más de {minutes} minutos y se terminó.",
   "The AI model did not choose a step three times in a row.": "El modelo de IA no eligió un paso tres veces seguidas.",
   "The AI model repeated the same step without getting further. Try a larger model or describe the task differently.": "El modelo de IA repitió el mismo paso sin avanzar. Pruebe un modelo más grande o describa la tarea de otra manera.",

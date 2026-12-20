@@ -36,7 +36,7 @@ StarkLLM 第一次打开时，**欢迎使用 StarkLLM** 页面会检查所需的
 
 帮助中心内置于应用中，无需联网即可使用。使用它的搜索框查找文章：输入几个词，例如“截止日期”或“备份”。
 
-你也可以[问 Lucy](help:support#ask-lucy)“我该如何……？”，或[向支持团队发送问题](help:support#support)。
+您也可以[问 Lucy](help:support#ask-lucy)“我该如何……？”，或[向支持团队发送问题](help:support#support)。
 
 ## 助手机器人 Lucy {#lucy}
 

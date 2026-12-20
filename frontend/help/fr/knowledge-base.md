@@ -28,7 +28,7 @@ Ouvrez un dossier de la liste pour voir ses documents. L'ouverture vérifie disc
 - **Tout indexer** : lit tous les documents encore en attente.
 - **Supprimer le dossier** : retire le dossier de la Base de connaissances. Les fichiers de votre ordinateur ne sont pas supprimés.
 
-Chaque document affiche son état (**Indexé**, **En attente**, **Indexation** ou **Échec**). **Aperçu** affiche son texte, **Index** relit ce seul document. Utilisez **Filtrer les documents…** pour trouver un fichier, et **Rechercher des dossiers…** en haut pour trouver un dossier.
+Chaque document affiche son état (**Indexé**, **En attente**, **Indexation** ou **Échec**). **Aperçu** affiche son texte, **Indexer** relit ce seul document. Utilisez **Filtrer les documents…** pour trouver un fichier, et **Rechercher des dossiers…** en haut pour trouver un dossier.
 
 ## L'utiliser dans la conversation {#use}
 

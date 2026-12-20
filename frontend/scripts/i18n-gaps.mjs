@@ -8,7 +8,7 @@
 // Names and technical words that are the same in every language
 const ALLOWED = /^(StarkLLM|Ctrl K|JSON|CSV|ZIP|PDF|API|URL|OK|Ollama|MCP|GitHub|YouTube|https?:\/\/\S+|www\.\S+)$/;
 
-const technical = (s) => /[:@/\\]|^[^\s]*\.[^\s]+$|^[A-Z0-9_\-–…]+$|\{|\}/.test(s);
+const technical = (s) => /[:@/\\]|^[^\s]*\.[^\s]+$|^[A-Z0-9_\-–…]+$|^[a-z]+(?:-[a-z]+)+$|\{|\}/.test(s);
 const english = (s) => {
   const v = s.trim();
   if (!v || ALLOWED.test(v) || technical(v)) return false;
@@ -19,15 +19,24 @@ const english = (s) => {
 /** [{ line, text }] of English written straight into a component (a .jsx file). */
 export function hardCodedEnglish(source) {
   const found = [];
-  source.split('\n').forEach((raw, i) => {
+  const lines = source.split('\n');
+  lines.forEach((raw, i) => {
     const line = raw.trim();
     if (line.startsWith('//') || line.startsWith('*') || line.startsWith('/*')) return;
     // JSX text between two tags: <span>Podcast • Briefing • Quiz</span>
     for (const m of raw.matchAll(/>([^<>{}`]*)<\//g)) if (english(m[1]) && !/=>|\)\s*$/.test(m[1])) found.push({ line: i + 1, text: m[1].trim() });
+    // JSX text with a value in it: <div>No folders match "{search}"</div>, or the same text on a line of its own
+    const alone = /^[A-Z][^<>`;=]*\{[^<>`;=]*$/.test(line) && />$/.test((lines[i - 1] || '').trim()) && /^</.test((lines[i + 1] || '').trim());
+    for (const text of [...[...raw.matchAll(/[^=]>([^<>`;=]*\{[^<>`;=]*)<\//g)].map((m) => m[1]), ...(alone ? [line] : [])]) {
+      let words = text;
+      for (let before = ''; before !== words;) { before = words; words = words.replace(/\{[^{}]*\}/g, ' '); }
+      words = words.replace(/:(?=\s)/g, ' ').replace(/[:.!?]?\s*$/, '');
+      if (!/[{}()|&?]/.test(words) && english(words)) found.push({ line: i + 1, text: text.trim() });
+    }
     // a text attribute: title="Pause", placeholder="Your name"
     for (const m of raw.matchAll(/\b(?:title|placeholder|aria-label|alt|label)="([^"]*)"/g)) if (english(m[1])) found.push({ line: i + 1, text: m[1] });
     // a template text in an attribute: title={`Speed: ${x} tok/s`}
-    for (const m of raw.matchAll(/\b(?:title|placeholder|aria-label|alt)=\{`([A-Z][a-z]+[ :][^`$]*)/g)) found.push({ line: i + 1, text: m[1].trim() });
+    for (const m of raw.matchAll(/\b(?:title|placeholder|aria-label|alt|label)=\{`([A-Z][a-z]+[ :][^`$]*)/g)) found.push({ line: i + 1, text: m[1].trim() });
     // a choice of two texts in an attribute: title={isPlaying ? "Pause" : "Play"}
     for (const m of raw.matchAll(/=\{[^{}]*\?\s*(["'])([^"']*)\1\s*:\s*(["'])([^"']*)\3\s*\}/g)) {
       for (const v of [m[2], m[4]]) if (english(v)) found.push({ line: i + 1, text: v });

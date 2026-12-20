@@ -28,7 +28,7 @@ Abra una carpeta de la lista para ver sus documentos. Al abrirla se comprueba di
 - **Indexar todo**: lee todos los documentos que aún están en espera.
 - **Eliminar carpeta**: quita la carpeta de la base de conocimiento. Los archivos de su ordenador no se eliminan.
 
-Cada documento muestra su estado (**Indexado**, **Pendiente**, **Indexación** o **Fallido**). **Vista previa** muestra su texto e **Índice** vuelve a leer ese documento. Use **Filtrar documentos…** para encontrar un archivo y **Buscar carpetas…**, arriba, para encontrar una carpeta.
+Cada documento muestra su estado (**Indexado**, **Pendiente**, **Indexación** o **Fallido**). **Vista previa** muestra su texto e **Indexar** vuelve a leer ese documento. Use **Filtrar documentos…** para encontrar un archivo y **Buscar carpetas…**, arriba, para encontrar una carpeta.
 
 ## Usarla en la conversación {#use}
 

@@ -28,7 +28,7 @@ Hier lassen sich nur Ordner innerhalb Ihres Wissensordners hinzufügen. Für Bri
 - **Alle indexieren**: liest jedes Dokument, das noch wartet.
 - **Ordner entfernen**: entfernt den Ordner aus der Wissensdatenbank. Die Dateien auf Ihrem Computer werden nicht gelöscht.
 
-Jedes Dokument zeigt seinen Zustand (**Indexiert**, **Ausstehend**, **Wird indexiert** oder **Fehlgeschlagen**). **Vorschau** zeigt seinen Text, **Index** liest dieses eine Dokument erneut. Mit **Dokumente filtern…** finden Sie eine Datei, und mit **Ordner durchsuchen…** oben finden Sie einen Ordner.
+Jedes Dokument zeigt seinen Zustand (**Indexiert**, **Ausstehend**, **Wird indexiert** oder **Fehlgeschlagen**). **Vorschau** zeigt seinen Text, **Indexieren** liest dieses eine Dokument erneut. Mit **Dokumente filtern…** finden Sie eine Datei, und mit **Ordner durchsuchen…** oben finden Sie einen Ordner.
 
 ## Im Chat verwenden {#use}
 
