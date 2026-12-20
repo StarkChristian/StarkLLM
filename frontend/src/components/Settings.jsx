@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
+import VoicePackages from './VoicePackages';
 import LetterProfileSettings from './LetterProfileSettings';
 import DictationLanguages from './DictationLanguages';
 import MailImportSettings from './MailImportSettings';
@@ -52,6 +53,8 @@ const PAGES = [
 
 // the panels a page opens one step below it
 const SECTIONS = [
+  { id: 'dictation', label: t('Languages I speak'), desc: t('For dictation, with its speech model') },
+  { id: 'voices', label: t('Reading aloud'), desc: t('The voice of each language') },
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), desc: t('All shortcuts at a glance') },
   { id: 'instructions', label: t('About you and how to answer'), desc: t('What StarkLLM should know about you, and the tone you like') },
   { id: 'workspace-prompt', label: t('Instructions for this workspace'), desc: t('Only for the workspace you are in') },
@@ -396,7 +399,8 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {shown === 'instructions' && <InstructionsPanel token={token} />}
           {shown === 'workspace-prompt' && <WorkspaceInstructionsPanel token={token} activeWorkspace={activeWorkspace} />}
 
-          {shown === 'language' && <DictationLanguages token={token} />}
+          {shown === 'dictation' && <DictationLanguages token={token} />}
+          {shown === 'voices' && <VoicePackages token={token} />}
           {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
           {/* ───── Watched folders for letters ───── */}
           {shown === 'watch' && <WatchedFolders token={token} />}

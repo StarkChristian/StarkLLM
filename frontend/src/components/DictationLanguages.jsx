@@ -27,7 +27,7 @@ function SpeechModel({ state, busy, headers, onChoose, onFetched }) {
         setDownload(now);
         if (now?.state === 'done') onFetched();
         if (now?.state === 'failed') toast.error(t('The speech model could not be fetched. Please try again later.'));
-      } catch (_) { /* asked again in a second */ }
+      } catch { /* asked again in a second */ }
     }, 1000);
     return () => clearInterval(timer);
   }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -40,7 +40,7 @@ function SpeechModel({ state, busy, headers, onChoose, onFetched }) {
       if (r.status === 409) { toast.info(t('StarkLLM is offline. Allow the internet for the download, then try again.')); return; }
       if (!r.ok) throw new Error(String(r.status));
       setDownload((await r.json()).download);
-    } catch (_) {
+    } catch {
       toast.error(t('The speech model could not be fetched. Please try again later.'));
     }
   };
@@ -67,7 +67,7 @@ function SpeechModel({ state, busy, headers, onChoose, onFetched }) {
   );
 }
 
-// "Languages I speak" (Settings, Language): dictation chooses among these. Stored in the engine's database on this
+// "Languages I speak" (Settings, Look and language): dictation chooses among these. Stored in the engine's database on this
 // PC as language codes and counters (backend/app/services/dictation.py), never sound or text.
 export default function DictationLanguages({ token }) {
   const toast = useToast();
@@ -86,7 +86,7 @@ export default function DictationLanguages({ token }) {
       });
       if (!res.ok) throw new Error(String(res.status));
       setState(await res.json());
-    } catch (_) {
+    } catch {
       toast.error(failed);
       setState((s) => s || { languages: [ui], proposed: [], supported: [], model: 'auto', failed: true });
     } finally {

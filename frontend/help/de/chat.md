@@ -15,6 +15,8 @@ Fragen Sie StarkLLM in Ihren eigenen Worten zu Ihren Dokumenten. Jeder Chat geh�
 
 Unter einer Antwort nennt **Dokumente** oder **Wissensdatenbank** die Dateien, die verwendet wurden. Klicken Sie darauf, um die Textstellen zu sehen und die Seite zu öffnen. Mit den Schaltflächen unter einer Nachricht können Sie **In die Zwischenablage kopieren**, **Nachricht bearbeiten**, **Antwort neu erzeugen**, **Merken**, **Vorlesen** oder **Diese Antwort als Word oder PDF speichern**.
 
+**Vorlesen** liest die Antwort in der Sprache vor, in der sie geschrieben ist. Hat dieser PC keine Stimme für die Sprache, sagt StarkLLM das unter der Antwort und bietet die Stimme mit ihrer Größe an, falls es eine gibt. Alle Stimmen stehen unter **Einstellungen** > **Aussehen und Sprache** > **Vorlesen**; dort können Sie sie auch wieder entfernen.
+
 Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein falsches Fristdatum oder einen falschen Wochentag, ergänzt StarkLLM eine Zeile mit dem richtigen. Wenn Sie fragen, ob Sie einen Brief oder eine eingefügte Textnachricht bezahlen sollen, die Anzeichen eines Betrugs zeigt, beginnt die Antwort mit der Warnung, und Kontonummer und Zahlungsempfänger daraus werden nicht wiederholt.
 
 Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Zeigen Sie mit der Maus auf eine dieser Schaltflächen oder springen Sie mit `Tab` dorthin, um zu lesen, was sie tut. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
@@ -25,7 +27,7 @@ Ab drei Fragen stehen am Rand des Gesprächs kleine Punkte, einer für jede Frag
 
 Beim ersten Mal lädt StarkLLM einmalig eine Spracherkennung (etwa 150 MB) und zeigt, wie weit sie ist. Danach bleiben Ihre Worte auf diesem PC, und es ist kein Internet nötig. Die Spracherkennung startet, während Sie noch sprechen.
 
-- Vor dem ersten Diktat fragt StarkLLM einmal, welche Sprachen Sie sprechen. Die Sprachen der App, dieses Computers mit seinen Tastaturen und Ihrer letzten Chats sind schon angekreuzt; ein Klick genügt. Ändern können Sie das unter **Einstellungen** > **Sprache** bei **Sprachen, die ich spreche**. Bei mehreren Sprachen bieten Schaltflächen nach jedem Diktat dieselbe Aufnahme in den anderen an.
+- Vor dem ersten Diktat fragt StarkLLM einmal, welche Sprachen Sie sprechen. Die Sprachen der App, dieses Computers mit seinen Tastaturen und Ihrer letzten Chats sind schon angekreuzt; ein Klick genügt. Ändern können Sie das unter **Einstellungen** > **Aussehen und Sprache** bei **Sprachen, die ich spreche**. Bei mehreren Sprachen bieten Schaltflächen nach jedem Diktat dieselbe Aufnahme in den anderen an.
 - Die Namen Ihres geöffneten Arbeitsbereichs und seiner Dokumente helfen, Namen richtig zu schreiben. Sie bleiben auf diesem PC.
 - Auf einem schnellen PC kann StarkLLM eine größere Spracherkennung anbieten, die weniger Fehler macht. Sie wird nur geladen, wenn Sie zustimmen; die Größe wird genannt. In denselben Einstellungen können Sie auch selbst wählen.
 - Persisch und Arabisch: In diesen Sprachen macht die Standard-Spracherkennung viele Fehler. StarkLLM sagt das vor dem ersten Diktat und bietet eine bessere an. Auf einem starken PC ist das die große: Sie macht am wenigsten Fehler, das Aufschreiben dauert aber länger. Mit der mittleren hat Persisch noch viele Fehler.

@@ -57,6 +57,7 @@ FEATURES: Dict[str, str] = {
     "speech_model_download": "One-time download of the speech recognition model",
     "ocr_language_pack": "Download of one OCR language file the user asked for in Settings",
     "reranker_model_download": "One-time download of the search reranker model the user asked for in Settings",
+    "voice_download": "Download of one voice for reading aloud the user asked for",
     "mail_import": "Check of the e-mail account the user added for letters (attachments only, read-only)",
     "support_request": "Question or suggestion the user sent to StarkLLM support from the help",
     "unattributed": "A connection that did not go through StarkLLM's network layer",

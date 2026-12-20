@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import styles from './StudioModal.module.css';
 import { 
   Headphones, FileText, BookOpen, Layers, Play, Pause, 
-  RotateCcw, Sparkles, Download, Copy, Check, Volume2, 
-  VolumeX, HelpCircle, Eye, EyeOff 
+  Sparkles, Download, Copy, Check,
+  Eye, EyeOff 
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
@@ -139,10 +139,11 @@ export default function StudioModal({
     const voice = pageVoice(voices, utterance.lang, offlineRef.current);
     if (voice === null) {
       setIsPlaying(false);
-      setError(t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.'));
+      setError(offlineRef.current ? t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.')
+        : t('There is no voice on this PC for the language of this text.'));
       return;
     }
-    if (voice) utterance.voice = voice;
+    utterance.voice = voice;
 
     // Use distinct pitch for Alex vs Taylor
     if (turn.speaker === 'Taylor') {

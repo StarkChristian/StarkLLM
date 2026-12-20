@@ -1,6 +1,5 @@
 """Reading files and web pages: what is read, and one rule for hidden text (2.7.1)."""
 import datetime
-import http.server
 import inspect
 import time
 import zipfile
@@ -8,7 +7,6 @@ import zipfile
 from PIL import Image
 
 from app.api import documents
-from app.core import netguard
 from app.services import book_formats as bf
 from app.services.ocr_service import OcrService
 from app.services.rag_service import rag_service

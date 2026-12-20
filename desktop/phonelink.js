@@ -131,7 +131,7 @@ function homeAddresses(interfaces = os.networkInterfaces()) {
     if (VIRTUAL.test(name)) continue;
     for (const a of list || []) {
       const v4 = a.family === 'IPv4' || a.family === 4;
-      if (!v4 || a.internal || /^169\.254\./.test(a.address) || classify(a.address) !== 'lan') continue;
+      if (!v4 || a.internal || a.address.startsWith('169.254.') || classify(a.address) !== 'lan') continue;
       if (!out.includes(a.address)) out.push(a.address);
     }
   }
@@ -200,7 +200,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     state = { enabled: saved.enabled === true, port: Number(saved.port) || null, devices: Array.isArray(saved.devices) ? saved.devices : [],
       away: saved.away === true, relay: saved.relay && typeof saved.relay.id === 'string' ? saved.relay : null,
       direct: saved.direct !== false, portMap: saved.portMap === true, directPort: Number(saved.directPort) || null };
-  } catch (e) {
+  } catch {
     // first use: off
   }
   let server = null;
@@ -344,7 +344,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
         mapping = null;
         if (direct) direct.unlisten();
         if (had && portMapper) {
-          try { await portMapper.unmap(); } catch (e) { /* the lease ends by itself */ }
+          try { await portMapper.unmap(); } catch { /* the lease ends by itself */ }
         }
         mapState = 'off';
         onChange();
@@ -368,7 +368,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       const keyPem = fs.readFileSync(keyPath, 'utf8');
       const certPem = fs.readFileSync(certPath, 'utf8');
       return { keyPem, certPem, fingerprint: fingerprintOf(certPem) };
-    } catch (e) {
+    } catch {
       const made = createSelfSigned({ name: `StarkLLM phone link (${cleanName(pcName) || 'PC'})` });
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(keyPath, made.keyPem, { mode: 0o600 });
@@ -404,7 +404,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     probes.set(address, t);
     try {
       guard.record({ feature: 'phone_link', host: address, purpose: 'A device without a pairing tried the phone link', method: 'IN', scheme: 'https', outcome: 'blocked', error: 'not paired' });
-    } catch (e) {
+    } catch {
       // the list is not essential here
     }
   }
@@ -643,14 +643,14 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     let url;
     try {
       url = new URL(req.url, 'http://127.0.0.1');
-    } catch (e) {
+    } catch {
       return send(res, 400, { error: 'bad-request' });
     }
     if (req.method === 'POST' && url.pathname === '/phone/v1/pair') {
       if (away) return send(res, 403, { error: 'pair-at-home' });   // pairing only in the home network
       try {
         guard.inbound('phone_link', address, 'A phone asked to pair (Settings > Phone)');
-      } catch (e) {
+      } catch {
         return send(res, 503, { error: 'offline' });
       }
       return pair(req, res, address);
@@ -673,7 +673,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       try {
         if (viaDirect) guard.inbound('phone_direct', 'paired phone (direct)', `A paired phone away from home, directly (${{ mapped: 'port on the router', udp: 'UDP through the routers' }[viaDirect.kind] || 'IPv6'}; encrypted end to end)`);
         else guard.inbound('phone_link', viaRelay ? 'StarkLLM relay' : address, viaRelay ? 'A paired phone away from home, through the StarkLLM relay (encrypted end to end)' : 'A paired phone on the home network (Settings > Phone)');
-      } catch (e) {
+      } catch {
         return send(res, 503, { error: 'offline' });
       }
       sockets.set(req.socket, device.id);

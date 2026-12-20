@@ -27,32 +27,60 @@ RENAMED_VOICES = {"en_US-lessac-medium": "en_US-mike-medium"}
 VOICES_DIR = os.getenv("STARKLLM_VOICES_DIR", "")
 
 
+def packages_dir() -> str:
+    """Where the voices the user fetched live (services/voice_packages.py): in the data folder, so an update keeps them."""
+    return os.path.abspath(os.path.join("data", "models", "voices"))
+
+
+def came_with_the_setup(voice: str) -> bool:
+    return os.path.isfile(VOICE_MODELS.get(voice, ""))
+
+
+class NoVoice(LookupError):
+    """There is no voice for the language of the text. A voice of another language would only spell out letters."""
+
+
 def _voice_language(voice_id: str) -> str:
     """"fr_FR-siwis-medium" -> "fr"."""
     return voice_id.split("_", 1)[0].lower()
 
 
 def voice_models() -> dict:
-    """Voice id -> model path: the built-in voices and the ones found in VOICES_DIR."""
-    models = dict(VOICE_MODELS)
-    if VOICES_DIR and os.path.isdir(VOICES_DIR):
-        for name in sorted(os.listdir(VOICES_DIR)):
+    """Voice id -> model path: the built-in voices, the ones found in VOICES_DIR and the fetched packages."""
+    models = {vid: path for vid, path in VOICE_MODELS.items() if os.path.exists(path)}
+    for folder in (VOICES_DIR, packages_dir()):
+        if not folder or not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
             stem = name[:-5] if name.endswith(".onnx") else None
-            if stem and re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}-[\w]+-\w+", stem) and os.path.exists(os.path.join(VOICES_DIR, name + ".json")):
-                models.setdefault(stem, os.path.join(VOICES_DIR, name))
+            if stem and re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}-[\w]+-\w+", stem) and os.path.exists(os.path.join(folder, name + ".json")):
+                models.setdefault(stem, os.path.join(folder, name))
     return models
 
 
 def available_voices() -> list:
     """[{"id", "language"}] of the voices whose files are here, the default voice first."""
-    found = [{"id": vid, "language": _voice_language(vid)} for vid, path in voice_models().items() if os.path.exists(path)]
+    found = [{"id": vid, "language": _voice_language(vid)} for vid in voice_models()]
     return sorted(found, key=lambda v: (v["id"] != DEFAULT_VOICE, v["id"]))
 
 
-def voice_for_language(language: Optional[str]) -> str:
-    """The voice for a language code ("de", "fr-FR"); the default voice when there is none."""
+def voice_for_language(language: str) -> Optional[str]:
+    """The voice for a language code ("de", "fr-FR"), or None: never a voice of another language."""
     code = (language or "").lower().split("-")[0].split("_")[0]
-    return next((v["id"] for v in available_voices() if v["language"] == code), DEFAULT_VOICE)
+    return next((v["id"] for v in available_voices() if v["language"] == code), None)
+
+
+# the languages language_detect.py can name, for a request that names neither a voice nor a language
+_CODES = {"German": "de", "English": "en", "Turkish": "tr", "French": "fr", "Spanish": "es", "Italian": "it", "Dutch": "nl",
+          "Polish": "pl", "Portuguese": "pt", "Russian": "ru", "Persian": "fa", "Arabic": "ar", "Urdu": "ur", "Chinese": "zh",
+          "Japanese": "ja", "Korean": "ko", "Hebrew": "he", "Greek": "el", "Thai": "th", "Hindi": "hi", "Ukrainian": "uk"}
+
+
+def voice_for_text(text: str) -> Optional[str]:
+    """The voice for the language the text is written in; the default voice only when the text does not show one."""
+    from app.services.language_detect import language_of
+    code = _CODES.get(language_of(text[:4000]) or "")
+    return voice_for_language(code) if code else DEFAULT_VOICE
 
 
 def piper_command() -> list:
@@ -61,6 +89,16 @@ def piper_command() -> list:
     return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper_tts"]
 
 
+def speak_command(model_path: str) -> list:
+    """Piper for this voice. Chinese is read through speak_chinese.py, which knows how the characters are spoken; the
+    Persian voice is another kind of model with a program of its own (speak_persian.py). Both take Piper's arguments."""
+    name = os.path.basename(model_path)
+    own = "speak_chinese.py" if _voice_language(name) == "zh" else "speak_persian.py" if name.endswith("-tinyava.onnx") else ""
+    return piper_command()[:-1] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), own)] if own else piper_command()
+
+
+# how evenly a voice speaks, where the maker's own setting is worse to understand (docs/reading-aloud.md, "Measuring")
+VOICE_SETTINGS = {"tr_TR-antalia-medium": ["--noise-scale", "0.5", "--noise-w-scale", "0.333"]}
 MAX_DICTATION_HOURS = 2
 MAX_SPOKEN, SPEAK_SECONDS = 200_000, 1800     # characters read aloud at once (about three hours), and how long that may take
 
@@ -93,25 +131,23 @@ class VoiceService:
 
         :param text:        The text to speak.
         :param output_path: Absolute path for the output .wav file.
-        :param voice:       Optional voice key from VOICE_MODELS.
-                            Defaults to DEFAULT_VOICE if None or unrecognised.
+        :param voice:       The id of an installed voice; without it, the voice for the language of the text.
         """
-        # Resolve model path – fall back to default if voice is unknown
         models = voice_models()
-        voice = voice or DEFAULT_VOICE
+        voice = voice or voice_for_text(text)
         if voice not in models:  # a voice of the user's own folder with that name stays
             voice = RENAMED_VOICES.get(voice, voice)
         model_path = models.get(voice)
         if model_path is None:
-            logger.warning(f"Warning: unknown voice '{voice}', falling back to default.")
-            model_path = models[DEFAULT_VOICE]
+            raise NoVoice("There is no voice for this language on this PC.")
 
         logger.info(f"TTS: voice={voice}, model={model_path}")
 
         # Pass text via stdin to avoid shell escaping issues (apostrophes, etc.)
-        cmd = piper_command() + [
+        cmd = speak_command(model_path) + [
             "--model", model_path,
             "--output_file", output_path,
+            *VOICE_SETTINGS.get(voice, []),
         ]
         subprocess.run(cmd, input=text[:MAX_SPOKEN].encode("utf-8"), check=True, timeout=SPEAK_SECONDS)
 
@@ -147,12 +183,12 @@ def _self_test() -> int:
     Whisper. CI runs it from the engine package for Windows (no Docker), started in another folder than the code."""
     import tempfile
 
-    voices = [v["id"] for v in available_voices()]
-    print("voices:", ", ".join(voices))
-    missing = [v for v in VOICE_MODELS if v not in voices]
-    if missing:
-        print("missing:", ", ".join(missing))
-        return 1
+    from app.services import voice_packages
+    for language in ("de", "en"):      # a setup without voices (packaging/bundled_voices.py): fetched as by a user
+        if voice_for_language(language) is None:
+            print("fetching the voice for", language)
+            voice_packages.download(language)
+    print("voices:", ", ".join(v["id"] for v in available_voices()))
     failed = 0
     for language, sentence, expected in (
         ("de", "Guten Tag, hier spricht StarkLLM.", ("guten", "tag", "hier", "spricht")),

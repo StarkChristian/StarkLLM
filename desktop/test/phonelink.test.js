@@ -44,7 +44,7 @@ function request(port, { method = 'GET', path: p = '/', headers = {}, body = nul
         let json = null;
         try {
           json = JSON.parse(text);
-        } catch (e) {
+        } catch {
           // a stream
         }
         resolve({ status: res.statusCode, headers: res.headers, text, json });

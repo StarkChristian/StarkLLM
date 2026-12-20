@@ -1,0 +1,218 @@
+name: Voices (samples and measurement)
+
+# Every voice StarkLLM could read aloud with reads one paragraph; a speech model writes it down again
+# (backend/tools/measure_voices.py). The sound files are the artifact. A measurement, not a test: nothing depends on it.
+# The second job lists the voices Windows and macOS bring, for the languages without a voice of our own.
+
+on:
+  push:
+    branches: [feat/read-aloud-voices]
+    paths: ['backend/tools/measure_voices.py', 'backend/tools/persian_samples.py', 'backend/tools/persian_check.py', 'backend/tools/persian_words_check.py', '.github/workflows/voices.yml']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Languages to measure, for example fa,tr (empty: all)'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voices-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  samples:
+    if: github.event_name == 'workflow_dispatch'      # long: only when started by hand
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ONLY: ${{ inputs.only || 'tr' }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: |
+          grep -E '^(faster-whisper|piper-tts|onnxruntime)==' requirements.txt > wanted.txt
+          pip install -q -r wanted.txt 'pypinyin==0.55.0' 'unicode-rbnf==2.5.2' numpy
+          # only to compare: what Piper itself uses for Chinese and Japanese
+          pip install -q 'g2pW==0.1.2' 'transformers>=4,<6' 'sentence-stream==1.4.0' 'pyopenjtalk-plus==0.4.1.post11'
+          pip show -f pyopenjtalk-plus sudachidict_core sudachipy | grep -E '^(Name|Version|License)' || true
+          du -sm "$(python -c 'import site; print(site.getsitepackages()[0])')"/{pyopenjtalk,sudachidict_core,sudachipy,pypinyin,unicode_rbnf} || true
+      - run: python -m tools.measure_voices --out voices --only "$ONLY"
+      - if: always()
+        run: cat voices/table.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: voice-samples
+          path: backend/voices
+          retention-days: 30
+
+  persian:
+    if: github.event_name == 'workflow_dispatch'      # long: only when started by hand
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: |
+          grep -E '^(faster-whisper|piper-tts|onnxruntime|unicode-rbnf)==' requirements.txt > wanted.txt
+          pip install -q -r wanted.txt numpy
+      - name: Ava 82M reads with its own program (PyTorch, in its own folder)
+        continue-on-error: true
+        run: |
+          mkdir -p parts && python -m venv ava && ./ava/bin/pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          ./ava/bin/pip install -q https://huggingface.co/xmanii/Ava-82M/resolve/main/ava_tts-0.2.0-py3-none-any.whl
+          ./ava/bin/python - <<'PY'
+          import json
+          from ava_tts import Ava
+          tts = Ava.from_pretrained("xmanii/Ava-82M")
+          for i, s in enumerate(json.load(open("tools/voice_samples/fa_everyday.json", encoding="utf-8"))[:3]):
+              tts.save(s["text"], f"parts/9-ava-82m-{i}.wav")
+          PY
+          du -sm ava
+      - run: python -m tools.persian_samples --out voices
+      - name: Supertonic 3 reads Japanese and Turkish (one model for many languages, licence with conditions)
+        continue-on-error: true
+        run: |
+          pip install -q supertonic==1.3.1
+          python - <<'PY'
+          from supertonic import TTS
+          tts = TTS(auto_download=True)
+          style = tts.get_voice_style("F1")
+          for code in ("ja", "tr"):
+              wav, _ = tts.synthesize(open(f"tools/voice_samples/{code}.txt", encoding="utf-8").read().strip(), voice_style=style, lang=code)
+              tts.save_audio(wav, f"voices/{code}-supertonic-3.wav")
+          PY
+      - if: always()
+        run: cat voices/persian.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: persian-samples
+          path: backend/voices
+          retention-days: 30
+
+  # the app's own Persian voice: the reader computed with numpy against the maker's library, the ezafe, long answers,
+  # the time to the first sound on this machine (4 cores)
+  persian-app:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt pytest
+      - run: python -m pytest -q tests/test_persian_voice.py
+      - name: The maker's library, to compare the reader with (in a folder of its own)
+        run: |
+          python -m venv maker && py=maker/bin/python; [ -e "$py" ] || py=maker/Scripts/python.exe
+          "$py" -m pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          "$py" -m pip install -q 'transformers>=5,<6' sentencepiece protobuf
+          echo "MAKER=$PWD/$py" >> "$GITHUB_ENV"
+      - run: python -m tools.persian_check --out voices
+      - if: always()
+        run: cat voices/persian-app.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: persian-app-${{ matrix.os }}
+          path: backend/voices
+          retention-days: 30
+
+  # words of our own Persian texts that the reader says in another way than the dictionary
+  persian-words:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - run: python -m tools.persian_words_check --out voices
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: persian-words
+          path: backend/voices
+          retention-days: 30
+
+  # the tests that need Piper itself, and one run of the app's own way to speak
+  piper-tests:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt pytest
+      - run: python -m pytest -q tests/test_native_engine_parts.py tests/test_voice_packages.py -rA
+      - name: A Chinese voice through the command the app uses
+        run: |
+          mkdir -p data/models/voices && base=https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/zh/zh_CN/chaowen/medium/zh_CN-chaowen-medium
+          for end in .onnx .onnx.json; do curl -fsSL -o "data/models/voices/zh_CN-chaowen-medium$end" "$base$end"; done
+          python - <<'PY'
+          from app.services.voice_service import voice_for_text, voice_service
+          text = open("tools/voice_samples/zh.txt", encoding="utf-8").read()
+          assert voice_for_text(text) == "zh_CN-chaowen-medium"
+          voice_service.synthesize(text, "zh.wav")
+          import wave
+          with wave.open("zh.wav") as w:
+              seconds = w.getnframes() / w.getframerate()
+          print("seconds of Chinese:", seconds)
+          assert seconds > 5
+          PY
+
+  system-voices:
+    if: github.event_name == 'workflow_dispatch'      # long: only when started by hand
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - if: runner.os == 'macOS'
+        run: say -v '?' | grep -E ' (fa|ar|zh|ja|fr|es|it|tr)_' || true
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Speech
+          (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Culture.Name + ' ' + $_.VoiceInfo.Name }

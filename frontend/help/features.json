@@ -52,6 +52,8 @@
     { "id": "settings.apps", "help": "connections#connections" },
     { "id": "settings.ui", "help": "appearance#themes" },
     { "id": "settings.language", "help": "appearance#language" },
+    { "id": "settings.dictation", "help": "chat#dictation" },
+    { "id": "settings.voices", "help": "chat#ask" },
     { "id": "settings.shortcuts", "help": "search#shortcuts" },
     { "id": "settings.account", "help": "account-protection#account" },
     { "id": "settings.instructions", "help": "instructions#instructions" },

@@ -20,6 +20,9 @@ export const SETTING_TEXT = {
   lucy: [t('Show Lucy, the helper robot'), t('robot, figure, mascot, help')],
   language: [t('Language'), t('translation, interface, language of the answers'), 'language'],
   calendar: [t('Calendar'), t('date, month, year, Gregorian, Hijri')],
+  'dictation-languages': [t('Languages I speak'), t('dictation, microphone, speak, voice message')],
+  'dictation-model': [t('Speech model for dictation'), t('dictation, microphone, speak, voice message'), 'Whisper'],
+  'reading-voices': [t('Reading aloud'), t('voice, listen, play audio, read aloud'), 'Piper TTS'],
   shortcuts: [t('Keyboard Shortcuts'), t('keys, hotkeys, keyboard'), 'Ctrl'],
 
   model: [t('AI model'), t('AI model, change the model, faster, better'), 'LLM Ollama qwen llama gemma mistral'],

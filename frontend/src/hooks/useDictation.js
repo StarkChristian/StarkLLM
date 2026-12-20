@@ -84,7 +84,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
     discardedRef.current = true;
     abortRef.current?.abort();
     const recorder = recorderRef.current;
-    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (_) { /* already stopped */ } }
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch { /* already stopped */ } }
     releaseMicrophone();
   };
   // leaving the chat while recording: the microphone must not stay on
@@ -204,7 +204,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
           chosenRef.current = null;
           lookedRef.current = { at: 0, answer: null, state: null }; // another model may be used now
         }
-      } catch (_) { /* asked again in a second */ }
+      } catch { /* asked again in a second */ }
       if (!over) timer = setTimeout(ask, 1000);
     };
     timer = setTimeout(ask, 400);
@@ -231,7 +231,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
       const r = await fetch(`/api/v1/voice/languages?ui_language=${encodeURIComponent(language())}`,
         { method: 'PUT', headers: jsonHeaders, body: JSON.stringify(languages ? { languages } : { asked: true }) });
       if (!r.ok) throw new Error(String(r.status));
-    } catch (_) {
+    } catch {
       if (languages) toast.error(t('Your languages could not be saved.'));
     }
     lookedRef.current = { at: 0, answer: null, state: null }; // another speech model may be right for them
@@ -249,7 +249,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
       if (!r.ok) throw new Error(String(r.status));
       chosenRef.current = wanted.model;
       setFollowing(true);
-    } catch (_) {
+    } catch {
       toast.error(t('The speech model could not be fetched. Please try again later.'));
     }
   };

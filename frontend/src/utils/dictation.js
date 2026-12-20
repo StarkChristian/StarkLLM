@@ -59,7 +59,7 @@ export function languageLabel(code, uiLanguage) {
   try {
     const name = new Intl.DisplayNames([uiLanguage || 'en'], { type: 'language' }).of(code);
     if (name && name !== code) return name;
-  } catch (_) { /* unknown code */ }
+  } catch { /* unknown code */ }
   return String(code || '').toUpperCase();
 }
 
@@ -111,10 +111,10 @@ export function workingText(progress) {
 // The offer of a larger speech model is made until the user says no, once per model
 const DECLINED = 'starkllm-speech-model-declined';
 export function offerDeclined(model, store = globalThis.localStorage) {
-  try { return (store.getItem(DECLINED) || '').split(',').includes(model); } catch (_) { return false; }
+  try { return (store.getItem(DECLINED) || '').split(',').includes(model); } catch { return false; }
 }
 export function declineOffer(model, store = globalThis.localStorage) {
-  try { store.setItem(DECLINED, [...new Set([...(store.getItem(DECLINED) || '').split(',').filter(Boolean), model])].join(',')); } catch (_) { /* private window */ }
+  try { store.setItem(DECLINED, [...new Set([...(store.getItem(DECLINED) || '').split(',').filter(Boolean), model])].join(',')); } catch { /* private window */ }
 }
 
 // What to say before a dictation, from the engine's `models` ({ using, poor, offers, choices }), or null. When the model

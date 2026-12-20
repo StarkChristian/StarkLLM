@@ -12,14 +12,14 @@ const src = read('components/Settings.jsx');
 const idsOf = (name) => [...src.slice(src.indexOf(`const ${name} = [`), src.indexOf('];', src.indexOf(`const ${name} = [`))).matchAll(/id: '([\w-]+)'/g)].map((m) => m[1]);
 const PANELS = idsOf('SECTIONS');
 // the page ids of 2.8.2
-const OLD = ['account', 'instructions', 'workspace-prompt', 'model', 'chat', 'rag', 'kb', 'watch', 'connections', 'mcp', 'dev-api', 'privacy', 'phone', 'ui', 'language', 'ocr', 'letters', 'mail', 'shortcuts', 'protection', 'system', 'about'];
+const OLD = ['account', 'instructions', 'workspace-prompt', 'model', 'chat', 'rag', 'kb', 'watch', 'connections', 'mcp', 'dev-api', 'privacy', 'phone', 'ui', 'language', 'dictation', 'voices', 'ocr', 'letters', 'mail', 'shortcuts', 'protection', 'system', 'about'];
 
 test('every old page id leads to its page', () => {
   const pages = pagesHere(OLD);
   const at = Object.fromEntries(OLD.map((id) => [id, placeOf(pages, id).page]));
   assert.deepEqual(at, {
     account: 'account', instructions: 'answers', 'workspace-prompt': 'answers', model: 'answers', chat: 'answers', rag: 'documents', kb: 'documents', watch: 'documents',
-    connections: 'apps', mcp: 'apps', 'dev-api': 'apps', privacy: 'privacy', phone: 'phone', ui: 'look', language: 'look', ocr: 'documents', letters: 'documents', mail: 'documents',
+    connections: 'apps', mcp: 'apps', 'dev-api': 'apps', privacy: 'privacy', phone: 'phone', ui: 'look', language: 'look', dictation: 'look', voices: 'look', ocr: 'documents', letters: 'documents', mail: 'documents',
     shortcuts: 'look', protection: 'safety', system: 'safety', about: 'about',
   });
   // and the register says the same for every single setting

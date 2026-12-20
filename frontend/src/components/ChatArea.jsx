@@ -37,9 +37,10 @@ import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
 import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
 import { answerDirections } from '../utils/answerBidi';
-import { t, tIn, answerLanguage, language } from '../i18n';
+import { t, tIn, answerLanguage } from '../i18n';
 import { directionOf } from '../i18n/locales.js';
-import { pickVoice } from '../utils/speech';
+import { useReadAloud } from '../hooks/useReadAloud';
+import VoiceOffer from './VoiceOffer';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
@@ -107,26 +108,6 @@ cjkEmphasis(md); // **bold** next to 「」、。 in Chinese and Japanese (§54)
 // tables theirs, and Latin terms, numbers with units, file names, addresses and quotations of the other direction
 // stay in their order (utils/answerBidi.js)
 answerDirections(md);
-
-
-// Which voice speaks a message: the installed voice for the language of the text (utils/speech.js), the default
-// voice otherwise. The list of voices is asked once.
-let voiceList = null;
-async function voicesFor(token) {
-  if (!voiceList) {
-    try {
-      const res = await fetch('/api/v1/voice/voices', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-      voiceList = res.ok ? (await res.json()).voices : [];
-    } catch { voiceList = []; }
-  }
-  return voiceList;
-}
-
-// a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
-function isRTL(text) {
-  if (!text) return false;
-  return textDirection(text, pageDirection()) === 'rtl';
-}
 
 // "Keep the first answer (qwen3:8b)": the model name in <bdi>, so its brackets and colon stay with it in Arabic and
 // Persian
@@ -206,6 +187,8 @@ const ChatMessageRenderer = React.memo(({
   onRegenerate,
   playing,
   playAudio,
+  voiceOffer,
+  setVoiceOffer,
   onRetryMessage,
   workspaceId,
   token,
@@ -579,7 +562,7 @@ const ChatMessageRenderer = React.memo(({
                 </span>
               )}
 
-              {msg.role === 'assistant' && !isRTL(msg.content) && (
+              {msg.role === 'assistant' && msg.content.length > 0 && (
                 <HintButton 
                   className={`${styles.actionBtn} ${playing ? styles.playing : ''}`} 
                   onClick={() => playAudio(msg.content, i)}
@@ -591,6 +574,7 @@ const ChatMessageRenderer = React.memo(({
             </div>
           )}
         </div>
+      {voiceOffer && <VoiceOffer offer={voiceOffer} token={token} onClose={() => setVoiceOffer(null)} onReady={(voice) => playAudio(msg.content, i, voice)} />}
       {msg.role !== 'system' && (
         <div className={styles.metaRow} data-find-skip>
           {msg.timestamp && (
@@ -663,7 +647,7 @@ export default function ChatArea({
   const closeFind = useCallback(() => setFinding(false), []);
   
   const [buttons, setButtons] = useState(null); // the column of the chat buttons: the dots fold into it (ChatDots.jsx)
-  const [playingIndex, setPlayingIndex] = useState(null);
+  const { playingIndex, playAudio, voiceOffer, setVoiceOffer } = useReadAloud({ token, toast, chatId, messages, isGenerating });
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
@@ -687,8 +671,6 @@ export default function ChatArea({
     const match = same[same.length - 1] || answers[answers.length - 1];
     return match ? match.sources.evidence : null;
   }, [chatId, token]);
-  const currentAudioRef = useRef(null);
-  const activePlayIndexRef = useRef(null);
 
   useEffect(() => {
     const handleCopyCodeClick = (e) => {
@@ -833,76 +815,6 @@ export default function ChatArea({
     }
   };
 
-  useEffect(() => {
-    return () => {
-      if (currentAudioRef.current) {
-        currentAudioRef.current.pause();
-      }
-    };
-  }, []);
-
-  const playAudio = async (text, index) => {
-    if (activePlayIndexRef.current === index) {
-      if (currentAudioRef.current) {
-        currentAudioRef.current.pause();
-        currentAudioRef.current = null;
-      }
-      activePlayIndexRef.current = null;
-      setPlayingIndex(null);
-      return;
-    }
-
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause();
-      currentAudioRef.current = null;
-    }
-
-    activePlayIndexRef.current = index;
-    setPlayingIndex(index);
-
-    const voice = pickVoice(await voicesFor(token), text, language());
-    try {
-      const response = await fetch('/api/v1/voice/synthesize', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ text, voice })
-      });
-
-      if (activePlayIndexRef.current !== index) {
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error("Failed to generate speech");
-      }
-
-      const blob = await response.blob();
-      const audioUrl = URL.createObjectURL(blob);
-      const audio = new Audio(audioUrl);
-      
-      audio.onended = () => {
-        if (activePlayIndexRef.current === index) {
-          setPlayingIndex(null);
-          activePlayIndexRef.current = null;
-          currentAudioRef.current = null;
-        }
-      };
-
-      currentAudioRef.current = audio;
-      await audio.play();
-    } catch (error) {
-      console.error("Audio playback error:", error);
-      if (activePlayIndexRef.current === index) {
-        activePlayIndexRef.current = null;
-        setPlayingIndex(null);
-      }
-      if (currentAudioRef.current) {
-        currentAudioRef.current = null;
-      }
-      toast.error(t('Failed to play audio: ') + error.message);
-    }
-  };
-
   // what the messages can do, as functions that stay the same: a new word draws the growing answer, not the whole chat
   const steady = useSteady({
     onEdit, onRegenerate, onRetryMessage, onExportAnswer, onKeepCompared, onOpenMemory, handleCancelEdit, handleSaveEdit, handleCopy, handleStartEdit, playAudio,
@@ -1011,6 +923,8 @@ export default function ChatArea({
               onRegenerate={steady.onRegenerate}
               playing={playingIndex === i}
               playAudio={steady.playAudio}
+              voiceOffer={voiceOffer?.index === i ? voiceOffer : null}
+              setVoiceOffer={setVoiceOffer}
               onRetryMessage={steady.onRetryMessage}
               workspaceId={workspaceId}
               token={token}

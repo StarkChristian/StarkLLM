@@ -15,6 +15,9 @@ export const SETTINGS = [
   { id: 'lucy', page: 'look', old: 'ui' },
   { id: 'language', page: 'look', old: 'language' },
   { id: 'calendar', page: 'look', old: 'language' },
+  { id: 'dictation-languages', page: 'look', old: 'dictation' },
+  { id: 'dictation-model', page: 'look', old: 'dictation' },
+  { id: 'reading-voices', page: 'look', old: 'voices' },
   { id: 'shortcuts', page: 'look', old: 'shortcuts' },
 
   { id: 'model', page: 'answers', old: 'model' },

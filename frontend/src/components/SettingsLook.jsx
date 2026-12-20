@@ -104,6 +104,8 @@ export default function SettingsLook({ onOpen }) {
       <Card title={t('Language')}>
         <LanguageRow />
         <CalendarRow />
+        <Row id="panel-dictation" label={nameOf('dictation-languages')} hint={t('For dictation, with its speech model')} onOpen={() => onOpen('dictation')} />
+        <Row id="panel-voices" label={nameOf('reading-voices')} hint={t('The voice of each language')} onOpen={() => onOpen('voices')} />
       </Card>
       <Card title={t('Keyboard')}>
         <Row id="panel-shortcuts" label={nameOf('shortcuts')} hint={t('All shortcuts at a glance')} onOpen={() => onOpen('shortcuts')} />

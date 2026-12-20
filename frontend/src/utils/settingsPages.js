@@ -7,7 +7,7 @@
 // directly. To add a page (2.9: routines), add it here and to PAGES in Settings.jsx.
 export const SETTINGS_PAGES = [
   { id: 'overview', panels: [] },
-  { id: 'look', here: ['ui', 'language'], panels: ['shortcuts'] },
+  { id: 'look', here: ['ui', 'language'], panels: ['dictation', 'voices', 'shortcuts'] },
   { id: 'answers', here: ['model', 'chat'], panels: ['instructions', 'workspace-prompt'] },
   { id: 'documents', panels: ['ocr', 'kb', 'watch', 'mail', 'letters', 'rag'] },
   { id: 'privacy', panels: ['privacy'] },
