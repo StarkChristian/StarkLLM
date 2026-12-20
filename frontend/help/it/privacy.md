@@ -4,7 +4,7 @@ summary: Scelga Connesso, Offline o Riservato, veda che cosa blocca ogni modalit
 keywords: privacy, offline, completamente offline, riservato, connesso, internet, rete, connessioni, telemetria, cookie, regole dei siti, strumenti locali, registro di rete, esportare
 ---
 
-StarkLLM non si collega a Internet a meno che Lei non attivi una funzione che lo richiede. L'interruttore della privacy nella barra superiore Le permette di interrompere tutte le connessioni in un colpo solo, e **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete** mostra ogni connessione stabilita dall'app.
+StarkLLM non si collega a Internet a meno che Lei non attivi una funzione che lo richiede. L'interruttore della privacy nella barra superiore Le permette di interrompere tutte le connessioni in un colpo solo, e **Impostazioni** > **Privacy e permessi** mostra ogni connessione stabilita dall'app.
 
 ## Le tre modalità di privacy {#levels}
 
@@ -22,9 +22,9 @@ La modalità viene mantenuta dopo un riavvio ed è applicata dall'app e dal suo 
 
 Nell'app desktop, anche il menu nell'area di notifica mostra la modalità attuale.
 
-## La pagina Privacy e rete {#settings}
+## La pagina Privacy e permessi {#settings}
 
-Apra **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete**. Lì trova:
+Apra **Impostazioni** > **Privacy e permessi**. Lì trova:
 
 - **Modalità di privacy**: lo stesso interruttore della barra superiore, con una breve spiegazione.
 - **Che cosa blocca ogni modalità**: una tabella che mostra, funzione per funzione, che cosa è **Consentito** e che cosa è **Disattivato** in ogni modalità.

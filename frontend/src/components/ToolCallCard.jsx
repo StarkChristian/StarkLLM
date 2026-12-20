@@ -7,7 +7,7 @@ import { directionOf } from '../i18n/locales.js';
 import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { routeTool, unknownToolText } from '../utils/toolRoute';
-import { parseToolCallJson, brokenCallText, brokenCallName } from '../utils/toolCallJson';
+import { parseToolCallJson, brokenCallText, brokenCallName, brokenStopText, isCreateCall, MALFORMED_CAP } from '../utils/toolCallJson';
 import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 
@@ -67,6 +67,7 @@ export default function ToolCallCard({
   content = false, // documents, mails or web pages are in this chat
   fresh = true, // the answer was written just now, not loaded with an old chat
   toolRuns = 0, // results of tools since the user's last question
+  malformed = 0, // malformed calls answered since the user's last question (ChatArea)
   asked = '', // the user's latest question (an n8n create fills what the call left out from it; desktop/n8n-fill.js)
   lang = '' // the language of the answer (ChatArea answerLanguage): the card speaks it, not the interface's (owner, 16 Dec 2026)
 }) {
@@ -256,12 +257,14 @@ export default function ToolCallCard({
         sentRef.current = false;
       }
     };
-    const broken = brokenCallText(read.error || 'not a tool call with a name');
+    const broken = malformed >= MALFORMED_CAP ? brokenStopText(read.error || 'not a tool call with a name') : brokenCallText(read.error || 'not a tool call with a name');
     // a malformed create of an n8n workflow (Topol film v3, 17 Dec 2026): when the user's message names one known
     // news source and one time, the app builds the news template itself from it (desktop/n8n-fill.js); it runs like
     // the call would have (switched off, no question; after content of other sources it needs the tick and is skipped)
+    // (18 Dec 2026: also a web address with one time or "every N minutes", and a call whose first "name" is a step's;
+    // after MALFORMED_CAP malformed calls the model is told to stop and ask once)
     const bridge = mcpBridge();
-    if (brokenCallName(rawCallText) === 'create_workflow_simple' && asked && bridge && bridge.call) {
+    if ((brokenCallName(rawCallText) === 'create_workflow_simple' || isCreateCall(rawCallText)) && asked && bridge && bridge.call) {
       bridge.call('ext__n8n__create_workflow_simple', {}, { confirmed: false, checked: false, chatId, content, asked })
         .then((r) => tellModel(r && r.ok && r.n8n && r.n8n.verified && r.n8n.filled ? r.result : broken))
         .catch(() => tellModel(broken));
@@ -354,7 +357,7 @@ export default function ToolCallCard({
           reachRef.current = false; // a new failure in this card may open the page again
           if (openReach(reachCode(r)) || reach) { setStatus('error'); return; }
         }
-        setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
+        setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Apps and tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.')
               : r && r.code === 'unreachable' ? t('n8n does not answer. Is n8n running?') : r && r.code === 'unauthorized' ? t("n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.")

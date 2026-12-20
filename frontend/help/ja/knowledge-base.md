@@ -39,6 +39,6 @@ keywords: ナレッジベース, フォルダー, インデックス, インデ�
 
 ## ナレッジベースの設定 {#settings}
 
-**設定** > **文書と手紙** > **ナレッジベース** を開きます。ページには「**対応ファイル形式**」が表示されます: PDF、TXT、MD、MARKDOWN、CSV、DOCX、XLSX、EPUB、PPTX、HTML、JSON、XML、LOG、PNG、JPG、JPEG、WEBP、TIF、TIFF です。それ以外の形式はインデックスされません。このページには「**アップロード時に自動インデックス**」のスイッチもあります。変更したら「**ナレッジベース設定を保存**」を選びます。
+**設定** > **文書と手紙** > **ナレッジベース** を開きます。ページには「**対応ファイル形式**」が表示されます: PDF、TXT、MD、MARKDOWN、CSV、DOCX、XLSX、EPUB、PPTX、HTML、JSON、XML、LOG、PNG、JPG、JPEG、WEBP、TIF、TIFF です。それ以外の形式はインデックスされません。
 
 ドキュメントの検索方法は別のページで設定します: [ドキュメント検索](help:document-search#rag) を参照してください。

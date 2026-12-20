@@ -42,7 +42,7 @@ Sie können auch [Lucy fragen](help:support#ask-lucy) („Wie mache ich …?“)
 
 Lucy ist der kleine blaue Roboter von StarkLLM. Wenn der Rundgang zum ersten Mal endet, begrüßt sie Sie einmal in der **Übersicht** mit einem kurzen Tipp: Fragen wie „Wie mache ich …?“ beantwortet die Hilfe, über die Schaltfläche **?** oder `F1`. Mit **Verstanden** schließen Sie ihre Nachricht; sie erscheint nicht wieder. Danach erscheint Lucy nur noch auf leeren Seiten, zum Beispiel wenn Sie noch keine Dokumente haben, mit einem kurzen Tipp, was Sie dort tun können.
 
-Lucy verdeckt nie Schaltflächen und erscheint nie in Fehlermeldungen. Um sie auszublenden, drücken Sie in ihrer Sprechblase auf **Lucy ausblenden**. Um sie zurückzuholen, gehen Sie zu **Einstellungen** > **Allgemein** > **Darstellung** und schalten Sie **Lucy, den Hilfsroboter, anzeigen** ein.
+Lucy verdeckt nie Schaltflächen und erscheint nie in Fehlermeldungen. Um sie auszublenden, drücken Sie in ihrer Sprechblase auf **Lucy ausblenden**. Um sie zurückzuholen, gehen Sie zu **Einstellungen** > **Aussehen und Sprache** und schalten Sie **Lucy, den Hilfsroboter, anzeigen** ein.
 
 > **Hinweis:** StarkLLM ist ein KI-Assistent. Seine Antworten können Fehler enthalten; prüfen Sie wichtige Angaben daher im Originaldokument.
 
