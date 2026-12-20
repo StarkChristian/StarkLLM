@@ -36,6 +36,8 @@ def names() -> list:
     hub = (ROOT / "backend/app/services/llm_service.py").read_text(encoding="utf-8")
     found.update(re.findall(r'"name": "([^"]+:[^"]+)"', hub))
     found.update(re.findall(r'^SMALL_MODEL = "([^"]+)"', hub, re.M))
+    listed = (ROOT / "backend/app/core/model_list.json").read_text(encoding="utf-8")      # the Model Hub, uncensored ones too
+    found.update(re.findall(r'"name": "([^"]+:[^"]+)"', listed))
     config = (ROOT / "backend/app/core/config.py").read_text(encoding="utf-8")
     found.update(re.findall(r'os\.getenv\("DEFAULT_(?:TEXT|VISION|EMBEDDING)_MODEL", "([^"]+)"\)', config))
     return sorted(n if ":" in n else n + ":latest" for n in found)

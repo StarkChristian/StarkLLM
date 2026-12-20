@@ -7,7 +7,7 @@
 // Nothing is downloaded here, ever: the user is only told which kind of model fits.
 // No Electron: the fetch of the network layer (post), Ollama's address and fs are passed in.
 const { cloudName, remoteOf } = require('./model-host');
-const { byPictures, hardlyReads } = require('./models');
+const { byPictures, hardlyReads, MODIFIED } = require('./models');
 
 // "about 14B": Ollama reports 14.8B for qwen3:14b and 12.2B for a 12B model
 const SMALL_BELOW = 13.5;
@@ -146,7 +146,7 @@ async function suitableInstalled({ post, baseUrl, not = '', limit = 3, look = 8 
     const j = await res.json();
     const local = (Array.isArray(j && j.models) ? j.models : [])
       .map((m) => ({ name: String((m && (m.name || m.model)) || ''), entry: m }))
-      .filter((m) => m.name && m.name !== not && !cloudName(m.name) && !remoteOf(m.entry))
+      .filter((m) => m.name && m.name !== not && !cloudName(m.name) && !remoteOf(m.entry) && !MODIFIED.test(m.name))
       .map((m) => ({ ...m, billions: sizeOf(m.entry, m.name) }))
       .filter((m) => m.billions != null && m.billions >= SMALL_BELOW)
       .sort((a, b) => a.billions - b.billions)
@@ -177,7 +177,8 @@ async function visionInstalled({ post, baseUrl, look = 12, chosen = process.env.
       .filter((m) => m.name && !cloudName(m.name) && !remoteOf(m.entry))
       .map((m) => m.name);
     const first = hardlyReads(chosen) ? [] : local.filter((name) => name === chosen || name === `${chosen}:latest`);
-    for (const name of [...new Set([...first, ...byPictures(local)])].slice(0, look)) {
+    const others = local.filter((name) => !MODIFIED.test(name)); // never an uncensored one by itself
+    for (const name of [...new Set([...first, ...byPictures(others)])].slice(0, look)) {
       const show = await showOf({ model: name, post, baseUrl }).catch(() => null);
       const caps = show && !remoteOf(show) && Array.isArray(show.capabilities) ? show.capabilities.map((c) => String(c).toLowerCase()) : [];
       if (caps.includes('vision')) return name;

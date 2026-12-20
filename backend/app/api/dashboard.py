@@ -945,9 +945,7 @@ def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb:
     for d in deadlines:  # money the user gets is no payment to make
         d["incoming"] = (d["scope"], d["document_id"], d["date"], d["kind"], d.get("text"), d.get("amount")) in incoming
     index = index_state(inbox["documents"])
-    unread = [d["filename"] for d in inbox["documents"] if d.get("model_letter") and d["status"] == "new" and not d["replaced"]]
-    if unread:
-        index["read_by_model"] = unread  # letters only a vision model has read: their dates are not in this list
+    index.update(picture_text.list_notes(inbox["documents"]))  # the letters whose dates are missing or doubtful in this list
     return inbox["today"], add_done(deadlines, done, who), index
 
 
