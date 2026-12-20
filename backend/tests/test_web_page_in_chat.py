@@ -159,16 +159,19 @@ def test_a_page_is_answered_without_a_search_also_with_an_own_key(env, monkeypat
     from app.services import search_keys, search_service
     monkeypatch.setattr(search_service, "search", lambda *a, **k: env.calls.append("own key") or [])
     assert search_keys.remember(env.user_id, "brave", "made-up-key")
+
+    def searches():
+        return [c for c in env.calls if c in ("search", "own key")]  # the rest are calls to the local Ollama
     try:
         page = {"url": "https://example.com/", "title": "Bakery", "text": "On Saturday until noon."}
         r = ask(env, "Until when on Saturday?", page=page, use_web_search=True)
-        assert env.calls == [] and "X-Web-Service" not in r.headers
+        assert searches() == [] and "X-Web-Service" not in r.headers
         r = ask(env, "Who founded the bakery?", use_web_search=True)
-        assert env.calls == ["own key"] and r.headers["X-Web-Failed"] == "no_results"
+        assert searches() == ["own key"] and r.headers["X-Web-Failed"] == "no_results"
         for level in ("offline", "confidential"):
             netguard.set_level(level)
             ask(env, "Who founded the bakery?", use_web_search=True)
-        assert env.calls == ["own key"]
+        assert searches() == ["own key"]
     finally:
         search_keys.forget(env.user_id)
 
