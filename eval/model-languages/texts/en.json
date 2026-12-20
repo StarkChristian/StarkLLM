@@ -267,5 +267,5 @@
    "Who pays if the weather ruins my vehicle?"
   ]
  },
- "letters3": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr …\" or \"Dear Ms …\" if the name is given, otherwise with \"Dear Sir or Madam\"; to friends and family write warmly and simply.\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\", to friends and family with \"Best wishes\", and the user's name; if it was not given, write [your name]."
+ "letters3": "The user writes this letter themselves: in the first person, to the recipient the user named, not to the user.\nBegin with \"Dear Mr …\" or \"Dear Ms …\" if the name is given, otherwise with \"Dear Sir or Madam\"; to friends and family write warmly and simply.\nWrite no date, number or name that the user did not give; leave \"tomorrow\" and \"Monday\" as they are. Ask for exactly what the user wants.\nEnd with \"Kind regards\" and the user's name; if it was not given, write [your name]."
 }
