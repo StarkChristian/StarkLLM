@@ -26,7 +26,7 @@ import re
 from datetime import date
 from typing import Iterable, List, Optional
 
-from app.services import date_check, date_facts, month_covered, notice_end, pay_amount, sum_facts, world_time
+from app.services import date_check, date_facts, month_covered, notice_answer, notice_end, pay_amount, sum_facts, world_time
 
 MAX_DATES = 4
 
@@ -56,10 +56,6 @@ def last_day(prompt: str, question: str, cal: str) -> str:
     else:
         got = date_check.expected(prompt, question) if notice_end.asks_for_a_day(question) else None
         right, other = (got[0], None) if got else (None, None)
-        if got and got[1] == "last" and f"That day {notice_end.PASSED}" in prompt:
-            return (f"The last day the question asks for, worked out by StarkLLM: {date_facts.say(right, cal)}. It "
-                    f"{notice_end.PASSED}: name this exact date, say first that it is too late for this end of the contract, and "
-                    "then what the document says happens without a notice. Never name a later day as the last one.")
     if not right:
         return ""
     also = (f" Where the end falls on a weekend and the letter or the law moves it to the next working day, that is "
@@ -119,7 +115,8 @@ def reminder(prompt: str, question: str, passages: str, today: Optional[date], s
         return []
     try:
         cal = date_facts.calendar_of(question, passages or "")
-        return [r for r in (last_day(prompt or "", question, cal), days_until(question, passages or "", today, cal),
+        notice = notice_answer.order(question, passages or "", today, cal) if "\n- last day to give notice" in (prompt or "") else None
+        return [r for r in (last_day(prompt or "", question, cal) if notice is None else notice, days_until(question, passages or "", today, cal),
                             return_window(question, passages or "", today, cal),
                             pay_amount.reminder(question, passages or "", skip),
                             month_covered.reminder(question, passages or "", today, cal)) if r]

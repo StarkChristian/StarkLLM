@@ -67,6 +67,10 @@ def _order(question, passages, today=TODAY):
             if r.startswith("The last day the question asks for")]
 
 
+def _behind(question, passages, today=TODAY):
+    return " ".join(answer_facts.reminder(_prompt(question, passages, today), question, passages, today))
+
+
 @pytest.mark.parametrize("code", CODES)
 def test_until_when_is_counted_back_from_the_end(code):
     question, passages = UNTIL[code], _doc(GYM[code])
@@ -158,11 +162,16 @@ def test_the_bill_next_to_the_contract_is_not_the_end():
     assert "28 February 2027" in _order(UNTIL["en"], bill + _doc(GYM["en"]))[0]
 
 
-def test_two_contracts_give_both_days_and_no_order():
+def test_two_contracts_give_both_days_and_the_order_for_the_one_asked_about():
     other = _doc("The contract ends on 30 June 2027. Cancel at least 2 months before the end.", "phone.txt")
     prompt = _prompt(UNTIL["en"], _doc(GYM["en"]) + other)
     assert "([gym.txt]): Sunday, 28 February 2027" in prompt and "([phone.txt]): Friday, 30 April 2027" in prompt
-    assert _order(UNTIL["en"], _doc(GYM["en"]) + other) == []
+    order = _behind(UNTIL["en"], _doc(GYM["en"]) + other)
+    assert order.startswith("The question is about [gym.txt]. ") and "Sunday, 28 February 2027" in order and "30 April" not in order
+    both = _behind("Until when can I cancel my contract?", _doc(GYM["en"]) + other)
+    assert "[gym.txt]: Sunday, 28 February 2027 (still in time" in both and "[phone.txt]: Friday, 30 April 2027 (still in time" in both
+    late = _behind("Until when can I cancel my contract?", _doc(GYM["en"]) + other, date(2027, 3, 10))
+    assert "28 February 2027 (this day has passed, it is too late" in late and "30 April 2027 (still in time" in late
 
 
 @pytest.mark.parametrize("code", ["en", "de", "ar", "fa", "zh", "ja"])
@@ -227,18 +236,12 @@ def test_ends_of_months(end, period, last):
 
 
 @pytest.mark.parametrize("text", [
-    "Notice: six weeks before the end of the quarter.",
-    "Notice may be given six weeks to the end of a calendar quarter.",
-    "Kündigungsfrist: sechs Wochen zum Quartalsende.",
     "Kündigungsfrist 3 Monate zum Ende des Monats.",
     "Préavis de 3 mois avant la fin du trimestre.",
     "Preaviso de 2 meses antes de fin de mes.",
     "Preavviso di 2 mesi prima della fine del trimestre.",
-    "Fesih ihbarı çeyrek sonundan 6 hafta önce yapılır.",
-    "解约须在季度末前6周通知。",
     "解約は月末の2か月前までに通知してください。",
     "\u0641\u0633\u062e \u0642\u0631\u0627\u0631\u062f\u0627\u062f: \u0627\u0637\u0644\u0627\u0639 \u06f2 \u0645\u0627\u0647 \u067e\u06cc\u0634 \u0627\u0632 \u067e\u0627\u06cc\u0627\u0646 \u0641\u0635\u0644.",
-    "\u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u0625\u0646\u0647\u0627\u0621 \u0642\u0628\u0644 6 \u0623\u0633\u0627\u0628\u064a\u0639 \u0645\u0646 \u0646\u0647\u0627\u064a\u0629 \u0631\u0628\u0639 \u0627\u0644\u0633\u0646\u0629.",
 ])
 @pytest.mark.parametrize("question", [UNTIL["en"], "If I give notice today, when does the contract end?"])
 def test_to_the_end_of_a_quarter_or_a_month_nothing_is_counted(text, question):
@@ -246,6 +249,119 @@ def test_to_the_end_of_a_quarter_or_a_month_nothing_is_counted(text, question):
     assert "never count it from today" in prompt and _order(question, _doc(text, "work.txt")) == []
     facts = prompt.split("DATE FACTS (")[1]
     assert " + " not in facts.split("WEEKDAY")[0] and date_check.expected(prompt, question) is None
+
+
+WEEKS_TO_THE_QUARTER = [
+    "Notice: six weeks before the end of the quarter.",
+    "Notice may be given six weeks to the end of a calendar quarter.",
+    "Kündigungsfrist: sechs Wochen zum Quartalsende.",
+    "Fesih ihbarı çeyrek sonundan 6 hafta önce yapılır.",
+    "解约须在季度末前6周通知。",
+    "\u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u0625\u0646\u0647\u0627\u0621 \u0642\u0628\u0644 6 \u0623\u0633\u0627\u0628\u064a\u0639 \u0645\u0646 \u0646\u0647\u0627\u064a\u0629 \u0631\u0628\u0639 \u0627\u0644\u0633\u0646\u0629.",
+    "Pr\u00e9avis de six semaines avant la fin du trimestre.",
+    "Preaviso de seis semanas antes del final del trimestre.",
+    "Preavviso di sei settimane prima della fine del trimestre.",
+    "\u89e3\u7d04\u306f\u56db\u534a\u671f\u672b\u306e6\u9031\u9593\u524d\u307e\u3067\u306b\u901a\u77e5\u3059\u308b\u3002",
+]
+
+
+@pytest.mark.parametrize("text", WEEKS_TO_THE_QUARTER)
+def test_weeks_to_the_end_of_a_quarter_give_the_next_end_in_reach(text):
+    """MSI, 20 Dec 2026: the Turkish answers invented quarters of the past."""
+    passages = _doc(text, "work.txt")
+    for today, last, end in ((TODAY, "Wednesday, 17 February 2027", "Wednesday, 31 March 2027"),
+                             (date(2027, 2, 17), "Wednesday, 17 February 2027", "Wednesday, 31 March 2027"),
+                             (date(2027, 2, 18), "Wednesday, 19 May 2027", "Wednesday, 30 June 2027")):
+        assert f"{last}, that is {end} (the next end" in _prompt(UNTIL["en"], passages, today)
+        order = _behind(UNTIL["en"], passages, today)
+        assert last in order and end in order
+    assert date_check.expected(_prompt(UNTIL["en"], passages), "If I give notice today, when does the contract end?") is None
+
+
+@pytest.mark.parametrize("text", [
+    "Notice: six weeks before the end of the quarter. The contract ends on 30 June 2028 at the latest.",
+    "Notice: six weeks before the end of the quarter, two weeks during the trial period.",
+    "Notice: six weeks before the end of the year.", "Notice: three months before the end of the quarter.",
+])
+def test_a_text_that_is_not_plain_gets_no_day_but_the_order_to_name_none(text):
+    assert "[work.txt]" in _prompt(UNTIL["en"], _doc(text, "work.txt"))
+    assert " 2027" not in _behind(UNTIL["en"], _doc(text, "work.txt"))
+
+
+def test_without_a_day_no_example_dates():
+    assert "Give no example dates" in _behind(UNTIL["en"], _doc("Notice: three months before the end of the quarter.", "work.txt"))
+
+
+def test_a_persian_season_ends_in_the_calendar_of_iran():
+    text = ("\u0634\u0631\u0648\u0639: \u06f1 \u0627\u0631\u062f\u06cc\u0628\u0647\u0634\u062a \u06f1\u06f4\u06f0\u06f3. \u0641\u0633\u062e \u0642\u0631\u0627\u0631\u062f\u0627\u062f: "
+            "\u0627\u0637\u0644\u0627\u0639 \u06a9\u062a\u0628\u06cc \u0634\u0634 \u0647\u0641\u062a\u0647 \u067e\u06cc\u0634 \u0627\u0632 \u067e\u0627\u06cc\u0627\u0646 \u0641\u0635\u0644.")
+    found = notice_end.in_passages(_doc(text), TODAY)
+    assert [(p.last, p.end) for p in found] == [(date(2027, 2, 6), date(2027, 3, 20))]  # 29 Esfand 1405
+    assert [p.last for p in notice_end.in_passages(_doc(text.split(". ")[1]), TODAY)] == [None]
+
+
+STILL = {
+    "en": "Do I still have time to cancel my gym membership for the end of the term?",
+    "de": "Habe ich noch Zeit, meine Mitgliedschaft im Fitnessstudio zum Ende der Laufzeit zu k\u00fcndigen?",
+    "fr": "Ai-je encore le temps de r\u00e9silier mon abonnement ?",
+    "es": "\u00bfTodav\u00eda estoy a tiempo de cancelar mi contrato?",
+    "it": "Sono ancora in tempo per dare disdetta?",
+    "tr": "Spor salonu \u00fcyeli\u011fimi iptal etmek i\u00e7in h\u00e2l\u00e2 vaktim var m\u0131?",
+    "ar": "\u0647\u0644 \u0645\u0627 \u0632\u0627\u0644 \u0644\u062f\u064a \u0648\u0642\u062a \u0644\u0625\u0644\u063a\u0627\u0621 \u0627\u0634\u062a\u0631\u0627\u0643\u064a\u061f",
+    "fa": "\u0622\u06cc\u0627 \u0647\u0646\u0648\u0632 \u0645\u0647\u0644\u062a \u062f\u0627\u0631\u0645 \u0639\u0636\u0648\u06cc\u062a\u0645 \u0631\u0627 \u0644\u063a\u0648 \u06a9\u0646\u0645\u061f",
+    "zh": "\u6211\u8fd8\u6765\u5f97\u53ca\u53d6\u6d88\u4f1a\u5458\u5417\uff1f",
+    "ja": "\u307e\u3060\u89e3\u7d04\u306b\u9593\u306b\u5408\u3044\u307e\u3059\u304b\uff1f",
+}
+TOO_LATE = {
+    "en": "Is it too late to cancel my membership?", "de": "Ist es schon zu sp\u00e4t, um zu k\u00fcndigen?",
+    "fr": "Est-il trop tard pour r\u00e9silier ?", "es": "\u00bfEs demasiado tarde para cancelar?",
+    "it": "\u00c8 troppo tardi per dare disdetta?", "tr": "\u00dcyeli\u011fi iptal etmek i\u00e7in \u00e7ok mu ge\u00e7?",
+    "ar": "\u0647\u0644 \u0641\u0627\u062a \u0623\u0648\u0627\u0646 \u0625\u0644\u063a\u0627\u0621 \u0627\u0634\u062a\u0631\u0627\u0643\u064a\u061f",
+    "fa": "\u0628\u0631\u0627\u06cc \u0644\u063a\u0648 \u0639\u0636\u0648\u06cc\u062a \u062f\u06cc\u0631 \u0634\u062f\u0647 \u0627\u0633\u062a\u061f",
+    "zh": "\u73b0\u5728\u89e3\u7ea6\u592a\u665a\u4e86\u5417\uff1f", "ja": "\u89e3\u7d04\u306f\u3082\u3046\u9045\u3044\u3067\u3059\u304b\uff1f",
+}
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_do_i_still_have_time_is_answered_with_yes_or_no(code):
+    """MSI, 20 Dec 2026: "yes, you still have time" on 10 March, with the last day passed."""
+    passages = _doc(GYM[code])
+    right = date_facts.say(LAST[code], date_facts.calendar_of(STILL[code], passages))
+    late = date(2027, 3, 10)
+    for question, in_time, over in ((STILL[code], "Yes", "No"), (TOO_LATE[code], "No", "Yes")):
+        order = _behind(question, passages)
+        assert f"dates: {in_time}. Begin" in order and f"there is still time until {right}" in order, question
+        order = _behind(question, passages, LAST[code])
+        assert f"dates: {in_time}. Begin" in order and f"today, {right}, is the last day" in order
+        order = _behind(question, passages, late)
+        assert f"dates: {over}. Begin" in order and "it is too late" in order and right in order
+        assert "10 April" not in order and "still time until" not in order
+        assert "dates: " not in _behind(question, passages, date(2027, 5, 1))  # the end has passed: the document says what holds
+
+
+def test_until_when_do_i_still_have_time_asks_for_the_day():
+    for question in ("Bis wann habe ich noch Zeit zu k\u00fcndigen?", "How long do I still have time to cancel?", "Wie lange kann ich noch k\u00fcndigen?"):
+        order = _behind(question, _doc(GYM["de"]))
+        assert "28 February 2027" in order and "Begin the answer" not in order
+
+
+def test_turkish_i_can_terminate():
+    question = "S\u00f6zle\u015fmemi en ge\u00e7 ne zaman feshedebilirim?"
+    assert "28 February 2027" in _behind(question, _doc(GYM["tr"]))
+
+
+@pytest.mark.parametrize("code, question", [
+    ("en", "Until when can I cancel my gym?"), ("de", "Bis wann kann ich im Fitnessstudio k\u00fcndigen?"),
+    ("tr", "Spor salonu \u00fcyeli\u011fimi en ge\u00e7 ne zaman iptal edebilirim?"), ("ar", UNTIL["ar"]), ("fa", UNTIL["fa"]),
+    ("zh", "\u6211\u7684\u4f1a\u5458\u6700\u665a\u4ec0\u4e48\u65f6\u5019\u53ef\u4ee5\u53d6\u6d88\uff1f"), ("ja", "\u4f1a\u54e1\u306f\u3044\u3064\u307e\u3067\u306b\u89e3\u7d04\u3067\u304d\u307e\u3059\u304b\uff1f"),
+])
+def test_the_contract_the_question_names(code, question):
+    lease = {"en": "Lease. End of the lease: 30 September 2027. Notice in writing at least 3 months before the end.",
+             "de": "Mietvertrag. Ende des Mietvertrags: 30. September 2027. Die K\u00fcndigung muss sp\u00e4testens 3 Monate vor Ablauf eingehen.",
+             "tr": "Kira s\u00f6zle\u015fmesinin sonu: 30 Eyl\u00fcl 2027. Fesih bildirimi s\u00f6zle\u015fme bitmeden en az 3 ay \u00f6nce yap\u0131lmal\u0131d\u0131r.",
+             }.get(code, "Lease. End of the lease: 30 September 2027. Notice in writing at least 3 months before the end.")
+    order = _behind(question, _doc({"en": "Cedar Gym. ", "de": "Fitnessstudio Zeder. ", "tr": "Spor Salonu. "}.get(code, "") + GYM[code], "a.txt") + _doc(lease, "b.txt"))
+    assert order.startswith("The question is about [a.txt]. ") and "30 June" not in order
 
 
 @pytest.mark.parametrize("question, writes", [
