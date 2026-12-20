@@ -190,11 +190,13 @@ def _money(text: str, spans: bool = False):
                     (v * _SCALE[scale.group(1).lower()], True, False)
 
 
-def gives_money(text: str) -> bool:
-    """Whether the text gives an amount of money: a number with a currency beside it, of any length, also in Persian or
-    Arabic digits. A date, a page number or a phone number is none. Never raises."""
+def gives_short_money(text: str) -> bool:
+    """Whether the text gives an amount of money of one or two digits: a number with a currency beside it, also in Persian
+    or Arabic digits. A date, a page number or a phone number is none. Never raises."""
     try:
-        return any(currency for _, currency, _ in _money(_plain(text)))
+        plain = _plain(text)
+        return any(currency and sum(c.isdigit() for c in plain[start:end]) < 3
+                   for _, currency, _, (start, end) in _money(plain, spans=True))
     except Exception:
         return False
 

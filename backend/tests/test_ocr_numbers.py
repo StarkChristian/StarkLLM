@@ -224,6 +224,9 @@ def test_more_than_thirty_numbers_are_all_kept_and_the_page_is_named():
     one = [{"file": "a.jpg", "unsure": N.of_meta(last)}]
     assert photo_check.unsure("Call 102 1234 5678.", one) == ["5678 1234 102", N.MANY]
     assert photo_check.unsure("You owe 77 EUR.", one) == [N.MANY] and photo_check.unsure("Yes.", one) == []
+    other = [{"file": "a.jpg", "unsure": ["4711 0815", "0800 123456"]}]
+    assert photo_check.unsure("You owe 84,20 EUR.", other) == []       # read clearly: the other numbers are not its matter
+    assert photo_check.unsure("You owe 70 EUR.", other) == photo_check.unsure("۷۰ یورو", other) == other[0]["unsure"]
 
 
 def test_the_picture_reader_hands_them_on(monkeypatch):
