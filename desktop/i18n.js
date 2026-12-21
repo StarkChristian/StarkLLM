@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { macWords } = require('./this-computer');
+const MAC_TEXTS = require('./locales-mac.json'); // texts that differ on a Mac by more than the word "PC"
 
 // by total number of speakers, largest first: the order and its source are in frontend/src/i18n/locales.js
 const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
@@ -95,7 +96,13 @@ function setPlatform(platform) {
   onMac = platform === 'darwin';
 }
 
-const worded = (text) => (onMac ? macWords(text) : text);
+function textIn(code, text) {
+  const own = onMac && Object.hasOwn(MAC_TEXTS, text) && MAC_TEXTS[text];
+  if (own) return own[code] || own.en;
+  const dict = dictionary(code);
+  const out = (dict && dict[text]) || text;
+  return onMac ? macWords(out) : out;
+}
 
 /** The English text with its values filled in: for the log, which stays English whatever the user's language. */
 function format(text, values) {
@@ -103,15 +110,12 @@ function format(text, values) {
 }
 
 function t(text, values) {
-  const dict = dictionary(current);
-  return format(worded((dict && dict[text]) || text), values);
+  return format(textIn(current, text), values);
 }
 
 /** The text in a language other than the interface's: a web task writes its fixed texts in the task's language. */
 function tIn(code, text, values) {
-  const ok = supported(code);
-  const dict = ok ? dictionary(ok) : null;
-  return format(worded((dict && dict[text]) || text), values);
+  return format(textIn(supported(code) || 'en', text), values);
 }
 
 module.exports = { t, tIn, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale, setPlatform };
