@@ -340,6 +340,7 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
   if (platform === 'darwin') {
     base = Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('PYTHON')));
     if (pycache) extra.PYTHONPYCACHEPREFIX = pycache;
+    extra.STARKLLM_COMPUTER = 'Mac'; // the word in the engine's own texts (backend/app/core/this_computer.py)
     Object.assign(extra, { PYTHONNOUSERSITE: '1', PYTHONSAFEPATH: '1', PYTHONUTF8: '1' });
   }
   return {

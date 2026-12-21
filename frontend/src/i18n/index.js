@@ -6,6 +6,7 @@
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
 import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues, noticeLanguage } from './locales.js';
+import { macWords } from './thisComputer.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -26,11 +27,14 @@ function systemLanguages() {
 
 function detect() {
   let saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) { /* private mode */ }
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* private mode */ }
   return pickLanguage(saved, systemLanguages(), CODES);
 }
 
 let current = detect();
+// the desktop app says that it runs on a Mac; everywhere else the texts stay as they are
+export const ON_MAC = Boolean(typeof window !== 'undefined' && window.starkllmDesktop?.onMac);
+const worded = ON_MAC ? macWords : (text) => text;
 
 export function language() {
   return current;
@@ -44,7 +48,7 @@ export function locale() {
 /** The calendar the user chose for dates: 'auto' (the one of the language), 'gregory', 'persian' or 'islamic-umalqura'. */
 export function calendar() {
   let saved = null;
-  try { saved = localStorage.getItem(CALENDAR_KEY); } catch (_) { /* private mode */ }
+  try { saved = localStorage.getItem(CALENDAR_KEY); } catch { /* private mode */ }
   return CALENDARS.includes(saved) ? saved : 'auto';
 }
 
@@ -55,13 +59,13 @@ export function calendarExample(choice, now = new Date()) {
 
 export function setCalendar(choice) {
   if (!CALENDARS.includes(choice) || choice === calendar()) return;
-  try { localStorage.setItem(CALENDAR_KEY, choice); } catch (_) { return; /* private mode: it could not be kept */ }
+  try { localStorage.setItem(CALENDAR_KEY, choice); } catch { return; /* private mode: it could not be kept */ }
   window.location.reload();
 }
 
 export function setLanguage(code) {
   if (!CODES.includes(code) || code === current) return;
-  try { localStorage.setItem(STORAGE_KEY, code); } catch (_) { /* private mode */ }
+  try { localStorage.setItem(STORAGE_KEY, code); } catch { /* private mode */ }
   current = code;
   applyLanguage(document, code);
   window.location.reload();
@@ -71,7 +75,7 @@ export function setLanguage(code) {
 let valueLocale = null;
 export function t(text, values) {
   const dict = DICTIONARIES[current];
-  let out = (dict && dict[text]) || text;
+  let out = worded((dict && dict[text]) || text);
   if (values) {
     const shown = formatValues(values, valueLocale || (valueLocale = locale()));
     out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
@@ -95,7 +99,7 @@ export function localeIn(lang) {
 export function tIn(lang, text, values) {
   if (!lang || lang === current) return t(text, values);
   const dict = DICTIONARIES[lang];
-  let out = (dict && dict[text]) || text;
+  let out = worded((dict && dict[text]) || text);
   if (values) {
     const shown = formatValues(values, localeIn(lang));
     out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
@@ -114,6 +118,6 @@ if (typeof document !== 'undefined') {
   try {
     window.starkllmDesktop?.setCalendar?.(calendar());
     window.starkllmDesktop?.setLanguage?.(current);
-  } catch (_) { /* not in the desktop app */ }
+  } catch { /* not in the desktop app */ }
   applyLanguage(document, current); // lang and dir="rtl" for Arabic and Persian
 }
