@@ -205,6 +205,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   },
   // "Your answer is ready" (answer-notice.js): the page names the chat, a click on the notice opens it
   answers: {
+    allow: () => ipcRenderer.send('answer:allow'), // the user wants notices: macOS asks for its permission now
     ready: (place) => ipcRenderer.send('answer:ready', { workspaceId: Number(place && place.workspaceId) || 0, chatId: Number(place && place.chatId) || 0 }),
     onOpen: (cb) => {
       const handler = (_event, place) => cb(place);
