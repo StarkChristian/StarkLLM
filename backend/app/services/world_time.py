@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import List, NamedTuple, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
+from app.core import this_computer
 from app.services.locale_rules import normalize_digits
 
 # the cities that stand for a country whose clocks differ; the others are given by the zone of their capital
@@ -380,7 +381,7 @@ def _lines(question: Asked, message: str, language: Optional[str], now: datetime
         lines += _converted(question, message, language, now, here)
     if not places:
         lines.append(UNKNOWN.rstrip("\n"))
-    return HEAD + "\n".join(lines) + "\n"
+    return this_computer.named(HEAD) + "\n".join(lines) + "\n"
 
 
 def _converted(question: Asked, message: str, language: Optional[str], now: datetime, here: Optional[tzinfo]) -> List[str]:

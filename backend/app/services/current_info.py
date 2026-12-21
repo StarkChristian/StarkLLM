@@ -24,6 +24,7 @@ import re
 import unicodedata
 from typing import Dict, List, Optional, Tuple
 
+from app.core import this_computer
 from app.services import locale_rules
 from app.services.language_detect import language_of
 
@@ -480,7 +481,7 @@ def notice(kind: str, language: Optional[str], level: str = "offline", part: boo
     if kind == "offline":
         offline_name, confidential_name = LEVEL_NAMES.get(code, LEVEL_NAMES["en"])
         text = text.replace("{level}", confidential_name if level == "confidential" else offline_name)
-    return texts["part"] + text if part else text
+    return this_computer.named(texts["part"] + text if part else text)
 
 
 # what the model is told (api/chat.py adds it to the prompt)
