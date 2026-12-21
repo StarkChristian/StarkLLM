@@ -17,8 +17,10 @@ def test_voice_modules_do_not_load_faster_whisper_at_import():
 
 def test_a_failing_speech_library_only_fails_voice_input(monkeypatch):
     import builtins
+    from app.services import speech_models
     from app.services.voice_service import VoiceService
 
+    monkeypatch.setattr(speech_models, "_loaded", {})      # another test of this run may have loaded the model
     real_import = builtins.__import__
 
     def blocked(name, *args, **kwargs):

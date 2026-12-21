@@ -15,6 +15,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from app.core import this_computer
 from app.services import model_choice, model_fit, picture_model
 
 logger = logging.getLogger(__name__)
@@ -145,7 +146,7 @@ def messages_for(question: str, image_b64: str, language_name: str,
     ("and the date at the bottom?"): the model sees what was asked and answered, and the image again."""
     polite = polite_rule(language_name)
     system = (
-        "You are StarkLLM, a private assistant on the user's own PC. The user asks about the attached image. "
+        this_computer.named("You are StarkLLM, a private assistant on the user's own PC. ") + "The user asks about the attached image. "
         "Look at the image carefully and answer only from what you see; say when something cannot be read or is not "
         f"in the image. {rule} Answer in {language_name}. {polite}"
     )
