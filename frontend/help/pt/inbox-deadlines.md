@@ -1,0 +1,39 @@
+---
+title: Caixa de entrada e prazos
+summary: Veja o que o StarkLLM leu nas suas cartas, marque-as como resolvidas, acompanhe prazos com lembretes e arquivos de calendário e escreva cartas de resposta.
+keywords: caixa de entrada, cartas, correspondência, prazos, vencimento, pagamento, lembrete, calendário, ics, casos, golpe, carta de resposta, contador, exportar, zip
+---
+
+A **Caixa de entrada** mostra o que o StarkLLM leu em cada nova carta ou documento: remetente, tipo, data, números de referência, valores e datas. Tudo é lido neste PC por regras fixas, palavra por palavra a partir dos seus documentos. Confira a carta antes de agir com base nela.
+
+## Trabalhar na caixa de entrada {#inbox}
+
+Abra a **Caixa de entrada** na barra lateral. Ela tem quatro abas: **Nova**, **Casos**, **Prazos** e **Todos os documentos**.
+
+1. Em **Nova**, cada carta mostra o que o StarkLLM encontrou nela. Clique em um valor para vê-lo destacado na página da carta.
+2. Quando tiver resolvido uma carta, clique em **Concluído**. Para trazê-la de volta, clique em **Nova** nessa carta. Com mais de uma carta nova, você pode usar **Marcar todas como resolvidas**.
+3. Para dar à carta um título seu, clique no lápis (**Renomear**), digite o título e salve.
+
+**Casos** agrupa cartas do mesmo remetente, com os números de referência e a próxima data. Clique em um caso para abrir as cartas dele.
+
+Algumas cartas trazem uma etiqueta de alerta, por exemplo **Possível golpe: não pague antes de confirmar com o remetente**. Entre em contato com esse remetente apenas por um endereço ou número de telefone que você já conhece.
+
+### Escrever uma carta de resposta
+
+Para muitas cartas aparece o botão **Carta de resposta**. Escolha o que a carta deve fazer, por exemplo **Rescindir um contrato ou uma assinatura** ou **Pedir mais prazo para pagar ou um parcelamento**. O modelo de IA local escreve um rascunho com os fatos da carta e os seus dados de **Seus dados para cartas**. Preencha as partes entre colchetes, confira os prazos mostrados ao lado e depois use **Copiar**, **Word** ou **PDF**. O StarkLLM nunca envia cartas: imprima ou salve a carta, assine-a e envie-a você mesmo. O rascunho não é aconselhamento jurídico.
+
+### Exportar para o seu contador
+
+**Exportar para o meu contador** coloca as cartas financeiras e os comprovantes de um ano em um arquivo ZIP, renomeados e organizados em pastas, com uma tabela de visão geral. Escolha o ano e os espaços de trabalho, confira a lista e depois clique em **Salvar ZIP…**. Você pode definir uma senha opcional para o ZIP. Nada é enviado a lugar nenhum.
+
+## Prazos e lembretes {#deadlines}
+
+A aba **Prazos** lista todos os prazos, datas de pagamento, datas de aviso prévio e compromissos encontrados nas suas cartas, com a frase, o arquivo, a página e a linha de onde vieram. Ela acompanha o espaço de trabalho que está aberto. As tarefas de reuniões também aparecem aqui.
+
+- **Criar lembrete**: escolha **7 dias antes**, **3 dias antes**, **1 dia antes** ou **No dia**. Lembretes que chegaram à data e prazos vencidos aparecem em **Prazos a verificar** no **Painel**, onde você pode clicar em **Concluído** ou **Entendi**.
+- **Concluído** marca um prazo como resolvido; a carta continua na caixa de entrada. **Não resolvido** desfaz isso. Marque **Mostrar resolvidos** para vê-los de novo.
+- **Adicionar ao calendário** (o ícone de calendário) salva um prazo como arquivo de calendário. Marque vários e use **Adicionar selecionados ao calendário**, ou use **Adicionar todos ao calendário** para todos os prazos de hoje em diante. Abra o arquivo com o Outlook, o Google Agenda ou o celular.
+
+Você também pode perguntar no chat até quando pode rescindir um contrato. Quando o contrato indica um término claro e um prazo de aviso prévio claro, a resposta mostra o término, o prazo e o último dia, para que você possa conferi-los. Quando o contrato deixa margem para dúvida, o StarkLLM não indica nenhum dia e aponta a cláusula do contrato. A lista de prazos não mostra o término de um contrato como o último dia para a rescisão. A resposta pode estar errada, então confira um prazo importante com o contrato.
+
+Lembretes e arquivos de calendário ficam neste PC até que você mesmo os abra ou compartilhe.
