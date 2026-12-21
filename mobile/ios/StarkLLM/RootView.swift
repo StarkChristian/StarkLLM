@@ -272,10 +272,10 @@ struct PairIntroView: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
                 Text("pair_title")
-                    .font(.largeTitle.bold())
+                    .appFont(.largeTitle, weight: .bold)
                     .accessibilityAddTraits(.isHeader)
                 Text("pair_subtitle_ios")
-                    .font(.title3)
+                    .appFont(.title3)
                     .foregroundStyle(Brand.quiet)
                 VStack(alignment: .leading, spacing: 14) {
                     Step(number: 1, text: "pair_step1")
@@ -298,7 +298,7 @@ struct PairIntroView: View {
                     .controlSize(.large)
                     .accessibilityHint(Text("demo_try_note"))
                     Text("demo_try_note")
-                        .font(.footnote)
+                        .appFont(.footnote)
                         .foregroundStyle(Brand.quiet)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -332,7 +332,7 @@ private struct Step: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(number, format: .number)
-                .font(.headline)
+                .appFont(.headline)
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
                 .background(Circle().fill(theme.fill))
@@ -359,12 +359,12 @@ struct DemoBar: View {
     var body: some View {
         HStack(spacing: 10) {
             Label("demo_banner", systemImage: "sparkles")
-                .font(.footnote.weight(.semibold))
+                .appFont(.footnote, weight: .semibold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 8)
             Button("demo_end", action: end)
-                .font(.footnote.weight(.semibold))
+                .appFont(.footnote, weight: .semibold)
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .tint(theme.tint)

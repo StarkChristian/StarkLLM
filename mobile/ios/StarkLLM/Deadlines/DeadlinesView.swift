@@ -56,12 +56,12 @@ private struct DeadlineCard: View {
                 DeadlineWhen(deadline: deadline)
                 if !deadline.what.isEmpty { Text(verbatim: L.line(deadline.what)).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
-                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet)
+                    Text(verbatim: deadline.text).appFont(.footnote).foregroundStyle(Brand.quiet)
                         // the whole sentence: the row would otherwise cut it
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
-                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lines(1)
+                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).appFont(.caption).foregroundStyle(Brand.quiet).lines(1)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -77,7 +77,7 @@ private struct DeadlineCard: View {
                     }
                 }
             }
-            .font(.footnote)
+            .appFont(.footnote)
             .buttonStyle(.bordered)
             .modifier(ButtonShape())
         }

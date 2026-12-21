@@ -20,10 +20,10 @@ struct ThisPCView: View {
                 NoticeRow(pc: pc, shown: noticeShown)
                 Section {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: pc.pc.pcName).font(.headline)
-                        Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                        Text(verbatim: pc.pc.pcName).appFont(.headline)
+                        Text(pc.connectionText).appFont(.footnote).foregroundStyle(Brand.quiet)
                         if let version = [pc.status?.version, pc.hello?.version].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
-                            Text(L.format("pc_version", version)).font(.footnote).foregroundStyle(Brand.quiet)
+                            Text(L.format("pc_version", version)).appFont(.footnote).foregroundStyle(Brand.quiet)
                         }
                     }
                     .accessibilityElement(children: .combine)
@@ -50,13 +50,13 @@ struct ThisPCView: View {
                             Label {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("nav_privacy").foregroundStyle(Color.primary)
-                                    Text("privacy_open_hint").font(.footnote).foregroundStyle(Brand.quiet)
+                                    Text("privacy_open_hint").appFont(.footnote).foregroundStyle(Brand.quiet)
                                 }
                             } icon: {
                                 Image(systemName: "lock.shield")
                             }
                             Spacer(minLength: 8)
-                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+                            Image(systemName: "chevron.forward").appFont(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
                         }
                         .contentShape(.rect)
                     }
@@ -71,7 +71,7 @@ struct ThisPCView: View {
                                 VStack(alignment: .leading) {
                                     Text(verbatim: p.pcName).foregroundStyle(Color.primary)
                                     if let address = p.addresses.first {
-                                        Text(verbatim: address).font(.footnote).foregroundStyle(Brand.quiet)
+                                        Text(verbatim: address).appFont(.footnote).foregroundStyle(Brand.quiet)
                                     }
                                 }
                                 Spacer()
@@ -130,7 +130,7 @@ struct ThisPCView: View {
     private func row(_ title: LocalizedStringKey, _ value: String, @ViewBuilder icon: () -> some View) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.footnote).foregroundStyle(Brand.quiet)
+                Text(title).appFont(.footnote).foregroundStyle(Brand.quiet)
                 Text(verbatim: value)
             }
         } icon: {

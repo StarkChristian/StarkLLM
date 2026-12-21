@@ -56,10 +56,10 @@ struct GuideView: View {
                                     }
                                 }
                             }
-                            .font(.callout)
+                            .appFont(.callout)
                             .padding(.vertical, 6)
                         } label: {
-                            Label(LocalizedStringKey(topic.titleKey), systemImage: topic.symbol).font(.headline)
+                            Label(LocalizedStringKey(topic.titleKey), systemImage: topic.symbol).appFont(.headline)
                         }
                         .accessibilityIdentifier("help_" + topic.rawValue)
                     }

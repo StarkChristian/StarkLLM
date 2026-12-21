@@ -29,7 +29,7 @@ struct DocumentsView: View {
                                 HStack {
                                     Label { Text(verbatim: L.workspaceName(ws.name)).foregroundStyle(Color.primary) } icon: { Image(systemName: "folder") }
                                     Spacer(minLength: 8)
-                                    Image(systemName: "square.and.pencil").font(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
+                                    Image(systemName: "square.and.pencil").appFont(.footnote).foregroundStyle(Brand.quiet).accessibilityHidden(true)
                                 }
                                 .contentShape(.rect)
                             }

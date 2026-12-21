@@ -18,13 +18,13 @@ struct TodayView: View {
                 NoticeRow(pc: pc)
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: Dates.show(Date())).font(.footnote.weight(.semibold)).foregroundStyle(.tint)
-                        Text(greeting).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                        Text(verbatim: Dates.show(Date())).appFont(.footnote, weight: .semibold).foregroundStyle(.tint)
+                        Text(greeting).appFont(.title2, weight: .bold).accessibilityAddTraits(.isHeader)
                     }
                     Label {
                         VStack(alignment: .leading) {
                             Text(verbatim: pc.pc.pcName)
-                            Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                            Text(pc.connectionText).appFont(.footnote).foregroundStyle(Brand.quiet)
                         }
                     } icon: {
                         Brand.lucyIcon(reachable: pc.reachable)
@@ -67,7 +67,7 @@ struct TodayView: View {
                 Button { path.append(.deadlines) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         DeadlineWhen(deadline: d)
-                        Text(verbatim: L.line(d.shownTitle)).font(.footnote)
+                        Text(verbatim: L.line(d.shownTitle)).appFont(.footnote)
                     }
                     .foregroundStyle(Color.primary)
                 }
@@ -78,7 +78,7 @@ struct TodayView: View {
                     Text("nav_deadlines")
                     Spacer()
                     if !open.isEmpty { Text(open.count, format: .number) }
-                    Image(systemName: "chevron.forward").font(.footnote).accessibilityHidden(true)
+                    Image(systemName: "chevron.forward").appFont(.footnote).accessibilityHidden(true)
                 }
                 .foregroundStyle(Brand.quiet)
                 .frame(minHeight: 44)
@@ -94,7 +94,7 @@ struct TodayView: View {
         Label {
             VStack(alignment: .leading) {
                 Text(verbatim: L.chatTitle(r.chat.title)).lineLimit(2).foregroundStyle(Color.primary)
-                Text(verbatim: L.workspaceName(r.workspace.name)).font(.footnote).foregroundStyle(Brand.quiet)
+                Text(verbatim: L.workspaceName(r.workspace.name)).appFont(.footnote).foregroundStyle(Brand.quiet)
             }
         } icon: {
             Image(systemName: "bubble.left")
@@ -134,11 +134,11 @@ struct NewChatBar: View {
     var body: some View {
         Button(action: start) {
             HStack(spacing: 12) {
-                Image(systemName: "square.and.pencil").font(.title3).accessibilityHidden(true)
+                Image(systemName: "square.and.pencil").appFont(.title3).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("new_chat").font(.headline)
+                    Text("new_chat").appFont(.headline)
                     // very large text: cut after a few words, and it would take the room of the list above; VoiceOver still says it
-                    if height != .compact, !size.isAccessibilitySize { Text("new_chat_hint").font(.footnote).lineLimit(2) }
+                    if height != .compact, !size.isAccessibilitySize { Text("new_chat_hint").appFont(.footnote).lineLimit(2) }
                 }
                 .multilineTextAlignment(.leading)
             }
@@ -168,7 +168,7 @@ struct NewChatBar: View {
                     Text(verbatim: L.workspaceName(current.name)).lineLimit(size.isAccessibilitySize ? 2 : 1).layoutPriority(1)
                     Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
                 }
-                .font(.footnote)
+                .appFont(.footnote)
                 .padding(.horizontal, 4)
                 .frame(minHeight: 44)
             }
