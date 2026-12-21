@@ -19,6 +19,9 @@ export function readByModelText(pages) {
     : t('StarkLLM could not recognize the text on this picture, so an AI model read it. It may be wrong: StarkLLM takes no dates, amounts or deadlines from it. Please read the letter itself.');
 }
 
+// A scan that was hard to read (hard_scan): its dates and amounts may be missing or wrong, and no list says so by itself.
+export const hardScanText = () => t('This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.');
+
 export function readingHintText(hint) {
   const languages = list((hint.languages || []).map((code) => ocrLanguageName(code, UI_LOCALE, code)));
   if (hint.state === 'read_again') return t('StarkLLM can now read: {languages}. Choose "Re-index" for this document, so that its text is recognized.', { languages });
@@ -33,6 +36,17 @@ export function NotInThisList({ files }) {
     <p className={styles.note} role="note">
       <ScanText size={15} className={styles.icon} aria-hidden="true" />
       <span>{t('Not in this list, because only an AI model could read the picture: {files}. Please check these letters yourself.', { files: list(files.map(isolate)) })}</span>
+    </p>
+  );
+}
+
+/** Scans a list shows dates and amounts of although they were hard to read (deadlines). */
+export function HardScanList({ files }) {
+  if (!files || files.length === 0) return null;
+  return (
+    <p className={styles.note} role="note">
+      <ScanText size={15} className={styles.icon} aria-hidden="true" />
+      <span>{t('These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.', { files: list(files.map(isolate)) })}</span>
     </p>
   );
 }
@@ -59,12 +73,14 @@ export function ReadingHint({ hint, token = null, onOpenSettings = null }) {
 export default function PictureNote({ doc, token = null, onOpenSettings = null }) {
   const read = doc?.read_by_model;
   const hint = doc?.reading_hint;
-  if (!read && !hint) return null;
+  const hard = doc?.hard_scan;  // also when the scan was too bad to be recognised as a letter
+  if (!read && !hint && !hard) return null;
   return (
     <div className={styles.note} role="note">
       <ScanText size={15} className={styles.icon} aria-hidden="true" />
       <div>
         {read && <p>{readByModelText(read.all ? [] : read.pages)}</p>}
+        {hard && !read && <p>{hardScanText()}</p>}
         {doc.picture_model && <p>{weakPictureModel(doc.picture_model.name, doc.picture_model.better)}</p>}
         {hint && <ReadingHint hint={hint} token={token} onOpenSettings={onOpenSettings} />}
       </div>

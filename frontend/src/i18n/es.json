@@ -3067,5 +3067,12 @@
   "Allow them again": "Permitirlas de nuevo",
   "Earlier ({count})": "Anteriores ({count})",
   "Facts that a newer one replaced. They are kept, but not used in answers.": "Datos que otro más reciente sustituyó. Se conservan, pero no se usan en las respuestas.",
-  "Valid from {from} to {to}": "Válido del {from} al {to}"
+  "Valid from {from} to {to}": "Válido del {from} al {to}",
+  "Shall StarkLLM tell you when an answer is ready?": "¿Quiere que StarkLLM le avise cuando una respuesta esté lista?",
+  "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "Esta respuesta ha tardado un poco. Con un aviso puede hacer otra cosa hasta que llegue la siguiente. Su Mac le pedirá permiso una vez.",
+  "Yes, tell me": "Sí, avíseme",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "Este escaneo era difícil de leer, así que las fechas, los importes y otras cifras pueden ser incorrectos o faltar. Compruébelos en el original.",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "Estos escaneos eran difíciles de leer, así que en esta lista puede faltar una fecha o un importe, o ser incorrectos: {files}. Compruébelos en el original.",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "Este escaneo era difícil de leer, así que puede faltar un plazo. Compruebe el original antes de escribir.",
+  "Hard-to-read scan, please check": "Escaneo difícil de leer, compruébelo"
 }

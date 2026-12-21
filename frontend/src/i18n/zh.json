@@ -3067,5 +3067,12 @@
   "Allow them again": "重新允许",
   "Earlier ({count})": "以前 ({count})",
   "Facts that a newer one replaced. They are kept, but not used in answers.": "已被较新信息替换的内容。它们会被保留，但不会用于回答。",
-  "Valid from {from} to {to}": "有效期：{from} 至 {to}"
+  "Valid from {from} to {to}": "有效期：{from} 至 {to}",
+  "Shall StarkLLM tell you when an answer is ready?": "回答准备好时，要让 StarkLLM 通知您吗？",
+  "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "这个回答花了一些时间。有了通知，您可以先做别的事，等下一个回答完成。您的 Mac 随后会请求一次许可。",
+  "Yes, tell me": "好，通知我",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "这份扫描件难以辨认，其中的日期、金额和其他数字可能有误或缺失。请您对照原件核实。",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "这些扫描件难以辨认，此列表中的日期或金额可能缺失或有误：{files}。请您对照原件核实。",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "这份扫描件难以辨认，可能漏掉了期限。请您在写信前对照原件核实。",
+  "Hard-to-read scan, please check": "扫描件难以辨认，请核实"
 }

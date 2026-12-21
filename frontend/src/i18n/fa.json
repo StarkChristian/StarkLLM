@@ -3067,5 +3067,12 @@
   "Allow them again": "دوباره مجاز شود",
   "Earlier ({count})": "قبلی ({count})",
   "Facts that a newer one replaced. They are kept, but not used in answers.": "نکته‌هایی که نکتهٔ تازه‌تری جایشان را گرفته است. نگه داشته می‌شوند، اما در پاسخ‌ها استفاده نمی‌شوند.",
-  "Valid from {from} to {to}": "معتبر از {from} تا {to}"
+  "Valid from {from} to {to}": "معتبر از {from} تا {to}",
+  "Shall StarkLLM tell you when an answer is ready?": "می‌خواهید StarkLLM وقتی پاسخ آماده شد به شما خبر بدهد؟",
+  "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "این پاسخ کمی طول کشید. با اعلان می‌توانید تا رسیدن پاسخ بعدی کار دیگری انجام دهید. مک شما یک بار برای این کار اجازه می‌خواهد.",
+  "Yes, tell me": "بله، خبر بدهید",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "خواندن این اسکن دشوار بود، بنابراین تاریخ‌ها، مبلغ‌ها و دیگر اعداد ممکن است نادرست باشند یا نیامده باشند. لطفاً آن‌ها را در نسخهٔ اصلی بررسی کنید.",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "خواندن این اسکن‌ها دشوار بود، بنابراین ممکن است در این فهرست تاریخ یا مبلغی نیامده یا نادرست باشد: {files}. لطفاً آن‌ها را در نسخهٔ اصلی بررسی کنید.",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "خواندن این اسکن دشوار بود، بنابراین ممکن است مهلتی نیامده باشد. لطفاً پیش از نوشتن، نسخهٔ اصلی را بررسی کنید.",
+  "Hard-to-read scan, please check": "اسکن دشوارخوان، لطفاً بررسی کنید"
 }

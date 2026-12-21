@@ -3067,5 +3067,12 @@
   "Allow them again": "再び許可する",
   "Earlier ({count})": "以前 ({count})",
   "Facts that a newer one replaced. They are kept, but not used in answers.": "新しい情報に置き換えられた情報です。残されますが、回答には使われません。",
-  "Valid from {from} to {to}": "{from} から {to} まで有効"
+  "Valid from {from} to {to}": "{from} から {to} まで有効",
+  "Shall StarkLLM tell you when an answer is ready?": "回答ができたら StarkLLM からお知らせしますか？",
+  "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "この回答には少し時間がかかりました。通知があれば、次の回答ができるまで別のことができます。このあと Mac が一度だけ許可を求めます。",
+  "Yes, tell me": "はい、知らせる",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "このスキャンは読み取りにくかったため、日付や金額などの数字が誤っていたり、抜けていたりする場合があります。原本でご確認ください。",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "これらのスキャンは読み取りにくかったため、この一覧では日付や金額が抜けていたり、誤っていたりする場合があります：{files}。原本でご確認ください。",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "このスキャンは読み取りにくかったため、期限が抜けている場合があります。お書きになる前に原本をご確認ください。",
+  "Hard-to-read scan, please check": "読み取りにくいスキャンです。ご確認ください"
 }

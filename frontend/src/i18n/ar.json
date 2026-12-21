@@ -3067,5 +3067,12 @@
   "Allow them again": "السماح بها مجددًا",
   "Earlier ({count})": "السابقة ({count})",
   "Facts that a newer one replaced. They are kept, but not used in answers.": "معلومات حلّت محلها معلومات أحدث. تُحفظ لكنها لا تُستخدم في الإجابات.",
-  "Valid from {from} to {to}": "صالحة من {from} إلى {to}"
+  "Valid from {from} to {to}": "صالحة من {from} إلى {to}",
+  "Shall StarkLLM tell you when an answer is ready?": "هل تريد أن يخبرك StarkLLM عندما تصبح الإجابة جاهزة؟",
+  "This answer took a while. With a notice you can do something else until the next one is there. Your Mac then asks once for permission.": "استغرقت هذه الإجابة بعض الوقت. مع الإشعار يمكنك القيام بشيء آخر حتى تصل الإجابة التالية. سيطلب جهاز Mac إذنك مرة واحدة.",
+  "Yes, tell me": "نعم، أخبرني",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "كان من الصعب قراءة هذا المسح، لذا قد تكون التواريخ والمبالغ وغيرها من الأرقام خاطئة أو ناقصة. يُرجى التحقق منها في النسخة الأصلية.",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "كان من الصعب قراءة هذه المسوح، لذا قد يكون تاريخ أو مبلغ في هذه القائمة ناقصًا أو خاطئًا: {files}. يُرجى التحقق منها في النسخة الأصلية.",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "كان من الصعب قراءة هذا المسح، لذا قد يكون هناك موعد نهائي ناقص. يُرجى التحقق من النسخة الأصلية قبل أن تكتب.",
+  "Hard-to-read scan, please check": "مسح يصعب قراءته، يُرجى التحقق"
 }
