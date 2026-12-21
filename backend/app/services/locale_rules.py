@@ -23,7 +23,10 @@ import unicodedata
 from datetime import date
 from typing import Dict, Iterable, List, Optional, Tuple
 
+from app.services import locale_ru
+
 LANGUAGES = ("en", "de", "fr", "es", "it", "tr")  # the languages letters are read in (plus those of locale_data, below)
+LANGUAGES += ("ru",)  # Russian: its words are in locale_ru.py
 
 # ---------------------------------------------------------------------------------------------------------------
 # Scripts without word boundaries a regular expression can see: Arabic and Persian letters join prefixes and
@@ -236,6 +239,7 @@ def strip_accents(text: str) -> str:
 for _code, _d in DATA.items():
     if _d.get("months"):
         MONTH_NAMES[_code] = dict(_d["months"])
+MONTH_NAMES["ru"] = dict(locale_ru.MONTHS)
 
 
 def _month_table() -> Dict[str, int]:
@@ -284,6 +288,7 @@ SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
     "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11,
            "ara": 12},
 }
+SHORT_MONTH_NAMES["ru"] = dict(locale_ru.SHORT_MONTHS)
 SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
                 for spelling in (name, strip_accents(name))}
 # short names that are words of their own: never read in a date without a year
@@ -434,13 +439,15 @@ CURRENCY_WORDS = {
 # these count in thousandths: "KWD 12.500" is twelve and a half dinars (dates_service.parse_number). The Iraqi dinar has
 # thousandths on paper only (its prices are whole thousands), so it is not here.
 THREE_DECIMALS = ("KWD", "BHD", "OMR", "JOD", "TND", "LYD")
+CURRENCY_WORDS.update(locale_ru.CURRENCY)  # "1 500,00 руб.", "₽"
 for _code, _d in DATA.items():  # "\u062f\u0631\u0647\u0645" (AED), "\u0631\u06cc\u0627\u0644" (IRR), "元" (CNY), "円" (JPY): as written, never loose()
     for _iso, _words in (_d.get("currency") or {}).items():
         _words = "|".join(w.lstrip("~") for w in _words.split("|"))
         CURRENCY_WORDS[_iso] = f"{CURRENCY_WORDS[_iso]}|{_words}" if _iso in CURRENCY_WORDS else _words
 # longer spellings first, so "US$" is not read as "$"
 _CURRENCY_ALT = "|".join(sorted((w for ws in CURRENCY_WORDS.values() for w in ws.split("|")), key=len, reverse=True))
-CURRENCY = rf"(?<![A-Za-z])(?:{_CURRENCY_ALT})(?![A-Za-z])|[€$£₺¥₹]"
+# no letter beside the word, Latin or Cyrillic: "стр. 12" is a page, not "р." and twelve roubles
+CURRENCY = rf"(?<![A-Za-zА-Яа-яЁё])(?:{_CURRENCY_ALT})(?![A-Za-zА-Яа-яЁё])|[€$£₺¥₹₽]"
 _CODE_BY_WORD = {}
 for _code, _words in CURRENCY_WORDS.items():
     for _w in _words.split("|"):
@@ -847,6 +854,8 @@ RULES: Dict[str, Dict[str, str]] = {
         "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte",
     },
 }
+for _name, _fragment in locale_ru.RULES.items():
+    RULES[_name]["ru"] = _fragment
 for _code, _d in DATA.items():
     for _name, _fragment in (_d.get("rules") or {}).items():
         RULES.setdefault(_name, {})[_code] = _frag(_code, _fragment)
@@ -883,6 +892,10 @@ PERIOD_BEFORE = {
     "en": r"before|prior to|ahead of", "de": r"vor|zum", "fr": r"avant", "es": r"antes\s+(?:del?|al?)",
     "it": r"prima\s+(?:del|della|dello|di)|prima",
 }
+NUMBER_WORDS.update(locale_ru.NUMBER_WORDS)
+for _unit, _words in locale_ru.PERIOD_UNITS.items():
+    PERIOD_UNITS[_unit] += "|" + _words
+NOTICE_WORDS["ru"], PERIOD_BEFORE["ru"] = locale_ru.NOTICE_WORDS, locale_ru.PERIOD_BEFORE
 # a contract starting is not something to do: "The contract starts on 1 April 2026", "Vertragsbeginn: 01.04.2026"
 CONTRACT_START = (r"(?:contract|agreement|lease|tenancy|policy|membership|subscription)\s+(?:starts?|begins?|commences?|"
                   r"is effective)|start date|commencement|effective date of the"
@@ -890,7 +903,8 @@ CONTRACT_START = (r"(?:contract|agreement|lease|tenancy|policy|membership|subscr
                   r"|d[ée]but du contrat|date de d[ée]but|le contrat (?:commence|prend effet)"
                   r"|inicio del contrato|fecha de inicio|el contrato (?:comienza|empieza|entra en vigor)"
                   r"|inizio del contratto|data di inizio|il contratto (?:inizia|decorre)|decorrenza del contratto"
-                  r"|s[öo]zle[sş]me ba[sş]lang[ıi][cç]|ba[sş]lang[ıi][cç] tarihi|s[öo]zle[sş]me .{0,20}ba[sş]lar")
+                  r"|s[öo]zle[sş]me ba[sş]lang[ıi][cç]|ba[sş]lang[ıi][cç] tarihi|s[öo]zle[sş]me .{0,20}ba[sş]lar"
+                  "|" + locale_ru.CONTRACT_START)
 
 
 def rule(name: str, langs: Optional[Iterable[str]] = None) -> str:
@@ -1009,6 +1023,8 @@ TYPES = [
 ]
 
 
+for _kind, _fragment in locale_ru.TYPES.items():
+    dict(TYPES)[_kind]["ru"] = _fragment
 for _code, _d in DATA.items():
     _kinds = dict(TYPES)
     for _kind, _fragment in (_d.get("types") or {}).items():
@@ -1058,6 +1074,8 @@ REFERENCE_LABELS = [
                   r"vostro riferimento|nostro riferimento|riferimento|referans(?: numarası| no)?|"
                   r"numéro de commande|número de pedido|numero ordine|sipariş (?:numarası|no)"),
 ]
+REFERENCE_LABELS = [(_kind, f"{_fragment}|{locale_ru.REFERENCE_LABELS[_kind]}" if _kind in locale_ru.REFERENCE_LABELS else _fragment)
+                    for _kind, _fragment in REFERENCE_LABELS]
 DATA_REFERENCE_LABELS = "|".join(_frag(c, f) for c, d in DATA.items() for f in (d.get("reference_labels") or {}).values())
 for _code, _d in DATA.items():
     _labels = dict(REFERENCE_LABELS)
@@ -1454,8 +1472,12 @@ SCAM = {
 # Arabic, whatever Arab country it is from), the IBAN countries it pays to (China and Japan have no IBAN: every IBAN
 # in such a letter is foreign), the letters only that language writes, a negation after what it negates (Japanese:
 # "ギフトカードでの支払いを求めることは絶対にありません"), and what the AI-note check looks for in that language.
-HOME_ACCOUNTS: Dict[str, set] = {}
-LETTERS: Dict[str, str] = {}
+HOME_ACCOUNTS: Dict[str, set] = dict(locale_ru.HOME_ACCOUNTS)
+LETTERS: Dict[str, str] = {"RU": "[ыэё]"}  # of the Cyrillic alphabets only the Russian one (and the Belarusian) has all three
+for _key, _fragment in locale_ru.SCAM_BY_COUNTRY.items():
+    SCAM[_key]["RU"] = _fragment
+for _key, _fragment in locale_ru.SCAM.items():
+    SCAM[_key] = f"{SCAM[_key]}|(?:{_fragment})"
 NEGATED_AFTER = ""
 AI_NOTE: Dict[str, str] = {}
 for _code, _d in DATA.items():

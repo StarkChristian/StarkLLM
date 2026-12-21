@@ -5,7 +5,8 @@ cancellation?" and "Can I still cancel my flight?" got the day of the gym contra
 it has to be on the list (_PLAIN), name the cancelling once (_CANCEL) or name the contract by a word of its own. A word that is
 left over, a number or a month is another question. And writes(): a letter to write gets no day to name.
 
-The patterns are compared with folded text (fold). Arabic, Persian, Chinese and Japanese as escapes.
+The patterns are compared with folded text (fold: the Russian "й" and "ё" become "и" and "е"). Arabic, Persian, Chinese
+and Japanese as escapes.
 """
 import re
 import unicodedata
@@ -13,13 +14,18 @@ from typing import List
 
 # each: the languages that write spaces, then Chinese and Japanese
 _CANCEL = (
+    r"расторгнуть|расторгаю|расторжени[еяию]|отказаться|отменить|отмен[аыу]|"
     r"cancel(?:ling|led)?|cancellation|terminate|termination|(?:give|giving) notice|kuendigen|kuendigung|gekuendigt|resilier|resiliation|denoncer|"
     r"cancelar(?:lo|la)?|cancelacion|rescindir|dar(?:me)? de baja|(?:dare )?disdetta|disdire|recedere|iptal|fesh\w*|fesih(?: bildirimi)?|"
     r"(?:\u0644|\u0627\u0644)?(?:\u0625\u0644\u063a\u0627\u0621|\u0625\u0646\u0647\u0627\u0621|\u0641\u0633\u062e)|\u0644\u063a\u0648", r"\u53d6\u6d88|\u89e3\u7ea6|\u7ec8\u6b62|\u9000\u8ba2|\u89e3\u7d04|\u30ad\u30e3\u30f3\u30bb\u30eb|\u9000\u4f1a")
 # the contract in general
-_CONTRACT = (r"contract|agreement|term|vertrag(?:e?s)?|vertragslaufzeit|laufzeit|contrat|contrato|contratto|soezlesme\w*|(?:\u0644\u0644|\u0627\u0644)?\u0639\u0642\u062f\u064a?|\u0642\u0631\u0627\u0631\u062f\u0627\u062f(?:\u0645|\u0645\u0627\u0646)?",
+_CONTRACT = (r"договор(?:а|у|е|ом)?|контракт(?:а|у|е|ом)?|соглашени[еяию]|contract|agreement|term|vertrag(?:e?s)?|vertragslaufzeit|laufzeit|contrat|contrato|contratto|soezlesme\w*|(?:\u0644\u0644|\u0627\u0644)?\u0639\u0642\u062f\u064a?|\u0642\u0631\u0627\u0631\u062f\u0627\u062f(?:\u0645|\u0645\u0627\u0646)?",
              r"\u5408\u540c|\u5408\u7ea6|\u5951\u7d04")
 _PLAIN = (
+    r"до какого (?:числа|дня|срока|времени)|до какой даты|до каких пор|как долго|слишком поздно|не поздно|все еще|у меня|в срок|можно|могу|можем|должен|"
+    r"должна|нужно|надо|мне|нам|я|мы|ли|еще|уже|поздно|успею|успеваю|успеем|успеть|вовремя|последний|последнего|крайний|срок|срока|день|дня|дата|"
+    r"число|числа|время|времени|осталось|достаточно|хватит|есть|мой|мою|моя|мое|свой|свою|свое|наш|нашу|сейчас|пожалуйста|какой|какая|когда|это|"
+    r"позднее|позже|конец|конца|для|от|в|на|по|с|к|до|не|"
     r"until when|till when|by when|by (?:what|which) date|until (?:what|which) (?:date|day)|when (?:do i have to|must i)|how long|(?:can|may|could|must) i|"
     r"am i able to|do i(?: still)? have(?: to)?|what(?: is|'s)|is it(?: still)?|too late|possible|in time|still|the|last|latest|day|date|deadline|time|left|enough|"
     r"for|to|at|of|my|now|im|beim|bei|please|end|already|"
@@ -39,10 +45,10 @@ _PLAIN = (
     r"\u6211|\u6700\u665a|\u6700\u8fdf|\u4ec0\u4e48\u65f6\u5019|\u4f55\u65f6|\u53ef\u4ee5|\u8fd8\u80fd|\u8fd8|\u80fd|\u6765\u5f97\u53ca|\u5417|\u5462|\u7684|\u622a\u6b62|\u65e5\u671f|\u5230|\u662f|\u54ea\u4e00?\u5929|\u4e4b\u524d|\u524d|\u592a\u665a|\u4e86|\u73b0\u5728|\u5df2\u7ecf|\u6709|\u65f6\u95f4|\u6700\u540e|\u4e00\u5929|\u5728|"
     r"\u3044\u3064\u307e\u3067\u306b|\u3044\u3064\u307e\u3067|\u3059\u308c\u3070|\u3044\u3044|\u3088\u3044|\u3067\u3059|\u307e\u3060|\u3067\u304d|\u307e\u3059|\u9593\u306b\u5408\u3044|\u3082\u3046|\u9045\u3044|\u6700\u7d42\u65e5|\u671f\u9650|\u3059\u308b|\u3057\u3066|\u79c1|\u304b|\u306b|\u306f|\u3092|\u304c|\u306e|\u3082|\u3057|\u3067")
 # a kind of contract: it has to stand in the document, wherever it stands there; any other word in its title, its name or its end
-_KIND = (r"memberships?|subscriptions?|lease|tenancy|policy|insurance|mitgliedschaft|\w*abo|abonnement|versicherung|adhesion|bail|assurance|suscripcion|"
+_KIND = (r"абонемент\w*|подписк\w+|членств\w+|аренд\w+|страховк\w+|страховани\w+|полис\w*|memberships?|subscriptions?|lease|tenancy|policy|insurance|mitgliedschaft|\w*abo|abonnement|versicherung|adhesion|bail|assurance|suscripcion|"
          r"membresia|poliza|seguro|abbonamento|iscrizione|polizza|ueyeli[kg]\w*|aboneli[kg]\w*|(?:\u0644\u0627|\u0644|\u0627\u0644|\u0644\u0644)?\u0627\u0634\u062a\u0631\u0627\u0643\w*|(?:\u0627\u0644)?\u0639\u0636\u0648\u064a\w*|\u0639\u0636\u0648\u06cc\u062a\w*|\u0627\u0634\u062a\u0631\u0627\u06a9\w*")
 # a month, a year, a week: never the name of a contract, though its sentences hold them
-_TIME = (r"years?|jahr\w*|an|annee|ano|anno|yil\w*|months?|monat\w*|mois|mes|mese|weeks?|wochen?|semaine|semana|settimana|hafta\w*|"
+_TIME = (r"год\w*|лет|месяц\w*|недел\w*|(?:янв|фев|мар|апр|ма[ия]|июн|июл|авг|сен|окт|ноя|дек)\w*|years?|jahr\w*|an|annee|ano|anno|yil\w*|months?|monat\w*|mois|mes|mese|weeks?|wochen?|semaine|semana|settimana|hafta\w*|"
          r"(?:jan|feb|fev|mar[sz]|maer|apr|avr|abr|mai|may|mag|jun|jui|jul|giu|lug|aug|aou|ago|sep|set|okt|oct|ott|nov|dez|dec|dic|ene|gen|ocak|subat|nisan|haz|"
          r"tem|agu|eyl|eki|kas|aral)\w*")
 
@@ -90,6 +96,7 @@ def cancels(question: str) -> bool:
 
 # about ending the contract without the words of _CANCEL: every form of "to cancel", no renewal wanted, leaving
 _ENDING = rule(
+    r"расторг|расторжен|\bотказ\w* от (?:договора|подписки|продления)|\bне (?:\w+ ){0,3}продл|\bотмен\w+ подписк",
     r"\bcancel|\bterminat|(?<!you )\bnotice\b(?! (?:the|that|any|an?)\b)|\b(?:not?|avoid|stop|prevent)\b[^.?!]{0,30}\b(?:renew|extend|extension)|\bi(?:'m| am| want to) leav(?:e|ing)\b|\bout of (?:the|my|this) contract",
     r"kuendig|\bnicht (?:\w+ ){0,3}verlaenger|verlaengerung (?:\w+ )?(?:verhinder|vermeid|stopp)|\baus (?:dem|meinem) vertrag",
     r"\bresili|\bpreavis|\b(?:eviter|empecher|non|pas)\b[^.?!]{0,25}(?:reconduction|reconduit|renouvel)|\bpartir du contrat",
@@ -101,6 +108,7 @@ _ENDING = rule(
     r"\u53d6\u6d88|\u89e3\u7ea6|\u89e3\u7d04|\u7ec8\u6b62\u5408\u540c|\u9000\u8ba2|\u9000\u79df|\u9000\u4f1a|\u30ad\u30e3\u30f3\u30bb\u30eb|(?:\u4e0d|\u907f\u514d|\u9632\u6b62|\u505c\u6b62)(?:\u518d|\u81ea\u52a8)*\u7eed|\u66f4\u65b0\u3057(?:\u306a\u3044|\u305f\u304f\u306a\u3044)|\u66f4\u65b0\u3092(?:\u6b62|\u9632)")
 # the letter is sent, the other side is told; what it is about, when that is said, is another question
 _SENT = rule(
+    r"\b(?:отправ\w*|посла\w*|пошл\w*)\b[^.?!]{0,20}\bписьмо\b(?! (?:о|об|с|про)\b)|\bуведомить (?:их|арендодателя|компанию|зал)\b",
     r"\b(?:send|post|mail)(?:ing)?\b[^.?!]{0,20}\bletter\b(?! (?:with|about|of|for|on the)\b)|\b(?:tell|notify|inform) (?:them|the (?:gym|landlord|provider|company))\b(?! (?:the|my|about|of)\b)",
     r"\b(?:brief|schreiben)\b(?! (?:mit|wegen|ueber|zu[mr]?)\b)[^.?!]{0,20}(?:schick|send|einwerf)|\bbescheid (?:geben|sagen)\b",
     r"\b(?:envo[iy]\w*|poste\w*)\b[^.?!]{0,15}\b(?:lettre|courrier)\b(?! (?:de|du|des|avec|sur|pour)\b)|\bprevenir\b(?! (?:de|du|des)\b)",
@@ -111,6 +119,7 @@ _SENT = rule(
     r"\u0646\u0627\u0645\u0647(?: \u0631\u0627)? [^.?!\u061f]{0,25}(?:\u0628\u0641\u0631\u0633\u062a|\u0627\u0631\u0633\u0627\u0644|\u067e\u0633\u062a)|(?:\u0627\u0637\u0644\u0627\u0639|\u062e\u0628\u0631) (?:\u0628\u062f\u0647\u0645|\u062f\u0647\u0645)",
     r"(?<!\u7684)\u4fe1[^\u3002\uff1f]{0,6}(?:\u5bc4|\u53d1)|(?:\u5bc4|\u53d1)[^\u3002\uff1f]{0,4}\u4fe1|(?<!\u306e)(?:\u624b\u7d19|\u66f8\u9762)\u3092?[^\u3002\uff1f]{0,8}(?:\u51fa|\u9001)")
 _IN_TIME = rule(
+    r"\bпоздно\b|\bвовремя\b|\bуспе\w+|\bдостаточно\b|\bхватит\b|\bдо какого (?:числа|дня|срока)\b|\bпоследний день\b|\bкрайний срок\b|\bне позднее\b",
     r"\btoo late\b|\bin time\b|\benough\b|\b(?:until|by) when\b|\blast (?:day|date)\b|\blatest\b|\bwhen (?:must|should|do) i\b|\bdeadline\b",
     r"\bzu spaet\b|\brechtzeitig|\breicht\b|\bgenuegt\b|\bbis wann\b|\bletzte[rn]? tag\b|\bspaetestens\b|\bwann muss ich\b",
     r"\btrop tard\b|\ba temps\b|\bsuffi|\bjusqu'a quand\b|\bavant quand\b|\bdernier jour\b|\bau plus tard\b",
@@ -122,7 +131,7 @@ _IN_TIME = rule(
     r"\u6765\u5f97\u53ca|\u592a\u665a|\u592a\u8fdf|\u591f|\u53ef\u4ee5\u5417|\u6700\u665a|\u6700\u8fdf|\u4ec0\u4e48\u65f6\u5019\u4e4b\u524d|\u9593\u306b\u5408|\u9045|\u5341\u5206|\u3044\u3064\u307e\u3067|\u671f\u9650")
 # a letter about a bill, an objection, a meter reading, a claim
 _OTHER_LETTER = rule(
-    r"\bbill\b|invoice|\bpay|objection|\bappeal|\bmeter\b|\bclaim|rechnung|zahl|widerspruch|einspruch|zaehler|antrag|factur|\bpai|\bpay|opposition|\bcompteur|\bpag|reclam|recurso|"
+    r"счет|оплат|возражени|жалоб|счетчик|претензи|\bbill\b|invoice|\bpay|objection|\bappeal|\bmeter\b|\bclaim|rechnung|zahl|widerspruch|einspruch|zaehler|antrag|factur|\bpai|\bpay|opposition|\bcompteur|\bpag|reclam|recurso|"
     r"contador|fattur|bolletta|ricorso|contatore|fatura|oedeme|itiraz|sayac|\u0641\u0627\u062a\u0648\u0631\u0629|\u062f\u0641\u0639|\u0627\u0639\u062a\u0631\u0627\u0636|\u0639\u062f\u0627\u062f|\u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628|\u067e\u0631\u062f\u0627\u062e\u062a|\u0627\u0639\u062a\u0631\u0627\u0636|\u06a9\u0646\u062a\u0648\u0631|\u0641\u0627\u06a9\u062a\u0648\u0631|\u8d26\u5355|\u4ed8\u6b3e|\u53d1\u7968|\u5f02\u8bae|\u7535\u8868|\u8acb\u6c42|\u652f\u6255|\u7570\u8b70|\u30e1\u30fc\u30bf\u30fc")
 
 
@@ -162,7 +171,7 @@ def _states_today(sentence: str) -> bool:
     return date_facts.stated_today(sentence) is not None
 
 
-_EARLIEST = re.compile(r"earliest|fr[üu]e?hest|au plus t[ôo]t|m[áa]s temprana|primera fecha|al pi[ùu] presto|prima data|en erken|\u0623\u0642\u0631\u0628|\u0623\u0628\u0643\u0631|\u0632\u0648\u062f\u062a\u0631\u06cc\u0646|\u6700\u65e9|\u6700\u77ed",
+_EARLIEST = re.compile(r"ближайш\w+|сам\w+ ранн\w+|раньше всего|earliest|fr[üu]e?hest|au plus t[ôo]t|m[áa]s temprana|primera fecha|al pi[ùu] presto|prima data|en erken|\u0623\u0642\u0631\u0628|\u0623\u0628\u0643\u0631|\u0632\u0648\u062f\u062a\u0631\u06cc\u0646|\u6700\u65e9|\u6700\u77ed",
                        re.IGNORECASE)
 
 
@@ -182,15 +191,19 @@ def sentences(text: str) -> List[str]:
 
 # a letter or a text to write: no day is asked for, and a day ordered by the program ends up in the letter
 _WRITE = re.compile(
+    r"\b(?:напиши(?:те)?|составь(?:те)?|подготовь(?:те)?|сформулируй(?:те)?)\b|"
     r"(?<!\bto )(?<!\bi )(?<!\bwe )\b(?:write|draft|compose|prepare)\b|\b(?:schreibe?|verfasse?|formuliere?|entwirf|erstelle?)\b|\b(?:[\u00e9e]cris|[\u00e9e]crivez|r[\u00e9e]dige[zr]?|pr[\u00e9e]pare[zr]?)\b|"
     r"\b(?:escribe|escriba|esc[r]?[i\u00ed]beme|redacta|redacte|prepara)\b|\b(?:scrivi|scriva|scrivimi|redigi|prepara)\b|\b(?:yaz|yaz[\u0131i]n|yazar m[\u0131i]s[\u0131i]n\w*|haz[\u0131i]rla)\b|"
     r"(?:\u0627\u0643\u062a\u0628|\u0623\u0643\u062a\u0628|\u0635\u063a|\u062d\u0631\u0631|\u062c\u0647\u0632)\w*|\u0628\u0646\u0648\u06cc\u0633|\u062a\u0646\u0638\u06cc\u0645 \u06a9\u0646|\u0622\u0645\u0627\u062f\u0647 \u06a9\u0646|(?:\u5199|\u5beb|\u8d77\u8349|\u64b0\u5199)(?![\u7740\u8457\u660e\u5728])|\u66f8\u3044\u3066|\u66f8\u3044\u3066\u304f\u3060\u3055\u3044|\u4f5c\u6210\u3057\u3066", re.IGNORECASE)
 # the same as a question ("K\u00f6nnen Sie einen Brief schreiben?"); "until when must I write the notice?" asks for a day
 _WRITE_ASKED = re.compile(
+    r"\b(?:написать|составить|подготовить)\s+(?:письмо|заявление|уведомление|мне|нам)\b|"
     r"\b(?:write|draft|compose)\s+(?:an?|my|the|me|us)\b|\b(?:\w*brief|\w*schreiben|e-?mail|mail|\w*k[\u00fcu]ndigung)\b[^.?!]{0,80}\b(?:schreiben|verfassen|formulieren|entwerfen|aufsetzen)\b|"
     r"\b(?:[\u00e9e]crire|r[\u00e9e]diger)\s+(?:une?|ma|la|le)\b|\b(?:escribir|redactar)(?:me)?\s+(?:una?|mi|la)\b|\b(?:scriver(?:e|mi)|rediger(?:e|mi))\s+(?:una?|la|il)\b", re.IGNORECASE)
 # a question for a day or a time
 _WHEN = re.compile(
+    r"\bкогда\b|\bдо как(?:ого|ой|их)\b|\bкак(?:ой|ая|ое|ого)\b[^?.]{0,20}\b(?:день|дата|число|срок|числа|дня)\b|\bпоследний день\b|\bкрайний срок\b|"
+    r"\bне позднее\b|\bкак долго\b|\bсколько времени\b|\bближайш\w+ дат\w+|"
     r"\bwhen\b|\b(?:what|which) (?:is the |would be the )?(?:\w+ )?(?:date|day)\b|\blast (?:possible )?day\b|\blatest\b|\bdeadline\b|\bhow long\b|\bby what\b|\bearliest\b|"
     r"\bwann\b|\bwelche[mnrs]?\b[^?.]{0,20}\b(?:tag|datum)|\bletzte[rn]? tag\b|\bsp[\u00e4a]testens\b|\bfr[\u00fcu]hestens\b|\bwie lange\b|\bstichtag\b|"
     r"\bquand\b|\bquel(?:le)?\b[^?.]{0,20}\b(?:date|jour)\b|\bdernier (?:jour|d[\u00e9e]lai)\b|\bau plus t(?:ard|[\u00f4o]t)\b|\bcombien de temps\b|"
