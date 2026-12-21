@@ -423,5 +423,6 @@
   "StarkLLM backup": "پشتیبان‌گیری StarkLLM",
   "StarkLLM backup failed": "پشتیبان‌گیری StarkLLM ناموفق بود",
   "Downloading AI model {model} (about {size})...": "در حال دانلود مدل هوش مصنوعی {model} (حدود {size})...",
-  "The download is about {size}.": "حجم دانلود حدود {size} است."
+  "The download is about {size}.": "حجم دانلود حدود {size} است.",
+  "StarkLLM tells you here": "StarkLLM اینجا به شما خبر می‌دهد"
 }
