@@ -20,6 +20,27 @@
   "tools": false,
   "thinks": "no"
  },
+ "huihui_ai/Qwen3.8-abliterated:27b-q4_K_M": {
+  "model": "6c2c13cef892",
+  "family": "qwen35",
+  "size": 16810714400,
+  "tools": "built-in",
+  "thinks": "built-in"
+ },
+ "huihui_ai/gemma-4-abliterated:12b-qat": {
+  "model": "8cfe39c96b96",
+  "family": "gemma4",
+  "size": 7381382240,
+  "tools": "built-in",
+  "thinks": "built-in"
+ },
+ "huihui_ai/gemma-4-abliterated:E4b-qat": {
+  "model": "64434f2da081",
+  "family": "gemma4",
+  "size": 5302272352,
+  "tools": "built-in",
+  "thinks": "built-in"
+ },
  "llama3.2:3b": {
   "model": "dde5aa3fc5ff",
   "family": "llama",

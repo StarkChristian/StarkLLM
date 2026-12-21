@@ -505,7 +505,26 @@
 .imageChip .dictationChoice:hover:not(:disabled) { background: var(--bg-hover, rgba(127,127,127,0.12)); }
 .imageChip .dictationChoice:disabled { opacity: 0.6; cursor: default; }
 
-/* once, before the first dictation: the languages the user speaks */
+/* once, before the first dictation: the languages the user speaks. A question, not a note: a clear frame, the text size
+   of the page, and one button that stands out (the owner did not see it as a small grey note) */
+.languageQuestion {
+  display: flex; flex-direction: column; gap: 10px; margin: 0 0 10px; padding: 14px 16px; border-radius: 14px;
+  border: 2px solid var(--accent-bright, #8c14fc); background: var(--bg-secondary, Canvas); color: var(--text-primary, inherit);
+  font-size: 1rem; text-align: start;
+}
+.languageTitle { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+.languageTitle svg { flex-shrink: 0; color: var(--accent-bright, currentColor); }
+.languageQuestion p { margin: 0; }
+.languageQuestion .languageChoices { flex: none; gap: 8px 18px; padding: 0; }
+.languageQuestion .languageChoices input { width: 18px; height: 18px; accent-color: var(--accent, #8c14fc); }
+.languageAnswers { display: flex; flex-wrap: wrap; gap: 8px; }
+.languageAnswers button {
+  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--text-secondary, currentColor); background: transparent;
+  color: var(--text-primary, inherit); font: inherit; cursor: pointer;
+}
+.languageAnswers .languageSave { border-color: var(--accent, #8c14fc); background: var(--accent, #8c14fc); color: var(--on-accent, #fff); font-weight: 600; }
+.languageAnswers button:disabled { opacity: 0.6; cursor: default; }
+.languageAnswers button:focus-visible { outline: 2px solid var(--accent-bright, #8c14fc); outline-offset: 2px; }
 .languageChoices { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 4px; }
 .languageChoices label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .languageChoices select { background: var(--bg-primary, transparent); color: inherit; font: inherit; border: 1px solid var(--border-color, rgba(127,127,127,0.4)); border-radius: 8px; max-width: 100%; }

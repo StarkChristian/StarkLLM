@@ -43,3 +43,8 @@ test('the width of the column and the round box are values of the layout, not of
   // no theme sets them
   for (const f of ['index.css', 'a11y.css', 'themes-extra.css']) assert.doesNotMatch(read(f), /--chat-col|--chat-box-radius/, f);
 });
+
+test('the chats in the left column never lie on each other: a row keeps the height of its title and time', () => {
+  const css = fs.readFileSync(new URL('../src/components/Sidebar.module.css', import.meta.url), 'utf8');
+  assert.match(css, /\.chatList > \* \{ flex-shrink: 0; \}/);
+});

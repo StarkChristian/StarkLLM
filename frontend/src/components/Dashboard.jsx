@@ -305,6 +305,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
                     {doc.suspicious && <span className={styles.docSuspicious}>{t('Possible scam')}</span>}
                     {doc.ai_note && !doc.suspicious && <span className={styles.docCaution}>{t('Check before paying')}</span>}
                     {doc.read_by_model && <span className={styles.docCaution}>{t('Read by the AI model, please check')}</span>}
+                    {doc.hard_scan && doc.is_letter && !doc.read_by_model && <span className={styles.docCaution}>{t('Hard-to-read scan, please check')}</span>}
                     <span className={styles.docWhere}>
                       {doc.scope === 'kb' ? t('Knowledge base') : <bdi>{doc.workspace}</bdi>}
                       {doc.added ? ` · ${serverDate(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
