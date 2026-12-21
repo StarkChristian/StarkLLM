@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from app.core import netguard
+from app.core import netguard, this_computer
 from app.services import model_fit, model_languages, model_list
 
 GIB = 1024 ** 3
@@ -137,10 +137,10 @@ def notice(wanted: str, model: str, language: Optional[str]) -> str:
     code = code if code in TEXTS else "en"
     if code in ("ar", "fa"):  # a model name keeps its direction inside the sentence
         wanted, model = f"{_LRI}{wanted}{_PDI}", f"{_LRI}{model}{_PDI}"
-    return TEXTS[code].format(wanted=wanted, model=model) + "\n\n"
+    return this_computer.named(TEXTS[code]).format(wanted=wanted, model=model) + "\n\n"
 
 
-_NOTICE = re.compile(r"\A(?:" + "|".join(re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", re.escape(t)) for t in TEXTS.values())
+_NOTICE = re.compile(r"\A(?:" + "|".join(re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", this_computer.either(re.escape(t))) for t in TEXTS.values())
                      + r")\s*(?:\n+|\Z)")
 
 
