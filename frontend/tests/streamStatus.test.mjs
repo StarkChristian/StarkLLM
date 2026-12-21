@@ -35,3 +35,13 @@ test('the page asks for the notes and shows the loading line in every language',
     assert.ok(texts['Summarizing… This takes about as long as an answer.'], code);
   }
 });
+
+test('the line while Ollama is started again, in every language', () => {
+  assert.deepEqual(splitStreamStatus('\u001e{"status":"ollama_starting"}\u001e'), { text: '', status: 'ollama_starting' });
+  const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+  assert.match(area, /streamStatus === 'ollama_starting'\) return t\('Starting Ollama \(the local AI runtime\)…'\)/);
+  for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {
+    const texts = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    assert.ok(texts['Starting Ollama (the local AI runtime)…'] && texts['Starting Ollama (the local AI runtime)…'] !== 'Starting Ollama (the local AI runtime)…', code);
+  }
+});

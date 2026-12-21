@@ -173,18 +173,20 @@ def within(results: List[Dict], max_chars: int) -> List[Dict]:
 
 
 def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str], overview: bool = False,
-             num_predict=None, **search) -> Tuple[List[Dict], List[Dict]]:
+             num_predict=None, few: int = 0, **search) -> Tuple[List[Dict], List[Dict]]:
     """(workspace passages, knowledge base passages) for one answer. search: the keyword arguments of
-    rag.query_merged (workspace_id, user_id, query_text, use_kb, ...) without n_results and max_ws_chars."""
+    rag.query_merged (workspace_id, user_id, query_text, use_kb, ...) without n_results and max_ws_chars.
+    few: a question the chat itself may answer gets only this many best passages, never the whole workspace
+    (document_need.py)."""
     started = time.perf_counter()
     win = window(model, provider, base_url)
     local = (provider or "ollama") == "ollama" and not base_url
-    k = passages_in(win, num_predict, local)
+    k = min(few, passages_in(win, num_predict, local)) if few else passages_in(win, num_predict, local)
     pieces, count = None, 0
     try:
         collection = rag.get_or_create_collection(search["workspace_id"], search["user_id"])
         count = collection.count()
-        if local:
+        if local and not few:
             pieces = whole_workspace(collection, whole_budget(win, num_predict))
     except Exception as e:  # the normal search instead
         logger.warning(f"retrieval plan: workspace size unknown ({type(e).__name__}: {e})")
@@ -196,8 +198,9 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     elif search.get("named_sources"):
         mode, n, chars = "named", k, k * piece_chars()
     else:
-        mode, n, chars = "best", 2 * k, 2 * k * piece_chars()
-    if mode == "best":  # a longer list of the same candidates (as many as for 3 x k), not a larger search
+        mode, n, chars = "few" if few else "best", 2 * k, 2 * k * piece_chars()
+    best = mode in ("best", "few")
+    if best:  # a longer list of the same candidates (as many as for 3 x k), not a larger search
         search["n_candidates"] = max(MIN_CANDIDATES, 3 * k)
     # Repeated sentences are removed from the pieces the answer gets, not from the search's longer list: there a
     # sentence was taken out of a piece because an earlier candidate held it, and that candidate was then not among
@@ -205,13 +208,13 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     # The other modes keep what the search returns, compressed there as before.
     compress = search.get("use_context_compression")
     compress = getattr(settings, "RAG_CONTEXT_COMPRESSION", True) if compress is None else compress
-    if mode == "best":
+    if best:
         search["use_context_compression"] = False
     ws, kb = rag.query_merged(n_results=n, max_ws_chars=chars, **search)
     if mode == "whole":
         # marked: the answer reads every document, so chat.py does not leave them out as "no good source"
         ws = [{**r, "_whole_workspace": True} for r in in_document_order(pieces, ws)]
-    elif mode == "best":
+    elif best:
         # the documents the question is about first (focus_documents), then the best of every document
         ws = diverse(focus_documents.focus(ws, k, lambda r: _file(r.get("metadata") or {})), k)
         if compress:
