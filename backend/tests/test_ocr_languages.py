@@ -213,9 +213,11 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
 # described it in English; its amount, 751,000, never reached the index)
 
 ROOT = Path(__file__).resolve().parents[2]
-UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
+UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "tr": "tur", "ar": "ara", "fa": "fas",
              "zh": "chi_sim", "ja": "jpn"}
-NOT_BUNDLED_YET = {"ru": "rus"}
+# Russian is pinned by the id git gives its file in that commit and by its size (the file list of the commit), until
+# a build has printed its SHA-256
+GIT_PINNED = {"rus": ("b146cb2263acbc6383f8e92ea0ce759537687bb8", 3861738)}
 TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
 
 
@@ -223,10 +225,8 @@ def test_the_languages_of_the_interface_are_the_bundled_ones():
     i18n = ROOT / "frontend" / "src" / "i18n"
     if not i18n.is_dir():
         pytest.skip("the web UI's sources are not next to the engine here")
-    # Russian (the update after Portuguese) is an interface language whose reading file is not bundled yet: it is
-    # offered as a download in Settings like any other language of CATALOG until its file is added to the packages
-    assert {p.stem for p in i18n.glob("*.json")} | {"en"} == set(UI_TO_OCR) | set(NOT_BUNDLED_YET)
-    assert all(L.valid_code(c) and c not in L.BUNDLED for c in NOT_BUNDLED_YET.values())
+    assert {p.stem for p in i18n.glob("*.json")} | {"en"} == set(UI_TO_OCR)
+    assert L.OF_APP == UI_TO_OCR
     assert set(L.BUNDLED) == set(UI_TO_OCR.values()) and all(L.valid_code(c) for c in L.BUNDLED)
 
 
@@ -236,7 +236,13 @@ def test_the_packages_pin_every_bundled_reading_file_to_one_hash():
         pytest.skip("the packaging files are not next to the engine here")
     windows, mac = windows.read_text(encoding="utf-8"), mac.read_text(encoding="utf-8")
     assert TESSDATA_COMMIT in windows and TESSDATA_COMMIT in mac
+    for code, (blob, size) in GIT_PINNED.items():
+        assert code in L.BUNDLED and f'"{code} git:{blob}:{size}"' in mac
+        assert f"TESSDATA_{code.upper()}_GIT_BLOB: {blob}\n" in windows and f"TESSDATA_{code.upper()}_SIZE: {size}\n" in windows
+        assert f"'{code}'" in windows.split("$bundled = ", 1)[1].splitlines()[0], code
     for code in L.BUNDLED:
+        if code in GIT_PINNED:
+            continue
         on_mac = re.search(rf'"{code} ([0-9a-f]{{64}})"', mac)
         assert on_mac, code
         if code != "eng":  # English comes with the Tesseract setup on Windows

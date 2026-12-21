@@ -164,7 +164,7 @@ two-digit year is read as 20xx; the Turkish "replaces the letter of ..." has no 
 
 ## 3. Photos and scans (OCR languages)
 
-The program brings Tesseract with the ten languages of the app (`BUNDLED`). In Settings > Reading photos and scans the administrator picks up
+The program brings Tesseract with the twelve languages of the app (`BUNDLED`). In Settings > Reading photos and scans the administrator picks up
 to four languages. A language that is not installed has a Download button: it fetches that one language file (a few MB,
 from the official `tessdata_fast` data of the Tesseract project; `OCR_PACK_URL` can point to a mirror) into
 `data/tessdata`. Only the language file is requested, nothing about the user or the documents is sent. The bundled
