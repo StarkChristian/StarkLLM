@@ -1,5 +1,6 @@
 """The engine's own texts say "Mac" on a Mac (core/this_computer.py) and stay as they are everywhere else."""
 import re
+from pathlib import Path
 
 import pytest
 
@@ -57,3 +58,17 @@ def test_a_notice_is_taken_out_of_an_earlier_answer_with_both_words(monkeypatch)
                 with monkeypatch.context() as other:
                     other.setenv("STARKLLM_COMPUTER", "" if computer else "Mac")
                     assert module.strip(told + "Yes.") == "Yes."
+
+
+def test_what_is_off_on_the_mac_comes_from_the_desktop_app(monkeypatch):
+    model = about_facts.Model("a:1b")
+    monkeypatch.delenv("STARKLLM_OFF_HERE", raising=False)
+    assert "Not in it yet" not in about_facts.section(model)
+    assert "for Mac (Apple silicon, macOS 15 or newer)" in about_facts.section(model)
+    source = Path(__file__).resolve().parents[2] / "desktop" / "platform-features.js"
+    if not source.exists():
+        pytest.skip("the desktop app is not part of this copy")
+    off = re.findall(r"'(\w+)'", re.search(r"OFF = \{ darwin: \[([^\]]*)\]", source.read_text(encoding="utf-8")).group(1))
+    assert set(off) == set(about_facts.OFF_WORDS)
+    monkeypatch.setenv("STARKLLM_OFF_HERE", ",".join(off))
+    assert all(words in about_facts.section(model) for words in about_facts.OFF_WORDS.values())
