@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { splitStreamStatus } from '../src/utils/streamStatus.js';
+import { splitStreamStatus, streamAnswer } from '../src/utils/streamStatus.js';
 
 const note = '\u001e{"status":"model_loading"}\u001e';
 
@@ -44,4 +44,18 @@ test('the line while Ollama is started again, in every language', () => {
     const texts = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(texts['Starting Ollama (the local AI runtime)…'] && texts['Starting Ollama (the local AI runtime)…'] !== 'Starting Ollama (the local AI runtime)…', code);
   }
+});
+
+// a slow PC, a model that thinks for minutes: the thought is never sent to the page, so the page's wait for a word
+// (180 s without a piece) ended an answer that was still being thought out. The engine now sends a note while it thinks.
+test('a note that the model thinks is no text, and every piece that arrives starts the wait for a word again', () => {
+  const add = streamAnswer();
+  assert.deepEqual(add('\u001e{"status":"thinking"}\u001e'), { text: '', status: 'thinking' });
+  assert.deepEqual(add('\u001e{"status":"thinking"}\u001eHello'), { text: 'Hello', status: 'thinking' });
+  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  // the wait starts again before the piece is looked at: a status note counts like a word
+  assert.match(app, /await reader\.read\(\);[\s\S]{0,200}resetTimeout\(\);[\s\S]{0,300}addPiece\(decoder\.decode/);
+  // a note the page has no line for shows only the dots, not "The model is loading…"
+  const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(area, /streamStatus === 'thinking'/);
 });

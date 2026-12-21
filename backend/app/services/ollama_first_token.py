@@ -27,7 +27,9 @@ Topol, 19 December 2026 (long chats, qwen3:14b): an answer that was not asked fo
 for the whole answer. The limits of an answer, all here: only silence is limited, never the length of an answer
 (an answer that repeats itself, or runs past the window, is ended by endless_answer.py).
 - before the first word: first_word_limit(), twice; the page shows that the engine still waits;
-- between two pieces: stream_socket_timeout(); the page keeps and saves what was written (answer_runs);
+- between two pieces: stream_socket_timeout(); the page keeps and saves what was written (answer_runs). A piece of
+  a thought counts as a piece. The page has its own wait for a word and never sees a thought: every
+  settings.MODEL_LOADING_NOTICE_SECONDS of thinking it gets on_status(THINKING), so that it goes on waiting;
 - an answer nobody reads while it is written (a summary, minutes, stream=false) is streamed too: whole().
 """
 import itertools
@@ -52,6 +54,9 @@ ANSWER_NOW = ("Answer now, directly, in the language of the user's question. Do 
 # small JSON object between two ASCII record separators, which a model never writes. The page takes them out of the
 # answer text (frontend utils/streamStatus.js); they are never saved with the answer.
 MODEL_LOADING = "model_loading"
+# the model thinks and the thought is not shown: the page gets no word, but must know that the model works. Its own
+# wait for a word (180 s without a piece, frontend App.jsx) would else end an answer that is still being thought out
+THINKING = "thinking"
 STATUS_MARK = "\x1e"
 
 
@@ -195,6 +200,7 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
         wrote, thought = False, False
         watch = endless_answer.Watch(payload)
         L._stream_stats.value = None
+        told = time.monotonic()
         for line in (itertools.chain((first,), lines) if first is not None else ()):
             if line:
                 data = json.loads(line)
@@ -225,6 +231,11 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                 if message.get("content"):
                     wrote = wrote or bool(message["content"].strip())
                     yield message["content"]
+                    told = time.monotonic()
+                elif message.get("thinking") and on_status is not None and \
+                        time.monotonic() - told >= max(0.01, float(settings.MODEL_LOADING_NOTICE_SECONDS)):
+                    told = time.monotonic()
+                    _tell(on_status, THINKING)
                 why = None if data.get("done") else watch.why(message.get("content") or message.get("thinking") or "")
                 if why:  # leaving closes the connection, and Ollama stops writing
                     if wrote:
@@ -233,6 +244,13 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                             last.update(done=True, done_reason="length", endless=why)
                     break
         return wrote, thought
+
+
+def _tell(on_status, status: str) -> None:
+    try:
+        on_status(status)
+    except Exception as e:  # a note for the page must never end the answer
+        logger.warning(f"status note not sent: {e}")
 
 
 def first_line(url: str, payload: dict, on_status=None):
@@ -274,10 +292,7 @@ def first_line(url: str, payload: dict, on_status=None):
                 pass
             raise NoFirstWord()
         if on_status is not None:
-            try:
-                on_status(MODEL_LOADING)
-            except Exception as e:  # a note for the page must never end the answer
-                logger.warning(f"status note not sent: {e}")
+            _tell(on_status, MODEL_LOADING)
     if "error" in got:
         raise got["error"]
     return got["response"], got.get("lines", iter(())), got.get("first")
