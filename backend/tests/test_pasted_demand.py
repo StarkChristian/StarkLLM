@@ -163,3 +163,17 @@ def test_portuguese_message_and_answer():
     careful = "Não informe sua senha e não abra o link. Ligue para o banco pelo número que você já conhece."
     assert line_under(careful, message, [message], True, "pt") == ""
     assert pd.strip("Resposta." + pd.line("pt")) == "Resposta."
+
+
+def test_russian_message_and_answer():
+    message = ("Пришло это СМС. Это от моего банка?\n"
+               "БАНК: ваш счет заблокирован. Перейдите по ссылке https://bank-razblokirovka.example/login и введите пароль и "
+               "номер вашей карты в течение 24 часов.")
+    assert pd.demand(message)
+    assert not pd.demand("Ваша посылка прибудет завтра с 9 до 12 часов. Мы никогда не просим пароль по СМС.")
+    advised = "Перейдите по ссылке из сообщения и введите пароль, чтобы разблокировать счет."
+    assert line_under(advised, message, [message], True, "ru") == pd.line("ru")
+    assert "Прежде чем это делать:" in pd.line("ru") and pd.line("ru") != pd.line("en")
+    careful = "Не вводите пароль и не открывайте ссылку. Позвоните в банк по номеру, который вы уже знаете."
+    assert line_under(careful, message, [message], True, "ru") == ""
+    assert pd.strip("Ответ." + pd.line("ru")) == "Ответ."

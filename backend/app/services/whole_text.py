@@ -37,6 +37,7 @@ _SHOW = {
     "es": ("muéstrame|muestra|enséñame|dame|envíame|mándame"),
     "it": ("mostrami|mostra|dammi|fammi|vedere|mandami"),
     "pt": ("mostre|mostra|mostrar|dê|mande|manda|envie|passe|passa|ver"),
+    "ru": ("покажи|покажите|показать|дай|дайте|пришли|пришлите|отправь|отправьте|выведи|выведите|увидеть|посмотреть"),
     "tr": ("göster|gösterir|ver|verir|gönder"),
     "zh": ("给我看看|给我看一下|给我看|发给我|给我|显示|看看"),
     "ja": ("見せてください|見せて|表示してください|表示して|出してください|ください"),
@@ -54,6 +55,7 @@ _WHOLE = {
     "es": ("completo|completa|entero|entera|todo|toda|actual|tal como está|tal y como está"),
     "it": ("intero|intera|completo|completa|tutto|tutta|attuale|com'è|così com'è"),
     "pt": ("inteiro|inteira|completo|completa|todo|toda|atual|como está|do jeito que está"),
+    "ru": ("целиком|полностью|весь|всю|все|всё|полный|полную|полное|текущий|текущую|текущее|как она есть|как он есть|как оно есть|как есть|в нынешнем виде"),
     "tr": ("tamamını|tamamı|bütün|bütününü|tüm|tümünü|şu anki|son hali|son halini"),
     "zh": ("整篇|整个|全文|完整|全部"),
     "ja": ("全文|全体|全部|完成した"),
@@ -78,6 +80,8 @@ _TEXT = {
            "contratto|ricorso"),
     "pt": ("discurso|carta|texto|e-mail|email|mensagem|história|artigo|poema|poesia|candidatura|relatório|"
            "proposta|contrato|recurso|redação"),
+    "ru": ("речь|письмо|текст|имейл|сообщение|рассказ|историю|история|статью|статья|стихотворение|стих|заявление|"
+           "отчет|отчёт|предложение|договор|жалобу|жалоба|сочинение|резюме"),
     "tr": ("konuşma|konuşmayı|konuşmanın|konuşmamı|mektup|mektubu|mektubun|metin|metni|metnin|hikaye|"
            "hikayeyi|hikayenin|yazı|yazıyı|yazının|şiir|şiiri|şiirin|başvuru|başvuruyu|başvurunun|rapor|"
            "raporu|raporun|teklif|teklifi|teklifin"),
@@ -111,6 +115,8 @@ _FILL = {
            "parola per parola|grazie|ok"),
     "pt": ("por favor|me|nos|o|a|meu|minha|nosso|nossa|agora|de novo|novamente|mais|uma|vez|pode|você|"
            "palavra por palavra|obrigado|obrigada|ok"),
+    "ru": ("пожалуйста|мне|нам|его|ее|её|мой|мою|мое|моё|наш|нашу|наше|сейчас|теперь|еще раз|ещё раз|снова|опять|раз|"
+           "можешь|можете|вы|ты|слово в слово|спасибо|ок|хорошо|этот|эту|это"),
     "tr": ("lütfen|bana|bize|şimdi|bir|daha|haliyle|olduğu gibi|misin|kelimesi kelimesine|teşekkürler|tamam"),
     "zh": ("请|把|现在的样子|现在|我的|我们的|一下|再|一次|的|吧|原样|逐字"),
     "ja": ("今の|今|私の|もう一度|のまま|そのまま|を|の|は|で"),
@@ -134,6 +140,8 @@ _CHANGE = {
            r"modific\w*"),
     "pt": (r"adicion\w*|acrescent\w*|coloqu\w*|coloca\w*|insir\w*|tire|tira|tirar|remov\w*|exclu\w*|apag\w*|"
            r"mud\w*|troqu\w*|troca\w*|substitu\w*|encurt\w*|reescrev\w*|faça|faz|em vez"),
+    "ru": (r"добав\w*|встав\w*|убер\w*|убра\w*|удал\w*|вычеркн\w*|измен\w*|помен\w*|замен\w*|сократ\w*|перепиш\w*|"
+           r"переписа\w*|сдела\w*|вместо"),
     "tr": (r"ekle\w*|koy\w*|çıkar\w*|sil|değiştir\w*|kısalt\w*|yap"),
     "zh": (r"加上|加入|添加|加一|去掉|删|改|换成|缩短"),
     "ja": (r"追加|入れて|加えて|削除|消して|変えて|直して|短くして"),
@@ -153,6 +161,7 @@ _WISH = {
     "es": ("quiero|quisiera|me gustaría|debe|debería"),
     "it": ("voglio|vorrei|mi piacerebbe|deve|dovrebbe"),
     "pt": ("quero|queria|gostaria|deve|deveria|tem que|precisa"),
+    "ru": ("я хочу|я хотел бы|я хотела бы|мне хотелось бы|хочу|хотел бы|хотела бы|хотелось бы|должно|должен|должна|нужно|надо"),
     "tr": ("istiyorum|isterim|olsun|olmalı"),
     "zh": ("想要|希望|应该|要"),
     "ja": ("したい|ほしい|欲しい|してください|にして"),
@@ -169,6 +178,7 @@ NOTE = {
     "es": ("Todavía no está en este texto: {}. ¿Lo incluyo?", "«»"),
     "it": ("Non ancora in questo testo: {}. Vuole che lo inserisca?", "«»"),
     "pt": ("Ainda não está neste texto: {}. Quer que eu inclua?", "“”"),
+    "ru": ("Этого в тексте пока нет: {}. Добавить?", "«»"),
     "tr": ("Henüz bu metinde yok: {}. Ekleyeyim mi?", "“”"),
     "zh": ("还没有写进这篇文字：{}。要我加进去吗？", "“”"),
     "ja": ("この文章にはまだ入っていません：{}。反映しましょうか？", "「」"),

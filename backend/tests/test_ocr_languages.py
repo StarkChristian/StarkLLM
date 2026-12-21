@@ -215,6 +215,7 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
 ROOT = Path(__file__).resolve().parents[2]
 UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
              "zh": "chi_sim", "ja": "jpn"}
+NOT_BUNDLED_YET = {"ru": "rus"}
 TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
 
 
@@ -222,7 +223,10 @@ def test_the_languages_of_the_interface_are_the_bundled_ones():
     i18n = ROOT / "frontend" / "src" / "i18n"
     if not i18n.is_dir():
         pytest.skip("the web UI's sources are not next to the engine here")
-    assert {p.stem for p in i18n.glob("*.json")} | {"en"} == set(UI_TO_OCR)
+    # Russian (the update after Portuguese) is an interface language whose reading file is not bundled yet: it is
+    # offered as a download in Settings like any other language of CATALOG until its file is added to the packages
+    assert {p.stem for p in i18n.glob("*.json")} | {"en"} == set(UI_TO_OCR) | set(NOT_BUNDLED_YET)
+    assert all(L.valid_code(c) and c not in L.BUNDLED for c in NOT_BUNDLED_YET.values())
     assert set(L.BUNDLED) == set(UI_TO_OCR.values()) and all(L.valid_code(c) for c in L.BUNDLED)
 
 

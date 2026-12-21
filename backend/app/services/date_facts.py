@@ -34,14 +34,14 @@ FAR = 400  # days from today: a date further away is history, not for counting
 _DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 # "today" in the ten languages (Arabic and Persian escaped)
-_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|bug[üu]n)(?!\w)|今天|今日|本日|"
+_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|сегодня|bug[üu]n)(?!\w)|今天|今日|本日|"
                     "\u0627\u0644\u064a\u0648\u0645|\u0627\u0645\u0631\u0648\u0632", re.IGNORECASE)
 
 # periods in the languages written in Latin letters: units and the number words letters use (1-12, 15, 20, 30, 60, 90)
 _UNITS = {
-    "days": r"days?|calendar days?|tage?n?|kalendertage?n?|jours?|d[ií]as?|giorni|giorno|g[üu]n",
-    "weeks": r"weeks?|wochen?|semaines?|semanas?|settimane|settimana|hafta",
-    "months": r"months?|monate?n?|mois|m[eê]s(?:es)?|mesi|mese|ay",
+    "days": r"days?|calendar days?|tage?n?|kalendertage?n?|jours?|d[ií]as?|giorni|giorno|g[üu]n|день|дн(?:я|ей|ям|ями|ях)?|календарн\w+\s+дн(?:я|ей)|суток|дневн\w+",
+    "weeks": r"weeks?|wochen?|semaines?|semanas?|settimane|settimana|hafta|недел\w+",
+    "months": r"months?|monate?n?|mois|m[eê]s(?:es)?|mesi|mese|ay|месяц\w*|мес",
 }
 _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "en": "one two three four five six seven eight nine ten eleven twelve fourteen fifteen twenty thirty sixty ninety",
@@ -50,12 +50,18 @@ _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "es": "un dos tres cuatro cinco seis siete ocho nueve diez once doce catorce quince veinte treinta sesenta noventa",
     "it": "un due tre quattro cinque sei sette otto nove dieci undici dodici quattordici quindici venti trenta sessanta novanta",
     "pt": "um dois três quatro cinco seis sete oito nove dez onze doze catorze quinze vinte trinta sessenta noventa",
+    "ru": "один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать четырнадцать пятнадцать двадцать тридцать шестьдесят девяносто",
     "tr": "bir iki üç dört beş altı yedi sekiz dokuz on onbir oniki ondört onbeş yirmi otuz altmış doksan",
 }
 _VALUES = list(range(1, 13)) + [14, 15, 20, 30, 60, 90]
 _WORDS = {w: n for words in _NUMBER_WORDS.values() for w, n in zip(words.split(), _VALUES)}
 _WORDS.update({"eine": 1, "einen": 1, "einem": 1, "dreissig": 30, "une": 1, "uno": 1, "una": 1, "a": 1, "an": 1,
                "uma": 1, "duas": 2, "tres": 3, "quatorze": 14})
+# Russian: the forms behind "в течение" and "не позднее" ("в течение четырнадцати дней", "двух недель")
+_WORDS.update({"одного": 1, "одной": 1, "одна": 1, "одну": 1, "две": 2, "двух": 2, "трех": 3, "трёх": 3, "четырех": 4,
+               "четырёх": 4, "пяти": 5, "шести": 6, "семи": 7, "восьми": 8, "девяти": 9, "десяти": 10, "одиннадцати": 11,
+               "двенадцати": 12, "четырнадцати": 14, "пятнадцати": 15, "двадцати": 20, "тридцати": 30,
+               "шестидесяти": 60, "девяноста": 90})
 
 
 def _latin_rule():
@@ -91,7 +97,7 @@ def _data_rules():
 _LATIN = _latin_rule()
 _DATA = _data_rules()
 # a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter
-_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|i[sş] g[üu]n|工作日|営業日|"
+_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|рабоч|i[sş] g[üu]n|工作日|営業日|"
                       "\u0639\u0645\u0644|\u06a9\u0627\u0631\u06cc", re.IGNORECASE)
 
 
@@ -164,12 +170,28 @@ def pt_dates(text: str) -> List[Tuple[int, int, date]]:
     return out
 
 
+# Russian dates ("15 января 2027 г.", "1-го марта 2027 года"), like the Portuguese ones
+RU_DATE = re.compile(rf"(?<![\w.])(?P<d>\d{{1,2}})(?:-?го)?\s+(?P<m>{reply_letters.RU_MONTH_PATTERN})\s+(?P<y>\d{{4}})(?!\d)"
+                     r"(?:\s*(?:года\b|г\.|г\b))?", re.IGNORECASE)
+
+
+def ru_dates(text: str) -> List[Tuple[int, int, date]]:
+    """(start, end, date) of the Russian dates of the text."""
+    out = []
+    for m in RU_DATE.finditer(text or ""):
+        try:
+            out.append((m.start(), m.end(), date(int(m.group("y")), reply_letters.month_number(m.group("m")), int(m.group("d")))))
+        except (ValueError, TypeError):
+            pass
+    return out
+
+
 def dates_in(text: str) -> List[date]:
     """The dates written in the text, in order (all the calendars of dates_service, and Portuguese dates)."""
     text = normalize_digits(text or "")
     order = date_order(text)
     hits = sorted([(m.start(), _parse(m, order)) for p in DATE_PATTERNS for m in p.finditer(text)]
-                  + [(s, d) for s, _, d in pt_dates(text)])
+                  + [(s, d) for s, _, d in pt_dates(text)] + [(s, d) for s, _, d in ru_dates(text)])
     out = []
     for _, d in hits:
         if d and d not in out:

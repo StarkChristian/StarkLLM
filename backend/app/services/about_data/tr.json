@@ -116,10 +116,10 @@
   "contact": "StarkLLM'ye info@starkllm.com adresinden yazabilirsiniz. Web sitesi https://starkllm.com; posta adresi uygulamada Ayarlar > Güncellemeler ve hakkında bölümündedir.",
   "person": "Christian Stark, kullandığınız uygulama olan StarkLLM'yi yaptı. Uygulama bu kişi hakkında başka bir şey bilmiyor; sorularınızı info@starkllm.com adresine gönderebilirsiniz.",
   "person_docs": "Christian Stark, kullandığınız uygulama olan StarkLLM'yi yapan kişinin adıdır.",
-  "languages": "Uygulama on bir dilde kullanılabilir: {langs}. Bana bunların her birinde yazabilirsiniz; hangi dilde yazarsanız o dilde yanıt veririm. Yanıtların ne kadar iyi olduğu dil modeline ({model}) bağlıdır: her model her dilde aynı derecede iyi yazmaz.",
+  "languages": "Uygulama on iki dilde kullanılabilir: {langs}. Bana bunların her birinde yazabilirsiniz; hangi dilde yazarsanız o dilde yanıt veririm. Yanıtların ne kadar iyi olduğu dil modeline ({model}) bağlıdır: her model her dilde aynı derecede iyi yazmaz.",
   "language_one": "Evet, bana şu dilde yazabilirsiniz: {lang}. Aynı dilde yanıt veririm. Bunun ne kadar iyi olacağı dil modeline ({model}) bağlıdır.",
   "language_go_on": "Sonraki mesajınızı {lang} yazın, öyle devam edelim.",
-  "language_other": "Uygulamanın kendisi on bir dilde kullanılabilir: {langs}. Sorduğunuz dil bunların arasında değil. Yine de bana o dilde yazabilirsiniz: yanıtın ne kadar iyi olduğu dil modeline ({model}) bağlıdır."
+  "language_other": "Uygulamanın kendisi on iki dilde kullanılabilir: {langs}. Sorduğunuz dil bunların arasında değil. Yine de bana o dilde yazabilirsiniz: yanıtın ne kadar iyi olduğu dil modeline ({model}) bağlıdır."
  },
  "languages": {
   "names": {
@@ -147,6 +147,10 @@
     "find": "portekizce\\w*",
     "name": "Portekizce"
    },
+   "ru": {
+    "find": "rusca\\w*",
+    "name": "Rusça"
+   },
    "de": {
     "find": "almanca\\w*",
     "name": "Almanca"
@@ -168,7 +172,7 @@
     "name": "İtalyanca"
    }
   },
-  "others": "rusca|hintce|felemenkce|hollandaca|lehce|ukraynaca|korece|kurtce|urduca|bengalce|vietnamca|isvecce|yunanca|rumence|cekce|macarca|ibranice|endonezce|sirpca|hirvatca|arnavutca|danca|norvecce|fince|bulgarca|tayca|pestuca|latince|azerice",
+  "others": "hintce|felemenkce|hollandaca|lehce|ukraynaca|korece|kurtce|urduca|bengalce|vietnamca|isvecce|yunanca|rumence|cekce|macarca|ibranice|endonezce|sirpca|hirvatca|arnavutca|danca|norvecce|fince|bulgarca|tayca|pestuca|latince|azerice",
   "lead": "(?:hayir|evet|uzgunum|maalesef|ne yazik ki|ama|ancak|ozur dilerim|bir (?:yapay zeka|dil modeli)(?: olarak)?|merhaba|su anda|su an|ben|kusura bakmayin)",
   "deny": [
    "(?:sizinle |seninle )?<lang> (?:dilini |dilinde |olarak )?(?:sohbet edemiyorum|sohbet edemem|yazisamiyorum|yazisamam|konusamiyorum|konusmuyorum|konusamam|bilmiyorum|yazamiyorum|yazamam|yanit veremiyorum|yanit veremem|cevap veremiyorum|cevap veremem|anlamiyorum|iletisim kuramiyorum|iletisim kuramam|desteklemiyorum|desteklenmiyor)",

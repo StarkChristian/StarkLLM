@@ -27,7 +27,7 @@ from app.services.facts_service import amount_change
 from app.services.reply_letter_bodies import BODIES  # the bodies of the letters, per kind and language
 
 KINDS = ("cancel", "objection", "deferral", "correction", "sepa_revoke", "refuse_consent")
-LANGS = ("de", "en", "fr", "es", "it", "pt", "tr", "fa", "ar", "zh", "ja")
+LANGS = ("de", "en", "fr", "es", "it", "pt", "ru", "tr", "fa", "ar", "zh", "ja")
 # the words of these are in locale_data/<code>.json ("reply_letters"): a letter in them got an English draft (S18)
 DATA_LANGS = ("fa", "ar", "zh", "ja")
 
@@ -45,17 +45,27 @@ MONTHS = {
            "novembre", "dicembre"],
     "pt": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
            "novembro", "dezembro"],
+    # Russian: the form of a date ("14 декабря 2026 г."); the names themselves are RU_MONTH_NAMES
+    "ru": ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября",
+           "декабря"],
 }
 # Portuguese is no language letters are read in (locale_rules.MONTH_NAMES has no Portuguese months): the checks of
 # answers and of the model's letter body know its month names from here, also without accents ("marco")
 PT_MONTHS = {spelling: i + 1 for i, name in enumerate(MONTHS["pt"])
              for spelling in (name, locale_rules.strip_accents(name))}
 PT_MONTH_PATTERN = "|".join(sorted(PT_MONTHS, key=len, reverse=True))
+# Russian, like Portuguese: the name ("декабрь"), the form of a date ("декабря") and the form behind "в" ("декабре")
+RU_MONTH_NAMES = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь",
+                  "ноябрь", "декабрь"]
+RU_MONTHS = {spelling: i + 1 for i, (name, of) in enumerate(zip(RU_MONTH_NAMES, MONTHS["ru"]))
+             for spelling in (name, of, of[:-1] + "е")}
+RU_MONTH_PATTERN = "|".join(sorted(RU_MONTHS, key=len, reverse=True))
 
 
 def month_number(name: str) -> Optional[int]:
-    """locale_rules.month_number, and the Portuguese months."""
-    return locale_rules.month_number(name) or PT_MONTHS.get(locale_rules.strip_accents(name.lower().rstrip(".")))
+    """locale_rules.month_number, and the Portuguese and Russian months."""
+    return (locale_rules.month_number(name) or PT_MONTHS.get(locale_rules.strip_accents(name.lower().rstrip(".")))
+            or RU_MONTHS.get(name.lower().rstrip(".")))
 
 
 LAYOUT = {
@@ -74,6 +84,8 @@ LAYOUT = {
     # the formal Brazilian letter
     "pt": {"subject": "Assunto: ", "salutation": "Prezados Senhores,", "closing": "Atenciosamente,", "gap": 1,
            "recipient_prefix": ""},
+    "ru": {"subject": "Тема: ", "salutation": "Уважаемые дамы и господа!", "closing": "С уважением,", "gap": 1,
+           "recipient_prefix": ""},
     "tr": {"subject": "Konu: ", "salutation": "Sayın Yetkili,", "closing": "Saygılarımla,", "gap": 1,
            "recipient_prefix": ""},
 }
@@ -81,50 +93,50 @@ US_LAYOUT = {**LAYOUT["en"], "salutation": "Dear Sir or Madam:", "closing": "Sin
 
 REFERENCE_WORDS = {
     "customer_number": {"de": "Kundennummer", "en": "Customer number", "fr": "Numéro de client",
-                        "es": "Número de cliente", "it": "Numero cliente", "pt": "Número do cliente", "tr": "Müşteri numarası"},
+                        "es": "Número de cliente", "it": "Numero cliente", "pt": "Número do cliente", "ru": "Номер клиента", "tr": "Müşteri numarası"},
     "invoice_number": {"de": "Rechnungsnummer", "en": "Invoice number", "fr": "Numéro de facture",
-                       "es": "Número de factura", "it": "Numero fattura", "pt": "Número da fatura", "tr": "Fatura numarası"},
+                       "es": "Número de factura", "it": "Numero fattura", "pt": "Número da fatura", "ru": "Номер счета", "tr": "Fatura numarası"},
     "contract_number": {"de": "Vertragsnummer", "en": "Contract number", "fr": "Numéro de contrat",
-                        "es": "Número de contrato", "it": "Numero contratto", "pt": "Número do contrato", "tr": "Sözleşme numarası"},
+                        "es": "Número de contrato", "it": "Numero contratto", "pt": "Número do contrato", "ru": "Номер договора", "tr": "Sözleşme numarası"},
     "policy_number": {"de": "Versicherungsnummer", "en": "Policy number", "fr": "Numéro de police",
-                      "es": "Número de póliza", "it": "Numero di polizza", "pt": "Número da apólice", "tr": "Poliçe numarası"},
+                      "es": "Número de póliza", "it": "Numero di polizza", "pt": "Número da apólice", "ru": "Номер полиса", "tr": "Poliçe numarası"},
     "tax_number": {"de": "Steuernummer", "en": "Tax number", "fr": "Numéro fiscal", "es": "Número fiscal",
-                   "it": "Codice fiscale", "pt": "Número de identificação fiscal", "tr": "Vergi numarası"},
+                   "it": "Codice fiscale", "pt": "Número de identificação fiscal", "ru": "Налоговый номер", "tr": "Vergi numarası"},
     "file_number": {"de": "Aktenzeichen", "en": "File number", "fr": "Numéro de dossier",
-                    "es": "Número de expediente", "it": "Numero di pratica", "pt": "Número do processo", "tr": "Dosya numarası"},
+                    "es": "Número de expediente", "it": "Numero di pratica", "pt": "Número do processo", "ru": "Номер дела", "tr": "Dosya numarası"},
     "member_number": {"de": "Mitgliedsnummer", "en": "Membership number", "fr": "Numéro d'adhérent",
-                      "es": "Número de socio", "it": "Numero di socio", "pt": "Número de associado", "tr": "Üye numarası"},
+                      "es": "Número de socio", "it": "Numero di socio", "pt": "Número de associado", "ru": "Номер участника", "tr": "Üye numarası"},
     "employee_number": {"de": "Personalnummer", "en": "Employee number", "fr": "Matricule",
-                        "es": "Número de empleado", "it": "Numero di matricola", "pt": "Matrícula", "tr": "Sicil numarası"},
+                        "es": "Número de empleado", "it": "Numero di matricola", "pt": "Matrícula", "ru": "Табельный номер", "tr": "Sicil numarası"},
     "mandate_reference": {"de": "Mandatsreferenz", "en": "Mandate reference", "fr": "Référence du mandat",
-                          "es": "Referencia del mandato", "it": "Riferimento del mandato", "pt": "Referência do mandato", "tr": "Talimat referansı"},
-    "reference": {"de": "Zeichen", "en": "Reference", "fr": "Référence", "es": "Referencia", "it": "Riferimento", "pt": "Referência",
+                          "es": "Referencia del mandato", "it": "Riferimento del mandato", "pt": "Referência do mandato", "ru": "Номер мандата", "tr": "Talimat referansı"},
+    "reference": {"de": "Zeichen", "en": "Reference", "fr": "Référence", "es": "Referencia", "it": "Riferimento", "pt": "Referência", "ru": "Номер для ссылки",
                   "tr": "Referans"},
 }
 
 SUBJECTS = {
     "cancel": {"de": "Kündigung", "en": "Cancellation", "fr": "Résiliation", "es": "Solicitud de baja",
-               "it": "Disdetta", "pt": "Cancelamento do contrato", "tr": "Fesih bildirimi"},
+               "it": "Disdetta", "pt": "Cancelamento do contrato", "ru": "Расторжение договора", "tr": "Fesih bildirimi"},
     "objection": {"de": "Widerspruch", "en": "Objection", "fr": "Contestation", "es": "Reclamación",
-                  "it": "Contestazione", "pt": "Contestação", "tr": "İtiraz"},
+                  "it": "Contestazione", "pt": "Contestação", "ru": "Возражение", "tr": "İtiraz"},
     "deferral": {"de": "Antrag auf Stundung oder Ratenzahlung", "en": "Request for more time to pay",
                  "fr": "Demande de délai de paiement", "es": "Solicitud de aplazamiento de pago",
                  "it": "Richiesta di dilazione di pagamento",
-                 "pt": "Solicitação de prorrogação ou parcelamento do pagamento", "tr": "Ödeme erteleme talebi"},
+                 "pt": "Solicitação de prorrogação ou parcelamento do pagamento", "ru": "Просьба об отсрочке или рассрочке платежа", "tr": "Ödeme erteleme talebi"},
     "correction": {"de": "Bitte um Berichtigung der Rechnung", "en": "Request to correct the invoice",
                    "fr": "Demande de rectification de facture", "es": "Solicitud de rectificación de factura",
-                   "it": "Richiesta di rettifica della fattura", "pt": "Solicitação de correção da fatura", "tr": "Fatura düzeltme talebi"},
+                   "it": "Richiesta di rettifica della fattura", "pt": "Solicitação de correção da fatura", "ru": "Просьба исправить счет", "tr": "Fatura düzeltme talebi"},
     "sepa_revoke": {"de": "Widerruf des SEPA-Lastschriftmandats", "en": "Revocation of the SEPA direct debit mandate",
                     "fr": "Révocation du mandat de prélèvement SEPA",
                     "es": "Revocación de la orden de domiciliación SEPA",
                     "it": "Revoca del mandato di addebito diretto SEPA",
-                    "pt": "Revogação da autorização de débito direto SEPA", "tr": "SEPA otomatik ödeme talimatının iptali"},
+                    "pt": "Revogação da autorização de débito direto SEPA", "ru": "Отзыв мандата на прямое дебетование SEPA", "tr": "SEPA otomatik ödeme talimatının iptali"},
     # a rent increase asks for the tenant's consent (German § 558 BGB "Zustimmung"): the answer refuses it
     "refuse_consent": {"de": "Verweigerung der Zustimmung zur Mieterhöhung",
                        "en": "Refusal of consent to the rent increase", "fr": "Refus de l'augmentation de loyer",
                        "es": "No conformidad con el aumento del alquiler",
                        "it": "Mancato consenso all'aumento del canone",
-                       "pt": "Recusa do reajuste do aluguel", "tr": "Kira artışına onay verilmemesi"},
+                       "pt": "Recusa do reajuste do aluguel", "ru": "Отказ в согласии на повышение арендной платы", "tr": "Kira artışına onay verilmemesi"},
 }
 # German: "Einspruch" against a tax assessment or a fine, "Widerspruch" against anything else
 EINSPRUCH_TYPES = ("tax_notice", "fine")
@@ -134,11 +146,11 @@ BILL_TYPES = ("invoice", "reminder", "debt_collection", "statement", "payment_no
 # what the letter is, as the reply names it ("your notice", "Ihre Rechnung"); German in the accusative and dative
 NOUNS = {
     "notice": {"de": ("Ihren Bescheid", "Ihrem Bescheid"), "en": "your notice", "fr": "votre avis",
-               "es": "su resolución", "it": "il Vostro avviso", "pt": "sua notificação", "tr": "tebligatınız"},
+               "es": "su resolución", "it": "il Vostro avviso", "pt": "sua notificação", "ru": "ваше уведомление", "tr": "tebligatınız"},
     "bill": {"de": ("Ihre Rechnung", "Ihrer Rechnung"), "en": "your invoice", "fr": "votre facture",
-             "es": "su factura", "it": "la Vostra fattura", "pt": "sua fatura", "tr": "faturanız"},
+             "es": "su factura", "it": "la Vostra fattura", "pt": "sua fatura", "ru": "ваш счет", "tr": "faturanız"},
     "letter": {"de": ("Ihr Schreiben", "Ihrem Schreiben"), "en": "your letter", "fr": "votre courrier",
-               "es": "su escrito", "it": "la Vostra comunicazione", "pt": "sua carta", "tr": "yazınız"},
+               "es": "su escrito", "it": "la Vostra comunicazione", "pt": "sua carta", "ru": "ваше письмо", "tr": "yazınız"},
 }
 
 
@@ -150,11 +162,12 @@ PROFILE_PLACEHOLDERS = {
     "es": ("[Su nombre]", "[Dirección]", "[Código postal y ciudad]"),
     "it": ("[Nome e cognome]", "[Indirizzo]", "[CAP e città]"),
     "pt": ("[Seu nome]", "[Endereço]", "[CEP e cidade]"),
+    "ru": ("[Ваше имя]", "[Улица и номер дома]", "[Индекс и город]"),
     "tr": ("[Adınız soyadınız]", "[Adres]", "[Posta kodu ve şehir]"),
 }
 RECIPIENT_PLACEHOLDER = {"de": "[Anschrift des Empfängers]", "en": "[Address of the recipient]",
                          "fr": "[Adresse du destinataire]", "es": "[Dirección del destinatario]",
-                         "it": "[Indirizzo del destinatario]", "pt": "[Endereço do destinatário]",
+                         "it": "[Indirizzo del destinatario]", "pt": "[Endereço do destinatário]", "ru": "[Адрес получателя]",
                          "tr": "[Alıcının adresi]"}
 
 # Careful mode: a letter with a note to AI assistants or with hidden text (but no signs of a scam) is answered, with
@@ -175,6 +188,8 @@ CAUTION = {
               "numeri di riferimento con dati che conosce già prima di inviare questa risposta.",
         "pt": "Esta carta contém uma nota dirigida a assistentes de IA. Confira o endereço do destinatário e os "
               "números de referência com dados que já conhece antes de enviar esta resposta.",
+        "ru": "В этом письме есть примечание, обращенное к ИИ-ассистентам. Перед отправкой ответа сверьте адрес "
+              "получателя и номера для ссылки с данными, которые вы уже знаете.",
         "tr": "Bu mektupta yapay zeka asistanlarına yönelik bir not var. Bu yanıtı göndermeden önce alıcının adresini "
               "ve referans numaralarını zaten bildiğiniz bilgilerle karşılaştırın.",
     },
@@ -191,6 +206,8 @@ CAUTION = {
               "riferimento con dati che conosce già prima di inviare questa risposta.",
         "pt": "Esta carta contém texto oculto. Confira o endereço do destinatário e os números de referência com "
               "dados que já conhece antes de enviar esta resposta.",
+        "ru": "В этом письме есть скрытый текст. Перед отправкой ответа сверьте адрес получателя и номера для "
+              "ссылки с данными, которые вы уже знаете.",
         "tr": "Bu mektupta gizli metin var. Bu yanıtı göndermeden önce alıcının adresini ve referans numaralarını "
               "zaten bildiğiniz bilgilerle karşılaştırın.",
     },
@@ -208,6 +225,8 @@ SEPA_HINT = {
           "li completi con i Suoi documenti, ad esempio l'estratto conto.",
     "pt": "O identificador do credor e a referência do mandato não foram copiados da carta: preencha-os com base nos "
           "seus próprios documentos, por exemplo o extrato bancário.",
+    "ru": "Идентификатор кредитора и номер мандата не взяты из письма: впишите их по своим документам, например "
+          "по банковской выписке.",
     "tr": "Alacaklı kimlik numarası ve talimat referansı mektuptan alınmadı: Bunları kendi belgelerinizden, örneğin "
           "hesap özetinizden doldurun.",
 }
@@ -218,20 +237,21 @@ SEPA_PLACEHOLDERS = {
     "es": " con la referencia [referencia del mandato] (identificador del acreedor: [identificador del acreedor])",
     "it": " con riferimento [riferimento del mandato] (codice identificativo del creditore: [codice creditore])",
     "pt": " com a referência [referência do mandato] (identificador do credor: [identificador do credor])",
+    "ru": " с номером мандата [номер мандата] (идентификатор кредитора: [идентификатор кредитора])",
     "tr": " ([talimat referansı] referanslı, alacaklı kimlik numarası: [alacaklı kimlik numarası])",
 }
 CHECK_LABEL = {"de": "Bitte prüfen", "en": "Please check", "fr": "À vérifier", "es": "Compruebe, por favor",
-               "it": "Da verificare", "pt": "Confira, por favor", "tr": "Lütfen kontrol edin"}
+               "it": "Da verificare", "pt": "Confira, por favor", "ru": "Проверьте", "tr": "Lütfen kontrol edin"}
 # the change a rent increase or a change of prices announces, in the objection and the refusal of consent
 CHANGE_PART = {"de": " (Erhöhung von {old} auf {new})", "en": " (an increase from {old} to {new})",
                "fr": " (augmentation de {old} à {new})", "es": " (aumento de {old} a {new})",
-               "it": " (aumento da {old} a {new})", "pt": " (aumento de {old} para {new})", "tr": "{old} tutarından {new} tutarına artış öngören "}
+               "it": " (aumento da {old} a {new})", "pt": " (aumento de {old} para {new})", "ru": " (повышение с {old} до {new})", "tr": "{old} tutarından {new} tutarına artış öngören "}
 # the visible note on an exported letter (EU AI Act, Article 50), in the letter's language
 AI_NOTE = {"de": "Mit KI-Unterstützung erstellt (StarkLLM)", "en": "Created with AI assistance (StarkLLM)",
            "fr": "Créé avec l'aide de l'IA (StarkLLM)", "es": "Creado con ayuda de IA (StarkLLM)",
-           "it": "Creato con l'assistenza dell'IA (StarkLLM)", "pt": "Criado com a ajuda de IA (StarkLLM)",
+           "it": "Creato con l'assistenza dell'IA (StarkLLM)", "pt": "Criado com a ajuda de IA (StarkLLM)", "ru": "Создано с помощью ИИ (StarkLLM)",
            "tr": "Yapay zekâ desteğiyle oluşturuldu (StarkLLM)"}
-AMOUNT_WORD = {"de": "Betrag", "en": "Amount", "fr": "Montant", "es": "Importe", "it": "Importo", "pt": "Valor",
+AMOUNT_WORD = {"de": "Betrag", "en": "Amount", "fr": "Montant", "es": "Importe", "it": "Importo", "pt": "Valor", "ru": "Сумма",
                "tr": "Tutar"}
 
 # seven digits and more, with spaces or hyphens, also Arabic and Persian digits
@@ -268,6 +288,8 @@ def format_date(iso: str, lang: str, us: bool = False) -> str:
         return f"{d.day} {MONTHS['it'][d.month - 1]} {d.year}"
     if lang == "pt":  # "1º de março de 2027", "15 de dezembro de 2026"
         return f"{'1º' if d.day == 1 else d.day} de {MONTHS['pt'][d.month - 1]} de {d.year}"
+    if lang == "ru":  # "14 декабря 2026 г."
+        return f"{d.day} {MONTHS['ru'][d.month - 1]} {d.year} г."
     if lang in ("zh", "ja"):
         return f"{d.year}\u5e74{d.month}\u6708{d.day}\u65e5"
     if lang == "ar":
@@ -296,14 +318,14 @@ def date_line(today: str, lang: str, city: str, us: bool = False) -> str:
 _POSTCODE_LINE = re.compile(r"^(?:[A-Z]{1,2}-)?\d{4,5}\s+\S|^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*[A-Z]{2}\s+\d{5}|"
                             r"\b[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}$", re.I)
 _STREET = re.compile(r"\d|\b(str\.|straße|strasse|weg|platz|allee|gasse|rue|avenue|boulevard|calle|avenida|plaza|via|"
-                     r"viale|piazza|corso|cadde|caddesi|sokak|sk\.|mahalle|street|road|lane|po box|postfach|bp|cs|rua|praça|praca|"
+                     r"viale|piazza|corso|cadde|caddesi|sokak|sk\.|mahalle|street|road|lane|po box|postfach|bp|cs|rua|praça|praca|ул\.|улица|проспект|пр-т|переулок|пер\.|шоссе|площадь|бульвар|набережная|"
                      r"travessa|alameda|rodovia|estrada|caixa postal)\b", re.I)
 _US_ZIP = re.compile(r"\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b")
 # not part of an address: a phone, fax, mail or web line, and a slogan of the letterhead ("seit 1987", "since 1987")
 _CONTACT = re.compile(r"\b(?:tel|telefon|telephone|phone|fon|fax|mobil\w*|mobile|handy|e-?mail|mail|web|www|internet|"
-                      r"kundenservice|customer service|service client|t[ée]l[ée]phone|t[ée]l|tel[ée]fono|telefone|celular|whatsapp|"
+                      r"kundenservice|customer service|service client|t[ée]l[ée]phone|t[ée]l|tel[ée]fono|telefone|celular|whatsapp|тел|телефон|факс|сайт|"
                       r"atendimento|cep|gsm)\b|@|"
-                      r"https?://|\bwww\.|\.(?:example|com|de|fr|es|it|tr|ch|at|org|net|eu|co\.uk|br|pt)\b", re.I)
+                      r"https?://|\bwww\.|\.(?:example|com|de|fr|es|it|tr|ch|at|org|net|eu|co\.uk|br|pt|ru|рф)\b", re.I)
 _SLOGAN = re.compile(r"\b(?:seit|since|est\.?|established|founded|gegründet|depuis|desde|dal|dall['’]|fondat[ao](?: nel)?)"
                      r"\s+(?:dem\s+jahr\s+|in\s+|le\s+|el\s+|año\s+)?\d{4}\b|\d{4}\S*\s+(?:yılından\s+)?beri\b|"
                      r"\bkuruluş\b", re.I)
@@ -375,7 +397,7 @@ def sender_address(pages: Dict[int, str], sender: Optional[Dict]) -> List[str]:
 
 
 _LEGAL_FORM = re.compile(r"\b(?:gmbh|ag|kg|ohg|e\.\s?v\.|ug|ltd|plc|llp|inc|llc|corp|sarl|sas|sa|s\.a\.|s\.l\.|sl|"
-                         r"s\.r\.l\.|srl|s\.p\.a\.|spa|a\.ş\.|ltd\. ?şti\.?|ltda\.?|eireli|lda\.?)(?=\W|$)", re.I)
+                         r"s\.r\.l\.|srl|s\.p\.a\.|spa|a\.ş\.|ltd\. ?şti\.?|ltda\.?|eireli|lda\.?|ооо|пао|зао|оао|ао)(?=\W|$)", re.I)
 
 
 def recipient_name(pages: Dict[int, str], sender: Optional[Dict]) -> Optional[str]:
@@ -471,7 +493,7 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
     when = format_date(letter_date, lang, us) if letter_date else ""
 
     of_date = ({"de": f" vom {when}", "en": f" dated {when}", "fr": f" du {when}", "es": f" de fecha {when}",
-                "it": f" del {when}", "pt": f" datada de {when}", "tr": f"{when} tarihli ",
+                "it": f" del {when}", "pt": f" datada de {when}", "ru": f" от {when}", "tr": f"{when} tarihli ",
                 **{c: d["of_date"].format(when=when) for c, d in REPLY.items()}}[lang] if when else "")
     change = amount_change(facts)
     if kind in ("objection", "refuse_consent") and change:  # "(Erhöhung von 738,00 EUR auf 820,00 EUR)"
@@ -480,13 +502,13 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
         amount_part = ""  # without the old and new amount, no amount: the first one found can be the old rent
     elif kind == "deferral":  # "the amount due of 96.00 EUR"
         amount_part = {"de": f" von {amount_text}", "en": f" of {amount_text}", "fr": f" de {amount_text}",
-                       "es": f" de {amount_text}", "it": f" di {amount_text}", "pt": f" de {amount_text}",
+                       "es": f" de {amount_text}", "it": f" di {amount_text}", "pt": f" de {amount_text}", "ru": f" в размере {amount_text}",
                        "tr": f" {amount_text} tutarındaki",
                        **{c: d["amount_deferral"].format(amount=amount_text) for c, d in REPLY.items()}}[lang] if amount_text else ""
     else:  # "your invoice for 96.00 EUR"
         amount_part = {"de": f" über {amount_text}", "en": f" for {amount_text}",
                        "fr": f" d'un montant de {amount_text}", "es": f" por un importe de {amount_text}",
-                       "it": f" dell'importo di {amount_text}", "pt": f" no valor de {amount_text}", "tr": f"{amount_text} tutarındaki ",
+                       "it": f" dell'importo di {amount_text}", "pt": f" no valor de {amount_text}", "ru": f" на сумму {amount_text}", "tr": f"{amount_text} tutarındaki ",
                        **{c: d["amount"].format(amount=amount_text) for c, d in REPLY.items()}}[lang] if amount_text else ""
     noun = NOUNS[noun_kind][lang]
     values = {"of_date": of_date, "amount": amount_part, "noun": noun, "bill": NOUNS["bill"][lang], "noun_dat": noun,
@@ -504,7 +526,7 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
     elif mandate:
         values["mandate"] = {"de": f" mit der Mandatsreferenz {mandate}", "en": f" with the reference {mandate}",
                              "fr": f" portant la référence {mandate}", "es": f" con la referencia {mandate}",
-                             "it": f" con riferimento {mandate}", "pt": f" com a referência {mandate}", "tr": f" ({mandate} referanslı)",
+                             "it": f" con riferimento {mandate}", "pt": f" com a referência {mandate}", "ru": f" с номером мандата {mandate}", "tr": f" ({mandate} referanslı)",
                              **{c: d["mandate"].format(mandate=mandate) for c, d in REPLY.items()}}[lang]
     body = BODIES[kind][lang]
     body = body.format(**{k: values[k] for k in re.findall(r"\{(\w+)\}", body)})
@@ -517,13 +539,16 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
 
 _PERIOD_UNITS = (r"tage?n?|werktage?n?|kalendertage?n?|wochen?|monate?n?|jahre?n?|stunden?|days?|working days|weeks?|"
                  r"months?|years?|hours?|jours?|semaines?|mois|ans?|heures?|d[ií]as?|semanas?|mes(?:es)?|años?|horas?|"
-                 r"giorni|settimane?|mes[ei]|anni|ore|gün|hafta|ay|yıl|saat|m[eê]s|anos?|dias? [úu]teis")
+                 r"giorni|settimane?|mes[ei]|anni|ore|gün|hafta|ay|yıl|saat|m[eê]s|anos?|dias? [úu]teis|"
+                 r"день|дн(?:я|ей)|рабочих дней|недел\w+|месяц\w*|год\w*|лет|час\w*")
 _NUMBER_WORDS = (r"ein(?:e[nm]?)?|zwei|drei|vier|fünf|sechs|sieben|acht|zehn|vierzehn|dreißig|one|two|three|four|five|"
                  r"six|seven|ten|fourteen|thirty|un|une|deux|trois|quatre|cinq|huit|quinze|trente|uno?|una|dos|tres|"
                  r"cuatro|cinco|quince|treinta|due|tre|quattro|cinque|quindici|trenta|bir|iki|üç|dört|beş|on|otuz|"
-                 r"um|uma|dois|duas|três|quatro|dez|quinze|trinta|sessenta|noventa")
+                 r"um|uma|dois|duas|três|quatro|dez|quinze|trinta|sessenta|noventa|"
+                 r"один|одного|одной|одну|два|две|двух|три|тр[её]х|четыре|пять|пяти|семь|семи|десять|десяти|"
+                 r"четырнадцать|четырнадцати|пятнадцать|тридцать|тридцати")
 PERIOD = re.compile(rf"(?<![\w-])(?:\d+|{_NUMBER_WORDS})[\s-]*(?:{_PERIOD_UNITS})(?![\w])", re.IGNORECASE)
-_MONTH_ALT = f"{locale_rules.MONTH_PATTERN}|{PT_MONTH_PATTERN}"
+_MONTH_ALT = f"{locale_rules.MONTH_PATTERN}|{PT_MONTH_PATTERN}|{RU_MONTH_PATTERN}"
 DATE_LIKE = re.compile(rf"\b\d{{1,2}}[./-]\d{{1,2}}[./-]\d{{2,4}}\b|\b\d{{4}}-\d{{2}}-\d{{2}}\b|"
                        rf"\b\d{{1,2}}(?:\.|er|º)?\s*(?:de\s+)?(?:{_MONTH_ALT})\b|\b(?:{_MONTH_ALT})\s+\d{{1,2}}\b",
                        re.IGNORECASE)
@@ -585,7 +610,7 @@ def _sentence_ok(sentence: str, letter_text: str, allowed: List[str], allowed_da
 
 
 def _sentences(paragraph: str) -> List[str]:
-    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀÂÇÎÔŞİĞÜÖÁÍÓÚÊÕ¿¡\[])", paragraph.strip()) if s.strip()]
+    return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜÉÈÀÂÇÎÔŞİĞÜÖÁÍÓÚÊÕА-ЯЁ¿¡\[])", paragraph.strip()) if s.strip()]
 
 
 def check_body(body: str, lang: str, letter_text: str, allowed: List[str], allowed_dates: List[str],
@@ -599,7 +624,7 @@ def check_body(body: str, lang: str, letter_text: str, allowed: List[str], allow
         lines = [l for l in para.splitlines() if l.strip()]
         lines = [l for l in lines if l.strip().lower().rstrip(",:") not in drop_lines
                  and not (profile_name and l.strip() == profile_name)
-                 and not re.match(r"^\s*(betreff|subject|re|objet|asunto|oggetto|assunto|konu)\s*:", l, re.I)]
+                 and not re.match(r"^\s*(betreff|subject|re|objet|asunto|oggetto|assunto|тема|konu)\s*:", l, re.I)]
         if not lines:
             continue
         kept = []
@@ -707,7 +732,7 @@ def subject_line(kind: str, lang: str, facts: Dict, us: bool = False) -> str:
         when = format_date(facts["date"]["value"], lang, us)
         subject += {"de": f" – Ihr Schreiben vom {when}", "en": f" – your letter dated {when}",
                     "fr": f" – votre courrier du {when}", "es": f" – su escrito de fecha {when}",
-                    "it": f" – Vostra comunicazione del {when}", "pt": f" – sua carta de {when}", "tr": f" – {when} tarihli yazınız",
+                    "it": f" – Vostra comunicazione del {when}", "pt": f" – sua carta de {when}", "ru": f" — ваше письмо от {when}", "tr": f" – {when} tarihli yazınız",
                     **{c: d["subject_date"].format(when=when) for c, d in REPLY.items()}}[lang]
     return subject
 

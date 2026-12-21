@@ -153,6 +153,23 @@
         },
         hint: 'Várias tentativas erradas. Se você esqueceu a frase secreta, use a chave de recuperação.'
       },
+      ru: {
+        title: 'StarkLLM заблокирован', intro: 'Введите парольную фразу, чтобы открыть свои документы. Она нигде не сохраняется.', unlock: 'Разблокировать',
+        placeholder: 'Парольная фраза', working: 'Разблокировка…', forgot: 'Я не помню парольную фразу',
+        recoverTitle: 'Использовать ключ восстановления', recoverIntro: 'Ключ восстановления, который вы записали при включении защиты, открывает StarkLLM без парольной фразы. При этом парольная фраза при запуске выключается; новую можно задать в разделе «Настройки > Защита».',
+        recoverButton: 'Разблокировать ключом восстановления', back: 'Назад',
+        errors: {
+          'passphrase-needed': 'Введите парольную фразу.',
+          'wrong-passphrase': 'Парольная фраза неверна. Попробуйте еще раз.',
+          'bad-recovery-key': 'Ключ восстановления неверен. Проверьте каждый символ.',
+          'wrong-recovery-key': 'Этот ключ восстановления не подходит к данным на этом компьютере.',
+          'engine-refused': 'StarkLLM не принял ключ. Полностью закройте его и запустите снова.',
+          'key-store-failed': 'Ключ не удается открыть с этой учетной записью Windows. Используйте ключ восстановления.',
+          'no-key': 'На этом компьютере нет ключа. Используйте ключ восстановления.',
+          failed: 'Что-то пошло не так. Полностью закройте StarkLLM и запустите его снова.'
+        },
+        hint: 'Несколько неверных попыток. Если вы забыли парольную фразу, используйте ключ восстановления.'
+      },
       tr: {
         title: 'StarkLLM kilitli', intro: 'Belgelerinizi açmak için parolanızı girin. Parola hiçbir zaman kaydedilmez.', unlock: 'Kilidi aç',
         placeholder: 'Parola', working: 'Kilit açılıyor…', forgot: 'Parolamı unuttum',

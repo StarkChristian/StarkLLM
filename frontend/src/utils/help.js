@@ -160,7 +160,7 @@ const COMMON = 0.25;     // a word in more than a quarter of the sections says l
 const UNKNOWN = 0.6;     // the weight of a word no section has, against a rare one that is found
 const ENOUGH = 0.4;      // the share of the question's telling words a section must have to be an answer
 // The words of a question that say nothing about its subject ("how do I", "wie kann ich", ...), normalized, in the
-// eleven UI languages (Arabic and Persian written as escapes: only translation files hold Arabic script).
+// twelve UI languages (Arabic and Persian written as escapes: only translation files hold Arabic script).
 const QUESTION_WORDS = new Set([
   '\u0628\u06af\u06cc\u0631\u0645', '\u0628\u0632\u0646\u0645', '\u0628\u0631\u0648\u0645',
   '\u0628\u062f\u0647\u0645', '\u0628\u0628\u06cc\u0646\u0645', '\u0628\u0633\u0627\u0632\u0645',
@@ -185,6 +185,9 @@ const QUESTION_WORDS = new Set([
   // Portuguese
   'faco', 'fazer', 'meu', 'minha', 'meus', 'minhas', 'onde', 'posso', 'quero', 'qual', 'quais', 'preciso', 'um', 'uma',
   'dos', 'das', 'isso', 'esta', 'este',
+  // Russian (normalized: the breve is gone, so "moi" also stands for "moy")
+  'как', 'где', 'что', 'мне', 'мои', 'моя', 'мое', 'мою', 'можно', 'могу', 'хочу', 'нужно', 'надо', 'для', 'или',
+  'это', 'этот', 'чтобы', 'почему', 'когда', 'какои', 'какая', 'какие', 'свои', 'свою',
 ]);
 const PERSIAN_ENDING = /^\u0647\u0627(\u06cc)?(\u0645|\u062a|\u0634|\u0645\u0627\u0646|\u062a\u0627\u0646|\u0634\u0627\u0646)?$/;
 const ARABIC_SCRIPT = /[\u0600-\u06ff]/;

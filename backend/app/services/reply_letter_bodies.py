@@ -18,6 +18,8 @@ BODIES = {
               "Vi prego di confermarmi per iscritto la disdetta e la data di cessazione del contratto.",
         "pt": "Venho, por meio desta, solicitar o cancelamento do contrato acima referido na data mais próxima "
               "possível.\n\nSolicito que me confirmem por escrito o cancelamento e a data de término do contrato.",
+        "ru": "Настоящим уведомляю о расторжении указанного выше договора в ближайший возможный срок.\n\n"
+              "Прошу письменно подтвердить расторжение и дату окончания договора.",
         "tr": "Yukarıda belirtilen sözleşmemi mümkün olan en erken tarih itibarıyla feshettiğimi bildiririm.\n\n"
               "Fesih işleminin ve sözleşmenin sona erdiği tarihin tarafıma yazılı olarak onaylanmasını rica ederim.",
     },
@@ -40,6 +42,9 @@ BODIES = {
         "pt": "Venho, por meio desta, contestar a {noun}{of_date}{amount}.\n\n"
               "Motivos: [Informe aqui os seus motivos.]\n\n"
               "Solicito que me confirmem o recebimento desta carta.",
+        "ru": "Настоящим оспариваю {noun}{of_date}{amount}.\n\n"
+              "Мои доводы: [Укажите здесь свои доводы.]\n\n"
+              "Прошу подтвердить получение этого письма.",
         "tr": "{of_date}{amount}{noun_dat} itiraz ediyorum.\n\n"
               "Gerekçe: [Lütfen gerekçelerinizi buraya yazınız.]\n\n"
               "Bu yazının tarafınıza ulaştığını onaylamanızı rica ederim.",
@@ -68,6 +73,9 @@ BODIES = {
               "devido{amount}.\n\nPor isso, solicito a prorrogação do pagamento até [data] ou o parcelamento em "
               "prestações mensais de [valor].\n\nMotivo: [Informe aqui o seu motivo.]\n\n"
               "Solicito que me confirmem o acordo por escrito.",
+        "ru": "Отвечаю на {noun}{of_date}: сейчас у меня нет возможности оплатить причитающуюся сумму{amount} одним "
+              "платежом.\n\nПоэтому прошу разрешить мне оплату до [дата] или ежемесячными платежами по [сумма].\n\n"
+              "Причина: [Укажите здесь причину.]\n\nПрошу письменно подтвердить договоренность.",
         "tr": "{of_date}{noun_dat} ilişkin olarak{amount} borcu şu anda tek seferde ödeyemiyorum.\n\n"
               "Bu nedenle ödemenin [tarih] tarihine kadar ertelenmesini veya aylık [tutar] taksitlerle ödenmesini "
               "rica ediyorum.\n\nGerekçe: [Lütfen gerekçenizi buraya yazınız.]\n\n"
@@ -86,6 +94,8 @@ BODIES = {
               "Vi prego di verificare la fattura e di inviarmi una fattura rettificata.",
         "pt": "Constatei um erro na {bill}{of_date}{amount}: [Descreva aqui o que não está correto.]\n\n"
               "Solicito que verifiquem a fatura e me enviem uma fatura corrigida.",
+        "ru": "{bill}{of_date}{amount} содержит ошибку: [Опишите здесь, что неверно.]\n\n"
+              "Прошу проверить счет и прислать мне исправленный счет.",
         "tr": "{of_date}{amount}faturanızda bir hata tespit ettim: [Lütfen neyin yanlış olduğunu buraya "
               "yazınız.]\n\nFaturayı kontrol ederek tarafıma düzeltilmiş bir fatura göndermenizi rica ederim.",
     },
@@ -108,6 +118,9 @@ BODIES = {
         "pt": "Com referência à {noun}{of_date}{amount}, informo que não concordo com o reajuste do aluguel "
               "solicitado.\n\nMotivos: [Informe aqui os seus motivos.]\n\n"
               "Solicito que me confirmem o recebimento desta carta.",
+        "ru": "Отвечаю на {noun}{of_date}{amount}: я не даю согласия на требуемое повышение арендной платы.\n\n"
+              "Мои доводы: [Укажите здесь свои доводы.]\n\n"
+              "Прошу подтвердить получение этого письма.",
         "tr": "{of_date}{amount}{noun_dat} ilişkin olarak talep edilen kira artışını kabul etmiyorum.\n\n"
               "Gerekçe: [Lütfen gerekçelerinizi buraya yazınız.]\n\n"
               "Bu yazının tarafınıza ulaştığını onaylamanızı rica ederim.",
@@ -130,6 +143,8 @@ BODIES = {
         "pt": "Venho, por meio desta, revogar com efeito imediato a autorização de débito direto SEPA{mandate} que "
               "concedi a V. Sas.\n\nSolicito que não efetuem mais débitos na minha conta e que me confirmem a "
               "revogação por escrito.",
+        "ru": "Настоящим отзываю выданный вам мандат на прямое дебетование SEPA{mandate}; отзыв действует немедленно.\n\n"
+              "Прошу больше не списывать средства с моего счета и письменно подтвердить отзыв.",
         "tr": "Tarafınıza vermiş olduğum SEPA otomatik ödeme talimatını{mandate} derhal geçerli olmak üzere iptal "
               "ediyorum.\n\nHesabımdan başka tahsilat yapmamanızı ve iptali yazılı olarak onaylamanızı rica ederim.",
     },
