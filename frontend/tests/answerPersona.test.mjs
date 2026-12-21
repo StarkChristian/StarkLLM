@@ -25,7 +25,7 @@ test('the counter and the limits', () => {
   assert.equal(counterText(null, TEXT_LIMIT, t), '0 of 1500 characters');
   assert.equal(TEXT_LIMIT, 1500);
   assert.equal(CALL_ME_LIMIT, 60);
-  assert.deepEqual([...ANSWER_LANGUAGES].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']);
+  assert.deepEqual([...ANSWER_LANGUAGES].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']);
   assert.equal(languageNameIn('fa', 'fr'), 'persan');
 });
 

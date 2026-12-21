@@ -653,3 +653,9 @@ def test_the_last_day_to_refuse_a_renewal_is_still_called_notice():
                    "If you do not wish to renew, we must receive your written notice by 15 December 2026.\n")
     day = found[("2026-12-15", "deadline")]
     assert day.cancel and day.amount is None
+
+
+def test_the_calendar_words_in_portuguese():
+    from app.services.deadlines_service import LABELS
+    assert set(LABELS["pt"]) == set(LABELS["en"]) and LABELS["pt"]["deadline"] == "Prazo"
+    assert LABELS["pt"]["source"].format(file="a.pdf", page=2) == "Fonte: a.pdf, página 2"

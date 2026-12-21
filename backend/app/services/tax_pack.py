@@ -745,7 +745,7 @@ def _xl_text(text: str) -> str:
 
 def _money(value: Decimal, lang: str) -> str:
     text = f"{value.quantize(Decimal('0.01')):,}"
-    if lang in ("de", "es", "it", "tr"):
+    if lang in ("de", "es", "it", "pt", "tr"):
         return text.replace(",", "\u0001").replace(".", ",").replace("\u0001", ".")
     if lang == "fr":
         return text.replace(",", " ").replace(".", ",")

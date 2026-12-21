@@ -1860,6 +1860,7 @@
   "StarkLLM answered:": "StarkLLM の回答:",
   "You stopped this answer.": "この回答は停止されました。",
   "You stopped this answer before it began.": "この回答は始まる前に停止されました。",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "AI モデルが 3 分間何も書かなかったため、この回答は止まりました。もう一度お試しください。",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "この回答は完全ではありません。作成中に StarkLLM が閉じられたか、接続が終了しました。",
   "This answer is not complete: the AI model ended with an error.": "この回答は完全ではありません。AI モデルがエラーで終了しました。",
   "This answer is still being written.": "この回答はまだ作成中です。",

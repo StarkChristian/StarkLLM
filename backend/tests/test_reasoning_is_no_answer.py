@@ -97,6 +97,8 @@ def test_an_ordinary_answer_stays(text):
     ("Lütfen Farsça yaz.", ["Persian"]), ("Bunu Almancaya çevir.", ["German"]),
     ("\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0622\u0644\u0645\u0627\u0646\u06cc \u067e\u0627\u0633\u062e \u0628\u062f\u0647.", ["German"]), ("\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629.", ["English"]),
     ("请用波斯语写一句话。", ["Persian"]), ("ドイツ語で答えてください。", ["German"]),
+    ("Escreva uma frase em persa.", ["Persian"]), ("Traduza para o inglês e o árabe.", ["English", "Arabic"]),
+    ("Responda em alemão, por favor.", ["German"]), ("Write it in Portuguese.", ["Portuguese"]),
 ])
 def test_the_wished_language_is_read(message, want):
     assert asked_languages(message) == want
@@ -106,6 +108,7 @@ def test_the_wished_language_is_read(message, want):
     "Which letters are written in German?", "What does the Persian letter say?", "Is the contract in English valid?",
     "Did he answer in Arabic?", "How long did I live in Turkey?", "Welche Briefe sind auf Deutsch geschrieben?",
     "Was steht im persischen Brief?", "Quels documents sont en anglais ?", "¿Qué cartas están en alemán?", "Hangi mektuplar Almanca?",
+    "Quais cartas estão em alemão?", "Escreva uma carta para o alemão do andar de cima.",
     "Write a short story about a garden.", "Tell me about German law.", "", "Write to the Chinese embassy."])
 def test_a_question_about_a_language_is_no_wish(message):
     assert asked_languages(message) == []

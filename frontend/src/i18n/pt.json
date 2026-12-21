@@ -1860,6 +1860,7 @@
   "StarkLLM answered:": "O StarkLLM respondeu:",
   "You stopped this answer.": "Você interrompeu esta resposta.",
   "You stopped this answer before it began.": "Você interrompeu esta resposta antes que ela começasse.",
+  "This answer stopped because the AI model wrote nothing for three minutes. Please try again.": "Esta resposta parou porque o modelo de IA não escreveu nada por três minutos. Tente de novo.",
   "This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.": "Esta resposta está incompleta: o StarkLLM foi fechado, ou a conexão caiu, enquanto ela estava sendo escrita.",
   "This answer is not complete: the AI model ended with an error.": "Esta resposta está incompleta: o modelo de IA terminou com um erro.",
   "This answer is still being written.": "Esta resposta ainda está sendo escrita.",

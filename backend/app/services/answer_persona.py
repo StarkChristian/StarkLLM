@@ -30,14 +30,14 @@ CALL_ME_LIMIT = 60
 
 # code: the name the prompts use
 LANGUAGES = {"en": "English", "de": "German", "zh": "Chinese", "ar": "Arabic", "fa": "Persian", "es": "Spanish",
-             "fr": "French", "it": "Italian", "tr": "Turkish", "ja": "Japanese"}
+             "fr": "French", "it": "Italian", "pt": "Portuguese", "tr": "Turkish", "ja": "Japanese"}
 _CODE_OF = {name: code for code, name in LANGUAGES.items()}
 # the column of _NAMES with the names in that language
-_COLUMN = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4, "tr": 5, "fa": 6, "ar": 7, "zh": 8, "ja": 9}
+_COLUMN = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4, "tr": 5, "fa": 6, "ar": 7, "zh": 8, "ja": 9, "pt": 10}
 
 
 def _names(column: int) -> dict:
-    """{a name of one of the ten languages, written in the language of `column`: its code}"""
+    """{a name of one of the app's languages, written in the language of `column`: its code}"""
     out = {}
     for language, names in _NAMES.items():
         if language in _CODE_OF:
@@ -60,6 +60,7 @@ _ALWAYS = {
     "fr": r"\b(?:toujours|désormais|dorénavant|à partir de maintenant|à l'avenir|chaque fois)\b",
     "es": r"\b(?:siempre|a partir de ahora|de ahora en adelante|en adelante|cada vez)\b",
     "it": r"\b(?:sempre|d'ora in poi|da ora in poi|d'ora in avanti|d'ora innanzi|ogni volta)\b",
+    "pt": r"\b(?:sempre|de agora em diante|a partir de agora|daqui para frente|daqui pra frente|toda vez|todas as vezes)\b",
     "tr": r"\b(?:her zaman|hep|bundan sonra|artık|daima|her seferinde)\b",
     "fa": "\u0647\u0645\u06cc\u0634\u0647|\u0627\u0632 \u0627\u06cc\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u0627\u0644\u0627\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u062d\u0627\u0644\u0627 \u0628\u0647 \u0628\u0639\u062f|\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b|\u0647\u0631 \u0628\u0627\u0631",
     "ar": "\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b|\u062f\u0648\u0645\u0627|\u062f\u0648\u0645\u0627\u064b|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627\u064b|\u0641\u064a \u0643\u0644 \u0645\u0631\u0629|\u0643\u0644 \u0645\u0631\u0629",
@@ -73,6 +74,7 @@ _VERB = {
     "es": r"responde|respóndeme|respondeme|responda|respóndame|contesta|contéstame|contestame|escribe|escríbeme|escribeme|"
           r"habla|háblame|hablame|responder|contestar|escribir|hablar",
     "it": r"rispondi|rispondimi|risponda|rispondere|scrivi|scrivimi|scrivere|parla|parlami|parlare",
+    "pt": r"responda|responde|responder|escreva|escreve|escrever|fale|fala|falar|converse|conversa|conversar",
     "tr": r"cevap\w*|yanıt\w*|yaz\w*|konuş\w*",
     "fa": "\u062c\u0648\u0627\u0628|\u067e\u0627\u0633\u062e|\u0628\u0646\u0648\u06cc\u0633|\u0635\u062d\u0628\u062a|\u062d\u0631\u0641",
     "ar": "\u0623\u062c\u0628\u0646\u064a|\u0627\u062c\u0628\u0646\u064a|\u0623\u062c\u0628|\u0627\u062c\u0628|\u0623\u062c\u064a\u0628\u064a|\u0631\u062f\u0651|\u0631\u062f|\u062a\u0643\u0644\u0651\u0645|\u062a\u0643\u0644\u0645|\u062a\u062d\u062f\u062b|\u0627\u0643\u062a\u0628|\u0623\u0643\u062a\u0628|\u062e\u0627\u0637\u0628\u0646\u064a",
@@ -85,11 +87,12 @@ _FILL = {
           r"à partir de maintenant|maintenant",
     "es": r"me|siempre|solo|sólo|solamente|por favor|a partir de ahora|de ahora en adelante|ahora",
     "it": r"mi|sempre|solo|soltanto|per favore|d'ora in poi|da ora in poi|d'ora in avanti|ora|adesso",
+    "pt": r"me|comigo|sempre|só|somente|apenas|por favor|a partir de agora|de agora em diante|agora",
     "tr": r"bana|bize|lütfen|hep|her zaman|sadece|yalnızca|artık|bundan sonra|daima",
     "fa": "\u0628\u0647 \u0645\u0646|\u0628\u0627 \u0645\u0646|\u0628\u0631\u0627\u06cc \u0645\u0646|\u0644\u0637\u0641\u0627|\u0644\u0637\u0641\u0627\u064b|\u0641\u0642\u0637|\u0647\u0645\u06cc\u0634\u0647|\u0627\u0632 \u0627\u06cc\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u0627\u0644\u0627\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u062d\u0627\u0644\u0627 \u0628\u0647 \u0628\u0639\u062f",
     "ar": "\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b|\u062f\u0648\u0645\u0627|\u062f\u0648\u0645\u0627\u064b|\u0639\u0644\u064a|\u0639\u0644\u064a\u0651|\u0644\u064a|\u0641\u0642\u0637|\u0645\u0646 \u0641\u0636\u0644\u0643|\u0631\u062c\u0627\u0621|\u0631\u062c\u0627\u0621\u064b|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627\u064b",
 }
-_IN = {"en": r"in", "de": r"auf|in", "fr": r"en", "es": r"en", "it": r"in"}
+_IN = {"en": r"in", "de": r"auf|in", "fr": r"en", "es": r"en", "it": r"in", "pt": r"em"}
 
 
 def _language_rules(code: str) -> list:
@@ -120,6 +123,7 @@ _NOT_FOR_ME = re.compile(
     r"propriétaire|lettre|courriel|quand|si|patron|"
     r"casero|arrendador|carta|correo|cuando|jefe|cliente\w*|"
     r"padrone|proprietario|lettera|quando|se|capo|"
+    r"senhorio|locador|propriet[aá]rio|mensagem para|chefe|"
     r"ev sahib\w*|mektup\w*|e-?posta\w*|eğer|patron\w*|müşteri\w*)\b|"
     "\u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647|\u0635\u0627\u062d\u0628\u200c\u062e\u0627\u0646\u0647|\u0635\u0627\u062d\u0628 \u062e\u0627\u0646\u0647|\u0646\u0627\u0645\u0647|\u0627\u06cc\u0645\u06cc\u0644|\u0627\u062f\u0627\u0631\u0647|\u0648\u0642\u062a\u06cc|\u0627\u06af\u0631|\u0628\u0647 \u0627\u0648|\u0628\u0647\u0634|"
     "\u0627\u0644\u0645\u0627\u0644\u0643|\u0635\u0627\u062d\u0628|\u0631\u0633\u0627\u0644\u0629|\u062e\u0637\u0627\u0628|\u0628\u0631\u064a\u062f|\u0639\u0646\u062f\u0645\u0627|\u0625\u0630\u0627|\u0627\u0630\u0627|"
@@ -155,13 +159,14 @@ def standing_language(text: str) -> Optional[str]:
 # ---- "call me <name>"
 _LATIN_NAME = r"(?P<name>[A-ZÀ-ÖØ-ÞİŞĞ][\w'’.-]*(?: [A-ZÀ-ÖØ-ÞİŞĞ][\w'’.-]*){0,3})"
 _WORD = "[^\\s\u060c.!\u061f?,:;«»\"]+"
-_CALL_ME = [re.compile(r, re.I if i >= 7 else 0) for i, r in enumerate([
+_CALL_ME = [re.compile(r, re.I if i >= 8 else 0) for i, r in enumerate([
     rf"\b(?:[Cc]all|[Aa]ddress) me(?: as)?\s+(?:(?:just|simply|always|please)\s+)*{_LATIN_NAME}",
     rf"\b[Nn]enn(?:e|t|en Sie)? mich\s+(?:(?:bitte|immer|einfach|ab jetzt|künftig)\s+)*{_LATIN_NAME}",
     rf"\b(?:[Ss]prich|[Ss]prechen Sie|[Rr]ede|[Rr]eden Sie) mich (?:(?:bitte|immer)\s+)*(?:mit|als)\s+{_LATIN_NAME}\s+an\b",
     rf"\b[Aa]ppel(?:le|lez)[- ]moi\s+(?:(?:toujours|simplement|juste)\s+)*{_LATIN_NAME}",
     rf"\b[Ll]l[aá]m(?:ame|eme)\s+(?:(?:siempre|simplemente|solo)\s+)*{_LATIN_NAME}",
     rf"\b[Cc]hiamami\s+(?:(?:sempre|semplicemente|solo)\s+)*{_LATIN_NAME}",
+    rf"\b(?:[Mm]e chame|[Mm]e chama|[Cc]hame-me|[Pp]ode me chamar)\s+(?:(?:sempre|s[óo]|apenas)\s+)*de\s+{_LATIN_NAME}",
     rf"\b[Bb]ana\s+(?:(?:her zaman|hep|lütfen)\s+)*{_LATIN_NAME}\s+(?:diye\s+(?:hitap\s+et|seslen)\w*|de|deyin)\b",
     f"(?:\u0645\u0646\\s*(?:\u0631\u0627|\u0631\u0648)|\u0645\u0631\u0627|\u0645\u0646\u0648)\\s+(?:(?:\u0647\u0645\u06cc\u0634\u0647|\u0644\u0637\u0641\u0627|\u0644\u0637\u0641\u0627\u064b)\\s+)*(?P<name>{_WORD}(?:\\s+{_WORD}){{0,2}}?)\\s+\u0635\u062f\u0627\\s+(?:\u06a9\u0646|\u0628\u0632\u0646|\u06a9\u0646\u06cc\u062f|\u0628\u0632\u0646\u06cc\u062f)",
     f"(?:\u0646\u0627\u062f\u064a\u0646\u064a|\u0646\u0627\u062f\u0646\u064a|\u0627\u062f\u0639\u0646\u064a|\u0633\u0645\u0651\u0646\u064a|\u0633\u0645\u0646\u064a)\\s+(?:(?:\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b)\\s+)?\u0628?(?P<name>{_WORD}(?:\\s+{_WORD}){{0,2}})(?=\\s*(?:[\u060c.!\u061f]|$))",
@@ -172,7 +177,8 @@ _CALL_ME = [re.compile(r, re.I if i >= 7 else 0) for i, r in enumerate([
 _NO_NAME = re.compile(
     r"^(?:back|later|tomorrow|today|tonight|now|again|anytime|soon|maybe|when|if|at|on|in|after|before|please|"
     r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|morgen|heute|später|bitte|nicht|nie|wenn|"
-    r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|demain|ce|plus|mañana|luego|más|domani|dopo|più|yarın)\b|"
+    r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|demain|ce|plus|mañana|luego|más|domani|dopo|più|yarın|"
+    r"amanhã|amanha|depois|hoje|mais)\b|"
     "^(?:\u0641\u0631\u062f\u0627|\u0635\u0628\u062d|\u0628\u0639\u062f\u0627|\u0628\u0639\u062f\u0627\u064b|\u0633\u0627\u0639\u062a|\u063a\u062f\u0627|\u0644\u0627\u062d\u0642\u0627|\u0644\u0627\u062d\u0642\u0627\u064b|\u0628\u0639\u062f|\u0639\u0646\u062f\u0645\u0627)(?:\\s|$)|"
     "起床|一声|去|来|回|吃饭|起来|什么|^何$|電話", re.I)
 _TRAILING = re.compile("\\s+(?:\u0645\u0646 \u0641\u0636\u0644\u0643|\u0631\u062c\u0627\u0621|\u0631\u062c\u0627\u0621\u064b|\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b|\u0641\u0642\u0637)$")
