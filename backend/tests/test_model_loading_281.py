@@ -333,6 +333,46 @@ THINKING_ONLY = [{"message": {"content": "", "thinking": "Der Nutzer fragt nach 
                  {"message": {"content": "", "thinking": "Ich sollte ..."}}, {"done": True}]
 # Persian, written as escapes (Arabic script only in translation files, scripts/check-languages.py):
 # "the payment period " + "is 30 days."
+# ---- 0b. a model that thinks for minutes on a slow PC: the thought is not shown, so the page saw nothing and its own
+# wait for a word (180 s) ended an answer that was still being thought out. The page now hears that the model works.
+
+def _thinks(pieces, pause):
+    stream = SlowStream([], pause)
+    stream._lines = [json.dumps({"message": {"role": "assistant", "thinking": f"t{i} "}}).encode() for i in range(pieces)] \
+        + [json.dumps(x).encode() for x in ANSWER]
+    return stream
+
+
+def test_a_long_thought_tells_the_page_that_the_model_works_and_is_never_shown(monkeypatch, quick):
+    statuses = []
+    # 12 pieces of a thought, 0.6 s: longer than the wait for a first word (0.4 s), and no piece of it is silent
+    assert _stream(monkeypatch, [_thinks(12, 0.05)], statuses) == "PONG"
+    thinking = [s for s in statuses if s == L.ollama_first_token.THINKING]   # the first piece may come after a loading note
+    assert 3 <= len(thinking) <= 11   # about one note every MODEL_LOADING_NOTICE_SECONDS, and none before a piece came
+    assert set(statuses) <= {L.ollama_first_token.THINKING, L.MODEL_LOADING}
+
+
+def test_a_short_thought_and_a_written_answer_send_no_note(monkeypatch):
+    statuses = []   # the usual 20 s between two notes
+    assert _stream(monkeypatch, [_thinks(5, 0.0)], statuses) == "PONG"
+    assert _stream(monkeypatch, [SlowStream(["a ", "b "], 0.0)], statuses) == "a b "
+    assert statuses == []
+
+
+def test_a_thought_without_a_page_that_listens_and_a_note_that_fails_do_not_end_the_answer(monkeypatch, quick):
+    assert _stream(monkeypatch, [_thinks(6, 0.05)]) == "PONG"
+
+    def broken(status):
+        raise RuntimeError("the page is gone")
+    monkeypatch.setattr(requests, "post", lambda url, **kw: _thinks(6, 0.05))
+    assert "".join(L.LLMService().generate_chat("qwen3:8b", [{"role": "user", "content": "hi"}], stream=True,
+                                                on_status=broken)) == "PONG"
+
+
+def test_the_thinking_note_is_a_status_marker_the_page_takes_out():
+    assert L.status_marker(L.ollama_first_token.THINKING) == '\x1e{"status": "thinking"}\x1e'
+
+
 FA_START, FA_END = "\u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a ", "\u06f3\u06f0 \u0631\u0648\u0632 \u0627\u0633\u062a."
 FA_ANSWER = [{"message": {"content": FA_START}}, {"message": {"content": FA_END}}, {"done": True}]
 
