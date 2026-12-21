@@ -1,4 +1,4 @@
-"""Questions about the app itself: "Who made you?", "Are you ChatGPT?", "Which version is this?", in ten languages.
+"""Questions about the app itself: "Who made you?", "Are you ChatGPT?", "Which version is this?", in eleven languages.
 
 A local model knows only what it learned: asked who made it, qwen3 says "I was created by Alibaba Cloud", as if the app
 came from there. Three steps, only for such a question; every other turn gets no extra word:
