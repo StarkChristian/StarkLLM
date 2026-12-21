@@ -3,7 +3,7 @@
 This is the one roadmap. It replaces the version of 14 December 2026. Versions 2.8.1 to 2.8.4 are published
 (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here.
 
-Order of the platforms: Windows → Android → Mac → iOS. Each device keeps testing and preparing in the meantime.
+Order of the platforms: the next Windows version together with the first public Mac version (owner, 20 December 2026) → Android → iOS. Each device keeps testing and preparing in the meantime.
 No invitations to real users, campaigns or public posts until the owner says so.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
@@ -112,12 +112,15 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 - [planned] The levels "ask, work, manage" and the privacy level of the PC are checked on every phone page: the last known level with its time,
   switching to Confidential only from a phone that may manage, with a warning.
 
-## Step 3: Mac
+## Step 3: the first public Mac version (published together with step 1)
 
-- [main] Update inside the app, switched off until it is tested with two signed versions; the disk image is notarised.
-- [planned] Signed and notarised version, test on a clean Mac, the test plan M1 to M6, download from the website with texts in ten languages.
-  No unsigned version for users, never advice to get round the protection of macOS; the terminal stays off on the Mac.
-- [planned] Installation in one line (Homebrew on the Mac, winget and PowerShell on Windows), after the owner's OK.
+- [main] Signed and notarised disk image for Apple silicon, macOS 15 or newer, built on GitHub. No unsigned version for users, never advice
+  to get round the protection of macOS.
+- [work] Notice of a new version with a link to the download page (#850); a fix for rebuilding the search index.
+- [planned] The whole app tried by hand on a Mac, the test plan M1 to M6 again on the release build, download from the website with texts in ten languages.
+- Not in this version, and said so on the website: terminal, web tasks, connections that start a program, update inside the app.
+- [planned] Later: update inside the app (built, switched off until it is tested with two signed versions), connections, faster dictation,
+  installation in one line (Homebrew on the Mac, winget and PowerShell on Windows), after the owner's OK.
 
 ## Step 4: iPhone and iPad
 

@@ -39,7 +39,7 @@ from app.services import cloud_keys, source_quality, retrieval_plan, judged_lett
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, whole_text
+from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, this_document, whole_text
 from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
@@ -170,6 +170,8 @@ class ChatRequest(web_page.WithPage):
     # model has not written its first word (2.8.1). Off for every other client (the phone apps, older pages), which
     # would show the note as text.
     stream_status: bool = False
+    # the uploads the page showed in this chat since its last answer: "this letter" means them (services/this_document.py)
+    fresh_document_ids: Optional[list[int]] = Field(None, max_length=20)
 
     @field_validator("message")
     @classmethod
@@ -690,6 +692,7 @@ async def _gather_documents(ct):
         except Exception as e:
             logger.warning(f"follow-up context skipped: {e}")
             ct.retrieval_query, ct.matched_filepaths = req.message, []
+    this_document.prepare(ct)  # "this letter" right after an upload: that letter, as if named
 
     # ---- Do we have any documents the question could be about?
     # Retrieval must not depend on English trigger words in the message: as soon as the user has indexed
@@ -790,7 +793,7 @@ async def _retrieve_documents(ct):
         for name, path in (db.query(models.Document.filename, models.Document.filepath)
                            .filter(models.Document.workspace_id == req.workspace_id).all()):
             by_name.setdefault(name, []).append(path)
-        named_sources = [p for n in named_files.named(req.message, by_name) for p in by_name[n]]
+        named_sources = [p for n in named_files.named(req.message, by_name) | ct.fresh_names for p in by_name.get(n, [])]
 
         # the whole workspace when it fits the model's window, else the best passages of every document
         # (services/retrieval_plan.py)
@@ -993,14 +996,14 @@ async def _retrieve(ct):
     ct.no_source = source_quality.no_good_source(
         list(ct.ws_results or []) + list(ct.kb_results or []), req.message,
         strict_document_mode=bool(ct.is_rag_intent and not getattr(req, "use_web_search", False)),
-        whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message), named_files=bool(ct.matched_filepaths),
+        whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message), named_files=bool(ct.matched_filepaths or ct.fresh_names),
         overview=bool(ct.overview_rows), present=(None if getattr(req, "use_web_search", False) or ct.ext_tools
                  else _topic_lookup(req.workspace_id, current_user.id, bool(req.use_knowledge_base))))
     if ct.no_source:
         # the passages of a file the question names stay: an English question shares no word with the German letter
         # it names, and yet it is about that letter. The other passages are left out all the same.
         asked = named_files.named(req.message, {_citation_filename(r.get("metadata") or {})
-                                                for r in list(ct.ws_results or []) + list(ct.kb_results or [])})
+                                                for r in list(ct.ws_results or []) + list(ct.kb_results or [])}) | ct.fresh_names
         asked |= {by for by, _ in ct.replaced_named.values()}  # the valid letter instead of the replaced one it names
         ct.ws_results, ct.kb_results = ([r for r in (results or []) if _citation_filename(r.get("metadata") or {}) in asked]
                                   for results in (ct.ws_results, ct.kb_results))
@@ -1046,14 +1049,14 @@ async def _retrieve(ct):
         elif ct._current_web and not ct._current_mixed:
             logger.info("Current information asked and the web search found nothing usable: answered by rule")
             ct.handed_over = ct.run is not None
-            _line = (web_failed_notice.text(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+            _line = (web_failed_notice.text(ct.web_failed[0], ct._current_code) if web_failed_notice.broken(ct.web_failed[0])
                      else current_info.notice("empty", ct._current_code))
             return _rule_answer(request, response, ct.run, db, ct.chat_obj, ct.user_msg, ct.question_id,
                                 _line, ct._current_code, ct.chat_renamed,
                                 bool(req.compare))
         else:
             _kind = "empty" if ct._current_web else "off" if ct._current_level == "connected" else "offline"
-            ct._current_notice = (web_failed_notice.notice(ct.web_failed[0], ct._current_code) if ct.web_failed[0]
+            ct._current_notice = (web_failed_notice.notice(ct.web_failed[0], ct._current_code) if web_failed_notice.broken(ct.web_failed[0])
                                   else current_info.notice(_kind, ct._current_code, ct._current_level, part=True) + "\n\n")
             ct.missing_section += current_info.NO_LIVE_NOTE
 
@@ -1576,7 +1579,7 @@ async def _fit_messages(ct):
         if _native:
             reminder.append(_native)
     ct._reminders = " ".join(reminder := tool_scope.reminder(ct) + reminder + _summary_reminder + scam_premise.reminder(ct.warnings, req.message) + getattr(ct, "aside_reminder", []) + answer_facts.for_chat(ct))  # #633: the computed day behind the question
-    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message)] if n]  # the question before, named (ja F2)
+    reminder += [n for n in [prompt_note(getattr(ct, "follow_up_question", None), req.message), getattr(ct, "fresh_note", "")] if n]  # the question before, named (ja F2)
     if ct.search_status.get("embedding_failed") or ct.search_status.get("search_failed"):
         # a busy PC is no reason for "not in your documents"
         reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "

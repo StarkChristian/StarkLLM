@@ -46,12 +46,17 @@ test('a second answer of the same chat takes the place of the first notice', () 
 
 test('only the own page may ask for it; Windows knows the app by the name of its Start menu entry', () => {
   const p = parts(); let heard; const ids = [];
-  const ipcMain = { on: (name, f) => { assert.equal(name, 'answer:ready'); heard = f; } };
+  let allow; const ipcMain = { on: (name, f) => { if (name === 'answer:allow') allow = f; else { assert.equal(name, 'answer:ready'); heard = f; } } };
   register(ipcMain, { ...p, app: { setAppUserModelId: (id) => ids.push(id) }, platform: 'win32', fromApp: (e) => e.own });
   heard({ own: false }, { workspaceId: 1, chatId: 2 });
   assert.equal(p.shown.length, 0);
   heard({ own: true }, { workspaceId: 1, chatId: 2 });
   assert.equal(p.shown.length, 1);
+  allow({ own: false });
+  assert.equal(p.shown.length, 1);
+  allow({ own: true });
+  assert.equal(p.shown.length, 2);
+  assert.equal(p.shown[1].opts.title, 'StarkLLM tells you here');
   register(ipcMain, { ...p, app: { setAppUserModelId: (id) => ids.push(id) }, platform: 'darwin', fromApp: () => true });
   assert.deepEqual(ids, [APP_ID]);
   assert.equal(APP_ID, require('../package.json').build.appId);
