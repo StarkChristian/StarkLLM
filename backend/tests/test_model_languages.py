@@ -140,11 +140,11 @@ def test_a_small_pc_gets_the_model_that_writes_the_language_better_and_is_told_t
 
 
 def test_the_other_languages_keep_the_model_with_tools_on_a_small_pc():
-    for language in ("en", "ru", "es", "fr", "it", "zh", "ja", None):
+    for language in ("en", "de", "ru", "es", "fr", "it", "zh", "ja", None):
         assert real(SMALL, language)["name"] == "qwen3:4b-instruct" and "tool_model" not in real(SMALL, language)
 
 
-BY_LANGUAGE = {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "de": "gemma3:4b", "pt": "gemma3:4b",
+BY_LANGUAGE = {"fa": "gemma3:4b", "tr": "gemma3:4b", "ar": "gemma3:4b", "pt": "gemma3:4b",
                "hi": "gemma3:4b", "id": "gemma3:4b"}
 SMALL_PCS = {"cpu": SMALL, "gpu_8": {"ram_total": 16 * GIB, "disk_free": None, "gpus": [{"kind": "discrete", "vram_total": 8 * GIB}]},
              "unified": {"ram_total": 8 * GIB, "disk_free": None, "gpus": [{"kind": "unified", "vram_total": int(5.3 * GIB)}]}}
@@ -156,7 +156,7 @@ def test_the_small_tiers_name_the_model_measured_as_the_better_writer_and_the_la
 
 
 @pytest.mark.parametrize("tier", sorted(SMALL_PCS))
-@pytest.mark.parametrize("language", ["de", "de-AT", "pt", "pt_BR", "hi", "id", "fa", "tr", "ar"])
+@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr", "ar"])
 def test_a_small_pc_gets_the_model_measured_as_the_better_writer_of_the_language(tier, language):
     sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
     rec = model_fit.recommendation(SMALL_PCS[tier], sizes, language=language)
@@ -184,13 +184,13 @@ def test_the_model_hub_marks_the_model_of_the_language_as_recommended(monkeypatc
     monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
     monkeypatch.setattr(models_router.ollama_version, "installed", lambda: "")
     marked = lambda language: [i["name"] for i in models_router.get_model_catalog(language=language)["catalog"] if i["recommended"] == "text"]
-    assert marked("de") == ["gemma3:4b"] and marked("en") == ["qwen3:4b-instruct"] and marked(None) == ["qwen3:4b-instruct"]
+    assert marked("pt") == ["gemma3:4b"] and marked("de") == ["qwen3:4b-instruct"] and marked("en") == ["qwen3:4b-instruct"] and marked(None) == ["qwen3:4b-instruct"]
 
 
 def test_whoever_has_a_model_keeps_it_in_a_language_with_a_measured_model():
     mine = [{"name": "qwen3:4b-instruct", "size": int(2.5e9)}, {"name": "gemma3:4b", "size": int(3.3e9)}]
-    assert model_choice.for_request("qwen3:4b-instruct", mine, SMALL, "de") == "qwen3:4b-instruct"
-    assert models_router.get_model_language(model="qwen3:4b-instruct", language="de") == {"grade": "usable", "better": None}
+    assert model_choice.for_request("qwen3:4b-instruct", mine, SMALL, "pt") == "qwen3:4b-instruct"
+    assert models_router.get_model_language(model="qwen3:4b-instruct", language="pt") == {"grade": "unknown", "better": None}
 
 
 def test_a_writer_that_is_not_usable_does_not_take_the_place_of_the_model_with_tools():
