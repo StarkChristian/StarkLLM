@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional
 from urllib.parse import urlparse
 
-from app.core import netguard
+from app.core import netguard, this_computer
 from app.core.config import settings
 
 APP = "StarkLLM"
@@ -135,7 +135,7 @@ DATA = _load()
 
 
 def text(key: str, code: str, **values) -> str:
-    return DATA.get(code, DATA["en"])["texts"][key].format(**values)
+    return this_computer.named(DATA.get(code, DATA["en"])["texts"][key]).format(**values)
 
 
 def model_text(model: Model, code: str) -> str:
@@ -166,7 +166,7 @@ def ready(kind: str, code: str, model: Model, not_name: str = "") -> str:
 
 def section(model: Model, docs: bool = False) -> str:
     """The facts for the instructions of one turn: only when the question asks about the app (about_question.py)."""
-    facts: List[str] = list(FACTS) + [f"This is {APP} version {settings.VERSION}."]
+    facts: List[str] = [this_computer.named(f) for f in FACTS] + [f"This is {APP} version {settings.VERSION}."]
     if model.provider:
         facts.append(f"The answers of this chat are written by the online model {model.name} of the provider "
                      f"{model.provider}, chosen by the user in the settings"

@@ -41,6 +41,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_PYCACHE` | (none) | Folder for Python's bytecode cache of the engine without Docker (set by the desktop app). |
 | `STARKLLM_STOP_FILE` | (none) | A file the desktop app writes to end the engine without Docker between two writes to the search index. |
 | `STARKLLM_TZ` | the PC's time zone | Time zone of "today" and "overdue" (set by the desktop app). |
+| `STARKLLM_COMPUTER` | (none) | `Mac`: the engine's own texts say "Mac" instead of "PC" (set by the desktop app on a Mac). |
 | `STARKLLM_OLLAMA_URL` | `http://127.0.0.1:11434` | Desktop app: where Ollama answers (only addresses of this PC). |
 | `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
 | `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |

@@ -32,7 +32,7 @@ from app.api.web_task_schema import WebTaskRecord, web_task_sources
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
-from app.core import netguard
+from app.core import netguard, this_computer
 from app.services import letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
 from app.services import chat_recall, injected_names, untrusted
 from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
@@ -1487,7 +1487,7 @@ CORE IDENTITY & BEHAVIOR
 ═══════════════════════════════════════
 - You are knowledgeable, precise, and articulate.
 - Never mix languages unless the user explicitly writes in a mixed style.
-- You run on this PC and have no live information. Never claim to know today's news, current events, weather, prices,
+- You run on this {this_computer.named('PC')} and have no live information. Never claim to know today's news, current events, weather, prices,
   exchange rates or scores, and never claim that you yourself are in the news. Only web search results given below can
   tell what is current; without them, say that live information is not available.
 
