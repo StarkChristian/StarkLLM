@@ -53,7 +53,10 @@ import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+import { letterInAnswer } from '../utils/letterInAnswer';
 import { openSideQuestions } from '../utils/sideQuestion';
+import MemoryCard from './MemoryCard';
+import { useMemoryCard } from '../hooks/useMemoryCard';
 
 // The text of a source chip under an answer: label, file names and places, each isolated, in the language and
 // direction of the answer (components/SourceChipText.js)
@@ -584,6 +587,12 @@ const ChatMessageRenderer = React.memo(({
                     <span className={styles.answerExportMenu} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx'); }}>{t('Word document (.docx)')}</button>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf'); }}>{t('PDF (.pdf)')}</button>
+                      {letterInAnswer(msg.content) && (
+                        <>
+                          <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx', true); }}>{t('Only the letter, Word (.docx)')}</button>
+                          <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf', true); }}>{t('Only the letter, PDF (.pdf)')}</button>
+                        </>
+                      )}
                     </span>
                   )}
                 </span>
@@ -657,6 +666,8 @@ export default function ChatArea({
   // the AI's memory of a long chat: meter, divider where the summary ends, the summary dialog (ChatMemory.jsx)
   const memory = useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, workspaceId });
   const dividerAt = dividerAfter(messages, memory.ctx);
+  // memory step 3: when the user leaves this chat or pauses, a small card offers what StarkLLM noticed (MemoryCard.jsx)
+  const memoryCard = useMemoryCard({ token, workspaceId, chatId, messageCount: messages.length });
   // screen readers: one line when an answer starts, the answer once when it is finished (not every streamed token)
   const [announcement, setAnnouncement] = useState('');
   const wasGenerating = useRef(isGenerating);
@@ -1025,6 +1036,7 @@ export default function ChatArea({
           token={token}
         />
       )}
+      {memoryCard.card && <MemoryCard card={memoryCard.card} token={token} onDrop={memoryCard.drop} onClose={memoryCard.close} />}
     </div>
   );
 }

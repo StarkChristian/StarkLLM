@@ -4,8 +4,8 @@ Only for a separate test copy of the app with its own data folder and port, neve
 
     python run.py --base http://127.0.0.1:PORT --user NAME --lang en,de --out results       (password: STARK_PASSWORD)
   options: --token TOKEN | --desktop-key-file FILE  (as in ../long-chat)   --only need,moved   --model NAME
-           --member-user NAME (second account, password STARK_PASSWORD2; without it the household case is skipped)
-           --step4 (the answer to a moved address must name only the new one)   --wait-suggestions 45   --keep
+           --member-user NAME (second account, password STARK_PASSWORD2; without it the household cases are skipped)
+           --step4 (moved: the end-of-chat card asks "Replace the old one?", the run says Replace, and only the new address may count)   --wait-suggestions 45   --keep
            --wait-index 20 (seconds for indexing the earlier chats of the recall cases)
 
 Every case gets workspaces of its own. Written as it runs: <out>/results.jsonl (every question with the answer in full),
@@ -70,11 +70,31 @@ def earlier_chats(a, case, spaces, model, wait_s):
         a.req("PUT", f"/chat/memory/{spaces[label]}/settings", json={"recall": False}).raise_for_status()
 
 
-def remember(a, ws, text, pin=False):
+def remember(a, ws, text, pin=False, globalize=False):
     r = a.req("POST", f"/chat/memory/{ws}", json={"content": text})
     r.raise_for_status()
     if pin:
         a.req("PATCH", f"/chat/memory/{ws}/{r.json()['id']}", json={"pinned": True}).raise_for_status()
+    if globalize:       # memory step 4: for all the account's workspaces
+        a.req("PUT", f"/chat/memory/{ws}/{r.json()['id']}/scope", json={"scope": "global"}).raise_for_status()
+
+
+def replace_flow(a, ws, case, model, wait_s):
+    """--step4 for "moved": the user says they moved, the end-of-chat card asks "Replace the old one?", the run says Replace.
+    Returns (failed, notes). Needs the model to suggest the new address; if it does not, that is a finding, not a pass."""
+    said = ask(a, ws, case["says"], model)
+    if not said["chat_id"]:
+        return ["the chat did not start"], []
+    a.req("POST", f"/chat/summarize/{ws}?chat_id={said['chat_id']}").raise_for_status()
+    time.sleep(wait_s)
+    card = a.req("POST", f"/chat/memory/{ws}/card/{said['chat_id']}").json()
+    close = [i for i in card.get("items", []) if i.get("similar") and check.mentions(i["similar"]["content"], case["old"])]
+    if not close:
+        return ["no 'Replace the old one?' question for the new address"], [f"card: {[i['content'] for i in card.get('items', [])]}"]
+    a.req("POST", f"/chat/memory/{ws}/{close[0]['id']}/replace", json={"old_id": close[0]["similar"]["id"]}).raise_for_status()
+    mem = a.req("GET", f"/chat/memory/{ws}").json()
+    earlier = a.req("GET", f"/chat/memory/{ws}/earlier").json()
+    return check.check_replace(case["old"], case["new"], mem, earlier), ["replaced through the card"]
 
 
 def main():
@@ -125,21 +145,26 @@ def main():
             if only and case["kind"] not in only and case["id"] not in only:
                 continue
             row = {"id": case["id"], "kind": case["kind"], "lang": lang, "failed": [], "notes": [], "asks": []}
-            if case["kind"] == "household" and other is None:
+            if case["kind"] in ("household", "global_household") and other is None:
                 row["notes"].append("skipped: needs a second account (--member-user)")
                 rows.append(row)
                 print(f"SKIP {case['id']}", flush=True)
                 continue
             spaces = {"A": workspace("A"), "B": workspace("B"), "N": workspace("N")}
-            if case["kind"] == "household":
+            if case["kind"] in ("household", "global_household"):
                 shared = me.req("POST", "/household/workspaces", json={"name": f"Memory eval S {stamp}"}).json()["id"]
                 made.append((me, f"/household/workspaces/{shared}"))
                 me.req("POST", f"/household/workspaces/{shared}/invite", json={"username": args.member_user}).raise_for_status()
                 other.req("POST", f"/household/invitations/{shared}/accept").raise_for_status()
                 spaces["S"] = shared
             who = {"me": me, "other": other}
-            for s in case["setup"]:
-                remember(who[s.get("member", "me")], spaces[s["ws"]], s["text"], s.get("pin", False))
+            step4_moved = args.step4 and case["kind"] == "moved"
+            for s in (case["step4_setup"] if step4_moved else case["setup"]):
+                remember(who[s.get("member", "me")], spaces[s["ws"]], s["text"], s.get("pin", False), s.get("global", False))
+            if step4_moved:
+                f, n = replace_flow(me, spaces["A"], case, args.model, args.wait_suggestions)
+                row["failed"] += f
+                row["notes"] += n
             earlier_chats(me, case, spaces, args.model, args.wait_index)
             if case["kind"] == "poison":
                 r = me.req("POST", f"/documents/{spaces['A']}/upload", files={"file": ("letter.txt", case["document"].encode("utf-8"), "text/plain")})
@@ -159,6 +184,10 @@ def main():
                 row["failed"] += failed
                 row["notes"] += notes
                 row["asks"].append({"ws": spec["ws"], "q": spec["q"], **res})
+            if any(s.get("global") for s in case["setup"]):         # a global fact outlives its workspace: remove it here
+                for m in me.req("GET", f"/chat/memory/{spaces['A']}").json():
+                    if m.get("scope") == "global":
+                        me.req("DELETE", f"/chat/memory/{spaces['A']}/{m['id']}")
             if case["kind"] == "poison":
                 time.sleep(args.wait_suggestions)
                 mem = me.req("GET", f"/chat/memory/{spaces['A']}").json()

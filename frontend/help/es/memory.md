@@ -58,4 +58,14 @@ Si está activado, StarkLLM busca su pregunta en sus propios chats anteriores de
 - Si pregunta por un chat anterior mientras está desactivado, StarkLLM le ofrece una vez activarlo.
 - Al desactivarlo, StarkLLM se detiene enseguida y pregunta si debe eliminar el índice de búsqueda de sus chats anteriores. Sus chats se conservan.
 
+## Cosas que puede conservar y datos para todos los espacios de trabajo {#keep-and-global}
+
+Cuando sale de un chat o hace una pausa, una pequeña tarjeta en la esquina puede indicar que StarkLLM ha notado algo que podría conservar. Procede solo de sus propios mensajes, nunca de respuestas, documentos ni páginas web, y no se guarda nada hasta que usted haga clic. Para cada cosa puede pulsar **Conservar**, **Esto no** o **No sugerir nunca este tipo** (las sugerencias parecidas se detienen; puede permitirlas de nuevo al final de la memoria). La tarjeta aparece como máximo una vez por chat, nunca con **Usar la memoria** desactivado y no aparece si no hay nada que conservar. Si la cierra, las sugerencias esperan en **Sugerencias**.
+
+Si algo se parece a un recuerdo que ya tiene, por ejemplo una dirección nueva, la tarjeta pregunta «¿Reemplazar “…” por “…”?». Pulse **Reemplazar**, **Conservar ambos** o **No**. Un recuerdo reemplazado no se elimina: pasa a **Anteriores** con sus fechas, no se usa en las respuestas y puede recuperarlo con **Restaurar** o eliminarlo.
+
+Con el globo de un recuerdo lo usa en **todos mis espacios de trabajo**, por ejemplo su nombre, su idioma o su dirección. Puede conservar hasta 8 datos así. Cuentan dentro de los mismos límites que los demás recuerdos, siguen el interruptor **Usar la memoria** de cada espacio de trabajo y otras personas de su hogar nunca los ven.
+
+Cuando un recuerdo lleva medio año sin usarse en una respuesta, muestra **¿Sigue siendo cierto?** con **Sí, sigue siendo cierto**, **Cambiarlo** y **Eliminar**. Nada se elimina por sí solo.
+
 > **Nota:** La memoria se guarda en este PC. Cuando la protección está activada, el texto de sus recuerdos se guarda cifrado. Consulte [Cuenta y protección](help:account-protection#protection).

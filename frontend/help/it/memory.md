@@ -58,4 +58,14 @@ Se è attivo, StarkLLM cerca la sua domanda nelle sue chat precedenti della stes
 - Se chiede di una chat precedente mentre è disattivato, StarkLLM propone una volta di attivarlo.
 - Quando lo disattiva, StarkLLM si ferma subito e chiede se eliminare l’indice di ricerca delle sue chat precedenti. Le sue chat restano.
 
+## Cose da conservare e informazioni per tutti gli spazi di lavoro {#keep-and-global}
+
+Quando esce da una chat o fa una pausa, una piccola scheda nell’angolo può indicare che StarkLLM ha notato qualcosa che potrebbe conservare. Proviene solo dai Suoi messaggi, mai da risposte, documenti o pagine web, e non viene salvato nulla finché Lei non fa clic. Per ogni cosa può scegliere **Conserva**, **Questo no** o **Non suggerire mai questo tipo** (i suggerimenti simili si fermano; può permetterli di nuovo in fondo alla memoria). La scheda compare al massimo una volta per chat, mai con **Usa la memoria** disattivato e non compare se non c’è nulla da conservare. Se la chiude, i suggerimenti restano in **Suggerimenti**.
+
+Se qualcosa assomiglia a un ricordo già presente, per esempio un nuovo indirizzo, la scheda chiede «Sostituire “…” con “…”?». Scelga **Sostituisci**, **Conserva entrambi** o **No**. Un ricordo sostituito non viene eliminato: passa in **Precedenti** con le sue date, non viene usato nelle risposte e può riportarlo indietro con **Ripristina** o eliminarlo.
+
+Con il globo su un ricordo lo usa in **tutti i miei spazi di lavoro**, per esempio il Suo nome, la Sua lingua o il Suo indirizzo. Può conservarne fino a 8. Contano negli stessi limiti degli altri ricordi, seguono l’interruttore **Usa la memoria** di ogni spazio di lavoro e le altre persone della Sua famiglia non li vedono mai.
+
+Quando un ricordo non viene usato in una risposta da sei mesi, mostra **È ancora vero?** con **Sì, è ancora vero**, **Modifica** ed **Elimina**. Nulla viene mai eliminato da solo.
+
 > **Nota:** La memoria è salvata su questo PC. Quando la protezione è attiva, il testo dei Suoi ricordi viene salvato cifrato. Veda [Account e protezione](help:account-protection#protection).

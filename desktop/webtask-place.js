@@ -9,7 +9,7 @@
 const near = (a, b) => ['x', 'y', 'width', 'height'].every((k) => Math.abs(a[k] - b[k]) <= 2);
 function createChatPlace(screen, beside) {
   let before = null; // { chat, old, min, set }
-  return {
+  const place = {
     arrange(chat, task) {
       const s = screen();
       if (!s || chat.isMaximized() || chat.isFullScreen() || chat.isMinimized()) return false;
@@ -33,7 +33,15 @@ function createChatPlace(screen, beside) {
       if (chat.isMinimized() || !chat.isVisible()) chat.showInactive();
       chat.moveTop();
     },
+    // the task window is closed, hidden or minimised (by the user or at the end of the task, also one the user had
+    // brought up himself): the chat goes back to its earlier size and place, unless the user moved it (restore). A
+    // task that goes on arranges the chat again when its window comes back. current: () => the running task or null.
+    follow(task, current) {
+      const back = () => { const now = current(); if (now) now.arranged = false; place.restore(); };
+      for (const event of ['hide', 'minimize', 'closed']) task.on(event, back);
+    },
   };
+  return place;
 }
 
 module.exports = { createChatPlace };
