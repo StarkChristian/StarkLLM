@@ -14,11 +14,11 @@ O interruptor fica no final da barra superior, em todas as páginas. Ele tem tr�
 - **Offline**: nada vai para a internet. Pesquisa na web, tarefas na web, atualizações, downloads, provedores de IA online, servidores de ferramentas e a conexão com o celular ficam desativados. Tudo o que está neste PC continua funcionando: chat, documentos, pesquisa e o modelo de IA.
 - **Confidencial**: como o Offline e, além disso, o StarkLLM não executa tarefas em uma pasta de projeto e os botões de copiar dele não colocam nada na área de transferência. Seus documentos nunca saem deste PC.
 
-Passe o cursor sobre uma posição para ler o que ela permite. Um modo mais privado é aplicado na hora. Um modo menos privado pergunta antes: escolha **Mudar para Conectado** (ou **Mudar para Offline**) para confirmar, ou **Manter privado** para manter o modo atual. Offline e Confidencial também encerram o que estiver em andamento naquele momento: downloads e respostas online param na hora. Há duas exceções: uma pesquisa na web que já está em andamento pode levar mais alguns segundos e, com o Docker, um download do próprio motor que já começou vai até o fim.
+Passe o cursor sobre uma posição para ler o que ela permite. Um modo mais privado é aplicado na hora. Um modo menos privado pergunta antes: escolha **Mudar para Conectado** (ou **Mudar para Offline**) para confirmar, ou **Manter privado** para manter o modo atual. Offline e Confidencial também encerram o que estiver em andamento naquele momento: downloads e respostas online param na hora. Há duas exceções: uma pesquisa na web que já está em andamento pode levar mais alguns segundos e, com o Docker, um download do próprio mecanismo que já começou vai até o fim.
 
-O modo é mantido depois de reiniciar e é imposto pelo aplicativo e pelo motor dele, não só pela página. Enquanto você estiver em Offline ou Confidencial, o interruptor **Pesquisa na web** e o modo **Tarefa na web** aparecem desativados no chat; o que você tinha ativado volta quando você retorna para Conectado.
+O modo é mantido depois de reiniciar e é imposto pelo aplicativo e pelo mecanismo dele, não só pela página. Enquanto você estiver em Offline ou Confidencial, o interruptor **Pesquisa na web** e o modo **Tarefa na web** aparecem desativados no chat; o que você tinha ativado volta quando você retorna para Conectado.
 
-> **Observação:** A primeira inicialização precisa da internet uma vez, para baixar o motor e um modelo de IA. Faça isso antes de mudar para Offline.
+> **Observação:** A primeira inicialização precisa da internet uma vez, para baixar o mecanismo e um modelo de IA. Faça isso antes de mudar para Offline.
 
 No aplicativo para desktop, o menu da área de notificação também mostra o modo atual.
 
@@ -29,7 +29,7 @@ Abra **Configurações** > **Privacidade e permissões**. Lá você encontra:
 - **Modo de privacidade**: o mesmo interruptor da barra superior, com uma breve explicação.
 - **O que cada modo bloqueia**: uma tabela que mostra, recurso por recurso, o que é **Permitido** e o que fica **Desativado** em cada modo.
 - No aplicativo para desktop, a seção do **Lucy by StarkLLM**, a janela de navegador usada nas tarefas na web: **Excluir os cookies e logins dele**, sua escolha para **Banners de cookies nas tarefas na web** (**Aceitar**, **Somente os necessários** ou ainda não decidido), as regras de sites que você definiu ("sempre permitido" ou "nunca", cada uma com **Remover**), **Ferramentas locais neste PC** e **Tarefas na web agendadas**. Veja [Tarefas na web](help:web-tasks).
-- **Conexões**: a lista de todas as conexões de saída do aplicativo e do motor dele, com horário, destino, finalidade, tamanho e resultado.
+- **Conexões**: a lista de todas as conexões de saída do aplicativo e do mecanismo dele, com horário, destino, finalidade, tamanho e resultado.
 
 Acima da lista, você pode mostrar **Todas** as conexões, só as que **Saíram deste PC** ou só as que foram **Bloqueadas**. Desmarque **Ao vivo** para a lista parar de se atualizar, use **Atualizar** para atualizá-la manualmente, exporte-a como **CSV** ou **JSON**, ou apague-a com **Limpar lista**.
 

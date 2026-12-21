@@ -32,7 +32,7 @@ O **Painel** é a primeira página que você vê. Ele mostra o que precisa da su
 Abaixo disso há três pequenos cartões sobre este PC:
 
 - **Hora do sistema**: o relógio.
-- **Status do sistema**: se o motor do StarkLLM e seus modelos estão prontos.
+- **Status do sistema**: se o mecanismo do StarkLLM e seus modelos estão prontos.
 - **Indicadores de mercado ao vivo**: preços de ouro, petróleo, moedas e criptomoedas. Isso fica desativado por padrão. Quando você clica em **Ativar preços ao vivo**, o StarkLLM contata o CoinGecko e o Yahoo Finance para buscar os preços. Clique em **Desativar preços ao vivo** para parar.
 
 **Chats recentes** lista seus cinco últimos chats. Clique em um para continuá-lo ou clique em **Ver tudo** para abrir a página de chats.

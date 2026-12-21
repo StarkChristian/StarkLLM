@@ -8,10 +8,10 @@ A **Caixa de entrada** mostra o que o StarkLLM leu em cada nova carta ou documen
 
 ## Trabalhar na caixa de entrada {#inbox}
 
-Abra a **Caixa de entrada** na barra lateral. Ela tem quatro abas: **Nova**, **Casos**, **Prazos** e **Todos os documentos**.
+Abra a **Caixa de entrada** na barra lateral. Ela tem quatro abas: **Novas**, **Casos**, **Prazos** e **Todos os documentos**.
 
-1. Em **Nova**, cada carta mostra o que o StarkLLM encontrou nela. Clique em um valor para vê-lo destacado na página da carta.
-2. Quando tiver resolvido uma carta, clique em **Concluído**. Para trazê-la de volta, clique em **Nova** nessa carta. Com mais de uma carta nova, você pode usar **Marcar todas como resolvidas**.
+1. Em **Novas**, cada carta mostra o que o StarkLLM encontrou nela. Clique em um valor para vê-lo destacado na página da carta.
+2. Quando tiver resolvido uma carta, clique em **Concluído**. Para trazê-la de volta, clique em **Novas** nessa carta. Com mais de uma carta nova, você pode usar **Marcar todas como resolvidas**.
 3. Para dar à carta um título seu, clique no lápis (**Renomear**), digite o título e salve.
 
 **Casos** agrupa cartas do mesmo remetente, com os números de referência e a próxima data. Clique em um caso para abrir as cartas dele.

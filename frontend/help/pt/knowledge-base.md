@@ -28,7 +28,7 @@ Abra uma pasta da lista para ver os documentos dela. Ao abri-la, o StarkLLM veri
 - **Indexar tudo**: lê todos os documentos que ainda estão aguardando.
 - **Excluir pasta**: remove a pasta da Base de conhecimento. Os arquivos no seu computador não são excluídos.
 
-Cada documento mostra seu estado (**Indexado**, **Pendente**, **Indexando** ou **Falhou**). **Pré-visualizar** mostra o texto dele, **Indexar** lê esse documento de novo. Use **Filtrar documentos…** para encontrar um arquivo e **Pesquisar pastas…** no topo para encontrar uma pasta.
+Cada documento mostra seu estado (**Indexado**, **Pendente**, **Indexando** ou **Falhou**). **Prévia** mostra o texto dele, **Indexar** lê esse documento de novo. Use **Filtrar documentos…** para encontrar um arquivo e **Pesquisar pastas…** no topo para encontrar uma pasta.
 
 ## Usar no chat {#use}
 

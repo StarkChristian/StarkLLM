@@ -48,7 +48,7 @@ import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
 import { HELP_EVENT, TOUR_EVENT } from './utils/help';
 import { helpTopicOf } from './utils/helpArticles';
-import { markTourPending, tourDue, tourDone } from './utils/tour';
+import { markTourPending, tourDue, tourDone, tourSkipped } from './utils/tour';
 import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -1772,6 +1772,7 @@ export default function App() {
     tourEndedForLucy();
     if (how === 'done') tourDone();
     if (how === 'never') tourDone({ never: true });
+    if (how === 'skip') tourSkipped();
   };
 
   // ── Not logged in ──

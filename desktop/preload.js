@@ -12,11 +12,21 @@ try {
   // the web UI shows its login instead
 }
 
+// The language the user chose is kept by the page (local storage) and by the desktop app (userData/language.json).
+// When the page's copy is gone, the desktop's is put back before the page starts, so the page never falls back to the
+// language of Windows over a choice (frontend/src/i18n/index.js reads 'starkllm_language').
+try {
+  const saved = ipcRenderer.sendSync('desktop:saved-language');
+  if (saved && !window.localStorage.getItem('starkllm_language')) window.localStorage.setItem('starkllm_language', String(saved));
+} catch {
+  // the page picks its language itself
+}
+
 contextBridge.exposeInMainWorld('starkllmDesktop', {
   onMac: process.platform === 'darwin',  // the texts say "Mac" instead of "PC" (frontend/src/i18n/thisComputer.js)
   // the interface language the user chose: dialogs and the tray menu of the desktop app follow it
   setCalendar: (calendar) => ipcRenderer.send('desktop:set-calendar', String(calendar || '')),
-  setLanguage: (code) => ipcRenderer.send('desktop:set-language', String(code || '')),
+  setLanguage: (code, chosen) => ipcRenderer.send('desktop:set-language', String(code || ''), chosen === true),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   // a chat or an answer as PDF: printed by the desktop app, saved where the user chooses (docs/roadmap-2026-12.md, R1)
   exportPdf: (html, name) => ipcRenderer.invoke('export:pdf', String(html || ''), String(name || '')),

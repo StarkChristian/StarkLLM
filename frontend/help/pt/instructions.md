@@ -1,6 +1,6 @@
 ---
 title: Instruções e modelos de prompt
-summary: Diga ao StarkLLM quem você é e como ele deve responder, dê a um espaço de trabalho uma função própria e reutilize prompts com templates.
+summary: Diga ao StarkLLM quem você é e como ele deve responder, dê a um espaço de trabalho uma função própria e reutilize prompts com modelos de prompt.
 keywords: instruções personalizadas, perfil, persona, prompt de sistema, instruções do espaço de trabalho, função, tom, estilo, modelo de prompt, templates, variáveis, reutilizar prompt
 ---
 
@@ -33,12 +33,12 @@ Se nenhum espaço de trabalho estiver ativo, a página pede que você mude para 
 Um modelo de prompt é um texto que você usa com frequência, salvo para ser inserido com dois cliques.
 
 1. No chat, escolha o botão **+** ao lado da caixa de mensagem e depois **Adicionar um modelo de prompt**.
-2. Em **Templates de prompt**, escolha **Criar**.
+2. Em **Modelos de prompt**, escolha **Criar**.
 3. Digite um **Título**, o **Conteúdo do prompt** e, se quiser, **Tags (opcional)** separadas por vírgulas.
-4. Escolha **Salvar template**.
+4. Escolha **Salvar modelo de prompt**.
 
-Para usar um template, clique nele na lista. O texto dele é adicionado à caixa de mensagem, depois do que você já digitou. Você ainda pode alterá-lo antes de enviar.
+Para usar um modelo de prompt, clique nele na lista. O texto dele é adicionado à caixa de mensagem, depois do que você já digitou. Você ainda pode alterá-lo antes de enviar.
 
-Os templates podem conter lacunas entre chaves duplas, por exemplo `{{customer}}` ou `{{date}}`. Quando você escolhe um template assim, o StarkLLM pede que você preencha cada lacuna (**Preencher variáveis do template**); escolha **Inserir prompt** para adicionar o texto pronto.
+Os modelos de prompt podem conter lacunas entre chaves duplas, por exemplo `{{customer}}` ou `{{date}}`. Quando você escolhe um modelo de prompt assim, o StarkLLM pede que você preencha cada lacuna (**Preencher variáveis do modelo de prompt**); escolha **Inserir prompt** para adicionar o texto pronto.
 
-Use **Pesquisar templates...** para encontrar um template pelo título ou pelas tags. **Editar** altera um template; **Excluir** o remove depois que você confirmar.
+Use **Pesquisar modelos de prompt...** para encontrar um modelo de prompt pelo título ou pelas tags. **Editar** altera um modelo de prompt; **Excluir** o remove depois que você confirmar.

@@ -10,7 +10,8 @@ import {
   Sparkles, 
   AlertCircle,
   CheckCircle2,
-  WifiOff
+  WifiOff,
+  Loader2
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
@@ -20,7 +21,7 @@ import { webTaskBridge } from '../utils/webTask';
 import { engineText } from '../utils/engineTexts';
 import { t, language } from '../i18n';
 import HelpButton from './HelpButton';
-import { UI_LOCALE, bytes, count } from '../utils/locale';
+import { UI_LOCALE, bytes, count, sizeOf } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
 import { readPull, PULL_UNFINISHED, OLLAMA_TOO_OLD } from '../utils/modelPull';
@@ -35,6 +36,11 @@ import { durationText, recommendationSentence, hardwareSummary } from '../utils/
 import KnotSpinner from './KnotSpinner';
 
 // offline: the privacy switch is not on Connected, so no model is downloaded (models on this PC still work)
+// a count that is not known yet: a small turning mark, read out as "Loading…"
+function CountLoading() {
+  return <span className={styles.countBadge} role="status" aria-label={t('Loading…')}><Loader2 size={11} className={styles.countSpin} aria-hidden="true" /></span>;
+}
+
 export default function ModelHubModal({ isOpen, onClose, token, offline = false, currentModel, onModelSelect }) {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState('explore'); // 'installed' | 'explore'
@@ -48,7 +54,8 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const [installedModels, setInstalledModels] = useState([]);
   // how each installed model suits web tasks (desktop app only): { name: 'good' | 'limited' | 'unsuitable' | '' }
   const [webTaskFits, setWebTaskFits] = useState({});
-  const [, setLoading] = useState(false);
+  // false until the first answer of the engine: the counts show "loading" instead of 0 (Portuguese smoke test: "0/0")
+  const [loaded, setLoaded] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All');
   const [customModelName, setCustomModelName] = useState('');
   // the model picker: this PC's hardware and the chat and image model recommended for it (engine: /models/hardware)
@@ -81,7 +88,6 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   });
 
   const loadData = async () => {
-    setLoading(true);
     try {
       const [catRes, instRes, hwRes] = await Promise.all([
         fetch(`/api/v1/chat/models/catalog?language=${language()}`, { headers: getHeaders() }),
@@ -109,7 +115,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     } catch (err) {
       console.error('Failed to load Model Hub data:', err);
     }
-    setLoading(false);
+    setLoaded(true);
   };
 
   useEffect(() => {
@@ -314,7 +320,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
         
         <div className={styles.metaRow}>
           <span className={styles.metaBadge}>
-            <HardDrive size={11} /> {model.is_installed ? model.size : t('Download: {size}', { size: model.size })}
+            <HardDrive size={11} /> {model.is_installed ? sizeOf(model.size) : t('Download: {size}', { size: sizeOf(model.size) })}
           </span>
         </div>
         <ModelFitBadge fit={model.fit} />
@@ -400,7 +406,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           >
             <Sparkles size={16} />
             <span>{t('Recommended Models')}</span>
-            <span className={styles.countBadge}>{count(catalog.length)}</span>
+            {loaded ? <span className={styles.countBadge}>{count(catalog.length)}</span> : <CountLoading />}
           </button>
           <button 
             className={`${styles.tabBtn} ${activeTab === 'installed' ? styles.tabBtnActive : ''}`}
@@ -408,7 +414,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           >
             <HardDrive size={16} />
             <span>{t('Installed Local Models')}</span>
-            <span className={styles.countBadge}>{count(installedModels.length)}</span>
+            {loaded ? <span className={styles.countBadge}>{count(installedModels.length)}</span> : <CountLoading />}
           </button>
         </div>
 
@@ -503,6 +509,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                 ))}
               </div>
 
+              {!loaded && <p className={styles.pcHardware} role="status">{t('Loading…')}</p>}
               {/* Catalog Grid */}
               <div className={styles.grid}>
                 {offered.map(catalogCard)}

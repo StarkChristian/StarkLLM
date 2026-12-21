@@ -19,7 +19,7 @@ No aplicativo para desktop:
 3. Se houver uma nova versão disponível, o StarkLLM pergunta o que fazer: **Baixar e instalar**, **Mais tarde** ou **Pular esta versão**. Quando o StarkLLM não consegue instalar a atualização sozinho, ele oferece **Abrir página de download**.
 4. Enquanto a atualização é baixada, você pode continuar trabalhando. Quando o download terminar, o StarkLLM pergunta se deve **Reiniciar agora** ou instalar **Quando eu sair**.
 
-Seus chats e documentos são mantidos, e é feito um backup do banco de dados antes de a atualização ser instalada. A primeira inicialização após uma atualização prepara o novo motor, o que pode levar alguns minutos.
+Seus chats e documentos são mantidos, e é feito um backup do banco de dados antes de a atualização ser instalada. A primeira inicialização após uma atualização prepara o novo mecanismo, o que pode levar alguns minutos.
 
 Ainda não há atualizações para a versão para Mac. No Windows, também é possível verificar pelo ícone do StarkLLM na bandeja da barra de tarefas: **Verificar atualizações...**. **Verificar atualizações ao iniciar** faz o StarkLLM procurar uma nova versão sempre que é iniciado. Na primeira inicialização, o StarkLLM pergunta uma vez se você quer isso.
 

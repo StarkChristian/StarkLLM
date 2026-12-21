@@ -33,6 +33,6 @@ Você pode enviar uma mensagem a cada 30 segundos.
 
 O formulário é a única parte da ajuda que envia algo, e só quando você clica em **Enviar**. A mensagem vai para o site do StarkLLM (www.starkllm.com), que a encaminha para a nossa caixa de correio de suporte. Nenhum documento, chat, arquivo ou configuração é enviado. Guardamos sua mensagem e seu endereço de e-mail por 90 dias e depois os excluímos.
 
-Nos modos **Offline** e **Confidencial**, o formulário não consegue enviar: ele avisa isso, e o motor do StarkLLM também recusa a conexão. Para enviar uma mensagem, mude antes para **Conectado** na barra superior. Cada mensagem que você envia aparece em **Configurações** > **Privacidade e permissões** como uma conexão com www.starkllm.com; veja [Interruptor de privacidade e rede](help:privacy#settings).
+Nos modos **Offline** e **Confidencial**, o formulário não consegue enviar: ele avisa isso, e o mecanismo do StarkLLM também recusa a conexão. Para enviar uma mensagem, mude antes para **Conectado** na barra superior. Cada mensagem que você envia aparece em **Configurações** > **Privacidade e permissões** como uma conexão com www.starkllm.com; veja [Interruptor de privacidade e rede](help:privacy#settings).
 
 > **Observação:** Como todo site, o nosso vê o seu endereço de internet quando a mensagem chega. Ele o usa só para impedir o uso indevido do formulário e não o guarda junto com a sua mensagem.

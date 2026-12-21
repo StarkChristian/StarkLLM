@@ -1,15 +1,15 @@
 ---
-title: AI Studio
+title: Estúdio de IA
 summary: Transforme os documentos de um espaço de trabalho em um podcast falado, um resumo executivo, um guia de estudo com quiz ou uma comparação.
-keywords: studio, AI studio, podcast, resumo em áudio, resumo executivo, resumo, guia de estudo, quiz, flashcards, comparação, comparar documentos, markdown
+keywords: studio, AI studio, podcast, resumo em áudio, resumo executivo, resumo, guia de estudo, quiz, flashcards, comparação, comparar documentos, markdown, estúdio de IA
 ---
 
-O AI Studio cria algo novo a partir de todos os documentos do espaço de trabalho aberto: um podcast para ouvir, um resumo executivo, um guia de estudo com quiz ou uma comparação dos documentos. Tudo é feito pelo modelo de IA neste PC.
+O Estúdio de IA cria algo novo a partir de todos os documentos do espaço de trabalho aberto: um podcast para ouvir, um resumo executivo, um guia de estudo com quiz ou uma comparação dos documentos. Tudo é feito pelo modelo de IA neste PC.
 
-## Usar o AI Studio {#studio}
+## Usar o Estúdio de IA {#studio}
 
 1. Abra o espaço de trabalho que deseja usar.
-2. Na barra lateral, clique em **AI Studio** (abaixo do modelo de IA). A janela **StarkLLM Studio** se abre.
+2. Na barra lateral, clique em **Estúdio de IA** (abaixo do modelo de IA). A janela **StarkLLM Studio** se abre.
 3. Escolha uma aba:
    - **Resumo em áudio (podcast)**: uma conversa entre duas pessoas, Alex e Taylor, sobre os seus documentos.
    - **Resumo executivo**: destaques, riscos e próximas ações.
@@ -34,4 +34,4 @@ No resumo executivo e na comparação, clique em **Copiar** para copiar o texto 
 
 O resultado não é salvo com o espaço de trabalho. Copie ou baixe se quiser guardá-lo. Quando você gera de novo, o resultado anterior daquela aba é substituído.
 
-> **Observação:** Os resultados do Studio são feitos por IA. Eles podem deixar coisas de fora ou conter erros. Confira os detalhes importantes no documento original.
+> **Observação:** Os resultados do Estúdio são feitos por IA. Eles podem deixar coisas de fora ou conter erros. Confira os detalhes importantes no documento original.

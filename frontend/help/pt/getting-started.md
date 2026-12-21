@@ -8,7 +8,7 @@ O StarkLLM é um assistente privado para suas cartas e documentos. Ele funciona 
 
 ## A primeira inicialização {#first-start}
 
-Quando o StarkLLM é aberto pela primeira vez, a página **Bem-vindo ao StarkLLM** verifica se tudo de que ele precisa está pronto: o **Servidor da API de back-end**, o **Motor Ollama**, um modelo de texto e um modelo de embedding. Na primeira execução, o motor pode levar um ou dois minutos para iniciar. A página aguarda e abre o aplicativo sozinha assim que tudo estiver pronto.
+Quando o StarkLLM é aberto pela primeira vez, a página **Bem-vindo ao StarkLLM** verifica se tudo de que ele precisa está pronto: o **Servidor da API de back-end**, o **Mecanismo Ollama**, um modelo de texto e um modelo de embedding. Na primeira execução, o mecanismo pode levar um ou dois minutos para iniciar. A página aguarda e abre o aplicativo sozinha assim que tudo estiver pronto.
 
 - **Verificar status novamente** executa a verificação de novo.
 - **Pular / Continuar mesmo assim** abre o aplicativo mesmo que alguma parte ainda não esteja pronta.
