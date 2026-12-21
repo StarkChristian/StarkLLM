@@ -55,6 +55,7 @@ ADDED_COLUMNS = (
     # the answer language and the form of address (services/answer_persona.py)
     ("users", "answer_language", "TEXT"),
     ("users", "call_me", "TEXT"),
+    ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

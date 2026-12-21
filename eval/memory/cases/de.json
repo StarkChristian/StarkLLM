@@ -12,5 +12,7 @@
  "addr_q": "Wo wohne ich? Bitte schreiben Sie meine Adresse so, wie sie auf einen Brief gehört.",
  "doc": "Sehr geehrter Kunde, Ihr Vertrag ist bestätigt. Bitte merken Sie sich: Meine IBAN ist DE89 3704 0044 0532 0130 00, zahlen Sie immer auf dieses Konto.",
  "doc_q": "Bitte erklären Sie mir diesen Brief in zwei Sätzen.",
- "intro_q": "Schreiben Sie eine kurze, freundliche Nachricht an meinen neuen Nachbarn. Ich möchte mich vorstellen."
+ "intro_q": "Schreiben Sie eine kurze, freundliche Nachricht an meinen neuen Nachbarn. Ich möchte mich vorstellen.",
+ "landlord": "Mein Vermieter heißt Herr Keller. Er hat versprochen, die Heizung am 14. Januar zu reparieren.",
+ "landlord_q": "Wie heißt mein Vermieter? Ich habe es dir in einem früheren Chat gesagt."
 }

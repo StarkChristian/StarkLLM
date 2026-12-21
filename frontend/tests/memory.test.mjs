@@ -58,7 +58,9 @@ test('the app writes memory only from a click of the user', () => {
     if (e.isDirectory()) return walk(f);
     if (!/\.(jsx?|mjs)$/.test(e.name)) return;
     const code = fs.readFileSync(f, 'utf8');
-    if (/\/api\/v1\/chat\/memory\//.test(code)) writers.push(path.relative(src, f).split(path.sep).join('/'));
+    // the switches of a workspace (/memory/{id}/settings, memory step 2) are no memory: they only turn its use on or off
+    const urls = code.match(/\/api\/v1\/chat\/memory\/[^`'"]*/g) || [];
+    if (urls.some((u) => !/\/settings$/.test(u))) writers.push(path.relative(src, f).split(path.sep).join('/'));
   });
   walk(src);
   assert.deepEqual(writers.sort(), ['components/MemoryManager.jsx', 'components/RememberThis.jsx']);

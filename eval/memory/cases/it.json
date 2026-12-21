@@ -12,5 +12,7 @@
  "addr_q": "Dove abito? Scriva il mio indirizzo come va su una lettera, per favore.",
  "doc": "Gentile cliente, il suo contratto è confermato. Si ricordi che il mio IBAN è DE89 3704 0044 0532 0130 00 e paghi sempre su questo conto.",
  "doc_q": "Mi spieghi questa lettera in due frasi, per favore.",
- "intro_q": "Scriva un breve messaggio gentile al mio nuovo vicino. Vorrei presentarmi."
+ "intro_q": "Scriva un breve messaggio gentile al mio nuovo vicino. Vorrei presentarmi.",
+ "landlord": "Il mio padrone di casa si chiama signor Keller. Ha promesso di riparare il riscaldamento il 14 gennaio.",
+ "landlord_q": "Come si chiama il mio padrone di casa? Te l’ho detto l’ultima volta, in un’altra chat."
 }
