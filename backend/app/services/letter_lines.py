@@ -30,6 +30,11 @@ _PART = 1500  # a longer message holds a pasted text; the request stands at its 
 _PERSIAN_DIGITS = str.maketrans("0123456789", "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")
 
 
+def placeholder(language: Optional[str]) -> str:
+    """The gap for the user's name in a letter, in the language of the letter ("English", "German", ...); English when unknown."""
+    return (_LANGUAGES.get(language or "") or _LANGUAGES["English"])["blank"]
+
+
 def asks_for_letter(message: str) -> bool:
     """A letter to an office, a landlord, a school ... One to friends or family is not meant: with the lines it opened
     with "Dear Ms" or ended with "Kind regards"; without them the models write it warmly."""

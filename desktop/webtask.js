@@ -1042,7 +1042,7 @@ function openWindow() {
   });
   win.on('resize', () => { layout(); if (ui.panel) sendBar(); }); // a panel beside the page or over it
   win.on('minimize', () => { if (current && !current.scheduled) userHid = true; });
-  win.on('focus', () => { userShown = true; });
+  win.on('focus', () => { userShown = true; }); chatPlace.follow(win, () => current); // the chat goes back when the window goes
   win.on('page-title-updated', (event) => event.preventDefault());
   titleBar.follow(win, browser.HEIGHTS.tabs);
   const own = win;

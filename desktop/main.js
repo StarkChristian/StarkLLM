@@ -9,6 +9,7 @@ const { diagnose, buildErrorPage } = require('./diagnostics');
 const { startEngine, userPaths, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile, engineSecret, trust, ours, notOurs, runsWithoutDocker } = require('./engine');
 const { localFetch, appRequest, createEngineGate, PAGE_MS } = require('./engine-trust');
 const { createLocalSession } = require('./local-session');
+const saveTitle = require('./save-title');
 const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
 const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
@@ -296,6 +297,10 @@ function initApp() {
     if (!fromApp(event) || process.platform !== 'win32') return { ok: false };
     meetingArmedAt = Date.now();
     return { ok: true };
+  });
+  // the window that asks where a file of the page is saved: a normal title, not the blob address (save-title.js)
+  saveTitle.attach(session.defaultSession, {
+    t, downloadsDir: () => app.getPath('downloads'), isAppContents: (contents) => Boolean(mainWindow && !mainWindow.isDestroyed() && contents === mainWindow.webContents),
   });
   // confidential (the privacy switch): the page writes nothing to the clipboard
   const allowed = (permission, url, details) => (permission === 'display-capture'

@@ -262,3 +262,69 @@ def test_the_columns_are_added_to_an_older_database_protected_and_kept_in_a_back
     assert (user.answer_language, user.call_me) == ("fa", "Hossein Agha")
     db.close()
     engine.dispose()
+
+
+# ---- the signature of a letter written for the user (test laptop, 20 Dec 2026)
+from app.services import letter_lines  # noqa: E402
+
+
+class _Db:
+    """Stands in for the session: the letter profile row (or none)."""
+    def __init__(self, name):
+        self.name = name
+
+    def query(self, *_):
+        return self
+
+    def filter(self, *_):
+        return self
+
+    def first(self):
+        return NS(full_name=self.name) if self.name is not None else None
+
+
+def _turn(message, call_me="Hossein Agha", name=None, wished=None, lang="German"):
+    return NS(current_user=_user(call_me=call_me, id=1), req=NS(message=message), db=_Db(name), _wished=wished or [],
+              _fixed_lang=None, _lang=lang)
+
+
+def test_signature_rule_without_a_known_name_gives_the_gap_in_the_letters_language():
+    rule = ap.signature_rule("German")
+    assert "[Ihr Name]" in rule and "[your name]" not in rule
+    assert "is never the signature" in rule
+    assert "Agha" in rule and "belongs to another person" in rule
+    assert "[your name]" in ap.signature_rule(None)
+
+
+def test_signature_rule_with_a_known_name_signs_with_it():
+    rule = ap.signature_rule("German", "Hossein Rezaei")
+    assert 'Sign with the user\'s real name "Hossein Rezaei"' in rule and "[Ihr Name]" not in rule
+    assert "form of address" in rule and "never use it as the user's name or signature" in rule
+
+
+@pytest.mark.parametrize("language,gap", [("English", "[your name]"), ("German", "[Ihr Name]"), ("Persian", "[\u0646\u0627\u0645 \u0634\u0645\u0627]"),
+                                          ("Arabic", "[\u0627\u0633\u0645\u0643]"), ("Turkish", "[Ad\u0131n\u0131z]"), ("Chinese", "[\u60a8\u7684\u59d3\u540d]"),
+                                          ("Japanese", "\uff3b\u304a\u540d\u524d\uff3d"), ("Spanish", "[su nombre]"), ("French", "[votre nom]"), ("Italian", "[il suo nome]")])
+def test_the_gap_exists_in_all_ten_languages(language, gap):
+    assert letter_lines.placeholder(language) == gap
+    assert gap in ap.signature_rule(language)
+
+
+def test_call_me_paragraph_says_it_is_not_the_signature():
+    assert "never sign with it" in ap.section(_user(call_me="Hossein Agha"))
+
+
+def test_signature_reminder_for_a_letter_request_or_a_form_of_address():
+    letter = ap.signature_reminder(_turn("Schreibe einen Brief an NordNetz: Ich kündige meinen Vertrag.", call_me=None))
+    assert "[Ihr Name]" in letter and letter.endswith("\n")
+    assert ap.signature_reminder(_turn("What is the weather like?", call_me=None)) == ""
+    assert "SIGNATURE" in ap.signature_reminder(_turn("hello", call_me="Hossein Agha"))
+    known = ap.signature_reminder(_turn("hello", name="Hossein Rezaei"))
+    assert '"Hossein Rezaei"' in known
+    assert "[your name]" in ap.signature_reminder(_turn("hello", wished=["English"]))
+
+
+def test_known_name_reads_the_letter_profile_and_survives_a_failure():
+    assert ap.known_name(_Db("  Hossein   Rezaei "), 1) == "Hossein Rezaei"
+    assert ap.known_name(_Db(None), 1) == ""
+    assert ap.known_name(object(), 1) == ""

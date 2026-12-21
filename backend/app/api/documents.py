@@ -18,6 +18,7 @@ from app.core.config import settings
 from app.core import netguard
 import requests
 from app.services import vault
+from app.services import read_progress
 from app.core.protection import ProtectionLocked, protection
 from app.services import label_search
 from app.services import household
@@ -163,8 +164,9 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # Run the synchronous rag_service call
         more = {"rebuild": True} if rebuild else {}
         # read to its end: from here on only the embedding is cut off when StarkLLM is closed, which may happen often
-        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
-                                 on_read=lambda: _note_resume(doc_id, 0), **more)
+        with read_progress.track(doc_id):  # the page being read is shown in the document list
+            rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
+                                     on_read=lambda: _note_resume(doc_id, 0), **more)
         if not _document_exists(doc_id):
             # deleted while it was being indexed (Delete is no longer disabled then): no vectors may stay behind
             try:
@@ -1100,6 +1102,7 @@ def get_documents(
             "status": effective_status,
             "error_message": d.error_message,
             "summary_status": d.summary_status,
+            "reading_page": read_progress.of(d.id) if d.status in read_progress.IN_PROGRESS else None,  # [page, pages in all]
             "added_by": added.get(d.added_by),   # shared workspace: who added it
         })
 
@@ -1133,7 +1136,8 @@ def get_document_status(
     if not exists and doc.status == DocStatus.INDEXED:
         effective_status = "missing"
 
-    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message}
+    return {"id": doc.id, "status": effective_status, "error_message": doc.error_message,
+            "reading_page": read_progress.of(doc.id) if doc.status in read_progress.IN_PROGRESS else None}
 
 
 @router.get("/{workspace_id}/preview/{document_id}")
