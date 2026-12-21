@@ -42,6 +42,10 @@ jobs:
         working-directory: desktop
         run: npx electron-builder --win --x64 --publish never
 
+      - name: Electron fuses of the built app
+        working-directory: desktop
+        run: node build/check-fuses.js dist/win-unpacked/StarkLLM.exe
+
       - name: Installer installs the app with its engine files
         shell: pwsh
         run: |
