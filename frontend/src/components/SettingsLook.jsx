@@ -84,10 +84,14 @@ export function FontRow({ icon }) {
       <p className="text-look-sample">{t('This is how your text looks. Choose what is easy for you to read.')}</p>
     )}>
       <span className={styles.sizeSteps}>
-        <button type="button" className={styles.button} onClick={() => change({ size: stepSize(look.size, -1) })} dir="ltr" disabled={at <= 0} aria-label={t('Smaller text')} title={t('Smaller text')}>A&minus;</button>
+        <button type="button" className={styles.button} onClick={() => change({ size: stepSize(look.size, -1) })} dir="ltr" disabled={at <= 0} title={t('Smaller text')}>
+          <span aria-hidden="true">A&minus;</span><span className="sr-only">{t('Smaller text')}</span>
+        </button>
         <Slider id="set-text-size" min={0} max={SIZES.length - 1} step={1} value={at} text={percent(look.size)}
           onChange={(i) => change({ size: SIZES[i] })} aria-label={nameOf('font-size')} />
-        <button type="button" className={styles.button} onClick={() => change({ size: stepSize(look.size, 1) })} dir="ltr" disabled={at >= SIZES.length - 1} aria-label={t('Bigger text')} title={t('Bigger text')}>A+</button>
+        <button type="button" className={styles.button} onClick={() => change({ size: stepSize(look.size, 1) })} dir="ltr" disabled={at >= SIZES.length - 1} title={t('Bigger text')}>
+          <span aria-hidden="true">A+</span><span className="sr-only">{t('Bigger text')}</span>
+        </button>
       </span>
       {look.size !== DEFAULT_SIZE && <button type="button" className={styles.button} onClick={() => change({ size: DEFAULT_SIZE })}>{t('Normal size')}</button>}
     </SettingRow>
