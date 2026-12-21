@@ -11,8 +11,8 @@ name: Checks
 #   languages the repository holds only English and German text (docs/RULES.md, R2), and the in-app help covers
 #             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py);
 #             the release gate: one desktop version everywhere (scripts/release/versions.py)
-#   backend   the backend tests (backend-tests.yml, online and without any network), for every change that backend
-#             tests read (backend/, frontend/src, docs/, ...)
+#   backend   the backend tests (backend-tests.yml, online and without any network, each in four parts),
+#             for every change that backend tests read (backend/, frontend/src, docs/, ...)
 #   gate      always runs and fails when any job above failed or was cancelled; a job skipped because the change does
 #             not touch what it reads counts as passed. This one job is meant to be the required check on main.
 # frontend and accessibility are skipped when a pull request changes nothing they read; on main and when started by
@@ -67,7 +67,7 @@ jobs:
           fi
           if [ ! -s files.txt ] || [ "$(wc -l < files.txt)" -ge "$limit" ]; then everything; fi
           # the backend tests read these files outside backend/ as well (the list backend-tests.yml used to have)
-          if grep -qE '^(backend/|tests/injection/|frontend/src/|frontend/package\.json$|frontend/public/third-party-licenses\.txt$|desktop/build/fetch-runtimes\.js$|docs/|NOTICE$|THIRD-PARTY\.md$|\.github/workflows/(native-engine-package|backend-tests|checks)\.yml$)' files.txt; then b=true; else b=false; fi
+          if grep -qE '^(backend/|tests/injection/|frontend/src/|frontend/package\.json$|frontend/public/third-party-licenses\.txt$|desktop/build/fetch-runtimes\.js$|scripts/ci/|docs/|NOTICE$|THIRD-PARTY\.md$|\.github/workflows/(native-engine-package|backend-tests|checks)\.yml$)' files.txt; then b=true; else b=false; fi
           if [ -z "$PR" ]; then
             # on main every check except the backend tests always runs
             f=true; u=true
