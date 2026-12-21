@@ -354,7 +354,8 @@ def test_which_languages_a_script_is_read_with(folder):
     assert svc.script_languages("Han") == ["chi_sim", "jpn", "eng"]
     assert svc.script_languages("Japanese") == ["jpn", "eng"]
     assert svc.script_languages("Latin") == [] and svc.script_languages(None) == []
-    assert svc.script_languages("Cyrillic") == []          # nothing of it installed: the vision model and the hint
+    assert svc.script_languages("Cyrillic") == ["rus", "eng"]  # a Cyrillic page is read with the Russian file that comes along
+    assert svc.script_languages("Greek") == []              # nothing of it installed: the vision model and the hint
     status["languages"] = ["ara", "fas", "eng"]
     assert svc.script_languages("Arabic") == []            # read with these anyway
     status["languages"] = ["fas", "ara", "eng", "deu"]     # Persian is ticked beside German: German spoils the page
