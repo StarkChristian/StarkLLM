@@ -22,6 +22,8 @@ export const SETTINGS = [
   { id: 'shortcuts', page: 'look', old: 'shortcuts' },
 
   { id: 'model', page: 'answers', old: 'model' },
+  { id: 'answer-language', page: 'answers', old: 'instructions' },
+  { id: 'call-me', page: 'answers', old: 'instructions' },
   { id: 'about-you', page: 'answers', old: 'instructions' },
   { id: 'instructions', page: 'answers', old: 'instructions' },
   { id: 'workspace-instructions', page: 'answers', old: 'workspace-prompt' },

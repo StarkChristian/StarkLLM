@@ -24,6 +24,7 @@ from app.core.config import settings
 from app.core.protection import ProtectionLocked, protection
 from app.db.session import get_db
 from app.db.models import EndedSession, User, Workspace
+from app.services import answer_persona
 
 router = APIRouter()
 
@@ -74,6 +75,8 @@ class UserResponse(BaseModel):
     username: str
     profile_context: Optional[str] = None
     custom_instructions: Optional[str] = None
+    answer_language: Optional[str] = None
+    call_me: Optional[str] = None
     default_model: Optional[str] = None
     temperature: Optional[float] = None
     top_p: Optional[float] = None
@@ -416,8 +419,11 @@ class ChangePasswordRequest(BaseModel):
     current_password: str = Field(default="", max_length=72)
 
 class UpdateInstructionsRequest(BaseModel):
-    profile_context: Optional[str] = None
-    custom_instructions: Optional[str] = None
+    """Only what is sent changes: the card "Keep this for all chats?" sends one value (services/answer_persona.py)."""
+    profile_context: Optional[str] = Field(None, max_length=answer_persona.TEXT_LIMIT)
+    custom_instructions: Optional[str] = Field(None, max_length=answer_persona.TEXT_LIMIT)
+    answer_language: Optional[str] = Field(None, max_length=10)   # "" or None: the language of the question
+    call_me: Optional[str] = Field(None, max_length=answer_persona.CALL_ME_LIMIT)
 
 @router.put("/instructions", response_model=UserResponse)
 def update_instructions(
@@ -425,11 +431,28 @@ def update_instructions(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    current_user.profile_context = req.profile_context
-    current_user.custom_instructions = req.custom_instructions
+    sent = req.model_dump(exclude_unset=True)
+    try:
+        if "answer_language" in sent:
+            sent["answer_language"] = answer_persona.clean_language(sent["answer_language"])
+    except ValueError:
+        raise HTTPException(status_code=422, detail="unknown_language")
+    if "call_me" in sent:
+        sent["call_me"] = answer_persona.clean_call_me(sent["call_me"])
+    for name, value in sent.items():
+        setattr(current_user, name, value)
     db.commit()
     db.refresh(current_user)
     return current_user
+
+class RuleOfferRequest(BaseModel):
+    message: str = Field("", max_length=8000)
+
+@router.post("/rule-offer")
+def rule_offer(req: RuleOfferRequest, current_user: User = Depends(get_current_user)):
+    """What a chat message sets for all chats ("always answer in Persian", "call me ..."): the card under the answer
+    asks "Keep this for all chats?". Nothing is saved here."""
+    return {"offers": answer_persona.offers(req.message, current_user)}
 
 class UpdateGenerationSettingsRequest(BaseModel):
     default_model: Optional[str] = Field(None, max_length=200)

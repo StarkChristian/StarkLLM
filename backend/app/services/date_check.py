@@ -28,7 +28,7 @@ import re
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import date_facts
+from app.services import date_facts, holiday_dates
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 from app.services.locale_rules import normalize_digits
 
@@ -463,6 +463,7 @@ def _all_dates(text: str, today: date) -> List[Tuple[int, int, List[date], bool]
         days = _near_year(month, day, today) if month and day else []
         if days:
             found.append((m.start(), m.end(), days, False))
+    found += holiday_dates.find(text)  # "Weihnachten 2026": the named day with its year
     found.sort(key=lambda x: (x[0], -(x[1] - x[0])))
     out = []
     for f in found:
@@ -573,6 +574,9 @@ def wrong_weekday_words(answer: str, today: date, question: str = ""):
     text = _unmarked(text)
     out = []
     found = _all_dates(text, today)
+    if not found and WEEKDAY_ASKED.search(question or ""):
+        return _asked_holiday(text, question, today)
+    named_days = {(h[0], h[1]) for h in holiday_dates.find(text)}
     said_by = [_said_beside(text, f, found) for f in found]
     if all(said is None for said in said_by) and WEEKDAY_ASKED.search(question or ""):
         said_by = [_asked_alone(text, found)] + [None] * (len(found) - 1) if found else []
@@ -588,9 +592,24 @@ def wrong_weekday_words(answer: str, today: date, question: str = ""):
         if any(d.weekday() == said for d in possible):
             continue
         written = original[s:e].strip()
+        if (s, e) in named_days:  # "Der Weihnachten 2026 ist ein ..." reads wrong: the day is quoted as its date
+            written = f"{right.day}.{right.month}.{right.year}"
         if all(o[:2] != (written, right.weekday()) for o in out):
             out.append((written, right.weekday(), (ws, we)))
     return out
+
+
+def _asked_holiday(text: str, question: str, today: date):
+    """"Which weekday is Weihnachten 2026?" - "Donnerstag.": the answer names no date, the question a named day (holiday_dates).
+    The day is quoted as day.month.year; the answer's one weekday is checked."""
+    held = [h for h in _all_dates(normalize_digits(question), today) if h in holiday_dates.find(normalize_digits(question))]
+    if len({h[2][0] for h in held}) != 1:
+        return []
+    said = _asked_alone(text, held)
+    right = held[0][2][0]
+    if said is None or said[0] == right.weekday():
+        return []
+    return [(f"{right.day}.{right.month}.{right.year}", right.weekday(), (said[1], said[2]))]
 
 
 def weekday_name(i: int, language: Optional[str]) -> str:

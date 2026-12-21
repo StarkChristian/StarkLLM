@@ -66,21 +66,22 @@ EVIDENCE_CHARS = 700
 EVIDENCE_PER_SOURCE = 3
 
 
-def _sources_used(sources_json: str, answer: str, passages=None, always=(), known=()) -> str:
+def _sources_used(sources_json: str, answer: str, passages=None, always=(), known=(), told: str = "") -> str:
     """The saved sources of an answer: the workspace and knowledge-base sources reduced to the documents the answer
     used (services/answer_sources.py, N36); everything retrieved stays under "searched". passages: the text the
     answer was given; quotations of the answer that are not in it are listed under "unverified_quotes" (N44), only
-    when the answer was given passages, and never for the texts in known (the turn's tool result)."""
+    when the answer was given passages, and never for the texts in known (the turn's tool result). told: what the user wrote
+    earlier in this chat (answer_sources.py)."""
     from app.services.answer_sources import best_guess, used_labels
     from app.services import photo_check, quote_check
     try:
         data = json.loads(sources_json)
         evidence = data.get("evidence") or []
-        used = set(used_labels(answer, evidence))
+        used = set(used_labels(answer, evidence, told))
         used |= {e.get("ui") or e.get("label") for e in evidence if e.get("file") in always}
         if not used and data.get("mode") == "documents":
             # a question about the documents keeps the document its answer shares the most with (#677)
-            used = set(best_guess(answer, evidence))
+            used = set(best_guess(answer, evidence, told))
         known = {e.get("ui") or e.get("label") for e in evidence}
         for key in ("ws", "kb"):
             listed = data.get(key) or []
