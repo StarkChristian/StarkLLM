@@ -3068,5 +3068,18 @@
   "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "このスキャンは読み取りにくかったため、日付や金額などの数字が誤っていたり、抜けていたりする場合があります。原本でご確認ください。",
   "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "これらのスキャンは読み取りにくかったため、この一覧では日付や金額が抜けていたり、誤っていたりする場合があります：{files}。原本でご確認ください。",
   "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "このスキャンは読み取りにくかったため、期限が抜けている場合があります。お書きになる前に原本をご確認ください。",
-  "Hard-to-read scan, please check": "読み取りにくいスキャンです。ご確認ください"
+  "Hard-to-read scan, please check": "読み取りにくいスキャンです。ご確認ください",
+  "Font": "フォント",
+  "letters, typeface, easy to read, dyslexia, serif": "文字, 書体, 読みやすい, ディスレクシア, セリフ",
+  "Standard": "標準",
+  "Font of the computer": "コンピューターのフォント",
+  "Easy to read": "読みやすい",
+  "Book (serif)": "本（セリフ体）",
+  "For dyslexia": "ディスレクシア向け",
+  "Also with Ctrl+Plus and Ctrl+Minus; Ctrl+0 sets it back.": "Ctrl+プラス と Ctrl+マイナス でも変えられます。Ctrl+0 で標準に戻ります。",
+  "This is how your text looks. Choose what is easy for you to read.": "文字はこのように表示されます。読みやすいものを選んでください。",
+  "Smaller text": "文字を小さく",
+  "Bigger text": "文字を大きく",
+  "Normal size": "標準のサイズ",
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "ペルシア語、アラビア語、中国語、日本語の文字はそれぞれの書体のままです。"
 }

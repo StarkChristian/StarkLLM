@@ -3068,5 +3068,18 @@
   "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "Dieser Scan war schwer lesbar, daher können Daten, Beträge und andere Zahlen falsch sein oder fehlen. Bitte prüfen Sie sie im Original.",
   "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "Diese Scans waren schwer lesbar, daher kann in dieser Liste ein Datum oder ein Betrag fehlen oder falsch sein: {files}. Bitte prüfen Sie sie im Original.",
   "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "Dieser Scan war schwer lesbar, daher kann eine Frist fehlen. Bitte prüfen Sie das Original, bevor Sie schreiben.",
-  "Hard-to-read scan, please check": "Schwer lesbarer Scan, bitte prüfen"
+  "Hard-to-read scan, please check": "Schwer lesbarer Scan, bitte prüfen",
+  "Font": "Schrift",
+  "letters, typeface, easy to read, dyslexia, serif": "Buchstaben, Schriftart, gut lesbar, Legasthenie, Serifen",
+  "Standard": "Standard",
+  "Font of the computer": "Schrift des Computers",
+  "Easy to read": "Leicht zu lesen",
+  "Book (serif)": "Buch (mit Serifen)",
+  "For dyslexia": "Bei Legasthenie",
+  "Also with Ctrl+Plus and Ctrl+Minus; Ctrl+0 sets it back.": "Auch mit Strg+Plus und Strg+Minus; Strg+0 stellt sie zurück.",
+  "This is how your text looks. Choose what is easy for you to read.": "So sieht Ihr Text aus. Wählen Sie, was Sie gut lesen können.",
+  "Smaller text": "Kleinere Schrift",
+  "Bigger text": "Größere Schrift",
+  "Normal size": "Normale Größe",
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "Persischer, arabischer, chinesischer und japanischer Text behält seine eigenen Buchstaben."
 }
