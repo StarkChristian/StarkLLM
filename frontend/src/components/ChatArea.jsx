@@ -53,6 +53,7 @@ import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+import { letterInAnswer } from '../utils/letterInAnswer';
 import { openSideQuestions } from '../utils/sideQuestion';
 import MemoryCard from './MemoryCard';
 import { useMemoryCard } from '../hooks/useMemoryCard';
@@ -586,6 +587,12 @@ const ChatMessageRenderer = React.memo(({
                     <span className={styles.answerExportMenu} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx'); }}>{t('Word document (.docx)')}</button>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf'); }}>{t('PDF (.pdf)')}</button>
+                      {letterInAnswer(msg.content) && (
+                        <>
+                          <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx', true); }}>{t('Only the letter, Word (.docx)')}</button>
+                          <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf', true); }}>{t('Only the letter, PDF (.pdf)')}</button>
+                        </>
+                      )}
                     </span>
                   )}
                 </span>

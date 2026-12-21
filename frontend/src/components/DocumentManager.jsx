@@ -388,6 +388,8 @@ export default function DocumentManager({
   if (!isOpen) return null;
 
   const isInProgress = (doc) => IN_PROGRESS_STATUSES.includes(doc.status);
+  // the page a long scan is read at (backend services/read_progress.py): [page, pages in all]
+  const readingPage = (doc) => (Array.isArray(doc.reading_page) ? ` (${t('Page {page} of {total}', { page: doc.reading_page[0], total: doc.reading_page[1] })})` : '');
   // layered summaries of large documents (backend services/summaries.py): "queued" or "<done>/<total>"
   const summaryProgress = (s) => {
     if (s === 'queued') return t('Summary waiting');
@@ -820,7 +822,7 @@ export default function DocumentManager({
                           <>
                             <span className={styles.metaDot}>•</span>
                             <span style={{ color: '#f59e0b', fontSize: '0.7rem' }}>
-                              {STATUS_CONFIG[doc.status]?.label ?? doc.status}…
+                              {STATUS_CONFIG[doc.status]?.label ?? doc.status}…{readingPage(doc)}
                             </span>
                           </>
                         )}
@@ -947,7 +949,7 @@ export default function DocumentManager({
                     gap: 8,
                   }}>
                     <Loader size={13} style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} />
-                    {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…
+                    {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…{readingPage(selectedDoc)}
                     {' '}{t('The preview and answers from this document are available once indexing is complete.')}
                   </div>
                 )}
