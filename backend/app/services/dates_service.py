@@ -17,8 +17,7 @@ from app.services.locale_rules import (
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule, type_patterns,
 )
-from app.services import locale_ru
-from app.services import cancel_day, cjk_dates, date_roles, hijri_dates, letter_periods, notice_periods, replaced_dates
+from app.services import cancel_day, cjk_dates, date_roles, hijri_dates, letter_periods, locale_ru, notice_periods, replaced_dates
 
 _MONTH_NAMES = MONTH_PATTERN
 _UPPER = "A-ZÀ-ÖØ-ÞİŞĞА-ЯЁ"  # a letter that can start a sentence, in the languages above
@@ -1506,8 +1505,7 @@ LETTER_DATE_INLINE = re.compile(
 # between the word "date" and the date: the label names another day than the letter's own
 _OTHER_DAY = re.compile(r"(?<!\w)(?:limite|límite|paiement|pago|pagamento|payment|[ée]ch\w+|venc\w+|scad\w+|due|f[äa]llig\w*|liefer\w*|livraison|"
                         r"entrega|consegna|delivery|geburt\w*|naissance|nacimiento|nascita|birth|d[ée]but|inicio|inizio|start|end|fin|fine|"
-                        r"effet|expir\w+|appointment|rendez-vous|cita|appuntamento|оплаты|плат[её]жа|доставки|рождения|начала|окончания|"
-                        r"при[её]ма|расторжения)(?!\w)", re.IGNORECASE)
+                        r"effet|expir\w+|appointment|rendez-vous|cita|appuntamento|оплаты|плат[её]жа|доставки|рождения|начала|окончания|при[её]ма)(?!\w)", re.IGNORECASE)
 
 
 def _first_date(text: str, order: str = "dmy") -> Optional[date]:
@@ -1541,8 +1539,7 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         if d:
             return d.isoformat(), m.group(0).strip()
     for m in PLACE_DATE.finditer(text):
-        rest = m.group("rest").lstrip('«“"')  # "Екатеринбург, «12» января 2027 г."
-        d = _first_date(rest, order)
+        d = _first_date(rest := m.group("rest").lstrip('«“"'), order)  # "Екатеринбург, «12» января 2027 г."
         place = text[m.start():m.start("rest")].strip()
         # "Bitte zahlen Sie 50,00 EUR bis Freitag, 11.12.2026" is a sentence, not a place
         if d and (BY_DATE.search(_lead(place + " ", len(place) + 1)) or re.search(rf"\s(?:{_DAY_NAMES}),$", place, re.IGNORECASE)
@@ -1578,8 +1575,7 @@ STANDING_LINES, STANDING_HEAD = 40, 12
 
 def _date_alone(line: str, order: str) -> Optional[date]:
     """The date a line consists of ("23 November 2026", "Montag, 23. November 2026", "Fernley, 23 November 2026")."""
-    body = line[_ALONE_LEAD.match(line).end():].strip(" .")
-    body = re.sub(r"^[«“\"](?=\d)|(?<=\d{4})\s*г(?:ода)?$", "", body)  # «12» января 2027 г.
+    body = re.sub(r"^[«“\"](?=\d)|(?<=\d{4})\s*г(?:ода)?$", "", line[_ALONE_LEAD.match(line).end():].strip(" ."))  # «12» января 2027 г.
     for p in DATE_PATTERNS:
         m = p.fullmatch(body) or p.fullmatch(line.strip(" ."))
         when = _parse(m, order) if m else None
