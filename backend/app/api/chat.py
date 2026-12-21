@@ -39,7 +39,7 @@ from app.services import cloud_keys, source_quality, retrieval_plan, judged_lett
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, this_document, whole_text
+from app.services import about_question, chat_reference, current_info, image_notice, label_search, language_guard, named_files, this_document, whole_text
 from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
@@ -716,6 +716,8 @@ async def _gather_documents(ct):
     ct.docs_available = (ws_indexed_docs > 0 or len(ct.kb_docs) > 0) and not ct.tool_result_turn and not ct.no_documents
     missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                              bool(req.use_knowledge_base)) if ct.docs_available else [])
+    ct.told = chat_reference.told(ct)  # what the user wrote earlier: figures of it are no proof that a passage was used
+    missing_terms = chat_reference.unseen(ct, missing_terms)  # a word the chat itself uses is not missing from the documents
     # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
     # N41: "the text explicitly notes that no document contains this term", then a novel's landlord got an invented wife).
     ct.missing_section = ("\nNOT IN THE DOCUMENTS (checked by StarkLLM): no document contains the word(s) "
@@ -995,7 +997,7 @@ async def _retrieve(ct):
     # such things ("Which files are in the folder?").
     ct.no_source = source_quality.no_good_source(
         list(ct.ws_results or []) + list(ct.kb_results or []), req.message,
-        strict_document_mode=bool(ct.is_rag_intent and not getattr(req, "use_web_search", False)),
+        strict_document_mode=bool(ct.is_rag_intent and not getattr(req, "use_web_search", False)), chat_answers=chat_reference.answers(ct),
         whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message), named_files=bool(ct.matched_filepaths or ct.fresh_names),
         overview=bool(ct.overview_rows), present=(None if getattr(req, "use_web_search", False) or ct.ext_tools
                  else _topic_lookup(req.workspace_id, current_user.id, bool(req.use_knowledge_base))))
@@ -1737,7 +1739,7 @@ async def _call_streamed(ct):
     def save_answer():
         chat_trace.finish(ct, ct.run.text, dict(speed, call_ms=round((time.perf_counter() - began) * 1000, 1)))
         answer_runs.save(ct.run, ct.run.text, _with_speed(_sources_used(ct.sources_json, ct.run.text, [ct.ws_context, ct.kb_context],
-                                                                  ct._valid, [req.message] if ct.tool_result_turn else ()), speed)
+                                                                  ct._valid, [req.message] if ct.tool_result_turn else (), getattr(ct, "told", "")), speed)
                          if ct.run.text.strip() else None)
 
     def produce(run):
@@ -1909,7 +1911,7 @@ async def _post_json(ct):
     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
     req, response, db = ct.req, ct.response, ct.db
     ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content) + endless_answer.note(getattr(ct, "endless", None), ct._answer_code)
-    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else ()),
+    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else (), getattr(ct, "told", "")),
                                 {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
     if not req.compare:
         ast_msg = models.Message(
