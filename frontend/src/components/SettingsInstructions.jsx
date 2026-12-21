@@ -5,6 +5,7 @@ import { BrainCircuit, CheckCircle, FileText, Save } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t, language } from '../i18n';
 import { ANSWER_LANGUAGES, CALL_ME_LIMIT, TEXT_LIMIT, counterText, languageNameIn } from '../utils/answerPersona';
+import MemorySwitches from './MemorySwitches';
 
 // puts the texts where the engine keeps them; saved: "Saved!" for a moment, failed: the text is still only here
 function useTextSaver(token) {
@@ -170,6 +171,11 @@ export function WorkspaceInstructionsPanel({ token, activeWorkspace }) {
             )}
           </div>
           {failedNote(state)}
+          {/* memory step 2: the memory switches of this workspace (also at the top of the memory panel) */}
+          <div className={styles.formGroup} style={{ marginTop: 24 }}>
+            <div className={styles.label}>{t('Memory in this workspace')}</div>
+            <MemorySwitches workspaceId={activeWorkspace.id} token={token} />
+          </div>
         </>
       )}
     </div>

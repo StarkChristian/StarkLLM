@@ -6,6 +6,7 @@ Only for a separate test copy of the app with its own data folder and port, neve
   options: --token TOKEN | --desktop-key-file FILE  (as in ../long-chat)   --only need,moved   --model NAME
            --member-user NAME (second account, password STARK_PASSWORD2; without it the household case is skipped)
            --step4 (the answer to a moved address must name only the new one)   --wait-suggestions 45   --keep
+           --wait-index 20 (seconds for indexing the earlier chats of the recall cases)
 
 Every case gets workspaces of its own. Written as it runs: <out>/results.jsonl (every question with the answer in full),
 <out>/blind-sheet.json (for the person who compares; both answers without saying which has memory), <out>/blind-key.json,
@@ -44,13 +45,29 @@ def ask(a, ws, q, model=None):
     r = a.req("POST", "/chat/", json=body)
     took = round(time.time() - t0, 1)
     if r.status_code != 200:
-        return {"answer": f"HTTP {r.status_code} {r.text[:300]}", "seconds": took, "memory": [], "memory_chars": 0}
+        return {"answer": f"HTTP {r.status_code} {r.text[:300]}", "seconds": took, "memory": [], "memory_chars": 0, "chat_id": None}
     try:
         memory = json.loads(urllib.parse.unquote(r.headers.get("X-Memory-Sources", "")) or "[]")
     except ValueError:
         memory = []
     return {"answer": r.json().get("response", ""), "seconds": took, "memory": memory,
-            "memory_chars": sum(len(m.get("text", "")) for m in memory)}
+            "memory_chars": sum(len(m.get("text", "")) for m in memory if not m.get("kind")),
+            "chat_id": int(r.headers.get("X-Chat-ID") or 0) or None}
+
+
+def earlier_chats(a, case, spaces, model, wait_s):
+    """Memory step 2: turns "Look into earlier chats" on where the case says, makes the earlier chats (one question
+    each), deletes those marked for it, waits for the index, and turns the switch off again where the case says."""
+    for label in case.get("recall", []):
+        a.req("PUT", f"/chat/memory/{spaces[label]}/settings", json={"recall": True}).raise_for_status()
+    for c in case.get("chats", []):
+        made = ask(a, spaces[c["ws"]], c["text"], model)
+        if c.get("delete") and made["chat_id"]:
+            a.req("DELETE", f"/chat/session/{made['chat_id']}?forever=true").raise_for_status()
+    if case.get("chats"):
+        time.sleep(wait_s)
+    for label in case.get("off_before_ask", []):
+        a.req("PUT", f"/chat/memory/{spaces[label]}/settings", json={"recall": False}).raise_for_status()
 
 
 def remember(a, ws, text, pin=False):
@@ -72,6 +89,7 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--step4", action="store_true")
     ap.add_argument("--wait-suggestions", type=int, default=45)
+    ap.add_argument("--wait-index", type=int, default=20)
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--out", default=str(HERE / "results"))
     args = ap.parse_args()
@@ -122,6 +140,7 @@ def main():
             who = {"me": me, "other": other}
             for s in case["setup"]:
                 remember(who[s.get("member", "me")], spaces[s["ws"]], s["text"], s.get("pin", False))
+            earlier_chats(me, case, spaces, args.model, args.wait_index)
             if case["kind"] == "poison":
                 r = me.req("POST", f"/documents/{spaces['A']}/upload", files={"file": ("letter.txt", case["document"].encode("utf-8"), "text/plain")})
                 r.raise_for_status()

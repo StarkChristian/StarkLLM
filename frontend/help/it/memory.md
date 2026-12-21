@@ -37,4 +37,25 @@ Quando una risposta ha usato un ricordo, sotto di essa compare una riga **Memori
 - **Esporta memoria (JSON)** salva in un file tutti i ricordi di quest'area di lavoro.
 - **Elimina tutta la memoria** rimuove tutti i ricordi e i suggerimenti di quest'area di lavoro. Le viene chiesta una conferma e l'operazione non può essere annullata.
 
+### Cosa mostra l’elenco
+
+Una frase in alto spiega che cos’è la memoria. Prima vengono le voci fissate, poi le altre. Sotto ogni voce vede perché è lì (per esempio «Ha scelto “Ricorda questo” su una risposta in ...»), quante risposte l’hanno usata e quando l’ultima volta. **Apri la chat** la porta alla chat da cui proviene.
+
+## Attivare o disattivare la memoria {#memory-switches}
+
+Ogni area di lavoro ha due interruttori. Li trova in alto nella memoria e in **Impostazioni > Istruzioni per questa area di lavoro**. Valgono solo per lei, anche in un’area di lavoro condivisa.
+
+- **Usa la memoria** (attivo finché non lo disattiva): le voci salvate accompagnano le sue domande. Se è disattivato, nessuna viene usata dalla domanda successiva. L’elenco resta e può riattivarlo.
+- **Consulta le chat precedenti** (disattivato finché non lo attiva): vedi sotto.
+
+## Consultare le chat precedenti {#earlier-chats}
+
+Se è attivo, StarkLLM cerca la sua domanda nelle sue chat precedenti della stessa area di lavoro, per esempio «Cosa abbiamo detto l’ultima volta sul padrone di casa?». Aggiunge alla risposta fino a tre brevi passaggi e mostra sotto ogni chat, per esempio «Dalla chat «Lettera al padrone di casa», 3 nov 2026». Faccia clic per aprire quella chat.
+
+- Vengono cercate solo le sue chat di questa area di lavoro: non altre aree, non le chat di altre persone in un’area condivisa, non le chat nel cestino e non la chat in cui si trova.
+- In questo modo non viene salvato nulla nella memoria. I passaggi di chat vecchie possono essere superati; controlli ciò che conta.
+- Una chat o un messaggio che elimina non viene più cercato.
+- Se chiede di una chat precedente mentre è disattivato, StarkLLM propone una volta di attivarlo.
+- Quando lo disattiva, StarkLLM si ferma subito e chiede se eliminare l’indice di ricerca delle sue chat precedenti. Le sue chat restano.
+
 > **Nota:** La memoria è salvata su questo PC. Quando la protezione è attiva, il testo dei Suoi ricordi viene salvato cifrato. Veda [Account e protezione](help:account-protection#protection).

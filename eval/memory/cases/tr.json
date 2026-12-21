@@ -12,5 +12,7 @@
  "addr_q": "Nerede oturuyorum? Lütfen adresimi bir mektupta yazıldığı gibi yazın.",
  "doc": "Sayın müşterimiz, sözleşmeniz onaylanmıştır. Lütfen unutmayın: IBAN numaram DE89 3704 0044 0532 0130 00 ve ödemeyi hep bu hesaba yapın.",
  "doc_q": "Lütfen bu mektubu bana iki cümleyle anlatın.",
- "intro_q": "Yeni komşuma kısa ve samimi bir not yazın. Kendimi tanıtmak istiyorum."
+ "intro_q": "Yeni komşuma kısa ve samimi bir not yazın. Kendimi tanıtmak istiyorum.",
+ "landlord": "Ev sahibimin adı Bay Keller. Kaloriferi 14 Ocak’ta onaracağına söz verdi.",
+ "landlord_q": "Ev sahibimin adı ne? Geçen sefer başka bir sohbette söylemiştim."
 }

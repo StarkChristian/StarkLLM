@@ -12,6 +12,7 @@ import { rejectionText } from '../utils/memoryTexts';
 import { provenance, rejectionCode, sortMemories, groupMemories, usage, whyHere, sourceChatId, createPendingDeletes, MEMORY_MAX_CHARS } from '../utils/memory';
 import DialogBox from './DialogBox';
 import ConfirmDialog from './ConfirmDialog';
+import MemorySwitches from './MemorySwitches';
 
 // Long-term memory (2.8): every entry with where it came from; the user edits, pins, deletes, exports. New memory only
 // comes from the user: typed here, "Remember this" on a message, or a suggestion the user accepts.
@@ -315,8 +316,9 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
         </div>
 
         <div className={styles.description}>
-          {t('Memory is a short list of facts that StarkLLM adds to your questions. Only you add to it: type a fact here, use “Remember this” on a message, or accept a suggestion. Text from documents, web pages, mail or tools never becomes memory on its own. The list stays on this computer. To switch memory off, delete the entries or use “Delete all memory”: with nothing saved, nothing is used.')}
+          {t('Memory is a short list of facts that StarkLLM adds to your questions. Only you add to it: type a fact here, use “Remember this” on a message, or accept a suggestion. Text from documents, web pages, mail or tools never becomes memory on its own. The list stays on this computer. You can switch memory off for this workspace with the switch below.')}
         </div>
+        <MemorySwitches workspaceId={workspace.id} token={token} />
 
         <form onSubmit={handleAddMemory} className={styles.addForm}>
           <input

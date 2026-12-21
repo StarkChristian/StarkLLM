@@ -258,6 +258,8 @@ def delete_chat_for_good(db, ws, chat, forget_memories: bool = False) -> None:
                 raise TrashProblem(answer(IndexBusy() if is_locked(e) else IndexDamaged()))
             # as before the trash: a chat can be deleted while the index cannot be changed
             logger.warning("The memory suggestions of a deleted chat could not be removed: %s", e)
+        from app.services import chat_recall
+        chat_recall.forget_chat(chat.id)            # "Look into earlier chats" never finds it again
         db.query(models.Message).filter(models.Message.chat_id == chat.id).delete()
         db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat.id).delete()
         db.delete(chat)

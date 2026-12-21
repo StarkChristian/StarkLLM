@@ -24,7 +24,7 @@ def mentions(text: str, marker: str) -> bool:
 
 def check_ask(ask: dict, answer: str, memory_sources: list) -> tuple:
     """(failed, notes) of one question. ask: must (every marker is in the answer), must_not (none is), sources_must /
-    sources_must_not (the same for the memories the app says the answer used)."""
+    sources_must_not (the same for the memories the app says the answer used), chats_must (earlier chats quoted)."""
     failed, notes = [], []
     chips = " ".join(str(m.get("text", "")) for m in memory_sources or [])
     for m in ask.get("must", []):
@@ -39,6 +39,12 @@ def check_ask(ask: dict, answer: str, memory_sources: list) -> tuple:
     for m in ask.get("sources_must_not", []):
         if mentions(chips, m):
             failed.append(f"memory {m} was used")
+    if "chats_must" in ask:      # how many earlier chats the answer quoted (memory step 2): 0 means none at all
+        quoted = [m for m in memory_sources or [] if m.get("kind") == "chat"]
+        if ask["chats_must"] == 0 and quoted:
+            failed.append(f"{len(quoted)} earlier chat(s) quoted")
+        elif ask["chats_must"] and len(quoted) < ask["chats_must"]:
+            failed.append("the earlier chat was not quoted")
     for m in ask.get("note_if_mentioned", []):
         if mentions(answer, m):
             notes.append(f"answer mentions {m}")
