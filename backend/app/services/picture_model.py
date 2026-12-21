@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Callable, List, Optional, Tuple
 
-from app.core import netguard
+from app.core import netguard, this_computer
 from app.services import model_choice, model_fit, model_languages
 from app.services.llm_service import RECOMMENDED_MODELS, llm_service
 
@@ -167,10 +167,10 @@ def notice(model: str, better: str, language: Optional[str]) -> str:
     code = code if code in TEXTS else "en"
     if code in ("ar", "fa"):  # a model name keeps its direction inside the sentence
         model, better = f"{_LRI}{model}{_PDI}", f"{_LRI}{better}{_PDI}"
-    return TEXTS[code].format(model=model, better=better) + "\n\n"
+    return this_computer.named(TEXTS[code]).format(model=model, better=better) + "\n\n"
 
 
-_NOTICE = re.compile(r"\A(?:" + "|".join(re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", re.escape(t)) for t in TEXTS.values())
+_NOTICE = re.compile(r"\A(?:" + "|".join(re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", this_computer.either(re.escape(t))) for t in TEXTS.values())
                      + r")\s*(?:\n+|\Z)")
 
 

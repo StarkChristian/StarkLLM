@@ -1,5 +1,14 @@
 # StarkLLM Release Notes
 
+## Version 2.8.5 — An encrypted backup can be saved by hand again
+
+- **Encrypted backup saved by hand.** On Windows, "Save the backup file…" (Settings → Backup & Restore) showed an error in earlier versions and left an empty file. StarkLLM now writes the file itself, checks that it is complete and tells you its name. If saving fails, for example because a USB drive is full, no empty or incomplete file stays, an older backup of the same name is kept, and you can try again.
+- **Please check the backups you have.** If you saved an encrypted backup by hand with an earlier version, look at the size of the file. If it is 0 bytes, it is empty: delete it and make a new backup. "Test a backup file" on the same page shows whether a file can be restored.
+
+Nothing else has changed. Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.8.4 — Quicker answers on small PCs, a cancel date you can check, more reliable backups
 
 - **Small PCs.** The AI model that StarkLLM sets up on a PC with little memory now answers at once in the chat, without thinking first. If you already use `qwen3:4b`, you keep it, and it no longer writes its thinking in front of the answer. In our test on a PC without a graphics card, two sentences took 7 seconds instead of more than 7 minutes.

@@ -6,12 +6,14 @@
 // the code to LANGUAGES (docs/adding-a-language.md). Texts that are drafted by an AI need a native speaker's review.
 const fs = require('fs');
 const path = require('path');
+const { macWords } = require('./this-computer');
 
 // by total number of speakers, largest first: the order and its source are in frontend/src/i18n/locales.js
 const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
 // languages written from right to left: their pages (start screen, unlock page, problems page, browser bar) get dir="rtl"
 const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur']);
 let current = 'en';
+let onMac = false;
 const cache = {};
 
 function dictionary(code) {
@@ -88,6 +90,13 @@ function save(dir, code) {
   return true;
 }
 
+/** On a Mac the texts say "Mac" where they say "PC" (this-computer.js): main.js says it once, at the start. */
+function setPlatform(platform) {
+  onMac = platform === 'darwin';
+}
+
+const worded = (text) => (onMac ? macWords(text) : text);
+
 /** The English text with its values filled in: for the log, which stays English whatever the user's language. */
 function format(text, values) {
   return values ? text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : text;
@@ -95,14 +104,14 @@ function format(text, values) {
 
 function t(text, values) {
   const dict = dictionary(current);
-  return format((dict && dict[text]) || text, values);
+  return format(worded((dict && dict[text]) || text), values);
 }
 
 /** The text in a language other than the interface's: a web task writes its fixed texts in the task's language. */
 function tIn(code, text, values) {
   const ok = supported(code);
   const dict = ok ? dictionary(ok) : null;
-  return format((dict && dict[text]) || text, values);
+  return format(worded((dict && dict[text]) || text), values);
 }
 
-module.exports = { t, tIn, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale };
+module.exports = { t, tIn, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale, setPlatform };
