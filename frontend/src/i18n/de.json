@@ -1865,6 +1865,7 @@
   "This answer is still being written.": "Diese Antwort wird noch geschrieben.",
   "StarkLLM is writing the answer…": "StarkLLM schreibt die Antwort…",
   "The model is loading…": "Das Modell wird geladen…",
+  "Starting Ollama (the local AI runtime)…": "Ollama (die lokale KI-Laufzeit) wird gestartet…",
   "Answer: {answer}": "Antwort: {answer}",
   "To the newest": "Zum Neuesten",
   "Questions in this chat": "Fragen in diesem Chat",

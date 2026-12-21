@@ -1865,6 +1865,7 @@
   "This answer is still being written.": "این پاسخ هنوز در حال نوشته شدن است.",
   "StarkLLM is writing the answer…": "StarkLLM در حال نوشتن پاسخ است…",
   "The model is loading…": "مدل در حال بارگذاری است…",
+  "Starting Ollama (the local AI runtime)…": "در حال اجرای Ollama (موتور هوش مصنوعی محلی)…",
   "Answer: {answer}": "پاسخ: {answer}",
   "To the newest": "رفتن به تازه‌ترین",
   "Questions in this chat": "پرسش‌های این گفتگو",

@@ -1865,6 +1865,7 @@
   "This answer is still being written.": "此回答仍在书写中。",
   "StarkLLM is writing the answer…": "StarkLLM 正在撰写回答…",
   "The model is loading…": "正在加载模型…",
+  "Starting Ollama (the local AI runtime)…": "正在启动 Ollama（本地 AI 运行环境）…",
   "Answer: {answer}": "回答：{answer}",
   "To the newest": "转到最新内容",
   "Questions in this chat": "此对话中的问题",

@@ -1865,6 +1865,7 @@
   "This answer is still being written.": "Bu yanıt hâlâ yazılıyor.",
   "StarkLLM is writing the answer…": "StarkLLM yanıtı yazıyor…",
   "The model is loading…": "Model yükleniyor…",
+  "Starting Ollama (the local AI runtime)…": "Ollama (yerel yapay zekâ motoru) başlatılıyor…",
   "Answer: {answer}": "Yanıt: {answer}",
   "To the newest": "En yeniye git",
   "Questions in this chat": "Bu sohbetteki sorular",
