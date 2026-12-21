@@ -615,8 +615,11 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     history = cap_turn_results(history, section_budgets(window, num_predict)["tool_result"])
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-    # the current turn, and the newest turns of the chat up to HISTORY_SHARE: the documents never crowd the chat out
-    need = max(_turn_tokens(history) + TURN_ROOM, min(estimate_messages(history), int(int(window) * HISTORY_SHARE)))
+    # the current turn, and the newest turns of the chat up to HISTORY_SHARE: the documents never crowd the chat out.
+    # Only the turns no summary covers yet (`fresh`) claim that room: older ones are in the summary, and a passage of the
+    # user's letter must not go for them (tests/test_question_first.py).
+    uncovered = history if fresh is None else history[max(0, len(history) - max(0, int(fresh))):]
+    need = max(_turn_tokens(history) + TURN_ROOM, min(estimate_messages(uncovered), int(int(window) * HISTORY_SHARE)))
     if budget < need:  # the documents leave the chat too little room: their last passages are left out
         head, freed, dropped = trim_documents(head, need - budget)
         if dropped:

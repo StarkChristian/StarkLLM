@@ -87,11 +87,11 @@ def command(platform: str = sys.platform, env=None, exists=os.path.exists, offli
 
 
 def reachable() -> bool:
-    """Ollama answers on its address."""
-    import requests
+    """Ollama answers on its address (through the network layer, like every other call to Ollama)."""
+    from app.core import netguard
     from app.core.config import settings
     try:
-        return requests.get(settings.OLLAMA_BASE_URL.rstrip("/") + "/api/tags", timeout=2).status_code < 500
+        return netguard.get(settings.OLLAMA_BASE_URL.rstrip("/") + "/api/tags", feature="ollama", timeout=2).status_code < 500
     except Exception:
         return False
 
