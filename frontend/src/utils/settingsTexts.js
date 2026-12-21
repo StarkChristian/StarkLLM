@@ -1,6 +1,6 @@
 // The names of the single settings (utils/settingsRegister.js) and the everyday words the search finds them by.
 // id: [name, search words, technical words that are the same in every language]. The name is the one the page shows.
-import { t } from '../i18n';
+import { t, ON_MAC } from '../i18n';
 
 // The word experts know a setting by, small under its name; the same in every language.
 export const TECHNICAL = {
@@ -26,6 +26,8 @@ export const SETTING_TEXT = {
   shortcuts: [t('Keyboard Shortcuts'), t('keys, hotkeys, keyboard'), 'Ctrl'],
 
   model: [t('AI model'), t('AI model, change the model, faster, better'), 'LLM Ollama qwen llama gemma mistral'],
+  'answer-language': [t('Answer language'), t('always answer in my language, Persian, German, language of the answers')],
+  'call-me': [t('Call me'), t('my name, how to address me, greeting')],
   'about-you': [t('About you'), t('about me, who I am, my job, my name')],
   instructions: [t('How StarkLLM should answer'), t('tone, style, short answers, polite, how to answer'), 'prompt'],
   'workspace-instructions': [t('Instructions for this workspace'), t('role, only this workspace'), 'system prompt'],
@@ -64,7 +66,7 @@ export const SETTING_TEXT = {
   protection: [t('Protection'), t('encryption, lock documents, safe')],
   'recovery-key': [t('Your recovery key'), t('lost key, new PC, unlock')],
   passphrase: [t('Start-up passphrase'), t('password, ask at the start')],
-  'drive-encryption': [t('Windows drive encryption (recommended as well)'), t('disk, device encryption'), 'BitLocker'],
+  'drive-encryption': [t('Windows drive encryption (recommended as well)'), t('disk, device encryption'), ON_MAC ? 'FileVault' : 'BitLocker'],
   'automatic-backup': [t('Automatic backup'), t('save everything, every week, copy, USB'), 'backup'],
   'make-backup': [t('Make a backup'), t('save everything, copy, file, export'), 'backup'],
   'test-backup': [t('Test a backup file'), t('check the file, does it work'), 'backup'],

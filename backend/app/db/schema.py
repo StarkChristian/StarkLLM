@@ -52,6 +52,9 @@ ADDED_COLUMNS = (
     ("documents", "trashed_at", "DATETIME"),
     ("documents", "trashed_by", "INTEGER"),
     ("documents", "trashed_status", "TEXT"),
+    # the answer language and the form of address (services/answer_persona.py)
+    ("users", "answer_language", "TEXT"),
+    ("users", "call_me", "TEXT"),
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
 )
 
