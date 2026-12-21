@@ -70,8 +70,8 @@ test('a small PC downloads the model with tools, and where that one is poor the 
   const data = loadLanguages(languagesFile(repo));
   const cpu = loadTiers(tiersFile(repo)).find((x) => x.id === 'cpu');
   assert.ok(cpu.text_also.includes('gemma3:4b'));
-  for (const code of ['en', 'de', 'es', 'fr', 'it', 'zh', 'ja', '']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
-  for (const code of ['tr', 'ar']) assert.equal(forLanguage(cpu, code, data).text, 'gemma3:4b');
+  for (const code of ['en', 'de', 'ru', 'es', 'fr', 'it', 'zh', '']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
+  for (const code of ['tr', 'ar', 'ja']) assert.equal(forLanguage(cpu, code, data).text, 'gemma3:4b');
   const fa = forLanguage(cpu, 'fa', data);
   assert.deepEqual([fa.text, fa.instead_of], ['gemma3:4b', cpu.text]);
   const first = chooseModels({ installed: [], hw: pc, language: 'fa', languages: data, recommended: fa });
@@ -83,4 +83,36 @@ test('a small PC downloads the model with tools, and where that one is poor the 
     const c = chooseModels({ installed: [mine, { name: 'nomic-embed-text', size: 3e8 }], hw: pc, language: 'fa', languages: data, recommended: fa, saved: s });
     assert.deepEqual([c.text, c.pull], [cpu.text, []]);
   }
+});
+
+test('a small PC gets the model measured as the better writer of the language of the app; larger PCs are as before', () => {
+  const data = loadLanguages(languagesFile(repo));
+  const all = loadTiers(tiersFile(repo));
+  const small = all.filter((x) => ['cpu', 'gpu_8', 'unified'].includes(x.id));
+  assert.equal(small.length, 3);
+  for (const tier of small) {
+    assert.deepEqual(tier.text_by_language, small[0].text_by_language, tier.id);
+    for (const code of ['pt', 'pt_BR', 'hi', 'hi-IN', 'id', 'fa', 'tr', 'ar', 'ja', 'ja-JP']) {
+      const got = forLanguage(tier, code, data);
+      assert.deepEqual([got.text, got.instead_of, got.vision], ['gemma3:4b', tier.text, tier.vision], `${tier.id} ${code}`);
+    }
+    for (const code of ['en', 'de', 'de-AT', 'ru', 'es', 'fr', 'zh', '', 'constructor']) assert.deepEqual(forLanguage(tier, code, data), tier, `${tier.id} ${code}`);
+  }
+  for (const tier of all.filter((x) => !small.includes(x))) {
+    assert.equal(tier.text_by_language, undefined, tier.id);
+    for (const code of ['de', 'fa', 'pt', 'en']) assert.equal(forLanguage(tier, code, data).text, tier.text, `${tier.id} ${code}`);
+  }
+  // the first start in Portuguese downloads it; whoever has a model keeps it, and nothing else is downloaded
+  const pt = forLanguage(small[0], 'pt', data);
+  const first = chooseModels({ installed: [], hw: pc, language: 'pt', languages: data, recommended: pt });
+  assert.ok(first.recommendedText && first.text === 'gemma3:4b' && first.pull.includes('gemma3:4b') && !first.pull.includes(small[0].text));
+  const mine = { name: small[0].text, size: 2.5e9, parameterSize: '4.0B' };
+  const kept = chooseModels({ installed: [mine, { name: 'nomic-embed-text', size: 3e8 }], hw: pc, language: 'pt', languages: data, recommended: pt });
+  assert.deepEqual([kept.text, kept.pull], [small[0].text, []]);
+});
+
+test('a measured model that is poor in the language, or the tier\'s own one, changes nothing', () => {
+  const tier = { id: 'x', kind: 'cpu', text: 'alpha:8b', vision: 'alpha:8b', text_by_language: { tr: 'beta:4b', ar: 'beta:4b', de: 'alpha:8b', ja: '' } };
+  assert.deepEqual(forLanguage(tier, 'ar', cases.table), { ...tier, text: 'beta:4b', instead_of: 'alpha:8b' });
+  for (const code of ['tr', 'de', 'ja', 'en']) assert.deepEqual(forLanguage(tier, code, cases.table), tier, code);
 });

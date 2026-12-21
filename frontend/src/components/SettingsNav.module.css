@@ -35,6 +35,7 @@
 .page { gap: 12px; min-height: 42px; padding: 8px 12px; font-weight: 500; }
 .page svg { flex-shrink: 0; }
 .page span, .home span { min-width: 0; overflow-wrap: anywhere; }
+.home, .page { flex-shrink: 0; }   /* big text (Settings > Look): a name on two lines makes the row taller */
 .page[aria-current] { background: var(--bg-active); color: var(--text-primary); font-weight: 600; }
 .page[aria-current] svg { color: var(--accent-bright); }
 @media (hover: hover) {

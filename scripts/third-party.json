@@ -440,6 +440,38 @@
    "where": "desktop app"
   },
   {
+   "part": "Models, voices and fonts",
+   "name": "Inter",
+   "version": "5.3.2 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/rsms/inter",
+   "where": "app (standard font)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "Atkinson Hyperlegible Next",
+   "version": "5.3.1 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/googlefonts/atkinson-hyperlegible-next",
+   "where": "app (Settings, Look, Font)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "Literata",
+   "version": "5.3.1 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/googlefonts/literata",
+   "where": "app (Settings, Look, Font)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "OpenDyslexic",
+   "version": "5.3.1 (Fontsource)",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/antijingoist/opendyslexic",
+   "where": "app (Settings, Look, Font)"
+  },
+  {
    "part": "Docker images",
    "name": "Debian packages",
    "licence": "see /usr/share/doc/*/copyright in the image",

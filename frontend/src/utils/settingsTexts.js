@@ -17,6 +17,7 @@ export const TECHNICAL = {
 export const SETTING_TEXT = {
   theme: [t('Colour theme'), t('dark, light, colours, night, background, design'), 'theme'],
   'font-size': [t('Font Size'), t('text size, letters, bigger, smaller, zoom'), 'font'],
+  font: [t('Font'), t('letters, typeface, easy to read, dyslexia, serif'), 'font family'],
   lucy: [t('Show Lucy, the helper robot'), t('robot, figure, mascot, help')],
   language: [t('Language of the app'), t('translation, interface, language of the answers'), 'language'],
   calendar: [t('Calendar'), t('date, month, year, Gregorian, Hijri')],

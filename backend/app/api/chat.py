@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import summaries, trash
+from app.services import engine_error, summaries, trash
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -40,7 +40,7 @@ from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, this_document, whole_text
-from app.services import replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
+from app.services import reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services import model_choice
@@ -367,7 +367,7 @@ async def image_question(
         except LLMBackendError as e:
             if not run.stopped:
                 run.failed = True
-                run.emit(f"\n\n⚠️ {e}")
+                run.emit(f"\n\n⚠️ {engine_error.note(e, answer_code) or e}")
         finally:
             answer_runs.save(run, run.text.strip(), json.dumps({
                 "language": answer_code, "photo_check": [] if ready or run.failed else photo_check.of_image(picture_model.strip(run.text), image_b64, name)}))
@@ -715,6 +715,8 @@ async def _gather_documents(ct):
             .all()
         )
     ct.docs_available = (ws_indexed_docs > 0 or len(ct.kb_docs) > 0) and not ct.tool_result_turn and not ct.no_documents and ct.doc_need != document_need.NONE
+    # a document still being read is not searchable: the answer says so, and the model does not call it empty
+    ct.reading_docs = [] if ct.tool_result_turn or ct.no_documents else reading_notice.reading(db, req.workspace_id, req.message, ct.is_rag_intent)
     missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                              bool(req.use_knowledge_base)) if ct.docs_available else [])
     ct.told = chat_reference.told(ct)  # what the user wrote earlier: figures of it are no proof that a passage was used
@@ -729,7 +731,7 @@ async def _gather_documents(ct):
                          "from general knowledge, say that it is not from the documents, keep it to one or two sentences "
                          "and add no names, numbers or details you are not sure of. "
                          "Never take a number from a document about something else.\n"
-                       if missing_terms else "")
+                       if missing_terms else "") + reading_notice.prompt_note(ct.reading_docs)
     # a question in another script than the letters ("我十二月需要付哪些账单？" about English letters) is also read in
     # their language: the chat model translates it once (services/query_bridge.py, cached; the search reuses it), so
     # the payment overview and the dates list are not missed. Only with a local model; None for any other question.
@@ -1263,7 +1265,8 @@ STRICT DOCUMENT RAG MODE
 {_sk["several"]}- When you write a letter for the user (cancellation, objection, request), take from the documents: the recipient's
   name and address, the user's name and address, and every reference number the letter needs (Vertragsnummer,
   Kundennummer, Versichertennummer, Steuernummer, Aktenzeichen, Kennzeichen). Leave a clear placeholder only for what
-  is in no document, such as the date and signature.
+  is in no document, such as the date. The signature is the user's real name or a gap, never the form of address
+  ("call me") and never a name from a document (see SIGNATURE at the end).
 {_sk["disagree"]}- When asked to summarize a document, cover its key terms (parties, duration, amounts, deadlines, liabilities) and add nothing that is not in the passages.
 {_sk["summaries"]}{DEADLINE_RULES}
 {ct.solar_rule}
@@ -1296,7 +1299,8 @@ DOCUMENT-AWARE MODE
 {_sk["several"]}- When you write a letter for the user (cancellation, objection, request), take from the documents: the recipient's
   name and address, the user's name and address, and every reference number the letter needs (Vertragsnummer,
   Kundennummer, Versichertennummer, Steuernummer, Aktenzeichen, Kennzeichen). Leave a clear placeholder only for what
-  is in no document, such as the date and signature.
+  is in no document, such as the date. The signature is the user's real name or a gap, never the form of address
+  ("call me") and never a name from a document (see SIGNATURE at the end).
 {_sk["disagree"]}- When asked to summarize a document, cover its key terms (parties, duration, amounts, deadlines, liabilities) and add nothing that is not in the passages.
 {_sk["summaries"]}{DEADLINE_RULES}
 {ct.solar_rule}- If the message asks for facts about the user's own company, files, people, products, contracts or data that only their documents could contain, and the passages do not contain the answer, reply that you could not find it in the provided documents (in the user's language). Do NOT guess and do NOT answer from general knowledge in that case.
@@ -1500,7 +1504,7 @@ TODAY
 - Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 {letter_lines.today_for_chat(ct)}{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
-{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
+{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.signature_reminder(ct)}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
 """
 
 
@@ -1537,7 +1541,8 @@ async def _fit_messages(ct):
     if not req.compare and total_messages % 5 == 0 and total_messages > 0:
         background_tasks.add_task(memory_service.suggest_from_conversation,
                                   [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
-                                  ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None)
+                                  ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None,
+                                  owner=(current_user.id, ct.ws.id if ct.ws else 0))
 
     # what the answer must never repeat: the instructions, without the documents, web results, memory and dates
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
@@ -1702,6 +1707,7 @@ async def _call_prepare(ct):
         ct._notice = web_off_notice.notice(ct._web_off_level, ct._notice_code) + ct._notice
     if ct.web_empty and ct.web_failed[0]:
         ct._notice = web_failed_notice.notice(ct.web_failed[0], ct._notice_code) + ct._notice
+    ct._notice = reading_notice.notice(ct.reading_docs, ct._notice_code) + ct._notice
     ct._notice = ct._current_notice + ct._notice  # live information the answer does not have (services/current_info.py)
     if ct.model_name != ct.wanted_model:
         _line = model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
@@ -1819,7 +1825,7 @@ async def _call_streamed(ct):
                     run.emit(("\n\n" if said else "") + text)
                 else:
                     run.failed = True
-                    run.emit(f"\n\n{text or ollama_restart.note(e, req.language, req.provider, req.base_url) or f'Error generating response: {e}'}", keep=False)
+                    run.emit(f"\n\n{text or ollama_restart.note(e, req.language, req.provider, req.base_url) or engine_error.note(e, ct._answer_code) or f'Error generating response: {e}'}", keep=False)
         finally:
             save_answer()
 
@@ -1901,7 +1907,7 @@ async def _call_json(ct):
                 return  # what was done is part of the chat
             raise HTTPException(status_code=e.http_status, detail=ct.content)
         if isinstance(e, LLMBackendError):
-            raise HTTPException(status_code=e.http_status, detail=str(e))
+            raise HTTPException(status_code=e.http_status, detail=engine_error.note(e, ct._answer_code) or str(e))
         raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
 
@@ -2091,7 +2097,8 @@ async def trigger_summarization(
 
         # suggestions only (from the user's own messages): nothing becomes memory before the user accepts it
         added = memory_service.suggest_from_conversation([(m.role, replaced_notice.strip(m.content)) for m in history],
-                                                     household.memory_scope(ws, current_user.id), chat_obj.id)
+                                                     household.memory_scope(ws, current_user.id), chat_obj.id,
+                                                     owner=(current_user.id, ws.id if ws else 0))
         return {"status": "Memory suggestions updated", "suggestions": added}
     except HTTPException:
         raise

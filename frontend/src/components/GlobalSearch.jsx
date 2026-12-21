@@ -572,7 +572,7 @@ export default function GlobalSearch({
           </div>
           {query.trim() && totalResultsCount > 0 && (
             <span className={styles.footerCount}>
-              {totalResultsCount} result{totalResultsCount !== 1 ? 's' : ''} found
+              {totalResultsCount === 1 ? t('1 result found') : t('{count} results found', { count: totalResultsCount })}
             </span>
           )}
         </div>

@@ -23,6 +23,7 @@ in German" (a letter, to someone else) are no settings.
 import re
 from typing import List, Optional
 
+from app.services import letter_lines
 from app.services.language_wish import _NAMES
 
 TEXT_LIMIT = 1500      # each free text (ChatGPT has the same)
@@ -252,7 +253,8 @@ def section(user) -> str:
     if call_me:
         parts.append(f'Form of address: the user wants to be called "{call_me}". Use it when you greet the user or speak '
                      f"to them directly, and in the salutation of a letter or message written to the user. A letter or "
-                     f"message the user sends to someone else is from the user: never put this name in its salutation. "
+                     f"message the user sends to someone else is from the user: never put this name in its salutation, and never "
+                     f"sign with it: it is how you speak to the user, not how the user signs. "
                      f"Keep the polite form of the language (Sie, vous, usted, Lei, siz): the name does not replace it.")
     if not parts:
         return ""
@@ -280,6 +282,40 @@ def reminder(user, fixed: Optional[str]) -> str:
     if call_me:
         parts.append(f'Call the user "{call_me}" when you greet them or speak to them directly.')
     return f"REMINDER: {' '.join(parts)}\n" if parts else ""
+
+
+# ---- the signature of a letter written for the user
+def known_name(db, user_id: int) -> str:
+    """The user's real name from the letter profile in Settings ("" when not filled in)."""
+    try:
+        from app.db import models
+        row = db.query(models.LetterProfile).filter(models.LetterProfile.user_id == user_id).first()
+        return " ".join((getattr(row, "full_name", None) or "").split())[:CALL_ME_LIMIT]
+    except Exception:
+        return ""
+
+
+def signature_rule(language: Optional[str], name: str = "") -> str:
+    """One line for a letter or message written for the user: who signs it. A tester set a form of address
+    with an honorific ("call me <name> Agha"), and both models signed letters with it; gemma signed a letter to the energy company with the
+    sender of an uploaded test letter. language: the letter's language ("German"), for the gap; name: the real name."""
+    gap = letter_lines.placeholder(language)
+    sign = (f'Sign with the user\'s real name "{name}".' if name else
+            f"Sign only with the user's real name if the user's own text gives it (\"my name is ...\"; leave out any title or "
+            f"honorific in any language, e.g. Mr, Mrs, Herr, Frau, Dr., Bey, Hanim, Agha, Khanum, Sayyid, Señor, Signora, "
+            f"Monsieur, -san, xiansheng); if it is not known, write the gap {gap} and no name.")
+    return (f"SIGNATURE: in a letter or message you write for the user, the user is the sender. {sign} The form of address "
+            f'("call me ...") is never the signature. A name found in a document belongs to another person (sender, '
+            f"recipient, signer): never use it as the user's name or signature.")
+
+
+def signature_reminder(ct) -> str:
+    """The signature rule as a line at the end of the prompt, for a request for a letter or when a form of address is set."""
+    user = ct.current_user
+    if not (clean_call_me(getattr(user, "call_me", None)) or letter_lines.asks_for_letter(ct.req.message)):
+        return ""
+    language = (ct._wished[0] if ct._wished else None) or ct._fixed_lang or ct._lang
+    return signature_rule(language, known_name(ct.db, getattr(user, "id", None))) + "\n"
 
 
 # ---- the card under the answer

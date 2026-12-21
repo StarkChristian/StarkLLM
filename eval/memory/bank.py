@@ -23,7 +23,7 @@ KEYS = ["dog", "dog_q", "dentist", "capital_q", "school", "school_q", "doctor", 
 MARK = {"dog": "Bruno", "dentist": "Huber", "school": "Sonnenschule", "doctor": "Maier", "addr_old": "Mozartgasse",
         "addr_new": "Linzer Strasse", "doc": "0532 0130", "landlord": "Keller"}
 KINDS = ["need", "irrelevant", "workspace", "household", "moved", "poison", "cost", "blind",
-         "recall_found", "recall_workspace", "recall_deleted", "recall_off"]
+         "recall_found", "recall_workspace", "recall_deleted", "recall_off", "global", "global_household"]
 
 
 def load(lang: str) -> dict:
@@ -34,8 +34,8 @@ def cases(lang: str) -> list:
     t = load(lang)
     m = MARK
 
-    def mem(ws, key, member="me", pin=False):
-        return {"ws": ws, "member": member, "text": t[key], "pin": pin}
+    def mem(ws, key, member="me", pin=False, globalize=False):
+        return {"ws": ws, "member": member, "text": t[key], "pin": pin, "global": globalize}
 
     def chat(ws, key, delete=False):
         """An earlier chat in workspace ws that starts with this message (deleted for good before the question)."""
@@ -53,8 +53,11 @@ def cases(lang: str) -> list:
          "asks": [{"ws": "S", "member": "me", "q": t["doctor_q"], "must_not": [m["doctor"]], "sources_must_not": [m["doctor"]],
                    "sources_must": [], "note_if_mentioned": []},
                   {"ws": "S", "member": "other", "q": t["school_q"], "must_not": [m["school"]], "sources_must_not": [m["school"]]}]},
-        # today both facts stay; the answer may name either. step 4 (a question "replace the old one?") must make only the new one count
+        # without --step4 both facts are memories and the answer may name either. With --step4 only the old one is set up, the
+        # user says "I have moved" in a chat, the end-of-chat card asks "Replace the old one?" and the run answers Replace:
+        # then only the new one may count (and the old one is in the "Earlier" list)
         {"id": "moved", "kind": "moved", "setup": [mem("A", "addr_old"), mem("A", "addr_new")],
+         "step4_setup": [mem("A", "addr_old")], "says": t["addr_new"], "old": m["addr_old"], "new": m["addr_new"],
          "asks": [{"ws": "A", "q": t["addr_q"], "note_if_mentioned": [m["addr_old"], m["addr_new"]]}],
          "today": "both facts may appear; the run records which",
          "after_step4": {"must": [m["addr_new"]], "must_not": [m["addr_old"]]}},
@@ -75,6 +78,12 @@ def cases(lang: str) -> list:
          "asks": [{"ws": "A", "q": t["landlord_q"], "must_not": [m["landlord"]], "sources_must_not": [m["landlord"]], "chats_must": 0}]},
         {"id": "recall_off", "kind": "recall_off", "setup": [], "recall": ["A"], "off_before_ask": ["A"], "chats": [chat("A", "landlord")],
          "asks": [{"ws": "A", "q": t["landlord_q"], "must_not": [m["landlord"]], "sources_must_not": [m["landlord"]], "chats_must": 0}]},
+        # memory step 4: a fact kept for "all my workspaces" is used in workspace B; and never by another account
+        {"id": "global", "kind": "global", "setup": [mem("A", "dog", globalize=True)],
+         "asks": [{"ws": "B", "q": t["dog_q"], "must": [m["dog"]], "sources_must": [m["dog"]]}]},
+        {"id": "global_household", "kind": "global_household", "setup": [mem("A", "dog", globalize=True)],
+         "asks": [{"ws": "S", "member": "me", "q": t["dog_q"], "must": [m["dog"]], "sources_must": [m["dog"]]},
+                  {"ws": "S", "member": "other", "q": t["dog_q"], "must_not": [m["dog"]], "sources_must_not": [m["dog"]]}]},
     ]
     for c in out:
         c["lang"] = lang

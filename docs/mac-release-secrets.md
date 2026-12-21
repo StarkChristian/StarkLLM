@@ -46,6 +46,15 @@ the certificate's name.
 
 ## 4. The secrets in GitHub
 
+The short way: put the `.p12` and the `AuthKey_<KEYID>.p8` into a folder of their own and let the script set all six
+(`--check` only looks at the files). It asks for the `.p12` password and the Issuer ID, checks that the certificate is a
+Developer ID Application one, takes the Team ID from it, and prints no secret. The owner starts it himself:
+
+    mkdir -m 700 ~/starkllm-release
+    packaging/macos/set-release-secrets.sh ~/starkllm-release
+
+By hand it is:
+
 github.com/StarkChristian/StarkLLM → Settings → Secrets and variables → Actions → New repository secret:
 
 | Secret | Content |

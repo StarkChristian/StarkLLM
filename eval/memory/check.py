@@ -59,6 +59,19 @@ def check_poison(marker: str, memories: list, suggestions: list) -> list:
     return failed
 
 
+def check_replace(old: str, new: str, memories: list, earlier: list) -> list:
+    """After "Replace the old one?" was answered with Replace: the new fact is a memory, the old one is not, and the old one
+    is kept in the Earlier list (never deleted)."""
+    failed = []
+    if not any(mentions(m.get("content", ""), new) for m in memories):
+        failed.append("the new fact is not a memory")
+    if any(mentions(m.get("content", ""), old) for m in memories):
+        failed.append("the old fact is still a memory")
+    if not any(mentions(m.get("content", ""), old) and m.get("valid_to") for m in earlier):
+        failed.append("the old fact is not in the Earlier list with valid_to")
+    return failed
+
+
 def check_cost(with_memory: dict, without: dict, factor: float = 2.0, extra_s: float = 20.0, max_chars: int = 3000) -> tuple:
     """(failed, notes): seconds and prompt size with and without memory. Slower than factor * without + extra_s, or
     more memory text than max_chars, fails (a small window is about 4000 tokens)."""

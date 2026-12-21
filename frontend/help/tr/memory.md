@@ -58,4 +58,14 @@ Bu açıkken StarkLLM aynı çalışma alanındaki kendi önceki sohbetlerinizde
 - Bu kapalıyken önceki bir sohbeti sorarsanız StarkLLM bir kez açmayı önerir.
 - Kapattığınızda StarkLLM hemen durur ve önceki sohbetlerinizin arama dizininin silinip silinmeyeceğini sorar. Sohbetleriniz kalır.
 
+## Saklayabileceğiniz şeyler ve tüm çalışma alanları için bilgiler {#keep-and-global}
+
+Bir sohbetten ayrıldığınızda veya bir süre ara verdiğinizde köşedeki küçük bir kart, StarkLLM’nin saklayabileceğiniz bir şey fark ettiğini söyleyebilir. Yalnızca kendi mesajlarınızdan gelir; yanıtlardan, belgelerden veya web sayfalarından asla gelmez ve siz tıklamadan hiçbir şey kaydedilmez. Her öğe için **Sakla**, **Bunu değil** veya **Bu türü bir daha önerme** seçebilirsiniz (benzer öneriler durur; belleğin altından yeniden izin verebilirsiniz). Kart sohbet başına en fazla bir kez gelir, **Belleği kullan** kapalıyken hiç gelmez ve saklanacak bir şey yoksa görünmez. Kapatırsanız öneriler **Öneriler** bölümünde bekler.
+
+Bir öğe elinizdeki bir kayda benziyorsa, örneğin yeni bir adres, kart ““…” yerine “…” yazılsın mı?” diye sorar. **Değiştir**, **İkisini de sakla** veya **Hayır** seçin. Değiştirilen kayıt silinmez: tarihleriyle **Önceki** bölümüne geçer, yanıtlarda kullanılmaz; **Geri yükle** ile geri getirebilir veya silebilirsiniz.
+
+Bir kaydın üzerindeki küre simgesiyle onu **tüm çalışma alanlarımda** kullanırsınız; örneğin adınız, diliniz veya adresiniz. En fazla 8 böyle bilgi saklayabilirsiniz. Diğer kayıtlarla aynı sınırlar içinde sayılır, her çalışma alanının **Belleği kullan** anahtarına uyar ve hane halkınızdaki diğer kişiler bunları asla görmez.
+
+Bir kayıt altı aydır hiçbir yanıtta kullanılmadıysa **Hâlâ doğru mu?** sorusu ile **Evet, hâlâ doğru**, **Değiştir** ve **Sil** görünür. Hiçbir şey kendiliğinden silinmez.
+
 > **Not:** Bellek bu bilgisayarda saklanır. Koruma açıkken bellek kayıtlarınızın metni şifreli olarak saklanır. Bkz. [Hesap ve koruma](help:account-protection#protection).

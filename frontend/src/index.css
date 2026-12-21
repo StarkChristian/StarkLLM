@@ -85,7 +85,7 @@
   --transition-slow:   all 0.4s ease;
 
   /* --- Sidebar --- */
-  --sidebar-width: 290px;
+  --sidebar-width: clamp(290px, 18.125rem, 32vw);   /* grows with big text, never past a third of the window */
 
   /* --- Compat alias (used in ChatArea) --- */
   --accent-color: var(--accent);

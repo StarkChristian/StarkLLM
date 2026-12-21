@@ -60,10 +60,12 @@ test('the app writes memory only from a click of the user', () => {
     const code = fs.readFileSync(f, 'utf8');
     // the switches of a workspace (/memory/{id}/settings, memory step 2) are no memory: they only turn its use on or off
     const urls = code.match(/\/api\/v1\/chat\/memory\/[^`'"]*/g) || [];
-    if (urls.some((u) => !/\/settings$/.test(u))) writers.push(path.relative(src, f).split(path.sep).join('/'));
+    // the end-of-chat card route (/card/{chat}) only reads the suggestions that exist (memory step 3)
+    if (urls.some((u) => !/\/settings$|\/card\//.test(u))) writers.push(path.relative(src, f).split(path.sep).join('/'));
   });
   walk(src);
-  assert.deepEqual(writers.sort(), ['components/MemoryManager.jsx', 'components/RememberThis.jsx']);
+  // the card (one click each: keep, replace, not this)
+  assert.deepEqual(writers.sort(), ['components/MemoryCard.jsx', 'components/MemoryManager.jsx', 'components/RememberThis.jsx']);
   const remember = fs.readFileSync(path.join(src, 'components', 'RememberThis.jsx'), 'utf8');
   assert.match(remember, /onSubmit=/);         // saved by the user's button, after the user saw (and could edit) the text
 });
