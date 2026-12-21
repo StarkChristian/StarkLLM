@@ -9,7 +9,7 @@ file itself; nothing is sent anywhere and no model is asked.
 
 Warning kinds (the UI words them): parse_error, encrypted, empty_pages, little_text, tracked_changes,
 tables_flattened, hidden_text, not_indexed, read_by_model (a vision model described it), reading_language (its
-script is in no language that is read here).
+script is in no language that is read here), hard_scan (a scan that was hard to read: dates and amounts may be missing).
 """
 import logging
 import os
@@ -18,6 +18,7 @@ import zipfile
 from typing import Dict, Iterable, List, Optional, Tuple
 
 from app.services import untrusted
+from app.services import picture_text
 from app.services.picture_text import VISION_TYPES
 
 logger = logging.getLogger(__name__)
@@ -141,6 +142,8 @@ def health(*, status: str, error_message: Optional[str], file_type: str,
         warnings.append({"kind": "reading_language", **hint})
     if vision_pages:
         warnings.append({"kind": "read_by_model", "pages": vision_pages if ext == "pdf" or len(vision_pages) > 1 else []})
+    if picture_text.hard_scan(metas):
+        warnings.append({"kind": "hard_scan", "confidence": round(sum(confidences) / len(confidences)) if confidences else None})
     unreadable = sorted({int(p) for m in metas for p in str(m.get("unreadable_pages") or "").split(",") if p.isdigit()})
     if unreadable:
         warnings.append({"kind": "unreadable_pages", "pages": unreadable, "count": len(unreadable)})

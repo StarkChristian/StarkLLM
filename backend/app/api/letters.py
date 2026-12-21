@@ -97,5 +97,5 @@ def make_draft(body: DraftIn, db: Session = Depends(get_db), current_user: model
     result = reply_letters.draft(body.kind, facts, pages, profile_of(db, current_user.id), date.today().isoformat(),
                                  ui_language=body.ui_language or "en", model=model, language=body.language,
                                  generate=llm_service.generate_chat if model else None, warnings=warnings)
-    return {**result, "scope": item["scope"], "document_id": item["id"], "workspace_id": item.get("workspace_id"),
+    return {**result, "hard_scan": bool(item.get("hard_scan")), "scope": item["scope"], "document_id": item["id"], "workspace_id": item.get("workspace_id"),
             "filename": item["filename"]}

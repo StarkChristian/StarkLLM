@@ -53,6 +53,16 @@ export function shownDeadlines(draft) {
   return [...(draft?.deadlines || [])].sort((a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999')));
 }
 
+// The amounts the inbox shows for a letter (at most three, those without a role): the one that belongs to the payment
+// date or deadline comes first (what is due, like reply_letters._main_amount), then the others in the order of the
+// letter. Without it, a policy's cover limits stood before the 446.40 to pay.
+export function dueAmounts(facts, limit = 3) {
+  const due = (facts?.amounts || []).filter((a) => !a.role);
+  const owed = (facts?.dates || []).filter((d) => (d.kind === 'payment' || d.kind === 'deadline') && d.amount)
+    .map((d) => due.find((a) => a.value === d.amount)).find(Boolean);
+  return (owed ? [owed, ...due.filter((a) => a !== owed)] : due).slice(0, limit);
+}
+
 // The profile is complete when a letter can carry the user's name and address.
 export function profileComplete(p) {
   return Boolean(p && String(p.full_name || '').trim() && String(p.street || '').trim() && String(p.city || '').trim());

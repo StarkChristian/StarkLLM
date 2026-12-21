@@ -1,0 +1,56 @@
+/* The entry card of the page "Uncensored" at the end of the Model Hub (closed, nothing opens by itself). The Model Hub
+   window is dark in every theme (its own surface), so the card has fixed colours (charcoal with one copper accent; text
+   contrast 8:1 and more) and does not follow the theme tokens. Logical properties: right-to-left languages mirror it. */
+.section { margin-top: 22px; }
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(224, 137, 75, 0.45);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 8px),
+    linear-gradient(160deg, #1d1814, #12100e);
+  color: #efe8df;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.entry:hover { border-color: #e0894b; }
+.entry:focus-visible { outline: 2px solid #f2b280; outline-offset: 2px; }
+
+.lock { flex: none; color: #e0894b; }
+.text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.title { font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; color: #f6efe7; }
+.line { font-size: 0.84rem; line-height: calc(1.4 * var(--lh-scale, 1)); color: #cfc5b9; }
+.entry > svg:last-child { flex: none; color: #e0894b; }
+
+/* the line about health: in the page it carries the copper of the page; in the question box it follows the theme */
+.health {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid rgba(224, 137, 75, 0.5);
+  border-inline-start: 4px solid #e0894b;
+  background: rgba(224, 137, 75, 0.1);
+  color: #fbe8d6;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: calc(1.45 * var(--lh-scale, 1));
+}
+.health svg { flex: none; margin-top: 2px; color: #e0894b; }
+
+.healthLight {
+  margin: 0 0 14px;
+  border-color: var(--border-color);
+  border-inline-start-color: var(--warning, #a15c00);
+  background: var(--bg-tertiary, var(--bg-secondary));
+  color: var(--text-primary);
+}
+.healthLight svg { color: var(--warning, #a15c00); }
