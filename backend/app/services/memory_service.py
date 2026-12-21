@@ -157,6 +157,9 @@ def _entry(id_: str, doc: str, meta: Optional[dict]) -> dict:
         "updated_at": meta.get("updated_at") or None,
         "pinned": bool(meta.get("pinned")),
         "edited": bool(meta.get("edited")),
+        # when an answer last had this memory in its prompt, and how many answers had it (None / 0: not used yet)
+        "last_used": meta.get("last_used") or None,
+        "used_count": meta["used_count"] if isinstance(meta.get("used_count"), int) and meta["used_count"] > 0 else 0,
     }
 
 
@@ -442,6 +445,29 @@ The user's messages:
         return facts
 
     # ------------------------------------------------------------------------------------------------ answering
+    def mark_used(self, used: List[dict]):
+        """One update per answer: the memories that went into its prompt get last_used = now and used_count + 1.
+        Never raises: a failure here must not cost the user their answer."""
+        ids = [r["id"] for r in used]
+        if not ids:
+            return
+        try:
+            coll = self.memory_collection
+            found = coll.get(ids=ids, include=["metadatas"]) or {}
+            now = _now()
+            got = found.get("ids") or []
+            metas = []
+            for m in found.get("metadatas") or []:
+                m = dict(m or {})
+                count = m.get("used_count")
+                m["used_count"] = (count if isinstance(count, int) and count > 0 else 0) + 1
+                m["last_used"] = now
+                metas.append(m)
+            if got:
+                coll.update(ids=got, metadatas=metas)
+        except Exception as e:
+            logger.warning(f"Could not note which memories an answer used: {e}")
+
     def retrieve(self, query: str, workspace_id: int) -> List[dict]:
         """The memories that go with a question: the pinned ones and the closest by meaning. Suggestions are never
         used, and an entry that addresses an AI is left out (older versions saved without the check)."""
@@ -478,6 +504,7 @@ The user's messages:
             used = self.retrieve(query, workspace_id)
         except Exception as e:
             logger.error(f"Error querying memory collection: {e}")
+        self.mark_used(used)
         text = "\n".join(f"- {r['content']}" for r in used)
         if entries:
             return text, [{"id": r["id"], "text": r["content"][:CHIP_CHARS], "pinned": r["pinned"]} for r in used]

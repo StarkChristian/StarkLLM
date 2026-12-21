@@ -18,6 +18,7 @@ import { shortcutText } from '../utils/shortcuts';
 import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
+import KeepRuleOffer from './KeepRuleOffer';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
@@ -977,6 +978,8 @@ export default function ChatArea({
               pinned={Boolean(msg.id) && isPinned(memory.ctx, msg.id)}
               onPin={msg.id && !isGenerating ? steady.setPin : null}
             />
+            {i === messages.length - 1 && i > 0 && !isGenerating && msg.role === 'assistant' && !msg.isError && messages[i - 1].role === 'user'
+              && <KeepRuleOffer token={token} question={messages[i - 1].content} />}
             {i === dividerAt && <SummaryDivider memory={memory} />}
             </div>
           ))}

@@ -34,12 +34,12 @@ from app.services.memory_service import memory_service, memory_context_and_sourc
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import injected_names, untrusted
+from app.services import answer_persona, injected_names, untrusted
 from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
-from app.services import about_question, current_info, image_notice, label_search, language_guard, named_files, this_document, whole_text
+from app.services import about_question, chat_reference, current_info, image_notice, label_search, language_guard, named_files, this_document, whole_text
 from app.services import reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
@@ -718,6 +718,8 @@ async def _gather_documents(ct):
     ct.reading_docs = [] if ct.tool_result_turn or ct.no_documents else reading_notice.reading(db, req.workspace_id, req.message, ct.is_rag_intent)
     missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                              bool(req.use_knowledge_base)) if ct.docs_available else [])
+    ct.told = chat_reference.told(ct)  # what the user wrote earlier: figures of it are no proof that a passage was used
+    missing_terms = chat_reference.unseen(ct, missing_terms)  # a word the chat itself uses is not missing from the documents
     # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
     # N41: "the text explicitly notes that no document contains this term", then a novel's landlord got an invented wife).
     ct.missing_section = ("\nNOT IN THE DOCUMENTS (checked by StarkLLM): no document contains the word(s) "
@@ -997,7 +999,7 @@ async def _retrieve(ct):
     # such things ("Which files are in the folder?").
     ct.no_source = source_quality.no_good_source(
         list(ct.ws_results or []) + list(ct.kb_results or []), req.message,
-        strict_document_mode=bool(ct.is_rag_intent and not getattr(req, "use_web_search", False)),
+        strict_document_mode=bool(ct.is_rag_intent and not getattr(req, "use_web_search", False)), chat_answers=chat_reference.answers(ct),
         whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message), named_files=bool(ct.matched_filepaths or ct.fresh_names),
         overview=bool(ct.overview_rows), present=(None if getattr(req, "use_web_search", False) or ct.ext_tools
                  else _topic_lookup(req.workspace_id, current_user.id, bool(req.use_knowledge_base))))
@@ -1213,20 +1215,7 @@ async def _fit_sections(ct):
 
     if ct._current_notice:
         ct.web_section, ct.web_empty = "", False  # NO LIVE INFORMATION says what the model may write instead
-    ct.custom_instructions_section = ""
-    if current_user.profile_context or current_user.custom_instructions:
-        parts = []
-        if current_user.profile_context:
-            parts.append(f"User Profile / Context:\n{current_user.profile_context}")
-        if current_user.custom_instructions:
-            parts.append(f"Custom Instructions:\n{current_user.custom_instructions}")
-        custom_content = "\n\n".join(parts)
-        ct.custom_instructions_section = f"""
-═══════════════════════════════════════
-USER CUSTOM INSTRUCTIONS & PERSONA
-═══════════════════════════════════════
-{custom_content}
-"""
+    ct.custom_instructions_section = answer_persona.section(current_user)  # the free texts, the answer language, "call me"
     # the retrieved text is data between markers; the prompt says so (services/untrusted.py)
     # only the model reads the weekdays in Persian: ct.ws_context, the sources and the checks keep the letter's own words
     ct.ws_block = untrusted.data_block(source_weekdays.named(ct.ws_context, source_weekdays.answer_code(ct._tool_question or req.message, answer_language_code(ct._tool_question or req.message, req.language)))) if ct.ws_context else ""
@@ -1450,12 +1439,13 @@ WEB SEARCH
 ═══════════════════════════════════════
 {ct.web_section}
 """ if ct.web_section else ""
-    ct._lang = message_language(req.message, ct._chat_lang)
-    if ct.tool_result_turn:
+    ct._fixed_lang = answer_persona.fixed_language(ct.current_user)  # Settings > Answers: "always in Persian"
+    ct._lang = ct._fixed_lang or message_language(req.message, ct._chat_lang)
+    if ct.tool_result_turn and not ct._fixed_lang:
         # the question's language, else the chat's, else the interface language: never the result line's (§52)
         ct._lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language) or ct._lang
     _ui_lang = language_name(req.language)
-    language_rule = (f"\nLANGUAGE: The user's message is in {ct._lang}. Write your whole answer in {ct._lang}, even when "
+    language_rule = answer_persona.language_rule(ct._fixed_lang) if ct._fixed_lang else (f"\nLANGUAGE: The user's message is in {ct._lang}. Write your whole answer in {ct._lang}, even when "
                      f"these instructions or the documents are in another language. Names, amounts, dates and "
                      f"reference numbers from a document stay exactly as written in it.\n" if ct._lang else
                      "\nLANGUAGE: Answer in the language of the user's message"
@@ -1512,7 +1502,7 @@ TODAY
 - Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 {letter_lines.today_for_chat(ct)}{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
-{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}
+{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
 """
 
 
@@ -1703,7 +1693,7 @@ async def _call_prepare(ct):
     # language, so a Persian question in the Arabic interface read as Arabic and Persian mixed). Kept with the answer,
     # so the app shows them in it also after the interface language changed.
     ct._notice_code = notice_language(ct._tool_question or req.message, req.language,
-                                   ct._wished[0] if len(ct._wished) == 1 else None, ct._chat_lang)
+                                   (ct._wished[0] if len(ct._wished) == 1 else None) if ct._wished else getattr(ct, "_fixed_lang", None), ct._chat_lang)
     ct.sources_json = _with_language(ct.sources_json, ct._notice_code)
     # written by rule in front of the answer; with the first words of the answer, so an answer that fails is not
     # saved as a notice alone
@@ -1750,7 +1740,7 @@ async def _call_streamed(ct):
     def save_answer():
         chat_trace.finish(ct, ct.run.text, dict(speed, call_ms=round((time.perf_counter() - began) * 1000, 1)))
         answer_runs.save(ct.run, ct.run.text, _with_speed(_sources_used(ct.sources_json, ct.run.text, [ct.ws_context, ct.kb_context],
-                                                                  ct._valid, [req.message] if ct.tool_result_turn else ()), speed)
+                                                                  ct._valid, [req.message] if ct.tool_result_turn else (), getattr(ct, "told", "")), speed)
                          if ct.run.text.strip() else None)
 
     def produce(run):
@@ -1922,7 +1912,7 @@ async def _post_json(ct):
     """Post-process: the notices around the answer, the answer saved, the headers of the response."""
     req, response, db = ct.req, ct.response, ct.db
     ct.content = ct._premise.lead(ct.content) + ct._notice + ct.content + ct._after_notes(ct.content) + endless_answer.note(getattr(ct, "endless", None), ct._answer_code)
-    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else ()),
+    saved_sources = _with_speed(_sources_used(ct.sources_json, ct.content, [ct.ws_context, ct.kb_context], ct._valid, [req.message] if ct.tool_result_turn else (), getattr(ct, "told", "")),
                                 {"prompt_tokens": getattr(ct, "prompt_tokens", None)})
     if not req.compare:
         ast_msg = models.Message(

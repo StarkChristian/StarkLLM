@@ -125,11 +125,13 @@ def _words(text: str) -> set:
     return out
 
 
-def _scores(answer: str, evidence: List[Dict]) -> list:
+def _scores(answer: str, evidence: List[Dict], told: str = "") -> list:
     """(label, named, score) of each evidence entry: named when the answer names its file; the score counts the numbers
-    and distinctive words the answer shares with its passages."""
+    and distinctive words the answer shares with its passages. told: what the user wrote earlier in the chat; a figure or
+    a word that stands there is the chat's, whatever a passage holds (a sum of two prices the user gave listed the photo
+    of a price list that held them too, 20 Dec 2026)."""
     lower = answer.lower()
-    nums, words = _numbers(answer), _words(answer)
+    nums, words = _numbers(answer) - _numbers(told), _words(answer) - _words(told)
     scored = []
     for e in evidence:
         text = "\n".join(e.get("passages") or [])
@@ -144,7 +146,7 @@ def _scores(answer: str, evidence: List[Dict]) -> list:
     return scored
 
 
-def best_guess(answer: str, evidence: List[Dict]) -> List[str]:
+def best_guess(answer: str, evidence: List[Dict], told: str = "") -> List[str]:
     """For an answer about the documents that no document passes used_labels for: the document it shares the most
     with, the one the search ranked first among equals (evidence is in the order of the search). Tablet round 16 Dec
     2026 (#677): a German answer about an Italian payslip shared only the sender's name and the year with it ("Logistica
@@ -155,7 +157,7 @@ def best_guess(answer: str, evidence: List[Dict]) -> List[str]:
     answer = answer or ""
     if not answer.strip() or not evidence or REFUSAL.search(answer) or NOT_FOUND.search(answer):
         return []
-    scored = _scores(answer, evidence)
+    scored = _scores(answer, evidence, told)
     best = max(score for _, _, score in scored)
     if best < 2:
         return []
@@ -165,13 +167,13 @@ def best_guess(answer: str, evidence: List[Dict]) -> List[str]:
     return [scored[top[0]][0]]
 
 
-def used_labels(answer: str, evidence: List[Dict]) -> List[str]:
+def used_labels(answer: str, evidence: List[Dict], told: str = "") -> List[str]:
     """The UI labels ("ui", else "label") of the evidence entries {"file", "passages", "ui"/"label"} the answer used,
     in their order."""
     answer = answer or ""
     if not answer.strip() or not evidence:
         return []
-    scored = _scores(answer, evidence)
+    scored = _scores(answer, evidence, told)
     if REFUSAL.search(answer):
         # "I could not find …": only a file the answer itself names as where it looked counts, and not as a source
         return []
