@@ -78,11 +78,14 @@ def test_killed_runner_is_treated_as_out_of_memory(monkeypatch):
     assert e.value.kind == "out_of_memory"
 
 
-def test_other_500_shows_ollamas_own_text_but_no_internal_url(monkeypatch):
+def test_other_500_is_said_in_plain_words_and_ollamas_text_goes_to_the_log(monkeypatch, caplog):
+    # 21 Dec 2026: the chat showed "Jinja Exception: System message must be at the beginning" as the answer
     r = FakeResponse(500, {"error": "something odd happened"})
-    with pytest.raises(L.LLMBackendError) as e:
+    with caplog.at_level("ERROR"), pytest.raises(L.LLMBackendError) as e:
         _chat(monkeypatch, r)
-    assert e.value.kind == "server_error" and "something odd happened" in str(e.value) and "HTTP 500" in str(e.value)
+    assert e.value.kind == "server_error" and "something odd happened" not in str(e.value) and "HTTP" not in str(e.value)
+    assert "qwen2.5vl:7b" in str(e.value) and "another model" in str(e.value)
+    assert "something odd happened" in caplog.text and "HTTP 500" in caplog.text
     _assert_friendly(str(e.value))
 
 
