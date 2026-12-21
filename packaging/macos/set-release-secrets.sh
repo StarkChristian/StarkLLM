@@ -37,7 +37,8 @@ read -r -p "Issuer ID (App Store Connect, above the list of the team keys): " is
 [[ $issuer =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]] || fail "this is no Issuer ID"
 
 # the password goes in by standard input; only the certificate's name comes out
-name=$(/usr/bin/openssl pkcs12 -in "${p12[0]}" -passin stdin -nokeys -clcerts 2>/dev/null <<<"$password" |
+# printf is built into bash: no program argument, and no temporary file as a here-string would make in bash 3.2
+name=$(printf '%s\n' "$password" | /usr/bin/openssl pkcs12 -in "${p12[0]}" -passin stdin -nokeys -clcerts 2>/dev/null |
   /usr/bin/openssl x509 -noout -subject 2>/dev/null) || fail "the .p12 does not open with this password"
 [[ $name == *"Developer ID Application"* ]] || fail "this is no Developer ID Application certificate: $name"
 [[ $name =~ OU\ ?=\ ?([A-Z0-9]{10}) ]] || fail "no Team ID in the certificate: $name"
