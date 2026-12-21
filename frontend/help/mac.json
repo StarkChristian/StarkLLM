@@ -17,8 +17,8 @@
    [42, "your Windows account", "your account on this Mac"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "your Windows settings", "your macOS settings"]
+   [28, "Windows", "macOS"],
+   [41, "your Windows settings", "your macOS settings"]
   ],
   "backup": [
    [29, "The passphrase is kept locked in the Windows key store of your account", "The passphrase is kept on this Mac, locked with the Keychain of your account"],
@@ -67,8 +67,8 @@
    [42, "Ihr Windows-Konto", "Ihr Konto auf diesem Mac"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "Ihren Windows-Einstellungen", "Ihren macOS-Einstellungen"]
+   [28, "Windows", "macOS"],
+   [41, "Ihren Windows-Einstellungen", "Ihren macOS-Einstellungen"]
   ],
   "backup": [
    [29, "Die Passphrase wird verschlossen im Windows-Schlüsselspeicher Ihres Kontos aufbewahrt", "Die Passphrase wird auf diesem Mac aufbewahrt, verschlossen mit dem Schlüsselbund Ihres Kontos"],
@@ -117,8 +117,8 @@
    [42, "votre compte Windows", "votre compte sur ce Mac"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "vos paramètres Windows", "vos réglages macOS"]
+   [28, "Windows", "macOS"],
+   [41, "vos paramètres Windows", "vos réglages macOS"]
   ],
   "backup": [
    [29, "La phrase secrète est conservée verrouillée dans le magasin de clés Windows de votre compte", "La phrase secrète est conservée sur ce Mac, verrouillée par le Trousseau de votre compte"],
@@ -167,8 +167,8 @@
    [42, "su cuenta de Windows", "su cuenta en este Mac"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "la configuración de Windows", "los ajustes de macOS"]
+   [28, "Windows", "macOS"],
+   [41, "la configuración de Windows", "los ajustes de macOS"]
   ],
   "backup": [
    [29, "La frase de contraseña se guarda bloqueada en el almacén de claves de Windows de su cuenta", "La frase de contraseña se guarda en este Mac, bloqueada con el Llavero de su cuenta"],
@@ -217,8 +217,8 @@
    [42, "il Suo account Windows", "il Suo account su questo Mac"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "le impostazioni di Windows", "le impostazioni di macOS"]
+   [28, "Windows", "macOS"],
+   [41, "le impostazioni di Windows", "le impostazioni di macOS"]
   ],
   "backup": [
    [29, "La passphrase viene conservata, protetta, nell'archivio chiavi di Windows del Suo account", "La passphrase viene conservata su questo Mac, bloccata con il Portachiavi del Suo account"],
@@ -317,8 +317,8 @@
    [42, "ve Windows hesabınız olmadan", "ve bu Mac'teki hesabınız olmadan"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "Windows ayarlarınızı", "macOS ayarlarınızı"]
+   [28, "Windows", "macOS"],
+   [41, "Windows ayarlarınızı", "macOS ayarlarınızı"]
   ],
   "backup": [
    [29, "Parola, hesabınızın Windows anahtar deposunda kilitli olarak saklanır", "Parola bu Mac'te, hesabınızın Anahtar Zinciri ile kilitli olarak saklanır"],
@@ -367,8 +367,8 @@
    [42, "حساب Windows الخاص بك", "حسابك على هذا الـ Mac"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "إعدادات Windows", "إعدادات macOS"]
+   [28, "Windows", "macOS"],
+   [41, "إعدادات Windows", "إعدادات macOS"]
   ],
   "backup": [
    [29, "تُحفظ عبارة المرور مقفلة في مخزن مفاتيح Windows الخاص بحسابك", "تُحفظ عبارة المرور على هذا الـ Mac مقفلة بسلسلة المفاتيح لحسابك"],
@@ -417,8 +417,8 @@
    [42, "حساب Windows شما", "حساب شما روی این مک"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "تنظیمات Windows", "تنظیمات macOS"]
+   [28, "Windows", "macOS"],
+   [41, "تنظیمات Windows", "تنظیمات macOS"]
   ],
   "backup": [
    [29, "عبارت عبور به‌صورت قفل‌شده در انبار کلید Windows حساب شما نگه داشته می‌شود", "عبارت عبور روی همین مک و قفل‌شده با Keychain حساب شما نگه داشته می‌شود"],
@@ -467,8 +467,8 @@
    [42, "您的 Windows 账户", "您在这台 Mac 上的账户"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "Windows", "macOS"]
+   [28, "Windows", "macOS"],
+   [41, "Windows", "macOS"]
   ],
   "backup": [
    [29, "密码短语以锁定方式保存在您账户的 Windows 密钥存储中", "密码短语保存在这台 Mac 上，由您账户的钥匙串锁定"],
@@ -517,8 +517,8 @@
    [42, "あなたの Windows アカウント", "この Mac のあなたのアカウント"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "Windows", "macOS"]
+   [28, "Windows", "macOS"],
+   [41, "Windows", "macOS"]
   ],
   "backup": [
    [29, "パスフレーズはあなたのアカウントの Windows キーストアにロックして保管されるので", "パスフレーズはあなたのアカウントのキーチェーンでロックしてこの Mac に保管されるので"],

@@ -67,6 +67,14 @@ test('the settings panel has the new fields, the limits and everyday examples', 
   assert.match(read('components/SettingsAnswers.jsx'), /state=\{me && personaSummary\(me, t, language\(\)\)\}/);
 });
 
+test('saving the texts shows the short saved note until something is changed', () => {
+  const panel = read('components/SettingsInstructions.jsx');
+  assert.match(panel, /useEffect\(\(\) => \{ if \(state === 'saved'\) setSavedValues\(values\); \}/);
+  assert.match(panel, /const showSavedNote = savedValues === values/);
+  assert.match(panel, /\{showSavedNote && <p [^>]*role="status">[^]*?t\('Saved'\)/);
+  assert.ok(JSON.parse(read('i18n/fa.json'))['Saved']);
+});
+
 test('every new text is translated into the nine other languages', () => {
   const texts = ['Answer language', 'The language of my question', 'Call me', '{count} of {max} characters', 'Answers in {language}',
     'Calls you {name}', 'Always answer you in {language}?', 'Always call you “{name}”?', 'Keep this for all chats?',

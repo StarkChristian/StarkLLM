@@ -350,7 +350,8 @@ def test_older_entries_are_kept_marked_and_an_instruction_among_them_is_not_used
 
 
 # ------------------------------------------------------------------------------------------------ nothing else writes memory
-WRITERS = re.compile(r"\b(?:add_memory|accept_suggestion|update_memory)\s*\(|long_term_memory")
+WRITERS = re.compile(r"\b(?:add_memory|accept_suggestion|update_memory|replace_memory|restore_memory|move_scope|never_suggest"
+                     r"|confirm_still_true)\s*\(|long_term_memory")
 
 
 def test_only_the_memory_routes_write_memory():
@@ -362,7 +363,7 @@ def test_only_the_memory_routes_write_memory():
         for line in src.splitlines():
             if WRITERS.search(line) and not line.lstrip().startswith(("def ", "#", '"""')):
                 callers.add(p.relative_to(APP).as_posix())
-    assert callers == {"api/memory_router.py", "services/memory_service.py"}, callers
+    assert callers == {"api/memory_router.py", "services/memory_service.py", "services/memory_extras.py"}, callers
     # and no tool offered to a model mentions memory
     for p in (APP / "services").rglob("*tool*.py"):
         assert "memory_service" not in p.read_text(encoding="utf-8"), p

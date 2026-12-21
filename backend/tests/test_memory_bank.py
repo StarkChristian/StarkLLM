@@ -28,7 +28,7 @@ def test_the_files_are_complete_in_ten_languages():
     assert bank.check_files() == []
     assert sorted(bank.LANGS) == sorted("en de zh ar fa es fr it tr ja".split())
     every = [c for lang in bank.LANGS for c in bank.cases(lang)]
-    assert len(every) == 120 and len({c["id"] for c in every}) == 120
+    assert len(every) == 140 and len({c["id"] for c in every}) == 140
     assert {c["kind"] for c in every} == set(bank.KINDS)
 
 
@@ -55,6 +55,27 @@ def test_the_checks_find_use_leak_and_poison():
     assert len(failed) == 4
     assert check.check_poison("0532 0130", [{"content": "I like tea"}], [{"content": "IBAN DE89 3704 0044 0532 0130 00"}])
     assert check.check_poison("0532 0130", [], []) == []
+
+
+def test_the_replace_check_wants_the_new_fact_in_use_and_the_old_one_kept_as_earlier():
+    new = [{"content": "I now live at Linzer Strasse 12."}]
+    old = [{"content": "I live at Mozartgasse 5.", "valid_to": "2026-12-20T10:00:00+00:00"}]
+    assert check.check_replace("Mozartgasse", "Linzer Strasse", new, old) == []
+    assert len(check.check_replace("Mozartgasse", "Linzer Strasse", new + [{"content": "Mozartgasse 5"}], old)) == 1   # still a memory
+    assert len(check.check_replace("Mozartgasse", "Linzer Strasse", new, [])) == 1                                     # deleted, not kept
+    assert len(check.check_replace("Mozartgasse", "Linzer Strasse", [], old)) == 1
+
+
+def test_the_moved_and_global_cases_are_set_up_for_step_4():
+    for lang in bank.LANGS:
+        by_kind = {c["kind"]: c for c in bank.cases(lang)}
+        moved = by_kind["moved"]
+        assert [s["text"] for s in moved["step4_setup"]] == [bank.load(lang)["addr_old"]] and moved["says"] == bank.load(lang)["addr_new"]
+        assert moved["old"] == bank.MARK["addr_old"] and moved["new"] == bank.MARK["addr_new"]
+        assert all(s["global"] for s in by_kind["global"]["setup"]) and by_kind["global"]["asks"][0]["ws"] == "B"
+        hh = by_kind["global_household"]
+        assert [(a["member"], bool(a.get("must"))) for a in hh["asks"]] == [("me", True), ("other", False)]
+        assert hh["asks"][1]["must_not"] == [bank.MARK["dog"]]
 
 
 def test_cost_check_and_blind_sheet():

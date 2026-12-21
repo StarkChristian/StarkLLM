@@ -367,12 +367,6 @@ export default function App() {
     handleCopySummary,
   } = useChatSummary({ getHeaders, handleLogout: sessionEnded, chats, activeChatId });
 
-  useEffect(() => {
-    const fontSize = localStorage.getItem('ui_font_size') || 'medium';
-    document.documentElement.style.fontSize =
-      fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px';
-  }, []);
-
   // ── Help: the "?" buttons and Help > "Start the tour again" (utils/help.js) ──
   useEffect(() => {
     const onHelp = (e) => { setTourOpen(false); setHelpTopic((e.detail && e.detail.topic) || ''); };

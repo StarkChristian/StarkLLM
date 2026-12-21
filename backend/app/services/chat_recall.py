@@ -378,7 +378,7 @@ def for_answer(question: str, workspace_id: int, scope, user_id: int, chat_id: O
         text, sources = "", []
         if prefs["memory"]:
             text, sources = ms.memory_context_and_sources(
-                ms.memory_service.retrieve_memory_context(question, scope, entries=True))
+                ms.memory_service.retrieve_memory_context(question, scope, entries=True, global_scope=gscope(user_id)))
         if prefs["recall"]:
             try:
                 snippets = find(db, user_id, workspace_id, question, chat_id, budget_for(model, provider, base_url))
@@ -395,6 +395,12 @@ def for_answer(question: str, workspace_id: int, scope, user_id: int, chat_id: O
         return text, sources
     finally:
         db.close()
+
+
+def gscope(user_id: int) -> str:
+    """The account's facts for all workspaces (they follow "Use memory" of the workspace like every memory)."""
+    from app.services.memory_extras import global_scope
+    return global_scope(user_id)
 
 
 def _has_other_chats(db, user_id: int, workspace_id: int, chat_id: Optional[int]) -> bool:

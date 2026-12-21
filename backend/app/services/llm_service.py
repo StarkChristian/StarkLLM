@@ -7,7 +7,7 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
-from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version
+from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -250,8 +250,10 @@ def explain_ollama_error(model: str, detail: str, status: int | None = None) -> 
             + ", then try again.",
             "out_of_memory", 503,
         )
-    where = f" (HTTP {status})" if status else ""
-    return LLMBackendError(f"Ollama could not answer with model '{model}'{where}" + (f": {detail}" if detail else "") + ".", "server_error", 502)
+    # the engine's own words (a template error, a stack trace) are for the engine log, not for the chat (engine_error.py)
+    logger.error(f"Ollama could not answer with model '{model}'" + (f" (HTTP {status})" if status else "") + f": {detail}")
+    return LLMBackendError(f"Model '{model}' stopped with an error and gave no answer. Try again, or choose another "
+                           f"model. The details are in the engine log.", "server_error", 502)
 
 
 def _transport_error(model: str, e: requests.exceptions.RequestException,
@@ -446,7 +448,7 @@ class LLMService:
         if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
             raise CloudRefused(f"'{model}' does not run on this PC.")
         size = request_window(model, messages, ANSWER_TOKENS)
-        payload = ollama_payload(model, messages, schema, size, stream=True)
+        payload = one_system.for_model(ollama_payload(model, messages, schema, size, stream=True))
         until = time.monotonic() + timeout
         out = []
         try:
@@ -503,6 +505,7 @@ class LLMService:
             "messages": messages,
             "stream": True
         }
+        payload = one_system.for_model(payload)  # several system messages at the start as one
         if options:
             if "temperature" in options: payload["temperature"] = options["temperature"]
             if "top_p" in options: payload["top_p"] = options["top_p"]
@@ -565,6 +568,7 @@ class LLMService:
             "messages": messages,
             "stream": False
         }
+        payload = one_system.for_model(payload)
         if options:
             if "temperature" in options: payload["temperature"] = options["temperature"]
             if "top_p" in options: payload["top_p"] = options["top_p"]

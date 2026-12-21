@@ -58,4 +58,14 @@ Activé, StarkLLM cherche votre question dans vos propres conversations précéd
 - Si vous posez une question sur une conversation précédente alors que c’est désactivé, StarkLLM propose une fois de l’activer.
 - Quand vous le désactivez, StarkLLM s’arrête aussitôt et demande s’il faut supprimer l’index de recherche de vos conversations précédentes. Vos conversations restent.
 
+## Choses à garder et informations pour tous les espaces de travail {#keep-and-global}
+
+Quand vous quittez une discussion ou faites une pause, une petite carte dans le coin peut indiquer que StarkLLM a remarqué quelque chose que vous pourriez garder. Elle vient uniquement de vos propres messages, jamais de réponses, de documents ou de pages web, et rien n’est enregistré tant que vous ne cliquez pas. Pour chaque élément, vous pouvez choisir **Garder**, **Pas celui-ci** ou **Ne jamais suggérer ce type** (les suggestions semblables s’arrêtent ; vous pouvez les autoriser de nouveau en bas de la mémoire). La carte apparaît au plus une fois par discussion, jamais quand **Utiliser la mémoire** est désactivé, et pas du tout s’il n’y a rien à garder. Si vous la fermez, les suggestions restent sous **Suggestions**.
+
+Si un élément ressemble à un souvenir existant, par exemple une nouvelle adresse, la carte demande « Remplacer « … » par « … » ? ». Choisissez **Remplacer**, **Garder les deux** ou **Non**. Un souvenir remplacé n’est pas supprimé : il passe dans **Anciens** avec ses dates, n’est pas utilisé dans les réponses, et vous pouvez le remettre avec **Restaurer** ou le supprimer.
+
+Avec le globe d’un souvenir, vous l’utilisez dans **tous mes espaces de travail**, par exemple votre nom, votre langue ou votre adresse. Vous pouvez en garder jusqu’à 8. Ils comptent dans les mêmes limites que les autres souvenirs, suivent l’interrupteur **Utiliser la mémoire** de chaque espace de travail, et les autres personnes de votre foyer ne les voient jamais.
+
+Quand un souvenir n’a pas servi dans une réponse depuis six mois, il affiche **Est-ce toujours vrai ?** avec **Oui, c’est toujours vrai**, **Modifier** et **Supprimer**. Rien n’est jamais supprimé automatiquement.
+
 > **Note :** La mémoire est conservée sur ce PC. Lorsque la protection est activée, le texte de vos souvenirs est enregistré sous forme chiffrée. Voir [Compte et protection](help:account-protection#protection).
