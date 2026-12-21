@@ -3014,5 +3014,9 @@
   "If the account “local” in the backup has no password yet, please set one first.": "バックアップのアカウント「local」にまだパスワードがない場合は、先に設定してください。",
   "StarkLLM could not sign you in. Please sign in with your name and password, or close StarkLLM completely and open it again.": "StarkLLM はログインできませんでした。お名前とパスワードでログインするか、StarkLLM を完全に終了してから再度開いてください。",
   "Your question was not sent because your session had ended. As soon as you are signed in, it is in the message box again.": "セッションが終了していたため、質問は送信されませんでした。ログインすると、質問はメッセージ欄に戻ります。",
-  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "セッションが終了していたため、{name} はアップロードされませんでした。ログインしてから、もう一度ファイルを追加してください。"
+  "{name} was not uploaded because your session had ended. Please add the file again as soon as you are signed in.": "セッションが終了していたため、{name} はアップロードされませんでした。ログインしてから、もう一度ファイルを追加してください。",
+  "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "このスキャンは読み取りにくかったため、日付や金額などの数字が誤っていたり、抜けていたりする場合があります。原本でご確認ください。",
+  "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "これらのスキャンは読み取りにくかったため、この一覧では日付や金額が抜けていたり、誤っていたりする場合があります：{files}。原本でご確認ください。",
+  "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "このスキャンは読み取りにくかったため、期限が抜けている場合があります。お書きになる前に原本をご確認ください。",
+  "Hard-to-read scan, please check": "読み取りにくいスキャンです。ご確認ください"
 }
