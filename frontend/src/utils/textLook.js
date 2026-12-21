@@ -12,7 +12,7 @@ const BASE_PX = 16;
 // the three sizes before 2.9 (14, 16 and 18 px)
 const OLD_SIZES = { small: 90, medium: 100, large: 110 };
 
-// id: the CSS font stack; null keeps the font of the theme (the mono theme keeps its typewriter letters)
+// id: the CSS font stack; null keeps the font of the theme: Inter (bundled, fonts.css), the mono theme its typewriter letters
 export const FONTS = {
   standard: null,
   system: "system-ui, -apple-system, 'Segoe UI', var(--font-script), sans-serif",
@@ -81,16 +81,19 @@ export function sizeKey(e) {
   return null;
 }
 
-// Ctrl/Cmd + Plus, Minus, 0 in the whole window. preventDefault also stops the zoom of the Electron menu on Windows,
-// so the text does not grow twice.
+// Ctrl/Cmd + Plus, Minus, 0 in the whole window. In the desktop app the main process catches these keys before
+// Electron's own zoom can act (desktop/text-size.js) and sends the step; in a browser the page hears the keys itself.
 export function installTextSizeKeys(win = globalThis.window, storage = globalThis.localStorage, root = globalThis.document?.documentElement) {
   if (!win || !win.addEventListener) return () => {};
+  const step = (dir) => setTextLook(storage, root, { size: stepSize(savedTextLook(storage).size, dir) });
   const onKey = (e) => {
     const dir = sizeKey(e);
     if (dir === null) return;
     e.preventDefault();
-    setTextLook(storage, root, { size: stepSize(savedTextLook(storage).size, dir) });
+    step(dir);
   };
   win.addEventListener('keydown', onKey);
-  return () => win.removeEventListener('keydown', onKey);
+  const desktop = win.starkllmDesktop && win.starkllmDesktop.textSize;
+  const stopDesktop = desktop && desktop.onStep ? desktop.onStep((dir) => { if ([1, -1, 0].includes(dir)) step(dir); }) : null;
+  return () => { win.removeEventListener('keydown', onKey); if (typeof stopDesktop === 'function') stopDesktop(); };
 }

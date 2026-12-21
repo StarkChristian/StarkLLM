@@ -120,13 +120,33 @@ test('the keys change the saved size and stop the zoom of the window', () => {
 test('the bundled fonts are files of the app, never loaded from the internet', () => {
   const css = read('fonts.css');
   const urls = [...css.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
-  assert.ok(urls.length >= 5);
+  assert.ok(urls.length >= 7);
   for (const u of urls) {
     assert.match(u, /^\.\/assets\/fonts\/[\w-]+\.woff2$/, u);
     assert.ok(fs.existsSync(path.join(src, u)), u);
   }
   assert.doesNotMatch(css, /https?:/);
-  for (const name of ['Atkinson Hyperlegible Next', 'Literata', 'OpenDyslexic']) assert.match(css, new RegExp(`font-family: '${name}'`));
+  for (const name of ['Inter', 'Atkinson Hyperlegible Next', 'Literata', 'OpenDyslexic']) assert.match(css, new RegExp(`font-family: '${name}'`));
   assert.match(read('main.jsx'), /import '\.\/fonts\.css'/);
   assert.match(read('main.jsx'), /applyTextLook\(document\.documentElement, savedTextLook\(localStorage\)\)/);
+});
+
+test('in the desktop app the step comes from the main process, which keeps Electron from zooming too', () => {
+  let send = null;
+  let stopped = false;
+  const win = {
+    addEventListener() {}, removeEventListener() {},
+    starkllmDesktop: { textSize: { onStep: (cb) => { send = cb; return () => { stopped = true; }; } } },
+  };
+  const storage = memory({ [SIZE_KEY]: '150' });
+  const root = fakeRoot();
+  const stop = installTextSizeKeys(win, storage, root);
+  send(1);
+  assert.equal(storage.data[SIZE_KEY], '175');
+  send('evil');
+  assert.equal(storage.data[SIZE_KEY], '175');
+  send(0);
+  assert.equal(storage.data[SIZE_KEY], '100');
+  stop();
+  assert.ok(stopped);
 });

@@ -22,7 +22,7 @@ const CALENDAR_NAMES = {
   persian: t('Solar Hijri (Iran, Afghanistan)'),
   'islamic-umalqura': t('Islamic (Hijri)'),
 };
-// the sample of "Standard" shows the font of index.css, also while another font is chosen
+// the sample of "Standard" shows Inter, the font of index.css (fonts.css), also while another font is chosen
 const STANDARD_SAMPLE = "'Inter', var(--font-script), -apple-system, sans-serif";
 const FONT_NAMES = {
   standard: t('Standard'),
