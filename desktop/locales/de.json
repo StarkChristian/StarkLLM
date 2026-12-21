@@ -424,5 +424,6 @@
   "StarkLLM backup failed": "StarkLLM-Sicherung fehlgeschlagen",
   "Downloading AI model {model} (about {size})...": "KI-Modell {model} wird heruntergeladen (etwa {size})...",
   "The download is about {size}.": "Der Download ist etwa {size} groß.",
+  "With the AI models for this PC, the first start downloads about {size} in all.": "Mit den KI-Modellen für diesen PC lädt der erste Start insgesamt etwa {size} herunter.",
   "StarkLLM tells you here": "StarkLLM meldet sich hier"
 }

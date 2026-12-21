@@ -1075,4 +1075,4 @@ function offlineUpArgs(project, composeFile) {
   return ['compose', '-p', project, '-f', composeFile, 'up', '-d', '--no-build', '--pull', 'never'];
 }
 
-module.exports = { trust, ours, notOurs, otherCopy, exampleKey, containersOf, engineContainers, runsWithoutDocker, engineSecret, apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };
+module.exports = { engineDir, readSavedModels, trust, ours, notOurs, otherCopy, exampleKey, containersOf, engineContainers, runsWithoutDocker, engineSecret, apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };

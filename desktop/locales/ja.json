@@ -424,5 +424,6 @@
   "StarkLLM backup failed": "StarkLLM のバックアップに失敗しました",
   "Downloading AI model {model} (about {size})...": "AI モデル {model} をダウンロード中（約 {size}）...",
   "The download is about {size}.": "ダウンロードのサイズは約 {size} です。",
+  "With the AI models for this PC, the first start downloads about {size} in all.": "この PC 用の AI モデルを含めて、最初の起動では合計で約 {size} をダウンロードします。",
   "StarkLLM tells you here": "StarkLLM はここでお知らせします"
 }
