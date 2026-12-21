@@ -13,6 +13,8 @@ import hashlib
 import logging
 from collections import OrderedDict
 
+from app.core import this_computer
+
 logger = logging.getLogger(__name__)
 
 # The documents of a turn are moved too, next to the question, because they usually change with the question. When
@@ -85,7 +87,7 @@ def _arrange(messages: list, chat_key=None) -> list:
     out = list(messages)
     head, history, _ = context_budget.split_prompt(out)
     if any(m.get("role") == "assistant" for m in history):
-        lasting = lasting.rstrip() + "\n\n" + OWN_WORDS_RULE
+        lasting = lasting.rstrip() + "\n\n" + this_computer.named(OWN_WORDS_RULE)
     ask = max((len(head) + i for i, m in enumerate(history) if m.get("role") == "user"), default=None)
     block = _docs_block(turn)
     stable_docs = _same_docs_as_before(chat_key, block) and context_budget.estimate_tokens(block) >= STABLE_DOCS_TOKENS
