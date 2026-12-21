@@ -424,5 +424,6 @@
   "StarkLLM backup failed": "StarkLLM yedeği başarısız oldu",
   "Downloading AI model {model} (about {size})...": "Yapay zeka modeli indiriliyor: {model} (yaklaşık {size})...",
   "The download is about {size}.": "İndirme yaklaşık {size} boyutundadır.",
+  "With the AI models for this PC, the first start downloads about {size} in all.": "Bu PC için yapay zeka modelleriyle birlikte ilk başlatmada toplam yaklaşık {size} indirilir.",
   "StarkLLM tells you here": "StarkLLM size burada haber verir"
 }
