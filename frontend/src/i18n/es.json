@@ -3098,5 +3098,18 @@
   "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "Este escaneo era difícil de leer, así que las fechas, los importes y otras cifras pueden ser incorrectos o faltar. Compruébelos en el original.",
   "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "Estos escaneos eran difíciles de leer, así que en esta lista puede faltar una fecha o un importe, o ser incorrectos: {files}. Compruébelos en el original.",
   "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "Este escaneo era difícil de leer, así que puede faltar un plazo. Compruebe el original antes de escribir.",
-  "Hard-to-read scan, please check": "Escaneo difícil de leer, compruébelo"
+  "Hard-to-read scan, please check": "Escaneo difícil de leer, compruébelo",
+  "Font": "Letra",
+  "letters, typeface, easy to read, dyslexia, serif": "letras, tipo de letra, fácil de leer, dislexia, serifa",
+  "Standard": "Estándar",
+  "Font of the computer": "Letra del ordenador",
+  "Easy to read": "Fácil de leer",
+  "Book (serif)": "Libro (con serifa)",
+  "For dyslexia": "Para dislexia",
+  "Also with Ctrl+Plus and Ctrl+Minus; Ctrl+0 sets it back.": "También con Ctrl+Más y Ctrl+Menos; Ctrl+0 vuelve al tamaño normal.",
+  "This is how your text looks. Choose what is easy for you to read.": "Así se ve su texto. Elija lo que le resulte fácil de leer.",
+  "Smaller text": "Texto más pequeño",
+  "Bigger text": "Texto más grande",
+  "Normal size": "Tamaño normal",
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "El texto en persa, árabe, chino y japonés conserva sus propias letras."
 }

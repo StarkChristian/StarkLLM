@@ -3098,5 +3098,18 @@
   "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "خواندن این اسکن دشوار بود، بنابراین تاریخ‌ها، مبلغ‌ها و دیگر اعداد ممکن است نادرست باشند یا نیامده باشند. لطفاً آن‌ها را در نسخهٔ اصلی بررسی کنید.",
   "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "خواندن این اسکن‌ها دشوار بود، بنابراین ممکن است در این فهرست تاریخ یا مبلغی نیامده یا نادرست باشد: {files}. لطفاً آن‌ها را در نسخهٔ اصلی بررسی کنید.",
   "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "خواندن این اسکن دشوار بود، بنابراین ممکن است مهلتی نیامده باشد. لطفاً پیش از نوشتن، نسخهٔ اصلی را بررسی کنید.",
-  "Hard-to-read scan, please check": "اسکن دشوارخوان، لطفاً بررسی کنید"
+  "Hard-to-read scan, please check": "اسکن دشوارخوان، لطفاً بررسی کنید",
+  "Font": "قلم",
+  "letters, typeface, easy to read, dyslexia, serif": "حروف، نوع قلم، خوانا، نارساخوانی، سریف",
+  "Standard": "استاندارد",
+  "Font of the computer": "قلم رایانه",
+  "Easy to read": "خوانا",
+  "Book (serif)": "کتابی (سریف‌دار)",
+  "For dyslexia": "برای نارساخوانی",
+  "Also with Ctrl+Plus and Ctrl+Minus; Ctrl+0 sets it back.": "با Ctrl+به‌علاوه و Ctrl+منها هم می‌شود؛ Ctrl+0 آن را به اندازهٔ عادی برمی‌گرداند.",
+  "This is how your text looks. Choose what is easy for you to read.": "متن شما این‌طور دیده می‌شود. هر کدام را که راحت‌تر می‌خوانید انتخاب کنید.",
+  "Smaller text": "متن کوچک‌تر",
+  "Bigger text": "متن بزرگ‌تر",
+  "Normal size": "اندازهٔ عادی",
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "متن فارسی، عربی، چینی و ژاپنی حروف خودش را نگه می‌دارد."
 }

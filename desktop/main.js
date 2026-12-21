@@ -26,6 +26,7 @@ const { installOllama } = require('./ollama-install');
 const { autoUpdater } = require('electron-updater');
 const i18n = require('./i18n');
 const { attachPageMenu } = require('./page-menu');
+const { attachTextSize } = require('./text-size');
 const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
@@ -360,6 +361,7 @@ function createMainWindow() {
   // a scheduled web task runs in a hidden window: it ends with the main window, so StarkLLM does not stay open unseen
   mainWindow.on('closed', () => webtask.shutdown());
   attachPageMenu(mainWindow, { Menu, isOffline: () => guard.isOffline() }); // right mouse button
+  attachTextSize(mainWindow.webContents); // Ctrl+Plus/Minus/0: the text size of Settings > Look, not Electron's zoom
   // Windows is shutting down or the user signs out: no 'before-quit' then, the engine is asked to end here
   mainWindow.on('session-end', () => stopNativeEngine());
 

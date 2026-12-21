@@ -3098,5 +3098,18 @@
   "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "كان من الصعب قراءة هذا المسح، لذا قد تكون التواريخ والمبالغ وغيرها من الأرقام خاطئة أو ناقصة. يُرجى التحقق منها في النسخة الأصلية.",
   "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "كان من الصعب قراءة هذه المسوح، لذا قد يكون تاريخ أو مبلغ في هذه القائمة ناقصًا أو خاطئًا: {files}. يُرجى التحقق منها في النسخة الأصلية.",
   "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "كان من الصعب قراءة هذا المسح، لذا قد يكون هناك موعد نهائي ناقص. يُرجى التحقق من النسخة الأصلية قبل أن تكتب.",
-  "Hard-to-read scan, please check": "مسح يصعب قراءته، يُرجى التحقق"
+  "Hard-to-read scan, please check": "مسح يصعب قراءته، يُرجى التحقق",
+  "Font": "الخط",
+  "letters, typeface, easy to read, dyslexia, serif": "حروف، نوع الخط، سهل القراءة، عسر القراءة، مذيّل",
+  "Standard": "قياسي",
+  "Font of the computer": "خط الحاسوب",
+  "Easy to read": "سهل القراءة",
+  "Book (serif)": "كتاب (خط مذيّل)",
+  "For dyslexia": "لعسر القراءة",
+  "Also with Ctrl+Plus and Ctrl+Minus; Ctrl+0 sets it back.": "أيضًا باستخدام Ctrl+زائد وCtrl+ناقص؛ ويعيده Ctrl+0 إلى الحجم العادي.",
+  "This is how your text looks. Choose what is easy for you to read.": "هكذا يبدو نصك. اختر ما يسهل عليك قراءته.",
+  "Smaller text": "نص أصغر",
+  "Bigger text": "نص أكبر",
+  "Normal size": "الحجم العادي",
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "يحتفظ النص الفارسي والعربي والصيني والياباني بحروفه الخاصة."
 }

@@ -3098,5 +3098,18 @@
   "This scan was hard to read, so dates, amounts and other figures may be wrong or missing. Please check them in the original.": "这份扫描件难以辨认，其中的日期、金额和其他数字可能有误或缺失。请您对照原件核实。",
   "These scans were hard to read, so a date or an amount may be missing or wrong in this list: {files}. Please check them in the original.": "这些扫描件难以辨认，此列表中的日期或金额可能缺失或有误：{files}。请您对照原件核实。",
   "This scan was hard to read, so a deadline may be missing. Please check the original before you write.": "这份扫描件难以辨认，可能漏掉了期限。请您在写信前对照原件核实。",
-  "Hard-to-read scan, please check": "扫描件难以辨认，请核实"
+  "Hard-to-read scan, please check": "扫描件难以辨认，请核实",
+  "Font": "字体",
+  "letters, typeface, easy to read, dyslexia, serif": "字母, 字形, 易读, 阅读障碍, 衬线",
+  "Standard": "标准",
+  "Font of the computer": "电脑自带字体",
+  "Easy to read": "易于阅读",
+  "Book (serif)": "书籍（衬线）",
+  "For dyslexia": "适合阅读障碍",
+  "Also with Ctrl+Plus and Ctrl+Minus; Ctrl+0 sets it back.": "也可以用 Ctrl+加号 和 Ctrl+减号；Ctrl+0 恢复正常大小。",
+  "This is how your text looks. Choose what is easy for you to read.": "这是文字的显示效果。请选择您读起来最轻松的。",
+  "Smaller text": "缩小文字",
+  "Bigger text": "放大文字",
+  "Normal size": "正常大小",
+  "Persian, Arabic, Chinese and Japanese text keeps its own letters.": "波斯文、阿拉伯文、中文和日文保留各自的字体。"
 }

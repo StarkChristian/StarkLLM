@@ -13,6 +13,7 @@
 export const SETTINGS = [
   { id: 'theme', page: 'look', old: 'ui' },
   { id: 'font-size', page: 'look', old: 'ui' },
+  { id: 'font', page: 'look', old: 'ui' },
   { id: 'lucy', page: 'look', old: 'ui' },
   { id: 'language', page: 'look', old: 'language' },
   { id: 'calendar', page: 'look', old: 'language' },

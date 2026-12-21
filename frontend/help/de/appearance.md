@@ -11,7 +11,8 @@ Sie können ändern, wie StarkLLM aussieht und welche Sprache es spricht. Ihre E
 Öffnen Sie **Einstellungen** > **Aussehen und Sprache**.
 
 - **Farbschema**: dunkle und helle Themen als kleine Bilder; die Schaltfläche neben dem Namen zeigt die übrigen. Ein Klick, und das Thema gilt sofort. Manche Themen haben kleine Zeichnungen im Hintergrund. **Hoher Kontrast dunkel** und **Hoher Kontrast hell** nutzen starke Kontraste und dicke Fokusrahmen; das hilft, wenn Text schwer zu lesen ist.
-- **Schriftgröße**: **Klein**, **Mittel** oder **Groß**. Die Größe gilt sofort.
+- **Schriftgröße**: Der Regler reicht von 85 % bis 200 %. **A−** und **A+** machen die Schrift eine Stufe kleiner oder größer, **Normale Größe** stellt 100 % wieder her. Die Tasten `Strg` + `+`, `Strg` + `-` und `Strg` + `0` tun dasselbe überall in der App (auf dem Mac `Cmd`). Ihre Wahl bleibt nach einem Neustart erhalten.
+- **Schrift**: **Standard**, **Schrift des Computers**, **Leicht zu lesen** (Atkinson Hyperlegible), **Buch (mit Serifen)** (Literata) oder **Bei Legasthenie** (OpenDyslexic). Die Schriften gehören zur App und brauchen kein Internet. Persischer, arabischer, chinesischer und japanischer Text behält seine eigenen Buchstaben.
 - **Lucy, den Hilfsroboter, anzeigen**: Lucy erklärt die ersten Schritte und erscheint auf leeren Seiten. Schalten Sie den Schalter aus, um sie auszublenden.
 
 Sie können das Farbschema auch wechseln, ohne die Einstellungen zu öffnen: Wählen Sie unten in der Seitenleiste **Farbschema** und dann ein Farbschema aus der Liste.

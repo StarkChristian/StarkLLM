@@ -203,6 +203,14 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       return () => ipcRenderer.removeListener('phone:changed', handler);
     },
   },
+  // Ctrl/Cmd + Plus, Minus, 0 (text-size.js): one step of the text size of Settings > Look (1, -1, 0 = normal)
+  textSize: {
+    onStep: (cb) => {
+      const handler = (_event, dir) => cb(dir);
+      ipcRenderer.on('text-size:step', handler);
+      return () => ipcRenderer.removeListener('text-size:step', handler);
+    },
+  },
   // "Your answer is ready" (answer-notice.js): the page names the chat, a click on the notice opens it
   answers: {
     allow: () => ipcRenderer.send('answer:allow'), // the user wants notices: macOS asks for its permission now
