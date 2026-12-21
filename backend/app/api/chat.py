@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import summaries, trash
+from app.services import engine_error, summaries, trash
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -367,7 +367,7 @@ async def image_question(
         except LLMBackendError as e:
             if not run.stopped:
                 run.failed = True
-                run.emit(f"\n\n⚠️ {e}")
+                run.emit(f"\n\n⚠️ {engine_error.note(e, answer_code) or e}")
         finally:
             answer_runs.save(run, run.text.strip(), json.dumps({
                 "language": answer_code, "photo_check": [] if ready or run.failed else photo_check.of_image(picture_model.strip(run.text), image_b64, name)}))
@@ -1825,7 +1825,7 @@ async def _call_streamed(ct):
                     run.emit(("\n\n" if said else "") + text)
                 else:
                     run.failed = True
-                    run.emit(f"\n\n{text or ollama_restart.note(e, req.language, req.provider, req.base_url) or f'Error generating response: {e}'}", keep=False)
+                    run.emit(f"\n\n{text or ollama_restart.note(e, req.language, req.provider, req.base_url) or engine_error.note(e, ct._answer_code) or f'Error generating response: {e}'}", keep=False)
         finally:
             save_answer()
 
@@ -1907,7 +1907,7 @@ async def _call_json(ct):
                 return  # what was done is part of the chat
             raise HTTPException(status_code=e.http_status, detail=ct.content)
         if isinstance(e, LLMBackendError):
-            raise HTTPException(status_code=e.http_status, detail=str(e))
+            raise HTTPException(status_code=e.http_status, detail=engine_error.note(e, ct._answer_code) or str(e))
         raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
 

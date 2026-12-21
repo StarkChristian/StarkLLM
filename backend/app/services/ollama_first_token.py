@@ -43,7 +43,7 @@ import requests
 
 from app.core import netguard
 from app.core.config import settings
-from app.services import always_thinks, endless_answer
+from app.services import always_thinks, endless_answer, one_system
 
 logger = logging.getLogger(__name__)
 
@@ -255,7 +255,19 @@ def _tell(on_status, status: str) -> None:
 
 def first_line(url: str, payload: dict, on_status=None):
     """(response, the iterator of its lines, its first line or None), watched until Ollama sends something. The
-    connection is also given to whoever listened in this thread (answer_runs: Stop)."""
+    connection is also given to whoever listened in this thread (answer_runs: Stop). The messages go as the model takes
+    them: a model that refuses a system message after the first one is asked once more with one (one_system.py)."""
+    sent = one_system.for_model(payload)
+    response, lines, first = _first_line(url, sent, on_status)
+    if response.status_code >= 400 and response.status_code != 404:
+        from app.services.llm_service import _ollama_error_text
+        if one_system.learn(sent, _ollama_error_text(response)):
+            response.close()
+            return _first_line(url, one_system.for_model(payload), on_status)
+    return response, lines, first
+
+
+def _first_line(url: str, payload: dict, on_status=None):
     notice = max(0.01, float(settings.MODEL_LOADING_NOTICE_SECONDS))
     limit = first_word_limit(payload)
     outer = getattr(netguard._opened, "listener", None)
