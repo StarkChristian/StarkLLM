@@ -23,7 +23,7 @@ Seus chats e documentos são mantidos, e é feito um backup do banco de dados an
 
 Ainda não há atualizações para a versão para Mac. No Windows, também é possível verificar pelo ícone do StarkLLM na bandeja da barra de tarefas: **Verificar atualizações...**. **Verificar atualizações ao iniciar** faz o StarkLLM procurar uma nova versão sempre que é iniciado. Na primeira inicialização, o StarkLLM pergunta uma vez se você quer isso.
 
-> **Observação:** Enquanto o StarkLLM estiver totalmente offline (modo de privacidade Offline ou Confidencial), ele não procura atualizações. Mude primeiro para **Conectado**. Veja [Interruptor de privacidade](help:privacy).
+> **Observação:** Enquanto o StarkLLM estiver totalmente offline (modo de privacidade Offline ou Confidencial), ele não procura atualizações. Mude primeiro para **Conectado**. Veja [Modo de privacidade](help:privacy).
 
 Às vezes o Windows retém um novo instalador por algum tempo após o lançamento (Controle de Aplicativo Inteligente ou um antivírus). O StarkLLM então avisa você e continua funcionando com a versão atual.
 
@@ -31,7 +31,7 @@ Ainda não há atualizações para a versão para Mac. No Windows, também é po
 
 O StarkLLM é gratuito e de código aberto, sob a Apache License 2.0. Ele foi feito para funcionar localmente: seus dados ficam no seu PC. Como o código é aberto, é possível verificar o que o aplicativo envia pela rede. Ele só se conecta à internet para o que você mesmo ativa ou pede. **Configurações** > **Privacidade e permissões** lista todas as conexões.
 
-O software é fornecido "no estado em que se encontra", sem garantia de qualquer tipo.
+O software é fornecido “no estado em que se encontra”, sem garantia de qualquer tipo.
 
 ### Contato
 

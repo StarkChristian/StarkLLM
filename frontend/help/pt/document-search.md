@@ -22,7 +22,7 @@ Se as respostas demorarem em um PC mais antigo, experimente desativar **Reformul
 
 No topo da página fica **Pesquisa melhor com um reordenador (opcional)**. Um reordenador é uma segunda etapa de pesquisa neste PC: um modelo pequeno que entende muitos idiomas lê os melhores trechos junto com sua pergunta e coloca os mais adequados em primeiro lugar.
 
-1. Escolha **Baixar** (o botão mostra o tamanho). Isso é necessário uma única vez e só funciona enquanto o [interruptor de privacidade](help:privacy#levels) estiver em Conectado.
+1. Escolha **Baixar** (o botão mostra o tamanho). Isso é necessário uma única vez e só funciona enquanto o [modo de privacidade](help:privacy#levels) estiver em Conectado.
 2. Quando estiver pronto, a página mostra **Instalado e em uso** e quanto tempo levou a última pesquisa.
 
 Depois do download, o reordenador funciona totalmente offline, e nada sobre você ou seus documentos é enviado. Sem ele, a pesquisa funciona exatamente como antes.

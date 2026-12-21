@@ -1,17 +1,17 @@
 ---
 title: Usar o StarkLLM pelo celular
-summary: Pareie o app StarkLLM para Android com este PC para fazer perguntas sobre seus documentos e enviar fotos de cartas, em casa ou fora.
-keywords: celular, telefone, android, smartphone, app, parear, código QR, rede doméstica, wifi, fora de casa, relay, foto, câmera, companheiro
+summary: Pareie o aplicativo StarkLLM para Android com este PC para fazer perguntas sobre seus documentos e enviar fotos de cartas, em casa ou fora.
+keywords: celular, telefone, android, smartphone, aplicativo, parear, código QR, rede doméstica, wifi, fora de casa, relay, foto, câmera, companheiro
 ---
 
-Com o app StarkLLM para Android, você pode fazer perguntas sobre seus documentos e enviar fotos de cartas pelo celular. Seus documentos e o modelo de IA ficam neste PC: o celular se conecta a ele, de forma criptografada, e só depois de pareado. A conexão com o celular é configurada no aplicativo para desktop, em **Configurações** > **Celular**.
+Com o aplicativo StarkLLM para Android, você pode fazer perguntas sobre seus documentos e enviar fotos de cartas pelo celular. Seus documentos e o modelo de IA ficam neste PC: o celular se conecta a ele, de forma criptografada, e só depois de pareado. A conexão com o celular é configurada no aplicativo para desktop, em **Configurações** > **Celular**.
 
 ## Parear o celular {#phone}
 
-1. Instale o app StarkLLM no seu celular Android. Por enquanto, o app está em um teste fechado no Google Play; a página **Celular** explica como participar.
+1. Instale o aplicativo StarkLLM no seu celular Android. Por enquanto, o aplicativo está em um teste fechado no Google Play; a página **Celular** explica como participar.
 2. Conecte o celular à mesma rede Wi-Fi deste PC.
 3. No PC, abra **Configurações** > **Celular**. Ao lado de **Permitir um celular na rede doméstica**, clique em **Ativar**. Se o Windows perguntar se o StarkLLM pode ser acessado pela rede, permita somente para redes privadas (a da sua casa).
-4. Em **Parear um celular**, clique em **Mostrar código QR** e leia o código com o app StarkLLM. O código funciona uma única vez e só por pouco tempo; se tiver expirado, mostre um novo.
+4. Em **Parear um celular**, clique em **Mostrar código QR** e leia o código com o aplicativo StarkLLM. O código funciona uma única vez e só por pouco tempo; se tiver expirado, mostre um novo.
 
 Mostre o código QR somente para o seu próprio celular: quem o ler pode usar o StarkLLM a partir da sua rede doméstica. É possível parear até dez celulares.
 
@@ -27,13 +27,13 @@ Cada celular pareado aparece em **Celulares pareados**. Em **Este celular pode:*
 
 ### Enviar uma foto ou um documento
 
-O celular envia um documento ou uma foto para este PC, e o PC faz a leitura. O app informa como foi:
+O celular envia um documento ou uma foto para este PC, e o PC faz a leitura. O aplicativo informa como foi:
 
 - Quando o PC conseguiu ler: “O PC leu o arquivo. Agora você pode fazer perguntas sobre ele.”
 - Quando o PC não consegue ler: “O PC não consegue ler este arquivo.” Essa mensagem fica na tela até você fechá-la, porque nenhuma pergunta vai encontrar esse documento.
-- Um arquivo com mais de 100 MB não é enviado. O app avisa na hora: “Este arquivo tem mais de 100 MB, por isso o PC não o aceita.”
+- Um arquivo com mais de 100 MB não é enviado. O aplicativo avisa na hora: “Este arquivo tem mais de 100 MB, por isso o PC não o aceita.”
 
-As fotos são lidas no PC, nos idiomas definidos em [Leitura de fotos e documentos digitalizados](help:letters-in#ocr). Quando os números de uma resposta podem vir de uma foto ou de um documento digitalizado, o app mostra uma linha sob a primeira resposta sobre ele e na página com as fontes: “Lido de uma imagem: confira valores, datas e números com o original.”
+As fotos são lidas no PC, nos idiomas definidos em [Leitura de fotos e documentos digitalizados](help:letters-in#ocr). Quando os números de uma resposta podem vir de uma foto ou de um documento digitalizado, o aplicativo mostra uma linha sob a primeira resposta sobre ele e na página com as fontes: “Lido de uma imagem: confira valores, datas e números com o original.”
 
 ### Fora de casa
 
@@ -44,5 +44,5 @@ Aparecem mais duas opções: **Tentar primeiro uma conexão direta (mais rápida
 ### Quando o celular não consegue se conectar
 
 - O celular só acessa o StarkLLM enquanto este PC está ligado e o StarkLLM está em execução.
-- Nos modos de privacidade Offline e Confidencial, a conexão com o celular fica fechada. Volte para **Conectado** para usá-la de novo. Veja [Interruptor de privacidade](help:privacy).
+- Nos modos de privacidade Offline e Confidencial, a conexão com o celular fica fechada. Volte para **Conectado** para usá-la de novo. Veja [Modo de privacidade](help:privacy).
 - Clique em **Desativar** ao lado de **Permitir um celular na rede doméstica** para fechar a conexão para todos os celulares.

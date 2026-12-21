@@ -11,7 +11,7 @@ As instruções mudam a forma como o StarkLLM responde, sem que você precise re
 Abra **Configurações** > **Respostas e modelo de IA** > **Sobre você e como responder**. Há dois campos:
 
 - **Sobre você**: o que o StarkLLM deve saber sobre você, por exemplo sua profissão ou a cidade onde mora.
-- **Como o StarkLLM deve responder**: por exemplo "Seja sempre conciso", "Use tópicos" ou "Use um tom formal".
+- **Como o StarkLLM deve responder**: por exemplo “Seja sempre conciso”, “Use tópicos” ou “Use um tom formal”.
 
 Escolha **Salvar instruções**. Elas são usadas nas respostas da sua conta em todos os espaços de trabalho.
 

@@ -85,6 +85,8 @@ test('money is written with the separators of the locale and the symbol of its c
 test('a language can be named in the interface language (Settings > Language, second line)', () => {
   assert.equal(languageName('fr', 'de'), 'Französisch');
   assert.equal(languageName('de', 'de'), 'Deutsch');
+  assert.equal(languageName('pt', 'pt'), 'português (Brasil)'); // the texts are Brazilian Portuguese, and the name says so
+  assert.match(languageName('pt', 'en'), /Brazil/);
   assert.equal(languageName('de', 'en'), 'German');
 });
 

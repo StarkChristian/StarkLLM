@@ -39,7 +39,7 @@ Para o documento selecionado, você pode:
 - **Reindexar**: ler o arquivo de novo e atualizar a pesquisa.
 - **Mover para a Lixeira** ou **Excluir definitivamente**: veja [Lixeira](help:documents#trash).
 
-Também é possível adicionar **+ URL da web**, **+ Vídeo do YouTube**, **+ Repositório do GitHub** e **+ Nova nota**. Os três primeiros precisam de internet, então só funcionam quando o interruptor de privacidade está em **Conectado**.
+Também é possível adicionar **+ URL da web**, **+ Vídeo do YouTube**, **+ Repositório do GitHub** e **+ Nova nota**. Os três primeiros precisam de internet, então só funcionam quando o modo de privacidade está em **Conectado**.
 
 ## Abrir com o StarkLLM {#open-with}
 

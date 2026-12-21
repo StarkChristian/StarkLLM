@@ -267,8 +267,8 @@
    [42, "sua conta do Windows", "sua conta neste Mac"]
   ],
   "appearance": [
-   [27, "Windows", "macOS"],
-   [40, "suas configurações do Windows", "suas configurações do macOS"]
+   [28, "Windows", "macOS"],
+   [41, "suas configurações do Windows", "suas configurações do macOS"]
   ],
   "backup": [
    [29, "A frase secreta fica trancada no repositório de chaves do Windows da sua conta", "A frase secreta fica neste Mac, trancada com o Porta-Chaves da sua conta"],

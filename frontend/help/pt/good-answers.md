@@ -9,8 +9,8 @@ O StarkLLM trabalha com um modelo de IA no seu próprio PC. Alguns hábitos ajud
 ## Perguntar sobre uma carta {#ask}
 
 - **Um assunto, um chat.** Para outra carta ou outro assunto, escolha **Novo chat**. O que foi dito antes em um chat acompanha cada pergunta e pode misturar as coisas.
-- **Diga de qual carta você está falando.** "O que a carta da companhia de energia de 3 de maio quer de mim?" é melhor do que "O que ela quer?", principalmente quando o espaço de trabalho tem muitos documentos.
-- **Pergunte uma coisa de cada vez.** Primeiro "Até quando preciso pagar?", depois "Quanto?".
+- **Diga de qual carta você está falando.** “O que a carta da companhia de energia de 3 de maio quer de mim?” é melhor do que “O que ela quer?”, principalmente quando o espaço de trabalho tem muitos documentos.
+- **Pergunte uma coisa de cada vez.** Primeiro “Até quando preciso pagar?”, depois “Quanto?”.
 - **Use o espaço de trabalho certo.** Um chat usa os documentos do próprio espaço de trabalho. Veja [Espaços de trabalho](help:workspaces#create).
 
 ## Quando um chat fica longo {#long}

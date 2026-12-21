@@ -13,11 +13,11 @@ Quando o StarkLLM é aberto pela primeira vez, a página **Bem-vindo ao StarkLLM
 - **Verificar status novamente** executa a verificação de novo.
 - **Pular / Continuar mesmo assim** abre o aplicativo mesmo que alguma parte ainda não esteja pronta.
 
-Em seguida, o StarkLLM cria seu primeiro espaço de trabalho, chamado "Meus documentos", para que você possa adicionar uma carta logo de cara. Um pequeno cartão, **Modelo de IA escolhido para este PC**, explica uma única vez qual modelo de IA foi escolhido para o seu computador. Você pode escolher outro mais tarde na Central de modelos.
+Em seguida, o StarkLLM cria seu primeiro espaço de trabalho, chamado “Meus documentos”, para que você possa adicionar uma carta logo de cara. Um pequeno cartão, **Modelo de IA escolhido para este PC**, explica uma única vez qual modelo de IA foi escolhido para o seu computador. Você pode escolher outro mais tarde na Central de modelos.
 
 ## O tour guiado {#tour}
 
-O tour mostra os lugares mais importantes em oito passos curtos: conversar no chat, adicionar documentos, espaços de trabalho, o interruptor de privacidade, prazos e a caixa de entrada, tarefas na web, seu celular, e configurações e temas.
+O tour mostra os lugares mais importantes em oito passos curtos: conversar no chat, adicionar documentos, espaços de trabalho, o modo de privacidade, prazos e a caixa de entrada, tarefas na web, seu celular, e configurações e temas.
 
 1. Leia o passo e observe a parte da janela para a qual ele aponta.
 2. Clique em **Avançar** para seguir ou em **Voltar** para ver o passo anterior de novo.
@@ -34,13 +34,13 @@ A Central de ajuda explica cada parte do StarkLLM. Há três formas de abri-la:
 - o botão **?** em uma página ou em uma caixa de diálogo, que abre a ajuda exatamente daquele lugar,
 - a tecla `F1`.
 
-A Central de ajuda faz parte do aplicativo e funciona sem conexão com a internet. Use a caixa de pesquisa dela para encontrar um artigo: digite algumas palavras, por exemplo "prazo" ou "backup".
+A Central de ajuda faz parte do aplicativo e funciona sem conexão com a internet. Use a caixa de pesquisa dela para encontrar um artigo: digite algumas palavras, por exemplo “prazo” ou “backup”.
 
-Você também pode [perguntar à Lucy](help:support#ask-lucy) algo como "Como faço…?" ou [enviar uma pergunta ao suporte](help:support#support).
+Você também pode [perguntar à Lucy](help:support#ask-lucy) algo como “Como faço…?” ou [enviar uma pergunta ao suporte](help:support#support).
 
 ## Lucy, a robô ajudante {#lucy}
 
-A Lucy é a pequena robô azul do StarkLLM. Quando o tour guiado termina pela primeira vez, ela cumprimenta você uma vez no **Painel** com uma dica curta: perguntas como "Como faço…?" são respondidas na ajuda, com o botão **?** ou `F1`. Clique em **Entendi** para fechar a mensagem dela; ela não volta. Depois disso, ela só aparece em páginas vazias, por exemplo quando você ainda não tem documentos, com uma dica curta sobre o que fazer ali.
+A Lucy é a pequena robô azul do StarkLLM. Quando o tour guiado termina pela primeira vez, ela cumprimenta você uma vez no **Painel** com uma dica curta: perguntas como “Como faço…?” são respondidas na ajuda, com o botão **?** ou `F1`. Clique em **Entendi** para fechar a mensagem dela; ela não volta. Depois disso, ela só aparece em páginas vazias, por exemplo quando você ainda não tem documentos, com uma dica curta sobre o que fazer ali.
 
 A Lucy nunca cobre botões e nunca aparece em mensagens de erro. Para ocultá-la, clique em **Ocultar a Lucy** no balão de fala dela. Para trazê-la de volta, vá a **Configurações** > **Aparência e idioma** e ative **Mostrar a Lucy, a robô ajudante**.
 

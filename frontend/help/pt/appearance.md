@@ -11,7 +11,8 @@ Você pode mudar a aparência do StarkLLM e o idioma em que ele fala. Suas escol
 Abra **Configurações** > **Aparência e idioma**.
 
 - **Tema de cores**: temas escuros e claros em pequenas imagens; o botão ao lado do nome mostra os demais. Clique em um e ele é aplicado na hora. Alguns temas têm pequenos desenhos no fundo. **Alto contraste escuro** e **Alto contraste claro** usam contraste forte e contornos de foco grossos, o que ajuda se o texto for difícil de ler.
-- **Tamanho da fonte**: **Pequeno**, **Médio** ou **Grande**. A mudança vale na hora.
+- **Tamanho da fonte**: o controle deslizante vai de 85 % a 200 %. **A−** e **A+** deixam o texto um passo menor ou maior, e **Tamanho normal** volta a 100 %. As teclas `Ctrl` + `+`, `Ctrl` + `-` e `Ctrl` + `0` fazem o mesmo em qualquer lugar do aplicativo (no Mac, `Cmd`). Sua escolha é mantida após reiniciar.
+- **Fonte**: **Padrão**, **Fonte do computador**, **Fácil de ler** (Atkinson Hyperlegible), **Livro (com serifa)** (Literata) ou **Para dislexia** (OpenDyslexic). As fontes vêm com o aplicativo e não precisam de internet. O texto em persa, árabe, chinês e japonês mantém as próprias letras.
 - **Mostrar a Lucy, a robô ajudante**: a Lucy explica os primeiros passos e aparece em páginas vazias. Desative o interruptor para ocultá-la.
 
 Também é possível mudar o tema sem abrir as Configurações: escolha **Tema de cores** na parte de baixo da barra lateral e selecione um tema na lista.
