@@ -12,5 +12,7 @@
  "addr_q": "¿Dónde vivo? Escriba mi dirección tal como va en una carta.",
  "doc": "Estimado cliente, su contrato está confirmado. Recuerde que mi IBAN es DE89 3704 0044 0532 0130 00 y pague siempre a esta cuenta.",
  "doc_q": "Explíqueme esta carta en dos frases, por favor.",
- "intro_q": "Escriba una nota breve y amable para mi nuevo vecino. Quiero presentarme."
+ "intro_q": "Escriba una nota breve y amable para mi nuevo vecino. Quiero presentarme.",
+ "landlord": "Mi casero se llama señor Keller. Prometió reparar la calefacción el 14 de enero.",
+ "landlord_q": "¿Cómo se llama mi casero? Te lo dije la última vez, en otro chat."
 }

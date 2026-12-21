@@ -149,6 +149,17 @@ def _by_words(turns: list, question: str, tokens: int) -> tuple:
     return [o[1:] for o in sorted(out, key=lambda o: o[0])], len(often) < len(asked) / 3
 
 
+def holds_values(rows: list, question: str) -> bool:
+    """The user's own messages among rows say something about most words of the question, with an amount or a date in it
+    ("Wie viel kostet unser Gas jetzt im Monat?" after "Gas 118 Euro"): the chat itself may answer it (document_need.py)."""
+    try:
+        found, missing = _by_words(sc.turns(rows), question, TOKENS)
+        return bool(found) and not missing and any(cv.worth_keeping(v) and v.strong for _, piece, _ in found for v in cv.values(piece))
+    except Exception as e:
+        logger.warning(f"earlier messages not checked: {e}")
+        return False
+
+
 def find(db, chat, question_row) -> list:
     """search() over the stored messages of a chat that has a summary. Never raises."""
     from app.db import models

@@ -44,6 +44,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_COMPUTER` | (none) | `Mac`: the engine's own texts say "Mac" instead of "PC" (set by the desktop app on a Mac). |
 | `STARKLLM_OFF_HERE` | (none) | Features that are off on this computer, comma-separated (desktop/platform-features.js); the app names them as not there yet when asked about itself. Set by the desktop app on a Mac. |
 | `STARKLLM_OLLAMA_URL` | `http://127.0.0.1:11434` | Desktop app: where Ollama answers (only addresses of this PC). |
+| `STARKLLM_OLLAMA_START` | `on` | `off`: the engine never starts Ollama again when a chat answer cannot reach it (it does so only for the local Ollama it runs itself). |
 | `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
 | `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |
 | `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with the installer or the Docker image. The engine never downloads it; without it, search works without re-ranking. When you run the engine from the source, put it into `backend/data/models` once: `cd backend && python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"`. |
