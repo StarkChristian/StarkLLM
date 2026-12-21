@@ -5,23 +5,16 @@ import { useToast } from './Toast';
 import { t } from '../i18n';
 import HelpButton from './HelpButton';
 import { useEscape } from '../utils/useEscape';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, day } from '../utils/locale';
 import { downloadFile } from '../utils/download';
 import { savedFileName, shownChatTitle } from '../utils/givenNames';
-import { provenance, rejectionCode, sortMemories, createPendingDeletes, MEMORY_MAX_CHARS } from '../utils/memory';
+import { rejectionText } from '../utils/memoryTexts';
+import { provenance, rejectionCode, sortMemories, groupMemories, usage, whyHere, sourceChatId, createPendingDeletes, MEMORY_MAX_CHARS } from '../utils/memory';
 import DialogBox from './DialogBox';
 import ConfirmDialog from './ConfirmDialog';
 
 // Long-term memory (2.8): every entry with where it came from; the user edits, pins, deletes, exports. New memory only
 // comes from the user: typed here, "Remember this" on a message, or a suggestion the user accepts.
-
-/** The warning for a memory the engine refused (422), in the user's language. */
-export function rejectionText(code) {
-  if (code === 'addresses_ai') return t('This text speaks to an AI assistant (for example “ignore previous instructions” or a note for assistants). It is not saved as memory, because it could steer later answers.');
-  if (code === 'too_long') return t('A memory can have at most {count} characters.', { count: MEMORY_MAX_CHARS });
-  if (code === 'empty') return t('The memory is empty.');
-  return t('The memory could not be saved.');
-}
 
 function when(iso) {
   if (!iso) return '';
@@ -47,7 +40,30 @@ function provenanceLine(entry) {
   }
 }
 
-export default function MemoryManager({ workspace, token, onClose }) {
+/** "Used in answers: 3, last on 12 Dec 2026", or that no answer used it yet (entries of older versions too). */
+function usageLine(entry) {
+  const u = usage(entry);
+  if (!u.used) return t('Not used in an answer yet');
+  return t('Used in answers: {count}, last on {date}', { count: u.count, date: day(u.last, { dateStyle: 'medium' }) });
+}
+
+/** "Why is this here?" in one sentence, from where the entry came from. */
+function whyLine(entry) {
+  const { kind, chat: title } = whyHere(entry);
+  const chat = shownChatTitle(title, t);
+  const reason = {
+    userMessage: t('You chose “Remember this” on your message in “{chat}”.', { chat }),
+    answer: t('You chose “Remember this” on an answer in “{chat}”.', { chat }),
+    chat: t('You chose “Remember this” in the chat “{chat}”.', { chat }),
+    deletedChat: t('You chose “Remember this” in a chat that has since been deleted.'),
+    acceptedFrom: t('StarkLLM suggested it from your messages in “{chat}” and you accepted it.', { chat }),
+    accepted: t('StarkLLM suggested it and you accepted it.'),
+    legacy: t('An older version of StarkLLM saved it.'),
+  }[kind] || t('You wrote it yourself.');
+  return t('Why is this here? {reason}', { reason });
+}
+
+export default function MemoryManager({ workspace, token, onClose, onOpenChat }) {
   useEscape(onClose, true);
   const toast = useToast();
   const [memories, setMemories] = useState([]);
@@ -231,6 +247,59 @@ export default function MemoryManager({ workspace, token, onClose }) {
     </div>
   );
 
+  const groups = groupMemories(memories);
+
+  const renderMemory = (mem) => (deleted.includes(mem.id) ? (
+    <div key={mem.id} className={`${styles.memoryItem} ${styles.deletedItem}`}>
+      <div className={styles.memoryBody} role="status">{t('Memory deleted.')}</div>
+      <div className={styles.itemActions}>
+        <button type="button" className={styles.secondaryBtn} onClick={() => undoDelete(mem.id)} autoFocus>
+          <Undo2 size={14} /> {t('Undo')}
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div key={mem.id} className={`${styles.memoryItem} ${mem.pinned ? styles.pinnedItem : ''}`}>
+      {editing && editing.id === mem.id ? editor : (
+        <>
+          <div className={styles.memoryBody}>
+            <div className={styles.memoryContent}>{mem.content}</div>
+            <div className={styles.provenance}>
+              {mem.pinned && <span className={styles.badge}>{t('Pinned')}</span>}
+              {mem.edited && <span className={styles.badge}>{t('Edited')}</span>}
+              {provenanceLine(mem)}
+            </div>
+            <div className={styles.provenance}>{whyLine(mem)}</div>
+            <div className={styles.provenance} data-testid="memory-usage">
+              {usageLine(mem)}
+              {onOpenChat && sourceChatId(mem) && (
+                <button type="button" className={styles.linkBtn} onClick={() => onOpenChat(sourceChatId(mem))}>{t('Open the chat')}</button>
+              )}
+            </div>
+          </div>
+          <div className={styles.itemActions}>
+            <button
+              type="button"
+              className={`${styles.iconBtn} ${mem.pinned ? styles.iconBtnActive : ''}`}
+              onClick={() => togglePin(mem)}
+              title={mem.pinned ? t('Unpin') : t('Pin: use this memory in every answer')}
+              aria-label={t('Pin: use this memory in every answer')}
+              aria-pressed={mem.pinned}
+            >
+              {mem.pinned ? <PinOff size={15} /> : <Pin size={15} />}
+            </button>
+            <button type="button" className={styles.iconBtn} onClick={() => setEditing({ id: mem.id, text: mem.content, suggestion: false })} title={t('Edit memory')} aria-label={t('Edit memory')}>
+              <Edit2 size={15} />
+            </button>
+            <button type="button" className={styles.deleteBtn} onClick={() => remove(mem.id, false)} title={t('Delete memory')} aria-label={t('Delete memory')}>
+              <Trash2 size={16} />
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  ));
+
   return (
     <div className={styles.overlay}>
       <DialogBox className={styles.modal} onClose={onClose} labelledBy="dlg-memory-title">
@@ -246,7 +315,7 @@ export default function MemoryManager({ workspace, token, onClose }) {
         </div>
 
         <div className={styles.description}>
-          {t('StarkLLM keeps only what you choose: use “Remember this” on a message, add a fact here, or accept a suggestion. Text from documents, web pages, mail or tools never becomes memory on its own.')}
+          {t('Memory is a short list of facts that StarkLLM adds to your questions. Only you add to it: type a fact here, use “Remember this” on a message, or accept a suggestion. Text from documents, web pages, mail or tools never becomes memory on its own. The list stays on this computer. To switch memory off, delete the entries or use “Delete all memory”: with nothing saved, nothing is used.')}
         </div>
 
         <form onSubmit={handleAddMemory} className={styles.addForm}>
@@ -317,49 +386,14 @@ export default function MemoryManager({ workspace, token, onClose }) {
               {memories.length === 0 ? (
                 <div className={styles.emptyState}>{t('No memories saved yet. Use “Remember this” on a message or add a fact here.')}</div>
               ) : (
-                memories.map((mem) => (deleted.includes(mem.id) ? (
-                  <div key={mem.id} className={`${styles.memoryItem} ${styles.deletedItem}`}>
-                    <div className={styles.memoryBody} role="status">{t('Memory deleted.')}</div>
-                    <div className={styles.itemActions}>
-                      <button type="button" className={styles.secondaryBtn} onClick={() => undoDelete(mem.id)} autoFocus>
-                        <Undo2 size={14} /> {t('Undo')}
-                      </button>
+                [['pinned', t('Pinned memories')], ['other', t('Other memories')]].map(([key, title]) => (
+                  groups[key].length > 0 && (
+                    <div key={key} className={styles.group}>
+                      {groups.pinned.length > 0 && <div className={styles.sectionTitle}>{title}</div>}
+                      {groups[key].map(renderMemory)}
                     </div>
-                  </div>
-                ) : (
-                  <div key={mem.id} className={`${styles.memoryItem} ${mem.pinned ? styles.pinnedItem : ''}`}>
-                    {editing && editing.id === mem.id ? editor : (
-                      <>
-                        <div className={styles.memoryBody}>
-                          <div className={styles.memoryContent}>{mem.content}</div>
-                          <div className={styles.provenance}>
-                            {mem.pinned && <span className={styles.badge}>{t('Pinned')}</span>}
-                            {mem.edited && <span className={styles.badge}>{t('Edited')}</span>}
-                            {provenanceLine(mem)}
-                          </div>
-                        </div>
-                        <div className={styles.itemActions}>
-                          <button
-                            type="button"
-                            className={`${styles.iconBtn} ${mem.pinned ? styles.iconBtnActive : ''}`}
-                            onClick={() => togglePin(mem)}
-                            title={mem.pinned ? t('Unpin') : t('Pin: use this memory in every answer')}
-                            aria-label={t('Pin: use this memory in every answer')}
-                            aria-pressed={mem.pinned}
-                          >
-                            {mem.pinned ? <PinOff size={15} /> : <Pin size={15} />}
-                          </button>
-                          <button type="button" className={styles.iconBtn} onClick={() => setEditing({ id: mem.id, text: mem.content, suggestion: false })} title={t('Edit memory')} aria-label={t('Edit memory')}>
-                            <Edit2 size={15} />
-                          </button>
-                          <button type="button" className={styles.deleteBtn} onClick={() => remove(mem.id, false)} title={t('Delete memory')} aria-label={t('Delete memory')}>
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )))
+                  )
+                ))
               )}
             </>
           )}

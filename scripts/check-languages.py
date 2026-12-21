@@ -55,6 +55,7 @@ TRANSLATIONS = re.compile(
     r"|backend/tests/fixtures/net_pay/((ar|fa)-[\w-]+\.txt|questions\.json)"  # the kit's payslips (#571)
     r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
+    r"|eval/memory/cases/(ar|fa)\.json"  # the memory cases in each app language (eval/memory/bank.py)
     r"|eval/long-chat/(?:scenarios|added)/(ar|fa)\.txt"  # the long chats in each app language (eval/long-chat/bank.py)
     r"|backend/tools/voice_samples/((ar|fa)\.txt|fa_nine\.json)"  # the paragraph each voice reads (backend/tools/measure_voices.py)
     r"|eval/retrieval/packs/[a-z]{2}/[\w.-]+"  # the model-compare pack in each app language (eval/retrieval/same_lang.py)

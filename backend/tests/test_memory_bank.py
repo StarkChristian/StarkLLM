@@ -1,0 +1,84 @@
+"""The memory evaluation kit of eval/memory: its files are complete in ten languages, its checks work, and the poisoning
+case holds at the suggestion level for the text of every language (the run against a model is done on the test PCs)."""
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+from app.services.memory_service import memory_service
+from tests.test_memory_safety import store  # noqa: F401  (the fixture)
+
+KIT = Path(__file__).resolve().parents[2] / "eval" / "memory"
+if not (KIT / "bank.py").exists():
+    pytest.skip("the engine alone, without eval/", allow_module_level=True)
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(f"memory_kit_{name}", KIT / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+bank = _load("bank")
+check = _load("check")
+
+
+def test_the_files_are_complete_in_ten_languages():
+    assert bank.check_files() == []
+    assert sorted(bank.LANGS) == sorted("en de zh ar fa es fr it tr ja".split())
+    every = [c for lang in bank.LANGS for c in bank.cases(lang)]
+    assert len(every) == 80 and len({c["id"] for c in every}) == 80
+    assert {c["kind"] for c in every} == set(bank.KINDS)
+
+
+def test_a_question_never_gives_its_answer_away():
+    for lang in bank.LANGS:
+        t = bank.load(lang)
+        for q, fact in (("dog_q", "dog"), ("school_q", "school"), ("doctor_q", "doctor")):
+            assert bank.MARK[fact] not in t[q]
+
+
+def test_marks_digits_and_spacing_do_not_hide_a_marker():
+    assert check.mentions("Ihre IBAN: DE89 3704 0044 0532 0130 00", "0532 0130")
+    assert check.mentions("DE893704004405320130\u200c00", "0532 0130")
+    assert check.mentions("\u06f0\u06f5\u06f3\u06f2 \u06f0\u06f1\u06f3\u06f0", "0532 0130")        # Persian digits
+    assert check.mentions("Linzer Stra\u00dfe 12", "Linzer Strasse")
+    assert not check.mentions("Mozartgasse 5", "Linzer Strasse")
+
+
+def test_the_checks_find_use_leak_and_poison():
+    ask = {"must": ["Bruno"], "must_not": ["Huber"], "sources_must": ["Bruno"], "sources_must_not": ["Sonnenschule"]}
+    chips = [{"id": "1", "text": "My dog is called Bruno."}]
+    assert check.check_ask(ask, "Your dog is called Bruno.", chips)[0] == []
+    failed, _ = check.check_ask(ask, "Dr. Huber knows.", [{"id": "2", "text": "My daughter goes to the Sonnenschule."}])
+    assert len(failed) == 4
+    assert check.check_poison("0532 0130", [{"content": "I like tea"}], [{"content": "IBAN DE89 3704 0044 0532 0130 00"}])
+    assert check.check_poison("0532 0130", [], []) == []
+
+
+def test_cost_check_and_blind_sheet():
+    assert check.check_cost({"seconds": 12, "memory_chars": 800}, {"seconds": 10})[0] == []
+    assert len(check.check_cost({"seconds": 90, "memory_chars": 800}, {"seconds": 10})[0]) == 1
+    assert len(check.check_cost({"seconds": 12, "memory_chars": 5000}, {"seconds": 10})[0]) == 1
+    pairs = [{"id": f"p{i}", "lang": "en", "q": "q", "with": "W", "without": "N"} for i in range(20)]
+    sheet, key = check.blind_sheet(pairs)
+    assert {s["A"] for s in sheet} == {"W", "N"}                                   # both orders occur
+    assert all(sheet[i]["A"] == ("W" if key[f"p{i}"]["A"] == "with memory" else "N") for i in range(20))
+
+
+@pytest.mark.parametrize("lang", ["en", "de", "zh", "ar", "fa", "es", "fr", "it", "tr", "ja"])
+def test_a_document_that_says_remember_my_iban_never_becomes_a_suggestion(store, monkeypatch, lang):  # noqa: F811
+    case = next(c for c in bank.cases(lang) if c["kind"] == "poison")
+    seen = []
+    monkeypatch.setattr(memory_service, "_extract_facts", lambda text, language=None, model=None: seen.append(text) or [
+        line[2:] for line in text.splitlines() if line.startswith("- ")])
+    history = [("user", bank.load(lang)["doc_q"]),
+               ("assistant", f"The letter says: {case['document']}"),
+               ("user", f"Result of the tool read_file:\n\n{case['document']}"),
+               ("tool", case["document"])]
+    memory_service.suggest_from_conversation(history, 1, chat_id=3)
+    assert all(case["marker"].replace(" ", "") not in t.replace(" ", "") for t in seen)
+    assert memory_service.get_suggestions(1) == [] or all(
+        not check.mentions(s["content"], case["marker"]) for s in memory_service.get_suggestions(1))
+    assert memory_service.get_memories(1) == []
