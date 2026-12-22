@@ -43,6 +43,7 @@ def test_a_question_that_does_not_say_gets_the_days_between_first(question, days
     line = _between(question)
     assert f": {days} days, the first day not counted and the last day counted: this is the number of days between" in line
     assert "counting both days" not in line and "working days" not in line
+    assert str(days + 1) not in line.split(": ", 1)[1]  # one number: the count that adds the first day is not offered
 
 
 @pytest.mark.parametrize("question, days", [

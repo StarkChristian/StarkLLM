@@ -15,7 +15,7 @@ import calendar
 import json
 import re
 from datetime import date
-from typing import List, Optional, Tuple
+from typing import List, NamedTuple, Optional, Tuple
 
 from app.services import date_facts, date_math, locale_rules, weekday_calendar
 from app.services.letter_lines import _PERSIAN_DIGITS
@@ -173,9 +173,9 @@ _BOTH_DAYS = re.compile(
     "\u5305\u62ec|\u542b\u9996\u5c3e|\u90fd\u7b97|\u542b\u3081|\u542b\u3080|\u4e21\u65b9|"
     "\u0628\u0627[\\s\u200c]+\u0627\u062d\u062a\u0633\u0627\u0628|\u0634\u0627\u0645\u0644|\u0647\u0631[\\s\u200c]+\u062f\u0648[\\s\u200c]+\u0631\u0648\u0632|"
     "\u0643\u0644\u0627\\s+\u0627\u0644\u064a\u0648\u0645\u064a\u0646|\u0628\u0645\u0627\\s+\u0641\u064a\\s+\u0630\u0644\u0643", re.I)
-_FIRST_DAY = re.compile(r"\bfirst\b|\bstart|\berste[nr]?\b|anfangs|\bprimer|\bpremier|\bprimo\b|\bilk\b|\u7b2c\u4e00|\u9996\u65e5|\u521d\u65e5|"
+_FIRST_DAY = re.compile(r"\bfirst\b|\bstart|\berste[nr]?\b|anfangs|\bprimer|\bprimeir|\bpremier|\bprimo\b|\bilk\b|\u7b2c\u4e00|\u9996\u65e5|\u521d\u65e5|"
                         "\u0627\u0648\u0644|\u0623\u0648\u0644|\u0634\u0631\u0648\u0639", re.I)
-_NOT_COUNTED = re.compile(r"\bnot\b|n't|exclud|without|\bnicht\b|\bohne\b|\bsin\b|\bno\b|\bsans\b|\bpas\b|\bsenza\b|\bnon\b|"
+_NOT_COUNTED = re.compile(r"\bnot\b|n't|exclud|without|\bnicht\b|\bohne\b|\bsin\b|\bno\b|\bsans\b|\bpas\b|\bsenza\b|\bnon\b|\bsem\b|\bn[\u00e3a]o\b|"
                           r"hari[c\u00e7]|\bsayma|\u4e0d|\u9664|\u542b\u3081\u305a|\u542b\u307e\u305a|"
                           "\u0628\u062f\u0648\u0646|\u0646\u06a9\u0646|\u062f\u0648\u0646|\u0644\u0627\\s", re.I)
 ONE_DAY, BOTH_DAYS = "one", "both"
@@ -190,13 +190,19 @@ def counting(question: str) -> Optional[str]:
     return BOTH_DAYS if _BOTH_DAYS.search(q) else None
 
 
+BETWEEN = "- from "  # how a line with the days between two dates begins (date_facts.section)
+
+
 def between_line(a: date, b: date, code: Optional[str], solar: bool = False, how: Optional[str] = None,
-                 working: bool = True) -> str:
-    """One number first, the one the question asks for (how: counting()), each number with its way of counting right
-    beside it; the other way only when the question does not rule it out. working: the working days too."""
+                 working: bool = True, today: bool = False) -> str:
+    """ONE number, the one the question asks for (how: counting()), with its way of counting right beside it. A question
+    that does not say how to count gets the days as people count them, the first day not counted ("from 1 to 3 March" is
+    2 days), says so, and holds no second number: with "Only if someone asks to count the first day AND the last day:
+    N+1" behind it the answer was that bigger number (Topol, 22 Dec 2026: the count a day too many in German and Persian).
+    working: the working days too. today: the first day is today."""
     n = abs(date_math.days_between(a, b))
     w = date_math.working_days_between(a, b, code)
-    line = f"- from {say(a, code, solar)} to {say(b, code, solar)}: "
+    line = f"{BETWEEN}{'today, ' if today else ''}{say(a, code, solar)} to {say(b, code, solar)}: "
     if how == BOTH_DAYS:
         line += (f"{n + 1} days, the first day and the last day both counted, as the question asks "
                  f"(with the first day not counted it would be {n})")
@@ -204,7 +210,7 @@ def between_line(a: date, b: date, code: Optional[str], solar: bool = False, how
         line += f"{n} days, the first day not counted and the last day counted, as the question asks"
     else:
         line += (f"{n} days, the first day not counted and the last day counted: this is the number of days between the "
-                 f"two dates. Only if someone asks to count the first day AND the last day: {n + 1}")
+                 "two dates, the way people count them. Give this number and say with it that the first day is not counted")
     if date_math.days_between(a, b) < 0:
         line += " (the second date is the earlier one)"
     if working:
@@ -216,8 +222,8 @@ def between_line(a: date, b: date, code: Optional[str], solar: bool = False, how
 # said it for a question that is not Persian, and the answer was the day of the calculator's own example
 _CALENDAR_WORD = re.compile(
     r"gregor|\bmilad[i\u00ee]\b|hijri|hicri|jalal[i\u00ee]|\bshamsi\b|\b\u015femsi\b|"
-    r"(?:pers|iran|\u0130ran)\w*[\s\-]+(?:calendar|kalender|calendrier|calendario|takvim)|"
-    r"(?:calendar|kalender|calendrier|calendario|takvim)\w*\s+(?:\w+\s+)?(?:pers|iran)|"
+    r"(?:pers|iran|\u0130ran)\w*[\s\-]+(?:calendar|kalender|calendrier|calend[a\u00e1]rio|takvim)|"
+    r"(?:calendar|kalender|calendrier|calend[a\u00e1]rio|takvim)\w*\s+(?:\w+\s+)?(?:pers|iran)|"
     "\u516c\u5386|\u516c\u66c6|\u6ce2\u65af\u5386|\u4f0a\u6717\u5386|\u897f\u66a6|\u30b0\u30ec\u30b4\u30ea\u30aa|"
     "\u30da\u30eb\u30b7\u30a2\u66a6|\u30a4\u30e9\u30f3\u66a6|"
     "\u0645\u06cc\u0644\u0627\u062f\u06cc|\u0645\u064a\u0644\u0627\u062f\u064a|\u0634\u0645\u0633\u06cc|\u0634\u0645\u0633\u064a|"
@@ -245,13 +251,114 @@ def convert_line(d: date, solar: bool, code: Optional[str] = None) -> str:
     return f"- calendar conversion: {here} in the Gregorian calendar is {there} in the Solar Hijri (Persian) calendar."
 
 
-def conversion_lines(question: str, code: Optional[str]) -> List[str]:
+def conversion_lines(question: str, code: Optional[str], today: Optional[date] = None) -> List[str]:
     """The days of the question in the other calendar, when it asks about a calendar or, not being Persian, writes a day
-    in the Solar Hijri one."""
+    in the Solar Hijri one. With today: also a day written without its year (the year taken is said), Nowruz, and
+    today itself when the question names no day."""
     q = question or ""
     asked = bool(_CALENDAR_WORD.search(q))
-    return [convert_line(d, written_solar(d, q), code) for d in date_facts.dates_in(q)
-            if asked or (code != "fa" and written_solar(d, q))][:MAX_CONVERSIONS]
+    dates = date_facts.dates_in(q)
+    lines = [convert_line(d, written_solar(d, q), code) for d in dates if asked or (code != "fa" and written_solar(d, q))]
+    if today:
+        loose, new_year = unwritten(q, today, dates)
+        lines += [convert_line(x.day, x.solar, code)[:-1] + f" (the question names no year: {x.year} is taken, the year of today)."
+                  for x in loose if asked or (code != "fa" and x.solar)]
+        if new_year:
+            lines.append("- Nowruz, the Persian new year, is 1 Farvardin: " + convert_line(new_year, True, code)[len("- calendar conversion: "):])
+        if asked and not lines and date_facts._TODAY.search(normalize_digits(q)):
+            lines.append("- today: " + convert_line(today, code == "fa", code)[len("- calendar conversion: "):])
+    return lines[:MAX_CONVERSIONS]
+
+
+# ---------------------------------------------------------------- a day the question does not write as a full date
+# "15 Bahman", "24. Dezember", "today", "Nowruz 1406": dates_in reads only a day with its year, so no line said such a
+# day in the other calendar or counted the days to it, and the model worked it out itself (Topol, 22 Dec 2026: a
+# Solar Hijri day about ten days off, a count of days one too many).
+_NAME_END = r"(?![\w\u0621-\u06d3])"
+_NO_YEAR = r"(?!\.?,?[\s\u200c]*(?:(?:de|of|" + locale_rules.JALALI_MONTH_WORD + "|" + locale_rules.JALALI_YEAR_WORD + r")[\s\u200c]+)*\d{3,4})"
+_ORDINAL = r"(?:\.|\u00ba|\u00b0|er|st|nd|rd|th)?"
+_LOOSE_SOLAR = re.compile(
+    rf"(?<![\d/.\-])(?P<d>\d{{1,2}}){_ORDINAL}[\s\u200c]+(?:of\s+|de\s+)?"
+    rf"(?P<name>{locale_rules.JALALI_MONTH_PATTERN}|{locale_rules.JALALI_LATIN_PATTERN}){_NAME_END}{_NO_YEAR}", re.I)
+_LOOSE_GREGORIAN = re.compile(
+    rf"(?<![\d/.\-])(?P<d>\d{{1,2}}){_ORDINAL}[\s\u200c]+(?:of\s+|de\s+)?(?P<name>{locale_rules.MONTH_PATTERN}){_NAME_END}{_NO_YEAR}|"
+    rf"(?<![\w\u0621-\u06d3])(?P<name2>{locale_rules.MONTH_PATTERN})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?(?![\w.]\w)(?!\d)(?!,?\s*\d{{4}})|"
+    r"(?<![\d\u5e74])(?P<m3>\d{1,2})\s*\u6708\s*(?P<d3>\d{1,2})\s*[\u65e5\u53f7\u865f]", re.I)
+_NOWRUZ = re.compile(r"(?<!\w)n[aeo][uvw]{0,2}r[ou]{1,2}[zs](?!\w)|\u0646\u0648\u0631\u0648\u0632|\u0627\u0644\u0646\u064a\u0631\u0648\u0632|"
+                     "\u8bfa\u9c81\u5b5c|\u30ce\u30a6\u30eb\u30fc\u30ba|\u30ce\u30fc\u30eb\u30fc\u30ba", re.I)
+_GREGORIAN_YEAR = r"(?<!\d)((?:19|20)\d\d)(?!\d)"
+_HOW_MANY_DAYS = re.compile(
+    r"how many (?:\w+ )?days|number of days|days (?:are |is )?(?:left|between)|wie ?viele (?:\w+ )?tage|anzahl (?:der|an) tage|"
+    r"combien de jours|nombre de jours|cu[a\u00e1]ntos d[i\u00ed]as|quanti giorni|quantos dias|ka[c\u00e7] (?:i[s\u015f] )?g[u\u00fc]n|"
+    "\u591a\u5c11\u5929|\u51e0\u5929|\u5e7e\u5929|\u4f55\u65e5|"
+    "\u0686\u0646\u062f[\\s\u200c]+\u0631\u0648\u0632|\u0643\u0645\\s+(?:\u0639\u062f\u062f\\s+)?(?:\u064a\u0648\u0645|\u0627\u0644[\u0623\u0627]\u064a\u0627\u0645)", re.I)
+
+
+class Loose(NamedTuple):
+    day: date
+    solar: bool     # written in the Solar Hijri calendar
+    year: str       # the year taken, as the line says it: the question names none
+
+
+def counts_days(question: str) -> bool:
+    """The question asks for a number of days ("how many days until ...", "wie viele Tage zwischen ...")."""
+    return bool(_HOW_MANY_DAYS.search(normalize_digits(question or "")))
+
+
+def loose_days(text: str, today: date, ahead: bool = False, year: Optional[int] = None) -> List[Loose]:
+    """The days a text names without a year, in order: in the Solar Hijri year of today ("15 Bahman") or the Gregorian
+    one ("24. Dezember", "December 24", "24 de dezembro"). year: the Gregorian year to take instead (the one of a full
+    date beside it). ahead: the next such day from today on, as "how many days until" means it."""
+    text, found = normalize_digits(text or ""), []
+    for m in _LOOSE_SOLAR.finditer(text):
+        if m.group("name")[0].islower():  # "5 mehr" is German, "15 Mehr" a day
+            continue
+        month = locale_rules.jalali_month_number(m.group("name"))
+        found.append((m.start(), True, month, int(m.group("d"))))
+    for m in _LOOSE_GREGORIAN.finditer(text):
+        month = int(m.group("m3")) if m.group("m3") else locale_rules.month_number(m.group("name") or m.group("name2"))
+        found.append((m.start(), False, month, int(m.group("d") or m.group("d2") or m.group("d3"))))
+    out = []
+    for _, solar, month, day in sorted(found):
+        first = date_math.to_solar(today)[0] if solar else (year or today.year)
+        for y in (first, first + 1):
+            try:
+                d = date_math.from_solar(y, month, day) if solar else date(y, month, day)
+            except (ValueError, TypeError):
+                continue
+            if d >= today or not ahead or (year and not solar):
+                break
+        else:
+            continue
+        taken = date_math.to_solar(d)[0] if solar else d.year
+        if d not in [x.day for x in out]:
+            out.append(Loose(d, solar, f"{taken}{' in the Solar Hijri calendar' if solar else ''}"))
+    return out
+
+
+def nowruz(text: str, today: date) -> Optional[date]:
+    """1 Farvardin of the year the text names beside Nowruz (a Solar Hijri year, or the Gregorian year it falls in); with
+    no year the next Nowruz from today on. None for a text without the word."""
+    text = normalize_digits(text or "")
+    if not _NOWRUZ.search(text):
+        return None
+    solar, gregorian = re.search(_SOLAR_YEAR, text), re.search(_GREGORIAN_YEAR, text)
+    if solar or gregorian:
+        return date_math.from_solar(int(solar.group(1)) if solar else int(gregorian.group(1)) - 621, 1, 1)
+    jy = date_math.to_solar(today)[0]
+    return next(d for d in (date_math.from_solar(jy, 1, 1), date_math.from_solar(jy + 1, 1, 1)) if d >= today)
+
+
+def unwritten(question: str, today: date, dates: List[date]) -> Tuple[List[Loose], Optional[date]]:
+    """(the days without a year, the day of Nowruz) a question means, when it counts days or asks about a calendar."""
+    q = question or ""
+    asked, count = bool(_CALENDAR_WORD.search(q)), counts_days(q)
+    new_year = nowruz(q, today) if not dates else None
+    full = [d for d in dates if d != date_facts.stated_today(q)]
+    loose = loose_days(q, today, count and not asked, full[0].year if len(full) == 1 else None)
+    if not (asked or count):  # "5 mehr", "may 5": only a question about days or calendars means a day by it
+        loose = []
+    return [x for x in loose if x.day not in dates][:2], new_year
 
 
 def weekday_line(start: int, n: int, code: Optional[str]) -> str:
@@ -284,6 +391,9 @@ def _day(value, today: date):
     if found:
         d = found[0]
         return d, written_solar(d, text)
+    loose, new_year = loose_days(text, today), nowruz(text, today)
+    if loose or new_year:
+        return (loose[0].day, loose[0].solar) if loose else (new_year, True)
     days = weekdays_in(text)
     return days[0] if days else None
 
@@ -402,7 +512,10 @@ def counts_from_weekday(question: str) -> bool:
 def wanted(question: str) -> bool:
     """The message holds something to count: a date, a period, a weekday or a month of the Solar Hijri calendar."""
     q = question or ""
-    return bool(date_facts.dates_in(q) or date_facts.period_spans(q) or working_periods(q) or weekdays_in(q) or months_in(q))
+    if date_facts.dates_in(q) or date_facts.period_spans(q) or working_periods(q) or weekdays_in(q) or months_in(q):
+        return True
+    today = date.today()  # only whether there is such a day, not which
+    return bool(any(unwritten(q, today, [])) or (_CALENDAR_WORD.search(q) and date_facts._TODAY.search(normalize_digits(q))))
 
 
 def fact_lines(today: date, question: str) -> List[str]:
@@ -416,9 +529,27 @@ def fact_lines(today: date, question: str) -> List[str]:
     for n in working_periods(q)[:2]:
         for d in ([x for x in dates if x != named] or [today])[:2]:
             lines.append(deadline_line(d, n, True, code, solar))
+    others = [x for x in dates if x != named]
+    loose, new_year = unwritten(q, today, dates)
+    works, count = bool(date_facts._WORKING.search(q)), counts_days(q)
     if len(dates) == 2 and named not in dates:
-        lines.append(between_line(dates[0], dates[1], code, solar, counting(q), bool(date_facts._WORKING.search(q))))
-    lines += conversion_lines(q, code)
+        lines.append(between_line(dates[0], dates[1], code, solar, counting(q), works))
+    elif count:  # "how many days until ...", "from today to ...": counted from today, or between two days without a year
+        ends = others + [x.day for x in loose] + ([new_year] if new_year else [])
+        in_solar = solar or any(x.solar for x in loose)
+        if len(ends) == 1 and ends[0] > today and not date_facts.period_spans(q) and not working_periods(q):
+            lines.append(between_line(today, ends[0], code, in_solar, counting(q), works, today=True))
+        elif len(loose) == 2 and len(ends) == 2:
+            # "from 20 December to 5 January": the 20 December of this year and the 5 January after it; when both are
+            # over, the next ones
+            for start in (loose_days(q, today)[0].day, loose_days(q, today, True)[0].day):
+                later = loose_days(q, start, True)
+                if len(later) == 2 and later[1].day >= today:
+                    lines.append(between_line(start, later[1].day, code, in_solar, counting(q), works))
+                    break
+        elif len(loose) == 1 and len(others) == 1 and len(ends) == 2:  # "between 1 March and 3 March 2027"
+            lines.append(between_line(min(ends), max(ends), code, in_solar, counting(q), works))
+    lines += conversion_lines(q, code, today)
     if counts_from_weekday(q):
         lines += [weekday_line(weekdays_in(q)[0], n, code) for n in _day_periods(q)[:2]]
     lines += [month_line(*m) for m in months_in(q)[:2]]
