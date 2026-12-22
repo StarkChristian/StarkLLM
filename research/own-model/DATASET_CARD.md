@@ -55,7 +55,8 @@ built from what the program itself wrote into the letter, so it is right by cons
 | `id`, `split`, `lang`, `qlang` | row name, `train` or `eval`, language of the letter, language of the question |
 | `kind`, `qtype`, `expect` | kind of letter, kind of question, `answer` / `missing` / `scam` / `no_signs` |
 | `document`, `question`, `answer` | the letter, the question, the ideal answer |
-| `messages` | the same as a chat: system, user, assistant |
+| `messages` | the same as a chat with short instructions: system, user, assistant |
+| `messages_app` | the same as a chat with the full instructions the StarkLLM app sends (only in the uploaded files) |
 | `truth` | what is true of the letter: sender, days (ISO and as written), amounts in the smallest unit, scam signs |
 | `check` | what an answer is measured by (`eval_model.py`) |
 | `templates` | which sentence of each kind was used (0 and 1: training, 2: held back) |

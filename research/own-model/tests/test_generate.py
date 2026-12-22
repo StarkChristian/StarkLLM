@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE))
 import common  # noqa: E402
 import eval_model  # noqa: E402
 import generate  # noqa: E402
+import train_lora  # noqa: E402
 from app.services import locale_rules, solar_hijri  # noqa: E402 - common puts backend/ on the path
 
 TRAIN = common.read_rows(common.DATA / "train.jsonl")
@@ -217,6 +218,39 @@ def test_the_two_prompt_formats():
     assert common.compact_messages(row, answer=False)[-1]["role"] == "user"
     modelfile = (HERE / "Modelfile.template").read_text(encoding="utf-8")
     assert f'SYSTEM """{common.SYSTEM}"""' in modelfile
+
+
+class _Letters:
+    """A stand-in tokenizer: one token per character, turns written as <role>text</s>."""
+    eos_token = "</s>"
+
+    def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=False):
+        assert [m["role"] for m in messages][:2] == ["system", "user"] and all(m["role"] != "system" for m in messages[2:] if self.strict)
+        return "".join(f"<{m['role']}>{m['content']}</s>" for m in messages) + ("<assistant>" if add_generation_prompt else "")
+
+    def __call__(self, text, add_special_tokens=False):
+        return {"input_ids": [ord(c) for c in text]}
+
+
+def test_training_learns_only_the_answer_in_both_formats():
+    tokenizer = _Letters()
+    for row in EVAL[:20]:
+        app = common.app_messages(row)
+        assert [m["role"] for m in app] == ["system", "user", "system", "assistant"]
+        folded = train_lora.fold(app)  # for Gemma: the reminder of the language joins the question
+        assert [m["role"] for m in folded] == ["system", "user", "assistant"] and folded[1]["content"].endswith(app[2]["content"])
+        assert train_lora.fold(row["messages"]) == row["messages"]
+        for messages, strict in ((row["messages"], True), (folded, True), (app, False)):
+            tokenizer.strict = strict
+            made = train_lora.encode(tokenizer, messages, 100000)
+            learned = "".join(chr(i) for i in made["labels"] if i != -100)
+            assert learned == row["answer"] + "</s>" and len(made["labels"]) == len(made["input_ids"])
+        assert train_lora.encode(tokenizer, row["messages"], 10) == {}
+    share = sum(train_lora.in_app_format(r["id"], 0.5) for r in TRAIN) / len(TRAIN)
+    assert 0.45 < share < 0.55 and not any(train_lora.in_app_format(r["id"], 0.0) for r in TRAIN)
+    assert 0.03 < sum(train_lora.watched(r["id"]) for r in TRAIN) / len(TRAIN) < 0.07
+    assert set(train_lora.BASES) == {"qwen", "gemma"} and re.fullmatch(train_lora.BASES["gemma"]["targets"], "model.language_model.layers.0.self_attn.q_proj")
+    assert not re.fullmatch(train_lora.BASES["gemma"]["targets"], "model.vision_tower.encoder.layers.0.self_attn.q_proj")
 
 
 if __name__ == "__main__":

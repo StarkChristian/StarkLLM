@@ -1,8 +1,8 @@
 # Our own small model: the pilot
 
 A try, not a product: can a small open model, trained a little on our own invented letters, read letters better than
-the same model untrained? Nothing here is in the app. Training has not been run; it happens later on a rented
-graphics card.
+the same model untrained? Nothing here is in the app. Training has not been run; the owner starts it on Hugging Face
+Jobs (`HF_JOBS.md`). The script was tried for two steps on a home PC with tiny stand-in models, no more.
 
 ## What the model should do better
 
@@ -40,9 +40,9 @@ It reads one letter and answers one question about it.
 | Our own measurement (`backend/app/core/model_languages.json`) | `qwen3:4b-instruct`: Turkish, Arabic, Persian **poor**, the rest usable, Chinese good | `gemma3:4b`: **usable** in all ten |
 
 Qwen3 is the first choice because Apache-2.0 fits our own license (Apache-2.0) and needs no account. But our own
-numbers say it is weak in exactly the languages we care about most. So the pilot is trained twice when the first run
-passes or fails only in Turkish, Arabic and Persian: once more on Gemma 3 4B. A Gemma model can only ship with its terms
-next to it; that is the owner's decision (below).
+numbers say it is weak in exactly the languages we care about most. The owner decided on 22 December 2026: **both are
+trained**, and the gate compares each with its own untrained base. A Gemma model can only ship with its terms and a
+notice file next to it.
 
 Neither license was read by a lawyer. Before a model of ours is offered to anyone, the license text of the base model
 goes into `THIRD-PARTY.md` and next to the model file.
@@ -69,12 +69,17 @@ per kind and language. The sentences in Turkish, Arabic, Persian, Japanese and C
 reader; somebody must read a sample in each before training (`python generate.py --sample 20`). No real scan, no
 reading mistakes of a camera.
 
-## Training (`train_lora.py`, not run)
+## Training (`train_lora.py`, `HF_JOBS.md`)
 
 - LoRA on all attention and feed-forward layers, rank 16, alpha 32, dropout 0.05; 2 epochs, learning rate 2e-4 with a
   cosine curve, 16 rows per step (4 × 4). With `--four-bit` as QLoRA on a smaller card.
 - Plain `transformers` + `peft`, no extra framework: fewer parts that change under us. Unsloth would be faster and is a
   fair swap if the run is slow.
+- One script for both bases (`--base qwen`, `--base gemma`): each in its own chat format. Gemma knows no second system
+  message, so the app's reminder of the language joins the question there; only its language layers are trained, not
+  its picture part.
+- It runs as one file on Hugging Face Jobs: the data comes from our private dataset, the adapter goes to a private
+  model repository (`prepare_hf.py` makes the dataset folder, `HF_JOBS.md` has the commands).
 - Half of the rows are trained with the short instructions of `common.py`, half with the full instructions the app
   really sends, so the model works inside the app and alone.
 - Only the answer is learned, not the letter or the question. One row in twenty is kept back to watch the loss.
@@ -84,7 +89,11 @@ reading mistakes of a camera.
 Merge the adapter into the base model, convert to GGUF with llama.cpp, shrink to Q4_K_M (about 2.5 GB), and create
 the Ollama model with our Modelfile: the chat format of the base model and our short instructions.
 
-## Cost and time on one 24 GB card (estimates, nothing measured)
+## Cost and time (estimates, nothing measured)
+
+On Hugging Face Jobs only the training runs: one L40S card (1.80 dollars an hour), about one hour per base model, at
+most two with the time limit: **about 4 dollars for both runs, at most 7.20**. The measurement needs Ollama and runs
+on our own computers. The table is the whole way on one rented 24 GB card, for comparison:
 
 | Step | Time |
 | --- | --- |
@@ -127,15 +136,15 @@ Passing the gate on invented letters proves little about real ones. A model that
 | `generate.py`, `common.py`, `words/<language>.json` | the generator and the words of each language |
 | `data/train.jsonl`, `data/eval.jsonl`, `data/stats.json` | the data (9 MB), made by `python generate.py` |
 | `tests/test_generate.py` | dates, sums, no shared values, the measure against the ideal answers; runs in CI |
-| `train_lora.py` | the training script (not run) |
+| `train_lora.py` | the training script for both base models (tried for two steps on tiny stand-in models only) |
+| `prepare_hf.py`, `HF_JOBS.md` | the folder for the private dataset, and the commands the owner types |
 | `export_gguf.md`, `Modelfile.template` | from the adapter to an Ollama model |
 | `eval_model.py` | asks a model in Ollama the held-back questions, the table, the gate |
 | `DATASET_CARD.md` | the card for a private dataset on Hugging Face (nothing is uploaded) |
 
 ## For the owner to decide
 
-1. **Base model**: Qwen3 only (Apache-2.0, weak in Persian, Arabic, Turkish by our numbers), or also a run on Gemma 3
-   4B (better there, but ships only with Google's terms and their use restrictions).
+1. ~~Base model~~ decided 22 December: both, Qwen3 4B Instruct and Gemma 3 4B.
 2. **Who reads the Persian sample** before training (20 letters with questions and answers).
 3. **Budget and renter** for the card: about 15 dollars, one day.
 4. **The dataset on Hugging Face**: private, as planned. Its license only matters if it is ever made public.
