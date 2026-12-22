@@ -116,13 +116,12 @@ def test_an_answer_in_one_piece_leaves_the_speed_of_the_streamed_one_alone(monke
     assert L.take_stream_stats() == {"tokens": 5, "seconds": 1.0}
 
 
-def test_a_model_that_stops_in_the_middle_is_an_error_after_the_words_it_wrote(monkeypatch, quick):
+def test_a_model_that_stops_in_the_middle_ends_its_answer_after_the_words_it_wrote(monkeypatch, quick):
+    # no error any more: what it wrote stays and is marked as cut off (slow_answer.py, tests/test_slow_answer.py)
     monkeypatch.setattr(requests, "post", lambda url, **kw: SlowStream(["one ", "two ", "three"], 0.0, silent_after=2))
-    got = []
-    with pytest.raises(L.LLMBackendError) as e:
-        for piece in L.LLMService().generate_chat("qwen3:4b", [{"role": "user", "content": "hi"}], stream=True):
-            got.append(piece)
-    assert "".join(got) == "one two " and e.value.kind == "timeout"
+    got = list(L.LLMService().generate_chat("qwen3:4b", [{"role": "user", "content": "hi"}], stream=True))
+    assert "".join(got) == "one two "
+    assert L.take_stream_stats() == {"tokens": 0, "seconds": 0.0, "cut": True, "endless": "slow"}
 
 
 def test_a_long_prompt_gets_more_time_for_its_first_word():

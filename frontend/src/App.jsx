@@ -5,7 +5,7 @@ import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { tellReady, useAnswerNotice } from './hooks/useAnswerNotice';
 import { freshUploadIds } from './utils/freshUploads';
-import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, TIMEOUT_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withoutTurn, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
@@ -66,6 +66,7 @@ import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
+import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
 import { sizeText } from './utils/modelFit';
 import { mcpBridge } from './utils/mcpBridge';
@@ -325,7 +326,7 @@ export default function App() {
       stop: (answer) => stopOnEngine(answer, { fetch: (...a) => fetch(...a), headers: headersRef.current() }),
       onStopped: (answer, stored) => {
         setMessages(prev => patchTurn(withQuestionId(prev, answer.turnId, stored && stored.question_id), answer.turnId, m => ({
-          status: 'stopped',
+          status: answer.tooSlow ? 'slow' : 'stopped', tooSlow: Boolean(answer.tooSlow),
           content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
         })));
         // stopped before the page knew the new chat: the next question belongs into it
@@ -1294,7 +1295,7 @@ export default function App() {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
         if (answers.all().length > 1) resetTimeout();
-        else answers.stop(answer, TIMEOUT_MARK);
+        else answers.stop(answer, slowNote(answer, t)); // what was written stays, with what helps (utils/slowAnswer.js)
       }, 180000);
     };
 
@@ -1416,7 +1417,7 @@ export default function App() {
       refreshAnswerSources(response.headers.get('X-Chat-ID') || answer.chatId, fullText, answer.turnId);
 
       // An error message streamed by the backend is not generated text: no speed badge for it.
-      const primaryOk = !fullText.trimStart().startsWith('Error generating response');
+      const primaryOk = !fullText.trimStart().startsWith('Error generating response') && !endedTooSlow(streamStatus);
       const estimate = primaryOk && !ruleAnswer ? estimatedSpeed(fullText, firstPieceAt, lastPieceAt) : null;
       if (estimate) setMessages(prev => patchTurn(prev, answer.turnId, m => (m.speedStats && m.speedStats.exact ? {} : { speedStats: estimate })));
 
@@ -1916,6 +1917,7 @@ export default function App() {
               chatId={activeChatId}
               onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
               onOpenMemory={() => setShowMemoryManager(true)}
+              onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
               newestDocument={[...workspaceDocs].filter(d => d.status === 'indexed').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.filename}
               token={token}
