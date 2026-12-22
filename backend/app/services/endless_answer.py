@@ -54,6 +54,9 @@ TEXTS = {
 
 def note(why: Optional[str], language: Optional[str]) -> str:
     """The line under an answer that was stopped, starting with an empty line, or ""."""
+    from app.services import slow_answer
+    if why == slow_answer.SLOW:  # the model fell silent in the middle of its answer
+        return "\n\n" + slow_answer.note(language, cut=True)
     if why not in (REPEATS, LONG):
         return ""
     return "\n\n" + TEXTS.get((language or "en").lower()[:2], TEXTS["en"])[why]
