@@ -71,7 +71,7 @@ test('a small PC downloads the model with tools, and where that one is poor the 
   const cpu = loadTiers(tiersFile(repo)).find((x) => x.id === 'cpu');
   assert.ok(cpu.text_also.includes('gemma3:4b'));
   for (const code of ['en', 'de', 'es', 'fr', 'it', 'zh', '']) assert.equal(forLanguage(cpu, code, data).text, cpu.text);
-  for (const code of ['tr', 'ar', 'ja']) assert.equal(forLanguage(cpu, code, data).text, 'gemma3:4b');
+  for (const code of ['tr', 'ar', 'ja', 'hi', 'hi-IN']) assert.equal(forLanguage(cpu, code, data).text, 'gemma3:4b');
   const fa = forLanguage(cpu, 'fa', data);
   assert.deepEqual([fa.text, fa.instead_of], ['gemma3:4b', cpu.text]);
   const first = chooseModels({ installed: [], hw: pc, language: 'fa', languages: data, recommended: fa });
@@ -109,6 +109,19 @@ test('a small PC gets the model measured as the better writer of the language of
   const mine = { name: small[0].text, size: 2.5e9, parameterSize: '4.0B' };
   const kept = chooseModels({ installed: [mine, { name: 'nomic-embed-text', size: 3e8 }], hw: pc, language: 'pt', languages: data, recommended: pt });
   assert.deepEqual([kept.text, kept.pull], [small[0].text, []]);
+  // the first start in Hindi downloads it too, and the sentence that explains the choice is Hindi and names the language
+  const hi = forLanguage(small[0], 'hi', data);
+  const firstHi = chooseModels({ installed: [], hw: pc, language: 'hi', languages: data, recommended: hi });
+  assert.ok(firstHi.text === 'gemma3:4b' && firstHi.pull.includes('gemma3:4b') && !firstHi.pull.includes(small[0].text));
+  const i18n = require('../i18n');
+  try {
+    assert.equal(i18n.setLanguage('hi'), 'hi');
+    const why = require('../model-why').whyThisModel(hi, 'gemma3:4b', pc);
+    assert.ok(why.includes('gemma3:4b') && why.includes(small[0].text) && why.includes(new Intl.DisplayNames(['hi'], { type: 'language' }).of('hi')), why);
+    assert.match(why, /[\u0900-\u097f]/);
+  } finally {
+    i18n.setLanguage('en');
+  }
 });
 
 test('a measured model that is poor in the language, or the tier\'s own one, changes nothing', () => {
