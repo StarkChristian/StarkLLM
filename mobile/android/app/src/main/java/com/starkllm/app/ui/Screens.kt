@@ -138,6 +138,9 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
     val state by vm.state.collectAsStateWithLifecycle()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    // a wide window: the list (the drawer's content) beside the page (TwoPane.kt); not while a PC is being paired
+    val twoPane = isWideWindow() && state.link != null && state.screen != Screen.Pair
+    LaunchedEffect(twoPane) { if (twoPane) drawer.snapTo(DrawerValue.Closed) }   // the tablet was turned with the drawer open
     BackHandler {
         if (drawer.isOpen) scope.launch { drawer.close() } else if (!vm.back()) onExit()
     }
@@ -152,16 +155,17 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
     }
     val takePhoto = rememberPhotoCamera(vm)
     val posture = rememberPosture(activity)
-    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture, LocalNavigate provides vm::go) {
+    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture, LocalNavigate provides vm::go, LocalTwoPane provides twoPane) {
         Box(Modifier.fillMaxSize()) {
             // the theme's background (and pattern) behind every screen, as on the PC
             ThemeBackground(LocalStarkTheme.current)
+            TwoPane(twoPane, list = { Drawer(state, vm) {} }) {
             ModalNavigationDrawer(
                 drawerState = drawer,
                 // also in a chat (chat page F: the menu button there opens it, Back returns to Today)
-                gesturesEnabled = (topLevel || state.screen is Screen.Chat) && state.link != null,
+                gesturesEnabled = (topLevel || state.screen is Screen.Chat) && state.link != null && !twoPane,
                 drawerContent = {
-                    if (state.link != null) Drawer(state, vm, open = !(drawer.isClosed && drawer.targetValue == DrawerValue.Closed)) { scope.launch { drawer.close() } }
+                    if (state.link != null && !twoPane) Drawer(state, vm, open = !(drawer.isClosed && drawer.targetValue == DrawerValue.Closed)) { scope.launch { drawer.close() } }
                 },
             ) {
                 AnimatedContent(
@@ -193,6 +197,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                     }
                   }
                 }
+            }
             }
         }
     }
@@ -361,7 +366,7 @@ internal fun Bar(
         navigationIcon = {
             when {
                 onBack != null -> IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-                onMenu != null -> IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu)) }
+                onMenu != null && !LocalTwoPane.current -> IconButton(onClick = onMenu) { Icon(Icons.Filled.Menu, stringResource(R.string.menu)) }
             }
         },
         actions = { actions() },

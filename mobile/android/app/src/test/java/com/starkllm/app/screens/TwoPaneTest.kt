@@ -1,0 +1,124 @@
+package com.starkllm.app.screens
+
+import android.app.Application
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.test.core.app.ApplicationProvider
+import com.starkllm.app.R
+import com.starkllm.app.Screen
+import com.starkllm.app.data.Link
+import com.starkllm.app.data.LinkStore
+import com.starkllm.app.pc.FakeAndroidKeyStore
+import com.starkllm.app.ui.ListPaneWidth
+import com.starkllm.app.ui.StarkApp
+import com.starkllm.app.ui.TwoPane
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/**
+ * A wide window (the tablet held sideways, 1244 x 818 dp): the list and the page side by side, mirrored in Persian. A
+ * phone and the tablet held upright keep the one page with the drawer.
+ */
+class TwoPaneTest : ScreenTest() {
+    private val app get() = ApplicationProvider.getApplicationContext<Application>()
+
+    @Before
+    fun paired() {
+        FakeAndroidKeyStore.install()
+    }
+
+    private fun start(device: String, then: (com.starkllm.app.AppViewModel) -> Unit = {}) {
+        LinkStore(app).save(Link("Demo-PC", listOf("127.0.0.1"), 9, "f".repeat(43), "d", "t"))
+        show(device = device, fontScale = 1f) { a, vm -> StarkApp(vm, a, shared = null, onSharedDone = {}, focusAsk = 0, onExit = {}) }
+        then(vm)
+        compose.waitForIdle()
+    }
+
+    private fun bounds(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().map { it.boundsInRoot }
+    private fun menuButtons() = compose.onAllNodes(hasContentDescription(activity.getString(R.string.menu))).fetchSemanticsNodes()
+
+    @Test
+    fun sidewaysTheListIsBesideThePage() {
+        start(SIDEWAYS)
+        val list = bounds("list-pane").single()
+        val page = bounds("page-pane").single()
+        val density = activity.resources.displayMetrics.density
+        assertEquals("the list is at the left edge", 0f, list.left, 1f)
+        assertEquals(ListPaneWidth.value * density, list.width, 2f)
+        assertTrue("the page is right of the list: $list $page", page.left >= list.right)
+        assertEquals("the page ends at the window's edge", activity.window.decorView.width.toFloat(), page.right, 2f)
+        assertEquals("one list, always there", 1, bounds("drawer-new-chat").size)
+        assertTrue("no menu button beside the list", menuButtons().isEmpty())
+        screenshot("two-pane-home")
+    }
+
+    @Test
+    fun inPersianTheListIsOnTheRight() {
+        start(SIDEWAYS.replaceFirst("de-", "fa-ldrtl-"))
+        val list = bounds("list-pane").single()
+        val page = bounds("page-pane").single()
+        assertEquals("the list ends at the right edge", activity.window.decorView.width.toFloat(), list.right, 2f)
+        assertTrue("the page is left of the list: $list $page", page.right <= list.left)
+        assertEquals(0f, page.left, 1f)
+        screenshot("two-pane-home-fa")
+    }
+
+    @Test
+    fun aPlaceOpensBesideTheList() {
+        start(SIDEWAYS) { it.go(Screen.Settings) }
+        assertEquals(1, bounds("list-pane").size)
+        val picker = bounds("language-picker").single()
+        assertTrue("the settings are in the page: $picker", picker.left >= bounds("list-pane").single().right)
+        assertTrue(menuButtons().isEmpty())
+    }
+
+    @Test
+    fun pairingAnotherPcHasTheWholeWindow() {
+        start(SIDEWAYS) { it.addPc() }
+        assertTrue(bounds("list-pane").isEmpty())
+    }
+
+    @Test
+    fun uprightAndOnAPhoneThereIsOnePageWithTheMenu() {
+        for (device in listOf(TabletTest.MATEPAD, FLIP5)) {
+            start(device)
+            assertTrue("$device: no list beside the page", bounds("list-pane").isEmpty())
+            assertEquals("$device: the page is the whole window", activity.window.decorView.width.toFloat(), bounds("page-pane").single().width, 2f)
+            assertEquals("$device: the menu button", 1, menuButtons().size)
+            close()
+        }
+    }
+
+    /** The tablet is turned: the page is the same composition, so a chat keeps what is typed in its field */
+    @Test
+    fun thePageKeepsItsStateWhenTheWindowGetsWideOrNarrow() {
+        val wide = mutableStateOf(false)
+        val seen = mutableListOf<Any>()
+        show(device = SIDEWAYS, fontScale = 1f) { _, _ ->
+            TwoPane(wide.value, list = { Text("list") }) {
+                val kept = remember { Any() }
+                seen += kept
+                Text(if (wide.value) "wide" else "narrow")
+            }
+        }
+        wide.value = true
+        compose.waitForIdle()
+        assertEquals(1, bounds("list-pane").size)
+        wide.value = false
+        compose.waitForIdle()
+        assertTrue(bounds("list-pane").isEmpty())
+        assertTrue("composed again: ${seen.size}", seen.size >= 3)
+        seen.forEach { assertSame(seen.first(), it) }
+    }
+
+    companion object {
+        /** The Huawei MatePad Pro of the test held sideways */
+        const val SIDEWAYS = "de-w1244dp-h818dp-land-360dpi"
+    }
+}
