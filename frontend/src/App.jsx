@@ -48,7 +48,7 @@ import HelpCentre from './components/HelpCentre';
 import GuidedTour from './components/GuidedTour';
 import { HELP_EVENT, TOUR_EVENT } from './utils/help';
 import { helpTopicOf } from './utils/helpArticles';
-import { markTourPending, tourDue, tourDone, tourSkipped } from './utils/tour';
+import { markTourPending, tourDue, tourClosed } from './utils/tour';
 import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -1761,15 +1761,13 @@ export default function App() {
     : PAGE_HELP[activeView] || ['', ''];
   pageHelpRef.current = pageHelp;
 
-  // ── The guided tour: right after the first-start check, until it is finished or "Don't show again" (utils/tour.js) ──
+  // ── The guided tour: right after the first-start check, until it is finished, skipped or "Don't show again" (utils/tour.js) ──
   const mainReady = Boolean(token && onboardingDone && activeWorkspace);
   useEffect(() => { if (mainReady && tourDue()) setTourOpen(true); }, [mainReady]);
   const closeTour = (how) => {
     setTourOpen(false);
     tourEndedForLucy();
-    if (how === 'done') tourDone();
-    if (how === 'never') tourDone({ never: true });
-    if (how === 'skip') tourSkipped();
+    tourClosed(how); // Skip counts too: it must not come back at the next window or start
   };
 
   // ── Not logged in ──

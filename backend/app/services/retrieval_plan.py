@@ -30,7 +30,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
-from app.services import context_budget, focus_documents
+from app.services import context_budget, focus_documents, small_cpu
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +62,10 @@ def window(model: str, provider: Optional[str], base_url: Optional[str]) -> int:
 
 def summary_budget(model: str, provider: Optional[str], base_url: Optional[str], num_predict=None) -> int:
     """Tokens the layered summaries of a whole-document question may take in this model's window (#560)."""
-    return context_budget.section_budgets(window(model, provider, base_url), num_predict)["summaries"]
+    win = window(model, provider, base_url)
+    budget = context_budget.section_budgets(win, num_predict)["summaries"]
+    # a small PC without a graphics card reads a few dozen tokens per second (small_cpu.py)
+    return min(budget, small_cpu.passage_tokens(win)) if small_cpu.active(provider, base_url) else budget
 
 
 def whole_budget(window_tokens: int, num_predict=None) -> int:
@@ -182,12 +185,19 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     win = window(model, provider, base_url)
     local = (provider or "ollama") == "ollama" and not base_url
     k = min(few, passages_in(win, num_predict, local)) if few else passages_in(win, num_predict, local)
+    # a small PC without a graphics card: fewer passages and a budget in tokens for all of them (small_cpu.py)
+    small = small_cpu.active(provider, base_url)
+    whole_tokens, room = whole_budget(win, num_predict), small_cpu.passage_tokens(win)
+    if small:
+        k = min(k, small_cpu.MAX_PASSAGES)
+        share = 1 - small_cpu.KB_SHARE if search.get("use_kb") else 1
+        whole_tokens = min(whole_tokens, int(room * share))
     pieces, count = None, 0
     try:
         collection = rag.get_or_create_collection(search["workspace_id"], search["user_id"])
         count = collection.count()
         if local and not few:
-            pieces = whole_workspace(collection, whole_budget(win, num_predict))
+            pieces = whole_workspace(collection, whole_tokens)
     except Exception as e:  # the normal search instead
         logger.warning(f"retrieval plan: workspace size unknown ({type(e).__name__}: {e})")
     count = count if isinstance(count, int) else 0
@@ -220,10 +230,18 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
         if compress:
             ws, kb = rag._compress_context(ws), rag._compress_context(kb)
         ws = within(ws, k * piece_chars())
+    if small:
+        question = search.get("query_text") or ""
+        if mode == "whole":  # every piece stays; the knowledge base gets what they leave free
+            kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
+                               room - small_cpu.used_tokens(ws))
+        else:  # the workspace passages are fitted in chat.py, after their neighbouring pieces were added
+            kb = small_cpu.fit(small_cpu.without_repeats(kb, [small_cpu._key(r.get("content")) for r in ws]), question,
+                               int(room * small_cpu.KB_SHARE) if ws else room)
     for r in ws:  # log_prompt: the length after compression and the cut, before chat.py adds the neighbours
         r.setdefault("_raw_chars", len(r.get("content") or ""))
         r["_kept_chars"] = len(r.get("content") or "")
-    logger.info(f"Retrieval plan: {mode} | window={win} k={k} pieces={count} ws={len(ws)} "
+    logger.info(f"Retrieval plan: {mode}{' (small CPU)' if small else ''} | window={win} k={k} pieces={count} ws={len(ws)} "
                 f"tokens~{sum(context_budget.estimate_tokens(r.get('content')) for r in ws)} "
                 f"{(time.perf_counter() - started) * 1000:.0f} ms")
     return ws, kb
