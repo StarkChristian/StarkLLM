@@ -85,10 +85,44 @@ class TwoPaneTest : ScreenTest() {
         assertTrue(menuButtons().isEmpty())
     }
 
+    /** is the drawer lying over the page? (closed, it is beside the window) */
+    private fun drawerOpen(): Boolean {
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        return compose.onAllNodes(hasTestTag("drawer-new-chat")).fetchSemanticsNodes().any { it.boundsInRoot.width > 1f && it.boundsInRoot.right > 1f }
+    }
+
+    /** Tablet retest, 22 Dec 2026: the pairing page opened with the drawer lying over it, and only Back closed it */
     @Test
-    fun pairingAnotherPcHasTheWholeWindow() {
+    fun pairingAnotherPcHasTheWholeWindowAndNoDrawerOverIt() {
         start(SIDEWAYS) { it.addPc() }
         assertTrue(bounds("list-pane").isEmpty())
+        assertTrue("the drawer is closed", !drawerOpen())
+        assertTrue(nodesWithText(activity.getString(R.string.pair_title)).isNotEmpty())
+    }
+
+    /** Tablet retest: turned upright, the drawer was open over the screen */
+    @Test
+    fun turnedUprightTheDrawerIsClosed() {
+        LinkStore(app).save(Link("Demo-PC", listOf("127.0.0.1"), 9, "f".repeat(43), "d", "t"))
+        val widthDp = mutableStateOf(1244)
+        show(device = SIDEWAYS, fontScale = 1f) { a, vm ->
+            val turned = android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { screenWidthDp = widthDp.value }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides turned) {
+                StarkApp(vm, a, shared = null, onSharedDone = {}, focusAsk = 0, onExit = {})
+            }
+        }
+        assertEquals(1, bounds("list-pane").size)
+        widthDp.value = 818
+        compose.waitForIdle()
+        assertTrue(bounds("list-pane").isEmpty())
+        assertTrue("the drawer is closed after the turn", !drawerOpen())
+        assertEquals("the menu button is back", 1, menuButtons().size)
+        // and sideways again: the list, no drawer over the page
+        widthDp.value = 1244
+        compose.waitForIdle()
+        assertEquals(1, bounds("list-pane").size)
+        assertEquals("one list", 1, bounds("drawer-new-chat").size)
     }
 
     @Test
