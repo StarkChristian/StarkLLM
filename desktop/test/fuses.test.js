@@ -16,7 +16,7 @@ const RELEASE = {
   enableNodeCliInspectArguments: false,
   enableEmbeddedAsarIntegrityValidation: true,
   onlyLoadAppFromAsar: true,
-  grantFileProtocolExtraPrivileges: false,
+  grantFileProtocolExtraPrivileges: true,
 };
 
 // a program file with a fuse wire in it (one byte per fuse: '0' off, '1' on)
@@ -40,11 +40,11 @@ test('the Mac test build has the release fuses, only the main process may be ins
 });
 
 test('the fuse wire is read like @electron/fuses writes it', () => {
-  const found = fuses.readFuses(binary('01001100'));
+  const found = fuses.readFuses(binary('01001101'));
   assert.equal(found.version, 1);
   assert.deepEqual(found.fuses, {
     runAsNode: false, enableCookieEncryption: true, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false,
-    enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true, loadBrowserProcessSpecificV8Snapshot: false, grantFileProtocolExtraPrivileges: false,
+    enableEmbeddedAsarIntegrityValidation: true, onlyLoadAppFromAsar: true, loadBrowserProcessSpecificV8Snapshot: false, grantFileProtocolExtraPrivileges: true,
   });
   assert.deepEqual(fuses.problems(found, RELEASE), []);
   assert.throws(() => fuses.readFuses(Buffer.from('no wire here')), /no Electron fuse wire/);
@@ -56,9 +56,8 @@ test('a fuse that differs stops the build', () => {
     'runAsNode: true, should be false',
     'enableNodeOptionsEnvironmentVariable: true, should be false',
     'enableNodeCliInspectArguments: true, should be false',
-    'grantFileProtocolExtraPrivileges: true, should be false',
   ]);
-  assert.deepEqual(fuses.problems(fuses.readFuses(binary('0100')), RELEASE).slice(-1), ['grantFileProtocolExtraPrivileges: not in this Electron, should be false']);
+  assert.deepEqual(fuses.problems(fuses.readFuses(binary('0100')), RELEASE).slice(-1), ['grantFileProtocolExtraPrivileges: not in this Electron, should be true']);
   assert.deepEqual(fuses.problems({ version: 2, fuses: {} }, RELEASE), ['fuse wire version 2, this check knows version 1']);
 });
 
@@ -95,4 +94,16 @@ test('electron-builder accepts the release and the Mac test configuration', asyn
   const { DebugLogger } = require('builder-util');
   await validateConfiguration(JSON.parse(JSON.stringify(pkg.build)), new DebugLogger(false));
   await validateConfiguration({ ...require('../build/mac/test-config') }, new DebugLogger(false));
+});
+
+// Pages of the app itself (start screen, passphrase page, browser bar) are file:// pages inside app.asar. Only Electron's
+// own file handler reads app.asar, and Electron uses it only while grantFileProtocolExtraPrivileges is on; without it
+// every such page fails with ERR_FILE_NOT_FOUND (seen in the Mac scenarios: the start screen never came, so the app
+// never went on to the engine). Turning the fuse off needs these pages on a scheme of the app's own first.
+test('the pages of the app inside app.asar can be loaded with the release fuses', () => {
+  const sources = ['main.js', 'webtask.js'].map((f) => fs.readFileSync(path.join(DESKTOP, f), 'utf8')).join('\n');
+  const ownPages = sources.match(/loadFile\(\s*(?:path\.join\(__dirname|UNLOCK_PAGE)/g) || [];
+  assert.ok(ownPages.length >= 4, 'the start screen, passphrase page and browser bar are loaded with loadFile');
+  assert.equal(pkg.build.electronFuses.grantFileProtocolExtraPrivileges, true);
+  assert.equal(fuses.wantedFuses({ testBuild: true }).grantFileProtocolExtraPrivileges, true);
 });
