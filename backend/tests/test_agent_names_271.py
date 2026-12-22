@@ -16,7 +16,7 @@ def test_tool_results_are_known_in_every_language():
     files = sorted(I18N.glob("*.json"))
     if not files:
         pytest.skip("the translations are not here")
-    assert len(files) == 9
+    assert len(files) == 10
     for p in files:
         line = json.loads(p.read_text(encoding="utf-8"))[heading].replace("{tool}", "read_file")
         assert is_tool_result(line + "\n\nthe result"), p.name

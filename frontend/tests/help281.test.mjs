@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArticle, articlesFor, searchArticles, helpPassages, splitTopic, normalize, plainText } from '../src/utils/help.js';
-import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourClosed, tourStep, cardPosition } from '../src/utils/tour.js';
+import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourClosed, tourSkipped, tourStep, cardPosition } from '../src/utils/tour.js';
 
 const HELP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'help');
 const features = JSON.parse(fs.readFileSync(path.join(HELP, 'features.json'), 'utf8'));
@@ -103,6 +103,16 @@ test('the tour opens after the first-start check until it is finished, skipped o
   assert.equal(tourStep(0, 8, -1), 0);
   assert.equal(tourStep(7, 8, 1), 7);
   assert.equal(tourStep(3, 8, 1), 4);
+});
+
+test('Skip keeps the tour closed when the page reloads (a new language), not at the next start', () => {
+  const s = memory();
+  const run = memory();
+  markTourPending(s);
+  assert.equal(tourDue(s, run), true);
+  tourSkipped(run);
+  assert.equal(tourDue(s, run), false); // reload in the same run: the language was changed
+  assert.equal(tourDue(s, memory()), true); // StarkLLM opened again
 });
 
 test('the card of a step stays inside the window: below, above, beside or centred', () => {

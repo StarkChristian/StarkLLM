@@ -14,7 +14,7 @@ tells the model (PROMPT_NOTE) never to present the deadline as one to meet. An o
 none of it; "wire transfer" alone is a normal way to pay and does not count for the question.
 
 The line is plain text of the answer: it is shown, saved and exported like the rest, and taken out of the earlier
-answers a model reads again (strip, through replaced_notice.strip). The texts in fr, es, it, tr, ar, fa, zh and ja are
+answers a model reads again (strip, through replaced_notice.strip). The texts in fr, es, it, pt, tr, ar, fa, zh and ja are
 drafts. Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
@@ -46,6 +46,10 @@ TEXTS = {
            "Le vere autorità e aziende non chiedono mai pagamenti con carte regalo, buoni o criptovalute, né su un conto "
            "di un privato. Non paghi e non invii codici; verifichi tramite il canale ufficiale, con un numero di telefono "
            "o un sito che conosce già, non con quelli della richiesta."),
+    "pt": ("Atenção:", "{files} parece um golpe.", "Esta cobrança parece um golpe.",
+           "Órgãos públicos e empresas de verdade nunca pedem pagamento com cartões-presente, vales ou criptomoedas, nem "
+           "em conta de pessoa física. Não pague e não envie nenhum código; confira pelo canal oficial, com um telefone "
+           "ou site que você já conhece, e não com os da cobrança."),
     "tr": ("Uyarı:", "{files} dolandırıcılığa benziyor.", "Bu talep dolandırıcılığa benziyor.",
            "Gerçek kurumlar ve şirketler hiçbir zaman hediye kartı, kupon veya kripto para ile ya da bir kişinin özel "
            "hesabına ödeme istemez. Ödeme yapmayın ve hiçbir kod göndermeyin; resmi kanaldan, zaten bildiğiniz bir "
@@ -110,6 +114,8 @@ _AUTHORITY_WORDS = (
     r"impôts?|administration fiscale|fisc|police|gendarmerie|tribunal|douane\w*|mairie|ministère|ambassade|huissier|"
     r"hacienda|impuestos|policía|tribunal|aduana\w*|ayuntamiento|ministerio|embajada|"
     r"fisco|agenzia delle entrate|polizia|tribunale|dogana|comune|ministero|ambasciata|"
+    r"receita federal|finanças|financas|pol[íi]cia|tribunal|justi[çc]a|alf[âa]ndega|prefeitura|c[âa]mara municipal|"
+    r"minist[ée]rio|embaixada|governo|oficial de justi[çc]a|inss|detran|"
     r"vergi\w*|polis\w*|mahkeme\w*|gümrük\w*|belediye\w*|bakanlık\w*|büyükelçilik\w*|devlet\w*"
 )
 _AUTHORITY_SCRIPT = (
@@ -127,7 +133,8 @@ THREAT = re.compile(bounded(_THREAT_WORDS), re.IGNORECASE)
 _PRIVATE_ACCOUNT = (
     r"(?:private|personal) (?:bank )?account|account of a private person|privatkonto\w*|privates konto|"
     r"konto einer privatperson|compte (?:personnel|privé|d['’]un particulier)|cuenta (?:personal|privada|de un particular)|"
-    r"conto (?:personale|privato|di un privato)|(?:kişisel|özel|şahsi) hesab\w*"
+    r"conto (?:personale|privato|di un privato)|conta (?:pessoal|particular|de (?:uma )?pessoa f[íi]sica)|"
+    r"(?:kişisel|özel|şahsi) hesab\w*"
 )
 PRIVATE_ACCOUNT = re.compile(bounded(_PRIVATE_ACCOUNT) + "|" + "\u062d\u0633\u0627\u0628 \u0634\u062e\u0635\u06cc|\u062d\u0633\u0627\u0628 \u0634\u062e\u0635\u064a|个人账户|私人账户|個人口座|個人の口座",
                              re.IGNORECASE)
@@ -138,7 +145,9 @@ _DEMAND_WORDS = (
     r"wants?|wanted|ask(?:s|ed|ing)?|demand\w*|requir\w*|request\w*|told me|tells me|says|said|insist\w*|order(?:s|ed)?|"
     r"verlang\w*|forder\w*|will|wollen|möchte\w*|bittet|gebeten|soll|sollen|"
     r"demande\w*|exige\w*|réclame\w*|veut|veulent|pide\w*|piden|quiere\w*|reclama\w*|"
-    r"chied\w*|vuole|vogliono|esige\w*|pretend\w*|istiyor\w*|istedi\w*|talep\w*"
+    r"chied\w*|vuole|vogliono|esige\w*|pretend\w*|"
+    r"quer|querem|exig\w*|pede|pedem|pediu|pediram|cobr(?:a|am|ou|aram|ando)|solicit\w*|mandou|mandaram|"
+    r"istiyor\w*|istedi\w*|talep\w*"
 )
 DEMAND = re.compile(bounded(_DEMAND_WORDS) + "|" + (
     "\u062e\u0648\u0627\u0633\u062a\u0647|\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u062f|\u0645\u06cc\u062e\u0648\u0627\u0647\u062f|\u062f\u0631\u062e\u0648\u0627\u0633\u062a|\u0645\u0637\u0627\u0644\u0628\u0647|\u06af\u0641\u062a\u0647|"  # Persian
@@ -147,7 +156,8 @@ DEMAND = re.compile(bounded(_DEMAND_WORDS) + "|" + (
 # the voucher is what is paid with: "in gift cards", "with bitcoin", "by Western Union", "mit Gutscheinkarten",
 # "\u0628\u0627 \u062a\u062a\u0631", Arabic "bi-" in front of the word, Chinese "用", Japanese "で" and Turkish "ile" behind it
 _WITH_BEFORE = re.compile(
-    r"(?:^|\W)(?:in|with|by|via|using|through|as|mit|per|über|als|durch|en|avec|par|con|por|mediante|tramite)"
+    r"(?:^|\W)(?:in|with|by|via|using|through|as|mit|per|über|als|durch|en|avec|par|con|por|mediante|tramite|"
+    r"com|em|pelo|pela|através de|atraves de)"
     r"(?:\W+\w+){0,2}\W*$" + "|" + "(?:\u0628\u0627|\u0628\u0647 \u0635\u0648\u0631\u062a|\u0628\u0635\u0648\u0631\u062a|\u0627\u0632 \u0637\u0631\u06cc\u0642|\u0639\u0628\u0631|\u0639\u0646 \u0637\u0631\u064a\u0642|\u0628\u0648\u0627\u0633\u0637\u0629)(?:\\W+\\w+){0,2}\\W*$"
     + "|(?:用|以|通过|拿)\\w{0,4}$", re.IGNORECASE)
 _WITH_AFTER = re.compile(r"^\W*(?:ile|olarak|で)", re.IGNORECASE)
