@@ -86,7 +86,7 @@ jobs:
           ditto -c -k --keepParent dist/mac-arm64/StarkLLM.app "dist/$name"
           ls -la dist
           node build/fetch-runtimes.js --check-app dist/mac-arm64/StarkLLM.app/Contents/Resources
-          node build/check-fuses.js dist/mac-arm64/StarkLLM.app --test-build
+          node build/check-fuses.js dist/mac-arm64/StarkLLM.app --mac-test
 
       - name: The app as a user's folder has it
         run: |

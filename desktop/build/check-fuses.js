@@ -1,7 +1,7 @@
 // Reads the Electron fuses of a built app and compares them with the configuration (package.json "electronFuses";
-// with --test-build the Mac test build's, build/mac/test-config.js). Read-only; stops the CI job when one differs.
+// with --mac-test the Mac test build's, build/mac/test-config.js). Read-only; stops the CI job when one differs.
 //   node build/check-fuses.js dist/win-unpacked/StarkLLM.exe
-//   node build/check-fuses.js dist/mac-arm64/StarkLLM.app [--test-build]
+//   node build/check-fuses.js dist/mac-arm64/StarkLLM.app [--mac-test]
 // The fuse wire follows @electron/fuses: a sentinel, then the wire version, its length and one byte per fuse.
 const fs = require('fs');
 const path = require('path');
@@ -68,8 +68,8 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const app = args.find((a) => !a.startsWith('--'));
   try {
-    if (!app) throw new Error('usage: node build/check-fuses.js <program or .app> [--test-build]');
-    const found = check(app, { testBuild: args.includes('--test-build') });
+    if (!app) throw new Error('usage: node build/check-fuses.js <program or .app> [--mac-test]');
+    const found = check(app, { testBuild: args.includes('--mac-test') });
     for (const [name, value] of Object.entries(found.fuses)) console.log(`  ${name}: ${value}`);
     console.log('  - the Electron fuses are as configured');
   } catch (e) {
