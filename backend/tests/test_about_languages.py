@@ -1,5 +1,5 @@
 """Questions about the languages of the app and an answer that denies one of them (services/about_languages.py), in the
-thirteen languages; the sentences are in fixtures/knows_itself/<code>.json, "languages"."""
+fourteen languages; the sentences are in fixtures/knows_itself/<code>.json, "languages"."""
 import json
 import re
 from pathlib import Path
@@ -24,7 +24,7 @@ def names(code):
 @pytest.mark.skipif(not (ROOT / "frontend").is_dir(), reason="only the backend is here")
 def test_the_languages_are_those_of_the_app():
     assert set(CODES) == {"en"} | {p.stem for p in (ROOT / "frontend/src/i18n").glob("*.json")} == set(BANK)
-    written = re.search(r"the app speaks thirteen languages: ([^;]+);", (ROOT / "README.md").read_text(encoding="utf-8")).group(1)
+    written = re.search(r"the app speaks fourteen languages: ([^;]+);", (ROOT / "README.md").read_text(encoding="utf-8")).group(1)
     assert re.split(r", | and ", written) == [names("en")[c] for c in CODES]
     assert all(set(names(code)) == set(CODES) for code in CODES)
 
@@ -113,7 +113,7 @@ def test_the_chat(env, says, stream):  # noqa: F811
     model = says("No, I do not speak Persian.")
     text, chat = ask("Which languages do you speak?", stream=stream, tools=())
     assert "Persian" in text and "Turkish" in text and "I do not" not in text and not searched
-    assert "thirteen languages" in model.prompts[-1]
+    assert "fourteen languages" in model.prompts[-1]
     text, _ = ask("Persian too?", chat_id=chat, stream=stream, tools=())
     assert text.startswith("Yes, you can write to me in Persian")
     text, _ = ask("Write me a greeting in Persian", stream=stream, tools=())
