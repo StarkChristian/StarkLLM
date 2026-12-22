@@ -339,5 +339,6 @@
     <string name="no_chat_found">Kein Chat mit diesem Titel in diesem Arbeitsbereich.</string>
     <string name="answer_stopping">Wird angehalten…</string>
     <string name="share_ask">In einem neuen Chat dazu fragen</string>
+    <string name="share_waits">Gemerkt. Ein neuer Chat mit diesem Text öffnet sich, sobald der PC antwortet.</string>
     <string name="share_as_document">Als Dokument an den PC senden</string>
 </resources>

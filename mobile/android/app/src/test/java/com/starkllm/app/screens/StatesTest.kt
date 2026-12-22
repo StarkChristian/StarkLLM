@@ -213,6 +213,60 @@ class StatesTest : ScreenTest() {
         }
     }
 
+    // ---- tablet retest, 22 Dec 2026: the PC out of reach the whole time, its workspaces never kept on the tablet
+
+    /** The PC in use chosen again in the list: the chosen workspace and the kept deadlines were forgotten, so no chat could be opened */
+    @Test
+    fun t10j_choosingThePcInUseAgainForgetsNothing() {
+        paired()
+        val prefs = AppPrefs(app)
+        prefs.workspaceId = 3
+        prefs.cachedDeadlines = emptyList()
+        val vm = com.starkllm.app.AppViewModel(app)
+        vm.go(Screen.Settings)
+        vm.switchPc(LinkStore(app).current()!!.id)
+        assertEquals(Screen.Home, vm.state.value.screen)
+        assertEquals(3, vm.state.value.workspaceId)
+        assertEquals(3, AppPrefs(app).workspaceId)
+        assertTrue("the kept deadlines are still there", AppPrefs(app).deadlinesKept)
+        assertNotNull("New chat has its place", vm.state.value.let { s -> s.workspace ?: Workspace(s.workspaceId).takeIf { s.workspaceId > 0 } })
+    }
+
+    /** Offline, the workspace known by its number only: shared text opens a new chat, the cursor is at its end, and it outlives the end of the process */
+    @Test
+    fun t10k_offlineSharedTextOpensANewChatAndOutlivesTheEndOfTheProcess() {
+        paired()
+        AppPrefs(app).workspaceId = 1
+        val kept = Bundle()
+        val first = Robolectric.buildActivity(MainActivity::class.java).setup()
+        model(first.get()).sharedText("Die Miete steigt im Januar.")
+        settle { inField("Die Miete steigt im Januar.") }
+        val node = field().single { it.config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text.contains("Die Miete") }
+        assertEquals(androidx.compose.ui.text.TextRange("Die Miete steigt im Januar.".length), node.config[androidx.compose.ui.semantics.SemanticsProperties.TextSelectionRange])
+        compose.onNode(question()).performTextInput(" Stimmt das?")
+        compose.waitForIdle()
+        first.pause().stop().saveInstanceState(kept).destroy()
+        val second = Robolectric.buildActivity(MainActivity::class.java).setup(kept)
+        try {
+            settle { inField("Die Miete steigt im Januar. Stimmt das?") }
+        } finally {
+            second.pause().stop().destroy()
+        }
+    }
+
+    /** No workspace is known at all (never read, none chosen): the text is kept, the app says so, and the chat opens when the PC answers */
+    @Test
+    fun t10l_sharedTextWithoutAnyWorkspaceWaitsAndSaysSo() {
+        paired()
+        launch().use { s ->
+            s.onActivity { a -> model(a).sharedText("Die Miete steigt im Januar.") }
+            seen(app.getString(R.string.share_waits))
+            s.onActivity { a -> assertEquals("Die Miete steigt im Januar.", model(a).state.value.draft) }
+            withWorkspaces(s)
+            settle { inField("Die Miete steigt im Januar.") }
+        }
+    }
+
     @Test
     fun t10d_aChatThatIsNotOpenLeavesTheSharedTextAlone() {
         val new = Demo.chat.copy(chatId = null, nonce = 3)

@@ -340,5 +340,6 @@
     <string name="no_chat_found">Nessuna chat con questo titolo in quest\'area di lavoro.</string>
     <string name="answer_stopping">Interruzione…</string>
     <string name="share_ask">Chiedi informazioni in una nuova chat</string>
+    <string name="share_waits">Conservato. Una nuova chat con questo testo si aprirà quando il PC risponderà.</string>
     <string name="share_as_document">Invia al PC come documento</string>
 </resources>
