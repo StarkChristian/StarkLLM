@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import engine_error, summaries, trash
+from app.services import engine_error, small_cpu, summaries, trash
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -824,6 +824,10 @@ async def _retrieve_documents(ct):
             status=ct.search_status,
         )
         ws_res = ws_res if ct.doc_need == document_need.FEW else await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
+        # a small PC without a graphics card: the passages and their neighbours within its token budget (small_cpu.py)
+        if small_cpu.active(req.provider, req.base_url) and not any(r.get("_whole_workspace") for r in ws_res):
+            ws_res = small_cpu.fit_workspace(ws_res, kb_res, ct.retrieval_query or req.message,
+                                             small_cpu.passage_tokens(retrieval_plan.window(ct.model_name, req.provider, req.base_url)))
         ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
         # a replaced letter's text is left out: small models still quoted its old amount when it was only
         # labelled outdated; the note keeps the model aware that it exists
