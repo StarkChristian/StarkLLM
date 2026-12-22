@@ -3,8 +3,8 @@
 #
 #   packaging/winget/update.sh 2.6.1          (from anywhere; needs curl and python3, no token)
 #
-# Result: packaging/winget/manifests/s/StarkChristian/StarkLLM/<version>/ with the version, installer and en-US locale
-# manifest (schema 1.9.0). InstallerSha256 is the SHA-256 GitHub computed for StarkLLM-v<version>-Setup.exe; when the
+# Result: packaging/winget/manifests/s/StarkChristian/StarkLLM/<version>/ with the version, installer, en-US and
+# de-DE locale manifest (schema 1.9.0). InstallerSha256 is the SHA-256 GitHub computed for StarkLLM-v<version>-Setup.exe; when the
 # release has a SHA256SUMS file, both must agree. Older version folders are removed (microsoft/winget-pkgs gets one
 # version per pull request). Then: python3 packaging/winget/validate.py (schema check) and, on Windows,
 # winget validate --manifest <folder>. Submitting to microsoft/winget-pkgs is a separate step: packaging/winget/README.md.
@@ -131,6 +131,39 @@ Documentations:
   - DocumentLabel: Manual
     DocumentUrl: https://starkllm.com/manual
 ManifestType: defaultLocale
+ManifestVersion: {schema}
+""",
+    # German: what winget shows on a German Windows. Fields that are missing here come from en-US.
+    f"{pkg}.locale.de-DE.yaml": head("locale") + f"""PackageIdentifier: {pkg}
+PackageVersion: {version}
+PackageLocale: de-DE
+Publisher: Christian Stark
+PublisherUrl: https://starkllm.com/de
+PublisherSupportUrl: https://github.com/StarkChristian/StarkLLM/issues
+Author: Christian Stark
+PackageName: StarkLLM
+PackageUrl: https://starkllm.com/de
+License: Apache-2.0
+LicenseUrl: https://github.com/StarkChristian/StarkLLM/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Christian Stark
+ShortDescription: Privater KI-Assistent f\u00fcr Ihre eigenen Dokumente und Briefe, der auf Ihrem PC l\u00e4uft.
+Description: |-
+  StarkLLM beantwortet Fragen zu Ihren eigenen Dokumenten und Briefen und nennt die Seite, von der jede Antwort stammt.
+  Dokumente, Chats und KI-Modelle bleiben auf Ihrem PC: StarkLLM bringt seine eigene Engine mit und nutzt lokale Modelle
+  mit Ollama, das es f\u00fcr Sie installieren kann. Dazu geh\u00f6ren Zusammenfassungen ganzer B\u00fccher, ein Posteingang mit
+  Fristen und Betr\u00e4gen, Verschl\u00fcsselung auf Wunsch und Updates direkt in der App.
+Tags:
+  - assistent
+  - chat
+  - datenschutz
+  - dokumente
+  - ki
+  - llm
+  - lokal
+  - offline
+  - ollama
+ReleaseNotesUrl: https://github.com/StarkChristian/StarkLLM/releases/tag/v{version}
+ManifestType: locale
 ManifestVersion: {schema}
 """,
 }

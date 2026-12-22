@@ -94,7 +94,7 @@ Marks: **[main]** built and merged, not published yet · **[work]** a pull reque
 
 - The measured tests for long chats, documents, pictures, n8n and web tasks in all ten languages; a full run on two Windows PCs;
   an update inside the app from the last versions, with the data kept; all texts read by a second reader.
-- Submission to winget, after the owner's OK.
+- Install from the terminal with 2.9.0 (owner, 22 Dec): `winget install` on Windows and `brew install --cask` on the Mac. Prepared in `packaging/`; the two release workflows wait for their secrets (`docs/install-terminal.md`).
 
 ## Step 2: Android
 
