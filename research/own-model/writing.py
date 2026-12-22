@@ -206,9 +206,6 @@ def rows(split: str, seed: int = generate.SEED, size: int = None, forbidden=None
 # ---- what the training rows must never hold: the letter tasks (and, in generate.py, the held-out set)
 
 YEARS = {"2025", "2026", "2027", "2028", "1404", "1405", "1406", "1407"}
-# The subjects of the letter tasks, in their language: no training letter is about the same thing.
-SUBJECTS = {"de": ("Fitness", "Kaffeemaschine"), "en": ("heating", "Dr "), "fa": ("اینترنت", "شیر آب"),
-            "ar": ("الكهرباء",), "tr": ("spor salonu", "Spor salonu", "ütü")}
 
 
 def task_kit() -> dict:
@@ -234,7 +231,8 @@ def banned() -> dict:
                 "\u062e\u0627\u0644\u062f \u0627\u0644\u0639\u062a\u064a\u0628\u064a", "\u0644\u064a\u0644\u0649 \u062d\u062f\u0627\u062f",
                 "\u0633\u0627\u0645\u064a \u0646\u0635\u0631", "\u0639\u0645\u0631 \u0627\u0644\u062d\u0633\u0646",
                 "\u0633\u0627\u0631\u0627 \u0646\u06cc\u06a9\u0648", "\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0647\u0627\u0631"}
-    strings |= {s for subjects in SUBJECTS.values() for s in subjects}
+    # the subjects of the letter tasks, in their language: no training letter is about the same thing
+    strings |= {s for subjects in task_kit()["subjects"].values() for s in subjects}
     return {"strings": sorted(strings), "numbers": sorted(nums)}
 
 
