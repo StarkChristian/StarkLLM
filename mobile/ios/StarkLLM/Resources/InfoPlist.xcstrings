@@ -58,6 +58,12 @@
             "value": "O StarkLLM usa a câmera só quando você toca: para ler o código QR do seu PC ou fotografar uma carta para o seu PC. Nada é gravado em segundo plano."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM использует камеру только по вашему нажатию: чтобы считать QR-код компьютера или сфотографировать письмо для компьютера. В фоновом режиме ничего не записывается."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -128,6 +134,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM usa o Face ID para desbloquear o aplicativo quando você ativa o bloqueio do aplicativo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM использует Face ID, чтобы разблокировать приложение, когда вы включаете блокировку приложения."
           }
         },
         "tr": {
@@ -202,6 +214,12 @@
             "value": "O StarkLLM se conecta ao StarkLLM no seu PC na sua rede doméstica. Ele acessa apenas o PC que você pareou."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM подключается к StarkLLM на вашем компьютере в домашней сети. Он обращается только к компьютеру, который вы привязали."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
@@ -272,6 +290,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O StarkLLM usa o microfone só enquanto você grava com o botão do microfone. A gravação vai para o seu PC, que escreve o que você disse."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM использует микрофон, только пока вы записываете кнопкой микрофона. Запись уходит на ваш компьютер, и он записывает текстом то, что вы сказали."
           }
         },
         "tr": {
