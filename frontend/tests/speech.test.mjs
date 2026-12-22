@@ -261,3 +261,13 @@ test('Hindi is known by its script and frequent words; Marathi and Nepali are no
   assert.equal(detectLanguage('\u092f\u094b \u0924\u092a\u093e\u0908\u0902\u0915\u094b \u092a\u0924\u094d\u0930 \u0939\u094b \u0930 \u092f\u094b \u092a\u0922\u093f\u090f\u0915\u094b \u091b'), UNKNOWN);
   assert.equal(speechLanguage('\u0928\u092e\u0938\u094d\u0924\u0947, \u0906\u092a \u0915\u0948\u0938\u0947 \u0939\u0948\u0902?'), 'hi-IN');
 });
+
+test('Indonesian is known by its frequent words and is read with the Indonesian voice', () => {
+  assert.equal(detectLanguage('Surat Anda sudah dibaca. Tagihan listrik harus dibayar paling lambat tanggal 20 Desember.'), 'id');
+  assert.equal(detectLanguage('Bagaimana cara mencadangkan data saya dengan aman?'), 'id');
+  assert.equal(speechLanguage('Terima kasih, dokumen ini sudah disimpan dan tidak akan dikirim.'), 'id-ID');
+  // the other languages read as before
+  assert.equal(detectLanguage('Der Brief ist gelesen und die Rechnung ist noch nicht bezahlt.'), 'de');
+  assert.equal(detectLanguage('La lettera \u00e8 stata letta e la fattura non \u00e8 ancora pagata.'), 'it');
+  assert.equal(detectLanguage('Mektubunuz okundu ve fatura i\u00e7in son \u00f6deme tarihi bu ay.'), 'tr');
+});
