@@ -270,8 +270,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun addPc() = _state.update { it.copy(screen = Screen.Pair, scanned = null, notice = null) }
 
-    fun switchPc(id: String) {
-        val link = store.all().firstOrNull { it.id == id } ?: return
+    fun switchPc(id: String) {   // the PC in use already: only Today (a switch to itself forgot its chosen workspace and its kept deadlines)
+        val link = store.all().firstOrNull { it.id == id }?.takeIf { id != _state.value.link?.id } ?: return go(Screen.Home)
         store.select(id)
         switchTo(link)
     }
@@ -730,7 +730,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         if ((_state.value.screen as? Screen.Chat)?.chatId != null || _state.value.screen !is Screen.Chat) go(Screen.Home)   // an open new chat takes it itself
-        _state.update { it.copy(draft = text.take(SharedFiles.MAX_TEXT), draftFor = null) }
+        _state.update { it.copy(draft = text.take(SharedFiles.MAX_TEXT), draftFor = null, info = if (it.newChatPlace == null && it.screen !is Screen.Chat) Info(R.string.share_waits) else it.info) }
     }
 
     fun draftTaken() = _state.update { it.copy(draft = null, draftFor = null) }

@@ -340,5 +340,6 @@
     <string name="no_chat_found">Bu çalışma alanında bu başlıkta bir sohbet yok.</string>
     <string name="answer_stopping">Durduruluyor…</string>
     <string name="share_ask">Yeni bir sohbette bununla ilgili soru sor</string>
+    <string name="share_waits">Saklandı. Bilgisayar yanıt verince bu metinle yeni bir sohbet açılır.</string>
     <string name="share_as_document">Bilgisayara belge olarak gönder</string>
 </resources>

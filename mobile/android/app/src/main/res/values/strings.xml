@@ -340,5 +340,6 @@
     <string name="no_chat_found">No chat with this title in this workspace.</string>
     <string name="answer_stopping">Stopping…</string>
     <string name="share_ask">Ask about it in a new chat</string>
+    <string name="share_waits">Kept. A new chat with this text opens when the PC answers.</string>
     <string name="share_as_document">Send to the PC as a document</string>
 </resources>
