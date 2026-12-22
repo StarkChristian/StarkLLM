@@ -19,7 +19,7 @@ struct NewDocumentsSection: View {
                         Text("recent_documents")
                         Spacer()
                         if let n = pc.inboxCount, n > 0 { Text(n, format: .number) }
-                        Image(systemName: "chevron.forward").font(.footnote).accessibilityHidden(true)
+                        Image(systemName: "chevron.forward").appFont(.footnote).accessibilityHidden(true)
                     }
                     .foregroundStyle(Brand.quiet)
                     .frame(minHeight: 44)
@@ -48,7 +48,7 @@ struct DocumentRow: View {
                     let text = Text(verbatim: L.line(L.fileName(document.summary(kind: Self.kind(document.letterKind), deadlines: deadlines))))
                     if full { text.fixedSize(horizontal: false, vertical: true) } else { text.lines(2) }
                     if full, let place = document.workspace, !place.isEmpty {
-                        Text(verbatim: L.workspaceName(place)).font(.footnote).foregroundStyle(Brand.quiet)
+                        Text(verbatim: L.workspaceName(place)).appFont(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
             } icon: {
@@ -76,7 +76,7 @@ struct WarningTag: View {
             Image(systemName: scam ? "exclamationmark.triangle.fill" : "info.circle").accessibilityHidden(true)
             Text(LocalizedStringKey(Self.title(warning))).fontWeight(scam ? .semibold : .regular)
         }
-        .font(.footnote)
+        .appFont(.footnote)
         .foregroundStyle(scam ? Brand.red : Brand.quiet)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)

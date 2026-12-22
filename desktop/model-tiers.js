@@ -61,9 +61,16 @@ function chooseTier(hw, tiers) {
 // The tier with the models for the user's language: a model that is poor in it is replaced by the best of the tier's
 // other ones (text_also, vision_also), as backend/app/services/model_fit.py recommendation does; a chat model without
 // tools takes the place only of one that is poor in the language, and only when it is at least usable. instead_of: the
-// tier's own chat model, when another one was taken.
+// tier's own chat model, when another one was taken. text_by_language of the tier comes first: the chat model measured
+// as the better writer of that language on such a PC, also where the tier's own model is not poor.
 function forLanguage(tier, language, languages) {
   if (!tier) return tier;
+  const code = String(language || '').trim().toLowerCase().replace('_', '-').split('-')[0];
+  const measured = Object.hasOwn(tier.text_by_language || {}, code) ? tier.text_by_language[code] : null;
+  if (typeof measured === 'string' && measured && measured !== tier.text && grade(measured, language, languages) !== 'poor') {
+    const vision = best([tier.vision, ...(tier.vision_also || [])], language, languages, 'pictures');
+    return { ...tier, text: measured, vision, instead_of: tier.text };
+  }
   const others = (kind) => (tier[`${kind}_also`] || []).filter((name) => kind === 'vision' || tools(name, languages) !== false);
   const pick = (kind) => best([tier[kind], ...others(kind)], language, languages, kind === 'vision' ? 'pictures' : 'grades');
   let text = pick('text');

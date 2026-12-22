@@ -114,6 +114,13 @@ def read(folder: str) -> dict:
     return out
 
 
+def keep_others(entry: dict, localizations: dict) -> dict:
+    """The imported languages, and the catalog's languages that Android does not have (Portuguese, translated on iOS
+    only for now), so a run does not delete them."""
+    others = {lang: value for lang, value in entry.get("localizations", {}).items() if lang not in LANGUAGES}
+    return {**localizations, **others}
+
+
 def import_into(path: Path, keys: dict, texts: dict, missing: list) -> None:
     catalog = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
         "sourceLanguage": "en", "strings": {}, "version": "1.0"}
@@ -135,7 +142,7 @@ def import_into(path: Path, keys: dict, texts: dict, missing: list) -> None:
             localizations[lang] = {"stringUnit": {"state": state, "value": value}}
         entry = catalog["strings"].get(key, {})
         entry["extractionState"] = "manual"
-        entry["localizations"] = localizations
+        entry["localizations"] = keep_others(entry, localizations)
         catalog["strings"][key] = entry
     path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -160,7 +167,8 @@ def import_plurals(missing: list) -> None:
             localizations[lang] = {"variations": {"plural": {
                 quantity: {"stringUnit": {"state": "translated", "value": rtl_start(text) if lang in RTL else text}}
                 for quantity, text in forms.items()}}}
-        catalog["strings"][key] = {"extractionState": "manual", "localizations": localizations}
+        catalog["strings"][key] = {"extractionState": "manual",
+                                   "localizations": keep_others(catalog["strings"].get(key, {}), localizations)}
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 

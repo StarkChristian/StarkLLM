@@ -311,10 +311,30 @@ def recommendation(hw: dict, sizes: dict, tiers: list = None, language: str = No
     tier's other models ("text_also", "vision_also"); "instead_of" then names it. "grade": how well the recommended model
     writes the language; "poor" when nothing better fits this PC (the web UI says so). A model without tools takes the
     place only of one that is poor in the language, and only when it is at least usable; "tool_model" then names the one
-    for tasks that need tools."""
+    for tasks that need tools.
+
+    "text_by_language" of the tier comes first: the chat model measured as the better writer of that language on such a
+    PC, also where the tier's own model is not poor. Answered like a replacement ("instead_of", "tool_model")."""
     tier = choose_tier(hw, tiers)
+    code = model_languages.code_of(language)
+
+    def measured(kind):
+        """The tier's chat model for this language, when it is another one than the tier's own and runs on this PC."""
+        name = (tier.get("text_by_language") or {}).get(code) if kind == "text" else None
+        if not name or name == tier[kind] or assess(sizes.get(name, 0), hw, installed=True)["fit"] == "no":
+            return None
+        if model_languages.grade(name, language, languages) == "poor":
+            return None
+        out = {"name": name, **assess(sizes.get(name, 0), hw), "grade": model_languages.grade(name, language, languages),
+               "instead_of": tier[kind]}
+        if model_languages.tools(name, languages) is False and model_languages.tools(tier[kind], languages) is not False:
+            out["tool_model"] = {"name": tier[kind], "size_bytes": sizes.get(tier[kind], 0)}
+        return out
 
     def pick(kind):
+        first = measured(kind)
+        if first:
+            return first
         names = [tier[kind], *tier.get(kind + "_also", [])]
         # only models that run on this PC; the first one is the tier's own
         others = [n for n in names[1:] if assess(sizes.get(n, 0), hw, installed=True)["fit"] != "no"]
@@ -330,4 +350,4 @@ def recommendation(hw: dict, sizes: dict, tiers: list = None, language: str = No
                 extra, name = {"tool_model": {"name": name, "size_bytes": sizes.get(name, 0)}}, writer
         out = {"name": name, **assess(sizes.get(name, 0), hw), "grade": model_languages.grade(name, language, languages, part), **extra}
         return {**out, "instead_of": names[0]} if name != names[0] else out
-    return {"tier": tier["id"], "language": model_languages.code_of(language) or None, "text": pick("text"), "vision": pick("vision")}
+    return {"tier": tier["id"], "language": code or None, "text": pick("text"), "vision": pick("vision")}

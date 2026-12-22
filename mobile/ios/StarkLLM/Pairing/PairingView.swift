@@ -67,11 +67,11 @@ struct PairingView: View {
                         .accessibilityLabel(Text("scan_hint"))
                 }
                 if camera == .denied {
-                    Text("camera_permission_needed").font(.callout).foregroundStyle(Brand.quiet)
+                    Text("camera_permission_needed").appFont(.callout).foregroundStyle(Brand.quiet)
                     Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                         .buttonStyle(.borderedProminent).tint(theme.fill)
                 } else {
-                    Text("scan_hint").font(.callout).foregroundStyle(Brand.quiet)
+                    Text("scan_hint").appFont(.callout).foregroundStyle(Brand.quiet)
                 }
                 PhotosPicker(selection: $picked, matching: .images) {
                     Label { Text("choose_qr_picture").foregroundStyle(Color.primary) } icon: { Image(systemName: "photo") }
@@ -80,7 +80,7 @@ struct PairingView: View {
                 // the link the PC copies beside its QR code. The system's paste button: the app reads the clipboard only when
                 // it is tapped (no question from iOS), and the text goes the way of a scanned code (parse, confirm, pair)
                 VStack(spacing: 6) {
-                    Text("paste_pairing_link").font(.callout).foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
+                    Text("paste_pairing_link").appFont(.callout).foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
                     PasteButton(payloadType: String.self) { strings in
                         let text = strings.first ?? ""
                         Task { @MainActor in model.scanned(text) }
@@ -91,7 +91,7 @@ struct PairingView: View {
             }
         case .confirm(let info):
             VStack(alignment: .leading, spacing: 16) {
-                Text(L.format("confirm_pair_title", info.pcName)).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                Text(L.format("confirm_pair_title", info.pcName)).appFont(.title2, weight: .bold).accessibilityAddTraits(.isHeader)
                 if size.isAccessibilitySize {
                     // an address is not broken in two: each has a line of its own
                     Text(L.withoutAddresses(String(localized: "confirm_pair_body")))
@@ -113,8 +113,8 @@ struct PairingView: View {
             VStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(.tint)
                     .accessibilityHidden(true)
-                Text("connected").font(.title2.bold())
-                Text(name).font(.headline)
+                Text("connected").appFont(.title2, weight: .bold)
+                Text(name).appFont(.headline)
                 if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(Brand.quiet).multilineTextAlignment(.center) }
                 Button("close") { dismiss() }.buttonStyle(.borderedProminent).tint(theme.fill)
             }
