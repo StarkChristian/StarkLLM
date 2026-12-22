@@ -33,7 +33,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
-from app.services import letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
+from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
 from app.services import answer_persona, chat_recall, injected_names, untrusted
 from app.services import cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
@@ -1374,6 +1374,7 @@ Never write a tool's result yourself: you know it only after the app sent it to 
 ..."). Do not write lines like "[FILE] ..." or "[DIR] ...", and do not say that your answer is based on a tool result,
 unless that result is in this chat. To know what is in a folder, call the tool.
 """
+    ct.mcp_section += date_tool.offer(ct)  # the date calculator, run by the engine itself (services/date_tool.py)
     ct._tools_section = ct.mcp_section
     if ct.tool_result_turn:
         _q_lang = language_of(ct._tool_question) or ct._chat_lang or language_name(req.language)
@@ -1548,7 +1549,7 @@ async def _fit_messages(ct):
     # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
     ct._instructions = instructions_only(ct.system_prompt, [ct.ws_block, ct.ws_context, ct.kb_context, ct.kb_section, ct.kb_file_list_section,
                                                       ct.ws_file_list, ct.kb_file_list, ct.web_section, ct.web_context, ct.memory_context,
-                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time])
+                                                      ct.dates_section, ct.overview_section, ct.missing_section, ct.safety_section, ct.world_time] + date_tool.quotable(ct))
     # the fixed notes of StarkLLM about current information are instructions, not data, although they stand in
     # missing_section: an answer that copies one is caught like any echo of the instructions (rc2 N1: a summary of
     # real web results came back as the instruction itself)
@@ -1669,6 +1670,9 @@ async def _call_prepare(ct):
             with arguments its schema does not allow (#569, it may call once more); None: to the approval card."""
         if not call_text:
             return None
+        dated = date_tool.answered(ct, call_text, _no_tools)  # a date sum: worked out here, the model answers from it
+        if dated:
+            return dated
         if ct._bad_args(call_text):  # not run; the model is told what is wrong
             return ct.messages + [{"role": "assistant", "content": call_text}, {"role": "system", "content": ct._bad_args(call_text)}]
         known = _known_files()

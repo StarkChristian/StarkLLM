@@ -176,7 +176,8 @@ class MCPService:
         cfg = self.get_config()
         if not cfg.get("enabled", True):
             return False
-        return cfg.get("tools", {}).get(tool_name, False)
+        # the date calculator (date_tool.py) is no setting: it only counts days and is run by the engine itself
+        return tool_name == "date_calculator" or cfg.get("tools", {}).get(tool_name, False)
 
     # -----------------------------------------------------------------------
     # Execution Gate (Pending Call Registry)

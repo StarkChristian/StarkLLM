@@ -1,0 +1,365 @@
+"""The date calculator of the chat: a tool the model calls, run by the engine itself, and the same sums as plain lines
+for the DATE FACTS of the prompt (date_facts.py), which every model gets, also one that never writes a tool call.
+
+Why: date_math.py. The tool only reads the calendar, on this PC, so it needs no yes of the user and no approval card:
+when the model's answer is a call of it, the engine works the call out, hands the result back as a note and the model
+answers from it (api/chat.py, the place where a call for a missing file is refused). It is offered only for a message
+that holds something to count (a date, a period, a weekday), so other questions stay free of it.
+
+Results are written in English like the other facts of the prompt, each day with its ISO form and its weekday; for
+Persian also as Persian is written (weekday, day, month name and year in Persian digits; the names of
+locale_data/fa.json as the SOLAR HIJRI DATES of weekday_calendar.py use them). Public holidays are never counted, and
+every result with working days says so.
+"""
+import calendar
+import json
+import re
+from datetime import date
+from typing import List, Optional, Tuple
+
+from app.services import date_facts, date_math, locale_rules, weekday_calendar
+from app.services.letter_lines import _PERSIAN_DIGITS
+from app.services.locale_rules import normalize_digits
+
+NAME = "date_calculator"
+HOLIDAYS = "public holidays not counted"
+_OPERATIONS = ("add_days", "deadline", "days_between", "date_info", "month_length")
+SCHEMA = {
+    "name": NAME,
+    "description": ("Exact calendar sums by StarkLLM, Gregorian and Solar Hijri (Persian). Call it whenever the answer "
+                    "needs a date worked out: a date plus or minus days, a deadline (\"within N days of receipt\"), "
+                    "working days, the days between two dates, the weekday of a date, the length of a month, a date in "
+                    "the other calendar."),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "operation": {"type": "string", "enum": list(_OPERATIONS)},
+            "date": {"type": "string", "description": "YYYY-MM-DD, Solar Hijri as 1405-09-27, \"today\", or a weekday "
+                                                      "name (\"Monday\") when only a weekday is known"},
+            "date2": {"type": "string", "description": "the second date, for days_between"},
+            "days": {"type": "integer", "description": "the number of days; negative to count back"},
+            "working_days": {"type": "boolean", "description": "true: count only working days"},
+        },
+        "required": ["operation", "date"],
+    },
+}
+SECTION = f"""
+═══════════════════════════════════════
+DATE CALCULATOR (RUNS AT ONCE, NO QUESTION TO THE USER)
+═══════════════════════════════════════
+- `{NAME}`: {SCHEMA['description']}
+  Parameters (JSON schema): {json.dumps(SCHEMA['parameters'], ensure_ascii=False)}
+- When the answer needs a date sum that the DATE FACTS above do not already give, do not work it out yourself, not even
+  a small one: write this block and nothing else, then quote the result you get exactly.
+```tool_call
+{{"name": "{NAME}", "arguments": {{"operation": "add_days", "date": "2026-12-18", "days": 10, "working_days": true}}}}
+```
+"""
+NOTE = ("DATE RESULT (worked out by StarkLLM for this question; it is exact):\n{result}\n"
+        "Answer the user's question now, in the language of the question. Take every date, weekday and number of days "
+        "from these lines exactly as written, never count yourself, and write them as plain facts: do not mention a "
+        "calculator, a tool or these lines.{holidays}")
+_HOLIDAY_NOTE = " Say in one short sentence that public holidays are not counted."
+
+WEEKDAYS = weekday_calendar.WEEKDAYS
+_LATIN_SOLAR = "Farvardin Ordibehesht Khordad Tir Mordad Shahrivar Mehr Aban Azar Dey Bahman Esfand".split()
+_CODES = {name: code for code, name in reversed(list(locale_rules.LANGUAGE_NAMES.items()))}
+_WEEKEND_WORDS = {(4,): "Friday is off", (4, 5): "Friday and Saturday are off", (5, 6): "Saturday and Sunday are off"}
+_SOLAR_YEAR = r"(?<!\d)(1[34]\d\d)(?!\d)"
+
+
+def _weekday_rules() -> List[Tuple[re.Pattern, int]]:
+    """(a rule that finds one weekday in one language, its number; Monday = 0)."""
+    out = [(re.compile(rf"(?<!\w){d}s?(?!\w)", re.I), n) for n, d in enumerate(WEEKDAYS)]
+    for name, days in weekday_calendar.LOCAL_WEEKDAYS.items():
+        for n, d in enumerate(days.split()):
+            if name in ("Chinese", "Japanese"):
+                out.append((re.compile(d), n))
+            else:
+                out.append((re.compile(rf"(?<!\w){locale_rules.loose(d) if name == 'Arabic' else re.escape(d)}(?!\w)", re.I), n))
+    return out
+
+
+_WEEKDAY_RULES = _weekday_rules()
+_CJK_DAYS, _JA_DAYS = "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u65e5", "\u6708\u706b\u6c34\u6728\u91d1\u571f\u65e5"
+_SHORT_CJK = re.compile(f"(?:\u5468|\u9031|\u793c\u62dc)([{_CJK_DAYS}\u5929])|([{_JA_DAYS}])\u66dc")
+_PERSIAN_DAY = re.compile(rf"(?<![\u0621-\u06d3])(?:{locale_rules.JALALI_WEEKDAY_PATTERN})")
+
+
+def weekdays_in(text: str) -> List[int]:
+    """The weekdays a text names, in the order of the text (Monday = 0), in the languages of the app."""
+    text = text or ""
+    found = [(m.start(), n) for rule, n in _WEEKDAY_RULES for m in rule.finditer(text)]
+    found += [(m.start(), _CJK_DAYS.find(m.group(1).replace("\u5929", "\u65e5")) if m.group(1) else _JA_DAYS.index(m.group(2)))
+              for m in _SHORT_CJK.finditer(text)]
+    found += [(m.start(), locale_rules.jalali_weekday(m.group(0))) for m in _PERSIAN_DAY.finditer(text)]
+    out = []
+    for _, n in sorted((at, n) for at, n in found if n is not None):
+        if n not in out:
+            out.append(n)
+    return out
+
+
+def code_of(text: str) -> Optional[str]:
+    """The language code of a message, for its weekend and its way of writing a date; None when it is unclear."""
+    from app.services import solar_hijri
+    from app.services.language_detect import language_of
+    if re.search("[\u0600-\u06ff]", text or "") and solar_hijri.is_persian(text):
+        return "fa"
+    return _CODES.get(language_of(text or "") or "")
+
+
+def _local_days(code: Optional[str]) -> List[str]:
+    if code == "fa":
+        return weekday_calendar._persian_weekdays()
+    return (weekday_calendar.LOCAL_WEEKDAYS.get(locale_rules.LANGUAGE_NAMES.get(code or "", "")) or "").split()
+
+
+def weekday_word(n: int, code: Optional[str] = None) -> str:
+    """"Thursday", with the name in the language of the answer behind it: "Thursday (Donnerstag)"."""
+    local = _local_days(code)
+    return WEEKDAYS[n] + (f" ({local[n]})" if len(local) == 7 else "")
+
+
+def say(d: date, code: Optional[str] = None, solar: bool = False) -> str:
+    """One day, ISO and written out: "Friday, 18 December 2026 (2026-12-18)"; with the weekday of the answer's language;
+    for Persian, or a sum in the Solar Hijri calendar, that calendar first, as Persian writes it."""
+    plain = f"{WEEKDAYS[d.weekday()]}, {d.day} {calendar.month_name[d.month]} {d.year} ({d.isoformat()})"
+    if solar or code == "fa":
+        jy, jm, jd = date_math.to_solar(d)
+        written = (f"{weekday_calendar._persian_weekdays()[d.weekday()]} {jd} {date_facts.PERSIAN_MONTHS[jm - 1]} {jy}"
+                   .translate(_PERSIAN_DIGITS))
+        return f"{jd} {_LATIN_SOLAR[jm - 1]} {jy} (Solar Hijri {date_math.iso(d, date_math.SOLAR)}; in Persian: {written}) = {plain}"
+    local = _local_days(code)
+    return plain + (f" ({local[d.weekday()]})" if len(local) == 7 else "")
+
+
+def weekend_words(code: Optional[str]) -> str:
+    return f"{_WEEKEND_WORDS[date_math.weekend(code)]}; {HOLIDAYS}"
+
+
+# ---------------------------------------------------------------- the sums, one line each
+
+def plus_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False) -> str:
+    if working:
+        end = date_math.add_working_days(d, n, code)
+        return (f"- {say(d, code, solar)} {'+' if n >= 0 else '-'} {abs(n)} working days = {say(end, code, solar)} "
+                f"({weekend_words(code)}; the day itself is not counted).")
+    return f"- {say(d, code, solar)} {'+' if n >= 0 else '-'} {abs(n)} days = {say(date_math.add_days(d, n), code, solar)}."
+
+
+def deadline_line(d: date, n: int, working: bool, code: Optional[str], solar: bool = False) -> str:
+    r = date_math.deadline(d, n, code, working)
+    kind = "working days" if working else "days"
+    line = (f"- within {n} {kind} of {say(d, code, solar)}: the last day is {say(r.last_day, code, solar)}, the day of "
+            "receipt not counted" + ("." if r.counting_first == r.last_day else
+                                     f" (counting it as day 1: {say(r.counting_first, code, solar)})."))
+    if working:
+        return line + f" Working days: {weekend_words(code)}."
+    if r.on_weekend:
+        line += (f" That last day is not a working day; the next working day is {say(r.next_working, code, solar)}: "
+                 "whether the deadline moves to it is said by the letter, the contract or the law.")
+    return line + f" Calendar days; {HOLIDAYS}."
+
+
+def between_line(a: date, b: date, code: Optional[str], solar: bool = False) -> str:
+    n = date_math.days_between(a, b)
+    w = date_math.working_days_between(a, b, code)
+    return (f"- from {say(a, code, solar)} to {say(b, code, solar)}: {abs(n)} days"
+            + (" (the second date is the earlier one)" if n < 0 else "")
+            + f"; counting both days {abs(n) + 1}; working days after the first date up to the second: {abs(w)} "
+              f"({weekend_words(code)}).")
+
+
+def weekday_line(start: int, n: int, code: Optional[str]) -> str:
+    """"Monday + 10 days = Thursday": a weekday alone, no date known."""
+    return (f"- {weekday_word(start % 7, code)} {'+' if n >= 0 else '-'} {abs(n)} days = {weekday_word((start + n) % 7, code)} "
+            f"({abs(n) // 7} full week(s) and {abs(n) % 7} day(s)).")
+
+
+def month_line(year: int, month: int, cal: str) -> str:
+    n = date_math.month_length(year, month, cal)
+    if cal == date_math.SOLAR:
+        leap = date_math.is_leap(year, cal)
+        return (f"- {_LATIN_SOLAR[month - 1]} ({date_facts.PERSIAN_MONTHS[month - 1]}) {year} has {n} days; {year} is "
+                f"{'a leap year (Esfand has 30 days)' if leap else 'not a leap year (Esfand has 29 days)'}; its day 1 is "
+                f"{say(date_math.from_solar(year, month, 1))}.")
+    return f"- {calendar.month_name[month]} {year} has {n} days ({year} is {'a' if date_math.is_leap(year) else 'not a'} leap year)."
+
+
+# ---------------------------------------------------------------- the tool
+
+def _day(value, today: date):
+    """(a date, written in the Solar Hijri calendar) | a weekday number | None, for one argument of the model."""
+    text = normalize_digits(str(value if value is not None else "")).strip()
+    if not text or text.lower() in ("today", "now"):
+        return today, False
+    iso = date_math.parse_iso(text)
+    if iso:
+        return iso[0], iso[1] == date_math.SOLAR
+    found = date_facts.dates_in(text)
+    if found:
+        d = found[0]
+        return d, str(date_math.to_solar(d)[0]) in text and str(d.year) not in text
+    days = weekdays_in(text)
+    return days[0] if days else None
+
+
+def _month(args: dict, today: date):
+    """(year, month, calendar) for month_length: from "date" ("1403-12", "Esfand 1403", a whole date) or year + month."""
+    text = normalize_digits(str(args.get("date") or "")).strip()
+    m = re.match(r"(\d{3,4})[-/.](\d{1,2})$", text)
+    if m:
+        y, mo = int(m.group(1)), int(m.group(2))
+        return y, mo, date_math.SOLAR if y < 1700 else date_math.GREGORIAN
+    found = months_in(text)
+    if found:
+        return found[0]
+    day = _day(text, today)
+    if isinstance(day, tuple):
+        d, solar = day
+        return (*date_math.to_solar(d)[:2], date_math.SOLAR) if solar else (d.year, d.month, date_math.GREGORIAN)
+    return None
+
+
+def run(arguments: dict, today: date, code: Optional[str] = None) -> str:
+    """The result of one call as lines of text; a line that says what is missing when the arguments give no sum."""
+    args = arguments if isinstance(arguments, dict) else {}
+    op = str(args.get("operation") or "").strip().lower()
+    try:
+        n = int(str(args.get("days")).strip()) if args.get("days") not in (None, "") else None
+    except ValueError:
+        n = None
+    working = args.get("working_days") is True or str(args.get("working_days")).lower() == "true" or "working" in op
+    try:
+        if op == "month_length":
+            found = _month(args, today)
+            return month_line(*found) if found else "- No month was given: the date argument must be like 1403-12 or 2028-02."
+        first = _day(args.get("date"), today)
+        if first is None and date_math._ISO.match(normalize_digits(str(args.get("date")))):
+            return "- That day does not exist in the calendar: check the number of the month and the length of the month (month_length)."
+        if first is None:
+            return "- The date argument could not be read. Give it as YYYY-MM-DD (Solar Hijri: 1405-09-27) or ask the user for the date."
+        if isinstance(first, int):
+            return weekday_line(first, n, code) if n is not None and not working else \
+                "- Only a weekday is known, no date: working days and deadlines need a full date. Ask the user for the date."
+        d, solar = first
+        if op == "days_between" or (args.get("date2") and n is None):
+            second = _day(args.get("date2"), today)
+            if not isinstance(second, tuple):
+                return "- The second date (date2) could not be read. Give it as YYYY-MM-DD."
+            return between_line(d, second[0], code, solar or second[1])
+        if op == "date_info" or n is None:
+            y, m = date_math.to_solar(d)[:2] if solar else (d.year, d.month)
+            return f"- {say(d, code, True)}.\n" + month_line(y, m, date_math.SOLAR if solar else date_math.GREGORIAN)
+        return deadline_line(d, n, working, code, solar) if op == "deadline" else plus_line(d, n, working, code, solar)
+    except (ValueError, OverflowError) as e:
+        return f"- This cannot be counted: {e}."
+
+
+# ---------------------------------------------------------------- what a message itself asks to count
+
+def months_in(text: str) -> List[Tuple[int, int, str]]:
+    """(year, month, calendar) of a Solar Hijri month the text names with its year and without a day ("Esfand 1403")."""
+    text, out = normalize_digits(text or ""), []
+    names = "|".join([locale_rules.JALALI_MONTH_PATTERN, locale_rules.JALALI_LATIN_PATTERN])
+    words = "|".join([locale_rules.JALALI_MONTH_WORD, locale_rules.JALALI_YEAR_WORD])
+    for m in re.finditer(rf"(?<![\w\u0600-\u06ff])(?P<name>{names})(?:[\s\u200c]+(?:{words}))*[\s\u200c]+{_SOLAR_YEAR}", text, re.I):
+        if re.search(r"\d{1,2}[\s\u200c]*$", text[:m.start()]):
+            continue  # a whole date: the DATE FACTS have its month already
+        month = locale_rules.jalali_month_number(m.group("name")) or locale_rules.JALALI_MONTHS_LATIN.get(m.group("name").lower())
+        if month and (int(m.group(m.lastindex)), month, date_math.SOLAR) not in out:
+            out.append((int(m.group(m.lastindex)), month, date_math.SOLAR))
+    return out
+
+
+_NUMBER = r"(?<![\w.,/])(?P<n>\d{1,3}|" + "|".join(sorted((re.escape(w) for w in date_facts._WORDS if len(w) > 2), key=len, reverse=True)) + ")"
+# "10 working days" in the ten languages (Persian and Arabic escaped)
+_WORKING_DAYS = re.compile(
+    _NUMBER + r"(?:\s*\(\d{1,3}\))?[\s\-]*(?:"
+    r"(?:working|business|work)[\s\-]+days?|(?:arbeits|werk|bank(?:arbeits)?)tage?n?|"
+    r"jours?\s+(?:ouvrables?|ouvr[ée]s?)|d[ií]as?\s+(?:h[aá]biles|laborables)|giorni\s+lavorativi|"
+    r"i[s\u015f]\s*g[\u00fcu]n[\u00fcu]?|\u4e2a?\u5de5\u4f5c\u65e5|\u55b6\u696d\u65e5|"
+    "\u0631\u0648\u0632[\\s\u200c]*(?:\u06a9\u0627\u0631\u06cc|\u0627\u062f\u0627\u0631\u06cc)|"
+    "(?:[\u0623\u0627]\u064a\u0627\u0645|\u064a\u0648\u0645\u0627?\u064b?)\\s+\u0639\u0645\u0644)", re.I)
+
+
+def working_periods(text: str) -> List[int]:
+    """The periods of working days a text names, in order, without repeats: [10] for "within ten business days"."""
+    out = []
+    for m in _WORKING_DAYS.finditer(normalize_digits(text or "")):
+        n = date_facts._number(m.group("n"), {})
+        if n and 0 < n <= 400 and n not in out:
+            out.append(n)
+    return out
+
+
+def _day_periods(text: str) -> List[int]:
+    return [n for _, _, n, unit in date_facts.period_spans(text) if unit == "days"]
+
+
+def counts_from_weekday(question: str) -> bool:
+    """"Monday + 10 days", "ten days after a Friday": one weekday, no date, a number of days."""
+    q = question or ""
+    return len(weekdays_in(q)) == 1 and not date_facts.dates_in(q) and bool(_day_periods(q))
+
+
+def wanted(question: str) -> bool:
+    """The message holds something to count: a date, a period, a weekday or a month of the Solar Hijri calendar."""
+    q = question or ""
+    return bool(date_facts.dates_in(q) or date_facts.period_spans(q) or working_periods(q) or weekdays_in(q) or months_in(q))
+
+
+def fact_lines(today: date, question: str) -> List[str]:
+    """The sums a question asks for that the DATE FACTS did not have: a period of working days, the days between its two
+    dates, a weekday plus days when it names no date, the length of a Solar Hijri month. For every model. today: the day
+    the question means by today."""
+    q, code = question or "", code_of(question or "")
+    solar = code == "fa"
+    dates = date_facts.dates_in(q)
+    named, lines = date_facts.stated_today(q), []
+    for n in working_periods(q)[:2]:
+        for d in ([x for x in dates if x != named] or [today])[:2]:
+            lines.append(deadline_line(d, n, True, code, solar))
+    if len(dates) == 2 and named not in dates:
+        lines.append(between_line(dates[0], dates[1], code, solar))
+    if counts_from_weekday(q):
+        lines += [weekday_line(weekdays_in(q)[0], n, code) for n in _day_periods(q)[:2]]
+    lines += [month_line(*m) for m in months_in(q)[:2]]
+    return list(dict.fromkeys(lines))
+
+
+# ---------------------------------------------------------------- the chat
+
+def quotable(ct) -> List[str]:
+    """The lines of fact_lines in this turn's prompt. They are sentences ("the last day is Friday, 1 January 2027"), and
+    an answer that says the same in the same words quotes a fact, not the instructions (answer_sanitizer.py)."""
+    question = getattr(ct, "_tool_question", "") or ct.req.message
+    prompt = getattr(ct, "system_prompt", "") or ""
+    return [line for line in fact_lines(date_facts.stated_today(question) or ct._today, question) if line in prompt]
+
+
+def offer(ct) -> str:
+    """The part of the system prompt that offers the calculator, "" when the message has nothing to count; the tool
+    joins the tools of the turn, so its call is held back from the user like every leading call."""
+    if ct.tool_result_turn or ct.tool_cancelled or not wanted(ct.req.message):
+        return ""
+    ct.active_tools = list(ct.active_tools) + [SCHEMA]
+    return SECTION
+
+
+def answered(ct, call_text: str, without_tools) -> Optional[list]:
+    """The messages to ask the model again with the result, when its answer is a call of the calculator; else None.
+    The calculator is then taken from the tools of the turn: one sum per answer, no second call."""
+    from app.services import refused_calls
+    call = refused_calls.parse_call(call_text or "")
+    if not call or call.get("name") != NAME:
+        return None
+    result = run(call["arguments"], ct._today, code_of(ct.req.message) or getattr(ct, "_answer_code", None))
+    ct.active_tools = [t for t in ct.active_tools if t.get("name") != NAME]
+    mine = getattr(ct, "_user_dates", None)
+    if mine is not None:  # the dates of the result are given to the model, not copying slips (user_dates.py)
+        mine._given.append(result)
+        mine._known = mine._days = None
+    note = NOTE.format(result=result, holidays=_HOLIDAY_NOTE if HOLIDAYS in result else "")
+    return without_tools(ct.messages) + [{"role": "assistant", "content": call_text}, {"role": "system", "content": note}]
